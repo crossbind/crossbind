@@ -1,4 +1,4 @@
-// The guide's "How it works" page (src/guide/pages/architecture.js) in Chinese (China), keyed by its English.
+// The guide's "How it works" page (src/guide/pages/how-it-works.js) in Chinese (China), keyed by its English.
 export default {
     'How it works': '工作原理',
     'What runs when you build: targets, bridges, the toolchain boundary, and the cache.': '构建时会运行什么：目标、桥接层、工具链边界和缓存。',
@@ -36,10 +36,11 @@ export default {
     iOS: 'iOS',
     'the host': '主机',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
+    Rust: 'Rust',
     "Rust's tool image beside the platform's; the host for iOS and macOS": '与平台镜像并列的 Rust 工具镜像；iOS 和 macOS 用主机',
     'Docker; on a Mac, the cargo toolchain': 'Docker；在 Mac 上用 cargo 工具链',
-    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
-        'Docker 看不到项目文件夹以上的任何内容；在 monorepo 中，请设置 `paths.base`（[配置](/guide/configuration/#paths)）。',
+    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).':
+        'Docker 看不到项目文件夹以上的任何内容；在 monorepo 中，请设置 `paths.base`（[配置](/reference/config/crossbind-config/#paths)）。',
     'Cache and rebuilds': '缓存与重新构建',
     Path: '路径',
     'What it holds': '内容',
@@ -68,6 +69,6 @@ export default {
         '包的编写：`crossbind.build.js` 钩子——获取源码、补丁、构建参数、额外的库。',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
         '本机范围：`~/.crossbind/config.json`（运行器、Xcode 团队、本地 wasi-sdk）。',
-    'Layers one to three are in [Configuration](/guide/configuration/), the fourth in [Publishing packages](/guide/publishing/#build-hooks). Every layer in full: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).':
-        '第一到第三层见[配置](/guide/configuration/)，第四层见[发布包](/guide/publishing/#build-hooks)。所有层级的完整说明：[overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md)。',
+    'Layers one to three are in [Configuration](/reference/config/crossbind-config/), the fourth in [Publishing packages](/guide/publishing-a-library/#build-hooks). Every layer in full: [Override points](/reference/config/overrides/).':
+        '第一到第三层见[配置](/reference/config/crossbind-config/)，第四层见[发布包](/guide/publishing-a-library/#build-hooks)。所有层级的完整说明：[覆盖点](/reference/config/overrides/)。',
 };

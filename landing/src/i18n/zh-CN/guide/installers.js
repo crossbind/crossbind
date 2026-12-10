@@ -28,8 +28,8 @@ export default {
     'Choosing installers': '选择安装程序',
     'A build runs every installer of its platform, unless `app({ installers })` names the ones to run:':
         '构建会运行所在平台的所有安装程序，除非 `app({ installers })` 指定了要运行哪些：',
-    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
-        '这样只会分发一个磁盘映像和一个 Debian 包。列出了更新程序时，请为 Linux 保留 `tar-gz`、为 Windows 保留 `nsis`：应用的[更新](/guide/updates/)由它们承载。每种安装程序都是一个[扩展](/guide/extensions/)，因此你自己的扩展可以添加 AppImage 这样的格式。',
+    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/using-extensions/), so one of your own can add a format such as AppImage.":
+        '这样只会分发一个磁盘映像和一个 Debian 包。列出了更新程序时，请为 Linux 保留 `tar-gz`、为 Windows 保留 `nsis`：应用的[更新](/guide/updates/)由它们承载。每种安装程序都是一个[扩展](/guide/using-extensions/)，因此你自己的扩展可以添加 AppImage 这样的格式。',
     'Signing a macOS app': '为 macOS 应用签名',
     'Without a key, the build signs a macOS app ad hoc, and it opens only on the Mac that built it. With a Developer ID identity, the build signs the app with it, in the hardened runtime. With an App Store Connect API key as well, Apple notarizes the app and the build staples the ticket before making the disk image, so the app opens on any Mac, offline too. The disk image itself stays unsigned.':
         '没有密钥时，构建会对 macOS 应用进行临时（ad hoc）签名，这样的应用只能在构建它的那台 Mac 上打开。有 Developer ID 身份时，构建会用它在强化运行时（hardened runtime）下为应用签名。如果还有 App Store Connect API 密钥，Apple 会对应用进行公证，构建会在制作磁盘映像之前装订公证票据，这样应用在任何 Mac 上都能打开，离线时也一样。磁盘映像本身不签名。',
@@ -63,6 +63,6 @@ export default {
     'With Azure Artifact Signing, for example:': '以 Azure Artifact Signing 为例：',
     'A hardware token cannot sign: the container does not reach it. SmartScreen trusts a certificate as its downloads build a reputation, so the first downloads of a new certificate may still warn.':
         '硬件令牌无法用于签名：容器访问不到它。SmartScreen 会随着下载量积累信誉而逐渐信任某个证书，因此新证书的最初几次下载仍可能出现警告。',
-    'Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).':
-        '完整参考：[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers)。',
+    'Full reference: [Installers and signing](/reference/app/installers/).':
+        '完整参考：[安装程序与签名](/reference/app/installers/)。',
 };

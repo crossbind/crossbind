@@ -1,6 +1,5 @@
-// The guide's "Files" page (src/guide/pages/filesystem.js) in Chinese (China), keyed by its English.
+// The guide's "Files" page (src/guide/pages/files.js) in Chinese (China), keyed by its English.
 export default {
-    Files: '文件',
     'Where files live per runtime (OPFS, memory, the host disk) and how to open the files a user picks.':
         '在各运行环境中文件存放在哪里（OPFS、内存、主机磁盘），以及如何打开用户选择的文件。',
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
@@ -37,16 +36,18 @@ export default {
     "`/opfs` throws; `/memfs` lasts for the tab's session.": '`/opfs` 会抛出异常；`/memfs` 在标签页的会话期间保留。',
     "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
         '`/opfs` 在 `mt` 构建中持久保存，否则回退到 `/memfs`；`/memfs` 在标签页的会话期间保留。',
-    '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory.': '`m.FS` 读写真实的磁盘；`/memfs` 是内存中的一个文件夹。',
+    '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
+        '`m.FS` 读写真实的磁盘；`/memfs` 是内存中的一个文件夹。对磁盘上的文件调用 `fsync` 时，系统一收到数据就会返回，而不会强制写入磁盘。',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.': '`m.FS` 位于内存中，随隔离环境一起消失；没有 `/opfs`。',
     "C++ opens real files in the app's sandbox; there is no `m.FS`.": 'C++ 打开的是应用沙盒中的真实文件；没有 `m.FS`。',
     Pitfalls: '常见陷阱',
     '**No worker, no OPFS.** Mounting `/opfs` on the page thread throws: keep the worker on (the browser default), or write under `/memfs/`.':
         '**没有 worker，就没有 OPFS。**在页面线程上挂载 `/opfs` 会抛出异常：请保持 worker 开启（浏览器的默认设置），或写到 `/memfs/` 下。',
-    '**OPFS off.** An `/opfs/...` path throws too while OPFS is off: the default in `st` builds, or with `fs: { opfs: false }`.':
-        '**OPFS 已关闭。**OPFS 关闭时（`st` 构建的默认设置，或设置了 `fs: { opfs: false }`），`/opfs/...` 路径同样会抛出异常。',
+    '**OPFS off.** An `/opfs/...` path throws too while OPFS is off, the default in `st` builds or with `fs: { opfs: false }`: `OPFS is disabled. Enable fs.opfs in config to mount under /opfs/.`':
+        '**OPFS 已关闭。**OPFS 关闭时（`st` 构建的默认设置，或设置了 `fs: { opfs: false }`），`/opfs/...` 路径同样会抛出异常：`OPFS is disabled. Enable fs.opfs in config to mount under /opfs/.`',
     '**A path outside the app folder.** Writes to `/memfs/foo` work but sit outside `/memfs/<app>/`, which is cleaned up on terminate.':
         '**应用文件夹之外的路径。**写入 `/memfs/foo` 可以成功，但它位于会在终止时被清理的 `/memfs/<app>/` 之外。',
     '**Expecting OPFS to cross origins.** It does not: files written by one origin are invisible to another.':
         '**以为 OPFS 可以跨源。**它不能：一个源写入的文件对另一个源不可见。',
+    Files: '文件',
 };

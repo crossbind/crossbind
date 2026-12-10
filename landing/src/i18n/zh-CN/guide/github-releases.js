@@ -29,6 +29,6 @@ export default {
         '在工作流中，可以使用作业自身的令牌：把 `GITHUB_TOKEN: ${{ github.token }}` 传给步骤，在作业上设置 `permissions: contents: write`，列出了更新程序时，再把 secret 中的私钥传给 `CROSSBIND_UPDATER_PRIVATE_KEY`。',
     '[winget and the Microsoft Store](/guide/winget-microsoft-store/) take the Windows setups from each release that is out.':
         '[winget 和 Microsoft Store](/guide/winget-microsoft-store/) 会从每个已发布的 release 中获取 Windows 安装程序。',
-    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/extensions/#replace)). Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases).':
-        '这个发布器就是 [github](/extensions/github/) 扩展；你自己的同名扩展会替换它（[扩展](/guide/extensions/#replace)）。完整参考：[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases)。',
+    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/using-extensions/#replace)). Full reference: [Stores](/reference/app/stores/).':
+        '这个发布器就是 [github](/extensions/github/) 扩展；你自己的同名扩展会替换它（[扩展](/guide/using-extensions/#replace)）。完整参考：[应用商店](/reference/app/stores/)。',
 };

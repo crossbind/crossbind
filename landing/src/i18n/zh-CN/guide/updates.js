@@ -52,6 +52,6 @@ export default {
     'What the build checks': '构建会检查什么',
     "`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
         '除非满足以下条件，否则 `crossbind app build` 会在编译前停止：`url` 使用 https（在 localhost 上可以是 http）并指向一个清单，公钥有效，`package.json` 中的版本符合 semver，并且私钥与公钥是一对。',
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).':
-        '[updater](/extensions/updater/) 扩展会完成这一切；只有配置列出了它的桌面应用才会有它。完整参考：[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates)。',
+    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
+        '[updater](/extensions/updater/) 扩展会完成这一切；只有配置列出了它的桌面应用才会有它。完整参考：[更新](/reference/app/updates/)。',
 };

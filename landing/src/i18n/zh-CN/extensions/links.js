@@ -16,8 +16,8 @@ export default {
     'URL schemes on macOS, Linux, Windows, iOS and Android; https links on iOS and Android.':
         'URL scheme 适用于 macOS、Linux、Windows、iOS 和 Android；https 链接适用于 iOS 和 Android。',
     'Replace or leave out': '替换或去掉',
-    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "它承担 `links` 角色。带有 `replaces: 'links'` 的扩展会接管这个角色；`crossbind.config.js` 中的 `without: ['links']` 会去掉它。在设置了 `app({ urlSchemes })` 或 `app({ links })` 的情况下去掉它，会使构建停止。[指南](/guide/extensions/#replace)介绍了具体做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 说明了替代扩展需要响应什么。",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) has the rules of each.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) 介绍了两者各自的规则。',
+    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "它承担 `links` 角色。带有 `replaces: 'links'` 的扩展会接管这个角色；`crossbind.config.js` 中的 `without: ['links']` 会去掉它。在设置了 `app({ urlSchemes })` 或 `app({ links })` 的情况下去掉它，会使构建停止。[指南](/guide/using-extensions/#replace)介绍了具体做法，[参考文档](/reference/extension-api/host/#the-host-s-own-extensions)说明了替代扩展需要响应什么。",
+    '[The reference](/reference/app/links/#links) has the rules of each.':
+        '[参考文档](/reference/app/links/#links)介绍了两者各自的规则。',
 };

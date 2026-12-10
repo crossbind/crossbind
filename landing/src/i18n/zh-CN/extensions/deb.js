@@ -12,8 +12,8 @@ export default {
     Platforms: '平台',
     'Linux, x64 and arm64.': 'Linux，x64 和 arm64。',
     'Replace or leave out': '替换或去掉',
-    "An extension named `deb` with an installer takes its place, and `without: ['deb']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "名为 `deb` 且带有安装程序的扩展会取代它，`crossbind.config.js` 中的 `without: ['deb']` 则会去掉它。[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) 说明了安装程序需要提供什么。",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) 列出了所有安装程序，`app({ installers })` 指定构建要运行哪些安装程序，例如 `['dmg']`。",
+    "An extension named `deb` with an installer takes its place, and `without: ['deb']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "名为 `deb` 且带有安装程序的扩展会取代它，`crossbind.config.js` 中的 `without: ['deb']` 则会去掉它。[参考文档](/reference/extension-api/publishers/#installers)说明了安装程序需要提供什么。",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "[参考文档](/reference/app/installers/#installers)列出了所有安装程序，`app({ installers })` 指定构建要运行哪些安装程序，例如 `['dmg']`。",
 };

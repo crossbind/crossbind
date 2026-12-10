@@ -31,14 +31,15 @@ export default {
     'Then install, start the dev server, and skip to [your first call](#first-call).':
         '然后安装依赖、启动开发服务器，并跳到[第一次调用](#first-call)。',
     'An existing project': '现有项目',
-    "Install crossbind and add `crossbind()` to your bundler's plugins. Vite is shown here; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js are on [Bundler plugins](/guide/bundler-plugins/), Metro on [React Native](/guide/react-native/#metro).":
-        '安装 crossbind，并把 `crossbind()` 添加到打包工具的插件中。这里以 Vite 为例；Webpack、Rspack、Rsbuild、Rollup、esbuild、Bun 和 Next.js 见[打包工具插件](/guide/bundler-plugins/)，Metro 见 [React Native](/guide/react-native/#metro)。',
+    "Install crossbind and add `crossbind()` to your bundler's plugins. Vite is shown here; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js are on [Bundler plugins](/reference/extension-options/tools/), Metro on [React Native](/guide/react-native/#metro).":
+        '安装 crossbind，并把 `crossbind()` 添加到打包工具的插件中。这里以 Vite 为例；Webpack、Rspack、Rsbuild、Rollup、esbuild、Bun 和 Next.js 见[打包工具插件](/reference/extension-options/tools/)，Metro 见 [React Native](/guide/react-native/#metro)。',
     'Versions on this page': '本页中的版本',
     'Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':
         '这里的安装命令跟随 npm 的 `{tag}` 标签。构建本页时，它对应的是 `{brand}@{release}`（[更新日志]({changelog})）和 `create-crossbind@{creator}`。如果以后要安装相同的版本，请固定版本号：',
     '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:':
         '`crossbind()` 会从项目根目录读取 `crossbind.config.js`。最简配置只需设置 `paths.config`，其他所有路径都以它为基准解析：',
-    'Everything else it takes: [Configuration](/guide/configuration/).': '其余所有选项：[配置](/guide/configuration/)。',
+    'Everything else it takes: [Configuration](/reference/config/crossbind-config/).':
+        '其余所有选项：[配置](/reference/config/crossbind-config/)。',
     'Your first call': '第一次调用',
     'C++ lives in `src/native`. Declare the class in a header: the binder reads only headers.':
         'C++ 代码放在 `src/native` 中。在头文件中声明类：绑定器只读取头文件。',
@@ -52,12 +53,12 @@ export default {
     'Building for another platform? Each one has its own page: [Node.js](/guide/node/), [Edge](/guide/edge/), [Electron](/guide/electron/), [Apps](/guide/apps/), [React Native](/guide/react-native/) and [Executables](/guide/executables/).':
         '要为其他平台构建？每个平台都有自己的页面：[Node.js](/guide/node/)、[边缘](/guide/edge/)、[Electron](/guide/electron/)、[应用](/guide/apps/)、[React Native](/guide/react-native/) 和[可执行文件](/guide/executables/)。',
     'Where to next': '接下来',
-    '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.':
-        '[C++](/guide/bindings/)：哪些内容可以绑定，以及 C++ 与 JavaScript 的类型对应。',
-    '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.':
-        '[预编译库](/guide/libraries/)：使用预编译库，而不必自己编译。',
-    '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.':
-        '[文件](/guide/filesystem/)：在浏览器、Node.js 和边缘运行环境中，文件存放在哪里。',
+    '[C++](/guide/cpp/): what binds, and the C++ and JavaScript types.':
+        '[C++](/guide/cpp/)：哪些内容可以绑定，以及 C++ 与 JavaScript 的类型对应。',
+    '[Prebuilt libraries](/guide/prebuilt-libraries/): use a prebuilt library instead of compiling one.':
+        '[预编译库](/guide/prebuilt-libraries/)：使用预编译库，而不必自己编译。',
+    '[Files](/guide/files/): where files live in the browser, in Node.js and on the edge.':
+        '[文件](/guide/files/)：在浏览器、Node.js 和边缘运行环境中，文件存放在哪里。',
     '[Troubleshooting](/guide/troubleshooting/): when the first build fails.':
         '[故障排除](/guide/troubleshooting/)：首次构建失败时。',
     'Install commands here follow the default npm tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':

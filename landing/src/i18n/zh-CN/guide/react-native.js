@@ -15,15 +15,15 @@ export default {
     'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
         '如果想从模板开始：`{create} -- my-app Mobile "React Native" "Native CLI"`，或把最后一个参数换成 `Expo`。',
     Metro: 'Metro',
-    '`crossbind()` turns header, `.i` and `.rs` imports into JavaScript modules and writes the C++ bridge for each header while Metro bundles. Metro has no plugin list, so it wraps the config, as the outermost wrapper:':
-        '在 Metro 打包时，`crossbind()` 会把头文件、`.i` 和 `.rs` 导入转换成 JavaScript 模块，并为每个头文件生成 C++ 桥接层。Metro 没有插件列表，因此由它作为最外层来包装配置：',
-    'A config of your own merges inside it: `crossbind(mergeConfig(getDefaultConfig(__dirname), config))`. In a monorepo, also add the workspace root to `watchFolders`, or Metro cannot resolve the workspace packages.':
-        '你自己的配置在它内部合并：`crossbind(mergeConfig(getDefaultConfig(__dirname), config))`。在 monorepo 中，还要把工作空间根目录添加到 `watchFolders`，否则 Metro 无法解析工作空间中的包。',
+    "`crossbind()` wraps Metro's config, as the outermost wrapper; [Metro](/guide/metro/) has a config of your own, other wrappers and workspaces:":
+        '`crossbind()` 作为最外层的包装器包装 Metro 的配置；你自己的配置、其他包装器和工作空间见 [Metro](/guide/metro/)：',
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'iOS 库直接在 Mac 上用 `/Applications/Xcode.app` 中的 Xcode 构建，支持 iOS 15.1 及更高版本。安装 pod，然后运行应用：',
     '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
         '`pod install` 会把你的 C++ 编译进 `react-native-crossbind` pod，而 `crossbind` 构建阶段会在每次 Xcode 构建之前重新构建发生变化的部分。`conan({ … })` 变化时，请重新运行 `pod install`。',
+    'A hosted macOS runner in CI needs no Docker either: on a Mac, crossbind makes the iOS bridges with `@crossbind/bridge-tools`, which npm installs with crossbind there.':
+        'CI 中托管的 macOS 运行器同样不需要 Docker：在 Mac 上，crossbind 用 `@crossbind/bridge-tools` 生成 iOS 桥接层，npm 会在那里随 crossbind 一起安装它。',
     'Xcode cannot find Node.js': 'Xcode 找不到 Node.js',
     "The `crossbind` build phase runs `node` by name, from Xcode's environment rather than your shell's. If it is not found there, link it once: `ln -s $(which node) /usr/local/bin/node`.":
         '`crossbind` 构建阶段按名称运行 `node`，使用的是 Xcode 的环境，而不是你的 shell 环境。如果在那里找不到它，请链接一次：`ln -s $(which node) /usr/local/bin/node`。',
@@ -33,6 +33,8 @@ export default {
     "ABIs: `arm64-v8a` and `x86_64`, narrowed to the app's `reactNativeArchitectures`.":
         'ABI：`arm64-v8a` 和 `x86_64`，并按应用的 `reactNativeArchitectures` 缩小范围。',
     "CMake 3.28 or newer, which the extension's CMake script requires.": 'CMake 3.28 或更新版本，这是扩展的 CMake 脚本所要求的。',
+    "The app's `ndkVersion` is the NDK crossbind's images build with, or a newer one: crossbind's Android libraries link that NDK's `libc++_shared.so`. On an older one, or with none set, the build stops and names the version to set in `android/build.gradle`; an Expo app's prebuild sets it.":
+        '应用的 `ndkVersion` 要与 crossbind 镜像构建时使用的 NDK 相同或更新：crossbind 的 Android 库会链接该 NDK 的 `libc++_shared.so`。如果版本更旧或没有设置，构建会停止，并给出要在 `android/build.gradle` 中设置的版本；Expo 应用的 prebuild 会设置它。',
     "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The prebuilt libraries come from crossbind's Android image, built against API level 33.":
         '你的 C++ 使用应用的 NDK，按应用的 `minSdkVersion` 编译；应用未设置时为 24。预编译库来自 crossbind 的 Android 镜像，针对 API 级别 33 构建。',
     Expo: 'Expo',
@@ -40,8 +42,8 @@ export default {
         'Expo Go 无法加载你的 C++，因此应用需要自己的原生项目，由 `expo prebuild` 生成。在执行 prebuild 之前，安装与上文相同的包，把 `crossbind` 添加到 `app.json` 的插件中，并在 `crossbind.config.mjs` 中列出 React Native 扩展；`crossbind add @crossbind/extension-react-native` 可以一步完成安装和列出。',
     "During prebuild the extension sets up the iOS project for crossbind: arm64 simulators only, iOS 15.1 at least, and the UIScene lifecycle iOS 27 requires. Wrap Expo's own Metro config the same way:":
         '在 prebuild 期间，扩展会为 crossbind 设置 iOS 项目：仅限 arm64 模拟器、最低 iOS 15.1，以及 iOS 27 要求的 UIScene 生命周期。用同样的方式包装 Expo 自己的 Metro 配置：',
-    "Expo's web build compiles the same imports to WebAssembly, single-threaded unless `target.runtime` is `'mt'`, which needs COOP/COEP headers from the host. With `react-native-web` installed, Expo's own commands do it all: `crossbind()` stages the web dependencies as Metro starts, and Expo's export carries the compiled module.":
-        "Expo 的 Web 构建会把同样的导入编译成 WebAssembly，默认为单线程；若 `target.runtime` 为 `'mt'`，则需要托管服务器发送 COOP/COEP 标头。安装了 `react-native-web` 后，Expo 自己的命令就能完成全部工作：`crossbind()` 会在 Metro 启动时准备好 Web 依赖，Expo 的导出结果中也会带上编译好的模块。",
+    "Expo's web build compiles the same imports to WebAssembly with Expo's own commands, once `react-native-web` is installed: [Expo's web build](/guide/metro/#web) has what each does.":
+        '安装 `react-native-web` 后，Expo 的 Web 构建会用 Expo 自己的命令把同样的导入编译为 WebAssembly：每条命令的作用见 [Expo 的 Web 构建](/guide/metro/#web)。',
     'Threads and files': '线程与文件',
     "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `target.runtime` changes only the Expo web build.":
         'Android 和 iOS 构建始终使用设备自身的线程实现多线程：不需要任何标头，`useWorker` 也不适用。`target.runtime` 只影响 Expo 的 Web 构建。',
@@ -51,9 +53,10 @@ export default {
     "The C++ compiles inside the app's own build, so a release build needs no extra step:":
         'C++ 在应用自身的构建中编译，因此发布构建不需要额外的步骤：',
     Limits: '限制',
-    'React Native 0.81 or newer.': 'React Native 0.81 或更新版本。',
+    'React Native 0.81 or newer: on an older one the generated bridges stop compiling, with errors about `facebook::jsi::UUID` or `getRuntimeData`.':
+        'React Native 0.81 或更高版本：在更旧的版本上，生成的桥接层会无法编译，并出现与 `facebook::jsi::UUID` 或 `getRuntimeData` 有关的错误。',
     'iOS simulator builds are arm64 only, so they need an Apple silicon Mac.':
-        'iOS 模拟器构建仅支持 arm64，因此需要搭载 Apple 芯片的 Mac。',
+        'iOS Simulator 构建仅支持 arm64，因此需要搭载 Apple 芯片的 Mac。',
     "A function newly imported from a library's header works only after the next native build; until then the call fails with `... is not bound in the native module`.":
         '从库的头文件中新导入的函数，要等到下一次原生构建之后才能使用；在此之前，调用会以 `... is not bound in the native module` 失败。',
     '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli) and [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo) are complete apps.':

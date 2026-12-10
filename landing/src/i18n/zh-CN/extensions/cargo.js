@@ -8,6 +8,6 @@ export default {
     "That installs it with the project's package manager and lists it in `crossbind.config.js`, where it takes the crates the project uses:":
         '这会用项目的包管理器安装它，并把它列在 `crossbind.config.js` 中，它在那里接收项目使用的 crate：',
     Use: '用法',
-    "A crate takes a version as text, as Cargo.toml does (`'0.10'`, never `0.1`), or `{ version, features, defaultFeatures }`. A library may declare crates too: the build takes each crate once, at the version the project declares, else the highest one caret meets, with every feature any of them turns on. [rust.md](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#three-import-models) has the three ways to import Rust and the license rows.":
-        "crate 的版本以文本形式给出，与 Cargo.toml 一样（`'0.10'`，绝不是 `0.1`），也可以写成 `{ version, features, defaultFeatures }`。库也可以声明 crate：构建只取每个 crate 一次，版本为项目声明的版本，否则为 caret 范围所满足的最高版本，并包含任一声明启用的每个 feature。[rust.md](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#three-import-models) 介绍了导入 Rust 的三种方式和许可证条目。",
+    "A crate takes a version as text, as Cargo.toml does (`'0.10'`, never `0.1`), or `{ version, features, defaultFeatures }`. A library may declare crates too: the build takes each crate once, at the version the project declares, else the highest one caret meets, with every feature any of them turns on. [The guide](/guide/rust/) has the three ways to import Rust, and [the reference](/reference/extension-options/rust/#licenses) the license rows.":
+        "crate 的版本以文本形式给出，与 Cargo.toml 一样（`'0.10'`，绝不是 `0.1`），也可以写成 `{ version, features, defaultFeatures }`。库也可以声明 crate：构建只取每个 crate 一次，版本为项目声明的版本，否则为 caret 范围所满足的最高版本，并包含任一声明启用的每个 feature。[指南](/guide/rust/)介绍了导入 Rust 的三种方式，[参考文档](/reference/extension-options/rust/#licenses)介绍了许可证条目。",
 };

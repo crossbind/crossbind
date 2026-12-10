@@ -1,7 +1,6 @@
 // The guide's "Introduction" page (src/guide/pages/introduction.js) in Chinese (China), keyed by its English.
 export default {
     Introduction: '简介',
-    Guide: '指南',
     'What crossbind does, what one import buys you, and where the output runs.': 'crossbind 能做什么，一次导入能带来什么，以及输出在哪里运行。',
     'crossbind compiles C++ and Rust into WebAssembly, Node-API addons and native iOS and Android libraries, and hands them to JavaScript as an ordinary module. You import a header; the bindings are generated from it. The same sources also build into apps around a page of yours, and into executables that need no JavaScript.':
         'crossbind 把 C++ 和 Rust 编译成 WebAssembly、Node-API 插件以及原生 iOS 和 Android 库，并以普通模块的形式交给 JavaScript。你导入一个头文件，绑定就从它生成。同样的源码还能构建成围绕你的页面的应用，以及不需要 JavaScript 的可执行文件。',
@@ -15,12 +14,11 @@ export default {
     'Libraries you do not have to build': '无需自己构建的库',
     '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
         '16 个 C 和 C++ 库以 `@crossbind/extension-<name>` 的形式预编译发布：GDAL、OpenSSL、SQLite、GEOS、PROJ 等，均基于固定版本的上游源码构建。安装适合你平台的变体并导入它的头文件；只有你自己的代码、绑定和最终链接需要编译。',
-    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
-        '一次 `initNative()` 即可覆盖你导入的所有头文件。更多内容见[预编译库](/guide/libraries/)；所有库都列在[库](/extensions/#libraries)页面中。',
+    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/prebuilt-libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        '一次 `initNative()` 即可覆盖你导入的所有头文件。更多内容见[预编译库](/guide/prebuilt-libraries/)；所有库都列在[库](/extensions/#libraries)页面中。',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         '同样的导入方式还能连接两个注册表：用 `cargo:` 导入 [crates.io](/guide/crates-io/) 上的 Rust crate，用 `conan:` 导入 [ConanCenter](/guide/conan/) 上的 C 或 C++ 包。',
     'Where the output runs': '输出在哪里运行',
-    Platform: '平台',
     'What is produced': '产物',
     '[Browser](/guide/browser/)': '[浏览器](/guide/browser/)',
     'WebAssembly and a JavaScript loader, through your bundler': 'WebAssembly 和 JavaScript 加载器，通过你的打包工具生成',
@@ -49,6 +47,16 @@ export default {
     "**Call a prebuilt library from JavaScript.** Import the package's header and call it. The quickest start.":
         '**从 JavaScript 调用预编译库。**导入包的头文件并调用它。这是最快的起步方式。',
     'Both use the same `initNative()` and mix freely in one project.': '两种方式使用同一个 `initNative()`，可以在一个项目中自由混用。',
+    'Build time and run time': '构建时与运行时',
+    'Two files and one call set crossbind up, each read at its own time:': 'crossbind 由两个文件和一个调用来设置，它们各自在不同的时间被读取：',
+    "`crossbind.config.js`, read when you build, by `crossbind build` and your bundler's plugin: what to build, for which platforms, with which extensions. Every project has one: [crossbind.config.js](/reference/config/crossbind-config/).":
+        '`crossbind.config.js`，在构建时由 `crossbind build` 和打包工具的插件读取：构建什么、面向哪些平台、使用哪些扩展。每个项目都有一个：[crossbind.config.js](/reference/config/crossbind-config/)。',
+    '`initNative(opts)`, called when your app runs: the worker, the files and the environment the module starts with. Every app calls it: [initNative()](/reference/js/init-native/).':
+        '`initNative(opts)`，在应用运行时调用：模块启动时使用的 worker、文件和环境。每个应用都会调用它：[initNative()](/reference/js/init-native/)。',
+    '`crossbind.build.js`, read when you build, only in a package that wraps a C or C++ library: [crossbind.build.js](/reference/config/crossbind-build/).':
+        '`crossbind.build.js`，在构建时读取，只存在于封装 C 或 C++ 库的包中：[crossbind.build.js](/reference/config/crossbind-build/)。',
+    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `runtime: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
+        "选项要写在读取它的地方：在 `crossbind.config.js` 中写 `useWorker: true` 不会有任何作用，因为它是 `initNative()` 的选项。另外，`useWorker` 和 `runtime: 'mt'` 是相互独立的选择：可以有 worker 而没有线程，也可以有线程而没有 worker。",
     'Why crossbind': '为什么选择 crossbind',
     'Beneath the header import, crossbind distributes native libraries for JavaScript runtimes: versioned packages, binaries per target, their dependencies, build recipes and runtime adapters.':
         '在头文件导入的背后，crossbind 为 JavaScript 运行环境分发原生库：带版本的包、按目标构建的二进制文件、它们的依赖、构建配方和运行时适配器。',
@@ -64,6 +72,15 @@ export default {
         '**C++ 和 Rust。**以同样的方式导入你自己的源码、`cargo:` crate 或原生包。',
     '**First-party integrations and libraries.** Bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
         '**官方集成与库。**打包工具插件只重新构建发生变化的部分，预编译的库带来 GDAL、SQLite、OpenSSL、GEOS、PROJ 等库。',
+    'When you may not need it': '何时可能不需要它',
+    'A narrower problem may have a simpler answer:': '更具体的问题可能有更简单的解决办法：',
+    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+        '如果 Node.js 项目的 Node-API 包已经能满足需要，就可以继续使用它们：仅仅因为 crossbind 有对应的库，并不是替换它们的理由。',
+    "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
+        'Electron 应用可以继续使用 Electron，并通过 crossbind 在主进程中以 Node-API 插件的形式使用 C++（[Electron](/guide/electron/)）。crossbind 应用在系统的 webview 中运行页面，其中没有 Node.js。',
+    'A small C module for the browser alone may need only Emscripten.': '只用于浏览器的小型 C 模块可能只需要 Emscripten。',
+    'A service your app calls may be simpler than shipping a large native library to every client.':
+        '让应用调用一个服务，可能比把大型原生库发布到每个客户端更简单。',
     'Limits worth knowing': '值得了解的限制',
     'Browser OPFS needs `useWorker: true`: browsers give synchronous file access only in workers.':
         '浏览器中的 OPFS 需要 `useWorker: true`：浏览器只在 worker 中提供同步文件访问。',
@@ -78,15 +95,16 @@ export default {
         '我们不做性能承诺：经 JIT 编译的 JavaScript 中手写的循环，可以与 Wasm 中的相同算法不相上下。真正的价值在于那些你本来需要重写的库。',
     'crossbind 2.0 is in beta: prereleases carry no compatibility guarantee until the first stable release.':
         'crossbind 2.0 尚处于 beta 阶段：在第一个稳定版发布之前，预发布版本不提供兼容性保证。',
-    'Every option and default is in [Configuration](/guide/configuration/), [Runtime API](/guide/runtime-api/) and [CLI](/guide/cli/).':
-        '所有选项和默认值都在[配置](/guide/configuration/)、[Runtime API](/guide/runtime-api/) 和 [CLI](/guide/cli/) 中。',
+    'Every option and default is in [Configuration](/reference/config/crossbind-config/), [Runtime API](/reference/js/init-native/) and [CLI](/reference/cli/).':
+        '所有选项和默认值都在[配置](/reference/config/crossbind-config/)、[Runtime API](/reference/js/init-native/) 和 [CLI](/reference/cli/) 中。',
     'Where to next': '接下来',
     '[Quick start](/guide/quick-start/): from an empty folder to a running app.':
         '[快速开始](/guide/quick-start/)：从空文件夹到运行中的应用。',
     '[Tutorial](/tutorial/): short steps that run in your browser, with nothing to install.':
         '[教程](/tutorial/)：在浏览器中运行的简短步骤，无需安装任何东西。',
-    '[C++](/guide/bindings/): the rules your headers follow, and the type table.':
-        '[C++](/guide/bindings/)：头文件要遵循的规则，以及类型对照表。',
+    '[C++](/guide/cpp/): the rules your headers follow, and the type table.': '[C++](/guide/cpp/)：头文件要遵循的规则，以及类型对照表。',
     '[Troubleshooting](/guide/troubleshooting/): the most common errors and their fixes.':
         '[故障排除](/guide/troubleshooting/)：最常见的错误及其修复方法。',
+    Guide: '指南',
+    Platform: '平台',
 };
