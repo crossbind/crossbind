@@ -9,8 +9,8 @@ export default {
         'Quelques lignes de C++ font d’une API C une classe\u00a0: le constructeur ouvre, le destructeur ferme, et un code d’état devient une exception.',
     '`database.h` includes `sqlite3.h` and keeps the `sqlite3 *` private, so JavaScript sees no pointer. `await new Database()` opens the database, `run` executes a statement, and `delete()` runs the destructor, which closes it.':
         '`database.h` inclut `sqlite3.h` et garde privé le `sqlite3 *`\u00a0: JavaScript ne voit aucun pointeur. `await new Database()` ouvre la base de données, `run` exécute une instruction, et `delete()` exécute le destructeur, qui la ferme.',
-    'This is the pattern for whatever the generator does not bind as it is, and for an API you want shaped for JavaScript. [Wrapping what does not fit](/guide/bindings/#wrapper) has more of it.':
-        'C’est le modèle à suivre pour tout ce que le générateur n’expose pas tel quel, et pour une API que vous voulez adapter à JavaScript. [Envelopper ce qui sort des règles](/guide/bindings/#wrapper) va plus loin.',
+    'This is the pattern for whatever the generator does not bind as it is, and for an API you want shaped for JavaScript. [Wrapping what does not fit](/guide/cpp/#wrapper) has more of it.':
+        'C’est le modèle à suivre pour tout ce que le générateur n’expose pas tel quel, et pour une API que vous voulez adapter à JavaScript. [Envelopper ce qui sort des règles](/guide/cpp/#wrapper) va plus loin.',
     'Try it': 'Essayer',
     'Run a statement with a typo in it inside a `try`, and print the error the class throws.':
         'Exécutez dans un `try` une instruction contenant une faute de frappe, et affichez l’erreur que lève la classe.',

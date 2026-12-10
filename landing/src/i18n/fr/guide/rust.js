@@ -41,16 +41,16 @@ export default {
     '`embind_rs::JsValue` / `JsFunction`': '`embind_rs::JsValue` / `JsFunction`',
     'live JS values by identity, and callbacks into JS':
         'valeurs JS vivantes, avec leur identité, et fonctions de rappel vers JS',
-    'Slices, collections, serde types and `std::io` streams are in the [full table](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
-        'Les slices, les collections, les types serde et les flux `std::io` figurent dans le [tableau complet](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). Une fonction que le bridge ne peut pas transporter, par exemple une fonction de plus de six paramètres (sept pour `new`), est laissée de côté.',
+    'Slices, collections, serde types and `std::io` streams are in the [full table](/reference/bindings/rust/). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
+        'Les slices, les collections, les types serde et les flux `std::io` figurent dans le [tableau complet](/reference/bindings/rust/). Une fonction que le bridge ne peut pas transporter, par exemple une fonction de plus de six paramètres (sept pour `new`), est laissée de côté.',
     'JsValue and JsFunction need a synchronous runtime': 'JsValue et JsFunction exigent un environnement synchrone',
     'They work on React Native, in a Node.js addon, and in wasm `st` on the page thread (`useWorker: false` in a browser). Behind a worker, the browser default, use `serde_json::Value`: functions cannot cross and identity is lost.':
         'Ils fonctionnent sur React Native, dans un addon Node.js et en wasm `st` sur le thread de la page (`useWorker: false` dans un navigateur). Derrière un worker, le choix par défaut du navigateur, utilisez `serde_json::Value`\u00a0: les fonctions ne peuvent pas passer et l’identité est perdue.',
     "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `targetSpecs` `binary.emccFlags`.":
         'Une panique arrive en JavaScript sous forme d’objet `Error` portant le message de la panique. Traitez-la comme un plantage\u00a0: en wasm, l’instance est ensuite inutilisable, alors démarrez un nouveau module. Un build wasm qui lie du Rust reçoit une pile de 1\u00a0MiB au lieu des 64\u00a0KiB d’Emscripten\u202f; pour davantage, définissez `-sSTACK_SIZE` dans `binary.emccFlags` de `targetSpecs`.',
-    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing/#rust).':
-        'Pour fournir du Rust que d’autres projets installeront, publiez la crate sous forme de paquet\u00a0: voir [Publication de paquets](/guide/publishing/#rust).',
+    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing-a-library/#rust).':
+        'Pour fournir du Rust que d’autres projets installeront, publiez la crate sous forme de paquet\u00a0: voir [Publication de paquets](/guide/publishing-a-library/#rust).',
     TypeScript: 'TypeScript',
-    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/guide/runtime-api/#types).':
-        'Un import `.rs` est typé comme un fichier d’en-tête, via `@crossbind/typescript-config`\u202f; configurez-le comme indiqué dans [API d’exécution](/guide/runtime-api/#types).',
+    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/reference/js/init-native/#types).':
+        'Un import `.rs` est typé comme un fichier d’en-tête, via `@crossbind/typescript-config`\u202f; configurez-le comme indiqué dans [API d’exécution](/reference/js/init-native/#types).',
 };

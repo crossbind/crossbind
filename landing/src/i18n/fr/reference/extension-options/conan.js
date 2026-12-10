@@ -1,0 +1,69 @@
+// The reference's "conan()" page (src/reference/pages/extension-options/conan.js) in French, keyed by its English.
+export default {
+    'conan()': 'conan()',
+    'The options of conan(), what a recipe can reach, conan.lock, types, licenses and limits.':
+        'Les options de conan(), ce que peut atteindre une recette, conan.lock, les types, les licences et les limites.',
+    '`conan()` gives a project the C and C++ packages of ConanCenter. This page lists what it needs, what a recipe can reach, its lock file, the types it binds, the licenses it reports and its limits.':
+        '`conan()` fournit à un projet les paquets C et C++ de ConanCenter. Cette page liste ce dont il a besoin, ce que peut atteindre une recette, son fichier de verrouillage, les types qu’il expose, les licences qu’il signale et ses limites.',
+    Options: 'Options',
+    '`conan({ … })` takes the packages `conan:` imports, each by its Conan package name:':
+        '`conan({ … })` prend les paquets qu’importe `conan:`, chacun par son nom de paquet Conan\u00a0:',
+    'A value is a version, a Conan version range, or `{ version, options }` with options the recipe defines.':
+        'Une valeur est une version, un intervalle de versions Conan, ou `{ version, options }` avec des options que définit la recette.',
+    "A library or an extension the project uses may declare packages of its own the same way, as gdal's `jpeg2000` feature declares openjpeg. Each package is installed once: the project's own declaration wins, else the highest version where their options agree, which a line says; options that differ stop the build until the project declares the package.":
+        'Une bibliothèque ou une extension qu’utilise le projet peut déclarer ses propres paquets de la même façon, comme la feature `jpeg2000` de gdal déclare openjpeg. Chaque paquet est installé une seule fois\u00a0: la déclaration propre au projet l’emporte, sinon la version la plus élevée là où leurs options concordent, ce qu’indique une ligne\u202f; des options qui diffèrent arrêtent le build jusqu’à ce que le projet déclare le paquet.',
+    'An option the recipe does not have stops the build after `conan install`. A default option the recipe drops for a target, as zlib drops `fPIC` on Windows, is skipped there.':
+        'Une option que la recette n’a pas arrête le build après `conan install`. Une option par défaut que la recette abandonne pour une cible, comme zlib abandonne `fPIC` sous Windows, y est ignorée.',
+    "`conan:<package>/<header>` names a header under the package's include directory, subdirectories included: `conan:libxml2/libxml/parser.h`.":
+        '`conan:<package>/<header>` nomme un fichier d’en-tête sous le dossier include du paquet, sous-dossiers compris\u00a0: `conan:libxml2/libxml/parser.h`.',
+    'Importing a package that `conan({ … })` does not declare fails the build. A package that another one requires, as zlib under libpng, is built and linked either way, and importable once it is declared.':
+        'Importer un paquet que `conan({ … })` ne déclare pas fait échouer le build. Un paquet qu’un autre requiert, comme zlib sous libpng, est compilé et lié dans tous les cas, et peut être importé une fois déclaré.',
+    'A `conan:` import in a project that does not list conan stops the build, naming `crossbind add @crossbind/extension-conan`.':
+        'Un import `conan:` dans un projet qui ne liste pas conan arrête le build, en nommant `crossbind add @crossbind/extension-conan`.',
+    '`shared` is not an option you can set: every package links statically into the module.':
+        '`shared` n’est pas une option que vous pouvez définir\u00a0: chaque paquet est lié statiquement dans le module.',
+    Requirement: 'Prérequis',
+    'With the default Docker runner, web, Android, Linux addon and Windows addon builds need nothing installed: the toolchain images carry Conan (2.33, from image family 1.0.11). iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH` (`brew install conan`, or `pipx install conan`); a Conan release older than your Xcode still takes its clang. `crossbind doctor` says whether the `conan` on the `PATH` does. The first build of a package needs the network, for ConanCenter and the sources its recipe downloads.':
+        'Avec le runner Docker par défaut, les builds web, Android, d’addon Linux et d’addon Windows n’ont besoin d’aucune installation\u00a0: les images de toolchain embarquent Conan (2.33, depuis la famille d’images 1.0.11). Les paquets iOS et macOS se compilent sur votre Mac avec Xcode, quel que soit le runner\u00a0: ils ont donc besoin de Conan 2.19 ou version ultérieure et de CMake dans le `PATH` (`brew install conan`, ou `pipx install conan`)\u202f; une version de Conan antérieure à votre Xcode accepte quand même son clang. `crossbind doctor` indique si le `conan` du `PATH` remplit cette condition. Le premier build d’un paquet a besoin du réseau, pour ConanCenter et pour les sources que télécharge sa recette.',
+    "Under `RUNNER=LOCAL`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`. Android, Linux and Windows packages are refused there: they need the images' NDK, sysroots and llvm-mingw.":
+        'Avec `RUNNER=LOCAL`, les builds web ont besoin de Conan 2.19 ou version ultérieure, d’Emscripten et de CMake dans le `PATH`. Les paquets Android, Linux et Windows y sont refusés\u00a0: ils ont besoin du NDK, des sysroots et de llvm-mingw des images.',
+    'What a recipe can reach': 'Ce à quoi une recette a accès',
+    "A recipe is Python, and it runs the package's own build system. crossbind keeps that away from everything else:":
+        'Une recette est du code Python, et elle lance le système de build propre au paquet. crossbind tient cela à l’écart de tout le reste\u00a0:',
+    "Every `conan install` gets a work directory and a Conan home of its own, both deleted when it ends. Plugins, hooks, remotes or settings a recipe writes there never reach the next install, and no remote login carries over: packages come from ConanCenter, Conan's default remote.":
+        'Chaque `conan install` reçoit son propre dossier de travail et son propre Conan home, tous deux supprimés à la fin. Les plugins, hooks, remotes ou paramètres qu’une recette y écrit n’atteignent jamais l’installation suivante, et aucune connexion à un remote n’est conservée\u00a0: les paquets proviennent de ConanCenter, le remote par défaut de Conan.',
+    "With the default `RUNNER=DOCKER_RUN`, the container sees the package store and that work directory, not your project. What it reports back is checked before anything is copied: names and library names must be plain names, and every path, links followed, must stay inside the package's own folder in the store.":
+        'Avec le `RUNNER=DOCKER_RUN` par défaut, le conteneur voit le stockage des paquets et ce dossier de travail, pas votre projet. Ce qu’il renvoie est vérifié avant toute copie\u00a0: les noms et les noms de bibliothèques doivent être des noms simples, et chaque chemin, liens suivis, doit rester à l’intérieur du propre dossier du paquet dans le stockage.',
+    'A define a recipe declares for the code that uses it reaches your compile as one argument, and only as a plain name with a plain value (letters, digits and `_`, and `. + - / , :` in the value); any other is left out, with a notice.':
+        'Un define qu’une recette déclare pour le code qui l’utilise atteint votre compilation sous la forme d’un seul argument, et seulement comme un nom simple doté d’une valeur simple (lettres, chiffres et `_`, et `. + - / , :` dans la valeur)\u202f; tout autre est écarté et signalé.',
+    "The store itself is shared and writable: a recipe built for one project can change what another project later takes from it, as a crate's build script can change cargo's registry cache. Delete `~/.crossbind/cache/conan/store` to build every package again.":
+        'Le stockage lui-même est partagé et accessible en écriture\u00a0: une recette compilée pour un projet peut modifier ce qu’un autre projet y prendra plus tard, comme le script de build d’une crate peut modifier le cache du registre de cargo. Supprimez `~/.crossbind/cache/conan/store` pour recompiler tous les paquets.',
+    'With `RUNNER=DOCKER_EXEC`, conan runs in the long-lived container `crossbind docker create` made, which mounts your project for the other build steps.':
+        'Avec `RUNNER=DOCKER_EXEC`, conan s’exécute dans le conteneur durable qu’a créé `crossbind docker create`, qui monte votre projet pour les autres étapes du build.',
+    "With `RUNNER=REMOTE`, conan runs on the runner of the package's image: the work directory travels, sources and build folders stay on the runner, and the built packages come back into the local store ([Remote builds](/guide/remote-builds/)).":
+        'Avec `RUNNER=REMOTE`, conan s’exécute sur le runner de l’image du paquet\u00a0: le dossier de travail est transféré, les sources et les dossiers de build restent sur le runner, et les paquets compilés reviennent dans le stockage local ([Builds distants](/guide/remote-builds/)).',
+    'With `RUNNER=LOCAL`, and for iOS and macOS whatever the runner, recipes run on your machine with your permissions, like any other host build.':
+        'Avec `RUNNER=LOCAL`, et pour iOS et macOS quel que soit le runner, les recettes s’exécutent sur votre machine avec vos droits, comme tout autre build sur l’hôte.',
+    'conan.lock': 'conan.lock',
+    'The first install writes `conan.lock` next to `crossbind.config.js`. It pins the version and recipe revision of every package: commit it. Later installs follow it and add requirements it does not list yet; delete it to resolve every version again.':
+        'La première installation écrit `conan.lock` à côté de `crossbind.config.js`. Il épingle la version et la révision de recette de chaque paquet\u00a0: commitez-le. Les installations suivantes le respectent et ajoutent les dépendances qu’il ne liste pas encore\u202f; supprimez-le pour résoudre à nouveau toutes les versions.',
+    Types: 'Types',
+    "Each `conan:` import is typed by an ambient module, `declare module 'conan:zlib/zlib.h'`, under `.crossbind/conan/types/`, which `@crossbind/typescript-config` includes (see [TypeScript](/reference/js/typescript/)).":
+        "Chaque import `conan:` est typé par un module ambiant, `declare module 'conan:zlib/zlib.h'`, sous `.crossbind/conan/types/`, qu’inclut `@crossbind/typescript-config` (voir [TypeScript](/reference/js/typescript/)).",
+    "The declarations list every bindable function of the header, even before the app imports it; only the imported ones are compiled in. A package's `ignoredDeclarations` still apply.":
+        'Les déclarations listent chaque fonction exposable du fichier d’en-tête, avant même que l’app ne l’importe\u202f; seules celles qui sont importées sont compilées. Les `ignoredDeclarations` d’un paquet s’appliquent toujours.',
+    Licenses: 'Licences',
+    "`crossbind licenses` lists every Conan package of the build with the license its recipe declares (a recipe's list as all of them, joined with `AND`), the source URL and SHA-256 the recipe downloads, and the license texts the package ships. The SBOM names it `pkg:conan/<package>@<version>`. It reads what the last build installed, so on a fresh checkout build first; until then it stops with an error instead of leaving the packages out.":
+        '`crossbind licenses` liste chaque paquet Conan du build avec la licence que déclare sa recette (la liste d’une recette les réunit toutes, jointes par `AND`), l’URL et le SHA-256 de la source que télécharge la recette, et les textes de licence que livre le paquet. Le SBOM le nomme `pkg:conan/<package>@<version>`. La commande lit ce qu’a installé le dernier build\u00a0: sur un dépôt fraîchement cloné, lancez donc d’abord un build\u202f; jusque-là, elle s’arrête sur une erreur au lieu d’omettre les paquets.',
+    Limits: 'Limites',
+    'No WASI builds: Conan has no WASI target at all, so `-p wasi` stops while conan is listed.':
+        'Pas de builds WASI\u00a0: Conan n’a aucune cible WASI, donc `-p wasi` s’arrête tant que conan est listé.',
+    "A recipe that does not build for Emscripten, the NDK, iOS, macOS, a Linux sysroot or llvm-mingw fails the build with Conan's own error. The recipe's options can often switch the failing part off.":
+        'Une recette qui ne se compile pas pour Emscripten, le NDK, iOS, macOS, un sysroot Linux ou llvm-mingw fait échouer le build avec l’erreur propre à Conan. Les options de la recette permettent souvent de désactiver la partie qui échoue.',
+    "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added, so a package that needs one there stops the build at its symbols.":
+        'Les builds web et React Native ne lient que les propres archives d’un paquet\u00a0: les bibliothèques système et les frameworks Apple que demande sa recette ne sont pas ajoutés, si bien qu’un paquet qui en a besoin y arrête le build sur ses symboles.',
+    "A header binds as far as a prebuilt library's headers do ([C++ types](/reference/bindings/cpp/)): C APIs bind, and variadic functions such as `gzprintf` when imported by name; templates do not.":
+        'Un fichier d’en-tête s’expose dans la même mesure que ceux d’une bibliothèque précompilée ([Types C++](/reference/bindings/cpp/))\u00a0: les API C s’exposent, ainsi que les fonctions variadiques comme `gzprintf` lorsqu’elles sont importées par leur nom\u202f; les templates, non.',
+    'Packages come from ConanCenter only; another remote or a login to one is not supported.':
+        'Les paquets proviennent uniquement de ConanCenter\u202f; un autre remote, ou la connexion à un remote, n’est pas pris en charge.',
+};

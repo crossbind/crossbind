@@ -29,6 +29,6 @@ export default {
         'Dans un workflow, le jeton propre du job suffit\u00a0: passez `GITHUB_TOKEN: ${{ github.token }}` à l’étape, avec `permissions: contents: write` sur le job, et avec l’updater listé la clé privée d’un secret dans `CROSSBIND_UPDATER_PRIVATE_KEY`.',
     '[winget and the Microsoft Store](/guide/winget-microsoft-store/) take the Windows setups from each release that is out.':
         '[winget et le Microsoft Store](/guide/winget-microsoft-store/) prennent les programmes d’installation Windows de chaque release publiée.',
-    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/extensions/#replace)). Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases).':
-        'L’extension [github](/extensions/github/) est cet éditeur\u202f; votre propre extension portant ce nom la remplace ([Extensions](/guide/extensions/#replace)). Référence complète\u00a0: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases).',
+    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/using-extensions/#replace)). Full reference: [Stores](/reference/app/stores/).':
+        'L’extension [github](/extensions/github/) est cet éditeur\u202f; votre propre extension portant ce nom la remplace ([Extensions](/guide/using-extensions/#replace)). Référence complète\u00a0: [Stores](/reference/app/stores/).',
 };

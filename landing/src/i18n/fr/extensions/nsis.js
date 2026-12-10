@@ -15,8 +15,8 @@ export default {
     "It carries NSIS 3.11's license (zlib, and MIT for its System plugin), whose stub and plugins the setup program holds, in `third_party/nsis/`; provenance in its README.":
         'Elle fournit dans `third_party/nsis/` la licence de NSIS 3.11 (zlib, et MIT pour son plugin System), dont le programme d’installation contient le stub et les plugins\u202f; sa provenance figure dans son README.',
     'Replace or leave out': 'Remplacer ou omettre',
-    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "Une extension nommée `nsis` dotée d’un installateur prend sa place, et `without: ['nsis']` dans `crossbind.config.js` l’omet. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) indique ce que fournit un installateur.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) décrit chaque installateur, et `app({ installers })` nomme ceux que lance un build, comme `['dmg']`.",
+    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "Une extension nommée `nsis` dotée d’un installateur prend sa place, et `without: ['nsis']` dans `crossbind.config.js` l’omet. [La référence](/reference/extension-api/publishers/#installers) indique ce que fournit un installateur.",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "[La référence](/reference/app/installers/#installers) décrit chaque installateur, et `app({ installers })` nomme ceux que lance un build, comme `['dmg']`.",
 };

@@ -11,8 +11,8 @@ export default {
     "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
         '`crossbind app dev` ouvre l’app sur le serveur de développement de l’outil, et `crossbind app build` la construit pour cette machine ou pour la plateforme que nomme `-p`\u00a0: une app macOS, Linux ou Windows, un projet Xcode pour iOS ou un APK Android. La page importe `crossbind/app` pour les fonctions et les événements propres à l’app.',
     Options: 'Options',
-    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) has each.":
-        '`app({ … })` prend les réglages de l’app, tous facultatifs\u00a0: son nom, son identifiant, son icône et sa fenêtre, les liens et les fichiers qui l’ouvrent, les raisons qu’elle donne pour les appareils, ses installeurs et ses stores. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) décrit chacun.',
+    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
+        '`app({ … })` prend les réglages de l’app, tous facultatifs\u00a0: son nom, son identifiant, son icône et sa fenêtre, les liens et les fichiers qui l’ouvrent, les raisons qu’elle donne pour les périphériques, ses installateurs et ses stores. [La référence](/reference/app/window/) décrit chacun.',
     Platforms: 'Plateformes',
     'macOS, Linux, Windows, iOS and Android. Its own extensions, as `links` and `files`, come with it.':
         'macOS, Linux, Windows, iOS et Android. Ses propres extensions, comme `links` et `files`, viennent avec lui.',

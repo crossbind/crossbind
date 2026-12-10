@@ -16,8 +16,8 @@ export default {
     "Android, for pages of the role `app`: a page of another role, as a project's in the crossbind app, is refused in the host's words for a role. macOS, iOS, Linux and Windows have no Back: there `back.take` resolves with a function that does nothing, asks the app for nothing, and never calls `listener`.":
         'Android, pour les pages de rôle `app`\u00a0: une page d’un autre rôle, comme celle d’un projet dans l’app crossbind, est refusée avec le message que l’hôte donne pour un rôle. macOS, iOS, Linux et Windows n’ont pas de bouton Retour\u00a0: là, `back.take` se résout avec une fonction qui ne fait rien, ne demande rien à l’app et n’appelle jamais `listener`.',
     'Replace or leave out': 'Remplacer ou omettre',
-    "It holds the role `back`. An extension with `replaces: 'back'` takes it; `without: ['back']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Elle tient le rôle `back`. Une extension avec `replaces: 'back'` le prend\u202f; `without: ['back']` dans `crossbind.config.js` l’omet. [Le guide](/guide/extensions/#replace) montre comment procéder, et [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) ce à quoi répond un remplaçant.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) has the app's other functions.":
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) décrit les autres fonctions de l’app.',
+    "It holds the role `back`. An extension with `replaces: 'back'` takes it; `without: ['back']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Elle tient le rôle `back`. Une extension avec `replaces: 'back'` le prend\u202f; `without: ['back']` dans `crossbind.config.js` l’omet. [Le guide](/guide/using-extensions/#replace) montre comment procéder, et [la référence](/reference/extension-api/host/#the-host-s-own-extensions) ce à quoi répond un remplaçant.",
+    "[The reference](/reference/js/app/#the-app-s-functions) has the app's other functions.":
+        '[La référence](/reference/js/app/#the-app-s-functions) décrit les autres fonctions de l’app.',
 };

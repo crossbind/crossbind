@@ -9,8 +9,8 @@ export default {
     "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, whose host builds its native code in:":
         'Cette commande l’installe avec le gestionnaire de paquets de l’app et la déclare dans le fichier `crossbind.config.js` de l’app, dont l’hôte compile alors le code natif de l’extension\u00a0:',
     Use: 'Utilisation',
-    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).":
-        'Une page de rôle `project`, d’une origine que sert une extension, écrit dans le presse-papiers sur toutes les plateformes, et ne le lit que sur iOS et Android, qui signalent chaque lecture\u00a0: ailleurs, l’hôte lui refuse la lecture, comme il refuse à une page toute fonction qui ne nomme pas le rôle de la page (voir [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).',
+    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [Origins](/reference/extension-api/routes/#origins)).":
+        'Une page de rôle `project`, d’une origine que sert une extension, écrit dans le presse-papiers sur toutes les plateformes, et ne le lit que sur iOS et Android, qui signalent chaque lecture\u00a0: ailleurs, l’hôte lui refuse la lecture, comme il refuse à une page toute fonction qui ne nomme pas le rôle de la page (voir [Origines](/reference/extension-api/routes/#origins)).',
     Platforms: 'Plateformes',
     'iOS asks its user before an app reads what another app copied.':
         'iOS demande l’autorisation avant qu’une app lise ce qu’une autre app a copié.',
