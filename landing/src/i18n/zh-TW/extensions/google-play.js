@@ -12,6 +12,6 @@ export default {
         '上傳會用 Google Play 接受的下一個 versionCode 建置 Android 應用程式，並把它的 bundle 推出給某個測試群組的測試人員：除非 `--track` 指定了其他測試群組，否則為 `internal`。沒有指定商店名稱的 `crossbind app upload -p android` 也會使用它。發布會在不需要建置的情況下，把測試群組中最新的版本推出到正式版，`--rollout` 則會先把它提供給一定百分比的使用者。`store/google-play` 中的商店資訊頁（文字、圖片和設定）會隨發布一起送出，也可以用 `crossbind app store google-play --send` 單獨送出；上傳則會送出該版本的版本資訊。',
     Platforms: '平台',
     'An Android app.': 'Android 應用程式。',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) has what it needs before the build, and how it asks for what is missing.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) 說明了建置前需要準備什麼，以及它如何詢問缺少的項目。',
+    '[The guide](/guide/google-play/) has what it needs before the build, and how it asks for what is missing.':
+        '[指南](/guide/google-play/)說明了建置前需要準備什麼，以及它如何詢問缺少的項目。',
 };

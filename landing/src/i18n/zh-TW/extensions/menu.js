@@ -13,8 +13,8 @@ export default {
     "macOS, Linux and Windows; `menu.setDock` is macOS's alone. On a phone each call rejects. A Linux tray and its notifications go over D-Bus, and a Windows notification shows as a balloon of the tray's icon.":
         'macOS、Linux 和 Windows；`menu.setDock` 只適用於 macOS。在手機上，每次呼叫都會被拒絕。Linux 的系統匣及其通知透過 D-Bus 運作，Windows 的通知則會顯示為系統匣圖示的氣球提示。',
     'Replace or leave out': '取代或移除',
-    "It holds the roles `menu`, `notification` and `tray`. An extension with `replaces: 'menu'` takes that role alone, and this one keeps the rest; `without: ['menu']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "它擔任 `menu`、`notification` 和 `tray` 角色。帶有 `replaces: 'menu'` 的擴充功能只會接手那一個角色，其餘角色仍由這個擴充功能擔任；`crossbind.config.js` 中的 `without: ['menu']` 則會移除它。[指南](/guide/extensions/#replace)說明了做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 則說明了替代者需要回應什麼。",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#menus) has the menus' items, and [Tray and notifications](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#tray-and-notifications) the rest.":
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#menus) 說明了選單的項目，其餘內容則在 [Tray and notifications](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#tray-and-notifications) 中。',
+    "It holds the roles `menu`, `notification` and `tray`. An extension with `replaces: 'menu'` takes that role alone, and this one keeps the rest; `without: ['menu']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "它擔任 `menu`、`notification` 和 `tray` 角色。帶有 `replaces: 'menu'` 的擴充功能只會接手那一個角色，其餘角色仍由這個擴充功能擔任；`crossbind.config.js` 中的 `without: ['menu']` 則會移除它。[指南](/guide/using-extensions/#replace)說明了做法，[參考文件](/reference/extension-api/host/#the-host-s-own-extensions)則說明了替代者需要回應什麼。",
+    "[The reference](/reference/js/app/#menus) has the menus' items, and [Tray and notifications](/reference/js/app/#tray-and-notifications) the rest.":
+        '[參考文件](/reference/js/app/#menus)說明了選單的項目，其餘內容則在[系統匣與通知](/reference/js/app/#tray-and-notifications)中。',
 };

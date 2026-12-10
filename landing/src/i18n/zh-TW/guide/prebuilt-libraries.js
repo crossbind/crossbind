@@ -1,4 +1,4 @@
-// The guide's "Prebuilt libraries" page (src/guide/pages/libraries.js) in Chinese (Taiwan), keyed by its English.
+// The guide's "Prebuilt libraries" page (src/guide/pages/prebuilt-libraries.js) in Chinese (Taiwan), keyed by its English.
 export default {
     'Prebuilt libraries': '預編譯函式庫',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.': '使用 npm 上預編譯的 C 或 C++ 函式庫：加入它，匯入它的標頭檔。',
@@ -7,8 +7,8 @@ export default {
     'Add, import': '加入，匯入',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` 會連同專案所建置平台（除非 `-p` 指定了其他平台，否則為 Web、Android 和 iOS）的套件一起安裝函式庫，並把它列在 `extensions` 中。你的建置只會編譯所匯入標頭檔的綁定，並連結預編譯的函式庫。',
-    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/bindings/#imports).":
-        '`@crossbind/extension-gdal/` 之後的路徑是相對於該函式庫的 include 資料夾：`@crossbind/extension-gdal/gdal.h` 就是 GDAL 自己的 `gdal.h`。只有你匯入的內容才會被綁定；請參閱[函式庫的標頭檔會綁定什麼](/guide/bindings/#imports)。',
+    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/cpp/#imports).":
+        '`@crossbind/extension-gdal/` 之後的路徑是相對於該函式庫的 include 資料夾：`@crossbind/extension-gdal/gdal.h` 就是 GDAL 自己的 `gdal.h`。只有你匯入的內容才會被綁定；請參閱[函式庫的標頭檔會綁定什麼](/guide/cpp/#imports)。',
     'Meta package and platform variants': '中繼套件與平台變體',
     'Each library is a family. The meta package, `@crossbind/extension-gdal`, holds the recipe and the license metadata, gives the name you import headers by and is what your config lists; every platform package depends on it. Each build links the platform package of its target: `-p` installs those of other platforms, and a build for a platform whose package is missing stops, naming it.':
         '每個函式庫都是一個套件家族。中繼套件 `@crossbind/extension-gdal` 包含配方和授權中繼資料，提供你匯入標頭檔時使用的名稱，也是你的設定列出的那個套件；每個平台套件都依賴它。每次建置都會連結符合目標的平台套件：`-p` 會安裝其他平台的套件，而為缺少套件的平台建置時會停止並指出套件名稱。',
@@ -27,10 +27,10 @@ export default {
     'Prebuilt Node-API addons: Node.js with nothing to build.': '預編譯的 Node-API 附加元件：在 Node.js 中不需要任何建置。',
     'The upstream command-line tools, as npm commands that run on wasmtime.': '上游的命令列工具，以在 wasmtime 上執行的 npm 指令形式提供。',
     Licenses: '授權條款',
-    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/guide/cli/#licenses)).":
-        '函式庫在 npm 上的 `license` 欄位就是其上游的授權條款，每個平台套件都以 `LICENSE` 檔案附上授權條款全文（GDAL 的套件還在 `dist/licenses/` 中附上它所編譯進來之函式庫的授權條款）。套件中不含聲明檔案或 SBOM：請用 `crossbind licenses --notices --sbom` 為你的建置所連結的內容產生它們，這個指令也會標出 copyleft 授權條款，例如 GEOS 和 libiconv 的 LGPL（[CLI](/guide/cli/#licenses)）。',
-    'Your own library can ship the same way: see [Publishing packages](/guide/publishing/).':
-        '你自己的函式庫也可以用同樣的方式發布：請參閱[發布套件](/guide/publishing/)。',
+    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/reference/cli/licenses/)).":
+        '函式庫在 npm 上的 `license` 欄位就是其上游的授權條款，每個平台套件都以 `LICENSE` 檔案附上授權條款全文（GDAL 的套件還在 `dist/licenses/` 中附上它所編譯進來之函式庫的授權條款）。套件中不含聲明檔案或 SBOM：請用 `crossbind licenses --notices --sbom` 為你的建置所連結的內容產生它們，這個指令也會標出 copyleft 授權條款，例如 GEOS 和 libiconv 的 LGPL（[CLI](/reference/cli/licenses/)）。',
+    'Your own library can ship the same way: see [Publishing packages](/guide/publishing-a-library/).':
+        '你自己的函式庫也可以用同樣的方式發布：請參閱[發布套件](/guide/publishing-a-library/)。',
     'The catalog': '目錄',
     "[The catalog](/extensions/#libraries) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
         '[目錄](/extensions/#libraries)列出了每個函式庫及其上游版本和授權條款。每個函式庫的頁面都有適用於各平台的安裝指令；如果有的話，還有在瀏覽器中執行的即時應用程式、完整範例和命令列工具。',

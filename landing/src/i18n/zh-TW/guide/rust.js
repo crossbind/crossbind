@@ -39,16 +39,16 @@ export default {
     'shared ownership across several JS handles': '在多個 JS handle 之間共享擁有權',
     '`embind_rs::JsValue` / `JsFunction`': '`embind_rs::JsValue` / `JsFunction`',
     'live JS values by identity, and callbacks into JS': '保留物件身分的即時 JS 值，以及對 JS 的回呼',
-    'Slices, collections, serde types and `std::io` streams are in the [full table](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
-        '切片、集合、serde 型別和 `std::io` 串流請見[完整對照表](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to)。橋接層無法承載的函式（例如參數超過六個的函式，`new` 則為七個）會被略過。',
+    'Slices, collections, serde types and `std::io` streams are in the [full table](/reference/bindings/rust/). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
+        '切片、集合、serde 型別和 `std::io` 串流請見[完整對照表](/reference/bindings/rust/)。橋接層無法承載的函式（例如參數超過六個的函式，`new` 則為七個）會被略過。',
     'JsValue and JsFunction need a synchronous runtime': 'JsValue 和 JsFunction 需要同步的執行環境',
     'They work on React Native, in a Node.js addon, and in wasm `st` on the page thread (`useWorker: false` in a browser). Behind a worker, the browser default, use `serde_json::Value`: functions cannot cross and identity is lost.':
         '它們可以在 React Native、Node.js 附加元件，以及頁面執行緒上的 wasm `st`（瀏覽器中的 `useWorker: false`）中使用。在 worker 後面執行時（瀏覽器的預設方式），請使用 `serde_json::Value`：函式無法跨越邊界，物件的身分也會遺失。',
     "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `targetSpecs` `binary.emccFlags`.":
         'panic 會以帶有 panic 訊息的 `Error` 送達 JavaScript。請把它當作程式崩潰處理：在 wasm 上，實例之後就無法使用，所以請啟動一個新的模組。連結了 Rust 的 wasm 建置會取得 1 MiB 的堆疊，而不是 Emscripten 的 64 KiB；如需更大，請在 `targetSpecs` 的 `binary.emccFlags` 中設定 `-sSTACK_SIZE`。',
-    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing/#rust).':
-        '要發布 Rust 供其他專案安裝，請把 crate 當作套件發布：請參閱[發布套件](/guide/publishing/#rust)。',
+    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing-a-library/#rust).':
+        '要發布 Rust 供其他專案安裝，請把 crate 當作套件發布：請參閱[發布套件](/guide/publishing-a-library/#rust)。',
     TypeScript: 'TypeScript',
-    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/guide/runtime-api/#types).':
-        '`.rs` 匯入和標頭檔一樣，透過 `@crossbind/typescript-config` 取得型別；設定方式請見 [Runtime API](/guide/runtime-api/#types)。',
+    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/reference/js/init-native/#types).':
+        '`.rs` 匯入和標頭檔一樣，透過 `@crossbind/typescript-config` 取得型別；設定方式請見 [Runtime API](/reference/js/init-native/#types)。',
 };

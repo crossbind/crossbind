@@ -8,14 +8,12 @@ export default {
     'Which one': '選擇哪一種',
     WebAssembly: 'WebAssembly',
     'Node-API addon': 'Node-API 附加元件',
-    Output: '輸出',
     'one `.wasm` and a loader, for every OS and CPU': '一個 `.wasm` 和一個載入器，適用於所有作業系統和 CPU',
     'a `.node` file per platform, and a loader that picks one': '每個平台一個 `.node` 檔案，以及一個從中挑選的載入器',
     'Built on': '建置環境',
     'any machine with Docker': '任何裝有 Docker 的機器',
     'Linux and Windows addons in Docker on any host, macOS addons on a Mac':
         'Linux 和 Windows 附加元件可在任何主機上用 Docker 建置，macOS 附加元件需在 Mac 上建置',
-    Files: '檔案',
     '`m.FS` reads and writes the host disk': '`m.FS` 讀寫主機的磁碟',
     'C++ uses the OS directly; there is no `m.FS`': 'C++ 直接使用作業系統；沒有 `m.FS`',
     Threads: '執行緒',
@@ -38,9 +36,23 @@ export default {
         '`crossbind build -e node` 會在你的原始碼中找到這些匯入、綁定它們，並寫出提供它們的 hook：`dist/node/wasm.register.mjs`。已部署的應用程式用這些 hook 啟動，不需要 crossbind：',
     'An import the build did not see, such as a specifier computed at run time, fails until you build again. `require()` of a header works too; read its names after `initNative()` resolves.':
         '建置時沒看到的匯入（例如在執行時才算出的匯入路徑）會失敗，直到你重新建置為止。也可以用 `require()` 載入標頭檔；請在 `initNative()` 完成後再讀取其中的名稱。',
+    'The build reads `import`, `export … from`, `import()` and `require()` with a string literal, in your own `.js`, `.mjs`, `.cjs`, `.ts`, `.mts` and `.cts` files, outside `node_modules`, `dist`, `build`, `target`, `ios`, `android`, `Pods` and dot folders. From there:':
+        '建置會讀取你自己的 `.js`、`.mjs`、`.cjs`、`.ts`、`.mts` 和 `.cts` 檔案中帶有字串常值的 `import`、`export … from`、`import()` 和 `require()`，`node_modules`、`dist`、`build`、`target`、`ios`、`android`、`Pods` 以及以點開頭的資料夾除外。在此基礎上：',
+    'A name first imported since the last build, a constant or a function of a dependency, stops Node at the import with `does not provide an export named` until you build again.':
+        '自上次建置以來首次匯入的名稱（依賴套件的常數或函式）會讓 Node 在匯入處以 `does not provide an export named` 停止，直到你再次建置。',
+    'A `cargo:` or `conan:` import that the config does not declare fails the build.':
+        '設定中未宣告的 `cargo:` 或 `conan:` 匯入會讓建置失敗。',
+    'A relative import needs its file on disk when the app runs, since Node checks that it exists; a package, `conan:` or `cargo:` import does not.':
+        '相對匯入在應用程式執行時需要對應的檔案存在於磁碟上，因為 Node 會檢查它是否存在；套件匯入、`conan:` 或 `cargo:` 匯入則不需要。',
+    '`require()` takes the whole module, so the header binds every constant and function it has.':
+        '`require()` 會取得整個模組，因此標頭檔中的每個常數和函式都會被綁定。',
+    'A build whose sources import nothing native writes no hooks, and removes those an earlier build wrote.':
+        '如果原始碼中沒有匯入任何原生內容，建置就不會寫出 hook，並會移除先前建置寫出的 hook。',
+    '`crossbind/node/dev` writes the build\'s output to stderr, and a build that fails stops the app with its error; a start with nothing changed costs a few tens of milliseconds. A running process cannot swap the binary it loaded: a native import added while the app runs takes a restart, which `--watch` does, and a dependency rebuilt in place takes a `crossbind build`. A command that starts Node itself takes the hooks as `NODE_OPTIONS="--import=./dist/node/wasm.register.mjs"`.':
+        '`crossbind/node/dev` 會把建置的輸出寫到 stderr，建置失敗時會以其錯誤停止應用程式；沒有任何變更時啟動只需幾十毫秒。執行中的行程無法替換它已載入的二進位檔：應用程式執行期間新增的原生匯入需要重新啟動（`--watch` 會自動完成），原地重新建置的依賴套件則需要執行 `crossbind build`。自行啟動 Node 的指令可以透過 `NODE_OPTIONS="--import=./dist/node/wasm.register.mjs"` 使用這些 hook。',
     'Files and threads': '檔案與執行緒',
-    '`m.FS` is the host filesystem: C++ opens real paths, relative to `process.cwd()`, and `/memfs/` is in memory. Data files a library reads land in `dist/data`; ship them with the loader. Build with `-r mt` for a multithreaded module, which Node runs with no setup; `dist/node/wasm.mjs` covers the single-threaded build only.':
-        '`m.FS` 就是主機的檔案系統：C++ 開啟的是相對於 `process.cwd()` 的真實路徑，`/memfs/` 則位於記憶體中。函式庫讀取的資料檔案會放在 `dist/data` 中；請把它們和載入器一起發布。用 `-r mt` 建置可得到多執行緒模組，Node 不需要任何設定就能執行它；`dist/node/wasm.mjs` 只適用於單執行緒建置。',
+    '`m.FS` is the host filesystem: C++ opens real paths, relative to `process.cwd()`, and `/memfs/` is in memory. Data files a library reads land in `dist/data`; ship them with the loader. Build with `-r mt` for a multithreaded module, which Node runs with no setup, though its first `initNative()` takes longer while the worker threads start; `dist/node/wasm.mjs` covers the single-threaded build only.':
+        '`m.FS` 就是主機的檔案系統：C++ 開啟的是相對於 `process.cwd()` 的真實路徑，`/memfs/` 則位於記憶體中。函式庫讀取的資料檔案會放在 `dist/data` 中；請把它們和載入器一起發布。用 `-r mt` 建置可得到多執行緒模組，Node 不需要任何設定就能執行它，不過它的第一次 `initNative()` 會因為要啟動 worker 執行緒而耗時較長；`dist/node/wasm.mjs` 只適用於單執行緒建置。',
     'An addon is native code inside the Node process: a `.node` file per platform and architecture, and a CommonJS loader that picks the right one (on Linux, also by C library).':
         '附加元件是在 Node 行程內執行的原生程式碼：每個平台和架構一個 `.node` 檔案，再加上一個挑選正確檔案的 CommonJS 載入器（在 Linux 上還會依 C 函式庫挑選）。',
     Prebuilt: '預編譯',
@@ -49,11 +61,10 @@ export default {
     'Your own addon': '你自己的附加元件',
     "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
         "當應用程式有自己的 C++ 程式碼時，就建置一個附加元件。在 `crossbind` 旁安裝 Node-API 宿主，在設定中保留 `output: 'dist'`，然後用 `-p host` 為這台機器的平台建置：",
-    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/libraries/).':
-        '這會為每個架構寫出一個附加元件（例如 `dist/my-app.darwin-arm64.node`）、載入器 `dist/my-app.native.cjs`、包含每個綁定名稱的 `dist/node/napi.mjs`，以及 `dist/data` 中的函式庫資料檔。函式庫需要它的桌面套件，例如 `@crossbind/extension-zlib-linux`，由 `crossbind add -p` 安裝；請參閱[預編譯函式庫](/guide/libraries/)。',
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`; a debug build (`-b debug`) writes `my-app.native.debug.cjs` and `.debug.node` addons. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/prebuilt-libraries/).':
+        '這會為每個架構寫出一個附加元件（例如 `dist/my-app.darwin-arm64.node`）、載入器 `dist/my-app.native.cjs`、包含每個綁定名稱的 `dist/node/napi.mjs`，以及 `dist/data` 中的函式庫資料檔；除錯建置（`-b debug`）會寫出 `my-app.native.debug.cjs` 和 `.debug.node` 附加元件。函式庫需要它的桌面套件，例如 `@crossbind/extension-zlib-linux`，由 `crossbind add -p` 安裝；請參閱[預編譯函式庫](/guide/prebuilt-libraries/)。',
     'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
         '匯入 hook 的運作方式相同：安裝了 `@crossbind/core-embind-napi` 後，`crossbind/node/dev` 會建置附加元件而不是 wasm，已部署的應用程式則用 `--import ./dist/node/napi.register.mjs` 啟動。',
-    Platform: '平台',
     'Runs on': '執行環境',
     "a Mac with Xcode's command line tools": '裝有 Xcode 命令列工具的 Mac',
     'macOS 11 or later': 'macOS 11 或更新版本',
@@ -61,15 +72,31 @@ export default {
     'glibc 2.28 or later': 'glibc 2.28 或更新版本',
     'musl 1.2.5 or later (Alpine 3.21 and newer)': 'musl 1.2.5 或更新版本（Alpine 3.21 及更新版本）',
     'Windows 10 or later': 'Windows 10 或更新版本',
-    "`-p host` picks this machine's platform (on Linux, `linux` or `linuxmusl` by its C library); `-p darwin,linux,linuxmusl,win32` builds all four, each for arm64 and x64. A Mac builds its own addons without Docker. To publish addons so npm installs only the one a machine needs, see [Publishing packages](/guide/publishing/#package-types).":
-        '`-p host` 會選擇這台機器的平台（在 Linux 上，依 C 函式庫選擇 `linux` 或 `linuxmusl`）；`-p darwin,linux,linuxmusl,win32` 會建置全部四個平台，每個平台都包括 arm64 和 x64。Mac 不需要 Docker 就能建置自己的附加元件。若要發布附加元件，並讓 npm 只安裝機器所需的那一個，請參閱[發布套件](/guide/publishing/#package-types)。',
+    "`-p host` picks this machine's platform (on Linux, `linux` or `linuxmusl` by its C library); `-p darwin,linux,linuxmusl,win32` builds all four, each for arm64 and x64. A Mac builds its own addons without Docker.":
+        '`-p host` 會選擇這台機器的平台（在 Linux 上，依 C 函式庫選擇 `linux` 或 `linuxmusl`）；`-p darwin,linux,linuxmusl,win32` 會建置全部四個平台，每個平台都包括 arm64 和 x64。Mac 不需要 Docker 就能建置自己的附加元件。',
+    "A Linux or Windows addon carries its C++ runtime; a macOS addon uses the system's. A Windows addon also carries parts of the mingw-w64 runtime and winpthreads, whose licenses ask for their notices when you distribute it: `crossbind licenses --platform win32 --notices` lists them.":
+        'Linux 或 Windows 附加元件附帶它自己的 C++ 執行階段；macOS 附加元件使用系統的執行階段。Windows 附加元件還附帶 mingw-w64 執行階段和 winpthreads 的部分內容，散布附加元件時，它們的授權條款要求附上授權聲明：`crossbind licenses --platform win32 --notices` 會列出這些聲明。',
+    "Rust, a `.rs` file or a `cargo:` crate, builds in Docker for Linux and Windows. A macOS addon builds it with this machine's Rust and the cargo target of each architecture, as `rustup target add x86_64-apple-darwin` on an arm64 Mac.":
+        'Rust（`.rs` 檔案或 `cargo:` crate）在 Docker 中為 Linux 和 Windows 建置。macOS 附加元件則使用這台機器的 Rust 和每個架構的 cargo 目標來建置它，例如在 arm64 Mac 上執行 `rustup target add x86_64-apple-darwin`。',
+    'Publish addons as packages': '將附加元件發布為套件',
+    'To publish a library so that npm installs only the addon a machine needs, split it as the `@crossbind/extension-<name>-standalone-napi` packages are:':
+        '若要發布一個函式庫，並讓 npm 只安裝機器所需的附加元件，請像 `@crossbind/extension-<name>-standalone-napi` 套件那樣拆分它：',
+    'One package per platform you publish for, named `<package>-<platform>-<arch>`, as `my-lib-linux-x64`. It sets `os`, `cpu` and, on Linux, `libc`, points `main` at its addon in `dist`, and builds it itself: `crossbind build -p linux -a x64 -e node -b release`. Its `crossbind.config.js` binds what the package users install binds.':
+        '為你發布的每個平台準備一個套件，命名為 `<package>-<platform>-<arch>`，例如 `my-lib-linux-x64`。它設定 `os`、`cpu`（在 Linux 上還有 `libc`），讓 `main` 指向 `dist` 中的附加元件，並自行建置該附加元件：`crossbind build -p linux -a x64 -e node -b release`。它的 `crossbind.config.js` 綁定的內容與使用者安裝的那個套件相同。',
+    'The package users install lists those in `optionalDependencies`. Its build, `crossbind build -p <platforms> -e node -b release`, links no addon: it writes the loader, `dist/node/napi.mjs` with its types, and the data.':
+        '使用者安裝的那個套件在 `optionalDependencies` 中列出這些平台套件。它的建置 `crossbind build -p <platforms> -e node -b release` 不連結任何附加元件：它會寫出載入器、帶有型別的 `dist/node/napi.mjs` 以及資料。',
+    "List as many platforms as you publish for. On a machine none of them covers, `initNative()` rejects, naming the platforms the package has addons for. `crossbind licenses -e node --package`, with `--platform <platform>` for one platform, writes each package's `LICENSE`, `sbom.cdx.json` and `license` field.":
+        '你為多少個平台發布，就列出多少個平台。在這些平台都不涵蓋的機器上，`initNative()` 會被拒絕，並列出該套件提供了附加元件的平台。`crossbind licenses -e node --package`（針對單一平台時加上 `--platform <platform>`）會寫出每個套件的 `LICENSE`、`sbom.cdx.json` 和 `license` 欄位。',
     Limits: '限制',
     '**One Node environment per process.** The addon cannot load again in a `worker_threads` worker; `initNative()` there rejects with an error.':
         '**每個行程只有一個 Node 環境。**附加元件無法在 `worker_threads` worker 中再次載入；在那裡呼叫 `initNative()` 會以錯誤拒絕。',
-    '**A Linux addon loads only on the C library it was built for.** Ship both `linux` and `linuxmusl` when the app may run on Alpine; the loader picks between them.':
-        '**Linux 附加元件只能在建置時所針對的 C 函式庫上載入。**如果應用程式可能在 Alpine 上執行，請同時發布 `linux` 和 `linuxmusl`；載入器會在兩者之間選擇。',
+    '**A Linux addon loads only on the C library it was built for.** Ship both `linux` and `linuxmusl` when the app may run on Alpine; the loader picks between them, while a glibc addon loaded by hand under musl crashes the process.':
+        '**Linux 附加元件只能在建置時所針對的 C 函式庫上載入。**如果應用程式可能在 Alpine 上執行，請同時發布 `linux` 和 `linuxmusl`；載入器會在兩者之間選擇，而在 musl 下手動載入 glibc 附加元件會導致行程崩潰。',
     '**The browser build does not run in Node.** A `-e browser` loader is built for the web only; build with `-e node`.':
         '**瀏覽器建置無法在 Node 中執行。**`-e browser` 載入器只為 Web 建置；請用 `-e node` 建置。',
     'Complete apps: {wasm}, {native} and {standalone}. Each is also a template: `{create} my-app Backend Node.js WebAssembly`, with `Node-API` or `Standalone` as the last word.':
         '完整的應用程式：{wasm}、{native} 和 {standalone}。每個也都是範本：`{create} my-app Backend Node.js WebAssembly`，最後一個詞換成 `Node-API` 或 `Standalone` 即可。',
+    Output: '輸出',
+    Files: '檔案',
+    Platform: '平台',
 };

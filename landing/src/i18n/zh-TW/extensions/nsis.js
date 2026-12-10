@@ -14,8 +14,8 @@ export default {
     "It carries NSIS 3.11's license (zlib, and MIT for its System plugin), whose stub and plugins the setup program holds, in `third_party/nsis/`; provenance in its README.":
         '它在 `third_party/nsis/` 中附有 NSIS 3.11 的授權條款（zlib，System 外掛則為 MIT），因為安裝程式內含 NSIS 的 stub 和外掛；來源出處記載在其 README 中。',
     'Replace or leave out': '取代或移除',
-    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "名為 `nsis` 且帶有安裝程式的擴充功能會取代它，`crossbind.config.js` 中的 `without: ['nsis']` 則會移除它。[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) 說明了這類擴充功能要提供什麼。",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) 列出了所有安裝程式，`app({ installers })` 則指定建置要執行哪些，例如 `['dmg']`。",
+    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "名為 `nsis` 且帶有安裝程式的擴充功能會取代它，`crossbind.config.js` 中的 `without: ['nsis']` 則會移除它。[參考文件](/reference/extension-api/publishers/#installers)說明了這類擴充功能要提供什麼。",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "[參考文件](/reference/app/installers/#installers)列出了所有安裝程式，`app({ installers })` 則指定建置要執行哪些，例如 `['dmg']`。",
 };

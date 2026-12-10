@@ -14,6 +14,6 @@ export default {
     'Its own quick actions alone': '僅限自己的快速動作',
     'It declares the quick actions its call lists and gets their taps. Another extension that declares quick actions of its own gets theirs, and two that declare one type stop the build.':
         '它宣告呼叫中列出的快速動作，並接收對它們的點按。宣告了自己快速動作的其他擴充功能會接收各自的點按，而兩個擴充功能宣告同一個類型會讓建置停止。',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) has what an item takes.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) 說明了每個項目可接受的內容。',
+    '[The reference](/reference/app/links/#quick-actions) has what an item takes.':
+        '[參考文件](/reference/app/links/#quick-actions)說明了每個項目可接受的內容。',
 };

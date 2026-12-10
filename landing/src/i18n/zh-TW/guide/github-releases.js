@@ -29,6 +29,6 @@ export default {
         '在工作流程中，可以使用作業本身的權杖：把 `GITHUB_TOKEN: ${{ github.token }}` 傳給步驟，在作業上設定 `permissions: contents: write`，列出了更新程式時，再把 secret 中的私密金鑰傳給 `CROSSBIND_UPDATER_PRIVATE_KEY`。',
     '[winget and the Microsoft Store](/guide/winget-microsoft-store/) take the Windows setups from each release that is out.':
         '[winget 和 Microsoft Store](/guide/winget-microsoft-store/) 會從每個已推出的 release 取得 Windows 安裝程式。',
-    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/extensions/#replace)). Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases).':
-        '這個發布器就是 [github](/extensions/github/) 擴充功能；你自己的同名擴充功能會取代它（[擴充功能](/guide/extensions/#replace)）。完整參考：[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases)。',
+    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/using-extensions/#replace)). Full reference: [Stores](/reference/app/stores/).':
+        '這個發布器就是 [github](/extensions/github/) 擴充功能；你自己的同名擴充功能會取代它（[擴充功能](/guide/using-extensions/#replace)）。完整參考：[應用程式商店](/reference/app/stores/)。',
 };

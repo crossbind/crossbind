@@ -9,8 +9,8 @@ export default {
     "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, whose host builds its native code in:":
         '這會用應用程式的套件管理工具安裝它，並把它列在應用程式的 `crossbind.config.js` 中，宿主會把它的原生程式碼一起建置進去：',
     Use: '用法',
-    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).":
-        '角色為 `project`、來源由某個擴充功能提供的頁面，可以在所有平台上寫入剪貼簿，但只能在 iOS 和 Android 上讀取，而這兩個系統每次讀取都會告知使用者：在其他平台上，宿主會拒絕讓它讀取，就像宿主會拒絕頁面呼叫任何沒有指名該頁面角色的函式一樣（請參閱 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)）。',
+    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [Origins](/reference/extension-api/routes/#origins)).":
+        '角色為 `project`、來源由某個擴充功能提供的頁面，可以在所有平台上寫入剪貼簿，但只能在 iOS 和 Android 上讀取，而這兩個系統每次讀取都會告知使用者：在其他平台上，宿主會拒絕讓它讀取，就像宿主會拒絕頁面呼叫任何沒有指名該頁面角色的函式一樣（請參閱[來源](/reference/extension-api/routes/#origins)）。',
     Platforms: '平台',
     'iOS asks its user before an app reads what another app copied.': '應用程式要讀取其他應用程式複製的內容之前，iOS 會先詢問使用者。',
     'Android lets the app in front alone read the clipboard, and from Android 13 tells its user when one does.':

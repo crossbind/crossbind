@@ -16,8 +16,8 @@ export default {
         'macOS、Linux 和 Windows。Linux 應用程式透過 `tar-gz` 產生的檔案自我更新，Windows 應用程式則透過 `nsis` 產生的檔案自我更新。iOS 或 Android 應用程式透過它的商店更新，從 MSIX 套件安裝的 Windows 應用程式則透過 Windows 更新：在這些情況下，`updater.check()` 會被拒絕。',
     "A store whose build takes no update of the app's own, as the Microsoft Store and the Mac App Store, leaves updater out of the build it publishes. GitHub Releases reads its url to warn where the app would not update from the newest release.":
         '像 Microsoft Store 和 Mac App Store 這樣建置不接受應用程式自帶更新的商店，會在其發布的建置中移除更新程式。GitHub Releases 會讀取它的 url，在應用程式無法從最新的 Release 更新時發出警告。',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates) has the manifest and where to put it.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates) 說明了資訊清單，以及要把它放在哪裡。',
+    '[The reference](/reference/app/updates/) has the manifest and where to put it.':
+        '[參考文件](/reference/app/updates/)說明了資訊清單，以及要把它放在哪裡。',
     'It carries Monocypher 4.0.3 (BSD-2-Clause or CC0-1.0), whose Ed25519 and SHA-512 check an update, in `native/monocypher/`; provenance in its README.':
         '它在 `native/monocypher/` 中附有 Monocypher 4.0.3（BSD-2-Clause 或 CC0-1.0），用它的 Ed25519 和 SHA-512 驗證更新；來源出處記載在其 README 中。',
 };

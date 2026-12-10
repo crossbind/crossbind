@@ -11,6 +11,6 @@ export default {
         '上傳會建置桌面應用程式，並把它的安裝程式（設定了 `updater()` 時，還有它的更新和更新的資訊清單）放到 `package.json` 所指定版本的 GitHub release 草稿上。發布則會在不需要建置的情況下，把草稿正式推出。',
     Platforms: '平台',
     'macOS, Linux and Windows apps.': 'macOS、Linux 和 Windows 應用程式。',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.":
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) 說明了它需要的權杖，以及更新程式的 `url` 指向的位址。',
+    "[The guide](/guide/github-releases/) has the token it takes and the address updater's `url` points at.":
+        '[指南](/guide/github-releases/)說明了它需要的權杖，以及更新程式的 `url` 指向的位址。',
 };

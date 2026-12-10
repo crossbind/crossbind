@@ -26,14 +26,20 @@ export default {
     'RuntimeError: index out of bounds during the build': '建置時出現 RuntimeError: index out of bounds',
     "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
         "Emscripten 本身在連結時耗盡了記憶體。請用 `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']` 調高記憶體。",
+    'configure: error: cannot find … (an autotools library)': 'configure: error: cannot find …（autotools 函式庫）',
+    "A `configure` build of a package cannot find a dependency's header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency's short name: with a wrong one CMake and configure fall back to the system's headers without a word.":
+        '套件的 `configure` 建置找不到某個依賴套件的標頭檔或函式庫。請列出該依賴套件，並透過 `getBuildParams` 傳入它的資料夾，例如 `--with-x=${depPaths.x.header}`。請確認鍵是依賴套件的短名稱：鍵不對時，CMake 和 configure 會不發一語地退回使用系統的標頭檔。',
+    'Code signing fails on a build utility (iOS)': '建置工具的程式碼簽署失敗（iOS）',
+    "An upstream project builds and signs a tool of its own, and there is no developer certificate. For iOS targets, return `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO` and `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO` from the recipe's `getBuildParams`, as libjpeg-turbo's does for its SIMD coverage tool.":
+        '上游專案會建置並簽署它自己的工具，但沒有開發者憑證。對於 iOS 目標，請在配方的 `getBuildParams` 中回傳 `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO` 和 `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO`，libjpeg-turbo 的配方就是這樣處理它的 SIMD 覆蓋率工具。',
     'Binding errors': '綁定錯誤',
     'Cannot call … due to unbound types': 'Cannot call … due to unbound types',
-    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/bindings/#rules) have the details:':
-        '函式已經綁定，但它的簽章中有橋接層不認得的型別，所以呼叫會拋出例外。詳情請見[綁定規則](/guide/bindings/#rules)：',
+    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/cpp/#rules) have the details:':
+        '函式已經綁定，但它的簽章中有橋接層不認得的型別，所以呼叫會拋出例外。詳情請見[綁定規則](/guide/cpp/#rules)：',
     'A template instantiation such as `Buffer<int>`: put a plain class over it.':
         '像 `Buffer<int>` 這樣的樣板具現化：在它外面包一個一般類別。',
-    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/bindings/#containers) that bind.':
-        '`std::pair`、`std::tuple`、`std::array`、`std::set`、`std::unordered_map` 或 `std::variant`：改為回傳結構，或回傳可以綁定的 [vector 和 map](/guide/bindings/#containers) 之一。',
+    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/cpp/#containers) that bind.':
+        '`std::pair`、`std::tuple`、`std::array`、`std::set`、`std::unordered_map` 或 `std::variant`：改為回傳結構，或回傳可以綁定的 [vector 和 map](/guide/cpp/#containers) 之一。',
     'A vector of a class by value: return `std::vector<std::shared_ptr<MyClass>>`.':
         '以值保存類別實例的 vector：改為回傳 `std::vector<std::shared_ptr<MyClass>>`。',
     '… is not a function': '… is not a function',
@@ -43,22 +49,31 @@ export default {
     'A private member or an operator.': '私有成員或運算子。',
     'A function or class declared only in the `.cpp` or in an anonymous namespace: the public surface has to be in the header.':
         '只在 `.cpp` 中或匿名命名空間中宣告的函式或類別：公開的介面必須放在標頭檔中。',
-    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/bindings/#imports).':
-        '應用程式沒有依名稱匯入的函式庫標頭檔函式：請參閱[函式庫的標頭檔會綁定什麼](/guide/bindings/#imports)。',
+    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/cpp/#imports).':
+        '應用程式沒有依名稱匯入的函式庫標頭檔函式：請參閱[函式庫的標頭檔會綁定什麼](/guide/cpp/#imports)。',
     'An overload answers with an argument error': '多載回報引數錯誤',
     'Overloads are told apart by their number of arguments, so of two with the same number only the first one declared binds, and a call meant for the other throws a `TypeError` such as `int takes a number, got "…"`. The build names each overload it left out: give it another name.':
         '多載是依引數的數量區分的，所以引數數量相同的兩個多載中，只有先宣告的那一個會被綁定，原本要呼叫另一個的呼叫會拋出 `TypeError`，例如 `int takes a number, got "…"`。建置會列出它略過的每個多載：請為它取另一個名稱。',
+    "BindingError: Cannot register public name '<Name>' twice":
+        "BindingError: Cannot register public name '<Name>' twice",
+    'Two registrations share one name in JavaScript. Every language registers into one namespace, so a C++ `class Counter` in one header and a Rust `pub struct Counter` in a `.rs` import collide, and the page stops as it starts. Rename one side. The other registration is often not where you expect: search every imported header, `.rs` file and `cargo:` crate for the name in the message.':
+        '兩個註冊在 JavaScript 中使用了同一個名稱。所有語言都註冊到同一個命名空間中，因此一個標頭檔中的 C++ `class Counter` 和一個 `.rs` 匯入中的 Rust `pub struct Counter` 會發生衝突，頁面在啟動時就會停止。請重新命名其中一方。另一個註冊往往不在你預期的地方：請在每個匯入的標頭檔、`.rs` 檔案和 `cargo:` crate 中搜尋訊息裡的名稱。',
+    'SWIG fails to generate a binding': 'SWIG 無法產生綁定',
+    'A `%feature` error or `Unable to find …` means the generated interface does not fit the header: write the `.i` file yourself, as [Custom bindings](/guide/custom-bindings/) shows.':
+        '`%feature` 錯誤或 `Unable to find …` 表示產生的介面與標頭檔不相符：請依照[自訂綁定](/guide/custom-bindings/)中的說明自行撰寫 `.i` 檔案。',
     'Runtime errors': '執行階段錯誤',
-    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threading/#coop-coep).':
-        '多執行緒建置所在的伺服器沒有傳送隔離標頭。請加上 COOP/COEP；請參閱[執行緒與 worker](/guide/threading/#coop-coep)。',
+    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threads/#coop-coep).':
+        '多執行緒建置所在的伺服器沒有傳送隔離標頭。請加上 COOP/COEP；請參閱[執行緒與 worker](/guide/threads/#coop-coep)。',
     'Mounting `/opfs/...` on the page thread. Use `initNative({ useWorker: true })`.':
         '在頁面執行緒上掛載了 `/opfs/...`。請使用 `initNative({ useWorker: true })`。',
     'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
         'OPFS 已關閉：這是 `st` 建置的預設，或設定了 `fs: { opfs: false }`。請用 `fs: { opfs: true }` 開啟它，或改寫到 `/memfs/...` 下。',
+    'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).':
+        '它們被寫在 `/memfs/` 下，只在工作階段期間存在。若要保留它們，請在開啟了 OPFS 的 worker 中把它們寫到 `/opfs/<app>/` 下；請參閱[檔案](/guide/files/)。',
     'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
         'wasm 的堆積達到了上限。請調高 `-sINITIAL_MEMORY` 或 `-sMAXIMUM_MEMORY`，或以串流方式處理輸入，而不是一次全部保存。記憶體預設會成長，所以這通常表示設計上一次保存了太多內容。',
-    'A [binding rule](/guide/bindings/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
-        '違反了某條[綁定規則](/guide/bindings/#rules)，或呼叫發生在 `initNative()` 完成之前。請先檢查規則，再檢查順序。',
+    'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
+        '違反了某條[綁定規則](/guide/cpp/#rules)，或呼叫發生在 `initNative()` 完成之前。請先檢查規則，再檢查順序。',
     "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
         "在 worker 模式下，建構回傳的是 Promise。請寫成 `const c = await new X(...)`，並設定 `dts: 'promise'`。",
     'Calls hang forever with useWorker: true': '使用 useWorker: true 時呼叫一直沒有回應',

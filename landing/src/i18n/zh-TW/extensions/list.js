@@ -29,7 +29,7 @@ export default {
     '{summary}. Add it with `crossbind add`': '{summary}。用 `crossbind add` 加入它',
     'Tells a desktop page when the system sleeps and wakes': '在系統進入睡眠和喚醒時通知桌面頁面',
     "Android's Back, which a page takes while it shows what Back closes": 'Android 的返回鍵：頁面顯示可以用返回鍵關閉的內容時，會由頁面接管',
-    'Links and launches': '連結與啟動',
+    'Links, files and shortcuts': '連結、檔案與捷徑',
     'URL schemes and, on a phone, the https links of your sites': 'URL scheme，以及手機上你網站的 https 連結',
     'The files the system opens the app with': '系統用這個應用程式開啟的檔案',
     'Keeps a desktop app to one instance, handing later launches to the one running':
@@ -74,8 +74,8 @@ export default {
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'React Native 和 Expo 應用程式：它們的原生模組、建置，以及 Expo 設定中的 "plugins": ["crossbind"]',
     '[{name}]({href}): {shown}': '[{name}]({href})：{shown}',
-    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
-        '你可以替換其中任何一個、拿掉某一個，或自己撰寫：[指南](/guide/extensions/)說明了做法。每個擴充功能都帶有 npm 關鍵字 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)，這些也不例外；crossbind 不會審查其他人發布的擴充功能。',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        '你可以替換其中任何一個、拿掉某一個，或自己撰寫：[指南](/guide/using-extensions/)說明了做法。每個擴充功能都帶有 npm 關鍵字 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)，這些也不例外；crossbind 不會審查其他人發布的擴充功能。',
     Shipping: '分發',
     Tools: '工具',
     Other: '其他',

@@ -14,6 +14,6 @@ export default {
     'Its own types alone': '僅限自己的類型',
     'It declares the types its call lists and gets their activities. Another extension that declares types of its own gets theirs, and two that declare one type stop the build.':
         '它宣告呼叫中列出的類型，並接收這些類型的活動。宣告了自己類型的其他擴充功能會接收各自的活動，而兩個擴充功能宣告同一個類型會讓建置停止。',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) has the rules of a type.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) 說明了類型的規則。',
+    '[The reference](/reference/app/links/#user-activities) has the rules of a type.':
+        '[參考文件](/reference/app/links/#user-activities)說明了類型的規則。',
 };

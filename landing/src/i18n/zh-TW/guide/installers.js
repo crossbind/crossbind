@@ -28,8 +28,8 @@ export default {
     'Choosing installers': '選擇安裝程式',
     'A build runs every installer of its platform, unless `app({ installers })` names the ones to run:':
         '建置會執行所在平台的所有安裝程式，除非 `app({ installers })` 指定了要執行哪些：',
-    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
-        '這樣只會散布一個磁碟映像檔和一個 Debian 套件。列出了更新程式時，請為 Linux 保留 `tar-gz`、為 Windows 保留 `nsis`：應用程式的[更新](/guide/updates/)由它們承載。每種安裝程式都是一個[擴充功能](/guide/extensions/)，因此你自己的擴充功能可以加入 AppImage 這類格式。',
+    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/using-extensions/), so one of your own can add a format such as AppImage.":
+        '這樣只會散布一個磁碟映像檔和一個 Debian 套件。列出了更新程式時，請為 Linux 保留 `tar-gz`、為 Windows 保留 `nsis`：應用程式的[更新](/guide/updates/)由它們承載。每種安裝程式都是一個[擴充功能](/guide/using-extensions/)，因此你自己的擴充功能可以加入 AppImage 這類格式。',
     'Signing a macOS app': '簽署 macOS 應用程式',
     'Without a key, the build signs a macOS app ad hoc, and it opens only on the Mac that built it. With a Developer ID identity, the build signs the app with it, in the hardened runtime. With an App Store Connect API key as well, Apple notarizes the app and the build staples the ticket before making the disk image, so the app opens on any Mac, offline too. The disk image itself stays unsigned.':
         '沒有金鑰時，建置會以臨時（ad hoc）方式簽署 macOS 應用程式，這樣的應用程式只能在建置它的那台 Mac 上開啟。有 Developer ID 身分時，建置會用它在強化執行階段（hardened runtime）下簽署應用程式。如果還有 App Store Connect API 金鑰，Apple 會對應用程式進行公證，建置會在製作磁碟映像之前裝訂公證票證，這樣應用程式在任何 Mac 上都能開啟，離線時也一樣。磁碟映像本身不會簽署。',
@@ -63,6 +63,6 @@ export default {
     'With Azure Artifact Signing, for example:': '以 Azure Artifact Signing 為例：',
     'A hardware token cannot sign: the container does not reach it. SmartScreen trusts a certificate as its downloads build a reputation, so the first downloads of a new certificate may still warn.':
         '硬體權杖無法用來簽署：容器存取不到它。SmartScreen 會隨著下載累積信譽而逐漸信任某個憑證，所以新憑證最初的幾次下載仍可能出現警告。',
-    'Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).':
-        '完整參考：[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers)。',
+    'Full reference: [Installers and signing](/reference/app/installers/).':
+        '完整參考：[安裝程式與簽署](/reference/app/installers/)。',
 };

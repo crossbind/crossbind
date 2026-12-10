@@ -12,8 +12,8 @@ export default {
     Platforms: '平台',
     'macOS, iOS, Linux, Windows and Android.': 'macOS、iOS、Linux、Windows 和 Android。',
     'Replace or leave out': '取代或移除',
-    "It holds the role `page-dialogs`. An extension with `replaces: 'page-dialogs'` takes it; `without: ['page-dialogs']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "它擔任 `page-dialogs` 角色。帶有 `replaces: 'page-dialogs'` 的擴充功能會接手這個角色；`crossbind.config.js` 中的 `without: ['page-dialogs']` 則會移除它。[指南](/guide/extensions/#replace)說明了做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 則說明了替代者需要回應什麼。",
-    '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
-        '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) 列出了替代者需要回應的 hook。',
+    "It holds the role `page-dialogs`. An extension with `replaces: 'page-dialogs'` takes it; `without: ['page-dialogs']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "它擔任 `page-dialogs` 角色。帶有 `replaces: 'page-dialogs'` 的擴充功能會接手這個角色；`crossbind.config.js` 中的 `without: ['page-dialogs']` 則會移除它。[指南](/guide/using-extensions/#replace)說明了做法，[參考文件](/reference/extension-api/host/#the-host-s-own-extensions)則說明了替代者需要回應什麼。",
+    '[The reference](/reference/extension-api/page/#the-page-s-requests) has the hooks a replacement answers.':
+        '[參考文件](/reference/extension-api/page/#the-page-s-requests)列出了替代者需要回應的 hook。',
 };

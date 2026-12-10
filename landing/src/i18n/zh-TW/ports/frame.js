@@ -20,7 +20,7 @@ export default {
         'crossbind 本身會隨你的打包工具外掛一起提供；[打包工具外掛]({href})介紹了 Vite、Webpack、Rspack、Rsbuild、Rollup、esbuild、Bun 和 Next.js 的用法。',
     'Prebuilt addon': '預編譯的附加元件',
     'The prebuilt package needs no build: npm installs the addon of the machine, and every binding is an export.':
-        '預編譯套件不需要建置：npm 會安裝適合這台電腦的附加元件，每個綁定都是一個匯出。',
+        '預編譯套件不需要建置：npm 會安裝適合這台機器的附加元件，每個綁定都是一個匯出。',
     'The `-wasm` package runs in Node.js too, as one file for every platform and with no native build. Start Node through crossbind, and it builds whenever the native imports change.':
         '`-wasm` 套件也可以在 Node.js 中執行：所有平台共用一個檔案，不需要原生建置。透過 crossbind 啟動 Node，它就會在原生匯入變更時重新建置。',
     '[Node.js]({href}#wasm) has the build a deployed app starts with.': '[Node.js]({href}#wasm) 說明了部署後的應用程式啟動時所用的建置。',
@@ -29,7 +29,7 @@ export default {
     'Your own headers and the library build into one addon. `-p` names the platforms you ship; the addon and its loader, `dist/<name>.native.cjs`, land in `dist`.':
         '你自己的標頭檔和函式庫會建置成一個附加元件。`-p` 指定你要散布的平台；附加元件及其載入器 `dist/<name>.native.cjs` 會放在 `dist` 中。',
     "`-p host` builds this machine's platform. [Node.js]({href}#addon) has the whole flow.":
-        '`-p host` 會建置這台電腦的平台。[Node.js]({href}#addon) 說明了完整流程。',
+        '`-p host` 會建置這台機器的平台。[Node.js]({href}#addon) 說明了完整流程。',
     'Cloudflare Workers, and the edge runtimes that follow their model, run the `-wasm` package single-threaded, with no Worker and no OPFS. A Worker has no bundler plugin, so it reaches {name} through a header of your own in `src/native`.':
         'Cloudflare Workers 以及遵循其模型的邊緣執行環境，會以單執行緒執行 `-wasm` 套件，不使用 Web Worker，也沒有 OPFS。Cloudflare Worker 沒有打包工具外掛，所以要透過 `src/native` 中你自己的標頭檔來使用 {name}。',
     "A free Worker gets 10 ms of CPU a request, and every plan caps a Worker's size: check the library's `.wasm` against yours. [Edge]({href}#cloudflare-workers) has the rest.":
@@ -58,7 +58,7 @@ export default {
         '{count} 個上游指令以針對 `wasm32-wasip3` 建置的 npm 執行檔發布。它們需要 `PATH` 中有 `wasmtime`，不需要編譯器——請參閱[執行檔]({href}#tools)。',
     'All {count} commands': '全部 {count} 個指令',
     "`-p host` builds this machine's platform, `-p linux,linuxmusl,darwin,win32` all four; the musl executable is fully static.":
-        '`-p host` 會建置這台電腦的平台，`-p linux,linuxmusl,darwin,win32` 則會建置全部四個平台；musl 執行檔是完全靜態的。',
+        '`-p host` 會建置這台機器的平台，`-p linux,linuxmusl,darwin,win32` 則會建置全部四個平台；musl 執行檔是完全靜態的。',
     '[The command-line tool under Examples](#{id}) is a whole program built this way.':
         '[範例中的命令列工具](#{id})就是用這種方式建置的完整程式。',
     'With your own build system': '搭配你自己的建置系統',

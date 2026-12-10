@@ -23,8 +23,8 @@ export default {
     Platforms: '平台',
     'Windows 10 1809 and later, x64 and arm64.': 'Windows 10 1809 及以上版本，x64 和 arm64。',
     'Replace or leave out': '取代或移除',
-    "An extension named `msix` with an installer takes its place, and `without: ['msix']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "名為 `msix` 且帶有安裝程式的擴充功能會取代它，`crossbind.config.js` 中的 `without: ['msix']` 則會移除它。[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) 說明了這類擴充功能要提供什麼。",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) 列出了所有安裝程式。',
+    "An extension named `msix` with an installer takes its place, and `without: ['msix']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "名為 `msix` 且帶有安裝程式的擴充功能會取代它，`crossbind.config.js` 中的 `without: ['msix']` 則會移除它。[參考文件](/reference/extension-api/publishers/#installers)說明了這類擴充功能要提供什麼。",
+    '[The reference](/reference/app/installers/#installers) has every installer.':
+        '[參考文件](/reference/app/installers/#installers)列出了所有安裝程式。',
 };
