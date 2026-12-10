@@ -95,7 +95,9 @@ runtime; OR expressions without a recorded election stay parenthesized).
 The root `LICENSE` file is derived too: an aggregate cover carrying the same
 expression, followed by EVERY component's license section with its full text
 (the same rows the NOTICE and SBOM are built from, so the four artifacts can
-never tell different stories). A hand-typed single license on an aggregate
+never tell different stories), and, when an LGPL library is linked, the source
+tag and the steps to build the command again with a modified library, which
+`THIRD-PARTY-LICENSES.md` carries too. A hand-typed single license on an aggregate
 binary - or a missing/out-of-sync LICENSE file - is a K4 violation.
 Standalone Node-API packages (`@crossbind/extension-<family>-standalone-napi` and its
 `-standalone-napi-<platform>-<arch>` packages) are aggregate binaries too, and

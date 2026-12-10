@@ -23,7 +23,7 @@ Full control over preopens, permissions and env. The tools look EPSG codes up in
 ```bash
 npm i @crossbind/extension-geotiff-standalone-wasi@beta
 
-M=node_modules/@crossbind/port
+M=node_modules/@crossbind/extension
 T=wasi-wasm32-st-release
 B=$M-geotiff-standalone-wasi/dist/prebuilt/$T/bin
 alias geotiffw='wasmtime run --dir=.::/work --dir=$M-proj-wasi/dist/prebuilt/$T/share/proj::/proj --env PROJ_DATA=/proj'

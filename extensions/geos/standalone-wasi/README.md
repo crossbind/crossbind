@@ -22,7 +22,7 @@ Full control over preopens, permissions and env:
 ```bash
 npm i @crossbind/extension-geos-standalone-wasi@beta
 
-M=node_modules/@crossbind/port
+M=node_modules/@crossbind/extension
 T=wasi-wasm32-st-release
 alias geosopw='wasmtime run --dir=.::/work $M-geos-standalone-wasi/dist/prebuilt/$T/bin/geosop'
 

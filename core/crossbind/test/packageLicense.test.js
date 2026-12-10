@@ -2,6 +2,7 @@ import { describe, test, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import upath from 'upath';
 import {
     lgplRows, nodePackageLicense, nodePackageMeta, setManifestLicense, shippedRows, writeNodePackageLicense,
 } from '../src/utils/packageLicense.js';
@@ -154,6 +155,17 @@ describe('nodePackageMeta', () => {
         expect(nodePackageMeta({ package: manifest, paths })).toEqual({
             name: addon.name, version: addon.version, repository: addon.repository, projectPath: addon.projectPath, addonFile: addon.addonFile, sourceTag: null,
         });
+    });
+
+    test('places the package in the checkout it builds in, whose root a base the build mounts may not be', () => {
+        const root = upath.normalize(fs.realpathSync(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-checkout-'))));
+        const project = upath.join(root, 'extensions', 'demo', 'standalone-wasi');
+        fs.mkdirSync(project, { recursive: true });
+        fs.mkdirSync(upath.join(root, '.git'));
+
+        expect(nodePackageMeta({ package: { name: 'x', version: '1.0.0' }, paths: { base: upath.join(root, 'extensions'), project } }))
+            .toMatchObject({ projectPath: 'extensions/demo/standalone-wasi' });
+        fs.rmSync(root, { recursive: true, force: true });
     });
 
     test('names no addon for the package of the bindings, and reads a repository object', () => {

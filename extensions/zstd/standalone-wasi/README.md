@@ -22,7 +22,7 @@ Full control over preopens, permissions and env:
 ```bash
 npm i @crossbind/extension-zstd-standalone-wasi@beta
 
-M=node_modules/@crossbind/port
+M=node_modules/@crossbind/extension
 T=wasi-wasm32-st-release
 alias zstdw='wasmtime run --dir=.::/work $M-zstd-standalone-wasi/dist/prebuilt/$T/bin/zstd'
 

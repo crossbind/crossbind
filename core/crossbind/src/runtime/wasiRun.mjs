@@ -45,13 +45,14 @@ export function mergeSpecs(targetSpecs, target) {
     };
 }
 
-// The data folders the guest mounts and the environment it gets, as the package's config graph declares them for the
-// target.
-export async function guestOf(pkgDir, config, target) {
+// The data folders the guest mounts and the environment it gets: what the package's config graph declares for the
+// target, under the settings the host passes. A declared data path stays, as the guest sees no host path.
+export async function guestOf(pkgDir, config, target, hostEnv = process.env) {
     const targetPath = targetPathOf(target);
     const mounts = [];
     const mounted = new Set();
     const env = {};
+    const dataPaths = new Set();
     for (const node of await configGraph(pkgDir, config, targetPath)) {
         const prebuilt = prebuiltOf(node, targetPath);
         const specs = mergeSpecs(node.targetSpecs, target);
@@ -63,11 +64,13 @@ export async function guestOf(pkgDir, config, target) {
         }
         for (const [key, value] of Object.entries(specs.env ?? {})) {
             // Function-valued env entries need CLI state (wasm loaders evaluate them); skip here.
-            if (typeof value === 'function' || key in process.env || key in env) continue;
+            if (typeof value === 'function' || key in env) continue;
             env[key] = String(value).replaceAll('_CROSSBIND_DATA_PATH_', DATA_ROOT);
+            if (String(value).includes('_CROSSBIND_DATA_PATH_')) dataPaths.add(key);
         }
     }
-    return { mounts, env };
+    const forwarded = Object.entries(hostEnv).filter(([key]) => FORWARDED_ENV.test(key) && !dataPaths.has(key));
+    return { mounts, env: { ...env, ...Object.fromEntries(forwarded) } };
 }
 
 export async function run(stubUrl, tool) {
@@ -115,11 +118,8 @@ export async function run(stubUrl, tool) {
         process.exit(1);
     }
 
-    // Declared data/env from the config graph - the same targetSpecs the build consumes.
+    // Declared data/env from the config graph - the same targetSpecs the build consumes - and the host's settings.
     const { mounts, env: guestEnv } = await guestOf(pkgDir, config, target);
-    for (const [key, value] of Object.entries(process.env)) {
-        if (FORWARDED_ENV.test(key)) guestEnv[key] = value;
-    }
 
     // Only the host cwd is preopened; absolute host paths stay invisible by design.
     const args = [

@@ -16,11 +16,27 @@ is not legal advice; the compliance assessment is yours.
 
 ----------------------------------------------------------------------
 
+## Relinking the LGPL libraries
+
+This command links geos statically; their sections below give their licenses.
+You may replace them with modified versions and build the command again:
+
+1. Get the corresponding source. This package was built from https://github.com/crossbind/crossbind at the tag @crossbind/extension-geos-standalone-wasi@2.0.0-beta.88:
+   https://github.com/crossbind/crossbind/tree/@crossbind/extension-geos-standalone-wasi@2.0.0-beta.88
+   The upstream sources are the tarballs the sections below list, with their SHA-256.
+2. In extensions/geos/standalone-wasi, point the library at your modified source with overrides in crossbind.config.js
+   (https://github.com/crossbind/crossbind/blob/main/docs/playbooks/override-dependencies.md).
+3. Build the packages the command links first, as their dist/ folders are not in git, then the command with
+   `pnpm install` and `pnpm --dir extensions/geos/standalone-wasi build`. The build runs in crossbind's toolchain: Docker, a remote runner or crossbind cloud.
+4. The build writes the command's files in extensions/geos/standalone-wasi/dist; they replace the files of those names in this package.
+
+----------------------------------------------------------------------
+
 ## geos — LGPL-2.1-only
 
-- package: @crossbind/extension-geos-standalone-wasi@2.0.0-beta.56
-- native version: 3.15.0
-- source: https://download.osgeo.org/geos/geos-3.15.0.tar.bz2 (sha256: d5e5192a686d065eaed082de14dd26244c5c8e02bff16b2c6cce3265f648e00e)
+- package: @crossbind/extension-geos-standalone-wasi@2.0.0-beta.88
+- native version: 3.15.1
+- source: https://download.osgeo.org/geos/geos-3.15.1.tar.bz2 (sha256: 8eb6dc2ea78b00c2f5109c6b0dba9e028c60bad42d7b1b0cc9952b12dc71f571)
 
 ```
 === COPYING ===
@@ -531,13 +547,11 @@ That's all there is to it!
 
 ## llvm-runtimes — Apache-2.0 WITH LLVM-exception
 
-- native version: 23.1.0
-- source: https://github.com/llvm/llvm-project/tree/7196f931f212
-- note: libc++, libc++abi, compiler-rt and libunwind statically linked by wasi-sdk 34.0-rc.3+m; license text: https://github.com/llvm/llvm-project/blob/7196f931f212/LICENSE.TXT
+- source: https://github.com/llvm/llvm-project/tree/main
+- note: libc++, libc++abi, compiler-rt and libunwind statically linked by the wasi-sdk of ghcr.io/crossbind/web@sha256:a6e874b23aa0d2097285544d4d0b611c1ce3185aabecde73414de8df9e010d38; license text: https://github.com/llvm/llvm-project/blob/main/LICENSE.TXT
 
 ## wasi-libc — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
 
-- native version: 2e6fb9d8ee0c
-- source: https://github.com/WebAssembly/wasi-libc/tree/2e6fb9d8ee0c
+- source: https://github.com/WebAssembly/wasi-libc/tree/main
 - no license election recorded; the declared expression applies (texts linked above)
-- note: C runtime statically linked by wasi-sdk 34.0-rc.3+m; license texts: https://github.com/WebAssembly/wasi-libc/blob/2e6fb9d8ee0c/LICENSE-APACHE-LLVM , .../LICENSE-APACHE , .../LICENSE-MIT (musl and cloudlibc portions are documented there)
+- note: C runtime statically linked by the wasi-sdk of ghcr.io/crossbind/web@sha256:a6e874b23aa0d2097285544d4d0b611c1ce3185aabecde73414de8df9e010d38; license texts: https://github.com/WebAssembly/wasi-libc/blob/main/LICENSE-APACHE-LLVM , .../LICENSE-APACHE , .../LICENSE-MIT (musl and cloudlibc portions are documented there)

@@ -22,7 +22,7 @@ Full control over preopens, permissions and env:
 ```bash
 npm i @crossbind/extension-curl-standalone-wasi@beta
 
-M=node_modules/@crossbind/port
+M=node_modules/@crossbind/extension
 T=wasi-wasm32-st-release
 alias curlw='wasmtime run -S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y --dir=.::/work --dir=$M-openssl-wasi/dist/prebuilt/$T/ssl/certs::/certs --env CURL_CA_BUNDLE=/certs/cacert.pem $M-curl-standalone-wasi/dist/prebuilt/$T/bin/curl'
 

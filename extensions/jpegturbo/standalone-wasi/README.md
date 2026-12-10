@@ -23,7 +23,7 @@ Full control over preopens, permissions and env:
 ```bash
 npm i @crossbind/extension-jpegturbo-standalone-wasi@beta
 
-M=node_modules/@crossbind/port
+M=node_modules/@crossbind/extension
 T=wasi-wasm32-st-release
 B=$M-jpegturbo-standalone-wasi/dist/prebuilt/$T/bin
 alias jpegw='wasmtime run --dir=.::/work'
