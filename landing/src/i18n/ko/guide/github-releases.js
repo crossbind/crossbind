@@ -29,6 +29,6 @@ export default {
         '워크플로에서는 잡 자체의 토큰을 쓸 수 있습니다. 스텝에 `GITHUB_TOKEN: ${{ github.token }}`을 넘기고, 잡에 `permissions: contents: write`를 지정하며, 업데이터가 나열되어 있으면 시크릿의 개인 키를 `CROSSBIND_UPDATER_PRIVATE_KEY`에 넘기세요.',
     '[winget and the Microsoft Store](/guide/winget-microsoft-store/) take the Windows setups from each release that is out.':
         '[winget과 Microsoft Store](/guide/winget-microsoft-store/)는 공개된 각 릴리스에서 Windows 설치 프로그램을 가져갑니다.',
-    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/extensions/#replace)). Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases).':
-        '[github](/extensions/github/) 확장이 이 게시자이며, 같은 이름의 내 확장이 이를 대체합니다([확장](/guide/extensions/#replace)). 전체 레퍼런스: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases).',
+    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/using-extensions/#replace)). Full reference: [Stores](/reference/app/stores/).':
+        '[github](/extensions/github/) 확장이 이 게시자이며, 같은 이름의 내 확장이 이를 대체합니다([확장](/guide/using-extensions/#replace)). 전체 레퍼런스: [스토어](/reference/app/stores/).',
 };

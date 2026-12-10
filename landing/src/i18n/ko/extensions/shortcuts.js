@@ -14,6 +14,6 @@ export default {
     'Its own quick actions alone': '자체 빠른 작업만',
     'It declares the quick actions its call lists and gets their taps. Another extension that declares quick actions of its own gets theirs, and two that declare one type stop the build.':
         '호출에 나열한 빠른 작업을 선언하고 그 탭을 받습니다. 자체 빠른 작업을 선언하는 다른 확장은 자기 탭을 받고, 같은 유형을 선언하는 확장이 두 개면 빌드가 멈춥니다.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) has what an item takes.':
-        '항목이 받는 것은 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions)에 있습니다.',
+    '[The reference](/reference/app/links/#quick-actions) has what an item takes.':
+        '항목이 받는 것은 [레퍼런스](/reference/app/links/#quick-actions)에 있습니다.',
 };

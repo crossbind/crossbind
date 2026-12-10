@@ -9,7 +9,7 @@ export default {
     'expired {count} day ago': '{count}일 전에 만료됨',
     'expired {count} days ago': '{count}일 전에 만료됨',
     'Download {file}': '{file} 내려받기',
-    'Runs OpenSSL {version}, which is Apache-2.0:': 'Apache-2.0 라이선스인 OpenSSL {version} 버전을 실행합니다:',
+    'Runs OpenSSL {version}, which is Apache-2.0:': 'Apache-2.0 라이선스인 OpenSSL {version} 버전을 실행합니다.',
     '{bits}-bit key': '{bits}비트 키',
     '{bits}-bit security': '{bits}비트 보안',
     'signed with {signature}': '서명 알고리즘 {signature}',

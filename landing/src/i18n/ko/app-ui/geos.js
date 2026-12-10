@@ -1,6 +1,6 @@
 // The geos demo apps (src/apps/geos.jsx) in Korean, keyed by the English.
 export default {
-    'Runs GEOS, which is LGPL-2.1:': 'LGPL-2.1 라이선스인 GEOS를 실행합니다:',
+    'Runs GEOS, which is LGPL-2.1:': 'LGPL-2.1 라이선스인 GEOS를 실행합니다.',
     source: '소스',
     license: '라이선스',
     'build recipe': '빌드 레시피',

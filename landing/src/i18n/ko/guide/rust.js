@@ -39,16 +39,16 @@ export default {
     'shared ownership across several JS handles': '여러 JS 핸들 사이의 공유 소유권',
     '`embind_rs::JsValue` / `JsFunction`': '`embind_rs::JsValue` / `JsFunction`',
     'live JS values by identity, and callbacks into JS': '동일성을 유지하는 실제 JS 값과 JS로의 콜백',
-    'Slices, collections, serde types and `std::io` streams are in the [full table](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
-        '슬라이스, 컬렉션, serde 타입, `std::io` 스트림은 [전체 표](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to)에 있습니다. 매개변수가 6개(`new`는 7개)를 넘는 함수처럼 브리지가 전달할 수 없는 함수는 제외됩니다.',
+    'Slices, collections, serde types and `std::io` streams are in the [full table](/reference/bindings/rust/). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
+        '슬라이스, 컬렉션, serde 타입, `std::io` 스트림은 [전체 표](/reference/bindings/rust/)에 있습니다. 매개변수가 6개(`new`는 7개)를 넘는 함수처럼 브리지가 전달할 수 없는 함수는 제외됩니다.',
     'JsValue and JsFunction need a synchronous runtime': 'JsValue와 JsFunction에는 동기 런타임이 필요합니다',
     'They work on React Native, in a Node.js addon, and in wasm `st` on the page thread (`useWorker: false` in a browser). Behind a worker, the browser default, use `serde_json::Value`: functions cannot cross and identity is lost.':
         'React Native, Node.js 애드온, 그리고 페이지 스레드의 wasm `st`(브라우저에서 `useWorker: false`)에서 동작합니다. 브라우저 기본값인 워커 뒤에서는 `serde_json::Value`를 쓰세요. 함수는 넘어갈 수 없고 동일성도 사라집니다.',
     "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `targetSpecs` `binary.emccFlags`.":
         'panic은 panic 메시지를 담은 `Error`로 JavaScript에 전달됩니다. 이는 충돌로 다루세요. wasm에서는 그 뒤로 인스턴스를 쓸 수 없으므로 새 모듈을 시작하세요. Rust를 링크하는 wasm 빌드는 Emscripten의 64 KiB 대신 1 MiB 스택을 받습니다. 더 필요하면 `targetSpecs`의 `binary.emccFlags`에 `-sSTACK_SIZE`를 설정하세요.',
-    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing/#rust).':
-        '다른 프로젝트가 설치할 수 있도록 Rust를 배포하려면 크레이트를 패키지로 게시하세요. [패키지 게시](/guide/publishing/#rust)를 참고하세요.',
+    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing-a-library/#rust).':
+        '다른 프로젝트가 설치할 수 있도록 Rust를 배포하려면 크레이트를 패키지로 게시하세요. [패키지 게시](/guide/publishing-a-library/#rust)를 참고하세요.',
     TypeScript: 'TypeScript',
-    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/guide/runtime-api/#types).':
-        '`.rs` import도 `@crossbind/typescript-config`를 통해 헤더 파일처럼 타입이 지정됩니다. [Runtime API](/guide/runtime-api/#types)에 나온 대로 설정하세요.',
+    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/reference/js/init-native/#types).':
+        '`.rs` import도 `@crossbind/typescript-config`를 통해 헤더 파일처럼 타입이 지정됩니다. [Runtime API](/reference/js/init-native/#types)에 나온 대로 설정하세요.',
 };

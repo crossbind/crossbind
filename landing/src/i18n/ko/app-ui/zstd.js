@@ -2,7 +2,7 @@
 export default {
     file: '파일',
     directory: '디렉터리',
-    symlink: '심볼릭 링크',
+    symlink: '심벌릭 링크',
     hardlink: '하드 링크',
     other: '기타',
     'Per-record compressed sizes': '레코드별 압축 크기',

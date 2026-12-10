@@ -13,8 +13,8 @@ export default {
     Platforms: '플랫폼',
     'macOS, Linux, Windows, iOS and Android.': 'macOS, Linux, Windows, iOS, Android.',
     'Replace or leave out': '대체하거나 빼기',
-    "It holds the role `files`. An extension with `replaces: 'files'` takes it; `without: ['files']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ fileTypes })` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "`files` 역할을 맡습니다. `replaces: 'files'` 선언이 있는 확장이 이 역할을 가져가고, `crossbind.config.js`의 `without: ['files']` 설정으로 이 확장을 뺄 수 있습니다. `app({ fileTypes })`가 설정된 상태에서 이 확장을 빼면 빌드가 멈춥니다. 방법은 [가이드](/guide/extensions/#replace)에, 대체 확장이 응답해야 하는 것은 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions)에 있습니다.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#files) has each platform's rules.":
-        '플랫폼별 규칙은 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#files)에 있습니다.',
+    "It holds the role `files`. An extension with `replaces: 'files'` takes it; `without: ['files']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ fileTypes })` is set stops the build. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "`files` 역할을 맡습니다. `replaces: 'files'` 선언이 있는 확장이 이 역할을 가져가고, `crossbind.config.js`의 `without: ['files']` 설정으로 이 확장을 뺄 수 있습니다. `app({ fileTypes })`가 설정된 상태에서 이 확장을 빼면 빌드가 멈춥니다. 방법은 [가이드](/guide/using-extensions/#replace)에, 대체 확장이 응답해야 하는 것은 [레퍼런스](/reference/extension-api/host/#the-host-s-own-extensions)에 있습니다.",
+    "[The reference](/reference/app/links/#files) has each platform's rules.":
+        '플랫폼별 규칙은 [레퍼런스](/reference/app/links/#files)에 있습니다.',
 };

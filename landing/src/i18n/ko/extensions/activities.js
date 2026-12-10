@@ -13,6 +13,6 @@ export default {
     'Its own types alone': '자체 유형만',
     'It declares the types its call lists and gets their activities. Another extension that declares types of its own gets theirs, and two that declare one type stop the build.':
         '호출에 나열한 유형을 선언하고 그 활동을 받습니다. 자체 유형을 선언하는 다른 확장은 자기 활동을 받고, 같은 유형을 선언하는 확장이 두 개면 빌드가 멈춥니다.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) has the rules of a type.':
-        '유형의 규칙은 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities)에 있습니다.',
+    '[The reference](/reference/app/links/#user-activities) has the rules of a type.':
+        '유형의 규칙은 [레퍼런스](/reference/app/links/#user-activities)에 있습니다.',
 };

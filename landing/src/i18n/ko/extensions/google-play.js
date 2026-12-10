@@ -12,6 +12,6 @@ export default {
         '업로드는 Google Play가 받는 다음 versionCode로 Android 앱을 빌드하고, 그 번들을 테스트 트랙의 테스터에게 출시합니다. `--track`이 다른 트랙을 지정하지 않으면 `internal`입니다. 스토어 이름 없이 실행한 `crossbind app upload -p android`도 이 확장을 씁니다. release는 테스트 트랙에 있는 최신 릴리스를 빌드 없이 프로덕션에 출시하며, `--rollout`은 먼저 일정 비율의 사용자에게 제공합니다. `store/google-play`의 스토어 등록정보(텍스트, 이미지, 설정)는 release와 함께, 또는 `crossbind app store google-play --send`로 단독으로 보내며, 업로드는 릴리스 노트를 보냅니다.',
     Platforms: '플랫폼',
     'An Android app.': 'Android 앱.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) has what it needs before the build, and how it asks for what is missing.':
-        '빌드 전에 필요한 것과 빠진 것을 묻는 방식은 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play)에 있습니다.',
+    '[The guide](/guide/google-play/) has what it needs before the build, and how it asks for what is missing.':
+        '빌드 전에 필요한 것과 빠진 것을 묻는 방식은 [가이드](/guide/google-play/)에 있습니다.',
 };

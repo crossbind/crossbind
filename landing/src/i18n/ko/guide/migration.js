@@ -23,7 +23,6 @@ export default {
     '`bugra9/cpp.js` Docker image': '`bugra9/cpp.js` Docker 이미지',
     '`ghcr.io/crossbind/web` and `ghcr.io/crossbind/android`, pinned by digest inside the CLI':
         'CLI 안에서 다이제스트로 고정된 `ghcr.io/crossbind/web`과 `ghcr.io/crossbind/android`',
-    Versions: '버전',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current, on the npm `{tag}` tag; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4(2025년 1월)가 마지막 1.x 릴리스였습니다. 현재 버전은 crossbind {release}이며 npm `{tag}` 태그에 있습니다. [변경 로그](/changelog/)는 두 계열을 모두 다룹니다.',
     'Coming from a cpp.js 2.0 beta?': 'cpp.js 2.0 베타에서 옮기나요?',
@@ -44,19 +43,19 @@ export default {
         '**라이브러리가 확장이 됩니다.** `dependencies: [proj]`는 `@crossbind/extension-proj/crossbind.extension.js`에서 가져온 `extensions: [proj()]`가 됩니다. `crossbind add @crossbind/extension-proj`는 빌드하는 플랫폼용 패키지와 함께 이를 설치합니다.',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**플랫폼별 설정이 옮겨집니다.** `platform`은 `targetSpecs`가 됩니다. 1.x의 키 `Emscripten-x86_64`, `Android-arm64-v8a`, `iOS-iphoneos`는 필터(`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, 선택 사항으로 `arch`, `runtime`, `buildType`, `runtimeEnv`)가 되고, `data`, `env`, `ignoreLibName`은 `specs` 아래로 옮겨집니다.",
-    'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
-        '파일의 나머지는 모두 새로운 선택 사항입니다. [설정](/guide/configuration/)을 참고하세요.',
+    'Everything else in the file is new and optional; see [Configuration](/reference/config/crossbind-config/).':
+        '파일의 나머지는 모두 새로운 선택 사항입니다. [설정](/reference/config/crossbind-config/)을 참고하세요.',
     '4. Swap the bundler plugin': '4. 번들러 플러그인 바꾸기',
-    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/guide/bundler-plugins/) and [React Native](/guide/react-native/#metro).":
-        'Rollup, Webpack, Rspack은 cpp.js 플러그인이 있던 자리에 같은 `crossbind()`를 받습니다. Webpack과 Rspack에서는 플러그인의 `getRule()`과 `getDevServerConfig()` 줄도 지우세요. `crossbind()`가 둘 다 추가합니다. Metro의 설정은 `crossbind(...)` 안에 들어가고, React Native 앱은 `@cpp.js/plugin-react-native` 대신 `@crossbind/extension-react-native`와 `@crossbind/extension-react-native-ios`를 설치합니다. [번들러 플러그인](/guide/bundler-plugins/)과 [React Native](/guide/react-native/#metro)를 참고하세요.',
+    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/reference/extension-options/tools/) and [React Native](/guide/react-native/#metro).":
+        'Rollup, Webpack, Rspack은 cpp.js 플러그인이 있던 자리에 같은 `crossbind()`를 받습니다. Webpack과 Rspack에서는 플러그인의 `getRule()`과 `getDevServerConfig()` 줄도 지우세요. `crossbind()`가 둘 다 추가합니다. Metro의 설정은 `crossbind(...)` 안에 들어가고, React Native 앱은 `@cpp.js/plugin-react-native` 대신 `@crossbind/extension-react-native`와 `@crossbind/extension-react-native-ios`를 설치합니다. [번들러 플러그인](/reference/extension-options/tools/)과 [React Native](/guide/react-native/#metro)를 참고하세요.',
     '5. Update the JavaScript': '5. JavaScript 업데이트하기',
-    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
-        '헤더 파일 import는 경로를 그대로 유지하며, 라이브러리에는 `@crossbind/extension-gdal/gdal.h`처럼 새 패키지 이름을 씁니다. `initNative()`는 `initCppJs()`가 받지 않던 옵션을 받습니다. 워커 모드, 영구 저장소, 환경 변수입니다([Runtime API](/guide/runtime-api/#options)).',
+    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/reference/js/init-native/#options)).':
+        '헤더 파일 import는 경로를 그대로 유지하며, 라이브러리에는 `@crossbind/extension-gdal/gdal.h`처럼 새 패키지 이름을 씁니다. `initNative()`는 `initCppJs()`가 받지 않던 옵션을 받습니다. 워커 모드, 영구 저장소, 환경 변수입니다([Runtime API](/reference/js/init-native/#options)).',
     'The helpers on the returned module keep their names: `toArray`, `toVector`, `getFileBytes`, `getFileList` and `autoMountFiles`. Two things moved:':
         '반환된 모듈의 도우미 함수는 이름이 그대로입니다: `toArray`, `toVector`, `getFileBytes`, `getFileList`, `autoMountFiles`. 두 가지가 옮겨졌습니다.',
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()`는 이제 `getRandomPath()`입니다.',
-    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/filesystem/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
-        '브라우저 파일은 더 이상 `/virtual/` 아래에 있지 않습니다. `/memfs/<app>/`, 영구 저장소를 쓰면 `/opfs/<app>/` 아래에 마운트됩니다([파일](/guide/filesystem/)). `autoMountFiles`는 새 경로를 반환하므로 반환값만 쓰는 코드는 계속 동작하지만, 하드코딩된 `/virtual/...` 경로는 동작하지 않습니다.',
+    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
+        '브라우저 파일은 더 이상 `/virtual/` 아래에 있지 않습니다. `/memfs/<app>/`, 영구 저장소를 쓰면 `/opfs/<app>/` 아래에 마운트됩니다([파일](/guide/files/)). `autoMountFiles`는 새 경로를 반환하므로 반환값만 쓰는 코드는 계속 동작하지만, 하드코딩된 `/virtual/...` 경로는 동작하지 않습니다.',
     '6. CLI and output names': '6. CLI와 출력 이름',
     '`crossbind build -p wasm|android|ios|wasi`, with `-a` arch, `-r` runtime (`st`, `mt`), `-e` runtime env (`browser`, `node`, `edge`, `wasi`: the binary to make) and `-b` build type.':
         '`crossbind build -p wasm|android|ios|wasi`, `-a` 아키텍처, `-r` 런타임(`st`, `mt`), `-e` 실행 환경(`browser`, `node`, `edge`, `wasi`: 만들 바이너리), `-b` 빌드 유형.',
@@ -77,12 +76,11 @@ export default {
         '[Rust](/guide/rust/): `.rs` 가져오기, `cargo({ … })`, `rust({ crate })` 패키지.',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[실행 파일](/guide/executables/): `platform: 'wasi'` 빌드와 `-standalone-wasi` 명령 도구.",
-    "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.":
-        "[스레드와 워커](/guide/threading/): `target.runtime: 'mt'`와 워커 모드.",
-    '[Files](/guide/filesystem/): persistent OPFS storage in the browser.':
-        '[파일](/guide/filesystem/): 브라우저의 영구 OPFS 저장소.',
-    'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).':
-        '`dts`로 생성하는 TypeScript 타입. [설정](/guide/configuration/)을 참고하세요.',
+    "[Threads and workers](/guide/threads/): `target.runtime: 'mt'` and worker mode.":
+        "[스레드와 워커](/guide/threads/): `target.runtime: 'mt'`와 워커 모드.",
+    '[Files](/guide/files/): persistent OPFS storage in the browser.': '[파일](/guide/files/): 브라우저의 영구 OPFS 저장소.',
+    'Generated TypeScript types through `dts`, see [Configuration](/reference/config/crossbind-config/).':
+        '`dts`로 생성하는 TypeScript 타입. [설정](/reference/config/crossbind-config/)을 참고하세요.',
     Checklist: '체크리스트',
     'Node.js 24.20 or newer.': 'Node.js 24.20 이상.',
     'Packages swapped; one library variant per platform.': '패키지를 교체했고, 플랫폼마다 라이브러리 변형이 하나씩 있습니다.',
@@ -93,6 +91,7 @@ export default {
         '`initCppJs`는 `initNative`가 되었고, 하드코딩된 `/virtual/` 경로가 없습니다.',
     'Build scripts use the new CLI flags and output names.': '빌드 스크립트가 새 CLI 플래그와 출력 이름을 씁니다.',
     'Mobile: pods reinstalled, both apps rebuilt.': '모바일: pod를 다시 설치하고 두 앱을 모두 다시 빌드했습니다.',
+    Versions: '버전',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4(2025년 1월)가 마지막 1.x 릴리스였습니다. 현재 버전은 crossbind {release}입니다. [변경 로그](/changelog/)는 두 계열을 모두 다룹니다.',
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':

@@ -11,6 +11,6 @@ export default {
         '업로드는 데스크톱 앱을 빌드하고, `package.json`이 주는 버전의 초안 GitHub 릴리스에 설치 파일을, `updater()`가 있으면 업데이트와 그 매니페스트도 올립니다. release는 빌드 없이 초안을 공개합니다.',
     Platforms: '플랫폼',
     'macOS, Linux and Windows apps.': 'macOS, Linux, Windows 앱.',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.":
-        '필요한 토큰과 업데이터의 `url`이 가리키는 주소는 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases)에 있습니다.',
+    "[The guide](/guide/github-releases/) has the token it takes and the address updater's `url` points at.":
+        '필요한 토큰과 업데이터의 `url`이 가리키는 주소는 [가이드](/guide/github-releases/)에 있습니다.',
 };

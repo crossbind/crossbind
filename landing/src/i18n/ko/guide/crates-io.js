@@ -27,8 +27,8 @@ export default {
     'A declared crate is also a dependency of your `.rs` files in `src/native`. Write a small Rust surface over it to reach an API that does not bind as it is, such as a generic one. See [Rust](/guide/rust/#local-rs).':
         '선언한 크레이트는 `src/native`에 있는 `.rs` 파일의 의존성이기도 합니다. 제네릭 API처럼 그대로는 바인딩되지 않는 API에 닿으려면 그 위에 작은 Rust 인터페이스를 작성하세요. [Rust](/guide/rust/#local-rs)를 참고하세요.',
     'What binds': '바인딩되는 것',
-    "crossbind reads the crate's own sources with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
-        'crossbind는 활성화한 feature로 크레이트 자체의 소스를 읽습니다. 비활성화된 feature 뒤의 항목은 바인딩되지 않으며, 일부 타깃에서만 컴파일되는 항목(`target_arch`, `target_os`)은 모든 곳에서 제외됩니다. 그래서 하나의 브리지가 모든 플랫폼에서 빌드됩니다.',
+    "crossbind reads the crate's own sources, following its `mod` trees, `pub use` re-exports and modules declared inside macros, with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
+        'crossbind는 활성화한 feature로 크레이트 자체의 소스를 읽으며, `mod` 트리, `pub use` 재내보내기, 매크로 안에서 선언된 모듈을 따라갑니다. 비활성화된 feature 뒤의 항목은 바인딩되지 않으며, 일부 타깃에서만 컴파일되는 항목(`target_arch`, `target_os`)은 모든 곳에서 제외됩니다. 그래서 하나의 브리지가 모든 플랫폼에서 빌드됩니다.',
     'Types map as on the [Rust](/guide/rust/#mapping) page. A crate whose API is generic, or that only re-exports other crates, may have nothing to bind; the build then warns.':
         '타입은 [Rust](/guide/rust/#mapping) 페이지에서처럼 대응됩니다. API가 제네릭이거나 다른 크레이트를 다시 내보내기만 하는 크레이트에는 바인딩할 것이 없을 수 있으며, 그러면 빌드가 경고합니다.',
     'Where it builds': '빌드되는 곳',
@@ -45,10 +45,10 @@ export default {
     TypeScript: 'TypeScript',
     "Each `cargo:` import is typed by an ambient module, `declare module 'cargo:uuid'`, under `.crossbind/rust-crates/types/`, which `@crossbind/typescript-config` includes. A tsconfig that defines its own `include` replaces that list rather than adding to it, so keep the folder in yours:":
         "각 `cargo:` import는 `.crossbind/rust-crates/types/` 아래의 앰비언트 모듈 `declare module 'cargo:uuid'`로 타입이 지정되며, `@crossbind/typescript-config`가 이를 포함합니다. 자체 `include`를 정의하는 tsconfig는 그 목록에 추가하는 대신 목록을 대체하므로, 내 tsconfig에도 이 폴더를 넣으세요.",
-    "For worker mode, set `dts: 'promise'`; see [Runtime API](/guide/runtime-api/#types).":
-        "워커 모드에서는 `dts: 'promise'`를 설정하세요. [Runtime API](/guide/runtime-api/#types)를 참고하세요.",
+    "For worker mode, set `dts: 'promise'`; see [Runtime API](/reference/js/init-native/#types).":
+        "워커 모드에서는 `dts: 'promise'`를 설정하세요. [Runtime API](/reference/js/init-native/#types)를 참고하세요.",
     Limits: '제한',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.': 'WASI 빌드 없음: 아직 `wasm32-wasip3` Rust 타깃이 없습니다.',
-    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
-        'React Native에서 Metro는 시작할 때 소스를 스캔해 `cargo:<crate>/<module>` import를 파악하므로, 실행 시점에 조합한 모듈 지정자는 찾지 못합니다.',
+    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time, or written in a package outside the app, fails at first and is found from the next Metro start.':
+        'React Native에서 Metro는 시작할 때 소스를 스캔해 `cargo:<crate>/<module>` import를 파악하므로, 실행 시점에 조합한 모듈 지정자나 앱 밖의 패키지에 작성한 모듈 지정자는 처음에는 실패하고 다음 Metro 시작부터 찾을 수 있습니다.',
 };
