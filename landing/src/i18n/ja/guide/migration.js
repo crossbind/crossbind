@@ -23,7 +23,6 @@ export default {
     '`bugra9/cpp.js` Docker image': 'Docker イメージ `bugra9/cpp.js`',
     '`ghcr.io/crossbind/web` and `ghcr.io/crossbind/android`, pinned by digest inside the CLI':
         '`ghcr.io/crossbind/web` と `ghcr.io/crossbind/android`（CLI の中でダイジェストで固定）',
-    Versions: 'バージョン',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current, on the npm `{tag}` tag; the [changelog](/changelog/) covers both lines.':
         '2025 年 1 月の cpp.js 1.0.4 が、1.x の最後のリリースでした。現在のバージョンは npm の `{tag}` タグの crossbind {release} です。[変更履歴](/changelog/)は両方の系列を扱っています。',
     'Coming from a cpp.js 2.0 beta?': 'cpp.js 2.0 のベータから移行する場合',
@@ -44,19 +43,19 @@ export default {
         '**ライブラリが拡張機能になります。** `dependencies: [proj]` は、`@crossbind/extension-proj/crossbind.extension.js` からインポートする `extensions: [proj()]` になります。`crossbind add @crossbind/extension-proj` は、ビルドするプラットフォーム向けのパッケージとともにこれをインストールします。',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**プラットフォームごとの設定が移動します。** `platform` は `targetSpecs` になります：1.x のキー `Emscripten-x86_64`、`Android-arm64-v8a`、`iOS-iphoneos` は絞り込みの条件（`platform: 'wasm' | 'android' | 'ios' | 'wasi'`、省略可能な `arch`、`runtime`、`buildType`、`runtimeEnv`）になり、`data`、`env`、`ignoreLibName` は `specs` の下に移ります。",
-    'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
-        'ファイルのそれ以外のものはすべて新しく、省略可能です。[設定](/guide/configuration/)を参照してください。',
+    'Everything else in the file is new and optional; see [Configuration](/reference/config/crossbind-config/).':
+        'ファイルのそれ以外のものはすべて新しく、省略可能です。[設定](/reference/config/crossbind-config/)を参照してください。',
     '4. Swap the bundler plugin': '4. バンドラープラグインを入れ替える',
-    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/guide/bundler-plugins/) and [React Native](/guide/react-native/#metro).":
-        'Rollup、Webpack、Rspack では、cpp.js のプラグインがあった場所に同じ `crossbind()` を入れます。Webpack と Rspack では、プラグインの `getRule()` と `getDevServerConfig()` の行も削除します。`crossbind()` が両方を追加するからです。Metro の設定は `crossbind(...)` の中に入れ、React Native のアプリは `@cpp.js/plugin-react-native` の代わりに `@crossbind/extension-react-native` と `@crossbind/extension-react-native-ios` をインストールします。[バンドラープラグイン](/guide/bundler-plugins/)と [React Native](/guide/react-native/#metro) を参照してください。',
+    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/reference/extension-options/tools/) and [React Native](/guide/react-native/#metro).":
+        'Rollup、Webpack、Rspack では、cpp.js のプラグインがあった場所に同じ `crossbind()` を入れます。Webpack と Rspack では、プラグインの `getRule()` と `getDevServerConfig()` の行も削除します。`crossbind()` が両方を追加するからです。Metro の設定は `crossbind(...)` の中に入れ、React Native のアプリは `@cpp.js/plugin-react-native` の代わりに `@crossbind/extension-react-native` と `@crossbind/extension-react-native-ios` をインストールします。[バンドラープラグイン](/reference/extension-options/tools/)と [React Native](/guide/react-native/#metro) を参照してください。',
     '5. Update the JavaScript': '5. JavaScript を更新する',
-    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
-        'ヘッダーのインポートは、`@crossbind/extension-gdal/gdal.h` のようにライブラリのパッケージ名が新しくなるほかは、パスが変わりません。`initNative()` は、`initCppJs()` にはなかったオプションを受け取ります：ワーカーモード、永続的なストレージ、環境変数（[Runtime API](/guide/runtime-api/#options)）。',
+    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/reference/js/init-native/#options)).':
+        'ヘッダーファイルのインポートは、`@crossbind/extension-gdal/gdal.h` のようにライブラリのパッケージ名が新しくなるほかは、パスが変わりません。`initNative()` は、`initCppJs()` にはなかったオプションを受け取ります：ワーカーモード、永続的なストレージ、環境変数（[Runtime API](/reference/js/init-native/#options)）。',
     'The helpers on the returned module keep their names: `toArray`, `toVector`, `getFileBytes`, `getFileList` and `autoMountFiles`. Two things moved:':
         '返されるモジュールのヘルパーは名前が変わりません：`toArray`、`toVector`、`getFileBytes`、`getFileList`、`autoMountFiles`。変わったことは 2 つです：',
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` は `getRandomPath()` になりました。',
-    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/filesystem/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
-        'ブラウザーのファイルは、もう `/virtual/` の下にはありません。`/memfs/<app>/` の下に、永続的なストレージでは `/opfs/<app>/` の下にマウントされます（[ファイル](/guide/filesystem/)）。`autoMountFiles` は新しいパスを返すので、その戻り値だけを使うコードは引き続き動きますが、ハードコードした `/virtual/...` のパスは動きません。',
+    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
+        'ブラウザーのファイルは、もう `/virtual/` の下にはありません。`/memfs/<app>/` の下に、永続的なストレージでは `/opfs/<app>/` の下にマウントされます（[ファイル](/guide/files/)）。`autoMountFiles` は新しいパスを返すので、その戻り値だけを使うコードは引き続き動きますが、ハードコードした `/virtual/...` のパスは動きません。',
     '6. CLI and output names': '6. CLI と出力の名前',
     '`crossbind build -p wasm|android|ios|wasi`, with `-a` arch, `-r` runtime (`st`, `mt`), `-e` runtime env (`browser`, `node`, `edge`, `wasi`: the binary to make) and `-b` build type.':
         '`crossbind build -p wasm|android|ios|wasi`。`-a` でアーキテクチャ、`-r` でランタイム（`st`、`mt`）、`-e` で実行環境（`browser`、`node`、`edge`、`wasi`：作るバイナリ）、`-b` でビルドの種類を指定します。',
@@ -77,12 +76,12 @@ export default {
         '[Rust](/guide/rust/)：`.rs` のインポート、`cargo({ … })`、`rust({ crate })` パッケージ。',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[実行可能ファイル](/guide/executables/)：`platform: 'wasi'` のビルドと、`-standalone-wasi` のコマンドツール。",
-    "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.":
-        "[スレッドとワーカー](/guide/threading/)：`target.runtime: 'mt'` とワーカーモード。",
-    '[Files](/guide/filesystem/): persistent OPFS storage in the browser.':
-        '[ファイル](/guide/filesystem/)：ブラウザーでの OPFS による永続的なストレージ。',
-    'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).':
-        '`dts` で生成される TypeScript の型。[設定](/guide/configuration/)を参照してください。',
+    "[Threads and workers](/guide/threads/): `target.runtime: 'mt'` and worker mode.":
+        "[スレッドとワーカー](/guide/threads/)：`target.runtime: 'mt'` とワーカーモード。",
+    '[Files](/guide/files/): persistent OPFS storage in the browser.':
+        '[ファイル](/guide/files/)：ブラウザーでの OPFS による永続的なストレージ。',
+    'Generated TypeScript types through `dts`, see [Configuration](/reference/config/crossbind-config/).':
+        '`dts` で生成される TypeScript の型。[設定](/reference/config/crossbind-config/)を参照してください。',
     Checklist: 'チェックリスト',
     'Node.js 24.20 or newer.': 'Node.js 24.20 以降。',
     'Packages swapped; one library variant per platform.': 'パッケージを入れ替えた。ライブラリのバリアントはプラットフォームごとに 1 つ。',
@@ -93,6 +92,7 @@ export default {
         '`initCppJs` は `initNative` に。ハードコードした `/virtual/` のパスはない。',
     'Build scripts use the new CLI flags and output names.': 'ビルドのスクリプトが新しい CLI のフラグと出力の名前を使っている。',
     'Mobile: pods reinstalled, both apps rebuilt.': 'モバイル：Pod を再インストールし、両方のアプリを再ビルドした。',
+    Versions: 'バージョン',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.':
         '2025 年 1 月の cpp.js 1.0.4 が、1.x の最後のリリースでした。現在のバージョンは crossbind {release} です。[変更履歴](/changelog/)は両方の系列を扱っています。',
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':

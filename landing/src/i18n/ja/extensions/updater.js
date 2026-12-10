@@ -17,8 +17,8 @@ export default {
         'macOS、Linux、Windows。Linux アプリは `tar-gz` が作るものから、Windows アプリは `nsis` が作るものから自身をアップデートします。iOS や Android のアプリはストアを通して、MSIX パッケージからインストールした Windows アプリは Windows を通してアップデートされ、そこでは `updater.check()` は拒否されます。',
     "A store whose build takes no update of the app's own, as the Microsoft Store and the Mac App Store, leaves updater out of the build it publishes. GitHub Releases reads its url to warn where the app would not update from the newest release.":
         'Microsoft Store や Mac App Store のように、ビルドがアプリ独自のアップデートを受け付けないストアは、公開するビルドからアップデーターを除外します。GitHub Releases はその url を読み取り、アプリが最新のリリースから更新されない場合に警告します。',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates) has the manifest and where to put it.':
-        'マニフェストとその置き場所は [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates) にあります。',
+    '[The reference](/reference/app/updates/) has the manifest and where to put it.':
+        'マニフェストとその置き場所は[リファレンス](/reference/app/updates/)にあります。',
     'It carries Monocypher 4.0.3 (BSD-2-Clause or CC0-1.0), whose Ed25519 and SHA-512 check an update, in `native/monocypher/`; provenance in its README.':
         'アップデートの検証に使う Ed25519 と SHA-512 のため、Monocypher 4.0.3（BSD-2-Clause または CC0-1.0）を `native/monocypher/` に同梱しています。出所はその README にあります。',
 };

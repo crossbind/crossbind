@@ -1,6 +1,6 @@
 // The guide's "Apps" page (src/guide/pages/apps.js) in Japanese, keyed by its English.
 export default {
-    Apps: 'アプリ',
+    Overview: '概要',
     'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.':
         'ページとそれがインポートする C++ や Rust を、内部に Node.js もブラウザーエンジンも持たない macOS、Linux、Windows、iOS、Android のアプリにビルドします。',
     "crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app's own process, with no Node.js and no browser engine of its own.":
@@ -9,37 +9,40 @@ export default {
     'Start from the template:': 'テンプレートから始めます：',
     'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':
         'または、既存のプロジェクトでアプリのホストをインストールし、`extensions` に `app()` として並べ、実行環境を `app` に設定します：',
-    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
-        'ツールの設定には、ブラウザーの場合と同じく [`crossbind()`](/guide/bundler-plugins/) があり、`crossbind app` がそのツールを実行します：Vite、Rsbuild、Rspack、webpack、Next.js（その静的エクスポート）、Rollup、Rolldown。設定ファイルに現れない esbuild や Bun のスクリプトは、`crossbind.config.js` の `app({ build })` が指定するとおりに実行されます。C++ は `src/native` に置き、ページは Web ページと同じようにそのヘッダーファイルをインポートします：',
-    "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
-        'すべての呼び出し、`new`、プロパティの読み取りは、ブラウザーの[ワーカー](/guide/threading/)と同じように Promise を返します。オブジェクトは、ページがそのハンドルを保持している間アプリのプロセスに存在し、エラーは `code` のような独自のフィールドを保ちます。',
+    "The tool's config has [`crossbind()`](/reference/extension-options/tools/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
+        'ツールの設定には、ブラウザーの場合と同じく [`crossbind()`](/reference/extension-options/tools/) があり、`crossbind app` がそのツールを実行します：Vite、Rsbuild、Rspack、webpack、Next.js（その静的エクスポート）、Rollup、Rolldown。設定ファイルに現れない esbuild や Bun のスクリプトは、`crossbind.config.js` の `app({ build })` が指定するとおりに実行されます。C++ は `src/native` に置き、ページは Web ページと同じようにそのヘッダーファイルをインポートします：',
+    "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threads/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
+        'すべての呼び出し、`new`、プロパティの読み取りは、ブラウザーの[ワーカー](/guide/threads/)と同じように Promise を返します。オブジェクトは、ページがそのハンドルを保持している間アプリのプロセスに存在し、エラーは `code` のような独自のフィールドを保ちます。',
     'Develop and build': '開発とビルド',
     "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app({ build })` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
         'このマシン向けのアプリを、ツールの開発サーバーで開きます。開発サーバーを持たない Rollup、Rolldown、`app({ build })` のコマンドでは、crossbind 自身の開発サーバーで開きます。ページを編集すると再読み込みし、ネイティブコードを編集するとアプリを再ビルドして開き直します。ページのコンソールはターミナルに表示されます。',
-    'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
-        'アプリとそのインストーラーを書き出します：macOS では `dist/<name>.app` とその `.dmg`、Linux ではフォルダーとその `.tar.gz` と `.deb`。',
+    'Writes the app and what installs it: `dist/<name>.app`, signed ad hoc or with a [Developer ID](/reference/app/installers/#signing-a-macos-app), and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
+        'アプリとそのインストーラーを書き出します：macOS では、アドホック署名または [Developer ID](/reference/app/installers/#signing-a-macos-app) で署名した `dist/<name>.app` とその `.dmg`、Linux ではフォルダーとその `.tar.gz` と `.deb`。',
     'The Linux app for x64 and arm64, from a Mac too.': 'x64 と arm64 向けの Linux のアプリ。Mac からも作れます。',
     'The Windows app for x64 and arm64, each with its `.zip` and `-setup.exe`, from a Mac or Linux too.':
         'x64 と arm64 向けの Windows のアプリ。それぞれに `.zip` と `-setup.exe` が付きます。Mac や Linux からも作れます。',
-    'Opens the app in the iOS Simulator on the dev server.': '開発サーバーで、アプリを iOS シミュレーターで開きます。',
-    "Opens the app on the connected iPhone or iPad, signed by Xcode for the app's team (a free Personal Team works). The phone reaches the dev server through its cable.":
-        '接続した iPhone や iPad でアプリを開きます。アプリのチームのために Xcode が署名します（無料の Personal Team でも使えます）。端末はケーブル経由で開発サーバーに接続します。',
+    'Opens the app in the iOS Simulator on the dev server: the one booted, else an iPhone of the newest iOS.':
+        '開発サーバーで、アプリを iOS シミュレーターで開きます：起動中のシミュレーター、なければ最新の iOS の iPhone です。',
+    "Opens the app on the connected iPhone or iPad, signed by Xcode for the app's team (a free Personal Team works). With several connected, `--device <name>` picks one by its name or UDID. The phone reaches the dev server through its cable, or over the local network when it is paired that way.":
+        '接続した iPhone や iPad でアプリを開きます。アプリのチームのために Xcode が署名します（無料の Personal Team でも使えます）。複数接続している場合は、`--device <name>` で名前か UDID によって 1 台を選びます。デバイスはケーブル経由で、またはそのようにペアリングしていればローカルネットワーク経由で開発サーバーに接続します。',
     "Writes the app's Xcode project, `dist/<name>-ios/`.": 'アプリの Xcode プロジェクト `dist/<name>-ios/` を書き出します。',
-    'Installs the app on the attached Android device or emulator and opens it on the dev server.':
-        '接続した Android 端末かエミュレーターにアプリをインストールし、開発サーバーで開きます。',
-    "Writes the app's Gradle project and its release `.apk`, and an `.aab` with an upload key.":
-        'アプリの Gradle プロジェクトとリリース用の `.apk` を書き出し、アップロード鍵があれば `.aab` も書き出します。',
+    'Installs the app on the attached Android device or emulator and opens it on the dev server. crossbind starts no emulator: start one, or connect a phone with USB debugging on; with several attached, set `ANDROID_SERIAL`. On an Apple silicon Mac its amd64 build image runs emulated, so the app takes a while to reopen after an edit to native code.':
+        '接続した Android デバイスかエミュレーターにアプリをインストールし、開発サーバーで開きます。crossbind はエミュレーターを起動しません。エミュレーターを起動するか、USB デバッグを有効にしたスマートフォンを接続してください。複数接続している場合は `ANDROID_SERIAL` を設定します。Apple シリコンの Mac では amd64 のビルドイメージがエミュレーションで動くので、ネイティブコードを編集した後、アプリが再び開くまでしばらくかかります。',
+    "Writes the app's Gradle project and its release `.apk`, for arm64-v8a and x86_64, and an `.aab` with an upload key.":
+        'アプリの Gradle プロジェクトと、arm64-v8a と x86_64 向けのリリース用 `.apk` を書き出し、アップロード鍵があれば `.aab` も書き出します。',
     "The template has an npm script for each: `npm run dev`, `npm run build:windows`, `npm run dev:android` and so on. macOS apps build with Xcode's command line tools, iOS apps with Xcode. Linux, Windows and Android apps build in crossbind's Docker images on this machine, under the default runner or `RUNNER=DOCKER_EXEC`; a [remote](/guide/remote-builds/) or local runner cannot build them.":
         'テンプレートには、それぞれの npm スクリプトがあります：`npm run dev`、`npm run build:windows`、`npm run dev:android` など。macOS のアプリは Xcode のコマンドラインツールで、iOS のアプリは Xcode でビルドします。Linux、Windows、Android のアプリは、既定のランナーか `RUNNER=DOCKER_EXEC` のもとで、このマシン上の crossbind の Docker イメージでビルドします。[リモート](/guide/remote-builds/)やローカルのランナーではビルドできません。',
-    "One project can also be a web page. Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page. `process.env.CROSSBIND_APP_PLATFORM` tells them apart: it is undefined on the web, so the web build leaves out the apps' code.":
-        '1 つのプロジェクトを Web ページにもできます。`crossbind.config.js` から `target.runtimeEnv` を外し、各依存関係の WebAssembly のビルドを登録します。すると `crossbind app build` がアプリを作り、`vite build` のようなツール自身のビルドが Web ページを作ります。`process.env.CROSSBIND_APP_PLATFORM` で両者を区別できます。Web では未定義なので、Web のビルドはアプリのコードを除外します。',
+    "An Android app reaches the device through this machine's `adb`, which crossbind does not install: `brew install --cask android-platform-tools` on macOS, `sudo apt install adb` on Debian and Ubuntu, or Android Studio's. An app the device already has under another key, such as the one Google Play installed, cannot be updated: crossbind names the `adb uninstall` that removes it, with its data, and leaves running it to you.":
+        'Android アプリは、このマシンの `adb` を通じてデバイスに届きます。crossbind はこれをインストールしません：macOS では `brew install --cask android-platform-tools`、Debian と Ubuntu では `sudo apt install adb`、または Android Studio に付属のものを使ってください。Google Play がインストールしたもののように、デバイスに別の鍵で入っているアプリは更新できません。crossbind はそのアプリをデータごと削除する `adb uninstall` を示しますが、実行はしません。',
+    "One project can also be a web page. Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page. `process.env.CROSSBIND_APP_PLATFORM` tells them apart: it is undefined on the web, so the web build leaves out the apps' code. `crossbind/app` still resolves there, so code the two share bundles, but its calls reject and `device` throws. The native code compiles without `CROSSBIND_APP`, and cannot include `<crossbind/app.h>`.":
+        '1 つのプロジェクトを Web ページにもできます。`crossbind.config.js` から `target.runtimeEnv` を外し、各依存関係の WebAssembly のビルドを登録します。すると `crossbind app build` がアプリを作り、`vite build` のようなツール自身のビルドが Web ページを作ります。`process.env.CROSSBIND_APP_PLATFORM` で両者を区別できます。Web では未定義なので、Web のビルドはアプリのコードを除外します。Web でも `crossbind/app` は解決されるので、両者が共有するコードはバンドルできますが、その呼び出しは拒否され、`device` は例外を投げます。ネイティブコードは `CROSSBIND_APP` なしでコンパイルされ、`<crossbind/app.h>` をインクルードできません。',
     'What the app does for the page': 'アプリがページのためにすること',
     "The page imports the app's own functions from `crossbind/app`, and the app's C++ reaches them by name with `invoke()` from `<crossbind/extension.h>`:":
         'ページはアプリ自身の関数を `crossbind/app` からインポートし、アプリの C++ は `<crossbind/extension.h>` の `invoke()` で名前を指定してそれに到達します：',
     "**Files:** open and message dialogs everywhere, save dialogs on the desktop, and the app's own data, cache and log folders.":
         '**ファイル：** どこでも使える開くダイアログとメッセージダイアログ、デスクトップの保存ダイアログ、アプリ自身のデータ、キャッシュ、ログのフォルダー。',
     "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system's version, as the page starts.":
-        '**動作環境：** `device` は、ページの起動時に、プラットフォーム、アーキテクチャ、端末がスマートフォン、タブレット、デスクトップのどれか、システムのバージョンをページに伝えます。',
+        '**動作環境：** `device` は、ページの起動時に、プラットフォーム、アーキテクチャ、デバイスがスマートフォン、タブレット、デスクトップのどれか、システムのバージョンをページに伝えます。',
     '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.':
         '**シェル：** 既定のブラウザーでリンクを開く、`shell({ openPath })` が許す場所でファイルを既定のアプリで開く、ファイルをフォルダーで表示する、ファイルをゴミ箱に移す。',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
@@ -48,15 +51,12 @@ export default {
         '**リンクと単一インスタンス：** `app({ urlSchemes })` はアプリ独自のリンクからアプリを開き、`instance({ single: true })` は 2 回目の起動を実行中のアプリに引き渡します。',
     "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app({ permissions })` gives the reason for each.":
         '**デバイス：** カメラ、マイク、位置情報は、`app({ permissions })` でそれぞれの理由を示せば、Web 自身の API を通してページに届きます。',
-    'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
-        'どのプラットフォームに何があるかは[リファレンス](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions)にあります。',
-    Extensions: '拡張機能',
+    'The [reference](/reference/js/app/#the-app-s-functions) lists which platform has which.':
+        'どのプラットフォームに何があるかは[リファレンス](/reference/js/app/#the-app-s-functions)にあります。',
     "An extension is a package that gives the page more of the app's functions. `crossbind add <package>` installs one and lists it in `crossbind.config.js`; the app's host builds its native code in.":
         '拡張機能は、アプリの関数をページにさらに提供するパッケージです。`crossbind add <package>` で拡張機能をインストールして `crossbind.config.js` に登録すると、アプリのホストがそのネイティブコードを組み込んでビルドします。',
-    '[{name}](https://www.npmjs.com/package/{name}): {summary}':
-        '[{name}](https://www.npmjs.com/package/{name})：{summary}',
-    "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
-        'どの拡張機能にも npm のキーワード [crossbind-extension]({search}) が付いています。crossbind 自身のものも同様で、ほかの人が公開するものを crossbind はレビューしていません。`{create} -- my-extension Extension` で独自の拡張機能を始められます。使い方と書き方は[拡張機能](/guide/extensions/)に、crossbind 自身の拡張機能は[カタログ]({catalog})にあります。',
+    "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/using-extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
+        'どの拡張機能にも npm のキーワード [crossbind-extension]({search}) が付いています。crossbind 自身のものも同様で、ほかの人が公開するものを crossbind はレビューしていません。`{create} -- my-extension Extension` で独自の拡張機能を始められます。使い方と書き方は[拡張機能](/guide/using-extensions/)に、crossbind 自身の拡張機能は[カタログ]({catalog})にあります。',
     Configuration: '設定',
     'The options of `app()` in `crossbind.config.js` describe the app. Every one is optional:':
         '`crossbind.config.js` の `app()` のオプションがアプリを記述します。どのオプションも省略できます：',
@@ -72,9 +72,9 @@ export default {
         'macOS と Linux のメニューでアプリが分類されるカテゴリと、About パネルに表示される 1 行。',
     'The schemes whose links open the app.': 'リンクでアプリを開くスキーム。',
     'The reason the app gives for the camera, the microphone and the location.': 'カメラ、マイク、位置情報についてアプリが示す理由。',
+    'The Apple team that signs an iOS app.': 'iOS アプリに署名する Apple のチーム。',
     "An extension's options go in its call in `extensions`: `instance({ single: true })` keeps a desktop app to one instance, `shell({ openPath: ['data', 'picked'] })` says where the page's `shell.openPath` may open files, and `updater({ url, publicKey })` where a desktop app finds its updates.":
         "拡張機能のオプションは `extensions` 内の呼び出しに書きます。`instance({ single: true })` はデスクトップアプリを 1 つのインスタンスに保ち、`shell({ openPath: ['data', 'picked'] })` はページの `shell.openPath` がファイルを開ける場所を、`updater({ url, publicKey })` はデスクトップアプリがアップデートを見つける場所を指定します。",
-    'The Apple team that signs an iOS app.': 'iOS アプリに署名する Apple のチーム。',
     Distribute: '配布',
     "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. `crossbind add @crossbind/extension-<store>` adds a store to the app. Each has its page:":
         '`crossbind app build` はデスクトップアプリをインストールするものをその横に書き出し、`crossbind app upload <store>` はアプリをビルドしてストアのテスターに送ります。`app-store` は App Store Connect と TestFlight へ、`google-play` は Google Play のテストトラックへ、`github` はデスクトップアプリのインストーラーとアップデートを GitHub Release の下書きへ送ります。その後 `crossbind app release <store>` で全員に公開します。`crossbind add @crossbind/extension-<store>` でアプリにストアを追加します。それぞれにページがあります：',
@@ -86,19 +86,24 @@ export default {
         '[App Store](/guide/app-store/)、[Google Play](/guide/google-play/)、[GitHub Releases](/guide/github-releases/)：それぞれ 1 つのコマンドで、手元のマシンからでも CI からでも。',
     '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
         '[winget と Microsoft Store](/guide/winget-microsoft-store/)：どちらも GitHub Release から Windows のセットアップを取得します。',
-    "Each store is a publisher that an [extension](/guide/extensions/) adds; an extension of yours with the same name replaces crossbind's.":
-        '各ストアは[拡張機能](/guide/extensions/)が追加するパブリッシャーです。同じ名前の独自の拡張機能は crossbind のものを置き換えます。',
+    "Each store is a publisher that an [extension](/guide/using-extensions/) adds; an extension of yours with the same name replaces crossbind's.":
+        '各ストアは[拡張機能](/guide/using-extensions/)が追加するパブリッシャーです。同じ名前の独自の拡張機能は crossbind のものを置き換えます。',
     Size: 'サイズ',
     "No browser engine ships inside, so an app stays small: see [the sample app's sizes](/guide/performance/#size).":
         'ブラウザーエンジンを同梱しないので、アプリは小さいままです。[サンプルアプリのサイズ](/guide/performance/#size)を参照してください。',
     Limits: '制限',
-    '**Vite** for the page.': 'ページには **Vite**。',
+    "**A page from a build tool:** Vite, Rsbuild, Rspack, webpack, Next.js's static export, Rollup, Rolldown, esbuild or Bun. The app carries its page and runs no server, so a page rendered at each request, as Next.js's dynamic routes, cannot be it: make it client-rendered, with its data from an API. To show a deployed site as it is, add `@crossbind/extension-page-navigation`, list the site's origin in `pageNavigation({ load })` and open it with `location.href`; it reaches none of the app's functions, and a store may turn down an app that only shows a website ([Security](/reference/app/security/)).":
+        '**ビルドツールで作ったページ：** Vite、Rsbuild、Rspack、webpack、Next.js の静的エクスポート、Rollup、Rolldown、esbuild、Bun。アプリはページを同梱し、サーバーを動かさないので、Next.js の動的ルートのようにリクエストごとにレンダリングするページは使えません。データを API から取得する、クライアントでレンダリングするページにしてください。デプロイ済みのサイトをそのまま表示するには、`@crossbind/extension-page-navigation` を追加し、`pageNavigation({ load })` にサイトのオリジンを登録して、`location.href` で開きます。そのサイトはアプリの機能に一切アクセスできず、Web サイトを表示するだけのアプリはストアに却下されることがあります（[セキュリティ](/reference/app/security/)）。',
     '**macOS 11, iOS 15.1 and Android 13** or later: iOS on arm64 alone, Android on arm64-v8a and x86_64 with Android System WebView 116 or later.':
         '**macOS 11、iOS 15.1、Android 13** 以降：iOS は arm64 のみ、Android は arm64-v8a と x86_64 で、Android System WebView 116 以降が必要です。',
     '**Linux** needs a glibc system with WebKitGTK 4.1, release 2.40 or later. **Windows** needs the WebView2 Runtime, which Windows 11 includes.':
         '**Linux** には、WebKitGTK 4.1（リリース 2.40 以降）がある glibc のシステムが必要です。**Windows** には WebView2 Runtime が必要で、Windows 11 には含まれています。',
-    '**Not everything is checked everywhere yet:** signing with a real Developer ID and notarizing, Windows signing with a cloud key service, building on a Windows machine, and several desktop functions on Linux and Windows. The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#limits) lists what is still unchecked on each platform.':
-        '**まだすべてがどこでも確認されているわけではありません：** 実際の Developer ID による署名と公証、クラウドの鍵サービスによる Windows の署名、Windows マシンでのビルド、Linux と Windows でのいくつかのデスクトップ機能。各プラットフォームでまだ確認されていないものは[リファレンス](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#limits)にあります。',
-    '[examples/desktop-app](https://github.com/crossbind/crossbind/tree/main/examples/desktop-app) is the template: a page, C++ and a prebuilt library, with a script for every platform. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md).':
-        '[examples/desktop-app](https://github.com/crossbind/crossbind/tree/main/examples/desktop-app) がテンプレートです：ページ、C++、ビルド済みのライブラリと、すべてのプラットフォーム向けのスクリプト。完全なリファレンス：[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md)。',
+    '**Not everything is checked everywhere yet:** signing with a real Developer ID and notarizing, Windows signing with a cloud key service, building on a Windows machine, and several desktop functions on Linux and Windows. The [reference](/reference/app/limits/) lists what is still unchecked on each platform.':
+        '**まだすべてがどこでも確認されているわけではありません：** 実際の Developer ID による署名と公証、クラウドの鍵サービスによる Windows の署名、Windows マシンでのビルド、Linux と Windows でのいくつかのデスクトップ機能。各プラットフォームでまだ確認されていないものは[リファレンス](/reference/app/limits/)にあります。',
+    '[examples/desktop-app](https://github.com/crossbind/crossbind/tree/main/examples/desktop-app) is the template: a page, C++ and a prebuilt library, with a script for every platform. Full reference: [Identity and window](/reference/app/window/) and the pages after it.':
+        '[examples/desktop-app](https://github.com/crossbind/crossbind/tree/main/examples/desktop-app) がテンプレートです：ページ、C++、ビルド済みライブラリと、すべてのプラットフォーム向けのスクリプト。完全なリファレンス：[識別情報とウィンドウ](/reference/app/window/)とそれに続くページ。',
+    Apps: 'アプリ',
+    Extensions: '拡張機能',
+    '[{name}](https://www.npmjs.com/package/{name}): {summary}':
+        '[{name}](https://www.npmjs.com/package/{name})：{summary}',
 };

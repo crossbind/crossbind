@@ -19,6 +19,6 @@ export default {
     Platforms: 'プラットフォーム',
     'An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.':
         'Mac 上の Xcode でビルドする iOS アプリと、macOS 上でビルドしてアップロードする macOS アプリ。',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.':
-        'ビルド前に必要なものと、足りないものをどう尋ねるかは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) に、App Sandbox で何が変わるかはその [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) のセクションにあります。',
+    '[The guide](/guide/app-store/#needs) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](/guide/app-store/#mac-app-store) section what the App Sandbox changes.':
+        'ビルド前に必要なものと、足りないものをどう尋ねるかは[ガイド](/guide/app-store/#needs)に、App Sandbox で何が変わるかはその [Mac App Store](/guide/app-store/#mac-app-store) のセクションにあります。',
 };

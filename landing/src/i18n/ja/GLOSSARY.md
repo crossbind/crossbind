@@ -17,13 +17,14 @@ Japanese framework docs (ja.react.dev, ja.vuejs.org, ja.vite.dev) are the base f
 - A half-width space stands between Japanese and a Latin word, a number, inline code or a placeholder, as Microsoft's
   guide and the React, Vue and Vite Japanese docs write: crossbind で構築, 3 件, `crossbind.config.js` に追加,
   {name} の. None stands beside full-width punctuation or brackets: 「crossbind」, バンドラー（bundler）, 、Android. A link
-  follows the same rule by its visible text: [Runtime API](/guide/runtime-api/) を参照, [スレッドとワーカー](/guide/threading/)
+  follows the same rule by its visible text: [Runtime API](/reference/js/init-native/) を参照, [スレッドとワーカー](/guide/threads/)
   を参照, never a space inside the brackets.
 - Katakana compounds are written solid, as the React and Vue Japanese docs write them: ヘッダーファイル, 開発サーバー,
   ユーザーインターフェイス (Microsoft's guide spaces them; the site does not).
 - Long vowels follow Microsoft's guide: a word from an English -er, -or or -ar keeps its ー (ユーザー, サーバー,
   コンパイラー, エディター, コンストラクター), and any other word keeps it only below four characters (キュー, メニュー) and
-  drops it from four up (ライブラリ, メモリ, ディレクトリ, プロパティ, エントリ).
+  drops it from four up (ライブラリ, メモリ, ディレクトリ, プロパティ, エントリ). A word whose established form keeps it stays so:
+  プライバシー, エントロピー, and Google Play's フィーチャーグラフィック.
 - Japanese attaches no inflection to a name or a placeholder: a particle follows it after the space, so a sentence
   reads the same whatever the value: {name} を開きます, {count} 件の結果.
 - Japanese has one plural form: a counted noun's English singular and plural ({count} day, {count} days) both read
@@ -59,7 +60,7 @@ Japanese framework docs (ja.react.dev, ja.vuejs.org, ja.vite.dev) are the base f
   「戻るボタンで閉じるものを表示している間、ページが確保する Android の戻るボタン」.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`). Kana and kanji have no case: a Latin word
   inside an upper-case label is upper-cased with it.
-- A link to a guide page names the page as its Japanese title does: [スレッドとワーカー](/guide/threading/).
+- A link to a guide page names the page as its Japanese title does: [スレッドとワーカー](/guide/threads/).
 - Product UI labels stay as the product shows them in English: Settings › Accounts, "Release apps to testing tracks".
 - Privacy, Terms and License are translated for information: each says この翻訳は参考情報です。効力を持つのは英語の原文です。
   (DocumentPage, from the page's `bindingInEnglish`), and its dates and periods are translated as written. The MIT
@@ -78,11 +79,13 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 
 | English | Japanese |
 |---|---|
+| accelerator (a menu item's) | キーボードショートカット |
 | addon (Node-API) | アドオン：Node-API アドオン |
 | agent (coding) | コーディングエージェント；エージェント |
 | amplification (XML entities) | 増幅：増幅の上限 |
 | app | アプリ；app platform: アプリ基盤 |
 | App Review, Data safety, required reason API (the stores' own names) | as written: 「Data safety」の CSV |
+| Apple silicon | Apple シリコン：「Apple シリコンの Mac」 |
 | area of use (a CRS's) | 適用範囲 |
 | as is (a license's) | 「現状のまま」：「本ソフトウェアは『現状のまま』で提供され」 |
 | attack names (billion laughs, quadratic blowup) | as written: 「billion laughs 攻撃」 |
@@ -97,40 +100,52 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | buffer (memory) | バッファー；in a title, メモリ：「ポインターとメモリ」 |
 | build (verb) | ビルドする |
 | build (noun) | ビルド；what it writes: ビルド成果物 |
+| build number | ビルド番号 |
 | bundle (a bundler's output), bundle id (Apple) | バンドル、Bundle ID：「バンドルの手順」 |
 | bundler | バンドラー |
 | cache | キャッシュ |
 | callback | コールバック |
+| camelCase | キャメルケース |
+| caret (a version range's) | キャレット |
 | Changelog | 変更履歴 |
 | certificate, certificate signing request (CSR) | 証明書、証明書署名要求（CSR） |
 | check (one `crossbind doctor` runs); it passes | チェック；成功：「成功すれば」（VS Code、GitHub Docs） |
 | checksum | チェックサム |
 | chroma subsampling | クロマサブサンプリング |
 | client component (React) | クライアントコンポーネント |
+| comma | コンマ：「コンマ区切り」 |
 | compile (noun), compiler | コンパイル、コンパイラー |
 | config (a tool's) | 設定：「ツールの設定」 |
 | conformal, equal-area (projections) | 正角、正積 |
+| conformance (the repository's kit, its app, its runs) | 適合性テスト：適合性テストキット、適合性テスト用アプリ |
 | console | コンソール |
 | constructor | コンストラクター |
 | container | コンテナー |
 | contour lines | 等高線 |
 | contract (an extension's) | 契約：「拡張機能の契約は 7 です」 |
+| convey (the LGPL's) | 伝達；（convey） on first use |
 | copyright notice, permission notice | 著作権表示、許諾表示 |
 | coverage (GEOS, polygons that share borders) | カバレッジ；（coverage） on first use |
 | crate | クレート |
+| cross-origin isolation | クロスオリジン分離；the headers that isolate a page: ページを分離するヘッダー |
 | data files (assets) | データファイル |
 | debug build, release build, dev build | デバッグビルド、リリースビルド、開発ビルド |
 | decompress | 展開する：「圧縮して展開する」 |
+| descriptor (an extension's) | 記述子 |
 | designated requirement (code signing) | 指定要件；（designated requirement） on first use |
 | destructor | デストラクター |
 | dev server | 開発サーバー |
 | Developer Mode (iOS) | デベロッパモード, as Apple writes it |
+| device (a connected one), phone | デバイス；a phone as a class of device: スマートフォン |
 | device page (crossbind cloud's) | デバイスページ |
 | digest (a hash function's output) | ダイジェスト；the function by its name: ダイジェストアルゴリズム |
 | dictionary (compression) | 辞書 |
+| direct runtime, direct mode | 直接実行のランタイム、直接実行モード |
+| Dock (macOS) | Dock |
 | Docs | ドキュメント |
 | effect (React) | エフェクト |
 | element (XML) | 要素 |
+| emit (an event) | 発行する；a build's files or code: 出力する |
 | encoding (text), code page | エンコーディング、コードページ |
 | entity (XML) | エンティティ：外部エンティティ、パラメーターエンティティ |
 | enum | 列挙型：「`GEOSBufCapStyles` 列挙型」 |
@@ -141,8 +156,11 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | exit code | 終了コード（VS Code） |
 | export compliance (App Store Connect) | 輸出コンプライアンス |
 | extension | 拡張機能 |
+| Extension API (the reference's part) | 拡張機能 API |
 | fail closed | 安全側に倒れて失敗する |
 | feature (a GIS vector record) | 地物 |
+| feature (Cargo's; a library's build option) | feature：「feature を有効にする」 |
+| feature graphic (Google Play) | フィーチャーグラフィック, as Google Play names it |
 | flag (compiler) | フラグ：コンパイラーフラグ |
 | fluent (a method that returns `*this`) | メソッドチェーン：「メソッドチェーンの `*this`」 |
 | frame (zstd) | フレーム |
@@ -164,7 +182,9 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | header (C, C++) | ヘッダーファイル |
 | header (HTTP) | ヘッダー：COOP/COEP ヘッダー |
 | heap (memory) | ヒープ；the stack is スタック |
+| held event | 保留されたイベント |
 | hillshade | 陰影起伏 |
+| hold (a role), holder | 担う：「その役割を担う拡張機能」 |
 | hook | フック；a React Hook too, as React's Japanese docs write |
 | idempotent | 冪等 |
 | image (a container's) | イメージ：ツールチェーンイメージ |
@@ -173,8 +193,10 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | host (a URL's part) | ホスト |
 | hot reload | ホットリロード |
 | import (verb) | インポートする |
-| installer | インストーラー；a setup program too |
+| installer; setup program (Windows) | インストーラー；セットアッププログラム |
+| isolate (V8) | isolate |
 | issue (GitHub) | Issue：「Issue を作成する」 |
+| JSON merge patch | JSON Merge Patch |
 | keychain | キーチェーン |
 | layer (GIS) | レイヤー |
 | legacy provider (OpenSSL) | legacy プロバイダー, as OpenSSL names it |
@@ -182,10 +204,12 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | liability, liable | 責任、責任を負う |
 | library | ライブラリ |
 | link (native code), linker | リンク、リンカー |
+| listener | リスナー；the parameter `listener` as written |
 | listing (a store's) | ストアの掲載情報 |
 | loader (JavaScript) | ローダー：JavaScript ローダー |
 | log (what a program writes) | ログ；a log callback: ログコールバック |
 | macro | マクロ |
+| menu bar, tray, notification area, status tray | メニューバー、トレイ、通知領域、システムトレイ |
 | metadata | メタデータ |
 | mount | マウント |
 | multithreaded, single-threaded | マルチスレッド、シングルスレッド |
@@ -199,10 +223,15 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | output (a run's) | 出力 |
 | overlay (GEOS: intersection, union, difference) | オーバーレイ |
 | overload | オーバーロード |
+| override point | 上書きポイント |
 | overview (a raster's) | オーバービュー |
+| owner (an account's, a repository's) | 所有者 |
 | package | パッケージ |
+| package source | パッケージソース |
 | page thread | ページスレッド |
 | parse, parser | 解析する、パーサー |
+| peer dependency | ピア依存関係 |
+| placement (a store image's) | 表示位置 |
 | plain Rust | 通常の Rust |
 | playground | プレイグラウンド, the page's name too; its address stays /ja/playground/ |
 | playbook (docs/playbooks) | playbook |
@@ -214,6 +243,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | predictor (compression) | 予測子；（predictor） on first use |
 | prerelease | プレリリース |
 | private key, public key | 秘密鍵、公開鍵 |
+| procedural macro | 手続き型マクロ |
 | production | 本番環境 |
 | progressive, baseline (JPEG) | プログレッシブ、ベースライン |
 | projection, projected CRS | 投影、投影座標系 |
@@ -222,15 +252,19 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | provenance (npm) | 来歴 |
 | publish (to an app store) | 公開する：「アプリストアで公開する」；npm too |
 | public (a package's headers or API) | 公開：「公開ヘッダー」；public and private stay as C++ keywords for members |
+| publisher (a Windows app's identity) | 発行元；npm's trusted publisher: 信頼できる公開元（trusted publisher） |
+| publisher (an extension that sends an app out) | パブリッシャー |
 | recipe | レシピ |
 | registry (npm, crates.io, container images) | レジストリ；a container image registry: コンテナーレジストリ |
 | release (a version) | バージョン |
 | release (putting one out), GitHub release | リリース；GitHub Release |
 | release train | リリーストレイン |
 | relief, shaded relief | 起伏、陰影起伏 |
+| relink kit (the LGPL's) | 再リンクキット |
 | repository | リポジトリ |
 | reproject, reprojection | 再投影 |
 | roaming folder (Windows) | ローミングのフォルダー |
+| role (an extension's) | 役割；a cloud account's (IAM): ロール |
 | rollout, staged rollout | ロールアウト、段階的公開 |
 | round trip (to the worker) | 往復 |
 | runner | ランナー |
@@ -242,11 +276,14 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | SBOM | SBOM |
 | secret (CI) | シークレット |
 | second (a run's time) | 秒：「1.2 秒」 |
+| secure context | セキュアコンテキスト |
 | self-signed | 自己署名 |
+| serve (a page, an origin) | 配信する |
 | service account | サービスアカウント |
-| ship | リリースする；同梱する for files a package carries |
+| ship | an app or a package to its users: 配布する；files a package carries: 同梱する；a version: リリースする |
 | sign in, sign out | サインイン、サインアウト |
 | sign-in (a way to sign in: GitHub, Apple) | サインイン方法 |
+| Simulator (iOS) | シミュレーター；iOS シミュレーター where the platform is not said |
 | skill | スキル |
 | slice (Rust) | スライス |
 | sliver (a thin gap or overlap) | スリバー；（細長い隙間や重なり） on first use |
@@ -262,7 +299,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | strip (a binary's symbols) | ストリップする |
 | struct (C, C++) | 構造体：「C の構造体」；a class is クラス |
 | sublicense | サブライセンス |
-| submission (a store's) | 審査への提出 |
+| submission (a store's), submit | 申請：「パートナーセンターの申請 API」；to submit: 提出する：「審査に提出」「App Review に提出」、Microsoft Store's: 「認定に提出」 |
 | tarball | tarball |
 | target | ターゲット |
 | template (C++) | テンプレート |
@@ -270,11 +307,14 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | tester | テスター |
 | third-party | サードパーティ |
 | thread, main thread | スレッド、メインスレッド |
+| throw (an exception) | 例外を投げる |
 | tiepoint (GeoTIFF) | タイポイント |
 | tile (an image's, a map's) | タイル |
 | token | トークン |
 | tool (a project's: Vite, Rsbuild, webpack…) | ツール：「プロジェクトのツール」 |
 | toolchain | ツールチェーン |
+| tooltip | ツールチップ |
+| top frame | 最上位フレーム |
 | track (Google Play) | トラック：テストトラック、内部テスト、製品版トラック |
 | track (GPS, GPX) | トラック；a route is ルート, a waypoint ウェイポイント |
 | transliterate | 翻字する |

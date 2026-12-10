@@ -12,6 +12,6 @@ export default {
         '`crossbind app store` は、パートナーセンターでしかできないことを一覧表示します。アプリ名を「MSIX or PWA app」として予約すること（その ID は `msix({ name, publisher, publisherDisplayName })` に入れます）、API が使う Entra ID アプリケーション（そのテナントは、先にアカウントの所有者が関連付けます）、そしてアプリの最初の申請でまだそこで必要なもの（まずは年齢区分）です。アップロードは x64 と arm64 の MSIX パッケージをビルドし、`store/microsoft-store` の掲載情報とともに、未提出のアプリの申請に置きます。アプリの最初の申請も同じ方法でアップロードし、パートナーセンターで仕上げます。リリースは、ビルドを行わずに、掲載情報をもう一度その申請に入れて認定に提出し、`--rollout` を付けると、まずアプリのユーザーの一部にパッケージを配信します。`crossbind app store microsoft-store --send` は、ビルドを行わずに、パートナーセンターにあるパッケージの申請で掲載情報だけを送り、アップロードが残した申請がある場合は、リリースを案内して止まります。',
     Platforms: 'プラットフォーム',
     'A Windows app.': 'Windows アプリ。',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#microsoft-store) has what it needs, the listing's files and how an upload asks for what is missing.":
-        '必要なもの、掲載情報のファイル、足りないものをアップロードがどう尋ねるかは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#microsoft-store) にあります。',
+    "[The guide](/guide/winget-microsoft-store/#microsoft-store) has what it needs, the listing's files and how an upload asks for what is missing.":
+        '必要なもの、掲載情報のファイル、足りないものをアップロードがどう尋ねるかは[ガイド](/guide/winget-microsoft-store/#microsoft-store)にあります。',
 };

@@ -14,8 +14,8 @@ export default {
     'macOS, iOS, Android and Linux; on Windows, WebView2 shows its own downloads.':
         'macOS、iOS、Android、Linux。Windows では、WebView2 が独自のダウンロード表示を使います。',
     'Replace or leave out': '置き換えと除外',
-    "It holds the role `page-downloads`. An extension with `replaces: 'page-downloads'` takes it; `without: ['page-downloads']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "この拡張機能は `page-downloads` の役割を担います。`replaces: 'page-downloads'` を持つ拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['page-downloads']` で除外できます。方法は[ガイド](/guide/extensions/#replace)に、置き換える拡張機能が応えるべきことは [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) にあります。",
-    '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
-        '置き換える拡張機能が応えるべきフックは [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) にあります。',
+    "It holds the role `page-downloads`. An extension with `replaces: 'page-downloads'` takes it; `without: ['page-downloads']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "この拡張機能は `page-downloads` の役割を担います。`replaces: 'page-downloads'` を持つ拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['page-downloads']` で除外できます。方法は[ガイド](/guide/using-extensions/#replace)に、置き換える拡張機能が応えるべきことは[リファレンス](/reference/extension-api/host/#the-host-s-own-extensions)にあります。",
+    '[The reference](/reference/extension-api/page/#the-page-s-requests) has the hooks a replacement answers.':
+        '置き換える拡張機能が応えるべきフックは[リファレンス](/reference/extension-api/page/#the-page-s-requests)にあります。',
 };

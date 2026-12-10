@@ -29,6 +29,6 @@ export default {
         'ワークフローでは、ジョブ自身のトークンが使えます。ステップに `GITHUB_TOKEN: ${{ github.token }}` を渡し、ジョブに `permissions: contents: write` を付け、アップデーターを登録している場合はシークレットから秘密鍵を `CROSSBIND_UPDATER_PRIVATE_KEY` に渡します。',
     '[winget and the Microsoft Store](/guide/winget-microsoft-store/) take the Windows setups from each release that is out.':
         '[winget と Microsoft Store](/guide/winget-microsoft-store/) は、公開された各リリースから Windows のセットアッププログラムを取得します。',
-    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/extensions/#replace)). Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases).':
-        '[github](/extensions/github/) の拡張機能がこのパブリッシャーです。同じ名前の独自の拡張機能がこれを置き換えます（[拡張機能](/guide/extensions/#replace)）。完全なリファレンス：[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases)。',
+    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/using-extensions/#replace)). Full reference: [Stores](/reference/app/stores/).':
+        '[github](/extensions/github/) の拡張機能がこのパブリッシャーです。同じ名前の独自の拡張機能がこれを置き換えます（[拡張機能](/guide/using-extensions/#replace)）。完全なリファレンス：[ストア](/reference/app/stores/)。',
 };

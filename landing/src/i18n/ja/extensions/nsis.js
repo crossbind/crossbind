@@ -15,8 +15,8 @@ export default {
     "It carries NSIS 3.11's license (zlib, and MIT for its System plugin), whose stub and plugins the setup program holds, in `third_party/nsis/`; provenance in its README.":
         'セットアッププログラムには NSIS 3.11 のスタブとプラグインが含まれるため、そのライセンス（zlib、System プラグインは MIT）を `third_party/nsis/` に同梱しています。出所はその README にあります。',
     'Replace or leave out': '置き換えと除外',
-    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "インストーラーを持つ `nsis` という名前の拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['nsis']` で除外できます。インストーラーが提供するものは [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) にあります。",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "すべてのインストーラーは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) にあります。ビルドで実行するインストーラーは、`app({ installers })` に `['dmg']` のように指定します。",
+    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "インストーラーを持つ `nsis` という名前の拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['nsis']` で除外できます。インストーラーが提供するものは[リファレンス](/reference/extension-api/publishers/#installers)にあります。",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "すべてのインストーラーは[リファレンス](/reference/app/installers/#installers)にあります。ビルドで実行するインストーラーは、`app({ installers })` に `['dmg']` のように指定します。",
 };

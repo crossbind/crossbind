@@ -52,6 +52,6 @@ export default {
     'What the build checks': 'ビルドが確認すること',
     "`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
         '`crossbind app build` は、`url` が https（localhost なら http）でマニフェストを指していること、公開鍵が有効であること、`package.json` のバージョンが semver であること、秘密鍵が公開鍵のペアであることのすべてを満たさない限り、コンパイルの前に止まります。',
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).':
-        'これはすべて [updater](/extensions/updater/) 拡張機能が行います。デスクトップアプリに入るのは、その設定がこれを登録している場合だけです。詳しいリファレンス：[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates)。',
+    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
+        'これはすべて [updater](/extensions/updater/) 拡張機能が行います。デスクトップアプリに入るのは、その設定がこれを登録している場合だけです。完全なリファレンス：[アップデート](/reference/app/updates/)。',
 };

@@ -23,8 +23,8 @@ export default {
     Platforms: 'プラットフォーム',
     'Windows 10 1809 and later, x64 and arm64.': 'Windows 10 1809 以降（x64 と arm64）。',
     'Replace or leave out': '置き換えと除外',
-    "An extension named `msix` with an installer takes its place, and `without: ['msix']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "インストーラーを持つ `msix` という名前の拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['msix']` で除外できます。インストーラーが提供するものは [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) にあります。",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer.':
-        'すべてのインストーラーは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) にあります。',
+    "An extension named `msix` with an installer takes its place, and `without: ['msix']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "インストーラーを持つ `msix` という名前の拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['msix']` で除外できます。インストーラーが提供するものは[リファレンス](/reference/extension-api/publishers/#installers)にあります。",
+    '[The reference](/reference/app/installers/#installers) has every installer.':
+        'すべてのインストーラーは[リファレンス](/reference/app/installers/#installers)にあります。',
 };

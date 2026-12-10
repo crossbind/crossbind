@@ -30,7 +30,7 @@ export default {
     '{summary}. Add it with `crossbind add`': '{summary}。`crossbind add` で追加します',
     'Tells a desktop page when the system sleeps and wakes': 'システムのスリープと復帰をデスクトップのページに通知',
     "Android's Back, which a page takes while it shows what Back closes": '戻るボタンで閉じるものを表示している間、ページが確保する Android の戻るボタン',
-    'Links and launches': 'リンクと起動',
+    'Links, files and shortcuts': 'リンク、ファイル、ショートカット',
     'URL schemes and, on a phone, the https links of your sites': 'URL スキームと、スマートフォンでは自分のサイトの https リンク',
     'The files the system opens the app with': 'システムがアプリで開くファイル',
     'Keeps a desktop app to one instance, handing later launches to the one running':
@@ -50,7 +50,7 @@ export default {
         'デスクトップのページにドロップされたファイルのパス（Web ページでは決して得られないもの）',
     "A page that behaves as an app's own view, not as a web page": 'Web ページではなく、アプリ自身のビューとして振る舞うページ',
     'Navigator.geolocation on macOS, which WKWebView leaves out': 'WKWebView が省いている、macOS の Navigator.geolocation',
-    'Package sources': 'パッケージの取得元',
+    'Package sources': 'パッケージソース',
     'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
         'リンク先のターゲットのツールチェーンでそれぞれビルドされる、ConanCenter の C と C++ のパッケージ',
     "Crates from crates.io, which a project's Rust uses and imports with the cargo: prefix":
@@ -77,8 +77,8 @@ export default {
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'React Native と Expo のアプリ：ネイティブモジュール、ビルド、Expo の設定の "plugins": ["crossbind"]',
     '[{name}]({href}): {shown}': '[{name}]({href})：{shown}',
-    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
-        'これらはどれでも置き換えたり、外したり、独自に作ったりできます。方法は[ガイド](/guide/extensions/)で説明しています。ここにあるものも含め、すべての拡張機能には npm のキーワード [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) が付いています。ほかの人が公開する拡張機能を crossbind がレビューすることはありません。',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'これらはどれでも置き換えたり、外したり、独自に作ったりできます。方法は[ガイド](/guide/using-extensions/)で説明しています。ここにあるものも含め、すべての拡張機能には npm のキーワード [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) が付いています。ほかの人が公開する拡張機能を crossbind がレビューすることはありません。',
     Shipping: '配布',
     Tools: 'ツール',
     Other: 'その他',

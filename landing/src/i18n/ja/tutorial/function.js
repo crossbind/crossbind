@@ -7,7 +7,7 @@ export default {
     'crossbind reads your C++ header and binds what it declares: no glue code and no binding file.':
         'crossbind は C++ のヘッダーファイルを読み、宣言されているものを JavaScript にバインドします。グルーコードもバインディングファイルも要りません。',
     '`native.h` declares two functions and `native.cpp` defines them. `main.js` imports them from the header like any module, and `await initNative()` loads the native code once.':
-        '`native.h` が 2 つの関数を宣言し、`native.cpp` がそれらを定義します。`main.js` はほかのモジュールと同じようにヘッダーから関数をインポートし、`await initNative()` がネイティブコードを 1 回だけ読み込みます。',
+        '`native.h` が 2 つの関数を宣言し、`native.cpp` がそれらを定義します。`main.js` はほかのモジュールと同じようにヘッダーファイルから関数をインポートし、`await initNative()` がネイティブコードを 1 回だけ読み込みます。',
     "Each call has an `await`: a browser app runs the module in a Web Worker by default, where every call returns a promise. On the playground's page thread the `await` changes nothing, so the same code runs in both.":
         'どの呼び出しにも `await` が付いています。ブラウザーのアプリはデフォルトでモジュールを Web Worker で実行し、そこではすべての呼び出しが Promise を返すからです。プレイグラウンドのページスレッドでは `await` は何も変えないので、同じコードがどちらでも動きます。',
     'Try it': '試してみる',

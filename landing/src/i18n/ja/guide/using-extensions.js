@@ -1,6 +1,5 @@
-// The guide's "Extensions" page (src/guide/pages/extensions.js) in Japanese, keyed by its English.
+// The guide's "Extensions" page (src/guide/pages/using-extensions.js) in Japanese, keyed by its English.
 export default {
-    Extensions: '拡張機能',
     'What an extension of a crossbind app is, how to add, replace, leave out or write one, what it reaches and what the contract promises.':
         'crossbind のアプリの拡張機能とは何か、その追加、置き換え、除外、作成の方法、拡張機能が到達できるもの、契約が約束すること。',
     "Almost everything a crossbind app does beyond running your page and native code comes from npm packages: the dialogs, the menus, the updater, the installers, the store uploads. Yours use the same contract, so you can add to an app, replace a part or take one out. [The catalog](/extensions/) lists crossbind's own.":
@@ -20,6 +19,10 @@ export default {
     'Add one': '追加する',
     '`crossbind add` installs the package with your package manager and lists it in your config. The next build compiles it in.':
         '`crossbind add` は、パッケージマネージャーでパッケージをインストールし、設定に登録します。次のビルドでそれが組み込まれます。',
+    "Only the extensions `extensions` lists are built in, with those they bring and the host's own; nothing loads at run time. An extension's options are its call's, as `shell({ openPath: ['logs'] })` gives the host's `shell` one.":
+        "組み込まれるのは、`extensions` に登録した拡張機能と、それが持ち込む拡張機能、そしてホスト自身の拡張機能だけです。実行時に読み込まれるものはありません。拡張機能のオプションは、`shell({ openPath: ['logs'] })` がホストの `shell` にオプションを 1 つ与えるように、その呼び出しの引数です。",
+    "A build checks each extension as the config loads, before anything compiles, and what they give together, as their Info.plist keys and Android manifests, as it writes each platform's project. It sees only the project's `paths.base`: a package linked in from beside the project, as a workspace's, needs `paths.base` set above both.":
+        'ビルドは、設定の読み込み時（何かをコンパイルする前）に各拡張機能を確認し、各プラットフォームのプロジェクトを書き出すときに、Info.plist のキーや Android のマニフェストのように拡張機能がまとめて与えるものを確認します。ビルドが見るのはプロジェクトの `paths.base` だけです：ワークスペースのパッケージのようにプロジェクトの横からリンクしたパッケージには、両方を含む上位の `paths.base` を設定する必要があります。',
     'Replace one': '置き換える',
     "Each default holds roles. Take a role with `replaces` and the default gives up that role alone: here `menu` keeps the menus and notifications while this extension answers `tray.set` and `tray.remove`, and the page's code stays as it is. The `page-*` extensions are roles too: a browser-like app takes `page-navigation` to decide where its pages go.":
         '各既定の拡張機能は役割を持ちます。`replaces` で役割を引き受けると、既定の拡張機能はその役割だけを手放します。ここでは `menu` がメニューと通知を担い続け、この拡張機能が `tray.set` と `tray.remove` に応え、ページのコードはそのままです。`page-*` の拡張機能も役割です。ブラウザーのようなアプリは、ページの行き先を決めるために `page-navigation` を引き受けます。',
@@ -29,11 +32,22 @@ export default {
     "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app({ urlSchemes })` is an error. To run only some installers, list them in `app({ installers })`.":
         "そのネイティブコード、コマンド、ストア、インストーラーも一緒に除外されます。何も対応しなくなる設定はビルドを止めます：`app({ urlSchemes })` と並ぶ `without: ['links']` はエラーです。一部のインストーラーだけを実行するには、`app({ installers })` に挙げます。",
     'Write one': '作成する',
-    'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
-        'テンプレートは上の拡張機能で、名前を変えればすぐ使えます。[playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) は、名前を付けるところから公開までを案内します。ほかの人が[見つけられる](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)ように、npm のキーワード `crossbind-extension` を付けて公開してください。',
+    'The template is the extension above, ready to rename; [Writing an extension](/guide/writing-an-extension/) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
+        'テンプレートは上の拡張機能で、名前を変えればすぐ使えます。[拡張機能の作成](/guide/writing-an-extension/)は、名前を付けるところから公開までを案内します。ほかの人が[見つけられる](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)ように、npm のキーワード `crossbind-extension` を付けて公開してください。',
+    'On the Extensions page': '拡張機能ページへの掲載',
+    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
+        '[拡張機能ページ](/extensions/)には、npm がキーワード `crossbind-extension` で見つけたパッケージのうち、最新バージョンが `crossbind` をピア依存関係とするものがすべて、サイトのビルド時に npm が返す内容のまま並びます：名前、説明、リポジトリだけで、README もコードも一切含みません。npm で非推奨（deprecate）にすると、ページから外れます。',
+    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
+        'パッケージを並べる見出しを、`package.json` の `crossbind.category` に指定します：ライブラリなら `geo`、`image`、`database`、`crypto`、`network`、`text`、`compression`、アプリの機能なら `system`、`links`、`webview`、アプリの配布なら `publishing`、`installers`、ツールなら `integrations`、`languages`、`sources` です。それ以外の値はその他に入ります。',
+    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
+        '**コミュニティ**は、crossbind が公開していないすべてのパッケージに付きます。crossbind はそれらをレビューしません。',
+    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
+        '**来歴**は、npm が来歴の証明を持つパッケージに付きます：CI ワークフローが公開リポジトリからビルドしたものです。CI から `npm publish --provenance` で公開するか、信頼できる公開元（trusted publisher）を通して公開すると付きます。',
+    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
+        '**旧版向け**は、`crossbind` の範囲がサイトのバージョンもその先の安定版も含まないパッケージに付きます。',
     'What it reaches': '到達できるもの',
-    'An extension reaches what the defaults do, through the same calls. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md) describes each in full.':
-        '拡張機能は、既定の拡張機能と同じ呼び出しを通して、同じものに到達します。それぞれの詳細は [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md) にあります。',
+    'An extension reaches what the defaults do, through the same calls. The [Extension API](/reference/extension-api/descriptor/) describes each in full.':
+        '拡張機能は、既定の拡張機能と同じ呼び出しを通して、同じものに到達します。それぞれの詳細は[拡張機能 API](/reference/extension-api/descriptor/) にあります。',
     '`onOpenUrl`, `onOpenFiles`, `onUserActivity`, `onShortcutItem`, each with what it declares, as `app.urlSchemes`':
         '`onOpenUrl`、`onOpenFiles`、`onUserActivity`、`onShortcutItem`。それぞれ `app.urlSchemes` のように宣言したものとともに',
     '`onNavigation`, `onHttpAuthentication`, `onDownload`, `onDrop`, `onPageDialog`, `onPagePermission`, `onFileInput`, each with `replaces`':
@@ -41,8 +55,8 @@ export default {
     "`installer`, `publisher`, `commands`, each with an `api` in place of crossbind's own modules":
         '`installer`、`publisher`、`commands`。それぞれ crossbind 自身のモジュールの代わりに `api` とともに',
     'The contract': '契約',
-    "An extension names the contract version it is written for, `contract: 11`, and a build stops on one it does not take. The contract is [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
-        '拡張機能は、対象とする契約のバージョンを `contract: 11` のように示し、ビルドは対応しないバージョンでは止まります。契約とは、[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md)、`<crossbind/extension.h>`、`<crossbind/app.h>`、Android の `dev.crossbind.app.Extension` と `ExtensionHost` のことで、crossbind のほかの部分は含まれません。',
+    "An extension names the contract version it is written for, `contract: 11`, and a build stops on one it does not take: [Versions](/reference/extension-api/descriptor/#versions) lists what each one added. The contract is the [Extension API](/reference/extension-api/descriptor/), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
+        '拡張機能は、対象とする契約のバージョンを `contract: 11` のように示し、ビルドは対応しないバージョンでは停止します：各バージョンで追加されたものは[バージョン](/reference/extension-api/descriptor/#versions)にあります。契約とは、[拡張機能 API](/reference/extension-api/descriptor/)、`<crossbind/extension.h>`、`<crossbind/app.h>`、Android の `dev.crossbind.app.Extension` と `ExtensionHost` のことで、crossbind のほかの部分は含まれません。',
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
         '追加は最新のバージョンを上げ、古いバージョン向けに書かれた拡張機能は引き続きビルドできます。破壊的変更は最も古いバージョンも上げます。crossbind 2.0.0 までは、リリースノートで破壊的変更と明記したうえで、どのリリースでも入る可能性があります。2.0.0 以降はメジャーバージョンでのみ入ります。',
     'Good to know': '知っておくと便利なこと',
@@ -58,15 +72,5 @@ export default {
         '**除外はアプリが公開するものを減らすためで、サイズのためではない：** 既定の拡張機能が加えるサイズはわずかです（[計測結果](/guide/performance/#size)）。',
     '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
         '**TypeScript のページ**は、`vite/client` の型と同じように、`/// <reference types="@crossbind/extension-app/app" />` で既定の拡張機能の型を読みます。バンドラープラグインが `crossbind/app` を組み立てるからです。',
-    'On the Extensions page': '拡張機能ページへの掲載',
-    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
-        '[拡張機能ページ](/extensions/)には、npm がキーワード `crossbind-extension` で見つけたパッケージのうち、最新バージョンが `crossbind` をピア依存関係とするものがすべて、サイトのビルド時に npm が返す内容のまま並びます：名前、説明、リポジトリだけで、README もコードも一切含みません。npm で非推奨（deprecate）にすると、ページから外れます。',
-    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
-        'パッケージを並べる見出しを、`package.json` の `crossbind.category` に指定します：ライブラリなら `geo`、`image`、`database`、`crypto`、`network`、`text`、`compression`、アプリの機能なら `system`、`links`、`webview`、アプリの配布なら `publishing`、`installers`、ツールなら `integrations`、`languages`、`sources` です。それ以外の値はその他に入ります。',
-    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
-        '**コミュニティ**は、crossbind が公開していないすべてのパッケージに付きます。crossbind はそれらをレビューしません。',
-    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
-        '**来歴**は、npm が来歴の証明を持つパッケージに付きます：CI ワークフローが公開リポジトリからビルドしたものです。CI から `npm publish --provenance` で公開するか、信頼できる公開元（trusted publisher）を通して公開すると付きます。',
-    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
-        '**旧版向け**は、`crossbind` の範囲がサイトのバージョンもその先の安定版も含まないパッケージに付きます。',
+    Extensions: '拡張機能',
 };

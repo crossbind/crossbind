@@ -17,8 +17,8 @@ export default {
     'macOS, Linux and Windows. A phone keeps every app to one instance itself.':
         'macOS、Linux、Windows。スマートフォンは、すべてのアプリのインスタンスを自ら 1 つに保ちます。',
     'Replace or leave out': '置き換えと除外',
-    "It holds the role `instance`. An extension with `replaces: 'instance'` takes it; `without: ['instance']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "この拡張機能は `instance` の役割を担います。`replaces: 'instance'` を持つ拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['instance']` で除外できます。方法は[ガイド](/guide/extensions/#replace)に、置き換える拡張機能が応えるべきことは [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) にあります。",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#one-instance) has how a launch is handed over.':
-        '起動がどのように引き渡されるかは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#one-instance) にあります。',
+    "It holds the role `instance`. An extension with `replaces: 'instance'` takes it; `without: ['instance']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "この拡張機能は `instance` の役割を担います。`replaces: 'instance'` を持つ拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['instance']` で除外できます。方法は[ガイド](/guide/using-extensions/#replace)に、置き換える拡張機能が応えるべきことは[リファレンス](/reference/extension-api/host/#the-host-s-own-extensions)にあります。",
+    '[The reference](/reference/app/links/#one-instance) has how a launch is handed over.':
+        '起動がどのように引き渡されるかは[リファレンス](/reference/app/links/#one-instance)にあります。',
 };

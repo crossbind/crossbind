@@ -14,6 +14,6 @@ export default {
     'Its own types alone': '独自の種類だけ',
     'It declares the types its call lists and gets their activities. Another extension that declares types of its own gets theirs, and two that declare one type stop the build.':
         '呼び出しに並べた種類を宣言し、そのアクティビティを受け取ります。独自の種類を宣言する別の拡張機能は自分のものを受け取り、同じ種類を宣言する拡張機能が 2 つあるとビルドは停止します。',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) has the rules of a type.':
-        '種類のルールは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) にあります。',
+    '[The reference](/reference/app/links/#user-activities) has the rules of a type.':
+        '種類のルールは[リファレンス](/reference/app/links/#user-activities)にあります。',
 };

@@ -98,8 +98,7 @@ export default {
         '{count} 個のエントリ、{size} を読みました。{failed} 個が不合格でした：{list}',
     '{count} entries read, {size}; {failed} did not pass: {list}':
         '{count} 個のエントリ、{size} を読みました。{failed} 個が不合格でした：{list}',
-    '{count} entry read, {size} inflated, its CRC-32 matches':
-        '{count} 個のエントリを読み、{size} を展開しました。CRC-32 が一致します',
+    '{count} entry read, {size} inflated, its CRC-32 matches': '{count} 個のエントリを読み、{size} を展開しました。CRC-32 が一致します',
     '{count} entries read, {size} inflated, every CRC-32 matches':
         '{count} 個のエントリを読み、{size} を展開しました。すべての CRC-32 が一致します',
     '(stopped after 4 GiB)': '（4 GiB で停止）',

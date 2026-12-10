@@ -1,4 +1,4 @@
-// The guide's "Prebuilt libraries" page (src/guide/pages/libraries.js) in Japanese, keyed by its English.
+// The guide's "Prebuilt libraries" page (src/guide/pages/prebuilt-libraries.js) in Japanese, keyed by its English.
 export default {
     'Prebuilt libraries': 'ビルド済みライブラリ',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
@@ -8,11 +8,11 @@ export default {
     'Add, import': '追加とインポート',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` は、プロジェクトがビルドするプラットフォーム（`-p` で別のものを指定しない限り Web、Android、iOS）向けのパッケージとともにライブラリをインストールし、`extensions` に登録します。ビルドでは、インポートしたヘッダーファイルのバインディングだけをコンパイルし、ビルド済みライブラリをリンクします。',
-    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/bindings/#imports).":
-        '`@crossbind/extension-gdal/` の後のパスは、ライブラリの include フォルダーからの相対パスです。`@crossbind/extension-gdal/gdal.h` は GDAL 自身の `gdal.h` です。バインドされるのはインポートしたものだけです。[ライブラリのヘッダーファイルがバインドするもの](/guide/bindings/#imports)を参照してください。',
+    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/cpp/#imports).":
+        '`@crossbind/extension-gdal/` の後のパスは、ライブラリの include フォルダーからの相対パスです。`@crossbind/extension-gdal/gdal.h` は GDAL 自身の `gdal.h` です。バインドされるのはインポートしたものだけです。[ライブラリのヘッダーファイルがバインドするもの](/guide/cpp/#imports)を参照してください。',
     'Meta package and platform variants': 'メタパッケージとプラットフォームのバリアント',
     'Each library is a family. The meta package, `@crossbind/extension-gdal`, holds the recipe and the license metadata, gives the name you import headers by and is what your config lists; every platform package depends on it. Each build links the platform package of its target: `-p` installs those of other platforms, and a build for a platform whose package is missing stops, naming it.':
-        '各ライブラリはファミリーです。メタパッケージ `@crossbind/extension-gdal` はレシピとライセンスのメタデータを持ち、ヘッダーファイルをインポートするときの名前を与え、設定に登録するのもこのパッケージです。各プラットフォームのパッケージはこれに依存します。各ビルドはターゲットのプラットフォームのパッケージをリンクします。`-p` は他のプラットフォームのパッケージをインストールし、パッケージがないプラットフォームのビルドは、その名前を示して停止します。',
+        '各ライブラリはファミリです。メタパッケージ `@crossbind/extension-gdal` はレシピとライセンスのメタデータを持ち、ヘッダーファイルをインポートするときの名前を与え、設定に登録するのもこのパッケージです。各プラットフォームのパッケージはこれに依存します。各ビルドはターゲットのプラットフォームのパッケージをリンクします。`-p` は他のプラットフォームのパッケージをインストールし、パッケージがないプラットフォームのビルドは、その名前を示して停止します。',
     'The recipe, the license metadata, the header name and what your config lists. Installed with every variant.':
         'レシピ、ライセンスのメタデータ、ヘッダーファイルの名前、設定に登録するもの。すべてのバリアントとともにインストールされます。',
     'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
@@ -29,10 +29,10 @@ export default {
     'The upstream command-line tools, as npm commands that run on wasmtime.':
         'アップストリームのコマンドラインツールを、wasmtime で動く npm コマンドにしたもの。',
     Licenses: 'ライセンス',
-    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/guide/cli/#licenses)).":
-        'ライブラリの npm の `license` フィールドはそのアップストリームのライセンスで、各プラットフォームパッケージはライセンスの本文を `LICENSE` として同梱します（GDAL のパッケージは、組み込んでコンパイルしたライブラリのものも `dist/licenses/` に同梱します）。パッケージには通知ファイルも SBOM も含まれません。ビルドがリンクするものについて `crossbind licenses --notices --sbom` で書き出してください。このコマンドは、GEOS や libiconv の LGPL のようなコピーレフトのライセンスも指摘します（[CLI](/guide/cli/#licenses)）。',
-    'Your own library can ship the same way: see [Publishing packages](/guide/publishing/).':
-        '独自のライブラリも同じ方法でリリースできます。[パッケージの公開](/guide/publishing/)を参照してください。',
+    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/reference/cli/licenses/)).":
+        'ライブラリの npm の `license` フィールドはそのアップストリームのライセンスで、各プラットフォームパッケージはライセンスの本文を `LICENSE` として同梱します（GDAL のパッケージは、組み込んでコンパイルしたライブラリのものも `dist/licenses/` に同梱します）。パッケージには通知ファイルも SBOM も含まれません。ビルドがリンクするものについて `crossbind licenses --notices --sbom` で書き出してください。このコマンドは、GEOS や libiconv の LGPL のようなコピーレフトのライセンスも指摘します（[CLI](/reference/cli/licenses/)）。',
+    'Your own library can ship the same way: see [Publishing packages](/guide/publishing-a-library/).':
+        '独自のライブラリも同じ方法でリリースできます。[パッケージの公開](/guide/publishing-a-library/)を参照してください。',
     'The catalog': 'カタログ',
     "[The catalog](/extensions/#libraries) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
         '[カタログ](/extensions/#libraries)には、すべてのライブラリが、アップストリームのバージョンとライセンスとともに載っています。各ライブラリのページには、すべてのプラットフォーム向けのインストールコマンドと、ある場合は、ブラウザーで動くアプリ、使用例、コマンドラインツールがあります。',

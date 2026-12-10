@@ -12,8 +12,8 @@ export default {
     Platforms: 'プラットフォーム',
     'macOS.': 'macOS.',
     'Replace or leave out': '置き換えと除外',
-    "An extension named `dmg` with an installer takes its place, and `without: ['dmg']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "インストーラーを持つ `dmg` という名前の拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['dmg']` で除外できます。インストーラーが提供するものは [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) にあります。",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "すべてのインストーラーは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) にあります。ビルドで実行するインストーラーは、`app({ installers })` に `['dmg']` のように指定します。",
+    "An extension named `dmg` with an installer takes its place, and `without: ['dmg']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "インストーラーを持つ `dmg` という名前の拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['dmg']` で除外できます。インストーラーが提供するものは[リファレンス](/reference/extension-api/publishers/#installers)にあります。",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "すべてのインストーラーは[リファレンス](/reference/app/installers/#installers)にあります。ビルドで実行するインストーラーは、`app({ installers })` に `['dmg']` のように指定します。",
 };

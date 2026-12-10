@@ -12,6 +12,6 @@ export default {
         'アップロードはデスクトップアプリをビルドし、そのインストーラーと、`updater()` がある場合はアップデートとそのマニフェストを、`package.json` のバージョンの GitHub Release の下書きに置きます。リリースは、ビルドを行わずに下書きを公開します。',
     Platforms: 'プラットフォーム',
     'macOS, Linux and Windows apps.': 'macOS、Linux、Windows のアプリ。',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.":
-        '必要なトークンと、アップデーターの `url` が指すアドレスは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) にあります。',
+    "[The guide](/guide/github-releases/) has the token it takes and the address updater's `url` points at.":
+        '必要なトークンと、アップデーターの `url` が指すアドレスは[ガイド](/guide/github-releases/)にあります。',
 };

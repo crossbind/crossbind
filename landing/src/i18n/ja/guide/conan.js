@@ -17,21 +17,50 @@ export default {
     'Import a header': 'ヘッダーファイルをインポートする',
     "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `conan({ … })` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too. A library your project lists may declare packages to conan as well: each builds once, as your project declares it, or else at the highest version where the options agree.":
         '`conan:<package>/<header>` は、パッケージの include フォルダー（サブフォルダーを含む）にあるヘッダーファイルを指します：`conan:libxml2/libxml/parser.h`。`conan({ … })` が宣言していないパッケージをインポートすると、ビルドは失敗します。別のパッケージが必要とするパッケージ（libpng の下の zlib）はいずれにしてもビルドされリンクされます。インポートもする場合は宣言してください。プロジェクトが登録しているライブラリも conan にパッケージを宣言できます。各パッケージは 1 回だけビルドされ、プロジェクトが宣言したとおりに、なければオプションが一致する最も高いバージョンでビルドされます。',
-    'The header binds like any [library header](/guide/bindings/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        'ヘッダーは、ほかの[ライブラリのヘッダーファイル](/guide/bindings/#imports)と同じようにバインドされます。バンドラーなしの Node.js は、`crossbind build -e node` が書き出すフックを通して `conan:` のインポートを解決します（[Node.js](/guide/node/)）。',
+    'The header binds like any [library header](/guide/cpp/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
+        'ヘッダーファイルは、ほかの[ライブラリのヘッダーファイル](/guide/cpp/#imports)と同じようにバインドされます。バンドラーなしの Node.js は、`crossbind build -e node` が書き出すフックを通して `conan:` のインポートを解決します（[Node.js](/guide/node/)）。',
     'Through your own header': '独自のヘッダーファイルを通して',
     "Every package's headers are on your native include path, so your own header can use them. That is also how to reach what cannot bind directly, such as templates and header-only libraries:":
         'どのパッケージのヘッダーファイルもネイティブのインクルードパスにあるので、独自のヘッダーファイルから使えます。テンプレートやヘッダーオンリーのライブラリのように、直接バインドできないものに到達する方法でもあります：',
     "An exception thrown inside a package, such as libfmt's `fmt::format_error`, reaches your `catch`. Your sources compile with the defines a recipe declares for its users, such as libcurl's `CURL_STATICLIB` on Windows.":
         'libfmt の `fmt::format_error` のように、パッケージの中で投げられた例外は、`catch` に届きます。ソースは、Windows での libcurl の `CURL_STATICLIB` のように、レシピが利用者向けに宣言する定義付きでコンパイルされます。',
     'React Native and Node.js': 'React Native と Node.js',
-    'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator; run `pod install` again after you change `conan({ … })`.':
-        '同じインポートは、Android と iOS の React Native アプリでも動きます。Android のパッケージは API レベル 33 向けにビルドされます。`minSdkVersion` がそれより低いアプリでは、新しい libc の関数を呼び出すパッケージはリンクに失敗します。iOS のパッケージは iOS 15.1 向けに、デバイスとシミュレーターの両方でビルドされます。`conan({ … })` を変更した後は、もう一度 `pod install` を実行してください。',
+    "The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator, each library an xcframework the `react-native-crossbind` pod vendors; Metro reads Android's headers for arm64-v8a, so those packages build even for an app that builds x86_64 alone. The native build installs the packages before Metro bundles the bridges, and a Metro server started before that first build picks them up once they are staged; run `pod install` again after you change `conan({ … })`.":
+        '同じインポートは、Android と iOS の React Native アプリでも動きます。Android のパッケージは API レベル 33 向けにビルドされます。`minSdkVersion` がそれより低いアプリでは、新しい libc の関数を呼び出すパッケージはリンクに失敗します。iOS のパッケージは iOS 15.1 向けに、デバイスとシミュレーターの両方でビルドされ、各ライブラリは `react-native-crossbind` の pod が同梱する xcframework になります。Metro は arm64-v8a 向けの Android のヘッダーファイルを読むので、x86_64 だけをビルドするアプリでもそれらのパッケージはビルドされます。ネイティブビルドは Metro がブリッジをバンドルする前にパッケージをインストールし、その最初のビルドより前に起動した Metro サーバーも、パッケージが配置されるとそれを取り込みます。`conan({ … })` を変更した後は、もう一度 `pod install` を実行してください。',
     'A [Node.js addon](/guide/node/#addon) for macOS, Linux or Windows links the packages for its target, with the system libraries their recipes ask for. Their symbols stay inside the addon, so they never clash with the zlib and OpenSSL that Node.js exports.':
         'macOS、Linux、Windows 向けの [Node.js のアドオン](/guide/node/#addon)は、そのターゲット向けのパッケージを、レシピが求めるシステムライブラリとともにリンクします。それらのシンボルはアドオンの中にとどまるので、Node.js がエクスポートする zlib や OpenSSL と衝突することはありません。',
     'What a build does': 'ビルドの処理',
-    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.':
-        'ConanCenter はこれらのツールチェーン向けのバイナリを公開していないため、パッケージの初回ビルドではソースからコンパイルします。ビルドしたパッケージは `~/.crossbind/cache/conan/store` に残り、すべてのプロジェクトで共有されます（iOS、macOS、`RUNNER=LOCAL` では `~/.crossbind/cache/conan-local/store`）。ターゲットが再インストールされるのは、conan に宣言したパッケージ、ツールチェーン、`conan.lock` のいずれかが変わったときだけです。デバッグビルドはリリース用のアーカイブをリンクします。',
+    "Packages install as a build starts: Vite's and Rollup's `buildStart`, Webpack's and Rspack's `beforeRun` and `watchRun`, `crossbind build`, and a React Native app's Gradle or Xcode build each run `conan install` for every release target they need, with a profile crossbind writes from its own toolchain:":
+        'パッケージはビルドの開始時にインストールされます：Vite と Rollup の `buildStart`、Webpack と Rspack の `beforeRun` と `watchRun`、`crossbind build`、React Native アプリの Gradle や Xcode のビルドが、それぞれ必要なすべてのリリースターゲットについて、crossbind が自身のツールチェーンから書き出すプロファイルを使って `conan install` を実行します：',
+    Target: 'ターゲット',
+    Built: 'ビルド場所',
+    With: '使用するもの',
+    wasm: 'wasm',
+    'in the web image': 'web イメージ内',
+    "the image's `emcc`, `-fwasm-exceptions -msimd128`, `-pthread` on `mt`, `-sMEMORY64=1` on wasm64":
+        'イメージの `emcc`、`-fwasm-exceptions -msimd128`、`mt` では `-pthread`、wasm64 では `-sMEMORY64=1`',
+    Android: 'Android',
+    'in the android image': 'android イメージ内',
+    "its NDK through the NDK's own CMake toolchain, API level 33 and `c++_static`":
+        'NDK 自身の CMake ツールチェーンを通したイメージの NDK、API レベル 33、`c++_static`',
+    iOS: 'iOS',
+    'on your Mac': 'お使いの Mac 上',
+    'the clang and archive tools of `/Applications/Xcode.app`, arm64, iOS 15.1 and `libc++`':
+        '`/Applications/Xcode.app` の clang とアーカイブツール、arm64、iOS 15.1、`libc++`',
+    'Linux addons': 'Linux のアドオン',
+    'in the linux image': 'linux イメージ内',
+    'clang against the glibc 2.28 or musl sysroot, with `libc++`, `-fPIC` and `-pthread`':
+        'glibc 2.28 または musl の sysroot に対する clang（`libc++`、`-fPIC`、`-pthread` 付き）',
+    'macOS addons': 'macOS のアドオン',
+    'the clang `xcode-select` picks, for macOS 11.0, with `libc++` and `-pthread`':
+        '`xcode-select` が選ぶ clang（macOS 11.0 向け、`libc++`、`-pthread` 付き）',
+    'Windows addons': 'Windows のアドオン',
+    'in the windows image': 'windows イメージ内',
+    'llvm-mingw clang, with `libc++` and `-pthread`': 'llvm-mingw の clang（`libc++`、`-pthread` 付き）',
+    "Each matches the archives of crossbind's own libraries, and every package links in statically. On a Mac, Conan finds Xcode's `ar`, `nm`, `ranlib` and `strip` ahead of any on your `PATH`, such as Homebrew's binutils, whose archives Apple's linker cannot read, and CMake and pkg-config leave out what Homebrew and MacPorts installed.":
+        'どれも crossbind 自身のライブラリのアーカイブと一致し、すべてのパッケージは静的にリンクされます。Mac では、Conan は `PATH` 上のもの（Apple のリンカーが読めないアーカイブを作る Homebrew の binutils など）より先に Xcode の `ar`、`nm`、`ranlib`、`strip` を見つけ、CMake と pkg-config は Homebrew と MacPorts がインストールしたものを除外します。',
+    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source, slower in the android image, which runs emulated on Apple silicon. crossbind copies each package to `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`, the layout of a prebuilt library, and links it like one. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.':
+        'ConanCenter はこれらのツールチェーン向けのバイナリを公開していないため、パッケージの初回ビルドではソースからコンパイルします。Apple シリコンではエミュレーションで動く android イメージだと、さらに時間がかかります。crossbind は各パッケージをビルド済みライブラリと同じ構成の `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/` にコピーし、ビルド済みライブラリと同じようにリンクします。ビルドしたパッケージは `~/.crossbind/cache/conan/store` に残り、すべてのプロジェクトで共有されます（iOS、macOS、`RUNNER=LOCAL` では `~/.crossbind/cache/conan-local/store`）。ターゲットが再インストールされるのは、conan に宣言したパッケージ、ツールチェーン、`conan.lock` のいずれかが変わったときだけです。デバッグビルドはリリース用のアーカイブをリンクします。',
     "Each install writes Conan's whole log to `.crossbind/conan/logs/<target>.log`; a failed one also prints its end.":
         '各インストールは Conan のログ全体を `.crossbind/conan/logs/<target>.log` に書き出します。失敗したインストールは、その末尾も表示します。',
     'What a recipe can reach': 'レシピが到達できるもの',
@@ -50,10 +79,10 @@ export default {
         '最初のインストールで、`crossbind.config.js` の隣に `conan.lock` が書き出されます。すべてのパッケージのバージョンとレシピのリビジョンを固定するので、コミットしてください。以降のインストールはそれに従います。削除すると、すべてのバージョンが改めて解決されます。',
     TypeScript: 'TypeScript',
     'Each `conan:` import is typed by a declaration in `.crossbind/conan/types/`, which `@crossbind/typescript-config` includes; a tsconfig with its own `include` needs `.crossbind/conan/types/**/*.d.ts` in it. The types list every function of the header, but only the ones you import are compiled in.':
-        '各 `conan:` インポートは `.crossbind/conan/types/` の宣言で型付けされ、`@crossbind/typescript-config` がそれを含めます。独自の `include` を持つ tsconfig には、`.crossbind/conan/types/**/*.d.ts` を入れる必要があります。型にはヘッダーのすべての関数が載りますが、組み込んでコンパイルされるのはインポートしたものだけです。',
+        '各 `conan:` インポートは `.crossbind/conan/types/` の宣言で型付けされ、`@crossbind/typescript-config` がそれを含めます。独自の `include` を持つ tsconfig には、`.crossbind/conan/types/**/*.d.ts` を入れる必要があります。型にはヘッダーファイルのすべての関数が載りますが、組み込んでコンパイルされるのはインポートしたものだけです。',
     Licenses: 'ライセンス',
-    '`crossbind licenses` lists every Conan package of the build with its license, source and license texts. It reads what the last build installed, so on a fresh checkout build first ([CLI](/guide/cli/#licenses)).':
-        '`crossbind licenses` は、ビルドのすべての Conan パッケージを、そのライセンス、ソース、ライセンスの本文とともに一覧表示します。最後のビルドがインストールしたものを読むので、チェックアウトしたばかりの場合は先にビルドしてください（[CLI](/guide/cli/#licenses)）。',
+    '`crossbind licenses` lists every Conan package of the build with its license, source and license texts. It reads what the last build installed, so on a fresh checkout build first ([CLI](/reference/cli/licenses/)).':
+        '`crossbind licenses` は、ビルドのすべての Conan パッケージを、そのライセンス、ソース、ライセンスの本文とともに一覧表示します。最後のビルドがインストールしたものを読むので、チェックアウトしたばかりの場合は先にビルドしてください（[CLI](/reference/cli/licenses/)）。',
     Limits: '制限',
     'No WASI: Conan has no WASI target, so `crossbind build -p wasi` stops while conan is listed.':
         'WASI は対象外です。Conan には WASI ターゲットがないため、conan が登録されている間は `crossbind build -p wasi` が停止します。',
@@ -62,7 +91,7 @@ export default {
     "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":
         'Web と React Native のビルドは、パッケージ自身のアーカイブだけをリンクします。レシピが求めるシステムライブラリや Apple のフレームワークは追加されません。',
     "A header binds as far as a prebuilt library's does: C APIs bind, variadic functions when imported by name, templates do not.":
-        'ヘッダーはビルド済みライブラリのものと同じ範囲でバインドされます。C の API はバインドされ、可変長引数の関数は名前でインポートした場合にバインドされ、テンプレートはバインドされません。',
+        'ヘッダーファイルはビルド済みライブラリのものと同じ範囲でバインドされます。C の API はバインドされ、可変長引数の関数は名前でインポートした場合にバインドされ、テンプレートはバインドされません。',
     'Packages come from ConanCenter only; another remote, or a login to one, is not supported.':
         'パッケージは ConanCenter からのみ取得します。ほかのリモートや、そこへのログインには対応していません。',
 };

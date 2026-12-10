@@ -5,9 +5,8 @@ export default {
         'ネイティブの実行可能ファイル、WASI コマンド、ビルド済みのコマンドラインツール、独自のビルドでのライブラリのアーカイブ。',
     "For programs with no JavaScript host, crossbind links your `main()` and the libraries it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} libraries straight from npm, or link the libraries' archives into a build of your own.":
         'JavaScript のホストを持たないプログラム向けに、crossbind は `main()` とそれが使うライブラリを、macOS、Linux、Windows のネイティブの実行可能ファイル、または wasmtime 向けの WASI コマンドにリンクします。{count} 個のライブラリのコマンドラインツールを npm から直接実行したり、ライブラリのアーカイブを独自のビルドにリンクしたりすることもできます。',
-    'Native executables': 'ネイティブの実行可能ファイル',
     '`-e native` links the `main(int, char**)` in `src/native` into an executable. A library joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
-        '`-e native` は `src/native` の `main(int, char**)` を実行ファイルにリンクします。ライブラリはデスクトップ向けパッケージを通じて加わり、それらは `crossbind add -p` がビルドするプラットフォーム向けにインストールします：',
+        '`-e native` は `src/native` の `main(int, char**)` を実行可能ファイルにリンクします。ライブラリはデスクトップ向けパッケージを通じて加わり、それらは `crossbind add -p` がビルドするプラットフォーム向けにインストールします：',
     'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
         '`dist/<name>.linux-<arch>` を書き出します。glibc 2.28 以降で動き、必要なのは libc、libm、libdl、libpthread、libgcc_s だけです。',
     'Writes `dist/<name>.linuxmusl-<arch>`, fully static: it runs on any Linux, musl or glibc.':
@@ -31,6 +30,8 @@ export default {
         '`-p wasi -e wasi` は同じ種類のプログラムを、JavaScript なしの `wasm32-wasip3` コマンドとしてビルドします。wasmtime 47 以降のような、Wasm 3.0 の例外をサポートする WASI 0.3 ランタイムで動きます。ライブラリは `-wasi` パッケージからリンクされ、それらは `crossbind add -p wasi` がインストールします。`-wasm` パッケージはここではリンクされません。',
     "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/extensions/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
         'コマンドとその依存関係の `data/` フォルダーは `paths.output` に置かれます。プログラムに見えるのは `--dir` で事前に開いたフォルダーと `--env` で渡した変数だけで、ソケットは `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y` で許可すれば使えます。[PROJ のページ](/extensions/proj/#wasi-program)にプログラム全体があり、どのライブラリのページにも最後に同様のプログラムがあります。',
+    "curl's `-wasi` package speaks the protocols of the other platforms over `wasi:sockets`, with TLS from OpenSSL's and no CA path built in: pass `CURLOPT_CAINFO`. OpenSSL's package ships one, `ssl/certs/cacert.pem`.":
+        'curl の `-wasi` パッケージは `wasi:sockets` 上で他のプラットフォームと同じプロトコルを扱い、TLS は OpenSSL のパッケージのものを使い、CA のパスは組み込まれていません：`CURLOPT_CAINFO` を渡してください。OpenSSL のパッケージは `ssl/certs/cacert.pem` を同梱しています。',
     'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':
         'ビルドは、wasi-sdk を同梱する `web` の Docker イメージで実行されます。代わりにホストでビルドするには、crossbind に `wasm32-wasip3` の sysroot を持つ wasi-sdk 34 以降を指定します：',
     'Single-threaded: the WASI threads ABI is still in flux.': 'シングルスレッドのみ。WASI のスレッドの ABI はまだ流動的です。',
@@ -43,16 +44,25 @@ export default {
     "Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.":
         '各ツールは `<tool>-wasi` としてインストールされるので、ネイティブのツールを隠すことはありません。ツールに見えるのは現在のフォルダーだけなので、パスはその中になければなりません。パッケージが必要とするデータ（GDAL と PROJ のデータ、OpenSSL の CA バンドルなど）とネットワークアクセスは、設定済みです。インストールせずにツールを実行するには：`npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`。',
     Library: 'ライブラリ',
-    Package: 'パッケージ',
     Commands: 'コマンド',
-    '[{name}]({href})': '[{name}]({href})',
-    '{count} commands': '{count} 個のコマンド',
     "A package's npm `license` field covers everything linked into it, and the package ships the license texts, an SBOM and a provenance record of its build.":
         'パッケージの npm の `license` フィールドは、そこにリンクされたすべてのものを対象とし、パッケージはライセンスの本文、SBOM、ビルドの来歴の記録を同梱します。',
+    'Your own command on npm': 'npm で公開する独自のコマンド',
+    "A `main()` of your own becomes an npm command as the libraries' tools do: name it in the config's `bin` map and give the package an output of its own.":
+        '独自の `main()` は、ライブラリのツールと同じように npm のコマンドになります：設定の `bin` マップで名前を付け、パッケージに専用の出力先を与えます。',
+    'Install crossbind as a dependency, beside the libraries the config imports, since the command runs with them. `crossbind build -p wasi -e wasi -b release` then also writes `dist/prebuilt/wasi-wasm32-st-release/bin/wordfreq` with its `crossbind-bin.json`, and `bin/wordfreq-wasi.mjs`, which runs the command through `crossbind/wasi-run` as the `-standalone-wasi` packages do: it mounts the working folder and the data of the libraries the config depends on. Whoever installs the package needs wasmtime 47 or newer on `PATH`:':
+        'コマンドはライブラリと一緒に実行されるので、crossbind を、設定がインポートするライブラリと並べて依存関係としてインストールします。すると `crossbind build -p wasi -e wasi -b release` は、`dist/prebuilt/wasi-wasm32-st-release/bin/wordfreq` とその `crossbind-bin.json`、そして `-standalone-wasi` パッケージと同じように `crossbind/wasi-run` を通じてコマンドを実行する `bin/wordfreq-wasi.mjs` も書き出します。これは作業フォルダーと、設定が依存するライブラリのデータをマウントします。パッケージをインストールする人は、`PATH` 上に wasmtime 47 以降が必要です：',
+    "The map names one command, of `kind: 'binary'`, and it becomes `<tool>-wasi`.":
+        "マップは `kind: 'binary'` のコマンドを 1 つ指定し、それが `<tool>-wasi` になります。",
+    "Beside the command the build writes the `sbom.cdx.json` and `THIRD-PARTY-LICENSES.md` of what it links, the libraries and the wasi-sdk runtime. Your `LICENSE` and `package.json`'s `license` stay yours.":
+        'ビルドはコマンドの隣に、リンクするもの（ライブラリと wasi-sdk のランタイム）の `sbom.cdx.json` と `THIRD-PARTY-LICENSES.md` を書き出します。`LICENSE` と `package.json` の `license` は独自のものがそのまま使われます。',
+    "The build stops, naming the line to add, when `paths.output` is the build folder or when `package.json`'s `bin` lacks the command; it never edits `package.json`.":
+        '`paths.output` がビルドフォルダーの場合や、`package.json` の `bin` にコマンドがない場合、ビルドは追加すべき行を示して停止します。`package.json` を編集することはありません。',
+    "`files` names `dist/prebuilt/*/bin/*`: the folder's own pattern, `dist/prebuilt/*/bin/`, packs none of its files.":
+        '`files` には `dist/prebuilt/*/bin/*` を指定します：フォルダー自体のパターン `dist/prebuilt/*/bin/` では、中のファイルは 1 つもパックされません。',
     'Prebuilt archives in your own build': '独自のビルドでのビルド済みアーカイブ',
     'Each desktop package, `@crossbind/extension-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:':
         '各デスクトップ向けパッケージ（`darwin`、`linux`、`linuxmusl`、`win32` 向けの `@crossbind/extension-<name>-<platform>`）は、独自の C や C++ のビルドがリンクできるインストールツリーを、アーキテクチャごとに 1 つ同梱しています：',
-    Platform: 'プラットフォーム',
     'Built with': 'ビルドに使うもの',
     'Runs on': '動作環境',
     'clang 19 and a static libc++ 19, against Debian 10 packages': 'clang 19 と静的な libc++ 19。Debian 10 のパッケージに対してビルド',
@@ -71,4 +81,9 @@ export default {
         '**データの場所は指定が必要。** `GDAL_DATA` と `PROJ_DATA` を、それぞれのパッケージの `share/gdal` と `share/proj` のディレクトリに設定してください。アーカイブに組み込まれたパスは、それをビルドしたマシンのものです。',
     '[examples/native-executable]({repo}/tree/main/examples/native-executable) is a complete program, a `main()` with a library linked in for every desktop platform, and `{create} -- my-tool Native Executable` scaffolds it.':
         '[examples/native-executable]({repo}/tree/main/examples/native-executable) は、すべてのデスクトッププラットフォーム向けにライブラリをリンクした `main()` を持つ完全なプログラムで、`{create} -- my-tool Native Executable` で作成できます。',
+    '[{name}]({href})': '[{name}]({href})',
+    '{count} commands': '{count} 個のコマンド',
+    'Native executables': 'ネイティブの実行可能ファイル',
+    Package: 'パッケージ',
+    Platform: 'プラットフォーム',
 };
