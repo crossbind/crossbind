@@ -29,8 +29,8 @@ export default {
     'Choosing installers': 'Wybór instalatorów',
     'A build runs every installer of its platform, unless `app({ installers })` names the ones to run:':
         'Budowanie uruchamia każdy instalator swojej platformy, chyba że `app({ installers })` wymienia te, które mają zostać uruchomione:',
-    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
-        'To dostarcza tylko obraz dysku i pakiet Debiana. Gdy moduł aktualizacji jest na liście, zachowaj `tar-gz` dla systemu Linux i `nsis` dla systemu Windows: zawierają one [aktualizacje](/guide/updates/) aplikacji. Każdy instalator jest [rozszerzeniem](/guide/extensions/), więc Twoje własne może dodać format taki jak AppImage.',
+    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/using-extensions/), so one of your own can add a format such as AppImage.":
+        'To dostarcza tylko obraz dysku i pakiet Debiana. Gdy moduł aktualizacji jest na liście, zachowaj `tar-gz` dla systemu Linux i `nsis` dla systemu Windows: zawierają one [aktualizacje](/guide/updates/) aplikacji. Każdy instalator jest [rozszerzeniem](/guide/using-extensions/), więc Twoje własne może dodać format taki jak AppImage.',
     'Signing a macOS app': 'Podpisywanie aplikacji dla systemu macOS',
     'Without a key, the build signs a macOS app ad hoc, and it opens only on the Mac that built it. With a Developer ID identity, the build signs the app with it, in the hardened runtime. With an App Store Connect API key as well, Apple notarizes the app and the build staples the ticket before making the disk image, so the app opens on any Mac, offline too. The disk image itself stays unsigned.':
         'Bez klucza budowanie podpisuje aplikację dla systemu macOS doraźnie (ad hoc) i otwiera się ona tylko na komputerze Mac, który ją zbudował. Z tożsamością Developer ID budowanie podpisuje nią aplikację, w trybie hardened runtime. Jeśli dodatkowo jest klucz API App Store Connect, Apple poświadcza aplikację, a budowanie dołącza bilet poświadczenia przed utworzeniem obrazu dysku, więc aplikacja otwiera się na każdym komputerze Mac, także offline. Sam obraz dysku pozostaje niepodpisany.',
@@ -65,6 +65,6 @@ export default {
     'With Azure Artifact Signing, for example:': 'Na przykład z usługą Azure Artifact Signing:',
     'A hardware token cannot sign: the container does not reach it. SmartScreen trusts a certificate as its downloads build a reputation, so the first downloads of a new certificate may still warn.':
         'Token sprzętowy nie może podpisywać: kontener nie ma do niego dostępu. SmartScreen ufa certyfikatowi w miarę budowania reputacji przez jego pobrania, więc pierwsze pobrania z nowym certyfikatem mogą nadal wywoływać ostrzeżenia.',
-    'Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).':
-        'Pełna dokumentacja: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).',
+    'Full reference: [Installers and signing](/reference/app/installers/).':
+        'Pełna dokumentacja: [Instalatory i podpisywanie](/reference/app/installers/).',
 };

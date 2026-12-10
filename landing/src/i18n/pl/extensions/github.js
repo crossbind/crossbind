@@ -12,6 +12,6 @@ export default {
         'Przesyłanie buduje aplikację desktopową i umieszcza jej instalatory, a z `updater()` także jej aktualizację i manifest aktualizacji, w szkicu wydania w serwisie GitHub dla wersji podanej w `package.json`. Wydanie publikuje szkic bez budowania.',
     Platforms: 'Platformy',
     'macOS, Linux and Windows apps.': 'Aplikacje dla systemów macOS, Linux i Windows.',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.":
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) podaje token, którego wymaga, i adres, na który wskazuje `url` modułu aktualizacji.',
+    "[The guide](/guide/github-releases/) has the token it takes and the address updater's `url` points at.":
+        '[Przewodnik](/guide/github-releases/) podaje token, którego wymaga, i adres, na który wskazuje `url` modułu aktualizacji.',
 };

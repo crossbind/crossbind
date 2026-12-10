@@ -13,8 +13,8 @@ export default {
     Platforms: 'Platformy',
     'macOS.': 'macOS.',
     'Replace or leave out': 'Zastąpienie lub pominięcie',
-    "An extension named `dmg` with an installer takes its place, and `without: ['dmg']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "Rozszerzenie o nazwie `dmg` z instalatorem zajmuje jego miejsce, a `without: ['dmg']` w `crossbind.config.js` je pomija. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) opisuje, co takie rozszerzenie dostarcza.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) opisuje wszystkie instalatory, a `app({ installers })` wskazuje te, które uruchamia budowanie, na przykład `['dmg']`.",
+    "An extension named `dmg` with an installer takes its place, and `without: ['dmg']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "Rozszerzenie o nazwie `dmg` z instalatorem zajmuje jego miejsce, a `without: ['dmg']` w `crossbind.config.js` je pomija. [Dokumentacja referencyjna](/reference/extension-api/publishers/#installers) opisuje, co takie rozszerzenie dostarcza.",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "[Dokumentacja referencyjna](/reference/app/installers/#installers) opisuje wszystkie instalatory, a `app({ installers })` wskazuje te, które uruchamia budowanie, na przykład `['dmg']`.",
 };

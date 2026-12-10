@@ -12,6 +12,6 @@ export default {
         'Przesyłanie buduje aplikację Android z kolejnym kodem wersji (versionCode), który przyjmie Google Play, i udostępnia jej pakiet testerom ścieżki testów: `internal`, chyba że `--track` wskazuje inną. Używa go `crossbind app upload -p android` bez nazwy sklepu. Wydanie bez budowania publikuje na ścieżce produkcyjnej najnowszą wersję ze ścieżek testów, a `--rollout` najpierw udostępnia ją określonemu odsetkowi użytkowników. Informacje o aplikacji z `store/google-play`, czyli teksty, obrazy i ustawienia, są wysyłane z wydaniem albo osobno przez `crossbind app store google-play --send`; przesyłanie wysyła informacje o wersji.',
     Platforms: 'Platformy',
     'An Android app.': 'Aplikacja Android.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) has what it needs before the build, and how it asks for what is missing.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) opisuje, czego rozszerzenie potrzebuje przed budowaniem i jak pyta o to, czego brakuje.',
+    '[The guide](/guide/google-play/) has what it needs before the build, and how it asks for what is missing.':
+        '[Przewodnik](/guide/google-play/) opisuje, czego rozszerzenie potrzebuje przed budowaniem i jak pyta o to, czego brakuje.',
 };

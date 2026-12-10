@@ -1,6 +1,5 @@
 // The /agent/ page (src/pages/agent.js) in Polish, keyed by its English. Its code blocks, the prompt and AGENTS.md included, stay as written.
 export default {
-    'Agent setup': 'Konfiguracja agenta',
     'Set up a coding agent with one line, or install the crossbind skill yourself and verify it, or use the zero-install rule when a client cannot install skills.':
         'Skonfiguruj agenta kodującego jednym wierszem albo samodzielnie zainstaluj umiejętność crossbind i sprawdź ją, albo użyj reguły bez instalacji, gdy klient nie może instalować umiejętności.',
     "crossbind ships one portable skill for coding agents. It teaches the agent to check whether crossbind fits, inspect the project, pick the right integration or API reference, package native libraries and validate the build - using the agent's normal filesystem and terminal access.":
@@ -38,14 +37,25 @@ export default {
     'It mentions production COOP/COEP headers only if a browser multithread build is relevant.':
         'Wspomina o produkcyjnych nagłówkach COOP/COEP tylko wtedy, gdy ma znaczenie wielowątkowa kompilacja dla przeglądarki.',
     'No dependency, config or source file changes.': 'Żadna zależność, konfiguracja ani plik źródłowy się nie zmienia.',
-    'The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).':
-        'Pełna lista kontrolna, łącznie z pytaniami kierującymi dla przypadków z systemem plików i tylko z Node.js, jest w [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).',
+    'Three questions, each in a new session, show that it reaches the right reference:':
+        'Trzy pytania, każde w nowej sesji, pokazują, że agent trafia do właściwej dokumentacji:',
+    'You ask': 'Pytasz',
+    'It reaches': 'Trafia do',
+    'Add GDAL to my Vite application.': 'Dodaj bibliotekę GDAL do mojej aplikacji Vite.',
+    'The Vite integration and `@crossbind/extension-gdal`':
+        'Integracja z narzędziem Vite i pakiet `@crossbind/extension-gdal`',
+    'How does OPFS persistence work?': 'Jak działa trwałe przechowywanie w OPFS?',
+    'The files reference and `useWorker: true`': 'Dokumentacja plików i `useWorker: true`',
+    'I only need a Node native addon.': 'Potrzebuję tylko natywnego addonu dla Node.js.',
+    'crossbind weighed against a plain Node-API addon': 'crossbind w porównaniu ze zwykłym addonem Node-API',
+    'If `npx skills list` does not show `crossbind`, install it again without `--global`, for a copy in the project, and restart the agent. If the skill lacks its references, update it: never write them by hand.':
+        'Jeśli polecenie `npx skills list` nie pokazuje `crossbind`, zainstaluj umiejętność ponownie bez `--global`, aby mieć kopię w projekcie, i uruchom agenta ponownie. Jeśli umiejętności brakuje plików dokumentacji, zaktualizuj ją: nigdy nie pisz ich ręcznie.',
     'Without skill installation': 'Bez instalowania umiejętności',
     "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.":
         'W klientach, które nie mogą instalować przenośnych umiejętności, dodaj tę regułę do pliku `AGENTS.md`, `GEMINI.md`, instrukcji asystenta Copilot lub odpowiedniego pliku projektu. Pozwala ona rozpoznać, kiedy użyć crossbind, i podaje najważniejsze ograniczenia; instalowana umiejętność zawiera dodatkowo dokumentację offline, katalog bibliotek i inspektor.',
     'What it runs': 'Co uruchamia',
-    '`crossbind build` and `crossbind licenses` - see [CLI](/guide/cli/).':
-        '`crossbind build` i `crossbind licenses` – zobacz [CLI](/guide/cli/).',
+    '`crossbind build` and `crossbind licenses` - see [CLI](/reference/cli/).':
+        '`crossbind build` i `crossbind licenses` – zobacz [CLI](/reference/cli/).',
     '`{create}` for applications and standalone libraries.': '`{create}` dla aplikacji i samodzielnych bibliotek.',
     "The project's own install, build and test commands.":
         'Własne polecenia instalacji, budowania i testowania projektu.',
@@ -62,4 +72,5 @@ export default {
         '[docs/agent-snippet.md](https://github.com/crossbind/crossbind/blob/main/docs/agent-snippet.md) – opisana wyżej reguła bez instalacji.',
     '[Quick start](/guide/quick-start/) - the same setup done by hand.':
         '[Szybki start](/guide/quick-start/) – ta sama konfiguracja wykonana ręcznie.',
+    'Agent setup': 'Konfiguracja agenta',
 };

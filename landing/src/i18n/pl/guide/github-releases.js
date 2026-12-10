@@ -29,6 +29,6 @@ export default {
         'W workflow wystarczy własny token zadania: przekaż `GITHUB_TOKEN: ${{ github.token }}` do kroku, z `permissions: contents: write` w zadaniu, a gdy moduł aktualizacji jest na liście, klucz prywatny z sekretu w `CROSSBIND_UPDATER_PRIVATE_KEY`.',
     '[winget and the Microsoft Store](/guide/winget-microsoft-store/) take the Windows setups from each release that is out.':
         '[winget i Microsoft Store](/guide/winget-microsoft-store/) biorą instalatory Windows z każdego opublikowanego wydania.',
-    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/extensions/#replace)). Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases).':
-        'Tym wydawcą jest rozszerzenie [github](/extensions/github/); Twoje rozszerzenie o tej nazwie je zastępuje ([Rozszerzenia](/guide/extensions/#replace)). Pełna dokumentacja: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases).',
+    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/using-extensions/#replace)). Full reference: [Stores](/reference/app/stores/).':
+        'Tym wydawcą jest rozszerzenie [github](/extensions/github/); Twoje rozszerzenie o tej nazwie je zastępuje ([Rozszerzenia](/guide/using-extensions/#replace)). Pełna dokumentacja: [Sklepy](/reference/app/stores/).',
 };

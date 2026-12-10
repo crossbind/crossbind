@@ -13,8 +13,8 @@ export default {
     Platforms: 'Platformy',
     'macOS, Linux, Windows, iOS and Android.': 'macOS, Linux, Windows, iOS i Android.',
     'Replace or leave out': 'Zastąpienie lub pominięcie',
-    "It holds the role `files`. An extension with `replaces: 'files'` takes it; `without: ['files']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ fileTypes })` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Pełni rolę `files`. Rozszerzenie z `replaces: 'files'` ją przejmuje; `without: ['files']` w `crossbind.config.js` je pomija. Pominięcie go przy ustawionym `app({ fileTypes })` zatrzymuje budowanie. [Przewodnik](/guide/extensions/#replace) pokazuje, jak to zrobić, a [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) – na co musi odpowiadać zastępujące rozszerzenie.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#files) has each platform's rules.":
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#files) opisuje reguły każdej platformy.',
+    "It holds the role `files`. An extension with `replaces: 'files'` takes it; `without: ['files']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ fileTypes })` is set stops the build. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Pełni rolę `files`. Rozszerzenie z `replaces: 'files'` ją przejmuje; `without: ['files']` w `crossbind.config.js` je pomija. Pominięcie go przy ustawionym `app({ fileTypes })` zatrzymuje budowanie. [Przewodnik](/guide/using-extensions/#replace) pokazuje, jak to zrobić, a [dokumentacja referencyjna](/reference/extension-api/host/#the-host-s-own-extensions) – na co musi odpowiadać zastępujące rozszerzenie.",
+    "[The reference](/reference/app/links/#files) has each platform's rules.":
+        '[Dokumentacja referencyjna](/reference/app/links/#files) opisuje reguły każdej platformy.',
 };

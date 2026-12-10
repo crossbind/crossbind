@@ -11,8 +11,8 @@ export default {
     "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
         '`crossbind app dev` otwiera aplikację na serwerze deweloperskim narzędzia, a `crossbind app build` buduje ją na tę maszynę albo na platformę, którą wskazuje `-p`: aplikację na macOS, Linux lub Windows, projekt Xcode na iOS albo plik APK na Androida. Strona importuje `crossbind/app` dla własnych funkcji i zdarzeń aplikacji.',
     Options: 'Opcje',
-    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) has each.":
-        '`app({ … })` przyjmuje ustawienia aplikacji, każde opcjonalne: jej nazwę, identyfikator, ikonę i okno, linki i pliki, które ją otwierają, powody, które podaje przy dostępie do urządzeń, jej instalatory i sklepy. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) opisuje każde z nich.',
+    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
+        '`app({ … })` przyjmuje ustawienia aplikacji, każde opcjonalne: jej nazwę, identyfikator, ikonę i okno, linki i pliki, które ją otwierają, powody, które podaje przy dostępie do urządzeń, jej instalatory i sklepy. [Dokumentacja referencyjna](/reference/app/window/) opisuje każde z nich.',
     Platforms: 'Platformy',
     'macOS, Linux, Windows, iOS and Android. Its own extensions, as `links` and `files`, come with it.':
         'macOS, Linux, Windows, iOS i Android. Jego własne rozszerzenia, jak `links` i `files`, przychodzą razem z nim.',

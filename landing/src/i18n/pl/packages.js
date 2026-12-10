@@ -14,7 +14,7 @@ export default {
         'Wysyła pakiet aplikacji Android na ścieżkę w sklepie Google Play jako wersję roboczą lub we wdrażaniu etapowym.',
     "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
         'Wysyła pakiety MSIX i informacje o aplikacji Windows do sklepu Microsoft Store przez API zgłoszeń Centrum partnerskiego.',
-    "The quick actions of a phone app's icon.": 'Szybkie akcje ikony aplikacji na telefonie.',
+    "The quick actions of a phone app's icon.": 'Szybkie czynności ikony aplikacji na telefonie.',
     "A desktop app's own updates, each checked against its Ed25519 signature.":
         'Własne aktualizacje aplikacji desktopowej, każda sprawdzana na podstawie podpisu Ed25519.',
 };

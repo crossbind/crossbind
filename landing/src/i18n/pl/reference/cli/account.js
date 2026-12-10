@@ -1,0 +1,18 @@
+// The reference's "login, logout, usage and account" page (src/reference/pages/cli/account.js) in Polish, keyed by its English.
+export default {
+    'login, logout, usage and account': 'login, logout, usage i account',
+    account: 'account',
+    'The commands of your crossbind cloud account.': 'Polecenia Twojego konta w usłudze crossbind cloud.',
+    'Sign in to crossbind cloud, see what you used, sign out, and delete the account.':
+        'Zaloguj się do usługi crossbind cloud, sprawdź swoje zużycie, wyloguj się i usuń konto.',
+    'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with Apple, Google or GitHub, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
+        'Loguje do usługi crossbind cloud: wpisz wypisany kod na stronie crossbind.dev/device, po zalogowaniu się tam kontem Apple, Google lub GitHub, a potem wpisz liczbę pokazaną przez stronę, więc polecenie wymaga terminala. Token jest przechowywany w `~/.crossbind/credentials.json`.',
+    "Forgets and revokes this machine's token. `--all` revokes the tokens of every machine signed in to the account.":
+        'Zapomina i unieważnia token tej maszyny. `--all` unieważnia tokeny wszystkich maszyn zalogowanych na to konto.',
+    "This month's cloud build time by image and what is left, and today's playground compiles left.":
+        'Czas budowania w chmurze w tym miesiącu według obrazów i to, ile zostało, oraz liczba kompilacji w Piaskownicy pozostała na dziś.',
+    'Deletes the account and signs out every machine. Without `--yes` it deletes nothing.':
+        'Usuwa konto i wylogowuje wszystkie maszyny. Bez `--yes` niczego nie usuwa.',
+    'They talk to `CLOUD_URL`: `https://api.crossbind.dev` unless `~/.crossbind/config.json` or `CROSSBIND_CLOUD_URL` names another. Limits, and what the cloud keeps: [Remote builds](/guide/remote-builds/#cloud).':
+        'Komunikują się z `CLOUD_URL`: `https://api.crossbind.dev`, chyba że `~/.crossbind/config.json` lub `CROSSBIND_CLOUD_URL` wskazuje inny adres. Limity i to, co przechowuje chmura: [Zdalne budowanie](/guide/remote-builds/#cloud).',
+};

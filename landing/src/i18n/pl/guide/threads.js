@@ -1,4 +1,4 @@
-// The guide's "Threads and workers" page (src/guide/pages/threading.js) in Polish, keyed by its English.
+// The guide's "Threads and workers" page (src/guide/pages/threads.js) in Polish, keyed by its English.
 export default {
     'Threads and workers': 'Wątki i workery',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
@@ -52,17 +52,26 @@ export default {
         '`add_header Cross-Origin-Opener-Policy same-origin;` i bliźniaczy nagłówek COEP',
     'Express or your own server': 'Express lub własny serwer',
     'middleware that sets both on every response': 'middleware, które ustawia oba nagłówki w każdej odpowiedzi',
+    '`serve`, for a static page': '`serve` dla strony statycznej',
+    'a `serve.json` in the folder it starts in': 'plik `serve.json` w folderze, w którym się uruchamia',
+    'Amazon CloudFront': 'Amazon CloudFront',
+    'a response headers policy': 'zasady nagłówków odpowiedzi',
+    'GitHub Pages': 'GitHub Pages',
+    'none: it sends no headers of yours, so an `mt` build cannot run there':
+        'brak: nie wysyła Twoich nagłówków, więc kompilacja `mt` nie może tam działać',
     'require-corp blocks third-party assets': 'require-corp blokuje zasoby zewnętrzne',
-    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Either switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy those assets through your own origin.':
-        'Obrazy, czcionki i skrypty z innych źródeł przestają się ładować, chyba że wysyłają `Cross-Origin-Resource-Policy: cross-origin`. Przełącz się na `Cross-Origin-Embedder-Policy: credentialless` albo serwuj te zasoby przez proxy z własnego źródła.',
+    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Load them with a `crossorigin` attribute from a server that answers CORS, switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy them through your own origin.':
+        'Obrazy, czcionki i skrypty z innych źródeł przestają się ładować, chyba że wysyłają `Cross-Origin-Resource-Policy: cross-origin`. Wczytuj je z atrybutem `crossorigin` z serwera, który obsługuje CORS, przełącz się na `Cross-Origin-Embedder-Policy: credentialless` albo serwuj je przez proxy z własnego źródła.',
+    'The headers reach the whole page, and `Cross-Origin-Opener-Policy: same-origin` also cuts the link between it and a popup of another origin it opens, which a popup sign-in uses.':
+        'Nagłówki obejmują całą stronę, a `Cross-Origin-Opener-Policy: same-origin` przerywa też połączenie między nią a otwartym przez nią wyskakującym oknem z innego źródła, z którego korzysta logowanie w wyskakującym oknie.',
     'What changes with useWorker': 'Co zmienia useWorker',
-    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/guide/runtime-api/#worker) lists everything that changes.':
-        'Moduł działa we własnym Web Workerze, a strona komunikuje się z nim przez obiekty proxy: to samo API, ale każde wywołanie zwraca Promise. Jest to domyślnie włączone w każdej przeglądarce; przekaż `useWorker: false`, aby zostawić moduł w wątku strony. [Tryb worker](/guide/runtime-api/#worker) wymienia wszystko, co się zmienia.',
+    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/reference/js/init-native/#worker) lists everything that changes.':
+        'Moduł działa we własnym Web Workerze, a strona komunikuje się z nim przez obiekty proxy: to samo API, ale każde wywołanie zwraca Promise. Jest to domyślnie włączone w każdej przeglądarce; przekaż `useWorker: false`, aby zostawić moduł w wątku strony. [Tryb worker](/reference/js/init-native/#worker) wymienia wszystko, co się zmienia.',
     'Where it does not apply': 'Gdzie to nie obowiązuje',
     '**Edge runtimes** (Cloudflare Workers, Deno Deploy, Vercel Edge) have no Worker constructor and no `SharedArrayBuffer`: `st` only, with `m.FS` in memory.':
         '**Środowiska edge** (Cloudflare Workers, Deno Deploy, Vercel Edge) nie mają konstruktora Worker ani `SharedArrayBuffer`: tylko `st`, z `m.FS` w pamięci.',
-    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply.":
-        'Kompilacje **React Native** są zawsze `mt` i korzystają z wątków urządzenia: nagłówki nie są potrzebne, a `useWorker` nie ma zastosowania.',
+    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply. An Expo app's web build is a browser build: `mt` there needs the headers.":
+        'Kompilacje **React Native** są zawsze `mt` i korzystają z wątków urządzenia: nagłówki nie są potrzebne, a `useWorker` nie ma zastosowania. Kompilacja webowa aplikacji Expo to kompilacja dla przeglądarki: `mt` wymaga tam nagłówków.',
     '**Node.js** runs `mt` without any host configuration.':
         '**Node.js** uruchamia `mt` bez żadnej konfiguracji serwera.',
     Pitfalls: 'Pułapki',
@@ -70,4 +79,6 @@ export default {
         '**Działa w trybie deweloperskim, nie działa w produkcji.** Kompilacja `mt` wymaga nagłówków, które wysyła serwer deweloperski, a Twój serwer może ich nie wysyłać. Sprawdź `crossOriginIsolated`.',
     '**Mixed builds.** Mixing `mt` and `st` builds in one bundle fails with a streaming-compile error. Rebuild from clean after switching.':
         '**Mieszane kompilacje.** Połączenie kompilacji `mt` i `st` w jednym bundlu kończy się błędem kompilacji strumieniowej. Po przełączeniu zbuduj od zera.',
+    '**A multithreaded start that hangs with no error.** Suspect a blocked storage backend first: an OPFS that is there need not work, as in the WebKit that Playwright bundles. The runtime tries it before mounting and falls back to `/memfs/` with a logged error.':
+        '**Start wielowątkowy, który zawiesza się bez błędu.** Najpierw podejrzewaj zablokowany mechanizm przechowywania: OPFS, który istnieje, nie musi działać, jak w silniku WebKit dołączonym do Playwright. Warstwa uruchomieniowa sprawdza go przed zamontowaniem i w razie problemu przechodzi na `/memfs/`, zapisując błąd w logu.',
 };

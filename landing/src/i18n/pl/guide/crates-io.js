@@ -27,8 +27,8 @@ export default {
     'A declared crate is also a dependency of your `.rs` files in `src/native`. Write a small Rust surface over it to reach an API that does not bind as it is, such as a generic one. See [Rust](/guide/rust/#local-rs).':
         'Zadeklarowany crate jest też zależnością Twoich plików `.rs` w `src/native`. Napisz nad nim małą warstwę w języku Rust, aby sięgnąć do API, które nie jest udostępniane w obecnej postaci, na przykład generycznego. Zobacz [Rust](/guide/rust/#local-rs).',
     'What binds': 'Co jest udostępniane',
-    "crossbind reads the crate's own sources with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
-        "crossbind czyta własne źródła crate'a z włączonymi przez Ciebie flagami funkcji. Element za wyłączoną flagą nie jest udostępniany, a element kompilowany tylko dla niektórych celów (`target_arch`, `target_os`) jest pomijany wszędzie, aby jeden most budował się na każdej platformie.",
+    "crossbind reads the crate's own sources, following its `mod` trees, `pub use` re-exports and modules declared inside macros, with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
+        "crossbind czyta własne źródła crate'a, podążając za jego drzewami `mod`, ponownymi eksportami `pub use` i modułami zadeklarowanymi wewnątrz makr, z włączonymi przez Ciebie flagami funkcji. Element za wyłączoną flagą nie jest udostępniany, a element kompilowany tylko dla niektórych celów (`target_arch`, `target_os`) jest pomijany wszędzie, aby jeden most budował się na każdej platformie.",
     'Types map as on the [Rust](/guide/rust/#mapping) page. A crate whose API is generic, or that only re-exports other crates, may have nothing to bind; the build then warns.':
         "Typy są mapowane tak jak na stronie [Rust](/guide/rust/#mapping). Crate, którego API jest generyczne albo który tylko ponownie eksportuje inne crate'y, może nie mieć nic do udostępnienia; budowanie wyświetla wtedy ostrzeżenie.",
     'Where it builds': 'Gdzie jest budowany',
@@ -46,11 +46,11 @@ export default {
     TypeScript: 'TypeScript',
     "Each `cargo:` import is typed by an ambient module, `declare module 'cargo:uuid'`, under `.crossbind/rust-crates/types/`, which `@crossbind/typescript-config` includes. A tsconfig that defines its own `include` replaces that list rather than adding to it, so keep the folder in yours:":
         "Każdy import `cargo:` jest typowany przez deklarację modułu ambient, `declare module 'cargo:uuid'`, w folderze `.crossbind/rust-crates/types/`, który obejmuje `@crossbind/typescript-config`. Plik tsconfig definiujący własne `include` zastępuje tę listę, zamiast do niej dodawać, więc zachowaj ten folder w swoim:",
-    "For worker mode, set `dts: 'promise'`; see [Runtime API](/guide/runtime-api/#types).":
-        "Dla trybu worker ustaw `dts: 'promise'`; zobacz [Runtime API](/guide/runtime-api/#types).",
+    "For worker mode, set `dts: 'promise'`; see [Runtime API](/reference/js/init-native/#types).":
+        "Dla trybu worker ustaw `dts: 'promise'`; zobacz [Runtime API](/reference/js/init-native/#types).",
     Limits: 'Ograniczenia',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.':
         'Bez kompilacji WASI: nie ma jeszcze celu kompilacji Rust `wasm32-wasip3`.',
-    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
-        'We frameworku React Native Metro poznaje importy `cargo:<crate>/<module>`, skanując źródła przy starcie, więc ścieżka importu składana w czasie działania nie zostanie znaleziona.',
+    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time, or written in a package outside the app, fails at first and is found from the next Metro start.':
+        'We frameworku React Native Metro poznaje importy `cargo:<crate>/<module>`, skanując Twoje źródła przy starcie, więc ścieżka importu składana w czasie działania albo zapisana w pakiecie poza aplikacją najpierw kończy się błędem i zostaje znaleziona dopiero przy następnym uruchomieniu narzędzia Metro.',
 };
