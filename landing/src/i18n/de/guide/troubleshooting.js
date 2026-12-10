@@ -11,7 +11,7 @@ export default {
         'Eine Abhängigkeit ist noch nicht gebaut. Baue den ganzen Graphen (`npm install && npm run build`) oder zuerst diese Abhängigkeit: Ein gefilterter Build eines Pakets überspringt seine Abhängigkeiten.',
     'undefined symbol: <name>': 'undefined symbol: <name>',
     '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
-        '**Eine fehlende Bibliothek.** Keine Bibliothek in `extensions` stellt das Symbol bereit, oder ihr Paket für diese Plattform ist nicht installiert: Fügen Sie sie mit `crossbind add` hinzu, mit `-p` für eine Plattform, die das Projekt standardmäßig nicht baut.',
+        '**Eine fehlende Bibliothek.** Keine Bibliothek in `extensions` stellt das Symbol bereit, oder ihr Paket für diese Plattform ist nicht installiert: Füge sie mit `crossbind add` hinzu, mit `-p` für eine Plattform, die das Projekt standardmäßig nicht baut.',
     '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
         '**Ein Symbolkonflikt.** Zwei Bibliotheken exportieren denselben Namen (klassisch `iconv`). Benenne eine Gruppe mit einem `replaceList`-Eintrag in `crossbind.build.js` um oder lass das doppelte Archiv mit `targetSpecs[].specs.ignoreLibName` weg.',
     'cannot find -l<libname>': 'cannot find -l<libname>',
@@ -27,14 +27,21 @@ export default {
     'RuntimeError: index out of bounds during the build': 'RuntimeError: index out of bounds während des Builds',
     "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
         "Emscripten selbst ist beim Linken der Speicher ausgegangen. Erhöhe ihn mit `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.",
+    'configure: error: cannot find … (an autotools library)':
+        'configure: error: cannot find … (eine autotools-Bibliothek)',
+    "A `configure` build of a package cannot find a dependency's header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency's short name: with a wrong one CMake and configure fall back to the system's headers without a word.":
+        'Ein `configure`-Build eines Pakets findet die Header-Datei oder Bibliothek einer Abhängigkeit nicht. Liste die Abhängigkeit auf und übergib ihre Ordner aus `getBuildParams`, etwa `--with-x=${depPaths.x.header}`. Prüfe, ob der Schlüssel der Kurzname der Abhängigkeit ist: Mit einem falschen greifen CMake und configure kommentarlos auf die Header-Dateien des Systems zurück.',
+    'Code signing fails on a build utility (iOS)': 'Codesignierung schlägt bei einem Build-Hilfsprogramm fehl (iOS)',
+    "An upstream project builds and signs a tool of its own, and there is no developer certificate. For iOS targets, return `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO` and `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO` from the recipe's `getBuildParams`, as libjpeg-turbo's does for its SIMD coverage tool.":
+        'Ein Upstream-Projekt baut und signiert ein eigenes Tool, und es gibt kein Entwicklerzertifikat. Gib für iOS-Ziele `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO` und `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO` aus `getBuildParams` des Rezepts zurück, wie es das Rezept von libjpeg-turbo für sein SIMD-Coverage-Tool tut.',
     'Binding errors': 'Binding-Fehler',
     'Cannot call … due to unbound types': 'Cannot call … due to unbound types',
-    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/bindings/#rules) have the details:':
-        'Die Funktion wird verfügbar, aber ihre Signatur nennt einen Typ, den die Bridge nicht kennt, daher wirft der Aufruf einen Fehler. Die [Regeln für Bindings](/guide/bindings/#rules) enthalten die Details:',
+    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/cpp/#rules) have the details:':
+        'Die Funktion wird verfügbar, aber ihre Signatur nennt einen Typ, den die Bridge nicht kennt, daher wirft der Aufruf einen Fehler. Die [Regeln für Bindings](/guide/cpp/#rules) enthalten die Details:',
     'A template instantiation such as `Buffer<int>`: put a plain class over it.':
         'Eine Template-Instanziierung wie `Buffer<int>`: Lege eine einfache Klasse darüber.',
-    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/bindings/#containers) that bind.':
-        '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` oder `std::variant`: Gib ein Struct zurück oder einen der [Vektoren und Maps](/guide/bindings/#containers), die verfügbar werden.',
+    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/cpp/#containers) that bind.':
+        '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` oder `std::variant`: Gib ein Struct zurück oder einen der [Vektoren und Maps](/guide/cpp/#containers), die verfügbar werden.',
     'A vector of a class by value: return `std::vector<std::shared_ptr<MyClass>>`.':
         'Ein Vektor einer Klasse als Wert: Gib `std::vector<std::shared_ptr<MyClass>>` zurück.',
     '… is not a function': '… is not a function',
@@ -45,22 +52,31 @@ export default {
     'A private member or an operator.': 'Ein privates Member oder ein Operator.',
     'A function or class declared only in the `.cpp` or in an anonymous namespace: the public surface has to be in the header.':
         'Eine Funktion oder Klasse, die nur in der `.cpp`-Datei oder in einem anonymen Namespace deklariert ist: Die öffentliche Schnittstelle muss in der Header-Datei stehen.',
-    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/bindings/#imports).':
-        'Eine Funktion aus der Header-Datei einer Bibliothek, die die App nicht über ihren Namen importiert: siehe [was die Header-Datei einer Bibliothek verfügbar macht](/guide/bindings/#imports).',
+    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/cpp/#imports).':
+        'Eine Funktion aus der Header-Datei einer Bibliothek, die die App nicht über ihren Namen importiert: siehe [was die Header-Datei einer Bibliothek verfügbar macht](/guide/cpp/#imports).',
     'An overload answers with an argument error': 'Eine Überladung antwortet mit einem Argumentfehler',
     'Overloads are told apart by their number of arguments, so of two with the same number only the first one declared binds, and a call meant for the other throws a `TypeError` such as `int takes a number, got "…"`. The build names each overload it left out: give it another name.':
         'Überladungen werden an der Zahl ihrer Argumente unterschieden, daher wird von zweien mit derselben Zahl nur die zuerst deklarierte verfügbar, und ein Aufruf, der der anderen gilt, wirft einen `TypeError` wie `int takes a number, got "…"`. Der Build nennt jede Überladung, die er ausgelassen hat: Gib ihr einen anderen Namen.',
+    "BindingError: Cannot register public name '<Name>' twice":
+        "BindingError: Cannot register public name '<Name>' twice",
+    'Two registrations share one name in JavaScript. Every language registers into one namespace, so a C++ `class Counter` in one header and a Rust `pub struct Counter` in a `.rs` import collide, and the page stops as it starts. Rename one side. The other registration is often not where you expect: search every imported header, `.rs` file and `cargo:` crate for the name in the message.':
+        'Zwei Registrierungen teilen sich in JavaScript einen Namen. Jede Sprache registriert in einen gemeinsamen Namensraum, daher kollidieren eine C++-`class Counter` in einer Header-Datei und ein Rust-`pub struct Counter` in einem `.rs`-Import, und die Seite bricht beim Start ab. Benenne eine der beiden um. Die andere Registrierung ist oft nicht dort, wo du sie erwartest: Durchsuche jede importierte Header-Datei, `.rs`-Datei und jedes `cargo:`-Crate nach dem Namen in der Meldung.',
+    'SWIG fails to generate a binding': 'SWIG kann kein Binding generieren',
+    'A `%feature` error or `Unable to find …` means the generated interface does not fit the header: write the `.i` file yourself, as [Custom bindings](/guide/custom-bindings/) shows.':
+        'Ein `%feature`-Fehler oder `Unable to find …` bedeutet, dass das generierte Interface nicht zur Header-Datei passt: Schreib die `.i`-Datei selbst, wie [Eigene Bindings](/guide/custom-bindings/) zeigt.',
     'Runtime errors': 'Laufzeitfehler',
-    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threading/#coop-coep).':
-        'Ein Build mit mehreren Threads auf einem Server, der die Isolierungs-Header nicht sendet. Füge COOP/COEP hinzu; siehe [Threads und Worker](/guide/threading/#coop-coep).',
+    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threads/#coop-coep).':
+        'Ein Build mit mehreren Threads auf einem Server, der die Isolierungs-Header nicht sendet. Füge COOP/COEP hinzu; siehe [Threads und Worker](/guide/threads/#coop-coep).',
     'Mounting `/opfs/...` on the page thread. Use `initNative({ useWorker: true })`.':
         'Das Einbinden von `/opfs/...` im Thread der Seite. Nutze `initNative({ useWorker: true })`.',
     'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
         'OPFS ist ausgeschaltet: der Standard in `st`-Builds oder `fs: { opfs: false }`. Schalte es mit `fs: { opfs: true }` ein oder schreibe unter `/memfs/...`.',
+    'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).':
+        'Sie wurden unter `/memfs/` geschrieben, das nur für die Sitzung besteht. Schreib sie unter `/opfs/<app>/`, um sie zu behalten, in einem Worker mit aktiviertem OPFS; siehe [Dateien](/guide/files/).',
     'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
         'Der wasm-Heap hat seine Obergrenze erreicht. Erhöhe `-sINITIAL_MEMORY` oder `-sMAXIMUM_MEMORY` oder streame die Eingabe, statt sie ganz zu halten. Speicher wächst standardmäßig, daher bedeutet das meist, dass der Entwurf zu viel auf einmal hält.',
-    'A [binding rule](/guide/bindings/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
-        'Eine [Binding-Regel](/guide/bindings/#rules) ist verletzt, oder der Aufruf kam, bevor `initNative()` aufgelöst war. Prüfe zuerst die Regeln, dann die Reihenfolge.',
+    'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
+        'Eine [Binding-Regel](/guide/cpp/#rules) ist verletzt, oder der Aufruf kam, bevor `initNative()` aufgelöst war. Prüfe zuerst die Regeln, dann die Reihenfolge.',
     "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
         "Im Worker-Modus hat die Konstruktion ein Promise zurückgegeben. Schreibe `const c = await new X(...)` und setze `dts: 'promise'`.",
     'Calls hang forever with useWorker: true': 'Aufrufe hängen dauerhaft mit useWorker: true',

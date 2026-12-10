@@ -40,7 +40,7 @@ export default {
         'Teilt einer Desktop-Seite mit, wann das System in den Ruhezustand wechselt und wieder aufwacht',
     "Android's Back, which a page takes while it shows what Back closes":
         'Die Zurück-Taste von Android, die eine Seite übernimmt, solange sie zeigt, was „Zurück“ schließt',
-    'Links and launches': 'Links und Starts',
+    'Links, files and shortcuts': 'Links, Dateien und Verknüpfungen',
     'URL schemes and, on a phone, the https links of your sites':
         'URL-Schemas und auf einem Smartphone die https-Links deiner Websites',
     'The files the system opens the app with': 'Die Dateien, mit denen das System die App öffnet',
@@ -93,8 +93,8 @@ export default {
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'React-Native- und Expo-Apps: ihr natives Modul, ihre Builds und "plugins": ["crossbind"] in der Konfiguration von Expo',
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
-    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
-        'Du kannst jede davon ersetzen, eine weglassen oder eine eigene schreiben: [Der Leitfaden](/guide/extensions/) zeigt, wie. Jede Erweiterung trägt das npm-Schlüsselwort [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), auch diese; crossbind prüft die, die andere veröffentlichen, nicht.',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'Du kannst jede davon ersetzen, eine weglassen oder eine eigene schreiben: [Der Leitfaden](/guide/using-extensions/) zeigt, wie. Jede Erweiterung trägt das npm-Schlüsselwort [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), auch diese; crossbind prüft die, die andere veröffentlichen, nicht.',
     Shipping: 'Auslieferung',
     Tools: 'Tools',
     Other: 'Sonstige',

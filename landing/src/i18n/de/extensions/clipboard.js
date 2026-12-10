@@ -9,8 +9,8 @@ export default {
     "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, whose host builds its native code in:":
         'Das installiert sie mit dem Paketmanager der App und trägt sie in `crossbind.config.js` der App ein, deren Host ihren nativen Code einkompiliert:',
     Use: 'Verwendung',
-    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).":
-        'Eine Seite der Rolle `project` aus einem Ursprung, den eine Erweiterung bereitstellt, schreibt die Zwischenablage auf jeder Plattform und liest sie nur unter iOS und Android, die bei jedem Lesen Bescheid geben: Anderswo verweigert der Host ihr das Lesen, wie er einer Seite jede Funktion verweigert, die die Rolle der Seite nicht nennt (siehe [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).',
+    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [Origins](/reference/extension-api/routes/#origins)).":
+        'Eine Seite der Rolle `project` aus einem Ursprung, den eine Erweiterung bereitstellt, schreibt die Zwischenablage auf jeder Plattform und liest sie nur unter iOS und Android, die bei jedem Lesen Bescheid geben: Anderswo verweigert der Host ihr das Lesen, wie er einer Seite jede Funktion verweigert, die die Rolle der Seite nicht nennt (siehe [Ursprünge](/reference/extension-api/routes/#origins)).',
     Platforms: 'Plattformen',
     'iOS asks its user before an app reads what another app copied.':
         'iOS fragt nach, bevor eine App liest, was eine andere App kopiert hat.',

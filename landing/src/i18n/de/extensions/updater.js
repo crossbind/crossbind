@@ -17,8 +17,8 @@ export default {
         'macOS, Linux und Windows. Eine Linux-App aktualisiert sich über das, was `tar-gz` erzeugt, und eine Windows-App über das, was `nsis` erzeugt. Eine iOS- oder Android-App wird über ihren Store aktualisiert und eine aus ihrem MSIX-Paket installierte Windows-App über Windows: Dort lehnt `updater.check()` ab.',
     "A store whose build takes no update of the app's own, as the Microsoft Store and the Mac App Store, leaves updater out of the build it publishes. GitHub Releases reads its url to warn where the app would not update from the newest release.":
         'Ein Store, dessen Build kein eigenes Update der App annimmt, wie der Microsoft Store und der Mac App Store, lässt den Updater aus dem Build weg, den er veröffentlicht. GitHub Releases liest seine url, um zu warnen, wo die App sich nicht vom neuesten Release aktualisieren würde.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates) has the manifest and where to put it.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates) enthält das Manifest und wo es abgelegt wird.',
+    '[The reference](/reference/app/updates/) has the manifest and where to put it.':
+        '[Die Referenz](/reference/app/updates/) enthält das Manifest und wo es abgelegt wird.',
     'It carries Monocypher 4.0.3 (BSD-2-Clause or CC0-1.0), whose Ed25519 and SHA-512 check an update, in `native/monocypher/`; provenance in its README.':
         'Sie enthält Monocypher 4.0.3 (BSD-2-Clause oder CC0-1.0), dessen Ed25519 und SHA-512 ein Update prüfen, in `native/monocypher/`; der Herkunftsnachweis steht in dessen README.',
 };

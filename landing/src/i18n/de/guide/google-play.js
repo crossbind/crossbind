@@ -10,7 +10,8 @@ export default {
         'Vor dem Build, der Minuten dauert, prüft der Upload, ob er Folgendes hat:',
     "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":
         'die Erweiterung des Stores, die `crossbind add @crossbind/extension-google-play` installiert und listet;',
-    '`app({ id })`, the package name, which Play keeps for good;': '`app({ id })`, den Paketnamen, den Play dauerhaft behält;',
+    '`app({ id })`, the package name, which Play keeps for good;':
+        '`app({ id })`, den Paketnamen, den Play dauerhaft behält;',
     'an [upload key](#upload-key);': 'einen [Uploadschlüssel](#upload-key);',
     'credentials Play takes uploads with, from a [sign-in](#sign-in);':
         'Anmeldedaten, mit denen Play Uploads annimmt, aus einer [Anmeldung](#sign-in);',
@@ -75,6 +76,6 @@ export default {
         "Mit Workload Identity Federation handeln die Jobs des Repositorys als das Dienstkonto, ohne dass irgendwo ein Schlüssel liegt; [google-github-actions/auth](https://github.com/google-github-actions/auth) zeigt die Einrichtung, mit `roles/iam.workloadIdentityUser` am Dienstkonto für den Pool. Der Anbieter des Pools vertraut den Tokens, die GitHub den Jobs jedes Repositorys gibt, daher gib ihm eine Attributbedingung, die nur deines zulässt, etwa `assertion.repository_id == '<id>'` mit der ID, die `gh api repos/<owner>/<repo> --jq .id` ausgibt.",
     "The token lasts an hour, so the upload's own job makes it, with the androidpublisher scope: the action's default, cloud-platform, does not cover Google Play. With a JSON key instead, pass its text from a secret in `CROSSBIND_GOOGLE_PLAY_KEY`. Keys go in as secret text, the upload key's as base64, so no step writes them to a file; where a tool takes a file, crossbind writes one only the job's user can read and removes it when the upload ends.":
         'Das Token gilt eine Stunde, daher erzeugt es der Job des Uploads selbst, mit dem Scope androidpublisher: Der Standard der Action, cloud-platform, deckt Google Play nicht ab. Mit einem JSON-Schlüssel übergib stattdessen seinen Text aus einem Secret in `CROSSBIND_GOOGLE_PLAY_KEY`. Schlüssel kommen als geheimer Text hinein, der Uploadschlüssel als base64, sodass kein Schritt sie in eine Datei schreibt; wo ein Tool eine Datei verlangt, schreibt crossbind eine, die nur das Benutzerkonto des Jobs lesen kann, und entfernt sie, wenn der Upload endet.',
-    'The [google-play](/extensions/google-play/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/extensions/#replace)). Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play).':
-        'Die Erweiterung [google-play](/extensions/google-play/) ist dieser Publisher; eine eigene Erweiterung mit diesem Namen ersetzt sie ([Erweiterungen](/guide/extensions/#replace)). Vollständige Referenz: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play).',
+    'The [google-play](/extensions/google-play/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/using-extensions/#replace)). Full reference: [Stores](/reference/app/stores/).':
+        'Die Erweiterung [google-play](/extensions/google-play/) ist dieser Publisher; eine eigene Erweiterung mit diesem Namen ersetzt sie ([Erweiterungen](/guide/using-extensions/#replace)). Vollständige Referenz: [Stores](/reference/app/stores/).',
 };
