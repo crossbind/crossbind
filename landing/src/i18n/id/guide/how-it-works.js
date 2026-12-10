@@ -1,4 +1,4 @@
-// The guide's "How it works" page (src/guide/pages/architecture.js) in Indonesian, keyed by its English.
+// The guide's "How it works" page (src/guide/pages/how-it-works.js) in Indonesian, keyed by its English.
 export default {
     'How it works': 'Cara kerja',
     'What runs when you build: targets, bridges, the toolchain boundary, and the cache.':
@@ -37,11 +37,12 @@ export default {
     iOS: 'iOS',
     'the host': 'mesin host',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
+    Rust: 'Rust',
     "Rust's tool image beside the platform's; the host for iOS and macOS":
         'Image alat Rust di samping image platform; host untuk iOS dan macOS',
     'Docker; on a Mac, the cargo toolchain': 'Docker; di Mac, toolchain cargo',
-    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
-        'Docker tidak melihat apa pun di atas folder proyek; di monorepo, atur `paths.base` ([Konfigurasi](/guide/configuration/#paths)).',
+    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).':
+        'Docker tidak melihat apa pun di atas folder proyek; di monorepo, atur `paths.base` ([Konfigurasi](/reference/config/crossbind-config/#paths)).',
     'Cache and rebuilds': 'Cache dan build ulang',
     Path: 'Jalur',
     'What it holds': 'Isi',
@@ -72,6 +73,6 @@ export default {
         'Pembuatan paket: hook `crossbind.build.js` (pengambilan sumber, patch, parameter build, pustaka tambahan).',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
         'Untuk seluruh mesin: `~/.crossbind/config.json` (runner, tim Xcode, wasi-sdk lokal).',
-    'Layers one to three are in [Configuration](/guide/configuration/), the fourth in [Publishing packages](/guide/publishing/#build-hooks). Every layer in full: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).':
-        'Lapisan pertama sampai ketiga ada di [Konfigurasi](/guide/configuration/), lapisan keempat di [Menerbitkan paket](/guide/publishing/#build-hooks). Semua lapisan selengkapnya: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).',
+    'Layers one to three are in [Configuration](/reference/config/crossbind-config/), the fourth in [Publishing packages](/guide/publishing-a-library/#build-hooks). Every layer in full: [Override points](/reference/config/overrides/).':
+        'Lapisan pertama sampai ketiga ada di [Konfigurasi](/reference/config/crossbind-config/), lapisan keempat di [Menerbitkan paket](/guide/publishing-a-library/#build-hooks). Semua lapisan selengkapnya: [Titik penimpaan](/reference/config/overrides/).',
 };

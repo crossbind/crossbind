@@ -14,6 +14,6 @@ export default {
     'Its own types alone': 'Hanya jenisnya sendiri',
     'It declares the types its call lists and gets their activities. Another extension that declares types of its own gets theirs, and two that declare one type stop the build.':
         'Ekstensi ini mendeklarasikan jenis yang dicantumkan pemanggilannya dan menerima aktivitasnya. Ekstensi lain yang mendeklarasikan jenisnya sendiri menerima aktivitasnya sendiri, dan dua ekstensi yang mendeklarasikan satu jenis yang sama menghentikan build.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) has the rules of a type.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) berisi aturan untuk sebuah jenis aktivitas.',
+    '[The reference](/reference/app/links/#user-activities) has the rules of a type.':
+        '[Referensi](/reference/app/links/#user-activities) berisi aturan untuk sebuah jenis aktivitas.',
 };

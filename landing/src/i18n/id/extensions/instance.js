@@ -17,8 +17,8 @@ export default {
     'macOS, Linux and Windows. A phone keeps every app to one instance itself.':
         'macOS, Linux, dan Windows. Ponsel sendiri sudah membatasi setiap aplikasi pada satu instans.',
     'Replace or leave out': 'Mengganti atau mengecualikan',
-    "It holds the role `instance`. An extension with `replaces: 'instance'` takes it; `without: ['instance']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Ekstensi ini memegang peran `instance`. Ekstensi dengan `replaces: 'instance'` mengambil alih peran tersebut; `without: ['instance']` di `crossbind.config.js` mengecualikannya. [Panduan](/guide/extensions/#replace) menunjukkan caranya, dan [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) menjelaskan apa yang dijawab ekstensi pengganti.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#one-instance) has how a launch is handed over.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#one-instance) menjelaskan cara peluncuran diteruskan.',
+    "It holds the role `instance`. An extension with `replaces: 'instance'` takes it; `without: ['instance']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Ekstensi ini memegang peran `instance`. Ekstensi dengan `replaces: 'instance'` mengambil alih peran tersebut; `without: ['instance']` di `crossbind.config.js` mengecualikannya. [Panduan](/guide/using-extensions/#replace) menunjukkan caranya, dan [referensi](/reference/extension-api/host/#the-host-s-own-extensions) menjelaskan apa yang dijawab ekstensi pengganti.",
+    '[The reference](/reference/app/links/#one-instance) has how a launch is handed over.':
+        '[Referensi](/reference/app/links/#one-instance) menjelaskan cara peluncuran diteruskan.',
 };

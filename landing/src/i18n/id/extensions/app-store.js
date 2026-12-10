@@ -19,6 +19,6 @@ export default {
     Platforms: 'Platform',
     'An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.':
         'Aplikasi iOS, yang dibangun di Mac dengan Xcode, dan aplikasi macOS, yang dibangun dan diunggah di macOS.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) menjelaskan apa yang diperlukannya sebelum build dan cara ekstensi ini meminta yang belum ada, dan bagian [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) di dalamnya menjelaskan apa yang diubah oleh App Sandbox.',
+    '[The guide](/guide/app-store/#needs) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](/guide/app-store/#mac-app-store) section what the App Sandbox changes.':
+        '[Panduan](/guide/app-store/#needs) menjelaskan apa yang diperlukannya sebelum build dan cara ekstensi ini meminta yang belum ada, dan bagian [Mac App Store](/guide/app-store/#mac-app-store) di dalamnya menjelaskan apa yang diubah oleh App Sandbox.',
 };

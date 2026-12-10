@@ -1,4 +1,4 @@
-// The guide's "Threads and workers" page (src/guide/pages/threading.js) in Indonesian, keyed by its English.
+// The guide's "Threads and workers" page (src/guide/pages/threads.js) in Indonesian, keyed by its English.
 export default {
     'Threads and workers': 'Thread dan worker',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
@@ -53,17 +53,26 @@ export default {
         '`add_header Cross-Origin-Opener-Policy same-origin;` dan baris serupa untuk COEP',
     'Express or your own server': 'Express atau server Anda sendiri',
     'middleware that sets both on every response': 'middleware yang mengatur keduanya di setiap respons',
+    '`serve`, for a static page': '`serve`, untuk halaman statis',
+    'a `serve.json` in the folder it starts in': '`serve.json` di folder tempat perintah itu dimulai',
+    'Amazon CloudFront': 'Amazon CloudFront',
+    'a response headers policy': 'kebijakan header respons (response headers policy)',
+    'GitHub Pages': 'GitHub Pages',
+    'none: it sends no headers of yours, so an `mt` build cannot run there':
+        'tidak ada: GitHub Pages tidak mengirim header Anda, sehingga build `mt` tidak dapat berjalan di sana',
     'require-corp blocks third-party assets': 'require-corp memblokir aset pihak ketiga',
-    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Either switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy those assets through your own origin.':
-        'Gambar, font, dan skrip lintas origin berhenti dimuat kecuali mengirim `Cross-Origin-Resource-Policy: cross-origin`. Beralihlah ke `Cross-Origin-Embedder-Policy: credentialless`, atau sajikan aset tersebut melalui proxy di origin Anda sendiri.',
+    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Load them with a `crossorigin` attribute from a server that answers CORS, switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy them through your own origin.':
+        'Gambar, font, dan skrip lintas origin berhenti dimuat kecuali mengirim `Cross-Origin-Resource-Policy: cross-origin`. Muat aset tersebut dengan atribut `crossorigin` dari server yang menjawab CORS, beralihlah ke `Cross-Origin-Embedder-Policy: credentialless`, atau sajikan aset tersebut melalui proxy di origin Anda sendiri.',
+    'The headers reach the whole page, and `Cross-Origin-Opener-Policy: same-origin` also cuts the link between it and a popup of another origin it opens, which a popup sign-in uses.':
+        'Header tersebut berlaku untuk seluruh halaman, dan `Cross-Origin-Opener-Policy: same-origin` juga memutus hubungan antara halaman dan popup dari origin lain yang dibukanya, yang dipakai oleh proses masuk melalui popup.',
     'What changes with useWorker': 'Apa yang berubah dengan useWorker',
-    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/guide/runtime-api/#worker) lists everything that changes.':
-        'Modul berjalan di Web Worker miliknya sendiri, dan halaman berkomunikasi dengannya melalui proxy: API tetap sama, tetapi setiap panggilan mengembalikan promise. Opsi ini aktif secara default di semua browser; berikan `useWorker: false` agar modul tetap di thread halaman. [Mode worker](/guide/runtime-api/#worker) mencantumkan semua yang berubah.',
+    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/reference/js/init-native/#worker) lists everything that changes.':
+        'Modul berjalan di Web Worker miliknya sendiri, dan halaman berkomunikasi dengannya melalui proxy: API tetap sama, tetapi setiap panggilan mengembalikan promise. Opsi ini aktif secara default di semua browser; berikan `useWorker: false` agar modul tetap di thread halaman. [Mode worker](/reference/js/init-native/#worker) mencantumkan semua yang berubah.',
     'Where it does not apply': 'Tempat aturan ini tidak berlaku',
     '**Edge runtimes** (Cloudflare Workers, Deno Deploy, Vercel Edge) have no Worker constructor and no `SharedArrayBuffer`: `st` only, with `m.FS` in memory.':
         '**Runtime edge** (Cloudflare Workers, Deno Deploy, Vercel Edge) tidak memiliki konstruktor Worker dan tidak memiliki `SharedArrayBuffer`: hanya `st`, dengan `m.FS` di memori.',
-    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply.":
-        '**React Native** selalu memakai build `mt`, dengan thread milik perangkat itu sendiri: tidak memerlukan header, dan `useWorker` tidak berlaku.',
+    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply. An Expo app's web build is a browser build: `mt` there needs the headers.":
+        '**React Native** selalu memakai build `mt`, dengan thread milik perangkat itu sendiri: tidak memerlukan header, dan `useWorker` tidak berlaku. Build web aplikasi Expo adalah build browser: `mt` di sana memerlukan header tersebut.',
     '**Node.js** runs `mt` without any host configuration.':
         '**Node.js** menjalankan `mt` tanpa konfigurasi server apa pun.',
     Pitfalls: 'Jebakan',
@@ -71,4 +80,6 @@ export default {
         '**Berjalan saat pengembangan, gagal di produksi.** Build `mt` memerlukan header yang dikirim server pengembangan, tetapi mungkin tidak dikirim server Anda. Periksa `crossOriginIsolated`.',
     '**Mixed builds.** Mixing `mt` and `st` builds in one bundle fails with a streaming-compile error. Rebuild from clean after switching.':
         '**Build campuran.** Mencampur build `mt` dan `st` dalam satu bundel akan gagal dengan kesalahan kompilasi streaming. Bangun ulang dari awal setelah beralih.',
+    '**A multithreaded start that hangs with no error.** Suspect a blocked storage backend first: an OPFS that is there need not work, as in the WebKit that Playwright bundles. The runtime tries it before mounting and falls back to `/memfs/` with a logged error.':
+        '**Modul multithread yang macet saat dimulai, tanpa kesalahan.** Curigai backend penyimpanan yang terblokir terlebih dahulu: OPFS yang tersedia belum tentu berfungsi, seperti di WebKit yang dibundel Playwright. Runtime mencobanya sebelum memasang dan beralih ke `/memfs/` dengan kesalahan yang dicatat di log.',
 };

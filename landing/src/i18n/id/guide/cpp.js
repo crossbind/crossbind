@@ -1,4 +1,4 @@
-// The guide's "C++" page (src/guide/pages/bindings.js) in Indonesian, keyed by its English.
+// The guide's "C++" page (src/guide/pages/cpp.js) in Indonesian, keyed by its English.
 export default {
     'C++': 'C++',
     'The subset of C++ that binds automatically, the type table, and how to wrap the rest.':
@@ -24,12 +24,14 @@ export default {
     'Fields are properties': 'Bidang menjadi properti',
     'Public fields of numbers, `bool` and `std::string`, in a class or a C struct, read and write as properties. Fields of vector, `shared_ptr` or class type need accessor methods, and arrays are not bound.':
         'Bidang (field) public bertipe angka, `bool`, dan `std::string`, di kelas maupun struct C, dibaca dan ditulis sebagai properti. Bidang bertipe vector, `shared_ptr`, atau kelas memerlukan metode pengakses, dan larik (array) tidak tersedia di JavaScript.',
+    'Three static names are taken': 'Tiga nama statis sudah terpakai',
+    'A JavaScript class is a function, which already has `length`, `name` and `prototype`. A static method with one of those names is skipped, and the build says so: `Static method length cannot become a property of a JavaScript class, skipped.` Give it another name in a wrapper.':
+        'Kelas JavaScript adalah fungsi, yang sudah memiliki `length`, `name`, dan `prototype`. Metode statis dengan salah satu nama tersebut dilewati, dan build memberitahukannya: `Static method length cannot become a property of a JavaScript class, skipped.` Beri nama lain di dalam pembungkus.',
     'unique_ptr parameters': 'Parameter unique_ptr',
     'A function may return a `std::unique_ptr`: JavaScript gets the object and owns it. A function, method or constructor that takes one is left out, and the build prints a line for it: the call would destroy the object the JavaScript handle still holds. Take a reference, or a `std::shared_ptr` when C++ keeps the object.':
         'Fungsi boleh mengembalikan `std::unique_ptr`: JavaScript menerima objeknya dan menjadi pemiliknya. Fungsi, metode, atau konstruktor yang menerimanya sebagai parameter tidak disertakan, dan build mencetak satu baris untuknya: panggilan itu akan menghancurkan objek yang masih dipegang handel JavaScript. Gunakan parameter referensi, atau `std::shared_ptr` jika C++ menyimpan objek tersebut.',
     'Primitive types': 'Tipe primitif',
     JavaScript: 'JavaScript',
-    Note: 'Catatan',
     '`true` / `false`': '`true` / `false`',
     '`char`, `short`, `int` and unsigned forms': '`char`, `short`, `int`, dan bentuk unsigned',
     'a `char` parameter also takes a one-character string': 'parameter `char` juga menerima string satu karakter',
@@ -83,11 +85,11 @@ export default {
     'Constants and macros': 'Konstanta dan makro',
     'A `#define` with a number, character, string or boolean value, and a `const` or `constexpr` global of those types, bind as module constants. Only the names you import bind, so thousands of macros cost nothing until you use one:':
         '`#define` dengan nilai angka, karakter, string, atau boolean, serta variabel global `const` atau `constexpr` bertipe itu, tersedia di JavaScript sebagai konstanta modul. Hanya nama yang Anda impor yang tersedia di JavaScript, sehingga ribuan makro tidak menambah beban apa pun sampai Anda memakai salah satunya:',
-    'A function-like macro that calls one bound function, a macro that renames one, a variadic function and a mutable global bind as well, but only when you name them in an `import { ... }`; `import * as` reaches none of them. Details: [cpp-binding-rules.md](https://github.com/crossbind/crossbind/blob/main/docs/api/cpp-binding-rules.md).':
-        'Makro mirip fungsi yang memanggil satu fungsi yang tersedia di JavaScript, makro yang mengganti nama fungsi semacam itu, fungsi variadik, dan variabel global yang dapat diubah juga tersedia di JavaScript, tetapi hanya jika Anda menyebutkannya dalam `import { ... }`; `import * as` tidak menjangkau satu pun di antaranya. Detail: [cpp-binding-rules.md](https://github.com/crossbind/crossbind/blob/main/docs/api/cpp-binding-rules.md).',
+    'A function-like macro that calls one bound function, a macro that renames one, a variadic function and a mutable global bind as well, but only when you name them in an `import { ... }`; `import * as` reaches none of them. Details: [C++ types](/reference/bindings/cpp/).':
+        'Makro mirip fungsi yang memanggil satu fungsi yang tersedia di JavaScript, makro yang mengganti nama fungsi semacam itu, fungsi variadik, dan variabel global yang dapat diubah juga tersedia di JavaScript, tetapi hanya jika Anda menyebutkannya dalam `import { ... }`; `import * as` tidak menjangkau satu pun di antaranya. Detail: [Tipe C++](/reference/bindings/cpp/).',
     'What a library header binds': 'Apa yang disediakan file header pustaka',
-    "Your own headers bind every function and class. A dependency's header (one of crossbind's [libraries](/guide/libraries/) or a [ConanCenter](/guide/conan/) package) binds its enums, the functions you import and the classes they reach, with their bases. What nothing you import reaches is left out, and so is the library code only it uses.":
-        'File header Anda sendiri menyediakan setiap fungsi dan kelas di JavaScript. File header dependensi, baik salah satu [pustaka crossbind](/guide/libraries/) maupun paket (package) [ConanCenter](/guide/conan/), menyediakan enum di dalamnya, fungsi yang Anda impor, dan kelas yang dijangkau fungsi tersebut, beserta kelas dasarnya. Apa yang tidak dijangkau oleh apa pun yang Anda impor tidak disertakan, begitu pula kode pustaka yang hanya dipakai oleh bagian itu.',
+    "Your own headers bind every function and class. A dependency's header (one of crossbind's [libraries](/guide/prebuilt-libraries/) or a [ConanCenter](/guide/conan/) package) binds its enums, the functions you import and the classes they reach, with their bases. What nothing you import reaches is left out, and so is the library code only it uses.":
+        'File header Anda sendiri menyediakan setiap fungsi dan kelas di JavaScript. File header dependensi, baik salah satu [pustaka crossbind](/guide/prebuilt-libraries/) maupun paket (package) [ConanCenter](/guide/conan/), menyediakan enum di dalamnya, fungsi yang Anda impor, dan kelas yang dijangkau fungsi tersebut, beserta kelas dasarnya. Apa yang tidak dijangkau oleh apa pun yang Anda impor tidak disertakan, begitu pula kode pustaka yang hanya dipakai oleh bagian itu.',
     "`import * as`, `import()`, `require`, a bare `import 'x.h'` and an import of `initNative` alone bind the whole header. Otherwise a function you call through the module object (`m.GDALVersionInfo()`) still needs a named import; without one the call fails with `m.GDALVersionInfo is not a function`. Dev servers bind a newly imported function when you save the file.":
         "`import * as`, `import()`, `require`, `import 'x.h'` polos, dan impor yang hanya berisi `initNative` menyediakan seluruh isi file header di JavaScript. Jika tidak, fungsi yang Anda panggil melalui objek modul (`m.GDALVersionInfo()`) tetap memerlukan impor bernama; tanpa itu, panggilan gagal dengan `m.GDALVersionInfo is not a function`. Server pengembangan menyediakan fungsi yang baru diimpor di JavaScript saat Anda menyimpan file.",
     Exceptions: 'Pengecualian',
@@ -96,19 +98,18 @@ export default {
     'On wasm the message is `"<type>: <what()>"`, with the halves also available as `e.cppType` and `e.cppMessage`. On React Native (JSI) and in a Node-API addon it is the plain `what()` text.':
         'Di wasm, pesannya adalah `"<type>: <what()>"`, dan kedua bagiannya juga tersedia sebagai `e.cppType` dan `e.cppMessage`. Di React Native (JSI) dan di addon Node-API, pesannya berupa teks `what()` saja.',
     Memory: 'Memori',
-    'A handle frees only what crossbind allocated for it. When objects are freed, and when to call `.delete()`: [Object lifetime](/guide/runtime-api/#lifecycle).':
-        'Handel hanya membebaskan apa yang dialokasikan crossbind untuknya. Kapan objek dibebaskan, dan kapan harus memanggil `.delete()`: [Masa hidup objek](/guide/runtime-api/#lifecycle).',
+    'A handle frees only what crossbind allocated for it. When objects are freed, and when to call `.delete()`: [Object lifetime](/guide/object-lifetime/).':
+        'Handel hanya membebaskan apa yang dialokasikan crossbind untuknya. Kapan objek dibebaskan, dan kapan harus memanggil `.delete()`: [Masa hidup objek](/guide/object-lifetime/).',
     'Wrapping what does not fit': 'Membungkus yang tidak cocok',
     'For a library full of templates, multiple inheritance or pointer-heavy calls, put a clean class in front of it. The wrapper binds; the upstream type stays inside it.':
         'Untuk pustaka yang penuh templat, pewarisan ganda, atau panggilan yang sarat pointer, letakkan kelas yang bersih di depannya. Pembungkus (wrapper) itulah yang tersedia di JavaScript; tipe upstream tetap berada di dalamnya.',
     'An app keeps its wrappers in `src/native`. A published package carries its own, so everyone who installs it gets them.':
         'Aplikasi menyimpan pembungkusnya di `src/native`. Paket yang diterbitkan membawa pembungkusnya sendiri, sehingga setiap orang yang menginstal paket tersebut ikut mendapatkannya.',
     TypeScript: 'TypeScript',
-    "Types for every header and Rust import are generated under `.crossbind/`. Setting them up, and `dts: 'promise'` for worker mode: [Runtime API](/guide/runtime-api/#types).":
-        "Tipe untuk setiap impor file header dan Rust dihasilkan di bawah `.crossbind/`. Cara menyiapkannya, serta `dts: 'promise'` untuk mode worker: [Runtime API](/guide/runtime-api/#types).",
+    "Types for every header and Rust import are generated under `.crossbind/`. Setting them up, and `dts: 'promise'` for worker mode: [Runtime API](/reference/js/init-native/#types).":
+        "Tipe untuk setiap impor file header dan Rust dihasilkan di bawah `.crossbind/`. Cara menyiapkannya, serta `dts: 'promise'` untuk mode worker: [Runtime API](/reference/js/init-native/#types).",
     'The escape hatch': 'Jalan keluar',
-    'When neither the rules nor a wrapper fit, hand-write a SWIG interface file next to the header and import it from JavaScript. It is also how you bind a template instantiation under a name, or register a container the generator does not cover:':
-        'Jika aturan dan pembungkus sama-sama tidak cocok, tulis sendiri file antarmuka SWIG di samping file header dan impor file itu dari JavaScript. Ini juga cara menyediakan instansiasi templat di JavaScript dengan sebuah nama, atau mendaftarkan kontainer yang tidak dicakup generator:',
-    'The module `initNative()` resolves to then has `BoxInt` and `MapStringDouble`, and a function that takes or returns a `Box<int>` can be called.':
-        'Modul yang dihasilkan `initNative()` kemudian memiliki `BoxInt` dan `MapStringDouble`, dan fungsi yang menerima atau mengembalikan `Box<int>` dapat dipanggil.',
+    'When neither the rules nor a wrapper fit, hand-write a SWIG interface file next to the header. It binds a template instance under a name, registers a container the generator does not cover, or adds a method a class lacks: see [Custom bindings](/guide/custom-bindings/).':
+        'Jika aturan dan pembungkus sama-sama tidak cocok, tulis sendiri file antarmuka SWIG di samping file header. File ini menyediakan instans templat di JavaScript dengan sebuah nama, mendaftarkan kontainer yang tidak dicakup generator, atau menambahkan metode yang tidak dimiliki kelas: lihat [Binding kustom](/guide/custom-bindings/).',
+    Note: 'Catatan',
 };

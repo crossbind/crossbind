@@ -86,7 +86,7 @@ legal code (creativecommons.org/licenses/by/4.0/legalcode.id).
   fit starts the next line whole. The share image draws them on one line.
 - Upper case goes through the page's language (`toLocaleUpperCase('id')`); Indonesian has no letter of its own to
   case: "SUMBER ANDA", "YANG ANDA RILIS".
-- A link to a guide page names the page as its Indonesian title does: "[Thread dan worker](/guide/threading/)".
+- A link to a guide page names the page as its Indonesian title does: "[Thread dan worker](/guide/threads/)".
 - The prompt a reader pastes into their agent is the reader's own words to it, in the imperative, which takes no
   pronoun, and in the formal tone Microsoft's guide (5.3) asks of Copilot prompts: "Baca dan ikuti petunjuk di {url}
   untuk menambahkan crossbind ke proyek ini."
@@ -118,6 +118,7 @@ sentence that uses the term.
 | allowlist | daftar izin |
 | amplification (XML entities) | amplifikasi: batas amplifikasi |
 | app | aplikasi (Microsoft), never apl |
+| App Group | App Group, as Apple names it |
 | App Review, TestFlight | as Apple names them: "setelah App Review", "melalui TestFlight" |
 | app store | toko aplikasi; a store by its name: App Store, Google Play, Microsoft Store |
 | archive (Xcode) | mengarsipkan |
@@ -131,6 +132,7 @@ sentence that uses the term.
 | Back (Android's) | tombol Kembali (Microsoft's Kembali): "tombol Kembali Android"; a page takes it: menangani: "halaman menangani tombol Kembali" |
 | backoff | jeda yang makin panjang (backoff) |
 | backslash | garis miring terbalik |
+| balloon (a tray icon's notification) | balon |
 | band (a raster's) | band, as Indonesian remote sensing writes it: "band 1" |
 | binary | biner (Microsoft) |
 | bind, bound (a C++ or Rust name) | tersedia di JavaScript; to make it so: menyediakan di JavaScript: "Anggota public tersedia di JavaScript" |
@@ -155,6 +157,7 @@ sentence that uses the term.
 | cache | cache (Microsoft) |
 | call site | tempat pemanggilan |
 | callback | callback, as id.react.dev keeps it (Microsoft's panggilan balik is a telephone's); a log callback: callback log |
+| Cancel (a dialog's button) | “Batal”, as iOS and Android label it; OK stays OK |
 | caret range, minor bump | rentang caret, kenaikan versi minor |
 | cast | konversi eksplisit (cast) (Microsoft) for a value; a TypeScript cast, which converts nothing, stays cast |
 | certificate chain | rantai sertifikat |
@@ -183,11 +186,13 @@ sentence that uses the term.
 | compress, compression | mengompresi, kompresi (Microsoft's compress) |
 | config (a tool's) | konfigurasi (Microsoft): "konfigurasi alat tersebut" |
 | conformal, equal-area (projections) | konformal, sama luas: "proyeksi konformal", "proyeksi sama luas" |
+| conformance kit | perangkat uji kesesuaian |
 | console | konsol |
 | constructor | konstruktor (Microsoft) |
 | container | kontainer (Microsoft) |
 | content-addressed | dengan alamat berbasis konten |
 | contour lines | garis kontur |
+| contract (an extension's) | kontrak |
 | contributor | kontributor (Microsoft): "dan kontributor crossbind" |
 | convex hull, concave hull | selubung cembung, selubung cekung |
 | coordinate sequence, offset curve | urutan koordinat, garis sejajar |
@@ -218,16 +223,19 @@ sentence that uses the term.
 | destructor | destruktor |
 | dev dependency, optional peer | dependensi pengembangan (dev dependency), dependensi peer opsional |
 | dev server | server pengembangan |
+| Developer Mode (iOS) | Mode Pengembang, in Pengaturan › Privasi & Keamanan, as iOS names it |
 | developer, user | pengembang, pengguna (Microsoft) |
 | device flow (OAuth), scope | alur otorisasi perangkat (device flow), cakupan (Microsoft) |
 | DevTools tabs | as Chrome names them, in “ ”: “Performance”, “Memory”, “Network”, “Sources” |
 | dictionary (compression) | kamus (Microsoft) |
 | digest (a hash function's output) | digest (Microsoft); the function by its name: algoritma digest |
+| direct runtime | runtime langsung |
 | disk image | image disk, as a container's image is image |
 | Docs | Dokumentasi |
 | document picker | pemilih dokumen |
 | download | unduh, unduhan (Microsoft): "Unduh", "unduhan pertama" |
 | draft | draf |
+| drop (files dropped on a page) | peletakan file; to drop: meletakkan |
 | Ecosystem, Integrations, Examples, Support | Ekosistem, Integrasi, Contoh, Dukungan |
 | effect (React) | efek (Microsoft): "efek React" |
 | element (XML) | elemen (Microsoft) |
@@ -236,6 +244,7 @@ sentence that uses the term.
 | encoding (text), code page | pengodean (Microsoft), halaman kode (Microsoft) |
 | encrypt, encryption | mengenkripsi, enkripsi (Microsoft) |
 | endpoint | titik akhir |
+| entitlement | entitlement, as Apple names it |
 | entity (XML) | entitas (Microsoft): entitas eksternal, entitas parameter |
 | enum | enum: "enum `GEOSBufCapStyles`" |
 | error | kesalahan (Microsoft): "Terjadi kesalahan"; an Error object in code stays as it is |
@@ -256,12 +265,14 @@ sentence that uses the term.
 | feature graphic (Google Play) | grafis fitur |
 | field (a struct's, a config's, package.json's) | bidang (Microsoft); (field) on a page's first use: "bidang (field) `license`" |
 | file extension | ekstensi file |
+| file manager | manajer file |
 | file system | sistem file: Microsoft writes sistem berkas, with the berkas the site does not write |
 | file, folder, directory, path | file, folder, direktori, jalur (Microsoft) |
 | fingerprint, issuer (a certificate's) | sidik jari, pengeluar sertifikat |
 | first-party | resmi |
 | fixture, nightly, sysroot, dist-tag, lockfile | as written |
 | flag (compiler) | flag: "flag kompiler" (Microsoft's bendera marks a message) |
+| flat binding ABI | ABI binding datar |
 | floating point | titik mengambang |
 | footprint (a raster's) | batas area |
 | form factor | bentuk dan ukuran (Microsoft) |
@@ -299,6 +310,8 @@ sentence that uses the term.
 | heap (memory) | heap; the stack is stack |
 | helper | fungsi bantu (a function), alat bantu (a tool) |
 | hillshade | bayangan bukit; (hillshade) on first use |
+| hold, held (an event) | menahan, kejadian yang ditahan |
+| Home Screen | Layar Utama |
 | hook | hook, as id.react.dev keeps it |
 | host (a server that serves the site) | server |
 | host (the app's native side) | host (Microsoft) |
@@ -334,9 +347,11 @@ sentence that uses the term.
 | liability, liable | tanggung jawab, bertanggung jawab, as Creative Commons 4.0's Indonesian legal code writes them |
 | library | pustaka (Microsoft); (library) on first use |
 | link (native code), linker | menautkan (Microsoft's tautkan), linker: "kode ditautkan" |
+| listener (an event's) | pendengar |
 | listing (a store's) | listingan, as Google Play Console's help writes it: "listingan Google Play Store" |
 | loader (JavaScript) | pemuat: "pemuat JavaScript"; (loader) on first use |
 | locale, localization | lokal, pelokalan |
+| lock file | file kunci (lock file) |
 | log (what a program writes) | log (Microsoft); a log callback: callback log |
 | longitude, latitude | bujur, lintang |
 | loop | perulangan |
@@ -422,6 +437,7 @@ sentence that uses the term.
 | publisher, publication | penerbit, penerbitan, as publish is menerbitkan |
 | pull request | permintaan pull (pull request) (Microsoft) |
 | query plan, trigger (SQL) | rencana kueri, pemicu; VIEW as written |
+| quick action | tindakan cepat |
 | race condition | race condition; to race: berebut (race) |
 | read-only | baca-saja (Microsoft) |
 | recipe | resep |
@@ -441,6 +457,7 @@ sentence that uses the term.
 | repository | repositori (Microsoft) |
 | reproducer | reproduksi terkecil |
 | reproject, reprojection | memproyeksikan ulang, proyeksi ulang |
+| required reason API | required reason API, as Apple names it |
 | reset | atur ulang (Microsoft) |
 | resolve (an import, a dependency) | resolusi, melakukan resolusi, hasil resolusi (Microsoft's atasi resolves a problem) |
 | resource | sumber daya |
@@ -452,6 +469,7 @@ sentence that uses the term.
 | rollout, staged rollout | peluncuran, peluncuran bertahap (Microsoft, and Google Play Console's help) |
 | root | akar: folder akar, direktori akar, akar situs |
 | round trip (to the worker) | perjalanan bolak-balik |
+| route (an extension's URLs) | rute |
 | run (verb) | menjalankan; the button: Jalankan (Microsoft) |
 | runner | runner, as GitHub Actions names it |
 | runtime (the layer, run time) | runtime; at run time: saat runtime |
@@ -460,6 +478,7 @@ sentence that uses the term.
 | sample (the playground's) | sampel (Microsoft); the Samples menu reads Sampel |
 | sandbox | sandbox (Microsoft); App Sandbox as Apple names it |
 | sandboxed | dalam sandbox |
+| save panel, save picker, export sheet | panel simpan, pemilih penyimpanan, lembar ekspor |
 | SBOM | SBOM |
 | scan | pemindaian; a scan exception: pengecualian pemindaian |
 | scheme (a URL's) | skema |
@@ -471,10 +490,12 @@ sentence that uses the term.
 | secure context | konteks aman (secure context) |
 | self-signed | ditandatangani sendiri |
 | serial port | porta serial |
+| serve (an origin, a page, a URL) | menyajikan; a served origin: origin yang disajikan |
 | server | server (Microsoft); never peladen |
 | service account | akun layanan (Microsoft) |
 | settings | pengaturan (Microsoft) |
 | shadow | membayangi |
+| share extension | ekstensi berbagi |
 | shared library, standard library | pustaka bersama, pustaka standar |
 | sheet (UI) | lembar (sheet) |
 | ship | merilis; for files a package carries, menyertakan |
@@ -483,6 +504,7 @@ sentence that uses the term.
 | sign-in (a way to sign in: GitHub, Apple) | metode masuk |
 | sign-in (stored) | sesi masuk: "keychain sistem menyimpan sesi masuk tersebut"; signing in: proses masuk |
 | signature | tanda tangan (code signing); a function's signature: signature |
+| silent push | push senyap |
 | skill | skill, as the agents name it: "skill crossbind" |
 | sleep, wake | tidur, bangun |
 | slice (Rust) | slice |
@@ -504,6 +526,7 @@ sentence that uses the term.
 | static | statis, as KBBI spells it (Microsoft writes statik) |
 | static export (Next.js) | ekspor statis |
 | static initializer | penginisialisasi statis |
+| status tray (a Linux desktop's) | baki status |
 | stream (data) | aliran (Microsoft, a sequence of bytes): "aliran data"; as an adverb, secara streaming |
 | streaming compile (wasm) | kompilasi streaming |
 | string | string (Microsoft) |
@@ -550,9 +573,11 @@ sentence that uses the term.
 | updater | pembaru; (updater) on first use |
 | upload, upload key | mengunggah, unggahan, kunci unggahan (Microsoft's unggah) |
 | upstream | upstream |
+| user activity | aktivitas pengguna |
 | user gesture | tindakan pengguna |
 | variadic | variadik |
 | variant (a library's) | varian |
+| vector (C++ and a binding's) | vector, as the tutorial writes it; a GIS vector stays vektor |
 | vendor, vendored | menyimpan salinan sendiri (vendoring), salinan yang disertakan (vendored) |
 | version requirement | persyaratan versi |
 | vertex | verteks, as KBBI writes it (Microsoft's puncak is a peak) |

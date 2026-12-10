@@ -25,7 +25,6 @@ export default {
     '`bugra9/cpp.js` Docker image': 'image Docker `bugra9/cpp.js`',
     '`ghcr.io/crossbind/web` and `ghcr.io/crossbind/android`, pinned by digest inside the CLI':
         '`ghcr.io/crossbind/web` dan `ghcr.io/crossbind/android`, dikunci dengan digest di dalam CLI',
-    Versions: 'Versi',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current, on the npm `{tag}` tag; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4, dari Januari 2025, adalah rilis 1.x terakhir. crossbind {release} adalah versi saat ini, di tag npm `{tag}`; [log perubahan](/changelog/) mencakup kedua lini versi.',
     'Coming from a cpp.js 2.0 beta?': 'Beralih dari beta cpp.js 2.0?',
@@ -46,19 +45,19 @@ export default {
         '**Pustaka menjadi ekstensi.** `dependencies: [proj]` menjadi `extensions: [proj()]`, diimpor dari `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` menginstalnya beserta paketnya untuk platform yang Anda build.',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**Pengaturan per platform berpindah.** `platform` menjadi `targetSpecs`: kunci 1.x miliknya, yaitu `Emscripten-x86_64`, `Android-arm64-v8a`, dan `iOS-iphoneos`, menjadi filter (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, dengan `arch`, `runtime`, `buildType`, dan `runtimeEnv` yang opsional), serta `data`, `env`, dan `ignoreLibName` berpindah ke bawah `specs`.",
-    'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
-        'Semua hal lain di file tersebut baru dan opsional; lihat [Konfigurasi](/guide/configuration/).',
+    'Everything else in the file is new and optional; see [Configuration](/reference/config/crossbind-config/).':
+        'Semua hal lain di file tersebut baru dan opsional; lihat [Konfigurasi](/reference/config/crossbind-config/).',
     '4. Swap the bundler plugin': '4. Ganti plugin bundler',
-    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/guide/bundler-plugins/) and [React Native](/guide/react-native/#metro).":
-        'Rollup, Webpack, dan Rspack memakai `crossbind()` yang sama di tempat plugin cpp.js sebelumnya; di Webpack dan Rspack, hapus juga baris `getRule()` dan `getDevServerConfig()` milik plugin tersebut, karena `crossbind()` sudah menambahkan keduanya. Konfigurasi Metro ditempatkan di dalam `crossbind(...)`, dan aplikasi React Native menginstal `@crossbind/extension-react-native` dan `@crossbind/extension-react-native-ios` sebagai pengganti `@cpp.js/plugin-react-native`. Lihat [Plugin bundler](/guide/bundler-plugins/) dan [React Native](/guide/react-native/#metro).',
+    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/reference/extension-options/tools/) and [React Native](/guide/react-native/#metro).":
+        'Rollup, Webpack, dan Rspack memakai `crossbind()` yang sama di tempat plugin cpp.js sebelumnya; di Webpack dan Rspack, hapus juga baris `getRule()` dan `getDevServerConfig()` milik plugin tersebut, karena `crossbind()` sudah menambahkan keduanya. Konfigurasi Metro ditempatkan di dalam `crossbind(...)`, dan aplikasi React Native menginstal `@crossbind/extension-react-native` dan `@crossbind/extension-react-native-ios` sebagai pengganti `@cpp.js/plugin-react-native`. Lihat [Plugin bundler](/reference/extension-options/tools/) dan [React Native](/guide/react-native/#metro).',
     '5. Update the JavaScript': '5. Perbarui kode JavaScript',
-    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
-        'Impor file header tetap memakai jalur yang sama, dengan nama paket baru untuk pustaka, seperti `@crossbind/extension-gdal/gdal.h`. `initNative()` menerima opsi, yang tidak diterima `initCppJs()`: mode worker, penyimpanan permanen, dan variabel lingkungan ([Runtime API](/guide/runtime-api/#options)).',
+    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/reference/js/init-native/#options)).':
+        'Impor file header tetap memakai jalur yang sama, dengan nama paket baru untuk pustaka, seperti `@crossbind/extension-gdal/gdal.h`. `initNative()` menerima opsi, yang tidak diterima `initCppJs()`: mode worker, penyimpanan permanen, dan variabel lingkungan ([Runtime API](/reference/js/init-native/#options)).',
     'The helpers on the returned module keep their names: `toArray`, `toVector`, `getFileBytes`, `getFileList` and `autoMountFiles`. Two things moved:':
         'Fungsi bantu pada modul yang dihasilkan tetap memakai nama yang sama: `toArray`, `toVector`, `getFileBytes`, `getFileList`, dan `autoMountFiles`. Dua hal berubah:',
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` sekarang menjadi `getRandomPath()`.',
-    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/filesystem/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
-        'File browser tidak lagi berada di bawah `/virtual/`. File tersebut dipasang di bawah `/memfs/<app>/`, atau `/opfs/<app>/` dengan penyimpanan permanen ([File](/guide/filesystem/)). `autoMountFiles` mengembalikan jalur baru, sehingga kode yang hanya memakai nilai kembaliannya tetap berfungsi; jalur `/virtual/...` yang ditulis langsung di kode tidak.',
+    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
+        'File browser tidak lagi berada di bawah `/virtual/`. File tersebut dipasang di bawah `/memfs/<app>/`, atau `/opfs/<app>/` dengan penyimpanan permanen ([File](/guide/files/)). `autoMountFiles` mengembalikan jalur baru, sehingga kode yang hanya memakai nilai kembaliannya tetap berfungsi; jalur `/virtual/...` yang ditulis langsung di kode tidak.',
     '6. CLI and output names': '6. CLI dan nama keluaran',
     '`crossbind build -p wasm|android|ios|wasi`, with `-a` arch, `-r` runtime (`st`, `mt`), `-e` runtime env (`browser`, `node`, `edge`, `wasi`: the binary to make) and `-b` build type.':
         '`crossbind build -p wasm|android|ios|wasi`, dengan `-a` untuk arsitektur, `-r` untuk runtime (`st`, `mt`), `-e` untuk lingkungan runtime (`browser`, `node`, `edge`, `wasi`: biner yang dibuat), dan `-b` untuk tipe build.',
@@ -79,12 +78,12 @@ export default {
         '[Rust](/guide/rust/): impor `.rs`, `cargo({ … })`, dan paket `rust({ crate })`.',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[Program native](/guide/executables/): build `platform: 'wasi'` dan alat perintah `-standalone-wasi`.",
-    "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.":
-        "[Thread dan worker](/guide/threading/): `target.runtime: 'mt'` dan mode worker.",
-    '[Files](/guide/filesystem/): persistent OPFS storage in the browser.':
-        '[File](/guide/filesystem/): penyimpanan OPFS permanen di browser.',
-    'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).':
-        'Tipe TypeScript yang dihasilkan melalui `dts`; lihat [Konfigurasi](/guide/configuration/).',
+    "[Threads and workers](/guide/threads/): `target.runtime: 'mt'` and worker mode.":
+        "[Thread dan worker](/guide/threads/): `target.runtime: 'mt'` dan mode worker.",
+    '[Files](/guide/files/): persistent OPFS storage in the browser.':
+        '[File](/guide/files/): penyimpanan OPFS permanen di browser.',
+    'Generated TypeScript types through `dts`, see [Configuration](/reference/config/crossbind-config/).':
+        'Tipe TypeScript yang dihasilkan melalui `dts`; lihat [Konfigurasi](/reference/config/crossbind-config/).',
     Checklist: 'Daftar periksa',
     'Node.js 24.20 or newer.': 'Node.js 24.20 atau yang lebih baru.',
     'Packages swapped; one library variant per platform.':
@@ -98,6 +97,7 @@ export default {
         'Skrip build memakai flag CLI dan nama keluaran yang baru.',
     'Mobile: pods reinstalled, both apps rebuilt.':
         'Seluler: pod sudah diinstal ulang, kedua aplikasi sudah dibangun ulang.',
+    Versions: 'Versi',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4, dari Januari 2025, adalah rilis 1.x terakhir. crossbind {release} adalah versi saat ini; [log perubahan](/changelog/) mencakup kedua lini versi.',
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':

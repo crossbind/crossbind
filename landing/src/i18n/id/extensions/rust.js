@@ -8,11 +8,11 @@ export default {
     'crossbind has it as a dependency: there is nothing to install or list.':
         'Ekstensi ini sudah menjadi dependensi crossbind: tidak ada yang perlu diinstal atau dicantumkan.',
     Use: 'Penggunaan',
-    '[rust.md](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#three-import-models) has the three ways to import Rust, what plain Rust maps to and the license rows.':
-        '[rust.md](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#three-import-models) berisi tiga cara mengimpor Rust, padanan Rust biasa di JavaScript, dan baris lisensi.',
+    '[The guide](/guide/rust/) has the three ways to import Rust, and the reference [what plain Rust maps to](/reference/bindings/rust/) and [the license rows](/reference/extension-options/rust/#licenses).':
+        '[Panduan](/guide/rust/) berisi tiga cara mengimpor Rust, dan referensi berisi [padanan Rust biasa di JavaScript](/reference/bindings/rust/) serta [baris lisensi](/reference/extension-options/rust/#licenses).',
     Platforms: 'Platform',
-    "Web, Android and iOS builds, and Node.js addons for Linux, macOS and Windows; `platform: 'wasi'` skips Rust. A build in a toolchain image runs Rust's tool image beside it, and iOS and macOS builds, as every build under `RUNNER=LOCAL`, use the Rust on your machine. [rust.md](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#requirement) says what that takes.":
-        "Build web, Android, dan iOS, serta addon Node.js untuk Linux, macOS, dan Windows; `platform: 'wasi'` melewati Rust. Build di dalam image toolchain menjalankan image alat Rust di sampingnya, dan build iOS serta macOS, seperti setiap build dengan `RUNNER=LOCAL`, menggunakan Rust di mesin Anda. [rust.md](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#requirement) menjelaskan apa yang diperlukan untuk itu.",
+    "Web, Android and iOS builds, and Node.js addons for Linux, macOS and Windows; `platform: 'wasi'` skips Rust. A build in a toolchain image runs Rust's tool image beside it, and iOS and macOS builds, as every build under `RUNNER=LOCAL`, use the Rust on your machine. [The guide](/guide/rust/#setup) says what that takes.":
+        "Build web, Android, dan iOS, serta addon Node.js untuk Linux, macOS, dan Windows; `platform: 'wasi'` melewati Rust. Build di dalam image toolchain menjalankan image alat Rust di sampingnya, dan build iOS serta macOS, seperti setiap build dengan `RUNNER=LOCAL`, menggunakan Rust di mesin Anda. [Panduan](/guide/rust/#setup) menjelaskan apa yang diperlukan untuk itu.",
     "Only crossbind's own extensions give a language, so no extension `crossbind.config.js` lists takes this one's place.":
         'Hanya ekstensi milik crossbind sendiri yang menyediakan bahasa, sehingga tidak ada ekstensi yang dicantumkan di `crossbind.config.js` yang dapat menggantikan ekstensi ini.',
     'A `.rs` file under `src/native` binds as it is. Crates come from `cargo({ … })`:':

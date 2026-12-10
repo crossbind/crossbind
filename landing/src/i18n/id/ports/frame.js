@@ -28,7 +28,7 @@ export default {
     'With C++ of your own': 'Dengan C++ Anda sendiri',
     'Build the addon': 'Bangun addon',
     'Your own headers and the library build into one addon. `-p` names the platforms you ship; the addon and its loader, `dist/<name>.native.cjs`, land in `dist`.':
-        'File header Anda sendiri dan pustaka di-build menjadi satu addon. `-p` menyebutkan platform yang Anda kirimkan; addon dan loader-nya, `dist/<name>.native.cjs`, berada di `dist`.',
+        'File header Anda sendiri dan pustaka dibangun menjadi satu addon. `-p` menyebutkan platform yang Anda kirimkan; addon dan loader-nya, `dist/<name>.native.cjs`, berada di `dist`.',
     "`-p host` builds this machine's platform. [Node.js]({href}#addon) has the whole flow.":
         '`-p host` membangun untuk platform mesin ini. Alur lengkapnya ada di halaman [Node.js]({href}#addon).',
     'Cloudflare Workers, and the edge runtimes that follow their model, run the `-wasm` package single-threaded, with no Worker and no OPFS. A Worker has no bundler plugin, so it reaches {name} through a header of your own in `src/native`.':

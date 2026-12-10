@@ -10,8 +10,8 @@ export default {
         'C++ membaca dan menulis file dengan pustaka (library) miliknya sendiri. Di web, file itu berada di sistem file modul, yang juga dapat dijangkau JavaScript.',
     '`m.FS` is that file system. `main.js` writes a file under `/memfs`, the folder kept in memory, and C++ then opens the same path with `std::ifstream` and `std::ofstream`, as it would on a disk.':
         '`m.FS` adalah sistem file tersebut. `main.js` menulis file di bawah `/memfs`, folder yang disimpan di memori, lalu C++ membuka jalur yang sama dengan `std::ifstream` dan `std::ofstream`, seperti di disk.',
-    'A file under `/memfs` lasts as long as the page. A browser app that needs it after a reload writes under `/opfs`, which needs the Web Worker. On Node.js the same C++ opens real paths. [Files](/guide/filesystem/) has the details.':
-        'File di bawah `/memfs` bertahan selama halaman terbuka. Aplikasi browser yang masih memerlukan file itu setelah halaman dimuat ulang menulis di bawah `/opfs`, yang memerlukan Web Worker. Di Node.js, kode C++ yang sama membuka jalur sungguhan. Halaman [File](/guide/filesystem/) berisi detailnya.',
+    'A file under `/memfs` lasts as long as the page. A browser app that needs it after a reload writes under `/opfs`, which needs the Web Worker. On Node.js the same C++ opens real paths. [Files](/guide/files/) has the details.':
+        'File di bawah `/memfs` bertahan selama halaman terbuka. Aplikasi browser yang masih memerlukan file itu setelah halaman dimuat ulang menulis di bawah `/opfs`, yang memerlukan Web Worker. Di Node.js, kode C++ yang sama membuka jalur sungguhan. Halaman [File](/guide/files/) berisi detailnya.',
     'Try it': 'Coba',
     'Append two more lines from JavaScript and count again.':
         'Tambahkan dua baris lagi dari JavaScript dan hitung ulang.',

@@ -39,7 +39,7 @@ export default {
         'Memberi tahu halaman desktop saat sistem tidur dan bangun',
     "Android's Back, which a page takes while it shows what Back closes":
         'Tombol Kembali Android, yang ditangani halaman selama halaman menampilkan sesuatu yang ditutup tombol Kembali',
-    'Links and launches': 'Tautan dan peluncuran',
+    'Links, files and shortcuts': 'Tautan, file, dan pintasan',
     'URL schemes and, on a phone, the https links of your sites': 'Skema URL dan, di ponsel, tautan https situs Anda',
     'The files the system opens the app with': 'File yang dibuka sistem dengan aplikasi ini',
     'Keeps a desktop app to one instance, handing later launches to the one running':
@@ -71,7 +71,7 @@ export default {
         'Crate dari crates.io, yang digunakan kode Rust sebuah proyek dan diimpor dengan awalan cargo:',
     Languages: 'Bahasa',
     'C and C++ headers, as crossbind binds them through SWIG, with the settings a library gives its own':
-        'File header C dan C++, sebagaimana crossbind membukanya ke JavaScript melalui SWIG, dengan pengaturan yang diberikan pustaka untuk file headernya sendiri',
+        'File header C dan C++, sebagaimana crossbind menyediakannya di JavaScript melalui SWIG, dengan pengaturan yang diberikan pustaka untuk file header miliknya sendiri',
     'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages':
         'Rust sebagaimana crossbind menyediakannya di JavaScript: file .rs, crate yang dideklarasikan cargo, impor cargo:, dan paket cargo',
     Integrations: 'Integrasi',
@@ -91,8 +91,8 @@ export default {
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'Aplikasi React Native dan Expo: modul native, build, dan "plugins": ["crossbind"] di konfigurasi Expo',
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
-    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
-        'Anda dapat mengganti ekstensi mana pun di atas, mengecualikan salah satunya, atau menulis ekstensi sendiri: [panduan](/guide/extensions/) menunjukkan caranya. Setiap ekstensi membawa kata kunci npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), termasuk ekstensi di halaman ini; crossbind tidak meninjau ekstensi yang diterbitkan pihak lain.',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'Anda dapat mengganti ekstensi mana pun di atas, mengecualikan salah satunya, atau menulis ekstensi sendiri: [panduan](/guide/using-extensions/) menunjukkan caranya. Setiap ekstensi membawa kata kunci npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), termasuk ekstensi di halaman ini; crossbind tidak meninjau ekstensi yang diterbitkan pihak lain.',
     Shipping: 'Distribusi',
     Tools: 'Alat',
     Other: 'Lainnya',
@@ -107,10 +107,10 @@ export default {
         'Diterbitkan oleh pihak selain crossbind, yang tidak meninjaunya',
     Provenance: 'Provenance',
     'npm holds a provenance attestation: a CI workflow built it from its public repository':
-        'npm menyimpan atestasi provenance: workflow CI mem-build-nya dari repositori publiknya',
+        'npm menyimpan atestasi provenance: workflow CI membangunnya dari repositori publiknya',
     Outdated: 'Usang',
     'Its crossbind range, {range}, takes neither this version of crossbind nor the stable release it leads to':
-        'Rentang crossbind-nya, {range}, tidak mencakup versi crossbind ini maupun rilis stabil yang dituju versi ini',
+        'Rentang crossbind miliknya, {range}, tidak mencakup versi crossbind ini maupun rilis stabil yang dituju versi ini',
     '{count} of the libraries also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
         '{count} di antara pustaka ini juga merilis alat baris perintahnya sebagai program npm yang berjalan di wasmtime; lihat [Program native]({href}#tools).',
 };

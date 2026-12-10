@@ -33,15 +33,15 @@ export default {
     'Then install, start the dev server, and skip to [your first call](#first-call).':
         'Lalu instal, jalankan server pengembangan, dan langsung lanjut ke [panggilan pertama Anda](#first-call).',
     'An existing project': 'Proyek yang sudah ada',
-    "Install crossbind and add `crossbind()` to your bundler's plugins. Vite is shown here; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js are on [Bundler plugins](/guide/bundler-plugins/), Metro on [React Native](/guide/react-native/#metro).":
-        'Instal crossbind dan tambahkan `crossbind()` ke plugin bundler Anda. Contoh di sini memakai Vite; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun, dan Next.js ada di [Plugin bundler](/guide/bundler-plugins/), Metro di [React Native](/guide/react-native/#metro).',
+    "Install crossbind and add `crossbind()` to your bundler's plugins. Vite is shown here; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js are on [Bundler plugins](/reference/extension-options/tools/), Metro on [React Native](/guide/react-native/#metro).":
+        'Instal crossbind dan tambahkan `crossbind()` ke plugin bundler Anda. Contoh di sini memakai Vite; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun, dan Next.js ada di [Plugin bundler](/reference/extension-options/tools/), Metro di [React Native](/guide/react-native/#metro).',
     'Versions on this page': 'Versi di halaman ini',
     'Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':
         'Perintah penginstalan di sini mengikuti tag npm `{tag}`. Saat halaman ini dibangun, tag tersebut merujuk ke `{brand}@{release}` ([log perubahan]({changelog})) dan `create-crossbind@{creator}`. Untuk menyiapkan versi yang sama di kemudian hari, kunci versinya:',
     '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:':
         '`crossbind()` membaca `crossbind.config.js` dari folder akar proyek Anda. Konfigurasi minimal menetapkan `paths.config`, yang menjadi acuan semua jalur lainnya:',
-    'Everything else it takes: [Configuration](/guide/configuration/).':
-        'Opsi lainnya: [Konfigurasi](/guide/configuration/).',
+    'Everything else it takes: [Configuration](/reference/config/crossbind-config/).':
+        'Opsi lainnya: [Konfigurasi](/reference/config/crossbind-config/).',
     'Your first call': 'Panggilan pertama Anda',
     'C++ lives in `src/native`. Declare the class in a header: the binder reads only headers.':
         'C++ berada di `src/native`. Deklarasikan kelas di file header: generator binding hanya membaca file header.',
@@ -56,12 +56,12 @@ export default {
     'Building for another platform? Each one has its own page: [Node.js](/guide/node/), [Edge](/guide/edge/), [Electron](/guide/electron/), [Apps](/guide/apps/), [React Native](/guide/react-native/) and [Executables](/guide/executables/).':
         'Membangun untuk platform lain? Setiap platform memiliki halamannya sendiri: [Node.js](/guide/node/), [Edge](/guide/edge/), [Electron](/guide/electron/), [Aplikasi](/guide/apps/), [React Native](/guide/react-native/), dan [Program native](/guide/executables/).',
     'Where to next': 'Langkah selanjutnya',
-    '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.':
-        '[C++](/guide/bindings/): apa yang tersedia di JavaScript, serta tipe C++ dan JavaScript.',
-    '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.':
-        '[Pustaka siap pakai](/guide/libraries/): gunakan pustaka (library) siap pakai alih-alih mengompilasinya sendiri.',
-    '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.':
-        '[File](/guide/filesystem/): tempat file berada di browser, di Node.js, dan di edge.',
+    '[C++](/guide/cpp/): what binds, and the C++ and JavaScript types.':
+        '[C++](/guide/cpp/): apa yang tersedia di JavaScript, serta tipe C++ dan JavaScript.',
+    '[Prebuilt libraries](/guide/prebuilt-libraries/): use a prebuilt library instead of compiling one.':
+        '[Pustaka siap pakai](/guide/prebuilt-libraries/): gunakan pustaka (library) siap pakai alih-alih mengompilasinya sendiri.',
+    '[Files](/guide/files/): where files live in the browser, in Node.js and on the edge.':
+        '[File](/guide/files/): tempat file berada di browser, di Node.js, dan di edge.',
     '[Troubleshooting](/guide/troubleshooting/): when the first build fails.':
         '[Pemecahan masalah](/guide/troubleshooting/): saat build pertama gagal.',
     'Install commands here follow the default npm tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':

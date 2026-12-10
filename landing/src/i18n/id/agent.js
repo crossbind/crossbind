@@ -1,6 +1,5 @@
 // The /agent/ page (src/pages/agent.js) in Indonesian, keyed by its English. Its code blocks, the prompt and AGENTS.md included, stay as written.
 export default {
-    'Agent setup': 'Penyiapan dengan agen',
     'Set up a coding agent with one line, or install the crossbind skill yourself and verify it, or use the zero-install rule when a client cannot install skills.':
         'Siapkan agen coding dengan satu baris, atau instal skill crossbind sendiri dan verifikasi, atau gunakan aturan tanpa penginstalan jika klien tidak dapat menginstal skill.',
     "crossbind ships one portable skill for coding agents. It teaches the agent to check whether crossbind fits, inspect the project, pick the right integration or API reference, package native libraries and validate the build - using the agent's normal filesystem and terminal access.":
@@ -8,8 +7,7 @@ export default {
     'Install the skill': 'Menginstal skill',
     'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
         'Tempelkan baris ini ke agen: agen akan menginstal skill, menambahkan crossbind ke proyek, dan memeriksa satu panggilan dari JavaScript, dengan mengikuti [petunjuk ini](/agent/prompt.md).',
-    'Or install the skill yourself with the Skills CLI:':
-        'Atau instal skill sendiri dengan Skills CLI:',
+    'Or install the skill yourself with the Skills CLI:': 'Atau instal skill sendiri dengan Skills CLI:',
     'Drop `--global` to install it into the current project only:':
         'Hapus `--global` untuk menginstalnya hanya ke proyek saat ini:',
     'The installation contains no background server, client-specific plugin, slash-command layer or tool protocol. The agent reads files, edits the project and runs ordinary package-manager and `crossbind` commands within its existing permissions.':
@@ -39,14 +37,24 @@ export default {
         'Agen menyebutkan header COOP/COEP produksi hanya jika build multithread untuk browser relevan.',
     'No dependency, config or source file changes.':
         'Tidak ada perubahan pada dependensi, konfigurasi, atau file sumber.',
-    'The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).':
-        'Daftar periksa lengkap, termasuk pertanyaan routing untuk kasus sistem file dan kasus khusus Node, ada di [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).',
+    'Three questions, each in a new session, show that it reaches the right reference:':
+        'Tiga pertanyaan, masing-masing dalam sesi baru, menunjukkan bahwa agen menjangkau referensi yang tepat:',
+    'You ask': 'Pertanyaan Anda',
+    'It reaches': 'Yang dijangkau agen',
+    'Add GDAL to my Vite application.': 'Tambahkan GDAL ke aplikasi Vite saya.',
+    'The Vite integration and `@crossbind/extension-gdal`': 'Integrasi Vite dan `@crossbind/extension-gdal`',
+    'How does OPFS persistence work?': 'Bagaimana cara kerja penyimpanan permanen OPFS?',
+    'The files reference and `useWorker: true`': 'Referensi file dan `useWorker: true`',
+    'I only need a Node native addon.': 'Saya hanya memerlukan addon native Node.',
+    'crossbind weighed against a plain Node-API addon': 'crossbind dibandingkan dengan addon Node-API biasa',
+    'If `npx skills list` does not show `crossbind`, install it again without `--global`, for a copy in the project, and restart the agent. If the skill lacks its references, update it: never write them by hand.':
+        'Jika `npx skills list` tidak menampilkan `crossbind`, instal lagi tanpa `--global`, agar ada salinan di proyek, lalu mulai ulang agen. Jika skill tidak memiliki referensinya, perbarui skill tersebut: jangan pernah menulis referensinya secara manual.',
     'Without skill installation': 'Tanpa penginstalan skill',
     "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.":
         'Untuk klien yang tidak dapat menginstal skill portabel, tambahkan aturan ini ke `AGENTS.md`, `GEMINI.md`, petunjuk Copilot, atau file serupa milik proyek. Aturan ini memberikan pengenalan dan batasan pokok; skill yang dapat diinstal juga membawa referensi offline, katalog pustaka, dan alat pemeriksa.',
     'What it runs': 'Perintah yang dijalankan',
-    '`crossbind build` and `crossbind licenses` - see [CLI](/guide/cli/).':
-        '`crossbind build` dan `crossbind licenses`: lihat [CLI](/guide/cli/).',
+    '`crossbind build` and `crossbind licenses` - see [CLI](/reference/cli/).':
+        '`crossbind build` dan `crossbind licenses`: lihat [CLI](/reference/cli/).',
     '`{create}` for applications and standalone libraries.': '`{create}` untuk aplikasi dan pustaka mandiri.',
     "The project's own install, build and test commands.":
         'Perintah penginstalan, build, dan pengujian milik proyek itu sendiri.',
@@ -63,4 +71,5 @@ export default {
         '[docs/agent-snippet.md](https://github.com/crossbind/crossbind/blob/main/docs/agent-snippet.md): aturan tanpa penginstalan di atas.',
     '[Quick start](/guide/quick-start/) - the same setup done by hand.':
         '[Mulai cepat](/guide/quick-start/): penyiapan yang sama, dilakukan secara manual.',
+    'Agent setup': 'Penyiapan dengan agen',
 };

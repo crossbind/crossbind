@@ -16,8 +16,8 @@ export default {
     'URL schemes on macOS, Linux, Windows, iOS and Android; https links on iOS and Android.':
         'Skema URL di macOS, Linux, Windows, iOS, dan Android; tautan https di iOS dan Android.',
     'Replace or leave out': 'Mengganti atau mengecualikan',
-    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Ekstensi ini memegang peran `links`. Ekstensi dengan `replaces: 'links'` mengambil alih peran tersebut; `without: ['links']` di `crossbind.config.js` mengecualikannya. Build berhenti jika ekstensi ini dikecualikan sementara `app({ urlSchemes })` atau `app({ links })` diatur. [Panduan](/guide/extensions/#replace) menunjukkan caranya, dan [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) menjelaskan apa yang dijawab ekstensi pengganti.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) has the rules of each.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) berisi aturan masing-masing.',
+    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Ekstensi ini memegang peran `links`. Ekstensi dengan `replaces: 'links'` mengambil alih peran tersebut; `without: ['links']` di `crossbind.config.js` mengecualikannya. Build berhenti jika ekstensi ini dikecualikan sementara `app({ urlSchemes })` atau `app({ links })` diatur. [Panduan](/guide/using-extensions/#replace) menunjukkan caranya, dan [referensi](/reference/extension-api/host/#the-host-s-own-extensions) menjelaskan apa yang dijawab ekstensi pengganti.",
+    '[The reference](/reference/app/links/#links) has the rules of each.':
+        '[Referensi](/reference/app/links/#links) berisi aturan masing-masing.',
 };

@@ -1,6 +1,5 @@
-// The guide's "Files" page (src/guide/pages/filesystem.js) in Indonesian, keyed by its English.
+// The guide's "Files" page (src/guide/pages/files.js) in Indonesian, keyed by its English.
 export default {
-    Files: 'File',
     'Where files live per runtime (OPFS, memory, the host disk) and how to open the files a user picks.':
         'Tempat file disimpan di setiap runtime (OPFS, memori, disk host) dan cara membuka file yang dipilih pengguna.',
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
@@ -44,8 +43,8 @@ export default {
         '`/opfs` melempar kesalahan; `/memfs` bertahan selama sesi tab berlangsung.',
     "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
         '`/opfs` tersimpan secara permanen di build `mt`, atau beralih ke `/memfs`; `/memfs` bertahan selama sesi tab berlangsung.',
-    '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory.':
-        '`m.FS` membaca dan menulis disk sungguhan; `/memfs` adalah folder di memori.',
+    '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
+        '`m.FS` membaca dan menulis disk sungguhan; `/memfs` adalah folder di memori. `fsync` pada file di disk kembali setelah sistem menerima datanya, tanpa memaksa data ditulis ke disk.',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.':
         '`m.FS` berada di memori dan hilang bersama isolate; tidak ada `/opfs`.',
     "C++ opens real files in the app's sandbox; there is no `m.FS`.":
@@ -53,10 +52,11 @@ export default {
     Pitfalls: 'Jebakan',
     '**No worker, no OPFS.** Mounting `/opfs` on the page thread throws: keep the worker on (the browser default), or write under `/memfs/`.':
         '**Tanpa worker, tanpa OPFS.** Memasang `/opfs` di thread halaman akan melempar kesalahan: biarkan worker tetap aktif (default di browser), atau tulis di bawah `/memfs/`.',
-    '**OPFS off.** An `/opfs/...` path throws too while OPFS is off: the default in `st` builds, or with `fs: { opfs: false }`.':
-        '**OPFS nonaktif.** Jalur `/opfs/...` juga melempar kesalahan selama OPFS nonaktif: default di build `st`, atau dengan `fs: { opfs: false }`.',
+    '**OPFS off.** An `/opfs/...` path throws too while OPFS is off, the default in `st` builds or with `fs: { opfs: false }`: `OPFS is disabled. Enable fs.opfs in config to mount under /opfs/.`':
+        '**OPFS nonaktif.** Jalur `/opfs/...` juga melempar kesalahan selama OPFS nonaktif, yang merupakan default di build `st`, atau dengan `fs: { opfs: false }`: `OPFS is disabled. Enable fs.opfs in config to mount under /opfs/.`',
     '**A path outside the app folder.** Writes to `/memfs/foo` work but sit outside `/memfs/<app>/`, which is cleaned up on terminate.':
         '**Jalur di luar folder aplikasi.** Penulisan ke `/memfs/foo` berhasil, tetapi berada di luar `/memfs/<app>/`, yang dibersihkan saat modul dihentikan.',
     '**Expecting OPFS to cross origins.** It does not: files written by one origin are invisible to another.':
         '**Mengira OPFS berlaku lintas origin.** Tidak demikian: file yang ditulis oleh satu origin tidak terlihat oleh origin lain.',
+    Files: 'File',
 };

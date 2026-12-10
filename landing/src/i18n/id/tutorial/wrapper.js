@@ -10,8 +10,8 @@ export default {
         'Beberapa baris C++ mengubah C API menjadi kelas: konstruktor membuka, destruktor menutup, dan kode status menjadi pengecualian (exception).',
     '`database.h` includes `sqlite3.h` and keeps the `sqlite3 *` private, so JavaScript sees no pointer. `await new Database()` opens the database, `run` executes a statement, and `delete()` runs the destructor, which closes it.':
         '`database.h` menyertakan `sqlite3.h` dan menyimpan `sqlite3 *` sebagai anggota private, sehingga JavaScript tidak melihat pointer apa pun. `await new Database()` membuka database, `run` mengeksekusi pernyataan, dan `delete()` menjalankan destruktor, yang menutup database itu.',
-    'This is the pattern for whatever the generator does not bind as it is, and for an API you want shaped for JavaScript. [Wrapping what does not fit](/guide/bindings/#wrapper) has more of it.':
-        'Inilah pola untuk apa pun yang tidak disediakan generator di JavaScript sebagaimana adanya, dan untuk API yang ingin Anda bentuk sesuai JavaScript. [Membungkus yang tidak cocok](/guide/bindings/#wrapper) membahasnya lebih lanjut.',
+    'This is the pattern for whatever the generator does not bind as it is, and for an API you want shaped for JavaScript. [Wrapping what does not fit](/guide/cpp/#wrapper) has more of it.':
+        'Inilah pola untuk apa pun yang tidak disediakan generator di JavaScript sebagaimana adanya, dan untuk API yang ingin Anda bentuk sesuai JavaScript. [Membungkus yang tidak cocok](/guide/cpp/#wrapper) membahasnya lebih lanjut.',
     'Try it': 'Coba',
     'Run a statement with a typo in it inside a `try`, and print the error the class throws.':
         'Jalankan pernyataan yang mengandung salah ketik di dalam `try`, lalu cetak kesalahan yang dilempar kelas itu.',

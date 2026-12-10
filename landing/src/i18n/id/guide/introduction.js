@@ -1,7 +1,6 @@
 // The guide's "Introduction" page (src/guide/pages/introduction.js) in Indonesian, keyed by its English.
 export default {
     Introduction: 'Pengantar',
-    Guide: 'Panduan',
     'What crossbind does, what one import buys you, and where the output runs.':
         'Apa yang dilakukan crossbind, apa yang Anda dapatkan dari satu impor, dan di mana hasilnya berjalan.',
     'crossbind compiles C++ and Rust into WebAssembly, Node-API addons and native iOS and Android libraries, and hands them to JavaScript as an ordinary module. You import a header; the bindings are generated from it. The same sources also build into apps around a page of yours, and into executables that need no JavaScript.':
@@ -16,12 +15,11 @@ export default {
     'Libraries you do not have to build': 'Pustaka yang tidak perlu Anda bangun',
     '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
         '16 pustaka C dan C++ dirilis dalam bentuk siap pakai sebagai `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ, dan lainnya, yang dibangun dari sumber upstream dengan versi terkunci. Instal varian untuk platform Anda, lalu impor file header pustaka tersebut; hanya kode Anda sendiri dan binding yang dikompilasi, sebelum penautan akhir.',
-    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
-        'Satu `initNative()` mencakup setiap file header yang Anda impor. Selengkapnya di [Pustaka siap pakai](/guide/libraries/); setiap pustaka tercantum di [Pustaka](/extensions/#libraries).',
+    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/prebuilt-libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        'Satu `initNative()` mencakup setiap file header yang Anda impor. Selengkapnya di [Pustaka siap pakai](/guide/prebuilt-libraries/); setiap pustaka tercantum di [Pustaka](/extensions/#libraries).',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         'Impor yang sama menjangkau dua registri: crate Rust dari [crates.io](/guide/crates-io/) dengan `cargo:`, dan paket (package) C atau C++ dari [ConanCenter](/guide/conan/) dengan `conan:`.',
     'Where the output runs': 'Tempat hasil build berjalan',
-    Platform: 'Platform',
     'What is produced': 'Yang dihasilkan',
     '[Browser](/guide/browser/)': '[Browser](/guide/browser/)',
     'WebAssembly and a JavaScript loader, through your bundler':
@@ -55,6 +53,17 @@ export default {
         '**Panggil pustaka siap pakai dari JavaScript.** Impor file header paket tersebut, lalu panggil fungsinya. Cara tercepat untuk memulai.',
     'Both use the same `initNative()` and mix freely in one project.':
         'Keduanya memakai `initNative()` yang sama dan dapat dipadukan dengan bebas dalam satu proyek.',
+    'Build time and run time': 'Saat build dan saat runtime',
+    'Two files and one call set crossbind up, each read at its own time:':
+        'Dua file dan satu panggilan menyiapkan crossbind, masing-masing dibaca pada waktunya sendiri:',
+    "`crossbind.config.js`, read when you build, by `crossbind build` and your bundler's plugin: what to build, for which platforms, with which extensions. Every project has one: [crossbind.config.js](/reference/config/crossbind-config/).":
+        '`crossbind.config.js`, dibaca saat Anda membangun, oleh `crossbind build` dan plugin bundler Anda: apa yang dibangun, untuk platform mana, dengan ekstensi apa. Setiap proyek memilikinya: [crossbind.config.js](/reference/config/crossbind-config/).',
+    '`initNative(opts)`, called when your app runs: the worker, the files and the environment the module starts with. Every app calls it: [initNative()](/reference/js/init-native/).':
+        '`initNative(opts)`, dipanggil saat aplikasi Anda berjalan: worker, file, dan lingkungan yang digunakan modul saat dimulai. Setiap aplikasi memanggilnya: [initNative()](/reference/js/init-native/).',
+    '`crossbind.build.js`, read when you build, only in a package that wraps a C or C++ library: [crossbind.build.js](/reference/config/crossbind-build/).':
+        '`crossbind.build.js`, dibaca saat Anda membangun, hanya di paket yang membungkus pustaka C atau C++: [crossbind.build.js](/reference/config/crossbind-build/).',
+    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `runtime: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
+        "Opsi ditempatkan di tempat opsi itu dibaca: `useWorker: true` di `crossbind.config.js` tidak berpengaruh apa pun, karena itu adalah opsi `initNative()`. Selain itu, `useWorker` dan `runtime: 'mt'` adalah pilihan yang terpisah: worker tanpa thread, atau thread tanpa worker.",
     'Why crossbind': 'Mengapa crossbind',
     'Beneath the header import, crossbind distributes native libraries for JavaScript runtimes: versioned packages, binaries per target, their dependencies, build recipes and runtime adapters.':
         'Di balik impor file header, crossbind mendistribusikan pustaka native untuk runtime JavaScript: paket berversi, biner per target, dependensinya, resep build, dan adapter runtime.',
@@ -70,6 +79,17 @@ export default {
         '**C++ dan Rust.** Impor kode sumber Anda sendiri, crate `cargo:`, atau paket native dengan cara yang sama.',
     '**First-party integrations and libraries.** Bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
         '**Integrasi dan pustaka resmi.** Plugin bundler hanya membangun ulang bagian yang berubah, dan pustaka siap pakai menghadirkan GDAL, SQLite, OpenSSL, GEOS, PROJ, dan lainnya.',
+    'When you may not need it': 'Kapan Anda mungkin tidak memerlukannya',
+    'A narrower problem may have a simpler answer:':
+        'Masalah yang lebih sempit mungkin memiliki jawaban yang lebih sederhana:',
+    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+        'Proyek Node.js yang kebutuhannya sudah dipenuhi paket Node-API dapat tetap memakai paket tersebut: keberadaan pustaka crossbind saja bukan alasan untuk menggantinya.',
+    "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
+        'Aplikasi Electron dapat tetap memakai Electron dan mengambil kode C++ melalui crossbind sebagai addon Node-API di proses utamanya ([Electron](/guide/electron/)). Aplikasi crossbind menjalankan halamannya di webview sistem, tanpa Node.js di dalamnya.',
+    'A small C module for the browser alone may need only Emscripten.':
+        'Modul C kecil yang hanya untuk browser mungkin cukup memerlukan Emscripten.',
+    'A service your app calls may be simpler than shipping a large native library to every client.':
+        'Layanan yang dipanggil aplikasi Anda mungkin lebih sederhana daripada menyertakan pustaka native besar ke setiap klien.',
     'Limits worth knowing': 'Batasan yang perlu diketahui',
     'Browser OPFS needs `useWorker: true`: browsers give synchronous file access only in workers.':
         'OPFS di browser memerlukan `useWorker: true`: browser hanya memberikan akses file sinkron di dalam worker.',
@@ -85,15 +105,17 @@ export default {
         'Tidak ada klaim performa: loop yang ditulis manual dalam JavaScript yang dikompilasi JIT dapat menyamai algoritma yang sama di Wasm. Nilainya ada pada pustaka yang tidak perlu lagi Anda tulis ulang.',
     'crossbind 2.0 is in beta: prereleases carry no compatibility guarantee until the first stable release.':
         'crossbind 2.0 masih dalam tahap beta: prarilis tidak membawa jaminan kompatibilitas hingga rilis stabil pertama.',
-    'Every option and default is in [Configuration](/guide/configuration/), [Runtime API](/guide/runtime-api/) and [CLI](/guide/cli/).':
-        'Setiap opsi dan nilai default tercantum di [Konfigurasi](/guide/configuration/), [Runtime API](/guide/runtime-api/), dan [CLI](/guide/cli/).',
+    'Every option and default is in [Configuration](/reference/config/crossbind-config/), [Runtime API](/reference/js/init-native/) and [CLI](/reference/cli/).':
+        'Setiap opsi dan nilai default tercantum di [Konfigurasi](/reference/config/crossbind-config/), [Runtime API](/reference/js/init-native/), dan [CLI](/reference/cli/).',
     'Where to next': 'Langkah selanjutnya',
     '[Quick start](/guide/quick-start/): from an empty folder to a running app.':
         '[Mulai cepat](/guide/quick-start/): dari folder kosong hingga aplikasi yang berjalan.',
     '[Tutorial](/tutorial/): short steps that run in your browser, with nothing to install.':
         '[Tutorial](/tutorial/): langkah-langkah singkat yang berjalan di browser Anda, tanpa perlu menginstal apa pun.',
-    '[C++](/guide/bindings/): the rules your headers follow, and the type table.':
-        '[C++](/guide/bindings/): aturan yang diikuti file header Anda, dan tabel tipe.',
+    '[C++](/guide/cpp/): the rules your headers follow, and the type table.':
+        '[C++](/guide/cpp/): aturan yang diikuti file header Anda, dan tabel tipe.',
     '[Troubleshooting](/guide/troubleshooting/): the most common errors and their fixes.':
         '[Pemecahan masalah](/guide/troubleshooting/): kesalahan yang paling umum dan cara memperbaikinya.',
+    Guide: 'Panduan',
+    Platform: 'Platform',
 };

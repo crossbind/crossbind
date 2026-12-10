@@ -27,8 +27,8 @@ export default {
     'A declared crate is also a dependency of your `.rs` files in `src/native`. Write a small Rust surface over it to reach an API that does not bind as it is, such as a generic one. See [Rust](/guide/rust/#local-rs).':
         'Crate yang dideklarasikan juga menjadi dependensi file `.rs` Anda di `src/native`. Tulis antarmuka Rust kecil di atasnya untuk menjangkau API yang tidak dapat tersedia di JavaScript apa adanya, seperti API generik. Lihat [Rust](/guide/rust/#local-rs).',
     'What binds': 'Apa yang tersedia di JavaScript',
-    "crossbind reads the crate's own sources with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
-        'crossbind membaca kode sumber crate itu sendiri dengan fitur yang Anda aktifkan. Item di balik fitur yang dinonaktifkan tidak tersedia di JavaScript, dan item yang hanya dikompilasi oleh sebagian target (`target_arch`, `target_os`) dihilangkan di semua platform, sehingga satu bridge dapat dibangun di setiap platform.',
+    "crossbind reads the crate's own sources, following its `mod` trees, `pub use` re-exports and modules declared inside macros, with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
+        'crossbind membaca kode sumber crate itu sendiri, dengan mengikuti pohon `mod`, ekspor ulang `pub use`, dan modul yang dideklarasikan di dalam makro, dengan fitur yang Anda aktifkan. Item di balik fitur yang dinonaktifkan tidak tersedia di JavaScript, dan item yang hanya dikompilasi oleh sebagian target (`target_arch`, `target_os`) dihilangkan di semua platform, sehingga satu bridge dapat dibangun di setiap platform.',
     'Types map as on the [Rust](/guide/rust/#mapping) page. A crate whose API is generic, or that only re-exports other crates, may have nothing to bind; the build then warns.':
         'Tipe dipetakan seperti di halaman [Rust](/guide/rust/#mapping). Crate dengan API generik, atau yang hanya mengekspor ulang crate lain, mungkin tidak memiliki apa pun yang dapat disediakan di JavaScript; dalam hal itu build memberi peringatan.',
     'Where it builds': 'Tempat crate dibangun',
@@ -46,11 +46,11 @@ export default {
     TypeScript: 'TypeScript',
     "Each `cargo:` import is typed by an ambient module, `declare module 'cargo:uuid'`, under `.crossbind/rust-crates/types/`, which `@crossbind/typescript-config` includes. A tsconfig that defines its own `include` replaces that list rather than adding to it, so keep the folder in yours:":
         "Setiap impor `cargo:` mendapatkan tipe dari modul ambient, `declare module 'cargo:uuid'`, di bawah `.crossbind/rust-crates/types/`, yang disertakan oleh `@crossbind/typescript-config`. tsconfig yang mendefinisikan `include` sendiri menggantikan daftar tersebut alih-alih menambahkannya, jadi pertahankan folder tersebut di tsconfig Anda:",
-    "For worker mode, set `dts: 'promise'`; see [Runtime API](/guide/runtime-api/#types).":
-        "Untuk mode worker, atur `dts: 'promise'`; lihat [Runtime API](/guide/runtime-api/#types).",
+    "For worker mode, set `dts: 'promise'`; see [Runtime API](/reference/js/init-native/#types).":
+        "Untuk mode worker, atur `dts: 'promise'`; lihat [Runtime API](/reference/js/init-native/#types).",
     Limits: 'Batasan',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.':
         'Tanpa build WASI: belum ada target Rust `wasm32-wasip3`.',
-    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
-        'Di React Native, Metro mengenali impor `cargo:<crate>/<module>` dengan memindai kode sumber Anda saat dimulai, sehingga jalur impor yang disusun saat runtime tidak ditemukan.',
+    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time, or written in a package outside the app, fails at first and is found from the next Metro start.':
+        'Di React Native, Metro mengenali impor `cargo:<crate>/<module>` dengan memindai kode sumber Anda saat dimulai, sehingga jalur impor yang disusun saat runtime, atau yang ditulis dalam paket di luar aplikasi, gagal pada awalnya dan baru ditemukan saat Metro dimulai berikutnya.',
 };
