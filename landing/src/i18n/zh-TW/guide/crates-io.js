@@ -27,8 +27,8 @@ export default {
     'A declared crate is also a dependency of your `.rs` files in `src/native`. Write a small Rust surface over it to reach an API that does not bind as it is, such as a generic one. See [Rust](/guide/rust/#local-rs).':
         '宣告過的 crate 同時也是 `src/native` 中 `.rs` 檔案的依賴。若要使用無法直接綁定的 API（例如泛型 API），請在它之上撰寫一層簡單的 Rust 介面。請參閱 [Rust](/guide/rust/#local-rs)。',
     'What binds': '哪些內容會被綁定',
-    "crossbind reads the crate's own sources with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
-        'crossbind 會依你啟用的 feature 讀取 crate 自己的原始碼。停用的 feature 背後的項目不會被綁定；只在部分目標上編譯的項目（`target_arch`、`target_os`）在所有平台上都會被略過，這樣同一個橋接層才能在每個平台上建置。',
+    "crossbind reads the crate's own sources, following its `mod` trees, `pub use` re-exports and modules declared inside macros, with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
+        'crossbind 會依你啟用的 feature 讀取 crate 自身的原始碼，沿著它的 `mod` 樹、`pub use` 重新匯出以及在巨集中宣告的模組進行查找。被停用的 feature 背後的項目不會被綁定；只在部分目標上編譯的項目（`target_arch`、`target_os`）在所有平台上都會被略過，這樣同一個橋接層才能在每個平台上建置。',
     'Types map as on the [Rust](/guide/rust/#mapping) page. A crate whose API is generic, or that only re-exports other crates, may have nothing to bind; the build then warns.':
         '型別的對應方式和 [Rust](/guide/rust/#mapping) 頁面相同。API 是泛型的 crate，或只重新匯出其他 crate 的 crate，可能沒有任何可綁定的內容；這時建置會發出警告。',
     'Where it builds': '可建置的平台',
@@ -46,10 +46,10 @@ export default {
     TypeScript: 'TypeScript',
     "Each `cargo:` import is typed by an ambient module, `declare module 'cargo:uuid'`, under `.crossbind/rust-crates/types/`, which `@crossbind/typescript-config` includes. A tsconfig that defines its own `include` replaces that list rather than adding to it, so keep the folder in yours:":
         "每個 `cargo:` 匯入的型別由 `.crossbind/rust-crates/types/` 下的環境模組宣告 `declare module 'cargo:uuid'` 提供，`@crossbind/typescript-config` 已包含這個目錄。自行定義 `include` 的 tsconfig 會取代而不是附加這個清單，所以請在你的設定中保留這個資料夾：",
-    "For worker mode, set `dts: 'promise'`; see [Runtime API](/guide/runtime-api/#types).":
-        "在 worker 模式下，請設定 `dts: 'promise'`；請參閱 [Runtime API](/guide/runtime-api/#types)。",
+    "For worker mode, set `dts: 'promise'`; see [Runtime API](/reference/js/init-native/#types).":
+        "在 worker 模式下，請設定 `dts: 'promise'`；請參閱 [Runtime API](/reference/js/init-native/#types)。",
     Limits: '限制',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.': '不支援 WASI 建置：目前還沒有 `wasm32-wasip3` 的 Rust target。',
-    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
-        '在 React Native 中，Metro 會在啟動時掃描你的原始碼來得知 `cargo:<crate>/<module>` 匯入，因此在執行時才組出來的匯入路徑無法被找到。',
+    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time, or written in a package outside the app, fails at first and is found from the next Metro start.':
+        '在 React Native 中，Metro 在啟動時掃描你的原始碼來得知 `cargo:<crate>/<module>` 匯入，因此在執行時組合出來的匯入路徑，或寫在應用程式之外某個套件中的匯入路徑，一開始會失敗，要到下一次 Metro 啟動時才會被找到。',
 };

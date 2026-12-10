@@ -23,7 +23,7 @@ zh-hant.react.dev), and only where those have none, as Microsoft's Traditional C
 - Chinese attaches no grammar to a name or an English term: it is written as is, with one half-width space between it
   and a Han character and none beside full-width punctuation, as MDN's guide, Microsoft's style guide and Mozilla's ask:
   使用 crossbind 建置, 在 worker 中執行, SQLite 資料庫, 打包工具（bundler）. A link follows the same rule by its
-  visible text: 參見[執行緒與 worker](/guide/threading/).
+  visible text: 參見[執行緒與 worker](/guide/threads/).
 - A placeholder that holds a number, a name or a version is spaced the same way, and a count takes its measure word
   after it, so no word depends on the value: 共 {count} 個函式庫, {name} 的版本. A placeholder that holds Chinese (a
   translated phrase) takes no space.
@@ -50,7 +50,7 @@ zh-hant.react.dev), and only where those have none, as Microsoft's Traditional C
 - An agent is an AI 代理, as Taiwan's IT press tags it (iThome: AI代理, AI程式代理); a coding agent is an AI 程式代理.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`). Han characters have no case: a Latin word
   inside an upper-case label is upper-cased with it.
-- A link to a guide page names the page as its Chinese title does: [執行緒與 worker](/guide/threading/).
+- A link to a guide page names the page as its Chinese title does: [執行緒與 worker](/guide/threads/).
 - Product UI labels stay as the product shows them in English, quoted as a control is: 「Settings」 › 「Accounts」,
   「Release apps to testing tracks」.
 - Privacy, Terms and License are translated for information: each says 本譯文僅供參考，以英文原文為準。 (DocumentPage,
@@ -70,8 +70,10 @@ worker.
 
 | English | Chinese (Taiwan) |
 |---|---|
+| accelerator (a menu item's) | 快速鍵 |
 | accessor (C++) | 存取子：存取子方法 |
 | account (a reader's, a store's) | 帳號；a service account is 服務帳戶 |
+| active (the app in front) | 作用中：作用中的應用程式 |
 | ad hoc (signing) | 臨時（ad hoc）：以臨時方式簽署 |
 | adapter (runtime) | 轉接器：執行階段轉接器 |
 | Add, New (buttons) | 加入，新增：「加入套件」「新增檔案」 |
@@ -87,11 +89,13 @@ worker.
 | area of use (a CRS's) | 適用範圍 |
 | argument, parameter | 引數 (what a call passes), 參數 (what a function declares) |
 | as is (a license's) | 依「現狀」：「本軟體係依『現狀』提供」 |
+| asset catalog (Apple) | 素材目錄（asset catalog） |
 | attack names (billion laughs, quadratic blowup) | as written: 「billion laughs 攻擊」 |
 | attestation, provenance | 出處證明 |
 | attribute (Rust; a GIS feature's; XML) | 屬性；屬性（attribute） on first use for Rust |
 | Back (Android's) | 返回鍵：「Android 的返回鍵」；a page takes it: 接管 |
 | band (a raster's) | 波段 |
+| banner (a notification's) | 橫幅 |
 | base class | 基底類別 |
 | binary | 二進位檔 |
 | bind mount (Docker) | 綁定掛載 |
@@ -109,6 +113,7 @@ worker.
 | bundler | 打包工具（bundler） |
 | cache | 快取 |
 | callback | 回呼函式；回呼 for short |
+| camera, microphone, sensor | 相機、麥克風、感應器 |
 | certificate authority | 憑證授權單位 |
 | certificate, certificate signing request (CSR) | 憑證，憑證簽署要求（CSR） |
 | certification (Microsoft Store) | 認證 |
@@ -150,6 +155,7 @@ worker.
 | deep copy | 深層複製 |
 | define (C) | 巨集定義；a `#define` value: `#define` 值 |
 | dependency | 依賴；a package one needs: 依賴套件；the graph: 依賴關係圖 |
+| descriptor (an extension's) | 描述元；never 描述檔, which is a provisioning profile |
 | destructor | 解構子 |
 | dev dependency | 開發依賴套件 |
 | dev server | 開發伺服器 |
@@ -158,12 +164,14 @@ worker.
 | dictionary (compression) | 字典 |
 | digest (a hash function's output) | 摘要；the function by its name: 摘要演算法 |
 | discard (changes) | 捨棄 |
+| Dock, Finder (macOS) | Dock、Finder (as Apple's Taiwan pages keep them)：Dock 選單 |
 | Docs | 文件 |
 | ecosystem | 生態系 |
 | effect (React) | Effect |
 | element (XML) | 元素 |
 | emulator (Android), Simulator (iOS) | 模擬器：iOS 模擬器 |
 | encoding (text), code page | 編碼，字碼頁 |
+| entitlement (Apple) | 權利（entitlement）at its first use on a page, then 權利 |
 | entity (XML) | 實體：外部實體，參數實體 |
 | entry (a list's) | 項目 |
 | entry (a package's) | 進入點 |
@@ -174,6 +182,7 @@ worker.
 | exit code | 結束代碼（VS Code） |
 | extension (a file name's) | 副檔名 |
 | extension | 擴充功能 |
+| extension point (iOS) | 延伸點 |
 | family (a library's packages) | 系列：GDAL 系列；套件系列 |
 | feature (a GIS vector record) | 圖徵 |
 | feature (Cargo) | feature, as written |
@@ -189,6 +198,7 @@ worker.
 | free (a price: a Free plan, a free Personal Team) | 免費 |
 | free (memory) | 釋放 |
 | garbage collector | 垃圾回收器 |
+| gate (a preview's) | 存取控管 |
 | geocoding | 地理編碼 |
 | geodesic, rhumb line | 測地線，恆向線 |
 | glue code | 膠水程式碼 |
@@ -205,8 +215,11 @@ worker.
 | header (C, C++) | 標頭檔 |
 | header (HTTP) | 標頭；a named one: COOP/COEP 標頭 |
 | heap (memory) | 堆積；the stack is 堆疊 |
+| held event (one the host keeps until a page asks) | 被保留的事件；hold: 保留 |
 | helper (function) | 輔助函式 |
 | hillshade | 山體陰影 |
+| history (a page's) | 瀏覽記錄 |
+| holder (of a role), owner (of a request) | 擔任者；所有者 |
 | hook (Node.js import hooks, Conan) | hook, as written |
 | hook | hook；a React Hook stays Hook |
 | host (a server that serves the site) | 伺服器 |
@@ -226,6 +239,7 @@ worker.
 | key (signing, upload) | 金鑰：上傳金鑰 |
 | key pair | 金鑰組 |
 | keychain | 鑰匙圈 |
+| keyword (a package's) | 關鍵字 |
 | layer (GIS) | 圖層 |
 | legacy provider (OpenSSL) | legacy provider, as OpenSSL names it |
 | lesson, step (the tutorial's) | 課，步驟 |
@@ -233,6 +247,7 @@ worker.
 | library | 函式庫 |
 | license | 授權條款；its whole text 授權條款全文；where a field or a list names it, 授權: 授權欄位、開放原始碼授權 |
 | link (native code), linker | 連結，連結器 |
+| listener | 監聽器 |
 | listing (a store's) | 商店資訊頁 |
 | little-endian | 小端序 |
 | loader (JavaScript) | 載入器：JavaScript 載入器 |
@@ -241,20 +256,24 @@ worker.
 | log (what a program writes) | 日誌；a log callback: 日誌回呼 |
 | macro | 巨集 |
 | manifest | 資訊清單 |
+| message box | 訊息方塊 |
 | meta package | 中繼套件 |
 | metadata | 中繼資料 |
 | middleware | 中介軟體 |
 | mirror (a download's) | 鏡像 |
+| modal | 強制回應：強制回應視窗 |
 | mount | 掛載 |
 | multithreaded, single-threaded | 多執行緒，單執行緒 |
 | namespace (XML) | 命名空間 |
 | native | 原生 |
 | notarize (Apple) | 公證 |
 | notice (a license's) | 聲明：授權聲明 |
+| notification center, push, silent push, push token | 通知中心、推播、靜默推播、推播權杖 |
 | operator | 運算子 |
 | optional (`std::optional`) | 可選值；in a sample's title, optional：「錯誤與 optional」 |
 | optional | 選用：「所有鍵都是選用的」 |
 | organization (Google Cloud) | 機構 |
+| origin (the web's) | 來源（origin） |
 | out-parameter | 輸出參數 |
 | output (a run's) | 輸出 |
 | overlay (GEOS: intersection, union, difference) | 套疊 |
@@ -264,10 +283,13 @@ worker.
 | ownership | 擁有權 |
 | package (an app, for a store) | 封裝 (bundling is 打包) |
 | package | 套件 |
+| package source (an extension that brings packages) | 套件來源 |
 | page thread | 頁面執行緒 |
 | panic (Rust) | panic, as written |
 | parse, parser | 解析，解析器 |
 | patch (a source change) | 修補程式 |
+| payload | 酬載 |
+| peer dependency | 對等依賴套件（peer dependency） |
 | picker | 選擇器 |
 | pipeline | 建置流程 (CI)，處理流程 (data) |
 | plain Rust | 純 Rust |
@@ -275,16 +297,22 @@ worker.
 | playground | Playground, the page's name too, as Taiwan's developer documentation writes it; its address stays /zh-TW/playground/ |
 | plugin | 外掛：Vite 外掛 |
 | pointer | 指標；a Git LFS pointer file: Git LFS 指標檔 |
+| poll, queue | 輪詢、佇列 |
 | pool, provider (Workload Identity) | 集區，提供者 |
+| popup menu | 快顯選單 |
 | port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): 函式庫，"crossbind 的函式庫" where it must be told from another's. The guide page "Prebuilt libraries" is 預編譯函式庫. |
 | post-quantum | 後量子 |
 | prebuilt | 預編譯 |
 | predicate (GEOS) | 述詞 |
 | predictor (compression) | 預測器；（predictor） on first use |
+| preprocessor | 前置處理器 |
 | prerelease | 發行前版本（prerelease） |
 | prerequisites | 必要條件 |
+| primitive (type) | 基本型別 |
+| principal class (Apple) | 主類別 |
 | privacy manifest | 隱私權資訊清單 |
 | private key, public key | 私鑰，公鑰 |
+| procedural macro (Rust) | 程序式巨集 |
 | process (an OS's) | 行程：主行程 |
 | production | 正式環境 |
 | progressive, baseline (JPEG) | 漸進式，基線 |
@@ -292,14 +320,17 @@ worker.
 | promise | Promise |
 | prompt (the line a reader pastes into their agent) | the reader's own words to the agent, a request with no pronoun: 「閱讀 {url} 上的說明，並依照說明把 crossbind 加入這個專案。」；the page around it keeps 你; the word itself: 提示詞 |
 | property (JavaScript) | 屬性 |
+| provisioning profile (Apple) | 描述檔；開發用描述檔 |
 | proxy (object) | 代理物件 |
 | public (a package's headers or API) | 公開：「公開標頭檔」；public and private stay as C++ keywords for members |
 | publish (to an app store) | 上架：「上架應用程式商店」；發布 for the rest (npm, a release) |
 | publisher (an extension's role) | 發布器 |
 | quick actions | 快速動作 |
+| quit (an app) | 結束：結束應用程式 |
 | raster, vector (GIS data) | 網格，向量 |
 | re-export | 重新匯出 |
 | recipe | 配方 |
+| redirect | 重新導向 |
 | reference (C++) | 參考 |
 | registry (npm, crates.io, container images) | registry, as written：「npm registry」；a container image registry: 映像檔 registry |
 | release (a version) | 版本 |
@@ -313,16 +344,20 @@ worker.
 | repository | 儲存庫 |
 | reproject, reprojection | 重新投影 |
 | request (HTTP) | 請求 |
+| required reason API (Apple) | 要求說明理由的 API |
 | return (a function's) | 回傳；sending something back is 傳回 |
 | revocation | 撤銷 |
+| role (an extension's) | 角色：擔任 `tray` 角色；take a role: 接手 `tray` 角色 |
 | rollout, staged rollout | 推出，分階段推出 |
 | round trip (to the worker) | 往返 |
+| route (an extension's), route handler | 路由；路由處理器 |
 | runner | 執行器 |
 | runtime (the layer, run time) | 執行階段 |
 | runtime (where code runs: a browser, Node.js) | 執行環境 |
 | Runtime API (the page) | Runtime API |
 | sample (the playground's) | 範例；the Samples menu reads 範例 |
 | sandbox | 沙箱；App Sandbox as Apple names it |
+| save panel, export sheet | 儲存面板、匯出表單 |
 | SBOM | SBOM |
 | scaffolder (create-crossbind) | 專案產生器 |
 | scope (OAuth) | 範圍 |
@@ -330,10 +365,15 @@ worker.
 | script (JavaScript, a shell's) | 腳本 |
 | second (a run's time) | 秒：「耗時 1.2 秒」 |
 | secret (CI) | secret |
+| secure context | 安全環境（secure context） |
 | self-signed | 自我簽署 |
+| separator (a menu's) | 分隔線 |
 | service account | 服務帳戶 |
 | session (a browser's) | 工作階段 |
+| share extension, widget (iOS app extensions) | 分享延伸功能；小工具；App 延伸功能 |
+| share sheet | 分享表單 |
 | shared library, static library | 共用函式庫，靜態函式庫 |
+| sheet (macOS) | 表單（sheet） |
 | ship | 發布；附帶 for files a package carries |
 | sign in, sign out | 登入，登出 |
 | sign, signature | 簽署 (the act), 簽章 (what it makes) |
@@ -350,6 +390,7 @@ worker.
 | specifier (an import's) | 匯入路徑：「套件的匯入路徑」 |
 | stack (a technology stack) | 技術堆疊 |
 | stack (memory) | 堆疊 |
+| standalone package | 獨立套件 |
 | staple (a notarization ticket) | 裝訂：裝訂公證票證 |
 | Start menu, Settings, Uninstall (Windows) | 「開始」功能表、「設定」、「解除安裝」 |
 | static export (Next.js) | 靜態匯出 |
@@ -381,6 +422,8 @@ worker.
 | token | 權杖：「存取權杖」 |
 | tool (a project's: Vite, Rsbuild, webpack…) | 工具：「專案的工具」 |
 | toolchain | 工具鏈 |
+| tooltip | 工具提示 |
+| top frame | 頂層框架 |
 | track (Google Play) | 測試群組：內部測試群組；the production track: 正式版 |
 | track (GPS, GPX) | 軌跡；a route is 路線, a waypoint 航點 |
 | trait (Rust) | trait, as written |
@@ -399,9 +442,11 @@ worker.
 | updater | 更新程式 |
 | upload, upload key | 上傳，上傳金鑰 |
 | upstream | 上游 |
+| user activity (Apple) | 使用者活動 |
 | variadic | 可變參數 |
 | variant (a library's) | 變體 |
 | vendored copy | 內附的副本 |
+| view controller (Apple) | 檢視控制器 |
 | viewshed | 視域 |
 | warning; problem (what a check finds) | 警告；問題（VS Code） |
 | warranty | 擔保 |

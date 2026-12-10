@@ -17,21 +17,50 @@ export default {
     'Import a header': '匯入標頭檔',
     "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `conan({ … })` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too. A library your project lists may declare packages to conan as well: each builds once, as your project declares it, or else at the highest version where the options agree.":
         '`conan:<package>/<header>` 指向套件 include 資料夾（包含子資料夾）中的標頭檔：`conan:libxml2/libxml/parser.h`。匯入 `conan({ … })` 未宣告的套件會導致建置失敗。被其他套件需要的套件（libpng 底下的 zlib）無論如何都會被建置和連結；如果也要匯入它，請宣告它。你的專案列出的函式庫也可以向 conan 宣告套件：每個套件只建置一次，依你的專案的宣告，否則取選項一致的最高版本。',
-    'The header binds like any [library header](/guide/bindings/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        '這個標頭檔的綁定方式和任何[函式庫的標頭檔](/guide/bindings/#imports)相同。不使用打包工具時，Node.js 會透過 `crossbind build -e node` 寫出的 hook 解析 `conan:` 匯入（[Node.js](/guide/node/)）。',
+    'The header binds like any [library header](/guide/cpp/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
+        '這個標頭檔的綁定方式和任何[函式庫的標頭檔](/guide/cpp/#imports)相同。不使用打包工具時，Node.js 會透過 `crossbind build -e node` 寫出的 hook 解析 `conan:` 匯入（[Node.js](/guide/node/)）。',
     'Through your own header': '透過你自己的標頭檔',
     "Every package's headers are on your native include path, so your own header can use them. That is also how to reach what cannot bind directly, such as templates and header-only libraries:":
         '每個套件的標頭檔都在你的原生 include 路徑中，所以你自己的標頭檔可以使用它們。這也是使用無法直接綁定之內容（例如樣板和只有標頭檔的函式庫）的方法：',
     "An exception thrown inside a package, such as libfmt's `fmt::format_error`, reaches your `catch`. Your sources compile with the defines a recipe declares for its users, such as libcurl's `CURL_STATICLIB` on Windows.":
         '套件內部拋出的例外（例如 libfmt 的 `fmt::format_error`）會送到你的 `catch`。你的原始碼在編譯時會帶上配方為其使用者宣告的巨集定義，例如 Windows 上 libcurl 的 `CURL_STATICLIB`。',
     'React Native and Node.js': 'React Native 和 Node.js',
-    'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator; run `pod install` again after you change `conan({ … })`.':
-        '同樣的匯入也適用於 Android 和 iOS 上的 React Native 應用程式。Android 的套件以 API 級別 33 為目標建置：在 `minSdkVersion` 較低的應用程式中，呼叫較新 libc 函式的套件會連結失敗。iOS 的套件以 iOS 15.1 為目標建置，包括實機和模擬器；變更 `conan({ … })` 後請再執行一次 `pod install`。',
+    "The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator, each library an xcframework the `react-native-crossbind` pod vendors; Metro reads Android's headers for arm64-v8a, so those packages build even for an app that builds x86_64 alone. The native build installs the packages before Metro bundles the bridges, and a Metro server started before that first build picks them up once they are staged; run `pod install` again after you change `conan({ … })`.":
+        '同樣的匯入也適用於 Android 和 iOS 上的 React Native 應用程式。Android 的套件以 API 級別 33 建置：在 `minSdkVersion` 較低的應用程式中，呼叫了較新 libc 函式的套件會連結失敗。iOS 的套件以 iOS 15.1 建置，包括實機和模擬器，每個函式庫都是由 `react-native-crossbind` pod 內附的 xcframework；Metro 讀取 Android 的 arm64-v8a 標頭檔，因此即使應用程式只建置 x86_64，這些套件也會被建置。原生建置會在 Metro 打包橋接層之前安裝這些套件，而在首次建置之前啟動的 Metro 伺服器會在套件就位後取得它們；修改 `conan({ … })` 後請重新執行 `pod install`。',
     'A [Node.js addon](/guide/node/#addon) for macOS, Linux or Windows links the packages for its target, with the system libraries their recipes ask for. Their symbols stay inside the addon, so they never clash with the zlib and OpenSSL that Node.js exports.':
         '適用於 macOS、Linux 或 Windows 的 [Node.js 附加元件](/guide/node/#addon)會連結對應目標的套件，以及它們的配方所要求的系統函式庫。這些套件的符號只留在附加元件內部，因此永遠不會和 Node.js 匯出的 zlib 和 OpenSSL 衝突。',
     'What a build does': '建置時會發生什麼',
-    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.':
-        'ConanCenter 不為這些工具鏈發布二進位檔，因此一個套件的首次建置會從原始碼編譯它。建置好的套件會留在 `~/.crossbind/cache/conan/store` 中，由所有專案共用（iOS、macOS 和 `RUNNER=LOCAL` 使用 `~/.crossbind/cache/conan-local/store`）。只有當向 conan 宣告的套件、工具鏈或 `conan.lock` 有變更時，目標才會重新安裝。偵錯建置會連結 release 封存檔。',
+    "Packages install as a build starts: Vite's and Rollup's `buildStart`, Webpack's and Rspack's `beforeRun` and `watchRun`, `crossbind build`, and a React Native app's Gradle or Xcode build each run `conan install` for every release target they need, with a profile crossbind writes from its own toolchain:":
+        '套件會在建置開始時安裝：Vite 和 Rollup 的 `buildStart`、Webpack 和 Rspack 的 `beforeRun` 與 `watchRun`、`crossbind build`，以及 React Native 應用程式的 Gradle 或 Xcode 建置，都會為它們需要的每個發行版目標執行 `conan install`，並使用 crossbind 根據自身工具鏈寫出的設定檔（profile）：',
+    Target: '目標',
+    Built: '建置位置',
+    With: '使用的工具',
+    wasm: 'wasm',
+    'in the web image': '在 web 映像檔中',
+    "the image's `emcc`, `-fwasm-exceptions -msimd128`, `-pthread` on `mt`, `-sMEMORY64=1` on wasm64":
+        '映像檔中的 `emcc`、`-fwasm-exceptions -msimd128`，`mt` 上加上 `-pthread`，wasm64 上加上 `-sMEMORY64=1`',
+    Android: 'Android',
+    'in the android image': '在 android 映像檔中',
+    "its NDK through the NDK's own CMake toolchain, API level 33 and `c++_static`":
+        '映像檔中的 NDK，透過 NDK 自帶的 CMake 工具鏈，API 級別 33 和 `c++_static`',
+    iOS: 'iOS',
+    'on your Mac': '在你的 Mac 上',
+    'the clang and archive tools of `/Applications/Xcode.app`, arm64, iOS 15.1 and `libc++`':
+        '`/Applications/Xcode.app` 中的 clang 和封存工具，arm64、iOS 15.1 和 `libc++`',
+    'Linux addons': 'Linux 附加元件',
+    'in the linux image': '在 linux 映像檔中',
+    'clang against the glibc 2.28 or musl sysroot, with `libc++`, `-fPIC` and `-pthread`':
+        '以 glibc 2.28 或 musl sysroot 為目標的 clang，使用 `libc++`、`-fPIC` 和 `-pthread`',
+    'macOS addons': 'macOS 附加元件',
+    'the clang `xcode-select` picks, for macOS 11.0, with `libc++` and `-pthread`':
+        '`xcode-select` 選定的 clang，適用於 macOS 11.0，使用 `libc++` 和 `-pthread`',
+    'Windows addons': 'Windows 附加元件',
+    'in the windows image': '在 windows 映像檔中',
+    'llvm-mingw clang, with `libc++` and `-pthread`': 'llvm-mingw 的 clang，使用 `libc++` 和 `-pthread`',
+    "Each matches the archives of crossbind's own libraries, and every package links in statically. On a Mac, Conan finds Xcode's `ar`, `nm`, `ranlib` and `strip` ahead of any on your `PATH`, such as Homebrew's binutils, whose archives Apple's linker cannot read, and CMake and pkg-config leave out what Homebrew and MacPorts installed.":
+        '每一項都與 crossbind 自身函式庫的封存檔相符，所有套件都以靜態方式連結。在 Mac 上，Conan 會優先找到 Xcode 的 `ar`、`nm`、`ranlib` 和 `strip`，而不是你 `PATH` 中的其他版本（例如 Homebrew 的 binutils，Apple 的連結器無法讀取它產生的封存檔），而且 CMake 和 pkg-config 會略過 Homebrew 和 MacPorts 安裝的內容。',
+    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source, slower in the android image, which runs emulated on Apple silicon. crossbind copies each package to `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`, the layout of a prebuilt library, and links it like one. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.':
+        'ConanCenter 不為這些工具鏈發布二進位檔，因此套件的首次建置會從原始碼編譯它，在 android 映像檔中更慢，因為該映像檔在 Apple 晶片上以模擬方式執行。crossbind 會把每個套件複製到 `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`，也就是預編譯函式庫的目錄結構，並像預編譯函式庫一樣連結它。建置好的套件儲存在 `~/.crossbind/cache/conan/store` 中，由所有專案共用（iOS、macOS 和 `RUNNER=LOCAL` 使用 `~/.crossbind/cache/conan-local/store`）。只有當向 conan 宣告的套件、工具鏈或 `conan.lock` 變更時，目標才會重新安裝。除錯建置會連結發行版封存檔。',
     "Each install writes Conan's whole log to `.crossbind/conan/logs/<target>.log`; a failed one also prints its end.":
         '每次安裝都會把 Conan 的完整日誌寫入 `.crossbind/conan/logs/<target>.log`；安裝失敗時還會印出日誌的結尾部分。',
     'What a recipe can reach': '配方能存取什麼',
@@ -52,8 +81,8 @@ export default {
     'Each `conan:` import is typed by a declaration in `.crossbind/conan/types/`, which `@crossbind/typescript-config` includes; a tsconfig with its own `include` needs `.crossbind/conan/types/**/*.d.ts` in it. The types list every function of the header, but only the ones you import are compiled in.':
         '每個 `conan:` 匯入的型別由 `.crossbind/conan/types/` 中的宣告提供，`@crossbind/typescript-config` 已包含這個目錄；自行定義 `include` 的 tsconfig 需要在其中加入 `.crossbind/conan/types/**/*.d.ts`。型別中列出了標頭檔的所有函式，但只有你匯入的函式才會被編譯進來。',
     Licenses: '授權條款',
-    '`crossbind licenses` lists every Conan package of the build with its license, source and license texts. It reads what the last build installed, so on a fresh checkout build first ([CLI](/guide/cli/#licenses)).':
-        '`crossbind licenses` 會列出建置中的每個 Conan 套件及其授權條款、來源和授權條款全文。它讀取的是上一次建置所安裝的內容，所以在全新簽出的程式碼上請先建置（[CLI](/guide/cli/#licenses)）。',
+    '`crossbind licenses` lists every Conan package of the build with its license, source and license texts. It reads what the last build installed, so on a fresh checkout build first ([CLI](/reference/cli/licenses/)).':
+        '`crossbind licenses` 會列出建置中的每個 Conan 套件及其授權條款、來源和授權條款全文。它讀取的是上一次建置所安裝的內容，所以在全新簽出的程式碼上請先建置（[CLI](/reference/cli/licenses/)）。',
     Limits: '限制',
     'No WASI: Conan has no WASI target, so `crossbind build -p wasi` stops while conan is listed.':
         '不支援 WASI：Conan 沒有 WASI 目標，因此只要 conan 在清單中，`crossbind build -p wasi` 就會停止。',

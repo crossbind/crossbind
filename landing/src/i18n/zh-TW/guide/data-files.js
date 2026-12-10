@@ -1,4 +1,4 @@
-// The guide's "Data files" page (src/guide/pages/assets.js) in Chinese (Taiwan), keyed by its English.
+// The guide's "Data files" page (src/guide/pages/data-files.js) in Chinese (Taiwan), keyed by its English.
 export default {
     'Data files': '資料檔案',
     'Ship the data files a native library needs, and point it at them on every platform.':
@@ -6,8 +6,8 @@ export default {
     'Many C++ libraries need data files: PROJ its coordinate database, GDAL its format tables, OpenSSL a CA bundle. Declare them once in `targetSpecs`, and they are copied to the right place on every platform, with matching environment variables.':
         '許多 C++ 函式庫都需要資料檔案：PROJ 需要座標資料庫，GDAL 需要格式表，OpenSSL 需要 CA 憑證包。在 `targetSpecs` 中宣告一次，它們就會被複製到每個平台上的正確位置，並設定好相應的環境變數。',
     'The shape': '結構',
-    'In a `targetSpecs` entry ([how entries match](/guide/configuration/#target-specs)), `specs.data` copies files and `specs.env` sets environment variables in the running module:':
-        '在 `targetSpecs` 的項目中（[項目如何比對](/guide/configuration/#target-specs)），`specs.data` 負責複製檔案，`specs.env` 負責在執行中的模組裡設定環境變數：',
+    'In a `targetSpecs` entry ([how entries match](/reference/config/crossbind-config/#target-specs)), `specs.data` copies files and `specs.env` sets environment variables in the running module:':
+        '在 `targetSpecs` 的項目中（[項目如何比對](/reference/config/crossbind-config/#target-specs)），`specs.data` 負責複製檔案，`specs.env` 負責在執行中的模組裡設定環境變數：',
     'How data paths resolve': '資料路徑如何解析',
     'In `data`, the **key** is where the files are in the build (`share/proj`), and the **value** is where they land on the target platform.':
         '在 `data` 中，**鍵**是檔案在建置中的位置（`share/proj`），**值**是它們在目標平台上的位置。',
@@ -20,8 +20,8 @@ export default {
     'Environment variables': '環境變數',
     '`specs.env` values reach the running module, with `_CROSSBIND_DATA_PATH_` replaced by the data folder. A value can also be a function of `(state, target)` that returns a string, for a path known only at build time.':
         '`specs.env` 的值會傳到執行中的模組，其中的 `_CROSSBIND_DATA_PATH_` 會替換成資料目錄。值也可以是一個以 `(state, target)` 為參數並回傳字串的函式，用於只有在建置時才知道的路徑。',
-    '`initNative()` takes `env` as well, for values not known at build time ([Runtime API](/guide/runtime-api/#logging)).':
-        '`initNative()` 也接受 `env`，用於建置時還不知道的值（[Runtime API](/guide/runtime-api/#logging)）。',
+    '`initNative()` takes `env` as well, for values not known at build time ([Runtime API](/reference/js/init-native/#logging)).':
+        '`initNative()` 也接受 `env`，用於建置時還不知道的值（[Runtime API](/reference/js/init-native/#logging)）。',
     'Assets that come with a package': '隨套件附帶的資源',
     "A prebuilt package declares its own data, so installing `@crossbind/extension-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
         '預編譯套件會宣告自己的資料，所以安裝 `@crossbind/extension-proj` 就會一併帶來座標資料庫及其 `PROJ_LIB` 設定。只有在使用你自己的資料，或要改變某個依賴套件的資料存放位置時，才需要撰寫 `targetSpecs`。',
@@ -38,5 +38,6 @@ export default {
     'environment variables for the build and the running module': '用於建置和執行中模組的環境變數',
     'data files to ship, as described above': '要附上的資料檔案，如上所述',
     'drop a specific `.a` from the link line': '從連結命令列中移除特定的 `.a`',
-    'More in [Configuration](/guide/configuration/#target-specs).': '詳情請見[設定](/guide/configuration/#target-specs)。',
+    'More in [Configuration](/reference/config/crossbind-config/#target-specs).':
+        '詳情請見[設定](/reference/config/crossbind-config/#target-specs)。',
 };

@@ -5,7 +5,6 @@ export default {
         '原生執行檔、WASI 指令、預編譯的命令列工具，以及在你自己的建置中使用函式庫封存檔。',
     "For programs with no JavaScript host, crossbind links your `main()` and the libraries it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} libraries straight from npm, or link the libraries' archives into a build of your own.":
         '對於沒有 JavaScript 宿主的程式，crossbind 會把你的 `main()` 及其用到的函式庫連結成適用於 macOS、Linux 和 Windows 的原生執行檔，或適用於 wasmtime 的 WASI 指令。你也可以直接從 npm 執行 {count} 個函式庫的命令列工具，或把函式庫的封存檔連結到你自己的建置中。',
-    'Native executables': '原生執行檔',
     '`-e native` links the `main(int, char**)` in `src/native` into an executable. A library joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
         '`-e native` 會把 `src/native` 中的 `main(int, char**)` 連結成執行檔。函式庫透過其桌面套件加入，這些套件由 `crossbind add -p` 為你建置的平台安裝：',
     'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
@@ -31,6 +30,8 @@ export default {
         '`-p wasi -e wasi` 會把同類程式建置成一個 `wasm32-wasip3` 命令，不含 JavaScript。它在支援 Wasm 3.0 例外的 WASI 0.3 執行環境上執行，例如 wasmtime 47 或更新版本。函式庫從其 `-wasi` 套件連結，這些套件由 `crossbind add -p wasi` 安裝；`-wasm` 套件不會在這裡連結。',
     "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/extensions/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
         '指令及其依賴的 `data/` 資料夾會放在 `paths.output` 中。程式只看得到你用 `--dir` 預先開啟的資料夾，以及你用 `--env` 傳入的變數；用 `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y` 授權之後，就可以使用 socket。[PROJ 的頁面](/extensions/proj/#wasi-program)中有完整的程式，每個函式庫頁面的結尾也都有一個類似的程式。',
+    "curl's `-wasi` package speaks the protocols of the other platforms over `wasi:sockets`, with TLS from OpenSSL's and no CA path built in: pass `CURLOPT_CAINFO`. OpenSSL's package ships one, `ssl/certs/cacert.pem`.":
+        'curl 的 `-wasi` 套件透過 `wasi:sockets` 支援與其他平台相同的通訊協定，TLS 來自 OpenSSL 的套件，而且沒有內建 CA 路徑：請傳入 `CURLOPT_CAINFO`。OpenSSL 的套件附帶了一個：`ssl/certs/cacert.pem`。',
     'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':
         '建置會在附有 wasi-sdk 的 `web` Docker 映像檔中執行。若要改在主機上建置，請讓 crossbind 指向帶有 `wasm32-wasip3` sysroot 的 wasi-sdk 34 或更新版本：',
     'Single-threaded: the WASI threads ABI is still in flux.': '僅支援單執行緒：WASI 執行緒 ABI 仍在變動中。',
@@ -43,16 +44,25 @@ export default {
     "Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.":
         '每個工具都以 `<tool>-wasi` 的名稱安裝，因此永遠不會遮蔽同名的原生工具。它只看得到目前的資料夾，所以路徑必須在其中。套件所需的資料（例如 GDAL 和 PROJ 的資料，以及 OpenSSL 的 CA 憑證包）和網路存取都已設定好。不安裝就直接執行工具：`npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`。',
     Library: '函式庫',
-    Package: '套件',
     Commands: '指令',
-    '[{name}]({href})': '[{name}]({href})',
-    '{count} commands': '{count} 個指令',
     "A package's npm `license` field covers everything linked into it, and the package ships the license texts, an SBOM and a provenance record of its build.":
         '套件在 npm 上的 `license` 欄位涵蓋連結進其中的所有內容，而且套件中附有授權條款全文、SBOM，以及其建置的出處證明紀錄。',
+    'Your own command on npm': '在 npm 上發布你自己的指令',
+    "A `main()` of your own becomes an npm command as the libraries' tools do: name it in the config's `bin` map and give the package an output of its own.":
+        '你自己的 `main()` 可以像函式庫的工具一樣成為 npm 指令：在設定的 `bin` 對應表中指定它，並為套件指定它自己的輸出位置。',
+    'Install crossbind as a dependency, beside the libraries the config imports, since the command runs with them. `crossbind build -p wasi -e wasi -b release` then also writes `dist/prebuilt/wasi-wasm32-st-release/bin/wordfreq` with its `crossbind-bin.json`, and `bin/wordfreq-wasi.mjs`, which runs the command through `crossbind/wasi-run` as the `-standalone-wasi` packages do: it mounts the working folder and the data of the libraries the config depends on. Whoever installs the package needs wasmtime 47 or newer on `PATH`:':
+        '把 crossbind 和設定匯入的函式庫一起安裝為依賴套件，因為指令要和它們一起執行。這樣 `crossbind build -p wasi -e wasi -b release` 還會寫出 `dist/prebuilt/wasi-wasm32-st-release/bin/wordfreq` 及其 `crossbind-bin.json`，以及 `bin/wordfreq-wasi.mjs`；後者會像 `-standalone-wasi` 套件一樣透過 `crossbind/wasi-run` 執行指令：它會掛載工作資料夾和設定所依賴的函式庫的資料。安裝該套件的人需要在 `PATH` 中有 wasmtime 47 或更新版本：',
+    "The map names one command, of `kind: 'binary'`, and it becomes `<tool>-wasi`.":
+        "這個對應表指定一個 `kind: 'binary'` 的指令，它會變成 `<tool>-wasi`。",
+    "Beside the command the build writes the `sbom.cdx.json` and `THIRD-PARTY-LICENSES.md` of what it links, the libraries and the wasi-sdk runtime. Your `LICENSE` and `package.json`'s `license` stay yours.":
+        '建置會在指令旁寫出它所連結內容（函式庫和 wasi-sdk 執行階段）的 `sbom.cdx.json` 和 `THIRD-PARTY-LICENSES.md`。你的 `LICENSE` 和 `package.json` 的 `license` 維持不變。',
+    "The build stops, naming the line to add, when `paths.output` is the build folder or when `package.json`'s `bin` lacks the command; it never edits `package.json`.":
+        '當 `paths.output` 是建置資料夾，或 `package.json` 的 `bin` 中缺少該指令時，建置會停止，並指出需要加入的那一行；它從不修改 `package.json`。',
+    "`files` names `dist/prebuilt/*/bin/*`: the folder's own pattern, `dist/prebuilt/*/bin/`, packs none of its files.":
+        '`files` 中要寫 `dist/prebuilt/*/bin/*`：只寫資料夾本身的模式 `dist/prebuilt/*/bin/` 不會打包其中任何檔案。',
     'Prebuilt archives in your own build': '在你自己的建置中使用預編譯封存檔',
     'Each desktop package, `@crossbind/extension-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:':
         '每個桌面平台套件（`darwin`、`linux`、`linuxmusl` 和 `win32` 的 `@crossbind/extension-<name>-<platform>`）都會為每個架構附上一個安裝目錄樹，你自己的 C 或 C++ 建置可以連結它：',
-    Platform: '平台',
     'Built with': '建置工具',
     'Runs on': '執行環境',
     'clang 19 and a static libc++ 19, against Debian 10 packages': 'clang 19 和靜態 libc++ 19，以 Debian 10 的套件為基礎',
@@ -71,4 +81,9 @@ export default {
         '**需要指出資料的位置。**把 `GDAL_DATA` 和 `PROJ_DATA` 設為對應套件中的 `share/gdal` 和 `share/proj` 目錄；編譯進封存檔的路徑屬於建置它們的那台機器。',
     '[examples/native-executable]({repo}/tree/main/examples/native-executable) is a complete program, a `main()` with a library linked in for every desktop platform, and `{create} -- my-tool Native Executable` scaffolds it.':
         '[examples/native-executable]({repo}/tree/main/examples/native-executable) 是一個完整的程式：一個為每個桌面平台連結了函式庫的 `main()`；用 `{create} -- my-tool Native Executable` 即可建立它。',
+    '[{name}]({href})': '[{name}]({href})',
+    '{count} commands': '{count} 個指令',
+    'Native executables': '原生執行檔',
+    Package: '套件',
+    Platform: '平台',
 };

@@ -1,4 +1,4 @@
-// The guide's "Publishing packages" page (src/guide/pages/publishing.js) in Chinese (Taiwan), keyed by its English.
+// The guide's "Publishing packages" page (src/guide/pages/publishing-a-library.js) in Chinese (Taiwan), keyed by its English.
 export default {
     'Publishing packages': '發布套件',
     "Ship your own C, C++ or Rust to npm as prebuilt packages for every platform, the way crossbind's libraries are built.":
@@ -15,10 +15,10 @@ export default {
     'Each C++ type has a template: `{create} -- my-lib Library Prebuilt`, with `Source` or `CMake` in place of `Prebuilt`.':
         '每種 C++ 類型都有對應的範本：`{create} -- my-lib Library Prebuilt`，把 `Prebuilt` 換成 `Source` 或 `CMake` 即可。',
     'The package config': '套件的設定',
-    "`export.libName` lists the archives the package ships, one per library (`['ssl', 'crypto']` for OpenSSL); it defaults to `general.name`. `paths.output` is the folder you publish. `cpp()` installs the package's headers beside them, and `cpp({ types: true })` writes one declaration file for them and points `package.json`'s `types` at it, so imports of `mylib/<header>.h` get types. The other `export` fields are in [Configuration](/guide/configuration/#export).":
-        "`export.libName` 列出套件附帶的封存檔，每個函式庫一個（OpenSSL 為 `['ssl', 'crypto']`）；預設為 `general.name`。`paths.output` 是你要發布的資料夾。`cpp()` 會把套件的標頭檔安裝在它們旁邊，`cpp({ types: true })` 會為這些標頭檔寫出一個宣告檔，並讓 `package.json` 的 `types` 指向它，這樣 `mylib/<header>.h` 的匯入就有型別。其他 `export` 欄位請參閱[設定](/guide/configuration/#export)。",
-    "A package's `targetSpecs` reach every app that depends on it: the `data` and `env` it declares ([Data files](/guide/assets/#packages)), and flags such as `binary.addonFlags` for a system library a Node.js addon must link, or `cmake.compileOptions` for a define your headers expect.":
-        '套件的 `targetSpecs` 會作用到每個依賴它的應用程式：它宣告的 `data` 和 `env`（[資料檔案](/guide/assets/#packages)），以及各種選項，例如 Node.js 附加元件必須連結某個系統函式庫時使用的 `binary.addonFlags`，或你的標頭檔需要某個巨集定義時使用的 `cmake.compileOptions`。',
+    "`export.libName` lists the archives the package ships, one per library (`['ssl', 'crypto']` for OpenSSL); it defaults to `general.name`. `paths.output` is the folder you publish. `cpp()` installs the package's headers beside them, and `cpp({ types: true })` writes one declaration file for them and points `package.json`'s `types` at it, so imports of `mylib/<header>.h` get types. The other `export` fields are in [Configuration](/reference/config/crossbind-config/#export).":
+        "`export.libName` 列出套件附帶的封存檔，每個函式庫一個（OpenSSL 為 `['ssl', 'crypto']`）；預設為 `general.name`。`paths.output` 是你要發布的資料夾。`cpp()` 會把套件的標頭檔安裝在它們旁邊，`cpp({ types: true })` 會為這些標頭檔寫出一個宣告檔，並讓 `package.json` 的 `types` 指向它，這樣 `mylib/<header>.h` 的匯入就有型別。其他 `export` 欄位請參閱[設定](/reference/config/crossbind-config/#export)。",
+    "A package's `targetSpecs` reach every app that depends on it: the `data` and `env` it declares ([Data files](/guide/data-files/#packages)), and flags such as `binary.addonFlags` for a system library a Node.js addon must link, or `cmake.compileOptions` for a define your headers expect.":
+        '套件的 `targetSpecs` 會作用到每個依賴它的應用程式：它宣告的 `data` 和 `env`（[資料檔案](/guide/data-files/#packages)），以及各種選項，例如 Node.js 附加元件必須連結某個系統函式庫時使用的 `binary.addonFlags`，或你的標頭檔需要某個巨集定義時使用的 `cmake.compileOptions`。',
     'Beside it, `crossbind.extension.js` makes the package a library apps list: its name, the contract it is written for, the package each platform links, here the package itself, and cpp, which its headers need in the apps that list it.':
         '在它旁邊，`crossbind.extension.js` 讓這個套件成為應用程式列出的函式庫：函式庫的名稱、它所針對的約定、每個平台連結的套件（這裡就是這個套件本身），以及列出它的應用程式中其標頭檔所需的 cpp。',
     'Point `package.json`\'s `crossbind.extension` at it, as `"crossbind": { "extension": "./crossbind.extension.js" }`, so `crossbind add mylib` finds it, and give the package the npm keyword `crossbind-extension`.':
@@ -39,8 +39,8 @@ export default {
         '`general.alias` 讓各變體在應用程式看來是同一個函式庫：每個變體都在這裡寫上中繼套件名稱，因此 `@crossbind/extension-zlib/zlib.h` 會解析到目標所連結的變體。zlib 的 wasm 變體設定歸結為：',
     "zlib writes the shared part once, in the meta package's `mergeConfig.mjs`, and each variant's config calls it; each variant's `crossbind.build.js` is one line, `export { default } from '@crossbind/extension-zlib/build.mjs';`, re-exporting the recipe.":
         "zlib 把共用的部分寫在中繼套件的 `mergeConfig.mjs` 中，只寫一次，每個變體的設定都呼叫它；每個變體的 `crossbind.build.js` 只有一行 `export { default } from '@crossbind/extension-zlib/build.mjs';`，用來重新匯出配方。",
-    "The meta package's `crossbind.extension.js` brings cpp with what SWIG needs to read zlib's headers: the public ones an app binds whole, and for a library whose headers are not self-contained the headers each needs first. They reach zlib's own headers alone ([C and C++ headers](/guide/configuration/#cpp)).":
-        '中繼套件的 `crossbind.extension.js` 會帶上 cpp，以及 SWIG 讀取 zlib 標頭檔所需的內容：應用程式完整公開的公開標頭檔，以及對於標頭檔不自足的函式庫，每個標頭檔需要先引入的標頭檔。這些只套用於 zlib 自己的標頭檔（[C 和 C++ 標頭檔](/guide/configuration/#cpp)）。',
+    "The meta package's `crossbind.extension.js` brings cpp with what SWIG needs to read zlib's headers: the public ones an app binds whole, and for a library whose headers are not self-contained the headers each needs first. They reach zlib's own headers alone ([C and C++ headers](/reference/config/crossbind-config/#cpp)).":
+        '中繼套件的 `crossbind.extension.js` 會帶上 cpp，以及 SWIG 讀取 zlib 標頭檔所需的內容：應用程式完整公開的公開標頭檔，以及對於標頭檔不自足的函式庫，每個標頭檔需要先引入的標頭檔。這些只套用於 zlib 自己的標頭檔（[C 和 C++ 標頭檔](/reference/config/crossbind-config/#cpp)）。',
     'Wrapping an upstream project': '包裝上游專案',
     "To package a library you do not maintain, put a `crossbind.build.js` next to the config. `crossbind build` then downloads the tarball of the `nativeVersion` in `package.json`, checks its SHA-256, applies your patches and builds it with the upstream's own build system for each target. zlib's recipe, shortened:":
         '要把不是由你維護的函式庫做成套件，請在設定檔旁放一個 `crossbind.build.js`。之後 `crossbind build` 會下載 `package.json` 中 `nativeVersion` 對應的 tarball，檢查它的 SHA-256，套用你的修補程式，並為每個目標用上游自己的建置系統建置它。zlib 的配方（節錄）：',
@@ -59,12 +59,11 @@ export default {
     'Link libraries the dependencies do not bring.': '連結依賴套件沒有帶來的函式庫。',
     'Third-party code the upstream compiles in, per platform, so its license is listed and shipped.':
         '上游編譯進去的第三方程式碼（依平台），讓它的授權條款被列出並一併附上。',
-    "The build already puts your native dependencies' include and library folders on `CFLAGS` and `LDFLAGS`; `depPaths.<libName>.header` and `.lib` name them per target for flags like GDAL's `-DZLIB_INCLUDE_DIR`. When a recipe builds a static library on Android, say so in the config with `targetSpecs: [{ platform: 'android', specs: { libType: 'static' } }]`, as zlib does, so apps link the archive instead of looking for a `.so`. Every argument: [crossbind-build.md](https://github.com/crossbind/crossbind/blob/main/docs/api/crossbind-build.md).":
-        "建置已經把原生依賴套件的 include 和函式庫資料夾加入 `CFLAGS` 和 `LDFLAGS`；`depPaths.<libName>.header` 和 `.lib` 會依目標給出這些路徑，供 GDAL 的 `-DZLIB_INCLUDE_DIR` 這類選項使用。如果配方在 Android 上建置的是靜態函式庫，請像 zlib 那樣在設定中用 `targetSpecs: [{ platform: 'android', specs: { libType: 'static' } }]` 說明，讓應用程式連結這個封存檔，而不是去找 `.so`。所有引數：[crossbind-build.md](https://github.com/crossbind/crossbind/blob/main/docs/api/crossbind-build.md)。",
+    "The build already puts your native dependencies' include and library folders on `CFLAGS` and `LDFLAGS`; `depPaths.<libName>.header` and `.lib` name them per target for flags like GDAL's `-DZLIB_INCLUDE_DIR`. When a recipe builds a static library on Android, say so in the config with `targetSpecs: [{ platform: 'android', specs: { libType: 'static' } }]`, as zlib does, so apps link the archive instead of looking for a `.so`. Every argument: [crossbind.build.js](/reference/config/crossbind-build/).":
+        "建置已經把原生依賴套件的 include 和函式庫資料夾加入 `CFLAGS` 和 `LDFLAGS`；`depPaths.<libName>.header` 和 `.lib` 會依目標給出這些路徑，供 GDAL 的 `-DZLIB_INCLUDE_DIR` 這類選項使用。如果配方在 Android 上建置的是靜態函式庫，請像 zlib 那樣在設定中用 `targetSpecs: [{ platform: 'android', specs: { libType: 'static' } }]` 說明，讓應用程式連結這個封存檔，而不是去找 `.so`。所有引數：[crossbind.build.js](/reference/config/crossbind-build/)。",
     'Native dependencies': '原生依賴套件',
     'A package that links another names it once, in the `dependencies` of its `package.json`, with the variant that matches its own (a `-wasm` package depends on `-wasm` packages). That installs it with your package, builds it before yours in a workspace, and is what crossbind links and puts on the include path: a dependency with a `crossbind.config.js` is a library it links. Its config names none.':
         '連結另一個套件的套件會在自己 `package.json` 的 `dependencies` 中列出它一次，並使用與自己相符的變體（`-wasm` 套件依賴 `-wasm` 套件）。這樣它會與你的套件一起安裝，在 workspace 中先於你的套件建置，crossbind 連結並加入 include 路徑的也正是它：帶有 `crossbind.config.js` 的相依套件就是 crossbind 要連結的函式庫。它的設定不列出任何函式庫。',
-    'Rust crates': 'Rust crate',
     "A Rust crate ships as one package for every platform. List `rust({ crate: '.' })` in its config's `extensions`, with the folder holding `Cargo.toml`, and `rust()` in its `crossbind.extension.js`'s `extensions`, so the apps that link it bind Rust. The crate stays plain Rust: crossbind generates the bindings from the public items of its `src/lib.rs`.":
         "Rust crate 以一個套件發布到所有平台。在其設定的 `extensions` 中列出帶有 `Cargo.toml` 所在資料夾的 `rust({ crate: '.' })`，並在其 `crossbind.extension.js` 的 `extensions` 中列出 `rust()`，讓連結它的應用程式綁定 Rust。crate 仍是一般的 Rust：crossbind 會根據其 `src/lib.rs` 的公開項目產生綁定。",
     "`crossbind build -p <platform>` builds the crate for each target and puts the static library in `dist/prebuilt/<target>/lib/`, like any prebuilt; `-p wasi` stops, as Rust has no WASI target yet. `crossbind add @crossbind/extension-rust` installs Rust's extension. `vectors` declares standalone `Vec<T>` classes of `i32`, `f64` or `bool`.":
@@ -82,6 +81,7 @@ export default {
         '在套件系列中，只要在中繼套件 `package.json` 的 `crossbind.upstream.license` 下記錄一次上游授權條款：`declared`、`selected`（你在 `OR` 運算式中選擇的那一項）、`files` 和 `copyright`。`crossbind licenses` 會從那裡讀取；不屬於套件系列的套件，則會根據它的 `license` 欄位和 `LICENSE` 檔案列出。',
     'Declare third-party code the upstream compiles in under `bundled` in the recipe. The build copies its license texts to `dist/licenses/<name>/`, and `crossbind licenses --platform <platform>` lists it.':
         '在配方的 `bundled` 下宣告上游編譯進去的第三方程式碼。建置會把它們的授權條款全文複製到 `dist/licenses/<name>/`，`crossbind licenses --platform <platform>` 則會列出它們。',
-    'Run `crossbind licenses --check` in each platform package before you publish. Apps then write notices and an SBOM for everything they link with `--notices` and `--sbom` ([CLI](/guide/cli/#licenses)).':
-        '發布之前，請在每個平台套件中執行 `crossbind licenses --check`。之後，應用程式可以用 `--notices` 和 `--sbom`，為它們連結的所有內容寫出授權聲明和 SBOM（[CLI](/guide/cli/#licenses)）。',
+    'Run `crossbind licenses --check` in each platform package before you publish. Apps then write notices and an SBOM for everything they link with `--notices` and `--sbom` ([CLI](/reference/cli/licenses/)).':
+        '發布之前，請在每個平台套件中執行 `crossbind licenses --check`。之後，應用程式可以用 `--notices` 和 `--sbom`，為它們連結的所有內容寫出授權聲明和 SBOM（[CLI](/reference/cli/licenses/)）。',
+    'Rust crates': 'Rust crate',
 };

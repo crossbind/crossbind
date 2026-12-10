@@ -23,7 +23,6 @@ export default {
     '`bugra9/cpp.js` Docker image': '`bugra9/cpp.js` Docker 映像檔',
     '`ghcr.io/crossbind/web` and `ghcr.io/crossbind/android`, pinned by digest inside the CLI':
         '`ghcr.io/crossbind/web` 和 `ghcr.io/crossbind/android`，在 CLI 中以摘要值固定版本',
-    Versions: '版本',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current, on the npm `{tag}` tag; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4（2025年1月）是 1.x 的最後一個版本。目前的版本是 crossbind {release}，位於 npm 的 `{tag}` 標籤下；[更新紀錄](/changelog/)涵蓋這兩條版本線。',
     'Coming from a cpp.js 2.0 beta?': '從 cpp.js 2.0 beta 版遷移？',
@@ -44,19 +43,19 @@ export default {
         '**函式庫變成擴充功能。** `dependencies: [proj]` 變為 `extensions: [proj()]`，從 `@crossbind/extension-proj/crossbind.extension.js` 匯入；`crossbind add @crossbind/extension-proj` 會連同你建置的平台對應的套件一起安裝它。',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**各平台的設定換了位置。**`platform` 變為 `targetSpecs`：它在 1.x 中的鍵 `Emscripten-x86_64`、`Android-arm64-v8a` 和 `iOS-iphoneos` 變為篩選條件（`platform: 'wasm' | 'android' | 'ios' | 'wasi'`，以及選用的 `arch`、`runtime`、`buildType` 和 `runtimeEnv`），`data`、`env` 和 `ignoreLibName` 則移到 `specs` 下。",
-    'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
-        '檔案中的其他內容都是新增的選用項目；請參閱[設定](/guide/configuration/)。',
+    'Everything else in the file is new and optional; see [Configuration](/reference/config/crossbind-config/).':
+        '檔案中的其他內容都是新增的選用項目；請參閱[設定](/reference/config/crossbind-config/)。',
     '4. Swap the bundler plugin': '4. 更換打包工具外掛',
-    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/guide/bundler-plugins/) and [React Native](/guide/react-native/#metro).":
-        'Rollup、Webpack 和 Rspack 在原本放 cpp.js 外掛的位置使用同一個 `crossbind()`；Webpack 和 Rspack 還要刪掉外掛的 `getRule()` 和 `getDevServerConfig()` 這兩行，因為 `crossbind()` 會加入這兩者。Metro 的設定要放進 `crossbind(...)` 中，React Native 應用程式則安裝 `@crossbind/extension-react-native` 和 `@crossbind/extension-react-native-ios`，以取代 `@cpp.js/plugin-react-native`。請參閱[打包工具外掛](/guide/bundler-plugins/)和 [React Native](/guide/react-native/#metro)。',
+    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/reference/extension-options/tools/) and [React Native](/guide/react-native/#metro).":
+        'Rollup、Webpack 和 Rspack 在原本放 cpp.js 外掛的位置使用同一個 `crossbind()`；Webpack 和 Rspack 還要刪掉外掛的 `getRule()` 和 `getDevServerConfig()` 這兩行，因為 `crossbind()` 會加入這兩者。Metro 的設定要放進 `crossbind(...)` 中，React Native 應用程式則安裝 `@crossbind/extension-react-native` 和 `@crossbind/extension-react-native-ios`，以取代 `@cpp.js/plugin-react-native`。請參閱[打包工具外掛](/reference/extension-options/tools/)和 [React Native](/guide/react-native/#metro)。',
     '5. Update the JavaScript': '5. 更新 JavaScript',
-    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
-        '標頭檔匯入保持原本的路徑，只是函式庫要使用新的套件名稱，例如 `@crossbind/extension-gdal/gdal.h`。`initNative()` 接受選項，而 `initCppJs()` 不接受：worker 模式、永久儲存空間、環境變數（[Runtime API](/guide/runtime-api/#options)）。',
+    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/reference/js/init-native/#options)).':
+        '標頭檔匯入保持原本的路徑，只是函式庫要使用新的套件名稱，例如 `@crossbind/extension-gdal/gdal.h`。`initNative()` 接受選項，而 `initCppJs()` 不接受：worker 模式、永久儲存空間、環境變數（[Runtime API](/reference/js/init-native/#options)）。',
     'The helpers on the returned module keep their names: `toArray`, `toVector`, `getFileBytes`, `getFileList` and `autoMountFiles`. Two things moved:':
         '回傳的模組上的輔助函式保持原名：`toArray`、`toVector`、`getFileBytes`、`getFileList` 和 `autoMountFiles`。有兩處改變：',
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` 現在是 `getRandomPath()`。',
-    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/filesystem/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
-        '瀏覽器中的檔案不再位於 `/virtual/` 下。它們會掛載在 `/memfs/<app>/` 下，使用永久儲存空間時則掛載在 `/opfs/<app>/` 下（[檔案](/guide/filesystem/)）。`autoMountFiles` 回傳的是新的路徑，所以只使用其回傳值的程式碼可以繼續運作；寫死的 `/virtual/...` 路徑則不行。',
+    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
+        '瀏覽器中的檔案不再位於 `/virtual/` 下。它們會掛載在 `/memfs/<app>/` 下，使用永久儲存空間時則掛載在 `/opfs/<app>/` 下（[檔案](/guide/files/)）。`autoMountFiles` 回傳的是新的路徑，所以只使用其回傳值的程式碼可以繼續運作；寫死的 `/virtual/...` 路徑則不行。',
     '6. CLI and output names': '6. CLI 和產物名稱',
     '`crossbind build -p wasm|android|ios|wasi`, with `-a` arch, `-r` runtime (`st`, `mt`), `-e` runtime env (`browser`, `node`, `edge`, `wasi`: the binary to make) and `-b` build type.':
         '`crossbind build -p wasm|android|ios|wasi`，以及 `-a` 架構、`-r` 執行階段（`st`、`mt`）、`-e` 執行環境（`browser`、`node`、`edge`、`wasi`：要產生的二進位檔）和 `-b` 建置類型。',
@@ -77,12 +76,11 @@ export default {
         '[Rust](/guide/rust/)：`.rs` 匯入、`cargo({ … })` 和 `rust({ crate })` 套件。',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[執行檔](/guide/executables/)：`platform: 'wasi'` 建置和 `-standalone-wasi` 命令列工具。",
-    "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.":
-        "[執行緒與 worker](/guide/threading/)：`target.runtime: 'mt'` 和 worker 模式。",
-    '[Files](/guide/filesystem/): persistent OPFS storage in the browser.':
-        '[檔案](/guide/filesystem/)：瀏覽器中的 OPFS 永久儲存空間。',
-    'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).':
-        '透過 `dts` 產生的 TypeScript 型別，請參閱[設定](/guide/configuration/)。',
+    "[Threads and workers](/guide/threads/): `target.runtime: 'mt'` and worker mode.":
+        "[執行緒與 worker](/guide/threads/)：`target.runtime: 'mt'` 和 worker 模式。",
+    '[Files](/guide/files/): persistent OPFS storage in the browser.': '[檔案](/guide/files/)：瀏覽器中的 OPFS 永久儲存空間。',
+    'Generated TypeScript types through `dts`, see [Configuration](/reference/config/crossbind-config/).':
+        '透過 `dts` 產生的 TypeScript 型別，請參閱[設定](/reference/config/crossbind-config/)。',
     Checklist: '檢查清單',
     'Node.js 24.20 or newer.': 'Node.js 24.20 或更新版本。',
     'Packages swapped; one library variant per platform.': '已替換套件；每個平台各一個函式庫變體。',
@@ -93,6 +91,7 @@ export default {
         '`initCppJs` 已改為 `initNative`；沒有寫死的 `/virtual/` 路徑。',
     'Build scripts use the new CLI flags and output names.': '建置腳本使用新的 CLI 選項和產物名稱。',
     'Mobile: pods reinstalled, both apps rebuilt.': '行動平台：已重新安裝 pod，並重新建置了兩個應用程式。',
+    Versions: '版本',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4（2025年1月）是 1.x 的最後一個版本。目前的版本是 crossbind {release}；[更新紀錄](/changelog/)涵蓋這兩條版本線。',
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':

@@ -10,8 +10,8 @@ export default {
     Platforms: '平台',
     "macOS, Linux and Windows, from the time the app's first window opens.": 'macOS、Linux 和 Windows，從應用程式的第一個視窗開啟時開始。',
     'Replace or leave out': '取代或移除',
-    "It holds the role `power`. An extension with `replaces: 'power'` takes it; `without: ['power']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "它擔任 `power` 角色。帶有 `replaces: 'power'` 的擴充功能會接手這個角色；`crossbind.config.js` 中的 `without: ['power']` 則會移除它。[指南](/guide/extensions/#replace)說明了做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 則說明了替代者需要回應什麼。",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#events-and-callbacks) has the app's other events.":
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#events-and-callbacks) 列出了應用程式的其他事件。',
+    "It holds the role `power`. An extension with `replaces: 'power'` takes it; `without: ['power']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "它擔任 `power` 角色。帶有 `replaces: 'power'` 的擴充功能會接手這個角色；`crossbind.config.js` 中的 `without: ['power']` 則會移除它。[指南](/guide/using-extensions/#replace)說明了做法，[參考文件](/reference/extension-api/host/#the-host-s-own-extensions)則說明了替代者需要回應什麼。",
+    "[The reference](/reference/js/app/#events-and-callbacks) has the app's other events.":
+        '[參考文件](/reference/js/app/#events-and-callbacks)列出了應用程式的其他事件。',
 };
