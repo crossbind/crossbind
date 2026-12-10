@@ -6,6 +6,7 @@ import releaseNotes from '../../../generated/changelog-fr.js';
 import examples from './examples.js';
 import extensions from './extensions/index.js';
 import guide, { sections } from './guide/index.js';
+import reference from './reference/index.js';
 import license from './license.js';
 import packagePages from './package-pages.js';
 import packages from './packages.js';
@@ -25,7 +26,7 @@ import ui from './ui.js';
 // Each page in French by its path, with its catalog; a page is listed once every string on it is in French. A path
 // ending in /* stands for that page and every page under it, which share the catalog: /packages/ and each package's.
 const pageCatalogs = {
-    ...guide, ...tutorial, '/playground/': playground, '/examples/': examples, ...extensions,
+    ...guide, ...reference, ...tutorial, '/playground/': playground, '/examples/': examples, ...extensions,
     '/extensions/': { ...extensions['/extensions/'], ...portFrame }, ...ports, '/changelog/': changelog, '/packages/*': packagePages,
     '/agent/': agent, '/support/': support, '/privacy/': privacy, '/terms/': terms, '/license/': license,
 };

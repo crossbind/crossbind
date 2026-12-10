@@ -12,6 +12,6 @@ export default {
         'Un envoi compile l’app Android avec le versionCode suivant qu’accepte Google Play et met son bundle à la disposition des personnes qui testent l’app sur un canal de test\u00a0: `internal`, sauf si `--track` en nomme un autre. `crossbind app upload -p android` sans nom de store l’utilise. Une publication met en production la version la plus récente des canaux de test, sans compiler, et `--rollout` la donne d’abord à un pourcentage des personnes qui utilisent l’app. La fiche de `store/google-play`, avec ses textes, images et paramètres, accompagne une publication, ou part seule avec `crossbind app store google-play --send`\u202f; un envoi transmet les notes de version.',
     Platforms: 'Plateformes',
     'An Android app.': 'Une app Android.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) has what it needs before the build, and how it asks for what is missing.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) décrit ce dont elle a besoin avant le build, et comment elle demande ce qui manque.',
+    '[The guide](/guide/google-play/) has what it needs before the build, and how it asks for what is missing.':
+        '[Le guide](/guide/google-play/) décrit ce dont elle a besoin avant le build, et comment elle demande ce qui manque.',
 };

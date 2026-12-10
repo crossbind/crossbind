@@ -1,0 +1,18 @@
+// The reference's "login, logout, usage and account" page (src/reference/pages/cli/account.js) in French, keyed by its English.
+export default {
+    'login, logout, usage and account': 'login, logout, usage et account',
+    account: 'account',
+    'The commands of your crossbind cloud account.': 'Les commandes de votre compte crossbind cloud.',
+    'Sign in to crossbind cloud, see what you used, sign out, and delete the account.':
+        'Connectez-vous à crossbind cloud, voyez ce que vous avez utilisé, déconnectez-vous, et supprimez le compte.',
+    'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with Apple, Google or GitHub, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
+        'Se connecte à crossbind cloud\u00a0: saisissez le code affiché sur crossbind.dev/device, en vous y connectant avec Apple, Google ou GitHub, puis tapez le nombre qu’affiche la page\u202f; la commande a donc besoin d’un terminal. Le jeton est conservé dans `~/.crossbind/credentials.json`.',
+    "Forgets and revokes this machine's token. `--all` revokes the tokens of every machine signed in to the account.":
+        'Oublie et révoque le jeton de cette machine. `--all` révoque les jetons de toutes les machines connectées au compte.',
+    "This month's cloud build time by image and what is left, and today's playground compiles left.":
+        'Le temps de build cloud du mois par image et ce qu’il en reste, et les compilations du Playground qui restent pour aujourd’hui.',
+    'Deletes the account and signs out every machine. Without `--yes` it deletes nothing.':
+        'Supprime le compte et déconnecte toutes les machines. Sans `--yes`, rien n’est supprimé.',
+    'They talk to `CLOUD_URL`: `https://api.crossbind.dev` unless `~/.crossbind/config.json` or `CROSSBIND_CLOUD_URL` names another. Limits, and what the cloud keeps: [Remote builds](/guide/remote-builds/#cloud).':
+        'Elles communiquent avec `CLOUD_URL`\u00a0: `https://api.crossbind.dev`, sauf si `~/.crossbind/config.json` ou `CROSSBIND_CLOUD_URL` en désigne une autre. Les limites, et ce que conserve le cloud\u00a0: [Builds distants](/guide/remote-builds/#cloud).',
+};

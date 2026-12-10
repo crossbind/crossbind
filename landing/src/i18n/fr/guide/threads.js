@@ -1,4 +1,4 @@
-// The guide's "Threads and workers" page (src/guide/pages/threading.js) in French, keyed by its English.
+// The guide's "Threads and workers" page (src/guide/pages/threads.js) in French, keyed by its English.
 export default {
     'Threads and workers': 'Threads et workers',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
@@ -52,17 +52,26 @@ export default {
         '`add_header Cross-Origin-Opener-Policy same-origin;` et son équivalent COEP',
     'Express or your own server': 'Express ou votre propre serveur',
     'middleware that sets both on every response': 'un middleware qui définit les deux en-têtes sur chaque réponse',
+    '`serve`, for a static page': '`serve`, pour une page statique',
+    'a `serve.json` in the folder it starts in': 'un `serve.json` dans le dossier où il démarre',
+    'Amazon CloudFront': 'Amazon CloudFront',
+    'a response headers policy': 'une stratégie d’en-têtes de réponse',
+    'GitHub Pages': 'GitHub Pages',
+    'none: it sends no headers of yours, so an `mt` build cannot run there':
+        'aucun\u00a0: il n’envoie aucun de vos en-têtes, un build `mt` ne peut donc pas y fonctionner',
     'require-corp blocks third-party assets': 'require-corp bloque les ressources tierces',
-    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Either switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy those assets through your own origin.':
-        'Les images, polices et scripts cross-origin cessent de se charger, sauf s’ils envoient `Cross-Origin-Resource-Policy: cross-origin`. Passez à `Cross-Origin-Embedder-Policy: credentialless`, ou faites transiter ces ressources par votre propre origine via un proxy.',
+    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Load them with a `crossorigin` attribute from a server that answers CORS, switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy them through your own origin.':
+        'Les images, polices et scripts cross-origin cessent de se charger, sauf s’ils envoient `Cross-Origin-Resource-Policy: cross-origin`. Chargez-les avec un attribut `crossorigin` depuis un serveur qui répond aux requêtes CORS, passez à `Cross-Origin-Embedder-Policy: credentialless`, ou faites transiter ces ressources par votre propre origine via un proxy.',
+    'The headers reach the whole page, and `Cross-Origin-Opener-Policy: same-origin` also cuts the link between it and a popup of another origin it opens, which a popup sign-in uses.':
+        'Les en-têtes s’appliquent à toute la page, et `Cross-Origin-Opener-Policy: same-origin` coupe aussi le lien entre elle et une fenêtre popup d’une autre origine qu’elle ouvre, lien qu’utilise une connexion par popup.',
     'What changes with useWorker': 'Ce que change useWorker',
-    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/guide/runtime-api/#worker) lists everything that changes.':
-        'Le module s’exécute dans son propre Web Worker, et la page communique avec lui par l’intermédiaire de proxys\u00a0: la même API, mais chaque appel renvoie une promesse. Ce mode est activé par défaut dans tous les navigateurs\u202f; passez `useWorker: false` pour garder le module sur le thread de la page. [Mode worker](/guide/runtime-api/#worker) liste tout ce qui change.',
+    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/reference/js/init-native/#worker) lists everything that changes.':
+        'Le module s’exécute dans son propre Web Worker, et la page communique avec lui par l’intermédiaire de proxys\u00a0: la même API, mais chaque appel renvoie une promesse. Ce mode est activé par défaut dans tous les navigateurs\u202f; passez `useWorker: false` pour garder le module sur le thread de la page. [Mode worker](/reference/js/init-native/#worker) liste tout ce qui change.',
     'Where it does not apply': 'Là où cela ne s’applique pas',
     '**Edge runtimes** (Cloudflare Workers, Deno Deploy, Vercel Edge) have no Worker constructor and no `SharedArrayBuffer`: `st` only, with `m.FS` in memory.':
         '**Les environnements edge** (Cloudflare Workers, Deno Deploy, Vercel Edge) n’ont ni constructeur Worker ni `SharedArrayBuffer`\u00a0: `st` uniquement, avec `m.FS` en mémoire.',
-    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply.":
-        'Sur **React Native**, les builds sont toujours `mt`, avec les threads de l’appareil\u00a0: aucun en-tête n’est nécessaire, et `useWorker` ne s’applique pas.',
+    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply. An Expo app's web build is a browser build: `mt` there needs the headers.":
+        'Sur **React Native**, les builds sont toujours `mt`, avec les threads de l’appareil\u00a0: aucun en-tête n’est nécessaire, et `useWorker` ne s’applique pas. Le build web d’une app Expo est un build navigateur\u00a0: `mt` y a besoin des en-têtes.',
     '**Node.js** runs `mt` without any host configuration.':
         '**Node.js** exécute les builds `mt` sans aucune configuration côté serveur.',
     Pitfalls: 'Pièges',
@@ -70,4 +79,6 @@ export default {
         '**Fonctionne en développement, échoue en production.** Un build `mt` a besoin des en-têtes que le serveur de développement envoie, et que votre serveur n’envoie peut-être pas. Vérifiez `crossOriginIsolated`.',
     '**Mixed builds.** Mixing `mt` and `st` builds in one bundle fails with a streaming-compile error. Rebuild from clean after switching.':
         '**Builds mélangés.** Mélanger des builds `mt` et `st` dans un même bundle échoue avec une erreur de compilation en streaming (streaming compile). Après un changement, repartez d’un build propre.',
+    '**A multithreaded start that hangs with no error.** Suspect a blocked storage backend first: an OPFS that is there need not work, as in the WebKit that Playwright bundles. The runtime tries it before mounting and falls back to `/memfs/` with a logged error.':
+        '**Un démarrage multithread qui se bloque sans erreur.** Soupçonnez d’abord un backend de stockage bloqué\u00a0: un OPFS présent ne fonctionne pas forcément, comme dans le WebKit qu’embarque Playwright. L’environnement d’exécution l’essaie avant le montage et se rabat sur `/memfs/` en consignant une erreur.',
 };

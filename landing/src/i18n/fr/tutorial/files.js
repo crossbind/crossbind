@@ -9,8 +9,8 @@ export default {
         'Le C++ lit et écrit des fichiers avec sa propre bibliothèque. Sur le Web, ils résident dans le système de fichiers du module, auquel JavaScript accède aussi.',
     '`m.FS` is that file system. `main.js` writes a file under `/memfs`, the folder kept in memory, and C++ then opens the same path with `std::ifstream` and `std::ofstream`, as it would on a disk.':
         '`m.FS` est ce système de fichiers. `main.js` écrit un fichier sous `/memfs`, le dossier gardé en mémoire, puis le C++ ouvre le même chemin avec `std::ifstream` et `std::ofstream`, comme il le ferait sur un disque.',
-    'A file under `/memfs` lasts as long as the page. A browser app that needs it after a reload writes under `/opfs`, which needs the Web Worker. On Node.js the same C++ opens real paths. [Files](/guide/filesystem/) has the details.':
-        'Un fichier sous `/memfs` dure autant que la page. Une app web qui en a besoin après un rechargement écrit sous `/opfs`, qui nécessite le Web Worker. Sous Node.js, le même C++ ouvre de vrais chemins. [Fichiers](/guide/filesystem/) donne les détails.',
+    'A file under `/memfs` lasts as long as the page. A browser app that needs it after a reload writes under `/opfs`, which needs the Web Worker. On Node.js the same C++ opens real paths. [Files](/guide/files/) has the details.':
+        'Un fichier sous `/memfs` dure autant que la page. Une app web qui en a besoin après un rechargement écrit sous `/opfs`, qui nécessite le Web Worker. Sous Node.js, le même C++ ouvre de vrais chemins. [Fichiers](/guide/files/) donne les détails.',
     'Try it': 'Essayer',
     'Append two more lines from JavaScript and count again.':
         'Ajoutez deux lignes à la fin du fichier depuis JavaScript, puis recomptez.',

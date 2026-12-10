@@ -33,15 +33,15 @@ export default {
     'Then install, start the dev server, and skip to [your first call](#first-call).':
         'Installez ensuite les dépendances, lancez le serveur de développement et passez directement à [votre premier appel](#first-call).',
     'An existing project': 'Un projet existant',
-    "Install crossbind and add `crossbind()` to your bundler's plugins. Vite is shown here; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js are on [Bundler plugins](/guide/bundler-plugins/), Metro on [React Native](/guide/react-native/#metro).":
-        'Installez crossbind et ajoutez `crossbind()` aux plugins de votre bundler. L’exemple ci-dessous utilise Vite\u202f; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun et Next.js sont traités dans [Plugins de bundler](/guide/bundler-plugins/), Metro dans [React Native](/guide/react-native/#metro).',
+    "Install crossbind and add `crossbind()` to your bundler's plugins. Vite is shown here; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js are on [Bundler plugins](/reference/extension-options/tools/), Metro on [React Native](/guide/react-native/#metro).":
+        'Installez crossbind et ajoutez `crossbind()` aux plugins de votre bundler. L’exemple ci-dessous utilise Vite\u202f; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun et Next.js sont traités dans [Plugins de bundler](/reference/extension-options/tools/), Metro dans [React Native](/guide/react-native/#metro).',
     'Versions on this page': 'Versions de cette page',
     'Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':
         'Les commandes d’installation de cette page suivent le tag npm `{tag}`. Quand cette page a été générée, cela correspondait à `{brand}@{release}` ([notes de version]({changelog})) et à `create-crossbind@{creator}`. Pour installer plus tard les mêmes versions, épinglez-les\u00a0:',
     '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:':
         '`crossbind()` lit le fichier `crossbind.config.js` à la racine de votre projet. La configuration minimale définit `paths.config`, à partir duquel se résolvent tous les autres chemins\u00a0:',
-    'Everything else it takes: [Configuration](/guide/configuration/).':
-        'Toutes les autres options\u00a0: [Configuration](/guide/configuration/).',
+    'Everything else it takes: [Configuration](/reference/config/crossbind-config/).':
+        'Toutes les autres options\u00a0: [Configuration](/reference/config/crossbind-config/).',
     'Your first call': 'Votre premier appel',
     'C++ lives in `src/native`. Declare the class in a header: the binder reads only headers.':
         'Le C++ se trouve dans `src/native`. Déclarez la classe dans un fichier d’en-tête\u00a0: le générateur de bindings ne lit que les fichiers d’en-tête.',
@@ -56,12 +56,12 @@ export default {
     'Building for another platform? Each one has its own page: [Node.js](/guide/node/), [Edge](/guide/edge/), [Electron](/guide/electron/), [Apps](/guide/apps/), [React Native](/guide/react-native/) and [Executables](/guide/executables/).':
         'Vous compilez pour une autre plateforme\u202f? Chacune a sa page\u00a0: [Node.js](/guide/node/), [Edge](/guide/edge/), [Electron](/guide/electron/), [Apps](/guide/apps/), [React Native](/guide/react-native/) et [Exécutables](/guide/executables/).',
     'Where to next': 'Et maintenant\u202f?',
-    '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.':
-        '[C++](/guide/bindings/)\u00a0: ce qui est exposé à JavaScript, et les types C++ et JavaScript.',
-    '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.':
-        '[Bibliothèques précompilées](/guide/libraries/)\u00a0: utilisez une bibliothèque précompilée plutôt que d’en compiler une.',
-    '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.':
-        '[Fichiers](/guide/filesystem/)\u00a0: où se trouvent les fichiers dans le navigateur, dans Node.js et dans les environnements edge.',
+    '[C++](/guide/cpp/): what binds, and the C++ and JavaScript types.':
+        '[C++](/guide/cpp/)\u00a0: ce qui est exposé à JavaScript, et les types C++ et JavaScript.',
+    '[Prebuilt libraries](/guide/prebuilt-libraries/): use a prebuilt library instead of compiling one.':
+        '[Bibliothèques précompilées](/guide/prebuilt-libraries/)\u00a0: utilisez une bibliothèque précompilée plutôt que d’en compiler une.',
+    '[Files](/guide/files/): where files live in the browser, in Node.js and on the edge.':
+        '[Fichiers](/guide/files/)\u00a0: où se trouvent les fichiers dans le navigateur, dans Node.js et dans les environnements edge.',
     '[Troubleshooting](/guide/troubleshooting/): when the first build fails.':
         '[Dépannage](/guide/troubleshooting/)\u00a0: quand le premier build échoue.',
     'Install commands here follow the default npm tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':

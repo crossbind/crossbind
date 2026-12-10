@@ -27,8 +27,8 @@ export default {
     'A declared crate is also a dependency of your `.rs` files in `src/native`. Write a small Rust surface over it to reach an API that does not bind as it is, such as a generic one. See [Rust](/guide/rust/#local-rs).':
         'Une crate déclarée est aussi une dépendance de vos fichiers `.rs` dans `src/native`. Écrivez par-dessus une petite surcouche Rust pour atteindre une API qui ne peut pas être exposée telle quelle, comme une API générique. Voir [Rust](/guide/rust/#local-rs).',
     'What binds': 'Ce qui est exposé',
-    "crossbind reads the crate's own sources with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
-        'crossbind lit les sources de la crate elle-même avec les features que vous avez activées. Un élément derrière une feature désactivée n’est pas exposé, et un élément que seules certaines cibles compilent (`target_arch`, `target_os`) est omis partout, afin qu’un même bridge se compile sur toutes les plateformes.',
+    "crossbind reads the crate's own sources, following its `mod` trees, `pub use` re-exports and modules declared inside macros, with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
+        'crossbind lit les sources de la crate elle-même, en suivant ses arbres `mod`, ses réexportations `pub use` et les modules déclarés dans des macros, avec les features que vous avez activées. Un élément derrière une feature désactivée n’est pas exposé, et un élément que seules certaines cibles compilent (`target_arch`, `target_os`) est omis partout, afin qu’un même bridge se compile sur toutes les plateformes.',
     'Types map as on the [Rust](/guide/rust/#mapping) page. A crate whose API is generic, or that only re-exports other crates, may have nothing to bind; the build then warns.':
         'Les types se convertissent comme sur la page [Rust](/guide/rust/#mapping). Une crate dont l’API est générique, ou qui ne fait que réexporter d’autres crates, peut n’avoir rien à exposer\u202f; le build émet alors un avertissement.',
     'Where it builds': 'Cibles de build',
@@ -46,11 +46,11 @@ export default {
     TypeScript: 'TypeScript',
     "Each `cargo:` import is typed by an ambient module, `declare module 'cargo:uuid'`, under `.crossbind/rust-crates/types/`, which `@crossbind/typescript-config` includes. A tsconfig that defines its own `include` replaces that list rather than adding to it, so keep the folder in yours:":
         "Chaque import `cargo:` est typé par un module ambiant, `declare module 'cargo:uuid'`, sous `.crossbind/rust-crates/types/`, qu’inclut `@crossbind/typescript-config`. Un tsconfig qui définit son propre `include` remplace cette liste au lieu de la compléter\u202f; gardez donc le dossier dans le vôtre\u00a0:",
-    "For worker mode, set `dts: 'promise'`; see [Runtime API](/guide/runtime-api/#types).":
-        "En mode worker, définissez `dts: 'promise'`\u202f; voir [API d’exécution](/guide/runtime-api/#types).",
+    "For worker mode, set `dts: 'promise'`; see [Runtime API](/reference/js/init-native/#types).":
+        "En mode worker, définissez `dts: 'promise'`\u202f; voir [API d’exécution](/reference/js/init-native/#types).",
     Limits: 'Limites',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.':
         'Pas de builds WASI\u00a0: il n’existe pas encore de cible Rust `wasm32-wasip3`.',
-    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
-        'Dans React Native, Metro découvre les imports `cargo:<crate>/<module>` en analysant vos sources à son démarrage\u00a0: un spécificateur de module assemblé à l’exécution n’est donc pas trouvé.',
+    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time, or written in a package outside the app, fails at first and is found from the next Metro start.':
+        'Dans React Native, Metro découvre les imports `cargo:<crate>/<module>` en analysant vos sources à son démarrage\u00a0: un spécificateur de module assemblé à l’exécution, ou écrit dans un paquet extérieur à l’app, échoue donc d’abord et n’est trouvé qu’au démarrage suivant de Metro.',
 };

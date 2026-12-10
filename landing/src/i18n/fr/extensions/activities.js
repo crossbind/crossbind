@@ -14,6 +14,6 @@ export default {
     'Its own types alone': 'Ses propres types seulement',
     'It declares the types its call lists and gets their activities. Another extension that declares types of its own gets theirs, and two that declare one type stop the build.':
         'Elle déclare les types que liste son appel et reçoit leurs activités. Une autre extension qui déclare ses propres types reçoit les siennes, et deux qui déclarent un même type arrêtent le build.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) has the rules of a type.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) décrit les règles d’un type.',
+    '[The reference](/reference/app/links/#user-activities) has the rules of a type.':
+        '[La référence](/reference/app/links/#user-activities) décrit les règles d’un type.',
 };

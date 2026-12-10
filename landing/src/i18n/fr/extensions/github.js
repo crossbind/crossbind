@@ -12,6 +12,6 @@ export default {
         'Un envoi compile l’app de bureau et place ses installateurs, et avec `updater()` sa mise à jour et le manifeste de celle-ci, sur la release GitHub en brouillon de la version qu’indique `package.json`. Une publication rend le brouillon public, sans compiler.',
     Platforms: 'Plateformes',
     'macOS, Linux and Windows apps.': 'Apps macOS, Linux et Windows.',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.":
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) donne le jeton qu’elle demande et l’adresse vers laquelle pointe l’`url` de l’updater.',
+    "[The guide](/guide/github-releases/) has the token it takes and the address updater's `url` points at.":
+        '[Le guide](/guide/github-releases/) donne le jeton qu’elle demande et l’adresse vers laquelle pointe l’`url` de l’updater.',
 };

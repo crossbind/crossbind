@@ -1,7 +1,6 @@
 // The guide's "Introduction" page (src/guide/pages/introduction.js) in French, keyed by its English.
 export default {
     Introduction: 'Introduction',
-    Guide: 'Guide',
     'What crossbind does, what one import buys you, and where the output runs.':
         'Ce que fait crossbind, ce qu’un seul import vous apporte et où s’exécute le résultat.',
     'crossbind compiles C++ and Rust into WebAssembly, Node-API addons and native iOS and Android libraries, and hands them to JavaScript as an ordinary module. You import a header; the bindings are generated from it. The same sources also build into apps around a page of yours, and into executables that need no JavaScript.':
@@ -16,12 +15,11 @@ export default {
     'Libraries you do not have to build': 'Des bibliothèques que vous n’avez pas à compiler',
     '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
         '16 bibliothèques C et C++ sont fournies précompilées dans les paquets `@crossbind/extension-<name>`\u00a0: GDAL, OpenSSL, SQLite, GEOS, PROJ et d’autres encore, compilées à partir des sources amont à des versions épinglées. Installez la variante pour votre plateforme et importez son fichier d’en-tête\u202f; seuls votre propre code et les bindings sont compilés, avant l’édition de liens finale.',
-    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
-        'Un seul appel à `initNative()` couvre tous les fichiers d’en-tête que vous importez. Pour en savoir plus\u00a0: [Bibliothèques précompilées](/guide/libraries/)\u202f; toutes les bibliothèques sont listées dans [Bibliothèques](/extensions/#libraries).',
+    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/prebuilt-libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        'Un seul appel à `initNative()` couvre tous les fichiers d’en-tête que vous importez. Pour en savoir plus\u00a0: [Bibliothèques précompilées](/guide/prebuilt-libraries/)\u202f; toutes les bibliothèques sont listées dans [Bibliothèques](/extensions/#libraries).',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         'Le même import atteint deux registres\u00a0: une crate Rust de [crates.io](/guide/crates-io/) avec `cargo:`, et un paquet C ou C++ de [ConanCenter](/guide/conan/) avec `conan:`.',
     'Where the output runs': 'Où s’exécute le résultat',
-    Platform: 'Plateforme',
     'What is produced': 'Ce qui est produit',
     '[Browser](/guide/browser/)': '[Navigateur](/guide/browser/)',
     'WebAssembly and a JavaScript loader, through your bundler':
@@ -55,6 +53,17 @@ export default {
         '**Appeler une bibliothèque précompilée depuis JavaScript.** Importez le fichier d’en-tête du paquet et appelez ses fonctions. Le moyen le plus rapide de commencer.',
     'Both use the same `initNative()` and mix freely in one project.':
         'Les deux passent par la même fonction `initNative()` et se combinent librement dans un même projet.',
+    'Build time and run time': 'Au build et à l’exécution',
+    'Two files and one call set crossbind up, each read at its own time:':
+        'Deux fichiers et un appel configurent crossbind, chacun lu à son propre moment\u00a0:',
+    "`crossbind.config.js`, read when you build, by `crossbind build` and your bundler's plugin: what to build, for which platforms, with which extensions. Every project has one: [crossbind.config.js](/reference/config/crossbind-config/).":
+        '`crossbind.config.js`, lu au build par `crossbind build` et par le plugin de votre bundler\u00a0: quoi compiler, pour quelles plateformes, avec quelles extensions. Chaque projet en a un\u00a0: [crossbind.config.js](/reference/config/crossbind-config/).',
+    '`initNative(opts)`, called when your app runs: the worker, the files and the environment the module starts with. Every app calls it: [initNative()](/reference/js/init-native/).':
+        '`initNative(opts)`, appelée à l’exécution de votre app\u00a0: le worker, les fichiers et l’environnement avec lesquels le module démarre. Chaque app l’appelle\u00a0: [initNative()](/reference/js/init-native/).',
+    '`crossbind.build.js`, read when you build, only in a package that wraps a C or C++ library: [crossbind.build.js](/reference/config/crossbind-build/).':
+        '`crossbind.build.js`, lu au build, uniquement dans un paquet qui enveloppe une bibliothèque C ou C++\u00a0: [crossbind.build.js](/reference/config/crossbind-build/).',
+    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `runtime: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
+        "Une option va là où elle est lue\u00a0: `useWorker: true` dans `crossbind.config.js` n’a aucun effet, car c’est une option de `initNative()`. Et `useWorker` et `runtime: 'mt'` sont des choix distincts\u00a0: un worker sans threads, ou des threads sans worker.",
     'Why crossbind': 'Pourquoi crossbind',
     'Beneath the header import, crossbind distributes native libraries for JavaScript runtimes: versioned packages, binaries per target, their dependencies, build recipes and runtime adapters.':
         'Derrière l’import du fichier d’en-tête, crossbind distribue des bibliothèques natives pour les environnements d’exécution JavaScript\u00a0: des paquets versionnés, des binaires par cible, leurs dépendances, des recettes de build et des adaptateurs d’exécution.',
@@ -70,6 +79,17 @@ export default {
         '**C++ et Rust.** Importez de la même façon vos propres sources, une crate `cargo:` ou un paquet natif.',
     '**First-party integrations and libraries.** Bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
         '**Intégrations et bibliothèques officielles.** Les plugins de bundler ne recompilent que ce qui a changé, et les bibliothèques précompilées apportent GDAL, SQLite, OpenSSL, GEOS, PROJ et d’autres encore.',
+    'When you may not need it': 'Quand vous n’en avez peut-être pas besoin',
+    'A narrower problem may have a simpler answer:':
+        'Un problème plus restreint peut avoir une réponse plus simple\u00a0:',
+    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+        'Un projet Node.js dont les paquets Node-API font déjà ce qu’il lui faut peut les garder\u00a0: l’existence d’une bibliothèque crossbind n’est pas à elle seule une raison de les remplacer.',
+    "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
+        'Une app Electron peut rester sur Electron et obtenir son C++ via crossbind sous forme d’addon Node-API dans son processus principal ([Electron](/guide/electron/)). Une app crossbind exécute sa page dans la webview du système, sans Node.js.',
+    'A small C module for the browser alone may need only Emscripten.':
+        'Un petit module C destiné au seul navigateur peut n’avoir besoin que d’Emscripten.',
+    'A service your app calls may be simpler than shipping a large native library to every client.':
+        'Un service qu’appelle votre app peut être plus simple que de livrer une grosse bibliothèque native à chaque client.',
     'Limits worth knowing': 'Limites à connaître',
     'Browser OPFS needs `useWorker: true`: browsers give synchronous file access only in workers.':
         'Dans le navigateur, OPFS exige `useWorker: true`\u00a0: les navigateurs ne donnent un accès synchrone aux fichiers que dans les workers.',
@@ -85,15 +105,17 @@ export default {
         'Aucune promesse de performances\u00a0: une boucle écrite à la main en JavaScript compilé à la volée (JIT) peut égaler le même algorithme en Wasm. L’intérêt, ce sont les bibliothèques que vous devriez sinon réécrire.',
     'crossbind 2.0 is in beta: prereleases carry no compatibility guarantee until the first stable release.':
         'crossbind 2.0 est en bêta\u00a0: les préversions (prereleases) n’offrent aucune garantie de compatibilité avant la première version stable.',
-    'Every option and default is in [Configuration](/guide/configuration/), [Runtime API](/guide/runtime-api/) and [CLI](/guide/cli/).':
-        'Chaque option et chaque valeur par défaut figurent dans [Configuration](/guide/configuration/), [API d’exécution](/guide/runtime-api/) et [CLI](/guide/cli/).',
+    'Every option and default is in [Configuration](/reference/config/crossbind-config/), [Runtime API](/reference/js/init-native/) and [CLI](/reference/cli/).':
+        'Chaque option et chaque valeur par défaut figurent dans [Configuration](/reference/config/crossbind-config/), [API d’exécution](/reference/js/init-native/) et [CLI](/reference/cli/).',
     'Where to next': 'Et maintenant\u202f?',
     '[Quick start](/guide/quick-start/): from an empty folder to a running app.':
         '[Démarrage rapide](/guide/quick-start/)\u00a0: d’un dossier vide à une app qui fonctionne.',
     '[Tutorial](/tutorial/): short steps that run in your browser, with nothing to install.':
         '[Tutoriel](/tutorial/)\u00a0: de courtes étapes qui s’exécutent dans votre navigateur, sans rien à installer.',
-    '[C++](/guide/bindings/): the rules your headers follow, and the type table.':
-        '[C++](/guide/bindings/)\u00a0: les règles que suivent vos fichiers d’en-tête, et le tableau des types.',
+    '[C++](/guide/cpp/): the rules your headers follow, and the type table.':
+        '[C++](/guide/cpp/)\u00a0: les règles que suivent vos fichiers d’en-tête, et le tableau des types.',
     '[Troubleshooting](/guide/troubleshooting/): the most common errors and their fixes.':
         '[Dépannage](/guide/troubleshooting/)\u00a0: les erreurs les plus courantes et leurs solutions.',
+    Guide: 'Guide',
+    Platform: 'Plateforme',
 };

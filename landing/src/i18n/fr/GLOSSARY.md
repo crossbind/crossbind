@@ -89,7 +89,7 @@ its gender and plural. Typography is France's, the rules of the Imprimerie natio
   fit starts the next line whole. The share image draws them on one line.
 - Upper case goes through the page's language (`toLocaleUpperCase('fr')`), and French capitals keep their accents, as
   fr.react.dev's guide asks: ÉTAPE, À CÔTÉ, RÉSULTAT.
-- A link to a guide page names the page as its French title does: "[Threads et workers](/guide/threading/)".
+- A link to a guide page names the page as its French title does: "[Threads et workers](/guide/threads/)".
 - Product UI labels stay as the product shows them in English, each in guillemets, a path's steps joined by ›:
   « Settings » › « Accounts » › « Manage Certificates », « Release apps to testing tracks ». So do the menus the
   app host makes itself, which it names in English: les menus « Edit », « View » et « Window ». A product's own
@@ -141,6 +141,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | BIO (OpenSSL) | BIO (m), invariable, the type OpenSSL names: « un BIO mémoire » |
 | blob | blob (m), blobs |
 | Boolean, Number, BigInt (JavaScript's types) | as written in code; in prose booléen (m) and Number (m) : « un Number de 64 bits » |
+| border (a window's) | bordure (f) : « le titre et la bordure de la fenêtre » |
 | bounding box | rectangle englobant (m) |
 | bridge (generated) | bridge (m), bridges |
 | budget (an error budget) | marge (f) : marge d’erreur |
@@ -169,6 +170,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | client component (React) | composant client (m) (Client Component) |
 | climb, descent (a track's) | dénivelé positif, dénivelé négatif |
 | clipboard | presse-papiers (m), invariable |
+| code editor | éditeur de code (m) ; a publisher is an éditeur too, so an editor always says de code |
 | codec, encoder, decoder | codec (m), encodeur (m), décodeur (m) |
 | collection | collection (f) : « Collections et octets » |
 | colour scheme (light, dark) | thème (m) : clair, sombre |
@@ -211,11 +213,15 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | digest (a container image's) | digest (m) : « épinglée par son digest » |
 | digest (a hash function's output) | empreinte (f) ; the function by its name: algorithme de hachage |
 | dictionary (compression) | dictionnaire (m) |
+| direct mode | mode direct (m), beside the mode worker |
 | disk image (macOS) | image disque (f), images disque |
+| dismiss (a notification) | fermer : « une notification fermée » ; the action: action de fermeture (f) |
 | dist-tag (npm) | dist-tag (m), dist-tags : « le dist-tag `latest` de npm » |
 | Docs | Documentation (f) |
 | document picker, storage picker, export sheet (the system's) | sélecteur de documents, sélecteur d’emplacement, feuille d’exportation |
+| Downloads (the folder) | Téléchargements, as macOS, Windows and Android name it in French |
 | driver (GDAL) | pilote (m) |
+| drop (files dropped on a page) | dépôt (m) : « Dépôts », « les fichiers qu’elle dépose » |
 | edge runtime | environnement edge (m), environnements edge : « les environnements edge » |
 | effect (React) | effet (m) |
 | element (XML) | élément (m) |
@@ -223,7 +229,9 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | encode, decode (an image, a codec) | encoder, décoder ; encodage (m), décodage (m) : « l’encodage et le décodage JPEG » |
 | encoding (text), code page | encodage (m), encodages ; page de code (f) |
 | endpoint | point de terminaison (m), points de terminaison |
+| entitlement (Apple's) | entitlement (m), entitlements, as the `.entitlements` file names them |
 | entity (XML) | entité (f) : entité externe, entité paramètre |
+| entry (an extension's) | point d’entrée (m) |
 | enum | enum (f), enums, as énumération: « l’enum `GEOSBufCapStyles` » |
 | enum value | valeur d’enum (f) |
 | environment variable | variable d’environnement (f) |
@@ -233,7 +241,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | exception | exception (f) |
 | executable | exécutable (m) |
 | execution alias (a Windows app's) | alias d’exécution (m) |
-| exit code | code de sortie (m) (VS Code) |
+| exit code, exit status | code de sortie (m) (VS Code) |
 | Export (one English string: iconv's button and the configuration guide's heading) | Exporter, as a label is an infinitive |
 | export compliance (App Store Connect) | conformité à l’exportation (f) |
 | extension | extension (f) |
@@ -241,6 +249,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | feature (a GIS vector record) | entité (f), the GIS word: « les entités de la couche » |
 | feature (Cargo) | feature (f), features : les features Cargo |
 | feature (a product's) | fonctionnalité (f) |
+| file ending (a file type's) | extension de fichier (f) |
 | flag (compiler, bit flags) | flag (m), flags : les flags du compilateur ; a command-line switch is an option (f) : « la seconde option --dir » |
 | float, floating-point | flottant (m), flottants ; à virgule flottante : « un raster de flottants » |
 | flow (Maestro) | flow (m), flows : « Le flow Maestro du modèle Expo » |
@@ -275,6 +284,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | heading (a direction) | cap (m) |
 | headless (a browser) | en mode headless : « dans Chromium en mode headless » |
 | heap (memory) | tas (m) ; the stack is pile (f) |
+| held event | événement retenu (m) ; hold an event: retenir |
 | hillshade | ombrage (m) |
 | hillshade, slope, aspect, roughness, colour relief (gdaldem) | ombrage, pente, exposition, rugosité, relief coloré |
 | holder, issuer (a certificate's, a key's) | titulaire (m), émetteur (m) : « l’ID de l’émetteur (Issuer ID) » |
@@ -293,6 +303,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | import (noun) | import (m), imports : « les imports `conan:` » |
 | import (verb) | importer |
 | include path | chemin d’inclusion (m) : « dans le chemin d’inclusion de votre code natif » |
+| insets (the system bars') | encarts (m) |
 | installer | installateur (m) ; setup program: programme d’installation |
 | integration extension | extension d’intégration (f) |
 | isolate (V8) | isolate (m), isolates, as Cloudflare’s French blog keeps it (« un Isolate », in « Le Cloud Computing sans conteneurs »): « des isolates V8 », « une fois par isolate » |
@@ -309,6 +320,8 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | link (native code), linker | lier : « le code est lié » ; the step: édition de liens (f), « avant l’édition de liens finale » ; éditeur de liens (m) ; (linker) on first use |
 | listing (a store's) | fiche (f) : « la fiche du store », as Google Play’s French says fiche Play Store |
 | loader (JavaScript) | loader (m), loaders : loader JavaScript |
+| locale (a store listing's) | langue (f) : « un dossier par langue » |
+| location (a device's position) | localisation (f) : « la caméra, le micro et la localisation » |
 | lockfile | fichier de verrouillage (m) ; (lockfile) on first use |
 | log (what a program writes) | journal (m), journaux ; a log callback: fonction de rappel de journalisation |
 | Mac | Mac (m) : sur un Mac |
@@ -376,6 +389,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | prerelease | préversion (f) (prerelease) |
 | preset | preset (m), presets |
 | preview (a project's, in the crossbind app) | aperçu (m) |
+| privacy manifest (Apple's) | manifeste de confidentialité (m) |
 | private key, public key | clé privée (f), clé publique (f) |
 | production | production (f) : « en production » |
 | progressive, baseline (JPEG) | progressif, séquentiel (baseline) |
@@ -389,6 +403,8 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | publisher (a store's extension) | éditeur (m) |
 | pull request | pull request (f), pull requests |
 | purl (package URL) | purl (m), purls : « les purls correspondants, comme `pkg:generic/zlib@1.4` » |
+| push (a push notification) | push (m), invariable : « les push » |
+| quick action (iOS) | action rapide (f) |
 | raster | raster (m), rasters |
 | reader, writer (a library's) | reader (m), writer (m), as written |
 | README | README (m) : « le README du plugin » |
@@ -404,8 +420,10 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | relief, shaded relief | relief (m), relief ombré |
 | remote (Conan) | remote (m), remotes : « les plugins, hooks, remotes ou paramètres » |
 | remote build, remote runner | build distant (m), runner distant (m) : « Builds distants » |
+| renderer process (a webview's) | processus de rendu (m) |
 | repository | dépôt (m), as MDN and fr.react.dev write it |
 | reproject, reprojection | reprojeter, reprojection (f) |
+| requirement (what a tool needs) | prérequis (m), invariable : the heading « Prérequis » |
 | reserve (memory) | réserver : « JavaScript réserve la mémoire » |
 | roaming folder (Windows) | dossier itinérant (m) |
 | role (an extension's), replacement | rôle (m) ; remplaçant (m) : « un remplaçant prend le rôle `back` » |
@@ -418,6 +436,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | Runtime API (the page) | API d’exécution (f) |
 | sample (the playground's) | exemple (m) ; the Samples menu reads Exemples |
 | sandbox | bac à sable (m), as fr.react.dev writes it; App Sandbox as Apple names it. The Playground’s note says « le compile en bac à sable sans accès au réseau » and « davantage après connexion », by measurement: in its 13 px Geist Mono a line holds 157 characters at 1280 px, and so worded the note takes two lines there and at 1366 px, as the English does, with 7 characters to spare; « compile le projet dans un bac à sable » and « si vous vous connectez » made it three, and the output panel then hid its links by 19 px |
+| save panel, save picker (the system's) | panneau d’enregistrement (m), sélecteur d’enregistrement (m) |
 | SBOM | SBOM (m) : « un SBOM » |
 | scaffold, scaffolder | générer, générateur de projet (m) |
 | scope (OAuth) | as each product’s French docs write it: Google’s champ d’application (m) (« Champs d’application OAuth 2.0 »), GitHub’s étendue (f) (« Étendues des applications OAuth ») |
@@ -427,12 +446,14 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | self-signed | autosigné |
 | service account | compte de service (m), as the Google Play Developer API’s French docs write it |
 | setter | setter (m), setters |
+| share of users (a rollout's) | part des personnes qui utilisent l’app (f) |
 | shell (a desktop's: open, reveal, trash) | shell (m) : les fonctions du shell |
 | shell (a polygon's outer ring) | anneau extérieur (m) |
 | ship | publier ; fournir for files a package carries |
 | sign in, sign out | se connecter, se déconnecter |
 | Sign in with Apple | « Se connecter avec Apple », as Apple’s French names it |
 | sign-in (a way to sign in: GitHub, Apple) | méthode de connexion (f) |
+| simulator (any, lower case) | simulateur (m) ; Apple's app keeps its name, Simulator |
 | Simulator (Apple's) | Simulator (m), as Apple names it: « un Simulator iOS » |
 | skill | skill (f), skills : « la skill crossbind » |
 | slice (Rust, an iOS architecture's) | slice (f), slices, as the French Rust book keeps it |
@@ -443,6 +464,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | spatial index, spatial filter | index spatial (m), filtre spatial (m) |
 | specifier (an import's) | spécificateur de module (m) |
 | stack (memory) | pile (f) |
+| stack frame | cadre de pile (m) |
 | staging folder | dossier de préparation (m) |
 | staple (Apple's notarization ticket) | agrafer le ticket |
 | static export (Next.js) | export statique (m) |
@@ -481,11 +503,13 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | track (GPS, GPX) | trace (f) ; a route is itinéraire (m), a waypoint point de passage (m) |
 | transliterate | translittérer |
 | trap (WebAssembly) | trap (m), traps |
+| tray (a desktop's) | zone de notification (f) ; a Linux desktop's status tray: zone d’état (f) |
 | tray icon | icône de la zone de notification (f) |
 | Try (the hero window's short link to the playground) | Essayer |
 | Try it (the tutorial's) | Essayer |
 | Tutorial | Tutoriel (m), as fr.react.dev writes it |
 | typedef | typedef (m), typedefs |
+| UI thread | thread UI (m) ; the main thread is the thread principal |
 | umbrella package | méta-paquet (m) |
 | union (C) | union (f) : « l’union `PJ_COORD` » |
 | Universal C Runtime (Windows) | Universal C Runtime (m), as written: « via l’Universal C Runtime » |
@@ -493,6 +517,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | updater | updater (m), updaters |
 | upsert | upsert (m) |
 | upstream | amont : le projet amont, en amont |
+| user activity (Apple's) | activité utilisateur (f), activités utilisateur |
 | variadic | variadique : une fonction variadique |
 | variant (a library's) | variante (f) |
 | vendored copy (a library's) | copie embarquée (f) |
