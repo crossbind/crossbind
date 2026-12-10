@@ -52,7 +52,7 @@ export default {
     "this browser's canvas.toBlob at quality {quality}: {size} B": 'このブラウザーの canvas.toBlob（品質 {quality}）：{size} B',
     'Encode the test card or open an image to compare it with its WebP, side by side.':
         'テストカードをエンコードするか画像を開くと、その WebP と並べて比較できます。',
-    'The sticker {place}': '{place}でのステッカー',
+    'The sticker {place}': '{place} でのステッカー',
     'the sample': 'サンプル',
     'WhatsApp asks for stickers that are WebP, exactly 512 × 512 and at most 100 KB, and recommends an 8 px white outline ([its sticker guide]({url})). libwebp crops the empty border, fits the rest into the square, keeps the transparency exact and finds the highest quality that stays under the budget.':
         'WhatsApp はステッカーに、WebP 形式で、ちょうど 512 × 512、100 KB 以下であることを求め、8 px の白い縁取りを推奨しています（[ステッカーのガイド]({url})）。libwebp は空白の余白を切り取り、残りを正方形に収め、透明度を正確に保ち、上限に収まる最高の品質を見つけます。',
@@ -61,7 +61,7 @@ export default {
     BUDGET: '上限',
     'White outline, 8 px': '白い縁取り、8 px',
     'The sample is a smiley drawn in the module on a transparent background. A PNG with transparency makes the best sticker; a photo becomes a framed square. Nothing is uploaded.':
-        'サンプルは、モジュールの中で透明な背景に描いたスマイリーです。最適なステッカーになるのは透明度を持つ PNG で、写真は枠付きの正方形になります。何もアップロードされません。',
+        'サンプルは、モジュールの中で透明な背景に描いた笑顔のマークです。最適なステッカーになるのは透明度を持つ PNG で、写真は枠付きの正方形になります。何もアップロードされません。',
     'ON LIGHT': '明るい背景',
     'ON DARK': '暗い背景',
     'fits {size}': '{size} に収まる',

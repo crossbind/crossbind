@@ -13,8 +13,8 @@ export default {
     Platforms: 'プラットフォーム',
     'macOS, Linux, Windows, iOS and Android.': 'macOS、Linux、Windows、iOS、Android。',
     'Replace or leave out': '置き換えと除外',
-    "It holds the role `files`. An extension with `replaces: 'files'` takes it; `without: ['files']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ fileTypes })` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "この拡張機能は `files` の役割を担います。`replaces: 'files'` を持つ拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['files']` で除外できます。`app({ fileTypes })` を設定したまま除外すると、ビルドは停止します。方法は[ガイド](/guide/extensions/#replace)に、置き換える拡張機能が応えるべきことは [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) にあります。",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#files) has each platform's rules.":
-        '各プラットフォームのルールは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#files) にあります。',
+    "It holds the role `files`. An extension with `replaces: 'files'` takes it; `without: ['files']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ fileTypes })` is set stops the build. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "この拡張機能は `files` の役割を担います。`replaces: 'files'` を持つ拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['files']` で除外できます。`app({ fileTypes })` を設定したまま除外すると、ビルドは停止します。方法は[ガイド](/guide/using-extensions/#replace)に、置き換える拡張機能が応えるべきことは[リファレンス](/reference/extension-api/host/#the-host-s-own-extensions)にあります。",
+    "[The reference](/reference/app/links/#files) has each platform's rules.":
+        '各プラットフォームのルールは[リファレンス](/reference/app/links/#files)にあります。',
 };

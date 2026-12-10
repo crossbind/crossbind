@@ -1,4 +1,4 @@
-// The guide's "C++" page (src/guide/pages/bindings.js) in Japanese, keyed by its English.
+// The guide's "C++" page (src/guide/pages/cpp.js) in Japanese, keyed by its English.
 export default {
     'C++': 'C++',
     'The subset of C++ that binds automatically, the type table, and how to wrap the rest.':
@@ -23,12 +23,14 @@ export default {
     'Fields are properties': 'フィールドはプロパティになる',
     'Public fields of numbers, `bool` and `std::string`, in a class or a C struct, read and write as properties. Fields of vector, `shared_ptr` or class type need accessor methods, and arrays are not bound.':
         'クラスや C の構造体にある、数値、`bool`、`std::string` の public フィールドは、プロパティとして読み書きできます。vector、`shared_ptr`、クラス型のフィールドにはアクセサーメソッドが必要で、配列はバインドされません。',
+    'Three static names are taken': '使えない 3 つの静的な名前',
+    'A JavaScript class is a function, which already has `length`, `name` and `prototype`. A static method with one of those names is skipped, and the build says so: `Static method length cannot become a property of a JavaScript class, skipped.` Give it another name in a wrapper.':
+        'JavaScript のクラスは関数であり、すでに `length`、`name`、`prototype` を持っています。これらのいずれかの名前を持つ静的メソッドはスキップされ、ビルドがそれを知らせます：`Static method length cannot become a property of a JavaScript class, skipped.` ラッパーで別の名前を付けてください。',
     'unique_ptr parameters': 'unique_ptr を受け取る引数',
     'A function may return a `std::unique_ptr`: JavaScript gets the object and owns it. A function, method or constructor that takes one is left out, and the build prints a line for it: the call would destroy the object the JavaScript handle still holds. Take a reference, or a `std::shared_ptr` when C++ keeps the object.':
         '関数は `std::unique_ptr` を返せます。JavaScript はそのオブジェクトを受け取って所有します。それを受け取る関数、メソッド、コンストラクターは除外され、ビルドがそれについて 1 行表示します。呼び出すと、JavaScript のハンドルがまだ保持しているオブジェクトが破棄されてしまうからです。参照を受け取るか、C++ がオブジェクトを保持する場合は `std::shared_ptr` を受け取ってください。',
     'Primitive types': 'プリミティブ型',
     JavaScript: 'JavaScript',
-    Note: '注',
     '`true` / `false`': '`true` / `false`',
     '`char`, `short`, `int` and unsigned forms': '`char`、`short`、`int` とその unsigned 版',
     'a `char` parameter also takes a one-character string': '`char` の引数は 1 文字の文字列も受け付けます',
@@ -64,7 +66,7 @@ export default {
     'a handle': 'ハンドル',
     '`T *` to a class or struct the header binds': 'ヘッダーがバインドするクラスや構造体への `T *`',
     'an instance': 'インスタンス',
-    '`T *` to a type the header only declares (`sqlite3`, `PJ`)': 'ヘッダーが宣言だけしている型（`sqlite3`、`PJ`）への `T *`',
+    '`T *` to a type the header only declares (`sqlite3`, `PJ`)': 'ヘッダーファイルが宣言だけしている型（`sqlite3`、`PJ`）への `T *`',
     '`int &`, `double &`, `std::string &` out-parameters': '`int &`、`double &`、`std::string &` の出力引数',
     'a handle from `allocPointer` or `allocString`, read back afterwards':
         '`allocPointer` か `allocString` によるハンドル。後で読み戻します',
@@ -79,11 +81,11 @@ export default {
     'Constants and macros': '定数とマクロ',
     'A `#define` with a number, character, string or boolean value, and a `const` or `constexpr` global of those types, bind as module constants. Only the names you import bind, so thousands of macros cost nothing until you use one:':
         '数値、文字、文字列、真偽値を持つ `#define` と、それらの型の `const` や `constexpr` のグローバル変数は、モジュールの定数としてバインドされます。バインドされるのはインポートした名前だけなので、数千のマクロがあっても、使うまではコストがかかりません：',
-    'A function-like macro that calls one bound function, a macro that renames one, a variadic function and a mutable global bind as well, but only when you name them in an `import { ... }`; `import * as` reaches none of them. Details: [cpp-binding-rules.md](https://github.com/crossbind/crossbind/blob/main/docs/api/cpp-binding-rules.md).':
-        'バインドされた関数を 1 つ呼び出す関数形式マクロ、関数の名前を変えるマクロ、可変長引数の関数、変更可能なグローバル変数もバインドされますが、`import { ... }` で名前を挙げた場合に限ります。`import * as` ではどれにも届きません。詳細：[cpp-binding-rules.md](https://github.com/crossbind/crossbind/blob/main/docs/api/cpp-binding-rules.md)。',
+    'A function-like macro that calls one bound function, a macro that renames one, a variadic function and a mutable global bind as well, but only when you name them in an `import { ... }`; `import * as` reaches none of them. Details: [C++ types](/reference/bindings/cpp/).':
+        'バインドされた関数を 1 つ呼び出す関数形式マクロ、関数の名前を変えるマクロ、可変長引数の関数、変更可能なグローバル変数もバインドされますが、`import { ... }` で名前を挙げた場合に限ります。`import * as` ではどれにも届きません。詳細：[C++ の型](/reference/bindings/cpp/)。',
     'What a library header binds': 'ライブラリのヘッダーファイルがバインドするもの',
-    "Your own headers bind every function and class. A dependency's header (one of crossbind's [libraries](/guide/libraries/) or a [ConanCenter](/guide/conan/) package) binds its enums, the functions you import and the classes they reach, with their bases. What nothing you import reaches is left out, and so is the library code only it uses.":
-        '独自のヘッダーファイルは、すべての関数とクラスをバインドします。依存関係のヘッダーファイル（crossbind の[ライブラリ](/guide/libraries/)や [ConanCenter](/guide/conan/) のパッケージ）がバインドするのは、その列挙型、インポートした関数、それらが到達するクラスとその基底クラスです。インポートしたものから到達しないものは除外され、それだけが使うライブラリのコードも除外されます。',
+    "Your own headers bind every function and class. A dependency's header (one of crossbind's [libraries](/guide/prebuilt-libraries/) or a [ConanCenter](/guide/conan/) package) binds its enums, the functions you import and the classes they reach, with their bases. What nothing you import reaches is left out, and so is the library code only it uses.":
+        '独自のヘッダーファイルは、すべての関数とクラスをバインドします。依存関係のヘッダーファイル（crossbind の[ライブラリ](/guide/prebuilt-libraries/)や [ConanCenter](/guide/conan/) のパッケージ）がバインドするのは、その列挙型、インポートした関数、それらが到達するクラスとその基底クラスです。インポートしたものから到達しないものは除外され、それだけが使うライブラリのコードも除外されます。',
     "`import * as`, `import()`, `require`, a bare `import 'x.h'` and an import of `initNative` alone bind the whole header. Otherwise a function you call through the module object (`m.GDALVersionInfo()`) still needs a named import; without one the call fails with `m.GDALVersionInfo is not a function`. Dev servers bind a newly imported function when you save the file.":
         "`import * as`、`import()`、`require`、単独の `import 'x.h'`、`initNative` だけのインポートは、ヘッダー全体をバインドします。それ以外の場合、モジュールオブジェクトを通して呼び出す関数（`m.GDALVersionInfo()`）にも名前付きのインポートが必要で、ないと呼び出しは `m.GDALVersionInfo is not a function` で失敗します。開発サーバーは、新しくインポートした関数をファイルの保存時にバインドします。",
     Exceptions: '例外',
@@ -92,19 +94,18 @@ export default {
     'On wasm the message is `"<type>: <what()>"`, with the halves also available as `e.cppType` and `e.cppMessage`. On React Native (JSI) and in a Node-API addon it is the plain `what()` text.':
         'wasm ではメッセージは `"<type>: <what()>"` で、その 2 つの部分は `e.cppType` と `e.cppMessage` でも取得できます。React Native（JSI）と Node-API アドオンでは、`what()` のテキストそのものです。',
     Memory: 'メモリ',
-    'A handle frees only what crossbind allocated for it. When objects are freed, and when to call `.delete()`: [Object lifetime](/guide/runtime-api/#lifecycle).':
-        'ハンドルが解放するのは、crossbind がそのために確保したものだけです。オブジェクトがいつ解放され、いつ `.delete()` を呼ぶべきか：[オブジェクトのライフタイム](/guide/runtime-api/#lifecycle)。',
+    'A handle frees only what crossbind allocated for it. When objects are freed, and when to call `.delete()`: [Object lifetime](/guide/object-lifetime/).':
+        'ハンドルが解放するのは、crossbind がそのために確保したものだけです。オブジェクトがいつ解放され、いつ `.delete()` を呼ぶべきか：[オブジェクトのライフタイム](/guide/object-lifetime/)。',
     'Wrapping what does not fit': '合わないものをラップする',
     'For a library full of templates, multiple inheritance or pointer-heavy calls, put a clean class in front of it. The wrapper binds; the upstream type stays inside it.':
         'テンプレート、多重継承、ポインターを多用する呼び出しが多いライブラリには、その前にすっきりしたクラスを置いてください。ラッパーがバインドされ、アップストリームの型はその内側にとどまります。',
     'An app keeps its wrappers in `src/native`. A published package carries its own, so everyone who installs it gets them.':
         'アプリはラッパーを `src/native` に置きます。公開するパッケージは独自のラッパーを同梱するので、インストールした誰もがそれを使えます。',
     TypeScript: 'TypeScript',
-    "Types for every header and Rust import are generated under `.crossbind/`. Setting them up, and `dts: 'promise'` for worker mode: [Runtime API](/guide/runtime-api/#types).":
-        "すべてのヘッダーファイルと Rust のインポートの型は `.crossbind/` に生成されます。その設定方法と、ワーカーモード向けの `dts: 'promise'`：[Runtime API](/guide/runtime-api/#types)。",
+    "Types for every header and Rust import are generated under `.crossbind/`. Setting them up, and `dts: 'promise'` for worker mode: [Runtime API](/reference/js/init-native/#types).":
+        "すべてのヘッダーファイルと Rust のインポートの型は `.crossbind/` に生成されます。その設定方法と、ワーカーモード向けの `dts: 'promise'`：[Runtime API](/reference/js/init-native/#types)。",
     'The escape hatch': '避難ハッチ',
-    'When neither the rules nor a wrapper fit, hand-write a SWIG interface file next to the header and import it from JavaScript. It is also how you bind a template instantiation under a name, or register a container the generator does not cover:':
-        'ルールでもラッパーでも合わない場合は、ヘッダーファイルの隣に SWIG のインターフェイスファイルを手書きし、JavaScript からインポートします。テンプレートのインスタンス化に名前を付けてバインドしたり、ジェネレーターが扱わないコンテナーを登録したりするのも、この方法です：',
-    'The module `initNative()` resolves to then has `BoxInt` and `MapStringDouble`, and a function that takes or returns a `Box<int>` can be called.':
-        '`initNative()` が解決するモジュールには `BoxInt` と `MapStringDouble` が加わり、`Box<int>` を受け取ったり返したりする関数を呼び出せるようになります。',
+    'When neither the rules nor a wrapper fit, hand-write a SWIG interface file next to the header. It binds a template instance under a name, registers a container the generator does not cover, or adds a method a class lacks: see [Custom bindings](/guide/custom-bindings/).':
+        'ルールでもラッパーでも合わない場合は、ヘッダーファイルの隣に SWIG のインターフェイスファイルを手書きします。テンプレートのインスタンスに名前を付けてバインドしたり、ジェネレーターが扱わないコンテナーを登録したり、クラスにないメソッドを追加したりできます：[カスタムバインディング](/guide/custom-bindings/)を参照してください。',
+    Note: '注',
 };

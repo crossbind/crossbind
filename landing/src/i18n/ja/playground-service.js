@@ -25,5 +25,5 @@ export default {
     'Send "packages" as a list of package ids.': '"packages" はパッケージ ID のリストとして送信してください。',
     'Send {"files": {...}, "packages": [...]} and nothing else.': '{"files": {...}, "packages": [...]} だけを送信してください。',
     'Nothing to bind: add a header or a Rust file under native/, or a package main.js imports.':
-        'バインドするものがありません。native/ 以下にヘッダーか Rust ファイルを追加するか、main.js がインポートするパッケージを追加してください。',
+        'バインドするものがありません。native/ 以下にヘッダーファイルか Rust ファイルを追加するか、main.js がインポートするパッケージを追加してください。',
 };

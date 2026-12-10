@@ -17,16 +17,16 @@ export default {
     '`{create}` starts a project of your own. From there:': '`{create}` で自分のプロジェクトを始められます。その先は次のとおりです：',
     '[Quick start](/guide/quick-start/): crossbind in a new or an existing project.':
         '[クイックスタート](/guide/quick-start/)：新規または既存のプロジェクトで crossbind を使う。',
-    '[C++ bindings](/guide/bindings/): every type, pointers and buffers, constants and memory.':
-        '[C++ バインディング](/guide/bindings/)：すべての型、ポインターとバッファー、定数とメモリ。',
+    '[C++ bindings](/guide/cpp/): every type, pointers and buffers, constants and memory.':
+        '[C++ バインディング](/guide/cpp/)：すべての型、ポインターとバッファー、定数とメモリ。',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/) と [crates.io](/guide/crates-io/)：Rust ファイルとクレート。',
     '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
         '[ライブラリ](/extensions/#libraries)：SQLite から GDAL まで、既製の C と C++ のライブラリ。',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[アプリ](/guide/apps/)：同じページとネイティブコードを、デスクトップとスマートフォンのアプリとして。',
-    '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':
-        '[Runtime API](/guide/runtime-api/)、[設定](/guide/configuration/)、[CLI](/guide/cli/)：`initNative()`、`crossbind.config.js`、コマンドライン。',
+    '[Runtime API](/reference/js/init-native/), [Configuration](/reference/config/crossbind-config/) and [CLI](/reference/cli/): `initNative()`, `crossbind.config.js` and the command line.':
+        '[Runtime API](/reference/js/init-native/)、[設定](/reference/config/crossbind-config/)、[CLI](/reference/cli/)：`initNative()`、`crossbind.config.js`、コマンドライン。',
     '[Playground](/playground/): every sample, free to change, with more packages.':
         '[プレイグラウンド](/playground/)：すべてのサンプルを自由に変更でき、使えるパッケージも増えます。',
     'Tutorial: {title}': 'チュートリアル：{title}',

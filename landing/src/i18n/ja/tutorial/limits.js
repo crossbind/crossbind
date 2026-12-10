@@ -9,8 +9,8 @@ export default {
         'crossbind がバインドするのは C++ のサブセットです。範囲外のものはエラーなしで除外され、小さなラッパーで使えるようになります。',
     "A template has no single type, so `larger` does not bind; `largerInt`, a plain function over it, does. Overloads are told apart by their number of arguments: `describe(7, 'km')` works, but the `std::string` one has the same count as the `int` one and cannot be reached.":
         "テンプレートには単一の型がないので、`larger` はバインドされません。それを包む普通の関数である `largerInt` はバインドされます。オーバーロードは引数の数で区別されます。`describe(7, 'km')` は動きますが、`std::string` 版は `int` 版と引数の数が同じなので呼び出せません。",
-    'Also left out: private members, operators, a second base class, and array or struct fields. A function over a type it does not know, such as `std::pair`, fails when called. [C++ bindings](/guide/bindings/#rules) has the rules.':
-        'ほかに除外されるもの：private メンバー、演算子、2 つ目の基底クラス、配列や構造体のフィールド。`std::pair` のように crossbind が知らない型を使う関数は、呼び出したときに失敗します。ルールは [C++ バインディング](/guide/bindings/#rules)にあります。',
+    'Also left out: private members, operators, a second base class, and array or struct fields. A function over a type it does not know, such as `std::pair`, fails when called. [C++ bindings](/guide/cpp/#rules) has the rules.':
+        'ほかに除外されるもの：private メンバー、演算子、2 つ目の基底クラス、配列や構造体のフィールド。`std::pair` のように crossbind が知らない型を使う関数は、呼び出したときに失敗します。ルールは [C++ バインディング](/guide/cpp/#rules)にあります。',
     'Try it': '試してみる',
     "Call `describe('seven', 'km')` and read the error: which overload answered?":
         "`describe('seven', 'km')` を呼び出してエラーを読んでみましょう。どのオーバーロードが応答したでしょうか？",

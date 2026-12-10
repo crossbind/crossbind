@@ -12,6 +12,6 @@ export default {
         'アップロードは、Google Play が受け付ける次の versionCode で Android アプリをビルドし、そのバンドルをテストトラックのテスターに公開します。`--track` で別のトラックを指定しない限り、トラックは `internal` です。ストア名なしの `crossbind app upload -p android` もこの拡張機能を使います。リリースは、ビルドを行わずに、テストトラックにある最新のリリースを製品版として公開し、`--rollout` を付けると、まず一定の割合のユーザーに配信します。`store/google-play` の掲載情報（テキスト、画像、設定）は、リリースと一緒に、または `crossbind app store google-play --send` で単独で送られます。アップロードはリリースノートを送ります。',
     Platforms: 'プラットフォーム',
     'An Android app.': 'Android アプリ。',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) has what it needs before the build, and how it asks for what is missing.':
-        'ビルド前に必要なものと、足りないものをどう尋ねるかは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) にあります。',
+    '[The guide](/guide/google-play/) has what it needs before the build, and how it asks for what is missing.':
+        'ビルド前に必要なものと、足りないものをどう尋ねるかは[ガイド](/guide/google-play/)にあります。',
 };

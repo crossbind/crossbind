@@ -1,6 +1,5 @@
 // The /agent/ page (src/pages/agent.js) in Japanese, keyed by its English. Its code blocks, the prompt and AGENTS.md included, stay as written.
 export default {
-    'Agent setup': 'エージェントで導入',
     'Set up a coding agent with one line, or install the crossbind skill yourself and verify it, or use the zero-install rule when a client cannot install skills.':
         '1 行でコーディングエージェントをセットアップするか、crossbind のスキルを自分でインストールして確認します。スキルをインストールできないクライアントには、インストール不要のルールがあります。',
     "crossbind ships one portable skill for coding agents. It teaches the agent to check whether crossbind fits, inspect the project, pick the right integration or API reference, package native libraries and validate the build - using the agent's normal filesystem and terminal access.":
@@ -8,8 +7,7 @@ export default {
     'Install the skill': 'スキルのインストール',
     'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
         'この 1 行をエージェントに貼り付けてください。エージェントは[この手順](/agent/prompt.md)に従ってスキルをインストールし、プロジェクトに crossbind を追加して、JavaScript からの呼び出しを 1 つ確認します。',
-    'Or install the skill yourself with the Skills CLI:':
-        'または、Skills CLI を使ってスキルを自分でインストールします：',
+    'Or install the skill yourself with the Skills CLI:': 'または、Skills CLI を使ってスキルを自分でインストールします：',
     'Drop `--global` to install it into the current project only:': '現在のプロジェクトだけにインストールするには、`--global` を外します：',
     'The installation contains no background server, client-specific plugin, slash-command layer or tool protocol. The agent reads files, edits the project and runs ordinary package-manager and `crossbind` commands within its existing permissions.':
         'インストールされるものには、バックグラウンドサーバー、クライアント専用のプラグイン、スラッシュコマンドの層、ツールプロトコルは含まれません。エージェントは既存の権限の範囲で、ファイルを読み、プロジェクトを編集し、通常のパッケージマネージャーのコマンドと `crossbind` コマンドを実行します。',
@@ -36,14 +34,24 @@ export default {
     'It mentions production COOP/COEP headers only if a browser multithread build is relevant.':
         '本番環境の COOP/COEP ヘッダーに触れるのは、ブラウザー向けのマルチスレッドビルドが関係する場合だけです。',
     'No dependency, config or source file changes.': '依存関係、設定、ソースファイルは変更されません。',
-    'The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).':
-        'ファイルシステムや Node 専用のケースの振り分けを確かめる質問を含む、完全なチェックリストは [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md) にあります。',
+    'Three questions, each in a new session, show that it reaches the right reference:':
+        '新しいセッションで 1 つずつ次の 3 つの質問をすると、正しいリファレンスにたどり着くことを確かめられます：',
+    'You ask': '質問',
+    'It reaches': 'たどり着く先',
+    'Add GDAL to my Vite application.': 'Vite のアプリに GDAL を追加してください。',
+    'The Vite integration and `@crossbind/extension-gdal`': 'Vite のインテグレーションと `@crossbind/extension-gdal`',
+    'How does OPFS persistence work?': 'OPFS による永続化はどのように動作しますか？',
+    'The files reference and `useWorker: true`': 'ファイルのリファレンスと `useWorker: true`',
+    'I only need a Node native addon.': 'Node のネイティブアドオンだけが必要です。',
+    'crossbind weighed against a plain Node-API addon': 'crossbind と通常の Node-API アドオンとの比較',
+    'If `npx skills list` does not show `crossbind`, install it again without `--global`, for a copy in the project, and restart the agent. If the skill lacks its references, update it: never write them by hand.':
+        '`npx skills list` に `crossbind` が表示されない場合は、`--global` を付けずにもう一度インストールしてプロジェクト内にコピーを置き、エージェントを再起動してください。スキルにリファレンスが欠けている場合はスキルを更新してください。リファレンスを手で書いてはいけません。',
     'Without skill installation': 'スキルをインストールしない場合',
     "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.":
         'ポータブルなスキルをインストールできないクライアントでは、このルールをプロジェクトの `AGENTS.md`、`GEMINI.md`、Copilot の指示ファイル、またはそれに相当するファイルに追加します。これでエージェントは crossbind を認識し、欠かせない制約を知ります。インストールできるスキルには、さらにオフラインのリファレンス、ライブラリカタログ、インスペクターが含まれます。',
     'What it runs': '実行するもの',
-    '`crossbind build` and `crossbind licenses` - see [CLI](/guide/cli/).':
-        '`crossbind build` と `crossbind licenses`（[CLI](/guide/cli/) を参照）。',
+    '`crossbind build` and `crossbind licenses` - see [CLI](/reference/cli/).':
+        '`crossbind build` と `crossbind licenses`（[CLI](/reference/cli/) を参照）。',
     '`{create}` for applications and standalone libraries.': 'アプリケーションと単体のライブラリ向けの `{create}`。',
     "The project's own install, build and test commands.": 'プロジェクト自身のインストール、ビルド、テストのコマンド。',
     'Inside the crossbind repository, `pnpm scaffold:port`, `pnpm doctor` and `pnpm check:native`.':
@@ -59,4 +67,5 @@ export default {
         '[docs/agent-snippet.md](https://github.com/crossbind/crossbind/blob/main/docs/agent-snippet.md)：上記のインストール不要のルール。',
     '[Quick start](/guide/quick-start/) - the same setup done by hand.':
         '[クイックスタート](/guide/quick-start/)：同じセットアップを手作業で行う方法。',
+    'Agent setup': 'エージェントで導入',
 };

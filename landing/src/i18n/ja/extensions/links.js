@@ -16,8 +16,8 @@ export default {
     'URL schemes on macOS, Linux, Windows, iOS and Android; https links on iOS and Android.':
         'URL スキームは macOS、Linux、Windows、iOS、Android で、https リンクは iOS と Android で使えます。',
     'Replace or leave out': '置き換えと除外',
-    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "この拡張機能は `links` の役割を担います。`replaces: 'links'` を持つ拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['links']` で除外できます。`app({ urlSchemes })` か `app({ links })` を設定したまま除外すると、ビルドは停止します。方法は[ガイド](/guide/extensions/#replace)に、置き換える拡張機能が応えるべきことは [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) にあります。",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) has the rules of each.':
-        'それぞれのルールは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) にあります。',
+    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "この拡張機能は `links` の役割を担います。`replaces: 'links'` を持つ拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['links']` で除外できます。`app({ urlSchemes })` か `app({ links })` を設定したまま除外すると、ビルドは停止します。方法は[ガイド](/guide/using-extensions/#replace)に、置き換える拡張機能が応えるべきことは[リファレンス](/reference/extension-api/host/#the-host-s-own-extensions)にあります。",
+    '[The reference](/reference/app/links/#links) has the rules of each.':
+        'それぞれのルールは[リファレンス](/reference/app/links/#links)にあります。',
 };

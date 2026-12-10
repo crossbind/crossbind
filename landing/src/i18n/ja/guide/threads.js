@@ -1,4 +1,4 @@
-// The guide's "Threads and workers" page (src/guide/pages/threading.js) in Japanese, keyed by its English.
+// The guide's "Threads and workers" page (src/guide/pages/threads.js) in Japanese, keyed by its English.
 export default {
     'Threads and workers': 'スレッドとワーカー',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
@@ -52,21 +52,31 @@ export default {
         '`add_header Cross-Origin-Opener-Policy same-origin;` と、COEP の同様の行',
     'Express or your own server': 'Express や独自のサーバー',
     'middleware that sets both on every response': 'すべてのレスポンスに両方を設定するミドルウェア',
+    '`serve`, for a static page': '`serve`（静的なページ向け）',
+    'a `serve.json` in the folder it starts in': '起動したフォルダーにある `serve.json`',
+    'Amazon CloudFront': 'Amazon CloudFront',
+    'a response headers policy': 'レスポンスヘッダーポリシー',
+    'GitHub Pages': 'GitHub Pages',
+    'none: it sends no headers of yours, so an `mt` build cannot run there': 'なし：独自のヘッダーを送らないので、`mt` ビルドは動きません',
     'require-corp blocks third-party assets': 'require-corp はサードパーティのアセットをブロックする',
-    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Either switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy those assets through your own origin.':
-        'クロスオリジンの画像、フォント、スクリプトは、`Cross-Origin-Resource-Policy: cross-origin` を送らない限り読み込まれなくなります。`Cross-Origin-Embedder-Policy: credentialless` に切り替えるか、それらのアセットを自分のオリジン経由でプロキシしてください。',
+    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Load them with a `crossorigin` attribute from a server that answers CORS, switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy them through your own origin.':
+        'クロスオリジンの画像、フォント、スクリプトは、`Cross-Origin-Resource-Policy: cross-origin` を送らない限り読み込まれなくなります。CORS に応答するサーバーから `crossorigin` 属性を付けて読み込むか、`Cross-Origin-Embedder-Policy: credentialless` に切り替えるか、自分のオリジン経由でプロキシしてください。',
+    'The headers reach the whole page, and `Cross-Origin-Opener-Policy: same-origin` also cuts the link between it and a popup of another origin it opens, which a popup sign-in uses.':
+        'ヘッダーはページ全体に影響し、`Cross-Origin-Opener-Policy: same-origin` は、ページとそれが開く別のオリジンのポップアップとのつながりも断ち切ります。ポップアップでのサインインは、このつながりを使います。',
     'What changes with useWorker': 'useWorker で変わること',
-    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/guide/runtime-api/#worker) lists everything that changes.':
-        'モジュールは専用の Web Worker で動き、ページはプロキシを通してモジュールとやり取りします：API は同じですが、すべての呼び出しが Promise を返します。すべてのブラウザーで既定で有効です。モジュールをページのスレッドに置くには `useWorker: false` を渡します。変わることはすべて[ワーカーモード](/guide/runtime-api/#worker)に一覧があります。',
+    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/reference/js/init-native/#worker) lists everything that changes.':
+        'モジュールは専用の Web Worker で動き、ページはプロキシを通してモジュールとやり取りします：API は同じですが、すべての呼び出しが Promise を返します。すべてのブラウザーで既定で有効です。モジュールをページのスレッドに置くには `useWorker: false` を渡します。変わることはすべて[ワーカーモード](/reference/js/init-native/#worker)に一覧があります。',
     'Where it does not apply': '適用されない場所',
     '**Edge runtimes** (Cloudflare Workers, Deno Deploy, Vercel Edge) have no Worker constructor and no `SharedArrayBuffer`: `st` only, with `m.FS` in memory.':
         '**エッジランタイム**（Cloudflare Workers、Deno Deploy、Vercel Edge）には、Worker コンストラクターも `SharedArrayBuffer` もありません：`st` のみで、`m.FS` はメモリ上にあります。',
-    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply.":
-        '**React Native** のビルドは、デバイス自身のスレッドを使い、常に `mt` です：ヘッダーは不要で、`useWorker` は適用されません。',
+    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply. An Expo app's web build is a browser build: `mt` there needs the headers.":
+        '**React Native** のビルドは、デバイス自身のスレッドを使い、常に `mt` です：ヘッダーは不要で、`useWorker` は適用されません。Expo アプリの Web ビルドはブラウザー向けのビルドなので、そこでの `mt` にはヘッダーが必要です。',
     '**Node.js** runs `mt` without any host configuration.': '**Node.js** は、ホストの設定なしで `mt` を実行します。',
     Pitfalls: '注意点',
     '**Works in dev, fails in production.** An `mt` build needs the headers the dev server sends and your host may not. Check `crossOriginIsolated`.':
         '**開発では動くが、本番では失敗する。** `mt` ビルドには、開発サーバーは送るものの、ホストは送らないかもしれないヘッダーが必要です。`crossOriginIsolated` を確認してください。',
     '**Mixed builds.** Mixing `mt` and `st` builds in one bundle fails with a streaming-compile error. Rebuild from clean after switching.':
         '**ビルドの混在。** 1 つのバンドルで `mt` と `st` のビルドを混ぜると、ストリーミングコンパイルのエラーで失敗します。切り替えた後は、クリーンな状態から再ビルドしてください。',
+    '**A multithreaded start that hangs with no error.** Suspect a blocked storage backend first: an OPFS that is there need not work, as in the WebKit that Playwright bundles. The runtime tries it before mounting and falls back to `/memfs/` with a logged error.':
+        '**マルチスレッドの起動がエラーなしで止まる。** まず、ストレージのバックエンドがブロックされていないか疑ってください：Playwright が同梱する WebKit のように、OPFS があっても動くとは限りません。ランタイムはマウントの前に OPFS を試し、エラーをログに記録して `/memfs/` に切り替えます。',
 };

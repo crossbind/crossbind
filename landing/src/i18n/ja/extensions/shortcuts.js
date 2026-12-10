@@ -14,6 +14,6 @@ export default {
     'Its own quick actions alone': '独自のクイックアクションだけ',
     'It declares the quick actions its call lists and gets their taps. Another extension that declares quick actions of its own gets theirs, and two that declare one type stop the build.':
         '呼び出しに並べたクイックアクションを宣言し、そのタップを受け取ります。独自のクイックアクションを宣言する別の拡張機能は自分のものを受け取り、同じ種類を宣言する拡張機能が 2 つあるとビルドは停止します。',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) has what an item takes.':
-        '項目に指定できるものは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) にあります。',
+    '[The reference](/reference/app/links/#quick-actions) has what an item takes.':
+        '項目に指定できるものは[リファレンス](/reference/app/links/#quick-actions)にあります。',
 };

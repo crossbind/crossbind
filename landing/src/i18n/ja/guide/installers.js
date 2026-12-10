@@ -28,8 +28,8 @@ export default {
     'Choosing installers': 'インストーラーの選択',
     'A build runs every installer of its platform, unless `app({ installers })` names the ones to run:':
         'ビルドは、`app({ installers })` が実行するものを指定しない限り、そのプラットフォームのすべてのインストーラーを実行します：',
-    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
-        'これで配布されるのはディスクイメージと Debian パッケージだけです。アップデーターを登録している場合は、Linux 向けに `tar-gz`、Windows 向けに `nsis` を残してください：これらがアプリの[アップデート](/guide/updates/)を運びます。インストーラーはそれぞれ[拡張機能](/guide/extensions/)なので、自作の拡張機能で AppImage などの形式を追加できます。',
+    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/using-extensions/), so one of your own can add a format such as AppImage.":
+        'これで配布されるのはディスクイメージと Debian パッケージだけです。アップデーターを登録している場合は、Linux 向けに `tar-gz`、Windows 向けに `nsis` を残してください：これらがアプリの[アップデート](/guide/updates/)を運びます。インストーラーはそれぞれ[拡張機能](/guide/using-extensions/)なので、自作の拡張機能で AppImage などの形式を追加できます。',
     'Signing a macOS app': 'macOS アプリへの署名',
     'Without a key, the build signs a macOS app ad hoc, and it opens only on the Mac that built it. With a Developer ID identity, the build signs the app with it, in the hardened runtime. With an App Store Connect API key as well, Apple notarizes the app and the build staples the ticket before making the disk image, so the app opens on any Mac, offline too. The disk image itself stays unsigned.':
         '鍵がない場合、ビルドは macOS アプリにアドホック署名をし、アプリはそれをビルドした Mac でしか開けません。Developer ID の署名 ID があれば、ビルドは hardened runtime でそれを使ってアプリに署名します。さらに App Store Connect の API キーがあれば、Apple がアプリを公証し、ビルドはディスクイメージを作る前にチケットをステープルするので、アプリはオフラインでも、どの Mac でも開けます。ディスクイメージ自体は未署名のままです。',
@@ -63,6 +63,6 @@ export default {
     'With Azure Artifact Signing, for example:': 'たとえば Azure Artifact Signing の場合：',
     'A hardware token cannot sign: the container does not reach it. SmartScreen trusts a certificate as its downloads build a reputation, so the first downloads of a new certificate may still warn.':
         'ハードウェアトークンでは署名できません。コンテナーから届かないからです。SmartScreen は、ダウンロードによって評判が築かれるにつれて証明書を信頼するので、新しい証明書では最初のうちのダウンロードでまだ警告が出ることがあります。',
-    'Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).':
-        '完全なリファレンス：[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers)。',
+    'Full reference: [Installers and signing](/reference/app/installers/).':
+        '完全なリファレンス：[インストーラーと署名](/reference/app/installers/)。',
 };

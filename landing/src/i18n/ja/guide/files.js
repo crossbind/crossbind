@@ -1,6 +1,5 @@
-// The guide's "Files" page (src/guide/pages/filesystem.js) in Japanese, keyed by its English.
+// The guide's "Files" page (src/guide/pages/files.js) in Japanese, keyed by its English.
 export default {
-    Files: 'ファイル',
     'Where files live per runtime (OPFS, memory, the host disk) and how to open the files a user picks.':
         'ランタイムごとにファイルが置かれる場所（OPFS、メモリ、ホストのディスク）と、ユーザーが選んだファイルを開く方法。',
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
@@ -37,18 +36,19 @@ export default {
     "`/opfs` throws; `/memfs` lasts for the tab's session.": '`/opfs` では例外が投げられます。`/memfs` はタブのセッションの間だけ残ります。',
     "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
         '`/opfs` は `mt` ビルドでは永続化され、それ以外では `/memfs` にフォールバックします。`/memfs` はタブのセッションの間だけ残ります。',
-    '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory.':
-        '`m.FS` は実際のディスクを読み書きします。`/memfs` はメモリ上のフォルダーです。',
+    '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
+        '`m.FS` は実際のディスクを読み書きします。`/memfs` はメモリ上のフォルダーです。ディスク上のファイルに対する `fsync` は、システムがデータを受け取った時点で戻り、ディスクへの書き込みを強制しません。',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.':
         '`m.FS` はメモリにあり、isolate とともに消えます。`/opfs` はありません。',
     "C++ opens real files in the app's sandbox; there is no `m.FS`.": 'C++ はアプリのサンドボックス内の実際のファイルを開きます。`m.FS` はありません。',
     Pitfalls: '注意点',
     '**No worker, no OPFS.** Mounting `/opfs` on the page thread throws: keep the worker on (the browser default), or write under `/memfs/`.':
         '**ワーカーがなければ OPFS もない。** ページのスレッドで `/opfs` をマウントすると、例外が投げられます：ワーカーを有効のままにする（ブラウザーでの既定）か、`/memfs/` の下に書き込んでください。',
-    '**OPFS off.** An `/opfs/...` path throws too while OPFS is off: the default in `st` builds, or with `fs: { opfs: false }`.':
-        '**OPFS が無効。** OPFS が無効な間は、`/opfs/...` のパスでも例外が投げられます：`st` ビルドでの既定か、`fs: { opfs: false }` を指定した場合です。',
+    '**OPFS off.** An `/opfs/...` path throws too while OPFS is off, the default in `st` builds or with `fs: { opfs: false }`: `OPFS is disabled. Enable fs.opfs in config to mount under /opfs/.`':
+        '**OPFS が無効。** OPFS が無効な間（`st` ビルドでの既定、または `fs: { opfs: false }` を指定した場合）は、`/opfs/...` のパスでも例外が投げられます：`OPFS is disabled. Enable fs.opfs in config to mount under /opfs/.`',
     '**A path outside the app folder.** Writes to `/memfs/foo` work but sit outside `/memfs/<app>/`, which is cleaned up on terminate.':
         '**アプリのフォルダーの外のパス。** `/memfs/foo` への書き込みは動きますが、終了時にクリーンアップされる `/memfs/<app>/` の外に置かれます。',
     '**Expecting OPFS to cross origins.** It does not: files written by one origin are invisible to another.':
         '**OPFS がオリジンをまたぐと期待する。** またぎません：あるオリジンが書いたファイルは、別のオリジンからは見えません。',
+    Files: 'ファイル',
 };

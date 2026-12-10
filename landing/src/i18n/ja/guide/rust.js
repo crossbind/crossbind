@@ -39,16 +39,16 @@ export default {
     'shared ownership across several JS handles': '複数の JS ハンドルにまたがる共有所有権',
     '`embind_rs::JsValue` / `JsFunction`': '`embind_rs::JsValue` / `JsFunction`',
     'live JS values by identity, and callbacks into JS': '同一性を保つ JS の値と、JS へのコールバック',
-    'Slices, collections, serde types and `std::io` streams are in the [full table](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
-        'スライス、コレクション、serde の型、`std::io` のストリームは[完全な表](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to)にあります。6 個を超える引数を持つ関数（`new` は 7 個）のように、ブリッジが扱えない関数は除外されます。',
+    'Slices, collections, serde types and `std::io` streams are in the [full table](/reference/bindings/rust/). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
+        'スライス、コレクション、serde の型、`std::io` のストリームは[完全な表](/reference/bindings/rust/)にあります。6 個を超える引数を持つ関数（`new` は 7 個）のように、ブリッジが扱えない関数は除外されます。',
     'JsValue and JsFunction need a synchronous runtime': 'JsValue と JsFunction には同期的なランタイムが必要',
     'They work on React Native, in a Node.js addon, and in wasm `st` on the page thread (`useWorker: false` in a browser). Behind a worker, the browser default, use `serde_json::Value`: functions cannot cross and identity is lost.':
         'React Native、Node.js のアドオン、ページスレッドの wasm `st`（ブラウザーでは `useWorker: false`）で動きます。ブラウザーの既定であるワーカーの背後では、`serde_json::Value` を使ってください。関数は渡せず、同一性も失われます。',
     "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `targetSpecs` `binary.emccFlags`.":
         'panic は、panic のメッセージを持つ `Error` として JavaScript に届きます。クラッシュとして扱ってください。wasm ではその後インスタンスが使えなくなるので、新しいモジュールを開始します。Rust をリンクする wasm のビルドには、Emscripten の 64 KiB ではなく 1 MiB のスタックが与えられます。さらに必要なら、`targetSpecs` の `binary.emccFlags` で `-sSTACK_SIZE` を設定してください。',
-    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing/#rust).':
-        'Rust をほかのプロジェクトにインストールしてもらうためにリリースするには、クレートをパッケージとして公開します。[パッケージの公開](/guide/publishing/#rust)を参照してください。',
+    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing-a-library/#rust).':
+        'Rust をほかのプロジェクトにインストールしてもらうためにリリースするには、クレートをパッケージとして公開します。[パッケージの公開](/guide/publishing-a-library/#rust)を参照してください。',
     TypeScript: 'TypeScript',
-    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/guide/runtime-api/#types).':
-        '`.rs` のインポートは、ヘッダーファイルと同じように `@crossbind/typescript-config` を通して型付けされます。[Runtime API](/guide/runtime-api/#types) のとおりに設定してください。',
+    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/reference/js/init-native/#types).':
+        '`.rs` のインポートは、ヘッダーファイルと同じように `@crossbind/typescript-config` を通して型付けされます。[Runtime API](/reference/js/init-native/#types) のとおりに設定してください。',
 };

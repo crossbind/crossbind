@@ -32,34 +32,35 @@ export default {
     'Then install, start the dev server, and skip to [your first call](#first-call).':
         'その後、インストールして開発サーバーを起動し、[最初の呼び出し](#first-call)に進んでください。',
     'An existing project': '既存のプロジェクト',
-    "Install crossbind and add `crossbind()` to your bundler's plugins. Vite is shown here; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js are on [Bundler plugins](/guide/bundler-plugins/), Metro on [React Native](/guide/react-native/#metro).":
-        'crossbind をインストールし、バンドラーのプラグインに `crossbind()` を追加します。ここでは Vite を示します。Webpack、Rspack、Rsbuild、Rollup、esbuild、Bun、Next.js は[バンドラープラグイン](/guide/bundler-plugins/)に、Metro は [React Native](/guide/react-native/#metro) にあります。',
+    "Install crossbind and add `crossbind()` to your bundler's plugins. Vite is shown here; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js are on [Bundler plugins](/reference/extension-options/tools/), Metro on [React Native](/guide/react-native/#metro).":
+        'crossbind をインストールし、バンドラーのプラグインに `crossbind()` を追加します。ここでは Vite を示します。Webpack、Rspack、Rsbuild、Rollup、esbuild、Bun、Next.js は[バンドラープラグイン](/reference/extension-options/tools/)に、Metro は [React Native](/guide/react-native/#metro) にあります。',
     'Versions on this page': 'このページのバージョン',
     'Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':
         'ここのインストールコマンドは npm の `{tag}` タグに従います。このページのビルド時点では、`{brand}@{release}`（[変更履歴]({changelog})）と `create-crossbind@{creator}` でした。後で同じバージョンをセットアップするには、バージョンを固定します：',
     '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:':
         '`crossbind()` はプロジェクトのルートから `crossbind.config.js` を読みます。最小限の設定は `paths.config` を設定するもので、ほかのすべてのパスはそこから解決されます：',
-    'Everything else it takes: [Configuration](/guide/configuration/).': 'そのほかに指定できるもの：[設定](/guide/configuration/)。',
+    'Everything else it takes: [Configuration](/reference/config/crossbind-config/).':
+        'そのほかに指定できるもの：[設定](/reference/config/crossbind-config/)。',
     'Your first call': '最初の呼び出し',
     'C++ lives in `src/native`. Declare the class in a header: the binder reads only headers.':
         'C++ は `src/native` に置きます。クラスをヘッダーファイルで宣言してください。バインダーが読むのはヘッダーファイルだけです。',
     'Import the header from your app and call it. The header module exports `initNative()`; one call starts every native module you imported. In a browser the module runs in a Web Worker by default, so each call returns a promise.':
-        'アプリからヘッダーをインポートして呼び出します。ヘッダーのモジュールは `initNative()` をエクスポートし、1 回の呼び出しでインポートしたすべてのネイティブモジュールを開始します。ブラウザーではモジュールが既定で Web Worker の中で動くので、各呼び出しは Promise を返します。',
+        'アプリからヘッダーファイルをインポートして呼び出します。ヘッダーファイルのモジュールは `initNative()` をエクスポートし、1 回の呼び出しでインポートしたすべてのネイティブモジュールを開始します。ブラウザーではモジュールが既定で Web Worker の中で動くので、各呼び出しは Promise を返します。',
     'First build': '最初のビルド',
     'The first `npm run dev` compiles in Docker and takes a while. Later builds reuse the cache, and editing the header reloads the page.':
-        '最初の `npm run dev` は Docker の中でコンパイルするので、しばらく時間がかかります。以降のビルドはキャッシュを再利用し、ヘッダーを編集するとページが再読み込みされます。',
+        '最初の `npm run dev` は Docker の中でコンパイルするので、しばらく時間がかかります。以降のビルドはキャッシュを再利用し、ヘッダーファイルを編集するとページが再読み込みされます。',
     'Build for production': '本番用のビルド',
     "Your bundler's build compiles a release build through `crossbind()`.":
         'バンドラーのビルドが、`crossbind()` を通してリリースビルドをコンパイルします。',
     'Building for another platform? Each one has its own page: [Node.js](/guide/node/), [Edge](/guide/edge/), [Electron](/guide/electron/), [Apps](/guide/apps/), [React Native](/guide/react-native/) and [Executables](/guide/executables/).':
         '別のプラットフォーム向けにビルドする場合は、それぞれのページがあります：[Node.js](/guide/node/)、[エッジ](/guide/edge/)、[Electron](/guide/electron/)、[アプリ](/guide/apps/)、[React Native](/guide/react-native/)、[実行可能ファイル](/guide/executables/)。',
     'Where to next': '次のステップ',
-    '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.':
-        '[C++](/guide/bindings/)：バインドされるものと、C++ と JavaScript の型。',
-    '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.':
-        '[ビルド済みライブラリ](/guide/libraries/)：ライブラリをコンパイルする代わりに、ビルド済みのものを使います。',
-    '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.':
-        '[ファイル](/guide/filesystem/)：ブラウザー、Node.js、エッジでファイルが置かれる場所。',
+    '[C++](/guide/cpp/): what binds, and the C++ and JavaScript types.':
+        '[C++](/guide/cpp/)：バインドされるものと、C++ と JavaScript の型。',
+    '[Prebuilt libraries](/guide/prebuilt-libraries/): use a prebuilt library instead of compiling one.':
+        '[ビルド済みライブラリ](/guide/prebuilt-libraries/)：ライブラリをコンパイルする代わりに、ビルド済みのものを使います。',
+    '[Files](/guide/files/): where files live in the browser, in Node.js and on the edge.':
+        '[ファイル](/guide/files/)：ブラウザー、Node.js、エッジでファイルが置かれる場所。',
     '[Troubleshooting](/guide/troubleshooting/): when the first build fails.':
         '[トラブルシューティング](/guide/troubleshooting/)：最初のビルドが失敗したとき。',
     'Install commands here follow the default npm tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':

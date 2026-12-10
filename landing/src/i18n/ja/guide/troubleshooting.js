@@ -26,14 +26,20 @@ export default {
     'RuntimeError: index out of bounds during the build': 'ビルド中の RuntimeError: index out of bounds',
     "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
         "リンク中に Emscripten 自体のメモリが不足しました。`targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']` で増やしてください。",
+    'configure: error: cannot find … (an autotools library)': 'configure: error: cannot find …（autotools のライブラリ）',
+    "A `configure` build of a package cannot find a dependency's header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency's short name: with a wrong one CMake and configure fall back to the system's headers without a word.":
+        'パッケージの `configure` ビルドが、依存関係のヘッダーファイルやライブラリを見つけられません。依存関係を登録し、`--with-x=${depPaths.x.header}` のように `getBuildParams` からそのフォルダーを渡してください。キーが依存関係の短い名前になっているか確認します：キーが間違っていると、CMake と configure は何も言わずにシステムのヘッダーファイルを使います。',
+    'Code signing fails on a build utility (iOS)': 'ビルド用のユーティリティでコード署名が失敗する（iOS）',
+    "An upstream project builds and signs a tool of its own, and there is no developer certificate. For iOS targets, return `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO` and `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO` from the recipe's `getBuildParams`, as libjpeg-turbo's does for its SIMD coverage tool.":
+        'アップストリームのプロジェクトが独自のツールをビルドして署名しようとしますが、開発者証明書がありません。iOS のターゲットでは、libjpeg-turbo のレシピが SIMD のカバレッジツールのために行っているように、レシピの `getBuildParams` から `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO` と `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO` を返してください。',
     'Binding errors': 'バインディングのエラー',
     'Cannot call … due to unbound types': 'Cannot call … due to unbound types',
-    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/bindings/#rules) have the details:':
-        '関数はバインドされますが、そのシグネチャーにブリッジが知らない型が含まれるので、呼び出すと例外が投げられます。詳細は[バインディングのルール](/guide/bindings/#rules)にあります：',
+    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/cpp/#rules) have the details:':
+        '関数はバインドされますが、そのシグネチャにブリッジが知らない型が含まれるので、呼び出すと例外が投げられます。詳細は[バインディングのルール](/guide/cpp/#rules)にあります：',
     'A template instantiation such as `Buffer<int>`: put a plain class over it.':
         '`Buffer<int>` のようなテンプレートのインスタンス化：普通のクラスで包みます。',
-    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/bindings/#containers) that bind.':
-        '`std::pair`、`std::tuple`、`std::array`、`std::set`、`std::unordered_map`、`std::variant`：構造体か、バインドできる [vector や map](/guide/bindings/#containers) を返します。',
+    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/cpp/#containers) that bind.':
+        '`std::pair`、`std::tuple`、`std::array`、`std::set`、`std::unordered_map`、`std::variant`：構造体か、バインドできる [vector や map](/guide/cpp/#containers) を返します。',
     'A vector of a class by value: return `std::vector<std::shared_ptr<MyClass>>`.':
         'クラスを値で持つ vector：`std::vector<std::shared_ptr<MyClass>>` を返します。',
     '… is not a function': '… is not a function',
@@ -44,22 +50,31 @@ export default {
     'A private member or an operator.': 'private のメンバーや演算子。',
     'A function or class declared only in the `.cpp` or in an anonymous namespace: the public surface has to be in the header.':
         '`.cpp` の中や匿名の名前空間の中でだけ宣言された関数やクラス：公開する部分はヘッダーファイルに置く必要があります。',
-    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/bindings/#imports).':
-        'アプリが名前でインポートしていない、ライブラリのヘッダーファイルの関数：[ライブラリのヘッダーファイルがバインドするもの](/guide/bindings/#imports)を参照してください。',
+    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/cpp/#imports).':
+        'アプリが名前でインポートしていない、ライブラリのヘッダーファイルの関数：[ライブラリのヘッダーファイルがバインドするもの](/guide/cpp/#imports)を参照してください。',
     'An overload answers with an argument error': 'オーバーロードが引数のエラーを返す',
     'Overloads are told apart by their number of arguments, so of two with the same number only the first one declared binds, and a call meant for the other throws a `TypeError` such as `int takes a number, got "…"`. The build names each overload it left out: give it another name.':
         'オーバーロードは引数の数で区別されるので、同じ数の 2 つのうち、最初に宣言されたものだけがバインドされ、もう一方を意図した呼び出しでは `int takes a number, got "…"` のような `TypeError` が投げられます。ビルドは除外した各オーバーロードを表示するので、それに別の名前を付けてください。',
+    "BindingError: Cannot register public name '<Name>' twice":
+        "BindingError: Cannot register public name '<Name>' twice",
+    'Two registrations share one name in JavaScript. Every language registers into one namespace, so a C++ `class Counter` in one header and a Rust `pub struct Counter` in a `.rs` import collide, and the page stops as it starts. Rename one side. The other registration is often not where you expect: search every imported header, `.rs` file and `cargo:` crate for the name in the message.':
+        '2 つの登録が JavaScript で 1 つの名前を共有しています。すべての言語は 1 つの名前空間に登録するので、あるヘッダーファイルの C++ の `class Counter` と `.rs` のインポートの Rust の `pub struct Counter` は衝突し、ページは起動時に停止します。どちらかの名前を変えてください。もう一方の登録は、予想外の場所にあることがよくあります：インポートしたすべてのヘッダーファイル、`.rs` ファイル、`cargo:` のクレートで、メッセージにある名前を検索してください。',
+    'SWIG fails to generate a binding': 'SWIG がバインディングの生成に失敗する',
+    'A `%feature` error or `Unable to find …` means the generated interface does not fit the header: write the `.i` file yourself, as [Custom bindings](/guide/custom-bindings/) shows.':
+        '`%feature` のエラーや `Unable to find …` は、生成されたインターフェイスがヘッダーファイルに合わないことを意味します：[カスタムバインディング](/guide/custom-bindings/)にあるように、`.i` ファイルを自分で書いてください。',
     'Runtime errors': '実行時のエラー',
-    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threading/#coop-coep).':
-        '分離のためのヘッダーを送らないホスト上のマルチスレッドのビルド。COOP/COEP を追加してください。[スレッドとワーカー](/guide/threading/#coop-coep)を参照してください。',
+    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threads/#coop-coep).':
+        '分離のためのヘッダーを送らないホスト上のマルチスレッドのビルド。COOP/COEP を追加してください。[スレッドとワーカー](/guide/threads/#coop-coep)を参照してください。',
     'Mounting `/opfs/...` on the page thread. Use `initNative({ useWorker: true })`.':
         'ページのスレッドで `/opfs/...` をマウントしています。`initNative({ useWorker: true })` を使ってください。',
     'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
         'OPFS が無効です：`st` ビルドでの既定か、`fs: { opfs: false }`。`fs: { opfs: true }` で有効にするか、`/memfs/...` の下に書き込んでください。',
+    'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).':
+        'ファイルが `/memfs/` の下に書き込まれており、これはセッションの間しか残りません。残すには、OPFS を有効にしたワーカーで `/opfs/<app>/` の下に書き込んでください：[ファイル](/guide/files/)を参照してください。',
     'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
         'wasm のヒープが上限に達しました。`-sINITIAL_MEMORY` か `-sMAXIMUM_MEMORY` を増やすか、入力をすべて保持せずにストリーミングしてください。メモリは既定で大きくなるので、これはたいてい、設計が一度に多くを保持しすぎていることを意味します。',
-    'A [binding rule](/guide/bindings/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
-        '[バインディングのルール](/guide/bindings/#rules)に違反しているか、`initNative()` が解決される前に呼び出しています。まずルールを、次に順序を確認してください。',
+    'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
+        '[バインディングのルール](/guide/cpp/#rules)に違反しているか、`initNative()` が解決される前に呼び出しています。まずルールを、次に順序を確認してください。',
     "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
         "ワーカーモードでは、構築が Promise を返しました。`const c = await new X(...)` と書き、`dts: 'promise'` を設定してください。",
     'Calls hang forever with useWorker: true': 'useWorker: true で呼び出しが止まったままになる',

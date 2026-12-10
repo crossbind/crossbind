@@ -1,4 +1,4 @@
-// The guide's "How it works" page (src/guide/pages/architecture.js) in Japanese, keyed by its English.
+// The guide's "How it works" page (src/guide/pages/how-it-works.js) in Japanese, keyed by its English.
 export default {
     'How it works': '仕組み',
     'What runs when you build: targets, bridges, the toolchain boundary, and the cache.':
@@ -37,11 +37,12 @@ export default {
     iOS: 'iOS',
     'the host': 'ホスト',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
+    Rust: 'Rust',
     "Rust's tool image beside the platform's; the host for iOS and macOS":
         'プラットフォームのイメージと並ぶ Rust のツールイメージ。iOS と macOS ではホスト',
     'Docker; on a Mac, the cargo toolchain': 'Docker。Mac では cargo のツールチェーン',
-    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
-        'Docker からはプロジェクトフォルダーより上は見えません。モノレポでは `paths.base` を設定してください（[設定](/guide/configuration/#paths)）。',
+    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).':
+        'Docker からはプロジェクトフォルダーより上は見えません。モノレポでは `paths.base` を設定してください（[設定](/reference/config/crossbind-config/#paths)）。',
     'Cache and rebuilds': 'キャッシュと再ビルド',
     Path: 'パス',
     'What it holds': '内容',
@@ -70,6 +71,6 @@ export default {
         'パッケージの作成：`crossbind.build.js` のフック。ソースの取得、パッチ、ビルドのパラメーター、追加のライブラリ。',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
         'マシン全体：`~/.crossbind/config.json`（ランナー、Xcode のチーム、ローカルの wasi-sdk）。',
-    'Layers one to three are in [Configuration](/guide/configuration/), the fourth in [Publishing packages](/guide/publishing/#build-hooks). Every layer in full: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).':
-        '1～3 番目の層は[設定](/guide/configuration/)に、4 番目は[パッケージの公開](/guide/publishing/#build-hooks)にあります。すべての層の詳細：[overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md)。',
+    'Layers one to three are in [Configuration](/reference/config/crossbind-config/), the fourth in [Publishing packages](/guide/publishing-a-library/#build-hooks). Every layer in full: [Override points](/reference/config/overrides/).':
+        '1～3 番目の層は[設定](/reference/config/crossbind-config/)に、4 番目は[パッケージの公開](/guide/publishing-a-library/#build-hooks)にあります。すべての層の詳細：[上書きポイント](/reference/config/overrides/)。',
 };
