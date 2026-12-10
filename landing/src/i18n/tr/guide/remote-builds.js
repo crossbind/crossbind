@@ -1,13 +1,11 @@
 // The guide's "Remote builds" page (src/guide/pages/remote-builds.js) in Turkish, keyed by its English.
 export default {
-    'Remote builds':
-        'Uzak derlemeler',
+    'Remote builds': 'Uzak derlemeler',
     'Run the toolchain steps on crossbind cloud or on a runner of your own instead of the local Docker.':
         "Araç zinciri adımlarını yerel Docker yerine crossbind cloud'da ya da kendi çalıştırıcınızda çalıştırın.",
     'Each toolchain step of a build (compile, link, bindings, cargo, Conan) normally runs in a pinned Docker image on your machine. With `RUNNER=REMOTE` those steps run on a runner instead, crossbind cloud or one of your own, and your machine needs no Docker.':
         "Bir derlemenin her araç zinciri adımı (derleme, bağlama, binding'ler, cargo, Conan) normalde makinenizdeki sabitlenmiş bir Docker imajında çalışır. `RUNNER=REMOTE` ile bu adımlar bunun yerine bir çalıştırıcıda (runner), crossbind cloud'da ya da sizin bir çalıştırıcınızda çalışır; makinenizde Docker gerekmez.",
-    'When it helps':
-        'Ne zaman işe yarar',
+    'When it helps': 'Ne zaman işe yarar',
     '**A machine without Docker.** The build runs as usual; only its toolchain steps run elsewhere.':
         "**Docker'sız bir makine.** Derleme her zamanki gibi çalışır; yalnızca araç zinciri adımları başka yerde çalışır.",
     '**One build machine for several people.** `crossbind runner start --host 0.0.0.0` serves the other machines on a network you trust.':
@@ -18,8 +16,7 @@ export default {
         "iOS ve macOS derlemeleri her çalıştırıcıda yine Mac'te Xcode ile derlenir; yalnızca köprü adımları web çalıştırıcısına gider. JavaScript kodunuz makineden asla çıkmaz.",
     'Apps for Android, Linux and Windows are the exception: `crossbind app` builds them only in the local Docker, under `RUNNER=DOCKER_RUN` or `DOCKER_EXEC`.':
         "Android, Linux ve Windows uygulamaları istisnadır: `crossbind app` onları yalnızca yerel Docker'da, `RUNNER=DOCKER_RUN` ya da `DOCKER_EXEC` altında derler.",
-    'crossbind cloud':
-        'crossbind cloud',
+    'crossbind cloud': 'crossbind cloud',
     'Sign in with Apple, Google or GitHub, and every toolchain image (web, android, linux and windows) builds on crossbind cloud:':
         "Apple, Google ya da GitHub ile oturum açın; her araç zinciri imajı (web, android, linux ve windows) crossbind cloud'da derlenir:",
     "`crossbind login` shows a code to enter on crossbind cloud's device page, [crossbind.dev/device](https://crossbind.dev/device/), where you sign in with Apple, Google or GitHub. Once you approve the code, the page shows a number to type at the terminal, which gets one try, so `crossbind login` needs a terminal. None of them is asked for a permission, and a GitHub account younger than 30 days signs in as a new account, with no build minutes until it is 30 days old. The token is kept in `~/.crossbind/credentials.json`, readable only by you, and stops working after 90 days unused. The cloud is used only while no runner address is set: setting one, for any image, keeps every image off the cloud.":
@@ -34,14 +31,13 @@ export default {
         "**Ağ.** Bir cloud çalıştırıcısı crates.io, ConanCenter ve GitHub'dan indirir ve başka hiçbir yere ulaşmaz; bu yüzden kaynakları başka bir sunucuda duran bir Conan tarifi ya da yükleme yapan bir adım orada başarısız olur.",
     '**Versions.** The cloud runs the toolchain images of the current crossbind release; a crossbind that pins other images stops with `toolchain mismatch` until you upgrade.':
         '**Sürümler.** Cloud, güncel crossbind sürümünün araç zinciri imajlarını çalıştırır; başka imajları sabitleyen bir crossbind, siz yükseltene kadar `toolchain mismatch` ile durur.',
-    "The cloud keeps your GitHub id and name, or Apple's or Google's id for you, when you signed in, your tokens' hashes and how long your runners were up: no email, and none of your sources once a runner stops. `crossbind logout` revokes this machine's token (`--all` every machine's), and `crossbind account delete --yes` deletes the account; see [Privacy](/privacy/).":
-        "Cloud; GitHub kimliğinizi ve adınızı ya da Apple'ın veya Google'ın sizin için verdiği kimliği, ne zaman oturum açtığınızı, belirteçlerinizin hash'lerini ve çalıştırıcılarınızın ne kadar açık kaldığını tutar: e-posta tutmaz, bir çalıştırıcı durduktan sonra da kaynaklarınızın hiçbirini tutmaz. `crossbind logout` bu makinenin belirtecini iptal eder (`--all` her makinenin), `crossbind account delete --yes` de hesabı siler; bkz. [Gizlilik](/privacy/).",
-    'A runner of your own':
-        'Kendi çalıştırıcınız',
+    "The cloud keeps your GitHub id and name, or Apple's or Google's id for you, when you signed in, your tokens' hashes and how long your runners were up: no email, and none of your sources once a runner stops. `crossbind logout` revokes this machine's token (`--all` every machine's), and `crossbind account delete --yes` deletes the account; see [Privacy](/privacy/). The account's page, [crossbind.dev/login](https://crossbind.dev/login/), signs in with Apple, Google or GitHub, links the others and unlinks any but the last, lists the machines signed in and signs one or all of them out. `CLOUD_URL` in `~/.crossbind/config.json`, or `CROSSBIND_CLOUD_URL`, names another cloud.":
+        "Cloud; oturum açtığınızda GitHub kimliğinizi ve adınızı ya da Apple'ın veya Google'ın sizin için verdiği kimliği, belirteçlerinizin hash'lerini ve çalıştırıcılarınızın ne kadar açık kaldığını tutar: e-posta tutmaz, bir çalıştırıcı durduktan sonra da kaynaklarınızın hiçbirini tutmaz. `crossbind logout` bu makinenin belirtecini iptal eder (`--all` her makinenin), `crossbind account delete --yes` de hesabı siler; bkz. [Gizlilik](/privacy/). Hesabın sayfası, [crossbind.dev/login](https://crossbind.dev/login/), Apple, Google ya da GitHub ile oturum açar, diğerlerini bağlar ve sonuncusu dışında herhangi birinin bağlantısını kaldırır, oturum açmış makineleri listeler ve birinin ya da hepsinin oturumunu kapatır. `~/.crossbind/config.json` içindeki `CLOUD_URL` ya da `CROSSBIND_CLOUD_URL` başka bir Cloud'u adlandırır.",
+    'A runner of your own': 'Kendi çalıştırıcınız',
     'A runner is the toolchain image your crossbind pins, plus a small server that ships inside the CLI. Start one in the local Docker to try it, or to build for other machines:':
         "Bir çalıştırıcı, crossbind'ınızın sabitlediği araç zinciri imajı ile CLI'ın içinde gelen küçük bir sunucudan oluşur. Denemek ya da başka makineler için derlemek üzere yerel Docker'da bir tane başlatın:",
-    '`runner start` prints the next three commands, with its token. It listens on `127.0.0.1`; `--host 0.0.0.0` opens it to other machines over plain HTTP, so keep it on a network you trust or put TLS in front of it. `--role android`, `linux` or `windows` starts the other images, on ports 8788 to 8790; `runner delete` removes a runner.':
-        '`runner start` sonraki üç komutu belirteciyle birlikte yazdırır. `127.0.0.1` üzerinde dinler; `--host 0.0.0.0` onu düz HTTP üzerinden diğer makinelere açar, bu yüzden güvendiğiniz bir ağda tutun ya da önüne TLS koyun. `--role android`, `linux` ya da `windows` diğer imajları 8788 ile 8790 arasındaki portlarda başlatır; `runner delete` bir çalıştırıcıyı kaldırır.',
+    "`runner start` prints the next three commands, with its token. It listens on `127.0.0.1`; `--host 0.0.0.0` opens it to other machines over plain HTTP, so keep it on a network you trust or put TLS in front of it. `--role android`, `linux` or `windows` starts the other images, on ports 8788 to 8790; `runner delete` removes a runner. A runner holds every tool image its builds pin, such as Rust's, unless `--without <tool>` leaves one out (`runner start --without rust`); `/v1/health` lists them as `tools`. A step whose tool the runner lacks stops with `this runner has no rust tool`.":
+        "`runner start` sonraki üç komutu belirteciyle birlikte yazdırır. `127.0.0.1` üzerinde dinler; `--host 0.0.0.0` onu düz HTTP üzerinden diğer makinelere açar, bu yüzden güvendiğiniz bir ağda tutun ya da önüne TLS koyun. `--role android`, `linux` ya da `windows` diğer imajları 8788 ile 8790 arasındaki portlarda başlatır; `runner delete` bir çalıştırıcıyı kaldırır. Bir çalıştırıcı, derlemelerinin sabitlediği her araç imajını, örneğin Rust'ınkini, tutar; `--without <tool>` birini dışarıda bırakabilir (`runner start --without rust`). `/v1/health` onları `tools` olarak listeler. Aracı çalıştırıcıda bulunmayan bir adım `this runner has no rust tool` ile durur.",
     'To run one elsewhere, `crossbind runner init <platform>` writes a deploy folder and prints its steps with a new token:':
         'Başka bir yerde çalıştırmak için `crossbind runner init <platform>` bir dağıtım klasörü yazar ve adımlarını yeni bir belirteçle birlikte yazdırır:',
     'Writes `Dockerfile` and `fly.toml`. One `performance-4x` machine with 16 GB, stopped when idle.':
@@ -54,36 +50,35 @@ export default {
         '`containerapp.yaml` yazar. 4 vCPU ve 8 GiB, tek bir replika; son istekten yaklaşık beş dakika sonra sıfıra ölçeklenir ve diğerlerinden daha yavaş uyanır.',
     'Only the Cloudflare deploy needs the local Docker: `wrangler deploy` builds the image there. Fly, Cloud Run and Azure start a machine for any request, even one without the token, so keep the address private; the Cloudflare Worker refuses such a request before the container wakes.':
         'Yalnızca Cloudflare dağıtımı yerel Docker gerektirir: `wrangler deploy` imajı orada derler. Fly, Cloud Run ve Azure belirteci olmayan bir istek için bile bir makine başlatır; bu yüzden adresi gizli tutun. Cloudflare Worker ise böyle bir isteği container uyanmadan önce reddeder.',
-    'How a build picks its runner':
-        'Bir derleme çalıştırıcısını nasıl seçer',
+    "**Fly.io.** App names are global, so the generated one carries a random part, which also keeps the address hard to guess. The first `fly deploy` takes minutes while Fly's builder pulls the toolchain image.":
+        "**Fly.io.** Uygulama adları küreseldir, bu yüzden üretilen ad rastgele bir parça taşır; bu da adresin tahmin edilmesini zorlaştırır. İlk `fly deploy`, Fly'ın derleyicisi araç zinciri imajını çekerken dakikalar sürer.",
+    '**Cloudflare.** Some networks refuse `workers.dev` names. A custom domain on a zone of the same account reaches the runner: add `"routes": [{ "pattern": "runner.example.com", "custom_domain": true }]` to `wrangler.jsonc`, and `"workers_dev": true` to keep the `workers.dev` address. `--vcpu` gives each vCPU the least memory Cloudflare allows, 3 GiB, and the most disk.':
+        '**Cloudflare.** Bazı ağlar `workers.dev` adlarını reddeder. Aynı hesabın bir zone\'undaki özel bir alan adı çalıştırıcıya ulaşır: `wrangler.jsonc` dosyasına `"routes": [{ "pattern": "runner.example.com", "custom_domain": true }]` ekleyin, `workers.dev` adresini korumak için de `"workers_dev": true` ekleyin. `--vcpu` her vCPU\'ya Cloudflare\'in izin verdiği en az belleği, 3 GiB, ve en fazla diski verir.',
+    "**Google Cloud Run.** The runner gets a service account of its own that may read only its token secret, since a build step can ask the metadata server for the instance account's token, and the default compute account often holds broad roles. `--max 1` is the instance limit the regional CPU quota is checked against: a new project's 20 vCPU refuse an 8-vCPU service, which builds no faster than 4 anyway.":
+        "**Google Cloud Run.** Çalıştırıcı, yalnızca kendi belirteç secret'ını okuyabilen kendine ait bir hizmet hesabı alır; çünkü bir derleme adımı örnek hesabının belirtecini metadata sunucusundan isteyebilir ve varsayılan compute hesabı çoğu zaman geniş roller taşır. `--max 1`, bölgesel CPU kotasının karşılaştırıldığı örnek sınırıdır: yeni bir projenin 20 vCPU'su 8 vCPU'luk bir hizmeti reddeder; o hizmet zaten 4 vCPU'luk bir hizmetten hızlı derlemez.",
+    '**Azure Container Apps.** Creating the first environment can take a quarter of an hour, and a region may take no new customers. The consumption plan caps an app at 4 vCPU and 8 GiB. Long steps finish despite its 240-second request timeout: the runner answers at once and heartbeats every 15 seconds.':
+        '**Azure Container Apps.** İlk ortamı oluşturmak çeyrek saat sürebilir ve bir bölge yeni müşteri kabul etmeyebilir. Tüketim planı bir uygulamayı 4 vCPU ve 8 GiB ile sınırlar. Uzun adımlar 240 saniyelik istek zaman aşımına rağmen tamamlanır: çalıştırıcı hemen yanıt verir ve her 15 saniyede bir sinyal (heartbeat) gönderir.',
+    'How a build picks its runner': 'Bir derleme çalıştırıcısını nasıl seçer',
     '`RUNNER` in `~/.crossbind/config.json` decides where every toolchain step runs, and the `CROSSBIND_RUNNER` environment variable overrides it for one shell or CI job. `crossbind.config.js` has no runner setting; a project that should always build remotely sets the variables in the script that runs the build.':
         "Her araç zinciri adımının nerede çalışacağına `~/.crossbind/config.json` içindeki `RUNNER` karar verir; `CROSSBIND_RUNNER` ortam değişkeni de tek bir kabuk ya da CI job'ı için onun önüne geçer. `crossbind.config.js` içinde çalıştırıcı ayarı yoktur; her zaman uzakta derlenmesi gereken bir proje, değişkenleri derlemeyi çalıştıran betikte belirler.",
     'The default: a fresh container of the pinned image for each step.':
         'Varsayılan: her adım için sabitlenmiş imajdan yeni bir container.',
     'In the long-lived container `crossbind docker create` made.':
         "`crossbind docker create` komutunun oluşturduğu uzun ömürlü container'da.",
-    'With the toolchain installed on the machine.':
-        'Makinede kurulu araç zinciriyle.',
+    'With the toolchain installed on the machine.': 'Makinede kurulu araç zinciriyle.',
     "On a runner: the image's own address, else the shared one; with no address set at all, crossbind cloud.":
         'Bir çalıştırıcıda: imajın kendi adresi, yoksa ortak adres; hiç adres belirlenmemişse crossbind cloud.',
     "Under `REMOTE` each toolchain image has its own address: a key of `~/.crossbind/config.json`, overridden by the environment variable of the same name with a `CROSSBIND_` prefix (`CROSSBIND_REMOTE_URL_WEB`). Tokens are secrets and never live in the file: each comes only from the variable paired with its address, so one image's token never reaches another image's runner.":
         '`REMOTE` altında her araç zinciri imajının kendi adresi vardır: `~/.crossbind/config.json` içinde bir anahtar; aynı adı `CROSSBIND_` önekiyle taşıyan ortam değişkeni (`CROSSBIND_REMOTE_URL_WEB`) onun önüne geçer. Belirteçler gizlidir ve asla dosyada tutulmaz: her biri yalnızca adresiyle eşleşen değişkenden gelir; böylece bir imajın belirteci asla başka bir imajın çalıştırıcısına ulaşmaz.',
-    'Address':
-        'Adres',
-    'Token':
-        'Belirteç',
-    'Steps it takes':
-        'Aldığı adımlar',
+    Address: 'Adres',
+    Token: 'Belirteç',
+    'Steps it takes': 'Aldığı adımlar',
     'wasm and wasi builds, and the bridge steps of every platform but android':
         'wasm ve wasi derlemeleri ile android dışındaki her platformun köprü adımları',
-    'android builds and their bridge steps':
-        'android derlemeleri ve köprü adımları',
-    'linux and linuxmusl builds':
-        'linux ve linuxmusl derlemeleri',
-    'win32 builds':
-        'win32 derlemeleri',
-    'every image without an address of its own':
-        'kendi adresi olmayan her imaj',
+    'android builds and their bridge steps': 'android derlemeleri ve köprü adımları',
+    'linux and linuxmusl builds': 'linux ve linuxmusl derlemeleri',
+    'win32 builds': 'win32 derlemeleri',
+    'every image without an address of its own': 'kendi adresi olmayan her imaj',
     'A step whose image has no address stops before anything is sent; it never falls back to the local Docker or to the cloud.':
         "İmajının adresi olmayan bir adım, hiçbir şey gönderilmeden durur; asla yerel Docker'a ya da cloud'a geri düşmez.",
     'A desktop build takes its bridges from the web image, so `-p linux` needs a web runner and a linux runner.':
@@ -92,28 +87,26 @@ export default {
         'Derleme her imaj için bir kez, adımlarının hangi çalıştırıcıya gittiğini ve onu hangi ayarların seçtiğini yazdırır.',
     'For a single build, the environment does the same without touching `~/.crossbind/config.json`:':
         'Tek bir derleme için ortam, `~/.crossbind/config.json` dosyasına dokunmadan aynısını yapar:',
-    'What travels':
-        'Neler gönderilir',
+    'What travels': 'Neler gönderilir',
     'Each step is its own request, made only when the build runs that step; a step skipped because nothing changed sends nothing.':
         'Her adım ayrı bir istektir ve yalnızca derleme o adımı çalıştırdığında yapılır; hiçbir şey değişmediği için atlanan bir adım hiçbir şey göndermez.',
     "**Up:** the folders the step reads under `paths.base`: native sources and headers, the `.crossbind` cache, the output folder, the dependencies' prebuilt and header folders, crossbind's assets, and any file the command line names. JavaScript and TypeScript files, `.env` and `.env.*`, `.npmrc`, `.yarnrc`, `.yarnrc.yml`, `.netrc`, `node_modules` and `.git` never leave.":
         "**Giden:** adımın `paths.base` altında okuduğu klasörler: native kaynaklar ve başlık dosyaları (header), `.crossbind` önbelleği, çıktı klasörü, bağımlılıkların hazır derleme ve başlık dosyası klasörleri, crossbind'ın kendi dosyaları ve komut satırının adını verdiği her dosya. JavaScript ve TypeScript dosyaları, `.env` ve `.env.*`, `.npmrc`, `.yarnrc`, `.yarnrc.yml`, `.netrc`, `node_modules` ve `.git` asla makineden çıkmaz.",
     '**Once:** the runner keeps files by their hash and asks only for what it lacks, so an unchanged file never travels twice, and a cut-off upload resumes.':
         "**Bir kez:** çalıştırıcı dosyaları hash'lerine göre tutar ve yalnızca eksik olanları ister; böylece değişmemiş bir dosya asla iki kez gönderilmez, yarıda kesilen bir yükleme de kaldığı yerden devam eder.",
-    '**Down:** what the step created or changed in the cache and output folders, checked by hash; files it deleted are deleted locally too. Cargo `target` folders stay on the runner; only the release static libraries come back.':
-        '**Gelen:** adımın önbellek ve çıktı klasörlerinde oluşturduğu ya da değiştirdiği, hash ile denetlenen dosyalar; adımın sildiği dosyalar yerelde de silinir. Cargo `target` klasörleri çalıştırıcıda kalır; yalnızca release statik kütüphaneleri geri gelir.',
-    'Versions, security and limits':
-        'Sürümler, güvenlik ve sınırlar',
+    '**Down:** what the step created or changed in the cache and output folders, checked by hash; files it deleted are deleted locally too. Nothing else is written: not outside the output folders the step declared, not into a cargo or Conan store the machine already holds, and not through a link that leads out of the project. Cargo `target` folders stay on the runner; only the release static libraries come back.':
+        '**Gelen:** adımın önbellek ve çıktı klasörlerinde oluşturduğu ya da değiştirdiği, hash ile denetlenen dosyalar; adımın sildiği dosyalar yerelde de silinir. Başka hiçbir şey yazılmaz: adımın bildirdiği çıktı klasörlerinin dışına, makinenin zaten tuttuğu bir cargo ya da Conan deposuna ve projenin dışına çıkan bir bağlantı üzerinden hiçbir şey. Cargo `target` klasörleri çalıştırıcıda kalır; yalnızca release statik kütüphaneleri geri gelir.',
+    'Versions, security and limits': 'Sürümler, güvenlik ve sınırlar',
     'A runner serves the toolchain of the crossbind that started or generated it. After upgrading crossbind, run `runner delete` and `runner start` again, or rerun `runner init` and redeploy; until then builds stop with `toolchain mismatch`.':
         "Bir çalıştırıcı, onu başlatan ya da üreten crossbind'ın araç zincirini sunar. crossbind'ı yükselttikten sonra `runner delete` ve `runner start` komutlarını yeniden çalıştırın ya da `runner init` komutunu yeniden çalıştırıp yeniden dağıtın; o zamana kadar derlemeler `toolchain mismatch` ile durur.",
-    'A runner runs any command a token holder sends, with internet access, and keeps what earlier builds left: treat the token like a deploy key, and restart the runner after building something you do not trust.':
-        'Bir çalıştırıcı, belirteç sahibinin gönderdiği her komutu internet erişimiyle çalıştırır ve önceki derlemelerin bıraktıklarını tutar: belirteci bir deploy anahtarı gibi koruyun ve güvenmediğiniz bir şeyi derledikten sonra çalıştırıcıyı yeniden başlatın.',
-    'A runner token has at least 16 characters. The client follows no redirect and warns when an address is plain http to another machine.':
-        'Bir çalıştırıcı belirteci en az 16 karakterdir. İstemci hiçbir yönlendirmeyi izlemez ve bir adres başka bir makineye giden düz http olduğunda uyarır.',
+    "A runner runs any command a token holder sends, with internet access, and keeps what earlier builds left: treat the token like a deploy key. Build steps run as the runner's own unprivileged user: they cannot change the toolchain, but a malicious build script can change the caches the runner keeps for later builds and read its token. Restart the runner after building something you do not trust; `RUNNER=DOCKER_RUN` starts every local step in a fresh container.":
+        "Bir çalıştırıcı, belirteç sahibinin gönderdiği her komutu internet erişimiyle çalıştırır ve önceki derlemelerin bıraktıklarını tutar: belirteci bir deploy anahtarı gibi koruyun. Derleme adımları çalıştırıcının kendi ayrıcalıksız kullanıcısıyla çalışır: araç zincirini değiştiremezler, ama kötü niyetli bir derleme betiği çalıştırıcının sonraki derlemeler için tuttuğu önbellekleri değiştirebilir ve belirtecini okuyabilir. Güvenmediğiniz bir şeyi derledikten sonra çalıştırıcıyı yeniden başlatın; `RUNNER=DOCKER_RUN` her yerel adımı yeni bir container'da başlatır.",
+    'A runner refuses to start without a token of at least 16 characters, checks it in constant time on every request but `GET /v1/health`, and syncs files only inside its mount folders. The client follows no redirect and warns when an address is plain http to another machine.':
+        'Bir çalıştırıcı en az 16 karakterlik bir belirteç olmadan başlamayı reddeder, `GET /v1/health` dışındaki her istekte belirteci sabit zamanda denetler ve dosyaları yalnızca bağlama klasörlerinin içinde eşitler. İstemci hiçbir yönlendirmeyi izlemez ve bir adres başka bir makineye giden düz http olduğunda uyarır.',
     'A runner runs one step at a time, so concurrent builds queue. Its disk is a cache: a container started fresh takes its inputs again.':
         'Bir çalıştırıcı aynı anda bir adım çalıştırır; bu yüzden eşzamanlı derlemeler sıraya girer. Diski bir önbellektir: yeniden başlatılan bir container girdilerini yeniden alır.',
     "C and C++ outputs match a local build byte for byte. Rust archives built on an amd64 runner differ from ones built on arm64: a crate's metadata hash includes the machine that compiled it.":
         "C ve C++ çıktıları yerel bir derlemeyle bayt bayt aynıdır. amd64 bir çalıştırıcıda derlenen Rust arşivleri arm64'te derlenenlerden farklıdır: bir crate'in metadata hash'i onu derleyen makineyi de içerir.",
-    'Full reference, with the protocol: [remote-runner.md](https://github.com/crossbind/crossbind/blob/main/docs/api/remote-runner.md).':
-        'Protokolüyle birlikte başvuru belgesinin tamamı: [remote-runner.md](https://github.com/crossbind/crossbind/blob/main/docs/api/remote-runner.md).',
+    'Full reference, with the protocol: [crossbind runner](/reference/cli/runner/).':
+        'Protokolüyle birlikte tam referans: [crossbind runner](/reference/cli/runner/).',
 };

@@ -38,7 +38,7 @@ export default {
     'Tells a desktop page when the system sleeps and wakes': 'Sistem uyuyup uyandığında masaüstü sayfasına haber verir',
     "Android's Back, which a page takes while it shows what Back closes":
         "Android'in Geri tuşu; sayfa, Geri'nin kapattığı bir şeyi gösterirken onu üstlenir",
-    'Links and launches': 'Bağlantılar ve açılışlar',
+    'Links, files and shortcuts': 'Bağlantılar, dosyalar ve kısayollar',
     'URL schemes and, on a phone, the https links of your sites':
         'URL şemaları ve telefonda sitelerinizin https bağlantıları',
     'The files the system opens the app with': 'Sistemin uygulamayı onlarla açtığı dosyalar',
@@ -91,8 +91,8 @@ export default {
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'React Native ve Expo uygulamaları: native modülleri, derlemeleri ve Expo yapılandırmasındaki "plugins": ["crossbind"]',
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
-    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
-        'Bunlardan herhangi birini değiştirebilir, birini dışarıda bırakabilir ya da kendinizinkini yazabilirsiniz: nasıl yapılacağını [rehber](/guide/extensions/) gösterir. Bunlar dahil her uzantı npm anahtar kelimesi [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) taşır; crossbind başkalarının yayınladıklarını incelemez.',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'Bunlardan herhangi birini değiştirebilir, birini dışarıda bırakabilir ya da kendinizinkini yazabilirsiniz: nasıl yapılacağını [rehber](/guide/using-extensions/) gösterir. Bunlar dahil her uzantı npm anahtar kelimesi [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) taşır; crossbind başkalarının yayınladıklarını incelemez.',
     Shipping: 'Dağıtım',
     Tools: 'Araçlar',
     Other: 'Diğer',

@@ -9,8 +9,8 @@ export default {
     "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, whose host builds its native code in:":
         'Bu, onu uygulamanın paket yöneticisiyle kurar ve uygulamanın `crossbind.config.js` dosyasında listeler; host da onun native kodunu içine derler:',
     Use: 'Kullanım',
-    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).":
-        "Bir uzantının sunduğu bir kaynaktan (origin) gelen `project` rolündeki bir sayfa panoya her platformda yazar, ama onu yalnızca her okumayı kullanıcısına bildiren iOS ve Android'de okur: başka yerlerde host bu okumayı reddeder, tıpkı sayfanın rolünü adlandırmayan her fonksiyonu bir sayfaya reddettiği gibi (bkz. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).",
+    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [Origins](/reference/extension-api/routes/#origins)).":
+        "Bir uzantının sunduğu bir kaynaktan (origin) gelen `project` rolündeki bir sayfa panoya her platformda yazar, ama onu yalnızca her okumayı kullanıcısına bildiren iOS ve Android'de okur: başka yerlerde host bu okumayı reddeder, tıpkı sayfanın rolünü adlandırmayan her fonksiyonu bir sayfaya reddettiği gibi (bkz. [Kaynaklar](/reference/extension-api/routes/#origins)).",
     Platforms: 'Platformlar',
     'iOS asks its user before an app reads what another app copied.':
         'iOS, bir uygulama başka bir uygulamanın kopyaladığını okumadan önce kullanıcısına sorar.',

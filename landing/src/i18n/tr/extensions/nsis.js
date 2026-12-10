@@ -15,8 +15,8 @@ export default {
     "It carries NSIS 3.11's license (zlib, and MIT for its System plugin), whose stub and plugins the setup program holds, in `third_party/nsis/`; provenance in its README.":
         "Kurulum programının içerdiği stub'ı ve eklentileri gelen NSIS 3.11'in lisansını (zlib, System eklentisi için MIT) `third_party/nsis/` içinde taşır; kökeni oradaki README'de.",
     'Replace or leave out': 'Değiştirmek ya da dışarıda bırakmak',
-    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "Yükleyicisi olan `nsis` adlı bir uzantı onun yerini alır; `crossbind.config.js` içindeki `without: ['nsis']` ise onu dışarıda bırakır. Böyle bir uzantının ne verdiğini [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) anlatır.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "Tüm yükleyiciler [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) içinde; `app({ installers })` da bir derlemenin çalıştırdıklarını adlandırır, örneğin `['dmg']`.",
+    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "Yükleyicisi olan `nsis` adlı bir uzantı onun yerini alır; `crossbind.config.js` içindeki `without: ['nsis']` ise onu dışarıda bırakır. Böyle bir uzantının ne verdiğini [referans](/reference/extension-api/publishers/#installers) anlatır.",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "Tüm yükleyiciler [referansta](/reference/app/installers/#installers); `app({ installers })` da bir derlemenin çalıştırdıklarını adlandırır, örneğin `['dmg']`.",
 };

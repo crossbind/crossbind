@@ -13,8 +13,8 @@ export default {
     Platforms: 'Platformlar',
     'Linux, x64 and arm64.': 'Linux, x64 ve arm64.',
     'Replace or leave out': 'Değiştirmek ya da dışarıda bırakmak',
-    "An extension named `deb` with an installer takes its place, and `without: ['deb']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "Yükleyicisi olan `deb` adlı bir uzantı onun yerini alır; `crossbind.config.js` içindeki `without: ['deb']` ise onu dışarıda bırakır. Böyle bir uzantının ne verdiğini [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) anlatır.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "Tüm yükleyiciler [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) içinde; `app({ installers })` da bir derlemenin çalıştırdıklarını adlandırır, örneğin `['dmg']`.",
+    "An extension named `deb` with an installer takes its place, and `without: ['deb']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "Yükleyicisi olan `deb` adlı bir uzantı onun yerini alır; `crossbind.config.js` içindeki `without: ['deb']` ise onu dışarıda bırakır. Böyle bir uzantının ne verdiğini [referans](/reference/extension-api/publishers/#installers) anlatır.",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "Tüm yükleyiciler [referansta](/reference/app/installers/#installers); `app({ installers })` da bir derlemenin çalıştırdıklarını adlandırır, örneğin `['dmg']`.",
 };

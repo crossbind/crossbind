@@ -12,6 +12,6 @@ export default {
         "Bir yükleme masaüstü uygulamasını derler ve yükleyicilerini, `updater()` ile de güncellemesini ve güncellemenin manifest'ini, `package.json` dosyasının verdiği sürümün taslak GitHub release'ine koyar. Bir yayın, derleme yapmadan taslağı yayımlar.",
     Platforms: 'Platformlar',
     'macOS, Linux and Windows apps.': 'macOS, Linux ve Windows uygulamaları.',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.":
-        'Aldığı belirteç ve güncelleyicinin `url` değerinin gösterdiği adres [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) içinde.',
+    "[The guide](/guide/github-releases/) has the token it takes and the address updater's `url` points at.":
+        'Aldığı belirteç ve güncelleyicinin `url` değerinin gösterdiği adres [rehberde](/guide/github-releases/).',
 };

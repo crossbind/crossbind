@@ -1,0 +1,39 @@
+// The guide's "Object lifetime" page (src/guide/pages/object-lifetime.js) in Turkish, keyed by its English.
+export default {
+    'Object lifetime': 'Nesne ömrü',
+    'When the C++ and Rust objects JavaScript holds are freed, when to free one yourself, and what stays for C++ to free.':
+        "JavaScript'in tuttuğu C++ ve Rust nesnelerinin ne zaman serbest bırakıldığı, birini ne zaman kendiniz serbest bırakacağınız ve serbest bırakılması C++'a kalanlar.",
+    "An object crossbind hands to JavaScript is freed when the garbage collector reclaims its last handle, and `.delete()` frees it at once. Most objects need nothing more: call `.delete()` for the few that hold a lot of memory or a resource, and free what a library returns through a raw pointer with the library's own function.":
+        "crossbind'ın JavaScript'e verdiği bir nesne, çöp toplayıcı son handle'ını geri aldığında serbest bırakılır; `.delete()` ise onu hemen serbest bırakır. Çoğu nesne başka bir şey gerektirmez: çok bellek ya da bir kaynak tutan birkaç nesne için `.delete()` çağırın, bir kütüphanenin ham işaretçiyle döndürdüğünü de kütüphanenin kendi fonksiyonuyla serbest bırakın.",
+    'What the collector frees': 'Çöp toplayıcının serbest bıraktıkları',
+    'Where the runtime has `FinalizationRegistry` (browsers, on the page thread and in a worker; Node.js, in wasm and Node-API builds; React Native 0.88 and later), the collector frees:':
+        "Çalışma ortamında `FinalizationRegistry` bulunduğunda (tarayıcılarda sayfa iş parçacığında ve bir worker'da; Node.js'te wasm ve Node-API derlemelerinde; React Native 0.88 ve sonrasında) çöp toplayıcı şunları serbest bırakır:",
+    'an instance of a C++ class made with `new`, which C++ holds through a `std::shared_ptr`;':
+        "`new` ile oluşturulan ve C++'ın bir `std::shared_ptr` üzerinden tuttuğu bir C++ sınıfı örneği;",
+    'a value a function or a method returns, a struct, a class or a `std::vector`, which crosses as a copy;':
+        'bir fonksiyonun ya da metodun döndürdüğü ve kopya olarak geçen bir değer: bir struct, bir sınıf ya da bir `std::vector`;',
+    'a vector `toVector` builds, and an instance of a Rust struct made with `new`;':
+        "`toVector` ile oluşturulan bir vektör ve `new` ile oluşturulan bir Rust struct'ı örneği;",
+    "in worker mode, the worker's object behind each handle the main thread lets go of. A vector the worker returns arrives as a plain array, and its C++ copy is freed as it crosses.":
+        "worker modunda, ana iş parçacığının bıraktığı her handle'ın arkasındaki worker nesnesi. Worker'ın döndürdüğü bir vektör düz bir dizi olarak gelir ve C++ kopyası geçerken serbest bırakılır.",
+    "The collector runs when it chooses, and it weighs only a handle's small JavaScript object, not the C++ memory behind it. Call `.delete()` on an object that holds a lot of memory or a resource, and on objects made in a loop; the handle cannot be used after it. On React Native before 0.88, whose Hermes engine has no `FinalizationRegistry`, `.delete()` is the only way to free an object.":
+        "Çöp toplayıcı kendi seçtiği zamanda çalışır ve yalnızca bir handle'ın küçük JavaScript nesnesini hesaba katar, arkasındaki C++ belleğini değil. Çok bellek ya da bir kaynak tutan bir nesnede ve bir döngüde oluşturulan nesnelerde `.delete()` çağırın; handle bundan sonra kullanılamaz. Hermes motorunda `FinalizationRegistry` bulunmayan React Native 0.88 öncesinde, bir nesneyi serbest bırakmanın tek yolu `.delete()` çağrısıdır.",
+    'What stays with C++': "C++'ta kalanlar",
+    "An object a function returns through a raw pointer (`T *`): the instance points at it and frees nothing, and nor does a `NativePointer` handle for memory a library returns ([rule 1](/reference/bindings/cpp/#1-pointers-cross-as-handles-const-char-as-strings)). Free that memory with the library's own function. A handle does free what crossbind allocated for it (`allocBuffer`, `allocPointer`, `allocString`, `cstring`).":
+        "Bir fonksiyonun ham işaretçiyle (`T *`) döndürdüğü bir nesne: örnek onu gösterir ve hiçbir şeyi serbest bırakmaz; bir kütüphanenin döndürdüğü bellek için bir `NativePointer` handle'ı da bırakmaz ([kural 1](/reference/bindings/cpp/#1-pointers-cross-as-handles-const-char-as-strings)). O belleği kütüphanenin kendi fonksiyonuyla serbest bırakın. Bir handle, crossbind'ın onun için ayırdığını ise serbest bırakır (`allocBuffer`, `allocPointer`, `allocString`, `cstring`).",
+    'An object C++ keeps: a C++ function that stores an object it gets from JavaScript takes it as a `std::shared_ptr`, or the object goes when JavaScript lets go of it.':
+        "C++'ın sakladığı bir nesne: JavaScript'ten aldığı bir nesneyi saklayan bir C++ fonksiyonu onu bir `std::shared_ptr` olarak almalıdır; aksi hâlde nesne, JavaScript onu bıraktığında gider.",
+    'The handle a mutable global arrives as ([rule 10](/reference/bindings/cpp/#10-macros-variadic-functions-and-mutable-globals-bind-when-the-app-imports-them-by-name)): the module keeps it while it runs, so letting go of it frees nothing.':
+        'Değiştirilebilir bir globalin geldiği handle ([kural 10](/reference/bindings/cpp/#10-macros-variadic-functions-and-mutable-globals-bind-when-the-app-imports-them-by-name)): modül çalıştığı sürece onu tutar, bu yüzden onu bırakmak hiçbir şeyi serbest bırakmaz.',
+    'Pointers into an object': 'Bir nesnenin içini gösteren işaretçiler',
+    "A pointer a method or a field hands out can point into the object it came from: a raw pointer or a reference to an object that cannot be copied, a member behind a `std::unique_ptr`, the object itself from a fluent call, or a `NativePointer` into its memory. The pointer's handle keeps that object alive, so the object goes once nothing reaches either handle, and `.delete()` on the object's own handle frees it only after the pointer's handle goes too:":
+        "Bir metodun ya da alanın verdiği işaretçi, geldiği nesnenin içini gösterebilir: kopyalanamayan bir nesneye ham işaretçi ya da referans, bir `std::unique_ptr` arkasındaki bir üye, zincirleme (fluent) bir çağrının döndürdüğü nesnenin kendisi ya da belleğinin içine bir `NativePointer`. İşaretçinin handle'ı o nesneyi canlı tutar; bu yüzden nesne, iki handle'a da hiçbir şey ulaşmadığında gider ve nesnenin kendi handle'ındaki `.delete()` onu ancak işaretçinin handle'ı da gittikten sonra serbest bırakır:",
+    'A pointer a free function or a static method returns keeps nothing alive: hold the object it points into for as long as you use the pointer.':
+        'Serbest bir fonksiyonun ya da statik bir metodun döndürdüğü işaretçi hiçbir şeyi canlı tutmaz: işaretçiyi kullandığınız sürece gösterdiği nesneyi tutun.',
+    'Files, sockets and other resources': 'Dosyalar, soketler ve diğer kaynaklar',
+    'A C++ class that wraps a file, a GPU buffer or a socket releases it in its destructor (RAII), so `.delete()` closes it at once:':
+        'Bir dosyayı, bir GPU bellek bloğunu ya da bir soketi saran bir C++ sınıfı onu yıkıcısında bırakır (RAII), bu yüzden `.delete()` onu hemen kapatır:',
+    'Reference cycles': 'Referans döngüleri',
+    "Handles follow JavaScript's rules. A handle of a C++ `shared_ptr` held by a closure that the same object keeps makes a cycle the collector does not break: capture no such handle in a long-lived closure, or break the cycle when you are done. The full rules of pointers and handles: [C++ types](/reference/bindings/cpp/).":
+        "Handle'lar JavaScript'in kurallarına uyar. Aynı nesnenin tuttuğu bir closure'ın tuttuğu bir C++ `shared_ptr` handle'ı, çöp toplayıcının kırmadığı bir döngü oluşturur: böyle bir handle'ı uzun ömürlü bir closure'da yakalamayın ya da işiniz bittiğinde döngüyü kırın. İşaretçilerin ve handle'ların tüm kuralları: [C++ türleri](/reference/bindings/cpp/).",
+};
