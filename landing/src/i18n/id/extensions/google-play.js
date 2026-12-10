@@ -12,6 +12,6 @@ export default {
         'Unggahan membangun aplikasi Android dengan versionCode berikutnya yang diterima Google Play dan merilis bundelnya kepada penguji di sebuah jalur pengujian: `internal`, kecuali `--track` menyebutkan jalur lain. `crossbind app upload -p android` tanpa nama toko menggunakan ekstensi ini. Rilis menerbitkan rilis terbaru yang ada di jalur pengujian ke jalur produksi, tanpa build, dan `--rollout` memberikannya kepada persentase pengguna tertentu terlebih dahulu. Listingan di `store/google-play`, yaitu teks, gambar, dan pengaturannya, dikirim bersama rilis, atau secara terpisah dengan `crossbind app store google-play --send`; unggahan mengirim catatan rilis.',
     Platforms: 'Platform',
     'An Android app.': 'Aplikasi Android.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) has what it needs before the build, and how it asks for what is missing.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) menjelaskan apa yang diperlukannya sebelum build, dan cara ekstensi ini meminta yang belum ada.',
+    '[The guide](/guide/google-play/) has what it needs before the build, and how it asks for what is missing.':
+        '[Panduan](/guide/google-play/) menjelaskan apa yang diperlukannya sebelum build, dan cara ekstensi ini meminta yang belum ada.',
 };

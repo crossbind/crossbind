@@ -12,6 +12,6 @@ export default {
         'Unggahan membangun aplikasi desktop dan menempatkan penginstalnya, dan dengan `updater()` juga pembaruan beserta manifes pembaruannya, di draf GitHub Release untuk versi yang tertera di `package.json`. Rilis menerbitkan draf tersebut, tanpa build.',
     Platforms: 'Platform',
     'macOS, Linux and Windows apps.': 'Aplikasi macOS, Linux, dan Windows.',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.":
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) berisi token yang diperlukannya dan alamat yang dituju `url` pembaru.',
+    "[The guide](/guide/github-releases/) has the token it takes and the address updater's `url` points at.":
+        '[Panduan](/guide/github-releases/) berisi token yang diperlukannya dan alamat yang dituju `url` pembaru.',
 };

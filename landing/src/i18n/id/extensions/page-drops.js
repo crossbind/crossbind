@@ -13,8 +13,8 @@ export default {
     Platforms: 'Platform',
     'macOS, Linux and Windows.': 'macOS, Linux, dan Windows.',
     'Replace or leave out': 'Mengganti atau mengecualikan',
-    "It holds the role `page-drops`. An extension with `replaces: 'page-drops'` takes it; `without: ['page-drops']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Ekstensi ini memegang peran `page-drops`. Ekstensi dengan `replaces: 'page-drops'` mengambil alih peran tersebut; `without: ['page-drops']` di `crossbind.config.js` mengecualikannya. [Panduan](/guide/extensions/#replace) menunjukkan caranya, dan [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) menjelaskan apa yang dijawab ekstensi pengganti.",
-    '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
-        '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) berisi hook yang dijawab ekstensi pengganti.',
+    "It holds the role `page-drops`. An extension with `replaces: 'page-drops'` takes it; `without: ['page-drops']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Ekstensi ini memegang peran `page-drops`. Ekstensi dengan `replaces: 'page-drops'` mengambil alih peran tersebut; `without: ['page-drops']` di `crossbind.config.js` mengecualikannya. [Panduan](/guide/using-extensions/#replace) menunjukkan caranya, dan [referensi](/reference/extension-api/host/#the-host-s-own-extensions) menjelaskan apa yang dijawab ekstensi pengganti.",
+    '[The reference](/reference/extension-api/page/#the-page-s-requests) has the hooks a replacement answers.':
+        '[Referensi](/reference/extension-api/page/#the-page-s-requests) berisi hook yang dijawab ekstensi pengganti.',
 };

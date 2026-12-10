@@ -4,7 +4,7 @@ export default {
     "Put a desktop app's installers and its update into the GitHub release of its version, from your machine or a workflow.":
         'Masukkan penginstal dan pembaruan aplikasi desktop ke GitHub Release untuk versinya, dari mesin Anda atau dari workflow.',
     "`crossbind app upload github` builds a desktop app and uploads its installers to the GitHub release of its version, tagged `v` and `package.json`'s version. `crossbind add @crossbind/extension-github` installs it and lists it. With the updater listed, the release also carries the update, so apps can update from the newest release.":
-        '`crossbind app upload github` mem-build aplikasi desktop dan mengunggah penginstalnya ke GitHub Release untuk versinya, dengan tag `v` dan versi dari `package.json`. `crossbind add @crossbind/extension-github` menginstalnya dan mencantumkannya. Dengan pembaru tercantum, rilis juga membawa pembaruan, sehingga aplikasi dapat diperbarui dari rilis terbaru.',
+        '`crossbind app upload github` membangun aplikasi desktop dan mengunggah penginstalnya ke GitHub Release untuk versinya, dengan tag `v` dan versi dari `package.json`. `crossbind add @crossbind/extension-github` menginstalnya dan mencantumkannya. Dengan pembaru tercantum, rilis juga membawa pembaruan, sehingga aplikasi dapat diperbarui dari rilis terbaru.',
     Publish: 'Menerbitkan',
     "`-p` names the platform: `macos`, `linux` or `windows`; without it, `CROSSBIND_APP_PLATFORM`, else this machine's. A Mac builds all three, Linux and Windows in Docker:":
         '`-p` menyebutkan platform: `macos`, `linux`, atau `windows`; tanpanya, `CROSSBIND_APP_PLATFORM`, atau jika tidak ada, platform mesin ini. Mac dapat membangun ketiganya, Linux dan Windows di Docker:',
@@ -29,6 +29,6 @@ export default {
         'Di workflow, token milik job itu sendiri sudah cukup: berikan `GITHUB_TOKEN: ${{ github.token }}` ke step, dengan `permissions: contents: write` pada job, dan dengan pembaru tercantum kunci privat dari secret di `CROSSBIND_UPDATER_PRIVATE_KEY`.',
     '[winget and the Microsoft Store](/guide/winget-microsoft-store/) take the Windows setups from each release that is out.':
         '[winget dan Microsoft Store](/guide/winget-microsoft-store/) mengambil program penyiapan Windows dari setiap rilis yang sudah terbit.',
-    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/extensions/#replace)). Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases).':
-        'Ekstensi [github](/extensions/github/) adalah penerbit ini; ekstensi Anda dengan nama tersebut akan menggantikannya ([Ekstensi](/guide/extensions/#replace)). Referensi lengkap: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases).',
+    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/using-extensions/#replace)). Full reference: [Stores](/reference/app/stores/).':
+        'Ekstensi [github](/extensions/github/) adalah penerbit ini; ekstensi Anda dengan nama tersebut akan menggantikannya ([Ekstensi](/guide/using-extensions/#replace)). Referensi lengkap: [Toko aplikasi](/reference/app/stores/).',
 };

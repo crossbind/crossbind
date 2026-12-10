@@ -39,16 +39,16 @@ export default {
     'shared ownership across several JS handles': 'kepemilikan bersama di beberapa handel JS',
     '`embind_rs::JsValue` / `JsFunction`': '`embind_rs::JsValue` / `JsFunction`',
     'live JS values by identity, and callbacks into JS': 'nilai JS langsung berdasarkan identitas, dan callback ke JS',
-    'Slices, collections, serde types and `std::io` streams are in the [full table](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
-        'Slice, koleksi, tipe serde, dan aliran `std::io` ada di [tabel lengkap](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). Fungsi yang tidak dapat dibawa oleh bridge, misalnya fungsi dengan lebih dari enam parameter (tujuh untuk `new`), tidak disertakan.',
+    'Slices, collections, serde types and `std::io` streams are in the [full table](/reference/bindings/rust/). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
+        'Slice, koleksi, tipe serde, dan aliran `std::io` ada di [tabel lengkap](/reference/bindings/rust/). Fungsi yang tidak dapat dibawa oleh bridge, misalnya fungsi dengan lebih dari enam parameter (tujuh untuk `new`), tidak disertakan.',
     'JsValue and JsFunction need a synchronous runtime': 'JsValue dan JsFunction memerlukan runtime sinkron',
     'They work on React Native, in a Node.js addon, and in wasm `st` on the page thread (`useWorker: false` in a browser). Behind a worker, the browser default, use `serde_json::Value`: functions cannot cross and identity is lost.':
         'Keduanya berfungsi di React Native, di addon Node.js, dan di wasm `st` pada thread halaman (`useWorker: false` di browser). Di balik worker, yang menjadi default di browser, gunakan `serde_json::Value`: fungsi tidak dapat melintasi batas dan identitas hilang.',
     "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `targetSpecs` `binary.emccFlags`.":
         'Panic sampai ke JavaScript sebagai `Error` dengan pesan panic tersebut. Perlakukan sebagai crash: di wasm, instans tidak dapat digunakan lagi setelahnya, jadi mulai modul baru. Build wasm yang menautkan Rust mendapatkan stack 1 MiB, bukan 64 KiB milik Emscripten; untuk ukuran yang lebih besar, atur `-sSTACK_SIZE` di `binary.emccFlags` pada `targetSpecs`.',
-    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing/#rust).':
-        'Untuk merilis kode Rust yang dapat diinstal oleh proyek lain, terbitkan crate tersebut sebagai paket (package): lihat [Menerbitkan paket](/guide/publishing/#rust).',
+    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing-a-library/#rust).':
+        'Untuk merilis kode Rust yang dapat diinstal oleh proyek lain, terbitkan crate tersebut sebagai paket (package): lihat [Menerbitkan paket](/guide/publishing-a-library/#rust).',
     TypeScript: 'TypeScript',
-    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/guide/runtime-api/#types).':
-        'Impor `.rs` diberi tipe seperti file header, melalui `@crossbind/typescript-config`; siapkan seperti di [Runtime API](/guide/runtime-api/#types).',
+    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/reference/js/init-native/#types).':
+        'Impor `.rs` diberi tipe seperti file header, melalui `@crossbind/typescript-config`; siapkan seperti di [Runtime API](/reference/js/init-native/#types).',
 };

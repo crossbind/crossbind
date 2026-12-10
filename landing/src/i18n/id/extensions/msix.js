@@ -23,8 +23,8 @@ export default {
     Platforms: 'Platform',
     'Windows 10 1809 and later, x64 and arm64.': 'Windows 10 1809 dan yang lebih baru, untuk x64 dan arm64.',
     'Replace or leave out': 'Mengganti atau mengecualikan',
-    "An extension named `msix` with an installer takes its place, and `without: ['msix']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "Ekstensi bernama `msix` yang menyediakan penginstal menggantikan ekstensi ini, dan `without: ['msix']` di `crossbind.config.js` mengecualikannya. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) menjelaskan apa yang disediakan sebuah penginstal.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) berisi semua penginstal.',
+    "An extension named `msix` with an installer takes its place, and `without: ['msix']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "Ekstensi bernama `msix` yang menyediakan penginstal menggantikan ekstensi ini, dan `without: ['msix']` di `crossbind.config.js` mengecualikannya. [Referensi](/reference/extension-api/publishers/#installers) menjelaskan apa yang disediakan sebuah penginstal.",
+    '[The reference](/reference/app/installers/#installers) has every installer.':
+        '[Referensi](/reference/app/installers/#installers) berisi semua penginstal.',
 };

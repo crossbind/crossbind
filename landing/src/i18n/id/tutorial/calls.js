@@ -19,16 +19,16 @@ export default {
     '`{create}` starts a project of your own. From there:': '`{create}` memulai proyek Anda sendiri. Dari sana:',
     '[Quick start](/guide/quick-start/): crossbind in a new or an existing project.':
         '[Mulai cepat](/guide/quick-start/): crossbind di proyek baru atau yang sudah ada.',
-    '[C++ bindings](/guide/bindings/): every type, pointers and buffers, constants and memory.':
-        '[C++](/guide/bindings/): setiap tipe, pointer dan buffer, serta konstanta dan memori.',
+    '[C++ bindings](/guide/cpp/): every type, pointers and buffers, constants and memory.':
+        '[C++](/guide/cpp/): setiap tipe, pointer dan buffer, serta konstanta dan memori.',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/) dan [crates.io](/guide/crates-io/): file Rust dan crate.',
     '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
         '[Pustaka](/extensions/#libraries): pustaka (library) C dan C++ siap pakai, dari SQLite hingga GDAL.',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[Aplikasi](/guide/apps/): halaman dan kode native yang sama sebagai aplikasi desktop dan ponsel.',
-    '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':
-        '[Runtime API](/guide/runtime-api/), [Konfigurasi](/guide/configuration/), dan [CLI](/guide/cli/): `initNative()`, `crossbind.config.js`, dan baris perintah.',
+    '[Runtime API](/reference/js/init-native/), [Configuration](/reference/config/crossbind-config/) and [CLI](/reference/cli/): `initNative()`, `crossbind.config.js` and the command line.':
+        '[Runtime API](/reference/js/init-native/), [Konfigurasi](/reference/config/crossbind-config/), dan [CLI](/reference/cli/): `initNative()`, `crossbind.config.js`, dan baris perintah.',
     '[Playground](/playground/): every sample, free to change, with more packages.':
         '[Playground](/playground/): setiap sampel, bebas diubah, dengan lebih banyak paket (package).',
     'Tutorial: {title}': 'Tutorial: {title}',

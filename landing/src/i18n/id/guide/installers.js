@@ -29,8 +29,8 @@ export default {
     'Choosing installers': 'Memilih penginstal',
     'A build runs every installer of its platform, unless `app({ installers })` names the ones to run:':
         'Build menjalankan setiap penginstal untuk platformnya, kecuali jika `app({ installers })` menyebutkan penginstal yang akan dijalankan:',
-    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
-        'Itu hanya mengirimkan image disk dan paket Debian. Dengan pembaru tercantum, pertahankan `tar-gz` untuk Linux dan `nsis` untuk Windows: keduanya membawa [pembaruan](/guide/updates/) aplikasi. Setiap penginstal adalah sebuah [ekstensi](/guide/extensions/), sehingga ekstensi Anda sendiri dapat menambahkan format seperti AppImage.',
+    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/using-extensions/), so one of your own can add a format such as AppImage.":
+        'Itu hanya mengirimkan image disk dan paket Debian. Dengan pembaru tercantum, pertahankan `tar-gz` untuk Linux dan `nsis` untuk Windows: keduanya membawa [pembaruan](/guide/updates/) aplikasi. Setiap penginstal adalah sebuah [ekstensi](/guide/using-extensions/), sehingga ekstensi Anda sendiri dapat menambahkan format seperti AppImage.',
     'Signing a macOS app': 'Menandatangani aplikasi macOS',
     'Without a key, the build signs a macOS app ad hoc, and it opens only on the Mac that built it. With a Developer ID identity, the build signs the app with it, in the hardened runtime. With an App Store Connect API key as well, Apple notarizes the app and the build staples the ticket before making the disk image, so the app opens on any Mac, offline too. The disk image itself stays unsigned.':
         'Tanpa kunci, build menandatangani aplikasi macOS secara ad hoc, dan aplikasi hanya terbuka di Mac yang membangunnya. Dengan identitas Developer ID, build menandatangani aplikasi dengan identitas tersebut, dalam hardened runtime. Jika ada juga kunci API App Store Connect, Apple menotarisasi aplikasi dan build melekatkan (staple) tiket notarisasi sebelum membuat image disk, sehingga aplikasi terbuka di Mac mana pun, termasuk saat offline. Image disk itu sendiri tetap tidak ditandatangani.',
@@ -66,6 +66,6 @@ export default {
     'With Azure Artifact Signing, for example:': 'Misalnya, dengan Azure Artifact Signing:',
     'A hardware token cannot sign: the container does not reach it. SmartScreen trusts a certificate as its downloads build a reputation, so the first downloads of a new certificate may still warn.':
         'Token perangkat keras tidak dapat menandatangani: kontainer tidak dapat menjangkaunya. SmartScreen memercayai sertifikat seiring unduhannya membangun reputasi, sehingga unduhan pertama dari sertifikat baru mungkin masih memunculkan peringatan.',
-    'Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).':
-        'Referensi lengkap: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).',
+    'Full reference: [Installers and signing](/reference/app/installers/).':
+        'Referensi lengkap: [Penginstal dan penandatanganan](/reference/app/installers/).',
 };

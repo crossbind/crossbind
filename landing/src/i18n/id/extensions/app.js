@@ -9,10 +9,10 @@ export default {
         "Itu memasangnya dengan manajer paket aplikasi dan mencantumkan `app()` di `crossbind.config.js` aplikasi, yang opsinya adalah pengaturan aplikasi; `target: { runtimeEnv: 'app' }` menjadikan proyek sebuah aplikasi:",
     Use: 'Penggunaan',
     "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
-        '`crossbind app dev` membuka aplikasi di dev server milik tool, dan `crossbind app build` membangunnya untuk mesin ini atau platform yang disebut `-p`: aplikasi macOS, Linux, atau Windows, proyek Xcode untuk iOS, atau APK Android. Halaman mengimpor `crossbind/app` untuk fungsi dan event milik aplikasi sendiri.',
+        '`crossbind app dev` membuka aplikasi di dev server milik tool, dan `crossbind app build` membangunnya untuk mesin ini atau platform yang disebut `-p`: aplikasi macOS, Linux, atau Windows, proyek Xcode untuk iOS, atau APK Android. Halaman mengimpor `crossbind/app` untuk fungsi dan kejadian milik aplikasi sendiri.',
     Options: 'Opsi',
-    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) has each.":
-        '`app({ … })` menerima pengaturan aplikasi, semuanya opsional: nama, id, ikon, dan jendelanya, tautan dan file yang membukanya, alasan yang diberikannya untuk perangkat, installer, dan store-nya. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) menjelaskan masing-masing.',
+    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
+        '`app({ … })` menerima pengaturan aplikasi, semuanya opsional: nama, ID, ikon, dan jendelanya, tautan dan file yang membukanya, alasan yang diberikannya untuk perangkat, penginstal, dan toko aplikasinya. [Referensi](/reference/app/window/) menjelaskan masing-masing.',
     Platforms: 'Platform',
     'macOS, Linux, Windows, iOS and Android. Its own extensions, as `links` and `files`, come with it.':
         'macOS, Linux, Windows, iOS, dan Android. Ekstensi miliknya sendiri, seperti `links` dan `files`, ikut bersamanya.',

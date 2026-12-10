@@ -53,6 +53,6 @@ export default {
     'What the build checks': 'Yang diperiksa build',
     "`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
         '`crossbind app build` berhenti sebelum mengompilasi kecuali `url` berupa https (atau http di localhost) dan menunjuk ke manifes, kunci umum valid, versi di `package.json` berformat semver, dan kunci privat merupakan pasangan dari kunci umum.',
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).':
-        'Ekstensi [updater](/extensions/updater/) melakukan semua ini; aplikasi desktop hanya memilikinya jika konfigurasinya mencantumkannya. Referensi lengkap: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).',
+    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
+        'Ekstensi [updater](/extensions/updater/) melakukan semua ini; aplikasi desktop hanya memilikinya jika konfigurasinya mencantumkannya. Referensi lengkap: [Pembaruan](/reference/app/updates/).',
 };

@@ -9,12 +9,12 @@ export default {
         'Ekstensi ini disertakan bersama `@crossbind/extension-app`: tidak ada yang perlu diinstal atau dicantumkan.',
     'What it does': 'Yang dilakukannya',
     "The page's `alert()`, `confirm()` and `prompt()` show as the system's own dialogs, under the app's name, or for a page of an origin an extension serves under that origin's label, and the page waits for their answer, as in a browser.":
-        'Fungsi `alert()`, `confirm()`, dan `prompt()` halaman tampil sebagai dialog bawaan sistem, dengan nama aplikasi, atau dengan label origin tersebut untuk halaman dari origin yang dilayani sebuah ekstensi, dan halaman menunggu jawabannya, seperti di browser.',
+        'Fungsi `alert()`, `confirm()`, dan `prompt()` halaman tampil sebagai dialog bawaan sistem, dengan nama aplikasi, atau dengan label origin tersebut untuk halaman dari origin yang disajikan sebuah ekstensi, dan halaman menunggu jawabannya, seperti di browser.',
     Platforms: 'Platform',
     'macOS, iOS, Linux, Windows and Android.': 'macOS, iOS, Linux, Windows, dan Android.',
     'Replace or leave out': 'Mengganti atau mengecualikan',
-    "It holds the role `page-dialogs`. An extension with `replaces: 'page-dialogs'` takes it; `without: ['page-dialogs']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Ekstensi ini memegang peran `page-dialogs`. Ekstensi dengan `replaces: 'page-dialogs'` mengambil alih peran tersebut; `without: ['page-dialogs']` di `crossbind.config.js` mengecualikannya. [Panduan](/guide/extensions/#replace) menunjukkan caranya, dan [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) menjelaskan apa yang dijawab ekstensi pengganti.",
-    '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
-        '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) berisi hook yang dijawab ekstensi pengganti.',
+    "It holds the role `page-dialogs`. An extension with `replaces: 'page-dialogs'` takes it; `without: ['page-dialogs']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Ekstensi ini memegang peran `page-dialogs`. Ekstensi dengan `replaces: 'page-dialogs'` mengambil alih peran tersebut; `without: ['page-dialogs']` di `crossbind.config.js` mengecualikannya. [Panduan](/guide/using-extensions/#replace) menunjukkan caranya, dan [referensi](/reference/extension-api/host/#the-host-s-own-extensions) menjelaskan apa yang dijawab ekstensi pengganti.",
+    '[The reference](/reference/extension-api/page/#the-page-s-requests) has the hooks a replacement answers.':
+        '[Referensi](/reference/extension-api/page/#the-page-s-requests) berisi hook yang dijawab ekstensi pengganti.',
 };
