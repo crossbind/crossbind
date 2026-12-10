@@ -19,6 +19,6 @@ export default {
     Platforms: 'المنصات',
     'An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.':
         'تطبيق iOS، مبني على جهاز Mac باستخدام Xcode، وتطبيق macOS، مبني ومرفوع على macOS.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.':
-        'يضم [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) ما يحتاج إليه قبل البناء وكيف يطلب ما ينقصه، ويضم قسمه [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) ما يغيّره App Sandbox.',
+    '[The guide](/guide/app-store/#needs) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](/guide/app-store/#mac-app-store) section what the App Sandbox changes.':
+        'يضم [الدليل](/guide/app-store/#needs) ما يحتاج إليه قبل البناء وكيف يطلب ما ينقصه، ويضم قسمه [Mac App Store](/guide/app-store/#mac-app-store) ما يغيّره App Sandbox.',
 };

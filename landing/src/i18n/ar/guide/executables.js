@@ -5,7 +5,6 @@ export default {
         'ملفات تنفيذية أصلية، وأوامر WASI، وأدوات سطر أوامر مبنية مسبقًا، وأرشيفات المكتبات في بنائك الخاص.',
     "For programs with no JavaScript host, crossbind links your `main()` and the libraries it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} libraries straight from npm, or link the libraries' archives into a build of your own.":
         'للبرامج التي لا مضيف JavaScript لها، يربط crossbind الدالة `main()` لديك والمكتبات التي تستخدمها في ملف تنفيذي أصلي لأنظمة macOS و Linux و Windows، أو في أمر WASI لأداة wasmtime. ويمكنك أيضًا تشغيل أدوات سطر الأوامر لمكتبات عددها {count} مباشرةً من npm، أو ربط أرشيفات المكتبات في بناء خاص بك.',
-    'Native executables': 'ملفات تنفيذية أصلية',
     '`-e native` links the `main(int, char**)` in `src/native` into an executable. A library joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
         'يربط `-e native` الدالة `main(int, char**)` في `src/native` في ملف تنفيذي. وتنضم المكتبة عبر حزم سطح المكتب الخاصة بها، التي يثبّتها `crossbind add -p` للمنصات التي تبنيها:',
     'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
@@ -31,6 +30,8 @@ export default {
         'يبني `-p wasi -e wasi` النوع نفسه من البرامج في أمر `wasm32-wasip3`، من دون JavaScript. ويعمل على بيئة تشغيل WASI 0.3 تدعم استثناءات Wasm 3.0، مثل wasmtime 47 أو أحدث. وتُربط المكتبات من حزم `-wasi` الخاصة بها، التي يثبّتها `crossbind add -p wasi`؛ ولا تُربط حزم `-wasm` هنا.',
     "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/extensions/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
         'يوضع الأمر ومجلد `data/` الخاص بتبعياته في `paths.output`. ولا يرى البرنامج إلا المجلدات التي تُفتح مسبقًا باستخدام `--dir` والمتغيرات الممرَّرة باستخدام `--env`؛ وتعمل المقابس (sockets) بعد منحها باستخدام `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. وتضم [صفحة PROJ](/extensions/proj/#wasi-program) البرنامج كاملًا، وتنتهي كل صفحة مكتبة ببرنامج مثله.',
+    "curl's `-wasi` package speaks the protocols of the other platforms over `wasi:sockets`, with TLS from OpenSSL's and no CA path built in: pass `CURLOPT_CAINFO`. OpenSSL's package ships one, `ssl/certs/cacert.pem`.":
+        'تتحدث حزمة `-wasi` الخاصة بمكتبة curl البروتوكولات نفسها المتاحة على المنصات الأخرى عبر `wasi:sockets`، مع TLS من حزمة OpenSSL ودون مسار مضمّن لشهادات CA: يُمرَّر `CURLOPT_CAINFO`. وتتضمن حزمة OpenSSL ملفًا كهذا: `ssl/certs/cacert.pem`.',
     'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':
         'يعمل البناء في صورة Docker المسماة `web`، التي تحمل wasi-sdk. وللبناء على المضيف بدلًا من ذلك، يُوجَّه crossbind إلى wasi-sdk بالإصدار 34 أو أحدث مع sysroot الخاص بهدف `wasm32-wasip3`:',
     'Single-threaded: the WASI threads ABI is still in flux.':
@@ -44,16 +45,25 @@ export default {
     "Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.":
         'تُثبَّت كل أداة باسم `<tool>-wasi`، فلا تحجب أبدًا أداة أصلية. ولا ترى إلا المجلد الحالي، لذا يجب أن تكون المسارات داخله. وتأتي البيانات التي تحتاج إليها الحزمة (مثل بيانات GDAL و PROJ وحزمة شهادات CA في OpenSSL) والوصول إلى الشبكة مُعدّة مسبقًا. ولتشغيل أداة دون تثبيتها: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.',
     Library: 'المكتبة',
-    Package: 'الحزمة',
     Commands: 'الأوامر',
-    '[{name}]({href})': '[{name}]({href})',
-    '{count} commands': 'عدد الأوامر: {count}',
     "A package's npm `license` field covers everything linked into it, and the package ships the license texts, an SBOM and a provenance record of its build.":
         'يغطي حقل `license` في npm للحزمة كل ما رُبط فيها، وتضم الحزمة نصوص التراخيص و SBOM وسجل مصدر (provenance) لبنائها.',
+    'Your own command on npm': 'أمر خاص في npm',
+    "A `main()` of your own becomes an npm command as the libraries' tools do: name it in the config's `bin` map and give the package an output of its own.":
+        'تصبح الدالة `main()` الخاصة بك أمرًا في npm كما تفعل أدوات المكتبات: يُذكر اسمه في الخريطة `bin` في الإعدادات، وتُمنح الحزمة ناتجًا خاصًا بها.',
+    'Install crossbind as a dependency, beside the libraries the config imports, since the command runs with them. `crossbind build -p wasi -e wasi -b release` then also writes `dist/prebuilt/wasi-wasm32-st-release/bin/wordfreq` with its `crossbind-bin.json`, and `bin/wordfreq-wasi.mjs`, which runs the command through `crossbind/wasi-run` as the `-standalone-wasi` packages do: it mounts the working folder and the data of the libraries the config depends on. Whoever installs the package needs wasmtime 47 or newer on `PATH`:':
+        'يُثبَّت crossbind كتبعية، إلى جانب المكتبات التي تستوردها الإعدادات، لأن الأمر يعمل معها. وعندها يكتب `crossbind build -p wasi -e wasi -b release` أيضًا `dist/prebuilt/wasi-wasm32-st-release/bin/wordfreq` مع ملف `crossbind-bin.json` الخاص به، و `bin/wordfreq-wasi.mjs`، الذي يشغّل الأمر عبر `crossbind/wasi-run` كما تفعل حزم `-standalone-wasi`: إذ يركّب مجلد العمل وبيانات المكتبات التي تعتمد عليها الإعدادات. ويحتاج من يثبّتون الحزمة إلى wasmtime 47 أو أحدث في `PATH`:',
+    "The map names one command, of `kind: 'binary'`, and it becomes `<tool>-wasi`.":
+        "تسمّي الخريطة أمرًا واحدًا، من النوع `kind: 'binary'`، ويصبح `<tool>-wasi`.",
+    "Beside the command the build writes the `sbom.cdx.json` and `THIRD-PARTY-LICENSES.md` of what it links, the libraries and the wasi-sdk runtime. Your `LICENSE` and `package.json`'s `license` stay yours.":
+        'وبجوار الأمر، يكتب البناء `sbom.cdx.json` و `THIRD-PARTY-LICENSES.md` لما يربطه، أي المكتبات ووقت تشغيل wasi-sdk. ويبقى `LICENSE` الخاص بك والحقل `license` في `package.json` كما هما.',
+    "The build stops, naming the line to add, when `paths.output` is the build folder or when `package.json`'s `bin` lacks the command; it never edits `package.json`.":
+        'يتوقف البناء، ذاكرًا السطر الذي يجب إضافته، حين يكون `paths.output` هو مجلد البناء أو حين يفتقد الحقل `bin` في `package.json` الأمر؛ ولا يعدّل `package.json` أبدًا.',
+    "`files` names `dist/prebuilt/*/bin/*`: the folder's own pattern, `dist/prebuilt/*/bin/`, packs none of its files.":
+        'يذكر `files` النمط `dist/prebuilt/*/bin/*`: فنمط المجلد نفسه، `dist/prebuilt/*/bin/`، لا يحزم أيًّا من ملفاته.',
     'Prebuilt archives in your own build': 'الأرشيفات المبنية مسبقًا في بنائك الخاص',
     'Each desktop package, `@crossbind/extension-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:':
         'تضم كل حزمة سطح مكتب، `@crossbind/extension-<name>-<platform>` من أجل `darwin` و `linux` و `linuxmusl` و `win32`، شجرة تثبيت واحدة لكل معمارية، يمكن لبناء C أو C++\u200e خاص بك أن يربطها:',
-    Platform: 'المنصة',
     'Built with': 'مبنية باستخدام',
     'Runs on': 'يعمل على',
     'clang 19 and a static libc++ 19, against Debian 10 packages':
@@ -73,4 +83,9 @@ export default {
         '**يجب توجيه المكتبات إلى بياناتها.** يُعيَّن `GDAL_DATA` و `PROJ_DATA` إلى مجلدي `share/gdal` و `share/proj` في حزمتيهما؛ فالمسار المضمّن في الأرشيفات عند تحويلها برمجيًا يخص الجهاز الذي بناها.',
     '[examples/native-executable]({repo}/tree/main/examples/native-executable) is a complete program, a `main()` with a library linked in for every desktop platform, and `{create} -- my-tool Native Executable` scaffolds it.':
         'يضم [examples/native-executable]({repo}/tree/main/examples/native-executable) برنامجًا كاملًا، أي `main()` مع مكتبة مربوطة فيه لكل منصة سطح مكتب، وينشئه `{create} -- my-tool Native Executable`.',
+    '[{name}]({href})': '[{name}]({href})',
+    '{count} commands': 'عدد الأوامر: {count}',
+    'Native executables': 'ملفات تنفيذية أصلية',
+    Package: 'الحزمة',
+    Platform: 'المنصة',
 };

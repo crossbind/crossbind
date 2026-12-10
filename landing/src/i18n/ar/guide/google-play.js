@@ -10,7 +10,8 @@ export default {
         'قبل البناء، الذي يستغرق دقائق، يتحقق أمر الرفع من وجود:',
     "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":
         'ملحق المتجر، الذي يثبّته `crossbind add @crossbind/extension-google-play` ويدرجه؛',
-    '`app({ id })`, the package name, which Play keeps for good;': '`app({ id })`، اسم الحزمة، الذي يحتفظ به Play إلى الأبد؛',
+    '`app({ id })`, the package name, which Play keeps for good;':
+        '`app({ id })`، اسم الحزمة، الذي يحتفظ به Play إلى الأبد؛',
     'an [upload key](#upload-key);': '[مفتاح الرفع](#upload-key)؛',
     'credentials Play takes uploads with, from a [sign-in](#sign-in);':
         'بيانات اعتماد يقبل بها Play الرفع، من [تسجيل الدخول](#sign-in)؛',
@@ -74,6 +75,6 @@ export default {
         "يتيح Workload Identity Federation لمهام المستودع أن تعمل بصفة حساب الخدمة، دون أي مفتاح في أي مكان؛ ويشرح [google-github-actions/auth](https://github.com/google-github-actions/auth) كيفية إعداده، مع `roles/iam.workloadIdentityUser` على حساب الخدمة للمجمع (pool). ويثق موفر المجمع بالرموز المميزة التي يعطيها GitHub لمهام كل المستودعات، لذا يُعطى شرط سمة (attribute condition) لا يقبل إلا مستودعك، مثل `assertion.repository_id == '<id>'` مع المعرّف الذي يطبعه `gh api repos/<owner>/<repo> --jq .id`.",
     "The token lasts an hour, so the upload's own job makes it, with the androidpublisher scope: the action's default, cloud-platform, does not cover Google Play. With a JSON key instead, pass its text from a secret in `CROSSBIND_GOOGLE_PLAY_KEY`. Keys go in as secret text, the upload key's as base64, so no step writes them to a file; where a tool takes a file, crossbind writes one only the job's user can read and removes it when the upload ends.":
         'الرمز المميز صالح لمدة ساعة، لذا تنشئه مهمة الرفع نفسها، بنطاق androidpublisher: فالنطاق الافتراضي للإجراء (action)، أي cloud-platform، لا يشمل Google Play. ومع مفتاح JSON بدلًا من ذلك، يُمرَّر نصه من سر في `CROSSBIND_GOOGLE_PLAY_KEY`. وتُمرَّر المفاتيح كنص سري، ومفتاح الرفع بترميز base64، فلا تكتبها أي خطوة في ملف؛ وحيث تأخذ أداة ملفًا، يكتب crossbind ملفًا لا يقرؤه إلا مستخدم المهمة ويزيله عند انتهاء الرفع.',
-    'The [google-play](/extensions/google-play/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/extensions/#replace)). Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play).':
-        'الملحق [google-play](/extensions/google-play/) هو هذا الناشر؛ والملحق الخاص بك الذي يحمل الاسم نفسه يحل محله ([الملحقات](/guide/extensions/#replace)). المرجع الكامل: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play).',
+    'The [google-play](/extensions/google-play/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/using-extensions/#replace)). Full reference: [Stores](/reference/app/stores/).':
+        'الملحق [google-play](/extensions/google-play/) هو هذا الناشر؛ والملحق الخاص بك الذي يحمل الاسم نفسه يحل محله ([الملحقات](/guide/using-extensions/#replace)). المرجع الكامل: [المتاجر](/reference/app/stores/).',
 };

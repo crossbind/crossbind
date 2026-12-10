@@ -10,8 +10,8 @@ export default {
         'تقرأ C++\u200e الملفات وتكتبها بمكتبتها الخاصة. وعلى الويب تعيش الملفات في نظام ملفات الوحدة، الذي تصل إليه JavaScript أيضًا.',
     '`m.FS` is that file system. `main.js` writes a file under `/memfs`, the folder kept in memory, and C++ then opens the same path with `std::ifstream` and `std::ofstream`, as it would on a disk.':
         'و `m.FS` هو نظام الملفات ذلك. ويكتب `main.js` ملفًا تحت `/memfs`، المجلد المحفوظ في الذاكرة، ثم تفتح C++\u200e المسار نفسه باستخدام `std::ifstream` و `std::ofstream`، كما لو كان على قرص.',
-    'A file under `/memfs` lasts as long as the page. A browser app that needs it after a reload writes under `/opfs`, which needs the Web Worker. On Node.js the same C++ opens real paths. [Files](/guide/filesystem/) has the details.':
-        'يبقى الملف تحت `/memfs` ما بقيت الصفحة. أما تطبيق المتصفح الذي يحتاج إليه بعد إعادة التحميل فيكتب تحت `/opfs`، الذي يحتاج إلى Web Worker. وفي Node.js يفتح كود C++\u200e نفسه مسارات حقيقية. وتجد التفاصيل في [الملفات](/guide/filesystem/).',
+    'A file under `/memfs` lasts as long as the page. A browser app that needs it after a reload writes under `/opfs`, which needs the Web Worker. On Node.js the same C++ opens real paths. [Files](/guide/files/) has the details.':
+        'يبقى الملف تحت `/memfs` ما بقيت الصفحة. أما تطبيق المتصفح الذي يحتاج إليه بعد إعادة التحميل فيكتب تحت `/opfs`، الذي يحتاج إلى Web Worker. وفي Node.js يفتح كود C++\u200e نفسه مسارات حقيقية. وتجد التفاصيل في [الملفات](/guide/files/).',
     'Try it': 'تمرين',
     'Append two more lines from JavaScript and count again.': 'إلحاق سطرين آخرين من JavaScript والعد من جديد.',
     'Tutorial: {title}': 'البرنامج التعليمي: {title}',

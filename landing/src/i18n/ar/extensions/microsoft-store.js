@@ -12,6 +12,6 @@ export default {
         'يسرد `crossbind app store` ما لا يفعله إلا Partner Center: حجز اسم التطبيق بنوع «MSIX or PWA app»، وتوضع هويته في `msix({ name, publisher, publisherDisplayName })`؛ وتطبيق Entra ID الذي تحتاج إليه واجهة API فيه، والذي يربط مالك الحساب مستأجره (tenant) أولًا؛ وما يتطلبه الإرسال الأول للتطبيق هناك، وأولها التصنيفات العمرية. ويبني الرفع حزم MSIX، لمعماريتي x64 و arm64، ويتركها مع صفحة المتجر في `store/microsoft-store` في إرسال للتطبيق لم يُقدَّم بعد؛ ويُرفع الإرسال الأول للتطبيق بالطريقة نفسها ويُستكمل في Partner Center. وعند طرح الإصدار تُوضع صفحة المتجر في ذلك الإرسال مرة أخرى ويُقدَّم للاعتماد، دون بناء، ويعطي `--rollout` الحزم لنسبة من مستخدمي التطبيق أولًا. ويرسل `crossbind app store microsoft-store --send` صفحة المتجر وحدها، دون بناء، في إرسال للحزم الموجودة في Partner Center، ويتوقف عند إرسال تركه رفع سابق، ذاكرًا طرح الإصدار.',
     Platforms: 'المنصات',
     'A Windows app.': 'تطبيق Windows.',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#microsoft-store) has what it needs, the listing's files and how an upload asks for what is missing.":
-        'يضم [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#microsoft-store) ما يحتاج إليه، وملفات صفحة المتجر، وكيف يطلب الرفع ما ينقصه.',
+    "[The guide](/guide/winget-microsoft-store/#microsoft-store) has what it needs, the listing's files and how an upload asks for what is missing.":
+        'يضم [الدليل](/guide/winget-microsoft-store/#microsoft-store) ما يحتاج إليه، وملفات صفحة المتجر، وكيف يطلب الرفع ما ينقصه.',
 };

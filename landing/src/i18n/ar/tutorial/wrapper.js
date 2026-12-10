@@ -10,8 +10,8 @@ export default {
         'بضعة أسطر من C++\u200e تحوّل واجهة برمجية بلغة C إلى فئة: الدالة الإنشائية تفتح، والدالة الهادمة تغلق، ورمز الحالة يصبح استثناءً.',
     '`database.h` includes `sqlite3.h` and keeps the `sqlite3 *` private, so JavaScript sees no pointer. `await new Database()` opens the database, `run` executes a statement, and `delete()` runs the destructor, which closes it.':
         'يضمّن `database.h` ملف `sqlite3.h` ويُبقي `sqlite3 *` خاصًا، فلا ترى JavaScript أي مؤشر (pointer). ويفتح `await new Database()` قاعدة البيانات، وتنفّذ `run` عبارة، ويشغّل `delete()` الدالة الهادمة، التي تغلقها.',
-    'This is the pattern for whatever the generator does not bind as it is, and for an API you want shaped for JavaScript. [Wrapping what does not fit](/guide/bindings/#wrapper) has more of it.':
-        'هذا هو النمط لكل ما لا يربطه المولّد كما هو، وللواجهة البرمجية التي يُراد تشكيلها لتناسب JavaScript. وتجد المزيد في [تغليف ما لا يناسب](/guide/bindings/#wrapper).',
+    'This is the pattern for whatever the generator does not bind as it is, and for an API you want shaped for JavaScript. [Wrapping what does not fit](/guide/cpp/#wrapper) has more of it.':
+        'هذا هو النمط لكل ما لا يربطه المولّد كما هو، وللواجهة البرمجية التي يُراد تشكيلها لتناسب JavaScript. وتجد المزيد في [تغليف ما لا يناسب](/guide/cpp/#wrapper).',
     'Try it': 'تمرين',
     'Run a statement with a typo in it inside a `try`, and print the error the class throws.':
         'تشغيل عبارة فيها خطأ مطبعي داخل `try`، وطباعة الخطأ الذي ترميه الفئة.',

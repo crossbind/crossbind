@@ -1,4 +1,4 @@
-// The guide's "How it works" page (src/guide/pages/architecture.js) in Arabic, keyed by its English.
+// The guide's "How it works" page (src/guide/pages/how-it-works.js) in Arabic, keyed by its English.
 export default {
     'How it works': 'آلية العمل',
     'What runs when you build: targets, bridges, the toolchain boundary, and the cache.':
@@ -37,11 +37,12 @@ export default {
     iOS: 'iOS',
     'the host': 'المضيف',
     'macOS, Xcode, CocoaPods': 'macOS و Xcode و CocoaPods',
+    Rust: 'Rust',
     "Rust's tool image beside the platform's; the host for iOS and macOS":
-        'صورة أدوات Rust بجانب صورة المنصة؛ والمضيف لـ iOS و macOS',
+        'صورة أدوات Rust بجانب صورة المنصة؛ والمضيف لنظامي iOS و macOS',
     'Docker; on a Mac, the cargo toolchain': 'Docker؛ وعلى جهاز Mac، سلسلة أدوات cargo',
-    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
-        'لا يرى Docker شيئًا فوق مجلد المشروع؛ وفي المستودع الأحادي، يُعيَّن `paths.base` ([الإعدادات](/guide/configuration/#paths)).',
+    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).':
+        'لا يرى Docker شيئًا فوق مجلد المشروع؛ وفي المستودع الأحادي، يُعيَّن `paths.base` ([الإعدادات](/reference/config/crossbind-config/#paths)).',
     'Cache and rebuilds': 'ذاكرة التخزين المؤقت وإعادة البناء',
     Path: 'المسار',
     'What it holds': 'ما يحتويه',
@@ -72,6 +73,6 @@ export default {
         'تأليف الحزم: خطافات `crossbind.build.js`، أي جلب المصدر، والتصحيحات، ومُعامِلات البناء، والمكتبات الإضافية.',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
         'على مستوى الجهاز: `~/.crossbind/config.json` (المشغّل، وفريق Xcode، و wasi-sdk المحلي).',
-    'Layers one to three are in [Configuration](/guide/configuration/), the fourth in [Publishing packages](/guide/publishing/#build-hooks). Every layer in full: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).':
-        'الطبقات من الأولى إلى الثالثة في [الإعدادات](/guide/configuration/)، والرابعة في [نشر الحزم](/guide/publishing/#build-hooks). وكل طبقة بالتفصيل: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).',
+    'Layers one to three are in [Configuration](/reference/config/crossbind-config/), the fourth in [Publishing packages](/guide/publishing-a-library/#build-hooks). Every layer in full: [Override points](/reference/config/overrides/).':
+        'الطبقات من الأولى إلى الثالثة في [الإعدادات](/reference/config/crossbind-config/)، والرابعة في [نشر الحزم](/guide/publishing-a-library/#build-hooks). وكل طبقة بالتفصيل: [نقاط التجاوز](/reference/config/overrides/).',
 };

@@ -19,16 +19,16 @@ export default {
     '`{create}` starts a project of your own. From there:': 'يبدأ `{create}` مشروعًا خاصًا بك. ومن هناك:',
     '[Quick start](/guide/quick-start/): crossbind in a new or an existing project.':
         '[البدء السريع](/guide/quick-start/): crossbind في مشروع جديد أو قائم.',
-    '[C++ bindings](/guide/bindings/): every type, pointers and buffers, constants and memory.':
-        '[طبقات الربط في C++\u200e](/guide/bindings/): كل نوع، والمؤشرات والمخازن المؤقتة، والثوابت والذاكرة.',
+    '[C++ bindings](/guide/cpp/): every type, pointers and buffers, constants and memory.':
+        '[طبقات الربط في C++\u200e](/guide/cpp/): كل نوع، والمؤشرات والمخازن المؤقتة، والثوابت والذاكرة.',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/) و [crates.io](/guide/crates-io/): ملفات Rust وحزم crate.',
     '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
         '[المكتبات](/extensions/#libraries): مكتبات C و C++\u200e جاهزة، من SQLite إلى GDAL.',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[التطبيقات](/guide/apps/): الصفحة نفسها والكود الأصلي نفسه كتطبيق لسطح المكتب والهاتف.',
-    '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':
-        '[Runtime API](/guide/runtime-api/)، و [الإعدادات](/guide/configuration/)، و [CLI](/guide/cli/): `initNative()`، و `crossbind.config.js`، وسطر الأوامر.',
+    '[Runtime API](/reference/js/init-native/), [Configuration](/reference/config/crossbind-config/) and [CLI](/reference/cli/): `initNative()`, `crossbind.config.js` and the command line.':
+        '[Runtime API](/reference/js/init-native/)، و [الإعدادات](/reference/config/crossbind-config/)، و [CLI](/reference/cli/): `initNative()`، و `crossbind.config.js`، وسطر الأوامر.',
     '[Playground](/playground/): every sample, free to change, with more packages.':
         '[حقل التجارب](/playground/): كل مثال، قابلًا للتغيير بحرية، مع حزم أكثر.',
     'Tutorial: {title}': 'البرنامج التعليمي: {title}',

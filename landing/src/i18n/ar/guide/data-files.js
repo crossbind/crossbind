@@ -1,4 +1,4 @@
-// The guide's "Data files" page (src/guide/pages/assets.js) in Arabic, keyed by its English.
+// The guide's "Data files" page (src/guide/pages/data-files.js) in Arabic, keyed by its English.
 export default {
     'Data files': 'ملفات البيانات',
     'Ship the data files a native library needs, and point it at them on every platform.':
@@ -6,8 +6,8 @@ export default {
     'Many C++ libraries need data files: PROJ its coordinate database, GDAL its format tables, OpenSSL a CA bundle. Declare them once in `targetSpecs`, and they are copied to the right place on every platform, with matching environment variables.':
         'تحتاج مكتبات C++\u200e كثيرة إلى ملفات بيانات: PROJ إلى قاعدة بيانات الإحداثيات، و GDAL إلى جداول الصيغ، و OpenSSL إلى حزمة شهادات CA. وتُعلن مرة واحدة في `targetSpecs`، فتُنسخ إلى المكان الصحيح على كل منصة، مع متغيرات البيئة المطابقة.',
     'The shape': 'البنية',
-    'In a `targetSpecs` entry ([how entries match](/guide/configuration/#target-specs)), `specs.data` copies files and `specs.env` sets environment variables in the running module:':
-        'في إدخال `targetSpecs` ([كيف تتطابق الإدخالات](/guide/configuration/#target-specs))، ينسخ `specs.data` الملفات، ويعيّن `specs.env` متغيرات البيئة في الوحدة العاملة:',
+    'In a `targetSpecs` entry ([how entries match](/reference/config/crossbind-config/#target-specs)), `specs.data` copies files and `specs.env` sets environment variables in the running module:':
+        'في إدخال `targetSpecs` ([كيف تتطابق الإدخالات](/reference/config/crossbind-config/#target-specs))، ينسخ `specs.data` الملفات، ويعيّن `specs.env` متغيرات البيئة في الوحدة العاملة:',
     'How data paths resolve': 'كيف تُحل مسارات البيانات',
     'In `data`, the **key** is where the files are in the build (`share/proj`), and the **value** is where they land on the target platform.':
         'في `data`، **المفتاح** هو مكان الملفات في البناء (`share/proj`)، أما **القيمة** فهي المكان الذي توضع فيه على المنصة المستهدفة.',
@@ -20,8 +20,8 @@ export default {
     'Environment variables': 'متغيرات البيئة',
     '`specs.env` values reach the running module, with `_CROSSBIND_DATA_PATH_` replaced by the data folder. A value can also be a function of `(state, target)` that returns a string, for a path known only at build time.':
         'تصل قيم `specs.env` إلى الوحدة العاملة، ويحل مجلد البيانات محل `_CROSSBIND_DATA_PATH_` فيها. ويمكن أن تكون القيمة أيضًا دالة تأخذ `(state, target)` وتعيد سلسلة نصية، لمسار لا يُعرف إلا وقت البناء.',
-    '`initNative()` takes `env` as well, for values not known at build time ([Runtime API](/guide/runtime-api/#logging)).':
-        'ويقبل `initNative()` الخيار `env` أيضًا، للقيم التي لا تُعرف وقت البناء ([Runtime API](/guide/runtime-api/#logging)).',
+    '`initNative()` takes `env` as well, for values not known at build time ([Runtime API](/reference/js/init-native/#logging)).':
+        'ويقبل `initNative()` الخيار `env` أيضًا، للقيم التي لا تُعرف وقت البناء ([Runtime API](/reference/js/init-native/#logging)).',
     'Assets that come with a package': 'الملفات التي تأتي مع الحزمة',
     "A prebuilt package declares its own data, so installing `@crossbind/extension-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
         'تعلن الحزمة المبنية مسبقًا بياناتها بنفسها، لذا يجلب تثبيت `@crossbind/extension-proj` قاعدة بيانات الإحداثيات وإعداد `PROJ_LIB` الخاص بها معه. ولا يُكتب `targetSpecs` إلا لبيانات خاصة بك، أو لتغيير مكان بيانات تبعية ما.',
@@ -39,6 +39,6 @@ export default {
     'environment variables for the build and the running module': 'متغيرات البيئة للبناء وللوحدة العاملة',
     'data files to ship, as described above': 'ملفات البيانات المطلوب تضمينها، كما ورد أعلاه',
     'drop a specific `.a` from the link line': 'استبعاد ملف `.a` معيّن من سطر الربط',
-    'More in [Configuration](/guide/configuration/#target-specs).':
-        'والمزيد في [الإعدادات](/guide/configuration/#target-specs).',
+    'More in [Configuration](/reference/config/crossbind-config/#target-specs).':
+        'والمزيد في [الإعدادات](/reference/config/crossbind-config/#target-specs).',
 };

@@ -53,6 +53,6 @@ export default {
     'What the build checks': 'ما يتحقق منه البناء',
     "`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
         'يتوقف `crossbind app build` قبل التحويل البرمجي ما لم يكن `url` بروتوكول https (أو http على localhost) ويسمّي بيانًا، وما لم يكن المفتاح العام صالحًا، وإصدار `package.json` وفق semver، والمفتاح الخاص قرين المفتاح العام.',
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).':
-        'يقوم ملحق [updater](/extensions/updater/) بكل هذا؛ ولا يملكه تطبيق سطح المكتب إلا حيث يدرجه إعداده. المرجع الكامل: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).',
+    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
+        'يقوم الملحق [updater](/extensions/updater/) بكل هذا؛ ولا يملكه تطبيق سطح المكتب إلا حيث تدرجه إعداداته. المرجع الكامل: [التحديثات](/reference/app/updates/).',
 };

@@ -16,8 +16,8 @@ export default {
     'URL schemes on macOS, Linux, Windows, iOS and Android; https links on iOS and Android.':
         'مخططات URL على macOS و Linux و Windows و iOS و Android؛ وروابط https على iOS و Android.',
     'Replace or leave out': 'الاستبدال أو الاستبعاد',
-    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "يشغل الدور `links`. ويأخذه ملحق فيه `replaces: 'links'`؛ ويستبعده `without: ['links']` في `crossbind.config.js`. واستبعاده مع تعيين `app({ urlSchemes })` أو `app({ links })` يوقف البناء. ويوضح [الدليل](/guide/extensions/#replace) الطريقة، و [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) ما يجيب عنه البديل.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) has the rules of each.':
-        'يضم [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) قواعد كل منهما.',
+    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "يشغل الدور `links`. ويأخذه ملحق فيه `replaces: 'links'`؛ ويستبعده `without: ['links']` في `crossbind.config.js`. واستبعاده مع تعيين `app({ urlSchemes })` أو `app({ links })` يوقف البناء. ويوضح [الدليل](/guide/using-extensions/#replace) الطريقة، و [المرجع](/reference/extension-api/host/#the-host-s-own-extensions) ما يجيب عنه البديل.",
+    '[The reference](/reference/app/links/#links) has the rules of each.':
+        'يضم [المرجع](/reference/app/links/#links) قواعد كل منهما.',
 };

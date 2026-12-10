@@ -12,8 +12,8 @@ export default {
     Platforms: 'المنصات',
     'Windows, x64 and arm64.': 'Windows، على x64 و arm64.',
     'Replace or leave out': 'الاستبدال أو الاستبعاد',
-    "An extension named `zip` with an installer takes its place, and `without: ['zip']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "ويحل محله ملحق اسمه `zip` فيه مثبِّت، ويستبعده `without: ['zip']` في `crossbind.config.js`. ويوضح [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) ما يقدمه المثبِّت.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "يضم [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) كل المثبِّتات، ويسمّي `app({ installers })` المثبِّتات التي يشغّلها البناء، مثل `['dmg']`.",
+    "An extension named `zip` with an installer takes its place, and `without: ['zip']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "ويحل محله ملحق اسمه `zip` فيه مثبِّت، ويستبعده `without: ['zip']` في `crossbind.config.js`. ويوضح [المرجع](/reference/extension-api/publishers/#installers) ما يقدمه المثبِّت.",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "يضم [المرجع](/reference/app/installers/#installers) كل المثبِّتات، ويسمّي `app({ installers })` المثبِّتات التي يشغّلها البناء، مثل `['dmg']`.",
 };

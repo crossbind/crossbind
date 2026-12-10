@@ -4,7 +4,7 @@ export default {
     "Put a desktop app's installers and its update into the GitHub release of its version, from your machine or a workflow.":
         'وضع مثبِّتات تطبيق سطح المكتب وتحديثه في إصدار GitHub المطابق لإصداره، من جهازك أو من سير عمل.',
     "`crossbind app upload github` builds a desktop app and uploads its installers to the GitHub release of its version, tagged `v` and `package.json`'s version. `crossbind add @crossbind/extension-github` installs it and lists it. With the updater listed, the release also carries the update, so apps can update from the newest release.":
-        'يبني `crossbind app upload github` تطبيق سطح مكتب ويرفع مثبِّتاته إلى إصدار GitHub الخاص بإصداره، الموسوم بـ `v` وإصدار `package.json`. ويثبّته `crossbind add @crossbind/extension-github` ويدرجه. ومع إدراج أداة التحديث، يحمل الإصدار التحديث أيضًا، فتستطيع التطبيقات التحديث من أحدث إصدار.',
+        'يبني `crossbind app upload github` تطبيق سطح مكتب ويرفع مثبِّتاته إلى إصدار GitHub الخاص بإصداره، الموسوم بالبادئة `v` وإصدار `package.json`. ويثبّته `crossbind add @crossbind/extension-github` ويدرجه. ومع إدراج أداة التحديث، يحمل الإصدار التحديث أيضًا، فتستطيع التطبيقات التحديث من أحدث إصدار.',
     Publish: 'النشر',
     "`-p` names the platform: `macos`, `linux` or `windows`; without it, `CROSSBIND_APP_PLATFORM`, else this machine's. A Mac builds all three, Linux and Windows in Docker:":
         'يسمّي `-p` المنصة: `macos` أو `linux` أو `windows`؛ ودونه، `CROSSBIND_APP_PLATFORM`، وإلا فمنصة هذا الجهاز. ويبني جهاز Mac المنصات الثلاث كلها، منها Linux و Windows في Docker:',
@@ -26,9 +26,9 @@ export default {
         'يحتاج الرفع إلى رمز مميز له صلاحية الكتابة على محتوى المستودع: `GH_TOKEN` أو `GITHUB_TOKEN`، وإلا فتسجيل دخول واجهة GitHub CLI، `gh`. ولا يحصل البناء نفسه على الرمز أبدًا. والمستودع هو `CROSSBIND_GITHUB_REPOSITORY`، وإلا `GITHUB_REPOSITORY` (تضبطه GitHub Actions)، وإلا `repository` في `package.json`. ويتحقق الرفع منها كلها قبل البناء، مع المفتاح الخاص لأداة التحديث حيث تحتاج إليه أداة تحديث مدرجة.',
     'From CI': 'من CI',
     "In a workflow, the job's own token works: pass `GITHUB_TOKEN: ${{ github.token }}` to the step, with `permissions: contents: write` on the job, and with the updater listed the private key from a secret in `CROSSBIND_UPDATER_PRIVATE_KEY`.":
-        'في سير العمل، يكفي الرمز المميز الخاص بالمهمة: مرّر `GITHUB_TOKEN: ${{ github.token }}` إلى الخطوة، مع `permissions: contents: write` في المهمة، ومع إدراج أداة التحديث مرّر المفتاح الخاص من سرٍّ في `CROSSBIND_UPDATER_PRIVATE_KEY`.',
+        'في سير العمل، يكفي الرمز المميز الخاص بالمهمة: يُمرَّر `GITHUB_TOKEN: ${{ github.token }}` إلى الخطوة، مع `permissions: contents: write` في المهمة، ومع إدراج أداة التحديث يُمرَّر المفتاح الخاص من سرٍّ في `CROSSBIND_UPDATER_PRIVATE_KEY`.',
     '[winget and the Microsoft Store](/guide/winget-microsoft-store/) take the Windows setups from each release that is out.':
         'يأخذ [winget و Microsoft Store](/guide/winget-microsoft-store/) برامج إعداد Windows من كل إصدار مطروح.',
-    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/extensions/#replace)). Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases).':
-        'الملحق [github](/extensions/github/) هو هذا الناشر؛ والملحق الخاص بك الذي يحمل الاسم نفسه يحل محله ([الملحقات](/guide/extensions/#replace)). المرجع الكامل: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases).',
+    'The [github](/extensions/github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/using-extensions/#replace)). Full reference: [Stores](/reference/app/stores/).':
+        'الملحق [github](/extensions/github/) هو هذا الناشر؛ والملحق الخاص بك الذي يحمل الاسم نفسه يحل محله ([الملحقات](/guide/using-extensions/#replace)). المرجع الكامل: [المتاجر](/reference/app/stores/).',
 };

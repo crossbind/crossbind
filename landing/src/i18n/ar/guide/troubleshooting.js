@@ -11,7 +11,7 @@ export default {
         'لم تُبنَ إحدى التبعيات بعد. يُبنى المخطط كاملًا (`npm install && npm run build`)، أو تلك التبعية أولًا: فالبناء المصفّى لحزمة واحدة يتخطى تبعياتها.',
     'undefined symbol: <name>': 'undefined symbol: <name>',
     '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
-        '**مكتبة مفقودة.** لا توفّر أي مكتبة في `extensions` الرمز، أو حزمتها لهذه المنصة غير مثبّتة: أضفها بـ `crossbind add`، مع `-p` لمنصة لا يبنيها المشروع افتراضيًا.',
+        '**مكتبة مفقودة.** لا توفّر أي مكتبة في `extensions` الرمز، أو حزمتها لهذه المنصة غير مثبّتة: فتُضاف عبر `crossbind add`، مع `-p` لمنصة لا يبنيها المشروع افتراضيًا.',
     '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
         '**تعارض في الرموز.** تصدّر مكتبتان الاسم نفسه (والمثال المعتاد `iconv`). تُعاد تسمية إحدى المجموعتين بإدخال `replaceList` في `crossbind.build.js`، أو يُستبعد الأرشيف المكرر باستخدام `targetSpecs[].specs.ignoreLibName`.',
     'cannot find -l<libname>': 'cannot find \u200e-l<libname>',
@@ -27,14 +27,20 @@ export default {
     'RuntimeError: index out of bounds during the build': 'RuntimeError: index out of bounds أثناء البناء',
     "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
         "نفدت ذاكرة Emscripten نفسها أثناء الربط. وتُرفع باستخدام `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.",
+    'configure: error: cannot find … (an autotools library)': 'configure: error: cannot find … (مكتبة autotools)',
+    "A `configure` build of a package cannot find a dependency's header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency's short name: with a wrong one CMake and configure fall back to the system's headers without a word.":
+        'لا يجد بناء `configure` لحزمة ما ملفَ رأس تبعية أو مكتبتها. تُدرج التبعية، وتُمرَّر مجلداتها من `getBuildParams`، مثل `--with-x=${depPaths.x.header}`. ويُتحقق من أن المفتاح هو الاسم المختصر للتبعية: فمع مفتاح خاطئ يعود CMake و configure إلى ملفات رأس النظام دون أي تنبيه.',
+    'Code signing fails on a build utility (iOS)': 'فشل توقيع الكود على أداة بناء مساعدة (iOS)',
+    "An upstream project builds and signs a tool of its own, and there is no developer certificate. For iOS targets, return `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO` and `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO` from the recipe's `getBuildParams`, as libjpeg-turbo's does for its SIMD coverage tool.":
+        'يبني المشروع الأصلي أداة خاصة به ويوقّعها، ولا توجد شهادة مطوّر. ولأهداف iOS، يُعاد `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO` و `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO` من `getBuildParams` في الوصفة، كما تفعل وصفة libjpeg-turbo لأداة تغطية SIMD الخاصة بها.',
     'Binding errors': 'أخطاء طبقة الربط',
     'Cannot call … due to unbound types': 'Cannot call … due to unbound types',
-    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/bindings/#rules) have the details:':
-        'تُتاح الدالة، لكن توقيعها يذكر نوعًا لا يعرفه الجسر، فيرمي الاستدعاء خطأً. والتفاصيل في [قواعد الربط](/guide/bindings/#rules):',
+    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/cpp/#rules) have the details:':
+        'تُتاح الدالة، لكن توقيعها يذكر نوعًا لا يعرفه الجسر، فيرمي الاستدعاء خطأً. والتفاصيل في [قواعد الربط](/guide/cpp/#rules):',
     'A template instantiation such as `Buffer<int>`: put a plain class over it.':
         'نسخة قالب مثل `Buffer<int>`: توضع فوقها فئة عادية.',
-    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/bindings/#containers) that bind.':
-        '`std::pair` أو `std::tuple` أو `std::array` أو `std::set` أو `std::unordered_map` أو `std::variant`: تُعاد بنية، أو أحد [المتجهات والخرائط](/guide/bindings/#containers) التي تُتاح.',
+    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/cpp/#containers) that bind.':
+        '`std::pair` أو `std::tuple` أو `std::array` أو `std::set` أو `std::unordered_map` أو `std::variant`: تُعاد بنية، أو أحد [المتجهات والخرائط](/guide/cpp/#containers) التي تُتاح.',
     'A vector of a class by value: return `std::vector<std::shared_ptr<MyClass>>`.':
         'متجه من فئة بالقيمة: يُعاد `std::vector<std::shared_ptr<MyClass>>`.',
     '… is not a function': '… is not a function',
@@ -45,22 +51,31 @@ export default {
     'A private member or an operator.': 'عضو خاص أو عامل (operator).',
     'A function or class declared only in the `.cpp` or in an anonymous namespace: the public surface has to be in the header.':
         'دالة أو فئة معلنة في `.cpp` وحده أو في مساحة اسم مجهولة: فالواجهة العامة يجب أن تكون في ملف الرأس.',
-    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/bindings/#imports).':
-        'دالة من ملف رأس مكتبة لا يستوردها التطبيق بالاسم: والتفاصيل في [ما يتيحه ملف رأس المكتبة](/guide/bindings/#imports).',
+    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/cpp/#imports).':
+        'دالة من ملف رأس مكتبة لا يستوردها التطبيق بالاسم: والتفاصيل في [ما يتيحه ملف رأس المكتبة](/guide/cpp/#imports).',
     'An overload answers with an argument error': 'نسخة محمّلة تجيب بخطأ في الوسائط',
     'Overloads are told apart by their number of arguments, so of two with the same number only the first one declared binds, and a call meant for the other throws a `TypeError` such as `int takes a number, got "…"`. The build names each overload it left out: give it another name.':
         'تتميز النسخ المحمّلة بعدد وسائطها، لذا من نسختين بالعدد نفسه لا تُتاح إلا الأولى المعلنة، ويرمي الاستدعاء المقصود للأخرى `TypeError` مثل `int takes a number, got "…"`. ويسمّي البناء كل نسخة محمّلة استبعدها: ويمكن إعطاؤها اسمًا آخر.',
+    "BindingError: Cannot register public name '<Name>' twice":
+        "BindingError: Cannot register public name '<Name>' twice",
+    'Two registrations share one name in JavaScript. Every language registers into one namespace, so a C++ `class Counter` in one header and a Rust `pub struct Counter` in a `.rs` import collide, and the page stops as it starts. Rename one side. The other registration is often not where you expect: search every imported header, `.rs` file and `cargo:` crate for the name in the message.':
+        'يتشارك تسجيلان اسمًا واحدًا في JavaScript. فكل اللغات تسجّل في فضاء أسماء واحد، لذا يتعارض `class Counter` في C++\u200e من ملف رأس مع `pub struct Counter` في Rust من استيراد `.rs`، وتتوقف الصفحة عند بدئها. تُعاد تسمية أحد الطرفين. وكثيرًا ما يكون التسجيل الآخر في غير المكان المتوقع: يُبحث عن الاسم الوارد في الرسالة في كل ملف رأس مستورد، وكل ملف `.rs`، وكل حزمة crate من `cargo:`.',
+    'SWIG fails to generate a binding': 'فشل SWIG في توليد طبقة ربط',
+    'A `%feature` error or `Unable to find …` means the generated interface does not fit the header: write the `.i` file yourself, as [Custom bindings](/guide/custom-bindings/) shows.':
+        'يعني خطأ `%feature` أو `Unable to find …` أن الواجهة المولَّدة لا تناسب ملف الرأس: يُكتب ملف `.i` يدويًا، كما تبيّن [طبقات الربط المخصصة](/guide/custom-bindings/).',
     'Runtime errors': 'أخطاء وقت التشغيل',
-    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threading/#coop-coep).':
-        'بناء متعدد سلاسل التنفيذ على خادم لا يرسل ترويسات العزل. تُضاف COOP/COEP؛ والتفاصيل في [سلاسل التنفيذ والعاملون](/guide/threading/#coop-coep).',
+    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threads/#coop-coep).':
+        'بناء متعدد سلاسل التنفيذ على خادم لا يرسل ترويسات العزل. تُضاف COOP/COEP؛ والتفاصيل في [سلاسل التنفيذ والعاملون](/guide/threads/#coop-coep).',
     'Mounting `/opfs/...` on the page thread. Use `initNative({ useWorker: true })`.':
         'تركيب `/opfs/...` على سلسلة تنفيذ الصفحة. ويُستخدم `initNative({ useWorker: true })`.',
     'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
         'OPFS معطّل: وهو الافتراضي في عمليات بناء `st`، أو مع `fs: { opfs: false }`. ويُفعَّل باستخدام `fs: { opfs: true }`، أو تُكتب الملفات تحت `/memfs/...`.',
+    'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).':
+        'كُتبت تحت `/memfs/`، الذي يدوم طوال الجلسة فقط. وللاحتفاظ بها، تُكتب تحت `/opfs/<app>/`، في عامل مع تفعيل OPFS؛ والتفاصيل في [الملفات](/guide/files/).',
     'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
         'بلغت كومة (heap) ذاكرة wasm حدها الأقصى. يُرفع `-sINITIAL_MEMORY` أو `-sMAXIMUM_MEMORY`، أو يُقرأ الإدخال على شكل دفق بدلًا من الاحتفاظ به كله. والذاكرة تنمو افتراضيًا، لذا يعني هذا عادةً أن التصميم يحتفظ بالكثير دفعة واحدة.',
-    'A [binding rule](/guide/bindings/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
-        'خُرقت إحدى [قواعد الربط](/guide/bindings/#rules)، أو جاء الاستدعاء قبل اكتمال `initNative()`. تُراجع القواعد أولًا، ثم الترتيب.',
+    'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
+        'خُرقت إحدى [قواعد الربط](/guide/cpp/#rules)، أو جاء الاستدعاء قبل اكتمال `initNative()`. تُراجع القواعد أولًا، ثم الترتيب.',
     "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
         "في وضع العامل، أعاد الإنشاء وعدًا. ويُكتب `const c = await new X(...)`، ويُعيَّن `dts: 'promise'`.",
     'Calls hang forever with useWorker: true': 'الاستدعاءات تتوقف إلى الأبد مع useWorker: true',

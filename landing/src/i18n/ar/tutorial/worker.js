@@ -10,8 +10,8 @@ export default {
         'يشغّل تطبيق المتصفح الوحدة في Web Worker ما لم يطلب غير ذلك. وهذا يحدد ما يعيده الاستدعاء وما إذا كانت الصفحة تنتظر.',
     "The playground runs the module on the page's own thread. While `slowSum` runs, nothing else on the page does: the timer in `main.js` never ticks. In a worker the same call returns a promise at once and the page stays free.":
         'يشغّل حقل التجارب الوحدة على سلسلة تنفيذ الصفحة نفسها. وما دامت `slowSum` تعمل، لا يعمل شيء آخر في الصفحة: فالمؤقت في `main.js` لا يدق أبدًا. أما في العامل (worker) فيعيد الاستدعاء نفسه وعدًا (promise) فورًا وتبقى الصفحة حرة.',
-    'That is why every call in this tutorial has an `await`. `initNative({ useWorker: false })` keeps the module on the page thread, where calls return values and callbacks can be passed; see [Worker mode](/guide/runtime-api/#worker).':
-        'لهذا السبب لكل استدعاء في هذا البرنامج التعليمي `await`. ويُبقي `initNative({ useWorker: false })` الوحدة على سلسلة تنفيذ الصفحة، حيث تعيد الاستدعاءات قيمًا ويمكن تمرير دوال رد النداء؛ والتفاصيل في [وضع العامل](/guide/runtime-api/#worker).',
+    'That is why every call in this tutorial has an `await`. `initNative({ useWorker: false })` keeps the module on the page thread, where calls return values and callbacks can be passed; see [Worker mode](/reference/js/init-native/#worker).':
+        'لهذا السبب لكل استدعاء في هذا البرنامج التعليمي `await`. ويُبقي `initNative({ useWorker: false })` الوحدة على سلسلة تنفيذ الصفحة، حيث تعيد الاستدعاءات قيمًا ويمكن تمرير دوال رد النداء؛ والتفاصيل في [وضع العامل](/reference/js/init-native/#worker).',
     'Try it': 'تمرين',
     'Take the `await` off `slowSum` and print `sum`. Here it is still a number; in a worker it would be a promise.':
         'إزالة `await` من أمام `slowSum` وطباعة `sum`. فهو هنا لا يزال عددًا؛ أما في العامل فسيكون وعدًا.',
