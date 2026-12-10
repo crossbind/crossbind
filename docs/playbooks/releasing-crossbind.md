@@ -208,7 +208,7 @@ it once the train has published. A
 writing train refuses a package npm has never published and names this command; a dry run lists
 those packages.
 
-The repository uses the exact Node 26.14.0 LTS pin in `.nvmrc`; npm is pinned separately because it
+The repository uses the exact Node 26.15.0 LTS pin in `.nvmrc`; npm is pinned separately because it
 has no LTS channel. What an app installs (crossbind, create-crossbind, `@crossbind/bridge-tools` and
 the React Native CLI template) requires the older Node of `releases/npm/node-floor.version`, the
 oldest measured to run it, and `test core` runs crossbind's unit tests on it. External actions are
