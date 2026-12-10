@@ -47,13 +47,13 @@ export default {
         },
         {
             type: 'p',
-            text: '`Native` is a class in `src/native/native.h`. Workers cannot compile WebAssembly from bytes, so the Worker imports the `.wasm` as a module and `getWasmFunction` ([Runtime API](/guide/runtime-api/#options)) hands it to the loader. `initNative()` starts once per isolate.',
+            text: '`Native` is a class in `src/native/native.h`. Workers cannot compile WebAssembly from bytes, so the Worker imports the `.wasm` as a module and `getWasmFunction` ([Runtime API](/reference/js/init-native/#options)) hands it to the loader. `initNative()` starts once per isolate.',
         },
         {
             type: 'p',
-            text: 'Start it in the handler, not with a top-level `await`: Workers forbid random numbers in global scope, and Rust\'s standard library asks for some as the module starts. The build also writes `dist/edge/wasm.mjs`, which does both imports and exports `initNative` and every bound name; a package publishes it as its edge entry ([Publishing packages](/guide/publishing/#package-types)).',
+            text: 'Start it in the handler, not with a top-level `await`: Workers forbid random numbers in global scope, and Rust\'s standard library asks for some as the module starts. The build also writes `dist/edge/wasm.mjs`, which does both imports and exports `initNative` and every bound name; a package publishes it as its edge entry ([Publishing packages](/guide/publishing-a-library/#package-types)).',
         },
-        { type: 'p', text: 'Wrangler bundles the `.wasm` import with no extra rules:' },
+        { type: 'p', text: 'Wrangler bundles the `.wasm` import with no extra rules, and crossbind needs no `nodejs_compat` flag:' },
         {
             type: 'code',
             file: 'wrangler.toml',
@@ -71,7 +71,7 @@ npx wrangler deploy`,
             type: 'p',
             text: fill('To start from a working Worker instead, `{create} -- {worker} Cloud "Cloudflare Worker"` scaffolds one.', { create: CREATE_COMMAND, worker: WORKER }),
         },
-        { type: 'h3', text: 'Limits' },
+        { type: 'h3', id: 'limits', text: 'Limits' },
         {
             type: 'ul',
             items: [
@@ -111,15 +111,16 @@ wasmtime serve dist/${httpComponentName(SERVICE)}`,
         {
             type: 'ul',
             items: [
-                '`Request` carries `method`, `authority`, `path` and `query` as the client sent them, `headers` with lowercase names, and `body`, read whole before `handle` runs. `Response` is `status` (200 unless set), `headers` and `body`.',
-                'An exception out of `handle` answers 500 and logs `crossbind: <method> <path> threw: <what>` to stderr.',
-                'A host can reuse one instance for many requests, so static state outlives a request. Calls of `handle` never overlap, but one can run while an earlier response body is still being written.',
-                'Each request runs on a 1 MiB stack of its own; `-Wl,-z,stack-size=<bytes>` in `binary.wasiFlags` changes it.',
+                '`Request` carries `method`, `authority` (else the `host` header), `path` and `query` as the client sent them (split at `?`, percent-encoding kept), `headers` with lowercase names, and `body`, read whole before `handle` runs, which takes it by value, so the body can move into the response. `Response` is `status` (200 unless set), `headers` and `body`.',
+                'An exception out of `handle` answers 500 and logs `crossbind: <method> <path> threw: <what>` to stderr, and so does a status outside 100 to 999. A response header the host rejects is logged and left out.',
+                'A body that does not fit in memory, or does not arrive whole, never reaches `handle`: the host gets `HTTP-request-body-size` or its own error instead (`wasmtime serve` answers 500).',
+                'A host can reuse one instance for many requests, as `wasmtime serve` and Spin do (`wash dev` starts one per request), so static state outlives a request. Calls of `handle` never overlap, but one can run while an earlier response body is still being written. While a request\'s body is still arriving, its instance starts no other request, so a slow upload delays the others that instance was given.',
+                'Each request runs on a 1 MiB stack of its own, with no guard page below it; `-Wl,-z,stack-size=<bytes>` in `binary.wasiFlags` changes it.',
             ],
         },
         {
             type: 'p',
-            text: 'Not there yet: outgoing requests (`wasi:http/client`), streamed request and response bodies, trailers, threads, Rust, and the data files and environment of dependencies such as PROJ, GDAL and OpenSSL, which no host passes to a component. The component also imports the `wasi:cli` environment, exit and terminal interfaces, so a host that offers only the `wasi:http/service` imports rejects it.',
+            text: 'Not there yet: outgoing requests (`wasi:http/client`), streamed request and response bodies, trailers, threads, Rust, and the data files and environment of dependencies such as PROJ, GDAL and OpenSSL, which no host passes to a component. The component also imports the `wasi:cli` environment, exit and terminal interfaces, so a host that offers only the `wasi:http/service` imports rejects it. Tested with `wasmtime serve` 47 and Spin 4.2, and with `wash dev` 2.10 by hand.',
         },
 
         {

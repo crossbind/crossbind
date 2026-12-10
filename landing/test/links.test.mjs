@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createLinkResolver, rewriteDocLinks } from '../src/llms/links.js';
+import { createLinkResolver } from '../src/llms/links.js';
 
 const resolve = createLinkResolver({
     site: 'https://example.test',
-    repoUrl: 'https://github.com/o/r',
     pagePaths: ['/guide', '/guide/quick-start', '/ports/gdal'],
 });
 
@@ -26,7 +25,6 @@ test('makes other site paths absolute and leaves external links alone', () => {
 test("points a translated page at its twin in the language, a language's home page included", () => {
     const translated = createLinkResolver({
         site: 'https://example.test',
-        repoUrl: 'https://github.com/o/r',
         pagePaths: ['/guide', '/guide/quick-start'],
         languages: ['tr', 'zh-CN'],
     });
@@ -37,18 +35,4 @@ test("points a translated page at its twin in the language, a language's home pa
     assert.equal(translated('/tr/'), 'https://example.test/tr.md');
     assert.equal(translated('/tr/examples/web-react-vite/'), 'https://example.test/tr/examples/web-react-vite/');
     assert.equal(translated('/trail/'), 'https://example.test/trail/');
-});
-
-test('maps repository API documents to their served copies', () => {
-    assert.equal(resolve('https://github.com/o/r/blob/main/docs/api/init.md'), 'https://example.test/api/init.md');
-});
-
-test('rewrites a document\'s parent-relative links to the repository', () => {
-    const markdown = 'See [ADR](../adr/0003-x.md), [ports](../../ports/README.md) and [init](./init.md).';
-
-    assert.equal(
-        rewriteDocLinks(markdown, { repoUrl: 'https://github.com/o/r', docsDir: 'docs/api' }),
-        'See [ADR](https://github.com/o/r/blob/main/docs/adr/0003-x.md), '
-            + '[ports](https://github.com/o/r/blob/main/ports/README.md) and [init](./init.md).',
-    );
 });

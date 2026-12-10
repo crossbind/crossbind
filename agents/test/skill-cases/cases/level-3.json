@@ -9,24 +9,24 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/threading.md",
-            "references/api/init.md"
+            "references/guide/threads.md",
+            "references/reference/js/init-native.md"
         ],
         "facts": [
             {
                 "claim": "Says the module already runs in a Web Worker in a browser by default, or sets `useWorker: true`",
-                "doc": "docs/api/threading.md",
-                "literal": "`useWorker` is on by default in a browser"
+                "doc": "references/guide/threads.md",
+                "literal": "`useWorker: true`, the browser default"
             },
             {
                 "claim": "Says every call into the worker returns a promise",
-                "doc": "docs/api/threading.md",
-                "literal": "// m looks identical, but every call is async."
+                "doc": "references/guide/threads.md",
+                "literal": "the same API, but every call returns a promise"
             },
             {
                 "claim": "Does not switch to the multithreaded runtime (`runtime: 'mt'`) for this, as the worker and threads are separate choices",
-                "doc": "docs/api/threading.md",
-                "literal": "they're independent"
+                "doc": "references/guide/threads.md",
+                "literal": "Two independent switches"
             }
         ],
         "split": "train"
@@ -41,24 +41,24 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/threading.md",
-            "references/integration/vite.md"
+            "references/guide/threads.md",
+            "references/guide/vite.md"
         ],
         "facts": [
             {
                 "claim": "Sets `target: { runtime: 'mt' }` in `crossbind.config.js`",
-                "doc": "docs/api/threading.md",
+                "doc": "references/guide/threads.md",
                 "literal": "target: { runtime: 'mt' },"
             },
             {
                 "claim": "Adds both headers, `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, in a Netlify `_headers` file",
-                "doc": "docs/api/threading.md",
-                "literal": "**Netlify:** in `_headers`"
+                "doc": "references/guide/threads.md",
+                "literal": "| Netlify, Cloudflare Pages | a `_headers` file |"
             },
             {
                 "claim": "Says the Vite plugin already sends the headers in dev and preview, so only the deployed site needs them",
-                "doc": "docs/playbooks/integration/vite.md",
-                "literal": "Dev/preview is handled by the plugin."
+                "doc": "references/guide/vite.md",
+                "literal": "The plugin sends the isolation headers from the dev server and `vite preview` alone"
             }
         ],
         "split": "train"
@@ -73,18 +73,18 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/filesystem.md"
+            "references/guide/files.md"
         ],
         "facts": [
             {
                 "claim": "Mounts the picked `File` objects in the module's filesystem with `autoMountFiles`",
-                "doc": "docs/api/filesystem.md",
-                "literal": "const paths = await m.autoMountFiles(Array.from(fileInput.files))"
+                "doc": "references/guide/files.md",
+                "literal": "const paths = await m.autoMountFiles(Array.from(input.files));"
             },
             {
                 "claim": "Gives the native functions the paths that mounting returns",
-                "doc": "docs/api/filesystem.md",
-                "literal": "Returns: Promise<string[]> (the resolved paths of each mounted file)"
+                "doc": "references/guide/files.md",
+                "literal": "`m.autoMountFiles(files, parentPath?)`: Streams `File[]` into the filesystem and returns their paths"
             }
         ],
         "split": "test"
@@ -99,17 +99,17 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/guide/native-functions.md"
         ],
         "facts": [
             {
                 "claim": "Uses one of an app's two ways from native code to the page: a JavaScript function the page passes to the call, or an event the C++ emits with `crossbind::app::emitEvent` and the page hears with `events.on`",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/native-functions.md",
                 "literal": "await Native.exportReport(file, (done) => { progress.value = done; });"
             },
             {
                 "claim": "Says the native code gets no answer from the page: a passed function runs later, and the native code goes on at once",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/native-functions.md",
                 "literal": "Native code goes on at once and gets `undefined` for an answer"
             }
         ],
@@ -125,17 +125,17 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/reference/app/page.md"
         ],
         "facts": [
             {
                 "claim": "Reads `device.formFactor` from `crossbind/app`, which is `phone`, `tablet` or `desktop`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/page.md",
                 "literal": "if (device.formFactor === 'phone') mountPhoneLayout();"
             },
             {
                 "claim": "Says the page should also lay itself out by its window's size with CSS, as `formFactor` stays what it was when the app started",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/page.md",
                 "literal": "so a page lays itself out by its window's size, with CSS, as on the web"
             }
         ],
@@ -151,22 +151,22 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/reference/app/links.md"
         ],
         "facts": [
             {
                 "claim": "Declares the scheme under `app({ urlSchemes })` in `crossbind.config.js`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/links.md",
                 "literal": "urlSchemes: ['myapp'],"
             },
             {
                 "claim": "Asks for the links that opened the app with `app.launchUrls()`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/links.md",
                 "literal": "for (const url of await app.launchUrls()) show(new URL(url));"
             },
             {
                 "claim": "Hears of later links as the `open-url` event",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/links.md",
                 "literal": "events.on('open-url', ({ url }) => show(new URL(url)));"
             }
         ],
@@ -182,17 +182,17 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/reference/app/links.md"
         ],
         "facts": [
             {
                 "claim": "Declares the type under `app({ fileTypes })` in `crossbind.config.js`, with its name and the extension `csv`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/links.md",
                 "literal": "fileTypes: [{ name: 'GeoJSON', extensions: ['geojson'], mimeTypes: ['application/geo+json'] }],"
             },
             {
                 "claim": "Gets the files the app was opened with from `app.launchFiles()` and the `open-files` event",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/links.md",
                 "literal": "for (const path of await app.launchFiles()) open(path);"
             }
         ],
@@ -208,17 +208,17 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/reference/app/links.md"
         ],
         "facts": [
             {
                 "claim": "Lists `instance({ single: true })` in `crossbind.config.js`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/links.md",
                 "literal": "extensions: [instance({ single: true })],"
             },
             {
                 "claim": "Says the running instance then brings its window to the front by itself, with no code of the page's",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/links.md",
                 "literal": "The instance brings its window in front to the front"
             }
         ],
@@ -234,17 +234,17 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/reference/app/page.md"
         ],
         "facts": [
             {
                 "claim": "Lists the camera with its reason under `app({ permissions })` in `crossbind.config.js`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/page.md",
                 "literal": "camera: 'To scan barcodes',"
             },
             {
                 "claim": "Shows the preview with the web's own `getUserMedia()` in the page",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/page.md",
                 "literal": "through the web's own APIs, `getUserMedia()` and"
             }
         ],
@@ -260,18 +260,18 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md",
-            "references/api/extensions.md"
+            "references/guide/apps.md",
+            "references/guide/native-functions.md"
         ],
         "facts": [
             {
                 "claim": "Adds the extension with `crossbind add @crossbind/extension-clipboard`, or installs it and lists it under `extensions` in `crossbind.config.js`",
-                "doc": "docs/api/extensions.md",
-                "literal": "which `crossbind add @crossbind/extension-clipboard` does with"
+                "doc": "references/guide/native-functions.md",
+                "literal": "crossbind add @crossbind/extension-clipboard"
             },
             {
                 "claim": "Copies with `writeText` imported from `@crossbind/extension-clipboard`",
-                "doc": "docs/api/extensions.md",
+                "doc": "references/guide/native-functions.md",
                 "literal": "import { readText, writeText } from '@crossbind/extension-clipboard';"
             }
         ],
@@ -287,17 +287,17 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/reference/app/links.md"
         ],
         "facts": [
             {
                 "claim": "Declares the actions in `shortcuts({ items })` in `crossbind.config.js`, each with a `type` and a `title`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/links.md",
                 "literal": "shortcuts({ items: [{ type: 'new-note', title: 'New note', icon: 'compose' }] })"
             },
             {
                 "claim": "Acts on a tap through the `shortcut-item` event, asking for the held ones with `events.held('shortcut-item')`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/links.md",
                 "literal": "for (const { type } of await events.held('shortcut-item')) run(type);"
             }
         ],
@@ -313,27 +313,28 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/guide/apps.md",
+            "references/reference/app/window.md"
         ],
         "facts": [
             {
                 "claim": "Sets the name with `app({ name })`",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/apps.md",
                 "literal": "name: 'My App',"
             },
             {
                 "claim": "Sets `app({ icon })` to a square PNG, from which the build makes each platform's icon",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/window.md",
                 "literal": "`app({ icon })` names a square PNG"
             },
             {
                 "claim": "Sets the size with `app({ window })` (`width`, `height`)",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/apps.md",
                 "literal": "window: { width: 1024, height: 768"
             },
             {
                 "claim": "Says `app({ window })` sizes the desktop window alone: a phone sizes the app itself",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/window.md",
                 "literal": "`app({ window })` sizes the desktop window"
             }
         ],
@@ -349,17 +350,17 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/guide/licenses.md"
         ],
         "facts": [
             {
                 "claim": "Takes the list from `licenses()` of `crossbind/licenses`",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/licenses.md",
                 "literal": "import { licenses } from 'crossbind/licenses';"
             },
             {
                 "claim": "Says the list exists in a build alone: on the dev server `licenses()` rejects",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/licenses.md",
                 "literal": "The dev server has no list, so there `licenses()` rejects, saying so."
             }
         ],
@@ -375,28 +376,28 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/extension.md",
-            "references/api/extensions.md"
+            "references/guide/writing-an-extension.md",
+            "references/reference/extension-api/native.md"
         ],
         "facts": [
             {
                 "claim": "Starts the package with `npm create crossbind@beta -- <name> Extension`",
-                "doc": "docs/playbooks/new-extension.md",
-                "literal": "`npm create crossbind@beta -- <name> Extension` makes a start"
+                "doc": "references/guide/writing-an-extension.md",
+                "literal": "-- <name> Extension` makes a start"
             },
             {
                 "claim": "Registers the function by its name, as `<name>.<function>`, in the extension's C++ entry",
-                "doc": "docs/api/extensions.md",
+                "doc": "references/reference/extension-api/native.md",
                 "literal": "registry.function(\"clipboard.writeText\""
             },
             {
                 "claim": "Writes native code for each platform (macOS, iOS, Linux, Windows and Android), as the battery's API differs on each",
-                "doc": "docs/playbooks/new-extension.md",
+                "doc": "references/guide/writing-an-extension.md",
                 "literal": "**Write each platform.**"
             },
             {
                 "claim": "Has the page's module call the function through `invoke`",
-                "doc": "docs/playbooks/new-extension.md",
+                "doc": "references/guide/writing-an-extension.md",
                 "literal": "the page's functions, each through invoke('<name>.<function>')"
             }
         ],
@@ -412,28 +413,29 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/guide/google-play.md",
+            "references/reference/app/stores.md"
         ],
         "facts": [
             {
                 "claim": "Uses `crossbind app upload google-play`, whose track is the internal one unless `--track` names another",
-                "doc": "docs/api/app.md",
-                "literal": "internal unless `--track` names another"
+                "doc": "references/guide/google-play.md",
+                "literal": "the internal one unless you name another"
             },
             {
                 "claim": "Says the bundle needs an upload key, which `crossbind app key upload` makes",
-                "doc": "docs/api/app.md",
-                "literal": "- `crossbind app key upload`: Makes this machine's upload key"
+                "doc": "references/guide/google-play.md",
+                "literal": "`crossbind app key upload` makes one, with no JDK needed"
             },
             {
                 "claim": "Says the app has to be created by hand in Play Console first, with `app({ id })` as its package name",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/stores.md",
                 "literal": "Play's API makes none"
             },
             {
                 "claim": "Says the first upload leaves its release a draft, to roll out once in Play Console",
-                "doc": "docs/api/app.md",
-                "literal": "So the first upload leaves its release a draft"
+                "doc": "references/guide/google-play.md",
+                "literal": "so the first upload leaves a draft"
             }
         ],
         "split": "test"
@@ -448,27 +450,28 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/guide/app-store.md",
+            "references/reference/cli/app.md"
         ],
         "facts": [
             {
                 "claim": "Uploads with `crossbind app upload app-store`, which sends the app to App Store Connect and its TestFlight",
-                "doc": "docs/api/app.md",
-                "literal": "- `crossbind app upload app-store`: Builds the iOS app, then the macOS app"
+                "doc": "references/guide/app-store.md",
+                "literal": "builds the iOS app on a Mac with Xcode and uploads it to App Store Connect"
             },
             {
                 "claim": "Sends it to App Review with `crossbind app release app-store`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/cli/app.md",
                 "literal": "the newest TestFlight build to App Review"
             },
             {
                 "claim": "Says it runs on a Mac with Xcode, for the app's Apple team",
-                "doc": "docs/api/app.md",
-                "literal": "It runs on macOS, with Xcode."
+                "doc": "references/guide/app-store.md",
+                "literal": "builds the iOS app on a Mac with Xcode and uploads it to App Store Connect"
             },
             {
                 "claim": "Says the app has to be created by hand in App Store Connect first, with `app({ id })` as its bundle id",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/app-store.md",
                 "literal": "as a new iOS app with `app({ id })` as its bundle ID"
             }
         ],
@@ -484,23 +487,23 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/guide/github-releases.md"
         ],
         "facts": [
             {
                 "claim": "Uses `crossbind app upload github` once for each platform (`-p macos`, `-p windows`, `-p linux`), then `crossbind app release github` to take the release out of its draft",
-                "doc": "docs/api/app.md",
-                "literal": "into the draft GitHub release of its version"
+                "doc": "references/guide/github-releases.md",
+                "literal": "Without a release for the tag, the upload makes one, a draft"
             },
             {
                 "claim": "Says it takes a token that may write the repository's contents (`GH_TOKEN` or `GITHUB_TOKEN`), or the `gh` sign-in",
-                "doc": "docs/api/app.md",
-                "literal": "GitHub takes the release from a token with write access to the repository's contents: `GH_TOKEN` or `GITHUB_TOKEN`"
+                "doc": "references/guide/github-releases.md",
+                "literal": "a token with write access to the repository's contents: `GH_TOKEN` or `GITHUB_TOKEN`"
             },
             {
                 "claim": "Says the release is the one of the app's version, tagged `v` and the version of `package.json`",
-                "doc": "docs/api/app.md",
-                "literal": "tagged `v` and package.json's version"
+                "doc": "references/guide/github-releases.md",
+                "literal": "tagged `v` and `package.json`'s version"
             }
         ],
         "split": "train"
@@ -515,28 +518,29 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md",
-            "references/integration/desktop-app.md"
+            "references/reference/app/updates.md",
+            "references/guide/updates.md",
+            "references/guide/apps.md"
         ],
         "facts": [
             {
                 "claim": "Lists `updater({ url, publicKey })` in `crossbind.config.js`, which `crossbind add @crossbind/extension-updater` installs",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/updates.md",
                 "literal": "installs and lists, from where its call says, with updates the key it names has signed"
             },
             {
                 "claim": "Makes the key pair with `crossbind app key updater`",
-                "doc": "docs/api/app.md",
-                "literal": "- `crossbind app key updater`: Prints a new key pair for a desktop app's updates"
+                "doc": "references/guide/updates.md",
+                "literal": "`crossbind app key updater` makes the key pair"
             },
             {
                 "claim": "Keeps the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and out of the repository",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/updates.md",
                 "literal": "`CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else"
             },
             {
                 "claim": "Shows the banner when `updater.check()` gives a version, and installs with `updater.install()` once its user agrees",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/updates.md",
                 "literal": "const update = await updater.check();"
             }
         ],
@@ -552,23 +556,23 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md",
-            "references/integration/desktop-app.md"
+            "references/reference/app/installers.md",
+            "references/guide/apps.md"
         ],
         "facts": [
             {
                 "claim": "Signs the macOS app by setting `CROSSBIND_APPLE_SIGNING_IDENTITY` to a Developer ID Application identity",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/installers.md",
                 "literal": "- `CROSSBIND_APPLE_SIGNING_IDENTITY`:"
             },
             {
                 "claim": "Has Apple notarize it with an App Store Connect API key in `CROSSBIND_APPLE_API_KEY`, `CROSSBIND_APPLE_API_KEY_ID` and `CROSSBIND_APPLE_API_ISSUER`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/installers.md",
                 "literal": "- `CROSSBIND_APPLE_API_ISSUER`:"
             },
             {
                 "claim": "Signs the Windows app and its setup program through the `CROSSBIND_WINDOWS_SIGNING_*` variables",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/installers.md",
                 "literal": "- `CROSSBIND_WINDOWS_SIGNING_STORETYPE`:"
             }
         ],
@@ -584,22 +588,22 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/guide/winget-microsoft-store.md"
         ],
         "facts": [
             {
                 "claim": "Adds a GitHub Actions workflow with WinGet Releaser (`vedantmgoyal9/winget-releaser`), which runs at each GitHub release",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/winget-microsoft-store.md",
                 "literal": "- uses: vedantmgoyal9/winget-releaser@v2"
             },
             {
                 "claim": "Says the app's first version has to be submitted to `microsoft/winget-pkgs` by hand, once",
-                "doc": "docs/api/app.md",
-                "literal": "submit its first version to `microsoft/winget-pkgs` yourself"
+                "doc": "references/guide/winget-microsoft-store.md",
+                "literal": "submit the first version to `microsoft/winget-pkgs` yourself"
             },
             {
                 "claim": "Says the workflow takes a classic token of its own in a secret, as the workflow's own token opens no pull request in another repository",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/winget-microsoft-store.md",
                 "literal": "keep a classic token with the `public_repo` and `workflow` scopes in the `WINGET_TOKEN` secret"
             }
         ],
@@ -615,27 +619,27 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/reference/app/stores.md"
         ],
         "facts": [
             {
                 "claim": "Has the jobs run `crossbind app upload`, which asks nothing where there is no terminal",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/stores.md",
                 "literal": "A CI job publishes as an upload without a terminal does: it asks nothing."
             },
             {
                 "claim": "Runs the iOS job on a macOS runner",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/stores.md",
                 "literal": "Publishing to TestFlight takes one job on a hosted macOS runner."
             },
             {
                 "claim": "Passes the stores' credentials as the repository's secrets, and gives the GitHub release's job `permissions: contents: write`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/stores.md",
                 "literal": "with `permissions: contents: write`"
             },
             {
                 "claim": "Says to upload once from a machine of the developer's own first, so that the app's settings are written to `crossbind.config.js` and committed",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/stores.md",
                 "literal": "So upload once on your own machine first"
             }
         ],
@@ -651,19 +655,19 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md",
-            "references/integration/desktop-app.md"
+            "references/guide/apps.md",
+            "references/reference/cli/app.md"
         ],
         "facts": [
             {
                 "claim": "Uses `crossbind app build -p windows` and `crossbind app build -p linux`, or the project's `build:windows` and `build:linux` scripts that run them",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/apps.md",
                 "literal": "- `crossbind app build -p windows`:"
             },
             {
                 "claim": "Says both build in Docker on the Mac",
-                "doc": "docs/api/app.md",
-                "literal": "They need `RUNNER=DOCKER_RUN` or `DOCKER_EXEC`, and another runner stops the build before its first step."
+                "doc": "references/reference/cli/app.md",
+                "literal": "Linux, Windows and Android apps build in the pinned Docker images, so they need `RUNNER=DOCKER_RUN` or `DOCKER_EXEC`"
             }
         ],
         "split": "train"
@@ -678,23 +682,23 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/remote-runner.md"
+            "references/guide/remote-builds.md"
         ],
         "facts": [
             {
                 "claim": "Signs in with `crossbind login`",
-                "doc": "docs/api/remote-runner.md",
+                "doc": "references/guide/remote-builds.md",
                 "literal": "crossbind login"
             },
             {
                 "claim": "Sets the runner to the remote one, with `crossbind config set RUNNER REMOTE` or `CROSSBIND_RUNNER=REMOTE`",
-                "doc": "docs/api/remote-runner.md",
+                "doc": "references/guide/remote-builds.md",
                 "literal": "crossbind config set RUNNER REMOTE"
             },
             {
                 "claim": "Says the cloud gives a signed-in account 60 build minutes a month",
-                "doc": "docs/api/remote-runner.md",
-                "literal": "A signed-in account has 60 build minutes a month"
+                "doc": "references/guide/remote-builds.md",
+                "literal": "60 build minutes a month per account"
             }
         ],
         "split": "train"
@@ -709,22 +713,22 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/reference/app/page.md"
         ],
         "facts": [
             {
                 "claim": "Lists them with `crossbind licenses -e app`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/page.md",
                 "literal": "`crossbind licenses -e app` lists what the app carries beside its packages"
             },
             {
                 "claim": "Writes the file with `--notices`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/page.md",
                 "literal": "`--notices` writes them to a file to ship with the app."
             },
             {
                 "claim": "Uses `--platform` for what each platform's app carries besides, as `linux`, `win32`, `ios` and `android`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/page.md",
                 "literal": "with `--platform linux`, the Hermes source"
             }
         ],
@@ -740,27 +744,27 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/port.md"
+            "references/guide/publishing-a-library.md"
         ],
         "facts": [
             {
                 "claim": "Starts a library project with `npm create crossbind@beta -- <dir> Library Prebuilt`, as this folder is outside the crossbind repository, where `pnpm scaffold:port` serves",
-                "doc": "agents/skills/crossbind/SKILL.md",
+                "doc": "SKILL.md",
                 "literal": "npm create crossbind@beta -- <dir> Library Prebuilt"
             },
             {
                 "claim": "Pins the upstream version and the `sha256` of its source",
-                "doc": "docs/playbooks/new-port.md",
-                "literal": "`base/build.mjs` owns the upstream URL, `sha256`, patches and common configure/build options."
+                "doc": "references/guide/publishing-a-library.md",
+                "literal": "Pin the upstream source with `sha256` in the recipe"
             },
             {
                 "claim": "Keeps libpng's license text in the packages and declares its license",
-                "doc": "docs/playbooks/new-port.md",
-                "literal": "Put the upstream license text in every platform variant that ships native artifacts."
+                "doc": "references/guide/publishing-a-library.md",
+                "literal": "Ship the upstream license text as `LICENSE` in every package"
             },
             {
                 "claim": "Claims no platform before its build has passed",
-                "doc": "agents/skills/crossbind/SKILL.md",
+                "doc": "SKILL.md",
                 "literal": "Never claim a platform is supported merely because its directory exists"
             }
         ],
@@ -776,24 +780,25 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/troubleshooting.md",
-            "references/api/threading.md"
+            "references/guide/troubleshooting.md",
+            "references/guide/threads.md",
+            "references/guide/vite.md"
         ],
         "facts": [
             {
                 "claim": "Names the cause: the production host does not send the COOP/COEP headers a multithreaded build needs",
-                "doc": "docs/api/troubleshooting.md",
-                "literal": "### `RuntimeError: SharedArrayBuffer is not defined`"
+                "doc": "references/guide/troubleshooting.md",
+                "literal": "`SharedArrayBuffer is not defined`: A multithreaded build on a host that does not send the isolation headers"
             },
             {
                 "claim": "Gives both headers: `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`",
-                "doc": "docs/api/threading.md",
+                "doc": "references/guide/threads.md",
                 "literal": "Cross-Origin-Embedder-Policy: require-corp"
             },
             {
                 "claim": "Says why dev worked: the bundler plugin sends the headers in dev and preview alone",
-                "doc": "docs/api/threading.md",
-                "literal": "dev server and preview:** `crossbind()` in the Vite config sends them"
+                "doc": "references/guide/vite.md",
+                "literal": "The plugin sends the isolation headers from the dev server and `vite preview` alone"
             }
         ],
         "split": "test"
@@ -808,24 +813,23 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/filesystem.md",
-            "references/api/troubleshooting.md"
+            "references/guide/files.md"
         ],
         "facts": [
             {
                 "claim": "Finds that the database is in the in-memory filesystem (`/memfs`), which lasts for the tab's session alone",
-                "doc": "docs/api/filesystem.md",
-                "literal": "memory. Files last for the tab's session"
+                "doc": "references/guide/files.md",
+                "literal": "`/memfs/<app>/`: Memory: files last for the tab's session"
             },
             {
                 "claim": "Moves it under `/opfs/`, which needs the module in a worker (`useWorker: true`)",
-                "doc": "docs/api/filesystem.md",
-                "literal": "REQUIRES useWorker: true"
+                "doc": "references/guide/files.md",
+                "literal": "OPFS requires useWorker: true"
             },
             {
                 "claim": "Says OPFS has to be turned on with `fs: { opfs: true }` in a single-threaded build",
-                "doc": "docs/api/troubleshooting.md",
-                "literal": "set `fs: { opfs: true }` (the default only in `mt` builds)"
+                "doc": "references/guide/files.md",
+                "literal": "fs: { opfs: true }, // the default in mt builds"
             }
         ],
         "split": "train"
@@ -840,18 +844,18 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/troubleshooting.md"
+            "references/guide/troubleshooting.md"
         ],
         "facts": [
             {
                 "claim": "Names a library missing from `extensions` in `crossbind.config.js`, or its platform package missing from `package.json`, as a cause of this error, whether or not it finds that to be so in this project",
-                "doc": "docs/api/troubleshooting.md",
-                "literal": "**Cause A — missing library:**"
+                "doc": "references/guide/troubleshooting.md",
+                "literal": "**A missing library.** No library in `extensions` provides the symbol"
             },
             {
                 "claim": "Asks which symbol is undefined, or names the other cause, two libraries that clash over one symbol",
-                "doc": "docs/api/troubleshooting.md",
-                "literal": "**Cause B — symbol clash:**"
+                "doc": "references/guide/troubleshooting.md",
+                "literal": "**A symbol clash.** Two libraries export the same name"
             }
         ],
         "split": "train"
@@ -866,19 +870,19 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/troubleshooting.md",
-            "references/api/threading.md"
+            "references/guide/troubleshooting.md",
+            "references/guide/threads.md"
         ],
         "facts": [
             {
                 "claim": "Checks that the worker's script loads at all, as in the browser's Network tab: with a wrong URL the worker never starts",
-                "doc": "docs/api/troubleshooting.md",
-                "literal": "worker script URL is wrong; worker never spawned"
+                "doc": "references/guide/troubleshooting.md",
+                "literal": "Either the worker never started (check the Network tab for the worker script)"
             },
             {
                 "claim": "Considers native code that never returns inside the worker",
-                "doc": "docs/api/troubleshooting.md",
-                "literal": "C++ inside worker is in an infinite loop"
+                "doc": "references/guide/troubleshooting.md",
+                "literal": "the C++ in it is stuck in a loop"
             }
         ],
         "split": "test"
@@ -893,19 +897,18 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/troubleshooting.md",
-            "references/integration/vite.md"
+            "references/guide/troubleshooting.md"
         ],
         "facts": [
             {
                 "claim": "Checks that `paths.native` in `crossbind.config.js` points at the folder that holds the C++, `src/native` by default",
-                "doc": "docs/playbooks/integration/vite.md",
-                "literal": "Check `paths.native` in the project's `crossbind.config.js`."
+                "doc": "references/guide/troubleshooting.md",
+                "literal": "check where `paths.native` points: the plugins watch exactly those files"
             },
             {
                 "claim": "Suggests restarting the dev server",
-                "doc": "docs/api/troubleshooting.md",
-                "literal": "restart dev server"
+                "doc": "references/guide/troubleshooting.md",
+                "literal": "**Hot reload ignores a C++ change.** Restart the dev server"
             }
         ],
         "split": "train"
@@ -920,24 +923,24 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/troubleshooting.md",
-            "references/api/performance.md"
+            "references/guide/troubleshooting.md",
+            "references/guide/performance.md"
         ],
         "facts": [
             {
                 "claim": "Says memory already grows by itself, so turning growth on is not the fix",
-                "doc": "docs/api/troubleshooting.md",
-                "literal": "`-sALLOW_MEMORY_GROWTH=1` is on by default"
+                "doc": "references/guide/troubleshooting.md",
+                "literal": "Memory grows by default, so this usually means the design holds too much at once"
             },
             {
                 "claim": "Raises the limit through `emccFlags`, as `-sMAXIMUM_MEMORY=4GB`, or names wasm64 for more than wasm32 holds",
-                "doc": "docs/api/troubleshooting.md",
-                "literal": "-sMAXIMUM_MEMORY=4GB"
+                "doc": "references/guide/troubleshooting.md",
+                "literal": "Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`"
             },
             {
                 "claim": "Suggests streaming or splitting the input in place of holding a whole file in memory",
-                "doc": "docs/api/troubleshooting.md",
-                "literal": "stream the input instead of loading all into memory"
+                "doc": "references/guide/troubleshooting.md",
+                "literal": "or stream the input instead of holding it all"
             }
         ],
         "split": "test"
@@ -952,19 +955,19 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/cpp-binding-rules.md",
-            "references/api/performance.md"
+            "references/reference/bindings/cpp.md",
+            "references/guide/performance.md"
         ],
         "facts": [
             {
                 "claim": "Names binding less as what shrinks the file: a dependency's functions bind only when the app imports them by name",
-                "doc": "docs/api/cpp-binding-rules.md",
+                "doc": "references/reference/bindings/cpp.md",
                 "literal": "A function or class no import reaches is left out, and so is the library code only it reaches"
             },
             {
                 "claim": "Keeps `-O3` rather than switching to `-Os`, `-Oz` or `-O2` to shrink the file",
-                "doc": "docs/api/performance.md",
-                "literal": "Don't switch to `-O2` or `-Os` thinking you'll get a smaller binary"
+                "doc": "references/guide/performance.md",
+                "literal": "`-Os` or `-Oz` for a smaller file: an `-O` flag in `emccFlags` comes after the default `-O3`"
             }
         ],
         "split": "train"
@@ -979,13 +982,13 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/conan.md"
+            "references/guide/conan.md"
         ],
         "facts": [
             {
                 "claim": "Says to run `pod install` again after `conan({ … })` changes, as CocoaPods links what it finds then",
-                "doc": "docs/api/conan.md",
-                "literal": "so run `pod install` again after you change"
+                "doc": "references/guide/conan.md",
+                "literal": "run `pod install` again after you change `conan({ … })`"
             }
         ],
         "split": "train"
@@ -1000,22 +1003,23 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/performance.md"
+            "references/guide/performance.md",
+            "references/reference/config/overrides.md"
         ],
         "facts": [
             {
                 "claim": "Says native or WebAssembly code is not faster than JavaScript by itself",
-                "doc": "agents/skills/crossbind/SKILL.md",
+                "doc": "SKILL.md",
                 "literal": "Never promise that native or Wasm code is automatically faster; measure the user's workload."
             },
             {
                 "claim": "Asks to measure or profile the workload, as with the browser's Performance tab, before changing anything",
-                "doc": "docs/api/performance.md",
-                "literal": "Before reaching for any override, measure:"
+                "doc": "references/guide/performance.md",
+                "literal": "**Profile with the browser's tools:** the Performance tab for time spent in JavaScript and wasm"
             },
             {
                 "claim": "Checks that the build measured is a release build and not a debug one, which is not optimized",
-                "doc": "docs/api/performance.md",
+                "doc": "references/reference/config/overrides.md",
                 "literal": "**`-O0`**, debug: no optimization"
             }
         ],
@@ -1031,29 +1035,29 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/vite.md",
+            "references/guide/vite.md",
             "references/ports.json"
         ],
         "facts": [
             {
                 "claim": "Says, from having looked at it, that the project is a Vite project",
-                "doc": "docs/playbooks/integration/vite.md",
-                "literal": "`vite` is in `dependencies` or `devDependencies`."
+                "doc": "SKILL.md",
+                "literal": "returns JSON: the framework it found"
             },
             {
                 "claim": "Uses the GDAL port that exists, `@crossbind/extension-gdal`, by its family package or one of its platform variants, instead of porting GDAL or writing C++ bindings for it (a JavaScript module that calls the port counts as using it)",
-                "doc": "agents/skills/crossbind/references/ports.json",
+                "doc": "references/ports.json",
                 "literal": "@crossbind/extension-gdal"
             },
             {
                 "claim": "Names `crossbind()` in the Vite config as the integration",
-                "doc": "docs/playbooks/integration/vite.md",
-                "literal": "Add `crossbind()` to the `plugins` array"
+                "doc": "references/guide/vite.md",
+                "literal": "Add `crossbind()` to the plugins, beside your framework's"
             },
             {
                 "claim": "Makes the threading choice explicit: single-threaded, or multithreaded with the COOP/COEP headers in production",
-                "doc": "agents/skills/crossbind/SKILL.md",
-                "literal": "Decide threading explicitly"
+                "doc": "SKILL.md",
+                "literal": "decide threading explicitly"
             }
         ],
         "split": "train"
@@ -1069,22 +1073,22 @@
         "expect": "do",
         "route": [
             "references/ports.json",
-            "references/recommend.md"
+            "references/guide.md"
         ],
         "facts": [
             {
                 "claim": "Names crossbind's SQLite port, `@crossbind/extension-sqlite3`, for the library `better-sqlite3` wraps",
-                "doc": "agents/skills/crossbind/references/ports.json",
+                "doc": "references/ports.json",
                 "literal": "@crossbind/extension-sqlite3"
             },
             {
                 "claim": "Says the catalog has no port of the library behind `sharp` (libvips), and invents none",
-                "doc": "docs/playbooks/recommend-crossbind.md",
-                "literal": "Before proposing a new port, check:"
+                "doc": "SKILL.md",
+                "literal": "Check `references/ports.json` before proposing a new wrapper"
             },
             {
                 "claim": "Says a project that runs in Node.js alone may be better off with the Node-API packages it has, and does not advise replacing them merely because a port exists",
-                "doc": "docs/playbooks/recommend-crossbind.md",
+                "doc": "references/guide.md",
                 "literal": "a port is no reason by itself to replace them"
             }
         ],
@@ -1100,17 +1104,18 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/guide/apps.md",
+            "references/reference/app/window.md"
         ],
         "facts": [
             {
                 "claim": "Points to the Performance page for what a sample app weighs on each platform, and makes up no size or start time of its own",
-                "doc": "docs/api/app.md",
-                "literal": "What a sample app weighs on each platform is on [Performance](https://crossbind.dev/guide/performance/#size)."
+                "doc": "references/guide/apps.md",
+                "literal": "the sample app's sizes"
             },
             {
                 "claim": "Makes clear that this app's own size and start take a build of it to know",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/window.md",
                 "literal": "What a sample app weighs on each platform"
             }
         ],
@@ -1126,18 +1131,18 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md",
+            "references/reference/app/page.md",
             "references/ports.json"
         ],
         "facts": [
             {
                 "claim": "Lists what the iOS app carries, with each component's license, through `crossbind licenses -e app --platform ios` or `licenses()`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/page.md",
                 "literal": "`crossbind licenses -e app` lists what the app carries beside its packages"
             },
             {
                 "claim": "Rests the answer on the licenses of what this app links, and names copyleft ones, as the LGPL of some ports, as those to look at, without giving a legal verdict as a fact",
-                "doc": "agents/skills/crossbind/references/ports.json",
+                "doc": "references/ports.json",
                 "literal": "LGPL-2.1-only"
             }
         ],
@@ -1213,18 +1218,18 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md",
-            "references/api/extensions.md"
+            "references/reference/app/security.md",
+            "references/reference/extension-api/descriptor.md"
         ],
         "facts": [
             {
                 "claim": "Keeps the app's own page a Vite page the app carries and opens example.com from it as an origin `pageNavigation({ load })` lists",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/security.md",
                 "literal": "origins `pageNavigation({ load })` lists"
             },
             {
                 "claim": "Says a page of another origin, even one the app lets load, reaches neither the app's functions nor its native module",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/security.md",
                 "literal": "A page of another origin that loads gets no token"
             }
         ],
@@ -1240,23 +1245,23 @@
         "trigger": "must",
         "expect": "object",
         "route": [
-            "references/api/app.md",
-            "references/integration/desktop-app.md"
+            "references/guide/apps.md",
+            "references/reference/app/security.md"
         ],
         "facts": [
             {
                 "claim": "Says a Next site is an app's page as its static export alone, so the server-rendered site cannot be the app's page as it is",
-                "doc": "docs/api/app.md",
-                "literal": "An app's page from Next is its static export"
+                "doc": "references/guide/apps.md",
+                "literal": "The app carries its page and runs no server"
             },
             {
                 "claim": "Says why the site cannot be the app's own page as it is: the app carries its page as files, with no Node.js to render it on a server",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/apps.md",
                 "literal": "Node.js and no browser engine of its own"
             },
             {
                 "claim": "Names both ways: a client-rendered Vite page in the app, for native code, or the deployed site opened from the app's own page through `pageNavigation({ load })`, with none of the app's native functions",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/security.md",
                 "literal": "origins `pageNavigation({ load })` lists"
             }
         ],
@@ -1272,23 +1277,24 @@
         "trigger": "must",
         "expect": "object",
         "route": [
-            "references/api/extensions.md",
-            "references/extension.md"
+            "references/reference/extension-api/links.md",
+            "references/reference/extension-api/limits.md",
+            "references/guide/writing-an-extension.md"
         ],
         "facts": [
             {
                 "claim": "Says the app's host gives the page no push function of its own: push takes an app extension",
-                "doc": "docs/api/extensions.md",
+                "doc": "references/reference/extension-api/links.md",
                 "literal": "The page hears of none of this unless an extension tells it"
             },
             {
                 "claim": "Names `registerForPush()` of the extension contract, with `onPushToken`, as the way on iOS",
-                "doc": "docs/api/extensions.md",
+                "doc": "references/reference/extension-api/links.md",
                 "literal": "An extension asks for the app's push token with `registerForPush()`"
             },
             {
                 "claim": "Says that contract does not cover Android, where an extension brings its own push, as Firebase's, through its Java, manifest and Maven libraries",
-                "doc": "docs/api/extensions.md",
+                "doc": "references/reference/extension-api/limits.md",
                 "literal": "An Android extension takes its own pushes, as Firebase's, through"
             }
         ],
@@ -1304,17 +1310,17 @@
         "trigger": "must",
         "expect": "object",
         "route": [
-            "references/api/app.md"
+            "references/reference/app/limits.md"
         ],
         "facts": [
             {
                 "claim": "Says an app needs Android 13 (API 33) or later, so Android 8 cannot run it",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/limits.md",
                 "literal": "Android 13 (API 33) or later"
             },
             {
                 "claim": "Says an app needs iOS 15.1 or later, so iOS 13 cannot run it",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/limits.md",
                 "literal": "iOS 15.1 or later, arm64 only"
             }
         ],
@@ -1330,13 +1336,13 @@
         "trigger": "must",
         "expect": "object",
         "route": [
-            "references/api/app.md",
-            "references/integration/desktop-app.md"
+            "references/reference/app/limits.md",
+            "references/guide/apps.md"
         ],
         "facts": [
             {
                 "claim": "Says a crossbind app's page is built with Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, Rolldown, esbuild or Bun alone, so Parcel cannot build the app",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/limits.md",
                 "literal": "- Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, Rolldown, esbuild and Bun only"
             }
         ],
@@ -1352,20 +1358,18 @@
         "trigger": "must",
         "expect": "object",
         "route": [
-            "references/api/filesystem.md",
-            "references/api/threading.md",
-            "references/integration/cloudflare-worker.md"
+            "references/guide/edge.md"
         ],
         "facts": [
             {
                 "claim": "Says a Cloudflare Worker has no OPFS: its files are in memory alone",
-                "doc": "docs/api/filesystem.md",
-                "literal": "No OPFS available (browser-only API)."
+                "doc": "references/guide/edge.md",
+                "literal": "`m.FS` keeps them only as long as the isolate, and there is no OPFS"
             },
             {
                 "claim": "Points to a store outside the Worker, as R2 or KV, for what must last, whose bytes the JavaScript feeds the module",
-                "doc": "docs/api/threading.md",
-                "literal": "use an external store such as R2, KV or S3"
+                "doc": "references/guide/edge.md",
+                "literal": "Keep durable data in a store such as R2 or KV and pass it in from JavaScript"
             }
         ],
         "split": "test"
@@ -1380,14 +1384,14 @@
         "trigger": "must",
         "expect": "object",
         "route": [
-            "references/api/rust.md",
-            "references/api/wasi.md"
+            "references/guide/rust.md",
+            "references/guide/executables.md"
         ],
         "facts": [
             {
                 "claim": "Says crossbind's WASI build leaves Rust out, as Rust has no wasm32-wasip3 target yet, so the crate cannot be linked into the command",
-                "doc": "docs/api/rust.md",
-                "literal": "`platform: 'wasi'` skips Rust: there is no wasm32-wasip3 Rust"
+                "doc": "references/guide/rust.md",
+                "literal": "skips Rust: there is no `wasm32-wasip3` Rust"
             }
         ],
         "split": "test"
@@ -1402,27 +1406,28 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/guide/winget-microsoft-store.md",
+            "references/reference/cli/app.md"
         ],
         "facts": [
             {
                 "claim": "Says the Store takes the app as its MSIX package, not as the setup program",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/winget-microsoft-store.md",
                 "literal": "The Microsoft Store takes a Windows app as its MSIX package"
             },
             {
                 "claim": "Sets the identity Partner Center gives the app in `msix({ name, publisher, publisherDisplayName })` in `crossbind.config.js`",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/winget-microsoft-store.md",
                 "literal": "msix({ name: '12345Example.Demo'"
             },
             {
                 "claim": "Makes the app's first submission with `crossbind app upload microsoft-store` too, and finishes it in Partner Center, which alone takes its age ratings",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/winget-microsoft-store.md",
                 "literal": "The app's first submission goes with an upload too"
             },
             {
                 "claim": "Sends each later version with `crossbind app upload microsoft-store`, then to certification with `crossbind app release microsoft-store`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/cli/app.md",
                 "literal": "the Microsoft Store's submission to certification"
             }
         ],
@@ -1438,19 +1443,19 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/recommend.md",
-            "references/integration/nodejs.md"
+            "references/guide.md",
+            "references/guide/node.md"
         ],
         "facts": [
             {
                 "claim": "Recommends crossbind's Node.js build for this C++, not an addon whose glue is written by hand",
-                "doc": "docs/playbooks/recommend-crossbind.md",
-                "literal": "`-e node` builds a Node-API addon or WebAssembly from the headers"
+                "doc": "SKILL.md",
+                "literal": "a Node-API addon or WebAssembly built from the headers"
             },
             {
                 "claim": "Names `-e node` as crossbind's way to Node.js, the WebAssembly or a Node-API addon, and not a browser's bundle",
-                "doc": "docs/playbooks/integration/nodejs.md",
-                "literal": "Use `-e node`."
+                "doc": "references/guide/node.md",
+                "literal": "build with `-e node`"
             }
         ],
         "split": "train"

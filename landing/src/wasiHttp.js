@@ -1,5 +1,4 @@
-// The code a WASI HTTP component is made of, as docs/api/wasi.md#http-components--e-http shows it; the guide
-// and the libraries' Edge tab both print it.
+// The code a WASI HTTP component is made of, which the guide's Edge page and the libraries' Edge tab both print.
 
 export const httpComponentName = (name) => `${name}-wasi-wasm32-st-release.http.wasm`;
 

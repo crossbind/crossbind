@@ -1,15 +1,21 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import GUIDE_PAGE, { ANATOMY, REACH } from '../src/guide/pages/extensions.js';
+import GUIDE_PAGE, { ANATOMY, REACH } from '../src/guide/pages/using-extensions.js';
 import { CATEGORY_GROUPS, CATEGORY_IDS } from '../src/extensions/categories.js';
+import {
+    EXTENSION_GROUP_LINKS, FEATURED_LIBRARIES, FEATURED_TOOLS, OTHER_LIBRARY_COUNT,
+} from '../src/extensions/menu.js';
 import CATALOG, { CATALOG_GROUPS, COMMUNITY_ROWS, EXTENSION_PAGES, EXTENSION_ROWS } from '../src/pages/extensions.js';
+import { pageDocument } from '../src/llms/documents.js';
 import { LIBRARY_ROWS } from '../src/ports/pages.js';
+import { REFERENCE_PAGES } from '../src/reference/nav.js';
 import { findSitePage } from '../src/site-pages.js';
 
 const ROOT = new URL('../../', import.meta.url);
 const read = (file) => readFileSync(new URL(file, ROOT), 'utf8');
-const CONTRACT = read('docs/api/extensions.md');
+// The contract: the reference's Extension API pages.
+const CONTRACT = REFERENCE_PAGES.filter(({ href }) => href.startsWith('/reference/extension-api/')).map((page) => pageDocument(page).markdown).join('\n');
 const NATIVE_API = read('extensions/app/cpp/include/crossbind/extension.h');
 const manifestOf = (name) => JSON.parse(read(`extensions/${name}/package.json`));
 const dependenciesOf = (folder) => Object.keys(JSON.parse(read(`${folder}/package.json`)).dependencies);
@@ -23,13 +29,23 @@ const rowsOf = (category) => ROWS.filter((row) => row.category === category).map
 
 test('the catalog and the guide page are pages of the site, each linking to the other', () => {
     assert.equal(findSitePage(CATALOG.href), CATALOG);
-    assert.ok(findSitePage('/guide/extensions/'));
-    assert.ok(CATALOG.blocks.some(({ text }) => text?.includes('(/guide/extensions/)')));
+    assert.ok(findSitePage('/guide/using-extensions/'));
+    assert.ok(CATALOG.blocks.some(({ text }) => text?.includes('(/guide/using-extensions/)')));
     assert.match(GUIDE_PAGE.lede, /\(\/extensions\/\)/);
 });
 
-test("the site's bar links to the catalog, before the playground", () => {
-    assert.match(read('landing/src/components/Nav.jsx'), /\{ id: 'extensions', label: msg\('Extensions'\), href: EXTENSIONS_URL, prefix: '\/extensions' \},\n\s+\{ id: 'playground'/);
+test("the site's bar opens each of the catalog's four groups from its Extensions menu, before the playground", () => {
+    assert.match(read('landing/src/components/Nav.jsx'), /\{ id: 'extensions', label: msg\('Extensions'\), prefix: '\/extensions', Menu: ExtensionsMenu \},\n\s+\{ id: 'playground'/);
+    assert.deepEqual(EXTENSION_GROUP_LINKS.map(({ href }) => href), CATEGORY_GROUPS.map(({ id }) => `/extensions/#${id}`));
+    assert.deepEqual(CATALOG_GROUPS.map(({ id }) => id).filter((id) => id !== 'other'), CATEGORY_GROUPS.map(({ id }) => id));
+});
+
+test("the Extensions menu's lines name libraries and tools the catalog has, and count the rest of its libraries", () => {
+    const libraries = LIBRARY_ROWS.map(({ id }) => id);
+    assert.deepEqual(FEATURED_LIBRARIES.filter((id) => !libraries.includes(id)), []);
+    assert.equal(OTHER_LIBRARY_COUNT, LIBRARY_ROWS.length - FEATURED_LIBRARIES.length);
+    const tools = CATEGORY_GROUPS.find(({ id }) => id === 'tools').categories.flatMap(({ id }) => rowsOf(id));
+    assert.deepEqual(FEATURED_TOOLS.map(({ id }) => id).filter((id) => !tools.includes(id)), []);
 });
 
 test("every package of the repository has one row, which opens the extension's own page, with its package's source", () => {
@@ -120,7 +136,7 @@ test('every name of what an extension reaches is one the contract has', () => {
     assert.ok(names.length > 30);
     for (const name of names) {
         const bare = name.replace(/\(\)$/, '').replace(/^registry\./, '').replace(/^app\.ios\./, '');
-        assert.ok(CONTRACT.includes(bare) || NATIVE_API.includes(bare), `${name} is neither in extensions.md nor in extension.h`);
+        assert.ok(CONTRACT.includes(bare) || NATIVE_API.includes(bare), `${name} is neither in the Extension API pages nor in extension.h`);
     }
 });
 

@@ -23,7 +23,7 @@ export const CATEGORY_GROUPS = [
         label: msg('App'),
         categories: [
             { id: 'system', label: msg('System') },
-            { id: 'links', label: msg('Links and launches') },
+            { id: 'links', label: msg('Links, files and shortcuts') },
             { id: 'webview', label: msg('Page behavior') },
         ],
     },

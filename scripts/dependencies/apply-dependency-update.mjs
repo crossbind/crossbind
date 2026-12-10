@@ -266,10 +266,6 @@ async function applyAndroidNdk(proposal) {
         updated = replaceLiteral(updated, currentSha1, proposal.sha1, 'Android NDK SHA-1');
         return replaceLiteral(updated, currentSha256, sha256, 'Android NDK SHA-256');
     });
-    updateFile('docs/api/build-state.md', (text) =>
-        replaceLiteral(text, `NDK ${proposal.current}`, `NDK ${proposal.target}`, 'documented Android NDK'),
-    );
-    updateFile('docs/api/performance.md', (text) => replaceLiteral(text, proposal.current, proposal.target, 'documented Android NDK image pin'));
 }
 
 function applyDebian(proposal) {

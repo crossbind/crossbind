@@ -91,7 +91,7 @@ npm run dev`,
         { type: 'h2', id: 'existing-project', text: 'An existing project' },
         {
             type: 'p',
-            text: "Install crossbind and add `crossbind()` to your bundler's plugins. Vite is shown here; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js are on [Bundler plugins](/guide/bundler-plugins/), Metro on [React Native](/guide/react-native/#metro).",
+            text: "Install crossbind and add `crossbind()` to your bundler's plugins. Vite is shown here; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js are on [Bundler plugins](/reference/extension-options/tools/), Metro on [React Native](/guide/react-native/#metro).",
         },
         { type: 'code', file: 'shell', code: installCommand(BRAND) },
         {
@@ -132,7 +132,7 @@ export default defineConfig({
         },
         {
             type: 'p',
-            text: 'Everything else it takes: [Configuration](/guide/configuration/).',
+            text: 'Everything else it takes: [Configuration](/reference/config/crossbind-config/).',
         },
 
         { type: 'h2', id: 'first-call', text: 'Your first call' },
@@ -187,9 +187,9 @@ console.log(await MySampleClass.sample());`,
         {
             type: 'ul',
             items: [
-                '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.',
-                '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.',
-                '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.',
+                '[C++](/guide/cpp/): what binds, and the C++ and JavaScript types.',
+                '[Prebuilt libraries](/guide/prebuilt-libraries/): use a prebuilt library instead of compiling one.',
+                '[Files](/guide/files/): where files live in the browser, in Node.js and on the edge.',
                 '[Troubleshooting](/guide/troubleshooting/): when the first build fails.',
             ],
         },

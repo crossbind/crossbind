@@ -69,7 +69,7 @@ A plain webpack 5 build through `crossbind()` runs in `core/crossbind/test/bundl
 
 ## Reference
 
-- Integration recipe: `docs/playbooks/integration/webpack-rspack.md`
-- Next.js variant (no devServer): `docs/playbooks/integration/nextjs.md`
+- Setup: [Webpack and Rspack](https://crossbind.dev/guide/webpack-rspack/)
+- Next.js variant (no devServer): [Next.js](https://crossbind.dev/guide/nextjs/)
 - Canonical example and fixture: `examples/web-react-rspack`, `e2e/web-rspack`
-- The contract: `docs/api/extensions.md` "Integrations"
+- The contract: [Integrations](https://crossbind.dev/reference/extension-api/languages/#integrations)

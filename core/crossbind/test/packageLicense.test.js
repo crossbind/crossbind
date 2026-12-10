@@ -48,10 +48,10 @@ describe('nodePackageLicense', () => {
         expect(text).toContain('at the tag v2.0.0-beta.63:\n   https://github.com/crossbind/crossbind/tree/v2.0.0-beta.63');
     });
 
-    test('links the override playbook where it lives and builds what the addon links first', () => {
+    test('links the override guide where it lives and builds what the addon links first', () => {
         const { text } = nodePackageLicense({ ...addon, rows: gdalRows });
 
-        expect(text).toContain('(https://github.com/crossbind/crossbind/blob/main/docs/playbooks/override-dependencies.md)');
+        expect(text).toContain('(https://crossbind.dev/guide/customizing-a-build/#dependencies)');
         expect(text).not.toContain('in that repository');
         expect(text).toContain('Build the packages the addon links first, as their dist/ folders are not in git');
     });

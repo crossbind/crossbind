@@ -32,7 +32,7 @@ const ANNOTATIONS = {
     'build:examples:lib:ios': 'Build sample-lib-* for iOS only',
     'build:examples:wasm': 'Build all wasm-targeting samples (web/cloud/backend) + sample-lib wasm',
     'build:website': 'Build the Docusaurus site',
-    'build:agents': 'Generate contributor context and the portable skill reference bundle',
+    'build:agents': "Generate contributor context and the skill's port catalog",
     build: 'build:ports then build:examples (full)',
 
     // clear

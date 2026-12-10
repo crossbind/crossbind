@@ -720,18 +720,10 @@ test('an unreviewed NDK major stands as a notice instead of blocking every run',
     assert.equal(notices[0].target, '30.0.16248370');
 });
 
-test('an NDK bump may touch every file that records the NDK version', () => {
+test('an NDK bump touches the Android image alone: the pages read the NDK of the pinned images', () => {
     const ndk = { kind: 'toolchain', component: 'android-ndk', current: '27.3.13750724', target: '30.0.16248370' };
-    for (const file of [
-        'tooling/docker/android.Dockerfile',
-        'docs/api/build-state.md',
-        'docs/api/performance.md',
-        'agents/skills/crossbind/references/api/build-state.md',
-        'agents/skills/crossbind/references/api/performance.md',
-        'agents/skills/crossbind/references/manifest.json',
-    ]) {
-        assert.equal(dependencyPathAllowed(ndk, file), true, file);
-    }
+    assert.equal(dependencyPathAllowed(ndk, 'tooling/docker/android.Dockerfile'), true);
+    assert.equal(dependencyPathAllowed(ndk, 'landing/src/reference/pages/config/build-state.js'), false);
     assert.equal(dependencyPathAllowed(ndk, 'core/crossbind/src/bin.js'), false);
     // The CLI names ndk/current, so a bump has no reason to touch it.
     assert.equal(dependencyPathAllowed(ndk, 'core/crossbind/src/actions/run.js'), false);
@@ -825,7 +817,7 @@ test('proposal changed-file policies reject unrelated files', () => {
     assert.equal(dependencyPathAllowed({ kind: 'native', unit: 'zlib' }, 'extensions/curl/base/package.json'), false);
     assert.equal(dependencyPathAllowed({ kind: 'native', unit: 'zlib' }, 'agents/skills/crossbind/references/ports.json'), true);
     assert.equal(dependencyPathAllowed({ kind: 'native', unit: 'zlib' }, 'agents/skills/crossbind/references/manifest.json'), true);
-    assert.equal(dependencyPathAllowed({ kind: 'native', unit: 'zlib' }, 'agents/skills/crossbind/references/api/build-state.md'), false);
+    assert.equal(dependencyPathAllowed({ kind: 'native', unit: 'zlib' }, 'agents/skills/crossbind/SKILL.md'), false);
 });
 
 test('a Node digest-only proposal updates only the exact Docker base reference', () => {

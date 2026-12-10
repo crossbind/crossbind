@@ -3,6 +3,7 @@ import Logo from '../components/Logo.jsx';
 import PlatformScene from '../components/PlatformScene.jsx';
 import { BRAND, PLATFORM_MAP } from '../data.js';
 import { guideHref } from '../guide/nav.js';
+import { referenceHref } from '../reference/nav.js';
 import { useI18n } from '../i18n/context.jsx';
 
 // The flow is drawn in a fixed space, x in thousandths of the width and y in pixels, so the curves
@@ -34,9 +35,10 @@ const outPath = (y, index, count) => {
 const accentLine = (tokens) => `color-mix(in srgb, ${tokens.accent} 45%, transparent)`;
 const percent = (thousandths) => `${thousandths / 10}%`;
 
-const rowHref = ({ href, guide, anchor }) => {
-    if (!guide) return href;
-    return anchor ? `${guideHref(guide)}#${anchor}` : guideHref(guide);
+const rowHref = ({ href, guide, reference, anchor }) => {
+    const page = (guide && guideHref(guide)) || (reference && referenceHref(reference));
+    if (!page) return href;
+    return anchor ? `${page}#${anchor}` : page;
 };
 
 function RowLink({ row, style, children, ...events }) {

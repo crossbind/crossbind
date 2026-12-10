@@ -17,7 +17,7 @@ ADRs are **immutable**. When a decision is overturned, write a new ADR that supe
 | [0007](./0007-cargo-import-scheme.md) | Prefix direct crate imports with `cargo:` | Accepted | `getDependFilePath.js`, bundler plugins, `cargoDependencies` |
 | [0008](./0008-bin-license-contract.md) | Govern published binaries with a derived Bin & License Contract (K1-K4) | Accepted | `ports/README.md`, `buildBinTools.js`, `check-publish-hygiene.js` |
 | [0009](./0009-toolchain-images.md) | Own the toolchain images, and run cargo where the build runs | Accepted | `tooling/docker/`, `pullDockerImage.js`, `runCargo.js`, publish workflows |
-| [0010](./0010-skills-first-agent-architecture.md) | Use one portable skill and normal project tools for agent support | Accepted | `agents/`, docs, contributor context |
+| [0010](./0010-skills-first-agent-architecture.md) | Use one portable skill and normal project tools for agent support | Accepted; where canonical prose lives superseded by ADR-0022 | `agents/`, docs, contributor context |
 | [0011](./0011-native-node-addons.md) | Build native Node.js addons from the same bindings, on embind-jsi over Node-API | Proposed | `core/embind-napi/`, `core/embind-jsi/`, `buildNode.js`, darwin targets |
 | [0012](./0012-musl-node-addons.md) | Build musl Linux addons as their own platform, `linuxmusl`, in the `linux` image | Proposed | `targets.js`, `addonPlatform.js`, `linux.Dockerfile`, `ports/*/linuxmusl` |
 | [0013](./0013-conan-import-scheme.md) | Build ConanCenter packages behind a `conan:` header scheme | Proposed | `getDependFilePath.js`, bundler plugins, `conanDependencies`, `base.Dockerfile`, `runConan.js` |
@@ -29,6 +29,7 @@ ADRs are **immutable**. When a decision is overturned, write a new ADR that supe
 | [0019](./0019-libraries-languages-and-sources-as-extensions.md) | Make libraries, languages and package sources extensions of one graph | Proposed; the libraries' npm names superseded by ADR-0021 | `extensionGraph.js`, `projectGraph.js`, `languages.js`, `embindAbi.js`, `cpp-runtime/abi/`, `extensions/{conan,cargo,rust}/`, `ports/*`, the extension contract (version 10) |
 | [0020](./0020-the-app-host-as-an-extension.md) | Make the app host an extension, whose options are the app's settings | Proposed | `extensions/app/`, `host.js`, `crossbind.js` (the host's seam), `appProject.js`, `loadConfig.js`, the extension contract (version 12), every app's `crossbind.config.js` |
 | [0021](./0021-the-libraries-packages-named-extension.md) | Name every package of a library `@crossbind/extension-<library>` | Proposed | `ports/*/*` (names, aliases, iOS pods), `scripts/lib/ports.js`, `build-packages-catalog.mjs`, `inspect-project.mjs`, the docs, the guide and the skill |
+| [0022](./0022-one-documentation-source.md) | Write user documentation once, in the guide's and the reference's pages | Proposed | `landing/src/guide/pages/`, `landing/src/reference/pages/`, `docs/api/` (deleted), the skill's references |
 
 ## Writing a new ADR
 

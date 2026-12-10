@@ -6,6 +6,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { skillFiles } from '../../landing/src/agent-skills.js';
+
 // The commands that take a command of their own as their next word.
 const PARENT_COMMANDS = new Set(['app', 'config', 'docker', 'runner']);
 const IMPORT_MODULES = ['crossbind/app', 'crossbind/licenses'];
@@ -44,12 +46,10 @@ function templatesOf(markdown) {
     ));
 }
 
-export function bundledDocuments(root) {
-    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'agents', 'skills', 'crossbind', 'references', 'manifest.json'), 'utf8'));
-    // The port catalog's source is a pattern of files, not a document.
-    const documents = manifest.references.map((reference) => reference.source).filter((source) => source.endsWith('.md'));
-    return [...documents, 'agents/skills/crossbind/SKILL.md'];
-}
+// The documents an installed skill carries, by their path in it: SKILL.md and the guide's and the reference's pages.
+export const bundledDocuments = () => skillFiles()
+    .filter((file) => file.path.endsWith('.md'))
+    .map((file) => ({ path: file.path, text: String(file.body) }));
 
 function packageNames(root) {
     const listed = spawnSync('git', ['ls-files', '*package.json'], { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
@@ -74,8 +74,7 @@ export function buildVocabulary(root) {
     };
     const imports = new Map(IMPORT_MODULES.map((module) => [module, new Set()]));
 
-    for (const file of bundledDocuments(root)) {
-        const text = fs.readFileSync(path.join(root, file), 'utf8');
+    for (const { text } of bundledDocuments()) {
         commandsOf(text).forEach(take);
         for (const { name, module } of importsOf(text)) imports.get(module).add(name);
     }

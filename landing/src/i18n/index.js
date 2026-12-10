@@ -244,7 +244,7 @@ const PROSE = new Set([
     'title', 'headTitle', 'description', 'lede', 'text', 'items', 'head', 'rows', 'summary', 'label', 'default', 'part', 'intro', 'shown', 'note', 'impossible',
 ]);
 const AS_WRITTEN = new Set([
-    'type', 'id', 'slug', 'path', 'href', 'section', 'code', 'file', 'tone', 'name', 'kind', 'sample', 'demo', 'native', 'nativeSource', 'usage',
+    'type', 'id', 'slug', 'path', 'href', 'section', 'book', 'code', 'file', 'tone', 'name', 'kind', 'sample', 'demo', 'native', 'nativeSource', 'usage',
     'expected', 'init', 'version', 'license', 'category', 'marks', 'range',
 ]);
 // A catalog's own entry a page carries for its facts (an extension's package, a port's version and license, a release's

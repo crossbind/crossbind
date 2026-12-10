@@ -55,7 +55,7 @@ console.log(await zlibVersion(), await compressBound(1000));`,
         },
         {
             type: 'p',
-            text: 'The header binds like any [library header](/guide/bindings/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).',
+            text: 'The header binds like any [library header](/guide/cpp/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).',
         },
 
         { type: 'h2', id: 'own-header', text: 'Through your own header' },
@@ -92,7 +92,7 @@ console.log(await Text.price(3.14159));`,
         { type: 'h2', id: 'platforms', text: 'React Native and Node.js' },
         {
             type: 'p',
-            text: 'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator; run `pod install` again after you change `conan({ … })`.',
+            text: 'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator, each library an xcframework the `react-native-crossbind` pod vendors; Metro reads Android\'s headers for arm64-v8a, so those packages build even for an app that builds x86_64 alone. The native build installs the packages before Metro bundles the bridges, and a Metro server started before that first build picks them up once they are staged; run `pod install` again after you change `conan({ … })`.',
         },
         {
             type: 'p',
@@ -102,7 +102,47 @@ console.log(await Text.price(3.14159));`,
         { type: 'h2', id: 'build', text: 'What a build does' },
         {
             type: 'p',
-            text: 'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.',
+            text: 'Packages install as a build starts: Vite\'s and Rollup\'s `buildStart`, Webpack\'s and Rspack\'s `beforeRun` and `watchRun`, `crossbind build`, and a React Native app\'s Gradle or Xcode build each run `conan install` for every release target they need, with a profile crossbind writes from its own toolchain:',
+        },
+        {
+            type: 'table',
+            head: ['Target', 'Built', 'With'],
+            rows: [
+                [
+                    'wasm',
+                    'in the web image',
+                    'the image\'s `emcc`, `-fwasm-exceptions -msimd128`, `-pthread` on `mt`, `-sMEMORY64=1` on wasm64',
+                ],
+                [
+                    'Android',
+                    'in the android image',
+                    'its NDK through the NDK\'s own CMake toolchain, API level 33 and `c++_static`',
+                ],
+                [
+                    'iOS',
+                    'on your Mac',
+                    'the clang and archive tools of `/Applications/Xcode.app`, arm64, iOS 15.1 and `libc++`',
+                ],
+                [
+                    'Linux addons',
+                    'in the linux image',
+                    'clang against the glibc 2.28 or musl sysroot, with `libc++`, `-fPIC` and `-pthread`',
+                ],
+                [
+                    'macOS addons',
+                    'on your Mac',
+                    'the clang `xcode-select` picks, for macOS 11.0, with `libc++` and `-pthread`',
+                ],
+                ['Windows addons', 'in the windows image', 'llvm-mingw clang, with `libc++` and `-pthread`'],
+            ],
+        },
+        {
+            type: 'p',
+            text: 'Each matches the archives of crossbind\'s own libraries, and every package links in statically. On a Mac, Conan finds Xcode\'s `ar`, `nm`, `ranlib` and `strip` ahead of any on your `PATH`, such as Homebrew\'s binutils, whose archives Apple\'s linker cannot read, and CMake and pkg-config leave out what Homebrew and MacPorts installed.',
+        },
+        {
+            type: 'p',
+            text: 'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source, slower in the android image, which runs emulated on Apple silicon. crossbind copies each package to `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`, the layout of a prebuilt library, and links it like one. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.',
         },
         {
             type: 'p',
@@ -139,7 +179,7 @@ console.log(await Text.price(3.14159));`,
         { type: 'h2', id: 'licenses', text: 'Licenses' },
         {
             type: 'p',
-            text: '`crossbind licenses` lists every Conan package of the build with its license, source and license texts. It reads what the last build installed, so on a fresh checkout build first ([CLI](/guide/cli/#licenses)).',
+            text: '`crossbind licenses` lists every Conan package of the build with its license, source and license texts. It reads what the last build installed, so on a fresh checkout build first ([CLI](/reference/cli/licenses/)).',
         },
 
         { type: 'h2', id: 'limits', text: 'Limits' },

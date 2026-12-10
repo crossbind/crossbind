@@ -9,7 +9,7 @@ import { msg } from '../i18n/index.js';
 import { systemWordsOf } from '../components/systemWords.js';
 
 // The SQLite demo's page as an app, two ways: what to ask an agent, and what it writes. Every key, command and file
-// name is docs/api/app.md's: app({ name }) titles the window and the menu bar, general.name names what a build writes.
+// name is as the reference's App settings give it: app({ name }) titles the window and the menu bar, general.name names what a build writes.
 const APP_NAME = 'Catalog';
 
 const CONFIG = `import app from '@crossbind/extension-app/crossbind.extension.js';
@@ -39,7 +39,7 @@ const STEPS = Object.freeze([
 
 // menu.set rejects on iOS and Android, and CROSSBIND_APP_PLATFORM is undefined in the web build, where crossbind/app's
 // calls reject too: the menu goes on the desktop alone, and a phone takes the page's own button. events.on returns what
-// stops it (docs/api/app.md), the effect's cleanup. The labels are the app's, in the reader's language, as its screens
+// stops it (the reference's crossbind/app), the effect's cleanup. The labels are the app's, in the reader's language, as its screens
 // show them: the File menu by the Mac's own name for it.
 const appJsx = ({ heading, file, open }) => `import { useEffect, useState } from 'react';
 import { dialog, events, menu } from 'crossbind/app';

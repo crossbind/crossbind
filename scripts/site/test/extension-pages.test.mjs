@@ -28,7 +28,7 @@ test("an extension's page is its README: the line under its title, then its sect
     const root = treeOf(
         t,
         'dialog',
-        '# @crossbind/extension-dialog\n\nThe dialogs.\n\n## Use\n\n```js\nawait dialog.open();\n```\n\n[The guide](https://crossbind.dev/guide/extensions/#replace) shows how.\n',
+        '# @crossbind/extension-dialog\n\nThe dialogs.\n\n## Use\n\n```js\nawait dialog.open();\n```\n\n[The guide](https://crossbind.dev/guide/using-extensions/#replace) shows how.\n',
     );
 
     assert.deepEqual(readExtensionPages(root), [
@@ -41,7 +41,7 @@ test("an extension's page is its README: the line under its title, then its sect
             blocks: [
                 { type: 'h2', id: 'use', text: 'Use' },
                 { type: 'code', file: 'JavaScript', code: 'await dialog.open();' },
-                { type: 'p', text: '[The guide](/guide/extensions/#replace) shows how.' },
+                { type: 'p', text: '[The guide](/guide/using-extensions/#replace) shows how.' },
             ],
         },
     ]);

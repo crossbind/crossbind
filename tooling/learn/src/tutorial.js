@@ -3,9 +3,9 @@ import { english } from './text.js';
 // The tutorial: crossbind lesson by lesson, one lesson per playground sample (samples/), each runnable where it is
 // read, the site's /tutorial/ among them. A lesson names its part of the tutorial; the lessons of one part sit together
 // and make a section of the contents (sections.js). Plain data, so Node can import it. Its text links to pages of the
-// site, which the caller places: `lesson(sample)`, `guide(slug)`, `libraries` and `playground`; `createCommand` is
-// the command that starts a project, and `fill(template, values)` puts it into its sentence, so a caller that
-// translates can key the sentence by its template.
+// site, which the caller places: `lesson(sample)`, `guide(slug)`, `reference(slug)`, `libraries` and `playground`;
+// `createCommand` is the command that starts a project, and `fill(template, values)` puts it into its sentence, so a
+// caller that translates can key the sentence by its template.
 //
 // A lesson is one idea on one screen: a lede, two short paragraphs and a "Try it" that changes only main.js below its
 // imports, so it runs at once from the sample's prebuilt module. Its code awaits every call, `new` and value read from
@@ -14,7 +14,7 @@ import { english } from './text.js';
 const tryIt = (text) => ({ type: 'callout', title: 'Try it', text });
 
 export const tutorialSteps = ({
-    lesson, guide, libraries, playground, createCommand, fill = english,
+    lesson, guide, reference, libraries, playground, createCommand, fill = english,
 }) => [
     {
         part: 'Start',
@@ -168,7 +168,7 @@ export const tutorialSteps = ({
         lede: 'crossbind binds a subset of C++. What falls outside is left out without an error, and a small wrapper brings it back.',
         blocks: [
             { type: 'p', text: "A template has no single type, so `larger` does not bind; `largerInt`, a plain function over it, does. Overloads are told apart by their number of arguments: `describe(7, 'km')` works, but the `std::string` one has the same count as the `int` one and cannot be reached." },
-            { type: 'p', text: `Also left out: private members, operators, a second base class, and array or struct fields. A function over a type it does not know, such as \`std::pair\`, fails when called. [C++ bindings](${guide('bindings')}#rules) has the rules.` },
+            { type: 'p', text: `Also left out: private members, operators, a second base class, and array or struct fields. A function over a type it does not know, such as \`std::pair\`, fails when called. [C++ bindings](${guide('cpp')}#rules) has the rules.` },
             tryIt("Call `describe('seven', 'km')` and read the error: which overload answered?"),
         ],
     },
@@ -228,7 +228,7 @@ export const tutorialSteps = ({
         lede: 'A few lines of C++ turn a C API into a class: the constructor opens, the destructor closes, and a status code becomes an exception.',
         blocks: [
             { type: 'p', text: '`database.h` includes `sqlite3.h` and keeps the `sqlite3 *` private, so JavaScript sees no pointer. `await new Database()` opens the database, `run` executes a statement, and `delete()` runs the destructor, which closes it.' },
-            { type: 'p', text: `This is the pattern for whatever the generator does not bind as it is, and for an API you want shaped for JavaScript. [Wrapping what does not fit](${guide('bindings')}#wrapper) has more of it.` },
+            { type: 'p', text: `This is the pattern for whatever the generator does not bind as it is, and for an API you want shaped for JavaScript. [Wrapping what does not fit](${guide('cpp')}#wrapper) has more of it.` },
             tryIt('Run a statement with a typo in it inside a `try`, and print the error the class throws.'),
         ],
     },
@@ -264,7 +264,7 @@ export const tutorialSteps = ({
         lede: "C++ reads and writes files with its own library. On the web they live in the module's file system, which JavaScript reaches too.",
         blocks: [
             { type: 'p', text: '`m.FS` is that file system. `main.js` writes a file under `/memfs`, the folder kept in memory, and C++ then opens the same path with `std::ifstream` and `std::ofstream`, as it would on a disk.' },
-            { type: 'p', text: `A file under \`/memfs\` lasts as long as the page. A browser app that needs it after a reload writes under \`/opfs\`, which needs the Web Worker. On Node.js the same C++ opens real paths. [Files](${guide('filesystem')}) has the details.` },
+            { type: 'p', text: `A file under \`/memfs\` lasts as long as the page. A browser app that needs it after a reload writes under \`/opfs\`, which needs the Web Worker. On Node.js the same C++ opens real paths. [Files](${guide('files')}) has the details.` },
             tryIt('Append two more lines from JavaScript and count again.'),
         ],
     },
@@ -276,7 +276,7 @@ export const tutorialSteps = ({
         lede: 'A browser app runs the module in a Web Worker unless it asks otherwise. That decides what a call returns and whether the page waits.',
         blocks: [
             { type: 'p', text: "The playground runs the module on the page's own thread. While `slowSum` runs, nothing else on the page does: the timer in `main.js` never ticks. In a worker the same call returns a promise at once and the page stays free." },
-            { type: 'p', text: `That is why every call in this tutorial has an \`await\`. \`initNative({ useWorker: false })\` keeps the module on the page thread, where calls return values and callbacks can be passed; see [Worker mode](${guide('runtime-api')}#worker).` },
+            { type: 'p', text: `That is why every call in this tutorial has an \`await\`. \`initNative({ useWorker: false })\` keeps the module on the page thread, where calls return values and callbacks can be passed; see [Worker mode](${reference('js/init-native')}#worker).` },
             tryIt('Take the `await` off `slowSum` and print `sum`. Here it is still a number; in a worker it would be a promise.'),
         ],
     },
@@ -296,11 +296,11 @@ export const tutorialSteps = ({
                 type: 'ul',
                 items: [
                     `[Quick start](${guide('quick-start')}): crossbind in a new or an existing project.`,
-                    `[C++ bindings](${guide('bindings')}): every type, pointers and buffers, constants and memory.`,
+                    `[C++ bindings](${guide('cpp')}): every type, pointers and buffers, constants and memory.`,
                     `[Rust](${guide('rust')}) and [crates.io](${guide('crates-io')}): Rust files and crates.`,
                     `[Libraries](${libraries}): ready-made C and C++ libraries, from SQLite to GDAL.`,
                     `[Apps](${guide('apps')}): the same page and native code as a desktop and phone app.`,
-                    `[Runtime API](${guide('runtime-api')}), [Configuration](${guide('configuration')}) and [CLI](${guide('cli')}): \`initNative()\`, \`crossbind.config.js\` and the command line.`,
+                    `[Runtime API](${reference('js/init-native')}), [Configuration](${reference('config/crossbind-config')}) and [CLI](${reference('cli')}): \`initNative()\`, \`crossbind.config.js\` and the command line.`,
                     `[Playground](${playground}): every sample, free to change, with more packages.`,
                 ],
             },

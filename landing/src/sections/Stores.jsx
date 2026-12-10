@@ -8,7 +8,7 @@ import { systemWordsOf } from '../components/systemWords.js';
 import { useI18n } from '../i18n/context.jsx';
 import { msg } from '../i18n/index.js';
 
-// Publishing the Apps section's app, as docs/api/app.md has it. An App Store upload takes app({ team }),
+// Publishing the Apps section's app, as the guide's Distribute pages have it. An App Store upload takes app({ team }),
 // app({ encryption }) and the reasons of app({ privacy }): the SQLite port calls stat, a required reason API. GitHub
 // stays out of app({ stores }), as a release to it takes no --rollout below 100 and stops every store's; the Microsoft
 // Store needs the msix extension and Partner Center's identity, so the lede names it alone.

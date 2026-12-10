@@ -40,4 +40,4 @@ iOS and Android.
 It declares the quick actions its call lists and gets their taps. Another extension that declares quick actions of its
 own gets theirs, and two that declare one type stop the build.
 
-[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) has what an item takes.
+[The reference](https://crossbind.dev/reference/app/links/#quick-actions) has what an item takes.

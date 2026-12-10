@@ -77,7 +77,7 @@ version, an unknown tag or a library with no configured advisory identity fail c
 manual-intervention issue.
 
 A recipe can carry upstream fixes its pinned release lacks: `patches` in
-`extensions/<family>/base/build.mjs` (see `docs/api/crossbind-build.md`). Each patch lists the advisories
+`extensions/<family>/base/build.mjs` (see [crossbind.build.js](https://crossbind.dev/reference/config/crossbind-build/)). Each patch lists the advisories
 it fixes, and the planner counts an OSV finding as fixed when its id or one of its aliases is listed.
 A family whose every finding is patched stands as a `patched` note instead of a blocker. The bot does
 not update a patched family: its gate builds a release with every patch, and a patch the release

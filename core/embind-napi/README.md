@@ -31,7 +31,7 @@ const { Native } = await initNative();
 ```
 
 crossbind resolves this package from your project; you never import it yourself. See the
-[Node.js integration guide](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/integration/nodejs.md#native-addon-node-api) for
+[Node.js guide](https://crossbind.dev/guide/node/#addon) for
 requirements, Electron and current limits (no `worker_threads` yet).
 
 ## Contents

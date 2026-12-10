@@ -5,8 +5,9 @@
  * results/rows.jsonl, the runs that failed in results/errors.jsonl, the totals in results/summary.json and each run's
  * trace under results/traces/.
  *
- * It writes a plugin bundle outside the repository: the skill as it is, a case folder per case, and each case's
- * project. Without --run that is all it does, and it prints the command a run would start.
+ * It writes a plugin bundle outside the repository: the skill as the site's archive has it, the guide's and the
+ * reference's pages included (which read the site's prepared modules, landing/generated), a case folder per case, and
+ * each case's project. Without --run that is all it does, and it prints the command a run would start.
  *
  * A run is a model session per case on your own Claude account, and counts against its usage. It takes two
  * grants the eval command asks for by name, which this script passes on and never adds itself:
@@ -48,6 +49,7 @@ import { parseArgs } from 'node:util';
 
 import { FIXTURES, writeFixture } from '../agents/test/skill-cases/fixtures.mjs';
 import { loadCases } from '../agents/test/skill-cases/load.mjs';
+import { writeSkill } from '../landing/src/agent-skills.js';
 import { INSPECTOR_GRANT, SKILL_NAME, caseFiles, pluginManifest } from './skill-eval/bundle.mjs';
 import { runEnvironment } from './skill-eval/environment.mjs';
 import { combineResults, finishedChunks, nextStep, runOrder, windowsSeen } from './skill-eval/pace.mjs';
@@ -152,7 +154,7 @@ function writeBundle(cases, projects, directory) {
     fs.rmSync(plugin, { recursive: true, force: true });
     fs.mkdirSync(path.join(plugin, '.claude-plugin'), { recursive: true });
     fs.writeFileSync(path.join(plugin, '.claude-plugin', 'plugin.json'), `${JSON.stringify(pluginManifest(version), null, 2)}\n`);
-    fs.cpSync(path.join(ROOT, 'agents', 'skills', SKILL_NAME), path.join(plugin, 'skills', SKILL_NAME), { recursive: true });
+    writeSkill(path.join(plugin, 'skills', SKILL_NAME));
     for (const entry of cases) {
         for (const [file, content] of Object.entries(caseFiles(entry, projects.get(entry.fixture) ?? null))) {
             const target = path.join(plugin, 'evals', entry.id, file);

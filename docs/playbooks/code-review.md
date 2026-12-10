@@ -86,8 +86,8 @@ For PRs touching `core/`, `tooling/`, `extensions/`, `examples/`, `e2e/`, or `sc
 - [ ] If touching a bundler plugin (Vite/Webpack/Rollup/RN), check the **other plugins** for the same behavior and validate affected siblings.
 - [ ] If `paths.native` is read, it's iterated as an array — never `fs.existsSync(paths.native)` directly.
 - [ ] If `force: true` is added to a build call, there's a comment explaining why the cache invalidation is needed.
-- [ ] If a new env var or build flag is introduced, it's documented in the relevant `docs/api/*.md` (likely `overrides.md` or `performance.md`).
-- [ ] If a new override mechanism is introduced, [`docs/api/overrides.md`](../api/overrides.md) is updated.
+- [ ] If a new env var or build flag is introduced, it's documented on the relevant reference page (likely `landing/src/reference/pages/config/overrides.js` or `environment.js`).
+- [ ] If a new override mechanism is introduced, `landing/src/reference/pages/config/overrides.js` is updated.
 
 ### Tests
 
@@ -113,9 +113,9 @@ For multithread (`mt`) fixes, also verify `crossOriginIsolated === true` in the 
 
 ### Documentation
 
-- [ ] Public API change → update relevant `docs/api/*.md`.
-- [ ] Build pipeline change → update `docs/api/build-state.md` if `state` / `target` shape changed.
-- [ ] New override mechanism → update `docs/api/overrides.md`.
+- [ ] Public API change → update the relevant page of the guide or the reference (`landing/src/guide/pages/`, `landing/src/reference/pages/`).
+- [ ] Build pipeline change → update `landing/src/reference/pages/config/build-state.js` if `state` / `target` shape changed.
+- [ ] New override mechanism → update `landing/src/reference/pages/config/overrides.js`.
 - [ ] Load-bearing decision → write an ADR in `docs/adr/`.
 - [ ] Per-package change → update that package's `AGENTS.md` if it has one.
 

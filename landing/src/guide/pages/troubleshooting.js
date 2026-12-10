@@ -47,18 +47,29 @@ export default {
             type: 'p',
             text: 'Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: [\'-sINITIAL_MEMORY=512MB\']`.',
         },
+        { type: 'h3', text: 'configure: error: cannot find … (an autotools library)' },
+        {
+            type: 'p',
+            text: 'A `configure` build of a package cannot find a dependency\'s header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency\'s short name: with a wrong one CMake and configure fall back to the system\'s headers without a word.',
+        },
+        { type: 'h3', text: 'Code signing fails on a build utility (iOS)' },
+        {
+            type: 'p',
+            text: 'An upstream project builds and signs a tool of its own, and there is no developer certificate. For iOS targets, return `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO` and `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO` from the recipe\'s `getBuildParams`, as libjpeg-turbo\'s does for its SIMD coverage tool.',
+        },
+
 
         { type: 'h2', id: 'binding', text: 'Binding errors' },
         { type: 'h3', text: 'Cannot call … due to unbound types' },
         {
             type: 'p',
-            text: 'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/bindings/#rules) have the details:',
+            text: 'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/cpp/#rules) have the details:',
         },
         {
             type: 'ul',
             items: [
                 'A template instantiation such as `Buffer<int>`: put a plain class over it.',
-                '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/bindings/#containers) that bind.',
+                '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/cpp/#containers) that bind.',
                 'A vector of a class by value: return `std::vector<std::shared_ptr<MyClass>>`.',
             ],
         },
@@ -74,7 +85,7 @@ export default {
                 'A template, or a method inherited from one.',
                 'A private member or an operator.',
                 'A function or class declared only in the `.cpp` or in an anonymous namespace: the public surface has to be in the header.',
-                'A function of a library header that the app does not import by name: see [what a library header binds](/guide/bindings/#imports).',
+                'A function of a library header that the app does not import by name: see [what a library header binds](/guide/cpp/#imports).',
             ],
         },
         { type: 'h3', text: 'An overload answers with an argument error' },
@@ -82,6 +93,17 @@ export default {
             type: 'p',
             text: 'Overloads are told apart by their number of arguments, so of two with the same number only the first one declared binds, and a call meant for the other throws a `TypeError` such as `int takes a number, got "…"`. The build names each overload it left out: give it another name.',
         },
+        { type: 'h3', text: 'BindingError: Cannot register public name \'<Name>\' twice' },
+        {
+            type: 'p',
+            text: 'Two registrations share one name in JavaScript. Every language registers into one namespace, so a C++ `class Counter` in one header and a Rust `pub struct Counter` in a `.rs` import collide, and the page stops as it starts. Rename one side. The other registration is often not where you expect: search every imported header, `.rs` file and `cargo:` crate for the name in the message.',
+        },
+        { type: 'h3', text: 'SWIG fails to generate a binding' },
+        {
+            type: 'p',
+            text: 'A `%feature` error or `Unable to find …` means the generated interface does not fit the header: write the `.i` file yourself, as [Custom bindings](/guide/custom-bindings/) shows.',
+        },
+
 
         { type: 'h2', id: 'runtime', text: 'Runtime errors' },
         {
@@ -89,7 +111,7 @@ export default {
             items: [
                 {
                     name: '`crossOriginIsolated is false`, `SharedArrayBuffer is not defined`',
-                    text: 'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threading/#coop-coep).',
+                    text: 'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threads/#coop-coep).',
                 },
                 { name: '`OPFS is only available inside a Worker scope`', text: 'Mounting `/opfs/...` on the page thread. Use `initNative({ useWorker: true })`.' },
                 {
@@ -97,10 +119,14 @@ export default {
                     text: 'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.',
                 },
                 {
+                    name: 'Files are gone after a reload',
+                    text: 'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).',
+                },
+                {
                     name: '`RuntimeError: out of memory`',
                     text: 'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.',
                 },
-                { name: '`m.someFunc is undefined`', text: 'A [binding rule](/guide/bindings/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.' },
+                { name: '`m.someFunc is undefined`', text: 'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.' },
                 { name: '`instance.method is not a function`', text: "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`." },
             ],
         },

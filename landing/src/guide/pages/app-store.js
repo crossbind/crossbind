@@ -1,6 +1,5 @@
-import { EXTENSIONS_URL, REPO_URL } from '../../data.js';
+import { EXTENSIONS_URL } from '../../data.js';
 
-const REFERENCE = `${REPO_URL}/blob/main/docs/api/app.md`;
 const REQUIRED_REASONS = 'https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api';
 
 const LISTING = `store/app-store/en-US/
@@ -52,7 +51,7 @@ export default {
             type: 'ul',
             items: [
                 "the store's extension, which `crossbind add @crossbind/extension-app-store` installs and lists;",
-                "`app({ id })`, the bundle id, which App Store Connect keeps for good;",
+                "`app({ id })`, the bundle id, which App Store Connect keeps for good; letters and digits in dot-separated parts make one Google Play takes too;",
                 'the Apple Developer Program team, `app({ team })` or `XCODE_DEVELOPMENT_TEAM`;',
                 '`app({ icon })`, as App Store Connect takes no app without one.',
             ],
@@ -85,7 +84,7 @@ export default {
         },
         {
             type: 'p',
-            text: "In a terminal, the upload asks for whatever is missing: the bundle id, the icon, `app({ encryption })` and the reasons of `app({ privacy })`, which it writes into `crossbind.config.js` once you agree, and the team, which `~/.crossbind/config.json` keeps. When a step needs Xcode or Apple's website, such as signing in to Xcode again, accepting a new agreement or creating the app, the upload opens that page and retries the upload when you press Enter, without building again. In CI it asks nothing: it lists everything missing and stops.",
+            text: "In a terminal, the upload asks for whatever is missing: the bundle id, the icon, `app({ encryption })` and the reasons of `app({ privacy })`, which it writes into `crossbind.config.js` once you agree, and the team, which `~/.crossbind/config.json` keeps. When a step needs Xcode or Apple's website, such as signing in to Xcode again, accepting a new agreement or creating the app, the upload opens that page and retries the upload when you press Enter, without building again. The encryption answer is a legal statement, so it takes y or n alone. In CI it asks nothing: it lists everything missing and stops.",
         },
 
         { type: 'h2', id: 'encryption-privacy', text: 'Encryption and privacy' },
@@ -147,25 +146,52 @@ export default {
         },
         {
             type: 'p',
-            text: "Each folder under `screenshots/` is named after the API's display type and holds up to 10 .png, .jpg or .jpeg files, in name order: 01.png, 02.png and on to 10.png. Besides `APP_IPHONE_67` and `APP_IPAD_PRO_3GEN_129`, the types are `APP_IPHONE_65`, `APP_IPHONE_61`, `APP_IPHONE_58`, `APP_IPHONE_55`, `APP_IPHONE_47`, `APP_IPHONE_40`, `APP_IPHONE_35`, `APP_IPAD_PRO_3GEN_11`, `APP_IPAD_PRO_129`, `APP_IPAD_105` and `APP_IPAD_97`, and `APP_DESKTOP` for the Mac, 16:10 at 1280 × 800 to 2880 × 1800, which only the macOS version takes. A type's screenshots are sent again where App Store Connect shows others, in another order or unprocessed; a type the folder lacks stays as it is.",
+            text: "Each folder under `screenshots/` is named after the API's display type and holds up to 10 .png, .jpg or .jpeg files, in name order: 01.png, 02.png and on to 10.png. Besides `APP_IPHONE_67` and `APP_IPAD_PRO_3GEN_129`, the types are `APP_IPHONE_65`, `APP_IPHONE_61`, `APP_IPHONE_58`, `APP_IPHONE_55`, `APP_IPHONE_47`, `APP_IPHONE_40`, `APP_IPHONE_35`, `APP_IPAD_PRO_3GEN_11`, `APP_IPAD_PRO_129`, `APP_IPAD_105` and `APP_IPAD_97`, and `APP_DESKTOP` for the Mac, 16:10 at 1280 × 800, 1440 × 900, 2560 × 1600 or 2880 × 1800, which only the macOS version takes. A type's screenshots are sent again where App Store Connect shows others, in another order or unprocessed; a type the folder lacks stays as it is.",
         },
         {
             type: 'p',
-            text: 'Before anything goes, `--send` and a release stop at a file that is no PNG or JPEG image, such as a Git LFS pointer; at a screenshot of a size its type does not take, portrait or turned (`APP_IPHONE_67` takes 1320 × 2868, `APP_IPAD_PRO_3GEN_129` 2064 × 2752); and at a screenshot with transparency. App Store Connect wants 13-inch iPad screenshots of every app that runs on iPads, as crossbind\'s apps do.',
+            text: 'Before anything goes, `--send` and a release stop at a file that is no PNG or JPEG image, such as a Git LFS pointer; at a screenshot of a size its type does not take, portrait or turned (`APP_IPHONE_67` takes 1320 × 2868, 1290 × 2796, 1260 × 2736 or 1284 × 2778, `APP_IPAD_PRO_3GEN_129` 2064 × 2752 or 2048 × 2732); and at a screenshot with transparency. App Store Connect wants 13-inch iPad screenshots of every app that runs on iPads, as crossbind\'s apps do, and scales the 6.9-inch iPhone\'s down for smaller iPhones.',
         },
         {
             type: 'p',
-            text: "Put copyright, categories, age rating and `review.signInRequired` in `store/app-store/store.json`. Keep reviewer contacts and demo credentials in a Git-ignored `review_information/private.json`. Crossbind applies these fields with `--send` or a release.",
+            text: "Put copyright, categories, age rating and `review.signInRequired` in `store/app-store/store.json`: Apple's category ids, as `UTILITIES`, for `primaryCategory` and `secondaryCategory`, and Apple's API answers in `ageRating`, as `{ \"violenceCartoonOrFantasy\": \"NONE\", \"gambling\": false }`, which crossbind checks before it builds. Keep reviewer contacts and demo credentials in a Git-ignored `review_information/private.json`. Crossbind applies these fields with `--send` or a release.",
         },
         {
             type: 'p',
             text: "App Review's notes go in `review_information/notes.txt`, and files it gets, as a screen recording, in `review_information/attachments/`. The iOS and macOS versions are reviewed apart: `review_information/ios/` and `review_information/macos/` hold a version's own `notes.txt`, in place of the shared one, and its own `attachments/`, beside the shared ones. `--send` and a release leave App Store Connect exactly the files these folders hold, and leave its files alone where no `attachments/` folder is there.",
         },
+        { type: 'h3', id: 'artwork', text: 'Header and search results artwork' },
+        {
+            type: 'p',
+            text: 'The iOS version\'s product page header and its search results take still images from each locale\'s `creative-assets/` folder: one image for both, one for each, or one for both with another for one placement.',
+        },
+        {
+            type: 'table',
+            head: ['File', 'Placement', 'Artwork'],
+            rows: [
+                ['`universal.png`', 'Header and search results', '5244 × 2950 PNG'],
+                ['`header.png`', 'Header', '3840 × 1646 PNG, or the universal size'],
+                [
+                    '`search-results.png`, `.jpg` or `.jpeg`',
+                    'Search results',
+                    '3:2, from 1920 × 1280 to 3840 × 2560, or the universal PNG',
+                ],
+            ],
+        },
+        {
+            type: 'p',
+            text: 'Images are opaque and up to 500 MiB. To reuse an image of App Store Connect\'s Asset Library instead, set `creativeAssets.header.assetId` in the locale\'s `listing.json`; each placement takes one image or one library image. `crossbind app store app-store` lists the placements set and checks their files, `--send -p ios` puts them on the version, and `crossbind app release app-store -p ios` sends them with it. crossbind waits for Apple to process a new image before it changes a placement, reuses an image it uploaded with the same content, and changes only the placements set.',
+        },
+        {
+            type: 'p',
+            text: 'Text on the artwork is optional: localize a phrase for the folder\'s language and keep it inside the placement\'s safe area. Apple\'s [asset best practices](https://developer.apple.com/app-store/asset-best-practices/) and [creative asset specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/) give templates and examples.',
+        },
+
 
         { type: 'h2', id: 'mac-app-store', text: 'The Mac App Store' },
         {
             type: 'p',
-            text: `\`crossbind app upload app-store -p macos\`, or the upload without \`-p\` after the iOS app, sends the macOS app into the same App Store Connect record, as a universal purchase, once you add its macOS platform there with the + beside the platform in the sidebar. It builds the app in the App Sandbox ([app.md](${REFERENCE}#the-app-sandbox)), without its updater and for macOS 13 or later, and Xcode exports it to App Store Connect as it does the iOS app: Xcode's account or an Admin key signs the app and its installer package in the cloud, so you make no certificate by hand. TestFlight hands it to Mac testers, and \`crossbind app release app-store -p macos\` to App Review with the listing's \`APP_DESKTOP\` screenshots; \`crossbind app store app-store\` lists what is left. Full reference: [app.md](${REFERENCE}#mac-app-store).`,
+            text: `\`crossbind app upload app-store -p macos\`, or the upload without \`-p\` after the iOS app, sends the macOS app into the same App Store Connect record, as a universal purchase, once you add its macOS platform there with the + beside the platform in the sidebar. It builds the app in the App Sandbox ([The App Sandbox](/reference/app/installers/#the-app-sandbox)), without its updater and for macOS 13 or later, and Xcode exports it to App Store Connect as it does the iOS app: Xcode's account or an Admin key signs the app and its installer package in the cloud, so you make no certificate by hand. The upload carries the app's and Hermes' debug symbols, but crossbind builds a macOS app without debug information, so its crash reports show functions without files and lines. TestFlight hands it to Mac testers, and \`crossbind app release app-store -p macos\` to App Review with the listing's \`APP_DESKTOP\` screenshots; \`crossbind app store app-store\` lists what is left. Full reference: [Stores](/reference/app/stores/).`,
         },
 
         { type: 'h2', id: 'ci', text: 'From CI' },
@@ -188,7 +214,7 @@ export default {
         },
         {
             type: 'p',
-            text: `The [app-store](${EXTENSIONS_URL}app-store/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/extensions/#replace)). Full reference: [app.md](${REFERENCE}#app-store-connect).`,
+            text: `The [app-store](${EXTENSIONS_URL}app-store/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/using-extensions/#replace)). Full reference: [Stores](/reference/app/stores/).`,
         },
     ],
 };

@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PLATFORM_MAP } from '../src/data.js';
+import { DOCS_BOOKS } from '../src/docs/books.js';
 import { findGuidePage, GUIDE_PAGES, guideHref } from '../src/guide/nav.js';
+import { referenceHref } from '../src/reference/nav.js';
+import { findSitePage } from '../src/site-pages.js';
 
 const headingIds = (page) => new Set(page.blocks.filter((block) => block.type === 'h2').map((block) => block.id));
 
@@ -9,18 +12,27 @@ test('the introduction is the guide index', () => {
     assert.equal(findGuidePage('/guide/')?.title, 'Introduction');
 });
 
+test("the Docs menu and the section switch open the guide's, the reference's and the tutorial's first pages", () => {
+    assert.deepEqual(DOCS_BOOKS.map(({ id }) => id), ['guide', 'reference', 'tutorial']);
+    for (const { id, href, prefix } of DOCS_BOOKS) {
+        assert.ok(findSitePage(href), `${id}: no page at ${href}`);
+        assert.ok(href.startsWith(`${prefix}/`), `${id}: ${href} is not under ${prefix}`);
+    }
+});
+
 test('no two guide pages share a path', () => {
     const paths = GUIDE_PAGES.map((page) => page.path);
     assert.equal(new Set(paths).size, paths.length);
 });
 
-test('every guide link of the home map names a page and one of its headings', () => {
+test('every guide and reference link of the home map names a page and one of its headings', () => {
     const rows = [PLATFORM_MAP.sources, PLATFORM_MAP.core, PLATFORM_MAP.outputs].flatMap((panel) => panel.rows);
-    const targets = rows.filter((item) => item.guide !== undefined);
+    const targets = rows.filter((item) => item.guide !== undefined || item.reference !== undefined);
 
-    for (const { guide, anchor } of targets) {
-        const page = findGuidePage(guideHref(guide));
-        assert.ok(page, `no guide page "${guide}"`);
-        if (anchor) assert.ok(headingIds(page).has(anchor), `${guide} has no #${anchor}`);
+    for (const { guide, reference, anchor } of targets) {
+        const href = guide !== undefined ? guideHref(guide) : referenceHref(reference);
+        const page = findSitePage(href);
+        assert.ok(page, `no page at ${href}`);
+        if (anchor) assert.ok(headingIds(page).has(anchor), `${href} has no #${anchor}`);
     }
 });

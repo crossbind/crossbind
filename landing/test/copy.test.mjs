@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { HERO_HEADLINE, HERO_TERMINAL, OG_IMAGE_ALT, SITE_TITLE } from '../src/data.js';
 import { GUIDE_PAGES } from '../src/guide/nav.js';
@@ -8,13 +8,12 @@ import { markdownPages } from '../src/llms/index.js';
 
 await loadLanguages();
 
-// The site's copy reads as written by hand: periods, commas, colons and parentheses, no em dash. The pages under
-// /api/ are docs/api word for word and keep their own style, and a translation its language's: Russian's dash is
-// punctuation.
+// The site's copy reads as written by hand: periods, commas, colons and parentheses, no em dash. A translation keeps its
+// language's: Russian's dash is punctuation.
 const EM_DASH = '—';
 
 test('no page of the site uses an em dash', () => {
-    const english = (entry) => !entry.path.startsWith('/api/') && splitLanguage(entry.path.replace(/\.md$/, '')).lang === DEFAULT_LANGUAGE;
+    const english = (entry) => splitLanguage(entry.path.replace(/\.md$/, '')).lang === DEFAULT_LANGUAGE;
     for (const page of markdownPages().filter(english)) {
         const at = page.markdown.indexOf(EM_DASH);
         assert.equal(at, -1, `${page.path}: …${page.markdown.slice(Math.max(0, at - 40), at + 40)}…`);
@@ -84,9 +83,8 @@ test('the hero headline, the page title, the share image text and the README say
     assert.ok(read('../../core/crossbind/README.md').includes('<strong>Create JavaScript applications with zero-binding C++ and Rust</strong>'));
 });
 
-test('the hero terminal types only commands docs/api documents, each under the kind of project it is for', () => {
-    const api = new URL('../../docs/api/', import.meta.url);
-    const docs = readdirSync(api).filter((name) => name.endsWith('.md')).map((name) => readFileSync(new URL(name, api), 'utf8')).join('\n');
+test('the hero terminal types only commands the guide or the reference documents, each under the kind of project it is for', () => {
+    const docs = markdownPages().filter((page) => /^\/(guide|reference)[/.]/.test(page.path)).map((page) => page.markdown).join('\n');
     assert.ok(HERO_TERMINAL?.length > 0);
     HERO_TERMINAL.forEach(({ comment, command }) => {
         assert.match(comment, /^For \w+ projects$/);

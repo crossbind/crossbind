@@ -16,8 +16,7 @@ The installed skill includes:
 
 - Product-fit and workflow routing
 - A read-only framework/project inspector
-- Per-framework integration playbooks
-- Runtime, configuration, filesystem, threading and troubleshooting references
+- The guide's and the reference's pages of crossbind.dev, as Markdown
 - A generated catalog of current crossbind ports and supported targets
 
 It does not start a background process or install an execution protocol. Your coding agent reads files, edits the project and runs normal package-manager/crossbind commands using its existing permissions.
@@ -34,6 +33,6 @@ Then ask:
 
 > Inspect this project and tell me how you would add GDAL with crossbind. Do not edit anything yet.
 
-The agent should inspect the project, identify the framework, find `@crossbind/extension-gdal`, load the matching integration reference and mention production COOP/COEP only if a browser multithread build is relevant.
+The agent should inspect the project, identify the framework, find `@crossbind/extension-gdal`, load the matching guide page and mention production COOP/COEP only if a browser multithread build is relevant.
 
-See `docs/playbooks/verify-install.md` for the complete verification checklist.
+See [Agent setup](https://crossbind.dev/agent/#verify) for the complete verification checklist.

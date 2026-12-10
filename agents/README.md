@@ -20,10 +20,12 @@ agents/
 └── skills/crossbind/
     ├── SKILL.md                    routing, product-fit and safety rules
     ├── scripts/inspect-project.mjs read-only project inspection
-    └── references/                 generated API/playbook/catalog bundle
+    └── references/                 the generated port catalog; the site's build adds the guide's and the reference's pages
 ```
 
-Canonical prose lives in `docs/api/` and `docs/playbooks/`. Port metadata begins at `extensions/libraries.json` and the manifests under `extensions/<name>/`. Generated references must not be edited by hand.
+User documentation lives in the guide's and the reference's page data, `landing/src/guide/pages/` and `landing/src/reference/pages/`, and contributor workflows in `docs/playbooks/`. Port metadata begins at `extensions/libraries.json` and the manifests under `extensions/<name>/`. Generated references must not be edited by hand.
+
+The skill that `npx skills add crossbind.dev` installs is the archive the site's build writes (`landing/src/agent-skills.js`): this folder, with every page of the guide and the reference as Markdown under `references/guide/` and `references/reference/`, the same Markdown the site serves at each page's address plus `.md`.
 
 ## Develop
 
@@ -32,7 +34,7 @@ pnpm build:agents
 pnpm check:agents
 ```
 
-`build:agents` refreshes the distributable reference bundle and generated contributor context. `check:agents` rejects stale references, additional skills, removed protocol/plugin surfaces, catalog drift and inspector regressions.
+`build:agents` refreshes the port catalog and the generated contributor context. `check:agents` rejects a stale catalog, additional skills, removed protocol/plugin surfaces, routes to pages the archive lacks, skill cases whose facts the pages no longer say and inspector regressions. Its tests render the pages, so they need the site's prepared modules in `landing/generated/`: a site build writes them, and `agents/contributor-context.md` shows how to prepare them from the offline release fixture.
 
 ## Behavior
 

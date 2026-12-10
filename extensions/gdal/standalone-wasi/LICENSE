@@ -25,7 +25,7 @@ You may replace them with modified versions and build the command again:
    https://github.com/crossbind/crossbind/tree/@crossbind/extension-gdal-standalone-wasi@2.0.0-beta.88
    The upstream sources are the tarballs the sections below list, with their SHA-256.
 2. In extensions/gdal/standalone-wasi, point the library at your modified source with overrides in crossbind.config.js
-   (https://github.com/crossbind/crossbind/blob/main/docs/playbooks/override-dependencies.md).
+   (https://crossbind.dev/guide/customizing-a-build/#dependencies).
 3. Build the packages the command links first, as their dist/ folders are not in git, then the command with
    `pnpm install` and `pnpm --dir extensions/gdal/standalone-wasi build`. The build runs in crossbind's toolchain: Docker, a remote runner or crossbind cloud.
 4. The build writes the command's files in extensions/gdal/standalone-wasi/dist; they replace the files of those names in this package.

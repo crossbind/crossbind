@@ -38,4 +38,4 @@ release, or alone with `crossbind app store google-play --send`; an upload sends
 
 An Android app.
 
-[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) has what it needs before the build, and how it asks for what is missing.
+[The guide](https://crossbind.dev/guide/google-play/) has what it needs before the build, and how it asks for what is missing.

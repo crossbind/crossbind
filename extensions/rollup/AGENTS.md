@@ -25,7 +25,7 @@
 | `buildStart` | `api.prepare` builds the dependencies, then `addWatchFile` for every file under `api.nativeFiles()` (the existing entries of `paths.native`). Watch mode sees `.cpp`/`.h` edits |
 | `generateBundle` | `api.link` (`createLib` + `buildWasm`, forced when `isSourceNewer(...)`); emit `api.outputs` (`crossbind.js`, `crossbind.wasm`, `crossbind.data.txt`) as bundle assets, and `crossbind-licenses.json` (`api.licenses`) when the page imports `crossbind/licenses` |
 
-In app mode (`isAppBuild()`: a run of `crossbind app`, or `target.runtimeEnv: 'app'`; macOS, Linux, Windows, iOS and Android for now) `generateBundle` builds the app host for this machine with `api.app.build()` (`buildProjectApp`) instead, or with `CROSSBIND_APP_PLATFORM`, which `crossbind app -p` sets, one for each iOS SDK, Android ABI or Linux or Windows arch (`appTargetParams`), and emits its page runtime as `crossbind.js`; `writeBundle` then puts the written page into each app beside it with `api.app.publish(dir)` (`publishApp`): `<name>.app`, `<name>-linux-<arch>/`, `<name>-win32-<arch>/`, the Xcode project `<name>-ios/` or the Gradle project `<name>-android/` and its APK. Once every app has its page, `shipApp` runs each desktop app's installers, crossbind's and its extensions', and its update, which it records for `crossbind app upload`; `buildStart` awaits `api.app.check()` (`checkInstaller` for each desktop app) first, which stops the build before anything compiles. See `docs/api/app.md`.
+In app mode (`isAppBuild()`: a run of `crossbind app`, or `target.runtimeEnv: 'app'`; macOS, Linux, Windows, iOS and Android for now) `generateBundle` builds the app host for this machine with `api.app.build()` (`buildProjectApp`) instead, or with `CROSSBIND_APP_PLATFORM`, which `crossbind app -p` sets, one for each iOS SDK, Android ABI or Linux or Windows arch (`appTargetParams`), and emits its page runtime as `crossbind.js`; `writeBundle` then puts the written page into each app beside it with `api.app.publish(dir)` (`publishApp`): `<name>.app`, `<name>-linux-<arch>/`, `<name>-win32-<arch>/`, the Xcode project `<name>-ios/` or the Gradle project `<name>-android/` and its APK. Once every app has its page, `shipApp` runs each desktop app's installers, crossbind's and its extensions', and its update, which it records for `crossbind app upload`; `buildStart` awaits `api.app.check()` (`checkInstaller` for each desktop app) first, which stops the build before anything compiles. See [The tool](https://crossbind.dev/reference/cli/app/#tool).
 
 ## Invariants
 
@@ -73,6 +73,6 @@ node e2e/app-tools/run.mjs rollup rolldown   # macOS: crossbind app build and cr
 - Outer Vite plugin: `extensions/vite/`
 - Plain Rollup and Rolldown run through `crossbind()`: `core/crossbind/test/bundlerRuns.test.js`
 - The tool and its watch, with real Rolldown: `core/crossbind/test/appTools.test.js`
-- Standalone integration recipe: `docs/playbooks/integration/rollup.md`
-- Vite integration recipe: `docs/playbooks/integration/vite.md`
+- Standalone setup: [Rollup](https://crossbind.dev/guide/rollup/)
+- Vite setup: [Vite](https://crossbind.dev/guide/vite/)
 - Force-rebuild trigger: `core/crossbind/src/actions/isSourceNewer.js`

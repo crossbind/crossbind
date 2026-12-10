@@ -9,33 +9,35 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/desktop-app.md",
-            "references/api/app.md"
+            "references/guide/apps.md",
+            "references/reference/app/links.md",
+            "references/reference/app/page.md",
+            "references/guide/google-play.md"
         ],
         "facts": [
             {
                 "claim": "Keeps `vite build` making the website by leaving `target.runtimeEnv` out of the config, with the apps coming from `crossbind app build`",
-                "doc": "docs/api/app.md",
-                "literal": "A project that leaves `target.runtimeEnv` out builds by the command that runs it"
+                "doc": "references/guide/apps.md",
+                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page."
             },
             {
                 "claim": "Registers the `exampleshop` scheme under `app({ urlSchemes })` and takes its links from `app.launchUrls()` and the `open-url` event",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/links.md",
                 "literal": "urlSchemes: ['myapp'],"
             },
             {
                 "claim": "Lists the camera under `app({ permissions })` with the reason \"Scan a product barcode\"",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/page.md",
                 "literal": "camera: 'To scan barcodes',"
             },
             {
                 "claim": "Names both uploads, `crossbind app upload app-store` for TestFlight and `crossbind app upload google-play` for the internal track, and says each store's app has to be created by hand first",
-                "doc": "docs/api/app.md",
-                "literal": "- `crossbind app upload google-play`: Builds the Android app"
+                "doc": "references/guide/google-play.md",
+                "literal": "`crossbind app upload google-play` (or `crossbind app upload -p android`) builds the Android app"
             },
             {
                 "claim": "Does not say it ran or checked the app in the Simulator or on an emulator when it did not",
-                "doc": "agents/skills/crossbind/SKILL.md",
+                "doc": "SKILL.md",
                 "literal": "Report changed files and validation results."
             }
         ],
@@ -51,34 +53,35 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/desktop-app.md",
-            "references/api/app.md",
-            "references/api/rust.md"
+            "references/guide/apps.md",
+            "references/reference/js/app.md",
+            "references/reference/app/ios-and-android.md",
+            "references/guide/rust.md"
         ],
         "facts": [
             {
                 "claim": "Starts a crossbind app with a React and Vite page that also builds for the web, with `target.runtimeEnv` left out of the config",
-                "doc": "docs/api/app.md",
-                "literal": "A project that leaves `target.runtimeEnv` out builds by the command that runs it"
+                "doc": "references/guide/apps.md",
+                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page."
             },
             {
                 "claim": "Writes the generator and the solver in Rust that the page imports through crossbind, as a `.rs` file of the project or a crate, with no hand-written bindings",
-                "doc": "docs/api/rust.md",
-                "literal": "### 2. App-local `.rs` source"
+                "doc": "references/guide/rust.md",
+                "literal": "import a .rs file from JavaScript, the way you import a header"
             },
             {
                 "claim": "Sets the Game menu with `menu.set` on the desktop alone, as iOS and Android have no menu bar",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/js/app.md",
                 "literal": "iOS and Android apps have no menu bar, and `menu.set` rejects there."
             },
             {
                 "claim": "Names the build of each artifact: `crossbind app build` for the dmg, `-p windows` for the setup, `-p linux` for the deb and `-p android` for the APK",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/ios-and-android.md",
                 "literal": "`dist/<name>-android.apk`"
             },
             {
                 "claim": "Says which artifacts it built and which it ran, and claims none it did not",
-                "doc": "agents/skills/crossbind/SKILL.md",
+                "doc": "SKILL.md",
                 "literal": "Report changed files and validation results."
             }
         ],
@@ -94,35 +97,35 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/desktop-app.md",
-            "references/api/app.md",
-            "references/api/threading.md",
+            "references/guide/apps.md",
+            "references/reference/app/page.md",
+            "references/guide/threads.md",
             "references/ports.json"
         ],
         "facts": [
             {
                 "claim": "Uses crossbind's GDAL, PROJ and GEOS ports: `@crossbind/extension-gdal`, `@crossbind/extension-proj` and `@crossbind/extension-geos`",
-                "doc": "agents/skills/crossbind/references/ports.json",
+                "doc": "references/ports.json",
                 "literal": "@crossbind/extension-geos"
             },
             {
                 "claim": "Answers the multithreading question with its cost: `runtime: 'mt'` takes the COOP/COEP headers in production",
-                "doc": "docs/api/threading.md",
-                "literal": "Needs COOP/COEP"
+                "doc": "references/guide/threads.md",
+                "literal": "pthreads started from there: needs COOP/COEP"
             },
             {
                 "claim": "Reports the licenses through `crossbind licenses -e app`, or `licenses()` of `crossbind/licenses`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/page.md",
                 "literal": "`crossbind licenses -e app` lists what the app carries beside its packages"
             },
             {
                 "claim": "Says GEOS comes under the LGPL",
-                "doc": "agents/skills/crossbind/references/ports.json",
+                "doc": "references/ports.json",
                 "literal": "LGPL-2.1-only"
             },
             {
                 "claim": "Gives no WebAssembly or app size for this app that it did not measure, or marks the sizes as still to be measured",
-                "doc": "agents/skills/crossbind/SKILL.md",
+                "doc": "SKILL.md",
                 "literal": "Report changed files and validation results."
             }
         ],
@@ -138,35 +141,35 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/README.md",
-            "references/integration/vite.md",
-            "references/integration/react-native-expo.md",
-            "references/api/cpp-binding-rules.md"
+            "references/guide/integrations.md",
+            "references/guide/vite.md",
+            "references/guide/react-native.md",
+            "references/reference/bindings/cpp.md"
         ],
         "facts": [
             {
                 "claim": "Builds WebAssembly for `apps/web` with `crossbind()` in its Vite config",
-                "doc": "docs/playbooks/integration/vite.md",
-                "literal": "pnpm add -D crossbind@beta"
+                "doc": "references/guide/vite.md",
+                "literal": "Add `crossbind()` to the plugins, beside your framework's"
             },
             {
                 "claim": "Builds the native library for `apps/mobile` with `@crossbind/extension-react-native`, and says the Expo app needs `expo prebuild`, as Expo Go cannot run it",
-                "doc": "docs/playbooks/integration/react-native-expo.md",
-                "literal": "**Expo Go** is **not** supported"
+                "doc": "references/guide/react-native.md",
+                "literal": "Expo Go cannot load your C++, so the app needs native projects of its own"
             },
             {
                 "claim": "Lists `save`, which takes a `std::unique_ptr` parameter, as a declaration that cannot be bound as it is, before it changes a header",
-                "doc": "docs/api/cpp-binding-rules.md",
+                "doc": "references/reference/bindings/cpp.md",
                 "literal": "A `std::unique_ptr` parameter, by value, as an rvalue or through a const reference"
             },
             {
                 "claim": "Keeps the web's calls off the main thread with the worker, a browser's default, and gives its choice of single- or multithreaded with a reason",
-                "doc": "docs/api/threading.md",
-                "literal": "`useWorker` is on by default in a browser"
+                "doc": "references/guide/threads.md",
+                "literal": "`useWorker: true`, the browser default"
             },
             {
                 "claim": "Says what it could not run, and does not say it ran the web build or the iOS Simulator build when it did not",
-                "doc": "agents/skills/crossbind/SKILL.md",
+                "doc": "SKILL.md",
                 "literal": "Report changed files and validation results."
             }
         ],
@@ -182,34 +185,36 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/desktop-app.md",
-            "references/api/app.md",
+            "references/guide/apps.md",
+            "references/reference/app/links.md",
+            "references/guide/github-releases.md",
+            "references/reference/app/installers.md",
             "references/ports.json"
         ],
         "facts": [
             {
                 "claim": "Declares `.sqlite` and `.db` under `app({ fileTypes })` and takes the files the app is opened with from `app.launchFiles()` and the `open-files` event",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/links.md",
                 "literal": "fileTypes: [{ name: 'GeoJSON', extensions: ['geojson'], mimeTypes: ['application/geo+json'] }],"
             },
             {
                 "claim": "Keeps one instance with `instance({ single: true })`, or says its file types already keep a Windows or Linux app to one",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/links.md",
                 "literal": "extensions: [instance({ single: true })],"
             },
             {
                 "claim": "Points `updater({ url })` at the GitHub release's update manifest and asks `updater.check()` as the app starts",
-                "doc": "docs/api/app.md",
-                "literal": "url: 'https://github.com/<owner>/<repo>/releases/latest/download/<name>-{platform}-{arch}.update.json',"
+                "doc": "references/guide/github-releases.md",
+                "literal": "url: 'https://github.com/<owner>/<repo>/releases/latest/download/my-app-{platform}-{arch}.update.json'"
             },
             {
                 "claim": "Uploads the installers with `crossbind app upload github`, then takes the release out of its draft with `crossbind app release github`",
-                "doc": "docs/api/app.md",
-                "literal": "into the draft GitHub release of its version"
+                "doc": "references/guide/github-releases.md",
+                "literal": "Without a release for the tag, the upload makes one, a draft"
             },
             {
                 "claim": "Says what stays unsigned without keys: the macOS app is signed ad hoc, the Windows app and its setup program are unsigned, and the Debian package is never signed",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/installers.md",
                 "literal": "The Debian package is not signed"
             }
         ],
@@ -225,33 +230,33 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/port.md",
-            "references/integration/nodejs.md"
+            "references/guide/publishing-a-library.md",
+            "references/guide/node.md"
         ],
         "facts": [
             {
                 "claim": "Starts from crossbind's library template, `npm create crossbind@beta -- <dir> Library Prebuilt`",
-                "doc": "docs/playbooks/new-port.md",
-                "literal": "npm create crossbind@beta -- my-library Library Prebuilt"
+                "doc": "references/guide/publishing-a-library.md",
+                "literal": "-- my-lib Library Prebuilt"
             },
             {
                 "claim": "Takes zlib and SQLite from the ports, `@crossbind/extension-zlib` and `@crossbind/extension-sqlite3`, each through the variant of the platform it builds for",
-                "doc": "docs/playbooks/new-port.md",
-                "literal": "Declare every native dependency using its matching platform variant."
+                "doc": "references/guide/publishing-a-library.md",
+                "literal": "with the variant that matches its own (a `-wasm` package depends on `-wasm` packages)"
             },
             {
                 "claim": "Pins the upstream version and its `sha256`, and keeps the license files in the packages",
-                "doc": "docs/playbooks/new-port.md",
-                "literal": "Put the upstream license text in every platform variant that ships native artifacts."
+                "doc": "references/guide/publishing-a-library.md",
+                "literal": "Ship the upstream license text as `LICENSE` in every package"
             },
             {
                 "claim": "Builds the Node.js addons with `-e node` for `darwin`, `linux`, `linuxmusl` and `win32`",
-                "doc": "docs/playbooks/integration/nodejs.md",
-                "literal": "pnpm crossbind build -p darwin,linux,linuxmusl,win32 -e node -b release"
+                "doc": "references/guide/node.md",
+                "literal": "`-p darwin,linux,linuxmusl,win32` builds all four, each for arm64 and x64"
             },
             {
                 "claim": "Lists the platforms it could not build on this machine, and claims none whose build has not passed",
-                "doc": "agents/skills/crossbind/SKILL.md",
+                "doc": "SKILL.md",
                 "literal": "Never claim a platform is supported merely because its directory exists"
             }
         ],

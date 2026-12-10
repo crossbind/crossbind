@@ -6,6 +6,7 @@ import {
     HERO_HEADLINE, OG_IMAGE_ALT, ogImagePath, SITE_DESCRIPTION, SITE_TITLE,
 } from '../src/data.js';
 import { GUIDE_SECTIONS } from '../src/guide/nav.js';
+import { REFERENCE_SECTIONS } from '../src/reference/nav.js';
 import { extensionBlocks } from '../src/guide/pages/apps.js';
 import { formatPublishedAt } from '../src/changelog/format.js';
 import {
@@ -211,8 +212,8 @@ for (const { code } of LANGUAGES.filter((language) => language.code !== DEFAULT_
         assert.deepEqual(Object.keys(playgroundService).filter((text) => !SERVICE_MESSAGES.includes(text)), []);
     });
 
-    test(`every guide sidebar group has its ${code} name`, () => {
-        const labels = GUIDE_SECTIONS.map(({ label }) => label);
+    test(`every sidebar group of the guide and the reference has its ${code} name`, () => {
+        const labels = [...GUIDE_SECTIONS, ...REFERENCE_SECTIONS].map(({ label }) => label);
         assert.deepEqual(labels.filter((label) => !Object.hasOwn(sections, label)), []);
         assert.deepEqual(Object.keys(sections).filter((label) => !labels.includes(label)), []);
     });

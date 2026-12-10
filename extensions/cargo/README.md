@@ -29,4 +29,4 @@ await initNative();
 const id = Uuid.newV4().toString();
 ```
 
-A crate takes a version as text, as Cargo.toml does (`'0.10'`, never `0.1`), or `{ version, features, defaultFeatures }`. A library may declare crates too: the build takes each crate once, at the version the project declares, else the highest one caret meets, with every feature any of them turns on. [rust.md](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#three-import-models) has the three ways to import Rust and the license rows.
+A crate takes a version as text, as Cargo.toml does (`'0.10'`, never `0.1`), or `{ version, features, defaultFeatures }`. A library may declare crates too: the build takes each crate once, at the version the project declares, else the highest one caret meets, with every feature any of them turns on. [The guide](https://crossbind.dev/guide/rust/) has the three ways to import Rust, and [the reference](https://crossbind.dev/reference/extension-options/rust/#licenses) the license rows.

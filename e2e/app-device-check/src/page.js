@@ -78,7 +78,7 @@ export function promptUp() {
     say('dialogs', text === null ? 'prompt() answered null' : `prompt() answered a text of ${text.length} characters`);
 }
 
-// The app's own message dialog, which a project's page reaches as dialog.message (docs/api/app.md).
+// The app's own message dialog, which a project's page reaches as dialog.message (the reference's crossbind/app).
 export async function messageUp() {
     say('dialogs', 'a message dialog up');
     try {

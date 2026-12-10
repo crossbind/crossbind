@@ -4,7 +4,6 @@ import { fill } from '../../i18n/index.js';
 import { RELEASE } from '../../release.js';
 
 const suffix = RELEASE.distTagSuffix;
-const REFERENCE = `${REPO_URL}/blob/main/docs/api/app.md`;
 const NPM_KEYWORD_SEARCH = 'https://www.npmjs.com/search?q=keywords%3Acrossbind-extension';
 
 // crossbind's own extensions npm serves on the site's channel, as scripts/site/build-extensions-catalog.mjs finds them,
@@ -22,7 +21,7 @@ export const extensionBlocks = (extensions) => {
             : []),
         {
             type: 'p',
-            text: fill("Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.", { search: NPM_KEYWORD_SEARCH, create: CREATE_COMMAND, catalog: EXTENSIONS_URL }),
+            text: fill("Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/using-extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.", { search: NPM_KEYWORD_SEARCH, create: CREATE_COMMAND, catalog: EXTENSIONS_URL }),
         },
     ];
 };
@@ -30,6 +29,8 @@ export const extensionBlocks = (extensions) => {
 export default {
     slug: 'apps',
     title: 'Apps',
+    // The page's name in its sidebar group.
+    label: 'Overview',
     description: 'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.',
     lede: 'crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app\'s own process, with no Node.js and no browser engine of its own.',
     blocks: [
@@ -56,7 +57,7 @@ export default {
         },
         {
             type: 'p',
-            text: "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:",
+            text: "The tool's config has [`crossbind()`](/reference/extension-options/tools/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:",
         },
         {
             type: 'code',
@@ -68,7 +69,7 @@ document.querySelector('#result').textContent = await Native.sample();`,
         },
         {
             type: 'p',
-            text: 'Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app\'s process while the page holds its handle, and an error keeps its own fields, such as `code`.',
+            text: 'Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threads/). An object lives in the app\'s process while the page holds its handle, and an error keeps its own fields, such as `code`.',
         },
 
         { type: 'h2', id: 'develop', text: 'Develop and build' },
@@ -79,27 +80,31 @@ document.querySelector('#result').textContent = await Native.sample();`,
                     name: '`crossbind app dev`',
                     text: "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app({ build })` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.",
                 },
-                { name: '`crossbind app build`', text: 'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.' },
+                { name: '`crossbind app build`', text: 'Writes the app and what installs it: `dist/<name>.app`, signed ad hoc or with a [Developer ID](/reference/app/installers/#signing-a-macos-app), and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.' },
                 { name: '`crossbind app build -p linux`', text: 'The Linux app for x64 and arm64, from a Mac too.' },
                 { name: '`crossbind app build -p windows`', text: 'The Windows app for x64 and arm64, each with its `.zip` and `-setup.exe`, from a Mac or Linux too.' },
-                { name: '`crossbind app dev -p ios`', text: 'Opens the app in the iOS Simulator on the dev server.' },
+                { name: '`crossbind app dev -p ios`', text: 'Opens the app in the iOS Simulator on the dev server: the one booted, else an iPhone of the newest iOS.' },
                 {
                     name: '`crossbind app dev -p ios --device`',
-                    text: "Opens the app on the connected iPhone or iPad, signed by Xcode for the app's team (a free Personal Team works). The phone reaches the dev server through its cable.",
+                    text: "Opens the app on the connected iPhone or iPad, signed by Xcode for the app's team (a free Personal Team works). With several connected, `--device <name>` picks one by its name or UDID. The phone reaches the dev server through its cable, or over the local network when it is paired that way.",
                 },
                 { name: '`crossbind app build -p ios`', text: "Writes the app's Xcode project, `dist/<name>-ios/`." },
-                { name: '`crossbind app dev -p android`', text: 'Installs the app on the attached Android device or emulator and opens it on the dev server.' },
-                { name: '`crossbind app build -p android`', text: "Writes the app's Gradle project and its release `.apk`, and an `.aab` with an upload key." },
+                { name: '`crossbind app dev -p android`', text: 'Installs the app on the attached Android device or emulator and opens it on the dev server. crossbind starts no emulator: start one, or connect a phone with USB debugging on; with several attached, set `ANDROID_SERIAL`. On an Apple silicon Mac its amd64 build image runs emulated, so the app takes a while to reopen after an edit to native code.' },
+                { name: '`crossbind app build -p android`', text: "Writes the app's Gradle project and its release `.apk`, for arm64-v8a and x86_64, and an `.aab` with an upload key." },
             ],
         },
         {
             type: 'p',
             text: 'The template has an npm script for each: `npm run dev`, `npm run build:windows`, `npm run dev:android` and so on. macOS apps build with Xcode\'s command line tools, iOS apps with Xcode. Linux, Windows and Android apps build in crossbind\'s Docker images on this machine, under the default runner or `RUNNER=DOCKER_EXEC`; a [remote](/guide/remote-builds/) or local runner cannot build them.',
         },
+        {
+            type: 'p',
+            text: 'An Android app reaches the device through this machine\'s `adb`, which crossbind does not install: `brew install --cask android-platform-tools` on macOS, `sudo apt install adb` on Debian and Ubuntu, or Android Studio\'s. An app the device already has under another key, such as the one Google Play installed, cannot be updated: crossbind names the `adb uninstall` that removes it, with its data, and leaves running it to you.',
+        },
 
         {
             type: 'p',
-            text: 'One project can also be a web page. Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool\'s own build, as `vite build`, the web page. `process.env.CROSSBIND_APP_PLATFORM` tells them apart: it is undefined on the web, so the web build leaves out the apps\' code.',
+            text: 'One project can also be a web page. Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool\'s own build, as `vite build`, the web page. `process.env.CROSSBIND_APP_PLATFORM` tells them apart: it is undefined on the web, so the web build leaves out the apps\' code. `crossbind/app` still resolves there, so code the two share bundles, but its calls reject and `device` throws. The native code compiles without `CROSSBIND_APP`, and cannot include `<crossbind/app.h>`.',
         },
 
         { type: 'h2', id: 'functions', text: 'What the app does for the page' },
@@ -127,7 +132,7 @@ const { data, cache, logs } = await app.paths();`,
                 '**Devices:** the camera, the microphone and the location reach the page through the web\'s own APIs, once `app({ permissions })` gives the reason for each.',
             ],
         },
-        { type: 'p', text: `The [reference](${REFERENCE}#the-apps-functions) lists which platform has which.` },
+        { type: 'p', text: `The [reference](/reference/js/app/#the-app-s-functions) lists which platform has which.` },
         ...extensionBlocks(extensionsCatalog.extensions),
 
         { type: 'h2', id: 'config', text: 'Configuration' },
@@ -188,7 +193,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Each store is a publisher that an [extension](/guide/extensions/) adds; an extension of yours with the same name replaces crossbind\'s.',
+            text: 'Each store is a publisher that an [extension](/guide/using-extensions/) adds; an extension of yours with the same name replaces crossbind\'s.',
         },
 
         { type: 'h2', id: 'size', text: 'Size' },
@@ -201,15 +206,15 @@ export default {
         {
             type: 'ul',
             items: [
-                '**Vite** for the page.',
+                '**A page from a build tool:** Vite, Rsbuild, Rspack, webpack, Next.js\'s static export, Rollup, Rolldown, esbuild or Bun. The app carries its page and runs no server, so a page rendered at each request, as Next.js\'s dynamic routes, cannot be it: make it client-rendered, with its data from an API. To show a deployed site as it is, add `@crossbind/extension-page-navigation`, list the site\'s origin in `pageNavigation({ load })` and open it with `location.href`; it reaches none of the app\'s functions, and a store may turn down an app that only shows a website ([Security](/reference/app/security/)).',
                 '**macOS 11, iOS 15.1 and Android 13** or later: iOS on arm64 alone, Android on arm64-v8a and x86_64 with Android System WebView 116 or later.',
                 '**Linux** needs a glibc system with WebKitGTK 4.1, release 2.40 or later. **Windows** needs the WebView2 Runtime, which Windows 11 includes.',
-                `**Not everything is checked everywhere yet:** signing with a real Developer ID and notarizing, Windows signing with a cloud key service, building on a Windows machine, and several desktop functions on Linux and Windows. The [reference](${REFERENCE}#limits) lists what is still unchecked on each platform.`,
+                `**Not everything is checked everywhere yet:** signing with a real Developer ID and notarizing, Windows signing with a cloud key service, building on a Windows machine, and several desktop functions on Linux and Windows. The [reference](/reference/app/limits/) lists what is still unchecked on each platform.`,
             ],
         },
         {
             type: 'p',
-            text: `[examples/desktop-app](${REPO_URL}/tree/main/examples/desktop-app) is the template: a page, C++ and a prebuilt library, with a script for every platform. Full reference: [app.md](${REFERENCE}).`,
+            text: `[examples/desktop-app](${REPO_URL}/tree/main/examples/desktop-app) is the template: a page, C++ and a prebuilt library, with a script for every platform. Full reference: [Identity and window](/reference/app/window/) and the pages after it.`,
         },
     ],
 };

@@ -1,4 +1,4 @@
-import { REPO_URL, SITE } from '../data.js';
+import { SITE } from '../data.js';
 import {
     DEFAULT_LANGUAGE, isTranslated, LANGUAGES, localizePage, localizePath, pathIn, separatorsOf, translate,
 } from '../i18n/index.js';
@@ -15,7 +15,6 @@ const TRANSLATED = LANGUAGES.map(({ code }) => code).filter((code) => code !== D
 
 export const resolveLink = createLinkResolver({
     site: SITE,
-    repoUrl: REPO_URL,
     pagePaths: SITE_PAGES.map((page) => page.path),
     languages: TRANSLATED,
 });

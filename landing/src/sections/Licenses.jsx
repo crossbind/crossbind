@@ -10,7 +10,7 @@ import { msg } from '../i18n/index.js';
 // What the Apps section's app carries, as crossbind licenses -e app lists it (core/crossbind/src/actions/licenses.js):
 // the SQLite port by its upstream's name, crossbind's runtime and embind, Hermes and its jsi.cpp, the menu and dialog
 // extensions, and on the desktop webview/webview, which an iOS or Android app does not use. Every tool that builds the
-// page writes the list licenses() reads (docs/api/app.md, Open-source licenses).
+// page writes the list licenses() reads (the guide's Licenses page).
 const APP_NAME = 'Catalog';
 const DESKTOP_ROWS = Object.freeze([
     ['@crossbind/extension-dialog', 'MIT'], ['@crossbind/extension-menu', 'MIT'], ['crossbind', 'MIT'],

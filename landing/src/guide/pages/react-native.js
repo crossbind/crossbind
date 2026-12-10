@@ -71,13 +71,9 @@ export default function App() {
         { type: 'h2', id: 'metro', text: 'Metro' },
         {
             type: 'p',
-            text: '`crossbind()` turns header, `.i` and `.rs` imports into JavaScript modules and writes the C++ bridge for each header while Metro bundles. Metro has no plugin list, so it wraps the config, as the outermost wrapper:',
+            text: '`crossbind()` wraps Metro\'s config, as the outermost wrapper; [Metro](/guide/metro/) has a config of your own, other wrappers and workspaces:',
         },
         { type: 'code', file: 'metro.config.js', code: metroConfig('@react-native/metro-config') },
-        {
-            type: 'p',
-            text: 'A config of your own merges inside it: `crossbind(mergeConfig(getDefaultConfig(__dirname), config))`. In a monorepo, also add the workspace root to `watchFolders`, or Metro cannot resolve the workspace packages.',
-        },
 
         { type: 'h2', id: 'ios', text: 'iOS' },
         {
@@ -93,6 +89,10 @@ npm run ios`,
         {
             type: 'p',
             text: '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.',
+        },
+        {
+            type: 'p',
+            text: 'A hosted macOS runner in CI needs no Docker either: on a Mac, crossbind makes the iOS bridges with `@crossbind/bridge-tools`, which npm installs with crossbind there.',
         },
         {
             type: 'callout',
@@ -112,6 +112,7 @@ npm run ios`,
             items: [
                 'ABIs: `arm64-v8a` and `x86_64`, narrowed to the app\'s `reactNativeArchitectures`.',
                 'CMake 3.28 or newer, which the extension\'s CMake script requires.',
+                "The app's `ndkVersion` is the NDK crossbind's images build with, or a newer one: crossbind's Android libraries link that NDK's `libc++_shared.so`. On an older one, or with none set, the build stops and names the version to set in `android/build.gradle`; an Expo app's prebuild sets it.",
                 'Your C++ compiles with the app\'s NDK at its `minSdkVersion`, 24 when the app sets none. The prebuilt libraries come from crossbind\'s Android image, built against API level 33.',
             ],
         },
@@ -154,7 +155,7 @@ npx expo run:android`,
         },
         {
             type: 'p',
-            text: "Expo's web build compiles the same imports to WebAssembly, single-threaded unless `target.runtime` is `'mt'`, which needs COOP/COEP headers from the host. With `react-native-web` installed, Expo's own commands do it all: `crossbind()` stages the web dependencies as Metro starts, and Expo's export carries the compiled module.",
+            text: "Expo's web build compiles the same imports to WebAssembly with Expo's own commands, once `react-native-web` is installed: [Expo's web build](/guide/metro/#web) has what each does.",
         },
         {
             type: 'code',
@@ -188,7 +189,7 @@ npx expo run:android --variant release`,
         {
             type: 'ul',
             items: [
-                'React Native 0.81 or newer.',
+                'React Native 0.81 or newer: on an older one the generated bridges stop compiling, with errors about `facebook::jsi::UUID` or `getRuntimeData`.',
                 'iOS simulator builds are arm64 only, so they need an Apple silicon Mac.',
                 'A function newly imported from a library\'s header works only after the next native build; until then the call fails with `... is not bound in the native module`.',
             ],

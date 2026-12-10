@@ -16,8 +16,8 @@ import LICENSE_PAGE from '../pages/license.js';
 import PACKAGES_PAGE, { PACKAGE_PAGES } from '../pages/packages.js';
 import { TUTORIAL_PAGES } from '../pages/tutorial.js';
 import { PORT_PAGES } from '../ports/pages.js';
+import { REFERENCE_SECTIONS } from '../reference/nav.js';
 import { RELEASE } from '../release.js';
-import { API_DOCS_BASE, readApiDocs } from './apiDocs.js';
 import {
     pageDocument, resolveLink, siteDocuments, translatedDocuments, twinPath, twinUrl,
 } from './documents.js';
@@ -32,46 +32,7 @@ const ESSENTIALS = [
     msg("Browser multithreading (`runtime: 'mt'`) needs COOP/COEP headers in production; `useWorker` is an independent choice that crossbind's OPFS integration requires."),
 ];
 
-const API_DOC_TITLES = {
-    'init.md': 'Runtime initialization',
-    'crossbind-config.md': 'Application configuration',
-    'crossbind-build.md': 'Package build hooks',
-    'build-state.md': 'Build state and targets',
-    'filesystem.md': 'Filesystem',
-    'threading.md': 'Threading',
-    'cpp-binding-rules.md': 'C++ binding rules',
-    'rust.md': 'Rust bindings',
-    'conan.md': 'Conan packages',
-    'wasi.md': 'WASI commands and HTTP components',
-    'native.md': 'Native platforms',
-    'swig-escape.md': 'Custom SWIG interfaces',
-    'overrides.md': 'Build overrides',
-    'performance.md': 'Performance',
-    'troubleshooting.md': 'Troubleshooting',
-    'lifecycle-and-types.md': 'Lifecycle and TypeScript',
-};
-
-const REFERENCE_DOCUMENTS = [
-    ['init.md', '`initNative(opts)` - the runtime entry point and the module helpers it returns.'],
-    ['crossbind-config.md', '`crossbind.config.js` field by field: dependencies, paths, targets, runtime flags.'],
-    ['crossbind-build.md', '`crossbind.build.js` lifecycle hooks for package authors.'],
-    ['build-state.md', 'the `state` and `target` shapes hooks receive, and the inventory of built-in build targets.'],
-    ['filesystem.md', 'OPFS, memfs, node-fs and edge filesystems, and the `useWorker` requirement.'],
-    ['threading.md', "`runtime: 'st' | 'mt'`, `useWorker`, COOP/COEP and edge-runtime limits."],
-    ['cpp-binding-rules.md', 'what the auto-binder accepts and the wrapper pattern for the rest.'],
-    ['rust.md', '`cargo({ … })` and `cargo:` crate imports, app-local `.rs` sources, `rust({ crate })` packages and `crossbind.cargo.lock`.'],
-    ['conan.md', '`conan:` imports of C and C++ packages from ConanCenter, `conan({ … })` and `conan.lock`.'],
-    ['wasi.md', "`platform: 'wasi'` command builds, `-wasi` prebuilts and `-standalone-wasi` tool packages."],
-    ['native.md', 'desktop platforms beyond Node.js addons: native executables and the prebuilt archives in your own C or C++ build.'],
-    ['swig-escape.md', 'hand-written SWIG `.i` files when generation is not enough.'],
-    ['overrides.md', 'every override mechanism, ordered from least to most invasive.'],
-    ['performance.md', 'the default Emscripten and CMake flags, and what is safe to change.'],
-    ['troubleshooting.md', 'common errors mapped to the right override.'],
-    ['lifecycle-and-types.md', 'what the garbage collector frees and when to call `delete()`, and TypeScript notes.'],
-];
-
 const SKILL_URL = `${REPO_URL}/blob/main/agents/skills/crossbind/SKILL.md`;
-const apiDocUrl = (file) => `${SITE}${API_DOCS_BASE}/${file}`;
 // A language's own copy of a site-wide file: /llms.txt, /tr/llms.txt.
 const filePath = (lang, file) => `${lang === DEFAULT_LANGUAGE ? '' : `/${lang}`}/${file}`;
 // The language a page is read in: the asked one where the page is translated into it, else English.
@@ -130,14 +91,12 @@ export function renderLlmsIndex(lang = DEFAULT_LANGUAGE) {
         `## ${t('Guide')}`,
         ...GUIDE_SECTIONS.flatMap((section) => ['', `### ${sectionLabel(lang, section.label)}`, '', ...entries(section.pages)]),
         '',
+        `## ${t('Reference')}`,
+        ...REFERENCE_SECTIONS.flatMap((section) => ['', `### ${sectionLabel(lang, section.label)}`, '', ...entries(section.pages)]),
+        '',
         `## ${t('Tutorial')}`,
         '',
         ...entries(TUTORIAL_PAGES),
-        '',
-        `## ${t('API reference')}`,
-        '',
-        ...(lang === DEFAULT_LANGUAGE ? [] : [t('The API reference documents are in English.'), '']),
-        ...REFERENCE_DOCUMENTS.map(([file, summary]) => `- [${file}](${apiDocUrl(file)}): ${summary}`),
         '',
         `## ${t('Extensions')}`,
         '',
@@ -183,17 +142,10 @@ export function renderLlmsIndex(lang = DEFAULT_LANGUAGE) {
 // One document: a page becomes a prefixed H2 section with its own headings moved down a level.
 const section = (doc, title) => ({ title, url: doc.url, markdown: shiftHeadings(doc.markdown.trimEnd(), title) });
 
-// A reference document opens with its own H1; its canonical URL goes right under it.
-function withPageLine({ url, markdown }) {
-    const [heading, ...rest] = markdown.split('\n');
-    return { url, markdown: `${heading}\n\nPage: ${url}\n${rest.join('\n')}` };
-}
-
 // /llms-full.txt, and /tr/llms-full.txt in each other language: every document in reading order, separated by rules,
-// with a table of contents. The reference documents are docs/api's, in English.
+// with a table of contents.
 export function renderLlmsFull(lang = DEFAULT_LANGUAGE) {
     const t = (text, values) => translate(lang, text, values);
-    const apiDocs = new Map(readApiDocs().map((doc) => [doc.file, doc]));
     const docOf = (item) => pageDocument(item, shownIn(lang, item));
     const named = (item, title) => section(docOf(item), title);
     const prefixed = (item, template) => {
@@ -203,10 +155,8 @@ export function renderLlmsFull(lang = DEFAULT_LANGUAGE) {
 
     const sections = [
         ...GUIDE_SECTIONS.flatMap((group) => group.pages).map((item) => prefixed(item, msg('Guide: {title}'))),
+        ...REFERENCE_SECTIONS.flatMap((group) => group.pages).map((item) => prefixed(item, msg('Reference: {title}'))),
         ...TUTORIAL_PAGES.map((item) => prefixed(item, msg('Tutorial: {title}'))),
-        ...REFERENCE_DOCUMENTS.flatMap(([file]) => (apiDocs.has(file)
-            ? [section(withPageLine(apiDocs.get(file)), t('API: {title}', { title: API_DOC_TITLES[file] ?? file }))]
-            : [])),
         named(EXTENSIONS_PAGE, t('Extensions')),
         ...PORT_PAGES.map((item) => prefixed(item, msg('Library: {title}'))),
         ...EXTENSION_PAGES.map((item) => prefixed(item, msg('Extension: {title}'))),
@@ -224,8 +174,7 @@ export function renderLlmsFull(lang = DEFAULT_LANGUAGE) {
         '',
         releaseLine(lang),
         '',
-        t('This file combines every page of {site} in reading order: the guide, the tutorial, the API reference documents, the libraries and extensions, the examples, agent setup, the release history and the packages. Each section starts with a `Page:` line naming its address, where the same content is served as Markdown. Use [llms.txt]({url}) to pick a page first; load this file when a task needs the whole picture.', { site: SITE, url: `${SITE}${filePath(lang, 'llms.txt')}` }),
-        ...(lang === DEFAULT_LANGUAGE ? [] : ['', t('The API reference documents are in English.')]),
+        t('This file combines every page of {site} in reading order: the guide, the reference, the tutorial, the libraries and extensions, the examples, agent setup, the release history and the packages. Each section starts with a `Page:` line naming its address, where the same content is served as Markdown. Use [llms.txt]({url}) to pick a page first; load this file when a task needs the whole picture.', { site: SITE, url: `${SITE}${filePath(lang, 'llms.txt')}` }),
         '',
         `## ${t('Essential distinctions')}`,
         '',
@@ -252,7 +201,6 @@ export function markdownPages() {
         ...LANGUAGES.map(({ code }) => ({ path: twinPath(pathIn(code, '/')), markdown: renderLlmsIndex(code) })),
         ...siteDocuments(),
         ...translatedDocuments(),
-        ...readApiDocs(),
         // What the home page's one line sends an agent to.
         { path: AGENT_PROMPT_PATH, markdown: AGENT_PROMPT },
     ].map(({ path, markdown }) => ({ path, markdown }));

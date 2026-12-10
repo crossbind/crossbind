@@ -27,12 +27,12 @@
 
         // The search app's check corpus; the Python reference indexes the same six sections.
         const DOCUMENTS = [
-            { title: 'Filesystem', section: 'Persistence', href: '/guide/filesystem/#persistence', body: 'Files under /opfs persist across page reloads when the module runs in a worker. Files under /memfs live in memory and disappear with the tab.' },
-            { title: 'Threading', section: 'Workers', href: '/guide/threading/#workers', body: 'useWorker runs the module in a web worker so long calls never block the page. Multithreaded builds also need COOP and COEP headers.' },
+            { title: 'Filesystem', section: 'Persistence', href: '/guide/files/#persistence', body: 'Files under /opfs persist across page reloads when the module runs in a worker. Files under /memfs live in memory and disappear with the tab.' },
+            { title: 'Threading', section: 'Workers', href: '/guide/threads/#workers', body: 'useWorker runs the module in a web worker so long calls never block the page. Multithreaded builds also need COOP and COEP headers.' },
             { title: 'Bundlers', section: 'Vite', href: '/guide/bundlers/#vite', body: 'The Vite plugin compiles headers on the fly and reloads the page when a header changes.' },
             { title: 'WASI', section: 'Running programs', href: '/guide/wasi/#running', body: 'A WASI program reads files through preopened directories: pass --dir=. to wasmtime and the program sees the current directory.' },
             { title: 'Libraries', section: 'SQLite', href: '/ports/sqlite3/', body: 'SQLite runs inside the page as WebAssembly. Queries, full-text search and spatial indexes never leave the browser.' },
-            { title: 'Filesystem', section: 'Mounting files', href: '/guide/filesystem/#mounting', body: "autoMountFiles copies files from an input element into the module's filesystem, so C++ reads them with fopen like any other file." },
+            { title: 'Filesystem', section: 'Mounting files', href: '/guide/files/#mounting', body: "autoMountFiles copies files from an input element into the module's filesystem, so C++ reads them with fopen like any other file." },
         ];
 
         // The explorer app's preset queries over its sample, exactly as the app runs them.

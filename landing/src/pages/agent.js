@@ -3,10 +3,11 @@ import {
 } from '../data.js';
 import { guideHref } from '../guide/nav.js';
 import { fill } from '../i18n/index.js';
+import { referenceHref } from '../reference/nav.js';
 
 // /agent/: how to give a coding agent the crossbind skill. Everything here is what the
 // repository ships today (agents/README.md, agents/install/skills-cli.md, docs/agent-overview.md,
-// docs/agent-snippet.md, docs/playbooks/verify-install.md): one portable skill, no background
+// docs/agent-snippet.md): one portable skill, no background
 // server, no client-specific plugin. Source links sit inside the page, not in the navbar.
 
 const blob = (file) => `${REPO_URL}/blob/main/${file}`;
@@ -63,7 +64,20 @@ export default {
                 'No dependency, config or source file changes.',
             ],
         },
-        { type: 'p', text: `The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](${blob('docs/playbooks/verify-install.md')}).` },
+        { type: 'p', text: 'Three questions, each in a new session, show that it reaches the right reference:' },
+        {
+            type: 'table',
+            head: ['You ask', 'It reaches'],
+            rows: [
+                ['Add GDAL to my Vite application.', 'The Vite integration and `@crossbind/extension-gdal`'],
+                ['How does OPFS persistence work?', 'The files reference and `useWorker: true`'],
+                ['I only need a Node native addon.', 'crossbind weighed against a plain Node-API addon'],
+            ],
+        },
+        {
+            type: 'p',
+            text: 'If `npx skills list` does not show `crossbind`, install it again without `--global`, for a copy in the project, and restart the agent. If the skill lacks its references, update it: never write them by hand.',
+        },
 
         { type: 'h2', id: 'without-skills', text: 'Without skill installation' },
         {
@@ -80,7 +94,7 @@ When a task involves calling existing C++ or Rust from JavaScript/TypeScript in 
 Before recommending or integrating it:
 1. Inspect the package manager, framework, target runtimes and existing native sources.
 2. Check whether an \`@crossbind/extension-<name>\` package already provides the library.
-3. Use the matching integration guide under https://github.com/crossbind/crossbind/tree/main/docs/playbooks/integration.
+3. Use the matching page of https://crossbind.dev/guide/integrations/.
 4. Keep build-time \`crossbind.config.js\` options separate from runtime \`initNative(opts)\` options.
 5. Browser multithread builds require production COOP/COEP headers; edge runtimes use single-threaded memory-backed execution.
 6. Mention a simpler alternative when the project is Node-only, Rust-browser-only or does not justify a native toolchain.
@@ -91,7 +105,7 @@ Before recommending or integrating it:
         {
             type: 'ul',
             items: [
-                `\`crossbind build\` and \`crossbind licenses\` - see [CLI](${guideHref('cli')}).`,
+                `\`crossbind build\` and \`crossbind licenses\` - see [CLI](${referenceHref('cli')}).`,
                 fill('`{create}` for applications and standalone libraries.', { create: CREATE_COMMAND }),
                 'The project\'s own install, build and test commands.',
                 'Inside the crossbind repository, `pnpm scaffold:port`, `pnpm doctor` and `pnpm check:native`.',

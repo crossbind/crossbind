@@ -114,6 +114,10 @@ wasmtime run --dir=. --env PROJ_DATA=dist/data/proj dist/proj-tool-wasi-wasm32-s
         },
         {
             type: 'p',
+            text: 'curl\'s `-wasi` package speaks the protocols of the other platforms over `wasi:sockets`, with TLS from OpenSSL\'s and no CA path built in: pass `CURLOPT_CAINFO`. OpenSSL\'s package ships one, `ssl/certs/cacert.pem`.',
+        },
+        {
+            type: 'p',
             text: 'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:',
         },
         { type: 'code', file: 'shell', code: 'CROSSBIND_RUNNER=LOCAL CROSSBIND_WASI_SDK_PATH=/opt/wasi-sdk npx crossbind build -p wasi -e wasi -b release' },
@@ -147,6 +151,53 @@ ogr2ogr-wasi out.gpkg in.geojson`,
             type: 'p',
             text: 'A package\'s npm `license` field covers everything linked into it, and the package ships the license texts, an SBOM and a provenance record of its build.',
         },
+        { type: 'h2', id: 'npm', text: 'Your own command on npm' },
+        {
+            type: 'p',
+            text: 'A `main()` of your own becomes an npm command as the libraries\' tools do: name it in the config\'s `bin` map and give the package an output of its own.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.js',
+            code: `export default {
+    general: { name: 'wordfreq' },
+    paths: { config: import.meta.url, output: 'dist' },
+    bin: { tools: { wordfreq: { kind: 'binary', publish: true } } },
+};`,
+        },
+        {
+            type: 'code',
+            file: 'package.json',
+            code: `{
+    "name": "wordfreq",
+    "bin": { "wordfreq-wasi": "bin/wordfreq-wasi.mjs" },
+    "files": [
+        "bin/", "dist/prebuilt/*/bin/*", "dist/prebuilt/*/crossbind-bin.json",
+        "dist/prebuilt/*/sbom.cdx.json", "dist/prebuilt/*/THIRD-PARTY-LICENSES.md", "crossbind.config.js"
+    ],
+    "scripts": { "prepublishOnly": "crossbind build -p wasi -e wasi -b release" }
+}`,
+        },
+        {
+            type: 'p',
+            text: 'Install crossbind as a dependency, beside the libraries the config imports, since the command runs with them. `crossbind build -p wasi -e wasi -b release` then also writes `dist/prebuilt/wasi-wasm32-st-release/bin/wordfreq` with its `crossbind-bin.json`, and `bin/wordfreq-wasi.mjs`, which runs the command through `crossbind/wasi-run` as the `-standalone-wasi` packages do: it mounts the working folder and the data of the libraries the config depends on. Whoever installs the package needs wasmtime 47 or newer on `PATH`:',
+        },
+        {
+            type: 'code',
+            file: 'shell',
+            code: `npm install --global wordfreq
+wordfreq-wasi README.md`,
+        },
+        {
+            type: 'ul',
+            items: [
+                'The map names one command, of `kind: \'binary\'`, and it becomes `<tool>-wasi`.',
+                'Beside the command the build writes the `sbom.cdx.json` and `THIRD-PARTY-LICENSES.md` of what it links, the libraries and the wasi-sdk runtime. Your `LICENSE` and `package.json`\'s `license` stay yours.',
+                'The build stops, naming the line to add, when `paths.output` is the build folder or when `package.json`\'s `bin` lacks the command; it never edits `package.json`.',
+                '`files` names `dist/prebuilt/*/bin/*`: the folder\'s own pattern, `dist/prebuilt/*/bin/`, packs none of its files.',
+            ],
+        },
+
 
         { type: 'h2', id: 'archives', text: 'Prebuilt archives in your own build' },
         {

@@ -10,7 +10,7 @@ When a task involves calling existing C++ or Rust from JavaScript/TypeScript in 
 Before recommending or integrating it:
 1. Inspect the package manager, framework, target runtimes and existing native sources.
 2. Check whether an `@crossbind/extension-<name>` package already provides the library.
-3. Use the matching integration guide under https://github.com/crossbind/crossbind/tree/main/docs/playbooks/integration.
+3. Use the matching page of https://crossbind.dev/guide/integrations/.
 4. Keep build-time `crossbind.config.js` options separate from runtime `initNative(opts)` options.
 5. Browser multithread builds require production COOP/COEP headers; edge runtimes use single-threaded memory-backed execution.
 6. Mention a simpler alternative when the project is Node-only, Rust-browser-only or does not justify a native toolchain.

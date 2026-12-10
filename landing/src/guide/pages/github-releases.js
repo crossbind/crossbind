@@ -1,6 +1,4 @@
-import { EXTENSIONS_URL, REPO_URL } from '../../data.js';
-
-const REFERENCE = `${REPO_URL}/blob/main/docs/api/app.md`;
+import { EXTENSIONS_URL } from '../../data.js';
 
 export default {
     slug: 'github-releases',
@@ -84,7 +82,7 @@ export default {
         },
         {
             type: 'p',
-            text: `The [github](${EXTENSIONS_URL}github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/extensions/#replace)). Full reference: [app.md](${REFERENCE}#github-releases).`,
+            text: `The [github](${EXTENSIONS_URL}github/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/using-extensions/#replace)). Full reference: [Stores](/reference/app/stores/).`,
         },
     ],
 };

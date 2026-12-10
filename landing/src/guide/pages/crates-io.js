@@ -82,7 +82,7 @@ const digest = xxh364(new TextEncoder().encode('crossbind'));`,
         { type: 'h2', id: 'binding', text: 'What binds' },
         {
             type: 'p',
-            text: "crossbind reads the crate's own sources with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.",
+            text: "crossbind reads the crate's own sources, following its `mod` trees, `pub use` re-exports and modules declared inside macros, with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.",
         },
         {
             type: 'p',
@@ -128,7 +128,7 @@ const digest = xxh364(new TextEncoder().encode('crossbind'));`,
         },
         {
             type: 'p',
-            text: "For worker mode, set `dts: 'promise'`; see [Runtime API](/guide/runtime-api/#types).",
+            text: "For worker mode, set `dts: 'promise'`; see [Runtime API](/reference/js/init-native/#types).",
         },
 
         { type: 'h2', id: 'limits', text: 'Limits' },
@@ -136,7 +136,7 @@ const digest = xxh364(new TextEncoder().encode('crossbind'));`,
             type: 'ul',
             items: [
                 'No WASI builds: there is no `wasm32-wasip3` Rust target yet.',
-                'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.',
+                'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time, or written in a package outside the app, fails at first and is found from the next Metro start.',
             ],
         },
     ],

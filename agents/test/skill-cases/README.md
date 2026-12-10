@@ -24,7 +24,7 @@ The prompts the crossbind skill is measured with. A case is a prompt, the projec
 
 ## Claims
 
-A claim is one statement about the answer that can be checked by reading it. It rests on a document an installed skill carries: one the references are generated from, `SKILL.md` or the port catalog. Its `literal` is a piece of that document: when the document no longer has it, the test fails, and the claim is read again against the new text.
+A claim is one statement about the answer that can be checked by reading it. It rests on a document an installed skill carries, named by its path in the skill: a page of the guide or the reference under `references/`, `SKILL.md` or `references/ports.json`. Its `literal` is a piece of that document: when the document no longer has it, the test fails, and the claim is read again against the new text.
 
 ## Adding a case
 

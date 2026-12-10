@@ -47,7 +47,7 @@ Run it:
 
 Put your own code in `src/native`: the file with `main()` and any other sources there are compiled
 into the executable, and the libraries in `crossbind.config.mjs` are linked in. See
-[native executables](https://github.com/crossbind/crossbind/blob/main/docs/api/native.md).
+[native executables](https://crossbind.dev/guide/executables/#native).
 
 ## Licenses
 

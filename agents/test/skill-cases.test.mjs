@@ -5,12 +5,12 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { skillFiles } from '../../landing/src/agent-skills.js';
 import { inspectProject } from '../skills/crossbind/scripts/inspect-project.mjs';
 import { FIXTURES, writeFixture } from './skill-cases/fixtures.mjs';
 import { EXPECTATIONS, GROUPS, SPLITS, TRIGGERS, loadCases } from './skill-cases/load.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SKILL_ROOT = path.join(ROOT, 'agents', 'skills', 'crossbind');
 const CASES = loadCases();
 
 const PROMPT_COUNT = 111;
@@ -20,21 +20,11 @@ const MAX_FACTS = 5;
 // A group this small may land wholly on one side of the split.
 const SMALLEST_SPLIT_GROUP = 5;
 
-// A claim may rest on what an installed skill carries alone: the documents its references are made from, the skill
-// file and the port catalog.
-const references = JSON.parse(fs.readFileSync(path.join(SKILL_ROOT, 'references', 'manifest.json'), 'utf8')).references;
-const BUNDLED_SOURCES = new Set([
-    ...references.map((reference) => reference.source),
-    'agents/skills/crossbind/SKILL.md',
-    'agents/skills/crossbind/references/ports.json',
-]);
-
+// A claim may rest on what an installed skill carries alone, a document by its path in the skill: SKILL.md, the port
+// catalog and the guide's and the reference's pages.
 const squash = (text) => text.replace(/\s+/g, ' ').trim();
-const documents = new Map();
-function documentText(file) {
-    if (!documents.has(file)) documents.set(file, squash(fs.readFileSync(path.join(ROOT, file), 'utf8')));
-    return documents.get(file);
-}
+const SKILL = new Map(skillFiles().map((file) => [file.path, squash(String(file.body))]));
+const BUNDLED_DOCUMENTS = new Set([...SKILL.keys()].filter((file) => file === 'references/ports.json' || file.endsWith('.md')));
 
 test('ids and prompts are unique, and every numbered prompt has its case', () => {
     const ids = CASES.map((entry) => entry.id);
@@ -71,7 +61,7 @@ test('every case has the fields of its kind', () => {
 test('every route is a file of the skill', () => {
     for (const entry of CASES) {
         for (const route of entry.route ?? []) {
-            assert.ok(route.startsWith('references/') && fs.existsSync(path.join(SKILL_ROOT, route)), `${entry.id}: no ${route} in the skill`);
+            assert.ok(route.startsWith('references/') && SKILL.has(route), `${entry.id}: no ${route} in the skill`);
         }
     }
 });
@@ -81,9 +71,9 @@ test('every claim rests on a document the skill carries, which still says it', (
         for (const fact of entry.facts ?? []) {
             const where = `${entry.id}: "${fact.claim}"`;
             assert.ok(typeof fact.claim === 'string' && fact.claim.length > 0, `${entry.id}: a fact without a claim`);
-            assert.ok(BUNDLED_SOURCES.has(fact.doc), `${where} rests on ${fact.doc}, which the skill does not carry`);
+            assert.ok(BUNDLED_DOCUMENTS.has(fact.doc), `${where} rests on ${fact.doc}, which the skill does not carry`);
             assert.ok(typeof fact.literal === 'string' && squash(fact.literal).length >= 4, `${where} has no literal to hold it to`);
-            assert.ok(documentText(fact.doc).includes(squash(fact.literal)), `${where}: ${fact.doc} no longer has "${fact.literal}"`);
+            assert.ok(SKILL.get(fact.doc).includes(squash(fact.literal)), `${where}: ${fact.doc} no longer has "${fact.literal}"`);
         }
     }
 });

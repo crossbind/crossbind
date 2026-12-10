@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +62,5 @@ test('each kind of slip is reported once', () => {
 });
 
 test('the documents the skill carries pass their own check', () => {
-    for (const file of bundledDocuments(ROOT)) {
-        assert.deepEqual(found(fs.readFileSync(path.join(ROOT, file), 'utf8')), [], file);
-    }
+    for (const { path: file, text } of bundledDocuments()) assert.deepEqual(found(text), [], file);
 });

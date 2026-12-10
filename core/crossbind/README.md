@@ -129,8 +129,8 @@ export default {
 ```
 
 Webpack, Rspack, Rollup and Metro have plugins too: see
-[Bundler plugins](https://crossbind.dev/guide/bundler-plugins/). Node.js, edge
-and library projects build with the [`crossbind` CLI](https://crossbind.dev/guide/cli/).
+[Bundler plugins](https://crossbind.dev/reference/extension-options/tools/). Node.js, edge
+and library projects build with the [`crossbind` CLI](https://crossbind.dev/reference/cli/).
 
 ### With a coding agent
 
@@ -179,8 +179,8 @@ with [`conan:`](https://crossbind.dev/guide/conan/).
 
 - [Guide](https://crossbind.dev/guide/): setup, platforms, apps, bindings and
   troubleshooting.
-- [API reference](https://github.com/crossbind/crossbind/blob/main/docs/api/README.md):
-  every build and run-time option.
+- [Reference](https://crossbind.dev/reference/cli/): every command, setting
+  and build and run-time option.
 - [Examples](https://crossbind.dev/examples/): apps to open and read.
 - [Changelog](https://crossbind.dev/changelog/).
 

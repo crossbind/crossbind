@@ -183,13 +183,12 @@ test("a language's llms files open with the home page's summary and its index li
     }
 });
 
-test("a language's llms-full.txt holds its pages in the language and the API reference, in English", () => {
+test("a language's llms-full.txt holds its pages in the language, the reference's too", () => {
     const port = SITE_PAGES.find((page) => page.kind === 'port');
+    const reference = SITE_PAGES.find((page) => page.href === '/reference/js/init-native/');
     for (const code of TRANSLATED) {
         const full = LLMS.get(llmsPath(code, 'llms-full.txt'));
-        for (const page of [QUICK_START, port]) assert.ok(full.includes(`\nPage: ${SITE}${pathIn(code, page.href)}\n`), `${code} ${page.href}`);
-        assert.ok(full.includes(`\nPage: ${SITE}/api/init.md\n`), code);
-        assert.ok(full.includes(`\n${translate(code, 'The API reference documents are in English.')}\n`), code);
+        for (const page of [QUICK_START, port, reference]) assert.ok(full.includes(`\nPage: ${SITE}${pathIn(code, page.href)}\n`), `${code} ${page.href}`);
     }
 });
 

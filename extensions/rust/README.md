@@ -24,10 +24,10 @@ await initNative();
 const id = Uuid.newV4().toString();
 ```
 
-[rust.md](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#three-import-models) has the three ways to import Rust, what plain Rust maps to and the license rows.
+[The guide](https://crossbind.dev/guide/rust/) has the three ways to import Rust, and the reference [what plain Rust maps to](https://crossbind.dev/reference/bindings/rust/) and [the license rows](https://crossbind.dev/reference/extension-options/rust/#licenses).
 
 ## Platforms
 
-Web, Android and iOS builds, and Node.js addons for Linux, macOS and Windows; `platform: 'wasi'` skips Rust. A build in a toolchain image runs Rust's tool image beside it, and iOS and macOS builds, as every build under `RUNNER=LOCAL`, use the Rust on your machine. [rust.md](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#requirement) says what that takes.
+Web, Android and iOS builds, and Node.js addons for Linux, macOS and Windows; `platform: 'wasi'` skips Rust. A build in a toolchain image runs Rust's tool image beside it, and iOS and macOS builds, as every build under `RUNNER=LOCAL`, use the Rust on your machine. [The guide](https://crossbind.dev/guide/rust/#setup) says what that takes.
 
 Only crossbind's own extensions give a language, so no extension `crossbind.config.js` lists takes this one's place.

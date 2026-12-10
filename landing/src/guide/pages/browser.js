@@ -8,7 +8,7 @@ export default {
     slug: 'browser',
     title: 'Browser',
     description: 'WebAssembly in the browser: setup, a page without a bundler, workers and production hosting.',
-    lede: 'In the browser your C++ runs as WebAssembly behind a JavaScript loader. A [bundler plugin](/guide/bundler-plugins/) turns each header you import into a module and ships the wasm with your bundle; without a bundler, the CLI builds both for a `<script>` tag.',
+    lede: 'In the browser your C++ runs as WebAssembly behind a JavaScript loader. A [bundler plugin](/reference/extension-options/tools/) turns each header you import into a module and ships the wasm with your bundle; without a bundler, the CLI builds both for a `<script>` tag.',
     blocks: [
         { type: 'h2', id: 'setup', text: 'Setup' },
         {
@@ -18,7 +18,7 @@ export default {
         { type: 'code', file: 'shell', code: `${CREATE_COMMAND} my-app Web React Vite` },
         {
             type: 'p',
-            text: 'In an existing app, add `crossbind()` to your bundler ([Bundler plugins](/guide/bundler-plugins/)) and this config:',
+            text: 'In an existing app, add `crossbind()` to your bundler ([Bundler plugins](/reference/extension-options/tools/)) and this config:',
         },
         {
             type: 'code',
@@ -87,6 +87,10 @@ npx crossbind build -p wasm -a wasm32 -r st -e browser -b release`,
             type: 'p',
             text: 'Without a bundler, the build binds every `.h` file in `src/native`, and a library reaches the page through a header of your own. There is no dev server and no rebuild on save.',
         },
+        {
+            type: 'p',
+            text: 'Any static server shows the page, as `npx serve` does. Deploy the `dist` folder with it: the page loads its files from there. A multithreaded build (`-r mt`) also needs the [isolation headers](/guide/threads/#coop-coep), which `serve` takes from a `serve.json` in the folder it starts in.',
+        },
 
         { type: 'h2', id: 'runtime', text: 'Workers and storage' },
         {
@@ -106,7 +110,7 @@ npx crossbind build -p wasm -a wasm32 -r st -e browser -b release`,
         },
         {
             type: 'p',
-            text: 'Files under `/opfs/<app>/` survive a reload; OPFS needs the worker and is on by default only in `mt` builds. Files under `/memfs/<app>/` last for the session. More in [Files](/guide/filesystem/). `useWorker` and `runtime: \'mt\'` are independent choices ([Threads and workers](/guide/threading/)).',
+            text: 'Files under `/opfs/<app>/` survive a reload; OPFS needs the worker and is on by default only in `mt` builds. Files under `/memfs/<app>/` last for the session. More in [Files](/guide/files/). `useWorker` and `runtime: \'mt\'` are independent choices ([Threads and workers](/guide/threads/)).',
         },
 
         { type: 'h2', id: 'dev', text: 'Development' },
@@ -122,7 +126,7 @@ npx crossbind build -p wasm -a wasm32 -r st -e browser -b release`,
         { type: 'h2', id: 'production', text: 'Production build' },
         {
             type: 'p',
-            text: 'A production build (`vite build`, `rspack build` or webpack) writes `crossbind.js`, `crossbind.wasm` and, with [data files](/guide/assets/), `crossbind.data.txt` to the output folder. Deploy them with the bundle. They load from Vite\'s `base` or webpack\'s `output.publicPath`, so an app on a sub-path finds them.',
+            text: 'A production build (`vite build`, `rspack build` or webpack) writes `crossbind.js`, `crossbind.wasm` and, with [data files](/guide/data-files/), `crossbind.data.txt` to the output folder. Deploy them with the bundle. They load from Vite\'s `base` or webpack\'s `output.publicPath`, so an app on a sub-path finds them.',
         },
         {
             type: 'p',
@@ -136,7 +140,7 @@ Cross-Origin-Embedder-Policy: require-corp`,
         },
         {
             type: 'p',
-            text: 'Without them the module fails to start; `crossOriginIsolated` must be `true` in the console of the deployed page. [Threads and workers](/guide/threading/#coop-coep) shows how each host sends them. GitHub Pages cannot, so a multithreaded build does not run there.',
+            text: 'Without them the module fails to start; `crossOriginIsolated` must be `true` in the console of the deployed page. [Threads and workers](/guide/threads/#coop-coep) shows how each host sends them. GitHub Pages cannot, so a multithreaded build does not run there.',
         },
 
         { type: 'h2', id: 'limits', text: 'Limits' },

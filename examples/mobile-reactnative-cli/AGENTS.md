@@ -1,6 +1,6 @@
 # AGENTS.md — @crossbind/example-mobile-reactnative-cli
 
-> Canonical reference example for the **React Native CLI** integration. `docs/playbooks/integration/react-native-cli.md` and the native CI workflows point here.
+> Canonical reference example for the **React Native CLI** integration. [React Native](https://crossbind.dev/guide/react-native/) and the native CI workflows point here.
 
 ## What this example is for
 
@@ -24,7 +24,7 @@ examples/mobile-reactnative-cli/
 
 ## Key files an agent will touch
 
-- **`metro.config.js`** — exact wiring for `crossbind(config)`. Used as the canonical example in `docs/playbooks/integration/react-native-cli.md`.
+- **`metro.config.js`** — exact wiring for `crossbind(config)`. Used as the canonical example in [React Native](https://crossbind.dev/guide/react-native/#metro).
 - **`crossbind.config.mjs`** — shows how to consume a workspace dep (`@crossbind/example-lib-prebuilt-matrix`).
 
 ## Validation
@@ -57,6 +57,6 @@ CI: `.github/workflows/test-ios-sample.yml` and `test-android-sample.yml`.
 
 ## Reference
 
-- RN-cli playbook: `docs/playbooks/integration/react-native-cli.md`
+- The React Native page: [React Native](https://crossbind.dev/guide/react-native/)
 - Extension source: `extensions/react-native/AGENTS.md`
 - iOS CI workflow: `.github/workflows/test-ios-sample.yml`

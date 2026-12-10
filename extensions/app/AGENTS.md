@@ -1,7 +1,7 @@
 # AGENTS.md — @crossbind/extension-app
 
 > The app host's package, for contributors: what each folder holds. Its README is what an app's developer reads,
-> and [app.md](../../docs/api/app.md) the contract.
+> and the reference's [App settings](https://crossbind.dev/reference/app/window/) and [`crossbind/app`](https://crossbind.dev/reference/js/app/) the contract.
 
 ## Contents
 

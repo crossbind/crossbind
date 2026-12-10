@@ -3,10 +3,11 @@ import { fill } from '../../i18n/index.js';
 import { PORTS } from '../../ports/catalog.js';
 
 // /guide/integrations/: the tools crossbind works with, by kind, each with one line of what it does and a link to the
-// guide section that sets it up. Each line says what its guide section says: the test checks every link against that
-// page's headings. A guide page's href is written out here, as nav.js imports this page.
+// guide or reference section that sets it up. Each line says what its section says: the test checks every link against
+// that page's headings. A page's href is written out here, as nav.js imports this page.
 
 const guide = (slug, anchor) => `/guide/${slug}/#${anchor}`;
+const reference = (slug, anchor) => `/reference/${slug}/#${anchor}`;
 
 export const INTEGRATION_GROUPS = [
     {
@@ -17,55 +18,55 @@ export const INTEGRATION_GROUPS = [
                 id: 'vite',
                 name: 'Vite',
                 summary: 'Saving a native file rebuilds the wasm and reloads the page',
-                href: guide('bundler-plugins', 'vite'),
+                href: '/guide/vite/',
             },
             {
                 id: 'webpack',
                 name: 'Webpack',
                 summary: "crossbind() in its plugins, which adds the loader's rule and the dev server's headers",
-                href: guide('bundler-plugins', 'webpack'),
+                href: '/guide/webpack-rspack/',
             },
             {
                 id: 'rspack',
                 name: 'Rspack',
                 summary: "The same crossbind(), through Rspack's Webpack-compatible API",
-                href: guide('bundler-plugins', 'rspack'),
+                href: '/guide/webpack-rspack/',
             },
             {
                 id: 'rsbuild',
                 name: 'Rsbuild',
                 summary: "crossbind() in Rsbuild's plugins, with its dev server's middleware and headers",
-                href: guide('bundler-plugins', 'rsbuild'),
+                href: '/guide/rsbuild/',
             },
             {
                 id: 'rollup',
                 name: 'Rollup',
                 summary: 'crossbind() in a plain Rollup or Rolldown build',
-                href: guide('bundler-plugins', 'rollup'),
+                href: '/guide/rollup/',
             },
             {
                 id: 'esbuild',
                 name: 'esbuild',
                 summary: "crossbind() in esbuild's plugins, the glue written beside the build",
-                href: guide('bundler-plugins', 'esbuild'),
+                href: '/guide/esbuild-bun/',
             },
             {
                 id: 'bun',
                 name: 'Bun',
                 summary: "The same crossbind() in Bun.build's plugins",
-                href: guide('bundler-plugins', 'esbuild'),
+                href: '/guide/esbuild-bun/',
             },
             {
                 id: 'nextjs',
                 name: 'Next.js',
                 summary: 'crossbind(nextConfig) around its config, under Turbopack or webpack',
-                href: guide('bundler-plugins', 'nextjs'),
+                href: '/guide/nextjs/',
             },
             {
                 id: 'metro',
                 name: 'Metro',
                 summary: 'Turns header, `.i` and `.rs` imports into modules while Metro bundles',
-                href: guide('react-native', 'metro'),
+                href: '/guide/metro/',
             },
             {
                 id: 'no-bundler',
@@ -170,7 +171,7 @@ export default {
         ]),
         {
             type: 'p',
-            text: `A bundler with no plugin here can still drive the build: [Another bundler](${guide('bundler-plugins', 'own-plugin')}) lists the functions a plugin calls. For anything else, ask in [Discussions](${DISCUSSIONS_URL}).`,
+            text: `A bundler with no plugin here can still drive the build: [Another bundler](${reference('extension-options/tools', 'own-plugin')}) lists the functions a plugin calls. For anything else, ask in [Discussions](${DISCUSSIONS_URL}).`,
         },
     ],
 };

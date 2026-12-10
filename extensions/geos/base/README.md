@@ -187,6 +187,6 @@ This is the main package; the binaries ship in one package per platform:
 ## License
 This project includes the precompiled GEOS library, which is distributed under the [GNU LGPL 2.1](https://github.com/libgeos/geos/blob/main/COPYING).
 
-An app that ships GEOS conveys it, a web app included: carry GEOS's licence, which is this package's `LICENSE` file, and point to its source. The [LGPL playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/licensing-lgpl.md) covers the rest, such as keeping the WebAssembly a separate, replaceable file.
+An app that ships GEOS conveys it, a web app included: carry GEOS's licence, which is this package's `LICENSE` file, and point to its source. The [guide](https://crossbind.dev/guide/licenses/#lgpl) covers the rest, such as keeping the WebAssembly a separate, replaceable file.
 
 GEOS Homepage: [https://libgeos.org/](https://libgeos.org/)
