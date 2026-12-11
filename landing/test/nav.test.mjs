@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PLATFORM_MAP } from '../src/data.js';
+import { EXTENSION_MAP } from '../src/data.js';
 import { fitRow } from '../src/components/fitRow.js';
 import { DOCS_BOOKS } from '../src/docs/books.js';
 import { findGuidePage, GUIDE_PAGES, guideHref } from '../src/guide/nav.js';
@@ -48,7 +48,7 @@ test('no two guide pages share a path', () => {
 });
 
 test('every guide and reference link of the home map names a page and one of its headings', () => {
-    const rows = [PLATFORM_MAP.sources, PLATFORM_MAP.core, PLATFORM_MAP.outputs].flatMap((panel) => panel.rows);
+    const rows = [EXTENSION_MAP.sources, EXTENSION_MAP.core, EXTENSION_MAP.outputs].flatMap((panel) => panel.rows);
     const targets = rows.filter((item) => item.guide !== undefined || item.reference !== undefined);
 
     for (const { guide, reference, anchor } of targets) {
@@ -56,5 +56,17 @@ test('every guide and reference link of the home map names a page and one of its
         const page = findSitePage(href);
         assert.ok(page, `no page at ${href}`);
         if (anchor) assert.ok(headingIds(page).has(anchor), `${href} has no #${anchor}`);
+    }
+});
+
+test('every project on the home map lights rows the map has', () => {
+    const idsOf = (side) => new Set(EXTENSION_MAP[side].rows.map((row) => row.id));
+    const sources = idsOf('sources');
+    const outputs = idsOf('outputs');
+
+    for (const preset of EXTENSION_MAP.presets) {
+        for (const id of preset.sources) assert.ok(sources.has(id), `${preset.id} lights ${id}, which brings no code in`);
+        for (const id of preset.outputs) assert.ok(outputs.has(id), `${preset.id} lights ${id}, which takes nothing out`);
+        for (const id of Object.keys(preset.chips ?? {})) assert.ok(preset.outputs.includes(id) || preset.sources.includes(id), `${preset.id} names ${id} unlit`);
     }
 });

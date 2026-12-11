@@ -569,35 +569,35 @@ h1:lang(ar) {
     }
 }
 
-/* The platform map: a flow diagram where its three columns have room, three panels with arrows
-   below that, and the panels stacked with downward arrows on phones. */
-.platform-flow {
+/* The extension map: a flow diagram where its three columns have room (from 1366px, where every language's titles
+   fit on their line), three panels with arrows below that, and the panels stacked with downward arrows on phones. */
+.extension-flow {
     position: relative;
 }
 
-.platform-map {
+.extension-map {
     display: none;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
     gap: 12px;
     align-items: center;
 }
 
-@media (max-width: 1240px) {
-    .platform-flow {
+@media (max-width: 1365px) {
+    .extension-flow {
         display: none;
     }
 
-    .platform-map {
+    .extension-map {
         display: grid;
     }
 }
 
 @media (max-width: 960px) {
-    .platform-map {
+    .extension-map {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .platform-map-arrow {
+    .extension-map-arrow {
         justify-self: center;
         transform: rotate(90deg);
     }
@@ -614,7 +614,7 @@ li > .map-link:hover {
 }
 
 /* The panels clip their overflow, so a row's outline goes inside it. */
-.platform-map .map-link:focus-visible {
+.extension-map .map-link:focus-visible {
     outline-offset: -2px;
 }
 
