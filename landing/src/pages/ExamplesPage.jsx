@@ -6,8 +6,8 @@ import { DEMOS } from '../demos.js';
 import { useI18n } from '../i18n/context.jsx';
 import { APP_GROUPS, DEFAULT_TEMPLATE, TEMPLATE_GROUPS } from './examples.js';
 
-// /examples/ (pages/examples.js): the command for each create-crossbind template first, then every library app as
-// a card with a picture of what it shows, which opens the app's own page.
+// /examples/ (pages/examples.js): every library app as a card with a picture of what it shows, which opens the app's
+// own page, then the command for each create-crossbind template.
 
 const groupOf = (key) => TEMPLATE_GROUPS.find((group) => group.templates.some((template) => template.key === key));
 
@@ -21,7 +21,7 @@ function StartProject({ tokens }) {
     const pick = (id) => setChosen(TEMPLATE_GROUPS.find((entry) => entry.id === id).templates[0].key);
 
     return (
-        <section aria-labelledby="start" style={{ border: `1px solid ${tokens.border}`, borderRadius: 14, background: tokens.panel, padding: '18px 20px', margin: '0 0 28px' }}>
+        <section aria-labelledby="start" style={{ border: `1px solid ${tokens.border}`, borderRadius: 14, background: tokens.panel, padding: '18px 20px', margin: '52px 0 0' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 18px', marginBottom: 12 }}>
                 <h2 id="start" style={{ fontSize: 17, fontWeight: 600, margin: 0, color: tokens.text, scrollMarginTop: 90 }}>{t('Start a project')}</h2>
                 <Tabs tokens={tokens} label={t('Platform')} tabs={TEMPLATE_GROUPS.map((entry) => ({ ...entry, label: t(entry.label) }))} panelId="start-panel" active={group.id} onSelect={pick} style={{ marginBottom: 0, flexWrap: 'wrap' }} />
@@ -76,8 +76,6 @@ export default function ExamplesPage({ tokens, page }) {
             </h1>
             <p style={{ fontSize: 18, lineHeight: 1.6, color: tokens.textDim, maxWidth: 760, margin: '0 0 36px' }}>{page.lede}</p>
 
-            <StartProject tokens={tokens} />
-
             <nav aria-label={t('App categories')} style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', fontSize: 14 }}>
                 {APP_GROUPS.map((group) => (
                     <a key={group.id} href={`#${group.id}`} className="tap-target" style={{ gap: 6, color: tokens.accentText, textDecoration: 'none' }}>
@@ -97,6 +95,8 @@ export default function ExamplesPage({ tokens, page }) {
                     </div>
                 </section>
             ))}
+
+            <StartProject tokens={tokens} />
         </main>
     );
 }

@@ -6,8 +6,8 @@ import { isLive } from '../live/runtime.js';
 import { CATEGORY_LABELS, PORTS } from '../ports/catalog.js';
 import { RELEASE } from '../release.js';
 
-// /examples/: a start for every create-crossbind template, then every library app with a picture of what it shows,
-// by the catalog's categories, and each app's own page. All of it is derived, so none of it goes stale: the templates
+// /examples/: every library app with a picture of what it shows, by the catalog's categories, then a start for every
+// create-crossbind template, and each app's own page. All of it is derived, so none of it goes stale: the templates
 // from create-crossbind's own manifest, the apps from apps/appList.js, their categories and libraries from the ports
 // catalog, and the pictures from the apps themselves (scripts/site/capture-app-previews.mjs). ExamplesPage.jsx lays
 // it out; the blocks below are what search and llms.txt read.
@@ -96,14 +96,14 @@ export default {
     path: '/examples',
     href: '/examples/',
     blocks: [
+        ...APP_GROUPS.flatMap((group) => [
+            { type: 'h2', id: group.id, text: group.label },
+            { type: 'ul', items: group.apps.map(({ title, id, library }) => fill('[{title}](/examples/{id}/), with {library}', { title, id, library }, ['title'])) },
+        ]),
         { type: 'h2', id: 'start', text: 'Start a project' },
         {
             type: 'ul',
             items: TEMPLATE_GROUPS.flatMap((group) => group.templates.map(({ title, command, source }) => fill('{title}: `{command}` ([source]({source}))', { title, command, source }, ['title']))),
         },
-        ...APP_GROUPS.flatMap((group) => [
-            { type: 'h2', id: group.id, text: group.label },
-            { type: 'ul', items: group.apps.map(({ title, id, library }) => fill('[{title}](/examples/{id}/), with {library}', { title, id, library }, ['title'])) },
-        ]),
     ],
 };
