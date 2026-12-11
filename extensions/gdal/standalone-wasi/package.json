@@ -1,7 +1,7 @@
 {
     "name": "@crossbind/extension-gdal-standalone-wasi",
     "version": "2.0.0-beta.88",
-    "nativeVersion": "3.13.3",
+    "nativeVersion": "3.13.4",
     "description": "The upstream `gdal` command-line interface prebuilt as a single WASI (wasm32-wasip3) command component. Install, point wasmtime at the shipped .wasm and data folder, and run - no compiler involved.",
     "homepage": "https://crossbind.dev/extensions/gdal/",
     "repository": "https://github.com/crossbind/crossbind.git",
@@ -81,7 +81,7 @@
             "recipe": {
                 "name": "@crossbind/extension-gdal",
                 "version": "2.0.0-beta.88",
-                "nativeVersion": "3.13.3"
+                "nativeVersion": "3.13.4"
             },
             "source": {
                 "url": "https://github.com/OSGeo/gdal/releases/download/v3.13.3/gdal-3.13.3.tar.gz",
