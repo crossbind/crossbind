@@ -1,9 +1,7 @@
 // The demo apps' shared frame (src/apps/AppCard.jsx, src/apps/LibraryApps.jsx, src/apps/registry.jsx, src/apps/controls.jsx) in Turkish, keyed by the English.
 export default {
-    'App {number}': 'Uygulama {number}',
     'Show the code': 'Kodu göster',
     '{name} apps': '{name} uygulamaları',
-    'The first run downloads {size} of WebAssembly once; every app on this page shares it, and nothing is uploaded.': 'İlk çalıştırma bir kez {size} WebAssembly indirir; bu sayfadaki her uygulama onu paylaşır ve hiçbir şey yüklenmez.',
     "libcurl's own parsers in your browser, next to the browser's": "libcurl'ün kendi ayrıştırıcıları tarayıcınızda, tarayıcınınkilerin yanında",
     "In a browser this build hands curl_easy_perform to fetch, so curl's own transfers do not run here; its parsers do. These apps run libcurl {version}, compiled by crossbind, beside the browser's URL and Date.parse: they find URLs that pass a JavaScript allowlist yet send libcurl to another host, take any URL apart both ways, and read HTTP dates the way curl does.": "Bir tarayıcıda bu derleme curl_easy_perform çağrısını fetch'e devreder; bu yüzden curl'ün kendi aktarımları burada çalışmaz, ayrıştırıcıları çalışır. Bu uygulamalar crossbind ile derlenmiş libcurl {version} sürümünü tarayıcının URL'si ve Date.parse'ı yanında çalıştırır: bir JavaScript izin listesinden geçip libcurl'ü yine de başka bir sunucuya gönderen URL'leri bulur, herhangi bir URL'yi iki yoldan da parçalarına ayırır ve HTTP tarihlerini curl gibi okur.",
     'Expat in your browser, for XML that DOMParser cannot take': "Tarayıcınızda Expat: DOMParser'ın alamadığı XML için",

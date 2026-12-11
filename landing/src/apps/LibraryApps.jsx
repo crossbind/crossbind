@@ -1,18 +1,20 @@
 import { useI18n } from '../i18n/context.jsx';
-import { isLive, liveDemo, loadDemo } from '../live/runtime.js';
-import { megabytes } from './AppCard.jsx';
+import { isLive } from '../live/runtime.js';
+import { appHref, appOf } from './appList.js';
+import AppTile from './AppTile.jsx';
 import { LIBRARY_APPS } from './registry.jsx';
 
-// The live section of /extensions/<family>/. Every app of one library shares a single WebAssembly
-// module built from landing/demos/<demo>, so the first run on the page downloads it and every
-// other app reuses it. A library whose module was not built into the site shows no section.
+// The apps section of /extensions/<family>/: what the library's apps show, and a card for each that opens its page
+// under /examples/. A library whose module was not built into the site shows no section. A card keeps the anchor its
+// app had when it ran on this page, so a link to /extensions/<family>/#<app> still lands on it.
+
+// The library's apps as the cards show them, in the order its page lists them.
+export const libraryApps = (family, name) => LIBRARY_APPS[family].apps.map((App) => ({ ...appOf(App.appId), library: name, href: appHref(App.appId) }));
 
 export default function LibraryApps({ tokens, family, name }) {
-    const { lang, t } = useI18n();
+    const { t } = useI18n();
     const entry = LIBRARY_APPS[family];
     if (!entry || !isLive(entry.demo)) return null;
-    const demo = liveDemo(entry.demo);
-    const load = () => loadDemo(entry.demo);
     return (
         <section id="apps" aria-label={t('{name} apps', { name })} style={{ paddingBottom: 8 }}>
             <h2
@@ -28,11 +30,9 @@ export default function LibraryApps({ tokens, family, name }) {
             >
                 {t(entry.headline, entry.values)}
             </h2>
-            <p style={{ fontSize: 14.5, lineHeight: 1.75, color: tokens.textDim, margin: '0 0 22px' }}>
-                {`${t(entry.lede, entry.values)} ${t('The first run downloads {size} of WebAssembly once; every app on this page shares it, and nothing is uploaded.', { size: megabytes(demo.bytes ?? 0, lang) })}`}
-            </p>
-            <div style={{ display: 'grid', gap: 18 }}>
-                {entry.apps.map((App, index) => <App key={App.appId} tokens={tokens} index={index} load={load} />)}
+            <p style={{ fontSize: 14.5, lineHeight: 1.75, color: tokens.textDim, margin: '0 0 22px' }}>{t(entry.lede, entry.values)}</p>
+            <div className="examples-grid" style={{ '--rule': tokens.border, '--lit': tokens.accent, '--card': tokens.panel }}>
+                {libraryApps(family, name).map((app) => <AppTile key={app.id} id={app.id} tokens={tokens} app={app} />)}
             </div>
         </section>
     );

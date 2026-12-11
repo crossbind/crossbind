@@ -33,7 +33,7 @@ const report = JSON.parse(await m.GeoPackageBuilder.build(path, true, true, JSON
 // report.layers: hexbins 53 polygons, pins 2 points, pois 2,000 points, all epsg:4326
 const bytes = await m.getFileBytes(path);   // the .gpkg QGIS and GDAL open`;
 
-export function GeoPackageExport({ tokens, index, load }) {
+export function GeoPackageExport({ tokens, load }) {
     const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const preview = useRef(null);
@@ -69,7 +69,6 @@ export function GeoPackageExport({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="spatialite-geopackage"
-            index={index}
             status={state.status}
             pitch={t("GeoPackage is the OGC's one-file format for vector data, which GDAL and QGIS open as it is. This writes one with SpatiaLite's gpkg functions, from the generated points, their count per hexagon and the pins you drop on the map, then opens the file again to check it. GDAL's validate_gpkg.py passes the files it writes. Nothing leaves the tab until you download.")}
             note={<LicenseNote tokens={tokens} />}

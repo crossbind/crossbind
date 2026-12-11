@@ -39,5 +39,9 @@ export default {
     Networking: 'Jaringan',
     Text: 'Teks',
     Compression: 'Kompresi',
-    '[{title}](/extensions/{family}/), with {library}': '[{title}](/extensions/{family}/), dengan {library}',
+    '[{title}](/examples/{id}/), with {library}': '[{title}](/examples/{id}/), dengan {library}',
+    'An app on {library} {version}, compiled to WebAssembly by crossbind, that runs in your browser.':
+        'Aplikasi di atas {library} {version}, yang dikompilasi menjadi WebAssembly oleh crossbind, dan berjalan di browser Anda.',
+    'Runs [{library} {version}]({href}) in your browser, compiled to WebAssembly by crossbind. Nothing is uploaded.':
+        'Menjalankan [{library} {version}]({href}) di browser Anda, yang dikompilasi menjadi WebAssembly oleh crossbind. Tidak ada yang diunggah.',
 };

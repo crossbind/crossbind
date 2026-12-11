@@ -6,7 +6,7 @@ import { licenseUrlOf, versionOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
-// The OpenSSL apps on /extensions/openssl/. Each one drives landing/demos/lib-openssl, whose index.html
+// The OpenSSL apps, each on its page under /examples/. Each one drives landing/demos/lib-openssl, whose index.html
 // checks the same calls against published test vectors, the host's OpenSSL 3.6.2, Python's
 // cryptography and the browser's WebCrypto.
 
@@ -210,7 +210,7 @@ const [cert] = JSON.parse(await studio.inspect(pem));
 // cert.signature: 'ML-DSA-65', cert.selfSigned: true
 // cert.text: what \`openssl x509 -text -noout\` prints for it`;
 
-export function CertificateStudio({ tokens, index, load }) {
+export function CertificateStudio({ tokens, load }) {
     const { lang, t } = useI18n();
     const [mode, setMode] = useState('make');
     const [type, setType] = useState('ED25519');
@@ -246,7 +246,6 @@ export function CertificateStudio({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="openssl-studio"
-            index={index}
             status={state.status}
             pitch={t('Generate an RSA, ECDSA, Ed25519 or post-quantum ML-DSA key, then a self-signed certificate or a certificate signing request for it, and read back what OpenSSL wrote, the way openssl x509 -text prints it. Paste a certificate, a chain, a request or a key to inspect it instead. WebCrypto makes keys but reads no certificates: here OpenSSL itself runs in the tab, and the private key is never sent anywhere.')}
             note={<LicenseNote tokens={tokens} />}
@@ -396,7 +395,7 @@ const run = JSON.parse(await lab.handshake('ED25519', '', false, true, false));
 // run.ech.status: 'success', run.serverNames: ['public.example']
 // run.secretNameOnWire: 0, the real name is in none of the bytes sent`;
 
-export function TlsLabApp({ tokens, index, load }) {
+export function TlsLabApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [certificate, setCertificate] = useState('ED25519');
     const [groups, setGroups] = useState('');
@@ -415,7 +414,6 @@ export function TlsLabApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="openssl-tls"
-            index={index}
             status={state.status}
             pitch={t("An OpenSSL 4 client and server shake hands over memory buffers while this page carries every byte between them and lists every message. See the hybrid post-quantum key exchange OpenSSL picks by default, hide the server's name with Encrypted Client Hello, or flip one bit on the wire and watch the client refuse it. A web page cannot open its own TLS connections, so both ends run here; this page's own HTTPS is the browser's TLS, not OpenSSL's.")}
             note={<LicenseNote tokens={tokens} />}
@@ -539,7 +537,7 @@ const opened = JSON.parse(await pfx.unpack(base64, password));
 // opened.safes: the lines openssl pkcs12 -info prints for the file
 // opened.legacyProvider: true for RC2-40 files; opened.keyPem, opened.certPem, opened.chain`;
 
-export function PfxUnpacker({ tokens, index, load }) {
+export function PfxUnpacker({ tokens, load }) {
     const { lang, t } = useI18n();
     const [file, setFile] = useState(null);
     const [password, setPassword] = useState('');
@@ -580,7 +578,6 @@ export function PfxUnpacker({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="openssl-pfx"
-            index={index}
             status={state.status}
             pitch={t('Choose a .p12 or .pfx file and type its password: the key, the certificate and the chain come out as PEM, with the cipher and MAC that protect each part, named as openssl pkcs12 -info names them. Files written by OpenSSL 1.1.1 and other older tools use RC2-40 and 3DES, which OpenSSL 3 and later keep in a legacy provider; this build carries it and loads it only for such files. The file is read in this tab and not uploaded.')}
             note={<LicenseNote tokens={tokens} />}

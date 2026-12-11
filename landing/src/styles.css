@@ -439,11 +439,22 @@ h1:lang(ar) {
     border-radius: 14px;
     background: var(--card);
     text-decoration: none;
+    /* A library page's card keeps its app's old anchor: it lands below the sticky header. */
+    scroll-margin-top: 90px;
 }
 
 .example-card:hover,
-.example-card:focus-visible {
+.example-card:focus-visible,
+.example-card[aria-current='page'] {
     border-color: var(--lit);
+}
+
+/* An app's page (pages/ExamplePage.jsx): its title is a sentence, so it reads smaller than a package's name. */
+.example-head .package-title h1 {
+    max-width: 980px;
+    font-size: clamp(28px, 3.4vw, 38px);
+    letter-spacing: -1px;
+    line-height: 1.15;
 }
 
 .example-card-picture {

@@ -39,5 +39,9 @@ export default {
     Networking: 'الشبكات',
     Text: 'النصوص',
     Compression: 'الضغط',
-    '[{title}](/extensions/{family}/), with {library}': '[{title}](/extensions/{family}/)، باستخدام {library}',
+    '[{title}](/examples/{id}/), with {library}': '[{title}](/examples/{id}/)، باستخدام {library}',
+    'An app on {library} {version}, compiled to WebAssembly by crossbind, that runs in your browser.':
+        'تطبيق مبني على {library} {version} التي يحوّلها crossbind برمجيًا إلى WebAssembly، ويعمل في متصفحك.',
+    'Runs [{library} {version}]({href}) in your browser, compiled to WebAssembly by crossbind. Nothing is uploaded.':
+        'يشغّل [{library} {version}]({href}) في متصفحك، بعد أن يحوّلها crossbind برمجيًا إلى WebAssembly. ولا يُرفع أي شيء.',
 };

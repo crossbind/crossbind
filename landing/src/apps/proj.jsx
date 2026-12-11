@@ -6,7 +6,7 @@ import { licenseUrlOf, versionOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, FileButton, Hint, Meta, percent, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
-// The PROJ apps on /extensions/proj/. Each one drives landing/demos/lib-proj, whose index.html checks the
+// The PROJ apps, each on its page under /examples/. Each one drives landing/demos/lib-proj, whose index.html checks the
 // same calls against cs2cs, projinfo and proj of a host PROJ reading the same proj.db, against
 // pyproj and GeographicLib, and against closed-form maths.
 
@@ -161,7 +161,7 @@ await atlas.draw('EPSG:3395');                          // World Mercator
 const at60 = JSON.parse(await atlas.distortion(0, 60));
 // at60.areal: 3.97992, so areas at 60°N are drawn four times too big`;
 
-export function ProjectionAtlas({ tokens, index, load }) {
+export function ProjectionAtlas({ tokens, load }) {
     const { lang, t } = useI18n();
     const [preset, setPreset] = useState(ATLAS[0].id);
     const [definition, setDefinition] = useState(ATLAS[0].id);
@@ -194,7 +194,6 @@ export function ProjectionAtlas({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="proj-atlas"
-            index={index}
             status={state.status}
             pitch={t('Pick a world map, or any projected CRS by its EPSG or ESRI code, WKT or PROJ string. PROJ draws its graticule and a grid of circles that are all the same size on the ground, over the area the CRS is defined for, so the shapes the circles take show what the projection stretches. Click the map to measure the distortion at that point.')}
             note={<LicenseNote tokens={tokens} />}
@@ -518,7 +517,7 @@ function Identity({ tokens, inspected }) {
     );
 }
 
-export function CrsDetective({ tokens, index, load }) {
+export function CrsDetective({ tokens, load }) {
     const { lang, t } = useI18n();
     const [sample, setSample] = useState(SAMPLES[0].id);
     const [definition, setDefinition] = useState(SAMPLES[0].definition);
@@ -559,7 +558,6 @@ export function CrsDetective({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="proj-detective"
-            index={index}
             status={state.status}
             pitch={t("A shapefile's .prj names no EPSG code. Paste one, or any WKT, PROJJSON, PROJ string or code, and PROJ matches it against its copy of the EPSG registry: the code, where the CRS applies, its axis order, the same CRS in four formats, and every transformation path to a second CRS with its accuracy. proj4js, the JavaScript port, knows only the CRSs you define with proj4.defs() and the few it predefines, so it has no registry to match a .prj against.")}
             note={<LicenseNote tokens={tokens} />}
@@ -702,7 +700,7 @@ function RouteMap({ tokens, title, drawing, zoom }) {
     );
 }
 
-export function FlightPaths({ tokens, index, load }) {
+export function FlightPaths({ tokens, load }) {
     const { lang, t } = useI18n();
     const [from, setFrom] = useState('ist');
     const [to, setTo] = useState('jfk');
@@ -730,7 +728,6 @@ export function FlightPaths({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="proj-flights"
-            index={index}
             status={state.status}
             pitch={t('The shortest route between two cities is a geodesic on the ellipsoid. On Mercator it bends toward the pole, while the straight line there is the route that keeps one compass heading, and that one is longer. Pick two cities: PROJ measures both routes on the WGS 84 ellipsoid and draws them on three maps.')}
             note={<LicenseNote tokens={tokens} />}

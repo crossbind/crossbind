@@ -1,10 +1,7 @@
 // The demo apps' shared frame (src/apps/AppCard.jsx, src/apps/LibraryApps.jsx, src/apps/registry.jsx, src/apps/controls.jsx) in Korean, keyed by the English.
 export default {
-    'App {number}': '앱 {number}',
     'Show the code': '코드 보기',
     '{name} apps': '{name} 앱',
-    'The first run downloads {size} of WebAssembly once; every app on this page shares it, and nothing is uploaded.':
-        '첫 실행 때 {size} 크기의 WebAssembly를 한 번 내려받으며, 이 페이지의 모든 앱이 이를 함께 쓰고, 아무것도 업로드되지 않습니다.',
     "libcurl's own parsers in your browser, next to the browser's": '브라우저 속 libcurl 자체 파서, 브라우저의 파서와 나란히',
     "In a browser this build hands curl_easy_perform to fetch, so curl's own transfers do not run here; its parsers do. These apps run libcurl {version}, compiled by crossbind, beside the browser's URL and Date.parse: they find URLs that pass a JavaScript allowlist yet send libcurl to another host, take any URL apart both ways, and read HTTP dates the way curl does.":
         '브라우저에서 이 빌드는 curl_easy_perform을 fetch에 넘기므로, curl 자체의 전송은 여기서 실행되지 않지만 파서는 실행됩니다. 이 앱들은 crossbind로 컴파일한 libcurl {version} 버전을 브라우저의 URL, Date.parse와 나란히 실행합니다. JavaScript 허용 목록은 통과하지만 libcurl을 다른 호스트로 보내는 URL을 찾고, 어떤 URL이든 두 방식으로 분해하며, curl처럼 HTTP 날짜를 읽습니다.',

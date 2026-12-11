@@ -143,7 +143,7 @@ const result = JSON.parse(await playground.run(\`
 // result.total: 53 hexagons with points
 // result.rows[0]: [164, 497, { geometry: { type: 'Polygon', ... }, type: 'POLYGON', srid: 4326 }]`;
 
-export function SqlPlayground({ tokens, index, load }) {
+export function SqlPlayground({ tokens, load }) {
     const { lang, t } = useI18n();
     const [sql, setSql] = useState(PRESETS[0].sql);
     const [active, setActive] = useState(PRESETS[0].id);
@@ -171,7 +171,6 @@ export function SqlPlayground({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="spatialite-playground"
-            index={index}
             status={state.status}
             pitch={t('PostGIS-style SQL in a SpatiaLite database inside this tab, over 2,000 points of interest generated around twelve Turkish cities. Pick a query or write your own: a spatial join through the R*Tree index, nearest neighbours with KNN2, buffers merged with ST_Union, Voronoi cells, a transform to UTM. Every geometry the query returns is drawn above its rows.')}
             note={<LicenseNote tokens={tokens} />}

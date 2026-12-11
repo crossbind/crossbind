@@ -17,7 +17,8 @@ import { WEBP_APPS } from './webp.jsx';
 import { ZLIB_APPS } from './zlib.jsx';
 import { ZSTD_APPS } from './zstd.jsx';
 
-// family -> the live apps its /extensions/<family>/ page runs. `demo` is the id of the library's module
+// family -> the library's live apps, each run on its page under /examples/ and shown as a card on
+// /extensions/<family>/. `demo` is the id of the library's module
 // in scripts/site/build-example-demos.mjs; each app is a component carrying a stable `appId`. The headline and the
 // lede are templates the page fills with `values`, so their translations outlast every version.
 export const LIBRARY_APPS = {

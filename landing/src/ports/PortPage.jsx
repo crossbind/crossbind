@@ -3,7 +3,7 @@ import Article from '../guide/Article.jsx';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
 import PackagePage from '../extensions/PackagePage.jsx';
 
-// /extensions/<family>/: what the library is, how to install it on each platform, its live apps, its
+// /extensions/<family>/: what the library is, how to install it on each platform, cards for its live apps, its
 // examples and its command-line tools, in that order, in a package page (extensions/PackagePage.jsx).
 
 // A fact with a page of its own, like the license, links it the way the row's other links do.

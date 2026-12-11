@@ -5,7 +5,7 @@ import { versionOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, Hint, Meta, Placeholder, Select, Stat } from './controls.jsx';
 
-// The curl apps on /extensions/curl/. Each one drives landing/demos/lib-curl, whose index.html checks
+// The curl apps, each on its page under /examples/. Each one drives landing/demos/lib-curl, whose index.html checks
 // libcurl's side of every app against the host's own libcurl, curl's lib1560 URL tests and Python.
 // None of them opens a connection: in a browser this port hands transfers to fetch, so the apps use
 // the parts of libcurl that need no network, beside the browser's own parsers.
@@ -94,7 +94,7 @@ new URL(input).hostname === 'example.com';   // true
 const parts = JSON.parse(await m.UrlLab.parse(input));
 // parts.host: 'attacker.example', parts.user: 'example.com\\\\'`;
 
-export function FilterCheck({ tokens, index, load }) {
+export function FilterCheck({ tokens, load }) {
     const { t } = useI18n();
     const [allowed, setAllowed] = useState('example.com');
     const [other, setOther] = useState('attacker.example');
@@ -118,7 +118,6 @@ export function FilterCheck({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="curl-filter"
-            index={index}
             status={state.status}
             pitch={t("A server that checks a URL with JavaScript's URL parser and then fetches it with libcurl runs two parsers. Where they disagree, a URL can pass the check and send libcurl to a host the check never saw. Enter the host your check allows and one it must keep out: each URL below is parsed by libcurl {version}, with the flags curl_easy_perform uses, beside this browser's URL.", VERSION)}
             note={t(NOTE, VERSION)}
@@ -309,7 +308,7 @@ function PartsTable({ tokens, curl, browser }) {
     );
 }
 
-export function UrlLab({ tokens, index, load }) {
+export function UrlLab({ tokens, load }) {
     const { t } = useI18n();
     const [preset, setPreset] = useState(PRESETS[0].id);
     const [url, setUrl] = useState(PRESETS[0].url);
@@ -337,7 +336,6 @@ export function UrlLab({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="curl-url-lab"
-            index={index}
             status={state.status}
             pitch={t("Paste a URL, and a Location header to follow if you like, to see every part libcurl reads next to what this browser's URL reads. Parts that differ are marked. The examples are known differences: backslashes, capitals and default ports, host names in other scripts, IPv4 shorthand, zone ids and redirects.")}
             note={t(NOTE, VERSION)}
@@ -433,7 +431,7 @@ Date.parse('Sun Nov  6 08:49:37 1994') / 1000;             // local time
 
 await m.HttpDates.iso('Thu, 01-Jan-70 00:00:01 GMT');      // '2070-01-01T00:00:01Z'`;
 
-export function DateLab({ tokens, index, load }) {
+export function DateLab({ tokens, load }) {
     const { lang, t } = useI18n();
     const [text, setText] = useState(DATES.map((date) => date.text).join('\n'));
     const [state, run] = useNativeTask(load);
@@ -465,7 +463,6 @@ export function DateLab({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="curl-dates"
-            index={index}
             status={state.status}
             pitch={t("curl_getdate is how libcurl reads Last-Modified, Expires and cookie dates. Paste dates, one per line, to see what it makes of each next to this browser's Date.parse. They part ways on dates without a zone, on two-digit years such as 70, on zone names Date.parse does not know, and on ISO 8601.")}
             note={t(NOTE, VERSION)}

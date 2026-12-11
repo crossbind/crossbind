@@ -4,7 +4,7 @@ import { msg, plural, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
-// The iconv apps on /extensions/iconv/. Each one drives landing/demos/lib-iconv, whose index.html checks the
+// The iconv apps, each on its page under /examples/. Each one drives landing/demos/lib-iconv, whose index.html checks the
 // same calls against CPython's codecs, the WHATWG Encoding Standard's indexes, RFC examples and
 // Unicode's mapping tables.
 
@@ -89,7 +89,7 @@ const repairs = JSON.parse(await m.MojibakeDoctor.repair('Ã©tÃ©', 3));
 repairs[0].text;   // 'été'
 repairs[0].steps;  // [{ saved: 'UTF-8', opened: 'CP1252' }]`;
 
-export function MojibakeDoctorApp({ tokens, index, load }) {
+export function MojibakeDoctorApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [text, setText] = useState(MOJIBAKE[0][0]);
     const [original, setOriginal] = useState('naïve café, Größe, İstanbul');
@@ -115,7 +115,6 @@ export function MojibakeDoctorApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="iconv-mojibake"
-            index={index}
             status={state.status}
             pitch={t('Ã©tÃ© is été whose UTF-8 bytes were read as Windows-1252. The doctor turns garbled text back into the bytes it came from, which takes a legacy encoder browsers do not have, then reads those bytes in every likely encoding and ranks what comes out. Repairs through UTF-8 are close to certain; for older code pages it shows the three likeliest readings.')}
             controls={
@@ -254,7 +253,7 @@ function ByteCells({ tokens, cells }) {
     );
 }
 
-export function LegacyExporter({ tokens, index, load }) {
+export function LegacyExporter({ tokens, load }) {
     const { lang, t } = useI18n();
     const [rows, setRows] = useState(CUSTOMERS);
     const [encoding, setEncoding] = useState('CP932');
@@ -275,7 +274,6 @@ export function LegacyExporter({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="iconv-export"
-            index={index}
             status={state.status}
             pitch={t('Banks, ERPs and government systems still import Shift_JIS, GB18030, Big5, EUC-KR or Windows-125x files, and TextEncoder only writes UTF-8. This exporter writes them byte for byte in this tab, names every character the target cannot hold, and pads fixed-width fields by bytes without splitting a character.')}
             controls={
@@ -423,7 +421,7 @@ const scan = JSON.parse(await m.FileDecoder.scan(path, 65536));
 const read = JSON.parse(await m.FileDecoder.decode(path, 'CP932', 16384));
 // read.text, or read.error 'invalid' with read.at, read.line, read.column`;
 
-export function LegacyDecoder({ tokens, index, load }) {
+export function LegacyDecoder({ tokens, load }) {
     const { lang, t } = useI18n();
     const [gallery, runGallery] = useNativeTask(load);
     const [scan, runScan] = useNativeTask(load);
@@ -461,7 +459,6 @@ export function LegacyDecoder({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="iconv-decode"
-            index={index}
             status={gallery.status === 'running' || scan.status === 'running' ? 'running' : rows || opened ? 'ready' : gallery.status}
             pitch={t("TextDecoder reads the Encoding Standard's list and throws a RangeError for anything else, including ISO-2022-KR, ISO-2022-CN and HZ, which the standard maps to its replacement encoding on purpose. libiconv reads those too, plus UTF-7, UTF-32, EUC-TW and old DOS and Mac code pages, strictly, with the byte where decoding stops.")}
             controls={

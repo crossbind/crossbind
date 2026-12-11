@@ -5,7 +5,7 @@ import { msg, plural } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { Bars, counted, decimal, download, FileButton, grouped, Hint, Meta, Placeholder, PLAIN_CODE, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
-// The zstd apps on /extensions/zstd/. Each one drives landing/demos/lib-zstd, whose index.html checks the
+// The zstd apps, each on its page under /examples/. Each one drives landing/demos/lib-zstd, whose index.html checks the
 // same calls against numbers computed with CPython and libzstd 1.5.7 on the same generated records.
 
 const DIRECTORY = '/memfs/zstdapps';
@@ -81,7 +81,7 @@ const result = JSON.parse(await lab.evaluate(3, false));
 // result.plain          294,389 B  (1.82x)
 // result.withDictionary  70,823 B  (7.55x)`;
 
-export function DictionaryTrainer({ tokens, index, load }) {
+export function DictionaryTrainer({ tokens, load }) {
     const { lang, t } = useI18n();
     const [records, setRecords] = useState(1000);
     const [capacity, setCapacity] = useState(4096);
@@ -110,7 +110,6 @@ export function DictionaryTrainer({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="zstd-dictionary"
-            index={index}
             status={state.status}
             pitch={t('A single JSON record barely compresses: there is too little of it to learn from. Train a dictionary on a thousand records and every new record compresses about four times further. The training runs here, in this tab; none of the JavaScript zstd packages we checked can train one.')}
             controls={
@@ -212,7 +211,7 @@ async function browserGzip(bytes) {
     return compressed.byteLength;
 }
 
-export function DeltaShipper({ tokens, index, load }) {
+export function DeltaShipper({ tokens, load }) {
     const { lang, t } = useI18n();
     const [level, setLevel] = useState(19);
     const [longMode, setLongMode] = useState(false);
@@ -241,7 +240,6 @@ export function DeltaShipper({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="zstd-delta"
-            index={index}
             status={state.status}
             pitch={t('Version two of a 1 MB dataset changes a few numbers and adds twenty records. zstd compresses it with version one as its dictionary, and the page wraps the result in RFC 9842 dcz framing: the Compression Dictionary Transport format Chrome decodes natively over HTTP.')}
             controls={
@@ -318,7 +316,7 @@ const listing = JSON.parse(await m.ZstOpener.listTar(path));
 // listing.entries: [{ name, size, mtime, type }, ...]
 const text = await m.ZstOpener.extractText(path, listing.entries[0].name, 2048);`;
 
-export function ZstOpenerApp({ tokens, index, load }) {
+export function ZstOpenerApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [preview, runPreview] = useNativeTask(load);
@@ -350,7 +348,6 @@ export function ZstOpenerApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="zstd-opener"
-            index={index}
             status={state.status}
             pitch={t('Open a Linux package, a backup or a dataset archive and list what is inside. zstd streams the file in 128 KB steps while the tar headers are read as they pass, so nothing is unpacked, and windows up to 1 GiB decode, far past the 32 MB that fzstd, the popular pure-JavaScript decoder, supports.')}
             controls={

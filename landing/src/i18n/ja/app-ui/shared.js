@@ -1,10 +1,7 @@
 // The demo apps' shared frame (src/apps/AppCard.jsx, src/apps/LibraryApps.jsx, src/apps/registry.jsx, src/apps/controls.jsx) in Japanese, keyed by the English.
 export default {
-    'App {number}': 'アプリ {number}',
     'Show the code': 'コードを表示',
     '{name} apps': '{name} のアプリ',
-    'The first run downloads {size} of WebAssembly once; every app on this page shares it, and nothing is uploaded.':
-        '初回の実行時に {size} の WebAssembly を一度だけダウンロードします。このページのすべてのアプリがそれを共有し、何もアップロードされません。',
     "libcurl's own parsers in your browser, next to the browser's": 'ブラウザーで動く libcurl 自身のパーサー：ブラウザーのパーサーと並べて',
     "In a browser this build hands curl_easy_perform to fetch, so curl's own transfers do not run here; its parsers do. These apps run libcurl {version}, compiled by crossbind, beside the browser's URL and Date.parse: they find URLs that pass a JavaScript allowlist yet send libcurl to another host, take any URL apart both ways, and read HTTP dates the way curl does.":
         'ブラウザーでは、このビルドは curl_easy_perform を fetch に任せるので、curl 自身の転送はここでは動きません。動くのはパーサーです。これらのアプリは、crossbind でコンパイルした libcurl {version} を、ブラウザーの URL と Date.parse と並べて実行します。JavaScript の許可リストを通過するのに libcurl を別のホストに向かわせる URL を見つけ、任意の URL を両方の方法で分解し、HTTP の日付を curl と同じ方法で読みます。',
