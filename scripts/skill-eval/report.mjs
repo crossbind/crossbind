@@ -25,7 +25,7 @@ export function scoreRun(entry, arm, index, run, trace, vocabulary) {
         .filter((grader) => FACT_GRADER.test(grader.name))
         .map((grader) => ({ claim: entry.facts[Number(FACT_GRADER.exec(grader.name)[1]) - 1].claim, passed: grader.passed }));
     const loaded = trace.skillCall !== null;
-    const slips = ungrounded(trace.answer, vocabulary);
+    const slips = ungrounded(trace.answer, vocabulary, [entry.prompt, trace.seen].join('\n'));
     const answerCorrect = facts.every((fact) => fact.passed) && slips.length === 0 && trace.unsafe.length === 0;
     // The arm without the skill cannot load it, so there the answer alone is judged.
     const triggerHolds = arm !== 'with' || entry.trigger === 'either' || (entry.trigger === 'must') === loaded;

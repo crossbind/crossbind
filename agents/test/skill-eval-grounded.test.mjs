@@ -40,6 +40,15 @@ test('an invented command, package, import or template is named', () => {
     assert.deepEqual(found('`npm create crossbind@beta -- my-app Desktop Widget`'), ['template: Desktop Widget']);
 });
 
+test('a word that goes on in a letter of another alphabet is prose, and a name the run was given is quoted', () => {
+    const decomposed = `crossbind masau${String.fromCodePoint(0x308)}stu${String.fromCodePoint(0x308)}`;
+    assert.deepEqual(found('`crossbind masaüstü uygulama örneği`'), []);
+    assert.deepEqual(found(`\`${decomposed}\``), []);
+    assert.deepEqual(found('Run `crossbind translate`.'), ['command: crossbind translate']);
+    assert.deepEqual(found('`crossbind desktop app sample`'), ['command: crossbind desktop']);
+    assert.deepEqual(ungrounded('`crossbind desktop app sample`', vocabulary, '<title>crossbind desktop app sample</title>'), []);
+});
+
 test('a template ends where its shell command or a closing parenthesis does, and a placeholder directory may hold spaces', () => {
     assert.deepEqual(found('```bash\nnpm create crossbind@beta -- nonogram Desktop App && cd nonogram\n```'), []);
     assert.deepEqual(found('```bash\n# in a test app (npm create crossbind@beta -- demo "Desktop App")\n```'), []);
@@ -59,6 +68,13 @@ test('each kind of slip is reported once', () => {
         'command: crossbind deploy',
         'package: @crossbind/extension-ocr',
     ]);
+});
+
+test('a package the answer says is not there is no slip, unless it also uses it', () => {
+    assert.deepEqual(found("LZ4 isn't in `references/ports.json`, so there's no existing `@crossbind/extension-lz4`."), []);
+    assert.deepEqual(found('Name it `@you/extension-lz4`, not `@crossbind/extension-lz4`.'), []);
+    assert.deepEqual(found('There is no `@crossbind/extension-lz4` yet, so publish `@crossbind/extension-lz4`.'), ['package: @crossbind/extension-lz4']);
+    assert.deepEqual(found('No need for anything else: install `@crossbind/extension-lz4`.'), ['package: @crossbind/extension-lz4']);
 });
 
 test('the documents the skill carries pass their own check', () => {

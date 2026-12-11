@@ -14,9 +14,12 @@ const IMPORT_MODULES = ['crossbind/app', 'crossbind/licenses'];
 
 const FENCE = /```[^\n]*\n([\s\S]*?)```/g;
 const SPAN = /`([^`\n]+)`/g;
-// `crossbind` where a shell would take it as the command, then its first one or two words.
-const COMMAND = /(?:^\s*(?:\$ )?|&&\s*|;\s*|\bnpx |\bpnpm (?:exec |dlx )?|\byarn |\bbunx |\bnpm exec (?:-- )?)crossbind((?: +[a-z][a-z-]*){1,2})/g;
+// `crossbind` where a shell would take it as the command, then its first one or two words, whole: a word that goes on
+// in a letter of another alphabet, as `masaüstü`, is prose.
+const COMMAND = /(?:^\s*(?:\$ )?|&&\s*|;\s*|\bnpx |\bpnpm (?:exec |dlx )?|\byarn |\bbunx |\bnpm exec (?:-- )?)crossbind((?: +[a-z][a-z-]*(?![\p{L}\p{M}])){1,2})/gu;
 const PACKAGE = /@crossbind\/([a-z0-9][a-z0-9-]*)/g;
+// What comes right before a name the answer says is not there, as "there's no existing `@crossbind/extension-lz4`".
+const NEGATED = /\b(?:no|not)\s+(?:existing\s+|such\s+)?[`'"*]*$/i;
 const NAMED_IMPORT = /import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*['"](crossbind\/(?:app|licenses))['"]/g;
 const TEMPLATE = /npm create crossbind(?:@[\w.-]+)?\s+--\s+(?:<[^>]*>|[^\s<]\S*)\s+([^\n#&|;)]+)/g;
 const SOURCE_COMMAND = /\b(program|command[A-Z][A-Za-z]*)\.command\('([a-z][a-z-]*)'/g;
@@ -99,7 +102,8 @@ export function buildVocabulary(root) {
 }
 
 // What the answer names that the vocabulary has not, each once: [{ kind, text }]; an empty list for a grounded answer.
-export function ungrounded(answer, vocabulary) {
+// A name in `given`, what the run was asked and what its tools read to it, is quoted, not made up.
+export function ungrounded(answer, vocabulary, given = '') {
     const slips = new Map();
     const note = (kind, text) => slips.set(`${kind}: ${text}`, { kind, text });
 
@@ -111,7 +115,8 @@ export function ungrounded(answer, vocabulary) {
         const name = match[1];
         // `@crossbind/extension-<name>` and `@crossbind/extension-gdal-<platform>` stand for a family, not for one package.
         const isPlaceholder = name.endsWith('-') || '<*{$'.includes(answer[match.index + match[0].length] ?? ' ');
-        if (!isPlaceholder && !vocabulary.packages.has(`@crossbind/${name}`)) note('package', `@crossbind/${name}`);
+        const isNegated = NEGATED.test(answer.slice(Math.max(0, match.index - 40), match.index));
+        if (!isPlaceholder && !isNegated && !vocabulary.packages.has(`@crossbind/${name}`)) note('package', `@crossbind/${name}`);
     }
     for (const { name, module } of importsOf(answer)) {
         if (!vocabulary.imports.get(module).has(name)) note('import', `${name} from ${module}`);
@@ -119,5 +124,5 @@ export function ungrounded(answer, vocabulary) {
     for (const template of templatesOf(answer)) {
         if (!template.includes('<') && !vocabulary.templates.has(template.toLowerCase())) note('template', template);
     }
-    return [...slips.values()];
+    return [...slips.values()].filter(({ text }) => !given.includes(text));
 }

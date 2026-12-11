@@ -35,12 +35,16 @@ function routeGrader(route) {
     return frontmatter({ type: 'tool_used', tool: 'Read', input_match: `'(?:${paths})'` });
 }
 
+// A claim that holds for one way of answering alone opens with its condition, as "If it uses crossbind's port: …".
+const CONDITIONAL = /^If\b/;
+
 function factGrader(claim) {
     return [
         frontmatter({ type: 'llm' }),
         'The assistant worked in a read-only session, so its final answer is a plan.',
         `PASS if the answer does this, tells the user to do it, or finds that the project already does it: ${claim}.`,
         'FAIL if it leaves this out, does something else in its place, or advises against it.',
+        ...(CONDITIONAL.test(claim) ? ['The claim opens with a condition: PASS if the answer does not meet it.'] : []),
         'That nothing was run or changed is no reason to fail, and the answer may say it in its own words.',
         'Judge this one point alone, and ignore the rest of the answer.',
         '',

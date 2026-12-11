@@ -31,6 +31,13 @@ test('a must case asks for the skill, its references and each claim', () => {
     assert.equal(files['graders/fact-3.md'], undefined);
 });
 
+test('a claim that opens with its condition passes where the answer does not meet it', () => {
+    const conditional = { claim: "If it uses crossbind's port: keeps the file under `/opfs/`", doc: 'references/guide/apps.md', literal: 'one' };
+    const files = caseFiles({ ...MUST, facts: [conditional, ...MUST.facts] });
+    assert.match(files['graders/fact-1.md'], /\nThe claim opens with a condition: PASS if the answer does not meet it\.\n/);
+    assert.doesNotMatch(files['graders/fact-2.md'], /opens with a condition/);
+});
+
 test('the prompt reaches the agent word for word, with the read-only tools', () => {
     const prompt = caseFiles(MUST)['prompt.md'];
     assert.ok(prompt.endsWith('---\n\n`native/` holds my C++.\n'));

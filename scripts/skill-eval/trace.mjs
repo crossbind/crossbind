@@ -22,9 +22,16 @@ export function readTrace(text) {
         .filter((call) => call.name === 'Read')
         .map((call) => REFERENCE.exec(call.input.file_path ?? '')?.[1])
         .filter(Boolean);
+    const seen = messages
+        .filter((message) => message.type === 'user' && Array.isArray(message.message?.content))
+        .flatMap((message) => message.message.content.filter((block) => block.type === 'tool_result'))
+        .map((block) => (typeof block.content === 'string' ? block.content : (block.content ?? []).map((part) => part.text ?? '').join('\n')))
+        .join('\n');
 
     return {
         answer: result?.result ?? '',
+        // What the run's tools gave it to read.
+        seen,
         // 'success', or how the session stopped short, as 'error_max_turns'; 'missing' for a trace with no end.
         ended: result?.subtype ?? 'missing',
         // The skill's place among the run's tool calls, from 1, or null where it never loaded.
