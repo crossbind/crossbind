@@ -159,7 +159,7 @@ export function NavMenu({ tokens, label, active, items, className = '', style, s
                                 >
                                     {item.note ? (
                                         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                                            {item.label}
+                                            <span style={{ color: tokens.text, fontWeight: item.current ? undefined : 500 }}>{item.label}</span>
                                             <span style={{ fontSize: 12.5, fontWeight: 400, color: tokens.textMuted }}>{item.note}</span>
                                         </span>
                                     ) : item.label}

@@ -1,12 +1,11 @@
-import { Fragment } from 'react';
 import PrevNext from '../components/PrevNext.jsx';
-import { SideHeading, SideLink } from '../components/side.jsx';
+import BookList from '../docs/BookList.jsx';
 import DocLayout from '../docs/DocLayout.jsx';
 import { DOCS_BOOKS } from '../docs/books.js';
 import Article from './Article.jsx';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
 import { useI18n } from '../i18n/context.jsx';
-import { msg, sectionLabel } from '../i18n/index.js';
+import { msg } from '../i18n/index.js';
 import { REFERENCE } from '../reference/nav.js';
 import { GUIDE } from './nav.js';
 
@@ -20,27 +19,6 @@ const BOOKS = {
     reference: { ...REFERENCE, menu: msg('Reference'), menuLabel: msg('Reference menu, {title}'), pages: msg('Reference pages') },
 };
 
-// A link to a page outside /guide/ is active on that page and everything under it.
-const isUnder = (path, href) => {
-    const prefix = href.replace(/\/$/, '');
-    return path === prefix || path.startsWith(`${prefix}/`);
-};
-
-function BookSide({ tokens, book, page }) {
-    const { lang, t, href } = useI18n();
-    return book.sections.map((section) => (
-        <Fragment key={section.label}>
-            <SideHeading tokens={tokens}>{sectionLabel(lang, section.label)}</SideHeading>
-            {section.pages.map((item) => (
-                <SideLink key={item.path} tokens={tokens} href={href(item.href)} label={t(item.label ?? item.title)} active={item.path === page.path} />
-            ))}
-            {section.links.map((link) => (
-                <SideLink key={link.href} tokens={tokens} href={href(link.href)} label={t(link.title)} active={isUnder(page.path, link.href)} />
-            ))}
-        </Fragment>
-    ));
-}
-
 export default function Guide({ tokens, page }) {
     const { t, href } = useI18n();
     const book = BOOKS[page.book] ?? BOOKS.guide;
@@ -52,10 +30,10 @@ export default function Guide({ tokens, page }) {
     return (
         <DocLayout
             tokens={tokens}
-            path={page.path}
             switcher={{ label: t('Docs'), items: DOCS_BOOKS, current: book.id }}
             menu={{ text: t(book.menu), label: t(book.menuLabel, { title: page.title }) }}
-            side={<BookSide tokens={tokens} book={book} page={page} />}
+            side={<BookList tokens={tokens} id={book.id} path={page.path} />}
+            peek={(id) => <BookList tokens={tokens} id={id} path={page.path} />}
             headings={headings}
         >
             <h1

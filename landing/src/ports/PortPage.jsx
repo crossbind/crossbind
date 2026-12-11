@@ -1,11 +1,10 @@
 import LibraryApps from '../apps/LibraryApps.jsx';
 import Article from '../guide/Article.jsx';
-import { useI18n } from '../i18n/context.jsx';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
-import ExtensionLayout from '../extensions/ExtensionLayout.jsx';
+import PackagePage from '../extensions/PackagePage.jsx';
 
 // /extensions/<family>/: what the library is, how to install it on each platform, its live apps, its
-// examples and its command-line tools, in that order, in the extensions' doc shell (extensions/ExtensionLayout.jsx).
+// examples and its command-line tools, in that order, in a package page (extensions/PackagePage.jsx).
 
 // A fact with a page of its own, like the license, links it the way the row's other links do.
 export function Fact({ tokens, label, value, href }) {
@@ -77,23 +76,15 @@ export function DetailPage({ tokens, page, back, facts, children }) {
 }
 
 export default function PortPage({ tokens, page }) {
-    const { t } = useI18n();
     const { port } = page;
     const apps = page.blocks.findIndex((block) => block.type === 'apps');
     const before = apps === -1 ? page.blocks : page.blocks.slice(0, apps);
     const after = apps === -1 ? [] : page.blocks.slice(apps + 1);
-    const facts = (
-        <>
-            <Fact tokens={tokens} label={t('Version')} value={port.nativeVersion} />
-            <Fact tokens={tokens} label={t('License')} value={port.license} href={port.licenseUrl} />
-        </>
-    );
     return (
-        <ExtensionLayout tokens={tokens} page={page} group="libraries">
-            <DetailHead tokens={tokens} page={page} facts={facts} />
+        <PackagePage tokens={tokens} page={page} licenseHref={port.licenseUrl}>
             <Article tokens={tokens} blocks={before} />
             {apps === -1 ? null : <LibraryApps tokens={tokens} family={port.family} name={port.name} />}
             <Article tokens={tokens} blocks={after} />
-        </ExtensionLayout>
+        </PackagePage>
     );
 }

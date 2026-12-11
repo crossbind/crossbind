@@ -6,9 +6,15 @@ import { CATEGORY_GROUPS, CATEGORY_IDS } from '../src/extensions/categories.js';
 import {
     EXTENSION_GROUP_LINKS, FEATURED_LIBRARIES, FEATURED_TOOLS, OTHER_LIBRARY_COUNT,
 } from '../src/extensions/menu.js';
-import CATALOG, { CATALOG_GROUPS, COMMUNITY_ROWS, EXTENSION_PAGES, EXTENSION_ROWS } from '../src/pages/extensions.js';
+import CATALOG, {
+    CATALOG_GROUPS, catalogEntryOf, COMMUNITY_ROWS, EXTENSION_PAGES, EXTENSION_ROWS,
+} from '../src/pages/extensions.js';
+import packagesCatalog from '../generated/packages-catalog.js';
+import { platformsOfTargets } from '../src/extensions/registry.js';
 import { pageDocument } from '../src/llms/documents.js';
-import { LIBRARY_ROWS } from '../src/ports/pages.js';
+import { PORTS } from '../src/ports/catalog.js';
+import { LIBRARY_ROWS, PORT_PAGES } from '../src/ports/pages.js';
+import { RELEASE } from '../src/release.js';
 import { REFERENCE_PAGES } from '../src/reference/nav.js';
 import { findSitePage } from '../src/site-pages.js';
 
@@ -73,6 +79,42 @@ test('a row says to add its extension exactly where neither the host nor crossbi
     }
 });
 
+// What a row of /extensions/ shows beside its summary, from its package and its extension, never written by hand.
+const addLine = (name) => `npx crossbind add ${name}${RELEASE.distTagSuffix}`;
+const servedVersion = (name) => packagesCatalog.packages.find((entry) => entry.name === name)?.version ?? null;
+
+test("an extension's row is what its extension is, where it works and the version npm serves, which `crossbind add` adds where it takes it", () => {
+    for (const row of ROWS) {
+        const { extension } = EXTENSION_PAGES.find(({ slug }) => slug === row.id);
+        const manifest = manifestOf(row.id);
+        assert.deepEqual(
+            { role: row.role, platforms: row.platforms, includedBy: row.includedBy, package: row.package, license: row.license, version: row.version },
+            { role: extension.role, platforms: extension.platforms, includedBy: extension.includedBy, package: manifest.name, license: manifest.license, version: servedVersion(manifest.name) },
+            row.id,
+        );
+        assert.equal(row.install, row.isAdded && row.version ? addLine(row.package) : null, row.id);
+        assert.equal(row.includedBy === null, row.isAdded, row.id);
+    }
+});
+
+test("a library's row runs on the platforms of the targets npm serves, and adds it as its page does", () => {
+    for (const row of LIBRARY_ROWS) {
+        const port = PORTS.find(({ family }) => family === row.id);
+        const served = port.targets.filter(({ published }) => published).map(({ target }) => target);
+        assert.deepEqual(
+            { role: row.role, package: row.package, platforms: row.platforms, install: row.install },
+            { role: 'library', package: port.npm, platforms: platformsOfTargets(served), install: port.published ? addLine(port.npm) : null },
+            row.id,
+        );
+    }
+});
+
+test("a community package's row adds it by its name, whose own tags are its author's, and says nothing of its platforms", () => {
+    for (const row of COMMUNITY_ROWS) {
+        assert.deepEqual({ role: row.role, install: row.install, platforms: row.platforms }, { role: 'community', install: `npx crossbind add ${row.name}`, platforms: null }, row.name);
+    }
+});
+
 test("a row's summary is its package's description, which npm shows", () => {
     for (const { id, summary } of ROWS) {
         const description = manifestOf(id).description.replace(/^crossbind (app )?extension: /, '').replace(/\.$/, '');
@@ -109,6 +151,16 @@ test('the groups come as the categories list them, libraries first, each categor
     }
     const shown = CATALOG_GROUPS.flatMap((group) => [...group.categories.flatMap((category) => category.rows), ...group.rows].map(({ href }) => href));
     assert.deepEqual(shown.toSorted(), [...LIBRARY_ROWS, ...ROWS, ...COMMUNITY_ROWS].map(({ href }) => href).toSorted());
+});
+
+// A page's head says what its row on /extensions/ says, so a page is found under the group and category its row is in.
+test('every library and extension page heads with its own row, under its group and category', () => {
+    for (const page of [...PORT_PAGES, ...EXTENSION_PAGES]) {
+        const { group, category, row } = catalogEntryOf(`${page.path}/`);
+        assert.equal(row.href, `${page.path}/`);
+        assert.ok(category.rows.includes(row) && group.categories.includes(category), page.path);
+    }
+    assert.throws(() => catalogEntryOf('/extensions/no-such-thing/'), /\/extensions\/no-such-thing\//);
 });
 
 test("a community package comes after crossbind's own under its category, marked as the community's", () => {

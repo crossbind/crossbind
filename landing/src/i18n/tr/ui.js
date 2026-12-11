@@ -336,7 +336,6 @@ export default {
     'App categories': 'Uygulama kategorileri',
 
     // An extension's page (src/pages/ExtensionPage.jsx)
-    'Extensions menu, {title}': 'Uzantılar menüsü, {title}',
     Package: 'Paket',
 
     // A library's page and its examples (src/ports/, src/apps/RunnableExample.jsx)

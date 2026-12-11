@@ -1,10 +1,12 @@
 import communityCatalog from '../../generated/community-catalog.js';
 import extensionPages from '../../generated/extension-pages.js';
+import packagesCatalog from '../../generated/packages-catalog.js';
 import { EXTENSIONS_URL } from '../data.js';
 import { CATEGORY_GROUPS, OTHER } from '../extensions/categories.js';
 import { guideHref } from '../guide/nav.js';
 import { fill, msg } from '../i18n/index.js';
 import { LIBRARIES_INTRO, LIBRARY_ROWS, WASI_TOOLS_BLOCKS } from '../ports/pages.js';
+import { RELEASE } from '../release.js';
 
 // /extensions/: crossbind's libraries and extensions, under the four groups and their categories of
 // extensions/categories.js, each row opening its page: a library's at /extensions/<family>/ (ports/pages.js), an
@@ -16,19 +18,33 @@ import { LIBRARIES_INTRO, LIBRARY_ROWS, WASI_TOOLS_BLOCKS } from '../ports/pages
 const NPM_KEYWORD_URL = 'https://www.npmjs.com/search?q=keywords%3Acrossbind-extension';
 const GUIDE_URL = guideHref('using-extensions');
 
-const categoryOfExtension = new Map(extensionPages.map(({ name, category }) => [name, category]));
+const extensionNamed = new Map(extensionPages.map((extension) => [extension.name, extension]));
+const servedVersion = (name) => packagesCatalog.packages.find((entry) => entry.name === name)?.version ?? null;
 
-// A row's summary is its package's description; one that is not the host's says how it is added.
-const row = (name, summary, { isAdded = false } = {}) => ({
-    kind: 'extension',
-    id: name,
-    category: categoryOfExtension.get(name) ?? null,
-    name,
-    summary,
-    shown: isAdded ? fill('{summary}. Add it with `crossbind add`', { summary }, ['summary']) : summary,
-    isAdded,
-    href: `${EXTENSIONS_URL}${name}/`,
-});
+// A row's summary is its package's description; one that is not the host's says how it is added. What it is, where it
+// works and who brings it are its extension's (scripts/site/build-extension-pages.mjs); its version is the one npm
+// serves on the site's tag, and only one npm serves has a line that adds it.
+const row = (name, summary, { isAdded = false } = {}) => {
+    const extension = extensionNamed.get(name);
+    const version = servedVersion(extension.package);
+    return {
+        kind: 'extension',
+        role: extension.role,
+        id: name,
+        category: extension.category,
+        name,
+        package: extension.package,
+        summary,
+        shown: isAdded ? fill('{summary}. Add it with `crossbind add`', { summary }, ['summary']) : summary,
+        isAdded,
+        version,
+        license: extension.license,
+        platforms: extension.platforms,
+        install: isAdded && version ? `npx crossbind add ${extension.package}${RELEASE.distTagSuffix}` : null,
+        includedBy: extension.includedBy,
+        href: `${EXTENSIONS_URL}${name}/`,
+    };
+};
 
 // In the order each category lists them.
 export const EXTENSION_ROWS = [
@@ -79,7 +95,10 @@ export const EXTENSION_ROWS = [
 
 // The community's rows, each under the category its package names or Other, as npm served them when the site was
 // built (scripts/site/build-community-catalog.mjs): their words are their authors', shown as written.
-export const COMMUNITY_ROWS = communityCatalog.rows;
+// Each adds by its name alone, as its own tags are its author's.
+export const COMMUNITY_ROWS = communityCatalog.rows.map((item) => ({
+    ...item, role: 'community', platforms: null, install: `npx crossbind add ${item.name}`,
+}));
 
 const ROWS = [...LIBRARY_ROWS, ...EXTENSION_ROWS];
 
@@ -97,6 +116,17 @@ export const CATALOG_GROUPS = [
     })),
     { id: OTHER.id, label: OTHER.label, intro: null, categories: [], rows: COMMUNITY_ROWS.filter((item) => item.category === OTHER.id) },
 ].filter((group) => group.categories.length || group.rows.length);
+
+// The row a library's or an extension's page at `href` opens from, with its group and category, for the page's head.
+export function catalogEntryOf(href) {
+    for (const group of CATALOG_GROUPS) {
+        for (const category of group.categories) {
+            const row = category.rows.find((item) => item.href === href);
+            if (row) return { group, category, row };
+        }
+    }
+    throw new Error(`No row of /extensions/ opens ${href}`);
+}
 
 // Each extension's own page: its README's sections, with its package's npm page and source beside its name.
 export const EXTENSION_PAGES = extensionPages.map((extension) => ({

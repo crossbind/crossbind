@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { CATEGORY_IDS } from '../../landing/src/extensions/categories.js';
 import { releaseNotesBlocks } from '../release/release-notes-blocks.mjs';
 import { REPOSITORY_ROOT } from './build-ports-catalog.mjs';
@@ -8,15 +9,55 @@ import { REPOSITORY_ROOT } from './build-ports-catalog.mjs';
 // the page's lede and the rest its blocks, so that the site says what the package says. A link to the site itself
 // becomes one of the site's own. A private package, which npm has not, has no page, as it is in no catalog, and neither
 // has a package with no crossbind.extension.js, which is no extension. Each names its heading on /extensions/ as its
-// crossbind.category.
+// crossbind.category. /extensions/ says what each is and where it works, as crossbind.extension.js gives it.
 
 const SITE_LINK = /\]\(https:\/\/crossbind\.dev\//g;
 // A code block's language, as the site's blocks name what a block holds.
 const LANGUAGES = { sh: 'shell', js: 'JavaScript' };
 
-export function readExtensionPages(root = REPOSITORY_ROOT) {
+// The platforms an app has, and desktop's three, as core's extensionSteps.js names them.
+const APP_PLATFORMS = ['macos', 'ios', 'linux', 'windows', 'android'];
+const DESKTOP_PLATFORMS = ['macos', 'linux', 'windows'];
+const ROLE_KEYS = ['publisher', 'installer', 'host', 'app', 'integration', 'language', 'packageSource'];
+
+const inOrder = (names) => APP_PLATFORMS.filter((platform) => names.includes(platform));
+const shipsTo = (platform) => inOrder([platform].flat().flatMap((one) => (one === 'desktop' ? DESKTOP_PLATFORMS : [one])));
+
+// What an extension is to the reader and the app platforms it works on, or null for one that works at build time: an
+// app's on those its native code names, every one for code they share; a sender's and an installer's on those it names.
+function roleOf(extension, file) {
+    if (extension.publisher) return { role: 'publisher', platforms: shipsTo(extension.publisher.platform) };
+    if (extension.host) return { role: 'app', platforms: APP_PLATFORMS };
+    if (extension.app) {
+        const own = inOrder(Object.keys(extension.app));
+        return { role: 'app', platforms: own.length ? own : APP_PLATFORMS };
+    }
+    if (extension.installer) return { role: 'installer', platforms: shipsTo(extension.installer.platform) };
+    if (extension.integration) return { role: 'integration', platforms: null };
+    if (extension.language) return { role: 'language', platforms: null };
+    if (extension.packageSource || extension.combine) return { role: 'source', platforms: null };
+    throw new Error(`${file} gives none of ${ROLE_KEYS.join(', ')}, by which /extensions/ says what it is.`);
+}
+
+// What a project has without adding: crossbind's dependencies, and the app host's, which every app has.
+const BRINGERS = ['core/crossbind/package.json', 'extensions/app/package.json'];
+
+function bringersIn(root) {
+    return BRINGERS.map((file) => path.join(root, file))
+        .filter((file) => fs.existsSync(file))
+        .map((file) => JSON.parse(fs.readFileSync(file, 'utf8')))
+        .map((manifest) => ({ name: manifest.name, dependencies: Object.keys(manifest.dependencies ?? {}) }));
+}
+
+async function extensionIn(root, name) {
+    const file = `extensions/${name}/crossbind.extension.js`;
+    const { default: extension } = await import(pathToFileURL(path.join(root, file)).href);
+    return roleOf(typeof extension === 'function' ? extension() : extension, file);
+}
+
+export async function readExtensionPages(root = REPOSITORY_ROOT) {
     const folder = path.join(root, 'extensions');
-    return fs
+    const pages = fs
         .readdirSync(folder, { withFileTypes: true })
         .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(folder, entry.name, 'package.json')))
         .filter((entry) => fs.existsSync(path.join(folder, entry.name, 'crossbind.extension.js')))
@@ -37,9 +78,27 @@ export function readExtensionPages(root = REPOSITORY_ROOT) {
             );
             const [lede, ...rest] = blocks;
             if (lede?.type !== 'p') throw new Error(`${file} has no line under its title, which its page opens with.`);
-            return { name: entry.name, package: manifest.name, homepage: manifest.homepage, category, lede: lede.text, blocks: rest };
+            return {
+                name: entry.name,
+                package: manifest.name,
+                homepage: manifest.homepage,
+                license: manifest.license,
+                category,
+                lede: lede.text,
+                blocks: rest,
+            };
         })
         .sort((left, right) => left.name.localeCompare(right.name, 'en'));
+    const bringers = bringersIn(root);
+    return Promise.all(
+        pages.map(async ({ blocks, lede, ...page }) => ({
+            ...page,
+            ...(await extensionIn(root, page.name)),
+            includedBy: bringers.find(({ dependencies }) => dependencies.includes(page.package))?.name ?? null,
+            lede,
+            blocks,
+        })),
+    );
 }
 
 export function renderExtensionPagesModule(pages) {

@@ -304,7 +304,6 @@ export default {
     'Source on GitHub →': 'Исходный код на GitHub →',
     'See it run →': 'Посмотреть в работе →',
     'App categories': 'Категории приложений',
-    'Extensions menu, {title}': 'Меню расширений, {title}',
     Package: 'Пакет',
     Version: 'Версия',
     License: 'Лицензия',

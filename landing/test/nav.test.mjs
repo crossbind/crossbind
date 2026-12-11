@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PLATFORM_MAP } from '../src/data.js';
+import { fitRow } from '../src/components/fitRow.js';
 import { DOCS_BOOKS } from '../src/docs/books.js';
 import { findGuidePage, GUIDE_PAGES, guideHref } from '../src/guide/nav.js';
 import { referenceHref } from '../src/reference/nav.js';
@@ -18,6 +19,27 @@ test("the Docs menu and the section switch open the guide's, the reference's and
         assert.ok(findSitePage(href), `${id}: no page at ${href}`);
         assert.ok(href.startsWith(`${prefix}/`), `${id}: ${href} is not under ${prefix}`);
     }
+});
+
+// Three books 60, 90 and 75px wide, 2px apart: 229px in one row.
+const BOOK_WIDTHS = [{ id: 'guide', width: 60 }, { id: 'reference', width: 90 }, { id: 'tutorial', width: 75 }];
+
+test("the docs switch beside a page's list shows its three books in one row where they fit", () => {
+    assert.deepEqual(fitRow(BOOK_WIDTHS, 'guide', 229, 2), ['guide', 'reference', 'tutorial']);
+});
+
+test('a row too short for three leaves out the tutorial on a guide or reference page', () => {
+    assert.deepEqual(fitRow(BOOK_WIDTHS, 'guide', 228, 2), ['guide', 'reference']);
+    assert.deepEqual(fitRow(BOOK_WIDTHS, 'reference', 228, 2), ['guide', 'reference']);
+});
+
+test("a row too short for three leaves out the reference on the tutorial's own page", () => {
+    assert.deepEqual(fitRow(BOOK_WIDTHS, 'tutorial', 228, 2), ['guide', 'tutorial']);
+});
+
+test('a row too short for two books shows none, and the switch goes', () => {
+    assert.deepEqual(fitRow(BOOK_WIDTHS, 'guide', 151, 2), []);
+    assert.deepEqual(fitRow(BOOK_WIDTHS, 'tutorial', 136, 2), []);
 });
 
 test('no two guide pages share a path', () => {
