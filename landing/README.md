@@ -89,7 +89,7 @@ switch, and it is deliberately not automatic.
 | `src/release.js` | The verified release snapshot every version-dependent surface reads |
 | `src/data.js` | Every piece of copy, every figure, every outbound URL |
 | `src/site-pages.js` | Every page of the site in one list: routing, prerender, sitemap, llms.txt and search derive from it |
-| `src/pages/` | `/agent/` as a page object rendered in the guide shell; `/examples/` as a page object plus its own `ExamplesPage.jsx`: every create-crossbind template's command, then every library app with its captured picture, and each app's own page at `/examples/<id>/` in `ExamplePage.jsx`; `/extensions/` as `extensions.js` plus `ExtensionsPage.jsx`: crossbind's libraries and extensions under the four groups of `src/extensions/categories.js`, each row opening its page; `/privacy/` and `/license/` as page objects in `DocumentPage.jsx`'s single column, the license text being the repository's `LICENSE`, which `prepare-site.mjs` writes to `generated/license.js`; `/packages/` as `packages.js` plus `PackagesPage.jsx`: every package the release train publishes, grouped by its folder, with the version npm serves on the dist-tag and a library's packages folded under its name, reached from the version menu; and each published package's releases at `/packages/<name>/` in `PackagePage.jsx`, a library's packages sharing one page |
+| `src/pages/` | `/agent/` as a page object rendered in the guide shell; `/examples/` as a page object plus its own `ExamplesPage.jsx`: every library app with its captured picture, then every create-crossbind template's command, and each app's own page at `/examples/<id>/` in `ExamplePage.jsx`; `/extensions/` as `extensions.js` plus `ExtensionsPage.jsx`: crossbind's libraries and extensions under the four groups of `src/extensions/categories.js`, each row opening its page; `/privacy/` and `/license/` as page objects in `DocumentPage.jsx`'s single column, the license text being the repository's `LICENSE`, which `prepare-site.mjs` writes to `generated/license.js`; `/packages/` as `packages.js` plus `PackagesPage.jsx`: every package the release train publishes, grouped by its folder, with the version npm serves on the dist-tag and a library's packages folded under its name, reached from the version menu; and each published package's releases at `/packages/<name>/` in `PackagePage.jsx`, a library's packages sharing one page |
 | `src/demos.js` | The live demos manifest (`generated/example-demos.js`), keyed by example id |
 | `src/playground/`, `src/tutorial/` | `/playground/` and `/tutorial/`: the site's pages, its session with the playground service and its sign-in, around [`@crossbind/learn`](../tooling/learn/README.md), which holds the samples, the lessons, the runner, the editor and the sandbox page the site serves at `/playground/sandbox.html` |
 | `src/ports/` | each library's `/extensions/<name>/` from the generated catalog (`PortPage.jsx`), and the rows `/extensions/` and `/packages/` share (`LibrariesPage.jsx`) |
@@ -121,9 +121,9 @@ article, and an "on this page" rail, with filename-barred code blocks and prev/n
 A page names itself once, in its title: no eyebrow above it repeats the title or the section. What differs is the plumbing — pages are data rather than HTML files, and
 they render through the landing's own tokens, so the theme toggle keeps working.
 
-`/examples/` is derived, so it does not go stale: a command for every template in create-crossbind's
-`tooling/create-app/src/manifest.json`, then every library app in `src/apps/appList.js` whose library's
-module is built into the site, grouped by the catalog's categories and shown by a picture of it at work.
+`/examples/` is derived, so it does not go stale: every library app in `src/apps/appList.js` whose library's
+module is built into the site, grouped by the catalog's categories and shown by a picture of it at work, then a
+command for every template in create-crossbind's `tooling/create-app/src/manifest.json`.
 Each app runs on a page of its own, `/examples/<id>/`, which its library's page links by the same picture.
 After a build,
 `node scripts/site/check-site-links.mjs` verifies every internal link and anchor, the redirect
