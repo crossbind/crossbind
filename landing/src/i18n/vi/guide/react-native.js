@@ -22,6 +22,9 @@ export default {
         'Thư viện iOS được build ngay trên máy Mac, với Xcode tại `/Applications/Xcode.app`, cho iOS 15.1 trở lên. Cài các pod, rồi chạy ứng dụng:',
     '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
         '`pod install` biên dịch code C++ của bạn vào pod `react-native-crossbind`, và một build phase `crossbind` build lại những gì đã thay đổi trước mỗi lần build Xcode. Chạy lại `pod install` khi `conan({ … })` thay đổi.',
+    'An app on Swift Package Manager': 'Ứng dụng dùng Swift Package Manager',
+    "crossbind's iOS side installs with CocoaPods. On a Mac, `npx @react-native-community/cli init` sets a new React Native 0.87 or newer app up with Swift Package Manager instead: create the app with `--skip-spm`, or bring one created that way back to CocoaPods with `npx react-native spm deinit`, then `pod install`.":
+        'Phần iOS của crossbind được cài bằng CocoaPods. Trên Mac, `npx @react-native-community/cli init` thiết lập ứng dụng mới dùng React Native 0.87 trở lên bằng Swift Package Manager thay vì CocoaPods: hãy tạo ứng dụng với `--skip-spm`, hoặc đưa ứng dụng đã tạo như vậy về lại CocoaPods bằng `npx react-native spm deinit`, rồi chạy `pod install`.',
     'A hosted macOS runner in CI needs no Docker either: on a Mac, crossbind makes the iOS bridges with `@crossbind/bridge-tools`, which npm installs with crossbind there.':
         'Một runner macOS được host trong CI cũng không cần Docker: trên máy Mac, crossbind tạo cầu nối iOS bằng `@crossbind/bridge-tools`, thứ npm cài cùng crossbind ở đó.',
     'Xcode cannot find Node.js': 'Xcode không tìm thấy Node.js',

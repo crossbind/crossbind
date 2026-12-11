@@ -22,6 +22,9 @@ export default {
         'iOS 라이브러리는 `/Applications/Xcode.app`의 Xcode로 Mac에서 직접 iOS 15.1 이상용으로 빌드됩니다. pod를 설치한 다음 앱을 실행하세요.',
     '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
         '`pod install`은 C++ 코드를 `react-native-crossbind` pod로 컴파일하고, `crossbind` 빌드 단계가 Xcode 빌드 전마다 바뀐 것을 다시 빌드합니다. `conan({ … })`이 바뀌면 `pod install`을 다시 실행하세요.',
+    'An app on Swift Package Manager': 'Swift Package Manager를 쓰는 앱',
+    "crossbind's iOS side installs with CocoaPods. On a Mac, `npx @react-native-community/cli init` sets a new React Native 0.87 or newer app up with Swift Package Manager instead: create the app with `--skip-spm`, or bring one created that way back to CocoaPods with `npx react-native spm deinit`, then `pod install`.":
+        'crossbind의 iOS 쪽은 CocoaPods로 설치됩니다. Mac에서 `npx @react-native-community/cli init`은 React Native 0.87 이상의 새 앱을 CocoaPods 대신 Swift Package Manager로 구성합니다. 앱을 `--skip-spm`으로 만들거나, 그렇게 만든 앱을 `npx react-native spm deinit`으로 CocoaPods로 되돌린 다음 `pod install`을 실행하세요.',
     'A hosted macOS runner in CI needs no Docker either: on a Mac, crossbind makes the iOS bridges with `@crossbind/bridge-tools`, which npm installs with crossbind there.':
         'CI의 호스팅된 macOS 러너에도 Docker가 필요 없습니다. Mac에서 crossbind는 `@crossbind/bridge-tools`로 iOS 브리지를 만들며, npm이 그곳에서 crossbind와 함께 이를 설치합니다.',
     'Xcode cannot find Node.js': 'Xcode가 Node.js를 찾지 못할 때',

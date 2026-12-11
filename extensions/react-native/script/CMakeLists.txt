@@ -83,6 +83,10 @@ if(ANDROID)
         ReactAndroid::reactnative
         fbjni::fbjni)
 
+    # React Native's headers include folly (TurboModule.h since 0.89), which needs the flags RN builds folly with.
+    include("${REACT_NATIVE_DIR}/ReactAndroid/cmake-utils/folly-flags.cmake")
+    target_compile_options("${PROJECT_NAME}" PRIVATE ${folly_FLAGS})
+
     # The app's own code in a language crossbind binds (build_android.js): whole-archive so its init-array
     # registration constructors survive dead-strip (nothing references them by symbol).
     if(DEFINED CROSSBIND_LANGUAGE_LIBS AND NOT "${CROSSBIND_LANGUAGE_LIBS}" STREQUAL "")

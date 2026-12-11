@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import upath from 'upath';
+import { createRequire } from 'node:module';
 import {
     state, getCmakeParameters, getParentPath, getAllBridges, languageLink, EMBIND_ABI_DIR,
 } from './crossbind.js';
@@ -44,6 +46,10 @@ const params = getCmakeParameters(buildTarget, options);
 // Its archives for this ABI, which CMake links whole-archive (init-array survival).
 const { archives } = languageLinked;
 if (archives.length > 0) params.push(`-DCROSSBIND_LANGUAGE_LIBS=${archives.join(';')}`);
+
+// The app's React Native, whose folly flags CMake takes.
+const projectRequire = createRequire(`${state.config.paths.project}/package.json`);
+params.push(`-DREACT_NATIVE_DIR=${upath.dirname(projectRequire.resolve('react-native/package.json'))}`);
 
 // Written to a file (one parameter per line), not stdout: crossbind logging shares
 // stdout, so CMake parsing the process output would break on any log line.

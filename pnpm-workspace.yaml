@@ -45,9 +45,9 @@ overrides:
   # beside the app's means the wrong metro ends up serving and the Expo config plugin runs on another
   # SDK's helpers. Pinning them here keeps this workspace's graph single-valued without narrowing what
   # the published packages accept.
-  '@expo/config-plugins': '~58.0.10'
-  metro: '^0.87.1'
-  react-native: '0.88.1'
+  '@expo/config-plugins': '~59.0.0'
+  metro: '^0.88.2'
+  react-native: '0.89.0'
   'minimatch@11': '^11.0.10'
   # app-builder-lib 26, @expo/fingerprint 0.21, eslint 10.11, @eslint/config-array 0.23 and typescript-estree 8.70 ask
   # for minimatch 10, @electron/universal 2 for 9, and no 9.x or 10.x release fixes GHSA-c859-jr93-m5j4. They call
