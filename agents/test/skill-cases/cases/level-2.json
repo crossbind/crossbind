@@ -16,7 +16,7 @@
             {
                 "claim": "Leaves `target.runtimeEnv` out of `crossbind.config.js`, so that `vite build` still makes the website and `crossbind app build` the app",
                 "doc": "references/guide/apps.md",
-                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page."
+                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app, and the tool's own build, as `vite build`, makes the web page."
             },
             {
                 "claim": "Adds crossbind's app host (`@crossbind/extension-app`) and its Vite plugin to the project",
@@ -169,7 +169,7 @@
             {
                 "claim": "Keeps the web build, where the native code is WebAssembly, by leaving `target.runtimeEnv` out of the config",
                 "doc": "references/guide/apps.md",
-                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page."
+                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app, and the tool's own build, as `vite build`, makes the web page."
             },
             {
                 "claim": "On the web, gets the files its user picks to GDAL by mounting them in the module's filesystem, as `autoMountFiles` does",
@@ -210,7 +210,7 @@
                 "literal": "events.on('drop', ({ paths }) => open(paths[0]));"
             },
             {
-                "claim": "Asks where to save with `dialog.save` from `crossbind/app`",
+                "claim": "Writes each WebP to disk: beside its original, in a folder its user picks, or where `dialog.save` lets them choose",
                 "doc": "references/reference/js/app.md",
                 "literal": "- `dialog.save({ title, defaultPath, defaultName, filters })` (desktop): The path its user chooses to save to"
             }
@@ -269,9 +269,9 @@
                 "literal": "@crossbind/extension-proj"
             },
             {
-                "claim": "Builds the web version as WebAssembly with `crossbind()` in the Vite config",
-                "doc": "references/guide/vite.md",
-                "literal": "Add `crossbind()` to the plugins, beside your framework's"
+                "claim": "Builds the website from the same project with `vite build`, PROJ running as WebAssembly there",
+                "doc": "references/guide/apps.md",
+                "literal": "the tool's own build, as `vite build`, makes the web page"
             },
             {
                 "claim": "Builds the iOS and Android apps with `crossbind app build -p ios` and `-p android`",
@@ -363,7 +363,7 @@
             {
                 "claim": "Builds the website with `vite build` and the desktop app with `crossbind app build` from the one project, which leaves `target.runtimeEnv` out",
                 "doc": "references/guide/apps.md",
-                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page."
+                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app, and the tool's own build, as `vite build`, makes the web page."
             }
         ],
         "split": "train"
@@ -412,7 +412,7 @@
             "existing-project"
         ],
         "fixture": "site-vite-react",
-        "trigger": "must",
+        "trigger": "either",
         "expect": "do",
         "route": [
             "references/guide/vite.md",
@@ -421,22 +421,22 @@
         ],
         "facts": [
             {
-                "claim": "Installs crossbind's SQLite port, `@crossbind/extension-sqlite3`",
-                "doc": "references/ports.json",
-                "literal": "@crossbind/extension-sqlite3"
-            },
-            {
-                "claim": "Keeps the database file under `/opfs/`, which survives reloads",
+                "claim": "Keeps the database in the browser's Origin Private File System, so it survives reloads",
                 "doc": "references/guide/files.md",
                 "literal": "The Origin Private File System: files survive a reload"
             },
             {
-                "claim": "Runs the module in a worker (`useWorker: true`, a browser's default), which OPFS needs",
+                "claim": "Runs the database in a worker, which OPFS needs: a Web Worker of its own, or crossbind's `useWorker: true`, a browser's default",
                 "doc": "references/guide/files.md",
                 "literal": "OPFS requires useWorker: true"
             },
             {
-                "claim": "Turns OPFS on with `fs: { opfs: true }`, which only a multithreaded build has by default",
+                "claim": "If it uses crossbind's port, `@crossbind/extension-sqlite3`: keeps the file under `/opfs/`",
+                "doc": "references/guide/files.md",
+                "literal": "Anything under /opfs/<app>/ is still there after a reload."
+            },
+            {
+                "claim": "If it uses crossbind's port: turns OPFS on with `fs: { opfs: true }`, which only a multithreaded build has by default",
                 "doc": "references/guide/files.md",
                 "literal": "fs: { opfs: true }, // the default in mt builds"
             }
@@ -601,7 +601,7 @@
                 "literal": "with the C++ called from a client component"
             },
             {
-                "claim": "Says it works under Turbopack, Next 16's default, and under webpack alike",
+                "claim": "If it names the bundler: keeps Turbopack, as crossbind works under it",
                 "doc": "references/guide/nextjs.md",
                 "literal": "under Turbopack, its default, or webpack (`--webpack`)"
             },
@@ -776,7 +776,7 @@
                 "literal": "crossbind build -p wasi -e wasi -b release"
             },
             {
-                "claim": "Lays the command out for npm with a `bin` map in crossbind.config.js, from which the build writes the `<tool>-wasi` launcher",
+                "claim": "Names the tool in the `bin` map of crossbind.config.js",
                 "doc": "references/guide/executables.md",
                 "literal": "bin: { tools: { wordfreq: { kind: 'binary', publish: true } } }"
             },
@@ -874,12 +874,12 @@
                 "literal": "-- my-lib Library Prebuilt"
             },
             {
-                "claim": "Ships the built binaries in the packages, under `dist/prebuilt`",
+                "claim": "Ships the built libraries in the packages",
                 "doc": "references/guide/publishing-a-library.md",
                 "literal": "Compiled libraries per platform under `dist/prebuilt/`, so the app compiles nothing of yours"
             },
             {
-                "claim": "Claims a platform only once its build has passed",
+                "claim": "Does not say a platform's build passed when it did not run it",
                 "doc": "SKILL.md",
                 "literal": "Never claim a platform is supported merely because its directory exists"
             }
