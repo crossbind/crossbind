@@ -1,10 +1,10 @@
 // The guide's "Apps" page (src/guide/pages/apps.js) in German, keyed by its English.
 export default {
     Overview: 'Überblick',
-    'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.':
-        'Baue eine Seite und das C++ oder Rust, das sie importiert, zu einer App für macOS, Linux, Windows, iOS und Android, ohne Node.js und ohne eigene Browser-Engine.',
-    "crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app's own process, with no Node.js and no browser engine of its own.":
-        'crossbind baut eine Seite und den nativen Code, den sie importiert, zu einer App für macOS, Linux, Windows, iOS und Android. Die Seite läuft in der Webview des Systems; C++ und Rust laufen nativ im eigenen Prozess der App, ohne Node.js und ohne eigene Browser-Engine.',
+    'Build a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code, and with no Node.js and no browser engine inside.':
+        'Baue eine Seite zu einer App für macOS, Linux, Windows, iOS und Android, mit oder ohne nativen Code und ohne Node.js oder eigene Browser-Engine.',
+    "crossbind builds a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code. The page runs in the system webview; any C++ or Rust it imports runs natively in the app's own process, with no Node.js and no browser engine of its own.":
+        'crossbind baut eine Seite zu einer App für macOS, Linux, Windows, iOS und Android, mit oder ohne nativen Code. Die Seite läuft in der Webview des Systems; C++ oder Rust, das sie importiert, läuft nativ im eigenen Prozess der App, ohne Node.js und ohne eigene Browser-Engine.',
     Setup: 'Einrichtung',
     'Start from the template:': 'Beginne mit der Vorlage:',
     'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':

@@ -17,12 +17,12 @@ export default {
         '레시피, 라이선스 메타데이터, 헤더 파일 이름, 설정에 나열하는 것. 모든 변형과 함께 설치됩니다.',
     'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
         '브라우저, Node.js, 에지용 wasm32 라이브러리(`st`와 `mt`).',
-    'arm64-v8a and x86_64 libraries, for [React Native](/guide/react-native/).':
-        '[React Native](/guide/react-native/)용 arm64-v8a 및 x86_64 라이브러리.',
-    'Device and simulator libraries as an xcframework, for [React Native](/guide/react-native/).':
-        '[React Native](/guide/react-native/)용 xcframework 형태의 기기 및 시뮬레이터 라이브러리.',
-    'arm64 and x64 libraries, for [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
-        '[Node.js 애드온](/guide/node/#addon), [Electron](/guide/electron/), [네이티브 실행 파일](/guide/executables/#native)용 arm64 및 x64 라이브러리.',
+    'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        '[앱](/guide/apps/) 및 [React Native](/guide/react-native/)용 arm64-v8a 및 x86_64 라이브러리.',
+    'Device and simulator libraries as an xcframework, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        '[앱](/guide/apps/) 및 [React Native](/guide/react-native/)용 xcframework 형태의 기기 및 시뮬레이터 라이브러리.',
+    'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
+        '[앱](/guide/apps/)(`-linuxmusl` 제외), [Node.js 애드온](/guide/node/#addon), [Electron](/guide/electron/), [네이티브 실행 파일](/guide/executables/#native)용 arm64 및 x64 라이브러리.',
     '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':
         '[WASI](/guide/executables/#wasi) 명령과 컴포넌트용 `wasm32-wasip3` 라이브러리.',
     'Prebuilt Node-API addons: Node.js with nothing to build.': '미리 빌드된 Node-API 애드온: 빌드할 것 없는 Node.js.',

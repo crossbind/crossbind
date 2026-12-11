@@ -17,12 +17,12 @@ export default {
         'レシピ、ライセンスのメタデータ、ヘッダーファイルの名前、設定に登録するもの。すべてのバリアントとともにインストールされます。',
     'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
         'wasm32 のライブラリ（`st` と `mt`）。ブラウザー、Node.js、エッジ向け。',
-    'arm64-v8a and x86_64 libraries, for [React Native](/guide/react-native/).':
-        'arm64-v8a と x86_64 のライブラリ。[React Native](/guide/react-native/) 向け。',
-    'Device and simulator libraries as an xcframework, for [React Native](/guide/react-native/).':
-        'デバイスとシミュレーターのライブラリを xcframework にしたもの。[React Native](/guide/react-native/) 向け。',
-    'arm64 and x64 libraries, for [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
-        'arm64 と x64 のライブラリ。[Node.js のアドオン](/guide/node/#addon)、[Electron](/guide/electron/)、[ネイティブの実行可能ファイル](/guide/executables/#native)向け。',
+    'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'arm64-v8a と x86_64 のライブラリ。[アプリ](/guide/apps/)と [React Native](/guide/react-native/) 向け。',
+    'Device and simulator libraries as an xcframework, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'デバイスとシミュレーターのライブラリを xcframework にしたもの。[アプリ](/guide/apps/)と [React Native](/guide/react-native/) 向け。',
+    'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
+        'arm64 と x64 のライブラリ。[アプリ](/guide/apps/)（`-linuxmusl` を除く）、[Node.js のアドオン](/guide/node/#addon)、[Electron](/guide/electron/)、[ネイティブの実行可能ファイル](/guide/executables/#native)向け。',
     '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':
         '`wasm32-wasip3` のライブラリ。[WASI](/guide/executables/#wasi) のコマンドとコンポーネント向け。',
     'Prebuilt Node-API addons: Node.js with nothing to build.': 'ビルド済みの Node-API アドオン。ビルドせずに Node.js から使えます。',

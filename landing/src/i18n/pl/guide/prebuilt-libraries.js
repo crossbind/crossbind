@@ -17,12 +17,12 @@ export default {
         'Przepis, metadane licencji, nazwa plików nagłówkowych i to, co ma na liście Twoja konfiguracja. Instalowany z każdym wariantem.',
     'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
         'Biblioteki wasm32, `st` i `mt`, dla przeglądarki, środowiska Node.js i edge.',
-    'arm64-v8a and x86_64 libraries, for [React Native](/guide/react-native/).':
-        'Biblioteki arm64-v8a i x86_64 dla frameworka [React Native](/guide/react-native/).',
-    'Device and simulator libraries as an xcframework, for [React Native](/guide/react-native/).':
-        'Biblioteki dla urządzeń i symulatora jako xcframework, dla frameworka [React Native](/guide/react-native/).',
-    'arm64 and x64 libraries, for [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
-        'Biblioteki arm64 i x64 dla [addonów Node.js](/guide/node/#addon), frameworka [Electron](/guide/electron/) i [natywnych plików wykonywalnych](/guide/executables/#native).',
+    'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'Biblioteki arm64-v8a i x86_64 dla [aplikacji](/guide/apps/) i frameworka [React Native](/guide/react-native/).',
+    'Device and simulator libraries as an xcframework, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'Biblioteki dla urządzeń i symulatora jako xcframework, dla [aplikacji](/guide/apps/) i frameworka [React Native](/guide/react-native/).',
+    'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
+        'Biblioteki arm64 i x64 dla [aplikacji](/guide/apps/) (oprócz `-linuxmusl`), [addonów Node.js](/guide/node/#addon), frameworka [Electron](/guide/electron/) i [natywnych plików wykonywalnych](/guide/executables/#native).',
     '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':
         'Biblioteki `wasm32-wasip3` dla poleceń i komponentów [WASI](/guide/executables/#wasi).',
     'Prebuilt Node-API addons: Node.js with nothing to build.': 'Gotowe addony Node-API: Node.js bez budowania.',

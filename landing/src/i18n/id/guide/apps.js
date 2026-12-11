@@ -1,10 +1,10 @@
 // The guide's "Apps" page (src/guide/pages/apps.js) in Indonesian, keyed by its English.
 export default {
     Overview: 'Ikhtisar',
-    'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.':
-        'Bangun halaman beserta C++ atau Rust yang diimpornya menjadi aplikasi untuk macOS, Linux, Windows, iOS, dan Android, tanpa Node.js dan tanpa mesin browser di dalamnya.',
-    "crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app's own process, with no Node.js and no browser engine of its own.":
-        'crossbind membangun halaman beserta kode native yang diimpornya menjadi aplikasi untuk macOS, Linux, Windows, iOS, dan Android. Halaman berjalan di webview sistem; C++ dan Rust berjalan secara native di proses aplikasi itu sendiri, tanpa Node.js dan tanpa mesin browser sendiri.',
+    'Build a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code, and with no Node.js and no browser engine inside.':
+        'Bangun halaman menjadi aplikasi untuk macOS, Linux, Windows, iOS, dan Android, dengan atau tanpa kode native, dan tanpa Node.js maupun mesin browser di dalamnya.',
+    "crossbind builds a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code. The page runs in the system webview; any C++ or Rust it imports runs natively in the app's own process, with no Node.js and no browser engine of its own.":
+        'crossbind membangun halaman menjadi aplikasi untuk macOS, Linux, Windows, iOS, dan Android, dengan atau tanpa kode native. Halaman berjalan di webview sistem; C++ atau Rust yang diimpornya berjalan secara native di proses aplikasi itu sendiri, tanpa Node.js dan tanpa mesin browser sendiri.',
     Setup: 'Penyiapan',
     'Start from the template:': 'Mulai dari templat:',
     'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':

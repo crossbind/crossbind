@@ -239,7 +239,7 @@
             {
                 "claim": "Makes it a crossbind desktop app, in which libcurl runs as native code in the app's own process",
                 "doc": "references/guide/apps.md",
-                "literal": "the C++ and Rust run natively in the app's own process"
+                "literal": "any C++ or Rust it imports runs natively in the app's own process"
             },
             {
                 "claim": "Runs it with `crossbind app dev` or builds it with `crossbind app build`",

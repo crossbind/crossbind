@@ -31,8 +31,8 @@ export default {
     title: 'Apps',
     // The page's name in its sidebar group.
     label: 'Overview',
-    description: 'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.',
-    lede: 'crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app\'s own process, with no Node.js and no browser engine of its own.',
+    description: 'Build a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code, and with no Node.js and no browser engine inside.',
+    lede: 'crossbind builds a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code. The page runs in the system webview; any C++ or Rust it imports runs natively in the app\'s own process, with no Node.js and no browser engine of its own.',
     blocks: [
         { type: 'h2', id: 'setup', text: 'Setup' },
         { type: 'p', text: 'Start from the template:' },

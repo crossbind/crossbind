@@ -1,10 +1,10 @@
 // The guide's "Apps" page (src/guide/pages/apps.js) in Arabic, keyed by its English.
 export default {
     Overview: 'نظرة عامة',
-    'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.':
-        'بناء صفحة وكود C++\u200e أو Rust الذي تستورده في تطبيق لأنظمة macOS و Linux و Windows و iOS و Android، دون Node.js ودون محرك متصفح بداخله.',
-    "crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app's own process, with no Node.js and no browser engine of its own.":
-        'يبني crossbind صفحة والكود الأصلي الذي تستورده في تطبيق لأنظمة macOS و Linux و Windows و iOS و Android. تعمل الصفحة في عارض الويب (webview) الخاص بالنظام؛ ويعمل كود C++\u200e و Rust تشغيلًا أصليًا في عملية (process) التطبيق نفسه، دون Node.js ودون محرك متصفح خاص به.',
+    'Build a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code, and with no Node.js and no browser engine inside.':
+        'بناء صفحة في تطبيق لأنظمة macOS و Linux و Windows و iOS و Android، بكود أصلي أو من دونه، ودون Node.js ودون محرك متصفح بداخله.',
+    "crossbind builds a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code. The page runs in the system webview; any C++ or Rust it imports runs natively in the app's own process, with no Node.js and no browser engine of its own.":
+        'يبني crossbind صفحة في تطبيق لأنظمة macOS و Linux و Windows و iOS و Android، بكود أصلي أو من دونه. تعمل الصفحة في عارض الويب (webview) الخاص بالنظام؛ ويعمل ما تستورده من كود C++\u200e أو Rust تشغيلًا أصليًا في عملية (process) التطبيق نفسه، دون Node.js ودون محرك متصفح خاص به.',
     Setup: 'الإعداد',
     'Start from the template:': 'البدء من القالب:',
     'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':
