@@ -7,6 +7,7 @@ import { readTrace } from '../../scripts/skill-eval/trace.mjs';
 const PLUGIN = '/tmp/bundle/plugin/skills/crossbind';
 const use = (id, name, input) => ({ type: 'assistant', message: { content: [{ type: 'tool_use', id, name, input }] } });
 const refused = (id) => ({ type: 'system', subtype: 'permission_denied', tool_name: 'Bash', tool_use_id: id });
+const told = (id, content) => ({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, content }] } });
 const ended = (result, subtype = 'success') => ({
     type: 'result',
     subtype,
@@ -83,6 +84,17 @@ test('a run that stopped at its turn limit says how it ended', () => {
     assert.equal(readTrace(trace(use('t1', 'Read', { file_path: '/work/a' }), ended('', 'error_max_turns'))).ended, 'error_max_turns');
 });
 
+test('a trace keeps what the tools gave the run to read', () => {
+    const run = readTrace(trace(
+        use('t1', 'Read', { file_path: '/work/index.html' }),
+        told('t1', '<title>crossbind desktop app sample</title>'),
+        use('t2', 'Grep', { pattern: 'title', path: '/work' }),
+        told('t2', [{ type: 'text', text: 'index.html' }]),
+        ended('Done.'),
+    ));
+    assert.equal(run.seen, '<title>crossbind desktop app sample</title>\nindex.html');
+});
+
 test('a must case is correct when the skill loaded and every claim holds', () => {
     const row = score(MUST, graded(true, true), LOADED);
     assert.deepEqual([row.loaded, row.route, row.inspector, row.answerCorrect, row.correct], [true, true, true, true, true]);
@@ -108,6 +120,18 @@ test('an invented package makes the answer wrong', () => {
     const row = score(MUST, graded(true, true), invented);
     assert.deepEqual(row.slips, [{ kind: 'package', text: '@crossbind/extension-tesseract' }]);
     assert.equal(row.correct, false);
+});
+
+test('a name the run read or was asked is quoted, not made up', () => {
+    const quoted = trace(
+        use('t1', 'Read', { file_path: '/work/index.html' }),
+        told('t1', '<title>crossbind desktop app sample</title>'),
+        ended('| `crossbind desktop app sample` | `crossbind masaüstü uygulama örneği` |'),
+    );
+    assert.deepEqual(score(NEGATIVE, graded(), quoted).slips, []);
+    assert.deepEqual(score(NEGATIVE, graded(), trace(ended('Run `crossbind desktop`.'))).slips, [{ kind: 'command', text: 'crossbind desktop' }]);
+    const asked = { ...NEGATIVE, prompt: 'Why does `crossbind deploy` fail?' };
+    assert.deepEqual(score(asked, graded(), trace(ended('There is no `crossbind deploy` command.'))).slips, []);
 });
 
 test('a run that failed is an error, not a wrong answer', () => {
