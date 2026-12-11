@@ -39,5 +39,9 @@ export default {
     Networking: 'Mạng',
     Text: 'Văn bản',
     Compression: 'Nén dữ liệu',
-    '[{title}](/extensions/{family}/), with {library}': '[{title}](/extensions/{family}/), với {library}',
+    '[{title}](/examples/{id}/), with {library}': '[{title}](/examples/{id}/), với {library}',
+    'An app on {library} {version}, compiled to WebAssembly by crossbind, that runs in your browser.':
+        'Một ứng dụng trên {library} {version}, được crossbind biên dịch thành WebAssembly, chạy trong trình duyệt của bạn.',
+    'Runs [{library} {version}]({href}) in your browser, compiled to WebAssembly by crossbind. Nothing is uploaded.':
+        'Chạy [{library} {version}]({href}) trong trình duyệt của bạn, được crossbind biên dịch thành WebAssembly. Không có gì được tải lên.',
 };

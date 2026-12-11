@@ -1,10 +1,7 @@
 // The demo apps' shared frame (src/apps/AppCard.jsx, src/apps/LibraryApps.jsx, src/apps/registry.jsx, src/apps/controls.jsx) in Chinese (China), keyed by the English.
 export default {
-    'App {number}': '应用 {number}',
     'Show the code': '查看代码',
     '{name} apps': '{name} 应用',
-    'The first run downloads {size} of WebAssembly once; every app on this page shares it, and nothing is uploaded.':
-        '首次运行时会下载一次 {size} 的 WebAssembly；本页的所有应用都共用它，而且不会上传任何内容。',
     "libcurl's own parsers in your browser, next to the browser's": '在浏览器中运行 libcurl 自己的解析器，与浏览器自带的解析器并排对照',
     "In a browser this build hands curl_easy_perform to fetch, so curl's own transfers do not run here; its parsers do. These apps run libcurl {version}, compiled by crossbind, beside the browser's URL and Date.parse: they find URLs that pass a JavaScript allowlist yet send libcurl to another host, take any URL apart both ways, and read HTTP dates the way curl does.":
         '在浏览器中，这个构建会把 curl_easy_perform 交给 fetch，所以 curl 自己的传输不会在这里运行，但它的解析器会。这些应用运行由 crossbind 编译的 libcurl {version}，并与浏览器的 URL 和 Date.parse 并排对照：它们能找出那些通过了 JavaScript 允许列表、却会让 libcurl 访问另一台主机的 URL，用两种方式拆解任意 URL，并像 curl 那样读取 HTTP 日期。',

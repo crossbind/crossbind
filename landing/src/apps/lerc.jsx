@@ -4,7 +4,7 @@ import { msg, plural } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, marked, Meta, percent, Placeholder, precise, SecondaryButton, Select, Stat } from './controls.jsx';
 
-// The LERC apps on /extensions/lerc/. Each one drives landing/demos/lib-lerc, whose index.html checks the
+// The LERC apps, each on its page under /examples/. Each one drives landing/demos/lib-lerc, whose index.html checks the
 // same calls against numbers from Esri's Python wrapper over a native build of LERC 4.2.0, and numpy,
 // on the same generated rasters.
 
@@ -171,7 +171,7 @@ const packed = JSON.parse(await lab.compress(0.01, '/memfs/lercapps/t.lerc'));
 const back = JSON.parse(await lab.decompress('/memfs/lercapps/t.lerc', '/memfs/lercapps/t.f32'));
 // back.maxError 0.009521484375: every height within 1 cm`;
 
-export function TerrainSqueeze({ tokens, index, load }) {
+export function TerrainSqueeze({ tokens, load }) {
     const { lang, t } = useI18n();
     const [terrain, setTerrain] = useState(0);
     const [chosen, setChosen] = useState(1);
@@ -208,7 +208,6 @@ export function TerrainSqueeze({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="lerc-squeeze"
-            index={index}
             status={state.status}
             pitch={t("LERC stores a raster so that no value moves by more than the error you choose. Here a 512 × 512 elevation model is encoded at six budgets, from lossless to 5 m, then every height is decoded and compared with the original. Esri's own lerc package on npm and loaders.gl only decode it; this is Esri's C++ library, compiled by crossbind, encoding in your tab.")}
             controls={
@@ -321,7 +320,7 @@ const storedWith = (t, lang, info) => {
     return precise(info.maxZErrorUsed, 3, lang);
 };
 
-export function LercInspectorApp({ tokens, index, load }) {
+export function LercInspectorApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [view, runView] = useNativeTask(load);
@@ -353,7 +352,6 @@ export function LercInspectorApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="lerc-inspector"
-            index={index}
             status={state.status}
             pitch={t('ArcGIS elevation services send each tile as a LERC blob. Open one to read its header without decoding: size, data type, bands, how many pixels hold a value, the value range and the error it was stored with. Then decode a band and draw it. Legacy Lerc1 tiles, the kind ArcGIS Terrain 3D serves, open too.')}
             controls={
@@ -462,7 +460,7 @@ function nearNote(t, lang, row) {
     return ` ${found ? t('Within {within}, the largest error measured was {error}: LERC found the {steps} steps in the data and stored those.', values) : t('Within {within}, the largest error measured was {error}.', values)}`;
 }
 
-export function LercVersusGzip({ tokens, index, load }) {
+export function LercVersusGzip({ tokens, load }) {
     const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const start = () =>
@@ -488,7 +486,6 @@ export function LercVersusGzip({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="lerc-vs-gzip"
-            index={index}
             status={state.status}
             pitch={t("gzip sees a float32 raster as bytes; LERC sees the values. Four 512 × 512 rasters go through this browser's own gzip and through LERC, losslessly and within a stated tolerance. Terrain and measurements come out smaller with LERC; a map of whole-number classes is where gzip wins.")}
             controls={

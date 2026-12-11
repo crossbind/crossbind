@@ -39,5 +39,9 @@ export default {
     Networking: 'Redes',
     Text: 'Texto',
     Compression: 'Compresión',
-    '[{title}](/extensions/{family}/), with {library}': '[{title}](/extensions/{family}/), con {library}',
+    '[{title}](/examples/{id}/), with {library}': '[{title}](/examples/{id}/), con {library}',
+    'An app on {library} {version}, compiled to WebAssembly by crossbind, that runs in your browser.':
+        'Una app sobre {library} {version}, compilada a WebAssembly por crossbind, que se ejecuta en tu navegador.',
+    'Runs [{library} {version}]({href}) in your browser, compiled to WebAssembly by crossbind. Nothing is uploaded.':
+        'Ejecuta [{library} {version}]({href}) en tu navegador, compilada a WebAssembly por crossbind. No se sube nada.',
 };

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { highlight } from '../../../tooling/learn/src/highlight.jsx';
 import { useI18n } from '../i18n/context.jsx';
-import { appOf } from './appList.js';
 
 // The chrome every library app shares: what it does, the controls, one run button, the result,
 // and the code that produced it. Nothing native loads until the visitor presses run; the first
@@ -82,21 +81,17 @@ export function Failure({ tokens, message }) {
     return <div style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.warn, lineHeight: 1.6, overflowWrap: 'anywhere' }}>{message}</div>;
 }
 
-// Its id is the anchor the Examples page links to; its title comes from appList.js.
-export default function AppCard({ tokens, id, index, pitch, status, note, controls, output, code }) {
+// On the app's own page (pages/ExamplePage.jsx), whose heading names it. `data-app` and `data-status` are what the
+// pictures' capture waits on.
+export default function AppCard({ tokens, id, pitch, status, note, controls, output, code }) {
     const { lang, t } = useI18n();
-    const { title } = appOf(id);
     return (
         <article
             id={id}
             data-app={id}
             data-status={status}
-            style={{ border: `1px solid ${tokens.borderStrong}`, borderRadius: 16, background: tokens.panel, padding: 'clamp(16px, 2.5vw, 24px)', minWidth: 0, scrollMarginTop: 90 }}
+            style={{ border: `1px solid ${tokens.borderStrong}`, borderRadius: 16, background: tokens.panel, padding: 'clamp(16px, 2.5vw, 24px)', minWidth: 0 }}
         >
-            <div style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1.4, color: tokens.textMuted, marginBottom: 10 }}>
-                {t('App {number}', { number: String(index + 1).padStart(2, '0') }).toLocaleUpperCase(lang)}
-            </div>
-            <h3 style={{ fontSize: 21, fontWeight: 600, letterSpacing: -0.4, margin: '0 0 8px', color: tokens.text }}>{t(title)}</h3>
             <p style={{ fontSize: 14.5, lineHeight: 1.6, color: tokens.textDim, margin: '0 0 20px', maxWidth: 680 }}>{pitch}</p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 22, alignItems: 'start' }}>
                 <div style={{ minWidth: 0 }}>

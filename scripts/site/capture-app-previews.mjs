@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { APP_LIST, PREVIEW_HEIGHT, PREVIEW_THEMES, PREVIEW_WIDTH, previewOf } from '../../landing/src/apps/appList.js';
+import { APP_LIST, appHref, PREVIEW_HEIGHT, PREVIEW_THEMES, PREVIEW_WIDTH, previewOf } from '../../landing/src/apps/appList.js';
 import { DEMOS, DEMOS_ROOT, RECORD_NAME, treeHash } from './build-example-demos.mjs';
 
-// The pictures on /examples/: every library app run once on its library's page in each theme, its output saved as
-// the WebP its card shows. `pnpm run previews` runs this under prepare-site, which it needs to start the landing dev
+// The pictures on /examples/: every library app run once on its own page in each theme, its output saved as the WebP
+// its card shows. `pnpm run previews` runs this under prepare-site, which it needs to start the landing dev
 // server, once `pnpm run demos` has built the modules the apps load; the deploy check (assertAppPreviews) refuses a
 // site that lacks a picture. --base-url points it at a site that is already running, --only at some of the apps.
 // A full capture is skipped while every picture is there and its record names what they are taken from.
@@ -94,11 +94,12 @@ async function launchBrowser() {
     return chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
 }
 
-async function openLibraryPage(page, siteUrl, family) {
-    await page.goto(new URL(`/extensions/${family}/`, siteUrl).href, { waitUntil: 'networkidle' });
+async function openAppPage(page, siteUrl, app) {
+    const href = appHref(app.id);
+    await page.goto(new URL(href, siteUrl).href, { waitUntil: 'networkidle' });
     await page.addStyleTag({ content: STATIC_HEADER });
-    if (!(await page.locator('article[data-app]').count()))
-        throw new Error(`/extensions/${family}/ shows no apps; build its module first (pnpm run demos)`);
+    if (!(await page.locator(`article[data-app="${app.id}"]`).count()))
+        throw new Error(`${href} shows no app; build its module first (pnpm run demos)`);
 }
 
 // Every app shows itself at work from its first run button, on the sample it opens with.
@@ -157,12 +158,12 @@ async function captureApp(page, converter, app, theme) {
     fs.writeFileSync(file, await toWebp(converter, png, background));
 }
 
-// A failed capture gets another try on a freshly opened page.
+// Each try opens the app's page afresh.
 async function captureWithRetry(page, converter, siteUrl, app, theme) {
     for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
         const started = Date.now();
         try {
-            if (attempt > 1) await openLibraryPage(page, siteUrl, app.family);
+            await openAppPage(page, siteUrl, app);
             await captureApp(page, converter, app, theme);
             log(`${app.id} (${theme}): captured in ${((Date.now() - started) / 1000).toFixed(1)} s`);
             return true;
@@ -179,18 +180,8 @@ async function captureTheme(browser, converter, siteUrl, apps, theme) {
     const page = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: PIXEL_RATIO });
     await page.addInitScript(([key, choice]) => localStorage.setItem(key, choice), [THEME_KEY, theme]);
     const failed = [];
-    for (const family of new Set(apps.map((app) => app.family))) {
-        const members = apps.filter((app) => app.family === family);
-        try {
-            await openLibraryPage(page, siteUrl, family);
-        } catch (error) {
-            log(`${family} (${theme}): ${firstLine(error)}`);
-            failed.push(...members.map((app) => `${app.id} (${theme})`));
-            continue;
-        }
-        for (const app of members) {
-            if (!(await captureWithRetry(page, converter, siteUrl, app, theme))) failed.push(`${app.id} (${theme})`);
-        }
+    for (const app of apps) {
+        if (!(await captureWithRetry(page, converter, siteUrl, app, theme))) failed.push(`${app.id} (${theme})`);
     }
     await page.close();
     return failed;

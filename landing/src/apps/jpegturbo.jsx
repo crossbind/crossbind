@@ -4,7 +4,7 @@ import { msg, plural, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, Label, megabytes, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, Meta, pair, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
-// The libjpeg-turbo apps on /extensions/jpegturbo/. Each one drives landing/demos/lib-jpegturbo, whose
+// The libjpeg-turbo apps, each on its page under /examples/. Each one drives landing/demos/lib-jpegturbo, whose
 // index.html checks the same calls against files and numbers native libjpeg-turbo 3.2.0 (cjpeg,
 // djpeg, jpegtran) produced from the same generated pixels.
 
@@ -178,7 +178,7 @@ function revealed(t, lang, exif, preview) {
     return rows;
 }
 
-export function JpegPrivacy({ tokens, index, load }) {
+export function JpegPrivacy({ tokens, load }) {
     const { lang, t } = useI18n();
     const [keepProfile, setKeepProfile] = useState(true);
     const [keepOrientation, setKeepOrientation] = useState(true);
@@ -220,7 +220,6 @@ export function JpegPrivacy({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="jpegturbo-privacy"
-            index={index}
             status={cleaned.status === 'idle' ? opened.status : cleaned.status}
             pitch={t("A phone photo can carry where it was taken, the camera's serial number and a preview image of its own. This reads every segment and shows what they reveal, then writes a copy without them. The image data is copied coefficient by coefficient, not re-encoded, so every pixel of the copy is the same, and the page proves it by decoding both.")}
             controls={
@@ -350,7 +349,7 @@ const q75 = JSON.parse(await lab.encode(75, 420, false, false, false, '/memfs/ou
 const full = JSON.parse(await lab.encode(75, 444, false, false, false, '/memfs/out/b.jpg', ''));
 // q75: 59,481 B at 31.40 dB; full colour detail: 74,930 B at 36.06 dB`;
 
-export function JpegEncoderLab({ tokens, index, load }) {
+export function JpegEncoderLab({ tokens, load }) {
     const { lang, t } = useI18n();
     const [quality, setQuality] = useState(75);
     const [subsampling, setSubsampling] = useState(420);
@@ -406,7 +405,6 @@ export function JpegEncoderLab({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="jpegturbo-lab"
-            index={index}
             status={state.status}
             pitch={t("canvas.toBlob('image/jpeg', quality) takes one number, and each browser maps it to its own encoder. Here the same pixels go through libjpeg-turbo with every setting yours: quality, chroma subsampling, progressive scans, optimised Huffman tables and arithmetic coding. Each result is measured in bytes and PSNR, next to what this browser's toBlob makes at the same quality.")}
             controls={
@@ -532,7 +530,7 @@ const thumb = JSON.parse(await m.ThumbnailBench.decode('/memfs/out/photo.jpg', 8
 // thumb.width 504, thumb.height 378: 762,048 B of RGBA instead of 48,771,072 B
 const rgba = await m.getFileBytes('/memfs/out/thumb.rgba');`;
 
-export function JpegThumbnails({ tokens, index, load }) {
+export function JpegThumbnails({ tokens, load }) {
     const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const measure = async (m, path, name, bytes) => {
@@ -561,7 +559,6 @@ export function JpegThumbnails({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="jpegturbo-thumbnails"
-            index={index}
             status={state.status}
             pitch={t('Set scale_denom before decoding and libjpeg-turbo runs a smaller inverse DCT on every 8×8 block, so a 1/8 thumbnail is decoded at its own size instead of shrunk from a full decode. Every number here is measured in this tab: the same file at 1/1, 1/2, 1/4 and 1/8. Entropy decoding costs the same at every scale, so how much a thumbnail saves depends on the file.')}
             controls={

@@ -39,5 +39,9 @@ export default {
     Networking: 'Ağ',
     Text: 'Metin',
     Compression: 'Sıkıştırma',
-    '[{title}](/extensions/{family}/), with {library}': '[{title}](/extensions/{family}/), {library} ile',
+    '[{title}](/examples/{id}/), with {library}': '[{title}](/examples/{id}/), {library} ile',
+    'An app on {library} {version}, compiled to WebAssembly by crossbind, that runs in your browser.':
+        "{library} {version} üzerine kurulu, crossbind ile WebAssembly'ye derlenmiş ve tarayıcınızda çalışan bir uygulama.",
+    'Runs [{library} {version}]({href}) in your browser, compiled to WebAssembly by crossbind. Nothing is uploaded.':
+        "crossbind ile WebAssembly'ye derlenen [{library} {version}]({href}) kütüphanesini tarayıcınızda çalıştırır. Hiçbir şey yüklenmez.",
 };

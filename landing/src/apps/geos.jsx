@@ -6,7 +6,7 @@ import { licenseUrlOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, grouped, Hint, Meta, Placeholder, Select, Stat, Toggle } from './controls.jsx';
 
-// The GEOS apps on /extensions/geos/. Each one drives landing/demos/lib-geos, whose index.html checks the
+// The GEOS apps, each on its page under /examples/. Each one drives landing/demos/lib-geos, whose index.html checks the
 // same calls against values worked out with plain Python geometry and with the host's own GEOS.
 
 const SQUARE = 'POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0))';
@@ -235,7 +235,7 @@ const inside = JSON.parse(await lab.run('intersection', park, river, 0));
 const relation = JSON.parse(await lab.relate(park, river));
 // relation.matrix: '1F20F1102', relation.crosses: true`;
 
-export function GeometryLab({ tokens, index, load }) {
+export function GeometryLab({ tokens, load }) {
     const { lang, t } = useI18n();
     const [preset, setPreset] = useState(PRESETS[0].id);
     const [a, setA] = useState(PRESETS[0].a);
@@ -281,7 +281,6 @@ export function GeometryLab({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="geos-lab"
-            index={index}
             status={state.status}
             pitch={t('Pick two shapes or type your own as WKT, then run an overlay, a buffer, a hull, a triangulation or a repair. The result is drawn over the inputs with its measurements, next to the DE-9IM matrix of how the two shapes relate. This is the engine PostGIS, QGIS, GDAL and Shapely call, built from the same C++.')}
             note={<LicenseNote tokens={tokens} />}
@@ -420,7 +419,7 @@ function RepairPanel({ tokens, title, input, repaired }) {
     );
 }
 
-export function ValidityDoctor({ tokens, index, load }) {
+export function ValidityDoctor({ tokens, load }) {
     const { lang, t } = useI18n();
     const [sample, setSample] = useState(BROKEN[1].id);
     const [wkt, setWkt] = useState(BROKEN[1].wkt);
@@ -447,7 +446,6 @@ export function ValidityDoctor({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="geos-doctor"
-            index={index}
             status={state.status}
             pitch={t('Invalid polygons break overlays and spatial joins. GEOS names the problem and marks where it is, then repairs the shape with either of its two methods: one rebuilds the shape from all of its edges, the other keeps shells as shells and holes as holes. They agree on some shapes and not on others. jsts 2.12.1, the JavaScript port of the same Java library, has no GeometryFixer, the class behind the second method.')}
             note={<LicenseNote tokens={tokens} />}
@@ -562,7 +560,7 @@ function CoveragePanel({ tokens, title, side }) {
     );
 }
 
-export function CoverageSimplifier({ tokens, index, load }) {
+export function CoverageSimplifier({ tokens, load }) {
     const { lang, t } = useI18n();
     const [tolerance, setTolerance] = useState('2');
     const [state, run] = useNativeTask(load);
@@ -577,7 +575,6 @@ export function CoverageSimplifier({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="geos-coverage"
-            index={index}
             status={state.status}
             pitch={t('Simplify each region of a map on its own and neighbours stop agreeing on their borders: slivers of gap and overlap open along every edge they share. GEOS can simplify the map as one coverage instead, so each border is simplified once and stays shared. jsts 2.12.1, the JavaScript port of the same Java library, has no coverage package.')}
             note={<LicenseNote tokens={tokens} />}

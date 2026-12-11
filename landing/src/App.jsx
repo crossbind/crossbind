@@ -7,6 +7,7 @@ import ExtensionPage from './pages/ExtensionPage.jsx';
 import ExtensionsPage from './pages/ExtensionsPage.jsx';
 import PackagePage from './pages/PackagePage.jsx';
 import PackagesPage from './pages/PackagesPage.jsx';
+import ExamplePage from './pages/ExamplePage.jsx';
 import ExamplesPage from './pages/ExamplesPage.jsx';
 import PlaygroundPage from './playground/PlaygroundPage.jsx';
 import PortPage from './ports/PortPage.jsx';
@@ -45,6 +46,7 @@ function Page({ tokens, page }) {
     if (page.kind === 'extensions') return <ExtensionsPage tokens={tokens} page={page} />;
     if (page.kind === 'extension') return <ExtensionPage tokens={tokens} page={page} />;
     if (page.kind === 'examples') return <ExamplesPage tokens={tokens} page={page} />;
+    if (page.kind === 'example') return <ExamplePage tokens={tokens} page={page} />;
     if (page.kind === 'playground') return <PlaygroundPage tokens={tokens} page={page} />;
     if (page.kind === 'tutorial') return <TutorialPage tokens={tokens} page={page} />;
     if (page.kind === 'changelog') return <ChangelogPage tokens={tokens} page={page} />;

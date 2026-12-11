@@ -19,6 +19,7 @@ import { findSitePage, SITE_PAGES, SITE_ROUTES } from '../src/site-pages.js';
 import { PACKAGES } from '../../tooling/cloud/compiler/packages.js';
 import { SAMPLE_LIST } from '../../tooling/learn/src/sampleList.js';
 import { APP_LIST } from '../src/apps/appList.js';
+import { examplePages } from '../src/pages/examples.js';
 import portsCatalog from '../generated/ports-catalog.js';
 import { PLAYGROUND_LANGUAGES } from '../../tooling/cloud/worker/returns.js';
 // What a translation has to carry over unchanged, as scripts/site/i18n.mjs checks before it writes one: placeholders,
@@ -172,6 +173,17 @@ for (const { code } of LANGUAGES.filter((language) => language.code !== DEFAULT_
             assert.deepEqual(Object.keys(catalog).filter((english) => !used.has(english) && !needed.has(english)), []);
         });
     }
+
+    // An app has its page only where its library's module was built into the site, which CI's site has none of.
+    test(`every app's own page reads whole in ${code}`, () => {
+        const missing = new Set();
+        const unknown = new Set();
+        for (const page of examplePages(APP_LIST)) {
+            localizePage(code, page, { missing: (text) => missing.add(text), unknown: (field) => unknown.add(field) });
+        }
+        assert.deepEqual([...missing], []);
+        assert.deepEqual([...unknown], []);
+    });
 
     // Whether npm serves an extension yet is the release's; what it says of itself is the repository's.
     test(`every extension the Apps guide can list says what it is in ${code}, and no other`, () => {

@@ -80,7 +80,7 @@ const lines = JSON.parse(await m.TerrainStudio.contours(dem, 100)); // GeoJSON, 
 const seen = JSON.parse(await m.TerrainStudio.viewshed(dem, 256, 256, 10, '/memfs/terrain/seen.bin'));
 // seen.visible: 3123 of 262144 cells`;
 
-export function TerrainStudioApp({ tokens, index, load }) {
+export function TerrainStudioApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [terrain, generate] = useNativeTask(load);
     const [view, draw] = useNativeTask(load);
@@ -168,7 +168,6 @@ export function TerrainStudioApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="gdal-terrain"
-            index={index}
             status={terrain.status}
             pitch={t("The module generates a 15 km landscape and GDAL analyses it in the page: the gdaldem products, contour lines at the interval you pick, and a viewshed from any point you click, with the Earth's curvature. Every product downloads as a georeferenced GeoTIFF.")}
             note={<LicenseNote tokens={tokens} />}

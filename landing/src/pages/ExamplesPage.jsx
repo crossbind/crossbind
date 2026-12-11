@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PREVIEW_HEIGHT, PREVIEW_WIDTH, previewOf } from '../apps/appList.js';
+import AppTile from '../apps/AppTile.jsx';
 import CommandChip from '../components/CommandChip.jsx';
 import Tabs from '../components/Tabs.jsx';
 import { DEMOS } from '../demos.js';
@@ -7,7 +7,7 @@ import { useI18n } from '../i18n/context.jsx';
 import { APP_GROUPS, DEFAULT_TEMPLATE, TEMPLATE_GROUPS } from './examples.js';
 
 // /examples/ (pages/examples.js): the command for each create-crossbind template first, then every library app as
-// a card with a picture of what it shows, which links to the app on its library's page.
+// a card with a picture of what it shows, which opens the app's own page.
 
 const groupOf = (key) => TEMPLATE_GROUPS.find((group) => group.templates.some((template) => template.key === key));
 
@@ -64,33 +64,6 @@ function StartProject({ tokens }) {
                 </div>
             </div>
         </section>
-    );
-}
-
-// The picture matches the theme; a site built without the captured pictures leaves the frame empty rather than
-// showing a broken image.
-function AppTile({ tokens, app }) {
-    const { t, href } = useI18n();
-    return (
-        <a href={href(app.href)} className="example-card">
-            <span className="example-card-picture" style={{ background: tokens.codeBg }}>
-                <img
-                    src={previewOf(app.id, tokens.isLight ? 'light' : 'dark')}
-                    alt=""
-                    width={PREVIEW_WIDTH}
-                    height={PREVIEW_HEIGHT}
-                    loading="lazy"
-                    decoding="async"
-                    onError={(event) => {
-                        event.currentTarget.style.visibility = 'hidden';
-                    }}
-                />
-            </span>
-            <span style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '16px 18px 18px' }}>
-                <span style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.4, letterSpacing: '-0.01em', color: tokens.text }}>{t(app.title)}</span>
-                <span style={{ fontFamily: tokens.mono, fontSize: 12, color: tokens.textMuted }}>{app.library}</span>
-            </span>
-        </a>
     );
 }
 

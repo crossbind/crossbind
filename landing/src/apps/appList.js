@@ -1,4 +1,4 @@
-// Every library app, in the order its library's page shows them: the id its card and its anchor on that page carry,
+// Every library app, in the order its library's page shows them: the id its page, its card and its card's anchor carry,
 // the port family it runs and its title. Plain data, so Node reads it too: llms.txt, the capture of the Examples
 // page's previews and the deploy check.
 export const APP_LIST = Object.freeze([
@@ -51,6 +51,9 @@ export const APP_LIST = Object.freeze([
     { id: 'zstd-delta', family: 'zstd', title: 'Send a 1 MB update in about 1 KB' },
     { id: 'zstd-opener', family: 'zstd', title: 'Look inside a .tar.zst without unpacking it' },
 ].map((app) => Object.freeze(app)));
+
+// Each app's own page (pages/examples.js).
+export const appHref = (id) => `/examples/${id}/`;
 
 // Where the Examples page finds an app's picture in each theme; scripts/site/capture-app-previews.mjs writes them.
 export const PREVIEW_THEMES = Object.freeze(['light', 'dark']);

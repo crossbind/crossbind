@@ -2,8 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import TEMPLATE_MANIFEST from '../../tooling/create-app/src/manifest.json' with { type: 'json' };
+import { DEMOS as HOSTED_DEMOS } from '../../scripts/site/build-example-demos.mjs';
 import { APP_LIST } from '../src/apps/appList.js';
-import EXAMPLES_PAGE, { APP_GROUPS, DEFAULT_TEMPLATE, groupApps, TEMPLATE_GROUPS } from '../src/pages/examples.js';
+import EXAMPLES_PAGE, {
+    APP_GROUPS, DEFAULT_TEMPLATE, examplePages, groupApps, TEMPLATE_GROUPS,
+} from '../src/pages/examples.js';
 import { RELEASE } from '../src/release.js';
 
 const TEMPLATES = TEMPLATE_GROUPS.flatMap((group) => group.templates);
@@ -34,11 +37,32 @@ test('every library app is in exactly one category', () => {
     assert.deepEqual([...grouped].sort(), APP_LIST.map((app) => app.id).sort());
 });
 
+test('an app card leads to the page of its own', () => {
+    const hrefs = groupApps(APP_LIST).flatMap((group) => group.apps.map((app) => [app.id, app.href]));
+    assert.deepEqual(hrefs.filter(([id, href]) => href !== `/examples/${id}/`), []);
+});
+
+test('every library app has a page of its own under /examples/, which names the library it runs', () => {
+    const pages = examplePages(APP_LIST);
+    assert.deepEqual(pages.map((page) => page.href), APP_LIST.map((app) => `/examples/${app.id}/`));
+    for (const [index, page] of pages.entries()) {
+        const app = APP_LIST[index];
+        assert.deepEqual([page.kind, page.slug, page.title, page.path, page.demo], ['example', app.id, app.title, `/examples/${app.id}`, `lib-${app.family}`]);
+        assert.ok(page.lede.includes(`](/extensions/${app.family}/)`), page.lede);
+    }
+});
+
+// The demo build hosts the web templates' and the library modules' builds at /examples/<id>/ too.
+test("no app page takes the address of a demo the site hosts, or of the apps' pictures", () => {
+    const hosted = new Set([...HOSTED_DEMOS.map((demo) => demo.id), 'apps']);
+    assert.deepEqual(APP_LIST.filter((app) => hosted.has(app.id)).map((app) => app.id), []);
+});
+
 // A card shows only where its library's demo was built, which CI's site has none of, so check-site-links.mjs never
-// sees its link there: /es/examples/ has to lead to /es/ports/curl/#curl-url-lab, not to the English page.
+// sees its link there: /es/examples/ has to lead to /es/examples/curl-url-lab/, not to the English page.
 test("an app card links to its app in the page's language", () => {
-    const page = readFileSync(new URL('../src/pages/ExamplesPage.jsx', import.meta.url), 'utf8');
-    assert.match(page, /<a href=\{href\(app\.href\)\} className="example-card">/);
+    const tile = readFileSync(new URL('../src/apps/AppTile.jsx', import.meta.url), 'utf8');
+    assert.match(tile, /<a id=\{id\} href=\{href\(app\.href\)\} className="example-card"/);
 });
 
 test('a template is named once outside its tab, even where its group has no other', () => {

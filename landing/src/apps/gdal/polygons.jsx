@@ -63,7 +63,7 @@ const traced = JSON.parse(await m.Vectorizer.trace('/memfs/trace/mask.bin', 128,
 // traced.polygons: 3, traced.holes: 1, traced.areas: [1500, 1400, 1257]
 const saved = JSON.parse(await m.Vectorizer.save('/memfs/trace/mask.bin', 128, 128, 5, 1.5, 'GPKG', '/memfs/trace/out/shapes.gpkg'));`;
 
-export function PixelsToPolygonsApp({ tokens, index, load }) {
+export function PixelsToPolygonsApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [traced, trace] = useNativeTask(load);
     const [saved, save] = useNativeTask(load);
@@ -127,7 +127,6 @@ export function PixelsToPolygonsApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="gdal-polygons"
-            index={index}
             status={traced.status}
             pitch={t('Paint on the grid, or keep the sample. GDAL removes the specks below a size you pick, traces every region of ink into a polygon with its holes, simplifies the staircase edges and saves the result as GeoJSON, GeoPackage, Shapefile or DXF. The same calls turn classified satellite images and scanned maps into vector layers.')}
             note={<LicenseNote tokens={tokens} />}

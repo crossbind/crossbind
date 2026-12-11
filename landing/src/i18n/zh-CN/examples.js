@@ -39,5 +39,9 @@ export default {
     Networking: '网络',
     Text: '文本',
     Compression: '压缩',
-    '[{title}](/extensions/{family}/), with {library}': '[{title}](/extensions/{family}/)，使用 {library}',
+    '[{title}](/examples/{id}/), with {library}': '[{title}](/examples/{id}/)，使用 {library}',
+    'An app on {library} {version}, compiled to WebAssembly by crossbind, that runs in your browser.':
+        '基于 {library} {version} 的应用，由 crossbind 编译为 WebAssembly，在你的浏览器中运行。',
+    'Runs [{library} {version}]({href}) in your browser, compiled to WebAssembly by crossbind. Nothing is uploaded.':
+        '在你的浏览器中运行由 crossbind 编译为 WebAssembly 的 [{library} {version}]({href})。不会上传任何内容。',
 };

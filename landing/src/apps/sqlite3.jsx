@@ -6,7 +6,7 @@ import { SITE_PAGES } from '../site-pages.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, marked, Meta, Placeholder, PLAIN_CODE, SecondaryButton, Stat } from './controls.jsx';
 
-// The SQLite apps on /extensions/sqlite3/. Each one drives landing/demos/lib-sqlite3, whose index.html
+// The SQLite apps, each on its page under /examples/. Each one drives landing/demos/lib-sqlite3, whose index.html
 // checks the same calls against answers the host's own SQLite and plain Python computed from the
 // same inputs.
 
@@ -122,7 +122,7 @@ await search.addJson(JSON.stringify(sections));   // [{ title, section, href, bo
 const { total, hits } = JSON.parse(await search.search('"react native"', 8));
 // hits[0]: { title, section, href, snippet, score }`;
 
-export function SiteSearch({ tokens, index, load }) {
+export function SiteSearch({ tokens, load }) {
     const { href, lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [query, setQuery] = useState(SEARCH_EXAMPLES[0][1]);
@@ -165,7 +165,6 @@ export function SiteSearch({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="sqlite3-search"
-            index={index}
             status={state.status}
             pitch={t('Every guide, reference, library and changelog page of crossbind.dev, split into its sections, goes into a SQLite FTS4 index in this tab. It matches word stems, phrases, prefixes, NEAR and NOT, and a BM25 function written in C++ ranks the results, because FTS4 has no ranking of its own.')}
             controls={
@@ -381,7 +380,7 @@ await space.count(400, 400, 599, 599, 'rtree');   // 2018
 await space.plan('rtree');     // SCAN pts VIRTUAL TABLE INDEX 2:D0B1D2B3
 await space.measure(400, 400, 599, 599, 'scan');  // ms per query, timed in C++`;
 
-export function BoxQuery({ tokens, index, load }) {
+export function BoxQuery({ tokens, load }) {
     const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [box, setBox] = useState(BOXES[1][1]);
@@ -443,7 +442,6 @@ export function BoxQuery({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="sqlite3-rtree"
-            index={index}
             status={state.status}
             pitch={t("Drag a box across the points. SQLite's R*Tree finds them through its spatial index; the same query then runs against a B-tree index on x and against a table with no index at all, each timed here in your tab, next to the plan SQLite chose for it.")}
             controls={
@@ -624,7 +622,7 @@ JSON.parse(await db.query('select * from requests limit 5', 200));
 await db.csv('select * from requests');          // RFC 4180 text
 await db.saveAs('/memfs/sqliteapps/copy.sqlite');  // then m.getFileBytes(...)`;
 
-export function DatabaseExplorer({ tokens, index, load }) {
+export function DatabaseExplorer({ tokens, load }) {
     const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [sql, setSql] = useState(LATENCY);
@@ -705,7 +703,6 @@ export function DatabaseExplorer({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="sqlite3-explorer"
-            index={index}
             status={state.status}
             pitch={t("Open a .sqlite or .db file, a GeoPackage or an MBTiles tile set to see its tables, run SQL on it and export the result as CSV. SQLite opens it read-only as an immutable database, so it never writes to your file, and a WAL-mode file opens without its -wal and -shm companions. Or generate a log of 100,000 API requests and ask it for p95 latency with SQLite's percentile().")}
             controls={

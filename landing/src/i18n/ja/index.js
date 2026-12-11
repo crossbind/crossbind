@@ -26,7 +26,7 @@ import ui from './ui.js';
 // Each page in Japanese by its path, with its catalog; a page is listed once every string on it is in Japanese. A path
 // ending in /* stands for that page and every page under it, which share the catalog: /packages/ and each package's.
 const pageCatalogs = {
-    ...guide, ...reference, ...tutorial, '/playground/': playground, '/examples/': examples, ...extensions,
+    ...guide, ...reference, ...tutorial, '/playground/': playground, '/examples/*': examples, ...extensions,
     '/extensions/': { ...extensions['/extensions/'], ...portFrame }, ...ports, '/changelog/': changelog, '/packages/*': packagePages,
     '/agent/': agent, '/support/': support, '/privacy/': privacy, '/terms/': terms, '/license/': license,
 };

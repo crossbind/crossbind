@@ -1,5 +1,5 @@
 import TEMPLATE_MANIFEST from '../../../tooling/create-app/src/manifest.json' with { type: 'json' };
-import { APP_LIST } from '../apps/appList.js';
+import { APP_LIST, appHref } from '../apps/appList.js';
 import { libraryHref, REPO_URL } from '../data.js';
 import { fill, msg } from '../i18n/index.js';
 import { isLive } from '../live/runtime.js';
@@ -7,10 +7,10 @@ import { CATEGORY_LABELS, PORTS } from '../ports/catalog.js';
 import { RELEASE } from '../release.js';
 
 // /examples/: a start for every create-crossbind template, then every library app with a picture of what it shows,
-// by the catalog's categories. All of it is derived, so none of it goes stale: the templates from create-crossbind's
-// own manifest, the apps from apps/appList.js, their categories and libraries from the ports catalog, and the
-// pictures from the apps themselves (scripts/site/capture-app-previews.mjs). ExamplesPage.jsx lays it out; the
-// blocks below are what search and llms.txt read.
+// by the catalog's categories, and each app's own page. All of it is derived, so none of it goes stale: the templates
+// from create-crossbind's own manifest, the apps from apps/appList.js, their categories and libraries from the ports
+// catalog, and the pictures from the apps themselves (scripts/site/capture-app-previews.mjs). ExamplesPage.jsx lays
+// it out; the blocks below are what search and llms.txt read.
 
 const portOf = (family) => PORTS.find((port) => port.family === family);
 const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -22,16 +22,35 @@ export const groupApps = (apps) => Object.entries(CATEGORY_LABELS)
         apps: apps.filter((app) => portOf(app.family)?.category === category).map((app) => ({
             ...app,
             library: portOf(app.family).name,
-            href: `${libraryHref(app.family)}#${app.id}`,
+            href: appHref(app.id),
         })),
     }))
     .filter((group) => group.apps.length > 0);
 
-// An app is listed where its library's module was built into the site, as on the library's own page.
+// Each app's own page: ExamplePage.jsx runs it, against the module `demo` names.
+export const examplePages = (apps) => apps.map((app) => {
+    const { name, nativeVersion } = portOf(app.family);
+    const library = { library: name, version: nativeVersion };
+    return {
+        kind: 'example',
+        slug: app.id,
+        title: app.title,
+        description: fill('An app on {library} {version}, compiled to WebAssembly by crossbind, that runs in your browser.', library),
+        lede: fill('Runs [{library} {version}]({href}) in your browser, compiled to WebAssembly by crossbind. Nothing is uploaded.', { ...library, href: libraryHref(app.family) }),
+        section: 'Examples',
+        path: `/examples/${app.id}`,
+        href: appHref(app.id),
+        demo: `lib-${app.family}`,
+        blocks: [],
+    };
+});
+
+// An app is listed, and has its page, where its library's module was built into the site.
 const LIVE_APPS = APP_LIST.filter((app) => isLive(`lib-${app.family}`));
 export const APP_GROUPS = groupApps(LIVE_APPS);
 export const APP_COUNT = LIVE_APPS.length;
 export const LIBRARY_COUNT = new Set(LIVE_APPS.map((app) => app.family)).size;
+export const EXAMPLE_PAGES = examplePages(LIVE_APPS);
 
 // create-crossbind's groups, named as a reader looks for them.
 const GROUP_LABELS = [
@@ -82,10 +101,9 @@ export default {
             type: 'ul',
             items: TEMPLATE_GROUPS.flatMap((group) => group.templates.map(({ title, command, source }) => fill('{title}: `{command}` ([source]({source}))', { title, command, source }, ['title']))),
         },
-        // A library page's Markdown copy has no app sections, so the list links to the page itself.
         ...APP_GROUPS.flatMap((group) => [
             { type: 'h2', id: group.id, text: group.label },
-            { type: 'ul', items: group.apps.map(({ title, family, library }) => fill('[{title}](/extensions/{family}/), with {library}', { title, family, library }, ['title'])) },
+            { type: 'ul', items: group.apps.map(({ title, id, library }) => fill('[{title}](/examples/{id}/), with {library}', { title, id, library }, ['title'])) },
         ]),
     ],
 };

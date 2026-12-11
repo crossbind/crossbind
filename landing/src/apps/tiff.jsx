@@ -5,7 +5,7 @@ import { msg, plural } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { Bars, counted, decimal, download, FileButton, grouped, Hint, Meta, percent, Placeholder, precise, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
-// The tiff apps on /extensions/tiff/. Each one drives landing/demos/lib-tiff, whose index.html checks the
+// The tiff apps, each on its page under /examples/. Each one drives landing/demos/lib-tiff, whose index.html checks the
 // same calls against numbers verified outside the port, on the same generated files: libtiff 4.7.1
 // built natively, tifffile with imagecodecs, Pillow and numpy.
 
@@ -133,7 +133,7 @@ const rgba = await m.getFileBytes('/memfs/viewer/page.rgba');
 const pixels = new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.byteLength);
 canvas.getContext('2d').putImageData(new ImageData(pixels, view.width, view.height), 0, 0);`;
 
-export function TiffViewerApp({ tokens, index, load }) {
+export function TiffViewerApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [opened, open] = useNativeTask(load);
     const [view, draw] = useNativeTask(load);
@@ -183,7 +183,6 @@ export function TiffViewerApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="tiff-viewer"
-            index={index}
             status={opened.status}
             pitch={inline(
                 t('Scans, faxes, 16-bit microscope images, float elevation models and camera TIFFs, every page with its tags. MDN lists Safari as the only browser that shows TIFF images by itself ([image file type guide]({url})); here libtiff decodes the file in the page, and greyscale data too deep for a screen is stretched to its own range.', { url: MDN_IMAGE_TYPES }),
@@ -341,7 +340,7 @@ const cut = JSON.parse(await m.ScanArchive.binarize(\`\${dir}/page.rgba\`, width
 await m.ScanArchive.addPage(\`\${dir}/archive.tif\`, \`\${dir}/page.bits\`, width, height, 200, 0, 1);
 const tiff = await m.getFileBytes(\`\${dir}/archive.tif\`);`;
 
-export function ScanArchiveApp({ tokens, index, load }) {
+export function ScanArchiveApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [threshold, setThreshold] = useState(-1);
     const [dpi, setDpi] = useState(150);
@@ -386,7 +385,6 @@ export function ScanArchiveApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="tiff-scans"
-            index={index}
             status={state.status}
             pitch={t("Photograph a few pages, or use the two sample photos, and get one multi-page TIFF: each page is turned black and white with Otsu's threshold, then stored with CCITT Group 4, the coding of Group 4 fax. The two sample A4 pages take 19.6 KB in all, and nothing leaves this tab.")}
             controls={
@@ -519,7 +517,7 @@ const lab = await new m.CompressionLab(1, 512);   // 512 x 512 float32 elevation
 const run = JSON.parse(await lab.run(8, 3, 0, '/memfs/lab/deflate.tif'));
 // run.bytes: 287494, run.maxError: 0 (every sample came back exactly)`;
 
-export function CompressionLabApp({ tokens, index, load }) {
+export function CompressionLabApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [kind, setKind] = useState(1);
     const [state, run] = useNativeTask(load);
@@ -553,7 +551,6 @@ export function CompressionLabApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="tiff-lab"
-            index={index}
             status={state.status}
             pitch={t('There is no best TIFF codec for scientific rasters, only a best one for each dataset. The module writes one raster with every codec in this build, reads each file back and compares every sample: here the floating-point predictor makes the elevation model 40% smaller with Deflate, while the horizontal predictor makes the noisy cells bigger.')}
             controls={

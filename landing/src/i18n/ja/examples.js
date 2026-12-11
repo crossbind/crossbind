@@ -39,5 +39,9 @@ export default {
     Networking: 'ネットワーク',
     Text: 'テキスト',
     Compression: '圧縮',
-    '[{title}](/extensions/{family}/), with {library}': '[{title}](/extensions/{family}/)（{library} を使用）',
+    '[{title}](/examples/{id}/), with {library}': '[{title}](/examples/{id}/)（{library} を使用）',
+    'An app on {library} {version}, compiled to WebAssembly by crossbind, that runs in your browser.':
+        'crossbind で WebAssembly にコンパイルした {library} {version} を使い、ブラウザで動くアプリ。',
+    'Runs [{library} {version}]({href}) in your browser, compiled to WebAssembly by crossbind. Nothing is uploaded.':
+        'crossbind で WebAssembly にコンパイルした [{library} {version}]({href}) をブラウザで動かします。何もアップロードされません。',
 };

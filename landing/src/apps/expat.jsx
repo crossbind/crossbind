@@ -4,7 +4,7 @@ import { msg, plural, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
-// The Expat apps on /extensions/expat/. Each one drives landing/demos/lib-expat, whose index.html checks the
+// The Expat apps, each on its page under /examples/. Each one drives landing/demos/lib-expat, whose index.html checks the
 // same calls against pyexpat and a host build of Expat 2.8.5 run on the same generated input.
 
 const size = (bytes, lang) => {
@@ -98,7 +98,7 @@ do {
 await hose.begin(file.size);
 // for each piece of file.stream(): await hose.feed(bytes, last)`;
 
-export function FirehoseApp({ tokens, index, load }) {
+export function FirehoseApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [nodes, setNodes] = useState('1000000');
     const [live, setLive] = useState(null);
@@ -177,7 +177,6 @@ export function FirehoseApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="expat-firehose"
-            index={index}
             status={state.status}
             pitch={t('Expat reads XML as a stream: a piece goes in, callbacks come out, and nothing piles up. Here it parses an OpenStreetMap-style document that is generated as it goes, up to 1.07 GB, inside the Web Worker the module runs in, and its memory stays the same size from start to finish. DOMParser needs the whole document as one string, which Chrome caps at 536,870,888 characters, and Workers do not have it at all.')}
             controls={
@@ -313,7 +312,7 @@ function Verdict({ tokens, result }) {
     );
 }
 
-export function AttackLabApp({ tokens, index, load }) {
+export function AttackLabApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [attack, setAttack] = useState('laughs');
     const [sizeValue, setSizeValue] = useState(ATTACKS.laughs.preset);
@@ -339,7 +338,6 @@ export function AttackLabApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="expat-attacks"
-            index={index}
             status={state.status}
             pitch={t("Four classic attacks on XML parsers, run against Expat in this tab. Entity bombs hit Expat's amplification limit, which you can loosen or tighten here. External entities reach your code as a callback and are never fetched. Expat has no nesting limit of its own, so the lab adds one from a start handler.")}
             controls={
@@ -491,7 +489,7 @@ function Profile({ tokens, profile }) {
     );
 }
 
-export function GpxApp({ tokens, index, load }) {
+export function GpxApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [prefix, setPrefix] = useState('gpxtpx');
     const [state, run] = useNativeTask(load);
@@ -522,7 +520,6 @@ export function GpxApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="expat-gpx"
-            index={index}
             status={state.status}
             pitch={t("GPX files keep heart rate and cadence in extension namespaces, under whatever prefix the exporting app chose. Expat's namespace mode resolves every prefix to its URI before the handlers see a name, so this reader finds the heart rates under any spelling. It streams the file in 64 KiB reads, draws the track, totals the climb and writes GeoJSON.")}
             controls={

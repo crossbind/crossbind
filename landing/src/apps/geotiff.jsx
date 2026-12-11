@@ -4,7 +4,7 @@ import { msg, plural, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, Meta, pair, Placeholder, precise, SecondaryButton, Stat } from './controls.jsx';
 
-// The libgeotiff apps on /extensions/geotiff/. Each one drives landing/demos/lib-geotiff, whose index.html
+// The libgeotiff apps, each on its page under /examples/. Each one drives landing/demos/lib-geotiff, whose index.html
 // checks the same calls against the host's own listgeo, GDAL and PROJ, the Krueger series for
 // transverse Mercator and a Python model of the generated terrain.
 
@@ -216,7 +216,7 @@ const info = JSON.parse(await m.GeoTiffInspector.inspect(path));
 // info.corners[0].lonLat: [28.198970, 41.545594], the upper-left corner in degrees
 // info.outline: 64 points around the footprint; info.listgeo: listgeo's report`;
 
-export function GeoTiffInspectorApp({ tokens, index, load }) {
+export function GeoTiffInspectorApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [chosen, setChosen] = useState(null);
@@ -243,7 +243,6 @@ export function GeoTiffInspectorApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="geotiff-inspector"
-            index={index}
             status={state.status}
             pitch={t("Drop a satellite scene, an elevation tile or a drone map and see its coordinate system by name, its corners in degrees and its footprint on the map, with listgeo's full report. geotiff.js, the most used JavaScript GeoTIFF reader, returns the raw GeoKeys; libgeotiff names the system they describe through PROJ's EPSG database.")}
             controls={
@@ -461,7 +460,7 @@ const written = JSON.parse(await m.Georeferencer.write(
 // written.bytes: 101434 for the 384 x 256 sample, 295368 uncompressed
 const tif = await m.getFileBytes(\`\${dir}/picture.tif\`);`;
 
-export function GeoreferencerApp({ tokens, index, load }) {
+export function GeoreferencerApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [picture, setPicture] = useState(null);
@@ -498,7 +497,6 @@ export function GeoreferencerApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="geotiff-georeferencer"
-            index={index}
             status={state.status}
             pitch={t("Give a scanned map, a screenshot or a render its place on Earth: a longitude and latitude box, or a corner and a pixel size in any projected EPSG system. The module writes it as a GeoTIFF in five compressions that GDAL places where you said, and reads it back with libgeotiff to show it. geotiff.js's writer stores pixels uncompressed.")}
             controls={
@@ -658,7 +656,7 @@ const spot = JSON.parse(await probe.at(100.5, 200.5));   // the centre of pixel 
 const saved = JSON.parse(await probe.encode('lerc', 0.1, \`\${dir}/dem-lerc.tif\`));
 // saved.bytes: 283298 of 1048576 raw; saved.maxError: 0.100006103515625`;
 
-export function ElevationProbe({ tokens, index, load }) {
+export function ElevationProbe({ tokens, load }) {
     const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [saved, runSave] = useNativeTask(load);
@@ -731,7 +729,6 @@ export function ElevationProbe({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="geotiff-elevation"
-            index={index}
             status={state.status}
             pitch={t('Open an elevation GeoTIFF and move over its relief: libgeotiff turns the position under the cursor into longitude and latitude, next to the height stored there. Then save the model again, losslessly or with LERC within an error you choose, and compare the sizes. A cloud-optimized file is read from the smallest overview that still fills the view.')}
             controls={

@@ -1,10 +1,7 @@
 // The demo apps' shared frame (src/apps/AppCard.jsx, src/apps/LibraryApps.jsx, src/apps/registry.jsx, src/apps/controls.jsx) in Polish, keyed by the English.
 export default {
-    'App {number}': 'Aplikacja {number}',
     'Show the code': 'Pokaż kod',
     '{name} apps': 'Aplikacje {name}',
-    'The first run downloads {size} of WebAssembly once; every app on this page shares it, and nothing is uploaded.':
-        'Pierwsze uruchomienie jednorazowo pobiera {size} kodu WebAssembly; współdzielą go wszystkie aplikacje na tej stronie, a nic nie jest wysyłane na serwer.',
     "libcurl's own parsers in your browser, next to the browser's":
         'Własne parsery biblioteki libcurl w Twojej przeglądarce, obok parserów przeglądarki',
     "In a browser this build hands curl_easy_perform to fetch, so curl's own transfers do not run here; its parsers do. These apps run libcurl {version}, compiled by crossbind, beside the browser's URL and Date.parse: they find URLs that pass a JavaScript allowlist yet send libcurl to another host, take any URL apart both ways, and read HTTP dates the way curl does.":

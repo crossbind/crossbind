@@ -6,7 +6,7 @@ import { versionOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { decimal, download, FileButton, grouped, Hint, marked, Meta, percent, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
-// The WebP apps on /extensions/webp/. Each one drives landing/demos/lib-webp, whose index.html checks the
+// The WebP apps, each on its page under /examples/. Each one drives landing/demos/lib-webp, whose index.html checks the
 // same calls against cwebp and dwebp 1.6.0, numpy and a native libwebp build on the same generated images.
 
 const DIRECTORY = '/memfs/webpapps';
@@ -207,7 +207,7 @@ const webp = await m.getFileBytes('/memfs/webpapps/studio/out.webp');`;
 const STUDIO_DEFAULTS = { mode: 'lossy', quality: 75, near: 60, preset: 'default', method: 4, sharp: false };
 const PRESETS = [['default', msg('Default')], ['photo', msg('Photo')], ['picture', msg('Picture')], ['drawing', msg('Drawing')], ['icon', msg('Icon')], ['text', msg('Text')]];
 
-export function WebpStudio({ tokens, index, load }) {
+export function WebpStudio({ tokens, load }) {
     const { lang, t } = useI18n();
     const [settings, setSettings] = useState(STUDIO_DEFAULTS);
     const [state, run] = useNativeTask(load);
@@ -256,7 +256,6 @@ export function WebpStudio({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="webp-studio"
-            index={index}
             status={state.status}
             pitch={inline(
                 t('Encode the test card or your own image with libwebp {version}, then compare the result with the original next to its size, PSNR and SSIM. A canvas can only be given a type and a quality, and Safari cannot encode WebP from a canvas at all ([caniuse]({url})). Here you also get lossless, near-lossless, content presets, effort and sharp YUV.', {
@@ -413,7 +412,7 @@ function StickerTile({ tokens, url, background, label }) {
     );
 }
 
-export function StickerMakerApp({ tokens, index, load }) {
+export function StickerMakerApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [budget, setBudget] = useState(100000);
     const [outline, setOutline] = useState(true);
@@ -455,7 +454,6 @@ export function StickerMakerApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="webp-sticker"
-            index={index}
             status={state.status}
             pitch={inline(
                 t('WhatsApp asks for stickers that are WebP, exactly 512 × 512 and at most 100 KB, and recommends an 8 px white outline ([its sticker guide]({url})). libwebp crops the empty border, fits the rest into the square, keeps the transparency exact and finds the highest quality that stays under the budget.', {
@@ -530,7 +528,7 @@ const report = JSON.parse(await m.WebpStream.decodePrefix('/memfs/webpapps/strea
 const frame = await m.getFileBytes('/memfs/webpapps/stream/frame.rgba');
 context.putImageData(new ImageData(new Uint8ClampedArray(frame.buffer), report.width, report.height), 0, 0);`;
 
-export function WebpStreamApp({ tokens, index, load }) {
+export function WebpStreamApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [frame, setFrame] = useState(null);
@@ -631,7 +629,6 @@ export function WebpStreamApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="webp-stream"
-            index={index}
             status={state.status}
             pitch={t("On a slow connection an image fills in from the top. libwebp's incremental decoder does this for WebP: give it the bytes that have arrived and it returns every row it can already finish. Play the download, or drag through the file byte by byte.")}
             controls={

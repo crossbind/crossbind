@@ -182,7 +182,7 @@ const args = ['-f', 'GPKG', '-t_srs', 'EPSG:3857'].join('\\n');
 const result = JSON.parse(await m.VectorStudio.convert(input, '/memfs/out/data.gpkg', args));
 const bytes = await m.getFileBytes(result.download); // zipped when GDAL wrote several files`;
 
-export function VectorConverterApp({ tokens, index, load }) {
+export function VectorConverterApp({ tokens, load }) {
     const { lang, t } = useI18n();
     const [opened, open] = useNativeTask(load);
     const [converted, convert] = useNativeTask(load);
@@ -262,7 +262,6 @@ export function VectorConverterApp({ tokens, index, load }) {
         <AppCard
             tokens={tokens}
             id="gdal-converter"
-            index={index}
             status={opened.status}
             pitch={t('Drop a Shapefile (its parts or a zip), a GeoPackage, KML, GPX, GeoJSON, FlatGeobuf, DXF, CSV, an Excel or OpenDocument sheet, MapInfo TAB, GML, PMTiles or an Esri File Geodatabase, and take it away as another of them, in another coordinate system, filtered by a SQL condition. GDAL does what its ogr2ogr tool does, on this device; the file is never uploaded.')}
             note={<LicenseNote tokens={tokens} />}
