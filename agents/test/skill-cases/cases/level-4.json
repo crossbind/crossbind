@@ -18,7 +18,7 @@
             {
                 "claim": "Keeps `vite build` making the website by leaving `target.runtimeEnv` out of the config, with the apps coming from `crossbind app build`",
                 "doc": "references/guide/apps.md",
-                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page."
+                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app, and the tool's own build, as `vite build`, makes the web page."
             },
             {
                 "claim": "Registers the `exampleshop` scheme under `app({ urlSchemes })` and takes its links from `app.launchUrls()` and the `open-url` event",
@@ -31,7 +31,7 @@
                 "literal": "camera: 'To scan barcodes',"
             },
             {
-                "claim": "Names both uploads, `crossbind app upload app-store` for TestFlight and `crossbind app upload google-play` for the internal track, and says each store's app has to be created by hand first",
+                "claim": "Names both uploads with `crossbind app upload`, for TestFlight and for the internal track (as `app-store` and `google-play`, or `-p ios` and `-p android`), and says each store's app has to be created by hand first",
                 "doc": "references/guide/google-play.md",
                 "literal": "`crossbind app upload google-play` (or `crossbind app upload -p android`) builds the Android app"
             },
@@ -62,7 +62,7 @@
             {
                 "claim": "Starts a crossbind app with a React and Vite page that also builds for the web, with `target.runtimeEnv` left out of the config",
                 "doc": "references/guide/apps.md",
-                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page."
+                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app, and the tool's own build, as `vite build`, makes the web page."
             },
             {
                 "claim": "Writes the generator and the solver in Rust that the page imports through crossbind, as a `.rs` file of the project or a crate, with no hand-written bindings",
@@ -245,12 +245,12 @@
                 "literal": "with the variant that matches its own (a `-wasm` package depends on `-wasm` packages)"
             },
             {
-                "claim": "Pins the upstream version and its `sha256`, and keeps the license files in the packages",
+                "claim": "Sets `nativeVersion` and keeps the license files in the packages; if it downloads the library's source, also pins its `sha256` in `crossbind.build.js`",
                 "doc": "references/guide/publishing-a-library.md",
                 "literal": "Ship the upstream license text as `LICENSE` in every package"
             },
             {
-                "claim": "Builds the Node.js addons with `-e node` for `darwin`, `linux`, `linuxmusl` and `win32`",
+                "claim": "Plans the Node.js addons for `darwin`, `linux`, `linuxmusl` and `win32`, built with `-e node`",
                 "doc": "references/guide/node.md",
                 "literal": "`-p darwin,linux,linuxmusl,win32` builds all four, each for arm64 and x64"
             },

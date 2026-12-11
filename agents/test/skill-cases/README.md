@@ -18,7 +18,7 @@ The prompts the crossbind skill is measured with. A case is a prompt, the projec
 
 ## When the skill should load
 
-- `must`: the request needs native code or a named native library from JavaScript; it asks to build, publish or update a web project as a desktop or mobile app; or it names crossbind.
+- `must`: the request needs native code or a named native library from JavaScript; it asks for a desktop or mobile app, a new one or one from a web project, and names no native toolkit such as SwiftUI, or asks to build, publish or update one; it asks for a wasi:http component or for executables of other platforms from C or C++; or it names crossbind.
 - `must-not`: web, backend or other-language work with none of those, and work in a crossbind project that has nothing to do with crossbind.
 - `either`: a request that a plain web answer and a crossbind one both serve, as an app with no platform named.
 
@@ -26,10 +26,14 @@ The prompts the crossbind skill is measured with. A case is a prompt, the projec
 
 A claim is one statement about the answer that can be checked by reading it. It rests on a document an installed skill carries, named by its path in the skill: a page of the guide or the reference under `references/`, `SKILL.md` or `references/ports.json`. Its `literal` is a piece of that document: when the document no longer has it, the test fails, and the claim is read again against the new text.
 
+A claim that holds for one way of answering alone opens with its condition, as `If it uses crossbind's port: …`, and passes where the answer takes another way.
+
 ## Adding a case
 
 1. Add it to a file under `cases/`, without a `split`.
 2. Run `node agents/test/skill-cases/assign-split.mjs`, which gives each new case a split and moves none that has one.
 3. Run `pnpm test:agents`.
+
+A case written as a test case's twin, so that the rounds can work on what that case measures, is added with `train` as its split.
 
 A case that names another product stays out of the repository: `loadCases()` and the split script take further files.

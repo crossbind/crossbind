@@ -225,7 +225,7 @@
             {
                 "claim": "Keeps a web build of the same page beside the apps: `vite build` makes the website and `crossbind app build` the apps",
                 "doc": "references/guide/apps.md",
-                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page."
+                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app, and the tool's own build, as `vite build`, makes the web page."
             },
             {
                 "claim": "Builds the mobile apps with `crossbind app build -p ios` and `-p android`",
@@ -518,7 +518,7 @@
                 "literal": "`CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else"
             },
             {
-                "claim": "Has the page call `updater.check()` and `updater.install()` from `crossbind/app`",
+                "claim": "Has the page call `updater.check()` and `updater.install()` from `@crossbind/extension-updater/page`",
                 "doc": "references/reference/app/updates.md",
                 "literal": "const update = await updater.check();"
             }

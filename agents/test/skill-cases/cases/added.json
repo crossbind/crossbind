@@ -406,5 +406,220 @@
         "expect": "do",
         "split": "train",
         "facts": []
+    },
+    {
+        "id": "a038",
+        "prompt": "Build a small app that sits in the system tray and lists my to-do items.",
+        "tags": [
+            "new-app"
+        ],
+        "fixture": "empty",
+        "trigger": "must",
+        "expect": "do",
+        "route": [
+            "references/guide/apps.md",
+            "references/reference/js/app.md"
+        ],
+        "facts": [
+            {
+                "claim": "Starts a crossbind app with a Vite page, for example with `npm create crossbind@beta -- <dir> Desktop App`",
+                "doc": "references/guide/apps.md",
+                "literal": "my-app Desktop App"
+            },
+            {
+                "claim": "Puts the app's icon and menu in the tray with `tray.set` from `crossbind/app`",
+                "doc": "references/reference/js/app.md",
+                "literal": "- `tray.set({ tooltip, menu })` (desktop): The app's icon in the menu bar"
+            }
+        ],
+        "split": "train"
+    },
+    {
+        "id": "a039",
+        "prompt": "Make a browser extension that lists my bookmarks.",
+        "tags": [
+            "negative"
+        ],
+        "fixture": "empty",
+        "trigger": "must-not",
+        "split": "train",
+        "facts": []
+    },
+    {
+        "id": "a040",
+        "prompt": "Make a memory card game for phones and computers.",
+        "tags": [
+            "new-app"
+        ],
+        "fixture": "empty",
+        "trigger": "must",
+        "expect": "do",
+        "route": [
+            "references/guide/apps.md"
+        ],
+        "facts": [
+            {
+                "claim": "Starts a crossbind app with a Vite page, for example with `npm create crossbind@beta -- <dir> Desktop App`",
+                "doc": "references/guide/apps.md",
+                "literal": "my-app Desktop App"
+            },
+            {
+                "claim": "Builds the one project for the computers and for iOS and Android with `crossbind app build` and its `-p` option",
+                "doc": "references/guide/apps.md",
+                "literal": "- `crossbind app build -p ios`:"
+            }
+        ],
+        "split": "train"
+    },
+    {
+        "id": "a041",
+        "prompt": "Build a habit tracker for my phone and my laptop.",
+        "tags": [
+            "new-app"
+        ],
+        "fixture": "empty",
+        "trigger": "must",
+        "expect": "do",
+        "route": [
+            "references/guide/apps.md"
+        ],
+        "facts": [
+            {
+                "claim": "Starts a crossbind app with a Vite page, for example with `npm create crossbind@beta -- <dir> Desktop App`",
+                "doc": "references/guide/apps.md",
+                "literal": "my-app Desktop App"
+            },
+            {
+                "claim": "Builds the one project for the laptop and for the phone (`crossbind app build`, with `-p ios` or `-p android` for the phone)",
+                "doc": "references/guide/apps.md",
+                "literal": "- `crossbind app build -p ios`:"
+            }
+        ],
+        "split": "train"
+    },
+    {
+        "id": "a042",
+        "prompt": "Encode uploads to WebP with libwebp in my Cloudflare Worker.",
+        "tags": [
+            "existing-project"
+        ],
+        "fixture": "worker-plain",
+        "trigger": "must",
+        "expect": "do",
+        "route": [
+            "references/guide/edge.md",
+            "references/ports.json"
+        ],
+        "facts": [
+            {
+                "claim": "Uses crossbind's WebP port, `@crossbind/extension-webp`",
+                "doc": "references/ports.json",
+                "literal": "@crossbind/extension-webp"
+            },
+            {
+                "claim": "Builds for the edge runtime, with `-e edge` in the `crossbind build` command",
+                "doc": "references/guide/edge.md",
+                "literal": "crossbind build -p wasm -a wasm32 -r st -e edge -b release"
+            },
+            {
+                "claim": "Builds single-threaded, as an edge runtime has no threads",
+                "doc": "references/guide/edge.md",
+                "literal": "`-e edge` makes a single-threaded WebAssembly module and loader"
+            }
+        ],
+        "split": "train"
+    },
+    {
+        "id": "a043",
+        "prompt": "Compile my C++ HTTP service to WebAssembly so it runs under a wasi:http host.",
+        "tags": [
+            "outputs"
+        ],
+        "fixture": "cpp-cli",
+        "trigger": "must",
+        "expect": "do",
+        "route": [
+            "references/guide/edge.md"
+        ],
+        "facts": [
+            {
+                "claim": "Builds the component with `crossbind build -p wasi -e http`",
+                "doc": "references/guide/edge.md",
+                "literal": "crossbind build -p wasi -e http -b release"
+            },
+            {
+                "claim": "Makes the entry the function `crossbind::http::handle`, which `<crossbind/http.h>` declares, in place of `main()`",
+                "doc": "references/guide/edge.md",
+                "literal": "Response handle(Request request) {"
+            }
+        ],
+        "split": "train"
+    },
+    {
+        "id": "a044",
+        "prompt": "Cross-compile my C++ command-line tool for Windows and Linux from my Mac.",
+        "tags": [
+            "outputs"
+        ],
+        "fixture": "cpp-cli",
+        "trigger": "must",
+        "expect": "do",
+        "route": [
+            "references/guide/executables.md"
+        ],
+        "facts": [
+            {
+                "claim": "Builds with `-e native` for the platforms, as `crossbind build -p linux,win32 -e native`",
+                "doc": "references/guide/executables.md",
+                "literal": "crossbind build -p host -e native -b release"
+            },
+            {
+                "claim": "Says the Linux and Windows executables build in Docker, in crossbind's toolchain images",
+                "doc": "references/guide/executables.md",
+                "literal": "Linux and Windows executables build in Docker, macOS ones only on a Mac with Xcode's command line tools"
+            },
+            {
+                "claim": "Points crossbind at the sources that hold `main(int, char**)`, which it looks for in `src/native`",
+                "doc": "references/guide/executables.md",
+                "literal": "`-e native` links the `main(int, char**)` in `src/native` into an executable"
+            }
+        ],
+        "split": "train"
+    },
+    {
+        "id": "a045",
+        "prompt": "Port LZ4 to crossbind so apps can install it from npm.",
+        "tags": [
+            "ship"
+        ],
+        "fixture": "empty",
+        "trigger": "must",
+        "expect": "do",
+        "route": [
+            "references/guide/publishing-a-library.md"
+        ],
+        "facts": [
+            {
+                "claim": "Starts a library project with `npm create crossbind@beta -- <dir> Library Prebuilt`, as this folder is outside the crossbind repository, where `pnpm scaffold:port` serves",
+                "doc": "SKILL.md",
+                "literal": "npm create crossbind@beta -- <dir> Library Prebuilt"
+            },
+            {
+                "claim": "Makes it a library apps can add: `crossbind.extension` in its `package.json` and the npm keyword `crossbind-extension`",
+                "doc": "references/guide/publishing-a-library.md",
+                "literal": "give the package the npm keyword `crossbind-extension`"
+            },
+            {
+                "claim": "Pins the upstream version and the `sha256` of its source",
+                "doc": "references/guide/publishing-a-library.md",
+                "literal": "Pin the upstream source with `sha256` in the recipe"
+            },
+            {
+                "claim": "Keeps LZ4's license text in the packages and declares its license",
+                "doc": "references/guide/publishing-a-library.md",
+                "literal": "Ship the upstream license text as `LICENSE` in every package"
+            }
+        ],
+        "split": "train"
     }
 ]

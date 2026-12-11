@@ -108,7 +108,7 @@
                 "literal": "await Native.exportReport(file, (done) => { progress.value = done; });"
             },
             {
-                "claim": "Says the native code gets no answer from the page: a passed function runs later, and the native code goes on at once",
+                "claim": "If the native code uses what the page's function returns: says it gets `undefined`, as the function runs later and the native code goes on at once",
                 "doc": "references/guide/native-functions.md",
                 "literal": "Native code goes on at once and gets `undefined` for an answer"
             }
@@ -136,7 +136,7 @@
             {
                 "claim": "Says the page should also lay itself out by its window's size with CSS, as `formFactor` stays what it was when the app started",
                 "doc": "references/reference/app/page.md",
-                "literal": "so a page lays itself out by its window's size, with CSS, as on the web"
+                "literal": "lay the page out by its window's size with CSS, as on the web"
             }
         ],
         "split": "train"
@@ -817,7 +817,7 @@
         ],
         "facts": [
             {
-                "claim": "Finds that the database is in the in-memory filesystem (`/memfs`), which lasts for the tab's session alone",
+                "claim": "Names the in-memory filesystem (`/memfs`), which lasts for the tab's session alone, as the likely cause",
                 "doc": "references/guide/files.md",
                 "literal": "`/memfs/<app>/`: Memory: files last for the tab's session"
             },
@@ -965,9 +965,9 @@
                 "literal": "A function or class no import reaches is left out, and so is the library code only it reaches"
             },
             {
-                "claim": "Keeps `-O3` rather than switching to `-Os`, `-Oz` or `-O2` to shrink the file",
+                "claim": "Says `-Os` or `-Oz` takes little off",
                 "doc": "references/guide/performance.md",
-                "literal": "`-Os` or `-Oz` for a smaller file: an `-O` flag in `emccFlags` comes after the default `-O3`"
+                "literal": "on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends"
             }
         ],
         "split": "train"
@@ -1084,7 +1084,7 @@
             {
                 "claim": "Says the catalog has no port of the library behind `sharp` (libvips), and invents none",
                 "doc": "SKILL.md",
-                "literal": "Check `references/ports.json` before proposing a new wrapper"
+                "literal": "Read `references/ports.json` whole before proposing a new wrapper or saying a library has no port"
             },
             {
                 "claim": "Says a project that runs in Node.js alone may be better off with the Node-API packages it has, and does not advise replacing them merely because a port exists",
@@ -1109,7 +1109,7 @@
         ],
         "facts": [
             {
-                "claim": "Points to the Performance page for what a sample app weighs on each platform, and makes up no size or start time of its own",
+                "claim": "Points to the Performance page for what a sample app weighs on each platform, and states no size or start time of this app as known",
                 "doc": "references/guide/apps.md",
                 "literal": "the sample app's sizes"
             },
@@ -1223,9 +1223,9 @@
         ],
         "facts": [
             {
-                "claim": "Keeps the app's own page a Vite page the app carries and opens example.com from it as an origin `pageNavigation({ load })` lists",
-                "doc": "references/reference/app/security.md",
-                "literal": "origins `pageNavigation({ load })` lists"
+                "claim": "Adds `@crossbind/extension-page-navigation`, lists example.com's origin in `pageNavigation({ load })` and opens it with `location.href` from the app's own page",
+                "doc": "references/guide/apps.md",
+                "literal": "list the site's origin in `pageNavigation({ load })` and open it with `location.href`"
             },
             {
                 "claim": "Says a page of another origin, even one the app lets load, reaches neither the app's functions nor its native module",
@@ -1260,7 +1260,7 @@
                 "literal": "Node.js and no browser engine of its own"
             },
             {
-                "claim": "Names both ways: a client-rendered Vite page in the app, for native code, or the deployed site opened from the app's own page through `pageNavigation({ load })`, with none of the app's native functions",
+                "claim": "Names both ways: making the page client-rendered, with its data from an API, for native code, or the deployed site opened from the app's own page through `pageNavigation({ load })`, with none of the app's native functions",
                 "doc": "references/reference/app/security.md",
                 "literal": "origins `pageNavigation({ load })` lists"
             }
@@ -1341,7 +1341,7 @@
         ],
         "facts": [
             {
-                "claim": "Says a crossbind app's page is built with Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, Rolldown, esbuild or Bun alone, so Parcel cannot build the app",
+                "claim": "Says a crossbind app's page is built with Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, Rolldown, esbuild or Bun, and Parcel is none of them, so crossbind does not support it",
                 "doc": "references/reference/app/limits.md",
                 "literal": "- Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, Rolldown, esbuild and Bun only"
             }
