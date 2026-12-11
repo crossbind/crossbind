@@ -32,8 +32,8 @@ export default {
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
         'crossbind에는 **Node.js 24.20 이상**이 필요합니다. cpp.js에는 18이 필요했습니다. Docker, 모바일용 CMake 3.28 이상, iOS용 Xcode와 CocoaPods는 그대로입니다. 첫 안정 릴리스 전까지 crossbind 패키지는 npm `{tag}` 태그에 있으므로 설치 명령에 `{suffix}`가 붙습니다.',
     '2. Replace the packages': '2. 패키지 교체하기',
-    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/extension-gdal`, with the variant of each platform you build.':
-        '1.x 패키지는 웹, Android, iOS 바이너리를 함께 담았습니다. 2.x 라이브러리는 플랫폼별로 나뉩니다. 브라우저, Node.js, 엣지용 `-wasm`, React Native용 `-android`와 `-ios`, WASI용 `-wasi`입니다. `crossbind add`는 메타 패키지 `@crossbind/extension-gdal`을 빌드하는 각 플랫폼의 변형과 함께 설치합니다.',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for apps and React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/extension-gdal`, with the variant of each platform you build.':
+        '1.x 패키지는 웹, Android, iOS 바이너리를 함께 담았습니다. 2.x 라이브러리는 플랫폼별로 나뉩니다. 브라우저, Node.js, 엣지용 `-wasm`, 앱 및 React Native용 `-android`와 `-ios`, WASI용 `-wasi`입니다. `crossbind add`는 메타 패키지 `@crossbind/extension-gdal`을 빌드하는 각 플랫폼의 변형과 함께 설치합니다.',
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
         '1.x 라이브러리 11개(expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP, zlib)가 모두 게시되어 있고, 새 라이브러리도 함께 있습니다. [라이브러리](/extensions/#libraries)에 나와 있습니다.',
     '3. Rename and update the config': '3. 설정 이름 바꾸고 업데이트하기',

@@ -1,10 +1,10 @@
 // The guide's "Apps" page (src/guide/pages/apps.js) in French, keyed by its English.
 export default {
     Overview: 'Vue d’ensemble',
-    'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.':
-        'Transformez une page et le C++ ou le Rust qu’elle importe en app pour macOS, Linux, Windows, iOS et Android, sans Node.js ni moteur de navigateur embarqué.',
-    "crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app's own process, with no Node.js and no browser engine of its own.":
-        'crossbind transforme une page et le code natif qu’elle importe en app pour macOS, Linux, Windows, iOS et Android. La page s’exécute dans la webview du système\u202f; le C++ et le Rust s’exécutent nativement dans le processus même de l’app, sans Node.js et sans moteur de navigateur embarqué.',
+    'Build a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code, and with no Node.js and no browser engine inside.':
+        'Transformez une page en app pour macOS, Linux, Windows, iOS et Android, avec ou sans code natif, et sans Node.js ni moteur de navigateur embarqué.',
+    "crossbind builds a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code. The page runs in the system webview; any C++ or Rust it imports runs natively in the app's own process, with no Node.js and no browser engine of its own.":
+        'crossbind transforme une page en app pour macOS, Linux, Windows, iOS et Android, avec ou sans code natif. La page s’exécute dans la webview du système\u202f; le C++ ou le Rust qu’elle importe s’exécute nativement dans le processus même de l’app, sans Node.js et sans moteur de navigateur embarqué.',
     Setup: 'Mise en place',
     'Start from the template:': 'Partez du modèle\u00a0:',
     'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':

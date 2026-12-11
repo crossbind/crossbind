@@ -17,12 +17,12 @@ export default {
         'Recipe, metadata giấy phép, tên file header và những gì cấu hình của bạn khai báo. Được cài cùng mọi biến thể.',
     'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
         'Thư viện wasm32, `st` và `mt`, cho trình duyệt, Node.js và edge.',
-    'arm64-v8a and x86_64 libraries, for [React Native](/guide/react-native/).':
-        'Thư viện arm64-v8a và x86_64, cho [React Native](/guide/react-native/).',
-    'Device and simulator libraries as an xcframework, for [React Native](/guide/react-native/).':
-        'Thư viện cho thiết bị và simulator dưới dạng xcframework, cho [React Native](/guide/react-native/).',
-    'arm64 and x64 libraries, for [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
-        'Thư viện arm64 và x64, cho [addon Node.js](/guide/node/#addon), [Electron](/guide/electron/) và [file thực thi native](/guide/executables/#native).',
+    'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'Thư viện arm64-v8a và x86_64, cho [Ứng dụng](/guide/apps/) và [React Native](/guide/react-native/).',
+    'Device and simulator libraries as an xcframework, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'Thư viện cho thiết bị và simulator dưới dạng xcframework, cho [Ứng dụng](/guide/apps/) và [React Native](/guide/react-native/).',
+    'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
+        'Thư viện arm64 và x64, cho [Ứng dụng](/guide/apps/) (trừ `-linuxmusl`), [addon Node.js](/guide/node/#addon), [Electron](/guide/electron/) và [file thực thi native](/guide/executables/#native).',
     '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':
         'Thư viện `wasm32-wasip3`, cho các lệnh và component [WASI](/guide/executables/#wasi).',
     'Prebuilt Node-API addons: Node.js with nothing to build.':

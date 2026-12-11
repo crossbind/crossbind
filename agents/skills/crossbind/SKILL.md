@@ -59,11 +59,13 @@ Only load the references needed for the current request. They are the pages of t
 ## Route the next step
 
 ```text
-An existing crossbind library, or the application's own native code?
-├── Yes → the integration workflow above
-└── No: should an upstream library become a reusable package?
-    ├── Yes → the port-authoring workflow below
-    └── No  → explain the simpler option without crossbind
+A new desktop or mobile app whose interface is a web page, or a web app to turn into one?
+├── Yes → crossbind's app host: references/guide/apps.md
+└── No: an existing crossbind library, or the application's own native code?
+    ├── Yes → the integration workflow above
+    └── No: should an upstream library become a reusable package?
+        ├── Yes → the port-authoring workflow below
+        └── No  → explain the simpler option without crossbind
 ```
 
 If both are needed, integrate the existing library first. Author a new package only when the catalog does not already cover the dependency.

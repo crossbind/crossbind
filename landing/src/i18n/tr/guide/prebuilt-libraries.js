@@ -17,12 +17,12 @@ export default {
         'Tarif, lisans meta verisi, başlık dosyası adı ve yapılandırmanızın listelediği. Her varyantla birlikte kurulur.',
     'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
         'Tarayıcı, Node.js ve edge için `st` ve `mt` wasm32 kütüphaneleri.',
-    'arm64-v8a and x86_64 libraries, for [React Native](/guide/react-native/).':
-        '[React Native](/guide/react-native/) için arm64-v8a ve x86_64 kütüphaneleri.',
-    'Device and simulator libraries as an xcframework, for [React Native](/guide/react-native/).':
-        '[React Native](/guide/react-native/) için xcframework olarak cihaz ve simülatör kütüphaneleri.',
-    'arm64 and x64 libraries, for [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
-        '[Node.js eklentileri](/guide/node/#addon), [Electron](/guide/electron/) ve [native programlar](/guide/executables/#native) için arm64 ve x64 kütüphaneleri.',
+    'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        '[Uygulamalar](/guide/apps/) ve [React Native](/guide/react-native/) için arm64-v8a ve x86_64 kütüphaneleri.',
+    'Device and simulator libraries as an xcframework, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        '[Uygulamalar](/guide/apps/) ve [React Native](/guide/react-native/) için xcframework olarak cihaz ve simülatör kütüphaneleri.',
+    'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
+        '[Uygulamalar](/guide/apps/) (`-linuxmusl` dışında), [Node.js eklentileri](/guide/node/#addon), [Electron](/guide/electron/) ve [native programlar](/guide/executables/#native) için arm64 ve x64 kütüphaneleri.',
     '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':
         '[WASI](/guide/executables/#wasi) komutları ve bileşenleri için `wasm32-wasip3` kütüphaneleri.',
     'Prebuilt Node-API addons: Node.js with nothing to build.':

@@ -32,8 +32,8 @@ export default {
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
         'crossbind 需要 **Node.js 24.20 或更新版本**；cpp.js 需要的是 18。Docker、行動平台所需的 CMake 3.28+，以及 iOS 所需的 Xcode 和 CocoaPods 都沒有改變。在第一個穩定版本發布之前，crossbind 的套件位於 npm 的 `{tag}` 標籤下，所以安裝指令要加上 `{suffix}`。',
     '2. Replace the packages': '2. 替換套件',
-    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/extension-gdal`, with the variant of each platform you build.':
-        '1.x 的套件把 Web、Android 和 iOS 的二進位檔放在一起。2.x 的函式庫按平台拆分：`-wasm` 用於瀏覽器、Node.js 和邊緣環境，`-android` 和 `-ios` 用於 React Native，`-wasi` 用於 WASI。`crossbind add` 會安裝中繼套件 `@crossbind/extension-gdal`，以及你建置的每個平台的變體。',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for apps and React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/extension-gdal`, with the variant of each platform you build.':
+        '1.x 的套件把 Web、Android 和 iOS 的二進位檔放在一起。2.x 的函式庫按平台拆分：`-wasm` 用於瀏覽器、Node.js 和邊緣環境，`-android` 和 `-ios` 用於應用程式和 React Native，`-wasi` 用於 WASI。`crossbind add` 會安裝中繼套件 `@crossbind/extension-gdal`，以及你建置的每個平台的變體。',
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
         '1.x 的全部十一個函式庫（expat、GDAL、GEOS、GeoTIFF、iconv、PROJ、SpatiaLite、SQLite3、libTIFF、WebP 和 zlib）都已發布，另外還有新的函式庫；[函式庫](/extensions/#libraries)頁面列出了它們。',
     '3. Rename and update the config': '3. 重新命名並更新設定',

@@ -1,10 +1,10 @@
 // The guide's "Apps" page (src/guide/pages/apps.js) in Korean, keyed by its English.
 export default {
     Overview: '개요',
-    'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.':
-        '페이지와 그 페이지가 가져오는 C++ 또는 Rust를 macOS, Linux, Windows, iOS, Android용 앱으로 빌드하세요. Node.js도 브라우저 엔진도 들어가지 않습니다.',
-    "crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app's own process, with no Node.js and no browser engine of its own.":
-        'crossbind는 페이지와 그 페이지가 가져오는 네이티브 코드를 macOS, Linux, Windows, iOS, Android용 앱으로 빌드합니다. 페이지는 시스템 웹뷰에서 실행되고, C++와 Rust는 Node.js도 자체 브라우저 엔진도 없이 앱 자체의 프로세스에서 네이티브로 실행됩니다.',
+    'Build a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code, and with no Node.js and no browser engine inside.':
+        '네이티브 코드가 있든 없든 페이지를 macOS, Linux, Windows, iOS, Android용 앱으로 빌드하세요. Node.js도 브라우저 엔진도 들어가지 않습니다.',
+    "crossbind builds a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code. The page runs in the system webview; any C++ or Rust it imports runs natively in the app's own process, with no Node.js and no browser engine of its own.":
+        'crossbind는 네이티브 코드가 있든 없든 페이지를 macOS, Linux, Windows, iOS, Android용 앱으로 빌드합니다. 페이지는 시스템 웹뷰에서 실행되고, 페이지가 가져오는 C++나 Rust는 Node.js도 자체 브라우저 엔진도 없이 앱 자체의 프로세스에서 네이티브로 실행됩니다.',
     Setup: '설정',
     'Start from the template:': '템플릿에서 시작하세요.',
     'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':

@@ -1,10 +1,10 @@
 // The guide's "Apps" page (src/guide/pages/apps.js) in Turkish, keyed by its English.
 export default {
     Overview: 'Genel bakış',
-    'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.':
-        'Bir sayfayı ve onun içe aktardığı C++ ya da Rust kodunu, içinde Node.js ve tarayıcı motoru olmadan, macOS, Linux, Windows, iOS ve Android için bir uygulamaya derleyin.',
-    "crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app's own process, with no Node.js and no browser engine of its own.":
-        "crossbind bir sayfayı ve onun içe aktardığı native kodu macOS, Linux, Windows, iOS ve Android için bir uygulamaya derler. Sayfa sistemin webview'ında çalışır; C++ ve Rust ise Node.js ve kendine ait bir tarayıcı motoru olmadan, uygulamanın kendi sürecinde native olarak çalışır.",
+    'Build a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code, and with no Node.js and no browser engine inside.':
+        'Bir sayfayı, native kod içersin ya da içermesin, içinde Node.js ve tarayıcı motoru olmadan, macOS, Linux, Windows, iOS ve Android için bir uygulamaya derleyin.',
+    "crossbind builds a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code. The page runs in the system webview; any C++ or Rust it imports runs natively in the app's own process, with no Node.js and no browser engine of its own.":
+        "crossbind bir sayfayı, native kod içersin ya da içermesin, macOS, Linux, Windows, iOS ve Android için bir uygulamaya derler. Sayfa sistemin webview'ında çalışır; içe aktardığı C++ ya da Rust ise Node.js ve kendine ait bir tarayıcı motoru olmadan, uygulamanın kendi sürecinde native olarak çalışır.",
     Setup: 'Kurulum',
     'Start from the template:': 'Şablondan başlayın:',
     'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':

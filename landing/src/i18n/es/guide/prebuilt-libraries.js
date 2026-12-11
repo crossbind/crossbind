@@ -17,12 +17,12 @@ export default {
         'La receta, los metadatos de licencia, el nombre de los archivos de encabezado y lo que incluye tu configuración. Se instala con cada variante.',
     'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
         'Bibliotecas wasm32, `st` y `mt`, para el navegador, Node.js y edge.',
-    'arm64-v8a and x86_64 libraries, for [React Native](/guide/react-native/).':
-        'Bibliotecas arm64-v8a y x86_64, para [React Native](/guide/react-native/).',
-    'Device and simulator libraries as an xcframework, for [React Native](/guide/react-native/).':
-        'Bibliotecas de dispositivo y simulador como xcframework, para [React Native](/guide/react-native/).',
-    'arm64 and x64 libraries, for [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
-        'Bibliotecas arm64 y x64, para [complementos de Node.js](/guide/node/#addon), [Electron](/guide/electron/) y [ejecutables nativos](/guide/executables/#native).',
+    'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'Bibliotecas arm64-v8a y x86_64, para [Apps](/guide/apps/) y [React Native](/guide/react-native/).',
+    'Device and simulator libraries as an xcframework, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'Bibliotecas de dispositivo y simulador como xcframework, para [Apps](/guide/apps/) y [React Native](/guide/react-native/).',
+    'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
+        'Bibliotecas arm64 y x64, para [Apps](/guide/apps/) (excepto `-linuxmusl`), [complementos de Node.js](/guide/node/#addon), [Electron](/guide/electron/) y [ejecutables nativos](/guide/executables/#native).',
     '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':
         'Bibliotecas `wasm32-wasip3`, para comandos y componentes [WASI](/guide/executables/#wasi).',
     'Prebuilt Node-API addons: Node.js with nothing to build.':

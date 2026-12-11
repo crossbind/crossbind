@@ -1,10 +1,10 @@
 // The guide's "Apps" page (src/guide/pages/apps.js) in Chinese (China), keyed by its English.
 export default {
     Overview: '概览',
-    'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.':
-        '把页面及其导入的 C++ 或 Rust 构建成适用于 macOS、Linux、Windows、iOS 和 Android 的应用，其中不含 Node.js，也不含浏览器引擎。',
-    "crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app's own process, with no Node.js and no browser engine of its own.":
-        'crossbind 会把页面及其导入的原生代码构建成适用于 macOS、Linux、Windows、iOS 和 Android 的应用。页面在系统的 WebView 中运行；C++ 和 Rust 在应用自身的进程中以原生方式运行，不含 Node.js，也不自带浏览器引擎。',
+    'Build a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code, and with no Node.js and no browser engine inside.':
+        '把页面构建成适用于 macOS、Linux、Windows、iOS 和 Android 的应用，无论是否包含原生代码，其中都不含 Node.js，也不含浏览器引擎。',
+    "crossbind builds a page into an app for macOS, Linux, Windows, iOS and Android, with or without native code. The page runs in the system webview; any C++ or Rust it imports runs natively in the app's own process, with no Node.js and no browser engine of its own.":
+        'crossbind 会把页面构建成适用于 macOS、Linux、Windows、iOS 和 Android 的应用，无论是否包含原生代码。页面在系统的 WebView 中运行；页面导入的 C++ 或 Rust 在应用自身的进程中以原生方式运行，不含 Node.js，也不自带浏览器引擎。',
     Setup: '设置',
     'Start from the template:': '从模板开始：',
     'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':
