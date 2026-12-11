@@ -151,44 +151,52 @@ export const RUNTIMES = [
     { id: 'wasi', scene: 'terminal', title: 'WASI', names: 'wasmtime 47+', detail: msg('A command or a library for WASI 0.3') },
 ];
 
-// The platform map under the live demo: where native code comes from, what crossbind does with it
-// and what each platform gets back. Every row is a shipped capability; Apple targets build with the
-// host's Xcode, the rest in the pinned Docker images. A row links to the page that explains it:
-// `guide` (+ `anchor`), a slug src/guide/nav.js turns into the href, or `href`. Rows the site has no page for stay plain.
-export const PLATFORM_MAP = {
-    title: msg('From native source to every runtime'),
-    lede: msg('crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads.'),
+// The extension map under the hero: crossbind in the middle, and around it the extensions that bring code in and those
+// that take an app out, each as a project's config calls it. A preset lights what its name says and nothing else: the
+// code it names on the left, the build tool every JavaScript project has and where it names on the right. An extension
+// another brings along (cpp under sqlite3, rust under cargo) stays unlit, as the project does not list it.
+// A row links to the page that explains it: `guide` or `reference` (+ `anchor`), a slug the nav turns into the href, or
+// `href`.
+export const EXTENSION_MAP = {
+    title: msg('Everything around crossbind is an extension'),
+    lede: msg('crossbind is the contract in the middle and the build behind it. What brings code in and what takes your app out are extensions, C++ included, and the ones you add decide what crossbind does in your project.'),
     sources: {
-        label: msg('YOUR SOURCES'),
+        label: msg('BRINGS CODE IN'),
         rows: [
-            { chip: '.h', title: msg('Your C++'), note: msg('Headers in src/native'), guide: 'cpp' },
-            { chip: '.rs', title: msg('Your Rust'), note: msg('Files beside your C++'), guide: 'rust' },
-            { chip: '@crossbind', title: msg('crossbind libraries'), note: msg('{count} prebuilt libraries'), values: { count: PORTS.length }, href: LIBRARIES_URL },
-            { chip: 'cargo:', title: 'crates.io', note: msg('Rust crates'), guide: 'crates-io' },
-            { chip: 'conan:', title: 'ConanCenter', note: msg('C and C++ packages'), guide: 'conan' },
+            { id: 'cpp', chip: 'cpp()', title: 'C++', note: msg('Your headers'), guide: 'cpp' },
+            { id: 'rust', chip: 'rust()', title: 'Rust', note: msg('Your .rs files'), guide: 'rust' },
+            { id: 'libraries', chip: 'sqlite3()', title: msg('crossbind libraries'), note: msg('{count} prebuilt libraries'), values: { count: PORTS.length }, href: LIBRARIES_URL },
+            { id: 'cargo', chip: 'cargo', title: 'crates.io', note: msg('Rust crates'), guide: 'crates-io' },
+            { id: 'conan', chip: 'conan', title: 'ConanCenter', note: msg('C and C++ packages'), guide: 'conan' },
         ],
     },
     core: {
         rows: [
+            { title: msg('One contract'), note: msg('Every extension is written against it'), reference: 'extension-api/descriptor' },
             { title: msg('Bindings and TypeScript types'), note: msg('Generated from your imports'), guide: 'how-it-works', anchor: 'pipeline' },
             { title: msg('The dependency graph'), note: msg('Resolved, prebuilt first'), reference: 'config/crossbind-config', anchor: 'identity' },
-            { title: msg('Every target'), note: msg('One crossbind build command'), guide: 'how-it-works', anchor: 'targets' },
+            { title: msg('Every target'), note: msg('WebAssembly, Node-API, WASI and native'), guide: 'how-it-works', anchor: 'targets' },
             { title: msg('Toolchains'), note: msg('Pinned Docker images; Xcode for Apple'), guide: 'how-it-works', anchor: 'toolchain' },
             { title: msg('Runners'), note: msg('Local, remote or crossbind cloud'), guide: 'remote-builds' },
         ],
     },
     outputs: {
-        label: msg('WHAT YOU SHIP'),
+        label: msg('TAKES IT OUT'),
         rows: [
-            { scene: 'browser', title: 'WebAssembly', note: msg('Browsers, Node.js, Workers'), guide: 'browser' },
-            { scene: 'cloud', title: msg('Node-API addons'), note: msg('Node.js and Electron'), guide: 'node', anchor: 'addon' },
-            { scene: 'phone', title: msg('React Native libraries'), note: msg('iOS and Android, over JSI'), guide: 'react-native' },
-            { scene: 'app', title: msg('Apps'), note: msg('Desktop and mobile'), guide: 'apps' },
-            { scene: 'laptop', title: msg('Native executables'), note: 'macOS, Linux, Windows', guide: 'executables', anchor: 'native' },
-            { scene: 'terminal', title: 'WASI', note: msg('Commands and libraries'), guide: 'executables', anchor: 'wasi' },
-            { scene: 'package', title: msg('npm packages'), note: msg('Prebuilt per platform'), guide: 'publishing-a-library' },
+            { id: 'tools', chip: 'vite', title: msg('Build tool'), note: 'Vite, webpack, Next.js, Metro…', guide: 'integrations' },
+            { id: 'react-native', chip: 'react-native', title: 'React Native', note: msg('iOS and Android, over JSI'), guide: 'react-native' },
+            { id: 'app', chip: 'app()', title: msg('Apps'), note: msg('Desktop and mobile'), guide: 'apps' },
+            { id: 'installers', chip: 'dmg', title: msg('Installers'), note: 'dmg, msix, nsis, deb, zip', guide: 'installers' },
+            { id: 'stores', chip: 'app-store', title: msg('Stores and updates'), note: 'App Store, Google Play…', href: `${EXTENSIONS_URL}#shipping` },
         ],
     },
+    // `chips` names the extension a row stands for in a preset where that is not the row's own.
+    presets: [
+        { id: 'stores', label: msg('Your app on the App Store'), sources: [], outputs: ['tools', 'app', 'stores'] },
+        { id: 'cpp-web', label: msg('Your C++ in a web app'), sources: ['cpp'], outputs: ['tools'] },
+        { id: 'rust-react-native', label: msg('Your Rust in a React Native app'), sources: ['rust'], outputs: ['tools', 'react-native'], chips: { tools: 'metro' } },
+        { id: 'sqlite-desktop', label: msg('SQLite in a desktop app'), sources: ['libraries'], outputs: ['tools', 'app'] },
+    ],
 };
 
 // No performance section: re-running the docs' 1100×1100 matrix benchmark here (Chrome 141

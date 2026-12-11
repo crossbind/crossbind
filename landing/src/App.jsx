@@ -14,10 +14,10 @@ import PortPage from './ports/PortPage.jsx';
 import Search from './guide/Search.jsx';
 import Apps from './sections/Apps.jsx';
 import Closing from './sections/Closing.jsx';
+import ExtensionMap from './sections/ExtensionMap.jsx';
 import Hero from './sections/Hero.jsx';
 import Libraries from './sections/Libraries.jsx';
 import Licenses from './sections/Licenses.jsx';
-import PlatformMap from './sections/PlatformMap.jsx';
 import Project from './sections/Project.jsx';
 import Showcase from './sections/Showcase.jsx';
 import Stores from './sections/Stores.jsx';
@@ -87,13 +87,13 @@ export default function App({ url }) {
                 ) : (
                     <main id="content" className="home-bands" style={{ '--band': tokens.band, '--code-bg-on-band': tokens.codeBgOnBand }}>
                         <Hero tokens={tokens} />
+                        <ExtensionMap tokens={tokens} />
                         <Project tokens={tokens} />
                         <Libraries tokens={tokens} />
                         <Showcase tokens={tokens} />
                         <Apps tokens={tokens} />
                         <Stores tokens={tokens} />
                         <Licenses tokens={tokens} />
-                        <PlatformMap tokens={tokens} />
                     </main>
                 )}
                 {/* The playground is one screen; its console links Privacy. */}
