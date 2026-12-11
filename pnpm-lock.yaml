@@ -327,7 +327,7 @@ importers:
         version: 16.0.3(rollup@4.70.2)
       '@rsbuild/core':
         specifier: ^2.3.4
-        version: 2.3.9
+        version: 2.3.10
       '@rspack/cli':
         specifier: ^2.2.6
         version: 2.3.7(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@rspack/dev-server@2.2.3(@rspack/core@2.3.7(@swc/helpers@0.5.24))(selfsigned@5.5.0))
@@ -1011,10 +1011,10 @@ importers:
         version: 19.3.1
       react-native:
         specifier: 0.88.1
-        version: 0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
+        version: 0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
       react-native-safe-area-context:
         specifier: ^5.8.0
-        version: 5.11.1(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
+        version: 5.11.1(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
     devDependencies:
       '@babel/core':
         specifier: ^7.29.7
@@ -1044,23 +1044,23 @@ importers:
         specifier: 21.1.2
         version: 21.1.2
       '@react-native/babel-preset':
-        specifier: 0.88.2
-        version: 0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
+        specifier: 0.89.0
+        version: 0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@react-native/codegen':
-        specifier: 0.88.2
-        version: 0.88.2(@babel/core@7.29.17(supports-color@10.2.2))
+        specifier: 0.89.0
+        version: 0.89.0(@babel/core@7.29.17(supports-color@10.2.2))
       '@react-native/eslint-config':
-        specifier: 0.88.2
-        version: 0.88.2(eslint@8.57.1(supports-color@10.2.2))(jest@29.7.0(@types/node@24.19.1)(supports-color@10.2.2))(prettier@3.10.2)(supports-color@10.2.2)(typescript@6.0.3)
+        specifier: 0.89.0
+        version: 0.89.0(eslint@8.57.1(supports-color@10.2.2))(hermes-eslint@0.37.0(eslint@8.57.1(supports-color@10.2.2)))(jest@29.7.0(@types/node@24.19.1)(supports-color@10.2.2))(prettier@3.10.2)(supports-color@10.2.2)(typescript@6.0.3)
       '@react-native/gradle-plugin':
-        specifier: 0.88.2
-        version: 0.88.2
+        specifier: 0.89.0
+        version: 0.89.0
       '@react-native/metro-config':
-        specifier: 0.88.2
-        version: 0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
+        specifier: 0.89.0
+        version: 0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@react-native/typescript-config':
-        specifier: 0.88.2
-        version: 0.88.2
+        specifier: 0.89.0
+        version: 0.89.0
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.3
@@ -1417,10 +1417,10 @@ importers:
         version: 1.65.2
       '@rsbuild/core':
         specifier: ^2.3.4
-        version: 2.3.9
+        version: 2.3.10
       '@rsbuild/plugin-react':
         specifier: ^2.1.1
-        version: 2.1.1(@rsbuild/core@2.3.9)(@rspack/core@2.3.7(@swc/helpers@0.5.24))
+        version: 2.1.1(@rsbuild/core@2.3.10)(@rspack/core@2.3.7(@swc/helpers@0.5.24))
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -2003,7 +2003,7 @@ importers:
         version: link:../../core/crossbind
       electron:
         specifier: ^45.0.0
-        version: 45.6.2(supports-color@10.2.2)
+        version: 45.7.0(supports-color@10.2.2)
       electron-builder:
         specifier: ^26.15.3
         version: 26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
@@ -2052,10 +2052,10 @@ importers:
         version: 19.3.1
       react-native:
         specifier: 0.88.1
-        version: 0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
+        version: 0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
       react-native-safe-area-context:
         specifier: ^5.8.0
-        version: 5.11.1(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
+        version: 5.11.1(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
     devDependencies:
       '@babel/core':
         specifier: ^7.29.7
@@ -2079,26 +2079,26 @@ importers:
         specifier: 21.1.2
         version: 21.1.2
       '@react-native/babel-preset':
-        specifier: 0.88.2
-        version: 0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
+        specifier: 0.89.0
+        version: 0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@react-native/codegen':
-        specifier: 0.88.2
-        version: 0.88.2(@babel/core@7.29.17(supports-color@10.2.2))
+        specifier: 0.89.0
+        version: 0.89.0(@babel/core@7.29.17(supports-color@10.2.2))
       '@react-native/eslint-config':
-        specifier: 0.88.2
-        version: 0.88.2(eslint@8.57.1(supports-color@10.2.2))(jest@29.7.0(@types/node@24.19.1)(supports-color@10.2.2))(prettier@3.10.2)(supports-color@10.2.2)(typescript@6.0.3)
+        specifier: 0.89.0
+        version: 0.89.0(eslint@8.57.1(supports-color@10.2.2))(hermes-eslint@0.37.0(eslint@8.57.1(supports-color@10.2.2)))(jest@29.7.0(@types/node@24.19.1)(supports-color@10.2.2))(prettier@3.10.2)(supports-color@10.2.2)(typescript@6.0.3)
       '@react-native/gradle-plugin':
-        specifier: 0.88.2
-        version: 0.88.2
+        specifier: 0.89.0
+        version: 0.89.0
       '@react-native/jest-preset':
-        specifier: 0.88.2
-        version: 0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2)
+        specifier: 0.89.0
+        version: 0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2)
       '@react-native/metro-config':
-        specifier: 0.88.2
-        version: 0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
+        specifier: 0.89.0
+        version: 0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@react-native/typescript-config':
-        specifier: 0.88.2
-        version: 0.88.2
+        specifier: 0.89.0
+        version: 0.89.0
       '@types/jest':
         specifier: ^29.5.13
         version: 29.5.14
@@ -6131,7 +6131,7 @@ importers:
     devDependencies:
       '@rsbuild/core':
         specifier: ^2.3.4
-        version: 2.3.9
+        version: 2.3.10
 
   extensions/rust: {}
 
@@ -8135,8 +8135,8 @@ importers:
         specifier: 6.3.3
         version: 6.3.3
       tar:
-        specifier: 8.1.5
-        version: 8.1.5
+        specifier: 8.1.7
+        version: 8.1.7
       vite:
         specifier: ^8.3.3
         version: 8.4.2(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
@@ -10804,8 +10804,8 @@ packages:
     resolution: {integrity: sha512-2r7aeE3dXu3hawHNYHgazWQl9MJNjcnA/gxLApFK2gPMxBCLiQOHVUSaemDQz4mKPs5svulbhtDehxo6LzTzpQ==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
-  '@react-native/babel-plugin-codegen@0.88.2':
-    resolution: {integrity: sha512-YtJCKfzFnGKOAGRrJhNTvs/eRlD+Fs8TIB74mWl9ZWWdM6rrfebaYb/PtNvqK8ZpwvBpJk9UROw3HCNup9UFYg==}
+  '@react-native/babel-plugin-codegen@0.89.0':
+    resolution: {integrity: sha512-QO689+qOiaFNjmOiqPR2FIZlFxZm1Ie0FKECCvDyof8b05d8M0ZFylyLx0W0re+iZFGXjfyonNVPAgWuEhi6GQ==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
   '@react-native/babel-preset@0.88.1':
@@ -10814,8 +10814,8 @@ packages:
     peerDependencies:
       '@babel/core': '*'
 
-  '@react-native/babel-preset@0.88.2':
-    resolution: {integrity: sha512-8U8aNrgK4xSZK+Ci4pJx9DYdfRUId0qTBchLUrsO5btKzkKQsisR2twDgxmP6j/DL5QtT21HlY4QtR6aQG8fSg==}
+  '@react-native/babel-preset@0.89.0':
+    resolution: {integrity: sha512-Fgk/gI1aDJu9EBqllWL8iDgLmEUZ2pXKxf34X1mxRnzly15hTDpufmH6rPdJ7UrCGuiaWdnH0i5EnLlVY6udiw==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
     peerDependencies:
       '@babel/core': '*'
@@ -10832,8 +10832,8 @@ packages:
     peerDependencies:
       '@babel/core': '*'
 
-  '@react-native/codegen@0.88.2':
-    resolution: {integrity: sha512-ghUtN8yszpUdMQD05veBTPC1uk0mdACAL16XPcKO4HbDgaZPxMD02jPobxDGaoQEbA2o1SjTqABh7Z0qs1zQCg==}
+  '@react-native/codegen@0.89.0':
+    resolution: {integrity: sha512-lPtetWm+kLmwEsag+W+7SK2tuGcAGVAA6eFRi4m/iKJU1aoMoOqiqYtOtaie9M2XtFcCoUag7br8okAFmx6jLw==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
     peerDependencies:
       '@babel/core': '*'
@@ -10874,30 +10874,32 @@ packages:
     resolution: {integrity: sha512-0smOWE3NCdEYUwPiEdiwVXjTdvXcwSejviCM0YZB0Dj6HaQ+uu4hpSrvgERDevr5dvtSaqr8N4TdYZCLXiVgFw==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
-  '@react-native/eslint-config@0.88.2':
-    resolution: {integrity: sha512-XIx4eXdDyCPXJEtkVckddLsa7BCQAxBpyAauo6lwodU1oFBt9Rlt6+x97g2Ci+gVAtM/WDbBEn52huFOcdh4/w==}
+  '@react-native/eslint-config@0.89.0':
+    resolution: {integrity: sha512-G1TDIeYkMdRwn5/TUq2jgg7mf0v1/QUDx15hN2B//OYxbzp5JCa/62kzDl0c5Nz8LJUSeg/UpKLglni4VvzLlQ==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
     peerDependencies:
       eslint: ^8.0.0 || ^9.0.0
       prettier: '>=2'
 
-  '@react-native/eslint-plugin@0.88.2':
-    resolution: {integrity: sha512-osOWQWqZbLxhzdmlxYU3ggpSn0N48wMGB4HKa2bBjzm+5zlr+24e5QKfcCjhNnKpTyTS3zHtiB2QmEp2/TvfqA==}
+  '@react-native/eslint-plugin@0.89.0':
+    resolution: {integrity: sha512-Bf4iN200f6ERjHEDbAYNQ3A2qJlTQPMzGVYIaCeHEzrO+NBf9Gz4hJo7tz5M/l7l2TrDZlmSdRQJuBXiQnMR5g==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
   '@react-native/gradle-plugin@0.88.1':
     resolution: {integrity: sha512-zalxoJJ/m5kxLnBy9I1zYrx4jaPxPXdys8DeROvrSOa3pSQkTwVVXRZ4FkXCdGodVA9KR2WitplDo/URNjyvFA==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
-  '@react-native/gradle-plugin@0.88.2':
-    resolution: {integrity: sha512-xNPYO7Tr+hysP10RhQELi7V7Ljn5ku446unSBpe07yVRMDy3xQSK75by99U0BM85NKh+CdMWHBFhts4IRcUMDA==}
+  '@react-native/gradle-plugin@0.89.0':
+    resolution: {integrity: sha512-tml4a/BpcNhNfUkkRDbUi8C3WKN6yuykNFMDDWiTUrR+yuJQiLxrWVCnK/Lt7guLJkP90ZnnFSmPH9qZzhLNkg==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
-  '@react-native/jest-preset@0.88.2':
-    resolution: {integrity: sha512-fzZuL4WK0HR2QMha3QRymHSSloCi9cjpulq0tVIb+Cq6S6MyHdIFX0DPk0ri9ULo3iAVgtWqC+C6Z35l5e5GDw==}
+  '@react-native/jest-preset@0.89.0':
+    resolution: {integrity: sha512-1OtpdLM7gUoVnk1pPX6PG4p+pYxdk59JdJuUBcASsjVRuxNn7d6W3xqrFDwGKSqYP/bVjmnCIYuR8v+KDtbAww==}
     engines: {node: '>= 22.13.0'}
     peerDependencies:
+      '@babel/core': ^7.25.2
       react: ^19.2.3
+      react-native: 0.88.1
 
   '@react-native/js-polyfills@0.88.0':
     resolution: {integrity: sha512-Iq6v4+EWdOLv0M1+BpADQJBVfInl6FkABXCIBSi0FbvHahEYT+Y4UJ7Cm96p18gbEN1VKzqz3nbBbwLA6bx0rQ==}
@@ -10907,8 +10909,8 @@ packages:
     resolution: {integrity: sha512-B62O6zVMYW7kK8dxIuCwpdJ5RYcIvET6ItScm0sfsTibJs+llS0krUVSAOHnEUn3lbFMfw+o+sNdWREOAc6FfQ==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
-  '@react-native/js-polyfills@0.88.2':
-    resolution: {integrity: sha512-qdmrWtqwbywTUUUkIOGNYWQm/ZAGdpMEQVCjY4oBlvPdaF8SLxKhvqTX8jpPUTcJ2C6WIhDkmLEn66J0aaeBBA==}
+  '@react-native/js-polyfills@0.89.0':
+    resolution: {integrity: sha512-fKTw+MQ6UXzLmmEmBTLA2ULZFdqq8DyQVamyJYVLEvahwqsWLG6rSyeeUn1Tf8vcmTA4fQMZqi+KRcTL6DKggA==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
   '@react-native/metro-babel-transformer@0.88.1':
@@ -10917,8 +10919,8 @@ packages:
     peerDependencies:
       '@babel/core': '*'
 
-  '@react-native/metro-babel-transformer@0.88.2':
-    resolution: {integrity: sha512-KEMkhUJwLvDTjPY8MQaa0Zr8KBMGjlAXCjHSvA+VXT8U+9IXmjhCqc49f2slVxToL70le82XI9Nq8yso8uAgZg==}
+  '@react-native/metro-babel-transformer@0.89.0':
+    resolution: {integrity: sha512-fwOSX+COOr1YJiKY6UjsM3iOLhez1WEKEMDpm/hI/CoHWI7b1nodVdd9DtykEzrXRFyjFw6o89NfrZCE0L9AiQ==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
     peerDependencies:
       '@babel/core': '*'
@@ -10927,8 +10929,8 @@ packages:
     resolution: {integrity: sha512-Q0rKoC55HSOIc4j55lCOHpjIt/JkGQ66u2KsorfTC99LaRIez9UYJ/mhMwhjkZqGHq5Z4iBT6PCd4eQf35zdgQ==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
-  '@react-native/metro-config@0.88.2':
-    resolution: {integrity: sha512-ZCJX8cHVVfGJupWhLVSjd5mGLfVvBGmuA17d+oa0/vpiPJkeUHcV+aoWq0cMcbI6F+SQBP4BW8lgWUpDPiyzrQ==}
+  '@react-native/metro-config@0.89.0':
+    resolution: {integrity: sha512-uzxCMVYKb0FWpatwxAWB7XDvIl82qW2gwoH+xRQUmCOHqpJHsR321j1NjlmXMqiAUAaDOQ2Zko1Y4AR0bliT+A==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
   '@react-native/normalize-colors@0.74.89':
@@ -10940,8 +10942,8 @@ packages:
   '@react-native/normalize-colors@0.88.1':
     resolution: {integrity: sha512-2SAKiLyZRf+peBLkhhJWGY5vC26w1Uj9QBgUZvjAnOxjgeEKUGBE5riPS0R7+YoqSrRL0w8ucwZB4M+vvy9HMg==}
 
-  '@react-native/typescript-config@0.88.2':
-    resolution: {integrity: sha512-Hbhuy4p4kCJ66cKIlxO0DFkg2qW/tLht1gZi9KJzccQer/KIiMj+2XC+iQMNci9uAAgDrCItkUKEqw6cR0203g==}
+  '@react-native/typescript-config@0.89.0':
+    resolution: {integrity: sha512-WnlLWHS/41sTroVPtTbm7lcekpPysUwANfDsdCcQKhjyYsZOnKZfilSfDMGmClRCYPXrxt8Jm5GXbz5NJgBxRQ==}
 
   '@react-native/virtualized-lists@0.88.1':
     resolution: {integrity: sha512-Zt+OGvJE6VgmzgemZL8TSA0VomNWpHMNcG0OvLkkBQEGrzY8OdDHRfjJh7S+f+UFJF77kicRC6o6mt3A7ER9lQ==}
@@ -11602,8 +11604,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@rsbuild/core@2.3.9':
-    resolution: {integrity: sha512-lEgUWcZi7vGOKQZx+eqAM3Y5Cm6gAp7i80Bu6r73EoQgslH7cd6GGUnPwK5aPeYn7mjG0XKnZJ0pd6YEHQKIzw==}
+  '@rsbuild/core@2.3.10':
+    resolution: {integrity: sha512-XNxlOagAU9yMszSZLmOOO1CSNbSEErg7Y4S8PxjE8OreJCjWb5PFfEc/xtpzULtM2ZqFShMLzQ5XsAD7BwIE2A==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -13217,8 +13219,8 @@ packages:
     resolution: {integrity: sha512-bO3y10YikuUwUuDUQRM4KfwNkKhnpVO7IPdbsrejwN9/AABJzzTQ4GeHwyzNSrVO+tEH3/Np255a3sVZpZDjvg==}
     engines: {node: '>=8.0.0'}
 
-  electron@45.6.2:
-    resolution: {integrity: sha512-n6NrlspY+su2gB3NlYQF7Vk1Mn0Je88eH9ccUyIaAxp2j5JwmFkzQn0Pmw6rPwJOD0tFpTQJps8E5fZv2bbuhA==}
+  electron@45.7.0:
+    resolution: {integrity: sha512-NLIUxheb2Q0rw7f046PrNmL/ZcS16PVq3baFNS2qBkfnvB6W2KQc6vYxaUlbmWHHlQI7zagLGajCxzaXRwCxxw==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -13365,12 +13367,11 @@ packages:
     peerDependencies:
       eslint: '>=4.19.1'
 
-  eslint-plugin-ft-flow@2.0.3:
-    resolution: {integrity: sha512-Vbsd/b+LYA99jUbsL6viEUWShFaYQt2YQs3QN3f+aeszOhh2sgdcU0mjzDyD4yyBvMc8qy2uwvBBWfMzEX06tg==}
-    engines: {node: '>=12.22.0'}
+  eslint-plugin-ft-flow@3.0.11:
+    resolution: {integrity: sha512-6ZJ4KYGYjIosCcU883zBBT1nFsKP58xrTOwguiw3/HRq0EpYAyhrF1nCGbK7V23cmKtPXMpDfl8qPupt5s5W8w==}
     peerDependencies:
-      '@babel/eslint-parser': ^7.12.0
-      eslint: ^8.1.0
+      eslint: ^8.56.0 || ^9.0.0
+      hermes-eslint: '>=0.15.0'
 
   eslint-plugin-jest@29.15.2:
     resolution: {integrity: sha512-kEN4r9RZl1xcsb4arGq89LrcVdOUFII/JSCwtTPJyv16mDwmPrcuEQwpxqZHeINvcsd7oK5O/rhdGlxFRaZwvQ==}
@@ -13848,12 +13849,20 @@ packages:
     resolution: {integrity: sha512-FVLYkSL/ITb/QXBEQvNWPjPooRGswuUtGOwrH+puSlMDneNkxy640+FZsk/TfKL+b7Wbw/Fg9FTUv2bMQDpj2w==}
     engines: {node: '>=18'}
 
+  flow-estree@0.336.0:
+    resolution: {integrity: sha512-0VaGWHJourzh88otU5bVJ4Z/oIsD+R6yaeR0Q8t8dezsKQI/RLi5m3fNzkiLYLhJ+YwM3JRSKlOqGplOI5Yo3w==}
+    engines: {node: '>=18'}
+
   flow-parser@0.327.0:
     resolution: {integrity: sha512-/MYZ5hXWf5ozpbdfUDmazMgQXviLxWEiRLH3MppEGDdW0itRVqmB5UaU7QX+SBCDNiq+gEesSVn8nlxmPDyDkw==}
     engines: {node: '>=0.4.0'}
 
   flow-parser@0.331.0:
     resolution: {integrity: sha512-vEZcHIlnKeN8JSVtYFczj8sWJfHIJOkz+YG00O/oul/Bete+t1ZhTi+O6JRRLFYvGW+yJkZ0YgL16iStnbkUqQ==}
+    engines: {node: '>=0.4.0'}
+
+  flow-parser@0.336.0:
+    resolution: {integrity: sha512-O8QvQf/B3rBF+eagcc9/WMAjfJoaKckdgSd8PT/qvMIIe4ZjVKrSqV5SDnRFAKY0VrE8r5C4ADYgvYhmwkWADA==}
     engines: {node: '>=0.4.0'}
 
   flru@1.0.2:
@@ -14069,17 +14078,31 @@ packages:
   hermes-compiler@260318099.0.5:
     resolution: {integrity: sha512-4Gze+pGTGTUBRmnv6LtdOMo6ZzMMh3hEkvDiWzvuNL5LM0EO5YGhr8xh3fRjFaEqReUwEGjJGcGgEPFe9+E6Gw==}
 
+  hermes-eslint@0.37.0:
+    resolution: {integrity: sha512-GOZ2xpOe28u7hN5e4NMBCEVZ9KwmigPtFZDXoSRgUWL6sFlppxB5T7WBiLRO00c+sW5R0YM4cbOmnWtTK+DQcQ==}
+    peerDependencies:
+      eslint: ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+
   hermes-estree@0.25.1:
     resolution: {integrity: sha512-0wUoCcLp+5Ev5pDW2OriHC2MJCbwLwuRx+gAqMTOkGKJJiBCLjtrvy4PWUGn6MIVefecRpzoOZ/UV6iGdOr+Cw==}
 
   hermes-estree@0.36.1:
     resolution: {integrity: sha512-guv1nQ6IJ7S83NRFPWc3SA7IBZrdNC9kapwOq6uXvF4wP+sDCgjzQbKPCoyYmoyZRzztF/n/c36l/rccCZSiCw==}
 
+  hermes-estree@0.37.0:
+    resolution: {integrity: sha512-Frp4+A518C4zZgB2+Qo1srlM3y6nbrFbNNzBF3g7tEuQXHXTb2h39V25JQLNHotxclkD+AZTN/JCCpiTFlhIGg==}
+
   hermes-parser@0.25.1:
     resolution: {integrity: sha512-6pEjquH3rqaI6cYAXYPcz9MS4rY6R4ngRgrgfDshRptUZIc3lw0MCIJIGDj9++mfySOuPTHB4nrSW99BCvOPIA==}
 
   hermes-parser@0.36.1:
     resolution: {integrity: sha512-GApNk4zLHi2UWoWZZkx7LNCOSzLSc5lB55pZ/PhK7ycFeg7u5LcF88p/WbpIi1XUDtE0MpHE3uRR3u3KB7TjSQ==}
+
+  hermes-parser@0.37.0:
+    resolution: {integrity: sha512-8PuWcyaF6VHQHL2dbU+QEIkbtHYQrTX/6+ep4VcBLJ3f/ehevowr5Zj8LQfYXQQGFG2O+df7hIMtt4PkkhfK3Q==}
 
   hookified@1.15.1:
     resolution: {integrity: sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==}
@@ -14902,12 +14925,24 @@ packages:
     resolution: {integrity: sha512-juNPaj0Xi5tkLp8imXqvbSnEIijwKG36m7OiFFVJMqEkiURwAjkMFVek3/xpix1+LVQqO7kjVp3PvuvIM61mKQ==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
+  metro-cache@0.88.2:
+    resolution: {integrity: sha512-GVkkbIi3nDB0BRC6hGsoWOPRyGIsT3iY44qGIOwNJZGnXG6i+wzlviMu5awZ6j/u9P1EsTukpmIYsUO/ZSUwqw==}
+    engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
+
   metro-config@0.87.1:
     resolution: {integrity: sha512-NmkDlc/qZAdo5gTkVTuO2AKE/khemRKRH5IA+SKfqUBJigI5GqZ5TOXhmEokhlkAqzjt8dyzKhzI6FHvXoXaTQ==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
+  metro-config@0.88.2:
+    resolution: {integrity: sha512-fb814JpkQ968WnOKuK/KE2atPvqobadCIwRu8Elg+Gb/EoiWLTFlcu4reLc5Flq2tcsMSJcKqTDhBBqBOr6Gig==}
+    engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
+
   metro-core@0.87.1:
     resolution: {integrity: sha512-xizzky/4+c/Mkznege8OW05j7bSdM39VPoEps61Se4+hf32UQujmbvLvIE9+UnP6kNEPVomk0Fw8NsBK9iRQmw==}
+    engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
+
+  metro-core@0.88.2:
+    resolution: {integrity: sha512-r/0fKGrDLMPJtuLE+qR9/a+gp3snl19wgUo0fKE67g7CDMby9P76N+LZXsBpv2nYpoD0LEOwdb4sHfpf4RByog==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
   metro-file-map@0.87.1:
@@ -14920,6 +14955,10 @@ packages:
 
   metro-resolver@0.87.1:
     resolution: {integrity: sha512-FXH/brY69wT6sPxaSW8BhMmDGD/6irmBr/cL4rUi+VWwqR3pbvdcfUOfyjcHucgQ7pe5IW3xJY21eHKLVKNumQ==}
+    engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
+
+  metro-resolver@0.88.2:
+    resolution: {integrity: sha512-P6n85F1D38WQqNW+/3DL8vNwH0bXzd+65n+E/SX35H6gfFigAn3kB51mHZ8eEvp9vCu6XUbByn/vWUdMAdRbMg==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
 
   metro-runtime@0.87.1:
@@ -16399,6 +16438,10 @@ packages:
 
   tar@8.1.5:
     resolution: {integrity: sha512-59kJNNa8gqGzB/R+qFijxZx6HY0ItDoEutkEG9BY00b4vbJ9F3QdP4jLg9LkP6sG0fPSBL9wVSCrEhFRHEbjaA==}
+    engines: {node: '>=22'}
+
+  tar@8.1.7:
+    resolution: {integrity: sha512-3UV/00hTZUoslA2syKZQlFlQwxNwy40Qcy3YCKBV3dOCkhbseSsF3GtTRXoFAoJXFtfm7QrBM0nkfj0CQED+AQ==}
     engines: {node: '>=22'}
 
   temp-file@3.4.0:
@@ -20673,10 +20716,10 @@ snapshots:
       - supports-color
     optional: true
 
-  '@react-native/babel-plugin-codegen@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)':
+  '@react-native/babel-plugin-codegen@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
       '@babel/traverse': 7.29.17(supports-color@10.2.2)
-      '@react-native/codegen': 0.88.2(@babel/core@7.29.17(supports-color@10.2.2))
+      '@react-native/codegen': 0.89.0(@babel/core@7.29.17(supports-color@10.2.2))
     transitivePeerDependencies:
       - '@babel/core'
       - supports-color
@@ -20758,7 +20801,7 @@ snapshots:
       - supports-color
     optional: true
 
-  '@react-native/babel-preset@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)':
+  '@react-native/babel-preset@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
       '@babel/core': 7.29.17(supports-color@10.2.2)
       '@babel/plugin-proposal-export-default-from': 7.25.9(@babel/core@7.29.17(supports-color@10.2.2))
@@ -20773,25 +20816,21 @@ snapshots:
       '@babel/plugin-transform-classes': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@babel/plugin-transform-destructuring': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@babel/plugin-transform-flow-strip-types': 7.25.9(@babel/core@7.29.17(supports-color@10.2.2))
-      '@babel/plugin-transform-for-of': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@babel/plugin-transform-modules-commonjs': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@babel/plugin-transform-named-capturing-groups-regex': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))
-      '@babel/plugin-transform-nullish-coalescing-operator': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))
-      '@babel/plugin-transform-optional-catch-binding': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))
-      '@babel/plugin-transform-optional-chaining': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@babel/plugin-transform-private-methods': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@babel/plugin-transform-private-property-in-object': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@babel/plugin-transform-react-display-name': 7.25.9(@babel/core@7.29.17(supports-color@10.2.2))
       '@babel/plugin-transform-react-jsx': 7.29.7(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@babel/plugin-transform-react-jsx-self': 7.25.9(@babel/core@7.29.17(supports-color@10.2.2))
       '@babel/plugin-transform-react-jsx-source': 7.25.9(@babel/core@7.29.17(supports-color@10.2.2))
-      '@babel/plugin-transform-regenerator': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@babel/plugin-transform-runtime': 7.25.9(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@babel/plugin-transform-typescript': 7.29.9(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
+      '@babel/plugin-transform-unicode-property-regex': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))
       '@babel/plugin-transform-unicode-regex': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))
-      '@react-native/babel-plugin-codegen': 0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
+      '@react-native/babel-plugin-codegen': 0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       babel-plugin-transform-flow-enums: 0.0.2(@babel/core@7.29.17(supports-color@10.2.2))
-      flow-parser: 0.327.0
+      flow-parser: 0.336.0
       react-refresh: 0.14.2
     transitivePeerDependencies:
       - supports-color
@@ -20826,11 +20865,11 @@ snapshots:
       tinyglobby: 0.2.17
       yargs: 17.7.2
 
-  '@react-native/codegen@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))':
+  '@react-native/codegen@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))':
     dependencies:
       '@babel/core': 7.29.17(supports-color@10.2.2)
       '@babel/parser': 7.29.17
-      flow-parser: 0.327.0
+      flow-parser: 0.336.0
       invariant: 2.2.4
       nullthrows: 1.1.1
       tinyglobby: 0.2.17
@@ -20853,7 +20892,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@react-native/community-cli-plugin@0.88.1(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(supports-color@10.2.2)':
+  '@react-native/community-cli-plugin@0.88.1(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
       '@react-native/asset-utils': 0.88.1
       '@react-native/dev-middleware': 0.88.1(supports-color@10.2.2)
@@ -20864,7 +20903,7 @@ snapshots:
       semver: 7.8.6
     optionalDependencies:
       '@react-native-community/cli': 21.1.2(supports-color@10.2.2)(typescript@6.0.3)
-      '@react-native/metro-config': 0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
+      '@react-native/metro-config': 0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -20941,50 +20980,53 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@react-native/eslint-config@0.88.2(eslint@8.57.1(supports-color@10.2.2))(jest@29.7.0(@types/node@24.19.1)(supports-color@10.2.2))(prettier@3.10.2)(supports-color@10.2.2)(typescript@6.0.3)':
+  '@react-native/eslint-config@0.89.0(eslint@8.57.1(supports-color@10.2.2))(hermes-eslint@0.37.0(eslint@8.57.1(supports-color@10.2.2)))(jest@29.7.0(@types/node@24.19.1)(supports-color@10.2.2))(prettier@3.10.2)(supports-color@10.2.2)(typescript@6.0.3)':
     dependencies:
       '@babel/core': 7.29.17(supports-color@10.2.2)
       '@babel/eslint-parser': 7.25.9(@babel/core@7.29.17(supports-color@10.2.2))(eslint@8.57.1(supports-color@10.2.2))
-      '@react-native/eslint-plugin': 0.88.2
+      '@react-native/eslint-plugin': 0.89.0
       '@typescript-eslint/eslint-plugin': 8.70.0(@typescript-eslint/parser@8.70.0(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       '@typescript-eslint/parser': 8.70.0(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       eslint: 8.57.1(supports-color@10.2.2)
       eslint-config-prettier: 8.10.0(eslint@8.57.1(supports-color@10.2.2))
       eslint-plugin-eslint-comments: 3.2.0(eslint@8.57.1(supports-color@10.2.2))
-      eslint-plugin-ft-flow: 2.0.3(@babel/eslint-parser@7.25.9(@babel/core@7.29.17(supports-color@10.2.2))(eslint@8.57.1(supports-color@10.2.2)))(eslint@8.57.1(supports-color@10.2.2))
+      eslint-plugin-ft-flow: 3.0.11(eslint@8.57.1(supports-color@10.2.2))(hermes-eslint@0.37.0(eslint@8.57.1(supports-color@10.2.2)))
       eslint-plugin-jest: 29.15.2(@typescript-eslint/eslint-plugin@8.70.0(@typescript-eslint/parser@8.70.0(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@8.57.1(supports-color@10.2.2))(jest@29.7.0(@types/node@24.19.1)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       eslint-plugin-react: 7.37.5(eslint@8.57.1(supports-color@10.2.2))
       eslint-plugin-react-hooks: 7.1.1(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)
       eslint-plugin-react-native: 5.0.0(eslint@8.57.1(supports-color@10.2.2))
       prettier: 3.10.2
     transitivePeerDependencies:
+      - hermes-eslint
       - jest
       - supports-color
       - typescript
 
-  '@react-native/eslint-plugin@0.88.2': {}
+  '@react-native/eslint-plugin@0.89.0': {}
 
   '@react-native/gradle-plugin@0.88.1': {}
 
-  '@react-native/gradle-plugin@0.88.2': {}
+  '@react-native/gradle-plugin@0.89.0': {}
 
-  '@react-native/jest-preset@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2)':
+  '@react-native/jest-preset@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2)':
     dependencies:
+      '@babel/core': 7.29.17(supports-color@10.2.2)
+      '@babel/runtime': 7.29.17
       '@jest/create-cache-key-function': 29.7.0
-      '@react-native/js-polyfills': 0.88.2
+      '@react-native/js-polyfills': 0.89.0
       babel-jest: 29.7.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       jest-environment-node: 29.7.0
       react: 19.3.1
+      react-native: 0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
       regenerator-runtime: 0.13.11
     transitivePeerDependencies:
-      - '@babel/core'
       - supports-color
 
   '@react-native/js-polyfills@0.88.0': {}
 
   '@react-native/js-polyfills@0.88.1': {}
 
-  '@react-native/js-polyfills@0.88.2': {}
+  '@react-native/js-polyfills@0.89.0': {}
 
   '@react-native/metro-babel-transformer@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
@@ -21005,11 +21047,11 @@ snapshots:
       - supports-color
     optional: true
 
-  '@react-native/metro-babel-transformer@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)':
+  '@react-native/metro-babel-transformer@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
       '@babel/core': 7.29.17(supports-color@10.2.2)
-      '@react-native/babel-preset': 0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
-      flow-parser: 0.327.0
+      '@react-native/babel-preset': 0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
+      flow-parser: 0.336.0
       nullthrows: 1.1.1
     transitivePeerDependencies:
       - supports-color
@@ -21039,12 +21081,11 @@ snapshots:
       - utf-8-validate
     optional: true
 
-  '@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)':
+  '@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
-      '@react-native/js-polyfills': 0.88.2
-      '@react-native/metro-babel-transformer': 0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
-      metro-config: 0.87.1(supports-color@10.2.2)
-      metro-runtime: 0.87.1
+      '@react-native/js-polyfills': 0.89.0
+      '@react-native/metro-babel-transformer': 0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
+      metro-config: 0.88.2(supports-color@10.2.2)
     transitivePeerDependencies:
       - '@babel/core'
       - bufferutil
@@ -21057,7 +21098,7 @@ snapshots:
 
   '@react-native/normalize-colors@0.88.1': {}
 
-  '@react-native/typescript-config@0.88.2': {}
+  '@react-native/typescript-config@0.89.0': {}
 
   '@react-native/virtualized-lists@0.88.1(@types/react@19.3.3)(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.0)(supports-color@10.2.2))(react@19.3.0)':
     dependencies:
@@ -21068,12 +21109,12 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  '@react-native/virtualized-lists@0.88.1(@types/react@19.3.3)(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)':
+  '@react-native/virtualized-lists@0.88.1(@types/react@19.3.3)(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)':
     dependencies:
       invariant: 2.2.4
       nullthrows: 1.1.1
       react: 19.3.1
-      react-native: 0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
+      react-native: 0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
     optionalDependencies:
       '@types/react': 19.3.3
 
@@ -21444,19 +21485,19 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.70.2':
     optional: true
 
-  '@rsbuild/core@2.3.9':
+  '@rsbuild/core@2.3.10':
     dependencies:
       '@rspack/core': 2.3.7(@swc/helpers@0.5.24)
       '@swc/helpers': 0.5.24
     transitivePeerDependencies:
       - '@module-federation/runtime-tools'
 
-  '@rsbuild/plugin-react@2.1.1(@rsbuild/core@2.3.9)(@rspack/core@2.3.7(@swc/helpers@0.5.24))':
+  '@rsbuild/plugin-react@2.1.1(@rsbuild/core@2.3.10)(@rspack/core@2.3.7(@swc/helpers@0.5.24))':
     dependencies:
       '@rspack/plugin-react-refresh': 2.0.4(@rspack/core@2.3.7(@swc/helpers@0.5.24))(react-refresh@0.19.0)
       react-refresh: 0.19.0
     optionalDependencies:
-      '@rsbuild/core': 2.3.9
+      '@rsbuild/core': 2.3.10
     transitivePeerDependencies:
       - '@rspack/core'
 
@@ -23261,7 +23302,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  electron@45.6.2(supports-color@10.2.2):
+  electron@45.7.0(supports-color@10.2.2):
     dependencies:
       '@electron-internal/extract-zip': 1.0.5
       '@electron/get': 5.1.0(supports-color@10.2.2)
@@ -23467,10 +23508,10 @@ snapshots:
       eslint: 8.57.1(supports-color@10.2.2)
       ignore: 5.3.2
 
-  eslint-plugin-ft-flow@2.0.3(@babel/eslint-parser@7.25.9(@babel/core@7.29.17(supports-color@10.2.2))(eslint@8.57.1(supports-color@10.2.2)))(eslint@8.57.1(supports-color@10.2.2)):
+  eslint-plugin-ft-flow@3.0.11(eslint@8.57.1(supports-color@10.2.2))(hermes-eslint@0.37.0(eslint@8.57.1(supports-color@10.2.2))):
     dependencies:
-      '@babel/eslint-parser': 7.25.9(@babel/core@7.29.17(supports-color@10.2.2))(eslint@8.57.1(supports-color@10.2.2))
       eslint: 8.57.1(supports-color@10.2.2)
+      hermes-eslint: 0.37.0(eslint@8.57.1(supports-color@10.2.2))
       lodash: 4.18.1
       string-natural-compare: 3.0.1
 
@@ -24119,6 +24160,8 @@ snapshots:
 
   flow-estree@0.331.0: {}
 
+  flow-estree@0.336.0: {}
+
   flow-parser@0.327.0:
     dependencies:
       flow-estree: 0.327.0
@@ -24126,6 +24169,10 @@ snapshots:
   flow-parser@0.331.0:
     dependencies:
       flow-estree: 0.331.0
+
+  flow-parser@0.336.0:
+    dependencies:
+      flow-estree: 0.336.0
 
   flru@1.0.2: {}
 
@@ -24356,9 +24403,18 @@ snapshots:
 
   hermes-compiler@260318099.0.5: {}
 
+  hermes-eslint@0.37.0(eslint@8.57.1(supports-color@10.2.2)):
+    dependencies:
+      hermes-estree: 0.37.0
+      hermes-parser: 0.37.0
+    optionalDependencies:
+      eslint: 8.57.1(supports-color@10.2.2)
+
   hermes-estree@0.25.1: {}
 
   hermes-estree@0.36.1: {}
+
+  hermes-estree@0.37.0: {}
 
   hermes-parser@0.25.1:
     dependencies:
@@ -24367,6 +24423,10 @@ snapshots:
   hermes-parser@0.36.1:
     dependencies:
       hermes-estree: 0.36.1
+
+  hermes-parser@0.37.0:
+    dependencies:
+      hermes-estree: 0.37.0
 
   hookified@1.15.1: {}
 
@@ -25337,6 +25397,15 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  metro-cache@0.88.2(supports-color@10.2.2):
+    dependencies:
+      exponential-backoff: 3.1.1
+      flow-enums-runtime: 0.0.6
+      https-proxy-agent: 7.0.6(supports-color@10.2.2)
+      metro-core: 0.88.2
+    transitivePeerDependencies:
+      - supports-color
+
   metro-config@0.87.1(supports-color@10.2.2):
     dependencies:
       connect: 3.7.0(supports-color@10.2.2)
@@ -25351,11 +25420,30 @@ snapshots:
       - supports-color
       - utf-8-validate
 
+  metro-config@0.88.2(supports-color@10.2.2):
+    dependencies:
+      '@types/connect': 3.4.38
+      connect: 3.7.0(supports-color@10.2.2)
+      flow-enums-runtime: 0.0.6
+      jest-validate: 29.7.0
+      metro: 0.87.1(supports-color@10.2.2)
+      metro-cache: 0.88.2(supports-color@10.2.2)
+      metro-core: 0.88.2
+    transitivePeerDependencies:
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+
   metro-core@0.87.1:
     dependencies:
       flow-enums-runtime: 0.0.6
       lodash.throttle: 4.1.1
       metro-resolver: 0.87.1
+
+  metro-core@0.88.2:
+    dependencies:
+      flow-enums-runtime: 0.0.6
+      metro-resolver: 0.88.2
 
   metro-file-map@0.87.1(supports-color@10.2.2):
     dependencies:
@@ -25376,6 +25464,10 @@ snapshots:
       terser: 5.51.4
 
   metro-resolver@0.87.1:
+    dependencies:
+      flow-enums-runtime: 0.0.6
+
+  metro-resolver@0.88.2:
     dependencies:
       flow-enums-runtime: 0.0.6
 
@@ -26161,10 +26253,10 @@ snapshots:
       react: 19.3.0
       react-native: 0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.0)(supports-color@10.2.2)
 
-  react-native-safe-area-context@5.11.1(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1):
+  react-native-safe-area-context@5.11.1(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1):
     dependencies:
       react: 19.3.1
-      react-native: 0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
+      react-native: 0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
 
   react-native-screens@4.30.0(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.0)(supports-color@10.2.2))(react@19.3.0):
     dependencies:
@@ -26255,14 +26347,14 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2):
+  react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2):
     dependencies:
       '@react-native/asset-utils': 0.88.1
       '@react-native/codegen': 0.88.1(@babel/core@7.29.17(supports-color@10.2.2))
-      '@react-native/community-cli-plugin': 0.88.1(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(supports-color@10.2.2)
+      '@react-native/community-cli-plugin': 0.88.1(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(supports-color@10.2.2)
       '@react-native/gradle-plugin': 0.88.1
       '@react-native/normalize-colors': 0.88.1
-      '@react-native/virtualized-lists': 0.88.1(@types/react@19.3.3)(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
+      '@react-native/virtualized-lists': 0.88.1(@types/react@19.3.3)(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
       anser: 1.4.10
       ansi-regex: 5.0.1
       base64-js: 1.5.1
@@ -27208,6 +27300,8 @@ snapshots:
   tapable@2.3.4: {}
 
   tar@8.1.5: {}
+
+  tar@8.1.7: {}
 
   temp-file@3.4.0:
     dependencies:
