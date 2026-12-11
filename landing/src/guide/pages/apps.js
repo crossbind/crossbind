@@ -104,7 +104,7 @@ document.querySelector('#result').textContent = await Native.sample();`,
 
         {
             type: 'p',
-            text: 'One project can also be a web page. Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool\'s own build, as `vite build`, the web page. `process.env.CROSSBIND_APP_PLATFORM` tells them apart: it is undefined on the web, so the web build leaves out the apps\' code. `crossbind/app` still resolves there, so code the two share bundles, but its calls reject and `device` throws. The native code compiles without `CROSSBIND_APP`, and cannot include `<crossbind/app.h>`.',
+            text: 'One project can also be a web page. Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app, and the tool\'s own build, as `vite build`, makes the web page. `process.env.CROSSBIND_APP_PLATFORM` tells them apart: it is undefined on the web, so the web build leaves out the apps\' code. `crossbind/app` still resolves there, so code the two share bundles, but its calls reject and `device` throws. The native code compiles without `CROSSBIND_APP`, and cannot include `<crossbind/app.h>`.',
         },
 
         { type: 'h2', id: 'functions', text: 'What the app does for the page' },
@@ -124,8 +124,8 @@ const { data, cache, logs } = await app.paths();`,
         {
             type: 'ul',
             items: [
-                '**Files:** open and message dialogs everywhere, save dialogs on the desktop, and the app\'s own data, cache and log folders.',
-                '**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system\'s version, as the page starts.',
+                '**Files:** open and message dialogs everywhere, save dialogs on the desktop, the paths of the files dropped on a desktop window, as the event `drop`, and the app\'s own data, cache and log folders.',
+                '**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop (`device.formFactor`), and the system\'s version, as the page starts.',
                 '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.',
                 '**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app\'s C++ emits.',
                 '**Links and one instance:** `app({ urlSchemes })` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.',

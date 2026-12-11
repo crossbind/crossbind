@@ -70,7 +70,7 @@ if (device.formFactor === 'phone') mountPhoneLayout();`,
         },
         {
             type: 'p',
-            text: 'A foldable or a Chromebook keeps the `formFactor` it started with when it unfolds or resizes, so a page lays itself out by its window\'s size, with CSS, as on the web. Reading `device` outside an app throws, as the rest of `crossbind/app` does.',
+            text: 'Read `formFactor` for what differs by the kind of device, such as a phone\'s tab bar, and lay the page out by its window\'s size with CSS, as on the web: a foldable or a Chromebook keeps the `formFactor` it started with when it unfolds or resizes. Reading `device` outside an app throws, as the rest of `crossbind/app` does.',
         },
         {
             type: 'p',
