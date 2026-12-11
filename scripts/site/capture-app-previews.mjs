@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { APP_LIST, appHref, PREVIEW_HEIGHT, PREVIEW_THEMES, PREVIEW_WIDTH, previewOf } from '../../landing/src/apps/appList.js';
 import { DEMOS, DEMOS_ROOT, RECORD_NAME, treeHash } from './build-example-demos.mjs';
@@ -21,7 +22,8 @@ const INSET = 24;
 const RUN_TIMEOUT_MS = 120_000;
 const SETTLE_MS = 1500;
 const QUALITY = 0.82;
-const ATTEMPTS = 2;
+const ATTEMPTS = 3;
+const RETRY_PAUSE_MS = 5000;
 // The site's sticky header would cover the top of an output in the screenshot.
 const STATIC_HEADER = 'header { position: static !important; }';
 // landing/src/theme.js's THEME_KEY; that module imports Preact, so Node cannot load it.
@@ -158,10 +160,14 @@ async function captureApp(page, converter, app, theme) {
     fs.writeFileSync(file, await toWebp(converter, png, background));
 }
 
-// Each try opens the app's page afresh.
-async function captureWithRetry(page, converter, siteUrl, app, theme) {
+// Each try opens the app's page in a tab of its own, so a page left half loaded or reloading cannot spoil the next. A
+// dev server that drops its connections for a moment (on a busy CI runner, say) fails every try at once, so a try
+// after a failed one waits first.
+async function captureWithRetry(context, converter, siteUrl, app, theme) {
     for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
+        if (attempt > 1) await sleep(RETRY_PAUSE_MS);
         const started = Date.now();
+        const page = await context.newPage();
         try {
             await openAppPage(page, siteUrl, app);
             await captureApp(page, converter, app, theme);
@@ -169,21 +175,23 @@ async function captureWithRetry(page, converter, siteUrl, app, theme) {
             return true;
         } catch (error) {
             log(`${app.id} (${theme}): attempt ${attempt} failed (${firstLine(error)})`);
+        } finally {
+            await page.close();
         }
     }
     return false;
 }
 
-// The site opens light unless a visitor chose dark, which it keeps in local storage, so each theme is a page of its
-// own with that choice made.
+// The site opens light unless a visitor chose dark, which it keeps in local storage, so each theme is a browser
+// context of its own with that choice made.
 async function captureTheme(browser, converter, siteUrl, apps, theme) {
-    const page = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: PIXEL_RATIO });
-    await page.addInitScript(([key, choice]) => localStorage.setItem(key, choice), [THEME_KEY, theme]);
+    const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: PIXEL_RATIO });
+    await context.addInitScript(([key, choice]) => localStorage.setItem(key, choice), [THEME_KEY, theme]);
     const failed = [];
     for (const app of apps) {
-        if (!(await captureWithRetry(page, converter, siteUrl, app, theme))) failed.push(`${app.id} (${theme})`);
+        if (!(await captureWithRetry(context, converter, siteUrl, app, theme))) failed.push(`${app.id} (${theme})`);
     }
-    await page.close();
+    await context.close();
     return failed;
 }
 
