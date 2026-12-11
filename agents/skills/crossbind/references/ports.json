@@ -51,7 +51,7 @@
       "npm": "@crossbind/extension-gdal",
       "category": "geo",
       "summary": "Raster and vector geospatial data processing",
-      "nativeVersion": "3.13.3",
+      "nativeVersion": "3.13.4",
       "license": "MIT",
       "homepage": "https://crossbind.dev/extensions/gdal/",
       "targets": [

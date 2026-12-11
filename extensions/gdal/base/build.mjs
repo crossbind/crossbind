@@ -32,7 +32,7 @@ const internalPng = { name: 'libpng', version: '1.6.43', license: 'libpng-2.0', 
 const internalGif = { name: 'giflib', version: '5.2.2', license: 'MIT', files: ['frmts/gif/giflib/COPYING'], notes: 'GDAL internal copy (GDAL_USE_GIF_INTERNAL)' };
 
 export default {
-    sha256: '5e0c388d83da2d686cc00a40272882432cdb54edff43d4af173e532844a0a0ea', // gdal-3.13.3.tar.gz
+    sha256: '5322358853bffd5d62f1123cfffb54197cfef71fb750fc5b5d549ad795f005ca', // gdal-3.13.4.tar.gz
     getURL: (version) => `https://github.com/OSGeo/gdal/releases/download/v${version}/gdal-${version}.tar.gz`,
     copyToSource: { 'assets/gdal_empty_file.cpp': 'gcore/gdal_empty_file.cpp' },
     bundled: {

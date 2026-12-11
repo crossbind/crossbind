@@ -1,7 +1,7 @@
 {
     "name": "@crossbind/extension-gdal-win32",
     "version": "2.0.0-beta.88",
-    "nativeVersion": "3.13.3",
+    "nativeVersion": "3.13.4",
     "description": "Windows build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/extension-gdal.",
     "homepage": "https://crossbind.dev/extensions/gdal/",
     "repository": "https://github.com/crossbind/crossbind.git",
