@@ -287,7 +287,6 @@ export default {
     'Source on GitHub →': 'GitHub에서 소스 보기 →',
     'See it run →': '실행 화면 보기 →',
     'App categories': '앱 카테고리',
-    'Extensions menu, {title}': '확장 메뉴, {title}',
     Package: '패키지',
     Version: '버전',
     License: '라이선스',

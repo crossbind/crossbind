@@ -248,7 +248,7 @@ h1:lang(ar) {
    columns no longer hold a line of code, so the contents fold into the step menu; under 1100px it is one column, the
    code between the lesson and Run. */
 .tutorial-page {
-    --tutorial-pane: calc(100svh - var(--nav-h) - 48px);
+    --tutorial-pane: calc(100svh - var(--nav-h) - 52px);
     display: grid;
     grid-template-columns: 226px minmax(0, 4fr) minmax(0, 6fr);
     grid-template-rows: auto 1fr;
@@ -262,7 +262,7 @@ h1:lang(ar) {
     grid-row: 1 / span 2;
     align-self: start;
     position: sticky;
-    top: calc(var(--nav-h) + 28px);
+    top: calc(var(--nav-h) + 32px);
 }
 
 /* The current step's bar sits before the links, inside the list's own scroll box. */
@@ -270,6 +270,7 @@ h1:lang(ar) {
     grid-column: 1;
     display: flex;
     flex-direction: column;
+    gap: 2px;
     max-height: var(--tutorial-pane);
     margin-inline-start: -12px;
     padding-inline-start: 12px;
@@ -990,16 +991,8 @@ button {
     grid-area: name;
 }
 
-.lib-summary {
-    grid-area: summary;
-}
-
 .lib-version {
     grid-area: version;
-}
-
-.lib-license {
-    grid-area: license;
 }
 
 .changelog-layout {
@@ -1032,10 +1025,6 @@ button {
 
     .lib-group-head {
         display: block;
-    }
-
-    .lib-label {
-        display: none;
     }
 }
 
@@ -1091,17 +1080,27 @@ button {
 }
 
 .side-switch-side {
-    flex-direction: column;
     margin-block-end: 6px;
     margin-inline-start: -10px;
 }
 
-.side-switch-row {
-    display: none;
-    flex-wrap: wrap;
+/* The docs' switch is one row at the side that leaves out what does not fit (fitRow.js), clipped until it is measured;
+   with nothing left it goes. */
+.side-switch-inline a {
+    flex: none;
+    white-space: nowrap;
 }
 
-.side-switch-bar {
+.side-switch-inline[data-fit='measuring'] {
+    overflow: hidden;
+}
+
+.side-switch-inline[data-fit='none'] {
+    margin-block-end: 0;
+}
+
+.side-switch-row {
+    display: none;
     flex-wrap: wrap;
 }
 
@@ -1158,38 +1157,490 @@ button {
     }
 }
 
-/* An extension's row on /extensions/ has a name and what it is alone, as a community package's does, whose marks and
-   repository link follow its line. Its name's link covers the row; the repository's sits above it. */
-.lib-row.summary-row {
-    grid-template-columns: 160px minmax(0, 1fr);
-    grid-template-areas: 'name summary';
+/* /extensions/ is a registry (pages/ExtensionsPage.jsx): a search over the filters and a card per package. A card's
+   name covers it; its copy button and a community package's links sit above that. Up to 900px the filters fold under
+   a button, above the cards. */
+.registry-anchor {
+    display: block;
+    scroll-margin-top: var(--nav-h);
 }
 
-.lib-row.community-row {
-    position: relative;
+.registry-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 14px 0 0;
+    font-size: 15px;
 }
 
-.community-links {
+.registry-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 52px;
+    margin-top: 28px;
+    padding: 0 16px;
+    border-radius: 12px;
+}
+
+.registry-search:focus-within {
+    outline: 2px solid currentColor;
+    outline-offset: -1px;
+}
+
+.registry-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 16px;
+}
+
+.registry-search kbd {
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.registry {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: 48px;
+    align-items: start;
+    margin-top: 32px;
+}
+
+.registry-filter-toggle {
+    display: none;
+}
+
+.registry-filters {
+    position: sticky;
+    top: calc(var(--nav-h) + 24px);
+}
+
+.registry-facet {
+    min-width: 0;
+    margin: 0 0 22px;
+    padding: 0;
+    border: 0;
+}
+
+.registry-facet legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.registry-choice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.registry-choice input {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+}
+
+.registry-count {
+    margin-inline-start: auto;
+    font-size: 12px;
+}
+
+.registry-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    font-size: 13.5px;
+}
+
+.registry-sort select {
+    margin-inline-start: 6px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.registry-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The hover's shade reaches past the card's text, as its rule under it does not. */
+.registry-card {
     position: relative;
-    z-index: 1;
-    display: inline-flex;
+    padding: 18px 0;
+}
+
+.registry-card:hover {
+    background: rgba(127, 127, 127, 0.06);
+    box-shadow:
+        -12px 0 0 rgba(127, 127, 127, 0.06),
+        12px 0 0 rgba(127, 127, 127, 0.06);
+}
+
+.registry-card-head {
+    display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px;
-    margin-inline-start: 8px;
+    gap: 6px 10px;
 }
 
-.community-mark {
+.registry-name {
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.3px;
+    text-decoration: none;
+}
+
+.registry-name::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.registry-name:focus-visible {
+    outline: none;
+}
+
+.registry-name:focus-visible::after {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+.registry-version {
+    padding: 1px 7px;
+    border-radius: 6px;
+}
+
+.registry-role {
     padding: 0 6px;
     border-radius: 6px;
     font-size: 12px;
+    line-height: 18px;
+}
+
+.registry-role[title] {
     cursor: help;
 }
 
+.registry-license {
+    margin-inline-start: auto;
+    text-align: end;
+}
+
+.registry-place {
+    margin-top: 4px;
+}
+
+.registry-summary {
+    margin: 8px 0 0;
+    font-size: 14.5px;
+    line-height: 1.55;
+}
+
+.registry-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-top: 12px;
+}
+
+.registry-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.registry-chip {
+    padding: 1px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.registry-command,
+.registry-above {
+    position: relative;
+    z-index: 1;
+}
+
+.registry-command {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    margin-inline-start: auto;
+    padding: 4px 4px 4px 10px;
+    border-radius: 8px;
+}
+
+.registry-command code {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.registry-command button {
+    display: inline-flex;
+    padding: 5px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+}
+
+.registry-command button:hover {
+    background: rgba(127, 127, 127, 0.14);
+}
+
+.registry-included {
+    margin-inline-start: auto;
+}
+
+.registry-empty {
+    padding: 56px 0;
+    text-align: center;
+}
+
+.registry-empty button {
+    border: 0;
+    background: none;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* A library's or an extension's page (extensions/PackagePage.jsx), laid out as a registry's package page: its card on
+   /extensions/ at length over the README, and its facts and sections in a column at the side. Up to 900px the facts
+   come before the README and the sections go. */
+.package-head {
+    padding-bottom: 28px;
+}
+
+.package-trail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+}
+
+.package-trail a {
+    text-decoration: none;
+}
+
+.package-trail a:hover {
+    text-decoration: underline;
+}
+
+.package-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.package-title h1 {
+    margin: 0;
+    font-size: clamp(30px, 4.5vw, 44px);
+    font-weight: 600;
+    letter-spacing: -1.5px;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+}
+
+.package-lede {
+    max-width: 760px;
+    margin: 12px 0 0;
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.package-head .registry-command {
+    display: flex;
+    width: fit-content;
+    margin: 20px 0 0;
+    padding: 6px 6px 6px 12px;
+}
+
+.package-included {
+    width: fit-content;
+    max-width: 100%;
+    margin: 20px 0 0;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.package-body {
+    display: grid;
+    grid-template-columns: minmax(0, 800px) 280px;
+    grid-template-areas: 'main side';
+    justify-content: space-between;
+    column-gap: 48px;
+    align-items: start;
+    padding-top: 28px;
+}
+
+.package-main {
+    grid-area: main;
+    min-width: 0;
+}
+
+/* The head's rule already opens the README. */
+.package-main > h2:first-child {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    border-top: 0 !important;
+}
+
+.package-side {
+    grid-area: side;
+    position: sticky;
+    top: calc(var(--nav-h) + 24px);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-height: calc(100vh - var(--nav-h) - 48px);
+    overflow-y: auto;
+    /* Room for the current section's mark, which sits before its link (components/side.jsx). */
+    padding-inline-start: 12px;
+}
+
+.package-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin: 0;
+    font-size: 13.5px;
+}
+
+.package-label {
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+.package-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.package-facts-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.package-sections {
+    display: flex;
+    flex-direction: column;
+    padding-top: 18px;
+}
+
 @media (max-width: 900px) {
-    .lib-row.summary-row {
+    .package-body {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: 'name' 'summary';
+        grid-template-areas: 'side' 'main';
+        row-gap: 28px;
+    }
+
+    .package-side {
+        position: static;
+        max-height: none;
+        overflow: visible;
+        padding-inline-start: 0;
+    }
+
+    .package-facts {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        align-items: baseline;
+        gap: 10px 20px;
+    }
+
+    .package-facts > div {
+        display: contents;
+    }
+
+    .package-label {
+        margin: 0;
+    }
+
+    .package-facts-links {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 4px 18px;
+    }
+
+    .package-sections {
+        display: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .registry {
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 20px;
+    }
+
+    .registry-search kbd {
+        display: none;
+    }
+
+    .registry-filter-toggle {
+        display: inline-flex;
+        justify-self: start;
+        margin-bottom: 14px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        background: transparent;
+        font: inherit;
+        font-size: 14px;
+    }
+
+    .registry-filters {
+        display: none;
+        position: static;
+    }
+
+    .registry-filters[data-open] {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        column-gap: 24px;
+        margin-bottom: 8px;
+    }
+
+    .registry-command {
+        margin-inline-start: 0;
+        width: 100%;
+    }
+
+    .registry-command code {
+        flex: 1;
     }
 }
 

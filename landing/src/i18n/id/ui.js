@@ -295,7 +295,6 @@ export default {
     'Source on GitHub →': 'Kode sumber di GitHub →',
     'See it run →': 'Lihat demonya →',
     'App categories': 'Kategori aplikasi',
-    'Extensions menu, {title}': 'Menu ekstensi, {title}',
     Package: 'Paket',
     Version: 'Versi',
     License: 'Lisensi',

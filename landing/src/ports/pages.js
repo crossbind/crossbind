@@ -6,6 +6,8 @@ import {
     PORTS, publishedLibraryTargets, publishedTarget, TARGET_LABELS, WASI_TOOL_PORTS,
 } from './catalog.js';
 import { installTabs } from './platforms.js';
+import { platformsOfTargets } from '../extensions/registry.js';
+import { RELEASE } from '../release.js';
 
 // Each library's page at /extensions/<family>/ and its row on /extensions/ (pages/extensions.js). Every fact comes from
 // the generated catalog and the checked usage examples; the prose here only frames them. Must stay importable from
@@ -134,9 +136,21 @@ function librariesIntro(shipped) {
 
 export const LIBRARIES_INTRO = librariesIntro(shippedEverywhere);
 
-// A library's row on /extensions/, under its category: what a reader picks a library by.
+// A library's row on /extensions/, under its category: what a reader picks a library by, the platforms of the targets
+// npm serves and the line that adds it, where npm serves it.
 export const LIBRARY_ROWS = PORTS.map((port) => ({
-    kind: 'library', id: port.family, category: port.category, name: port.name, summary: port.summary, version: port.nativeVersion, license: port.license, href: portHref(port.family),
+    kind: 'library',
+    role: 'library',
+    id: port.family,
+    category: port.category,
+    name: port.name,
+    package: port.npm,
+    summary: port.summary,
+    version: port.nativeVersion,
+    license: port.license,
+    platforms: platformsOfTargets(port.targets.filter(({ published }) => published).map(({ target }) => target)),
+    install: port.published ? `npx crossbind add ${port.npm}${RELEASE.distTagSuffix}` : null,
+    href: portHref(port.family),
 }));
 
 // The closing line of /extensions/ on the libraries that ship command-line tools, where any do.

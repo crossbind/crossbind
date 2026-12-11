@@ -283,7 +283,6 @@ export default {
     'Source on GitHub →': 'GitHub 上的源码 →',
     'See it run →': '查看运行效果 →',
     'App categories': '应用类别',
-    'Extensions menu, {title}': '扩展菜单，{title}',
     Package: '包',
     Version: '版本',
     License: '许可证',

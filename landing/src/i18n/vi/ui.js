@@ -296,7 +296,6 @@ export default {
     'Source on GitHub →': 'Mã nguồn trên GitHub →',
     'See it run →': 'Xem chạy thử →',
     'App categories': 'Danh mục ứng dụng',
-    'Extensions menu, {title}': 'Menu extension, {title}',
     Package: 'Package',
     Version: 'Phiên bản',
     License: 'Giấy phép',

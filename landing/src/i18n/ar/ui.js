@@ -304,7 +304,6 @@ export default {
     'Source on GitHub →': 'المصدر على GitHub ←',
     'See it run →': 'مشاهدة التشغيل ←',
     'App categories': 'فئات التطبيقات',
-    'Extensions menu, {title}': 'قائمة الملحقات، {title}',
     Package: 'الحزمة',
     Version: 'الإصدار',
     License: 'الترخيص',

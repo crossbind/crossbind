@@ -245,11 +245,11 @@ const PROSE = new Set([
 ]);
 const AS_WRITTEN = new Set([
     'type', 'id', 'slug', 'path', 'href', 'section', 'book', 'code', 'file', 'tone', 'name', 'kind', 'sample', 'demo', 'native', 'nativeSource', 'usage',
-    'expected', 'init', 'version', 'license', 'category', 'marks', 'range',
+    'expected', 'init', 'version', 'license', 'category', 'marks', 'range', 'role', 'package', 'install', 'includedBy',
 ]);
 // A catalog's own entry a page carries for its facts (an extension's package, a port's version and license, a release's
 // day and links), whose words the page has already, and the page's blocks in another language (`blocksIn(lang)`).
-const DATA = new Set(['extension', 'port', 'release', 'blocksIn']);
+const DATA = new Set(['extension', 'port', 'release', 'blocksIn', 'platforms']);
 // A text of inline code alone, as a table cell's `@crossbind/extension-gdal-darwin`, or of a version alone, as the heading
 // v2.0.0-beta.84, reads the same in every language.
 const CODE_ONLY = /^(?:`[^`]+`[\s,]*)+$/;

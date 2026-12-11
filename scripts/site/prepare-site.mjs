@@ -163,7 +163,7 @@ export async function prepareSite({ channel, outDir, env = process.env }) {
     fs.writeFileSync(path.join(outDir, 'ports-catalog.js'), renderCatalogModule(catalog));
     fs.writeFileSync(path.join(outDir, 'extensions-catalog.js'), renderExtensionsModule(extensions));
     fs.writeFileSync(path.join(outDir, 'packages-catalog.js'), renderPackagesModule(packages));
-    fs.writeFileSync(path.join(outDir, 'extension-pages.js'), renderExtensionPagesModule(readExtensionPages()));
+    fs.writeFileSync(path.join(outDir, 'extension-pages.js'), renderExtensionPagesModule(await readExtensionPages()));
     fs.writeFileSync(path.join(outDir, 'community-catalog.js'), renderCommunityModule(community));
     // Live demos are built separately (build-example-demos.mjs); the page shows the ones present.
     const manifestFile = path.join(DEMOS_ROOT, MANIFEST_NAME);

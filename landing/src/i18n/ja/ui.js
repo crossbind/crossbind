@@ -287,7 +287,6 @@ export default {
     'Source on GitHub →': 'GitHub のソース →',
     'See it run →': '動作を見る →',
     'App categories': 'アプリのカテゴリ',
-    'Extensions menu, {title}': '拡張機能メニュー、{title}',
     Package: 'パッケージ',
     Version: 'バージョン',
     License: 'ライセンス',

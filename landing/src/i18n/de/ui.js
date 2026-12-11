@@ -297,7 +297,6 @@ export default {
     'Source on GitHub →': 'Quellcode auf GitHub →',
     'See it run →': 'In Aktion ansehen →',
     'App categories': 'App-Kategorien',
-    'Extensions menu, {title}': 'Erweiterungsmenü, {title}',
     Package: 'Paket',
     Version: 'Version',
     License: 'Lizenz',
