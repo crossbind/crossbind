@@ -87,8 +87,11 @@ if (crossbindRuntimeJs != null) {
 }
 
 android {
-    compileSdkVersion 34
-    buildToolsVersion "34.0.0"
+    // The libraries React Native brings set a floor on compileSdk (fbjni needs 36 since RN 0.89). Track the app's.
+    compileSdkVersion(rootProject.ext.has('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 36)
+    if (rootProject.ext.has('buildToolsVersion')) {
+        buildToolsVersion rootProject.ext.buildToolsVersion
+    }
 
     // This module's objects link against prebuilt libraries the crossbind image compiled, so a
     // different NDK here puts two toolchains in one app. Track the app's choice when it makes one
