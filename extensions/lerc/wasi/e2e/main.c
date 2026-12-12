@@ -1,6 +1,16 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <Lerc_c_api.h>
+
+/* Leaves freed memory full of `byte`, so a byte the encoder never writes differs from blob to blob. */
+static void fill_free_heap(int byte)
+{
+    void *volatile block = malloc(1 << 20);
+    if (!block) exit(9);
+    memset(block, byte, 1 << 20);
+    free(block);
+}
 
 int main(void)
 {
@@ -18,7 +28,9 @@ int main(void)
     for (int i = 0; i < 64 * 64; ++i) raster[i] = (float)((i % 97) * 0.125 + (i / 97) * 0.0001);
     static unsigned char first[32768], second[32768];
     unsigned int n1 = 0, n2 = 0;
+    fill_free_heap(0x55);
     if (lerc_encode(raster, 6, 1, 64, 64, 1, 0, NULL, 0, first, sizeof first, &n1) != 0) return 4;
+    fill_free_heap(0xAA);
     if (lerc_encode(raster, 6, 1, 64, 64, 1, 0, NULL, 0, second, sizeof second, &n2) != 0) return 5;
     if (n1 != n2 || memcmp(first, second, n1) != 0) return 6;
     if (lerc_decode(first, n1, 0, NULL, 1, 64, 64, 1, 6, decoded) != 0) return 7;
