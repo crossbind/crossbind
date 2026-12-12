@@ -5,7 +5,7 @@ export default {
     // Huffman's trailing decoder read-ahead word is counted in the blob but never written.
     // Zero the allocation so lossless float blobs cannot contain bytes from the heap.
     sourceReplaceList: () => [{
-        regex: '\\(unsigned char \\*\\)malloc \\(numBytes \\+ 1\\)',
+        regex: '\\(unsigned char \\*\\)malloc\\(numBytes \\+ 1\\)',
         replacement: '(unsigned char *)calloc (numBytes + 1, 1)',
         paths: ['src/LercLib/fpl_EsriHuffman.cpp'],
     }],
