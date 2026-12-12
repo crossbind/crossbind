@@ -8,6 +8,6 @@
         "deploy": "node --test test/*.test.js && wrangler deploy"
     },
     "devDependencies": {
-        "wrangler": "4.172.1"
+        "wrangler": "4.173.1"
     }
 }

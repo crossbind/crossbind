@@ -28,8 +28,8 @@
     "devDependencies": {
         "@preact/preset-vite": "2.10.6",
         "openpgp": "6.3.3",
-        "tar": "8.1.5",
+        "tar": "8.1.7",
         "vite": "8.4.2",
-        "wrangler": "4.172.1"
+        "wrangler": "4.173.1"
     }
 }
