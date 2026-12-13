@@ -35,7 +35,7 @@ export function Chevron() {
 
 // Closes on Escape and once a click or focus lands outside the menu. Listening from mount rather
 // than while open keeps a click right after opening from slipping in before the effect runs.
-function useMenu() {
+export function useMenu() {
     const root = useRef(null);
 
     useEffect(() => {

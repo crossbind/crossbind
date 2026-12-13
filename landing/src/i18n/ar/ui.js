@@ -55,6 +55,8 @@ export default {
     '↵ open': '↵ للفتح',
     'esc close': 'esc للإغلاق',
     'On this page': 'في هذه الصفحة',
+    'Back to top': 'العودة إلى أعلى الصفحة',
+    'Go to bottom': 'الانتقال إلى أسفل الصفحة',
     'Guide menu, {title}': 'قائمة الدليل، {title}',
     'Guide pages': 'صفحات الدليل',
     'Reference menu, {title}': 'قائمة المرجع، {title}',

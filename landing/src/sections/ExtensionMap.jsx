@@ -290,7 +290,7 @@ export default function ExtensionMap({ tokens }) {
     const tabs = presets.map((item) => ({ id: item.id, label: t(item.label) }));
 
     return (
-        <section style={{ padding: 'clamp(80px, 8.5vw, 120px) var(--content-x)' }}>
+        <section id="extensions" style={{ padding: 'clamp(80px, 8.5vw, 120px) var(--content-x)' }}>
             <div style={{ marginBottom: 36, textAlign: 'center' }}>
                 <h2 style={{ fontSize: 'clamp(36px, 9vw, 42px)', margin: '0 0 12px', fontWeight: 600, letterSpacing: -1, color: tokens.text }}>{t(title)}</h2>
                 <p style={{ fontSize: 16, lineHeight: 1.6, color: tokens.textDim, margin: '0 auto', maxWidth: 680 }}>{t(lede)}</p>

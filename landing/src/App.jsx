@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import HomeNav from './components/HomeNav.jsx';
 import Nav from './components/Nav.jsx';
 import ChangelogPage from './changelog/ChangelogPage.jsx';
 import Guide from './guide/Guide.jsx';
@@ -84,6 +85,7 @@ export default function App({ url }) {
                     {translate(lang, 'Skip to content')}
                 </a>
                 <Nav tokens={tokens} path={path} onToggleTheme={toggleTheme} onOpenSearch={openSearch} />
+                {!page && <HomeNav tokens={tokens} />}
                 {page ? (
                     <Page tokens={tokens} page={page} />
                 ) : (

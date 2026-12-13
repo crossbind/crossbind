@@ -50,6 +50,8 @@ export default {
     '↵ open': '↵ öffnen',
     'esc close': 'esc schließen',
     'On this page': 'Auf dieser Seite',
+    'Back to top': 'Zum Seitenanfang',
+    'Go to bottom': 'Zum Seitenende',
     'Guide menu, {title}': 'Leitfadenmenü, {title}',
     'Guide pages': 'Seiten des Leitfadens',
     'Reference menu, {title}': 'Referenzmenü, {title}',

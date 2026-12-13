@@ -758,6 +758,169 @@ li > .map-link:hover {
     outline-offset: -2px;
 }
 
+/* In the desktop gutter, the dots line up with the middle of the visible page below the header. */
+.home-nav {
+    position: fixed;
+    z-index: 4;
+    top: calc(50% + var(--nav-h) / 2);
+    transform: translateY(-50%);
+    inset-inline-end: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.home-nav a,
+.home-picker summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 44px;
+    height: clamp(26px, 5vh, 36px);
+    border-radius: 8px;
+}
+
+.home-nav a:is(:hover, :focus-visible),
+.home-picker summary:hover {
+    color: var(--ink);
+    background: var(--nav-shade);
+}
+
+.home-nav a[aria-current] {
+    color: var(--accent);
+}
+
+.home-nav a:not(.home-end)::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    transition: box-shadow 150ms;
+}
+
+.home-nav a[aria-current]::before {
+    box-shadow: 0 0 0 3px var(--surface), 0 0 0 4.5px currentColor;
+}
+
+.home-picker,
+.home-end span,
+.home-dots span {
+    display: none;
+}
+
+.home-dots a:is(:hover, :focus-visible) span,
+.home-end:is(:hover, :focus-visible) span {
+    display: block;
+    position: absolute;
+    inset-inline-end: calc(100% + 6px);
+    width: max-content;
+    max-width: min(360px, 75vw);
+    text-wrap: balance;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--surface);
+    pointer-events: none;
+}
+
+.home-bands,
+.home-bands > section {
+    scroll-margin-top: var(--nav-h);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.home-bands) {
+        scroll-behavior: smooth;
+    }
+}
+
+/* Keep the picker out of the flow so appearing after the hero never moves the page. */
+@media (max-width: 860px), (max-height: 400px) {
+    .home-nav {
+        top: var(--nav-h);
+        transform: none;
+        inset-inline: 0;
+        flex-direction: row;
+        justify-content: center;
+        gap: 0;
+        padding-inline: 8px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+    }
+
+    .home-dots,
+    .home-end:is(:hover, :focus-visible) span {
+        display: none;
+    }
+
+    .home-nav a {
+        height: 44px;
+        flex: none;
+    }
+
+    .home-picker {
+        display: block;
+        position: relative;
+        min-width: 0;
+        flex: 1;
+        max-width: 340px;
+        color: var(--ink);
+    }
+
+    .home-picker summary {
+        width: 100%;
+        min-height: 44px;
+        height: auto;
+        padding-block: 5px;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .home-picker summary span {
+        color: var(--accent);
+        font-size: 12px;
+    }
+
+    .home-picker summary svg {
+        flex: none;
+    }
+
+    .home-picker strong {
+        text-align: center;
+        text-wrap: balance;
+        line-height: 1.25;
+        font-weight: 500;
+    }
+
+    .home-picker > div {
+        position: absolute;
+        width: 100%;
+        max-height: calc(100dvh - var(--nav-h) - 100% - 10px);
+        overflow: auto;
+        overscroll-behavior: contain;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 4px;
+        box-shadow: 0 12px 32px rgb(0 0 0 / 16%);
+    }
+
+    .home-picker a {
+        width: 100%;
+        height: auto;
+        min-height: 44px;
+        padding: 6px 14px;
+        justify-content: flex-start;
+        gap: 14px;
+    }
+}
+
 /* The home page's sections in alternating bands, so each reads as its own: every second one on the band's shade, where
    a code window takes the shade the band leaves. */
 .home-bands > section:nth-child(even) {

@@ -48,6 +48,8 @@ export default {
     '↵ open': '↵ 開啟',
     'esc close': 'esc 關閉',
     'On this page': '本頁內容',
+    'Back to top': '回到頂端',
+    'Go to bottom': '前往底部',
     'Guide menu, {title}': '指南選單，{title}',
     'Guide pages': '指南頁面',
     'Reference menu, {title}': '參考選單，{title}',

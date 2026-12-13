@@ -49,6 +49,8 @@ export default {
     '↵ open': '↵ abrir',
     'esc close': 'esc cerrar',
     'On this page': 'En esta página',
+    'Back to top': 'Volver arriba',
+    'Go to bottom': 'Ir al final de la página',
     'Guide menu, {title}': 'Menú de la guía, {title}',
     'Guide pages': 'Páginas de la guía',
     'Reference menu, {title}': 'Menú de la referencia, {title}',

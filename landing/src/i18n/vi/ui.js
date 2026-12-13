@@ -49,6 +49,8 @@ export default {
     '↵ open': '↵ mở',
     'esc close': 'esc đóng',
     'On this page': 'Trên trang này',
+    'Back to top': 'Về đầu trang',
+    'Go to bottom': 'Đến cuối trang',
     'Guide menu, {title}': 'Menu hướng dẫn, {title}',
     'Guide pages': 'Các trang hướng dẫn',
     'Reference menu, {title}': 'Menu tham khảo, {title}',
