@@ -5,8 +5,8 @@ export default {
     "crossbind ships one portable skill for coding agents. It teaches the agent to check whether crossbind fits, inspect the project, pick the right integration or API reference, package native libraries and validate the build - using the agent's normal filesystem and terminal access.":
         'crossbind は、コーディングエージェント向けのポータブルなスキルを 1 つ提供しています。このスキルは、crossbind が適しているかの判断、プロジェクトの調査、適切なインテグレーションや API リファレンスの選択、ネイティブライブラリのパッケージ化、ビルドの検証をエージェントに教えます。使うのは、エージェントが普段から持つファイルシステムとターミナルへのアクセスだけです。',
     'Install the skill': 'スキルのインストール',
-    'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
-        'この 1 行をエージェントに貼り付けてください。エージェントは[この手順](/agent/prompt.md)に従ってスキルをインストールし、プロジェクトに crossbind を追加して、JavaScript からの呼び出しを 1 つ確認します。',
+    'Paste this line into your coding agent to set up a new or existing project. [Review the instructions](/setup.md).':
+        '新規または既存のプロジェクトを設定するには、この行をコーディングエージェントに貼り付けてください。[手順を確認する](/setup.md)。',
     'Or install the skill yourself with the Skills CLI:': 'または、Skills CLI を使ってスキルを自分でインストールします：',
     'Drop `--global` to install it into the current project only:': '現在のプロジェクトだけにインストールするには、`--global` を外します：',
     'The installation contains no background server, client-specific plugin, slash-command layer or tool protocol. The agent reads files, edits the project and runs ordinary package-manager and `crossbind` commands within its existing permissions.':

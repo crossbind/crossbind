@@ -4,7 +4,7 @@
     "license": "MIT",
     "homepage": "https://crossbind.dev",
     "repository": "https://github.com/crossbind/crossbind.git",
-    "description": "Bind C++ to JavaScript without extra code. crossbind supports WebAssembly and React Native for cross-platform compatibility.",
+    "description": "The cross-platform toolchain for JavaScript. Build and ship from one codebase and use C++ and Rust without writing bindings.",
     "type": "module",
     "engines": {
         "node": ">=24.20.0"

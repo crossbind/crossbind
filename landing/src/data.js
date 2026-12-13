@@ -24,19 +24,16 @@ export const SITE = 'https://crossbind.dev';
 // The landing page's own title and description. index.html carries the same title as the
 // dev-server fallback; the build's prerender step writes these into every page's <head>
 // (see main.jsx), so keep the two titles in step.
-export const SITE_TITLE = `${BRAND} · Create JavaScript applications with zero-binding C++ and Rust`;
-// The three claims under the hero's headline, on one line with a dot between each two; the platform band below names
-// the platforms, so no claim lists them.
-export const HERO_CLAIMS = Object.freeze([msg('Any framework'), msg('Every platform'), msg('Every app store')]);
-// What a search result shows under the title: the headline and its claims in one sentence.
+export const SITE_TITLE = `${BRAND} · The cross-platform toolchain for JavaScript`;
+// The line break marks the accent in the hero and the second line of the share image.
+export const HERO_HEADLINE = msg('The cross-platform\ntoolchain for JavaScript');
+export const HERO_LEDE = msg('Build and ship across web, mobile, desktop, server and CLI from one codebase.');
+export const HERO_CLAIMS = Object.freeze([msg('Keep your stack'), msg('Zero-binding C++ & Rust'), msg('Publish to stores')]);
+// Search results and link previews have no claims row, so include native support in the summary.
 export const SITE_DESCRIPTION = msg(
-    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase. Use C++ and Rust without writing bindings.',
 );
-// The hero's headline: one sentence in two parts, split at the \n where the accent starts (Hero.jsx); the share image
-// draws it too (scripts/site/render-share-image.mjs).
-export const HERO_HEADLINE = msg('Create JavaScript applications\nwith zero-binding C++ and Rust');
-// What og.png shows, for a reader who cannot see it.
-export const OG_IMAGE_ALT = `${BRAND}: Create JavaScript applications with zero-binding C++ and Rust`;
+export const OG_IMAGE_ALT = `${BRAND}: The cross-platform toolchain for JavaScript`;
 // The share image a language's pages show: og.png at the root, and each other language's own under its path, in its
 // words, drawn by scripts/site/render-share-image.mjs, 1200 by 630 as index.html states.
 export const ogImagePath = (lang) => (lang === DEFAULT_LANGUAGE ? '/og.png' : `/${lang}/og.png`);
@@ -83,43 +80,42 @@ export const installCommand = (packageName) => `npm install -D ${packageName}${R
 // command names the site's host. Dropping --global installs into the current project only.
 export const SKILL_COMMAND = `npx skills add ${new URL(SITE).host} --global --yes`;
 
-// The instructions a coding agent fetches and follows: the skill first, then the integration, which works from the
-// documentation alone when the skill cannot be installed. They are built with the site, so the one line a visitor
-// pastes stays the same while what it leads to follows the release; the install step carries the release channel's
-// dist-tag for the same reason CREATE_COMMAND does - see TODO(rename) above.
-export const AGENT_PROMPT_PATH = '/agent/prompt.md';
-// The line itself is the reader's own words to their agent, so it reads in the page's language (a `prompt` code block
-// is prose to src/i18n/index.js); the instructions it points at stay English, as the llms files do.
-export const SETUP_LINE_TEMPLATE = msg('Fetch and follow the instructions at {url} to add crossbind to this project.');
+// The localized line points to the same release-specific instructions in every language.
+export const AGENT_PROMPT_PATH = '/setup.md';
+export const SETUP_LINE_TEMPLATE = msg('Read and follow {url}');
 export const SETUP_LINE_VALUES = Object.freeze({ url: `${SITE}${AGENT_PROMPT_PATH}` });
 export const SETUP_LINE = fill(SETUP_LINE_TEMPLATE, SETUP_LINE_VALUES);
 export const AGENT_PROMPT = `# Set up crossbind
 
-These instructions add crossbind to the project in the current directory, so it can call C++ or Rust from JavaScript or TypeScript. Run the commands yourself.
+Reply in the user's language. Ask only for information you cannot infer from the request or workspace.
 
-## 1. Install the crossbind skill
+## 1. Find the setup guidance
 
-The skill carries the project inspector, the current port catalog and the per-framework playbooks:
+Use the crossbind skill if already available. Otherwise ask for permission before installing it globally with:
 
 \`\`\`shell
 ${SKILL_COMMAND}
 \`\`\`
 
-If the command is unavailable or fails, go on without it: the documentation index at ${SITE}/llms.txt covers the same ground.
+If the user declines or the skill is unavailable, continue with the relevant documentation linked from ${SITE}/llms.txt.
 
-## 2. Add crossbind to the project
+## 2. Inspect the workspace
 
-If the current directory holds no project, report that the skill is installed and stop. Otherwise use the skill, or start from ${SITE}/llms.txt and follow the links relevant to this project:
+Read project instructions, manifests, lockfiles and configuration. Identify the package manager, framework, build tools, target runtimes, native sources and existing crossbind setup. In a monorepo, confirm the target package if ambiguous.
 
-1. Identify the package manager, framework or bundler, target runtimes, existing native sources, and any crossbind configuration.
-2. Choose the integration, compatible package versions, release channel, and platform variants from the documentation. Prefer supported prebuilt libraries and generated bindings.${RELEASE.distTagSuffix ? ` Install every crossbind package, libraries included, from the npm \`${RELEASE.distTag}\` tag; the default tag is older.` : ''}
-3. Reuse existing native code. If none exists, add a minimal C++ example and call it from the application.
-4. Configure the build and runtime initialization for the detected targets. Reuse existing configuration and dependency entries, preserve unrelated behavior, and apply platform requirements where relevant.
-5. Run the relevant build and verify at least one JavaScript-to-native call.
+## 3. Confirm the goal
 
-Follow the repository's conventions and make the smallest complete integration. Ask the user only when missing information prevents a correct implementation.
+For an existing project, describe the proposed integration and confirm it with the user before editing unless already authorized. For a new project, ask what to build and where. Clarify the desired platforms and whether native code or libraries are needed. Never overwrite unrelated files.
 
-## 3. Report
+## 4. Set up the project
+
+For a new project, scaffold with \`${CREATE_COMMAND}\` or its package manager equivalent in the chosen location. For an existing project, integrate in place without scaffolding over it.
+
+Follow the documentation for the selected targets. Install compatible packages and platform variants.${RELEASE.distTagSuffix ? ` Install every crossbind package, libraries included, from the npm \`${RELEASE.distTag}\` tag.` : ''} Configure the build tool, crossbind configuration and runtime initialization as needed. Reuse existing configuration and code. Add native code only when requested.
+
+## 5. Verify and report
+
+Run the relevant build and check the requested behavior. If native integration was requested, verify at least one JavaScript-to-native call. Do not publish or upload without explicit permission.
 
 Tell the user what you installed and changed, the commands you ran and their results, and anything you could not verify. Include the Wasm artifact size when one is produced. If you installed the skill, say that a new session may be needed before it loads.
 `;
@@ -158,8 +154,8 @@ export const RUNTIMES = [
 // A row links to the page that explains it: `guide` or `reference` (+ `anchor`), a slug the nav turns into the href, or
 // `href`.
 export const EXTENSION_MAP = {
-    title: msg('Everything around crossbind is an extension'),
-    lede: msg('crossbind is the contract in the middle and the build behind it. What brings code in and what takes your app out are extensions, C++ included, and the ones you add decide what crossbind does in your project.'),
+    title: msg('Everything is an extension'),
+    lede: msg('One open contract for languages, libraries, build tools, platforms and app stores.'),
     sources: {
         label: msg('BRINGS CODE IN'),
         rows: [

@@ -22,8 +22,8 @@ export default {
     '**wasmtime**, only to run WASI output and the prebuilt `-standalone-wasi` tools.':
         '**wasmtime**: WASI 결과물과 미리 빌드된 `-standalone-wasi` 도구를 실행할 때만 필요합니다.',
     'Set it up with a coding agent': '코딩 에이전트로 설정하기',
-    'Using a coding agent such as Claude Code, Codex, Cursor or Copilot? Paste this line into it. The agent installs the crossbind skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
-        'Claude Code, Codex, Cursor, Copilot 같은 코딩 에이전트를 쓰고 있나요? 이 한 줄을 에이전트에 붙여 넣으세요. 에이전트가 crossbind 스킬을 설치하고 프로젝트에 crossbind를 추가한 다음, [이 안내](/agent/prompt.md)에 따라 JavaScript에서 호출 하나를 확인합니다.',
+    'Paste this line into your coding agent to set up a new or existing project. [Review the instructions](/setup.md).':
+        '새 프로젝트나 기존 프로젝트를 설정하려면 코딩 에이전트에 이 줄을 붙여 넣으세요. [지침 확인하기](/setup.md).',
     'Prefer to do it yourself? Keep going.': '직접 하고 싶다면 계속 읽으세요.',
     'A new project': '새 프로젝트',
     'The scaffolder sets up the bundler with `crossbind()` and a starter `crossbind.config.js`. Answer the prompts; if unsure, pick Web, React and Vite. For a desktop or mobile app, pick Desktop and App, then follow [Apps](/guide/apps/).':

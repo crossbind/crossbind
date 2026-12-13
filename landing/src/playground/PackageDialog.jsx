@@ -122,7 +122,7 @@ export default function PackageDialog({
     const [chosen, setChosen] = useState(null);
     const look = turbo ? turboLook(tokens) : modernLook(tokens, t);
 
-    // Native <dialog>, so the focus trap, Escape and inertness come from the platform, as PromptModal does.
+    // Native <dialog>, so the focus trap, Escape and inertness come from the platform.
     useEffect(() => {
         const el = ref.current;
         if (!el) return;

@@ -26,7 +26,7 @@ export default {
         { type: 'h2', id: 'install', text: 'Install the skill' },
         {
             type: 'p',
-            text: `Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](${AGENT_PROMPT_PATH}).`,
+            text: `Paste this line into your coding agent to set up a new or existing project. [Review the instructions](${AGENT_PROMPT_PATH}).`,
         },
         { type: 'code', file: 'prompt', code: SETUP_LINE },
         { type: 'p', text: 'Or install the skill yourself with the Skills CLI:' },

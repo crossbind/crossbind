@@ -5,8 +5,8 @@ export default {
     "crossbind ships one portable skill for coding agents. It teaches the agent to check whether crossbind fits, inspect the project, pick the right integration or API reference, package native libraries and validate the build - using the agent's normal filesystem and terminal access.":
         'crossbind는 코딩 에이전트용 이식 가능한 스킬 하나를 제공합니다. 이 스킬은 에이전트가 crossbind가 맞는지 판단하고, 프로젝트를 살펴보고, 알맞은 통합 가이드나 API 레퍼런스를 고르고, 네이티브 라이브러리를 패키징하고, 빌드를 검증하도록 가르칩니다. 이때 에이전트는 평소의 파일 시스템과 터미널 권한만 사용합니다.',
     'Install the skill': '스킬 설치',
-    'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
-        '이 한 줄을 에이전트에 붙여 넣으세요. 스킬을 설치하고 프로젝트에 crossbind를 추가한 다음, [이 안내](/agent/prompt.md)에 따라 JavaScript에서 호출 하나를 확인합니다.',
+    'Paste this line into your coding agent to set up a new or existing project. [Review the instructions](/setup.md).':
+        '새 프로젝트나 기존 프로젝트를 설정하려면 코딩 에이전트에 이 줄을 붙여 넣으세요. [지침 확인하기](/setup.md).',
     'Or install the skill yourself with the Skills CLI:': '또는 Skills CLI로 스킬을 직접 설치하세요.',
     'Drop `--global` to install it into the current project only:': '현재 프로젝트에만 설치하려면 `--global`을 빼세요.',
     'The installation contains no background server, client-specific plugin, slash-command layer or tool protocol. The agent reads files, edits the project and runs ordinary package-manager and `crossbind` commands within its existing permissions.':

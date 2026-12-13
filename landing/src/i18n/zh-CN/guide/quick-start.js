@@ -21,8 +21,8 @@ export default {
     '**wasmtime**, only to run WASI output and the prebuilt `-standalone-wasi` tools.':
         '**wasmtime**，仅用于运行 WASI 输出和预编译的 `-standalone-wasi` 工具。',
     'Set it up with a coding agent': '用编程智能体设置',
-    'Using a coding agent such as Claude Code, Codex, Cursor or Copilot? Paste this line into it. The agent installs the crossbind skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
-        '在使用 Claude Code、Codex、Cursor 或 Copilot 等编程智能体？把这一行粘贴给它。智能体会按照[这些说明](/agent/prompt.md)安装 crossbind skill，把 crossbind 添加到项目中，并从 JavaScript 验证一次调用。',
+    'Paste this line into your coding agent to set up a new or existing project. [Review the instructions](/setup.md).':
+        '将此行粘贴到编程智能体中，即可配置新项目或现有项目。[查看说明](/setup.md)。',
     'Prefer to do it yourself? Keep going.': '想自己动手？请继续往下看。',
     'A new project': '新项目',
     'The scaffolder sets up the bundler with `crossbind()` and a starter `crossbind.config.js`. Answer the prompts; if unsure, pick Web, React and Vite. For a desktop or mobile app, pick Desktop and App, then follow [Apps](/guide/apps/).':

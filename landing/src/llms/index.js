@@ -112,7 +112,7 @@ export function renderLlmsIndex(lang = DEFAULT_LANGUAGE) {
         ...entries([AGENT_PAGE]),
         `- [SKILL.md](${SKILL_URL}): ${t("the skill's entry point: routing, product-fit and safety rules.")}`,
         `- ${t('Install the skill: {command}', { command: `\`${SKILL_COMMAND}\`` })}`,
-        `- [${t('Setup instructions')}](${SITE}${AGENT_PROMPT_PATH}): ${t('install the skill, then add {brand} to the project in the current directory and verify one call.', { brand: BRAND })}`,
+        `- [${t('Setup instructions')}](${SITE}${AGENT_PROMPT_PATH}): ${t('Set up a new or existing project.')}`,
         '',
         `## ${t('Changelog')}`,
         '',
@@ -203,5 +203,6 @@ export function markdownPages() {
         ...translatedDocuments(),
         // What the home page's one line sends an agent to.
         { path: AGENT_PROMPT_PATH, markdown: AGENT_PROMPT },
+        { path: '/agent/prompt.md', markdown: AGENT_PROMPT },
     ].map(({ path, markdown }) => ({ path, markdown }));
 }

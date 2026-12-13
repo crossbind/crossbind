@@ -5,8 +5,8 @@ export default {
     "crossbind ships one portable skill for coding agents. It teaches the agent to check whether crossbind fits, inspect the project, pick the right integration or API reference, package native libraries and validate the build - using the agent's normal filesystem and terminal access.":
         'crossbind 為 AI 程式代理提供一個可攜式的 skill。它會教 AI 代理判斷 crossbind 是否適用、檢查專案、選擇合適的整合方式或 API 參考、把原生函式庫做成套件，並驗證建置——全部使用 AI 代理平常的檔案系統和終端機存取權限。',
     'Install the skill': '安裝 skill',
-    'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
-        '把這一行貼給 AI 代理：它會依照[這些說明](/agent/prompt.md)安裝 skill、把 crossbind 加入專案，並從 JavaScript 驗證一次呼叫。',
+    'Paste this line into your coding agent to set up a new or existing project. [Review the instructions](/setup.md).':
+        '將這一行貼到程式設計代理程式中，即可設定新專案或現有專案。[查看說明](/setup.md)。',
     'Or install the skill yourself with the Skills CLI:': '也可以用 Skills CLI 自己安裝 skill：',
     'Drop `--global` to install it into the current project only:': '拿掉 `--global`，就只會安裝到目前的專案：',
     'The installation contains no background server, client-specific plugin, slash-command layer or tool protocol. The agent reads files, edits the project and runs ordinary package-manager and `crossbind` commands within its existing permissions.':

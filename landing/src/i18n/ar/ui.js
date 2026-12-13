@@ -1,11 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind · إنشاء تطبيقات JavaScript باستخدام C++\u200e و Rust بلا طبقات ربط',
-    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
-        'يمكنك إنشاء تطبيقات JavaScript باستخدام C++\u200e و Rust دون كتابة طبقات الربط، لأي إطار عمل ولكل المنصات ولكل متاجر التطبيقات.',
-    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind: إنشاء تطبيقات JavaScript باستخدام C++\u200e و Rust بلا طبقات ربط',
+    'crossbind · The cross-platform toolchain for JavaScript': 'crossbind · سلسلة أدوات JavaScript لمختلف المنصات',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase. Use C++ and Rust without writing bindings.':
+        'طوّر وانشر تطبيقات الويب والهواتف وسطح المكتب والخوادم وسطر الأوامر من قاعدة شيفرة واحدة. استخدم C++‎ وRust دون كتابة شيفرة ربط.',
+    'crossbind: The cross-platform toolchain for JavaScript': 'crossbind: سلسلة أدوات JavaScript لمختلف المنصات',
     'Skip to content': 'التخطي إلى المحتوى',
     'Search the site': 'البحث في الموقع',
     'Search (⌘K)': 'البحث (⌘K)',
@@ -69,21 +67,18 @@ export default {
     Copy: 'نسخ',
     Copied: 'تم النسخ',
     'Copy: {command}': 'نسخ: {command}',
-    'Agent setup': 'إعداد الوكيل',
     Close: 'إغلاق',
-    'Paste this into Claude Code, Codex, Cursor, Copilot or any coding agent:':
-        'يمكنك لصق هذا في Claude Code أو Codex أو Cursor أو Copilot أو أي وكيل برمجة:',
-    'It installs the crossbind skill, adds crossbind to the project and checks one call from JavaScript.':
-        'يثبّت مهارة crossbind، ويضيف crossbind إلى المشروع، ويتحقق من استدعاء واحد من JavaScript.',
-    'Read the instructions': 'قراءة التعليمات',
-    'Fetch and follow the instructions at {url} to add crossbind to this project.':
-        'اجلب التعليمات من {url} واتبعها لإضافة crossbind إلى هذا المشروع.',
-    'Create JavaScript applications\nwith zero-binding C++ and Rust':
-        'إنشاء تطبيقات JavaScript\nباستخدام C++\u200e و Rust بلا طبقات ربط',
-    'Any framework': 'أي إطار عمل',
-    'Every platform': 'كل المنصات',
-    'Every app store': 'كل متاجر التطبيقات',
-    'Package manager': 'مدير الحزم',
+    'AI agent': 'وكيل ذكاء اصطناعي',
+    'Copy prompt': 'نسخ الطلب',
+    'Explore extensions': 'استكشف الإضافات',
+    'Read and follow {url}': 'اقرأ التعليمات على {url} واتبعها',
+    'The cross-platform\ntoolchain for JavaScript': 'سلسلة أدوات JavaScript\nلمختلف المنصات',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase.':
+        'طوّر وانشر تطبيقات الويب والهواتف وسطح المكتب والخوادم وسطر الأوامر من قاعدة شيفرة واحدة.',
+    'Keep your stack': 'احتفظ بأدواتك',
+    'Zero-binding C++ & Rust': 'C++‎ وRust دون شيفرة ربط',
+    'Publish to stores': 'انشر في المتاجر',
+    'Project setup': 'إعداد المشروع',
     Files: 'الملفات',
     'Try in Playground': 'التجربة في حقل التجارب',
     Try: 'التجربة',
@@ -100,9 +95,9 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'تطبيق crossbind، أو إضافة Node-API في Electron، أو ملف تنفيذي أو مكتبة لأنظمة macOS و Linux و Windows',
     'A command or a library for WASI 0.3': 'أمر أو مكتبة لمنصة WASI 0.3',
-    'Everything around crossbind is an extension': 'كل ما يحيط بـ crossbind ملحقات',
-    'crossbind is the contract in the middle and the build behind it. What brings code in and what takes your app out are extensions, C++ included, and the ones you add decide what crossbind does in your project.':
-        'crossbind هو العقد في المنتصف والبناء الذي خلفه. ما يُدخل الكود وما يُخرج تطبيقك ملحقات، بما فيها C++\u200e، والملحقات التي تضيفها هي التي تحدد ما يفعله crossbind في مشروعك.',
+    'Everything is an extension': 'كل شيء إضافة',
+    'One open contract for languages, libraries, build tools, platforms and app stores.':
+        'عقد مفتوح واحد للغات والمكتبات وأدوات البناء والمنصات ومتاجر التطبيقات.',
     'BRINGS CODE IN': 'تُدخل الكود',
     'Your headers': 'ملفات الرأس الخاصة بك',
     'Your .rs files': 'ملفات \u200e.rs الخاصة بك',
@@ -350,8 +345,7 @@ export default {
         'نقطة دخول المهارة: التوجيه وملاءمة المنتج وقواعد الأمان.',
     'Install the skill: {command}': 'تثبيت المهارة: {command}',
     'Setup instructions': 'تعليمات الإعداد',
-    'install the skill, then add {brand} to the project in the current directory and verify one call.':
-        'تثبيت المهارة، ثم إضافة {brand} إلى المشروع في المجلد الحالي والتحقق من استدعاء واحد.',
+    'Set up a new or existing project.': 'أعدّ مشروعًا جديدًا أو قائمًا.',
     'Release notes for {version}': 'ملاحظات الإصدار {version}',
     'This index in each language': 'هذا الفهرس بكل لغة',
     Optional: 'اختياري',

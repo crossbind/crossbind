@@ -5,8 +5,8 @@ export default {
     "crossbind ships one portable skill for coding agents. It teaches the agent to check whether crossbind fits, inspect the project, pick the right integration or API reference, package native libraries and validate the build - using the agent's normal filesystem and terminal access.":
         "crossbind, kodlama ajanları için taşınabilir tek bir skill sunar. Bu skill ajana crossbind'ın uygun olup olmadığını denetlemeyi, projeyi incelemeyi, doğru entegrasyonu ya da API başvurusunu seçmeyi, native kütüphaneleri paketlemeyi ve derlemeyi doğrulamayı öğretir; bunları ajanın olağan dosya sistemi ve terminal erişimiyle yapar.",
     'Install the skill': "Skill'i kurun",
-    'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
-        "Bu satırı ajana yapıştırın: [bu talimatları](/agent/prompt.md) izleyerek skill'i kurar, crossbind'ı projeye ekler ve JavaScript'ten bir çağrıyı denetler.",
+    'Paste this line into your coding agent to set up a new or existing project. [Review the instructions](/setup.md).':
+        'Yeni veya mevcut bir projede kurulum için bu satırı kodlama ajanınıza yapıştırın. [Talimatları inceleyin](/setup.md).',
     'Or install the skill yourself with the Skills CLI:': "Ya da skill'i Skills CLI ile kendiniz kurun:",
     'Drop `--global` to install it into the current project only:':
         'Yalnızca geçerli projeye kurmak için `--global` bayrağını kaldırın:',

@@ -171,16 +171,11 @@ each with an example:
   for lines and 2 個 for files and packages, and as it has one plural form, its singular entry reads as the plural;
   Korean puts the noun first and joins the counter to the number (파일 3개, 12줄, 결과 3건), and with one plural form
   too, its singular entry reads as the plural;
-- the headline: one sentence in two parts, as the English's, which the hero keeps whole, so a line breaks between them
-  first; in the language's own word order, where the accent falls on whichever part comes second, never inverted to
-  keep the English's; worded so that the hero's platform band stays on the first screen at 1280 × 800 and 1366 × 768,
-  measured with `scripts/site/check-overflow.mjs`, and each part fits one line in the share image, which draws a long
-  one smaller, down to 52 px. Where the language puts no spaces between words, a part breaks only at a space, and a
-  part wider than a phone's line caps the headline's size for the language (`HEADLINE_SIZE` in
-  `landing/src/sections/Hero.jsx`: 9.6vw for Japanese);
-- where a line may break, for a language without spaces: a browser breaks Japanese between almost any two characters,
-  inside a word too (モ|バイル), which body text accepts and a short display line does not, so the hero's headline
-  breaks at its spaces alone (`word-break: keep-all`). Korean spaces its words, yet a browser breaks it between any
+- the headline in two parts, in the language's own word order. The second part receives the accent. Each part
+  stays together while it fits and occupies one line in the share image, which scales down to 40 px. Check the
+  platform band at 1280 × 800 and 1366 × 768 with `scripts/site/check-overflow.mjs`.
+- where a line may break. Chinese and Japanese join the two parts without a space and allow wrapping within a part
+  on narrow screens. Korean spaces its words, yet a browser breaks it between any
   two syllables too (데스|크톱), so its pages break at spaces alone, as Apple's Korean site does: `word-break: keep-all`
   under `:lang(ko)` in `landing/src/styles.css`, where a word wider than its box still breaks;
 - upper case through the page's language (`toLocaleUpperCase(lang)`): German's ß becomes SS (SCHLIESSEN), and French

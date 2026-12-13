@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
 import { searchGuide } from './search.js';
 
-// ⌘K search over the guide. Native <dialog> for the focus trap and Escape handling, same as
-// PromptModal; the arrow keys and Enter are ours because a list of results is not a form control.
+// Native <dialog> handles focus and Escape. The results list handles arrow keys and Enter.
 export default function Search({
     tokens, open, onOpen, onClose,
 }) {

@@ -37,11 +37,11 @@ test('the Polish catalog is typeset as it loads, while its files keep plain spac
     const line = SITE_DESCRIPTION;
     assert.equal(
         polishUi[line],
-        'Twórz aplikacje JavaScript z C++ i Rustem bez pisania bindingów, dla dowolnego frameworka, każdej platformy i każdego sklepu z aplikacjami.',
+        'Twórz i publikuj aplikacje na urządzenia mobilne, komputery, serwery, do przeglądarki i terminala z jednej bazy kodu. Używaj C++ i Rust bez pisania bindingów.',
     );
     assert.equal(
         translate('pl', line),
-        'Twórz aplikacje JavaScript z\u00a0C++ i\u00a0Rustem bez pisania bindingów, dla dowolnego frameworka, każdej platformy i\u00a0każdego sklepu z\u00a0aplikacjami.',
+        'Twórz i\u00a0publikuj aplikacje na urządzenia mobilne, komputery, serwery, do przeglądarki i\u00a0terminala z\u00a0jednej bazy kodu. Używaj C++ i\u00a0Rust bez pisania bindingów.',
     );
     assert.equal(translate('en', line), line);
 });

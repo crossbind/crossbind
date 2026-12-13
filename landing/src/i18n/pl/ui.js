@@ -1,11 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind · Twórz aplikacje JavaScript z C++ i Rustem bez bindingów',
-    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
-        'Twórz aplikacje JavaScript z C++ i Rustem bez pisania bindingów, dla dowolnego frameworka, każdej platformy i każdego sklepu z aplikacjami.',
-    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind: Twórz aplikacje JavaScript z C++ i Rustem bez bindingów',
+    'crossbind · The cross-platform toolchain for JavaScript': 'crossbind · Wieloplatformowy zestaw narzędzi do JavaScriptu',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase. Use C++ and Rust without writing bindings.':
+        'Twórz i publikuj aplikacje na urządzenia mobilne, komputery, serwery, do przeglądarki i terminala z jednej bazy kodu. Używaj C++ i Rust bez pisania bindingów.',
+    'crossbind: The cross-platform toolchain for JavaScript': 'crossbind: Wieloplatformowy zestaw narzędzi do JavaScriptu',
     'Skip to content': 'Przejdź do treści',
     'Search the site': 'Przeszukaj witrynę',
     'Search (⌘K)': 'Szukaj (⌘K)',
@@ -68,21 +66,18 @@ export default {
     Copy: 'Kopiuj',
     Copied: 'Skopiowano',
     'Copy: {command}': 'Kopiuj: {command}',
-    'Agent setup': 'Konfiguracja agenta',
     Close: 'Zamknij',
-    'Paste this into Claude Code, Codex, Cursor, Copilot or any coding agent:':
-        'Wklej to do Claude Code, Codex, Cursor, Copilot lub innego agenta kodującego:',
-    'It installs the crossbind skill, adds crossbind to the project and checks one call from JavaScript.':
-        'Instaluje umiejętność (skill) crossbind, dodaje platformę crossbind do projektu i sprawdza jedno wywołanie z kodu JavaScript.',
-    'Read the instructions': 'Przeczytaj instrukcje',
-    'Fetch and follow the instructions at {url} to add crossbind to this project.':
-        'Pobierz instrukcje spod adresu {url} i wykonaj je, aby dodać platformę crossbind do tego projektu.',
-    'Create JavaScript applications\nwith zero-binding C++ and Rust':
-        'Twórz aplikacje JavaScript\nz C++ i Rustem bez bindingów',
-    'Any framework': 'Dowolny framework',
-    'Every platform': 'Każda platforma',
-    'Every app store': 'Każdy sklep z aplikacjami',
-    'Package manager': 'Menedżer pakietów',
+    'AI agent': 'Agent AI',
+    'Copy prompt': 'Kopiuj prompt',
+    'Explore extensions': 'Poznaj rozszerzenia',
+    'Read and follow {url}': 'Przeczytaj instrukcje pod adresem {url} i postępuj zgodnie z nimi',
+    'The cross-platform\ntoolchain for JavaScript': 'Wieloplatformowy zestaw\nnarzędzi do JavaScriptu',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase.':
+        'Twórz i publikuj aplikacje na urządzenia mobilne, komputery, serwery, do przeglądarki i terminala z jednej bazy kodu.',
+    'Keep your stack': 'Zachowaj swój stos',
+    'Zero-binding C++ & Rust': 'C++ i Rust bez bindingów',
+    'Publish to stores': 'Publikuj w sklepach',
+    'Project setup': 'Konfiguracja projektu',
     Files: 'Pliki',
     'Try in Playground': 'Wypróbuj w Piaskownicy',
     Try: 'Wypróbuj',
@@ -100,9 +95,9 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'Aplikacja crossbind, addon Node-API we frameworku Electron albo program lub biblioteka dla systemów macOS, Linux i Windows',
     'A command or a library for WASI 0.3': 'Polecenie lub biblioteka dla WASI 0.3',
-    'Everything around crossbind is an extension': 'Wszystko wokół crossbind to rozszerzenia',
-    'crossbind is the contract in the middle and the build behind it. What brings code in and what takes your app out are extensions, C++ included, and the ones you add decide what crossbind does in your project.':
-        'crossbind to kontrakt pośrodku i budowanie za nim. To, co wnosi kod, i to, co wyprowadza twoją aplikację na zewnątrz, to rozszerzenia, łącznie z C++, a te, które dodasz, decydują, co crossbind robi w twoim projekcie.',
+    'Everything is an extension': 'Wszystko jest rozszerzeniem',
+    'One open contract for languages, libraries, build tools, platforms and app stores.':
+        'Jeden otwarty kontrakt dla języków, bibliotek, narzędzi do budowania, platform i sklepów z aplikacjami.',
     'BRINGS CODE IN': 'WNOSZĄ KOD',
     'Your headers': 'Twoje pliki nagłówkowe',
     'Your .rs files': 'Twoje pliki .rs',
@@ -352,8 +347,7 @@ export default {
         'punkt wejścia umiejętności: kierowanie, dopasowanie do produktu i zasady bezpieczeństwa.',
     'Install the skill: {command}': 'Zainstaluj umiejętność: {command}',
     'Setup instructions': 'Instrukcja konfiguracji',
-    'install the skill, then add {brand} to the project in the current directory and verify one call.':
-        'zainstaluj umiejętność, następnie dodaj {brand} do projektu w bieżącym katalogu i sprawdź jedno wywołanie.',
+    'Set up a new or existing project.': 'Skonfiguruj nowy lub istniejący projekt.',
     'Release notes for {version}': 'Informacje o wersji {version}',
     'This index in each language': 'Ten indeks w każdym języku',
     Optional: 'Opcjonalne',

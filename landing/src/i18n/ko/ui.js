@@ -1,11 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind · 바인딩 없이 C++와 Rust로 JavaScript 앱을 만드세요',
-    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
-        '바인딩 코드 없이 C++와 Rust로 JavaScript 앱을 만드세요. 모든 프레임워크, 모든 플랫폼, 모든 앱 스토어를 지원합니다.',
-    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind: 바인딩 없이 C++와 Rust로 JavaScript 앱을 만드세요',
+    'crossbind · The cross-platform toolchain for JavaScript': 'crossbind · JavaScript를 위한 크로스 플랫폼 도구 모음',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase. Use C++ and Rust without writing bindings.':
+        '하나의 코드베이스로 웹, 모바일, 데스크톱, 서버, CLI 앱을 개발하고 배포하세요. 바인딩을 작성하지 않고 C++와 Rust를 사용하세요.',
+    'crossbind: The cross-platform toolchain for JavaScript': 'crossbind: JavaScript를 위한 크로스 플랫폼 도구 모음',
     'Skip to content': '본문으로 건너뛰기',
     'Search the site': '사이트 검색',
     'Search (⌘K)': '검색(⌘K)',
@@ -63,20 +61,17 @@ export default {
     Copy: '복사',
     Copied: '복사됨',
     'Copy: {command}': '복사: {command}',
-    'Agent setup': '에이전트 설정',
     Close: '닫기',
-    'Paste this into Claude Code, Codex, Cursor, Copilot or any coding agent:':
-        'Claude Code, Codex, Cursor, Copilot 등 원하는 코딩 에이전트에 아래 내용을 붙여 넣으세요.',
-    'It installs the crossbind skill, adds crossbind to the project and checks one call from JavaScript.':
-        'crossbind 스킬을 설치하고 프로젝트에 crossbind를 추가한 다음, JavaScript에서 호출 하나를 확인합니다.',
-    'Read the instructions': '안내 읽기',
-    'Fetch and follow the instructions at {url} to add crossbind to this project.':
-        '{url}에 있는 안내를 읽고 그대로 따라서 이 프로젝트에 crossbind를 추가해 줘.',
-    'Create JavaScript applications\nwith zero-binding C++ and Rust': '바인딩 없이 C++와 Rust로\nJavaScript 앱을 만드세요',
-    'Any framework': '모든 프레임워크',
-    'Every platform': '모든 플랫폼',
-    'Every app store': '모든 앱 스토어',
-    'Package manager': '패키지 관리자',
+    'AI agent': 'AI 에이전트',
+    'Copy prompt': '프롬프트 복사',
+    'Explore extensions': '확장 기능 살펴보기',
+    'Read and follow {url}': '{url}의 지침을 읽고 따라 주세요',
+    'The cross-platform\ntoolchain for JavaScript': 'JavaScript를 위한\n크로스 플랫폼 도구 모음',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase.': '하나의 코드베이스로 웹, 모바일, 데스크톱, 서버, CLI 앱을 개발하고 배포하세요.',
+    'Keep your stack': '기존 기술 스택 유지',
+    'Zero-binding C++ & Rust': '바인딩 없는 C++와 Rust',
+    'Publish to stores': '앱 스토어 출시',
+    'Project setup': '프로젝트 설정',
     Files: '파일',
     'Try in Playground': '플레이그라운드에서 해 보기',
     Try: '해\u00a0보기',
@@ -93,9 +88,9 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'crossbind 앱, Electron의 Node-API 애드온, 또는 macOS, Linux, Windows용 실행 파일이나 라이브러리',
     'A command or a library for WASI 0.3': 'WASI 0.3용 명령 또는 라이브러리',
-    'Everything around crossbind is an extension': 'crossbind를 둘러싼 모든 것은 확장입니다',
-    'crossbind is the contract in the middle and the build behind it. What brings code in and what takes your app out are extensions, C++ included, and the ones you add decide what crossbind does in your project.':
-        'crossbind는 가운데의 계약과 그 뒤의 빌드입니다. 코드를 들여오는 것도, 앱을 내보내는 것도 확장이며 C++도 예외가 아닙니다. 추가한 확장에 따라 프로젝트에서 crossbind가 하는 일이 정해집니다.',
+    'Everything is an extension': '모든 것이 확장 기능입니다',
+    'One open contract for languages, libraries, build tools, platforms and app stores.':
+        '언어, 라이브러리, 빌드 도구, 플랫폼, 앱 스토어가 하나의 공개 규약을 따릅니다.',
     'BRINGS CODE IN': '코드를 들여옴',
     'Your headers': '내 헤더 파일',
     'Your .rs files': '내 .rs 파일',
@@ -332,8 +327,7 @@ export default {
     "the skill's entry point: routing, product-fit and safety rules.": '스킬의 진입점: 라우팅, 제품 적합성, 안전 규칙.',
     'Install the skill: {command}': '스킬 설치: {command}',
     'Setup instructions': '설정 안내',
-    'install the skill, then add {brand} to the project in the current directory and verify one call.':
-        '스킬을 설치한 다음, 현재 디렉터리의 프로젝트에 {brand} 패키지를 추가하고 호출 하나를 확인합니다.',
+    'Set up a new or existing project.': '새 프로젝트나 기존 프로젝트를 설정하세요.',
     'Release notes for {version}': '{version} 릴리스 노트',
     'This index in each language': '이 색인의 언어별 버전',
     Optional: '선택 사항',

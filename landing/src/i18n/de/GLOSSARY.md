@@ -53,16 +53,8 @@ plural where it lists the word.
   "1 Datei", "0 Dateien", "1,5 Stunden".
 - A heading or a title capitalizes its first word and every noun, as German spelling does: "Schnellstart", "Threads
   und Worker", "Zeiger und Speicher".
-- The headline is "Erstelle JavaScript-Apps\nmit C++ und Rust ohne Binding-Code": one sentence in two parts, as the
-  English's, the line break where the accent starts. The hero keeps each part whole, so a line breaks between them
-  first. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
-  5 4 2 2 3 3 2 2 lines, the English 4 4 2 2 3 2 2 2, and the hero's platform band stays on the first screen at 1280 ×
-  800 and 1366 × 768. The page title and the share image's text read it as written: "crossbind · Erstelle
-  JavaScript-Apps mit C++ und Rust ohne Binding-Code", "crossbind: Erstelle JavaScript-Apps mit C++ und Rust ohne
-  Binding-Code".
-- The three claims under it, for Any framework, Every platform and Every app store, are "Jedes Framework", "Jede
-  Plattform" and "Jeder App-Store": one line with a dot between each two where they fit, and a claim that does not fit
-  starts the next line whole. The share image draws them on one line.
+- The headline reads "Die plattformübergreifende\nToolchain für JavaScript".
+- The three claims are "Dein Stack bleibt", "C++ & Rust ohne Bindings" and "In Stores veröffentlichen".
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`): ß becomes SS, umlauts stay: SCHLIESSEN,
   ÜBERSICHT.
 - A link to a guide page names the page as its German title does: "[Threads und Worker](/guide/threads/)".

@@ -17,18 +17,8 @@ How the site speaks Turkish. Every Turkish string follows it, and a new term is 
   template in the page's source, `fill('…', values)`, and the catalog keys the template: translate the template, keep
   every placeholder, and translate the sentence a stable release shows as well as the beta one.
 - Numbers and dates are written the Turkish way: 1,2 MB, 30 Kasım 2026.
-- The headline is "Binding yazmadan C++ ve Rust ile\nJavaScript uygulamaları oluşturun": one sentence in two parts, as
-  the English's, the line break where the accent starts. The hero keeps each part whole, so a line breaks between them
-  first. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
-  5 5 2 2 4 3 2 2 lines, the English 4 4 2 2 3 2 2 2, and the hero's platform band stays on the first screen at 1280 ×
-  800 and 1366 × 768. It keeps Turkish word order, the verb last, so the accent falls on the apps, not on C++ and Rust
-  as in the English: the sentence decides where the accent falls, and an inverted one ("JavaScript uygulamaları
-  geliştirin,\nbinding yazmadan C++ ve Rust ile") read as forced. The page title and the share image's text read it as
-  written: "crossbind · Binding yazmadan C++ ve Rust ile JavaScript uygulamaları oluşturun", "crossbind: Binding
-  yazmadan C++ ve Rust ile JavaScript uygulamaları oluşturun".
-- The three claims under it, for Any framework, Every platform and Every app store, are "Her framework", "Her platform"
-  and "Her uygulama mağazası": one line with a dot between each two where they fit, and a claim that does not fit starts
-  the next line whole. The share image draws them on one line.
+- The headline reads "JavaScript için\nplatformlar arası araç zinciri".
+- The three claims are "Mevcut yapınızı koruyun", "Bağlama kodu yazmadan C++ ve Rust" and "Mağazalarda yayınlayın".
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`), so i becomes İ.
 - A link to a guide page names the page as its Turkish title does: "[İş parçacıkları ve worker'lar](/guide/threads/)".
 - Product UI labels stay as the product shows them in English: Settings › Accounts, "Release apps to testing tracks".
@@ -61,7 +51,7 @@ the term, never in a heading, a table cell or the page's description.
 | Back (Android's) | Geri tuşu: "Android'in Geri tuşu"; a page takes it: üstlenmek |
 | band (a raster's) | bant |
 | bind, bound (a C++ or Rust name) | JavaScript'e açmak, JavaScript'e açılmak: "Public üyeler JavaScript'e açılır" |
-| binding | binding |
+| binding | bağlama kodu on the home page, binding for individual API bindings in the technical documentation |
 | blob | blob |
 | breaking (a change) | geriye uyumsuz |
 | bridge (generated) | köprü |
