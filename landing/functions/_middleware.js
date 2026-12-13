@@ -1,3 +1,4 @@
+import { agentSearch, SEARCH_PATH } from '../src/agent-search.js';
 import { twinPath } from '../src/llms/twin.js';
 
 // A client that asks for Markdown (Accept: text/markdown, at least as high as text/html), as coding agents do, gets a
@@ -46,7 +47,11 @@ async function twinOf(request, env) {
 }
 
 export async function onRequest({ request, env, next }) {
-    if (!new URL(request.url).pathname.endsWith('/')) return next();
+    const { pathname } = new URL(request.url);
+    if (pathname === SEARCH_PATH) return agentSearch(request, env.ASSETS);
+    if (!pathname.endsWith('/')) return next();
     const twin = READS.has(request.method) && prefersMarkdown(request.headers.get('accept')) ? await twinOf(request, env) : null;
-    return varyByAccept(twin ?? await next());
+    const response = varyByAccept(twin ?? await next());
+    if (twin) response.headers.append('Link', '</openapi.json>; rel="service-desc"; type="application/json"');
+    return response;
 }

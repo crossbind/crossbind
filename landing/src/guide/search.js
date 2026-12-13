@@ -2,13 +2,12 @@ import {
     DEFAULT_LANGUAGE, isTranslated, localizePage, localizePath,
 } from '../i18n/index.js';
 import { SITE_PAGES } from '../site-pages.js';
+import { fold, rankSearch } from './rank-search.js';
 
 // Search index over every page of the site - guide, reference, Libraries and changelog. The copy
 // is already data in this bundle, so the index is derived from it at load: no crawler, no extra
 // build step, no index to download. gdal3.js reaches for pagefind
 // because its pages are hand-written HTML; here the pages are objects.
-
-const MAX_RESULTS = 8;
 
 function blockText(block) {
     switch (block.type) {
@@ -65,62 +64,23 @@ function pageEntries(page, lang) {
     ];
 }
 
-// Lower case goes by the language, so Turkish İ and I fold as Turkish does, and ’ reads as ': a page writes one (French
-// ’, English ') and a reader types either, as their keyboard gives it.
-const fold = (text, lang) => text.toLocaleLowerCase(lang).replaceAll('’', "'");
+// The same entries are written as a static asset per language for the Pages search endpoint.
+export function searchIndex(lang) {
+    const lower = (text) => fold(text, lang);
+    const pages = SITE_PAGES.map((page) => (isTranslated(lang, page.href) ? localizePage(lang, page) : page));
+    return pages.flatMap((page) => pageEntries(page, lang)).map(({ title, sub, href, body }) => ({
+        title, sub, href,
+        haystack: lower(`${title} ${sub} ${body}`),
+        lowerTitle: lower(title),
+        lowerSub: lower(sub),
+    }));
+}
 
-// One index per language, built the first time it is searched: a page translated into it in its words and under its
-// address, every other page in English.
+// The browser builds an index only when a visitor searches in that language.
 const INDEXES = new Map();
 
-function indexFor(lang) {
-    if (!INDEXES.has(lang)) {
-        const lower = (text) => fold(text, lang);
-        const pages = SITE_PAGES.map((page) => (isTranslated(lang, page.href) ? localizePage(lang, page) : page));
-        INDEXES.set(lang, pages.flatMap((page) => pageEntries(page, lang)).map((entry) => ({
-            ...entry,
-            haystack: lower(`${entry.title} ${entry.sub} ${entry.body}`),
-            lowerTitle: lower(entry.title),
-            lowerSub: lower(entry.sub),
-        })));
-    }
-    return INDEXES.get(lang);
-}
-
-// Capped, because past a handful the count says "this page is about it" and nothing more.
-const MAX_FREQUENCY_BONUS = 5;
-
-function countOccurrences(haystack, term) {
-    let count = 0;
-    let at = haystack.indexOf(term);
-    while (at !== -1 && count < MAX_FREQUENCY_BONUS) {
-        count += 1;
-        at = haystack.indexOf(term, at + term.length);
-    }
-    return count;
-}
-
-function scoreEntry(entry, terms) {
-    let score = 0;
-    for (const term of terms) {
-        if (!entry.haystack.includes(term)) return 0;
-        if (entry.lowerTitle.startsWith(term)) score += 100;
-        else if (entry.lowerTitle.includes(term)) score += 60;
-        else if (entry.lowerSub.includes(term)) score += 25;
-        // Frequency separates the page that is about a term from one that mentions it in passing.
-        score += countOccurrences(entry.haystack, term);
-    }
-    return score;
-}
-
 export function searchGuide(query, lang = DEFAULT_LANGUAGE) {
-    const terms = fold(query, lang).trim().split(/\s+/).filter(Boolean);
-    if (terms.length === 0) return [];
-
-    return indexFor(lang)
-        .map((entry) => ({ entry, score: scoreEntry(entry, terms) }))
-        .filter((hit) => hit.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, MAX_RESULTS)
-        .map((hit) => hit.entry);
+    if (!query.trim()) return [];
+    if (!INDEXES.has(lang)) INDEXES.set(lang, searchIndex(lang));
+    return rankSearch(INDEXES.get(lang), query, lang);
 }

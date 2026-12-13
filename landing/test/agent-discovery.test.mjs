@@ -48,7 +48,7 @@ test('the home page links the documentation index and the skill index as descrip
     assert.ok(home, '_headers has no rule for /');
     assert.match(
         home,
-        /^ {2}Link: <\/llms\.txt>; rel="describedby"; type="text\/plain", <\/\.well-known\/agent-skills\/index\.json>; rel="describedby"; type="application\/json"$/m,
+        /^ {2}Link: <\/llms\.txt>; rel="describedby"; type="text\/plain", <\/\.well-known\/agent-skills\/index\.json>; rel="describedby"; type="application\/json", <\/\.well-known\/api-catalog>; rel="api-catalog"; type="application\/linkset\+json"$/m,
     );
 });
 
