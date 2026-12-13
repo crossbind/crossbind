@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import AgentLogos from '../components/AgentLogos.jsx';
 import CommandChip from '../components/CommandChip.jsx';
 import PlatformScene from '../components/PlatformScene.jsx';
 import Tabs from '../components/Tabs.jsx';
@@ -53,9 +54,9 @@ function ProjectSetup({ tokens }) {
         {
             id: 'agent',
             label: (
-                <span style={{ fontFamily: tokens.sans }}>
+                <span className="hero-agent-label">
                     {t('AI agent')}
-                    <span className="hero-agent-tools" dir="ltr">Claude Code · Codex · Cursor · Copilot</span>
+                    <AgentLogos />
                 </span>
             ),
             command: t(SETUP_LINE_TEMPLATE, SETUP_LINE_VALUES),
@@ -64,7 +65,7 @@ function ProjectSetup({ tokens }) {
     ];
 
     return (
-        <>
+        <div className="hero-setup">
             <Tabs
                 tokens={tokens}
                 label={t('Project setup')}
@@ -72,20 +73,28 @@ function ProjectSetup({ tokens }) {
                 panelId="create-panel"
                 active={active}
                 onSelect={setActive}
-                style={{ flexWrap: 'wrap', gap: 2 }}
-                tabStyle={() => ({ padding: '5px clamp(2px, 6cqi - 27px, 8px)' })}
+                style={{ flexWrap: 'wrap', gap: 0, marginBottom: 0 }}
+                tabStyle={(selected) => ({
+                    background: 'transparent',
+                    border: 0,
+                    padding: '0 var(--setup-tab-padding)',
+                    color: undefined,
+                    fontFamily: tokens.sans,
+                    fontWeight: selected ? 600 : 500,
+                    fontSize: 13,
+                })}
             />
-            <div role="tabpanel" id="create-panel" className={agent ? 'hero-prompt' : undefined} aria-labelledby={`create-panel-${active}`} style={{ maxWidth: 620 }}>
+            <div role="tabpanel" id="create-panel" className={agent ? 'hero-prompt' : undefined} aria-labelledby={`create-panel-${active}`}>
                 <CommandChip
                     key={active}
                     tokens={tokens}
                     command={tabs.find((entry) => entry.id === active).command}
                     link={agent ? { text: SETUP_LINE_VALUES.url, href: AGENT_PROMPT_PATH } : undefined}
                     label={agent ? t('Copy prompt') : undefined}
-                    primary={agent}
+                    setup
                 />
             </div>
-        </>
+        </div>
     );
 }
 
@@ -189,12 +198,23 @@ export default function Hero({ tokens }) {
     return (
         <section className="hero">
             <div className="hero-grid">
-                <div className="hero-copy">
+                <div
+                    className="hero-copy"
+                    style={{
+                        '--hero-ink': tokens.text,
+                        '--hero-soft': tokens.textDim,
+                        '--hero-accent': tokens.accentText,
+                        '--setup-line': tokens.isLight ? '#d8dde0' : '#49505e',
+                        '--setup-fill': tokens.codeBg,
+                        '--setup-button': tokens.isLight ? '#eef1f3' : '#373e4b',
+                        '--setup-hover': tokens.isLight ? '#e4e9ed' : '#434b58',
+                    }}
+                >
                     <h1 style={{
                         fontFamily: tokens.sans,
                         fontSize: 'var(--hero-title)',
                         fontWeight: 600,
-                        lineHeight: 1.2,
+                        lineHeight: 1.08,
                         letterSpacing: '-0.04em',
                         margin: '0 0 20px',
                         textWrap: 'balance',
@@ -210,15 +230,20 @@ export default function Hero({ tokens }) {
                         {t(HERO_LEDE)}
                     </p>
 
-                    <div className="hero-claims" style={{ '--claim-dot': tokens.textMuted, color: tokens.text }}>
-                        <ul>
-                            {HERO_CLAIMS.map((claim) => <li key={claim}>{t(claim)}</li>)}
-                        </ul>
-                    </div>
+                    <ul className="hero-claims">
+                        {HERO_CLAIMS.map(({ label, path }) => (
+                            <li key={label}>
+                                <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d={path} />
+                                </svg>
+                                {t(label)}
+                            </li>
+                        ))}
+                    </ul>
 
                     <ProjectSetup tokens={tokens} />
 
-                    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', margin: 'var(--hero-gap, 36px) 0 18px' }}>
+                    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', margin: 'var(--hero-gap, 28px) 0 18px' }}>
                         <a className="tap-target" href={href(guideHref('quick-start'))} style={primaryButtonStyle(tokens)}>
                             {t('Get started')} <span aria-hidden="true" style={{ marginInlineStart: 5 }}>{lang === 'ar' ? '←' : '→'}</span>
                         </a>

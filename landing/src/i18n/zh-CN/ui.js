@@ -67,6 +67,7 @@ export default {
     'Read and follow {url}': '请阅读并执行 {url} 中的说明',
     'The cross-platform\ntoolchain for JavaScript': 'JavaScript 的\n跨平台工具链',
     'Build and ship across web, mobile, desktop, server and CLI from one codebase.': '用同一套代码开发并发布 Web、移动端、桌面端、服务器和命令行应用。',
+    'Build and ship across platforms from one codebase.': '用同一套代码为多个平台开发和发布应用。',
     'Keep your stack': '沿用现有技术栈',
     'Zero-binding C++ & Rust': 'C++ 和 Rust 免写绑定代码',
     'Publish to stores': '发布到应用商店',

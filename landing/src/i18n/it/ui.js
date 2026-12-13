@@ -69,6 +69,7 @@ export default {
     'The cross-platform\ntoolchain for JavaScript': 'La toolchain multipiattaforma\nper JavaScript',
     'Build and ship across web, mobile, desktop, server and CLI from one codebase.':
         'Sviluppa e pubblica per web, mobile, desktop, server e riga di comando da un’unica base di codice.',
+    'Build and ship across platforms from one codebase.': 'Sviluppa e pubblica su più piattaforme con un’unica base di codice.',
     'Keep your stack': 'Mantieni il tuo stack',
     'Zero-binding C++ & Rust': 'C++ e Rust senza binding',
     'Publish to stores': 'Pubblica sugli store',

@@ -69,6 +69,7 @@ export default {
     'The cross-platform\ntoolchain for JavaScript': 'Rangkaian alat lintas platform\nuntuk JavaScript',
     'Build and ship across web, mobile, desktop, server and CLI from one codebase.':
         'Kembangkan dan rilis aplikasi web, seluler, desktop, server, dan CLI dari satu basis kode.',
+    'Build and ship across platforms from one codebase.': 'Kembangkan dan rilis di berbagai platform dari satu basis kode.',
     'Keep your stack': 'Tetap pakai stack Anda',
     'Zero-binding C++ & Rust': 'C++ dan Rust tanpa binding',
     'Publish to stores': 'Rilis ke toko aplikasi',

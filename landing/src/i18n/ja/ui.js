@@ -68,6 +68,7 @@ export default {
     'Read and follow {url}': '{url} の手順を読んで実行してください',
     'The cross-platform\ntoolchain for JavaScript': 'JavaScript 向けの\nクロスプラットフォーム開発ツール',
     'Build and ship across web, mobile, desktop, server and CLI from one codebase.': '1 つのコードベースで Web、モバイル、デスクトップ、サーバー、CLI 向けに開発・公開できます。',
+    'Build and ship across platforms from one codebase.': '1 つのコードベースで複数のプラットフォーム向けに開発・公開。',
     'Keep your stack': '今の開発環境のまま',
     'Zero-binding C++ & Rust': 'バインディング不要の C++ と Rust',
     'Publish to stores': 'ストアに公開',

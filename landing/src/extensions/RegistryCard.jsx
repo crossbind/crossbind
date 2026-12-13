@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
+import CopyIcon from '../components/CopyIcon.jsx';
 import { useI18n } from '../i18n/context.jsx';
 import { msg } from '../i18n/index.js';
 import { BUILD_ROLES, PLATFORMS, ROLES } from './registry.js';
@@ -28,19 +29,6 @@ export const licenseTerms = (expression) =>
             <span style={{ whiteSpace: 'nowrap' }}>{term}</span>
         </Fragment>
     ));
-
-function CopyIcon({ isDone }) {
-    return (
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            {isDone ? <path d="M5 12l5 5 9-10" /> : (
-                <>
-                    <rect x="9" y="9" width="12" height="12" rx="2" />
-                    <path d="M5 15V5a2 2 0 0 1 2-2h10" />
-                </>
-            )}
-        </svg>
-    );
-}
 
 export function AddLine({ tokens, command }) {
     const { t } = useI18n();

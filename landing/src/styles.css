@@ -1,3 +1,5 @@
+@import './hero-claims.css';
+
 :root {
     --page-max: 1440px;
     /* Every band uses this as its horizontal padding, so growing it past the gutter on wide
@@ -496,52 +498,172 @@ h1:lang(ar) {
     container-type: inline-size;
 }
 
-.hero-agent-tools {
-    margin-inline-start: 10px;
-    font-size: 12px;
-    opacity: 0.8;
-}
-
-@media (max-width: 600px) {
-    .hero-agent-tools {
-        display: none;
-    }
-}
-
-/* The three claims under the hero's headline, a dot before each, which a screen reader skips. A claim that does not
-   fit wraps whole to the next line, and the dot that starts a line sits outside the box, clipped. */
 .hero-claims {
-    overflow: hidden;
-    margin: 0 0 var(--hero-gap, 36px);
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.6;
-}
-
-.hero-claims ul {
-    display: flex;
     flex-wrap: wrap;
-    margin: 0;
-    margin-inline-start: -1em;
-    padding: 0;
-    list-style: none;
+    gap: 13px 28px;
+    padding: 4px 0 0;
+    margin: 0 0 calc(var(--hero-gap, 28px) + 18px);
+    font-size: 13.5px;
 }
 
 .hero-claims li {
-    position: relative;
-    margin-inline-start: 1em;
-    max-width: calc(100% - 1em);
+    max-width: 100%;
+    overflow-wrap: anywhere;
     text-wrap: balance;
 }
 
-.hero-claims li::before {
-    content: '·';
-    content: '·' / '';
+/* Keep the three badges together on narrow laptops where the editor still sits beside them. */
+@container (min-width: 511px) and (max-width: 642px) {
+    .hero-claims {
+        column-gap: clamp(6px, 14cqi - 69px, 21px);
+        font-size: clamp(12px, 1.2cqi + 5.9px, 13.5px);
+    }
+
+    .hero-claims li {
+        gap: 5px;
+        padding-inline: clamp(5px, 5cqi - 21px, 10px);
+    }
+}
+
+/* Give the native languages their own row on phones. */
+@container (max-width: 510px) {
+    .hero-claims {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, max-content));
+        gap: 10px clamp(8px, 20cqi - 51px, 12px);
+        font-size: 13px;
+        justify-items: start;
+    }
+
+    .hero-claims li {
+        gap: 5px;
+    }
+
+    .hero-claims li:nth-child(2) {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+}
+
+.hero-setup {
+    --setup-tab-padding: clamp(12px, 2.65cqi, 18px);
+    border: 1px solid var(--setup-line);
+    border-radius: 11px;
+}
+
+.hero-setup [role="tablist"] {
+    padding-inline: 9px;
+    border-bottom: 1px solid var(--setup-line);
+}
+
+.hero-setup [role="tab"] {
+    position: relative;
+    min-height: 42px;
+    color: var(--hero-soft);
+}
+
+.hero-setup [role="tab"]:hover {
+    color: var(--hero-accent);
+}
+
+.hero-setup [aria-selected="true"] {
+    color: var(--hero-ink);
+}
+
+.hero-setup [aria-selected="true"]::after {
+    content: "";
     position: absolute;
-    inset-inline-end: 100%;
-    width: 1em;
-    text-align: center;
-    color: var(--claim-dot);
+    bottom: -1px;
+    inset-inline: 6px;
+    height: 2px;
+    background: var(--hero-accent);
+}
+
+.hero-agent-label,
+.hero-agent-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hero-agent-tools {
+    gap: 7px;
+}
+
+[aria-selected="false"] .hero-agent-tools {
+    opacity: 0.65;
+}
+
+.hero-setup .command-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px;
+    background: var(--setup-fill);
+    border-radius: 0 0 10px 10px;
+}
+
+.hero-setup code {
+    min-width: 0;
+    padding: 6px 7px;
+    font-size: 13px;
+    line-height: 1.5;
+    text-wrap: balance;
+}
+
+/* Keep the external-link mark out of the prompt when the visitor selects and copies the text. */
+.hero-setup code a::after {
+    content: '↗' / '';
+    margin-inline-start: 2px;
+    font-family: system-ui, sans-serif;
+}
+
+.hero-setup code a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.hero-setup .command-chip button {
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 7px;
+    padding: 8px 12px;
+    border: 1px solid var(--setup-line);
+    border-radius: 7px;
+    background: var(--setup-button);
+    color: var(--hero-ink);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.hero-setup .command-chip button:hover {
+    background: var(--setup-hover);
+}
+
+@container (max-width: 555px) {
+    .hero-setup [role="tablist"] {
+        padding-inline: 4px;
+    }
+
+    .hero-setup code {
+        padding: 6px 4px;
+        font-size: 12px;
+    }
+
+    .hero-setup .command-chip button {
+        padding: 7px 9px;
+    }
+}
+
+@media (max-width: 600px) {
+    .hero-setup {
+        --setup-tab-padding: clamp(5px, 1.6cqi, 12px);
+    }
+
+    .hero-agent-tools {
+        display: none;
+    }
 }
 
 /* The hero's Turbo C++ menu: a tab has no inline background unless it is selected, so a hovered
@@ -961,8 +1083,14 @@ button {
         flex-direction: column;
     }
 
-    .hero-prompt .command-chip > button {
-        border-inline-start: 0 !important;
+    .hero-setup [role="tablist"] {
+        justify-content: space-between;
+    }
+
+    .hero-prompt .command-chip > button,
+    .hero-prompt .command-chip > code {
+        width: 100%;
+        font-size: 13px;
     }
 
     .command-chip-address {
