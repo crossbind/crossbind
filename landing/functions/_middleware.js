@@ -50,7 +50,7 @@ async function twinOf(request, env) {
 export async function onRequest({ request, env, next }) {
     const { pathname, searchParams } = new URL(request.url);
     if (pathname === LIBRARIES_PATH && searchParams.has('platform')) return filteredLibraries(request, env.ASSETS);
-    if (pathname === SEARCH_PATH) return agentSearch(request, env.ASSETS);
+    if (pathname === SEARCH_PATH) return agentSearch(request, env.ASSETS, env.AI);
     if (!pathname.endsWith('/')) return next();
     const twin = READS.has(request.method) && prefersMarkdown(request.headers.get('accept')) ? await twinOf(request, env) : null;
     const response = varyByAccept(twin ?? await next());

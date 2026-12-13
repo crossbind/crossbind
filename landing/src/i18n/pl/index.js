@@ -40,6 +40,7 @@ const pageCatalogs = {
 // (playground-service.js).
 export default {
     search: {
+        platforms: ['platforma', 'platformy', 'platformach'],
         questions: 'jak które jakie która co gdzie dlaczego',
         fillers: 'mogę korzystać używać użyć używam z ze w we na do dla są obsługują wspierają i',
         libraries: ['biblioteka', 'biblioteki', 'bibliotek'],

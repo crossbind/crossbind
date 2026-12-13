@@ -46,6 +46,7 @@ export default {
         'To tłumaczenie ma charakter informacyjny; wiążący jest [tekst w języku angielskim]({href}).',
     'Search the guide': 'Przeszukaj przewodnik',
     'Search the guide…': 'Przeszukaj przewodnik…',
+    'Questions may be sent to Cloudflare AI Search. Keep confidential information out of searches.': 'Pytania mogą trafić do Cloudflare AI Search. Nie podawaj poufnych danych.',
     Results: 'Wyniki',
     'No guide page matches “{query}”.': 'Żadna strona przewodnika nie pasuje do „{query}”.',
     'Type to search every guide page and section.':

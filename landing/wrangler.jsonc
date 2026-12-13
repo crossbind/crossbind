@@ -3,5 +3,8 @@
     // Build first: pnpm --filter @crossbind/landing build
     "name": "crossbind",
     "compatibility_date": "2026-08-11",
-    "pages_build_output_dir": "dist"
+    "pages_build_output_dir": "dist",
+    "env": {
+        "production": { "ai": { "binding": "AI" } }
+    }
 }

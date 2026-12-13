@@ -40,6 +40,7 @@ const pageCatalogs = {
 // (playground-service.js).
 export default {
     search: {
+        platforms: ['platform', 'platformlar', 'platformları', 'platformlarda'],
         questions: 'nasıl hangi nerede neden nedir hangileri',
         fillers: 'ben ile ve için bir kullanılır kullanırım kullanabilirim kullanmak kullanarak destekler destekliyor destekleyen destekli destekleniyor var mı mi mu mü',
         libraries: ['kütüphane', 'kütüphaneler', 'kitaplık', 'kitaplıklar'],

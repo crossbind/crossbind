@@ -42,6 +42,7 @@ export default {
         'Diese Übersetzung dient nur zur Information; verbindlich ist der [englische Text]({href}).',
     'Search the guide': 'Leitfaden durchsuchen',
     'Search the guide…': 'Leitfaden durchsuchen…',
+    'Questions may be sent to Cloudflare AI Search. Keep confidential information out of searches.': 'Fragen können an Cloudflare AI Search gesendet werden. Gib keine vertraulichen Daten ein.',
     Results: 'Ergebnisse',
     'No guide page matches “{query}”.': 'Keine Seite des Leitfadens passt zu „{query}“.',
     'Type to search every guide page and section.':

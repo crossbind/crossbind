@@ -48,6 +48,7 @@ export default {
         'هذه الترجمة للعلم فقط؛ [النص الإنجليزي]({href}) هو الملزِم.',
     'Search the guide': 'البحث في الدليل',
     'Search the guide…': 'البحث في الدليل…',
+    'Questions may be sent to Cloudflare AI Search. Keep confidential information out of searches.': 'قد تُرسل الأسئلة إلى Cloudflare AI Search. لا تُدخل معلومات سرية.',
     Results: 'النتائج',
     'No guide page matches “{query}”.': 'لا توجد صفحة في الدليل تطابق «{query}».',
     'Type to search every guide page and section.': 'يمكنك الكتابة للبحث في كل صفحات الدليل وأقسامه.',
