@@ -39,6 +39,18 @@ const pageCatalogs = {
 // apps' titles (samples.js, apps.js), what the demo apps say (app-ui/) and what the playground service answers with
 // (playground-service.js).
 export default {
+    search: {
+        questions: 'bagaimana apa apakah mana mengapa',
+        fillers: 'cara saya kita bisa dapat memakai pakai menggunakan gunakan di dengan untuk pada saja yang mendukung dukungan ada dan',
+        libraries: ['pustaka', 'perpustakaan'],
+        errors: {
+            'sharedarraybuffer is not defined': ['sharedarraybuffer tidak didefinisikan', 'sharedarraybuffer tidak terdefinisi'],
+            'undefined symbol': ['simbol tidak terdefinisi', 'simbol tidak didefinisikan'],
+            'command not found': ['perintah tidak ditemukan', 'perintah tidak ada'],
+            'unbound types': ['tipe yang belum terikat', 'tipe tidak terikat'],
+            'out of memory': ['kehabisan memori', 'memori tidak cukup'],
+        },
+    },
     pages: ['/', ...Object.keys(pageCatalogs)],
     messages: Object.assign({}, ...Object.values(pageCatalogs), packages, playgroundPackages, samples, apps, appUi, playgroundService, portSummaries, ui),
     sections,

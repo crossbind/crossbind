@@ -39,6 +39,18 @@ const pageCatalogs = {
 // apps' titles (samples.js, apps.js), what the demo apps say (app-ui/) and what the playground service answers with
 // (playground-service.js).
 export default {
+    search: {
+        questions: '어떻게 무엇 어떤 방법 어디',
+        fillers: '를 을 은 는 이 가 에 에서 와 과 로 으로 의 인가요 사용하나요 사용합니까 사용할 수 있나요 사용하는 사용하려면 하나요 지원하는 지원하나요 지원합니까 합니다 있습니까 해야',
+        libraries: ['라이브러리'],
+        errors: {
+            'sharedarraybuffer is not defined': ['sharedarraybuffer가 정의되지 않았습니다'],
+            'undefined symbol': ['정의되지 않은 심볼', '정의되지 않은 기호'],
+            'command not found': ['명령을 찾을 수 없습니다', '명령어를 찾을 수 없습니다'],
+            'unbound types': ['바인딩되지 않은 타입', '바인딩되지 않은 형식'],
+            'out of memory': ['메모리 부족', '메모리가 부족합니다'],
+        },
+    },
     pages: ['/', ...Object.keys(pageCatalogs)],
     messages: Object.assign({}, ...Object.values(pageCatalogs), packages, playgroundPackages, samples, apps, appUi, playgroundService, portSummaries, ui),
     sections,

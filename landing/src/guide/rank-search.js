@@ -1,44 +1,167 @@
+import { PLATFORMS } from '../extensions/platforms.js';
+
 // Shared by the browser and Pages. Keep the site pages and translations out of the function bundle.
 const MAX_RESULTS = 8;
+const EXCERPT_LENGTH = 180;
+const FIX_LENGTH = 198; // Leave room for both ellipses within 200 characters.
 
-// Lower case goes by the language, so Turkish İ and I fold as Turkish does, and ’ reads as ': a page writes one (French
-// ’, English ') and a reader types either, as their keyboard gives it.
-export const fold = (text, lang) => text.toLocaleLowerCase(lang).replaceAll('’', "'");
+const fold = (text, lang) => text.toLocaleLowerCase(lang).replaceAll('’', "'").replace(/\s+/g, ' ');
 
-// Capped, because past a handful the count says "this page is about it" and nothing more.
-const MAX_FREQUENCY_BONUS = 5;
+// English technical questions and verbatim compiler errors also occur in translated guides.
+const QUESTIONS = 'how what which where why';
+const FILLERS = 'can could do does I i we to a the use using in with for on support supports are and';
+const CJK_RUN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}ー]+/gu;
 
-function countOccurrences(haystack, term) {
-    let count = 0;
-    let at = haystack.indexOf(term);
-    while (at !== -1 && count < MAX_FREQUENCY_BONUS) {
-        count += 1;
-        at = haystack.indexOf(term, at + term.length);
-    }
-    return count;
+function prepareRules(rules, lang) {
+    const words = (text) => fold(text, lang).split(' ').filter(Boolean);
+    const questions = words(QUESTIONS + ' ' + (rules.questions ?? ''));
+    const fillers = new Set([...questions, ...words(FILLERS + ' ' + (rules.fillers ?? ''))]);
+    const libraries = ['library', 'libraries', ...(rules.libraries ?? [])].map((noun) => fold(noun, lang));
+    const parts = [...fillers, ...libraries].sort((a, b) => b.length - a.length);
+    const errors = Object.entries(rules.errors ?? {}).flatMap(([name, aliases]) =>
+        aliases.map((alias) => [fold(alias, lang), name]));
+    return { questions, fillers, libraries, parts, errors };
 }
 
-function scoreEntry(entry, terms) {
+// Keep the original text for excerpts and derive the search fields once, after loading the index.
+export function prepareIndex({ entries, rules }, lang) {
+    const index = entries.map((entry) => ({
+        ...entry,
+        lowerTitle: fold(entry.title, lang),
+        lowerSub: fold(entry.sub, lang),
+        lowerText: fold(entry.text, lang),
+        tags: fold(entry.keywords?.join(' ') ?? '', lang),
+    }));
+    return { index, rules: prepareRules(rules, lang) };
+}
+
+// Split particles attached to API names, as in "OPFSを使うには". Keep unknown phrases intact.
+function splitRun(run, parts) {
+    const words = [];
+    for (let i = 0; i < run.length;) {
+        const part = parts.find((word) => run.startsWith(word, i));
+        if (!part) return run;
+        words.push(part);
+        i += part.length;
+    }
+    return words.join(' ');
+}
+
+// Keep punctuation inside C++, Next.js, paths and versions. Only drop filler words in questions.
+function termsOf(query, rules, lang) {
+    let text = query.replace(/^[¿¡]+|[?？؟!.,:;。]+$/g, '').trim();
+    if (lang === 'tr') text = text.replace(/'(?:y?[ıiuüae]|[dt][ae]n?|n?[ıiuü]n)(?= |$)/g, '');
+    if (lang === 'fr' || lang === 'it') text = text.replace(/(^| )[ld]'/g, '$1');
+    if (['ja', 'ko', 'zh-CN', 'zh-TW'].includes(lang)) {
+        text = text.replace(CJK_RUN, (run) => ' ' + splitRun(run, rules.parts) + ' ');
+    }
+    const words = text.split(' ').filter(Boolean);
+    if (/[?？؟]$/.test(query) || /^can [iı] /.test(query) || words.some((word) => rules.questions.includes(word))) {
+        const keywords = words.filter((word) => !rules.fillers.has(word));
+        if (keywords.length) return [...new Set(keywords)];
+    }
+    return [...new Set(words)];
+}
+
+// The error's variable part (a symbol, path or library name) won't occur in the guide.
+// For a missing executable, point to the missing-tool checks without guessing a fix.
+function diagnostic(query, errors) {
+    const translated = errors.find(([alias]) => query.includes(alias));
+    if (translated) query = translated[1];
+    if (/\bundefined symbol\b/.test(query)) return ['build', 'undefined symbol'];
+    if (/cannot find -l/.test(query)) return ['build', 'cannot find -l'];
+    if (/could not find \S+|command not found|spawn \S+ enoent/.test(query)) return ['diagnostics', 'missing tool'];
+    if (/enoent.*no such file/.test(query)) return ['build', 'enoent'];
+    if (/unbound types/.test(query)) return ['binding', 'unbound types'];
+    if (/cannot register public name/.test(query)) return ['binding', 'cannot register public name'];
+    const runtime = query.match(/sharedarraybuffer is not defined|opfs is only available inside a worker scope|(?:runtimeerror: )?out of memory|crossoriginisolated is false/);
+    if (runtime) return ['runtime', runtime[0]];
+    return null;
+}
+
+// For a platform list, count published packages, not mentions of the platform in prose.
+function libraryResults(index, terms, lang, libraries) {
+    let query = ' ' + terms.join(' ') + ' ';
+    for (const noun of libraries) query = query.replaceAll(' ' + noun + ' ', ' ');
+    const topics = query.trim().split(' ').filter(Boolean);
+    if (!topics.length || topics.length === terms.length) return null;
+    const platforms = topics.map((word) => PLATFORMS.find(({ id, label }) => word === id || word === fold(label, lang))?.id);
+    if (platforms.includes(undefined)) return null;
+    const ports = index.filter((entry) => entry.platforms && platforms.every((id) => entry.platforms.includes(id)));
+    if (!ports.length) return [];
+    const catalog = index.find((entry) => entry.href.endsWith('/extensions/#libraries'));
+    const snippet = ports.map(({ title }) => title).join(', ');
+    return [
+        { title: catalog.title, href: catalog.href, sub: catalog.sub, snippet, platforms },
+        ...ports.slice(0, MAX_RESULTS - 1).map(({ title, href, sub }) => ({ title, href, sub, snippet: sub })),
+    ];
+}
+
+function scoreEntry(entry, terms, phrase) {
     let score = 0;
     for (const term of terms) {
-        if (!entry.haystack.includes(term)) return 0;
         if (entry.lowerTitle.startsWith(term)) score += 100;
         else if (entry.lowerTitle.includes(term)) score += 60;
         else if (entry.lowerSub.includes(term)) score += 25;
-        // Frequency separates the page that is about a term from one that mentions it in passing.
-        score += countOccurrences(entry.haystack, term);
+        else if (entry.tags.includes(term)) score += 15;
+        else {
+            let at = entry.lowerText.indexOf(term);
+            if (at < 0) return 0;
+            // Cap repetition so a changelog mentioning a term often cannot outrank a title.
+            for (let count = 0; count < 5 && at >= 0; count += 1) {
+                score += 1;
+                at = entry.lowerText.indexOf(term, at + term.length);
+            }
+        }
+    }
+    if (entry.lowerTitle === phrase) score += 120;
+    if (terms.length > 1 && entry.lowerText.includes(phrase)) {
+        score += entry.href.includes('/guide/troubleshooting/#') ? 200 : 20;
     }
     return score;
 }
 
-export function rankSearch(index, query, lang) {
-    const terms = fold(query, lang).trim().split(/\s+/).filter(Boolean);
-    if (terms.length === 0) return [];
+// Prefer the matching phrase, then the most specific word. Keep enough context after an error to show the remedy.
+function excerpt(entry, phrase, terms, fix) {
+    let at = entry.lowerText.indexOf(phrase);
+    // A localized section may translate the whole heading, including "missing tool".
+    if (fix && at < 0) at = 0;
+    if (at < 0 && entry.lowerSub.includes(phrase)) return entry.sub;
+    if (at < 0) {
+        for (const term of terms) {
+            at = entry.lowerText.indexOf(term);
+            if (at >= 0) break;
+        }
+    }
+    if (at < 0 && !entry.href.includes('#')) return entry.sub;
+    const before = fix ? at : Math.max(0, at - 32);
+    const boundary = entry.text.indexOf(' ', before);
+    const start = before && boundary >= 0 && boundary < at ? boundary + 1 : before;
+    const end = start + (fix ? FIX_LENGTH : EXCERPT_LENGTH);
+    const after = entry.text.lastIndexOf(' ', end);
+    const text = entry.text.slice(start, end < entry.text.length && after > end - 30 ? after : end);
+    return (start ? '…' : '') + text.toWellFormed() + (end < entry.text.length ? '…' : '');
+}
 
-    return index
-        .map((entry) => ({ entry, score: scoreEntry(entry, terms) }))
-        .filter((hit) => hit.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, MAX_RESULTS)
-        .map((hit) => hit.entry);
+export function rankSearch({ index, rules }, query, lang) {
+    const input = fold(query.normalize(), lang).trim();
+    const terms = termsOf(input, rules, lang);
+    if (!terms.length) return [];
+    const libraries = libraryResults(index, terms, lang, rules.libraries);
+    if (libraries) return libraries;
+    const phrase = terms.join(' ');
+    const error = diagnostic(input, rules.errors);
+    // Look for the most specific term first, so most entries can be ruled out with a single comparison.
+    terms.sort((a, b) => b.length - a.length);
+    const matches = [];
+    for (const entry of index) {
+        const fix = error && entry.href.endsWith('/guide/troubleshooting/#' + error[0]);
+        const score = fix ? Infinity : scoreEntry(entry, terms, phrase);
+        if (score) matches.push({ entry, score, fix });
+    }
+    return matches.sort((a, b) => b.score - a.score).slice(0, MAX_RESULTS)
+        .map(({ entry, fix }) => ({
+            title: entry.title, href: entry.href, sub: entry.sub,
+            snippet: excerpt(entry, fix ? error[1] : phrase, terms, fix) || entry.sub,
+        }));
 }

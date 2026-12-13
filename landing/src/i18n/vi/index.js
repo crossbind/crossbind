@@ -39,6 +39,18 @@ const pageCatalogs = {
 // apps' titles (samples.js, apps.js), what the demo apps say (app-ui/) and what the playground service answers with
 // (playground-service.js).
 export default {
+    search: {
+        questions: 'cách nào sao gì',
+        fillers: 'làm thế để tôi có thể sử dụng dùng trong với cho trên những các hỗ trợ và được',
+        libraries: ['thư viện'],
+        errors: {
+            'sharedarraybuffer is not defined': ['sharedarraybuffer chưa được định nghĩa', 'sharedarraybuffer không được định nghĩa'],
+            'undefined symbol': ['ký hiệu không xác định', 'ký hiệu chưa được định nghĩa'],
+            'command not found': ['không tìm thấy lệnh', 'lệnh không tồn tại'],
+            'unbound types': ['kiểu chưa được liên kết', 'kiểu chưa liên kết'],
+            'out of memory': ['không đủ bộ nhớ', 'hết bộ nhớ'],
+        },
+    },
     pages: ['/', ...Object.keys(pageCatalogs)],
     messages: Object.assign({}, ...Object.values(pageCatalogs), packages, playgroundPackages, samples, apps, appUi, playgroundService, portSummaries, ui),
     sections,

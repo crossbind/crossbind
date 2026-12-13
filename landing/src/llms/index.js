@@ -1,3 +1,4 @@
+import { SEARCH_PATH } from '../agent-search.js';
 import { formatPublishedAt } from '../changelog/format.js';
 import { CHANGELOG_PAGE } from '../changelog/page.js';
 import { changelogHref } from '../changelog/route.js';
@@ -7,7 +8,7 @@ import {
 import { DEMOS } from '../demos.js';
 import { GUIDE_SECTIONS } from '../guide/nav.js';
 import {
-    DEFAULT_LANGUAGE, isTranslated, LANGUAGES, localizePath, msg, pathIn, sectionLabel, translate,
+    DEFAULT_LANGUAGE, isTranslated, LANGUAGES, localizePath, msg, pathIn, sectionLabel, splitLanguage, translate,
 } from '../i18n/index.js';
 import AGENT_PAGE from '../pages/agent.js';
 import EXAMPLES_PAGE, { TEMPLATE_GROUPS } from '../pages/examples.js';
@@ -194,15 +195,34 @@ export const llmsFiles = () => LANGUAGES.flatMap(({ code }) => [
     { path: filePath(code, 'llms-full.txt'), markdown: renderLlmsFull(code) },
 ]);
 
-// Every Markdown twin the build writes next to the HTML pages, as dist-relative paths, in every language, a home
-// page's its language's index: awaits loadLanguages().
+// Only published page twins advertise search. The skill references, llms files and setup prompts
+// share their content but do not carry the site's YAML front matter.
+function searchablePage({ path, markdown }) {
+    const { lang } = splitLanguage(path.replace(/\.md$/, ''));
+    const language = lang === DEFAULT_LANGUAGE ? '' : `&lang=${lang}`;
+    const frontMatter = [
+        '---',
+        'agent:',
+        '  instructions: "Search crossbind documentation by keyword or paste an error message. Set lang to choose a language. For library support, use /libraries.json?platform=wasi or another platform from the OpenAPI description."',
+        `  endpoint: "${SITE}${SEARCH_PATH}?q={query}${language}"`,
+        '  method: "GET"',
+        `  documentation: "${SITE}/openapi.json"`,
+        '---',
+    ].join('\n');
+    return { path, markdown: `${frontMatter}\n\n${markdown}` };
+}
+
+// Every Markdown twin the build writes next to the HTML pages. Awaits loadLanguages().
 export function markdownPages() {
-    return [
+    const twins = [
         ...LANGUAGES.map(({ code }) => ({ path: twinPath(pathIn(code, '/')), markdown: renderLlmsIndex(code) })),
         ...siteDocuments(),
         ...translatedDocuments(),
+    ];
+    return [
+        ...twins.map(searchablePage),
         // What the home page's one line sends an agent to.
         { path: AGENT_PROMPT_PATH, markdown: AGENT_PROMPT },
         { path: '/agent/prompt.md', markdown: AGENT_PROMPT },
-    ].map(({ path, markdown }) => ({ path, markdown }));
+    ];
 }

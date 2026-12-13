@@ -1,3 +1,4 @@
+import { filteredLibraries, LIBRARIES_PATH } from '../src/agent-libraries.js';
 import { agentSearch, SEARCH_PATH } from '../src/agent-search.js';
 import { twinPath } from '../src/llms/twin.js';
 
@@ -47,7 +48,8 @@ async function twinOf(request, env) {
 }
 
 export async function onRequest({ request, env, next }) {
-    const { pathname } = new URL(request.url);
+    const { pathname, searchParams } = new URL(request.url);
+    if (pathname === LIBRARIES_PATH && searchParams.has('platform')) return filteredLibraries(request, env.ASSETS);
     if (pathname === SEARCH_PATH) return agentSearch(request, env.ASSETS);
     if (!pathname.endsWith('/')) return next();
     const twin = READS.has(request.method) && prefersMarkdown(request.headers.get('accept')) ? await twinOf(request, env) : null;
