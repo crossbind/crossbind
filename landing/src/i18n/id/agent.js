@@ -5,8 +5,8 @@ export default {
     "crossbind ships one portable skill for coding agents. It teaches the agent to check whether crossbind fits, inspect the project, pick the right integration or API reference, package native libraries and validate the build - using the agent's normal filesystem and terminal access.":
         'crossbind merilis satu skill portabel untuk agen coding. Skill ini mengajari agen untuk menilai apakah crossbind cocok, memeriksa proyek, memilih integrasi atau referensi API yang tepat, mengemas pustaka (library) native, dan memvalidasi build, dengan akses sistem file dan terminal yang biasa dimiliki agen.',
     'Install the skill': 'Menginstal skill',
-    'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
-        'Tempelkan baris ini ke agen: agen akan menginstal skill, menambahkan crossbind ke proyek, dan memeriksa satu panggilan dari JavaScript, dengan mengikuti [petunjuk ini](/agent/prompt.md).',
+    'Paste this line into your coding agent to set up a new or existing project. [Review the instructions](/setup.md).':
+        'Tempel baris ini ke agen pemrograman Anda untuk menyiapkan proyek baru atau yang sudah ada. [Lihat petunjuk](/setup.md).',
     'Or install the skill yourself with the Skills CLI:': 'Atau instal skill sendiri dengan Skills CLI:',
     'Drop `--global` to install it into the current project only:':
         'Hapus `--global` untuk menginstalnya hanya ke proyek saat ini:',

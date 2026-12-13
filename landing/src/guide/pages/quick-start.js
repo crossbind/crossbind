@@ -51,7 +51,7 @@ docker pull ${WEB_IMAGE}   # optional: the first build pulls it anyway`,
         { type: 'h2', id: 'ai', text: 'Set it up with a coding agent' },
         {
             type: 'p',
-            text: `Using a coding agent such as Claude Code, Codex, Cursor or Copilot? Paste this line into it. The agent installs the ${BRAND} skill, adds ${BRAND} to the project and checks one call from JavaScript, following [these instructions](${AGENT_PROMPT_PATH}).`,
+            text: `Paste this line into your coding agent to set up a new or existing project. [Review the instructions](${AGENT_PROMPT_PATH}).`,
         },
         { type: 'code', file: 'prompt', code: SETUP_LINE },
         { type: 'p', text: 'Prefer to do it yourself? Keep going.' },

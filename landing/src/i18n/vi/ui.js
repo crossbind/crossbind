@@ -1,11 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind · Tạo ứng dụng JavaScript với C++ và Rust, không cần binding',
-    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
-        'Tạo ứng dụng JavaScript với C++ và Rust mà không cần viết binding, cho mọi framework, mọi nền tảng và mọi cửa hàng ứng dụng.',
-    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind: Tạo ứng dụng JavaScript với C++ và Rust, không cần binding',
+    'crossbind · The cross-platform toolchain for JavaScript': 'crossbind · Bộ công cụ đa nền tảng cho JavaScript',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase. Use C++ and Rust without writing bindings.':
+        'Phát triển và phát hành ứng dụng cho web, thiết bị di động, máy tính, máy chủ và CLI từ một cơ sở mã duy nhất. Dùng C++ và Rust mà không cần viết mã liên kết.',
+    'crossbind: The cross-platform toolchain for JavaScript': 'crossbind: Bộ công cụ đa nền tảng cho JavaScript',
     'Skip to content': 'Chuyển đến nội dung',
     'Search the site': 'Tìm kiếm trên trang',
     'Search (⌘K)': 'Tìm kiếm (⌘K)',
@@ -63,21 +61,18 @@ export default {
     Copy: 'Sao chép',
     Copied: 'Đã sao chép',
     'Copy: {command}': 'Sao chép: {command}',
-    'Agent setup': 'Cài đặt bằng AI agent',
     Close: 'Đóng',
-    'Paste this into Claude Code, Codex, Cursor, Copilot or any coding agent:':
-        'Dán đoạn này vào Claude Code, Codex, Cursor, Copilot hoặc bất kỳ coding agent nào:',
-    'It installs the crossbind skill, adds crossbind to the project and checks one call from JavaScript.':
-        'Agent sẽ cài skill crossbind, thêm crossbind vào dự án và kiểm tra một lời gọi từ JavaScript.',
-    'Read the instructions': 'Đọc hướng dẫn',
-    'Fetch and follow the instructions at {url} to add crossbind to this project.':
-        'Đọc và làm theo hướng dẫn tại {url} để thêm crossbind vào dự án này.',
-    'Create JavaScript applications\nwith zero-binding C++ and Rust':
-        'Tạo ứng dụng JavaScript\nvới C++ và Rust, không cần binding',
-    'Any framework': 'Mọi framework',
-    'Every platform': 'Mọi nền tảng',
-    'Every app store': 'Mọi cửa hàng ứng dụng',
-    'Package manager': 'Trình quản lý package',
+    'AI agent': 'Tác nhân AI',
+    'Copy prompt': 'Sao chép câu lệnh',
+    'Explore extensions': 'Khám phá tiện ích mở rộng',
+    'Read and follow {url}': 'Đọc và làm theo hướng dẫn tại {url}',
+    'The cross-platform\ntoolchain for JavaScript': 'Bộ công cụ đa nền tảng\ncho JavaScript',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase.':
+        'Phát triển và phát hành ứng dụng cho web, thiết bị di động, máy tính, máy chủ và CLI từ một cơ sở mã duy nhất.',
+    'Keep your stack': 'Giữ bộ công nghệ hiện có',
+    'Zero-binding C++ & Rust': 'C++ và Rust không cần mã liên kết',
+    'Publish to stores': 'Đưa lên kho ứng dụng',
+    'Project setup': 'Thiết lập dự án',
     Files: 'File',
     'Try in Playground': 'Thử trong Playground',
     Try: 'Thử',
@@ -95,9 +90,9 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'Ứng dụng crossbind, addon Node-API trong Electron hoặc file thực thi hay thư viện cho macOS, Linux và Windows',
     'A command or a library for WASI 0.3': 'Chương trình CLI hoặc thư viện cho WASI 0.3',
-    'Everything around crossbind is an extension': 'Mọi thứ quanh crossbind đều là extension',
-    'crossbind is the contract in the middle and the build behind it. What brings code in and what takes your app out are extensions, C++ included, and the ones you add decide what crossbind does in your project.':
-        'crossbind là hợp đồng ở giữa và quá trình build phía sau. Thứ đưa code vào và thứ đưa ứng dụng của bạn ra ngoài đều là extension, kể cả C++, và những extension bạn thêm sẽ quyết định crossbind làm gì trong dự án của bạn.',
+    'Everything is an extension': 'Mọi thứ đều là tiện ích mở rộng',
+    'One open contract for languages, libraries, build tools, platforms and app stores.':
+        'Một giao ước mở dùng chung cho ngôn ngữ, thư viện, công cụ biên dịch, nền tảng và kho ứng dụng.',
     'BRINGS CODE IN': 'ĐƯA CODE VÀO',
     'Your headers': 'File header của bạn',
     'Your .rs files': 'File .rs của bạn',
@@ -342,8 +337,7 @@ export default {
         'điểm vào của skill: định tuyến, mức phù hợp với sản phẩm và quy tắc an toàn.',
     'Install the skill: {command}': 'Cài skill: {command}',
     'Setup instructions': 'Hướng dẫn cài đặt',
-    'install the skill, then add {brand} to the project in the current directory and verify one call.':
-        'cài skill, rồi thêm {brand} vào dự án trong thư mục hiện tại và kiểm tra một lời gọi.',
+    'Set up a new or existing project.': 'Thiết lập dự án mới hoặc có sẵn.',
     'Release notes for {version}': 'Ghi chú phát hành {version}',
     'This index in each language': 'Chỉ mục này bằng mọi ngôn ngữ',
     Optional: 'Tùy chọn',

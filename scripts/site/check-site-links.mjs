@@ -15,6 +15,7 @@ export const REQUIRED_ROUTES = [
     '/guide/quick-start/',
     '/extensions/',
     '/agent/',
+    '/setup.md',
     '/agent/prompt.md',
     '/reference/js/init-native.md',
     '/changelog/',

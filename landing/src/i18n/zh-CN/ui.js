@@ -1,11 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind · 无需绑定，用 C++ 和 Rust 创建 JavaScript 应用',
-    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
-        '无需编写绑定，用 C++ 和 Rust 创建 JavaScript 应用，支持任意框架、全平台和所有应用商店。',
-    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind：无需绑定，用 C++ 和 Rust 创建 JavaScript 应用',
+    'crossbind · The cross-platform toolchain for JavaScript': 'crossbind · JavaScript 的跨平台工具链',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase. Use C++ and Rust without writing bindings.':
+        '用同一套代码开发并发布 Web、移动端、桌面端、服务器和命令行应用。无需编写绑定代码即可使用 C++ 和 Rust。',
+    'crossbind: The cross-platform toolchain for JavaScript': 'crossbind：JavaScript 的跨平台工具链',
     'Skip to content': '跳到主要内容',
     'Search the site': '搜索本站',
     'Search (⌘K)': '搜索（⌘K）',
@@ -62,20 +60,17 @@ export default {
     Copy: '复制',
     Copied: '已复制',
     'Copy: {command}': '复制：{command}',
-    'Agent setup': '用智能体设置',
     Close: '关闭',
-    'Paste this into Claude Code, Codex, Cursor, Copilot or any coding agent:':
-        '把这段话粘贴到 Claude Code、Codex、Cursor、Copilot 或任意编程智能体中：',
-    'It installs the crossbind skill, adds crossbind to the project and checks one call from JavaScript.':
-        '它会安装 crossbind skill，把 crossbind 添加到项目中，并从 JavaScript 验证一次调用。',
-    'Read the instructions': '阅读说明',
-    'Fetch and follow the instructions at {url} to add crossbind to this project.':
-        '阅读并按照 {url} 上的说明，把 crossbind 添加到这个项目中。',
-    'Create JavaScript applications\nwith zero-binding C++ and Rust': '无需绑定，用 C++ 和 Rust \n创建 JavaScript 应用',
-    'Any framework': '任意框架',
-    'Every platform': '全平台',
-    'Every app store': '所有应用商店',
-    'Package manager': '包管理器',
+    'AI agent': 'AI 智能体',
+    'Copy prompt': '复制提示词',
+    'Explore extensions': '探索扩展',
+    'Read and follow {url}': '请阅读并执行 {url} 中的说明',
+    'The cross-platform\ntoolchain for JavaScript': 'JavaScript 的\n跨平台工具链',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase.': '用同一套代码开发并发布 Web、移动端、桌面端、服务器和命令行应用。',
+    'Keep your stack': '沿用现有技术栈',
+    'Zero-binding C++ & Rust': 'C++ 和 Rust 免写绑定代码',
+    'Publish to stores': '发布到应用商店',
+    'Project setup': '项目设置',
     Files: '文件',
     'Try in Playground': '在演练场中运行',
     Try: '试用',
@@ -92,9 +87,9 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'crossbind 应用、Electron 中的 Node-API 插件，或面向 macOS、Linux 和 Windows 的可执行文件或库',
     'A command or a library for WASI 0.3': '面向 WASI 0.3 的命令或库',
-    'Everything around crossbind is an extension': 'crossbind 周围的一切都是扩展',
-    'crossbind is the contract in the middle and the build behind it. What brings code in and what takes your app out are extensions, C++ included, and the ones you add decide what crossbind does in your project.':
-        'crossbind 是居中的约定和背后的构建。把代码带进来的、把你的应用带出去的，都是扩展，C++ 也不例外；你添加哪些扩展，决定了 crossbind 在你的项目里做什么。',
+    'Everything is an extension': '一切皆扩展',
+    'One open contract for languages, libraries, build tools, platforms and app stores.':
+        '语言、库、构建工具、平台和应用商店共用一套开放契约。',
     'BRINGS CODE IN': '带入代码',
     'Your headers': '你的头文件',
     'Your .rs files': '你的 .rs 文件',
@@ -328,8 +323,7 @@ export default {
     "the skill's entry point: routing, product-fit and safety rules.": 'skill 的入口：路由、产品适配与安全规则。',
     'Install the skill: {command}': '安装 skill：{command}',
     'Setup instructions': '设置说明',
-    'install the skill, then add {brand} to the project in the current directory and verify one call.':
-        '安装 skill，然后把 {brand} 添加到当前目录中的项目，并验证一次调用。',
+    'Set up a new or existing project.': '配置新项目或现有项目。',
     'Release notes for {version}': '{version} 发布说明',
     'This index in each language': '此索引的各语言版本',
     Optional: '可选',

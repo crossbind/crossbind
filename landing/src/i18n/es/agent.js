@@ -5,8 +5,8 @@ export default {
     "crossbind ships one portable skill for coding agents. It teaches the agent to check whether crossbind fits, inspect the project, pick the right integration or API reference, package native libraries and validate the build - using the agent's normal filesystem and terminal access.":
         'crossbind incluye una skill portátil para agentes de programación. Enseña al agente a comprobar si crossbind encaja, revisar el proyecto, elegir la integración o la referencia de API adecuada, empaquetar bibliotecas nativas y validar la compilación, con el acceso normal del agente al sistema de archivos y a la terminal.',
     'Install the skill': 'Instala la skill',
-    'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
-        'Pega esta línea en el agente: instala la skill, añade crossbind al proyecto y comprueba una llamada desde JavaScript, siguiendo [estas instrucciones](/agent/prompt.md).',
+    'Paste this line into your coding agent to set up a new or existing project. [Review the instructions](/setup.md).':
+        'Pega esta línea en tu agente de programación para configurar un proyecto nuevo o existente. [Consulta las instrucciones](/setup.md).',
     'Or install the skill yourself with the Skills CLI:': 'O instala la skill por tu cuenta con la CLI de Skills:',
     'Drop `--global` to install it into the current project only:':
         'Quita `--global` para instalarla solo en el proyecto actual:',

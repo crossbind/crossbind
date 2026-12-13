@@ -30,6 +30,7 @@ test("a page's links stay in its language, and one to another language names it 
         'guide/index.html': page('en', '<a href="/">Home</a> <a href="/tr/guide/" hreflang="tr">Türkçe</a>'),
         'tr/index.html': page('tr', '<a href="/tr/guide/">Rehber</a> <a href="/" hreflang="en">English</a> <a href="/agent/prompt.md">prompt.md</a>'),
         'tr/guide/index.html': page('tr', '<a href="/tr/">Ana sayfa</a> <a class="x" href="/guide/">Rehber</a> <a href="../">Geri</a>'),
+        'setup.md': '# Instructions\n',
         'agent/prompt.md': '# Instructions\n',
     });
 

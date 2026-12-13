@@ -1,12 +1,10 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
     // Head
-    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind · Binding yazmadan C++ ve Rust ile JavaScript uygulamaları oluşturun',
-    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
-        'Binding yazmadan C++ ve Rust ile her framework, her platform ve her uygulama mağazası için JavaScript uygulamaları oluşturun.',
-    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind: Binding yazmadan C++ ve Rust ile JavaScript uygulamaları oluşturun',
+    'crossbind · The cross-platform toolchain for JavaScript': 'crossbind · JavaScript için platformlar arası araç zinciri',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase. Use C++ and Rust without writing bindings.':
+        'Tek bir kod tabanıyla web, mobil, masaüstü, sunucu ve komut satırı uygulamaları geliştirin ve yayınlayın. Bağlama kodu yazmadan C++ ve Rust kullanın.',
+    'crossbind: The cross-platform toolchain for JavaScript': 'crossbind: JavaScript için platformlar arası araç zinciri',
 
     // Navbar and menus
     'Skip to content': 'İçeriğe geç',
@@ -69,28 +67,26 @@ export default {
     'Watch out': 'Dikkat',
     Default: 'Varsayılan',
 
-    // The copy button and the agent setup window
+    // The copy button and the setup tabs
     Copy: 'Kopyala',
     Copied: 'Kopyalandı',
     'Copy: {command}': 'Kopyala: {command}',
-    'Agent setup': 'Ajanla kurulum',
     Close: 'Kapat',
-    'Paste this into Claude Code, Codex, Cursor, Copilot or any coding agent:': 'Bunu Claude Code, Codex, Cursor, Copilot ya da herhangi bir kodlama ajanına yapıştırın:',
-    'It installs the crossbind skill, adds crossbind to the project and checks one call from JavaScript.':
-        "Ajan crossbind skill'ini kurar, crossbind'ı projeye ekler ve JavaScript'ten bir çağrıyı dener.",
-    'Read the instructions': 'Talimatları okuyun',
+    'AI agent': 'Yapay zekâ ajanı',
+    'Copy prompt': 'İstemi kopyala',
+    'Explore extensions': 'Uzantıları keşfedin',
     // The line the reader pastes into their agent: their own words to it, so "sen", where the page says "siz".
-    'Fetch and follow the instructions at {url} to add crossbind to this project.':
-        "crossbind'ı bu projeye eklemek için {url} adresindeki talimatları okuyup uygula.",
+    'Read and follow {url}': '{url} adresini oku ve uygula',
 
     // Hero
     // The headline's line break marks where its accent starts, and where it breaks when it does not fit on one line.
-    'Create JavaScript applications\nwith zero-binding C++ and Rust':
-        'Binding yazmadan C++ ve Rust ile\nJavaScript uygulamaları oluşturun',
-    'Any framework': 'Her framework',
-    'Every platform': 'Her platform',
-    'Every app store': 'Her uygulama mağazası',
-    'Package manager': 'Paket yöneticisi',
+    'The cross-platform\ntoolchain for JavaScript': 'JavaScript için\nplatformlar arası araç zinciri',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase.':
+        'Tek bir kod tabanıyla web, mobil, masaüstü, sunucu ve komut satırı uygulamaları geliştirin ve yayınlayın.',
+    'Keep your stack': 'Mevcut yapınızı koruyun',
+    'Zero-binding C++ & Rust': 'Bağlama kodu yazmadan C++ ve Rust',
+    'Publish to stores': 'Mağazalarda yayınlayın',
+    'Project setup': 'Kurulum yöntemi',
     Files: 'Dosyalar',
     'Try in Playground': 'Deneme alanında çalıştırın',
     Try: 'Deneyin',
@@ -109,9 +105,9 @@ export default {
     'A command or a library for WASI 0.3': 'WASI 0.3 için bir komut ya da kütüphane',
 
     // The platform map
-    'Everything around crossbind is an extension': "crossbind'ın çevresindeki her şey bir uzantı",
-    'crossbind is the contract in the middle and the build behind it. What brings code in and what takes your app out are extensions, C++ included, and the ones you add decide what crossbind does in your project.':
-        "crossbind, ortadaki sözleşme ve arkasındaki derlemedir. Kodu içeri getiren de uygulamanızı dışarı çıkaran da uzantıdır, C++ dahil; crossbind'ın projenizde ne yapacağını eklediğiniz uzantılar belirler.",
+    'Everything is an extension': 'Her şey bir uzantı',
+    'One open contract for languages, libraries, build tools, platforms and app stores.':
+        'Diller, kütüphaneler, derleme araçları, platformlar ve uygulama mağazaları için tek bir açık sözleşme.',
     'BRINGS CODE IN': 'KODU İÇERİ ALIR',
     'Your headers': 'Başlık dosyalarınız',
     'Your .rs files': '.rs dosyalarınız',
@@ -121,7 +117,7 @@ export default {
     'C and C++ packages': 'C ve C++ paketleri',
     'One contract': 'Tek sözleşme',
     'Every extension is written against it': 'Her uzantı ona göre yazılır',
-    'Bindings and TypeScript types': "Binding'ler ve TypeScript tipleri",
+    'Bindings and TypeScript types': 'Bağlama kodu ve TypeScript tipleri',
     'Generated from your imports': 'İçe aktardıklarınızdan üretilir',
     'The dependency graph': 'Bağımlılık grafiği',
     'Resolved, prebuilt first': 'Çözümlenir, önce hazır olanlar',
@@ -151,7 +147,7 @@ export default {
     // C++ and Rust in the project you have
     'C++ and Rust in the project you have': 'Mevcut projenizde C++ ve Rust',
     "Add crossbind() to your build tool's config, then import a C++ header or a Rust file: crossbind writes the bindings and their TypeScript types, and rebuilds when you save.":
-        "Derleme aracınızın yapılandırmasına crossbind() ekleyin, ardından bir C++ başlık dosyasını ya da bir Rust dosyasını içe aktarın: crossbind binding'leri ve TypeScript tiplerini yazar, kaydettiğinizde yeniden derler.",
+        'Derleme aracınızın yapılandırmasına crossbind() ekleyin ve bir C++ başlık dosyasını ya da bir Rust dosyasını içe aktarın. crossbind bağlama kodunu ve TypeScript tiplerini üretir, dosyayı kaydettiğinizde projeyi yeniden derler.',
     'Use my C++ code in my React app.': 'C++ kodumu React uygulamamda kullan.',
     'Use Rust in my JavaScript project.': 'JavaScript projemde Rust kullan.',
     'Build tool': 'Derleme aracı',
@@ -367,7 +363,7 @@ export default {
     'WASI is a separate C/C++ command target: no JavaScript host, no `initNative()`, a WASI runtime such as wasmtime 47+ required, and no Rust yet.':
         'WASI ayrı bir C/C++ komut hedefidir: JavaScript ortamı yoktur, `initNative()` yoktur, wasmtime 47+ gibi bir WASI çalışma ortamı gerekir ve henüz Rust desteklenmez.',
     'A prebuilt library skips compiling the upstream code; your own code, the generated bindings and the final link still go through the build toolchain, and `crossbind add` installs its platform variant for each target you build.':
-        "Hazır bir kütüphane upstream kodun derlenmesini atlar; sizin kodunuz, üretilen binding'ler ve son bağlama yine derleme araç zincirinden geçer ve derlediğiniz her hedef için kütüphanenin platform varyantını `crossbind add` kurar.",
+        "Hazır bir kütüphane upstream kodun derlenmesini atlar; sizin kodunuz, üretilen bağlama kodu ve son bağlama adımı yine derleme araç zincirinden geçer ve derlediğiniz her hedef için kütüphanenin platform varyantını `crossbind add` kurar.",
     '`crossbind.config.js` is build-time configuration and `initNative(opts)` is runtime configuration; await `initNative()`, and with `useWorker: true` await every call.':
         '`crossbind.config.js` derleme zamanı yapılandırmasıdır, `initNative(opts)` ise çalışma zamanı yapılandırmasıdır; `initNative()` çağrısını await ile bekleyin, `useWorker: true` ile her çağrıyı await ile bekleyin.',
     "Browser multithreading (`runtime: 'mt'`) needs COOP/COEP headers in production; `useWorker` is an independent choice that crossbind's OPFS integration requires.":
@@ -386,8 +382,7 @@ export default {
         "skill'in giriş noktası: yönlendirme, ürüne uygunluk ve güvenlik kuralları.",
     'Install the skill: {command}': "Skill'i kurun: {command}",
     'Setup instructions': 'Kurulum talimatları',
-    'install the skill, then add {brand} to the project in the current directory and verify one call.':
-        "skill'i kurun, ardından {brand} paketini bulunduğunuz dizindeki projeye ekleyin ve bir çağrıyı doğrulayın.",
+    'Set up a new or existing project.': 'Yeni veya mevcut bir projede kurulumu tamamlayın.',
     'Release notes for {version}': '{version} sürüm notları',
     'This index in each language': 'Bu dizinin her dildeki hâli',
     Optional: 'İsteğe bağlı',

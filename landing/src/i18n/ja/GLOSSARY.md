@@ -42,20 +42,8 @@ Japanese framework docs (ja.react.dev, ja.vuejs.org, ja.vite.dev) are the base f
   English semicolon becomes 。, as the guide keeps the semicolon for English text alone. A dash becomes 、 or （）, or
   ： between a name and what it says of it: [クイックスタート](/guide/quick-start/)：同じセットアップを手作業で行う方法。
   An ellipsis is ….
-- The headline is "バインディングなしの C++ と Rust で \nJavaScript アプリを作る": one sentence in two parts, as the English's, the line
-  break where the accent starts. The hero keeps each part whole, so a line breaks between them first. At the eight
-  widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes 4 4 2 2 3 3 2 2
-  lines, the English 4 4 2 2 3 2 2 2, and the hero's platform band stays on the first screen at 1280 × 800 and 1366 ×
-  768. It keeps Japanese word order, the verb last, so the accent falls on the app, not on C++ and Rust as in the
-  English. Japanese puts no space between words, so its two parts meet with the space the first ends with, beside the
-  Latin JavaScript (Hero.jsx), and a part breaks only at a space: its longest run, バインディングなしの, is ten full-width
-  characters, 343 px at the hero's 36 px, so its size stays capped at 9.6vw (Hero.jsx): 31 px at 320 px. The page title
-  and the share image's text read it as written: "crossbind · バインディングなしの C++ と Rust で JavaScript アプリを作る",
-  "crossbind：バインディングなしの C++ と Rust で JavaScript アプリを作る".
-- The three claims under it, for Any framework, Every platform and Every app store, are "全フレームワーク", "全プラットフォーム" and
-  "全アプリストア": one line with a dot between each two where they fit, and a claim that does not fit starts the next line
-  whole. The share image draws them on one line. "あらゆるフレームワーク" and its pair, the more natural, took two lines at 1366 px
-  and pushed the platform band 7 px below 768.
+- The headline reads "JavaScript 向けの\nクロスプラットフォーム開発ツール".
+- The three claims are "今の開発環境のまま", "バインディング不要の C++ と Rust" and "ストアに公開".
 - An extension's or a package's one-line summary stays a noun phrase, as its English is:
   「戻るボタンで閉じるものを表示している間、ページが確保する Android の戻るボタン」.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`). Kana and kanji have no case: a Latin word

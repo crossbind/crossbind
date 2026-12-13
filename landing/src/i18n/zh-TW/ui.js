@@ -1,11 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind · 無需綁定，用 C++ 和 Rust 建立 JavaScript 應用程式',
-    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
-        '無需撰寫綁定，用 C++ 和 Rust 建立 JavaScript 應用程式，支援任何框架、全平台與所有應用程式商店。',
-    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind：無需綁定，用 C++ 和 Rust 建立 JavaScript 應用程式',
+    'crossbind · The cross-platform toolchain for JavaScript': 'crossbind · JavaScript 的跨平台工具鏈',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase. Use C++ and Rust without writing bindings.':
+        '用同一套程式碼開發並發布網頁、行動裝置、桌面、伺服器和命令列應用程式。無須撰寫繫結程式碼即可使用 C++ 和 Rust。',
+    'crossbind: The cross-platform toolchain for JavaScript': 'crossbind：JavaScript 的跨平台工具鏈',
     'Skip to content': '跳到主要內容',
     'Search the site': '搜尋本站',
     'Search (⌘K)': '搜尋（⌘K）',
@@ -62,20 +60,17 @@ export default {
     Copy: '複製',
     Copied: '已複製',
     'Copy: {command}': '複製：{command}',
-    'Agent setup': '用 AI 代理設定',
     Close: '關閉',
-    'Paste this into Claude Code, Codex, Cursor, Copilot or any coding agent:':
-        '把這段話貼到 Claude Code、Codex、Cursor、Copilot 或任何 AI 程式代理中：',
-    'It installs the crossbind skill, adds crossbind to the project and checks one call from JavaScript.':
-        '它會安裝 crossbind skill，把 crossbind 加入專案，並從 JavaScript 驗證一次呼叫。',
-    'Read the instructions': '閱讀說明',
-    'Fetch and follow the instructions at {url} to add crossbind to this project.':
-        '閱讀 {url} 上的說明，並依照說明把 crossbind 加入這個專案。',
-    'Create JavaScript applications\nwith zero-binding C++ and Rust': '無需綁定，用 C++ 和 Rust \n建立 JavaScript 應用程式',
-    'Any framework': '任何框架',
-    'Every platform': '全平台',
-    'Every app store': '所有應用程式商店',
-    'Package manager': '套件管理器',
+    'AI agent': 'AI 代理程式',
+    'Copy prompt': '複製提示詞',
+    'Explore extensions': '探索擴充功能',
+    'Read and follow {url}': '請閱讀並依照 {url} 的指示操作',
+    'The cross-platform\ntoolchain for JavaScript': 'JavaScript 的\n跨平台工具鏈',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase.': '用同一套程式碼開發並發布網頁、行動裝置、桌面、伺服器和命令列應用程式。',
+    'Keep your stack': '沿用現有技術棧',
+    'Zero-binding C++ & Rust': 'C++ 和 Rust 免寫繫結程式碼',
+    'Publish to stores': '上架應用程式商店',
+    'Project setup': '專案設定',
     Files: '檔案',
     'Try in Playground': '在 Playground 中執行',
     Try: '試用',
@@ -92,9 +87,9 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'crossbind 應用程式、Electron 中的 Node-API 附加元件，或適用於 macOS、Linux 和 Windows 的執行檔或函式庫',
     'A command or a library for WASI 0.3': '適用於 WASI 0.3 的指令或函式庫',
-    'Everything around crossbind is an extension': 'crossbind 周圍的一切都是擴充功能',
-    'crossbind is the contract in the middle and the build behind it. What brings code in and what takes your app out are extensions, C++ included, and the ones you add decide what crossbind does in your project.':
-        'crossbind 是居中的約定和背後的建置。把程式碼帶進來的、把你的應用程式帶出去的，都是擴充功能，C++ 也不例外；你加入哪些擴充功能，決定了 crossbind 在你的專案裡做什麼。',
+    'Everything is an extension': '一切都是擴充功能',
+    'One open contract for languages, libraries, build tools, platforms and app stores.':
+        '語言、函式庫、建置工具、平台和應用程式商店共用一套開放契約。',
     'BRINGS CODE IN': '帶入程式碼',
     'Your headers': '你的標頭檔',
     'Your .rs files': '你的 .rs 檔案',
@@ -328,8 +323,7 @@ export default {
     "the skill's entry point: routing, product-fit and safety rules.": 'skill 的進入點：路由、產品適配與安全規則。',
     'Install the skill: {command}': '安裝 skill：{command}',
     'Setup instructions': '設定說明',
-    'install the skill, then add {brand} to the project in the current directory and verify one call.':
-        '安裝 skill，然後把 {brand} 加到目前目錄中的專案，並驗證一次呼叫。',
+    'Set up a new or existing project.': '設定新專案或現有專案。',
     'Release notes for {version}': '{version} 版本資訊',
     'This index in each language': '此索引的各語言版本',
     Optional: '選用',

@@ -20,7 +20,7 @@ const LINKS = [
 ];
 
 // Agent setup is deliberately not here: it is a site page (/agent/) in the guide sidebar, the hero's
-// agent button carries the same setup, and the navbar never links straight into a GitHub blob.
+// agent tab carries the same setup, and the navbar never links straight into a GitHub blob.
 void AGENT_URL;
 
 function GitHubMark() {

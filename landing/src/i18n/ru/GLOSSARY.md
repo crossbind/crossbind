@@ -65,16 +65,8 @@ glossary's Колбэк-функция, the Playground).
   ("Web, Android и iOS"). Where the code joins what it shows, Russian writes as English does: ", " between a list's
   items and a description's parts, "; " where English puts a semicolon, ": " between a label and its value, ". " after a
   sentence and a space between words (`separatorsOf` in src/i18n/index.js).
-- The headline is "Приложения на JavaScript\nс C++ и Rust без биндингов": one sentence in two parts, as the English's,
-  the line break where the accent starts. The hero keeps each part whole, so a line breaks between them first. At the
-  eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes 4 4 2 2 2 2 2
-  2 lines, the English 4 4 2 2 3 2 2 2, and the hero's platform band stays on the first screen at 1280 × 800 and 1366 ×
-  768. It is a noun phrase: "Создавайте приложения на JavaScript" took four lines at 1366 px and pushed the platform
-  band below the first screen. The page title and the share image's text read it as written: "crossbind · Приложения на
-  JavaScript с C++ и Rust без биндингов", "crossbind: Приложения на JavaScript с C++ и Rust без биндингов".
-- The three claims under it, for Any framework, Every platform and Every app store, are "Любой фреймворк", "Все
-  платформы" and "Все магазины приложений": one line with a dot between each two where they fit, and a claim that does
-  not fit starts the next line whole. The share image draws them on one line.
+- The headline reads "Кроссплатформенный набор\nинструментов для JavaScript".
+- The three claims are "Сохраните свой стек", "C++ и Rust без связующего кода" and "Публикация в магазинах".
 - The home page's source and target cards are tight: "Headers in src/native" is "Файлы .h в src/native" and "Native
   executables" "Нативные программы", there and in the guide's heading, as "Заголовочные файлы в src/native" and
   "Нативные исполняемые файлы" ran 34 px and 9 px past their cards at 1280 px.

@@ -1,11 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind · バインディングなしの C++ と Rust で JavaScript アプリを作る',
-    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
-        'バインディングを書かずに C++ と Rust を使う JavaScript アプリを作れます。あらゆるフレームワーク、プラットフォーム、アプリストアに対応します。',
-    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind：バインディングなしの C++ と Rust で JavaScript アプリを作る',
+    'crossbind · The cross-platform toolchain for JavaScript': 'crossbind · JavaScript 向けのクロスプラットフォーム開発ツール',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase. Use C++ and Rust without writing bindings.':
+        '1 つのコードベースで Web、モバイル、デスクトップ、サーバー、CLI 向けに開発・公開できます。バインディングを書かずに C++ と Rust を使えます。',
+    'crossbind: The cross-platform toolchain for JavaScript': 'crossbind：JavaScript 向けのクロスプラットフォーム開発ツール',
     'Skip to content': 'コンテンツにスキップ',
     'Search the site': 'サイト内を検索',
     'Search (⌘K)': '検索（⌘K）',
@@ -63,20 +61,17 @@ export default {
     Copy: 'コピー',
     Copied: 'コピーしました',
     'Copy: {command}': 'コピー：{command}',
-    'Agent setup': 'エージェントで導入',
     Close: '閉じる',
-    'Paste this into Claude Code, Codex, Cursor, Copilot or any coding agent:':
-        'これを Claude Code、Codex、Cursor、Copilot などのコーディングエージェントに貼り付けてください：',
-    'It installs the crossbind skill, adds crossbind to the project and checks one call from JavaScript.':
-        'crossbind のスキルをインストールし、プロジェクトに crossbind を追加して、JavaScript からの呼び出しを 1 つ確認します。',
-    'Read the instructions': '手順を読む',
-    'Fetch and follow the instructions at {url} to add crossbind to this project.':
-        '{url} の手順を読み込み、それに従ってこのプロジェクトに crossbind を追加してください。',
-    'Create JavaScript applications\nwith zero-binding C++ and Rust': 'バインディングなしの C++ と Rust で \nJavaScript アプリを作る',
-    'Any framework': '全フレームワーク',
-    'Every platform': '全プラットフォーム',
-    'Every app store': '全アプリストア',
-    'Package manager': 'パッケージマネージャー',
+    'AI agent': 'AI エージェント',
+    'Copy prompt': 'プロンプトをコピー',
+    'Explore extensions': '拡張機能を見る',
+    'Read and follow {url}': '{url} の手順を読んで実行してください',
+    'The cross-platform\ntoolchain for JavaScript': 'JavaScript 向けの\nクロスプラットフォーム開発ツール',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase.': '1 つのコードベースで Web、モバイル、デスクトップ、サーバー、CLI 向けに開発・公開できます。',
+    'Keep your stack': '今の開発環境のまま',
+    'Zero-binding C++ & Rust': 'バインディング不要の C++ と Rust',
+    'Publish to stores': 'ストアに公開',
+    'Project setup': 'プロジェクトの設定',
     Files: 'ファイル',
     'Try in Playground': 'プレイグラウンドで試す',
     Try: '試す',
@@ -93,9 +88,9 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'crossbind アプリ、Electron の Node-API アドオン、または macOS、Linux、Windows 向けの実行可能ファイルやライブラリ',
     'A command or a library for WASI 0.3': 'WASI 0.3 向けのコマンドまたはライブラリ',
-    'Everything around crossbind is an extension': 'crossbind を取り巻くものはすべて拡張機能です',
-    'crossbind is the contract in the middle and the build behind it. What brings code in and what takes your app out are extensions, C++ included, and the ones you add decide what crossbind does in your project.':
-        'crossbind は中央の契約と、その背後のビルドです。コードを取り込むものも、アプリを外へ届けるものも拡張機能で、C++ も例外ではありません。追加した拡張機能によって、プロジェクトで crossbind が何をするかが決まります。',
+    'Everything is an extension': 'すべてが拡張機能',
+    'One open contract for languages, libraries, build tools, platforms and app stores.':
+        '言語、ライブラリ、ビルドツール、プラットフォーム、アプリストアに共通する 1 つのオープンな仕様。',
     'BRINGS CODE IN': 'コードを取り込む',
     'Your headers': '独自のヘッダーファイル',
     'Your .rs files': '独自の .rs ファイル',
@@ -332,8 +327,7 @@ export default {
     "the skill's entry point: routing, product-fit and safety rules.": 'スキルの入口：ルーティング、製品への適合、安全のルール。',
     'Install the skill: {command}': 'スキルのインストール：{command}',
     'Setup instructions': 'セットアップ手順',
-    'install the skill, then add {brand} to the project in the current directory and verify one call.':
-        'スキルをインストールし、現在のディレクトリのプロジェクトに {brand} を追加して、呼び出しを 1 つ確認します。',
+    'Set up a new or existing project.': '新規または既存のプロジェクトを設定します。',
     'Release notes for {version}': '{version} のリリースノート',
     'This index in each language': 'この索引の各言語版',
     Optional: '任意',

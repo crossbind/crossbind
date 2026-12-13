@@ -97,19 +97,8 @@ one ("KiArabic"), and nodejs.org/ar and learn.microsoft.com/ar-sa served English
   noun agrees with it: "عدد الحزم: {count}"، "مكتبات عددها {count}"، "كل الطبقات ({count})".
 - A heading capitalizes nothing, as Arabic has no letter case; an English label in capitals (THE DOCUMENT) is
   Arabic in its own letters (المستند).
-- The headline is "إنشاء تطبيقات JavaScript\nباستخدام C++ و Rust بلا طبقات ربط": one sentence in two parts, as the
-  English's, the line break where the accent starts. The hero keeps each part whole, so a line breaks between them
-  first. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
-  5 4 2 2 3 3 2 2 lines, the English 4 4 2 2 3 2 2 2, and the hero's platform band stays on the first screen at 1280 ×
-  800 and 1366 × 768. إنشاء is a verbal noun, as the reader is never addressed with a gendered verb, and باستخدام says
-  the app uses C++ and Rust, where مع read as beside them. بلا طبقات ربط says it without bindings, as the English's
-  zero-binding does: "دون كتابة طبقات الربط", without writing them, took a third line at 64 px in the share image
-  (`render-share-image.mjs`), which drew it at 52 px. The page title and the share image's text read it as written:
-  "crossbind · إنشاء تطبيقات JavaScript باستخدام C++ و Rust بلا طبقات ربط", "crossbind: إنشاء تطبيقات JavaScript
-  باستخدام C++ و Rust بلا طبقات ربط".
-- The three claims under it, for Any framework, Every platform and Every app store, are "أي إطار عمل", "كل المنصات" and
-  "كل متاجر التطبيقات": one line with a dot between each two where they fit, and a claim that does not fit starts the
-  next line whole. The share image draws them on one line.
+- The headline reads "سلسلة أدوات JavaScript\nلمختلف المنصات".
+- The three claims are "احتفظ بأدواتك", "C++‎ وRust دون شيفرة ربط" and "انشر في المتاجر".
 - Place names in sample data take their Arabic names where they have one (بكين، طوكيو، إسطنبول، القاهرة), every
   other as written.
 - Privacy, Terms and License: translated for information, the English being binding, which the page says:

@@ -5,7 +5,7 @@
 
   <h1>crossbind</h1>
 
-  <p><strong>Create JavaScript applications with zero-binding C++ and Rust</strong></p>
+  <p><strong>The cross-platform toolchain for JavaScript</strong></p>
 
   <p>
     <a href="https://www.npmjs.com/package/crossbind/v/beta"><img src="https://img.shields.io/npm/v/crossbind/beta?style=flat-square&label=npm%20beta" alt="npm beta version"></a>
@@ -134,11 +134,11 @@ and library projects build with the [`crossbind` CLI](https://crossbind.dev/refe
 
 ### With a coding agent
 
-Paste this line into your coding agent. It installs the crossbind skill, adds
-crossbind to the project and checks one call from JavaScript:
+Paste this line into your coding agent to set up a new or existing project.
+You can [review the instructions](https://crossbind.dev/setup.md) first.
 
 ```text
-Fetch and follow the instructions at https://crossbind.dev/agent/prompt.md to add crossbind to this project.
+Read and follow https://crossbind.dev/setup.md
 ```
 
 ## Libraries

@@ -1,11 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind · Buat aplikasi JavaScript dengan C++ dan Rust tanpa binding',
-    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
-        'Buat aplikasi JavaScript dengan C++ dan Rust tanpa menulis binding, untuk kerangka kerja apa pun, semua platform, dan semua toko aplikasi.',
-    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
-        'crossbind: Buat aplikasi JavaScript dengan C++ dan Rust tanpa binding',
+    'crossbind · The cross-platform toolchain for JavaScript': 'crossbind · Rangkaian alat lintas platform untuk JavaScript',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase. Use C++ and Rust without writing bindings.':
+        'Kembangkan dan rilis aplikasi web, seluler, desktop, server, dan CLI dari satu basis kode. Gunakan C++ dan Rust tanpa menulis binding.',
+    'crossbind: The cross-platform toolchain for JavaScript': 'crossbind: Rangkaian alat lintas platform untuk JavaScript',
     'Skip to content': 'Langsung ke konten',
     'Search the site': 'Cari di situs',
     'Search (⌘K)': 'Cari (⌘K)',
@@ -63,21 +61,18 @@ export default {
     Copy: 'Salin',
     Copied: 'Tersalin',
     'Copy: {command}': 'Salin: {command}',
-    'Agent setup': 'Penyiapan dengan agen',
     Close: 'Tutup',
-    'Paste this into Claude Code, Codex, Cursor, Copilot or any coding agent:':
-        'Tempelkan ini ke Claude Code, Codex, Cursor, Copilot, atau agen coding lainnya:',
-    'It installs the crossbind skill, adds crossbind to the project and checks one call from JavaScript.':
-        'Agen akan menginstal skill crossbind, menambahkan crossbind ke proyek, dan memeriksa satu panggilan dari JavaScript.',
-    'Read the instructions': 'Baca petunjuk',
-    'Fetch and follow the instructions at {url} to add crossbind to this project.':
-        'Baca dan ikuti petunjuk di {url} untuk menambahkan crossbind ke proyek ini.',
-    'Create JavaScript applications\nwith zero-binding C++ and Rust':
-        'Buat aplikasi JavaScript\ndengan C++ dan Rust tanpa binding',
-    'Any framework': 'Kerangka kerja apa pun',
-    'Every platform': 'Semua platform',
-    'Every app store': 'Semua toko aplikasi',
-    'Package manager': 'Pengelola paket',
+    'AI agent': 'Agen AI',
+    'Copy prompt': 'Salin prompt',
+    'Explore extensions': 'Jelajahi ekstensi',
+    'Read and follow {url}': 'Baca dan ikuti petunjuk di {url}',
+    'The cross-platform\ntoolchain for JavaScript': 'Rangkaian alat lintas platform\nuntuk JavaScript',
+    'Build and ship across web, mobile, desktop, server and CLI from one codebase.':
+        'Kembangkan dan rilis aplikasi web, seluler, desktop, server, dan CLI dari satu basis kode.',
+    'Keep your stack': 'Tetap pakai stack Anda',
+    'Zero-binding C++ & Rust': 'C++ dan Rust tanpa binding',
+    'Publish to stores': 'Rilis ke toko aplikasi',
+    'Project setup': 'Penyiapan proyek',
     Files: 'File',
     'Try in Playground': 'Coba di Playground',
     Try: 'Coba',
@@ -95,9 +90,9 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'Aplikasi crossbind, addon Node-API di Electron, atau program maupun pustaka untuk macOS, Linux, dan Windows',
     'A command or a library for WASI 0.3': 'Perintah atau pustaka untuk WASI 0.3',
-    'Everything around crossbind is an extension': 'Semua di sekitar crossbind adalah ekstensi',
-    'crossbind is the contract in the middle and the build behind it. What brings code in and what takes your app out are extensions, C++ included, and the ones you add decide what crossbind does in your project.':
-        'crossbind adalah kontrak di tengah dan build di belakangnya. Yang membawa kode masuk dan yang membawa aplikasi Anda keluar adalah ekstensi, termasuk C++, dan ekstensi yang Anda tambahkan menentukan apa yang dilakukan crossbind di proyek Anda.',
+    'Everything is an extension': 'Semuanya adalah ekstensi',
+    'One open contract for languages, libraries, build tools, platforms and app stores.':
+        'Satu kontrak terbuka untuk bahasa, pustaka, alat build, platform, dan toko aplikasi.',
     'BRINGS CODE IN': 'MEMBAWA KODE MASUK',
     'Your headers': 'File header Anda',
     'Your .rs files': 'File .rs Anda',
@@ -342,8 +337,7 @@ export default {
         'titik masuk skill: perutean, kecocokan produk, dan aturan keamanan.',
     'Install the skill: {command}': 'Instal skill: {command}',
     'Setup instructions': 'Petunjuk penyiapan',
-    'install the skill, then add {brand} to the project in the current directory and verify one call.':
-        'instal skill, lalu tambahkan {brand} ke proyek di direktori saat ini dan verifikasi satu panggilan.',
+    'Set up a new or existing project.': 'Siapkan proyek baru atau yang sudah ada.',
     'Release notes for {version}': 'Catatan rilis {version}',
     'This index in each language': 'Indeks ini dalam setiap bahasa',
     Optional: 'Opsional',

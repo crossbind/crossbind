@@ -5,8 +5,8 @@ export default {
     "crossbind ships one portable skill for coding agents. It teaches the agent to check whether crossbind fits, inspect the project, pick the right integration or API reference, package native libraries and validate the build - using the agent's normal filesystem and terminal access.":
         'crossbind cung cấp một skill di động cho các coding agent. Skill dạy agent kiểm tra xem crossbind có phù hợp không, xem xét dự án, chọn đúng tích hợp hoặc tài liệu tham khảo API, đóng gói thư viện native và kiểm tra bản build, bằng quyền truy cập hệ thống file và terminal thông thường của agent.',
     'Install the skill': 'Cài skill',
-    'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
-        'Dán dòng này vào agent: agent sẽ cài skill, thêm crossbind vào dự án và kiểm tra một lời gọi từ JavaScript, theo [hướng dẫn này](/agent/prompt.md).',
+    'Paste this line into your coding agent to set up a new or existing project. [Review the instructions](/setup.md).':
+        'Dán dòng này vào tác nhân lập trình để thiết lập dự án mới hoặc có sẵn. [Xem hướng dẫn](/setup.md).',
     'Or install the skill yourself with the Skills CLI:': 'Hoặc tự cài skill bằng Skills CLI:',
     'Drop `--global` to install it into the current project only:': 'Bỏ `--global` để chỉ cài vào dự án hiện tại:',
     'The installation contains no background server, client-specific plugin, slash-command layer or tool protocol. The agent reads files, edits the project and runs ordinary package-manager and `crossbind` commands within its existing permissions.':

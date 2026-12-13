@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import CommandChip from '../components/CommandChip.jsx';
 import PlatformScene from '../components/PlatformScene.jsx';
-import PromptModal from '../components/PromptModal.jsx';
 import Tabs from '../components/Tabs.jsx';
 import {
     TURBO, TURBO_SYNTAX, TitlePart, TurboMenu, TurboMenuLink, TurboWindow,
@@ -9,7 +8,8 @@ import {
 import { primaryButtonStyle, secondaryButtonStyle } from '../components/ui.jsx';
 import { highlight } from '../../../tooling/learn/src/highlight.jsx';
 import {
-    CREATE_COMMANDS, HERO_CLAIMS, HERO_HEADLINE, HERO_TERMINAL, PLAYGROUND_URL, RUNTIMES,
+    AGENT_PROMPT_PATH, CREATE_COMMANDS, EXTENSIONS_URL, HERO_CLAIMS, HERO_HEADLINE, HERO_LEDE, HERO_TERMINAL, PLAYGROUND_URL, RUNTIMES,
+    SETUP_LINE_TEMPLATE, SETUP_LINE_VALUES,
 } from '../data.js';
 import heroMain from '../../../tooling/learn/src/samples/hero/main.js?raw';
 import heroGreet from '../../../tooling/learn/src/samples/hero/native/greet.h?raw';
@@ -18,17 +18,12 @@ import { guideHref } from '../guide/nav.js';
 import { useI18n } from '../i18n/context.jsx';
 import { separatorsOf } from '../i18n/index.js';
 
-// A headline part breaks only at a space in a language without spaces between words, and the Japanese accent's longest
-// run, バインディングなしの, is ten full-width characters: 343px at the hero's 36px, wider than a phone's line below 375px,
-// where its type shrinks to fit.
-const HEADLINE_SIZE = Object.freeze({ ja: 'min(var(--hero-title), 9.6vw)' });
-
 // The band under the hero; the detail of each target is its tooltip.
 function RunsOn({ tokens }) {
     const { t } = useI18n();
 
     return (
-        <ul className="runs-on-list" style={{ marginTop: 40 }}>
+        <ul className="runs-on-list">
             {RUNTIMES.map((runtime) => (
                 <li key={runtime.id} className="runs-on-item" title={t(runtime.detail)}>
                     <span style={{ display: 'flex', color: tokens.textMuted, marginBottom: 8 }}>
@@ -50,16 +45,45 @@ function RunsOn({ tokens }) {
     );
 }
 
-function CreateCommand({ tokens }) {
+function ProjectSetup({ tokens }) {
     const { t } = useI18n();
-    const [active, setActive] = useState(CREATE_COMMANDS[0].id);
-    const { command } = CREATE_COMMANDS.find((entry) => entry.id === active);
+    const [active, setActive] = useState('agent');
+    const agent = active === 'agent';
+    const tabs = [
+        {
+            id: 'agent',
+            label: (
+                <span style={{ fontFamily: tokens.sans }}>
+                    {t('AI agent')}
+                    <span className="hero-agent-tools" dir="ltr">Claude Code · Codex · Cursor · Copilot</span>
+                </span>
+            ),
+            command: t(SETUP_LINE_TEMPLATE, SETUP_LINE_VALUES),
+        },
+        ...CREATE_COMMANDS,
+    ];
 
     return (
         <>
-            <Tabs tokens={tokens} label={t('Package manager')} tabs={CREATE_COMMANDS} panelId="create-panel" active={active} onSelect={setActive} />
-            <div role="tabpanel" id="create-panel" aria-labelledby={`create-panel-${active}`} style={{ maxWidth: 560 }}>
-                <CommandChip tokens={tokens} command={command} />
+            <Tabs
+                tokens={tokens}
+                label={t('Project setup')}
+                tabs={tabs}
+                panelId="create-panel"
+                active={active}
+                onSelect={setActive}
+                style={{ flexWrap: 'wrap', gap: 2 }}
+                tabStyle={() => ({ padding: '5px clamp(2px, 6cqi - 27px, 8px)' })}
+            />
+            <div role="tabpanel" id="create-panel" className={agent ? 'hero-prompt' : undefined} aria-labelledby={`create-panel-${active}`} style={{ maxWidth: 620 }}>
+                <CommandChip
+                    key={active}
+                    tokens={tokens}
+                    command={tabs.find((entry) => entry.id === active).command}
+                    link={agent ? { text: SETUP_LINE_VALUES.url, href: AGENT_PROMPT_PATH } : undefined}
+                    label={agent ? t('Copy prompt') : undefined}
+                    primary={agent}
+                />
             </div>
         </>
     );
@@ -79,12 +103,12 @@ const HERO_RUN = `${PLAYGROUND_URL}?sample=hero`;
 // a screen narrower than it.
 const WHOLE = Object.freeze({ display: 'inline-block' });
 
-// A browser breaks a line at a hyphen, so the headline keeps each hyphenated word (zero-binding) whole.
+// A browser breaks a line at a hyphen, so the headline keeps each hyphenated word (cross-platform) whole.
 const keepHyphenated = (text) => text.split(/(\S+-\S+)/).map((part, index) => (
     index % 2 ? <span key={index} style={{ whiteSpace: 'nowrap' }}>{part}</span> : part
 ));
 
-// The lede claims C++ and Rust, so the proof sits right beside it: main.js imports both, shown
+// The hero highlights C++ and Rust, so the proof sits right beside it: main.js imports both, shown
 // in Turbo C++, the IDE a generation first wrote C++ in: the files are its menu, the code is in its
 // editor window. Every file stays in one grid cell, so switching keeps the window's height.
 function UniversalCode({ tokens }) {
@@ -156,46 +180,25 @@ function AppTerminal({ tokens }) {
     );
 }
 
-// The docs path is the primary call; the agent prompt stays one click away as the secondary.
-function AgentSetup({ tokens, onOpen }) {
-    const { t } = useI18n();
-
-    return (
-        <button
-            type="button"
-            className="tap-target"
-            onClick={onOpen}
-            aria-haspopup="dialog"
-            style={{ ...secondaryButtonStyle(tokens), cursor: 'pointer' }}
-        >
-            {t('Agent setup')}
-        </button>
-    );
-}
-
 export default function Hero({ tokens }) {
     const { lang, t, href } = useI18n();
-    const [promptOpen, setPromptOpen] = useState(false);
-    // The headline's two parts sit on one line where they fit and one above the other where they do not. The
-    // translation's line break marks where the accent starts, so each language keeps its own word order. A language
-    // that puts no space between its words (Chinese) would break a line between any two of its characters: its
-    // headline breaks there and at its spaces alone.
+    // The translation chooses where the accent starts. Unspaced languages can wrap there without a visible space.
     const [headline, accent] = t(HERO_HEADLINE).split('\n');
     const isUnspaced = separatorsOf(lang).word === '';
 
     return (
-        <section className="hero" style={{ padding: '40px var(--content-x) 48px' }}>
+        <section className="hero">
             <div className="hero-grid">
-                <div>
+                <div className="hero-copy">
                     <h1 style={{
                         fontFamily: tokens.sans,
-                        fontSize: HEADLINE_SIZE[lang] ?? 'var(--hero-title)',
+                        fontSize: 'var(--hero-title)',
                         fontWeight: 600,
                         lineHeight: 1.2,
                         letterSpacing: '-0.04em',
                         margin: '0 0 20px',
                         textWrap: 'balance',
-                        wordBreak: isUnspaced ? 'keep-all' : undefined,
+                        overflowWrap: 'anywhere',
                     }}
                     >
                         <span style={WHOLE}>{keepHyphenated(headline)}</span>
@@ -203,19 +206,25 @@ export default function Hero({ tokens }) {
                         <span style={{ ...WHOLE, color: tokens.accentDisplay }}>{keepHyphenated(accent)}</span>
                     </h1>
 
-                    <div className="hero-claims" style={{ '--claim-dot': tokens.textMuted, color: tokens.textDim }}>
+                    <p style={{ margin: '0 0 14px', fontSize: 18, lineHeight: 1.5, color: tokens.textDim, textWrap: 'pretty' }}>
+                        {t(HERO_LEDE)}
+                    </p>
+
+                    <div className="hero-claims" style={{ '--claim-dot': tokens.textMuted, color: tokens.text }}>
                         <ul>
                             {HERO_CLAIMS.map((claim) => <li key={claim}>{t(claim)}</li>)}
                         </ul>
                     </div>
 
-                    <CreateCommand tokens={tokens} />
+                    <ProjectSetup tokens={tokens} />
 
-                    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', margin: '36px 0 18px' }}>
+                    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', margin: 'var(--hero-gap, 36px) 0 18px' }}>
                         <a className="tap-target" href={href(guideHref('quick-start'))} style={primaryButtonStyle(tokens)}>
-                            {t('Get started')}
+                            {t('Get started')} <span aria-hidden="true" style={{ marginInlineStart: 5 }}>{lang === 'ar' ? '←' : '→'}</span>
                         </a>
-                        <AgentSetup tokens={tokens} onOpen={() => setPromptOpen(true)} />
+                        <a className="tap-target" href={href(EXTENSIONS_URL)} style={secondaryButtonStyle(tokens)}>
+                            {t('Explore extensions')}
+                        </a>
                     </div>
 
                     <p style={{ margin: 0, fontSize: 13.5, color: tokens.textMuted }}>
@@ -230,8 +239,6 @@ export default function Hero({ tokens }) {
             </div>
 
             <RunsOn tokens={tokens} />
-
-            <PromptModal tokens={tokens} open={promptOpen} onClose={() => setPromptOpen(false)} />
         </section>
     );
 }

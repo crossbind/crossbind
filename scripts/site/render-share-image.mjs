@@ -17,7 +17,7 @@ const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)
 const LANDING = path.join(REPOSITORY_ROOT, 'landing');
 const SIZE = { width: 1200, height: 630 };
 const PADDING = { x: 78, y: 64 };
-const HEADLINE_SIZES = [64, 60, 56, 52];
+const HEADLINE_SIZES = [64, 60, 56, 52, 48, 44, 40];
 const FONTS = [
     '@fontsource/geist/600.css',
     '@fontsource/geist/400.css',
@@ -54,7 +54,7 @@ h1 { font-weight: 600; font-size: ${size}px; line-height: 1.2; letter-spacing: -
 h1 span { color: #166534; }
 /* Arabic takes none of the site's tracking, which is drawn for Latin (styles.css). */
 h1:lang(ar) { letter-spacing: 0; }
-.claims { margin-top: 28px; font-size: 30px; line-height: 1.4; color: #525560; letter-spacing: -0.005em; }
+.claims { margin-top: 28px; font-size: ${Math.round(size * 0.46)}px; line-height: 1.4; color: #525560; letter-spacing: -0.005em; }
 .claims span { color: #6a6d76; }
 .command { align-self: flex-start; margin-top: 40px; padding: 20px 26px; background: #f6f8fa; border: 1px solid rgba(0,0,0,0.13); border-radius: 10px; font-family: 'Geist Mono', monospace; font-size: 26px; direction: ltr; unicode-bidi: isolate; }
 </style></head><body>

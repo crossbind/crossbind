@@ -65,16 +65,8 @@ developer terms, and Microsoft's terminology (Microsoft Terminology Collection, 
   landing/src/styles.css), as Apple's Korean site does on every page, and Toss, Kakao, Naver D2 and Samsung on theirs,
   where a browser's own rule would break between any two syllables (데스|크톱). A word wider than its box still breaks
   (`overflow-wrap: break-word`), so nothing spills.
-- The headline is "바인딩 없이 C++와 Rust로\nJavaScript 앱을 만드세요": one sentence in two parts, as the English's, the line break
-  where the accent starts. The hero keeps each part whole, so a line breaks between them first. At the eight widths
-  `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes 4 4 2 2 2 2 2 2 lines, the
-  English 4 4 2 2 3 2 2 2, and the hero's platform band stays on the first screen at 1280 × 800 and 1366 × 768. It keeps
-  Korean word order, the verb last, so the accent falls on the app, not on C++ and Rust as in the English. The page
-  title and the share image's text read it as written: "crossbind · 바인딩 없이 C++와 Rust로 JavaScript 앱을 만드세요", "crossbind:
-  바인딩 없이 C++와 Rust로 JavaScript 앱을 만드세요".
-- The three claims under it, for Any framework, Every platform and Every app store, are "모든 프레임워크", "모든 플랫폼" and "모든 앱
-  스토어": one line with a dot between each two where they fit, and a claim that does not fit starts the next line whole.
-  The share image draws them on one line.
+- The headline reads "JavaScript를 위한\n크로스 플랫폼 도구 모음".
+- The three claims are "기존 기술 스택 유지", "바인딩 없는 C++와 Rust" and "앱 스토어 출시".
 - The editor's short label for Try in Playground, 해 보기, is joined by a no-break space too, so it keeps to one line
   in the hero's narrow tab bar at 320 pixels.
 - An extension's or a package's one-line summary stays a noun phrase, as its English is.

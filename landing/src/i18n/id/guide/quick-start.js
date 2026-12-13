@@ -22,8 +22,8 @@ export default {
     '**wasmtime**, only to run WASI output and the prebuilt `-standalone-wasi` tools.':
         '**wasmtime**, hanya untuk menjalankan hasil build WASI dan alat `-standalone-wasi` siap pakai.',
     'Set it up with a coding agent': 'Siapkan dengan agen coding',
-    'Using a coding agent such as Claude Code, Codex, Cursor or Copilot? Paste this line into it. The agent installs the crossbind skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
-        'Menggunakan agen coding seperti Claude Code, Codex, Cursor, atau Copilot? Tempelkan baris ini ke agen tersebut. Agen akan menginstal skill crossbind, menambahkan crossbind ke proyek, dan memeriksa satu panggilan dari JavaScript, dengan mengikuti [petunjuk ini](/agent/prompt.md).',
+    'Paste this line into your coding agent to set up a new or existing project. [Review the instructions](/setup.md).':
+        'Tempel baris ini ke agen pemrograman Anda untuk menyiapkan proyek baru atau yang sudah ada. [Lihat petunjuk](/setup.md).',
     'Prefer to do it yourself? Keep going.': 'Lebih suka melakukannya sendiri? Lanjutkan membaca.',
     'A new project': 'Proyek baru',
     'The scaffolder sets up the bundler with `crossbind()` and a starter `crossbind.config.js`. Answer the prompts; if unsure, pick Web, React and Vite. For a desktop or mobile app, pick Desktop and App, then follow [Apps](/guide/apps/).':

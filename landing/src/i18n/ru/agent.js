@@ -5,8 +5,8 @@ export default {
     "crossbind ships one portable skill for coding agents. It teaches the agent to check whether crossbind fits, inspect the project, pick the right integration or API reference, package native libraries and validate the build - using the agent's normal filesystem and terminal access.":
         'crossbind поставляет один переносимый навык для агентов программирования. Он учит агента проверять, подходит ли crossbind, изучать проект, выбирать нужную интеграцию или справочник API, упаковывать нативные библиотеки и проверять сборку\u00a0— с обычным доступом агента к файловой системе и терминалу.',
     'Install the skill': 'Установка навыка',
-    'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
-        'Вставьте эту строку в агент: он установит навык, добавит crossbind в проект и проверит один вызов из JavaScript, следуя [этим инструкциям](/agent/prompt.md).',
+    'Paste this line into your coding agent to set up a new or existing project. [Review the instructions](/setup.md).':
+        'Вставьте эту строку в чат с ИИ-агентом для настройки нового или существующего проекта. [Прочитать инструкции](/setup.md).',
     'Or install the skill yourself with the Skills CLI:': 'Или установите навык сами с помощью Skills CLI:',
     'Drop `--global` to install it into the current project only:':
         'Уберите `--global`, чтобы установить его только в текущий проект:',

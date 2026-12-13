@@ -3,7 +3,7 @@ import { useI18n } from '../i18n/context.jsx';
 import { untypeset } from '../i18n/index.js';
 
 // A command's address, a word with a slash, moves to the next line whole where a line holds it (styles.css). Where none
-// does, it wraps after a slash of its path rather than mid-word: https://crossbind.dev/ agent/ prompt.md.
+// does, it wraps after a slash of its path rather than mid-word: https://crossbind.dev/ setup.md.
 const slashBreaks = (address) => address.split(/(\/+)/).flatMap((part, index) => (part === '/' ? [part, <wbr key={index} />] : [part]));
 const withAddresses = (text) => text.split(/(\S+\/\S+)/).map((part, index) => (
     index % 2 ? <span key={index} className="command-chip-address">{slashBreaks(part)}</span> : part
@@ -11,11 +11,12 @@ const withAddresses = (text) => text.split(/(\S+\/\S+)/).map((part, index) => (
 
 // One command or line with a copy button: the install line on a library page, the create line on
 // an example, the line an agent is given. Sized to sit in a row with links, not a full code block.
-// `primary` is for a chip whose copy is the main action where it stands, like the Agent setup window's:
+// `primary` is for a chip whose copy is the main action where it stands, like the hero prompt:
 // the copy segment then takes the main buttons' colors instead of reading as a label.
-export default function CommandChip({ tokens, command, label, primary = false }) {
+export default function CommandChip({ tokens, command, label, link, primary = false }) {
     const { lang, t } = useI18n();
     const [copied, setCopied] = useState(false);
+    const [before, after] = link ? command.split(link.text) : [];
 
     const copy = async () => {
         try {
@@ -35,7 +36,6 @@ export default function CommandChip({ tokens, command, label, primary = false })
     const [idle, done] = primary ? [copyLabel, t('Copied')] : [copyLabel.toLocaleUpperCase(lang), t('Copied').toLocaleUpperCase(lang)];
 
     return (
-        // In the Agent setup window on a phone, styles.css puts the copy button under the line.
         <div
             className="command-chip"
             style={{
@@ -59,7 +59,21 @@ export default function CommandChip({ tokens, command, label, primary = false })
                     flex: 1,
                 }}
             >
-                {withAddresses(command)}
+                {link ? (
+                    <>
+                        {before}
+                        <a
+                            href={link.href}
+                            dir="ltr"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ display: 'inline-block', maxWidth: '100%', color: tokens.accentText, textDecoration: 'underline' }}
+                        >
+                            {slashBreaks(link.text)}
+                        </a>
+                        {after}
+                    </>
+                ) : withAddresses(command)}
             </code>
             <button
                 type="button"
