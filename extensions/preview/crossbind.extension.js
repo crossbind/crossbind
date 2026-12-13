@@ -37,7 +37,7 @@ export default function preview({ cloud = 'production', snapshots, projects = tr
         ...(projects ? {
             plist: {
                 NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
-                NSLocalNetworkUsageDescription: 'crossbind connects to crossbind app preview on your computer to open your project.',
+                NSLocalNetworkUsageDescription: 'crossbind Lab connects to your computer over the local network to open your project.',
             },
         } : {}),
     };

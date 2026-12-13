@@ -566,7 +566,7 @@ void showIndicator(uint64_t window, const Shown &shown, std::function<void()> do
         }
         pill.kinds = kinds;
         pill.states = states;
-        pill.pill.accessibilityLabel = [pill.project stringByAppendingString:@" \u2013 crossbind preview"];
+        pill.pill.accessibilityLabel = [pill.project stringByAppendingString:@" \u2013 crossbind Lab"];
         done();
     });
 }
@@ -738,7 +738,7 @@ void showMenu(const Shown &shown) {
 }
 
 NSString *titleOf(const Shown &shown) {
-    return [stringOf(shown.project) stringByAppendingString:@" \u2013 crossbind preview"];
+    return [stringOf(shown.project) stringByAppendingString:@" \u2013 crossbind Lab"];
 }
 
 }  // namespace

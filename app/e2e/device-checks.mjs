@@ -1,4 +1,5 @@
 import { CAMERA_OFF, MOST, NO_CAMERA } from '../src/camera.js';
+import { APP_NAME } from '../src/name.js';
 import { askedWords, deniedWords } from '../src/relay.js';
 import { WRITTEN } from './clipboard.mjs';
 
@@ -98,7 +99,7 @@ export function deviceProblems({
         }
         if (camera.answersSystem) {
             const { systemDenied, systemAllowed } = cameraAllowed ?? {};
-            const isAsked = (system) => system?.words?.some((words) => /^Allow crossbind to take pictures and record video\?$/.test(words));
+            const isAsked = (system) => system?.words?.includes(`Allow ${APP_NAME} to take pictures and record video?`);
             check(isAsked(systemDenied) && systemDenied.lines.includes(errorOf(CAMERA_OFF)), `the system's Don't Allow for the camera read ${shown(systemDenied)}`);
             check(isAsked(systemAllowed), `the system's question for the camera read ${shown(systemAllowed)}`);
             const { frameAfter } = cameraAllowed ?? {};

@@ -2,12 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { SAMPLE_LIST } from '@crossbind/learn/src/sampleList.js';
+import { APP_NAME } from '../src/name.js';
 import {
     ABOUT, COMPILE_OFF, CONFIG, PROTOCOLS, appPrebuilt, areasOf, createCommandOf, filesOf, followTheme, protocolLine, sectionsOf, stepsOf,
 } from '../src/parts.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const SOURCES = readdirSync(new URL('../src/', import.meta.url)).map((name) => ({ name, text: read(`../src/${name}`) }));
+
+test('the window title matches the app display name', () => {
+    assert.ok(read('../index.html').includes(`<title>${APP_NAME}</title>`));
+});
 
 test('the page has Learn first, then the Playground, Projects and Settings, and a build without Projects the three others', () => {
     assert.deepEqual(areasOf(true), ['Learn', 'Playground', 'Projects', 'Settings']);
@@ -96,7 +101,7 @@ test('nothing on the page writes markup from a value: what the list, the cloud a
 // R1: the app says of itself that it is an educational developer tool, and nowhere that it builds, ships or publishes
 // apps, in its own words, the lessons' and the samples'.
 test("the page's words lead with learning and speak of no app making", () => {
-    assert.equal(ABOUT, 'crossbind is an educational developer tool for learning to build with C++, Rust and JavaScript.');
+    assert.equal(ABOUT, 'crossbind Lab is an educational developer tool for learning to build with C++, Rust and JavaScript.');
     const samples = ['../../tooling/learn/src/samples/', '../../tooling/learn/src/device/'].flatMap((folder) => readdirSync(new URL(folder, import.meta.url), { recursive: true })
         .filter((name) => /\.(js|h|cpp|rs)$/.test(name))
         .map((name) => read(`${folder}${name}`)));

@@ -74,7 +74,7 @@ final class Indicator {
         Activity activity = host.activity();
         if (pill != null && shownOn != activity) unmark();
         if (pill == null) show(host, activity);
-        pill.setContentDescription(project + " – crossbind preview");
+        pill.setContentDescription(project + " – crossbind Lab");
     }
 
     // Permissions closes with it, and reloads no page.

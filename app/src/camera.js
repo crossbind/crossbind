@@ -1,3 +1,4 @@
+import { APP_NAME } from './name.js';
 import { ENDED } from './relay.js';
 
 // The picture of Learn's camera step, the page's own (relay.js names it `camera`): the camera asked for, one frame drawn
@@ -7,7 +8,7 @@ import { ENDED } from './relay.js';
 
 export const MOST = Object.freeze({ width: 640, height: 480 });
 export const NO_CAMERA = 'This device has no camera.';
-export const CAMERA_OFF = 'The camera is off for crossbind in the system’s settings.';
+export const CAMERA_OFF = `The camera is off for ${APP_NAME} in the system’s settings.`;
 export const NO_PICTURE = 'The camera gave no picture.';
 // How long a camera has for its first frame: the slowest measured came 1.5 s after the stream, this Mac's FaceTime
 // camera starting, and the others' in 0.05 to 0.19 s; one that gives none in 10 s gives none.

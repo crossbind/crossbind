@@ -1,4 +1,5 @@
 import { BRAND, HERO_HEADLINE, REPO_URL, SITE, SITE_DESCRIPTION } from './data.js';
+import LAB_PAGE, { APP_DOWNLOADS } from './pages/lab.js';
 
 const HOME = `${SITE}/`;
 const SOFTWARE_ID = `${HOME}#software`;
@@ -20,6 +21,7 @@ export const HOME_STRUCTURED_DATA = {
             '@id': SOFTWARE_ID,
             name: BRAND,
             alternateName: 'cpp.js',
+            disambiguatingDescription: 'A command-line toolchain for building JavaScript projects with C++ and Rust.',
             url: HOME,
             description: `${HERO_HEADLINE.replaceAll('\n', ' ')}. ${SITE_DESCRIPTION}`,
             applicationCategory: 'DeveloperApplication',
@@ -31,7 +33,21 @@ export const HOME_STRUCTURED_DATA = {
     ],
 };
 
-// Google reads a site's name at its domain's root alone, so no other page, a translated home page included, has it.
-export const structuredDataOf = (address) => (address === HOME
-    ? [{ type: 'script', props: { type: 'application/ld+json' }, json: HOME_STRUCTURED_DATA }]
-    : []);
+const script = (json) => ({ type: 'script', props: { type: 'application/ld+json' }, json });
+
+// Every translation describes the same app. The WebSite and the CLI stay at the domain root.
+export function structuredDataOf(address, page) {
+    if (address === HOME) return [script(HOME_STRUCTURED_DATA)];
+    if (page?.kind !== 'lab') return [];
+    return [script({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        '@id': `${SITE}${LAB_PAGE.href}#app`,
+        name: page.title,
+        disambiguatingDescription: page.summary,
+        url: address,
+        description: page.description,
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: Object.keys(APP_DOWNLOADS),
+    })];
+}

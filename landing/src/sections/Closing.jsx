@@ -9,8 +9,8 @@ import TERMS_PAGE from '../pages/terms.js';
 // Docs, Libraries, the changelog (version menu) and GitHub sit in the navbar on every page, so the
 // footer keeps only what the navbar lacks.
 const LINKS = [
-    { label: msg('Support'), href: SUPPORT_PAGE.href },
     { label: msg('MIT License'), href: LICENSE_PAGE.href },
+    { label: msg('Support'), href: SUPPORT_PAGE.href },
     { label: msg('Privacy'), href: PRIVACY_PAGE.href },
     { label: msg('Terms'), href: TERMS_PAGE.href },
 ];

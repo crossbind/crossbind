@@ -3,6 +3,7 @@ import { tutorialSections } from '@crossbind/learn/src/sections.js';
 import { tutorialSteps } from '@crossbind/learn/src/tutorial.js';
 import { hasHeaders, hasRustSource } from '../../tooling/cloud/compiler/packages.js';
 import { DEVICE_STEPS } from './device.js';
+import { APP_NAME } from './name.js';
 
 // What the app's page is made of besides its markup: its areas, the lessons and where their links lead, the samples it
 // carries, the colours @crossbind/learn's editor and console take, and what About says. Plain data, so Node tests it.
@@ -66,7 +67,7 @@ export const TOKENS = Object.freeze({
     codeAccent: 'var(--code-num)',
 });
 
-export const ABOUT = 'crossbind is an educational developer tool for learning to build with C++, Rust and JavaScript.';
+export const ABOUT = `${APP_NAME} is an educational developer tool for learning to build with C++, Rust and JavaScript.`;
 // The session protocols the app takes: LEAST_PROTOCOL and MOST_PROTOCOL in extensions/preview/native/preview.h.
 export const PROTOCOLS = Object.freeze({ least: 1, most: 1 });
 export const protocolLine = ({ least, most }) => (least === most ? `Preview protocol ${least}` : `Preview protocols ${least} to ${most}`);

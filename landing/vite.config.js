@@ -210,6 +210,27 @@ function demoDirectories() {
     };
 }
 
+// Vite preview falls back to the home page for /lab even though /lab/index.html exists.
+// Hydrating Lab into that markup leaves the home page's layout in place.
+function previewRoutes() {
+    return {
+        name: 'crossbind-preview-routes',
+        async configurePreviewServer(server) {
+            const routes = new Set(['/', ...await pageRoutes()]);
+            server.middlewares.use((request, response, next) => {
+                if (request.method !== 'GET' && request.method !== 'HEAD') return next();
+                const url = request.url ?? '';
+                const [path] = url.split('?', 1);
+                if (path.endsWith('/')) return next();
+                const route = path.endsWith('/index.html') ? path.slice(0, -'index.html'.length) : `${path}/`;
+                if (!routes.has(route)) return next();
+                response.writeHead(302, { Location: route + url.slice(path.length) });
+                return response.end();
+            });
+        },
+    };
+}
+
 async function prerenderSite(builder) {
     const client = await builder.build(builder.environments.client);
     const { output } = await builder.build(builder.environments.ssr);
@@ -230,7 +251,7 @@ export default defineConfig(({ isPreview }) => {
     }
     return {
         plugins: [
-            preact(), sitemap(), releaseSnapshot(), agentFiles(), movedPageRedirects(), securityTxt(), agentSkills(), demoDirectories(), sandboxPage(),
+            preact(), sitemap(), releaseSnapshot(), agentFiles(), movedPageRedirects(), securityTxt(), agentSkills(), demoDirectories(), previewRoutes(), sandboxPage(),
         ],
         // @crossbind/learn's components (tooling/learn) import React's names too, which resolve to the site's Preact.
         resolve: { dedupe: ['preact'] },

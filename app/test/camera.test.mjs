@@ -78,7 +78,7 @@ test('no camera and a refusal of the system are told in their words, by the erro
     await assert.rejects(takePicture({ mediaDevices: refusing(named('NotAllowedError', 'Permission denied')), make, ended }), { message: CAMERA_OFF });
     await assert.rejects(takePicture({ mediaDevices: undefined, make, ended }), { message: NO_CAMERA });
     assert.equal(NO_CAMERA, 'This device has no camera.');
-    assert.equal(CAMERA_OFF, 'The camera is off for crossbind in the system’s settings.');
+    assert.equal(CAMERA_OFF, 'The camera is off for crossbind Lab in the system’s settings.');
 });
 
 test('what throws after the camera came stops its tracks', async () => {

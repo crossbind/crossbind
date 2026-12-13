@@ -36,7 +36,7 @@ const PIXEL_SLACK = 3;
 // A listed name with each mark the cloud lets one hold: a space, a dot, an underscore, an at, a slash and a dash.
 export const MARKED_NAME = 'e2e name.with_marks@a/b-c';
 const SNAPSHOT_NAME = 'e2e snapshot project';
-const PILL_WORDS = ` ${DASH} crossbind preview`;
+const PILL_WORDS = ` ${DASH} crossbind Lab`;
 const RENEWED = "The snapshot's key was renewed; it opened again.";
 const GONE = "This snapshot is no longer on your account's list.";
 const DIALOG = "crossbind e2e: a project's own dialog, up at the preview's menu";
