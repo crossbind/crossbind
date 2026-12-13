@@ -15,7 +15,7 @@ import { SITE } from './src/data.js';
 import {
     DEFAULT_LANGUAGE, LANGUAGES, loadLanguages, translatedRoutes,
 } from './src/i18n/index.js';
-import { agentSkillFiles } from './src/agent-skills.js';
+import { discoveryFiles } from './src/agent-catalogs.js';
 import { llmsFiles, markdownPages } from './src/llms/index.js';
 import { withMovedPages } from './src/moved-pages.js';
 import { RELEASE } from './src/release.js';
@@ -124,11 +124,13 @@ function agentFiles() {
         async closeBundle() {
             await loadLanguages();
             const dist = resolve(import.meta.dirname, 'dist');
-            for (const { path, markdown } of [...markdownPages(), ...llmsFiles()]) {
+            const write = (path, body) => {
                 const file = resolve(dist, `.${path}`);
                 mkdirSync(dirname(file), { recursive: true });
-                writeFileSync(file, markdown);
-            }
+                writeFileSync(file, body);
+            };
+            for (const { path, markdown } of [...markdownPages(), ...llmsFiles()]) write(path, markdown);
+            for (const { path, body } of discoveryFiles()) write(path, body);
         },
     };
 }
@@ -160,23 +162,6 @@ function securityTxt() {
             const publicKey = readFileSync(resolve(import.meta.dirname, 'public/security-txt-signing-key.txt'), 'utf8');
             mkdirSync(dirname(file), { recursive: true });
             writeFileSync(file, privateKey ? await signSecurityTxt(text, { privateKey, publicKey }) : text);
-        },
-    };
-}
-
-// Written by the build from agents/skills/crossbind and the guide's and the reference's pages, so the skill
-// `npx skills add crossbind.dev` installs is the one the deployed commit holds, its references the pages it serves.
-function agentSkills() {
-    return {
-        name: 'agent-skills',
-        apply: 'build',
-        applyToEnvironment: onClient,
-        closeBundle() {
-            for (const { path, body } of agentSkillFiles()) {
-                const file = resolve(import.meta.dirname, `dist${path}`);
-                mkdirSync(dirname(file), { recursive: true });
-                writeFileSync(file, body);
-            }
         },
     };
 }
@@ -251,7 +236,7 @@ export default defineConfig(({ isPreview }) => {
     }
     return {
         plugins: [
-            preact(), sitemap(), releaseSnapshot(), agentFiles(), movedPageRedirects(), securityTxt(), agentSkills(), demoDirectories(), previewRoutes(), sandboxPage(),
+            preact(), sitemap(), releaseSnapshot(), agentFiles(), movedPageRedirects(), securityTxt(), demoDirectories(), previewRoutes(), sandboxPage(),
         ],
         // @crossbind/learn's components (tooling/learn) import React's names too, which resolve to the site's Preact.
         resolve: { dedupe: ['preact'] },

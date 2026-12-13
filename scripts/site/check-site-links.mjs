@@ -27,6 +27,11 @@ export const REQUIRED_ROUTES = [
     '/.well-known/security.txt',
     '/.well-known/agent-skills/index.json',
     '/.well-known/agent-skills/crossbind.tar.gz',
+    '/.well-known/ai-catalog.json',
+    '/.well-known/api-catalog',
+    '/libraries.json',
+    '/openapi.json',
+    '/search-index/en.json',
     '/playground/sandbox.html',
 ];
 
