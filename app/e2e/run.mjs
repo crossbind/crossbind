@@ -55,7 +55,7 @@ const COPY_CHECK_MS = 1000;
 // A second start with a link on Windows and Linux hands it over and leaves within this.
 const HAND_MS = 10000;
 // iOS hands an app a link of its custom scheme that comes from outside it only once its user answered "Open in
-// “crossbind”?", and keeps the answer in the Simulator's own preferences, by the side that asked and the scheme;
+// “crossbind Lab”?", and keeps the answer in the Simulator's own preferences, by the side that asked and the scheme;
 // `simctl openurl` asks through the Simulator's bridge. The run writes that answer for the test build before its first
 // link and removes it as it ends: a setting of the Simulator's alone, nothing of the app, the extension or the host.
 const SCHEME_APPROVALS = 'com.apple.launchservices.schemeapproval';
@@ -523,7 +523,7 @@ let dialogs = null;
 async function dialogOf({ read, press: button }) {
     if (!canPressDialog) return { canPress: false };
     dialogs ??= questionsOn({
-        platform: leg, adb: () => adb, applicationId: () => TEST_ID, appPid: () => opened.child.pid, appTitle: NAME,
+        platform: leg, adb: () => adb, applicationId: () => TEST_ID, appPid: () => opened.child.pid, appTitle: appSettings.name,
     });
     if (read) return { canPress: true, dialog: await dialogs.read() };
     if (button) await dialogs.press(null, button);
@@ -650,10 +650,10 @@ async function backsToLeave() {
 // the item of the window's system menu, by the command its click sends.
 async function pressClose() {
     if (leg === 'windows') {
-        await questionsOn({ platform: 'windows', appPid: () => opened.child.pid, appTitle: NAME }).pressMenu('Close preview');
+        await questionsOn({ platform: 'windows', appPid: () => opened.child.pid, appTitle: appSettings.name }).pressMenu('Close preview');
         return;
     }
-    await touch((node) => node.includes(`package="${TEST_ID}"`) && / – crossbind preview"/.test(node), 'the pill');
+    await touch((node) => node.includes(`package="${TEST_ID}"`) && node.includes(` – ${appSettings.name}"`), 'the pill');
     await touch((node) => node.includes('text="Close preview"'), "the pill's menu's Close preview");
 }
 // A touch on Android, as its user's, at the first node of the screen's tree `test` takes, once it is there.
@@ -735,7 +735,7 @@ function act(what, value) {
     if (what === 'FAIL') {
         // The step the link was handed in, or for a link at a cold start the step that read it.
         const isAfterLink = platform === 'ios' && linkedAt !== null && said.slice(linkedAt).filter((entry) => entry.what === 'STEP').length <= 1;
-        const question = `iOS hands a link of ${LINK_SCHEME} from outside the app once its user answered "Open in “${NAME}”?": the answer the run wrote in the Simulator's ${SCHEME_APPROVALS} did not hold`;
+        const question = `iOS hands a link of ${LINK_SCHEME} from outside the app once its user answered "Open in “${appSettings.name}”?": the answer the run wrote in the Simulator's ${SCHEME_APPROVALS} did not hold`;
         finish([`the flow: ${value}`, ...(isAfterLink ? [question] : [])]);
     }
     if (what === 'RESTART') relaunch().catch((error) => finish([`the restart: ${error.message}`]));

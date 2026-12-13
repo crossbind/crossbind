@@ -396,7 +396,7 @@ void showIndicator(uint64_t window, const Shown &shown, std::function<void()> do
                 marked[window].title = title;
                 SetWindowSubclass(native, onSystemCommand, SUBCLASS, static_cast<DWORD_PTR>(window));
             }
-            SetWindowTextW(native, wide(shown.project + " \xE2\x80\x93 crossbind preview").c_str());
+            SetWindowTextW(native, wide(shown.project + " \xE2\x80\x93 crossbind Lab").c_str());
             marked[window].origin = shown.origin;
             setItems(native, shown);
         }

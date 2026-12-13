@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { events } from 'crossbind/app';
 import { preview } from '@crossbind/extension-preview';
 import Learn from './Learn.jsx';
+import { APP_NAME } from './name.js';
 import Playground from './Playground.jsx';
 import Projects from './Projects.jsx';
 import Settings from './Settings.jsx';
@@ -113,7 +114,7 @@ function App() {
         <>
             {AREAS.map((name) => <main key={name} class="view" aria-label={name} hidden={name !== area}>{views[name]}</main>)}
             <nav class="areas" aria-label="Areas">
-                <div class="brand">crossbind</div>
+                <div class="brand">{APP_NAME}</div>
                 {AREAS.map((name) => (
                     <button key={name} type="button" aria-current={name === area ? 'page' : undefined} onClick={() => setArea(name)}>{name}</button>
                 ))}

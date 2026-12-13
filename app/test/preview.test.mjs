@@ -25,7 +25,7 @@ const APPLE = {
     frameworks: ['Security', 'AuthenticationServices'],
     plist: {
         NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
-        NSLocalNetworkUsageDescription: 'crossbind connects to crossbind app preview on your computer to open your project.',
+        NSLocalNetworkUsageDescription: 'crossbind Lab connects to your computer over the local network to open your project.',
     },
 };
 const withProjects = (cloud) => ({

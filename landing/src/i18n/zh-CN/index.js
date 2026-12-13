@@ -11,6 +11,7 @@ import license from './license.js';
 import packagePages from './package-pages.js';
 import packages from './packages.js';
 import playground from './playground.js';
+import lab from './lab.js';
 import playgroundPackages from './playground-packages.js';
 import playgroundService from './playground-service.js';
 import portFrame from './ports/frame.js';
@@ -28,6 +29,7 @@ import ui from './ui.js';
 // each package's.
 const pageCatalogs = {
     ...guide, ...reference, ...tutorial, '/playground/': playground, '/examples/*': examples, ...extensions,
+    '/lab/': lab,
     '/extensions/': { ...extensions['/extensions/'], ...portFrame }, ...ports, '/changelog/': changelog, '/packages/*': packagePages,
     '/agent/': agent, '/support/': support, '/privacy/': privacy, '/terms/': terms, '/license/': license,
 };

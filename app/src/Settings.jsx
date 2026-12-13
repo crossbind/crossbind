@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { licenses } from 'crossbind/licenses';
 import { preview } from '@crossbind/extension-preview';
 import { useLayer } from './layers.js';
+import { APP_NAME } from './name.js';
 import Sheet from './Sheet.jsx';
 import { cloudHostOf } from './projects.js';
 import {
@@ -216,7 +217,7 @@ export default function Settings({
             <div class="label">About</div>
             <div class="rows">
                 <div class="about">
-                    {`crossbind ${__APP_VERSION__}`}
+                    {`${APP_NAME} ${__APP_VERSION__}`}
                     <p class="line">{ABOUT}</p>
                     <div class="sub">{`Built with crossbind ${__CROSSBIND_VERSION__}`}{__APP_PROJECTS__ && <><br />{protocolLine(PROTOCOLS)}</>}</div>
                 </div>

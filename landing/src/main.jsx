@@ -42,6 +42,12 @@ if (typeof document !== 'undefined') {
     }
 }
 
+function titleFor(page, lang) {
+    if (!page) return translate(lang, SITE_TITLE);
+    if (page.kind === 'lab') return page.title;
+    return `${page.headTitle ?? page.title} · ${BRAND}`;
+}
+
 // Per-route <head>. These tags are deliberately absent from index.html: every page needs its own
 // title, description, canonical and language, and a template copy would duplicate itself onto all sixteen.
 // The constants that never vary (og:type, the share image's size, twitter:card, theme-color) stay in
@@ -52,7 +58,7 @@ function headFor(url) {
     const page = localizePage(lang, findSitePage(path));
     const href = page ? page.href : '/';
     const own = SITE + localizePath(lang, href);
-    const title = page ? `${page.headTitle ?? page.title} · ${BRAND}` : translate(lang, SITE_TITLE);
+    const title = titleFor(page, lang);
     const description = page ? page.description : translate(lang, SITE_DESCRIPTION);
     // Each language the page is in, by its code and its catch-all, and x-default for a reader in none of them.
     const languages = LANGUAGES.filter(({ code }) => isTranslated(code, href));
@@ -79,7 +85,7 @@ function headFor(url) {
             { type: 'meta', props: { name: 'twitter:title', content: title } },
             { type: 'meta', props: { name: 'twitter:description', content: description } },
             { type: 'meta', props: { name: 'twitter:image', content: SITE + ogImagePath(lang) } },
-            ...structuredDataOf(own),
+            ...structuredDataOf(own, page),
         ]),
     };
 }

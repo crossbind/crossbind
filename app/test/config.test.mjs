@@ -36,6 +36,8 @@ test("a store's build and a test build, each with Projects and without: the clou
         assert.deepEqual(withProjects.cloud, { ...cloud, version: '1.0.0' }, JSON.stringify(env));
         assert.deepEqual(withoutProjects.cloud, { ...cloud, version: '1.0.0', projects: false }, JSON.stringify(env));
         assert.equal(withProjects.app.id, id);
+        assert.equal(withProjects.app.name, 'crossbind Lab');
+        assert.equal(withoutProjects.app.name, withProjects.app.name);
         assert.equal(withoutProjects.app.id, id);
         assert.deepEqual(Object.keys(withProjects.app.permissions), ['camera', 'microphone', 'location']);
         assert.deepEqual(withoutProjects.app.permissions, { camera: withProjects.app.permissions.camera }, JSON.stringify(env));
@@ -58,9 +60,9 @@ test("a build asks crossbind cloud's production service, and the run's test buil
 test("the app lists the camera, the microphone and the location with the texts the system shows, the camera's naming Learn's step", () => {
     const { app } = configIn({});
     assert.deepEqual(app.permissions, {
-        camera: 'Learn’s camera step takes one picture, and a project you open in crossbind may use the camera. crossbind asks you first.',
-        microphone: 'A project you open in crossbind may use the microphone. crossbind asks you again for each project.',
-        location: 'A project you open in crossbind may use your location. crossbind asks you again for each project.',
+        camera: 'Learn’s camera step takes one picture, and a project you open in crossbind Lab may use the camera. crossbind Lab asks you first.',
+        microphone: 'A project you open in crossbind Lab may use the microphone. crossbind Lab asks you again for each project.',
+        location: 'A project you open in crossbind Lab may use your location. crossbind Lab asks you again for each project.',
     });
 });
 

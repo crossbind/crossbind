@@ -22,7 +22,7 @@ import org.json.JSONObject;
 public final class HooksExtension implements Extension {
     private static final String PREVIEW_KEY = "crossbind-preview-token";
 
-    private static final String PILL_WORDS = " – crossbind preview";
+    private static final String PILL_WORDS = " – crossbind Lab";
 
     @Override
     public void call(ExtensionHost host, String function, JSONObject options, Call call) {

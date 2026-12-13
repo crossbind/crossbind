@@ -113,7 +113,7 @@ hides, reads or presses it.
   page's alerts, which takes touches at the pill and at what it presents alone. Its menu is an action sheet, and the
   consent's question is presented from that window too.
 - Android: the same pill, a view above the WebView inside the system bars, whose menu is a dialog.
-- macOS: the window's title, "<project> – crossbind preview", and a Preview menu in the menu bar.
+- macOS: the window's title, "<project> – crossbind Lab", and a Preview menu in the menu bar.
 - Windows: the title, and the menu's items at the top of the window's system menu.
 - Linux: the title, and a bar above the page with the project's name and a menu button.
 

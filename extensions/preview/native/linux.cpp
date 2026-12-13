@@ -337,7 +337,7 @@ void showIndicator(uint64_t window, const Shown &shown, std::function<void()> do
             gtk_label_set_text(GTK_LABEL(gtk_bin_get_child(GTK_BIN(state.line))), (shown.project + "\n" + shown.line).c_str());
             marked[window].origin = shown.origin;
             fillPermissions(state.permissions, window, shown);
-            gtk_window_set_title(native, (shown.project + " \xE2\x80\x93 crossbind preview").c_str());
+            gtk_window_set_title(native, (shown.project + " \xE2\x80\x93 crossbind Lab").c_str());
         }
         done();
     });

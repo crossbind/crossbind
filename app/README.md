@@ -1,4 +1,4 @@
-# crossbind, the app
+# crossbind Lab
 
 `@crossbind/app`, private for good: an educational developer tool for learning to build with C++, Rust and JavaScript,
 for iOS, Android, macOS, Windows and Linux. A crossbind app itself, whose page is React (resolved to Preact, as the
@@ -41,7 +41,7 @@ at most, its ratio kept, as a camera started cold lights its picture in about th
 and `{ width, height, data }` answered, `data` its RGBA bytes. The tracks stop before the answer, and wherever anything
 after the camera came throws or the run ended meanwhile; the page shows, keeps and reads nothing of the picture. Where
 there is no camera, the system refused it, or no frame came in 10 s, the call is refused in words: "This device has no
-camera.", "The camera is off for crossbind in the system’s settings." or "The camera gave no picture." The steps' files
+camera.", "The camera is off for crossbind Lab in the system’s settings." or "The camera gave no picture." The steps' files
 lie beside the tutorial's samples (`tooling/learn/src/device/`), outside this folder, whose every `main.js` the app's
 build would read as the app's own native imports.
 
@@ -150,7 +150,7 @@ flow on `127.0.0.1:27852` with what the stand-in answers next. `e2e/run.mjs` ope
 Simulator or on the emulator (`CROSSBIND_APP_PLATFORM`), restarts it where the flow asks, turns a phone's appearance,
 hands links as the system does (macOS's through LaunchServices, Windows' and Linux' by a second start, which hands its
 link to the app that runs, Android's by an intent that names the test build, iOS's by `simctl openurl`, its question
-"Open in “crossbind”?" answered for the test build in the Simulator's own preferences while the run goes), and holds
+"Open in “crossbind Lab”?" answered for the test build in the Simulator's own preferences while the run goes), and holds
 every rule; a copy of the app that runs beside the run's own fails the run. `--installed` opens the Linux app its Debian
 package installed, `--msix` the Windows app its MSIX package installed, and `--shots` keeps a screenshot of each screen
 on macOS, in the Simulator and on the emulator. CI runs it on six platforms (`.github/workflows/test-crossbind-app.yml`).

@@ -1,4 +1,4 @@
-# The crossbind app on a real phone
+# crossbind Lab on a real phone
 
 What no runner shows, run on a real iPhone and a real Android phone with the build of the app its maintainer signs, and
 on a Mac for the camera's question, which no run can answer there. Each step says what it must show; a step that shows
@@ -41,7 +41,7 @@ otherwise is written down with what it showed.
    "Open <project>?", Runs as the account, From the address. Open shows the project; the preview's own menu closes it,
    and Projects shows again.
 3. On an iPhone, a link `https://crossbind.dev/open/?s=<session>` from Messages or Notes opens the app with no question,
-   on that session's Open sheet. A link `dev.crossbind.app://open?s=<session>` asks "Open in “crossbind”?" first, and
+   on that session's Open sheet. A link `dev.crossbind.app://open?s=<session>` asks "Open in “crossbind Lab”?" first, and
    Open opens the same sheet. On the Android phone, `adb shell pm get-app-links dev.crossbind.app` reads `verified` for
    crossbind.dev first; then the same `https` link from a message opens the app with no question, on that session's
    Open sheet. The QR code `crossbind app preview` prints in the terminal, scanned by the iPhone's Camera and by the
@@ -164,11 +164,11 @@ navigation turned on in its settings.
 7. With the app newly installed, open 6.3 The camera and press Run: the row reads "This step asks to use the camera."
    with Don’t Allow and Allow. Press Don’t Allow: the output reads "Error: This step was not allowed to use the camera.",
    and the system asks nothing.
-8. Press Run, then Allow: the system asks once for crossbind, with the text "Learn’s camera step takes one picture, and
-   a project you open in crossbind may use the camera. crossbind asks you first." on an iPhone, and "Allow
-   crossbind to take pictures and record video?" on Android; write down its words as they show. While it is up the run
-   waits. Press Don’t Allow there: the output reads "Error: The camera is off for crossbind in the system’s settings."
-9. Allow the camera for crossbind (on an iPhone in Settings, crossbind, Camera; on Android at the system's next question,
+8. Press Run, then Allow: the system asks once for crossbind Lab, with the text "Learn’s camera step takes one picture, and
+   a project you open in crossbind Lab may use the camera. crossbind Lab asks you first." on an iPhone, and "Allow
+   crossbind Lab to take pictures and record video?" on Android; write down its words as they show. While it is up the run
+   waits. Press Don’t Allow there: the output reads "Error: The camera is off for crossbind Lab in the system’s settings."
+9. Allow the camera for crossbind Lab (on an iPhone in Settings, crossbind Lab, Camera; on Android at the system's next question,
    While using the app), press Run, then Allow: the system's camera indicator comes on (an iPhone's green dot, Android's
    green camera chip) and goes out within a few seconds, and the output reads a count of bright pixels, as "18204 bright
    pixels". Turned to a lamp, the count is larger.
@@ -181,12 +181,12 @@ macOS asks its own question for the camera before the page hears of it, and only
 on macOS allows the camera nothing. With the app opened from the Finder or the Dock, whose camera answer is reset
 (`tccutil reset Camera dev.crossbind.app`):
 
-1. Open 6.3 The camera, press Run, then Allow: macOS asks once for crossbind, "“crossbind” would like to access the
-   camera.", with the text "Learn’s camera step takes one picture, and a project you open in crossbind may use the
-   camera. crossbind asks you first."; write down its words as they show. While it is up the run waits.
-2. Press Don’t Allow there: the output reads "Error: The camera is off for crossbind in the system’s settings." Press
+1. Open 6.3 The camera, press Run, then Allow: macOS asks once for crossbind Lab, "“crossbind Lab” would like to access the
+   camera.", with the text "Learn’s camera step takes one picture, and a project you open in crossbind Lab may use the
+   camera. crossbind Lab asks you first."; write down its words as they show. While it is up the run waits.
+2. Press Don’t Allow there: the output reads "Error: The camera is off for crossbind Lab in the system’s settings." Press
    Run and Allow again: the same words, and macOS asks nothing.
-3. Allow the camera for crossbind in System Settings, Privacy & Security, Camera. Press Run, then Allow: the menu bar's
+3. Allow the camera for crossbind Lab in System Settings, Privacy & Security, Camera. Press Run, then Allow: the menu bar's
    camera indicator comes on for about 2.5 s, the output reads a count of bright pixels, and the indicator goes out as
    it comes.
 4. Reset the camera's answer again, press Run and Allow, and quit the app while macOS's question is up: the question
