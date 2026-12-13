@@ -9,11 +9,12 @@ const escapeHtml = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '
 
 const preloadOf = (file) => (file ? [{ type: 'link', props: { rel: 'modulepreload', crossorigin: true, href: file } }] : []);
 
-const tagOf = ({ type, props }) =>
+// A script's `json` is its content, with each < escaped, as a </script> in a text would end the script.
+const tagOf = ({ type, props, json }) =>
     `<${type}${Object.entries(props)
         .filter(([, value]) => value != null)
         .map(([name, value]) => (value === true ? ` ${name}` : ` ${name}="${escapeHtml(value)}"`))
-        .join('')}>`;
+        .join('')}>${json == null ? '' : `${JSON.stringify(json).replace(/</g, '\\u003c')}</${type}>`}`;
 
 // `preloads` names each language's chunk, its catalog, by language: a page in one preloads it beside the entry.
 export function renderPage(template, { html, head }, preloads = {}) {
