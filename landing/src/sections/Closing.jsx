@@ -19,7 +19,7 @@ export default function Closing({ tokens }) {
     const { t, href } = useI18n();
 
     return (
-        <footer style={{
+        <footer id="footer" style={{
             padding: '40px var(--content-x)',
             borderTop: `1px solid ${tokens.border}`,
             display: 'flex',

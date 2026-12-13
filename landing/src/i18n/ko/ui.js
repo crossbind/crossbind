@@ -49,6 +49,8 @@ export default {
     '↵ open': '↵ 열기',
     'esc close': 'esc 닫기',
     'On this page': '이 페이지의 내용',
+    'Back to top': '맨 위로',
+    'Go to bottom': '맨 아래로',
     'Guide menu, {title}': '가이드 메뉴, {title}',
     'Guide pages': '가이드 페이지',
     'Reference menu, {title}': '레퍼런스 메뉴, {title}',

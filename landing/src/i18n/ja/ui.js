@@ -49,6 +49,8 @@ export default {
     '↵ open': '↵ 開く',
     'esc close': 'esc 閉じる',
     'On this page': 'このページの内容',
+    'Back to top': 'ページの先頭に戻る',
+    'Go to bottom': 'ページの末尾へ移動',
     'Guide menu, {title}': 'ガイドメニュー、{title}',
     'Guide pages': 'ガイドのページ',
     'Reference menu, {title}': 'リファレンスメニュー、{title}',

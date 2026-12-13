@@ -57,6 +57,8 @@ export default {
 
     // The guide's frame
     'On this page': 'Bu sayfada',
+    'Back to top': 'Başa dön',
+    'Go to bottom': 'Sayfanın sonuna git',
     'Guide menu, {title}': 'Rehber menüsü, {title}',
     'Guide pages': 'Rehber sayfaları',
     'Reference menu, {title}': 'Referans menüsü, {title}',

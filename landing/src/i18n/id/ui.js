@@ -49,6 +49,8 @@ export default {
     '↵ open': '↵ buka',
     'esc close': 'esc tutup',
     'On this page': 'Di halaman ini',
+    'Back to top': 'Kembali ke atas',
+    'Go to bottom': 'Ke bagian bawah halaman',
     'Guide menu, {title}': 'Menu panduan, {title}',
     'Guide pages': 'Halaman panduan',
     'Reference menu, {title}': 'Menu referensi, {title}',

@@ -54,6 +54,8 @@ export default {
     '↵ open': '↵ открыть',
     'esc close': 'esc закрыть',
     'On this page': 'На этой странице',
+    'Back to top': 'В начало страницы',
+    'Go to bottom': 'В конец страницы',
     'Guide menu, {title}': 'Меню руководства, {title}',
     'Guide pages': 'Страницы руководства',
     'Reference menu, {title}': 'Меню справочника, {title}',

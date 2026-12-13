@@ -196,7 +196,7 @@ export default function Hero({ tokens }) {
     const isUnspaced = separatorsOf(lang).word === '';
 
     return (
-        <section className="hero">
+        <section id="top" className="hero">
             <div className="hero-grid">
                 <div
                     className="hero-copy"

@@ -156,7 +156,7 @@ export default function PromptShowcase({ tokens, id, title, lede, prompts }) {
     const unselected = tokens.isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.08)';
 
     return (
-        <section style={{ padding: 'clamp(80px, 8.5vw, 120px) var(--content-x)' }}>
+        <section id={id} style={{ padding: 'clamp(80px, 8.5vw, 120px) var(--content-x)' }}>
             <div style={{ marginBottom: 44, textAlign: 'center' }}>
                 <h2 style={{ fontSize: 'clamp(36px, 9vw, 42px)', margin: '0 0 12px', fontWeight: 600, letterSpacing: -1, color: tokens.text }}>{t(title)}</h2>
                 <p style={{ fontSize: 16, lineHeight: 1.6, color: tokens.textDim, margin: '0 auto', maxWidth: 640 }}>{t(lede)}</p>
