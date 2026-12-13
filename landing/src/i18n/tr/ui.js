@@ -48,6 +48,7 @@ export default {
     // Search
     'Search the guide': 'Rehberde ara',
     'Search the guide…': 'Rehberde ara…',
+    'Questions may be sent to Cloudflare AI Search. Keep confidential information out of searches.': 'Sorular Cloudflare AI Search’e gönderilebilir. Gizli bilgi girmeyin.',
     Results: 'Sonuçlar',
     'No guide page matches “{query}”.': '“{query}” ile eşleşen bir rehber sayfası yok.',
     'Type to search every guide page and section.': 'Rehberin tüm sayfalarında ve bölümlerinde aramak için yazın.',

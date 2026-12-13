@@ -41,6 +41,7 @@ export default {
     'This translation is for information only; the [English text]({href}) is binding.': '本譯文僅供參考，以[英文原文]({href})為準。',
     'Search the guide': '搜尋指南',
     'Search the guide…': '搜尋指南…',
+    'Questions may be sent to Cloudflare AI Search. Keep confidential information out of searches.': '問題可能會傳送至 Cloudflare AI Search。請勿輸入機密資訊。',
     Results: '結果',
     'No guide page matches “{query}”.': '沒有符合「{query}」的指南頁面。',
     'Type to search every guide page and section.': '輸入關鍵字，搜尋所有指南頁面和章節。',

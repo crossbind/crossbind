@@ -40,6 +40,7 @@ const pageCatalogs = {
 // (playground-service.js).
 export default {
     search: {
+        platforms: ['プラットフォーム'],
         questions: 'どうやって どう どれ どの 何 どこ 使い方 使うには 使用方法',
         fillers: '使います 使う 使えば 使用する 使用します すれば いい よい できます できる 対応している 対応しています 対応する サポートしている サポートしています です ます か は を が で に の と し たら',
         libraries: ['ライブラリー', 'ライブラリ'],

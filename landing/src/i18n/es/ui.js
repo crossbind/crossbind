@@ -42,6 +42,7 @@ export default {
         'Esta traducción es solo informativa; el texto vinculante es el [original en inglés]({href}).',
     'Search the guide': 'Buscar en la guía',
     'Search the guide…': 'Buscar en la guía…',
+    'Questions may be sent to Cloudflare AI Search. Keep confidential information out of searches.': 'Las preguntas pueden enviarse a Cloudflare AI Search. No incluyas datos confidenciales.',
     Results: 'Resultados',
     'No guide page matches “{query}”.': 'Ninguna página de la guía coincide con «{query}».',
     'Type to search every guide page and section.': 'Escribe para buscar en todas las páginas y secciones de la guía.',

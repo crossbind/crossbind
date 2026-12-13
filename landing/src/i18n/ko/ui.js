@@ -42,6 +42,7 @@ export default {
         '이 번역은 참고용이며 법적 효력은 [영어 원문]({href})에 있습니다.',
     'Search the guide': '가이드 검색',
     'Search the guide…': '가이드 검색…',
+    'Questions may be sent to Cloudflare AI Search. Keep confidential information out of searches.': '질문이 Cloudflare AI Search로 전송될 수 있습니다. 기밀 정보는 입력하지 마세요.',
     Results: '검색 결과',
     'No guide page matches “{query}”.': '“{query}”에 해당하는 가이드 페이지가 없습니다.',
     'Type to search every guide page and section.': '입력하면 가이드의 모든 페이지와 섹션을 검색합니다.',

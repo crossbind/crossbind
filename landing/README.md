@@ -18,6 +18,22 @@ pnpm --filter @crossbind/landing deploy   # build, verify the release snapshot a
 
 This is separate from `website/`, which is the Docusaurus documentation site and stays as it is.
 
+## Search deployment
+
+The production Pages environment uses the Workers AI binding `AI` to search the private
+`crossbind-docs` instance in the default namespace. Keep Search for Agents disabled for
+this hostname so the Pages function owns `/.well-known/search`. Local development and
+previews work with just the built indexes. Using `wrangler pages dev dist --ai AI` from
+this directory sends eligible questions to the real instance and consumes account quota.
+
+The instance uses built-in uploads, hybrid search and text metadata fields `lang` and
+`digest`. After publishing, the landing workflow runs `node scripts/site/sync-search.mjs`
+from the repository root against the same live build. For a manual deployment, run that
+command with `CLOUDFLARE_ACCOUNT_ID` and a `CLOUDFLARE_API_TOKEN` with AI Search Edit.
+In the `pages-deploy` environment, set `CLOUDFLARE_AI_SEARCH_TOKEN` if the Pages token
+lacks that permission. A failed sync leaves the site online. The next sync retries missing
+and changed documents. Removed pages are filtered by the deployed index.
+
 ## Release snapshot
 
 The navbar version menu, the `/changelog/` page, the Quick Start install commands and the `/extensions/`

@@ -3,7 +3,8 @@ import {
 } from '../i18n/index.js';
 import { LIBRARY_ROWS } from '../ports/pages.js';
 import { SITE_PAGES } from '../site-pages.js';
-import { prepareIndex, rankSearch } from './rank-search.js';
+import { planSearch, prepareIndex } from './rank-search.js';
+import { SEARCH_PATH } from './search-documents.js';
 
 function blockText(block) {
     switch (block.type) {
@@ -63,8 +64,44 @@ export function searchIndex(lang) {
 // The browser builds an index only when a visitor searches in that language.
 const INDEXES = new Map();
 
-export function searchGuide(query, lang = DEFAULT_LANGUAGE) {
-    if (!query.trim()) return [];
+export function guideSearchPlan(query, lang = DEFAULT_LANGUAGE) {
+    if (!query.trim()) return { hits: [], semantic: false };
     if (!INDEXES.has(lang)) INDEXES.set(lang, prepareIndex(searchIndex(lang), lang));
-    return rankSearch(INDEXES.get(lang), query, lang);
+    return planSearch(INDEXES.get(lang), query, lang);
+}
+
+// Request only complete questions after a pause. All links and labels must exist
+// in this browser's index too, even if a deployment changed in the meantime.
+async function refineGuideSearch(query, lang, signal) {
+    const params = new URLSearchParams({ q: query, lang });
+    const response = await fetch(SEARCH_PATH + '?' + params, {
+        signal, headers: { Accept: 'application/json' }, credentials: 'omit', redirect: 'error',
+    });
+    if (!response.ok || !response.headers.get('content-type')?.startsWith('application/json')) return [];
+    const { results } = await response.json();
+    const pages = new Map(INDEXES.get(lang).index.map((entry) => [entry.href, entry]));
+    return results.flatMap(({ href, snippet }) => {
+        const page = pages.get(href);
+        return page && typeof snippet === 'string' ? [{ href, title: page.title, sub: page.sub, snippet }] : [];
+    });
+}
+
+export function scheduleRefinement(query, lang, update) {
+    const controller = new AbortController();
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+        const timeout = setTimeout(() => controller.abort(), 4500);
+        const hits = await refineGuideSearch(query, lang, controller.signal).catch(() => []);
+        clearTimeout(timeout);
+        if (!cancelled) update({ lang, query, hits });
+    }, 600);
+    return () => {
+        cancelled = true;
+        clearTimeout(timer);
+        controller.abort();
+    };
+}
+
+export function searchGuide(query, lang = DEFAULT_LANGUAGE) {
+    return guideSearchPlan(query, lang).hits;
 }

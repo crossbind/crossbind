@@ -42,6 +42,7 @@ export default {
         'この翻訳は参考情報です。効力を持つのは[英語の原文]({href})です。',
     'Search the guide': 'ガイドを検索',
     'Search the guide…': 'ガイドを検索…',
+    'Questions may be sent to Cloudflare AI Search. Keep confidential information out of searches.': '質問が Cloudflare AI Search に送信される場合があります。機密情報は入力しないでください。',
     Results: '検索結果',
     'No guide page matches “{query}”.': '「{query}」に一致するガイドページはありません。',
     'Type to search every guide page and section.': '入力すると、ガイドのすべてのページとセクションを検索します。',

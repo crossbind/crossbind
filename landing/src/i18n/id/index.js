@@ -40,6 +40,7 @@ const pageCatalogs = {
 // (playground-service.js).
 export default {
     search: {
+        platforms: ['platform'],
         questions: 'bagaimana apa apakah mana mengapa',
         fillers: 'cara saya kita bisa dapat memakai pakai menggunakan gunakan di dengan untuk pada saja yang mendukung dukungan ada dan',
         libraries: ['pustaka', 'perpustakaan'],
