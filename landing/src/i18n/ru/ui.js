@@ -74,8 +74,9 @@ export default {
     'The cross-platform\ntoolchain for JavaScript': 'Кроссплатформенный набор\nинструментов для JavaScript',
     'Build and ship across web, mobile, desktop, server and CLI from one codebase.':
         'Разрабатывайте и выпускайте приложения для веба, мобильных устройств, компьютеров, серверов и командной строки из одной кодовой базы.',
-    'Keep your stack': 'Сохраните свой стек',
-    'Zero-binding C++ & Rust': 'C++ и Rust без связующего кода',
+    'Build and ship across platforms from one codebase.': 'Одна кодовая база для сборки и выпуска на разных платформах.',
+    'Keep your stack': 'Ваш стек',
+    'Zero-binding C++ & Rust': 'C++ и Rust без обвязки',
     'Publish to stores': 'Публикация в магазинах',
     'Project setup': 'Настройка проекта',
     Files: 'Файлы',

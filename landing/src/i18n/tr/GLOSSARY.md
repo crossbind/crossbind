@@ -17,8 +17,9 @@ How the site speaks Turkish. Every Turkish string follows it, and a new term is 
   template in the page's source, `fill('…', values)`, and the catalog keys the template: translate the template, keep
   every placeholder, and translate the sentence a stable release shows as well as the beta one.
 - Numbers and dates are written the Turkish way: 1,2 MB, 30 Kasım 2026.
-- The headline reads "JavaScript için\nplatformlar arası araç zinciri".
-- The three claims are "Mevcut yapınızı koruyun", "Bağlama kodu yazmadan C++ ve Rust" and "Mağazalarda yayınlayın".
+- The headline reads "Platformlar arası\nJavaScript araç zinciri".
+- The three claims are "Mevcut projeler", "Bağlama kodu yazmadan C++ ve Rust" and "Mağaza yayını".
+- The setup tab reads "AI agent" and its button reads "Promptu kopyala".
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`), so i becomes İ.
 - A link to a guide page names the page as its Turkish title does: "[İş parçacıkları ve worker'lar](/guide/threads/)".
 - Product UI labels stay as the product shows them in English: Settings › Accounts, "Release apps to testing tracks".

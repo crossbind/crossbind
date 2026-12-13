@@ -1,10 +1,10 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
     // Head
-    'crossbind · The cross-platform toolchain for JavaScript': 'crossbind · JavaScript için platformlar arası araç zinciri',
+    'crossbind · The cross-platform toolchain for JavaScript': 'crossbind · Platformlar arası JavaScript araç zinciri',
     'Build and ship across web, mobile, desktop, server and CLI from one codebase. Use C++ and Rust without writing bindings.':
         'Tek bir kod tabanıyla web, mobil, masaüstü, sunucu ve komut satırı uygulamaları geliştirin ve yayınlayın. Bağlama kodu yazmadan C++ ve Rust kullanın.',
-    'crossbind: The cross-platform toolchain for JavaScript': 'crossbind: JavaScript için platformlar arası araç zinciri',
+    'crossbind: The cross-platform toolchain for JavaScript': 'crossbind: Platformlar arası JavaScript araç zinciri',
 
     // Navbar and menus
     'Skip to content': 'İçeriğe geç',
@@ -72,20 +72,21 @@ export default {
     Copied: 'Kopyalandı',
     'Copy: {command}': 'Kopyala: {command}',
     Close: 'Kapat',
-    'AI agent': 'Yapay zekâ ajanı',
-    'Copy prompt': 'İstemi kopyala',
+    'AI agent': 'AI agent',
+    'Copy prompt': 'Promptu kopyala',
     'Explore extensions': 'Uzantıları keşfedin',
     // The line the reader pastes into their agent: their own words to it, so "sen", where the page says "siz".
     'Read and follow {url}': '{url} adresini oku ve uygula',
 
     // Hero
     // The headline's line break marks where its accent starts, and where it breaks when it does not fit on one line.
-    'The cross-platform\ntoolchain for JavaScript': 'JavaScript için\nplatformlar arası araç zinciri',
+    'The cross-platform\ntoolchain for JavaScript': 'Platformlar arası\nJavaScript araç zinciri',
     'Build and ship across web, mobile, desktop, server and CLI from one codebase.':
         'Tek bir kod tabanıyla web, mobil, masaüstü, sunucu ve komut satırı uygulamaları geliştirin ve yayınlayın.',
-    'Keep your stack': 'Mevcut yapınızı koruyun',
+    'Build and ship across platforms from one codebase.': 'Tek kod tabanıyla farklı platformlar için geliştirin ve yayınlayın.',
+    'Keep your stack': 'Mevcut projeler',
     'Zero-binding C++ & Rust': 'Bağlama kodu yazmadan C++ ve Rust',
-    'Publish to stores': 'Mağazalarda yayınlayın',
+    'Publish to stores': 'Mağaza yayını',
     'Project setup': 'Kurulum yöntemi',
     Files: 'Dosyalar',
     'Try in Playground': 'Deneme alanında çalıştırın',

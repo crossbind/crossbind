@@ -68,6 +68,7 @@ export default {
     'Read and follow {url}': '{url}의 지침을 읽고 따라 주세요',
     'The cross-platform\ntoolchain for JavaScript': 'JavaScript를 위한\n크로스 플랫폼 도구 모음',
     'Build and ship across web, mobile, desktop, server and CLI from one codebase.': '하나의 코드베이스로 웹, 모바일, 데스크톱, 서버, CLI 앱을 개발하고 배포하세요.',
+    'Build and ship across platforms from one codebase.': '하나의 코드베이스로 여러 플랫폼에 맞춰 개발하고 배포하세요.',
     'Keep your stack': '기존 기술 스택 유지',
     'Zero-binding C++ & Rust': '바인딩 없는 C++와 Rust',
     'Publish to stores': '앱 스토어 출시',

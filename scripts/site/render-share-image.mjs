@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // node scripts/site/render-share-image.mjs [<code> ...] [--out <dir>]: draws each language's share image, 1200 by 630
 // as index.html states, landing/public/og.png for English and landing/public/<code>/og.png for another language (every
-// language when none is named). It shows the hero's headline, its three claims and the create command, in the site's
+// language when none is named). It shows the headline, a short summary, three claims and the create command in the site's
 // fonts and light colours, from the right for a right-to-left language. A headline part wider than its line takes a
 // smaller size, down to the last of HEADLINE_SIZES, and a language whose words still do not fit fails, naming what
 // spills. It needs the site prepared (generated/, written by the landing's dev or build),
@@ -18,8 +18,10 @@ const LANDING = path.join(REPOSITORY_ROOT, 'landing');
 const SIZE = { width: 1200, height: 630 };
 const PADDING = { x: 78, y: 64 };
 const HEADLINE_SIZES = [64, 60, 56, 52, 48, 44, 40];
+const CLAIM_STYLES = fs.readFileSync(path.join(LANDING, 'src', 'hero-claims.css'), 'utf8');
 const FONTS = [
     '@fontsource/geist/600.css',
+    '@fontsource/geist/500.css',
     '@fontsource/geist/400.css',
     '@fontsource/geist-mono/400.css',
     '@fontsource-variable/readex-pro/wght.css',
@@ -34,33 +36,43 @@ const escapeHtml = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;
 const { DEFAULT_LANGUAGE, directionOf, LANGUAGES, loadLanguage, translate } = await import(
     pathToFileURL(path.join(LANDING, 'src', 'i18n', 'index.js')).href
 );
-const { CREATE_COMMAND, HERO_CLAIMS, HERO_HEADLINE, ogImagePath } = await import(pathToFileURL(path.join(LANDING, 'src', 'data.js')).href);
+const { CREATE_COMMAND, HERO_CLAIMS, HERO_HEADLINE, OG_SUMMARY, ogImagePath } = await import(
+    pathToFileURL(path.join(LANDING, 'src', 'data.js')).href
+);
 
-// What the image says in a language: the headline's two lines, the claims under it and the command that starts a
-// project.
 export function shareCopy(lang) {
     const [lead, accent] = translate(lang, HERO_HEADLINE).split('\n');
-    const claims = HERO_CLAIMS.map((claim) => translate(lang, claim));
-    return { lead, accent, claims, command: CREATE_COMMAND };
+    const claims = HERO_CLAIMS.map(({ label }) => translate(lang, label));
+    return { lead, accent, summary: translate(lang, OG_SUMMARY), claims, command: CREATE_COMMAND };
 }
 
-export function shareImageHtml(lang, { lead, accent, claims, command }, dir = directionOf(lang), size = HEADLINE_SIZES[0]) {
+export function shareImageHtml(lang, { lead, accent, summary, claims, command }, dir = directionOf(lang), size = HEADLINE_SIZES[0]) {
     const fonts = FONTS.map((file) => `<link rel="stylesheet" href="${pathToFileURL(file).href}">`).join('');
+    const badges = claims.map((label, index) => {
+        const icon = `<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="${HERO_CLAIMS[index].path}"/></svg>`;
+        return `<li>${icon}${escapeHtml(label)}</li>`;
+    });
     return `<!doctype html><html lang="${lang}"${dir ? ` dir="${dir}"` : ''}><head><meta charset="utf-8">${fonts}<style>
 * { box-sizing: border-box; margin: 0; }
 body { width: ${SIZE.width}px; height: ${SIZE.height}px; background: #fff; color: #0a0a0a; font-family: 'Geist', 'Readex Pro Variable', sans-serif; padding: ${PADDING.y}px ${PADDING.x}px; display: flex; flex-direction: column; }
 .brand { display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 33px; letter-spacing: -0.02em; }
-h1 { font-weight: 600; font-size: ${size}px; line-height: 1.2; letter-spacing: -0.04em; margin-top: 44px; }
+h1 { font-weight: 600; font-size: ${size}px; line-height: 1.2; letter-spacing: -0.04em; margin-top: 26px; }
 h1 span { color: #166534; }
+.summary { width: max-content; margin-top: 12px; color: #525560; font-size: 30px; line-height: 1.2; letter-spacing: -0.015em; white-space: nowrap; }
 /* Arabic takes none of the site's tracking, which is drawn for Latin (styles.css). */
-h1:lang(ar) { letter-spacing: 0; }
-.claims { margin-top: 28px; font-size: ${Math.round(size * 0.46)}px; line-height: 1.4; color: #525560; letter-spacing: -0.005em; }
-.claims span { color: #6a6d76; }
-.command { align-self: flex-start; margin-top: 40px; padding: 20px 26px; background: #f6f8fa; border: 1px solid rgba(0,0,0,0.13); border-radius: 10px; font-family: 'Geist Mono', monospace; font-size: 26px; direction: ltr; unicode-bidi: isolate; }
+h1:lang(ar), .summary:lang(ar) { letter-spacing: 0; }
+${CLAIM_STYLES}
+.hero-claims {
+    --hero-ink: #0a0a0a; --hero-soft: #525560; --hero-accent: #166534;
+    align-self: flex-start; width: max-content; padding: 0; margin-top: 12px;
+    gap: 14px; font-size: 13.5px; white-space: nowrap; zoom: 2;
+}
+.command { align-self: flex-start; margin-top: 64px; padding: 20px 26px; background: #f6f8fa; border: 1px solid rgba(0,0,0,0.13); border-radius: 10px; font-family: 'Geist Mono', monospace; font-size: 26px; direction: ltr; unicode-bidi: isolate; }
 </style></head><body>
 <div class="brand">${LOGO}<span>crossbind</span></div>
 <h1>${escapeHtml(lead)}<br><span>${escapeHtml(accent)}</span></h1>
-<p class="claims">${claims.map(escapeHtml).join(' <span>·</span> ')}</p>
+<p class="summary">${escapeHtml(summary)}</p>
+<ul class="hero-claims">${badges.join('')}</ul>
 <div class="command">${escapeHtml(command)}</div>
 </body></html>`;
 }
@@ -73,14 +85,18 @@ const measure = ({ width, height, x, y }) => {
         range.selectNodeContents(element);
         return new Set([...range.getClientRects()].filter((rect) => rect.width > 1).map((rect) => Math.round(rect.top))).size;
     };
-    for (const element of document.querySelectorAll('h1, .claims, .command')) {
+    // Scale the badges as a group after the fonts load. A long translation never shrinks the headline.
+    const claims = document.querySelector('.hero-claims');
+    const available = width - 2 * x;
+    for (let percent = 195; percent >= 130 && claims.getBoundingClientRect().width > available; percent -= 5) {
+        claims.style.zoom = `${percent}%`;
+    }
+    for (const element of document.querySelectorAll('h1, .summary, .hero-claims, .command')) {
         const rect = element.getBoundingClientRect();
         if (rect.right > width - x + 1) problems.push(`"${element.textContent}" runs ${Math.round(rect.right - (width - x))}px past the margin`);
         if (rect.left < x - 1) problems.push(`"${element.textContent}" runs ${Math.round(x - rect.left)}px past the left margin`);
     }
     if (linesOf(document.querySelector('h1')) > 2) problems.push('the headline takes more than two lines');
-    const claims = document.querySelector('.claims');
-    if (linesOf(claims) > 1) problems.push(`"${claims.textContent}" takes more than one line`);
     const bottom = Math.max(...[...document.body.children].map((element) => element.getBoundingClientRect().bottom));
     if (bottom > height - y + 1) problems.push(`the text ends ${Math.round(bottom - (height - y))}px below the margin`);
     return problems;

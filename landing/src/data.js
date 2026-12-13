@@ -28,8 +28,17 @@ export const SITE_TITLE = `${BRAND} · The cross-platform toolchain for JavaScri
 // The line break marks the accent in the hero and the second line of the share image.
 export const HERO_HEADLINE = msg('The cross-platform\ntoolchain for JavaScript');
 export const HERO_LEDE = msg('Build and ship across web, mobile, desktop, server and CLI from one codebase.');
-export const HERO_CLAIMS = Object.freeze([msg('Keep your stack'), msg('Zero-binding C++ & Rust'), msg('Publish to stores')]);
-// Search results and link previews have no claims row, so include native support in the summary.
+export const OG_SUMMARY = msg('Build and ship across platforms from one codebase.');
+// Keep each label with its icon in the hero and the localized share images.
+export const HERO_CLAIMS = Object.freeze([
+    { label: msg('Keep your stack'), path: 'm2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5' },
+    { label: msg('Zero-binding C++ & Rust'), path: 'm7 6-5 6 5 6M17 6l5 6-5 6M14 3l-4 18' },
+    {
+        label: msg('Publish to stores'),
+        path: 'M6 6.5h12a2.5 2.5 0 0 1 2.5 2.5l1 10a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 19l1-10A2.5 2.5 0 0 1 6 6.5ZM8 6.5V6a4 4 0 0 1 8 0v.5M12 18v-8m-3.5 3.5L12 10l3.5 3.5',
+    },
+]);
+// Search results can omit the image, so include native support in the summary.
 export const SITE_DESCRIPTION = msg(
     'Build and ship across web, mobile, desktop, server and CLI from one codebase. Use C++ and Rust without writing bindings.',
 );

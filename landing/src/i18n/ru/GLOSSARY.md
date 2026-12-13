@@ -66,7 +66,7 @@ glossary's Колбэк-функция, the Playground).
   items and a description's parts, "; " where English puts a semicolon, ": " between a label and its value, ". " after a
   sentence and a space between words (`separatorsOf` in src/i18n/index.js).
 - The headline reads "Кроссплатформенный набор\nинструментов для JavaScript".
-- The three claims are "Сохраните свой стек", "C++ и Rust без связующего кода" and "Публикация в магазинах".
+- The three claims are "Ваш стек", "C++ и Rust без обвязки" and "Публикация в магазинах".
 - The home page's source and target cards are tight: "Headers in src/native" is "Файлы .h в src/native" and "Native
   executables" "Нативные программы", there and in the guide's heading, as "Заголовочные файлы в src/native" and
   "Нативные исполняемые файлы" ran 34 px and 9 px past their cards at 1280 px.

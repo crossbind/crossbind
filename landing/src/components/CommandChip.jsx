@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
 import { untypeset } from '../i18n/index.js';
+import CopyIcon from './CopyIcon.jsx';
 
 // A command's address, a word with a slash, moves to the next line whole where a line holds it (styles.css). Where none
 // does, it wraps after a slash of its path rather than mid-word: https://crossbind.dev/ setup.md.
@@ -11,9 +12,8 @@ const withAddresses = (text) => text.split(/(\S+\/\S+)/).map((part, index) => (
 
 // One command or line with a copy button: the install line on a library page, the create line on
 // an example, the line an agent is given. Sized to sit in a row with links, not a full code block.
-// `primary` is for a chip whose copy is the main action where it stands, like the hero prompt:
-// the copy segment then takes the main buttons' colors instead of reading as a label.
-export default function CommandChip({ tokens, command, label, link, primary = false }) {
+// The setup panel supplies its own frame, copy button and responsive spacing.
+export default function CommandChip({ tokens, command, label, link, setup = false }) {
     const { lang, t } = useI18n();
     const [copied, setCopied] = useState(false);
     const [before, after] = link ? command.split(link.text) : [];
@@ -28,17 +28,14 @@ export default function CommandChip({ tokens, command, label, link, primary = fa
         }
     };
 
-    const look = primary
-        ? { background: tokens.buttonBg, color: tokens.buttonText, fontFamily: tokens.sans, fontSize: 13.5, fontWeight: 600, padding: '0 18px' }
-        : { background: tokens.codeSurface, color: tokens.textDim, fontFamily: tokens.mono, fontSize: 11, letterSpacing: 0.8, padding: '0 14px' };
     const copyLabel = label ?? t('Copy');
     // Upper case by the page's language, so a Turkish i becomes İ.
-    const [idle, done] = primary ? [copyLabel, t('Copied')] : [copyLabel.toLocaleUpperCase(lang), t('Copied').toLocaleUpperCase(lang)];
+    const [idle, done] = setup ? [copyLabel, t('Copied')] : [copyLabel.toLocaleUpperCase(lang), t('Copied').toLocaleUpperCase(lang)];
 
     return (
         <div
             className="command-chip"
-            style={{
+            style={setup ? undefined : {
                 display: 'flex',
                 alignItems: 'stretch',
                 width: '100%',
@@ -50,9 +47,9 @@ export default function CommandChip({ tokens, command, label, link, primary = fa
         >
             <code
                 style={{
-                    padding: '10px 14px',
+                    padding: setup ? undefined : '10px 14px',
                     fontFamily: tokens.mono,
-                    fontSize: 13,
+                    fontSize: setup ? undefined : 13,
                     color: tokens.codeText,
                     overflowWrap: 'anywhere',
                     alignSelf: 'center',
@@ -67,7 +64,7 @@ export default function CommandChip({ tokens, command, label, link, primary = fa
                             dir="ltr"
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={{ display: 'inline-block', maxWidth: '100%', color: tokens.accentText, textDecoration: 'underline' }}
+                            style={{ display: 'inline-block', maxWidth: '100%', color: tokens.accentText }}
                         >
                             {slashBreaks(link.text)}
                         </a>
@@ -80,14 +77,20 @@ export default function CommandChip({ tokens, command, label, link, primary = fa
                 onClick={copy}
                 className="tap-target"
                 aria-label={t('Copy: {command}', { command })}
-                style={{
+                style={setup ? undefined : {
                     border: 0,
                     borderInlineStart: `1px solid ${tokens.borderStrong}`,
                     cursor: 'pointer',
                     flexShrink: 0,
-                    ...look,
+                    background: tokens.codeSurface,
+                    color: tokens.textDim,
+                    fontFamily: tokens.mono,
+                    fontSize: 11,
+                    letterSpacing: 0.8,
+                    padding: '0 14px',
                 }}
             >
+                {setup && <CopyIcon isDone={copied} />}
                 {/* Both labels share one cell, so the button keeps the wider one's width and the line beside it never re-wraps. */}
                 <span aria-live="polite" style={{ display: 'grid' }}>
                     <span style={{ gridArea: '1 / 1', visibility: copied ? 'hidden' : 'visible' }}>{idle}</span>

@@ -66,7 +66,7 @@ of finished translations).
 - Geist's Vietnamese subset (Sans and Mono) is self-hosted in src/fonts.css with its unicode-range, so a page fetches it
   only where it shows Vietnamese letters (ă, ơ, ư, đ and the tone marks of U+1EA0–1EF9), about 4 kB a weight.
 - The headline reads "Bộ công cụ đa nền tảng\ncho JavaScript".
-- The three claims are "Giữ bộ công nghệ hiện có", "C++ và Rust không cần mã liên kết" and "Đưa lên kho ứng dụng".
+- The three claims are "Giữ nguyên stack", "C++ và Rust không cần binding" and "Lên kho ứng dụng".
 - Upper case goes through the page's language (`toLocaleUpperCase('vi')`), which keeps every tone mark: "NGUỒN CỦA BẠN".
 - A link to a guide page names the page as its Vietnamese title does: "[Thread và worker](/guide/threads/)".
 - The prompt a reader pastes into their agent is the reader's own words to it: a polite request that starts with its

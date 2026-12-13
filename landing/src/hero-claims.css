@@ -1,0 +1,31 @@
+/* Shared by the responsive hero and the fixed-size image in scripts/site/render-share-image.mjs. */
+.hero-claims {
+    display: flex;
+    list-style: none;
+    color: var(--hero-soft);
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.hero-claims li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--hero-accent) 7%, transparent);
+}
+
+.hero-claims svg {
+    flex: none;
+    fill: none;
+    stroke: var(--hero-accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hero-claims li:nth-child(2) {
+    color: var(--hero-ink);
+    font-weight: 600;
+}
