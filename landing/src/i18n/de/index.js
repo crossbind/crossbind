@@ -39,6 +39,18 @@ const pageCatalogs = {
 // apps' titles (samples.js, apps.js), what the demo apps say (app-ui/) and what the playground service answers with
 // (playground-service.js).
 export default {
+    search: {
+        questions: 'wie was welche welcher welchen wo warum kann',
+        fillers: 'ich wir man verwende verwenden benutzt benutze nutzen nutze ein mit für in auf die das der wird unterstützt unterstützen und',
+        libraries: ['bibliothek', 'bibliotheken'],
+        errors: {
+            'sharedarraybuffer is not defined': ['sharedarraybuffer ist nicht definiert', 'sharedarraybuffer nicht definiert'],
+            'undefined symbol': ['undefiniertes symbol', 'symbol nicht definiert'],
+            'command not found': ['befehl nicht gefunden', 'kommando nicht gefunden'],
+            'unbound types': ['ungebundene typen', 'nicht gebundene typen'],
+            'out of memory': ['nicht genügend arbeitsspeicher', 'zu wenig speicher', 'nicht genügend speicher'],
+        },
+    },
     pages: ['/', ...Object.keys(pageCatalogs)],
     messages: Object.assign({}, ...Object.values(pageCatalogs), packages, playgroundPackages, samples, apps, appUi, playgroundService, portSummaries, ui),
     sections,

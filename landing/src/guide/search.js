@@ -1,13 +1,9 @@
 import {
-    DEFAULT_LANGUAGE, isTranslated, localizePage, localizePath,
+    DEFAULT_LANGUAGE, catalogOf, isTranslated, localizePage, localizePath,
 } from '../i18n/index.js';
+import { LIBRARY_ROWS } from '../ports/pages.js';
 import { SITE_PAGES } from '../site-pages.js';
-import { fold, rankSearch } from './rank-search.js';
-
-// Search index over every page of the site - guide, reference, Libraries and changelog. The copy
-// is already data in this bundle, so the index is derived from it at load: no crawler, no extra
-// build step, no index to download. gdal3.js reaches for pagefind
-// because its pages are hand-written HTML; here the pages are objects.
+import { prepareIndex, rankSearch } from './rank-search.js';
 
 function blockText(block) {
     switch (block.type) {
@@ -30,50 +26,38 @@ function blockText(block) {
     }
 }
 
-// One entry per page plus one per h2, so a hit lands on the section that answers the question.
+const libraries = new Map(LIBRARY_ROWS.map((row) => [row.id, row]));
+
+// Search and quote the words a visitor reads, without Markdown link destinations or formatting.
+const plain = (text) => text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/`|\*\*/g, '').replace(/\s+/g, ' ').trim();
+
+// Store each paragraph once. A page owns its introduction and any unanchored text.
+// Each indexed section owns its own body and keeps the page title for context.
 function pageEntries(page, lang) {
     const href = localizePath(lang, page.href);
-    const sections = [];
-    let current = null;
-
-    page.blocks.forEach((block) => {
-        if (block.type === 'h2' && block.id) {
-            current = {
-                title: block.text, href: `${href}#${block.id}`, sub: page.title, body: [],
-            };
-            sections.push(current);
-            return;
+    const entry = { title: page.title, href, sub: page.description, body: [page.lede] };
+    const entries = [entry];
+    let current = entry;
+    for (const block of page.blocks) {
+        if (block.type === 'h2' && block.id && page.shouldIndexSections !== false) {
+            current = { title: block.text, href: `${href}#${block.id}`, sub: page.title, body: [] };
+            entries.push(current);
+        } else {
+            current.body.push(blockText(block));
         }
-        const text = blockText(block);
-        if (text && current) current.body.push(text);
-    });
-
-    return [
-        {
-            title: page.title,
-            sub: page.description,
-            href,
-            body: [page.lede, page.description, ...page.blocks.map(blockText)].join(' '),
-        },
-        ...(page.shouldIndexSections === false ? [] : sections).map((section) => ({
-            title: section.title,
-            sub: section.sub,
-            href: section.href,
-            body: section.body.join(' '),
-        })),
-    ];
+    }
+    if (page.kind === 'port') {
+        const { platforms, package: name } = libraries.get(page.port.family);
+        entry.platforms = platforms;
+        entry.keywords = ['libraries', page.port.family, name, ...platforms];
+        if (platforms.includes('ios') && platforms.includes('android')) entry.keywords.push('react native');
+    }
+    return entries.map(({ body, ...item }) => ({ ...item, text: plain(body.join(' ')) }));
 }
 
-// The same entries are written as a static asset per language for the Pages search endpoint.
 export function searchIndex(lang) {
-    const lower = (text) => fold(text, lang);
-    const pages = SITE_PAGES.map((page) => (isTranslated(lang, page.href) ? localizePage(lang, page) : page));
-    return pages.flatMap((page) => pageEntries(page, lang)).map(({ title, sub, href, body }) => ({
-        title, sub, href,
-        haystack: lower(`${title} ${sub} ${body}`),
-        lowerTitle: lower(title),
-        lowerSub: lower(sub),
-    }));
+    const entries = SITE_PAGES.flatMap((page) => pageEntries(isTranslated(lang, page.href) ? localizePage(lang, page) : page, lang));
+    return { entries, rules: lang === DEFAULT_LANGUAGE ? {} : catalogOf(lang).search };
 }
 
 // The browser builds an index only when a visitor searches in that language.
@@ -81,6 +65,6 @@ const INDEXES = new Map();
 
 export function searchGuide(query, lang = DEFAULT_LANGUAGE) {
     if (!query.trim()) return [];
-    if (!INDEXES.has(lang)) INDEXES.set(lang, searchIndex(lang));
+    if (!INDEXES.has(lang)) INDEXES.set(lang, prepareIndex(searchIndex(lang), lang));
     return rankSearch(INDEXES.get(lang), query, lang);
 }

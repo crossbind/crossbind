@@ -1,3 +1,4 @@
+import { LIBRARIES_PATH, PLATFORM_IDS } from './agent-libraries.js';
 import { indexPath, QUERY_LIMIT, SEARCH_PATH } from './agent-search.js';
 import { agentSkillFiles } from './agent-skills.js';
 import { BRAND, libraryHref, SITE } from './data.js';
@@ -9,7 +10,6 @@ import { RELEASE } from './release.js';
 
 const host = new URL(SITE).hostname;
 const openApiUrl = `${SITE}/openapi.json`;
-const librariesPath = '/libraries.json';
 
 function manifest(archive) {
     return {
@@ -66,33 +66,41 @@ const library = object({
 
 const openApi = {
     openapi: '3.1.0',
-    info: { title: 'crossbind documentation and libraries', version: '1.0.0' },
+    info: { title: 'crossbind documentation and libraries', version: '1.1.0' },
     servers: [{ url: SITE }],
     paths: {
         [SEARCH_PATH]: {
             get: {
                 operationId: 'searchDocs',
-                summary: 'Find pages and sections matching all keywords, in order of relevance.',
+                summary: 'Find pages and sections by keyword, question or error message.',
                 parameters: [
                     { name: 'q', in: 'query', required: true, schema: { type: 'string', minLength: 1, maxLength: QUERY_LIMIT }, example: 'OPFS' },
                     { name: 'lang', in: 'query', schema: { type: 'string', enum: LANGUAGES.map(({ code }) => code), default: DEFAULT_LANGUAGE } },
                 ],
                 responses: {
-                    200: { description: 'Markdown links and descriptions', content: { 'text/markdown': { schema: string } } },
+                    200: { description: 'Markdown links and excerpts', content: { 'text/markdown': { schema: string } } },
                     400: { description: 'Missing or invalid query or language' },
                     503: { description: 'Search index unavailable' },
                 },
             },
         },
-        [librariesPath]: {
+        [LIBRARIES_PATH]: {
             get: {
                 operationId: 'listLibraries',
                 summary: 'List libraries with upstream versions, licenses, published npm variants and WASI commands.',
+                parameters: [{
+                    name: 'platform', in: 'query', style: 'form', explode: true,
+                    description: 'Repeat to require support for every listed platform. WASI commands alone do not count as WASI library support.',
+                    schema: { type: 'array', items: { type: 'string', enum: PLATFORM_IDS } },
+                    example: ['ios', 'android'],
+                }],
                 responses: {
                     200: {
                         description: 'Libraries on the release channel used by this site',
                         content: { 'application/json': { schema: object({ distTag: string, libraries: { type: 'array', items: library } }) } },
                     },
+                    400: { description: 'Unknown platform' },
+                    503: { description: 'Library catalog unavailable' },
                 },
             },
         },
@@ -113,6 +121,6 @@ export function* discoveryFiles() {
         }],
     });
     yield json('/openapi.json', openApi);
-    yield json(librariesPath, { distTag: RELEASE.distTag, libraries: PORTS.map(libraryEntry) });
+    yield json(LIBRARIES_PATH, { distTag: RELEASE.distTag, libraries: PORTS.map(libraryEntry) });
     for (const { code } of LANGUAGES) yield json(indexPath(code), searchIndex(code));
 }

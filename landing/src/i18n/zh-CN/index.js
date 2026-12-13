@@ -40,6 +40,18 @@ const pageCatalogs = {
 // apps' titles (samples.js, apps.js), what the demo apps say (app-ui/) and what the playground service answers with
 // (playground-service.js).
 export default {
+    search: {
+        questions: '如何 怎样 怎么 哪些 哪个 什么',
+        fillers: '我 要 可以 能 在 中 上 里 用 使用 的 和 有 是 支持 了 吗 请问',
+        libraries: ['库', '函数库', '程序库'],
+        errors: {
+            'sharedarraybuffer is not defined': ['sharedarraybuffer 未定义', 'sharedarraybuffer未定义'],
+            'undefined symbol': ['未定义的符号', '未定义符号'],
+            'command not found': ['找不到命令', '命令未找到'],
+            'unbound types': ['未绑定的类型', '未绑定类型'],
+            'out of memory': ['内存不足', '内存不够'],
+        },
+    },
     pages: ['/', ...Object.keys(pageCatalogs)],
     messages: Object.assign({}, ...Object.values(pageCatalogs), packages, playgroundPackages, samples, apps, appUi, playgroundService, portSummaries, ui),
     sections,

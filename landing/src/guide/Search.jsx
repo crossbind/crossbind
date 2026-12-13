@@ -8,6 +8,7 @@ export default function Search({
 }) {
     const { lang, t } = useI18n();
     const ref = useRef(null);
+    const list = useRef(null);
     const [query, setQuery] = useState('');
     const [cursor, setCursor] = useState(0);
     const results = searchGuide(query, lang);
@@ -38,7 +39,9 @@ export default function Search({
 
     const move = (step) => {
         if (results.length === 0) return;
-        setCursor((current) => (current + step + results.length) % results.length);
+        const next = (cursor + step + results.length) % results.length;
+        setCursor(next);
+        list.current.children[next]?.scrollIntoView({ block: 'nearest' });
     };
 
     const onKeyDown = (event) => {
@@ -76,7 +79,7 @@ export default function Search({
         >
             <input
                 value={query}
-                onInput={(event) => { setQuery(event.target.value); setCursor(0); }}
+                onInput={(event) => { setQuery(event.target.value); setCursor(0); list.current.scrollTop = 0; }}
                 placeholder={t('Search the guide…')}
                 aria-label={t('Search the guide')}
                 style={{
@@ -92,7 +95,7 @@ export default function Search({
                 }}
             />
 
-            <div role="listbox" aria-label={t('Results')} style={{ maxHeight: 'min(52vh, 420px)', overflowY: 'auto' }}>
+            <div ref={list} role="listbox" aria-label={t('Results')} style={{ maxHeight: 'min(52vh, 420px)', overflowY: 'auto' }}>
                 {results.map((result, i) => (
                     <a
                         key={result.href}
@@ -111,8 +114,10 @@ export default function Search({
                             borderInlineStart: `2px solid ${i === cursor ? tokens.accentText : 'transparent'}`,
                         }}
                     >
-                        <div style={{ fontSize: 14, fontWeight: 600, color: tokens.text }}>{result.title}</div>
-                        <div style={{ fontSize: 12.5, color: tokens.textMuted, marginTop: 2 }}>{result.sub}</div>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: tokens.text }}>
+                            {result.href.includes('#') ? `${result.sub} / ${result.title}` : result.title}
+                        </div>
+                        <div style={{ fontSize: 12.5, color: tokens.textMuted, marginTop: 2, overflowWrap: 'anywhere' }}>{result.snippet}</div>
                     </a>
                 ))}
                 {results.length === 0 ? (

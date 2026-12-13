@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { onRequest, prefersMarkdown } from '../functions/_middleware.js';
 import { SITE, SITE_DESCRIPTION } from '../src/data.js';
@@ -13,6 +14,18 @@ await loadLanguages();
 
 const TRANSLATED = LANGUAGES.map(({ code }) => code).filter((code) => code !== DEFAULT_LANGUAGE);
 const TWINS = new Map(markdownPages().map((page) => [page.path, page.markdown]));
+const template = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const search = Object.fromEntries([...template.matchAll(/<meta name="agent:(\w+)" content="([^"]+)"/g)].map(([, key, value]) => [key, value]));
+
+// The four quoted YAML scalars must match what HTML clients discover, with the page's own language selected.
+function pageBody(path, code) {
+    const markdown = TWINS.get(path);
+    const endpoint = search.endpoint + (code === DEFAULT_LANGUAGE ? '' : `&lang=${code}`);
+    const fields = Object.entries({ ...search, endpoint }).map(([key, value]) => `  ${key}: ${JSON.stringify(value)}`);
+    const prefix = ['---', 'agent:', ...fields, '---', '', ''].join('\n');
+    assert.ok(markdown?.startsWith(prefix), path);
+    return markdown.slice(prefix.length);
+}
 
 test('a client gets Markdown when it names text/markdown at least as high as HTML', () => {
     for (const accept of [
@@ -117,8 +130,7 @@ test('every page has a Markdown twin in each language it is translated into, at 
     for (const code of [DEFAULT_LANGUAGE, ...TRANSLATED]) {
         for (const page of SITE_PAGES.filter(({ href }) => isTranslated(code, href))) {
             const path = twinPath(pathIn(code, page.path));
-            const markdown = TWINS.get(path);
-            assert.ok(markdown, path);
+            const markdown = pageBody(path, code);
             assert.ok(markdown.startsWith(`# ${localizePage(code, page).title}\n`), path);
             assert.ok(markdown.includes(`\nPage: ${SITE}${pathIn(code, page.href)}\n`), path);
         }
@@ -163,12 +175,13 @@ const LLMS = new Map(llmsFiles().map((file) => [file.path, file.markdown]));
 const llmsPath = (code, file) => `${code === DEFAULT_LANGUAGE ? '' : `/${code}`}/${file}`;
 const QUICK_START = SITE_PAGES.find((page) => page.href === '/guide/quick-start/');
 
-test("each language has its own llms.txt and llms-full.txt, and its home page's twin is its llms.txt", () => {
+test('each home page advertises search in its language before the unchanged llms.txt body', () => {
     for (const code of [DEFAULT_LANGUAGE, ...TRANSLATED]) {
         const index = LLMS.get(llmsPath(code, 'llms.txt'));
         assert.ok(index, code);
         assert.ok(LLMS.get(llmsPath(code, 'llms-full.txt')), code);
-        assert.equal(TWINS.get(twinPath(pathIn(code, '/'))), index, code);
+        assert.ok(index.startsWith('# crossbind\n'), code);
+        assert.equal(pageBody(twinPath(pathIn(code, '/')), code), index, code);
     }
     assert.ok(TWINS.has('/index.md') && TWINS.has('/tr.md'));
 });

@@ -39,6 +39,18 @@ const pageCatalogs = {
 // apps' titles (samples.js, apps.js), what the demo apps say (app-ui/) and what the playground service answers with
 // (playground-service.js).
 export default {
+    search: {
+        questions: 'どうやって どう どれ どの 何 どこ 使い方 使うには 使用方法',
+        fillers: '使います 使う 使えば 使用する 使用します すれば いい よい できます できる 対応している 対応しています 対応する サポートしている サポートしています です ます か は を が で に の と し たら',
+        libraries: ['ライブラリー', 'ライブラリ'],
+        errors: {
+            'sharedarraybuffer is not defined': ['sharedarraybuffer が定義されていません', 'sharedarraybufferが定義されていません'],
+            'undefined symbol': ['未定義のシンボル', '未定義の記号'],
+            'command not found': ['コマンドが見つかりません', 'コマンドが見つからない'],
+            'unbound types': ['バインドされていない型', '未バインドの型'],
+            'out of memory': ['メモリ不足', 'メモリが不足しています'],
+        },
+    },
     pages: ['/', ...Object.keys(pageCatalogs)],
     messages: Object.assign({}, ...Object.values(pageCatalogs), packages, playgroundPackages, samples, apps, appUi, playgroundService, portSummaries, ui),
     sections,

@@ -1,4 +1,5 @@
-import { rankSearch } from './guide/rank-search.js';
+import { LIBRARIES_PATH } from './agent-libraries.js';
+import { prepareIndex, rankSearch } from './guide/rank-search.js';
 import { twinPath } from './llms/twin.js';
 
 export const SEARCH_PATH = '/.well-known/search';
@@ -7,6 +8,25 @@ export const indexPath = (lang) => `/search-index/${lang}.json`;
 
 // Queries and titles are plain text, including any Markdown or HTML in them.
 const escapeText = (text) => text.replace(/([\\\x60*_[\]<>!])/g, '\\$1');
+
+// Keep only parsed public data, never requests, responses or queries. Each Pages binding
+// holds at most two languages and rechecks the deployment after a minute.
+const indexes = new WeakMap();
+const INDEX_TTL_MS = 60_000;
+async function loadIndex(assets, url, lang) {
+    const cache = indexes.get(assets) ?? new Map();
+    const cached = cache.get(lang);
+    if (cached && cached.expires > Date.now()) return cached;
+    const asset = await assets.fetch(new URL(indexPath(lang), url));
+    const type = asset.headers.get('content-type') ?? '';
+    if (asset.status === 404 || (asset.ok && type.startsWith('text/html'))) return { status: 400 };
+    if (!asset.ok || !type.startsWith('application/json')) return { status: 503 };
+    const loaded = { index: prepareIndex(await asset.json(), lang), expires: Date.now() + INDEX_TTL_MS };
+    cache.set(lang, loaded);
+    if (cache.size > 2) cache.delete(cache.keys().next().value);
+    indexes.set(assets, cache);
+    return loaded;
+}
 
 export async function agentSearch(request, assets) {
     const url = new URL(request.url);
@@ -28,17 +48,19 @@ export async function agentSearch(request, assets) {
     if (!query.trim() || query.length > QUERY_LIMIT) return respond(`Supply a non-empty q of at most ${QUERY_LIMIT} characters.\n`, 400);
     if (!/^[a-z]{2}(-[A-Z]{2})?$/.test(lang)) return respond('Unsupported language.\n', 400);
 
-    // Fetch just one built index. Pages can return the HTML fallback for a missing asset.
-    const asset = await assets.fetch(new URL(indexPath(lang), url));
-    const type = asset.headers.get('content-type') ?? '';
-    if (asset.status === 404 || (asset.ok && type.startsWith('text/html'))) return respond('Unsupported language.\n', 400);
-    if (!asset.ok || !type.startsWith('application/json')) return respond('Search unavailable.\n', 503);
+    const { index, status } = await loadIndex(assets, url, lang);
+    if (!index) return respond(status === 400 ? 'Unsupported language.\n' : 'Search unavailable.\n', status);
     const terms = query.trim().replace(/\s+/g, ' ');
-    const hits = rankSearch(await asset.json(), terms, lang);
-    const results = hits.map(({ title, href, sub }) => {
+    const hits = rankSearch(index, terms, lang);
+    const results = hits.map(({ title, href, sub, snippet, platforms }) => {
         const link = new URL(href, url);
         link.pathname = twinPath(link.pathname);
-        return `- [${escapeText(title)}](${link.href}) ${escapeText(sub)}`;
+        const label = link.hash ? `${sub} / ${title}` : title;
+        const result = `- [${escapeText(label)}](${link.href}) ${escapeText(snippet)}`;
+        if (!platforms) return result;
+        const catalog = new URL(LIBRARIES_PATH, url);
+        for (const id of platforms) catalog.searchParams.append('platform', id);
+        return `${result} [JSON](${catalog.href})`;
     });
     return respond(`# Search results for: "${escapeText(terms)}"\n\n${results.join('\n') || 'No results.'}\n`);
 }
