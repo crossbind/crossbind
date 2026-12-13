@@ -52,6 +52,15 @@ test("the head's elements end the head, with one canonical and their attributes 
     assert.equal(page.match(/rel="canonical"/g).length, 1);
 });
 
+test("a script's JSON reads back as given, and no text in it ends the script", () => {
+    const json = { name: 'C++ & "Rust"', description: 'a </script> in a text' };
+    const head = { title: 'Guide', elements: new Set([{ type: 'script', props: { type: 'application/ld+json' }, json }]) };
+
+    const [, written] = renderPage(TEMPLATE, { html: '', head }).match(/<script type="application\/ld\+json">(.*?)<\/script>/);
+
+    assert.deepEqual(JSON.parse(written), json);
+});
+
 test("a page's language replaces the template's, and a page that gives none keeps it", () => {
     const turkish = { html: '', head: { ...headOf('Rehber', 'Hakkında'), lang: 'tr' } };
     const page = renderPage(TEMPLATE, turkish);

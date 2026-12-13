@@ -12,6 +12,7 @@ import {
     translate,
 } from './i18n/index.js';
 import { findSitePage } from './site-pages.js';
+import { structuredDataOf } from './structured-data.js';
 import './styles.css';
 
 const tree = (url) => (
@@ -78,6 +79,7 @@ function headFor(url) {
             { type: 'meta', props: { name: 'twitter:title', content: title } },
             { type: 'meta', props: { name: 'twitter:description', content: description } },
             { type: 'meta', props: { name: 'twitter:image', content: SITE + ogImagePath(lang) } },
+            ...structuredDataOf(own),
         ]),
     };
 }
