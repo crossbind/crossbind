@@ -36,7 +36,9 @@ async function search(query, lang) {
     if (!/^[a-f0-9]{32}$/.test(account) || !token) throw new Error('Supply a Cloudflare account ID and AI Search Run token.');
     const url = 'https://api.cloudflare.com/client/v4/accounts/' + account + '/ai-search/namespaces/default/instances/' + instance + '/search';
     const response = await fetch(url, {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000),
+        method: 'POST',
+        redirect: 'error',
+        signal: AbortSignal.timeout(30000),
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify(searchBody(query, lang)),
     });
@@ -55,7 +57,13 @@ export async function compare(lang, index, retrieve) {
         const { query, expected } = example;
         if (!docs.some((doc) => doc.href === expected)) throw new Error('Missing target ' + expected);
         const hits = rankSearch(local, query, lang);
-        const row = { ...example, local: score(hits.map((hit) => hit.href), expected) };
+        const row = {
+            ...example,
+            local: score(
+                hits.map((hit) => hit.href),
+                expected,
+            ),
+        };
         if (retrieve) {
             const start = performance.now();
             const chunks = await retrieve(query, lang);

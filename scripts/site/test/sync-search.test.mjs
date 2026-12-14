@@ -30,5 +30,8 @@ test('read all item pages before sending only changed, language-tagged Markdown'
 });
 
 test('a rejected upload cannot count as a successful sync', async () => {
-    await assert.rejects(synchronize([page], async (_, form) => form ? { key: page.key, error: 'failed' } : []), /Upload failed/);
+    await assert.rejects(
+        synchronize([page], async (_, form) => (form ? { key: page.key, error: 'failed' } : [])),
+        /Upload failed/,
+    );
 });

@@ -19,14 +19,23 @@ test('every language has the same four intents and four controls', () => {
 
 test('both engines see only localized guides, the catalog and library pages', () => {
     const entries = [
-        entry('/tr/guide/files/', 'Files'), entry('/tr/guide/files/#roots', 'Roots'),
-        entry('/tr/extensions/', 'Catalog'), entry('/tr/extensions/sqlite3/', 'SQLite', { platforms: ['ios'] }),
-        entry('/tr/extensions/vite/', 'Vite'), entry('/tr/changelog/', 'Release'),
+        entry('/tr/guide/files/', 'Files'),
+        entry('/tr/guide/files/#roots', 'Roots'),
+        entry('/tr/extensions/', 'Catalog'),
+        entry('/tr/extensions/sqlite3/', 'SQLite', { platforms: ['ios'] }),
+        entry('/tr/extensions/vite/', 'Vite'),
+        entry('/tr/changelog/', 'Release'),
         entry('/guide/files/', 'English'),
     ];
     const docs = documents(entries, 'tr');
-    assert.deepEqual(docs.map((doc) => doc.key), ['tr_guide_files.md', 'tr_extensions.md', 'tr_extensions_sqlite3.md']);
-    assert.deepEqual(docs.flatMap((doc) => doc.entries), entries.slice(0, 4));
+    assert.deepEqual(
+        docs.map((doc) => doc.key),
+        ['tr_guide_files.md', 'tr_extensions.md', 'tr_extensions_sqlite3.md'],
+    );
+    assert.deepEqual(
+        docs.flatMap((doc) => doc.entries),
+        entries.slice(0, 4),
+    );
     assert.match(docs[0].content, /## Roots\n\nPage text/);
     assert.equal(documents(entries, 'en').length, 1);
 });
@@ -48,11 +57,18 @@ test('language filtering is applied before retrieval and checked on every chunk'
 
 test('a request failure cannot count as a search miss', async () => {
     const entries = [
-        entry('/guide/files/', 'Files'), entry('/extensions/', 'Catalog'),
-        entry('/extensions/sqlite3/', 'SQLite', { platforms: ['ios'] }), entry('/guide/troubleshooting/', 'Troubleshooting'),
+        entry('/guide/files/', 'Files'),
+        entry('/extensions/', 'Catalog'),
+        entry('/extensions/sqlite3/', 'SQLite', { platforms: ['ios'] }),
+        entry('/guide/troubleshooting/', 'Troubleshooting'),
     ];
     const index = { entries, rules: {} };
-    await assert.rejects(compare('en', index, async () => { throw new Error('timeout'); }), /timeout/);
+    await assert.rejects(
+        compare('en', index, async () => {
+            throw new Error('timeout');
+        }),
+        /timeout/,
+    );
     const rows = await compare('en', index, async () => []);
     assert.equal(rows.length, 8);
     assert.ok(rows.every(({ cloud }) => cloud.pages.length === 0));
