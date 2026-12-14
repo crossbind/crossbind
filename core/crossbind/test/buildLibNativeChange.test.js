@@ -72,6 +72,25 @@ describe('buildLib and the project\'s own native sources', () => {
         expect(createLib).not.toHaveBeenCalled();
     });
 
+    test('rebuilds once after editing a header outside the native source folder', () => {
+        holder.config.declaredOptions = { cpp: [{ isRoot: true, options: { paths: { header: ['include'] } } }] };
+        const include = `${work}/include`;
+        const point = `${include}/point.h`;
+        fs.mkdirSync(include);
+        fs.writeFileSync(point, 'struct Point { int x, y; };');
+        age(header(), 60);
+        age(point, 60);
+        buildLib({}, { skipXcframework: true });
+        createLib.mockClear();
+
+        fs.writeFileSync(point, 'struct Point { int id, x, y; };');
+        age(point, 30);
+        buildLib({}, { skipXcframework: true });
+        expect(createLib).toHaveBeenCalledWith(TARGET, 'Source', expect.objectContaining({ force: true }));
+        buildLib({}, { skipXcframework: true });
+        expect(createLib).toHaveBeenCalledTimes(1);
+    });
+
     test('rebuilds after removing a native source, and caches the new inventory', () => {
         writeNativeSourceStamp(path.dirname(lib()), holder.config.paths.native);
         fs.unlinkSync(header());

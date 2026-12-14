@@ -17,7 +17,7 @@ import { getFilesFingerprint, getContentHash } from '../utils/hash.js';
 import { withDependencyBridges } from '../utils/dependencyBridges.js';
 import { targetArchiveFlags } from '../utils/archiveFlags.js';
 import { packageSourceInputsOf } from '../utils/packageSources.js';
-import { nativeSourceStampChanged, writeNativeSourceStamp } from '../utils/nativeSourceStamp.js';
+import { nativeSourceDirs, nativeSourceStampChanged, writeNativeSourceStamp } from '../utils/nativeSourceStamp.js';
 import resetCMakeCacheForSource from '../utils/resetCMakeCacheForSource.js';
 import { ANDROID_STL } from '../utils/androidToolchain.js';
 
@@ -37,7 +37,7 @@ export default function createLib(target, fileType, options = {}) {
     const platformPrefix = `${fileType ? `${fileType}-` : ''}${buildType}`;
     const libdir = `${state.config.paths.build}/${platformPrefix}/prebuilt/${target.path}`;
     const buildPath = `${state.config.paths.build}/${platformPrefix}/${target.path}`;
-    const sourceDirs = options.buildSource ? state.config.paths.native : [];
+    const sourceDirs = options.buildSource ? nativeSourceDirs(state.config) : [];
     const sourcesChanged = nativeSourceStampChanged(`${libdir}/lib`, sourceDirs);
     // Automatically loaded cargo packages have no CMake dependency paths.
     const depPaths = state.config.allDependencyPaths?.[target.path];

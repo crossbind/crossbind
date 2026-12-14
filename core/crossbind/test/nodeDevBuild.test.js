@@ -5,7 +5,8 @@ import upath from 'upath';
 import {
     devFormatOf, ensureDevBuild, nativeInputsFingerprint, projectDirOf,
 } from '../src/utils/nodeDevBuild.js';
-import connectCpp from './connectCpp.js';
+import { connectLanguages, languages, useLanguages } from '../src/utils/languages.js';
+import languageApi from '../src/utils/languageApi.js';
 
 let work;
 
@@ -24,13 +25,12 @@ function configOf() {
             cache: `${work}/.crossbind`,
             output: `${work}/dist`,
             native: [`${work}/src/native`],
-            header: [`${work}/src/native`],
-            module: [`${work}/src/native`],
         },
-        ext: { header: ['h', 'hpp'], source: ['c', 'cpp'], module: ['i'] },
+        ext: { source: ['c', 'cpp'] },
+        declaredOptions: { cpp: [{ isRoot: true, options: { paths: { header: ['include'], module: ['swig'] } } }] },
     };
 }
-connectCpp(configOf);
+connectLanguages(languageApi({ config: configOf }));
 
 beforeEach(() => {
     work = upath.normalize(fs.realpathSync(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-dev-build-'))));
@@ -46,6 +46,15 @@ afterEach(() => {
 });
 
 describe('nativeInputsFingerprint', () => {
+    test('follows the header and module folders supplied by the language', () => {
+        const before = nativeInputsFingerprint(configOf());
+        write('include/answer.h', 'int answer();');
+        const header = nativeInputsFingerprint(configOf());
+        write('swig/answer.i', '%module answer');
+        expect(header).not.toBe(before);
+        expect(nativeInputsFingerprint(configOf())).not.toBe(header);
+    });
+
     test('stays the same while nothing native changes, an edit to plain JavaScript included', () => {
         const before = nativeInputsFingerprint(configOf());
         write('src/index.mjs', "import { initNative, answer } from './native/native.h';\nawait initNative();\nconsole.log('the answer', answer());\n");
@@ -63,6 +72,19 @@ describe('nativeInputsFingerprint', () => {
         fingerprints.push(nativeInputsFingerprint(configOf()));
 
         expect(new Set(fingerprints).size).toBe(4);
+    });
+
+    test('tracks native files of a language that supplies no extra inputs', () => {
+        const extensions = languages().map((language) => ({ language }));
+        const choose = (list) => useLanguages({ ...configOf(), extensions: list });
+        choose([{ language: { ...extensions[0].language, files: ['toy'], inputs: () => [] } }]);
+        try {
+            const before = nativeInputsFingerprint(configOf());
+            write('src/native/extra.toy', 'extra');
+            expect(nativeInputsFingerprint(configOf())).not.toBe(before);
+        } finally {
+            choose(extensions);
+        }
     });
 
     test("changes with a language's file among the native sources", () => {
