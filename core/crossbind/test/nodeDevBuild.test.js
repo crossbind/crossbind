@@ -6,7 +6,7 @@ import {
     devFormatOf, ensureDevBuild, nativeInputsFingerprint, projectDirOf,
 } from '../src/utils/nodeDevBuild.js';
 import loadConfig from '../src/state/loadConfig.js';
-import { connectLanguages } from '../src/utils/languages.js';
+import { connectLanguages, languages, useLanguages } from '../src/utils/languages.js';
 import languageApi from '../src/utils/languageApi.js';
 
 let work;
@@ -73,6 +73,19 @@ describe('nativeInputsFingerprint', () => {
         fingerprints.push(nativeInputsFingerprint(configOf()));
 
         expect(new Set(fingerprints).size).toBe(4);
+    });
+
+    test('tracks native files of a language that supplies no extra inputs', () => {
+        const extensions = languages().map((language) => ({ language }));
+        const choose = (list) => useLanguages({ ...configOf(), extensions: list });
+        choose([{ language: { ...extensions[0].language, files: ['toy'], inputs: () => [] } }]);
+        try {
+            const before = nativeInputsFingerprint(configOf());
+            write('src/native/extra.toy', 'extra');
+            expect(nativeInputsFingerprint(configOf())).not.toBe(before);
+        } finally {
+            choose(extensions);
+        }
     });
 
     test("changes with a language's file among the native sources", () => {

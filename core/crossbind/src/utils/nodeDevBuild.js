@@ -6,7 +6,7 @@ import loadJson from './loadJson.js';
 import { computeInputStamp } from './inputStamp.js';
 import { projectOf } from '../state/loadConfig.js';
 import { languageInputs } from './languageInputs.js';
-import { languages } from './languages.js';
+import { languageFileEndings, languages } from './languages.js';
 import { findNativeImportsIn, nativeSpecifierTest } from './nativeImports.js';
 import { importSchemesOf } from './packageSources.js';
 
@@ -68,7 +68,7 @@ export function nativeInputsFingerprint(config) {
     const salt = JSON.stringify({ imports: imports.map((entry) => JSON.stringify(entry)).sort(), names: names.sort() });
     return computeInputStamp(
         native,
-        config.ext.source,
+        [...config.ext.source, ...languageFileEndings()],
         [...projectFiles, ...importedFiles, ...languageInputs({ roots: native })],
         salt,
     );
