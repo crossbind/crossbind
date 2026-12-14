@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { withDirLockSync } from '../utils/dirLock.js';
+import { withLockSync } from '../kit/lock.js';
 import pullDockerImage, { getDockerImage, getDockerContainerName, imageRoleFor } from '../utils/pullDockerImage.js';
 import getOsUserAndGroupId from '../utils/getOsUserAndGroupId.js';
 import replaceBasePathForDockerUtil from '../utils/replaceBasePathForDocker.js';
@@ -504,7 +504,7 @@ export default function run(program, params = [], platformPrefix = null, target 
     try {
         // A remote step takes no share of the local Docker VM, and its runner runs one step at a time.
         if (isDocker && dockerOptions.exclusive) {
-            withDirLockSync(DOCKER_COMPILE_LOCK, () => execFileSync(...fileExecParams), { heldBy: 'another build is compiling in Docker' });
+            withLockSync(DOCKER_COMPILE_LOCK, () => execFileSync(...fileExecParams), { heldBy: 'another build is compiling in Docker' });
         } else {
             execFileSync(...fileExecParams);
         }

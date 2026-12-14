@@ -40,7 +40,7 @@ describe("a Linux extension's packages", () => {
         const compiled = [{ name: 'probe', packages: [`amd64 ${FILE} ${sha256}`] }, { name: 'none', packages: [] }];
         const sysroots = await unpackPackages({ arch: 'x64' }, compiled, { cache, workDir, unpack });
         const own = path.join(workDir, 'sysroot', 'probe');
-        // downloadFile names a file of its folder with a slash, on Windows too.
+        // download names a file of its folder with a slash, on Windows too.
         expect(unpacked).toEqual([[`${cache}/${FILE}`, own]]);
         expect(sysroots).toEqual([{ name: 'probe', ...sysrootDirs({ arch: 'x64' }, own) }]);
         expect(sysroots[0].includes).toEqual([path.join(own, 'usr', 'include'), path.join(own, 'usr', 'include', 'zstd-extra')]);

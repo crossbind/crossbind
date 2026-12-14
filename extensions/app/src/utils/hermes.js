@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { cacheDir, downloadAndExtractFile, logger, withDirLock } from '../crossbind.js';
+import { cacheDir, download, logger, withLock } from '../crossbind.js';
 
 // The Hermes React Native publishes on Maven Central for Apple platforms: the macOS framework, the iOS xcframework,
 // hermesc and the headers. A new version also moves third_party/jsi of @crossbind/extension-app to its tag, and the
@@ -19,7 +19,7 @@ export const hermesDir = () => path.join(cacheDir('hermes'), HERMES.version);
 export default async function resolveHermes() {
     const dir = hermesDir();
     fs.mkdirSync(path.dirname(dir), { recursive: true });
-    await withDirLock(`${dir}.lock`, () => downloadAndExtractFile(hermesUrl(HERMES.version), dir, HERMES.sha256));
+    await withLock(`${dir}.lock`, () => download(hermesUrl(HERMES.version), { to: dir, sha256: HERMES.sha256, unpack: true }));
     return `${dir}/source/destroot`;
 }
 
@@ -41,10 +41,10 @@ export async function resolveHermesDsym(platform = 'ios') {
     const dsym = `${dir}/source/${DSYM_FOLDERS[platform]}/hermesvm.framework.dSYM`;
     if (!fs.existsSync(dsym)) logger.info(`crossbind: downloading the dSYM of Hermes ${HERMES.version} once, 360 MB of which 260 MB stay, for crash reports.`);
     fs.mkdirSync(path.dirname(dir), { recursive: true });
-    await withDirLock(`${dir}.lock`, async () => {
+    await withLock(`${dir}.lock`, async () => {
         // A cache that kept an iOS device's alone, as earlier releases did, takes the archive again.
         if (!fs.existsSync(dsym)) fs.rmSync(`${dir}/source`, { recursive: true, force: true });
-        await downloadAndExtractFile(HERMES_DSYM.url, dir, HERMES_DSYM.sha256);
+        await download(HERMES_DSYM.url, { to: dir, sha256: HERMES_DSYM.sha256, unpack: true });
         fs.rmSync(`${dir}/${path.basename(HERMES_DSYM.url)}`, { force: true });
         const kept = Object.values(DSYM_FOLDERS);
         fs.readdirSync(`${dir}/source`).filter((entry) => !kept.includes(entry))

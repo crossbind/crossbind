@@ -1,12 +1,8 @@
 import upath from 'upath';
 import logger from './logger.js';
-import writeIfChanged from './writeIfChanged.js';
-import findFiles from './findFiles.js';
 import appSourceFiles from './appSources.js';
 import { getContentHash, getFileHash } from './hash.js';
 import { EXCLUDED_DIRS } from './inputStamp.js';
-import cacheDir from './cacheDir.js';
-import withDirLock from './dirLock.js';
 import fetchOciLayer from './ociArtifact.js';
 import { HOST_BUILT_PLATFORMS, TARGETS, targetPathOf } from './targets.js';
 import { isCopyleft } from './licenseReport.js';
@@ -17,7 +13,6 @@ import {
 import { imageRoleFor } from './pullDockerImage.js';
 import runTool, { hostPathOf, imageOf, runnerOf } from './runTool.js';
 import { EMBIND_ABI_DIR, EMBIND_ABI_VERSION } from './embindAbi.js';
-import { withDirLockSync } from './dirLock.js';
 import { isAppSource } from './appSources.js';
 import { packageSourceInputsOf, sourceNamesOf } from './packageSources.js';
 import { sourceImportOfHeader, sourceStageDir } from './packageSourceImport.js';
@@ -53,14 +48,10 @@ export default function languageApi({
         },
         saveCache: () => saveCache(),
         logger,
-        writeIfChanged,
-        findFiles,
         appSourceFiles,
         getContentHash,
         getFileHash,
         EXCLUDED_DIRS,
-        cacheDir,
-        withDirLock,
         fetchOciLayer,
         HOST_BUILT_PLATFORMS,
         TARGETS,
@@ -78,7 +69,6 @@ export default function languageApi({
         runTool: (target, options) => runTool(config(), target, options),
         // The flat binding ABI's version and the folder of its header, for a producer compiled against it.
         embindAbi: Object.freeze({ version: EMBIND_ABI_VERSION, include: upath.join(EMBIND_ABI_DIR, 'include') }),
-        withDirLockSync,
         isAppSource,
         packageSourceInputsOf,
         sourceNamesOf,

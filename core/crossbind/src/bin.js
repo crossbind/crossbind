@@ -47,7 +47,7 @@ import { cleanDepsCache } from './utils/dependencyRebuild.js';
 import collectLicenseRows, { missingNotices, missingTexts, vendoringLibraries } from './actions/licenses.js';
 import { formatNoticesMarkdown, formatCycloneDxSbom, validateSpdx } from './utils/licenseReport.js';
 import { SBOM_FILE, nodePackageMeta, shippedRows, writeNodePackageLicense } from './utils/packageLicense.js';
-import findFiles from './utils/findFiles.js';
+import findFiles from './kit/findFiles.js';
 import { identityNames } from './utils/overrideDependency.js';
 
 const platforms = [...new Set(state.targets.map(target => target.platform).filter(t => t))];

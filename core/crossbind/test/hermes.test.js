@@ -5,13 +5,13 @@ import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 // The downloader leaves the release's tree, every Apple platform's dSYM, with the archive beside it, and keeps it after.
-const download = vi.fn(async (url, output) => {
-    if (fs.existsSync(`${output}/source`)) return false;
+const download = vi.fn(async (url, { to: output }) => {
+    if (fs.existsSync(`${output}/source`)) return { isNew: false };
     ['iphoneos', 'iphonesimulator', 'macosx'].forEach((platform) => fs.mkdirSync(`${output}/source/${platform}/hermesvm.framework.dSYM`, { recursive: true }));
     fs.writeFileSync(`${output}/${path.basename(url)}`, 'archive');
-    return true;
+    return { isNew: true };
 });
-vi.mock('../src/utils/downloadAndExtractFile.js', () => ({ default: download }));
+vi.mock('../src/kit/download.js', () => ({ default: download }));
 const said = [];
 vi.mock('../src/utils/logger.js', () => ({ default: { info: (line) => said.push(line) } }));
 
@@ -35,7 +35,7 @@ describe("Hermes' dSYM", () => {
     test("comes from the release's pinned archive, of which an iOS device's and macOS's dSYMs alone stay, downloaded once", async () => {
         const dir = upath.join(home, '.crossbind', 'cache', 'hermes', `${HERMES.version}-dsym`);
         expect(upath.toUnix(await resolveHermesDsym())).toBe(`${dir}/source/iphoneos/hermesvm.framework.dSYM`);
-        expect(download.mock.calls.map(([url, output, sha256]) => [url, upath.toUnix(output), sha256])).toEqual([[HERMES_DSYM.url, dir, HERMES_DSYM.sha256]]);
+        expect(download.mock.calls.map(([url, { to, sha256, unpack }]) => [url, upath.toUnix(to), sha256, unpack])).toEqual([[HERMES_DSYM.url, dir, HERMES_DSYM.sha256, true]]);
         expect(fs.readdirSync(dir)).toEqual(['source']);
         expect(fs.readdirSync(`${dir}/source`).sort()).toEqual(['iphoneos', 'macosx']);
         expect(said).toEqual([expect.stringContaining(`downloading the dSYM of Hermes ${HERMES.version} once`)]);
@@ -43,7 +43,7 @@ describe("Hermes' dSYM", () => {
         expect(upath.toUnix(await resolveHermesDsym('macos'))).toBe(`${dir}/source/macosx/hermesvm.framework.dSYM`);
         await resolveHermesDsym('ios');
         expect(said).toHaveLength(1);
-        expect(await Promise.all(download.mock.results.map(({ value }) => value))).toEqual([true, false, false]);
+        expect(await Promise.all(download.mock.results.map(async ({ value }) => (await value).isNew))).toEqual([true, false, false]);
     });
 
     test("downloads the archive again for a macOS app where the cache kept an iOS device's alone", async () => {
@@ -51,7 +51,7 @@ describe("Hermes' dSYM", () => {
         fs.mkdirSync(`${dir}/source/iphoneos/hermesvm.framework.dSYM`, { recursive: true });
 
         expect(upath.toUnix(await resolveHermesDsym('macos'))).toBe(`${dir}/source/macosx/hermesvm.framework.dSYM`);
-        expect(await Promise.all(download.mock.results.map(({ value }) => value))).toEqual([true]);
+        expect(await Promise.all(download.mock.results.map(async ({ value }) => (await value).isNew))).toEqual([true]);
         expect(fs.readdirSync(`${dir}/source`).sort()).toEqual(['iphoneos', 'macosx']);
     });
 });

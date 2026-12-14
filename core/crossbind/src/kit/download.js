@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import logger from './logger.js';
+import logger from '../utils/logger.js';
 
 // Upstream hosts drop a request now and then (ftp.gnu.org refused eight parallel libiconv fetches at once), so a
 // request that failed for a passing reason is tried again after these pauses. Any other 4xx is the server's answer.
@@ -20,18 +20,27 @@ export function sourcesOf({ getURL, getMirrors }, version) {
 }
 
 // `urls` is one URL or a list of them: the first names the archive, the others are mirrors of it.
-export default async function downloadAndExtractFile(urls, output, sha256, options = {}) {
-    const sources = [urls].flat();
-    const archive = path.basename(sources[0]);
-    if (fs.existsSync(`${output}/source`) && sourceCameFrom(output, archive)) {
-        return false;
+export default async function download(urls, { to, sha256, unpack = false, retryDelaysMs } = {}) {
+    if (typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(sha256)) {
+        throw new Error('crossbind: a download requires a sha256 of 64 hexadecimal digits.');
     }
+    if (typeof to !== 'string' || !to) throw new Error('crossbind: a download requires a destination folder (to).');
+    const sources = [urls].flat();
     sources.forEach((url) => assertHttps(url));
-    fs.rmSync(`${output}/source`, { recursive: true, force: true });
-    const { filePath, url } = await downloadFromAny(sources, output, sha256, { ...options, name: archive });
-    extractArchive(filePath, url, output);
-    fs.writeFileSync(`${output}/source.archive`, archive);
-    return true;
+    const name = path.posix.basename(new URL(sources[0]).pathname);
+    if (!name || name === '.' || name === '..') throw new Error('crossbind: the download URL needs a file name.');
+    const source = `${to}/source`;
+    const stamp = `${name}\n${sha256.toLowerCase()}`;
+    if (unpack && fs.existsSync(source) && sourceCameFrom(to, name, stamp)) {
+        return { path: source, isNew: false };
+    }
+    const { filePath, url, isNew } = await downloadFromAny(sources, to, sha256, { name, retryDelaysMs });
+    if (!unpack) return { path: filePath, isNew };
+
+    fs.rmSync(source, { recursive: true, force: true });
+    extractArchive(filePath, url, to);
+    fs.writeFileSync(`${to}/source.archive`, stamp);
+    return { path: source, isNew: true };
 }
 
 // A source that cannot serve the archive, or serves bytes the pin does not match, hands over to the next one.
@@ -39,9 +48,9 @@ async function downloadFromAny(sources, output, sha256, options) {
     const failures = [];
     for (const url of sources) {
         try {
-            const filePath = await downloadFile(url, output, options);
+            const { filePath, isNew } = await downloadFile(url, output, options);
             verifyIntegrity(filePath, url, sha256);
-            return { filePath, url };
+            return { filePath, url, isNew };
         } catch (err) {
             failures.push(err);
         }
@@ -53,13 +62,13 @@ async function downloadFromAny(sources, output, sha256, options) {
     );
 }
 
-// A cached source tree only counts when it came from the archive the recipe names now, or a
-// nativeVersion bump would keep compiling the old tree. Trees from before the marker are judged
-// by the archive that was downloaded next to them.
-function sourceCameFrom(output, archive) {
+// Older caches have only the archive name, or the archive itself beside the tree.
+// A new extraction records the pin too, since the URL can stay the same across releases.
+function sourceCameFrom(output, archive, stamp) {
     const marker = `${output}/source.archive`;
-    if (fs.existsSync(marker)) return fs.readFileSync(marker, 'utf8').trim() === archive;
-    return fs.existsSync(`${output}/${archive}`);
+    if (!fs.existsSync(marker)) return fs.existsSync(`${output}/${archive}`);
+    const saved = fs.readFileSync(marker, 'utf8').trim();
+    return saved === stamp || saved === archive;
 }
 
 // Extraction runs through the system tar (GNU tar and bsdtar both detect gzip/bzip2/xz, and
@@ -92,14 +101,9 @@ function extractArchive(filePath, url, output) {
     }
 }
 
-// Verifies the downloaded archive against the sha256 pinned in the build recipe. A missing pin
-// is skipped (packages are pinned incrementally; check:sources flags the gaps); a MISMATCH
-// refuses the build, so a hijacked mirror or a re-tagged upstream cannot feed arbitrary C++ to
-// the compiler.
-export function verifyIntegrity(filePath, url, sha256) {
-    if (!sha256) return;
+function verifyIntegrity(filePath, url, sha256) {
     const actual = crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
-    if (actual !== String(sha256).toLowerCase()) {
+    if (actual !== sha256.toLowerCase()) {
         fs.rmSync(filePath, { force: true });
         throw new Error(
             `crossbind: source integrity check failed for ${url}\n`
@@ -123,16 +127,14 @@ export function assertHttps(target, context = target) {
 
 // fetch follows redirects itself, which release downloads rely on (github and the osgeo
 // mirrors both bounce), so the download needs no redirect library of its own.
-export async function downloadFile(url, folder, { retryDelaysMs = RETRY_DELAYS_MS, name = path.basename(url) } = {}) {
+async function downloadFile(url, folder, { name, retryDelaysMs = RETRY_DELAYS_MS }) {
     mkdirSync(folder, { recursive: true });
     const dest = `${folder}/${name}`;
-    if (fs.existsSync(dest)) return dest;
-
-    assertHttps(url);
+    if (fs.existsSync(dest)) return { filePath: dest, isNew: false };
     for (let attempt = 1; ; attempt += 1) {
         try {
             await fetchTo(url, dest);
-            return dest;
+            return { filePath: dest, isNew: true };
         } catch (err) {
             if (!err.retryable) throw err;
             if (attempt > retryDelaysMs.length) {

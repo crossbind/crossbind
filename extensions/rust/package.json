@@ -16,6 +16,12 @@
         "crate/Cargo.toml",
         "crate/src"
     ],
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    },
     "crossbind": {
         "extension": "./crossbind.extension.js",
         "category": "languages"

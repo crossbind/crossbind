@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import replace from 'replace';
-import downloadAndExtractFile, { sourcesOf } from '../utils/downloadAndExtractFile.js';
+import download, { sourcesOf } from '../kit/download.js';
 import copyToDistSource from '../utils/copyToDistSource.js';
 import { getBuildTargets } from './target.js';
 import state from '../state/index.js';
@@ -17,14 +17,15 @@ export default async function buildExternal(targetParams, options = {}) {
 
     const { sha256, replaceList, copyToSource, copyToDist, patches } = state.config.build;
     refreshPatchedSource(state.config.paths.build, patches);
-    const isNewlyCreated = await downloadAndExtractFile(sourcesOf(state.config.build, version), state.config.paths.build, sha256);
-    const sourcePath = `${state.config.paths.build}/source`;
+    const { path: sourcePath, isNew } = await download(sourcesOf(state.config.build, version), {
+        to: state.config.paths.build, sha256, unpack: true,
+    });
     // Upstream fixes are diffs against the source as released, so they go in before crossbind's own edits.
-    if (isNewlyCreated) {
+    if (isNew) {
         applyRecipePatches(sourcePath, patches);
         writePatchedSourceStamp(state.config.paths.build, patches);
     }
-    if (isNewlyCreated && replaceList) {
+    if (isNew && replaceList) {
         replaceList.forEach(({ regex, replacement, paths }) => {
             replace({
                 regex, replacement, paths: paths.map((p) => `${sourcePath}/${p}`), recursive: false, silent: true,
@@ -32,7 +33,7 @@ export default async function buildExternal(targetParams, options = {}) {
         });
     }
 
-    if (isNewlyCreated && copyToSource) {
+    if (isNew && copyToSource) {
         Object.entries(copyToSource).forEach(([key, value]) => {
             fs.copyFileSync(`${state.config.paths.project}/${key}`, `${sourcePath}/${value}`);
         });

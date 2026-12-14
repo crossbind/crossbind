@@ -15,7 +15,7 @@ export function recipePatchesFingerprint(patches) {
     return getContentHash(JSON.stringify(patches.map(({ file }) => fs.readFileSync(patchPath(file), 'utf8'))));
 }
 
-// downloadAndExtractFile keeps a tree whose archive still matches, so a tree patched under another set
+// download keeps a tree whose archive still matches, so a tree patched under another set
 // would keep its old patches or miss the new ones: it is extracted again instead.
 export function refreshPatchedSource(buildPath, patches) {
     const stamp = stampOf(buildPath);

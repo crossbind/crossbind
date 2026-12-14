@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { Worker } from 'node:worker_threads';
-import logger from './logger.js';
+import logger from '../utils/logger.js';
 
 // A holder refreshes its lock while it works, so a lock nobody refreshed for this long was left by a crash, even when
 // another process has taken over its PID since.
@@ -158,7 +158,7 @@ function release(lockPath, token) {
     if (readLock(lockPath).token === token) fs.rmSync(lockPath, { force: true });
 }
 
-export default async function withDirLock(lockPath, fn, options = {}) {
+export default async function withLock(lockPath, fn, options = {}) {
     const token = randomUUID();
     for (const ms of acquire(lockPath, token, options)) await sleep(ms);
     try {
@@ -169,7 +169,7 @@ export default async function withDirLock(lockPath, fn, options = {}) {
 }
 
 // For a caller that holds the lock across execFileSync, where the event loop cannot run anyway.
-export function withDirLockSync(lockPath, fn, options = {}) {
+export function withLockSync(lockPath, fn, options = {}) {
     const token = randomUUID();
     for (const ms of acquire(lockPath, token, options)) sleepSync(ms);
     try {

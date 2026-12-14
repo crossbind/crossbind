@@ -111,6 +111,8 @@ test('crossbind reads the crates and the Conan packages of the config as it is w
         ['cargo', 'conan', 'cpp', 'rust'].forEach((name) => fs.cpSync(path.join(REPO_DIR, 'extensions', name), path.join(dir, 'node_modules', '@crossbind', `extension-${name}`), {
             recursive: true, filter: (source) => path.basename(source) !== 'node_modules',
         }));
+        // As in the compiler image, both languages resolve crossbind/kit from the CLI.
+        fs.symlinkSync(path.join(REPO_DIR, 'core', 'crossbind'), path.join(dir, 'node_modules', 'crossbind'), 'junction');
         // cpp's upath, as crossbind has it: the test's install takes crossbind's dependencies, not the extensions'.
         fs.cpSync(path.join(REPO_DIR, 'core', 'crossbind', 'node_modules', 'upath'), path.join(dir, 'node_modules', 'upath'), { recursive: true, dereference: true });
         fs.writeFileSync(path.join(dir, 'crossbind.config.mjs'), configSource(['crate:uuid', 'conan:zlib'], ['native/units.rs']));

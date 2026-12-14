@@ -7,7 +7,7 @@ import state from '../state/index.js';
 import { languageOfPackage, languages } from '../utils/languages.js';
 import { roleOf } from '../utils/languageRoles.js';
 import logger from '../utils/logger.js';
-import findFiles from '../utils/findFiles.js';
+import findFiles from '../kit/findFiles.js';
 import { getSourceFingerprint, isSourceFingerprintStale, staleTargetDirectories, writeSourceFingerprint } from '../utils/sourceFingerprint.js';
 import relocatePrebuilt from '../utils/relocatePrebuilt.js';
 import replaceBasePathForDocker, { DOCKER_BASE } from '../utils/replaceBasePathForDocker.js';

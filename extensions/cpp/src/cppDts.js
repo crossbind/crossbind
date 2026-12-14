@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeIfChanged } from 'crossbind/kit';
 import { stripComments } from './swigInterface.js';
 import services from './services.js';
 
@@ -217,7 +218,7 @@ function declarationsOf(headerFile, exportNames, dtsMode, log) {
 // user's header. Package headers are skipped: their types ship with the package itself, and a
 // header staged from a package source is typed by its module instead, as conan:zlib/zlib.h is.
 export function writeHeaderDts({ headerFile, exportsFile, projectPath, cacheDir, sources = [], dtsMode = 'sync', log = () => {} }) {
-    const { sourceStageDir, writeIfChanged } = services();
+    const { sourceStageDir } = services();
     const relative = path.relative(projectPath, headerFile);
     if (relative.startsWith('..') || sources.some((source) => headerFile.startsWith(`${sourceStageDir(cacheDir, source)}/`))) return;
     const exportNames = readExportNames(exportsFile, log);
@@ -228,7 +229,7 @@ export function writeHeaderDts({ headerFile, exportsFile, projectPath, cacheDir,
 // A specifier such as conan:zlib/zlib.h names no file the editor could map, so it is typed by an ambient
 // module, which @crossbind/typescript-config includes for conan. `declare` is an error inside one (TS1038).
 export function writeSourceImportDts({ headerFile, exportsFile, declarationsFile = exportsFile, cacheDir, sources = [], dtsMode = 'sync', log = () => {} }) {
-    const { sourceImportOfHeader, sourceStageDir, writeIfChanged } = services();
+    const { sourceImportOfHeader, sourceStageDir } = services();
     const sourceImport = sourceImportOfHeader(headerFile, cacheDir, sources);
     const declared = sourceImport && readExportNames(declarationsFile, log);
     if (!declared) return;

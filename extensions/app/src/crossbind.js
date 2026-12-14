@@ -47,18 +47,13 @@ export {
     isHeader, targetFrameworks, targetModule, targetPlist, widgetsWithoutBackground,
 } from 'crossbind/src/utils/appTargets.js';
 export { askHidden, askLine, askYesNo, hasTerminal } from 'crossbind/src/utils/ask.js';
-export { default as cacheDir } from 'crossbind/src/utils/cacheDir.js';
+export { cacheDir, download, findFiles, withLock, writeIfChanged } from 'crossbind/kit';
 export { cloudUrl } from 'crossbind/src/utils/cloudAccount.js';
 export { assertCompanion } from 'crossbind/src/utils/companions.js';
 export { CONFIG_CHANGES, configChangesOf } from 'crossbind/src/utils/configChanges.js';
 export { callOption, writeCallOption } from 'crossbind/src/utils/configWriter.js';
 export { DARWIN_DEPLOYMENT_TARGET } from 'crossbind/src/utils/darwinToolchain.js';
-export { default as withDirLock } from 'crossbind/src/utils/dirLock.js';
 export { DOCKER_RUN_SECURITY_ARGS } from 'crossbind/src/utils/dockerSecurity.js';
-export {
-    default as downloadAndExtractFile, downloadFile, verifyIntegrity,
-} from 'crossbind/src/utils/downloadAndExtractFile.js';
-export { default as findFiles } from 'crossbind/src/utils/findFiles.js';
 export { default as getOsUserAndGroupId } from 'crossbind/src/utils/getOsUserAndGroupId.js';
 export { getContentHash, getFilesFingerprint } from 'crossbind/src/utils/hash.js';
 export { IOS_DEPLOYMENT_TARGET } from 'crossbind/src/utils/iosToolchain.js';
@@ -83,4 +78,3 @@ export {
 } from 'crossbind/src/utils/systemConfig.js';
 export { default as systemKeys } from 'crossbind/src/utils/systemKeys.js';
 export { NATIVE_NOTICES } from 'crossbind/src/utils/toolchainNotices.js';
-export { default as writeIfChanged } from 'crossbind/src/utils/writeIfChanged.js';

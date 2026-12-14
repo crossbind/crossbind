@@ -3,15 +3,15 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import withDirLock, { lockHolderStatus, withDirLockSync } from '../src/utils/dirLock.js';
+import { withLock, withLockSync } from 'crossbind/kit';
+import { lockHolderStatus } from '../src/kit/lock.js';
 
 // No process can own this PID (above every platform's pid_max), so it always reads as dead.
 const DEAD_PID = '999999';
 
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
-describe('withDirLock', () => {
+describe('withLock', () => {
     let tmpDir;
     let lockPath;
 
@@ -25,7 +25,7 @@ describe('withDirLock', () => {
     });
 
     test('runs the function, returns its value and removes the lock file', async () => {
-        const result = await withDirLock(lockPath, async () => {
+        const result = await withLock(lockPath, async () => {
             expect(fs.existsSync(lockPath)).toBe(true);
             return 42;
         });
@@ -36,13 +36,13 @@ describe('withDirLock', () => {
 
     test('serializes two concurrent holders of the same lock', async () => {
         const order = [];
-        const first = withDirLock(lockPath, async () => {
+        const first = withLock(lockPath, async () => {
             order.push('first-start');
             await sleep(120);
             order.push('first-end');
         }, { pollMs: 10 });
         await sleep(20);
-        const second = withDirLock(lockPath, async () => {
+        const second = withLock(lockPath, async () => {
             order.push('second-start');
         }, { pollMs: 10 });
 
@@ -57,7 +57,7 @@ describe('withDirLock', () => {
         const past = (Date.now() - 60 * 60 * 1000) / 1000;
         fs.utimesSync(lockPath, past, past);
 
-        const result = await withDirLock(lockPath, async () => 'ran', { staleMs: 1000 });
+        const result = await withLock(lockPath, async () => 'ran', { staleMs: 1000 });
 
         expect(result).toBe('ran');
         expect(fs.existsSync(lockPath)).toBe(false);
@@ -67,14 +67,14 @@ describe('withDirLock', () => {
         fs.mkdirSync(path.dirname(lockPath), { recursive: true });
         fs.writeFileSync(lockPath, DEAD_PID); // fresh mtime, but the holder PID does not exist
 
-        const result = await withDirLock(lockPath, async () => 'ran', { staleMs: 60 * 60 * 1000, pollMs: 10 });
+        const result = await withLock(lockPath, async () => 'ran', { staleMs: 60 * 60 * 1000, pollMs: 10 });
 
         expect(result).toBe('ran');
         expect(fs.existsSync(lockPath)).toBe(false);
     });
 
     test('releases the lock when the function throws', async () => {
-        await expect(withDirLock(lockPath, async () => {
+        await expect(withLock(lockPath, async () => {
             throw new Error('boom');
         })).rejects.toThrow('boom');
 
@@ -82,7 +82,7 @@ describe('withDirLock', () => {
     });
 });
 
-describe('withDirLockSync', () => {
+describe('withLockSync', () => {
     let tmpDir;
     let lockPath;
 
@@ -96,7 +96,7 @@ describe('withDirLockSync', () => {
     });
 
     test('runs the function under this process\'s lock, returns its value and removes the lock file', () => {
-        const result = withDirLockSync(lockPath, () => fs.readFileSync(lockPath, 'utf8').split('\n')[0]);
+        const result = withLockSync(lockPath, () => fs.readFileSync(lockPath, 'utf8').split('\n')[0]);
 
         expect(result).toBe(String(process.pid));
         expect(fs.existsSync(lockPath)).toBe(false);
@@ -104,19 +104,18 @@ describe('withDirLockSync', () => {
 
     test('waits until the process holding the lock releases it', async () => {
         const released = path.join(tmpDir, 'released');
-        const dirLock = pathToFileURL(path.resolve(import.meta.dirname, '../src/utils/dirLock.js')).href;
         const holder = spawn(process.execPath, ['--input-type=module', '-e', `
             import fs from 'node:fs';
-            import { withDirLockSync } from ${JSON.stringify(dirLock)};
-            withDirLockSync(${JSON.stringify(lockPath)}, () => {
+            import { withLockSync } from 'crossbind/kit';
+            withLockSync(${JSON.stringify(lockPath)}, () => {
                 Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
                 fs.writeFileSync(${JSON.stringify(released)}, '');
             });
-        `], { stdio: 'ignore' });
+        `], { cwd: import.meta.dirname, stdio: 'ignore' });
         const exited = new Promise((resolve) => { holder.on('exit', resolve); });
         while (!fs.existsSync(lockPath) && holder.exitCode === null) await sleep(10);
 
-        const sawRelease = withDirLockSync(lockPath, () => fs.existsSync(released), { pollMs: 10 });
+        const sawRelease = withLockSync(lockPath, () => fs.existsSync(released), { pollMs: 10 });
 
         expect(await exited).toBe(0);
         expect(sawRelease).toBe(true);
@@ -125,7 +124,7 @@ describe('withDirLockSync', () => {
     test('breaks a lock whose holder is dead', () => {
         fs.writeFileSync(lockPath, DEAD_PID);
 
-        expect(withDirLockSync(lockPath, () => 'ran', { pollMs: 10 })).toBe('ran');
+        expect(withLockSync(lockPath, () => 'ran', { pollMs: 10 })).toBe('ran');
         expect(fs.existsSync(lockPath)).toBe(false);
     });
 
@@ -135,12 +134,11 @@ describe('withDirLockSync', () => {
         fs.writeFileSync(lockPath, DEAD_PID);
         const go = path.join(tmpDir, 'go');
         const inside = path.join(tmpDir, 'inside');
-        const dirLock = pathToFileURL(path.resolve(import.meta.dirname, '../src/utils/dirLock.js')).href;
         const contenders = Array.from({ length: 12 }, () => spawn(process.execPath, ['--input-type=module', '-e', `
             import fs from 'node:fs';
-            import { withDirLockSync } from ${JSON.stringify(dirLock)};
+            import { withLockSync } from 'crossbind/kit';
             while (!fs.existsSync(${JSON.stringify(go)})) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1);
-            withDirLockSync(${JSON.stringify(lockPath)}, () => {
+            withLockSync(${JSON.stringify(lockPath)}, () => {
                 try {
                     fs.closeSync(fs.openSync(${JSON.stringify(inside)}, 'wx'));
                 } catch {
@@ -150,7 +148,7 @@ describe('withDirLockSync', () => {
                 Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
                 fs.rmSync(${JSON.stringify(inside)});
             }, { pollMs: 5 });
-        `]));
+        `], { cwd: import.meta.dirname }));
         const outputs = contenders.map((contender) => new Promise((resolve) => {
             let output = '';
             contender.stdout.on('data', (chunk) => { output += chunk; });
@@ -164,7 +162,7 @@ describe('withDirLockSync', () => {
     });
 
     test('releases the lock when the function throws', () => {
-        expect(() => withDirLockSync(lockPath, () => {
+        expect(() => withLockSync(lockPath, () => {
             throw new Error('boom');
         })).toThrow('boom');
 
@@ -174,7 +172,6 @@ describe('withDirLockSync', () => {
 
 // A PID outlives its process: Windows and a restarted container hand it to the next one.
 describe('a holder known by more than its PID', () => {
-    const dirLock = pathToFileURL(path.resolve(import.meta.dirname, '../src/utils/dirLock.js')).href;
     let tmpDir;
     let lockPath;
 
@@ -197,17 +194,17 @@ describe('a holder known by more than its PID', () => {
         const inside = path.join(tmpDir, 'inside');
         const holder = spawn(process.execPath, ['--input-type=module', '-e', `
             import fs from 'node:fs';
-            import { withDirLockSync } from ${JSON.stringify(dirLock)};
-            withDirLockSync(${JSON.stringify(lockPath)}, () => {
+            import { withLockSync } from 'crossbind/kit';
+            withLockSync(${JSON.stringify(lockPath)}, () => {
                 fs.writeFileSync(${JSON.stringify(inside)}, '');
                 Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
                 fs.rmSync(${JSON.stringify(inside)});
             }, ${JSON.stringify(options)});
-        `], { stdio: 'ignore' });
+        `], { cwd: import.meta.dirname, stdio: 'ignore' });
         const exited = new Promise((resolve) => { holder.on('exit', resolve); });
         while (!fs.existsSync(inside) && holder.exitCode === null) await sleep(10);
 
-        const sawHolderInside = await withDirLock(lockPath, async () => fs.existsSync(inside), options);
+        const sawHolderInside = await withLock(lockPath, async () => fs.existsSync(inside), options);
 
         expect(await exited).toBe(0);
         expect(sawHolderInside).toBe(false);
@@ -217,14 +214,14 @@ describe('a holder known by more than its PID', () => {
         fs.writeFileSync(lockPath, `${process.pid}\nleft-by-a-crash\n`);
         backdate(lockPath);
 
-        expect(await withDirLock(lockPath, async () => 'ran', { staleMs: 200, pollMs: 10 })).toBe('ran');
+        expect(await withLock(lockPath, async () => 'ran', { staleMs: 200, pollMs: 10 })).toBe('ran');
     });
 
     test('waits for an older crossbind\'s lock while its holder runs', async () => {
         fs.writeFileSync(lockPath, String(process.pid));
         backdate(lockPath);
 
-        const ran = withDirLock(lockPath, async () => 'ran', { staleMs: 50, pollMs: 10 });
+        const ran = withLock(lockPath, async () => 'ran', { staleMs: 50, pollMs: 10 });
         await sleep(400);
 
         expect(fs.readFileSync(lockPath, 'utf8')).toBe(String(process.pid));
@@ -233,7 +230,7 @@ describe('a holder known by more than its PID', () => {
     });
 
     test('leaves the lock to the process that took it over', async () => {
-        await withDirLock(lockPath, async () => {
+        await withLock(lockPath, async () => {
             fs.writeFileSync(lockPath, `${process.pid}\nanother-holder\n`);
         });
 
@@ -275,14 +272,14 @@ describe('a lock file being deleted', () => {
         Object.defineProperty(process, 'platform', { value: 'win32' });
         refuseLockFile(3);
 
-        expect(withDirLockSync(lockPath, () => 'ran', { pollMs: 1 })).toBe('ran');
+        expect(withLockSync(lockPath, () => 'ran', { pollMs: 1 })).toBe('ran');
     });
 
     test('fails at once when the directory refuses it elsewhere', () => {
         Object.defineProperty(process, 'platform', { value: 'linux' });
         refuseLockFile(1);
 
-        expect(() => withDirLockSync(lockPath, () => 'ran', { pollMs: 1 })).toThrow('EPERM');
+        expect(() => withLockSync(lockPath, () => 'ran', { pollMs: 1 })).toThrow('EPERM');
     });
 });
 

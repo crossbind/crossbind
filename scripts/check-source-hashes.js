@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 // Gate: every package build recipe that downloads its source (has a getURL) must also pin the
 // archive's sha256, so no package can ship fetching-and-compiling unverified C++ from an
-// upstream URL. The actual byte-for-byte verification runs at build time
-// (downloadAndExtractFile.verifyIntegrity); this is the presence gate that keeps a new package
-// or a version bump from slipping through unpinned.
+// upstream URL. The kit's download checks the bytes at build time. This gate keeps a new
+// package or a version bump from slipping through unpinned.
 //
 //   node scripts/check-source-hashes.js            # report
 //   node scripts/check-source-hashes.js --check    # exit non-zero on any missing pin (CI gate)

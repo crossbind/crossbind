@@ -1,5 +1,5 @@
 import getParentPath from './getParentPath.js';
-import findFiles from './findFiles.js';
+import findFiles from '../kit/findFiles.js';
 
 export default function getCMakeListsFilePath(basePath = process.cwd()) {
     let temp = findFiles('CMakeLists.txt', { cwd: basePath });

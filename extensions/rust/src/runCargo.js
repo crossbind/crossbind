@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { cacheDir } from 'crossbind/kit';
 import services from './services.js';
 import { copyHostRustNotice, copyToolRustNotice, linkedCrates, writeRustLicenses } from './rustLicenses.js';
 import { rustBuildTool, rustTool, rustToolNotices } from './rustTool.js';
@@ -83,7 +84,7 @@ function crateFolders(args) {
 // also the directory bind-mounted into the container, which is why it must not sit inside a
 // project - `pnpm run clear` would otherwise throw away every downloaded crate.
 export function cargoHome() {
-    return services().cacheDir('cargo');
+    return cacheDir('cargo');
 }
 
 // The inverse of the two bind mounts. cargo reports paths as the container sees them, and the

@@ -26,6 +26,8 @@ RUN mkdir -p /opt/playground/home/.crossbind /srv/playground \
     && chown crossbind:crossbind /srv/playground
 
 COPY compiler /opt/playground/compiler
+# The project's cpp and rust extensions import crossbind/kit from the same CLI that runs the build.
+RUN ln -s /opt/playground/cli/node_modules/crossbind /opt/playground/compiler/template/node_modules/crossbind
 
 # Built once at the path every compile reuses, so cmake's cache and emscripten's library cache start warm. warm.js
 # has the build use every package a compile may (compiler/packages.js); the crates and Conan builds it leaves under

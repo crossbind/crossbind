@@ -28,7 +28,7 @@ vi.mock('../src/actions/buildLib.js', () => ({
 }));
 vi.mock('../src/state/loadConfig.js', () => ({ default: async () => ({ scoped: true }) }));
 vi.mock('../src/state/calculateDependencyParameters.js', () => ({ default: () => ({ recalculated: true }) }));
-vi.mock('../src/utils/dirLock.js', () => ({ default: async (_lock, fn) => fn() }));
+vi.mock('../src/kit/lock.js', () => ({ default: async (_lock, fn) => fn() }));
 vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => holder.buildTargets }));
 vi.mock('../../../extensions/rust/src/rustSysroot.js', () => ({ prepareRustSysroot: async () => null }));
 vi.mock('../src/actions/buildExternal.js', () => ({ default: vi.fn() }));

@@ -23,19 +23,19 @@ const RELEASES = {
 
 const extractions = { count: 0 };
 
-// downloadAndExtractFile as far as buildExternal sees it: a tree is kept while it came from the same archive.
-vi.mock('../src/utils/downloadAndExtractFile.js', async (importOriginal) => ({
+// download as far as buildExternal sees it: a tree is kept while it came from the same archive.
+vi.mock('../src/kit/download.js', async (importOriginal) => ({
     ...(await importOriginal()),
-    default: vi.fn(async (urls, output) => {
+    default: vi.fn(async (urls, { to: output }) => {
         const archive = path.basename([urls].flat()[0]);
         const marker = `${output}/source.archive`;
-        if (fs.existsSync(`${output}/source`) && fs.existsSync(marker) && fs.readFileSync(marker, 'utf8') === archive) return false;
+        if (fs.existsSync(`${output}/source`) && fs.existsSync(marker) && fs.readFileSync(marker, 'utf8') === archive) return { path: `${output}/source`, isNew: false };
         extractions.count += 1;
         fs.rmSync(`${output}/source`, { recursive: true, force: true });
         fs.mkdirSync(`${output}/source`, { recursive: true });
         fs.writeFileSync(`${output}/source/lib.c`, RELEASES[archive]);
         fs.writeFileSync(marker, archive);
-        return true;
+        return { path: `${output}/source`, isNew: true };
     }),
 }));
 

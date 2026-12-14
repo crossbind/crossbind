@@ -7,7 +7,7 @@ import createLib from '../actions/createLib.js';
 import getAllBridges from '../actions/getAllBridges.js';
 import isSourceNewer from '../actions/isSourceNewer.js';
 import { isAppSource } from '../utils/appSources.js';
-import withDirLock from '../utils/dirLock.js';
+import withLock from '../kit/lock.js';
 import { getFileHash } from '../utils/hash.js';
 import { languageOfFile } from '../utils/languages.js';
 import { getLanguageScript } from './getCrossbindScript.js';
@@ -64,7 +64,7 @@ export function createLinker(bridges, prepare) {
                 await linkGlue(target, allBridges ? getAllBridges() : [...bridges]);
             };
             const lock = `${state.config.paths.build}/link-${target.path}.lock`;
-            linking.set(target, withDirLock(lock, run, { heldBy: 'another process is linking' }).finally(() => linking.delete(target)));
+            linking.set(target, withLock(lock, run, { heldBy: 'another process is linking' }).finally(() => linking.delete(target)));
         }
         return linking.get(target);
     };

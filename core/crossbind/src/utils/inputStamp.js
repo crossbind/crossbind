@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import upath from 'upath';
-import findFiles from './findFiles.js';
+import findFiles from '../kit/findFiles.js';
 import { getContentHash, getFileHash } from './hash.js';
 
 export const EXCLUDED_DIRS = ['node_modules', '.crossbind', 'android', 'ios', 'build', 'dist', '.git'];

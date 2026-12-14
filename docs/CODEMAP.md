@@ -204,13 +204,13 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Concept | File |
 |---------|------|
 | Structured logger (TTY-aware, colored) | `src/utils/logger.js` |
-| Filesystem helpers (findFiles, getParentPath) | `src/utils/{findFiles,getParentPath,getAbsolutePath}.js` |
+| Filesystem helpers | `src/kit/index.js` (`crossbind/kit`), `src/utils/{getParentPath,getAbsolutePath}.js` |
 | JSON I/O | `src/utils/{loadJson,writeJson}.js` |
 | JS module loading | `src/utils/loadJs.js` |
 | Content-hash for cache keys | `src/utils/hash.js` |
 | Docker image pull (digest-pinned) | `src/utils/pullDockerImage.js` |
 | Canonical toolchain digest table (platform images; Rust's tool images in `extensions/rust/src/`) | `src/assets/toolchain-digests.json` |
-| Download + extract sources | `src/utils/downloadAndExtractFile.js` |
+| Download + extract sources | `src/kit/download.js` |
 | System config schema | `src/utils/systemKeys.js` |
 | Target inventory single source (TARGETS, targetPathOf) | `src/utils/targets.js` |
 | wasi toolchain flags + sdk resolution | `src/utils/wasiToolchain.js` |

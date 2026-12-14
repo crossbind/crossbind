@@ -176,14 +176,6 @@ async function hostInputs(target) {
     };
 }
 
-// The app host package's scripts import crossbind's own runtime modules under crossbind/runtime/.
-const runtimeModules = () => ({
-    name: 'crossbind-runtime-modules',
-    resolveId: (id) => (id.startsWith('crossbind/runtime/')
-        ? `${state.config.paths.cli}/assets/js-runtime/${id.slice('crossbind/runtime/'.length)}`
-        : null),
-});
-
 async function bundle(input, file, plugins, format = 'iife') {
     const build = await rollup({ input, plugins, onwarn: suppressNodeBuiltinWarnings });
     await build.write({ file, format });
@@ -664,7 +656,7 @@ export default async function buildApp(target, { bridges = [], force = false } =
 
     const systemConfig = `export default ${JSON.stringify({ env: getEnv(target) })};`;
     await bundle(`${appHostRoot}/js/host.js`, `${workDir}/host.js`, [
-        virtual({ 'crossbind/systemConfig': systemConfig }), runtimeModules(), nodeResolve(), commonjs(),
+        virtual({ 'crossbind/systemConfig': systemConfig }), nodeResolve(), commonjs(),
     ]);
     // Without -Xes6-block-scoping, hermesc compiles let and const as var, and closures made in a loop share one binding.
     run(null, [`${hermes}/bin/hermesc`, '-O', '-Xes6-block-scoping', '-emit-binary', '-out', `${workDir}/host.hbc`, `${workDir}/host.js`],

@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import upath from 'upath';
-import withDirLock from './dirLock.js';
+import withLock from '../kit/lock.js';
 import logger from './logger.js';
 import loadJson from './loadJson.js';
-import writeIfChanged from './writeIfChanged.js';
+import writeIfChanged from '../kit/writeIfChanged.js';
 import { getContentHash } from './hash.js';
 import { getDockerImage, imageRoleFor } from './pullDockerImage.js';
 import { extensionStep, isJsonValue, stepFailure } from './appExtensions.js';
@@ -140,7 +140,7 @@ async function installSource(source, config, targets) {
     if (pending.length === 0) return false;
     for (const runner of new Set(pending.map((target) => sourceRunner(config, target)))) {
         // A store takes one writer at a time, and every project on the machine shares it.
-        await withDirLock(`${sourceRoot(name, runner)}-install.lock`, async () => {
+        await withLock(`${sourceRoot(name, runner)}-install.lock`, async () => {
             clearSourceWork(name, runner);
             for (const target of pending.filter((candidate) => sourceRunner(config, candidate) === runner)) {
                 // Another build may have staged it while this one waited for the store.

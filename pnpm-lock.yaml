@@ -2548,6 +2548,10 @@ importers:
       upath:
         specifier: ^3.0.8
         version: 3.0.8
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
     optionalDependencies:
       '@crossbind/bridge-tools':
         specifier: workspace:*
@@ -6139,7 +6143,11 @@ importers:
         specifier: ^2.3.4
         version: 2.3.10
 
-  extensions/rust: {}
+  extensions/rust:
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/shell:
     devDependencies:

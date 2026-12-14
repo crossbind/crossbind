@@ -7,7 +7,7 @@ import {
 } from '../utils/binTools.js';
 import { formatCycloneDxSbom, formatNoticesMarkdown } from '../utils/licenseReport.js';
 import replaceFile from '../utils/replaceFile.js';
-import writeIfChanged from '../utils/writeIfChanged.js';
+import writeIfChanged from '../kit/writeIfChanged.js';
 
 // paths.output defaults to paths.build, where a built command and its data already are; copying them onto
 // themselves would delete them first.

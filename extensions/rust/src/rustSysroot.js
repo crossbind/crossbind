@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { cacheDir, withLock } from 'crossbind/kit';
 import services from './services.js';
 import { cargoRunner } from './runCargo.js';
 import { hasContainerSysroot, isMtWasm } from './rustMt.js';
@@ -17,7 +18,7 @@ import PIN from './rustSysrootPin.js';
 const SCHEMA = 1;
 
 export function sysrootRoot() {
-    return services().cacheDir('rust-sysroot');
+    return cacheDir('rust-sysroot');
 }
 
 // The rlibs carry the producing compiler's metadata hash: a sysroot is only consumable by the
@@ -106,7 +107,7 @@ export default async function ensureRustSysroot({
     }
 
     fs.mkdirSync(root, { recursive: true });
-    return services().withDirLock(`${dest}.lock`, async () => {
+    return withLock(`${dest}.lock`, async () => {
         // Another build may have finished it while this one waited for the lock.
         if (fs.existsSync(path.join(dest, 'manifest.json'))) {
             check(readManifest(dest));

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { walk, hashIndex, presentUnits } from '../runner/files.js';
 import { isHash } from '../runner/blobs.js';
-import cacheDir from './cacheDir.js';
+import cacheDir from '../kit/cacheDir.js';
 import { getContentHash } from './hash.js';
 import { outputTarget, writeOutputFile, removeOutputFile } from './remoteOutputs.js';
 import { request, expectOk, uploadMissing } from './remoteUpload.js';

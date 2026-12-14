@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import upath from 'upath';
+import { withLockSync, writeIfChanged } from 'crossbind/kit';
 import guardAsyncBindings from './bridgeAsyncGuard.js';
 import fixBridgeRuntime from './bridgeRuntimeFixes.js';
 import {
@@ -43,8 +44,6 @@ const getContentHash = (text) => services().getContentHash(text);
 const getFileHash = (file) => services().getFileHash(file);
 const resolveNativeImport = (...args) => services().resolveNativeImport(...args);
 const getDependFilePath = (...args) => services().getDependFilePath(...args);
-const writeIfChanged = (...args) => services().writeIfChanged(...args);
-const withDirLockSync = (...args) => services().withDirLockSync(...args);
 const run = (...args) => services().run(...args);
 const cxxPreprocessorFor = (target) => services().cxxPreprocessorFor(target);
 const isSourceCmakePackage = (config) => services().isSourceCmakePackage(config);
@@ -73,7 +72,7 @@ const isMadeFrom = (file, hash) => !fs.existsSync(keyOf(file)) || fs.readFileSyn
 // come from are bound in its turn.
 export default function createBridgeFile(headerOrModuleFilePath, target = state.targets.find((t) => t.platform === 'wasm'), options = {}) {
     if (options.withDependencies === false) return bindHeader(headerOrModuleFilePath, target, options);
-    return withDirLockSync(`${state.config.paths.build}/bridge.lock`, () => bindHeader(headerOrModuleFilePath, target, options), {
+    return withLockSync(`${state.config.paths.build}/bridge.lock`, () => bindHeader(headerOrModuleFilePath, target, options), {
         pollMs: 50,
         heldBy: 'another process is binding a header',
     });

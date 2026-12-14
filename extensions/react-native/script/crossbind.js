@@ -15,7 +15,7 @@ export { default as getAllBridges } from 'crossbind/src/actions/getAllBridges.js
 export { getTargetParams, getFilteredBuildTargets } from 'crossbind/src/actions/target.js';
 export { default as buildDependencies, getDependenciesStamp } from 'crossbind/src/actions/buildDependencies.js';
 export { default as preparePackageSources } from 'crossbind/src/actions/preparePackageSources.js';
-export { default as findFiles } from 'crossbind/src/utils/findFiles.js';
+export { findFiles } from 'crossbind/kit';
 export { computeInputStamp } from 'crossbind/src/utils/inputStamp.js';
 export { languageInputs, languageLink } from 'crossbind/src/utils/languageInputs.js';
 export { EMBIND_ABI_DIR } from 'crossbind/src/utils/embindAbi.js';

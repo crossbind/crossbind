@@ -1,4 +1,4 @@
-import findFiles from '../utils/findFiles.js';
+import findFiles from '../kit/findFiles.js';
 import xcframeworkSliceOf from '../utils/xcframeworkSlice.js';
 import state from '../state/index.js';
 import { getFilteredTargetSpec } from './target.js';

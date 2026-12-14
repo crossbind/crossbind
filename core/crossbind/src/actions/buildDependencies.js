@@ -12,7 +12,7 @@ import { mergeBuildOverride, getOverrideKey } from '../utils/overrideDependency.
 import {
     isCached, getRebuildDeps, orderByDependencies, computeDependenciesStamp,
 } from '../utils/dependencyRebuild.js';
-import withDirLock from '../utils/dirLock.js';
+import withLock from '../kit/lock.js';
 import preparePackageSources from './preparePackageSources.js';
 import getAbsolutePath from '../utils/getAbsolutePath.js';
 import getCMakeListsFilePath from '../utils/getCMakeListsFilePath.js';
@@ -44,7 +44,7 @@ export default async function buildDependencies({ targetParams, rebuildOption })
         const depsDir = `${appConfig.paths.cache}/deps/${name}`;
         const key = getOverrideKey(dep);
 
-        const isUsable = await withDirLock(`${depsDir}.lock`, async () => {
+        const isUsable = await withLock(`${depsDir}.lock`, async () => {
             if (isCached(depsDir, targets, key, dep, hasIos)) {
                 logger.info(`crossbind: dependency "${name}" rebuild up to date (cached).`);
                 return true;
@@ -97,7 +97,7 @@ async function buildMissingLanguagePackages(buildTargets, targetParams) {
         const name = dep.general.name;
         // isEnabled reads the filesystem on every call, so a build that lands while this one waits
         // for the lock is picked up without any state to refresh.
-        await withDirLock(`${dep.paths.output}.autobuild.lock`, async () => {
+        await withLock(`${dep.paths.output}.autobuild.lock`, async () => {
             if (targets.every((target) => isBuilt(dep, target))) return;
             logger.info(`crossbind: building ${dep.export.type} dependency "${name}" - it has no prebuilt from this ${roleOfPackage(dep).runtime} for this target yet…`);
             const scoped = await loadConfig(dep.paths.project);

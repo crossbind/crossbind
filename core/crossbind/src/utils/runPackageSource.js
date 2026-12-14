@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import cacheDir from './cacheDir.js';
+import cacheDir from '../kit/cacheDir.js';
 import getOsUserAndGroupId from './getOsUserAndGroupId.js';
 import makeTreeWritable from './makeTreeWritable.js';
 import pullDockerImage, { getDockerImage, getDockerContainerName, imageRoleFor } from './pullDockerImage.js';

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Downloads each package's pinned-version source tarball and writes its sha256 into the build
-// recipe (build.mjs), next to getURL, so crossbind can verify the download at build time (see
-// downloadAndExtractFile.verifyIntegrity). Run after bumping a package's nativeVersion.
+// recipe (build.mjs), next to getURL, so the kit's download can verify it at build time.
+// Run after bumping a package's nativeVersion.
 //
 //   node scripts/pin-source-hash.js             # every family with a getURL recipe
 //   node scripts/pin-source-hash.js tiff gdal   # specific families

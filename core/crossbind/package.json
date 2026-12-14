@@ -35,6 +35,8 @@
             "types": "./src/licenses/core.d.ts",
             "default": "./src/licenses/core.js"
         },
+        "./kit": "./src/kit/index.js",
+        "./runtime/*": "./src/assets/js-runtime/*",
         "./wasi-run": "./src/runtime/wasiRun.mjs",
         "./*": "./*"
     },

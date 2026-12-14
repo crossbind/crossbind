@@ -35,7 +35,7 @@ afterEach(() => {
     fs.rmSync(dir, { recursive: true, force: true });
 });
 
-// As downloadAndExtractFile does, the whole tree is replaced.
+// As download does, the whole tree is replaced.
 function extract(body = '    return 1;') {
     const sourcePath = path.join(buildPath, 'source');
     fs.rmSync(sourcePath, { recursive: true, force: true });

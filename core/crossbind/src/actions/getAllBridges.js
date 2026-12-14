@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import findFiles from '../utils/findFiles.js';
+import findFiles from '../kit/findFiles.js';
 import state from '../state/index.js';
 import { declarationOf, dependenciesOf, sourceImportOfHeader } from '../utils/packageSourceImport.js';
 
