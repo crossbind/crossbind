@@ -46,7 +46,8 @@ import { containerRootOf, sourceRoot } from './utils/runPackageSource.js';
 import { importSchemesOf, sourceNamesOf } from './utils/packageSources.js';
 import { cleanDepsCache } from './utils/dependencyRebuild.js';
 import collectLicenseRows, { missingNotices, missingTexts, vendoringLibraries } from './actions/licenses.js';
-import { formatNoticesMarkdown, formatCycloneDxSbom, validateSpdx } from './utils/licenseReport.js';
+import { publicPlatform } from './config/targets.js';
+import { mergeLicenseRows, formatNoticesMarkdown, formatCycloneDxSbom, validateSpdx } from './utils/licenseReport.js';
 import { SBOM_FILE, nodePackageMeta, shippedRows, writeNodePackageLicense } from './utils/packageLicense.js';
 import findFiles from './kit/findFiles.js';
 import { identityNames } from './utils/overrideDependency.js';
@@ -174,11 +175,12 @@ program.command('licenses')
             if (state.config !== config) useConfig(config);
             const rows = await collectLicenseRows(platform || null, { runtimeEnv: runtimeEnv || null });
             if (options.check) unnoticed.push(...missingNotices(rows, { platform, runtimeEnv }));
-            collected.push(...rows);
+            collected.push({ platform: publicPlatform(platform), rows });
         }
-        const rows = groups.length === 1 ? collected : [...new Map(collected.map(row => [JSON.stringify(row), row])).values()];
+        const rows = mergeLicenseRows(collected);
         rows.forEach((row) => {
-            console.log(`${row.isCopyleft ? '! ' : '  '}${(row.name || '').padEnd(14)} ${String(row.license || '(missing)').padEnd(48)} native ${String(row.nativeVersion || '-').padEnd(10)} ${row.sourceUrl || ''}`);
+            const scope = row.platforms ? ` [${row.platforms.join(', ')}]` : '';
+            console.log(`${row.isCopyleft ? '! ' : '  '}${(row.name || '').padEnd(14)} ${String(row.license || '(missing)').padEnd(48)} native ${String(row.nativeVersion || '-').padEnd(10)} ${row.sourceUrl || ''}${scope}`);
         });
         const copyleftRows = rows.filter((row) => row.isCopyleft);
         if (copyleftRows.length > 0) {
@@ -396,7 +398,7 @@ async function build(targetParams, rebuildOption, binaryRuntimeEnvs, wasmOptions
         buildLib(targetParams, { skipXcframework: binaryRuntimeEnvs.includes('app') || (project && !targetParams.platform.includes('ios')) });
     }
     if (binaryRuntimeEnvs.length === 0) {
-        logger.info(`crossbind: no runtime environment was selected, so only the archives were built - pass -e (${runtimeEnvs.join(', ')}) for a binary.`);
+        if (!project) logger.info(`crossbind: no runtime environment was selected, so only the archives were built - pass -e (${runtimeEnvs.join(', ')}) for a binary.`);
     } else {
         await createWasmJs(binaryParams, wasmOptions);
         await createNodeAddons(binaryParams);
@@ -531,20 +533,13 @@ async function createWasmJs(targetParams, wasmOptions = {}) {
         // An artifact merely existing in dist used to short-circuit this whole
         // step, which kept serving stale output after flag/runtime changes.
         // Let the link fingerprint inside buildWasm decide instead; force the
-        // relink when dist is incomplete, because a fingerprint hit skips the
-        // link and the copy step below moved build/data away on the last run.
+        // relink when dist is incomplete, because a fingerprint hit skips the copy below.
         const distComplete = fs.existsSync(`${state.config.paths.output}/${target.jsName}`)
             && fs.existsSync(`${state.config.paths.output}/${target.wasmName}`);
         createLib(target, 'Bridge', optOf(bindsImports(target) ? appHeaders : headers));
         const built = await buildWasm(target, { force: !distComplete });
-        if (!built) {
-            continue;
-        }
-
-        fs.rmSync(`${state.config.paths.output}/data`, { recursive: true, force: true });
-        if (fs.existsSync(`${state.config.paths.build}/data`)) {
-            fs.renameSync(`${state.config.paths.build}/data`, `${state.config.paths.output}/data`);
-        }
+        publishNodeData(target, { refresh: built });
+        if (!built) continue;
 
         fs.copyFileSync(`${state.config.paths.build}/${target.jsName}`, `${state.config.paths.output}/${target.jsName}`);
         fs.copyFileSync(`${state.config.paths.build}/${target.wasmName}`, `${state.config.paths.output}/${target.wasmName}`);
@@ -562,10 +557,10 @@ async function createWasmJs(targetParams, wasmOptions = {}) {
         if (wasmOptions.bindImports) writeImportManifest(manifest, appHeaders, imports, state.config.paths.project);
         else fs.rmSync(manifest, { force: true });
     }
-    // A runtime's entry loads its single-thread wasm32 release build.
+    // Prefer the original entry when present. A flat Node build can select mt or wasm64 alone.
     const entryTargetOf = (runtimeEnv) => targets.find((target) => target.runtimeEnv === runtimeEnv && target.arch === 'wasm32'
         && target.runtime === 'st' && target.buildType === 'release' && fs.existsSync(`${state.config.paths.output}/${target.jsName}`));
-    const nodeTarget = entryTargetOf('node');
+    const nodeTarget = entryTargetOf('node') ?? (project && targets.find((target) => target.runtimeEnv === 'node' && target.buildType === 'release'));
     const edgeTarget = entryTargetOf('edge');
     if (appHeaders.length && nodeTarget) {
         const entry = `${state.config.paths.output}/node/wasm.mjs`;

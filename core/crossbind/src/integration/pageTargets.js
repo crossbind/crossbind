@@ -1,4 +1,6 @@
 import state from '../state/index.js';
+import { projectOf } from '../state/loadConfig.js';
+import { selectJobs } from '../config/jobs.js';
 import { getFilteredBuildTargets, getTargetParams } from '../actions/target.js';
 
 // The build of a page a browser opens: single-threaded unless crossbind.config.js sets target.runtime to 'mt'.
@@ -12,7 +14,19 @@ export function familyOf(params, filter = {}) {
 }
 
 export function webTargets() {
-    return familyOf(getTargetParams(WEB, true));
+    const project = projectOf(state.config);
+    if (!project) return familyOf(getTargetParams(WEB, true));
+    const jobs = selectJobs(project.config, { platforms: ['wasm'], output: ['browser'], buildType: ['release', 'debug'] }, project);
+    const choose = (type) => {
+        const job = jobs.find(({ buildType }) => buildType === type);
+        return job && state.targets.find((target) => target.platform === 'wasm' && target.runtimeEnv === 'browser'
+            && target.buildType === type && target.arch === job.arch && target.runtime === job.threading);
+    };
+    const release = choose('release');
+    const debug = choose('debug');
+    if (!release && !debug) return null;
+    const params = { ...WEB, arch: [...new Set(jobs.map((job) => job.arch))], runtime: [...new Set(jobs.map((job) => job.threading))], buildType: ['release', 'debug'] };
+    return { params, release: release ?? debug, debug: debug ?? release };
 }
 
 export const NO_WEB_TARGET = 'crossbind: crossbind.config.js leaves no wasm32 browser target to build the web app with.';

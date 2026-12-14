@@ -1,6 +1,30 @@
 import spdxParse from 'spdx-expression-parse';
 import { lgplRows, relinkSection } from './relinking.js';
 
+// A component's use can differ across builds. Keep each explanation and text once.
+export function mergeLicenseRows(groups) {
+    if (groups.length === 1) return groups[0].rows;
+    const platforms = new Set(groups.map((group) => group.platform));
+    const entries = new Map();
+    for (const { platform, rows } of groups) {
+        for (const row of rows) {
+            const key = JSON.stringify([row.name, row.npmName, row.version, row.nativeVersion, row.purl, row.cpe,
+                row.license, row.licenseDeclared, row.licenseSelected, row.sha256, row.sourceUrl]);
+            if (!entries.has(key)) entries.set(key, { row: { ...row }, on: new Set(), notes: new Set(), texts: new Set() });
+            const { on, notes, texts } = entries.get(key);
+            on.add(platform);
+            if (row.licenseNotes) notes.add(row.licenseNotes);
+            if (row.licenseText) texts.add(row.licenseText);
+        }
+    }
+    return [...entries.values()].map(({ row, on, notes, texts }) => {
+        if (on.size < platforms.size) row.platforms = [...on];
+        if (notes.size) row.licenseNotes = [...notes].join('\n');
+        if (texts.size) row.licenseText = [...texts].join('\n\n');
+        return row;
+    });
+}
+
 const COPYLEFT_PATTERN = /\b(AGPL|LGPL|GPL|MPL|EPL|EUPL|CDDL)\b/i;
 
 export function isCopyleft(expression) {
@@ -30,6 +54,7 @@ export function formatNoticeSections(rows) {
         .sort((a, b) => a.name.localeCompare(b.name))
         .map((row) => {
             const lines = [`## ${row.name}${row.license ? ` — ${row.license}` : ''}`, ''];
+            if (row.platforms) lines.push(`- platforms: ${row.platforms.join(', ')}`);
             if (row.npmName) lines.push(`- package: ${row.npmName}${row.version ? `@${row.version}` : ''}`);
             if (row.nativeVersion) lines.push(`- native version: ${row.nativeVersion}`);
             if (row.sourceUrl) lines.push(`- source: ${row.sourceUrl}${row.sha256 ? ` (sha256: ${row.sha256})` : ''}`);
@@ -105,7 +130,10 @@ export function formatCycloneDxSbom(rows, target = {}) {
                 ...(row.license ? { licenses: [{ expression: row.license }] } : {}),
                 ...(row.sha256 ? { hashes: [{ alg: 'SHA-256', content: row.sha256 }] } : {}),
                 ...(row.sourceUrl ? { externalReferences: [{ type: 'distribution', url: row.sourceUrl }] } : {}),
-                ...(row.licenseSelected ? { properties: [{ name: 'crossbind:license-declared', value: row.licenseDeclared }] } : {}),
+                ...((row.licenseSelected || row.platforms) && { properties: [
+                    ...(row.licenseSelected ? [{ name: 'crossbind:license-declared', value: row.licenseDeclared }] : []),
+                    ...(row.platforms ? [{ name: 'crossbind:platforms', value: row.platforms.join(', ') }] : []),
+                ] }),
             })),
     }, null, 2)}\n`;
 }

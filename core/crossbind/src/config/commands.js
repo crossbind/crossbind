@@ -9,10 +9,10 @@ import { hostOf, noHost } from '../utils/appProject.js';
 import { selectJobs } from './jobs.js';
 import { buildPlatform } from './targets.js';
 
-export const splitNames = (value, previous = []) => [...previous, ...value.split(',').map(item => item.trim())];
+export const splitNames = (value, previous = []) => [...previous, ...value.split(',').map((item) => item.trim())];
 
 export function linePlatforms(platform, env = process.env) {
-    return platform ?? (env.CROSSBIND_PLATFORM === undefined ? undefined : splitNames(env.CROSSBIND_PLATFORM));
+    return platform ?? (env.CROSSBIND_PLATFORM ? splitNames(env.CROSSBIND_PLATFORM) : undefined);
 }
 
 function checkBuild(config, { output, platform, target }) {
@@ -21,6 +21,11 @@ function checkBuild(config, { output, platform, target }) {
     }
     if (output === 'app' && !hostOf(config.extensions)) throw noHost('crossbind build -o app builds an app');
     if (output === 'react-native') throw new Error('crossbind: build the React Native app with Xcode or Gradle. Use -o react-native-module for its native module.');
+    if (projectOf(config).config.nativeDir) {
+        for (const dir of config.paths.native) {
+            if (!fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`crossbind: nativeDir directory ${dir} is missing.`);
+        }
+    }
     const [specs] = filterTargetSpecs(config.targetSpecs, target);
     for (const file of Object.keys(specs?.data ?? {})) {
         if (!fs.existsSync(upath.resolve(config.paths.project, file))) throw new Error(`crossbind: data file ${file} is missing from ${config.paths.project}.`);
@@ -34,24 +39,24 @@ export async function prepare(config, options, { building = false } = {}) {
     const { output, threading, arch, buildType } = options;
     const platforms = linePlatforms(options.platform);
     const jobs = selectJobs(project.config, { output, arch, platforms, threading, buildType }, project);
-    if (project.fixed && jobs.some(job => job.platform !== project.fixed)) {
+    if (project.fixed && jobs.some((job) => job.platform !== project.fixed)) {
         throw new Error(`crossbind: this package builds only for ${project.fixed}. Leave out -p.`);
     }
     const configs = new Map();
-    for (const platform of new Set(jobs.map(job => job.platform))) {
+    for (const platform of new Set(jobs.map((job) => job.platform))) {
         const loaded = platform === project.platform ? config : await loadConfig(config.paths.project, undefined, { platform, source: project.config });
         const support = platformSupportOf(loaded);
         for (const { descriptor, direct } of support) {
             if (!direct || !current(descriptor) || !descriptor.library) continue;
             const pkg = libraryPackages(descriptor)[buildPlatform(platform)];
-            const declared = ['dependencies', 'devDependencies', 'optionalDependencies'].some(key => Object.hasOwn(loaded.package?.[key] ?? {}, pkg));
+            const declared = ['dependencies', 'devDependencies', 'optionalDependencies'].some((key) => Object.hasOwn(loaded.package?.[key] ?? {}, pkg));
             if (pkg && !declared) throw new Error(`crossbind: ${descriptor.name} needs ${pkg} in package.json for ${platform}. Run crossbind add with -p ${platform}.`);
         }
-        assertPlatforms([buildPlatform(platform)], support);
+        assertPlatforms([buildPlatform(platform)], support, options.platform ? '-p' : platforms ? 'CROSSBIND_PLATFORM' : 'platforms');
         configs.set(platform, loaded);
     }
-    if (building) jobs.forEach(job => checkBuild(configs.get(job.platform), job));
-    return jobs.map(job => ({ ...job, config: configs.get(job.platform) }));
+    if (building) jobs.forEach((job) => checkBuild(configs.get(job.platform), job));
+    return jobs.map((job) => ({ ...job, config: configs.get(job.platform) }));
 }
 
 export function buildGroups(jobs) {
@@ -75,7 +80,7 @@ export function buildGroups(jobs) {
         if (previous) previous.params.buildType.push(...group.params.buildType);
         else combined.set(sameMachines, group);
     }
-    const release = group => group.params.buildType.includes('release');
+    const release = (group) => group.params.buildType.includes('release');
     return [...combined.values()].sort((a, b) => Number(release(a)) - Number(release(b)));
 }
 

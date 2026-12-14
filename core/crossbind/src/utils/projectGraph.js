@@ -173,25 +173,32 @@ function platformSupport(resolved, nodes, projectDir) {
 
 // A platform -p names that an extension of the graph builds none of stops the build, naming it, who brought it and the
 // way out; a plain build asks for none of them.
-export function assertPlatforms(asked, support = []) {
+export function assertPlatforms(asked, support = [], source) {
     for (const platform of asked) {
         const missing = support.find(({ platforms }) => !platforms.includes(platform));
         if (!missing) continue;
         const { descriptor, via, isLibrary } = missing;
         const pkg = isLibrary && libraryPackages(descriptor)[platform];
+        const name = source ? publicPlatform(platform) : platform;
+        const request = `${source ?? '-p'} ${name}`;
+        const omit = source && source !== '-p' ? `remove ${name} from ${source}` : `leave out ${request}`;
         const way = pkg
-            ? `Install ${pkg} (crossbind add installs a library's packages for the project's platforms), or leave out -p ${platform}`
-            : `Leave out -p ${platform}${via === 'this package' ? '' : `, or ${descriptor.name}`}`;
-        throw new Error(`crossbind: -p ${platform}: ${descriptor.name} builds no ${named(platform)} (${isLibrary ? 'no package for it installed; ' : ''}from ${via}). ${way}.`);
+            ? `Install ${pkg} (crossbind add installs a library's packages for the project's platforms), or ${omit}`
+            : `${omit[0].toUpperCase()}${omit.slice(1)}${via === 'this package' ? '' : `, or ${descriptor.name}`}`;
+        throw new Error(`crossbind: ${request}: ${descriptor.name} builds no ${named(platform)} (${isLibrary ? 'no package for it installed; ' : ''}from ${via}). ${way}.`);
     }
+}
+
+export function projectExtensions(config, projectDir, platform, own) {
+    const listed = config.extensions ?? [];
+    const roots = own ? [...listed, own] : listed;
+    return featuredGraph(roots, projectDir, config.overrides, { platform, without: config.without });
 }
 
 export default async function projectGraph(config, projectDir, platform, family) {
     const library = family === undefined ? await ownLibrary(projectDir) : family;
     const own = current(library?.descriptor) ? library.descriptor : null;
-    const listed = config.extensions ?? [];
-    const roots = own ? [...listed, own] : listed;
-    const { nodes, resolved, changed } = await featuredGraph(roots, projectDir, config.overrides, { platform, without: config.without });
+    const { nodes, resolved, changed, omitted } = await projectExtensions(config, projectDir, platform, own);
     const extensions = resolved.filter((descriptor) => !descriptor.library).map(withoutGraphKeys);
     const declared = combineDeclarations(nodes, resolved);
     if (library && !own && !platform) {
@@ -219,6 +226,7 @@ export default async function projectGraph(config, projectDir, platform, family)
     const listedNames = new Set((config.extensions ?? []).map(({ name }) => name));
     return {
         extensions,
+        omitted,
         declared,
         options: declaredOptions(nodes),
         dependencies: await libraryDependencies(libraries, nodes, listedNames, projectDir, platform),

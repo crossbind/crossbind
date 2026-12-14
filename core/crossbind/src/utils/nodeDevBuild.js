@@ -18,7 +18,7 @@ const CONFIG_EXTENSIONS = ['json', 'js', 'mjs', 'cjs', 'ts'];
 // This machine's binary, built the way the Node.js playbook builds it.
 const BUILD_ARGS = {
     napi: ['-p', 'host', '-a', process.arch, '-o', 'node-addon', '-b', 'release'],
-    wasm: ['-p', 'wasm', '-a', 'wasm32', '-t', 'st', '-o', 'node', '-b', 'release'],
+    wasm: ['-p', 'wasm', '-o', 'node', '-b', 'release'],
 };
 const LEGACY_BUILD_ARGS = {
     napi: ['-p', 'host', '-a', process.arch, '-e', 'node', '-b', 'release'],

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import upath from 'upath';
 import state from '../state/index.js';
+import { projectOf } from '../state/loadConfig.js';
 import buildDependencies from '../actions/buildDependencies.js';
 import pageLicensesAsset from '../actions/pageLicenses.js';
 import isAppBuild from '../utils/appBuild.js';
@@ -94,7 +95,11 @@ export default function integrationApi() {
         if (!page) throw new Error(NO_WEB_TARGET);
         return page;
     };
-    const prepare = (target) => buildDependencies({ targetParams: { ...pageTargets().params, buildType: [target.buildType] } });
+    const prepare = (target) => {
+        const params = pageTargets().params;
+        const machine = projectOf(state.config) && !isApp ? { arch: [target.arch], runtime: [target.runtime] } : {};
+        return buildDependencies({ targetParams: { ...params, ...machine, buildType: [target.buildType] } });
+    };
     const linker = createLinker(bridges, prepare);
 
     return Object.freeze({
@@ -108,7 +113,7 @@ export default function integrationApi() {
                 build, cache, project, output,
             } = state.config.paths;
             return {
-                build, cache, project, output: output === build ? null : output,
+                build, cache, project, output: projectOf(state.config) || output === build ? null : output,
             };
         },
         isolationHeaders: ISOLATION_HEADERS,

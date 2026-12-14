@@ -6,29 +6,32 @@ import { targetOf } from './targets.js';
 
 const shared = ['extensions', 'without', 'dts', 'overrides'];
 const legacy = ['paths', 'general', 'target', 'targetSpecs', 'export', 'ext', 'build', 'functions', 'licenses', 'bin', 'excludedDependencies'];
-const text = value => typeof value === 'string' && value.trim() !== '';
-const strings = value => Array.isArray(value) && value.every(text);
-const names = value => strings(value) && value.length > 0;
-const oneOrMore = value => names(list(value));
-const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-const mapping = value => object(value) && Object.values(value).every(item => typeof item === 'string');
+const text = (value) => typeof value === 'string' && value.trim() !== '';
+const strings = (value) => Array.isArray(value) && value.every(text);
+const names = (value) => strings(value) && value.length > 0;
+const oneOrMore = (value) => names(list(value));
+const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const mapping = (value) => object(value) && Object.values(value).every((item) => typeof item === 'string');
 const perTarget = { compileFlags: strings, linkFlags: strings, env: mapping, data: mapping, passEnv: strings };
 const settings = {
-    name: value => text(value) && !/[/\\\0]/.test(value) && !['.', '..'].includes(value), output: oneOrMore, platforms: names, stores: names, arch: oneOrMore, threading: oneOrMore,
+    name: (value) => text(value) && !/[/\\\0]/.test(value) && !['.', '..'].includes(value), output: oneOrMore, platforms: names, stores: names, arch: oneOrMore, threading: oneOrMore,
     extensions: Array.isArray, without: strings, overrides: object, nativeDir: oneOrMore, outDir: text,
-    page: oneOrMore, ...perTarget, dts: value => ['sync', 'promise'].includes(value), sourceTag: text,
+    page: oneOrMore, ...perTarget, dts: (value) => ['sync', 'promise'].includes(value), sourceTag: text,
 };
 
 function check(key, value, validate) {
-    if (!validate(value)) throw new Error(`crossbind: invalid ${key} in crossbind.config.js.`);
+    if (!validate(value)) {
+        const help = key === 'platforms' ? " Use a list, for example platforms: ['wasm']." : '';
+        throw new Error(`crossbind: invalid ${key} in crossbind.config.js.${help}`);
+    }
     return value;
 }
 
 // Keep the old projects readable until their configs and extensions move together.
 export function isFlat(config) {
     const keys = Object.keys(config);
-    const old = keys.find(key => legacy.includes(key));
-    const flat = keys.find(key => !shared.includes(key) && Object.hasOwn(settings, key));
+    const old = keys.find((key) => legacy.includes(key));
+    const flat = keys.find((key) => !shared.includes(key) && Object.hasOwn(settings, key));
     if (old && flat) throw new Error(`crossbind: ${flat} and ${old} belong to different config formats. Use one format throughout crossbind.config.js.`);
     return !old;
 }
@@ -64,7 +67,7 @@ export function settingsFor(config, target, { library = false } = {}) {
         if (result.passEnv?.includes('*')) throw new Error("crossbind: only a project's passEnv can include '*'.");
         for (const key of ['libName', 'libType']) {
             const value = typeof config[key] === 'function' ? config[key](target) : config[key];
-            if (value != null) result[key] = check(key, value, key === 'libName' ? oneOrMore : item => ['static', 'shared'].includes(item));
+            if (value != null) result[key] = check(key, value, key === 'libName' ? oneOrMore : (item) => ['static', 'shared'].includes(item));
         }
     }
     return result;
@@ -85,12 +88,12 @@ export function targetSpecs(config, options) {
     } }];
 }
 
-export function translate(config, project, platform) {
+export function translate(config, project, platform, libraryName) {
     const { name, extensions = [], nativeDir, outDir = 'dist', sourceTag, without, overrides, dts } = config;
     const manifest = loadJson(upath.join(project, 'package.json'));
     const listed = typeof extensions === 'function' ? extensions({ platform }) : extensions;
     return {
-        general: { name: name ?? manifest?.name?.split('/').pop() },
+        general: { name: name ?? libraryName ?? manifest?.name?.split('/').pop() },
         paths: { project, base: workspace(project), output: outDir, native: nativeDir && list(nativeDir) },
         extensions: check('extensions', listed, Array.isArray),
         licenses: { sourceTag }, without, overrides, dts,

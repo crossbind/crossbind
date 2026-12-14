@@ -35,9 +35,10 @@ function projectConfig(root) {
 // The integrations crossbind.config.js lists, each checked as crossbind's state checks the extensions it lists.
 function listedIntegrations(root) {
     const config = projectConfig(root);
-    if (!Array.isArray(config.extensions)) return [];
+    const extensions = typeof config.extensions === 'function' ? config.extensions({ platform: 'wasm' }) : config.extensions;
+    if (!Array.isArray(extensions)) return [];
     const { base } = projectPaths(config.paths ?? {}, root);
-    return config.extensions.flatMap((extension, i) => (extension?.integration ? [listedExtension(extension, `extensions[${i}]`, base)] : []));
+    return extensions.flatMap((extension, i) => (extension?.integration ? [listedExtension(extension, `extensions[${i}]`, base)] : []));
 }
 
 const integrationsByRoot = new Map();

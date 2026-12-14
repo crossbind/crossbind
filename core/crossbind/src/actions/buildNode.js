@@ -105,8 +105,12 @@ export function nodeLoaderConfig(target) {
 // The loader hands the addon dist/data by default, as the wasm build does. A relinked addon may come
 // from updated dependencies, so its data is copied again rather than kept.
 export function publishNodeData(target, { refresh }) {
+    // Browser and edge embed their own data. They may share this output folder with Node.
+    if (target.platform === 'wasm' && target.runtimeEnv !== 'node') return;
     Object.entries(getData('data', target)).forEach(([source, name]) => {
-        const published = `${state.config.paths.output}/data/${name}`;
+        const root = path.resolve(state.config.paths.output, 'data');
+        const published = path.join(root, name);
+        if (published !== root && !published.startsWith(root + path.sep)) throw new Error(`crossbind: data destination ${name} is outside the data folder.`);
         if (!fs.existsSync(source) || (!refresh && fs.existsSync(published))) {
             return;
         }

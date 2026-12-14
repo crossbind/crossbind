@@ -44,7 +44,11 @@ await initProcessState();
 
 async function initProcessState() {
     state.cache = loadCacheState();
-    useConfig(await loadConfig(undefined, undefined, { changes: configChangesOf(), platform: firstPlatform(process.argv.slice(2)) }));
+    // A bundler reads state directly, without a CLI selection. Start with the page's graph.
+    const platform = firstPlatform(process.argv.slice(2)) ?? (({ output, platforms }) => (
+        [output].flat().includes('browser') || (!output && platforms?.includes('wasm')) ? 'wasm' : undefined
+    ));
+    useConfig(await loadConfig(undefined, undefined, { changes: configChangesOf(), platform }));
 }
 
 // Each platform can have a different list of extensions in one invocation.

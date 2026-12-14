@@ -129,11 +129,11 @@ describe('ensureDevBuild', () => {
 
     test('a new project asks for the Node output in the new CLI form', async () => {
         write('node_modules/@crossbind/core-embind-napi/package.json', '{ "name": "@crossbind/core-embind-napi" }');
-        write('crossbind.config.mjs', "export default { output: 'node', platforms: ['wasm'] };");
+        write('crossbind.config.mjs', "export default { output: 'node', platforms: ['wasm'], threading: 'mt' };");
         const config = await loadConfig(work);
         const run = buildWith(true);
         ensureDevBuild(config, { run });
-        expect(run).toHaveBeenCalledWith(work, ['-p', 'wasm', '-a', 'wasm32', '-t', 'st', '-o', 'node', '-b', 'release']);
+        expect(run).toHaveBeenCalledWith(work, ['-p', 'wasm', '-o', 'node', '-b', 'release']);
     });
 
     test('chooses a requested addon without checking for a separately installed runtime', async () => {

@@ -89,7 +89,8 @@ export async function featuredGraph(listed, projectDir, overrides, { platform, w
     const seen = new Set();
     let extra = [];
     for (;;) {
-        const nodes = await walkGraph(listed, projectDir, extra, { platform, switches, without });
+        const omitted = new Set();
+        const nodes = await walkGraph(listed, projectDir, extra, { platform, switches, without, omitted });
         const resolved = resolveGraph(nodes);
         // A later path can ask for a different feature. Revisit the children
         // with the combined request before taking any declarations from them.
@@ -116,7 +117,7 @@ export async function featuredGraph(listed, projectDir, overrides, { platform, w
         if (brought.length === extra.length) {
             assertOneSource(brought, resolved);
             changed.flatMap(({ notices }) => notices).forEach((line) => logger.info(line));
-            return { nodes, resolved, changed: changed.filter(({ changes }) => changes.length > 0) };
+            return { nodes, resolved, omitted, changed: changed.filter(({ changes }) => changes.length > 0) };
         }
         extra = brought;
     }

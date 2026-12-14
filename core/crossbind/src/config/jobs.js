@@ -1,9 +1,9 @@
 import { matrix, resolvePlatform } from './targets.js';
 
-export const list = value => (Array.isArray(value) ? value : [value]);
-const names = key => [...new Set(matrix.map(job => job[key]))];
+export const list = (value) => (Array.isArray(value) ? value : [value]);
+const names = (key) => [...new Set(matrix.map((job) => job[key]))];
 const choices = { output: names('output'), platforms: names('platform'), arch: names('arch'), threading: names('threading'), buildType: names('buildType') };
-const hasChoice = job => job.platform === 'wasm' && job.output !== 'edge';
+const hasChoice = (job) => job.platform === 'wasm' && job.output !== 'edge';
 
 function checkNames(key, values) {
     for (const value of values) {
@@ -77,14 +77,14 @@ function accepts(store, { platform, output }) {
 }
 
 function sentBy(jobs, stores, takes) {
-    return jobs.flatMap(job => stores.filter(store => takes(store, job)).map(store => ({ ...job, store })));
+    return jobs.flatMap((job) => stores.filter((store) => takes(store, job)).map((store) => ({ ...job, store })));
 }
 
 function checkWork(selected, jobs, where) {
     for (const [name, field] of Object.entries({ output: 'output', platforms: 'platform', arch: 'arch', stores: 'store' })) {
         if (!Array.isArray(selected[name])) continue;
         for (const value of selected[name]) {
-            if (!jobs.some(job => job[field] === value)) {
+            if (!jobs.some((job) => job[field] === value)) {
                 throw new Error(`crossbind: '${value}' ${where} has nothing to do. Check output (-o), platforms (-p), arch (-a) and stores.`);
             }
         }
@@ -112,8 +112,20 @@ export function selectJobs(config, line = {}, { library = false, upload = false,
     const explicit = selection(line);
     const asked = { ...project, ...explicit };
     const missing = [];
-    if (!asked.output && !library) missing.push("-o node or output: 'node'");
-    if (!asked.platforms) missing.push("-p wasm or platforms: ['wasm']");
+    if (!asked.output && !library) {
+        const outputs = [...new Set((asked.platforms ?? ['wasm']).map((platform) => (
+            platform === 'wasm' ? 'node' : matrix.find((job) => job.platform === platform).output
+        )))];
+        missing.push(`-o ${outputs.join(',')} or output: ['${outputs.join("', '")}']`);
+    }
+    if (!asked.platforms) {
+        const host = resolvePlatform('host');
+        const platforms = [...new Set((asked.output ?? ['node']).map((output) => {
+            const choices = matrix.filter((job) => job.output === output);
+            return (choices.find((job) => job.platform === host) ?? choices[0]).platform;
+        }))];
+        missing.push(`-p ${platforms.join(',')} or platforms: ['${platforms.join("', '")}']`);
+    }
     if (upload && !asked.stores) missing.push("a store or stores: ['github']");
     if (missing.length) throw new Error(`crossbind: specify ${missing.join(' and ')} in the command or crossbind.config.js.`);
     const built = madeBy(asked, library);

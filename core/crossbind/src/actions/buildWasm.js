@@ -353,16 +353,6 @@ export default async function buildWasm(target, options = {}) {
         }
         // fs.renameSync(`${state.config.paths.build}/${state.config.general.name}.js`, `${state.config.paths.build}/${state.config.general.name}.worker.node.js`);
         logger.doneStep(target, 'js');
-
-        Object.entries(getData('data', target)).forEach(([key, value]) => {
-            if (fs.existsSync(key)) {
-                const dAssetPath = `${state.config.paths.build}/data/${value}`;
-                if (!fs.existsSync(dAssetPath)) {
-                    fs.mkdirSync(dAssetPath, { recursive: true });
-                    fs.cpSync(key, dAssetPath, { recursive: true });
-                }
-            }
-        });
     }
 
     if (fs.existsSync(`${state.config.paths.build}/${target.dataName}`)) {

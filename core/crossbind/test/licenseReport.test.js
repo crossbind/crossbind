@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import {
-    isCopyleft, validateSpdx, formatNoticesMarkdown, formatCycloneDxSbom,
+    mergeLicenseRows, isCopyleft, validateSpdx, formatNoticesMarkdown, formatCycloneDxSbom,
 } from '../src/utils/licenseReport.js';
 
 describe('validateSpdx', () => {
@@ -173,4 +173,25 @@ describe('formatCycloneDxSbom', () => {
 
         expect(sbom.components[0].purl).toBe('pkg:conan/zlib@1.3.2');
     });
+});
+
+test('shared components keep their notes once and only partial rows name platforms', () => {
+    const common = { name: 'crossbind', version: '1', license: 'MIT', licenseText: 'common license' };
+    const other = { name: 'helper', nativeVersion: '2', license: 'MIT' };
+    const rows = mergeLicenseRows([
+        { platform: 'wasm', rows: [{ ...common, licenseNotes: 'wasm bindings' }, other] },
+        { platform: 'macos', rows: [{ ...common, licenseNotes: 'addon' }, { ...other, nativeVersion: '3' }] },
+        { platform: 'macos', rows: [{ ...common, licenseNotes: 'addon' }] },
+    ]);
+    expect(rows).toEqual([
+        { ...common, licenseNotes: 'wasm bindings\naddon' },
+        { ...other, platforms: ['wasm'] },
+        { ...other, nativeVersion: '3', platforms: ['macos'] },
+    ]);
+    const notices = formatNoticesMarkdown(rows);
+    expect(notices.match(/common license/g)).toHaveLength(1);
+    expect(notices).toContain('platforms: macos');
+    const { components } = JSON.parse(formatCycloneDxSbom(rows));
+    expect(components).toHaveLength(3);
+    expect(components.find(({ version }) => version === '2').properties).toContainEqual({ name: 'crossbind:platforms', value: 'wasm' });
 });

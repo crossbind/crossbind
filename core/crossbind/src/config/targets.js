@@ -7,9 +7,9 @@ import hostPlatform from '../utils/hostPlatform.js';
 const systems = { darwin: 'macos', win32: 'windows' };
 const machines = { iphoneos: 'device', iphonesimulator: 'simulator', 'arm64-v8a': 'arm64', x86_64: 'x64' };
 const binaries = { native: 'executable', wasi: 'wasi-cli', http: 'wasi-http' };
-export const publicPlatform = name => systems[name] ?? name;
-export const buildPlatform = name => ({ macos: 'darwin', windows: 'win32' }[name] ?? name);
-export const resolvePlatform = name => (name === 'host' ? publicPlatform(hostPlatform()) : name);
+export const publicPlatform = (name) => systems[name] ?? name;
+export const buildPlatform = (name) => ({ macos: 'darwin', windows: 'win32' }[name] ?? name);
+export const resolvePlatform = (name) => (name === 'host' ? publicPlatform(hostPlatform()) : name);
 
 function machineOf(platform, arch, sdk) {
     const cpu = arch === 'x64' ? 'x86_64' : ['wasm32', 'wasm64'].includes(arch) ? arch : 'aarch64';
@@ -34,10 +34,10 @@ export function targetOf(target) {
     return { platform, arch, threading, output, buildType, machine: machineOf(platform, arch, target.arch) };
 }
 
-export const matrix = TARGETS.flatMap(target => {
+export const matrix = TARGETS.flatMap((target) => {
     const job = { ...targetOf(target), target };
     if (job.output) return [job];
-    return ['react-native-module', 'react-native'].map(output => ({ ...job, output }));
+    return ['react-native-module', 'react-native'].map((output) => ({ ...job, output }));
 });
 
 // Loading state precedes the command's action. Start with the requested graph,
@@ -45,5 +45,5 @@ export const matrix = TARGETS.flatMap(target => {
 export function firstPlatform([command, ...args], env = process.env) {
     if (!['build', 'licenses', 'add'].includes(command)) return undefined;
     const { values } = parseArgs({ args, strict: false, options: { platform: { type: 'string', short: 'p', multiple: true } } });
-    return (values.platform?.[0] ?? env.CROSSBIND_PLATFORM)?.split(',')[0].trim();
+    return (values.platform?.[0] ?? (env.CROSSBIND_PLATFORM || undefined))?.split(',')[0].trim();
 }

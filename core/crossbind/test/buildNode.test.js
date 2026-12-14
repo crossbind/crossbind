@@ -438,6 +438,22 @@ describe('publishNodeData', () => {
         expect(fs.existsSync(`${work}/out/data/proj`)).toBe(false);
     });
 
+    test('rejects a destination that would replace a folder outside data', () => {
+        getData.mockReturnValue({ [source]: '../other' });
+        expect(() => publishNodeData(target, { refresh: true })).toThrow(/outside the data folder/);
+    });
+
+    test.each(['browser', 'edge'])('a %s link leaves Node data intact, including on a cached rebuild', (runtimeEnv) => {
+        const node = { platform: 'wasm', runtimeEnv: 'node' };
+        publishNodeData(node, { refresh: true });
+        fs.writeFileSync(`${source}/gdalvrt.xsd`, 'v2');
+        publishNodeData({ platform: 'wasm', runtimeEnv }, { refresh: true });
+        expect(fs.readFileSync(`${work}/out/data/gdal/gdalvrt.xsd`, 'utf8')).toBe('v1');
+        fs.rmSync(`${work}/out/data`, { recursive: true });
+        publishNodeData(node, { refresh: false });
+        expect(fs.readFileSync(`${work}/out/data/gdal/gdalvrt.xsd`, 'utf8')).toBe('v2');
+    });
+
     test('keeps published data for a cached addon and replaces it after a relink', () => {
         publishNodeData(target, { refresh: false });
         fs.writeFileSync(`${source}/gdalvrt.xsd`, 'v2');

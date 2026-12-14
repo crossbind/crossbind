@@ -8,7 +8,7 @@ import loadJs from '../utils/loadJs.js';
 import {
     composedOverride, resolveDependencyOverride, resolveDependencyReplace, restampIdentity, resolveExcludedNames, getOverrideKey, identityNames,
 } from '../utils/overrideDependency.js';
-import projectGraph, { hasRecipe, ownLibrary } from '../utils/projectGraph.js';
+import projectGraph, { hasRecipe, ownLibrary, projectExtensions } from '../utils/projectGraph.js';
 import { inWords } from '../utils/extensionGraph.js';
 import rootOverrides from '../utils/rootOverrides.js';
 import loadJson from '../utils/loadJson.js';
@@ -45,9 +45,9 @@ export function assertBinarySelection(config) {
 const exports = new WeakMap();
 export const exportOf = (config) => exports.get(config) ?? null;
 
-// The platforms each extension of a loaded config's graph builds, which a build's -p is checked against.
 const projects = new WeakMap();
 export const projectOf = config => projects.get(config);
+// The platforms each extension of a loaded config's graph builds, which a build's -p is checked against.
 const platformSupport = new WeakMap();
 export const platformSupportOf = (config) => platformSupport.get(config) ?? [];
 
@@ -103,6 +103,24 @@ function hostExtensionNames(extensions) {
     return host ? ownPackages(host.root).map((name) => name.slice('@crossbind/extension-'.length)) : [];
 }
 
+// A name can belong to a different platform. Only inspect other graphs for names still unaccounted for.
+async function checkWithout({ config, platform }, dir, family, graph) {
+    const missing = new Set(config.without);
+    const accept = (omitted, extensions) => {
+        for (const name of omitted) missing.delete(name);
+        for (const name of hostExtensionNames(extensions)) missing.delete(name);
+    };
+    accept(graph.omitted, graph.extensions);
+    for (const other of new Set(config.platforms?.map(resolvePlatform))) {
+        if (!missing.size) return;
+        if (other === platform) continue;
+        const own = current(family?.descriptor) ? family.descriptor : null;
+        const { omitted, resolved } = await projectExtensions(translate(config, dir, other), dir, other, own);
+        accept(omitted, resolved);
+    }
+    if (missing.size) throw new Error(`crossbind: without in crossbind.config.js names no extension in this project: ${[...missing].join(', ')}.`);
+}
+
 // The project's config, with the changes a publisher makes for its build, as a JSON merge patch of the export, whose app
 // patches the app's settings; isFresh reads its files again, as an upload of more than one platform does once a check
 // may have written into them.
@@ -130,9 +148,10 @@ export default async function loadConfig(configDir = process.cwd(), configName =
         const requested = typeof platform === 'function' ? platform(given) : platform;
         const selected = resolvePlatform(requested ?? given.platforms?.[0] ?? 'wasm');
         project = { config: given, platform: selected, fixed };
-        given = translate(given, configDir, selected);
+        given = translate(given, configDir, selected, current(family?.descriptor) ? family.descriptor.name : undefined);
     }
     const graph = await projectGraph(given, configDir, project?.platform, family);
+    if (project && given.without?.length) await checkWithout(project, configDir, family, graph);
     const extensions = withAppChanges(graph.extensions, appChanges);
     // An app's settings are the options of the host it lists, as app({ id }) gives them.
     const config = {

@@ -118,6 +118,20 @@ afterEach(() => {
 });
 
 describe('the targets of the page a tool builds', () => {
+    test('a flat project keeps the bundler directory and its chosen web machines', async () => {
+        const { default: loadConfig } = await import('../src/state/loadConfig.js');
+        fs.writeFileSync(`${work}/package.json`, '{"name":"demo"}');
+        holder.config = await loadConfig(work, undefined, { platform: 'wasm', source: {
+            output: ['browser', 'node-addon'], platforms: ['macos', 'wasm'], threading: 'mt', outDir: 'release',
+            arch: ({ platform, buildType }) => (platform === 'wasm' && buildType === 'release' ? 'wasm64' : null),
+        } });
+        holder.targets = [release, debug].map((t) => ({ ...t, arch: t === release ? 'wasm64' : 'wasm32', runtime: 'mt' }));
+        const api = integrationApi();
+        expect(api.dirs.output).toBeNull();
+        expect(api.web.release).toMatchObject({ arch: 'wasm64', runtime: 'mt' });
+        expect(api.web.debug).toMatchObject({ arch: 'wasm32', runtime: 'mt' });
+    });
+
     test("a browser's wasm, release and debug", () => {
         expect(integrationApi().targets).toMatchObject({ release, debug });
     });

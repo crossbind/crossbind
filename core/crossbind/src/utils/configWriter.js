@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { parseAst } from 'rollup/parseAst';
+import loadJson from './loadJson.js';
 import { configFileOf } from './configFile.js';
 
 const DEFAULT_INDENT = '    ';
@@ -161,7 +162,8 @@ export function withCallOption(source, specifier, keys, value) {
 export function writeExtension(project, specifier, name, { create = false } = {}) {
     const existing = configFileOf(project);
     if (!existing && !create) return null;
-    const file = existing ?? `${project}/crossbind.config.js`;
+    const commonJs = !existing && loadJson(`${project}/package.json`)?.type === 'commonjs';
+    const file = existing ?? `${project}/crossbind.config.${commonJs ? 'mjs' : 'js'}`;
     const written = withExtension(existing ? fs.readFileSync(file, 'utf8') : 'export default {};\n', specifier, name);
     if (written === null) return null;
     if (!written.isListed) {

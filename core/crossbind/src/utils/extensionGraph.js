@@ -174,7 +174,7 @@ function checkedNode({ descriptor, via, where: listedAs }) {
 
 // The graph breadth first from the root's list, one node for each time an extension is reached. A library also
 // brings the libraries its platform packages link, as links: linked where the one that links them links them.
-export async function walkGraph(listed, projectDir, extra = [], { platform, switches, without = [] } = {}) {
+export async function walkGraph(listed, projectDir, extra = [], { platform, switches, without = [], omitted } = {}) {
     const nodes = [];
     const walked = new Set();
     const queue = [
@@ -186,7 +186,10 @@ export async function walkGraph(listed, projectDir, extra = [], { platform, swit
     while (queue.length > 0) {
         const node = queue.shift();
         const { descriptor, trail } = node;
-        if (platform && without.includes(descriptor?.name)) continue;
+        if (platform && without.includes(descriptor?.name)) {
+            omitted?.add(descriptor.name);
+            continue;
+        }
         checkedNode(node);
         if (trail.includes(descriptor.name)) {
             throw new Error(`crossbind: the extensions need each other: ${[...trail.slice(trail.indexOf(descriptor.name)), descriptor.name].join(' → ')}.`);

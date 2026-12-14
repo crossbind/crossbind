@@ -2,13 +2,13 @@ import fs from 'node:fs';
 import upath from 'upath';
 import { buildPlatform } from './targets.js';
 
-export const current = descriptor => [descriptor?.contract].flat().includes(13);
-export const marked = manifest => Array.isArray(manifest.keywords) && manifest.keywords.includes('crossbind-extension');
+export const current = (descriptor) => [descriptor?.contract].flat().includes(13);
+export const marked = (manifest) => Array.isArray(manifest.keywords) && manifest.keywords.includes('crossbind-extension');
 
 function importEntry(value) {
     if (typeof value === 'string') return value;
     if (Array.isArray(value)) return value.map(importEntry).find(Boolean);
-    const condition = Object.keys(value ?? {}).find(key => ['node', 'import', 'default', 'node-addons'].includes(key));
+    const condition = Object.keys(value ?? {}).find((key) => ['node', 'import', 'default', 'node-addons'].includes(key));
     return condition && importEntry(value[condition]);
 }
 
@@ -42,7 +42,7 @@ export function defaultsOf(descriptor, platform) {
     const { features, name } = descriptor;
     if (features === undefined) return {};
     const values = typeof features === 'function' ? features({ platform }) : features;
-    if (!values || typeof values !== 'object' || Array.isArray(values) || Object.values(values).some(value => typeof value !== 'boolean')) {
+    if (!values || typeof values !== 'object' || Array.isArray(values) || Object.values(values).some((value) => typeof value !== 'boolean')) {
         throw new Error(`crossbind: ${name}'s features must give a boolean for each feature.`);
     }
     return values;
