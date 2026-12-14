@@ -1,3 +1,5 @@
+import upath from 'upath';
+import { projectOf } from '../state/loadConfig.js';
 import fs from 'node:fs';
 import state from '../state/index.js';
 import { getFilteredTargetSpec, getBuildTargets } from './target.js';
@@ -11,7 +13,9 @@ function getRecursiveData(obj, config, dependency, field, target) {
     Object.entries(entries).forEach(([dKey, value]) => {
         if (field === 'data') {
             let key;
-            if (fs.existsSync(`${dependency.paths.output}/prebuilt/${target.path}`)) {
+            if (dependency === config && projectOf(config)) {
+                key = upath.resolve(config.paths.project, dKey);
+            } else if (fs.existsSync(`${dependency.paths.output}/prebuilt/${target.path}`)) {
                 key = `${dependency.paths.output}/prebuilt/${target.path}/${dKey}`;
             } else {
                 const releaseTarget = getBuildTargets({

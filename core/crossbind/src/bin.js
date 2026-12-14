@@ -5,7 +5,8 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { Option } from 'commander';
 
-import state from './state/index.js';
+import state, { useConfig } from './state/index.js';
+import { buildGroups, licenseGroups, linePlatforms, prepare, splitNames } from './config/commands.js';
 import { addSystemCommands, createProgram, handleFatal } from './program.js';
 import createLib from './actions/createLib.js';
 import buildWasm from './actions/buildWasm.js';
@@ -27,7 +28,7 @@ import runCrossbindApp from './actions/run.js';
 import { getBuildTargets, getFilteredBuildTargets } from './actions/target.js';
 import { OPT_IN_PLATFORMS, selectRuntimeEnvs } from './utils/targets.js';
 import { assertPlatforms } from './utils/projectGraph.js';
-import { platformSupportOf } from './state/loadConfig.js';
+import { platformSupportOf, projectOf } from './state/loadConfig.js';
 import { resolveHostPlatform } from './utils/hostPlatform.js';
 import resolveEmbindNapiRoot, { resolveEmbindJsiRoot } from './utils/resolveEmbindNapi.js';
 
@@ -50,6 +51,7 @@ import { SBOM_FILE, nodePackageMeta, shippedRows, writeNodePackageLicense } from
 import findFiles from './kit/findFiles.js';
 import { identityNames } from './utils/overrideDependency.js';
 
+const project = projectOf(state.config);
 const platforms = [...new Set(state.targets.map(target => target.platform).filter(t => t))];
 const archs = [...new Set(state.targets.map(target => target.arch).filter(t => t))];
 const runtimes = [...new Set(state.targets.map(target => target.runtime).filter(t => t))];
@@ -63,15 +65,29 @@ const program = createProgram();
 
 program.command('build')
     .description('compile the project that was set up using crossbind')
-    .addOption(new Option('-p, --platform <platform>', 'target platform (host: the one of this machine)').argParser(createListParser(platforms, resolveHostPlatform)))
-    .addOption(new Option('-a, --arch <arch>', 'target architecture').argParser(createListParser(archs)))
-    .addOption(new Option('-r, --runtime <runtime>', 'target runtime').argParser(createListParser(runtimes)))
+    .addOption(new Option('-p, --platform <platform>', 'target platform (host: the one of this machine)').argParser(project ? splitNames : createListParser(platforms, resolveHostPlatform)))
+    .addOption(new Option('-a, --arch <arch>', 'target architecture').argParser(project ? splitNames : createListParser(archs)))
+    .addOption(project
+        ? new Option('-t, --threading <threading>', 'threading where there is a choice (st, mt)').argParser(splitNames)
+        : new Option('-r, --runtime <runtime>', 'target runtime').argParser(createListParser(runtimes)))
     .addOption(new Option('-b, --build-type <buildType>', 'target build type').argParser(createListParser(buildTypes)))
-    .addOption(new Option('-e, --runtime-env <runtimeEnv>', 'binaries to make, by runtime environment (without it, only the archives are built)').argParser(createListParser(runtimeEnvs)))
+    .addOption(project
+        ? new Option('-o, --output <output>', 'what to build, such as browser,node or executable (set the folder with outDir)').argParser(splitNames)
+        : new Option('-e, --runtime-env <runtimeEnv>', 'binaries to make, by runtime environment (without it, only the archives are built)').argParser(createListParser(runtimeEnvs)))
     .option('--rebuild-deps [list]', 'rebuild dependencies from source instead of using prebuilt (all, or a comma-separated list of names)')
     .option('--bind-imports', "also bind what the app's JavaScript imports into browser binaries (node binaries always do), for a page that resolves those imports itself")
-    .action((options) => {
+    .action(async (options) => {
         const { rebuildDeps, bindImports, ...rest } = options;
+        if (project) {
+            const jobs = await prepare(state.config, rest, { building: true });
+            for (const { config, params, binaries } of buildGroups(jobs)) {
+                if (state.config !== config) useConfig(config);
+                const targets = { ...params, runtimeEnv: binaries.length ? binaries : runtimeEnvs };
+                if (config.build.withBuildConfig) await buildExternal(targets);
+                else await build(targets, rebuildDeps, binaries, { bindImports }, params.platform);
+            }
+            return;
+        }
         const targetParams = { ...rest };
 
         if (!targetParams.arch) {
@@ -87,14 +103,17 @@ program.command('build')
         targetParams.runtime = targetParams.runtime || runtimes;
         targetParams.buildType = targetParams.buildType || buildTypes;
         const binaryRuntimeEnvs = selectRuntimeEnvs(targetParams.runtimeEnv, state.config.target.runtimeEnv);
+        if (binaryRuntimeEnvs.includes('native') && !rest.platform) {
+            throw new Error('crossbind: -e native needs a desktop platform. Specify -p host.');
+        }
         // The archives do not depend on the runtime environment; only the binaries do.
         targetParams.runtimeEnv = runtimeEnvs;
 
         if (state.config.build.withBuildConfig) {
-            buildExternal(targetParams);
+            await buildExternal(targetParams);
         } else {
             // An app builds only for the platforms -p names, so a plain build keeps making the archives alone.
-            build(targetParams, rebuildDeps, binaryRuntimeEnvs, { bindImports }, rest.platform ?? []);
+            await build(targetParams, rebuildDeps, binaryRuntimeEnvs, { bindImports }, rest.platform ?? []);
         }
     });
 
@@ -125,25 +144,39 @@ if (process.argv[2] === 'app') {
 program.command('add')
     .description("install an extension's package with the project's package manager and list it in crossbind.config.js's extensions, with a library's packages for the project's platforms")
     .argument('<package>', "the package as a package manager takes it: its name, name@version or a path to it")
-    .addOption(new Option('-p, --platform <platform>', "the platforms to install a library's packages for (without it, those the project builds)").argParser(createListParser(platforms)))
+    .addOption(new Option('-p, --platform <platform>', "the platforms to install a library's packages for (without it, those the project builds)").argParser(project ? splitNames : createListParser(platforms, resolveHostPlatform)))
     .action(async (spec, { platform }) => {
-        await addExtension(spec, { config: state.config, platforms: platform });
+        await addExtension(spec, { config: state.config, platforms: project ? linePlatforms(platform) : platform });
     });
 
 program.command('licenses')
     .description('list bundled native dependencies with SPDX license, versions and source URL')
     .option('--notices [file]', 'write a THIRD-PARTY-NOTICES markdown file (default: THIRD-PARTY-NOTICES.md)')
     .option('--sbom [file]', 'write a CycloneDX SBOM json file (default: sbom.cdx.json)')
-    .option('--check', 'exit non-zero when a license field is missing or not valid SPDX, and with -e when the binary lacks a notice the license of a runtime it carries asks for')
-    .option('--platform <platform>', "also list what this platform's artifact statically links beyond the package graph (vendored copies, toolchain runtime)")
-    .addOption(new Option('-e, --runtime-env <runtimeEnv>', "also list the crossbind runtime an addon of --platform compiles in (without --platform the one its loader bundles), what an app's host carries, or the C library a static musl executable links").choices(['node', 'app', 'native']))
+    .option('--check', project ? 'check SPDX licenses and required notices for the selected outputs'
+        : 'exit non-zero when a license field is missing or not valid SPDX, and with -e when the binary lacks a notice the license of a runtime it carries asks for')
+    .addOption(project
+        ? new Option('-p, --platform <platform>', "include this platform's toolchain and vendored dependencies").argParser(splitNames)
+        : new Option('--platform <platform>', "also list what this platform's artifact statically links beyond the package graph (vendored copies, toolchain runtime)"))
+    .addOption(project
+        ? new Option('-o, --output <output>', 'list what the selected outputs carry').argParser(splitNames)
+        : new Option('-e, --runtime-env <runtimeEnv>', "also list the crossbind runtime an addon of --platform compiles in (without --platform the one its loader bundles), what an app's host carries, or the C library a static musl executable links").choices(['node', 'app', 'native']))
     .option('--json [file]', 'write the rows, license texts included, as JSON (default: licenses.json)')
-    .option('--package', "write this Node-API package's LICENSE, sbom.cdx.json and package.json license field (with -e node)")
+    .option('--package', `write this Node-API package's LICENSE, sbom.cdx.json and package.json license field (with ${project ? '-o node-addon' : '-e node'})`)
     .action(async (options) => {
-        if (options.package && options.runtimeEnv !== 'node') {
-            throw new Error('crossbind licenses --package writes the license files of a Node-API package; pass -e node.');
+        const groups = await licenseGroups(state.config, options);
+        if (options.package && groups.some(group => group.runtimeEnv !== 'node')) {
+            throw new Error(`crossbind licenses --package writes the license files of a Node-API package; pass ${project ? '-o node-addon' : '-e node'}.`);
         }
-        const rows = await collectLicenseRows(options.platform || null, { runtimeEnv: options.runtimeEnv || null });
+        const collected = [];
+        const unnoticed = [];
+        for (const { config, platform, runtimeEnv } of groups) {
+            if (state.config !== config) useConfig(config);
+            const rows = await collectLicenseRows(platform || null, { runtimeEnv: runtimeEnv || null });
+            if (options.check) unnoticed.push(...missingNotices(rows, { platform, runtimeEnv }));
+            collected.push(...rows);
+        }
+        const rows = groups.length === 1 ? collected : [...new Map(collected.map(row => [JSON.stringify(row), row])).values()];
         rows.forEach((row) => {
             console.log(`${row.isCopyleft ? '! ' : '  '}${(row.name || '').padEnd(14)} ${String(row.license || '(missing)').padEnd(48)} native ${String(row.nativeVersion || '-').padEnd(10)} ${row.sourceUrl || ''}`);
         });
@@ -151,7 +184,7 @@ program.command('licenses')
         if (copyleftRows.length > 0) {
             console.log(`\n! ${copyleftRows.length} copyleft-licensed ${copyleftRows.length === 1 ? 'dependency' : 'dependencies'} (${copyleftRows.map((row) => row.name).join(', ')}) — see https://crossbind.dev/guide/licenses/#lgpl`);
         }
-        if ((options.notices || options.sbom) && !options.platform) {
+        if ((options.notices || options.sbom) && !options.platform && !project) {
             const vendoring = await vendoringLibraries();
             if (vendoring.length > 0) {
                 console.warn(`crossbind: ${vendoring.join(', ')} vendor${vendoring.length === 1 ? 's' : ''} copies of other libraries per platform; pass --platform <platform> so the notices and SBOM list them.`);
@@ -189,10 +222,7 @@ program.command('licenses')
                 .map((row) => ({ row, result: validateSpdx(row.license) }))
                 .filter(({ result }) => !result.isValid);
             invalid.forEach(({ row, result }) => console.error(`x ${row.name} (${row.npmName}): ${result.error}`));
-            const unnoticed = [
-                ...missingNotices(rows, { platform: options.platform, runtimeEnv: options.runtimeEnv }),
-                ...missingTexts(rows),
-            ];
+            unnoticed.push(...missingTexts(rows));
             unnoticed.forEach((problem) => console.error(problem));
             if (invalid.length > 0 || unnoticed.length > 0) process.exit(1);
             console.log('✓ all license fields are valid SPDX');
@@ -346,8 +376,6 @@ if (['build', 'clean-deps', 'licenses'].includes(argv[2])) {
     if (separatorIndex !== -1) argv.splice(separatorIndex, 1);
 }
 
-program.parse(argv);
-
 function run(programName, params) {
     runCrossbindApp(programName, params, null, null, { console: true });
 }
@@ -365,7 +393,7 @@ async function build(targetParams, rebuildOption, binaryRuntimeEnvs, wasmOptions
     const binaryParams = { ...targetParams, runtimeEnv: binaryRuntimeEnvs };
     if (!onlyLoadsPackagedAddons(binaryParams)) {
         // An app links its archives into itself, so it publishes no xcframework or podspec of them.
-        buildLib(targetParams, { skipXcframework: binaryRuntimeEnvs.includes('app') });
+        buildLib(targetParams, { skipXcframework: binaryRuntimeEnvs.includes('app') || (project && !targetParams.platform.includes('ios')) });
     }
     if (binaryRuntimeEnvs.length === 0) {
         logger.info(`crossbind: no runtime environment was selected, so only the archives were built - pass -e (${runtimeEnvs.join(', ')}) for a binary.`);
@@ -561,3 +589,5 @@ function createListParser(validList, resolve = (items) => items) {
         return previous ? previous.concat(items) : items;
     };
 }
+
+await program.parseAsync(argv).catch(handleFatal);

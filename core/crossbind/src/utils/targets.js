@@ -239,5 +239,5 @@ export function filterTargetSpecs(targetSpecs, target) {
         && (!t.runtime || t.runtime === target.runtime)
         && (!t.buildType || t.buildType === target.buildType)
         && (!t.runtimeEnv || t.runtimeEnv === target.runtimeEnv)
-    ))?.map(t => t?.specs)?.filter(t => t) || [];
+    ))?.map(t => (typeof t?.specs === 'function' ? t.specs(target) : t?.specs))?.filter(t => t) || [];
 }

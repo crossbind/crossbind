@@ -1,3 +1,4 @@
+import { current, marked } from '../config/extension.js';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -387,7 +388,7 @@ export function checkedExtension(extension, root, where) {
 // extension written for any of them builds. A minor version that adds to the contract raises the newest, and a major
 // version that breaks it the oldest.
 export const OLDEST_EXTENSION_CONTRACT = 11;
-export const EXTENSION_CONTRACT = 12;
+export const EXTENSION_CONTRACT = 13;
 // What a later version than the oldest added to an extension, by its path in the extension and the version that did.
 // Version 12 gave a language what C and C++'s headers take: a bridge of a file, which the Bridge lib compiles, and the
 // folders of a config's headers.
@@ -442,7 +443,7 @@ export function extensionPackage(root, base) {
         if (fs.existsSync(file)) {
             try {
                 const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
-                return typeof manifest.crossbind?.extension === 'string' ? { dir, manifest } : null;
+                return typeof manifest.crossbind?.extension === 'string' || marked(manifest) ? { dir, manifest } : null;
             } catch {
                 return null;
             }
@@ -455,6 +456,8 @@ export function extensionPackage(root, base) {
 // What an extension of crossbind's build once hooked into, which no build runs.
 const OLD_HOOKS = ['loadConfig', 'buildWasm', 'createLib'];
 const LISTED_KEYS = ['name', 'contract', 'root', 'app', 'options', 'fromApp', 'publisher', 'installer', 'commands', 'keys', 'packageSource', 'integration', 'replaces', 'doctor', 'language', 'reads', 'holds', 'parameters', 'host'];
+
+const CHANNEL_KEYS = ['platform', 'outputs', 'adapters', 'runner', 'packager', 'publisher', 'commands', 'keys', 'opens', 'gives', 'settings'];
 
 // An extension crossbind.config.js lists, as its package's crossbind.extension.js gives it: its name, the folder its
 // files are in, which a build sees under the project's base alone, and what it adds to an app.
@@ -469,11 +472,15 @@ export function listedExtension(extension, where, base) {
     // An extension of another contract may hold what this crossbind knows nothing of, so the contract comes first.
     const owner = isFolder && isUnderBase(root, base) ? extensionPackage(root, base)?.manifest.name : null;
     checkedContract(extension, where, `update ${owner ?? 'it'} to a version written for this crossbind`);
-    const unknown = Object.keys(extension).find((key) => !LISTED_KEYS.includes(key));
-    if (unknown) throw new Error(`crossbind: ${where} takes ${LISTED_KEYS.join(', ')}; ${unknown} is none of them.`);
+    const channels = current(extension) ? CHANNEL_KEYS : [];
+    const allowed = [...new Set([...LISTED_KEYS, ...channels])];
+    const unknown = Object.keys(extension).find(key => !allowed.includes(key));
+    if (unknown) throw new Error(`crossbind: ${where} takes ${allowed.join(', ')}; ${unknown} is none of them.`);
     if (!isFolder) throw new Error(`crossbind: ${where} has no root, the absolute path of the folder its files are in.`);
     if (!isUnderBase(root, base)) throw new Error(`crossbind: ${where}'s root ${root} is outside ${base}, the project's base and all a build sees.`);
-    const checked = checkedExtension(extension, root, where);
+    const fields = Object.entries(extension);
+    const checked = checkedExtension(Object.fromEntries(fields.filter(([key]) => !channels.includes(key))), root, where);
+    Object.assign(checked, Object.fromEntries(fields.filter(([key]) => channels.includes(key))));
     // crossbind's own package of a name it keeps is listed to be set, as pageNavigation({ load }).
     if (isKeptName(checked.name) && owner !== `@crossbind/extension-${checked.name}`) throw new Error(`crossbind: ${where} is named ${checked.name}, which crossbind keeps for itself: name it as its package, as acme-${checked.name}.`);
     const withLanguage = extension.language === undefined ? checked : { ...checked, language: checkedLanguage(extension.language, where, checked.name) };

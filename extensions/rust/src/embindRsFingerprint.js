@@ -1,3 +1,4 @@
+import { hash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import services from './services.js';
@@ -15,8 +16,8 @@ export const EMBIND_RS_FINGERPRINT_FILE = 'crossbind-embind-rs.fingerprint';
 export function getEmbindRsFingerprint(target) {
     const crate = `${resolveEmbindRustRoot()}/crate`;
     const files = [...collectRustSources([crate]), `${crate}/Cargo.toml`];
-    const embindRs = services().getContentHash(files.map((file) => `${path.relative(crate, file)}:${services().getFileHash(file)}`).sort().join('\n'));
-    return !target || services().HOST_BUILT_PLATFORMS.includes(target.platform) ? embindRs : services().getContentHash(`${embindRs}\nrustc ${RUST_DIGESTS.toolchains.rust}`);
+    const embindRs = hash('sha256', files.map((file) => `${path.relative(crate, file)}:${hash('sha256', fs.readFileSync(file))}`).sort().join('\n'));
+    return !target || services().HOST_BUILT_PLATFORMS.includes(target.platform) ? embindRs : hash('sha256', `${embindRs}\nrustc ${RUST_DIGESTS.toolchains.rust}`);
 }
 
 export function isEmbindRsFingerprintStale(prebuiltDir, fingerprint) {

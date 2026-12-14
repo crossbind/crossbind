@@ -142,7 +142,7 @@ describe('crossbind doctor', () => {
     test('names a config that does not load as a problem, and exits 1', () => {
         projectWith(`{ extensions: [{ name: 'acme', contract: 8, root: ${root()}, doctor: () => [] }] }`);
         const { status, stdout } = doctor();
-        expect(stdout).toContain("✗ the project's config does not load: extensions[0] is written for crossbind's extension contract 8, older than this crossbind's 11 to 12: update it to a version written for this crossbind.");
+        expect(stdout).toContain("✗ the project's config does not load: extensions[0] is written for crossbind's extension contract 8, older than this crossbind's 11 to 13: update it to a version written for this crossbind.");
         expect(status).toBe(1);
     });
 
@@ -431,5 +431,36 @@ describe('crossbind app upload', () => {
         const named = crossbind('app', 'upload', 'demo-store', '--version', '1');
         expect(named.status).toBe(1);
         expect(named.stderr).toContain('names version, which is no option of its own');
+    });
+});
+
+describe('project commands with a flat config', () => {
+    function project(fields) {
+        fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'demo', private: true }));
+        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `export default { ${fields} };`);
+    }
+
+    test('names both ways to fill a missing choice and points -o mistakes to outDir', () => {
+        project('');
+        const help = crossbind('build', '--help').stdout;
+        expect(help).toContain('-o, --output');
+        expect(help).toContain('-t, --threading');
+        expect(help).not.toContain('--runtime-env');
+        expect(crossbind('build').stderr).toMatch(/-o.*output.*-p.*platforms/);
+        expect(crossbind('build', '-o', 'dist').stderr).toMatch(/dist.*browser.*outDir/);
+        expect(crossbind('licenses').stderr).toMatch(/-o.*output.*-p.*platforms/);
+        expect(crossbind('build', '-e', 'native').status).toBe(1);
+        project("general: { name: 'old' }");
+        expect(crossbind('build', '-e', 'native').stderr).toMatch(/-p host/);
+    });
+
+    test('only loads the platform requested by line, then environment, then config', () => {
+        project(`output: ['node','executable'], platforms: ['linux','wasm'],
+            extensions: ({ platform }) => { if (platform !== 'wasm') throw Error('unexpected platform'); return []; }`);
+        const line = crossbindWith({ CROSSBIND_PLATFORM: 'linux' }, 'licenses', '-p', 'wasm', '-o', 'node');
+        expect(line.stderr).not.toContain('unexpected platform');
+        expect(line.status).toBe(0);
+        expect(line.stdout).toContain('emscripten');
+        expect(crossbindWith({ CROSSBIND_PLATFORM: 'wasm' }, 'licenses').status).toBe(0);
     });
 });

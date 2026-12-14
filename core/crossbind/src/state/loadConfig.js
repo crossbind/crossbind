@@ -1,3 +1,6 @@
+import { checkChannels, current } from '../config/extension.js';
+import { isFlat, translate, validate } from '../config/settings.js';
+import { publicPlatform, resolvePlatform } from '../config/targets.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import loadSystemConfig, { systemConfigPath } from '../utils/systemConfig.js';
@@ -5,7 +8,7 @@ import loadJs from '../utils/loadJs.js';
 import {
     composedOverride, resolveDependencyOverride, resolveDependencyReplace, restampIdentity, resolveExcludedNames, getOverrideKey, identityNames,
 } from '../utils/overrideDependency.js';
-import projectGraph, { hasRecipe } from '../utils/projectGraph.js';
+import projectGraph, { hasRecipe, ownLibrary } from '../utils/projectGraph.js';
 import { inWords } from '../utils/extensionGraph.js';
 import rootOverrides from '../utils/rootOverrides.js';
 import loadJson from '../utils/loadJson.js';
@@ -43,6 +46,8 @@ const exports = new WeakMap();
 export const exportOf = (config) => exports.get(config) ?? null;
 
 // The platforms each extension of a loaded config's graph builds, which a build's -p is checked against.
+const projects = new WeakMap();
+export const projectOf = config => projects.get(config);
 const platformSupport = new WeakMap();
 export const platformSupportOf = (config) => platformSupport.get(config) ?? [];
 
@@ -101,11 +106,11 @@ function hostExtensionNames(extensions) {
 // The project's config, with the changes a publisher makes for its build, as a JSON merge patch of the export, whose app
 // patches the app's settings; isFresh reads its files again, as an upload of more than one platform does once a check
 // may have written into them.
-export default async function loadConfig(configDir = process.cwd(), configName = 'crossbind.config', { changes = null, isFresh = false } = {}) {
-    const exported = await loadJs(configDir, configName, undefined, { isFresh }) || {};
+export default async function loadConfig(configDir = process.cwd(), configName = 'crossbind.config', { changes = null, isFresh = false, platform, source } = {}) {
+    const exported = source ?? (await loadJs(configDir, configName, undefined, { isFresh }) || {});
     assertNoAppKey(exported, `${configDir}/${configName}`);
     const { app: appChanges, ...exportChanges } = changes ?? {};
-    const given = changes ? changedConfig(exported, exportChanges) : exported;
+    let given = changes ? changedConfig(exported, exportChanges) : exported;
     if ('dependencies' in given) {
         throw new Error("crossbind: dependencies in crossbind.config.js is no longer read: list each library in extensions, as extensions: [gdal()] with gdal from '@crossbind/extension-gdal/crossbind.extension.js' is, or add it with crossbind add @crossbind/extension-gdal.");
     }
@@ -116,7 +121,18 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     }
     // The extensions the config lists, what they bring and the libraries those link, as the dependencies and extensions
     // the rest of crossbind reads.
-    const graph = await projectGraph(given, configDir);
+    let project;
+    const family = await ownLibrary(configDir);
+    if (isFlat(given)) {
+        const fixed = current(family?.descriptor) && family.platform ? publicPlatform(family.platform) : undefined;
+        if (fixed) given = { ...given, platforms: [fixed] };
+        validate(given, { library: Boolean(family) });
+        const requested = typeof platform === 'function' ? platform(given) : platform;
+        const selected = resolvePlatform(requested ?? given.platforms?.[0] ?? 'wasm');
+        project = { config: given, platform: selected, fixed };
+        given = translate(given, configDir, selected);
+    }
+    const graph = await projectGraph(given, configDir, project?.platform, family);
     const extensions = withAppChanges(graph.extensions, appChanges);
     // An app's settings are the options of the host it lists, as app({ id }) gives them.
     const config = {
@@ -128,6 +144,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     const output = getFilledConfig(config, {
         isDepend: false, exclude, seen, replaces: overrides, declared: graph.declared, declaredOptions: graph.options,
     });
+    if (project) checkChannels(output.extensions);
     output.excludedDependencies = exclude;
 
     const build = await loadJs(configDir, 'crossbind.build', undefined, { isFresh });
@@ -153,7 +170,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     });
     if (overrides) {
         const extensionNames = [...hostExtensionNames(graph.extensions), ...graph.extensions.map(({ name }) => name)];
-        const unmatched = Object.keys(overrides).filter((k) => !seen.has(k) && !extensionNames.includes(k));
+        const unmatched = Object.keys(overrides).filter((k) => !seen.has(k) && !extensionNames.includes(k) && !(project && given.without?.includes(k)));
         if (unmatched.length) {
             logger.info(`crossbind: overrides and without in crossbind.config.js name no library the project links: ${unmatched.join(', ')}. It links ${[...seen].sort().join(', ')}.`);
         }
@@ -179,7 +196,8 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     output.paths.systemConfig = systemConfigPath();
     output.system = loadSystemConfig();
 
-    exports.set(output, given);
+    if (project) projects.set(output, { ...project, library: graph.isLibrary });
+    exports.set(output, project?.config ?? given);
     platformSupport.set(output, graph.platforms);
     return output;
 }

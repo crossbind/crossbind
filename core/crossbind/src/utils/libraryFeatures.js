@@ -1,3 +1,4 @@
+import { current, defaultsOf } from '../config/extension.js';
 import logger from './logger.js';
 import { declarationOf } from './packageSourceImport.js';
 import {
@@ -69,7 +70,7 @@ function broughtNodes(library, changes, nodes, projectDir) {
     });
 }
 
-const changedLibraries = (resolved, nodes, overrides) => resolved.filter((descriptor) => descriptor.library)
+const changedLibraries = (resolved, nodes, overrides) => resolved.filter((descriptor) => descriptor.library && !current(descriptor))
     .map((library) => ({ library, ...changesOf(library, nodes, overrides) }));
 
 // One library comes from one source: a package a feature declares to a source that the graph links as a library stops.
@@ -83,11 +84,33 @@ function assertOneSource(brought, resolved) {
 }
 
 // The graph with what its libraries' features bring, walked again until no feature brings more.
-export async function featuredGraph(listed, projectDir, overrides) {
+export async function featuredGraph(listed, projectDir, overrides, { platform, without } = {}) {
+    const switches = new Map();
+    const seen = new Set();
     let extra = [];
     for (;;) {
-        const nodes = await walkGraph(listed, projectDir, extra);
+        const nodes = await walkGraph(listed, projectDir, extra, { platform, switches, without });
         const resolved = resolveGraph(nodes);
+        // A later path can ask for a different feature. Revisit the children
+        // with the combined request before taking any declarations from them.
+        let revisit = false;
+        for (const library of resolved.filter(d => d.library && current(d))) {
+            const defaults = defaultsOf(library, platform);
+            const { asked } = askedOf(library.name, nodes);
+            const values = { ...defaults };
+            for (const { feature, isOn } of asked) {
+                if (!Object.hasOwn(defaults, feature)) throw new Error(`crossbind: ${library.name} has no feature ${feature}.`);
+                values[feature] = isOn;
+            }
+            if (JSON.stringify(switches.get(library.name) ?? defaults) !== JSON.stringify(values)) revisit = true;
+            switches.set(library.name, values);
+        }
+        if (revisit) {
+            const key = JSON.stringify([...switches]);
+            if (seen.has(key)) throw new Error('crossbind: the extensions keep changing one another’s features.');
+            seen.add(key);
+            continue;
+        }
         const changed = changedLibraries(resolved, nodes, overrides);
         const brought = changed.flatMap(({ library, changes }) => broughtNodes(library, changes, nodes, projectDir));
         if (brought.length === extra.length) {

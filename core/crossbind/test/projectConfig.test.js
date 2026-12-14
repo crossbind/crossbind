@@ -1,0 +1,221 @@
+import fs from 'node:fs';
+import cpp from '../../../extensions/cpp/index.js';
+import rust from '../../../extensions/rust/index.js';
+import { afterEach, beforeEach, expect, test } from 'vitest';
+import { makeRoot, writeFiles } from './libraryTree.js';
+import { buildGroups, prepare } from '../src/config/commands.js';
+import { settingsFor } from '../src/config/settings.js';
+import addExtension from '../src/actions/addExtension.js';
+import loadConfig, { projectOf } from '../src/state/loadConfig.js';
+import { filterTargetSpecs } from '../src/utils/targets.js';
+import { selectJobs } from '../src/config/jobs.js';
+
+let root;
+beforeEach(() => {
+    root = makeRoot();
+    writeFiles(root, { 'package.json': { name: '@demo/notes', type: 'module' } });
+});
+afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
+
+function read(fields, platform) {
+    writeFiles(root, { 'crossbind.config.js': `export default { ${fields} }` });
+    return loadConfig(root, undefined, { platform, isFresh: true });
+}
+
+const mixed = { output: ['browser', 'executable'], platforms: ['wasm', 'macos'] };
+test('checks the whole project first, then every name on the line, including machines and stores', () => {
+    const mac = { platforms: ['macos'] };
+    expect(selectJobs(mixed, mac).map(job => job.arch)).toEqual(['arm64', 'x64']);
+    expect(() => selectJobs(mixed, { ...mac, output: ['browser'] })).toThrow(/browser/);
+    expect(() => selectJobs({ ...mixed, output: 'browser' }, { platforms: ['wasm'] })).toThrow(/macos/);
+    expect(() => selectJobs({ ...mixed, stores: ['google-play'] }, mac)).toThrow(/google-play/);
+    expect(() => selectJobs({ output: 'app' }, { platforms: ['macos', 'ios'], arch: ['arm64'] })).toThrow(/ios/);
+    expect(() => selectJobs({}, mac)).toThrow(/-o.*output/);
+    expect(() => selectJobs({ output: 'node' })).toThrow(/-p.*platforms/);
+});
+
+test('fixed threading stays fixed beside a choice, and an explicit choice needs work', () => {
+    const config = { output: ['browser', 'edge'], platforms: ['wasm'], threading: 'mt' };
+    expect(selectJobs(config).map(job => [job.output, job.threading])).toEqual([['browser', 'mt'], ['edge', 'st']]);
+    expect(() => selectJobs(config, { output: ['edge'], threading: ['st'] })).toThrow(/threading/);
+    expect(() => selectJobs({ ...config, output: 'edge' })).toThrow(/threading/);
+    expect(selectJobs({ ...mixed, arch: ({ platform }) => (platform === 'macos' ? 'arm64' : null) })
+        .map(job => job.arch)).toEqual(['wasm32', 'arm64']);
+});
+
+test.each([
+    ["outdir: 'here'", /outdir.*outDir/], ["paths: {}, outDir: 'there'", /outDir/],
+    ["platforms: 'wasm'", /platforms/], ["output: 'dist'", /dist.*outDir/],
+    ["platforms: ['windows'], output: 'browser'", /browser/], ["linkFlags: 'flags'", /linkFlags/],
+    ["extensions: () => ({})", /extensions/], ["threading: 'both'", /threading/],
+])('rejects %s', async (fields, message) => {
+    await expect(read(fields)).rejects.toThrow(message);
+});
+
+test('translates paths and evaluates per-target settings with the public names', async () => {
+    const config = await read(`nativeDir: 'cpp', sourceTag: 'v{version}', output: 'node-addon', platforms: ['windows'],
+        compileFlags: t => ['-D' + t.platform, String('output' in t)], linkFlags: t => [t.output],
+        env: ({ machine, threading }) => ({ OS: machine.os, THREADS: threading })`);
+    expect(config.general.name).toBe('notes');
+    expect(config.paths.native).toEqual([root + '/cpp']);
+    expect(config.paths.output).toBe(root + '/dist');
+    expect(config.licenses.sourceTag).toBe('v{version}');
+    const [spec] = filterTargetSpecs(config.targetSpecs, { platform: 'win32', arch: 'x64', runtime: 'mt', runtimeEnv: 'node', buildType: 'debug' });
+    expect(spec).toMatchObject({ env: { OS: 'windows', THREADS: 'mt' }, cmake: { compileOptions: ['-Dwindows', 'false'] }, binary: { addonFlags: ['node-addon'] } });
+});
+
+test('platform lists and the children of contract 13 extensions vary independently', async () => {
+    const body = `platforms: ['wasm', 'windows'], without: ['omit'], extensions: ({ platform }) => [
+        { contract: 13, name: platform + '-only', root: import.meta.dirname, extensions: [
+            { contract: 13, name: 'omit', root: import.meta.dirname },
+            { contract: 13, name: 'both', root: import.meta.dirname, extensions: t => [
+                { contract: 13, name: t.platform + '-child', root: import.meta.dirname }
+            ] }
+        ] }
+    ]`;
+    for (const platform of ['windows', 'wasm']) {
+        const config = await read(body, platform);
+        expect(config.extensions.map(e => e.name)).toEqual([platform + '-only', 'both', platform + '-child']);
+    }
+});
+
+test('a bad job on the second platform is caught before execution', async () => {
+    const config = await read(`output: ['executable','node'], platforms: ['wasm','linux'],
+        data: ({ platform }) => platform === 'linux' ? { 'absent.txt': 'data' } : {}`);
+    await expect(prepare(config, {}, { building: true })).rejects.toThrow(/absent.txt/);
+});
+
+test('keeps threading, build type and machine choices with their own output', async () => {
+    const config = await read(`output: ['browser', 'edge'], platforms: ['wasm'], threading: 'mt',
+        arch: ({ output }) => output === 'browser' ? 'wasm64' : 'wasm32'`);
+    const jobs = await prepare(config, { buildType: ['debug'] }, { building: true });
+    expect(buildGroups(jobs).map(({ binaries, params }) => [binaries, params.arch, params.runtime, params.buildType]))
+        .toEqual([[['browser'], ['wasm64'], ['mt'], ['debug']], [['edge'], ['wasm32'], ['st'], ['debug']]]);
+});
+
+test('a project may pass every variable, a library cannot opt in on its behalf', () => {
+    expect(settingsFor({ passEnv: ['*'] }, {})).toEqual({ passEnv: ['*'] });
+    expect(() => settingsFor({ passEnv: () => ['*'] }, {}, { library: true })).toThrow(/passEnv/);
+});
+
+test('only one extension opens a channel and every gift has a receiver', async () => {
+    const one = "{ name:'one', contract:13, root:import.meta.dirname, opens:['one:theme'] }";
+    const two = "{ name:'two', contract:13, root:import.meta.dirname, gives:{ 'one:theme': {} } }";
+    await expect(read(`extensions: [${two}]`)).rejects.toThrow(/one:theme/);
+    await expect(read(`extensions: [${one}, ${one.replace("name:'one'", "name:'more'")}]`)).rejects.toThrow(/one and more/);
+    const config = await read(`extensions: [${one}, ${two}]`);
+    expect(config.extensions[1].gives).toEqual({ 'one:theme': {} });
+});
+
+function install() {
+    writeFiles(root, {
+        'package.json': { name: 'notes', type: 'module', dependencies: { '@demo/paper': '1.0.0' } },
+        'node_modules/@demo/paper/package.json': {
+            name: '@demo/paper', type: 'module', version: '1.0.0', keywords: ['crossbind-extension'],
+            exports: { '.': { import: './index.js' } },
+        },
+        'node_modules/@demo/paper/index.js': `export default options => ({
+            name: 'paper', root: import.meta.dirname, contract: 13, options,
+            features: ({ platform }) => ({ ink: platform === 'wasm' }),
+            extensions: ({ features }) => features.ink ? [{ name: 'ink', contract: 13, root: import.meta.dirname }] : [],
+            library: { packages: { wasm: 'paper-web', macos: 'paper-mac' } },
+        });`,
+        'node_modules/paper-web/package.json': { name: 'paper-web', dependencies: { '@demo/paper': '1.0.0' } },
+    });
+}
+
+test('add imports the main module, declares even a hoisted platform package and lists the call once', async () => {
+    install();
+    const config = await read("platforms: ['wasm'], extensions: ({ platform }) => []");
+    const calls = [];
+    const spawn = (manager, args) => {
+        calls.push([manager, args]);
+        writeFiles(root, { 'package.json': { ...config.package, dependencies: { ...config.package.dependencies, 'paper-web': '1.0.0' } } });
+        return { status: 0 };
+    };
+    const add = () => addExtension('@demo/paper', { config, spawn, env: {}, platform: 'linux' });
+    expect(await add()).toMatchObject({ isListed: false, platforms: ['wasm'] });
+    expect(await add()).toMatchObject({ isListed: true });
+    expect(calls).toEqual([['npm', ['install', 'paper-web@1.0.0']]]);
+    expect(fs.readFileSync(root + '/crossbind.config.js', 'utf8')).toContain("import paper from '@demo/paper'");
+    const loaded = await loadConfig(root, undefined, { isFresh: true });
+    expect(loaded.extensions.map(e => e.name)).toEqual(['ink']);
+    expect(loaded.dependencies[0].package.name).toBe('paper-web');
+});
+
+test('an old extension field cannot stand in for the keyword on a contract 13 package', async () => {
+    install();
+    writeFiles(root, {
+        'node_modules/@demo/paper/package.json': {
+            name: '@demo/paper', type: 'module', version: '1.0.0', crossbind: { extension: './index.js' },
+        },
+        'crossbind.config.js': "import paper from '@demo/paper'; export default { extensions:[paper()] };",
+    });
+    await expect(loadConfig(root)).rejects.toThrow(/keywords/);
+});
+
+test('a library package supplies the platform and its own extensions without a config', async () => {
+    install();
+    writeFiles(root, { 'pnpm-workspace.yaml': 'packages: []' });
+    const config = await loadConfig(root + '/node_modules/paper-web');
+    expect(projectOf(config).library).toBe(true);
+    expect(config.extensions.map(e => e.name)).toEqual(['ink']);
+    const jobs = await prepare(config, {});
+    expect(jobs.map(job => job.threading)).toEqual(['st', 'mt']);
+    await expect(prepare(config, { platform: ['linux'] })).rejects.toThrow(/wasm/);
+});
+
+test('the project chooses a library feature and must declare its platform package', async () => {
+    install();
+    writeFiles(root, { 'crossbind.config.js': `import paper from '@demo/paper';
+        export default { platforms:['wasm'], output:'node', extensions:[paper({features:{ink:false}})] };` });
+    const config = await loadConfig(root);
+    expect(config.extensions).toHaveLength(0);
+    await expect(prepare(config, {}, { building: true })).rejects.toThrow(/paper-web.*package.json/);
+});
+
+test('release and debug share the addon loader, which picks release when both are built', () => {
+    const config = { output: 'node-addon', platforms: ['linux'] };
+    const line = { buildType: ['release', 'debug'] };
+    const groups = buildGroups(selectJobs(config, line));
+    expect(groups).toHaveLength(1);
+    expect(groups[0].params.buildType).toEqual(['release', 'debug']);
+    const split = buildGroups(selectJobs({ ...config, arch: t => (t.buildType === 'debug' ? 'arm64' : 'x64') }, line));
+    expect(split.map(group => group.params.arch)).toEqual([['arm64'], ['x64']]);
+});
+
+test('both languages offer contract 13 alongside the former entry points', () => {
+    expect(cpp({ headerDir: 'include', moduleDir: ['modules'] })).toMatchObject({
+        contract: 13, options: { paths: { header: ['include'], module: ['modules'] } },
+    });
+    expect(rust({ crate: '.' })).toMatchObject({ contract: 13, options: { crate: '.' } });
+    expect(() => cpp({ paths: {} })).toThrow(/headerDir/);
+    expect(() => cpp({ moduleDir: [] })).toThrow(/moduleDir/);
+});
+
+test('requires a platform before add can install a package', async () => {
+    const config = await read('');
+    await expect(addExtension('paper', { config, spawn: () => { throw Error('unexpected install'); } })).rejects.toThrow(/-p.*platforms/);
+});
+
+test('a platform package cannot name a directory outside its package tree', async () => {
+    await expect(read(`platforms: ['wasm'], extensions: [{name:'paper', contract:13, root:import.meta.dirname,
+        library:{packages:{wasm:'../outside'}}}]`)).rejects.toThrow(/library.packages/);
+});
+
+test('an impossible store or explicit platform fails while a narrower upload can skip a configured store', () => {
+    const app = { output: 'app', platforms: ['ios', 'android'], stores: ['app-store', 'google-play'] };
+    const line = { platforms: ['ios'] };
+    const upload = { upload: true };
+    expect(selectJobs(app, line, upload).map(job => job.store)).toEqual(['app-store', 'app-store']);
+    expect(() => selectJobs(app, { ...line, stores: ['google-play'] }, upload)).toThrow();
+    expect(() => selectJobs({ ...app, stores: ['microsoft-store'] }, line, upload)).toThrow(/microsoft-store/);
+});
+
+test('threads, build type and arch are available without a filename alias in the callback', async () => {
+    const config = await read(`platforms: ['ios'], output: 'app',
+        env: t => ({ CPU: t.machine.cpu, SLICE: t.arch, SDK: t.machine.sdk }),
+        linkFlags: t => t.buildType === 'release' ? ['-lz'] : null`);
+    const [spec] = filterTargetSpecs(config.targetSpecs, { platform: 'ios', arch: 'iphonesimulator', runtime: 'mt', runtimeEnv: 'app', buildType: 'debug' });
+    expect(spec).toEqual({ env: { CPU: 'aarch64', SLICE: 'simulator', SDK: 'iphonesimulator' } });
+});

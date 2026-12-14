@@ -5,7 +5,9 @@ import upath from 'upath';
 import {
     devFormatOf, ensureDevBuild, nativeInputsFingerprint, projectDirOf,
 } from '../src/utils/nodeDevBuild.js';
-import connectCpp from './connectCpp.js';
+import loadConfig from '../src/state/loadConfig.js';
+import { connectLanguages } from '../src/utils/languages.js';
+import languageApi from '../src/utils/languageApi.js';
 
 let work;
 
@@ -24,13 +26,12 @@ function configOf() {
             cache: `${work}/.crossbind`,
             output: `${work}/dist`,
             native: [`${work}/src/native`],
-            header: [`${work}/src/native`],
-            module: [`${work}/src/native`],
         },
-        ext: { header: ['h', 'hpp'], source: ['c', 'cpp'], module: ['i'] },
+        ext: { source: ['c', 'cpp'] },
+        declaredOptions: { cpp: [{ isRoot: true, options: { paths: { header: ['include'], module: ['swig'] } } }] },
     };
 }
-connectCpp(configOf);
+connectLanguages(languageApi({ config: configOf }));
 
 beforeEach(() => {
     work = upath.normalize(fs.realpathSync(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-dev-build-'))));
@@ -46,6 +47,15 @@ afterEach(() => {
 });
 
 describe('nativeInputsFingerprint', () => {
+    test('follows the header and module folders supplied by the language', () => {
+        const before = nativeInputsFingerprint(configOf());
+        write('include/answer.h', 'int answer();');
+        const header = nativeInputsFingerprint(configOf());
+        write('swig/answer.i', '%module answer');
+        expect(header).not.toBe(before);
+        expect(nativeInputsFingerprint(configOf())).not.toBe(header);
+    });
+
     test('stays the same while nothing native changes, an edit to plain JavaScript included', () => {
         const before = nativeInputsFingerprint(configOf());
         write('src/index.mjs', "import { initNative, answer } from './native/native.h';\nawait initNative();\nconsole.log('the answer', answer());\n");
@@ -102,6 +112,23 @@ describe('ensureDevBuild', () => {
 
         expect(run).toHaveBeenCalledTimes(2);
         expect(run).toHaveBeenCalledWith(work, ['-p', 'wasm', '-a', 'wasm32', '-r', 'st', '-e', 'node', '-b', 'release']);
+    });
+
+    test('a new project asks for the Node output in the new CLI form', async () => {
+        write('node_modules/@crossbind/core-embind-napi/package.json', '{ "name": "@crossbind/core-embind-napi" }');
+        write('crossbind.config.mjs', "export default { output: 'node', platforms: ['wasm'] };");
+        const config = await loadConfig(work);
+        const run = buildWith(true);
+        ensureDevBuild(config, { run });
+        expect(run).toHaveBeenCalledWith(work, ['-p', 'wasm', '-a', 'wasm32', '-t', 'st', '-o', 'node', '-b', 'release']);
+    });
+
+    test('chooses a requested addon without checking for a separately installed runtime', async () => {
+        write('crossbind.config.mjs', "export default { output: ['node', 'node-addon'] };");
+        const config = await loadConfig(work);
+        const run = buildWith(false);
+        ensureDevBuild(config, { run });
+        expect(run).toHaveBeenCalledWith(work, ['-p', 'host', '-a', process.arch, '-o', 'node-addon', '-b', 'release']);
     });
 
     test('builds again when the output is gone, though nothing native changed', () => {

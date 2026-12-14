@@ -1,7 +1,6 @@
 import upath from 'upath';
 import logger from './logger.js';
 import appSourceFiles from './appSources.js';
-import { getContentHash, getFileHash } from './hash.js';
 import { EXCLUDED_DIRS } from './inputStamp.js';
 import fetchOciLayer from './ociArtifact.js';
 import { HOST_BUILT_PLATFORMS, TARGETS, targetPathOf } from './targets.js';
@@ -49,8 +48,6 @@ export default function languageApi({
         saveCache: () => saveCache(),
         logger,
         appSourceFiles,
-        getContentHash,
-        getFileHash,
         EXCLUDED_DIRS,
         fetchOciLayer,
         HOST_BUILT_PLATFORMS,

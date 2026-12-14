@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { firstPlatform } from '../config/targets.js';
 import loadJson from '../utils/loadJson.js';
 import writeJson from '../utils/writeJson.js';
 import {
@@ -43,7 +44,12 @@ await initProcessState();
 
 async function initProcessState() {
     state.cache = loadCacheState();
-    state.config = await loadConfig(undefined, undefined, { changes: configChangesOf() });
+    useConfig(await loadConfig(undefined, undefined, { changes: configChangesOf(), platform: firstPlatform(process.argv.slice(2)) }));
+}
+
+// Each platform can have a different list of extensions in one invocation.
+export function useConfig(config) {
+    state.config = config;
     useLanguages(state.config);
     assertBinarySelection(state.config);
     refreshPackageSources(state.config);

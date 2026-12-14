@@ -10,10 +10,12 @@
         "node": ">=24.20.0"
     },
     "exports": {
+        ".": "./index.js",
         "./crossbind.extension.js": "./crossbind.extension.js",
         "./src/*": "./src/*"
     },
     "files": [
+        "index.js",
         "crossbind.extension.js",
         "src"
     ],

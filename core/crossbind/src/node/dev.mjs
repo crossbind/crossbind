@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import loadConfig from '../state/loadConfig.js';
 import { connectLanguages, useLanguages } from '../utils/languages.js';
 import languageApi from '../utils/languageApi.js';
-import { DEV_BUILD_ENV, ensureDevBuild, projectDirOf } from '../utils/nodeDevBuild.js';
+import { DEV_BUILD_ENV, devFormatOf, ensureDevBuild, projectDirOf } from '../utils/nodeDevBuild.js';
 
 if (!process.env[DEV_BUILD_ENV]) {
     // node --watch restarts when a build rewrites the outputs the last start loaded. Its SIGTERM waits for the build
@@ -12,7 +12,10 @@ if (!process.env[DEV_BUILD_ENV]) {
     let restarting = false;
     const restart = () => { restarting = true; };
     process.on('SIGTERM', restart);
-    const config = await loadConfig(projectDirOf(process.argv[1]));
+    const dir = projectDirOf(process.argv[1]);
+    const config = await loadConfig(dir, undefined, {
+        platform: source => (devFormatOf(dir, source) === 'napi' ? 'host' : 'wasm'),
+    });
     connectLanguages(languageApi({ config: () => config }));
     useLanguages(config);
     const hooks = ensureDevBuild(config);

@@ -1,3 +1,4 @@
+import { hash as digest } from 'node:crypto';
 import fs from 'node:fs';
 import upath from 'upath';
 import { withLockSync, writeIfChanged } from 'crossbind/kit';
@@ -40,8 +41,8 @@ const refreshBuiltDependencies = (config) => services().refreshBuiltDependencies
 const packageSourceInputsOf = (config) => services().packageSourceInputsOf(config);
 const sourceNamesOf = (config) => services().sourceNamesOf(config);
 const sourceImportOfHeader = (...args) => services().sourceImportOfHeader(...args);
-const getContentHash = (text) => services().getContentHash(text);
-const getFileHash = (file) => services().getFileHash(file);
+const getContentHash = text => digest('sha256', text);
+const getFileHash = file => getContentHash(fs.readFileSync(file));
 const resolveNativeImport = (...args) => services().resolveNativeImport(...args);
 const getDependFilePath = (...args) => services().getDependFilePath(...args);
 const run = (...args) => services().run(...args);

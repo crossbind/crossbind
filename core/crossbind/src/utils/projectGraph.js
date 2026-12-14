@@ -1,3 +1,7 @@
+import { list } from '../config/jobs.js';
+import { targetSpecs } from '../config/settings.js';
+import { current } from '../config/extension.js';
+import { buildPlatform, publicPlatform } from '../config/targets.js';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import semver from 'semver';
@@ -92,11 +96,13 @@ function closureOf(dirs, chosen) {
 
 // The libraries' platform packages, platform by platform, as dependency configs. One crossbind.config.js lists stays a
 // dependency of the project's own, in its order; one another extension brought is one unless another library links it.
-async function libraryDependencies(libraries, nodes, listedNames, projectDir) {
+async function libraryDependencies(libraries, nodes, listedNames, projectDir, selected) {
     const dependencies = [];
     const placed = new Set();
     for (const platform of PLATFORMS) {
         const entries = libraries.flatMap((library) => {
+            // A legacy preview looks across installed packages for a missing web build.
+            if (selected && current(library) && platform !== buildPlatform(selected)) return [];
             const fromDirs = nodes.filter(({ descriptor }) => descriptor.name === library.name).map(({ fromDir }) => fromDir);
             const dir = platformPackage(library, platform, [...fromDirs, projectDir]);
             return dir ? [{ library, dir }] : [];
@@ -109,7 +115,14 @@ async function libraryDependencies(libraries, nodes, listedNames, projectDir) {
         for (const { library, top } of tops) {
             if (placed.has(top) || (linked.has(top) && !listedNames.has(library.name))) continue;
             placed.add(top);
-            dependencies.push(await configOf(top, chosen, memo));
+            if (current(library)) {
+                const { name, library: fields } = library;
+                const libName = typeof fields.libName === 'function' ? fields.libName({ platform: publicPlatform(platform) }) : fields.libName;
+                dependencies.push({
+                    general: { name, extension: name }, paths: { project: top, output: 'dist' },
+                    export: { libName: list(libName ?? name) }, targetSpecs: targetSpecs(fields, { library: true }),
+                });
+            } else dependencies.push(await configOf(top, chosen, memo));
         }
     }
     return dependencies;
@@ -120,12 +133,12 @@ export const hasRecipe = (dir) => RECIPES.some((file) => fs.existsSync(upath.joi
 
 // The library build the project is: a package of a library, and for which platform, as its descriptor names the
 // project's package, or a project that builds one from its own recipe.
-async function ownLibrary(projectDir) {
+export async function ownLibrary(projectDir) {
     if (!fs.existsSync(upath.join(projectDir, 'package.json'))) return null;
     const { name } = readManifest(projectDir);
     const family = await familyOf(projectDir);
     if (family) {
-        const platform = Object.entries(libraryPackages(family.descriptor)).find(([, packageName]) => packageName === name)?.[0];
+        const platform = current(family.descriptor) && !family.descriptor.library?.packages ? undefined : Object.entries(libraryPackages(family.descriptor)).find(([, packageName]) => packageName === name)?.[0];
         return { descriptor: family.descriptor, name, platform };
     }
     return hasRecipe(projectDir) ? { descriptor: null, name, platform: null } : null;
@@ -151,9 +164,10 @@ function platformSupport(resolved, nodes, projectDir) {
         const reached = nodes.filter((node) => node.descriptor.name === descriptor.name);
         if (descriptor.library && reached.every(({ isLink }) => isLink)) return [];
         const isInstalled = (platform) => platformPackage(descriptor, platform, [...reached.map(({ fromDir }) => fromDir), projectDir]);
-        const isLibrary = Boolean(descriptor.library) && !descriptor.platforms;
-        const platforms = descriptor.platforms ?? (isLibrary ? PLATFORMS.filter(isInstalled) : PLATFORMS);
-        return [{ descriptor, via: reached[0]?.via ?? 'crossbind.config.js', platforms, isLibrary }];
+        const supported = (current(descriptor) ? descriptor.platforms?.map(buildPlatform) : descriptor.platforms) ?? PLATFORMS;
+        const isLibrary = Boolean(descriptor.library) && (current(descriptor) || !descriptor.platforms);
+        const platforms = isLibrary ? supported.filter(isInstalled) : supported;
+        return [{ descriptor, direct: reached.some(node => node.isRoot), via: reached[0]?.via ?? 'crossbind.config.js', platforms, isLibrary }];
     });
 }
 
@@ -164,26 +178,30 @@ export function assertPlatforms(asked, support = []) {
         const missing = support.find(({ platforms }) => !platforms.includes(platform));
         if (!missing) continue;
         const { descriptor, via, isLibrary } = missing;
-        const way = isLibrary
-            ? `Install ${libraryPackages(descriptor)[platform]} (crossbind add installs a library's packages for the project's platforms), or leave out -p ${platform}`
+        const pkg = isLibrary && libraryPackages(descriptor)[platform];
+        const way = pkg
+            ? `Install ${pkg} (crossbind add installs a library's packages for the project's platforms), or leave out -p ${platform}`
             : `Leave out -p ${platform}${via === 'this package' ? '' : `, or ${descriptor.name}`}`;
         throw new Error(`crossbind: -p ${platform}: ${descriptor.name} builds no ${named(platform)} (${isLibrary ? 'no package for it installed; ' : ''}from ${via}). ${way}.`);
     }
 }
 
-export default async function projectGraph(config, projectDir) {
-    const { nodes, resolved, changed } = await featuredGraph(config.extensions ?? [], projectDir, config.overrides);
+export default async function projectGraph(config, projectDir, platform, family) {
+    const library = family === undefined ? await ownLibrary(projectDir) : family;
+    const own = current(library?.descriptor) ? library.descriptor : null;
+    const listed = config.extensions ?? [];
+    const roots = own ? [...listed, own] : listed;
+    const { nodes, resolved, changed } = await featuredGraph(roots, projectDir, config.overrides, { platform, without: config.without });
     const extensions = resolved.filter((descriptor) => !descriptor.library).map(withoutGraphKeys);
     const declared = combineDeclarations(nodes, resolved);
-    const library = await ownLibrary(projectDir);
-    if (library) {
-        const listed = nodes.find(({ isRoot, descriptor }) => isRoot && descriptor.library);
-        if (listed) {
-            const packages = libraryPackages(listed.descriptor);
+    if (library && !own && !platform) {
+        const direct = nodes.find(({ isRoot, descriptor }) => isRoot && descriptor.library);
+        if (direct) {
+            const packages = libraryPackages(direct.descriptor);
             const named = packages[library.platform] ?? inWords(Object.values(packages)).replace(/ and ([^ ]+)$/, ' or $1');
-            throw new Error(`crossbind: crossbind.config.js lists the library ${listed.descriptor.name}, which ${library.name}, a library's build, links by its package.json: name ${named} in its dependencies instead.`);
+            throw new Error(`crossbind: crossbind.config.js lists the library ${direct.descriptor.name}, which ${library.name}, a library's build, links by its package.json: name ${named} in its dependencies instead.`);
         }
-        const own = library.descriptor
+        const support = library.descriptor
             ? [{ descriptor: library.descriptor, via: 'this package', platforms: library.descriptor.platforms ?? PLATFORMS, isLibrary: false }]
             : [];
         return {
@@ -193,19 +211,19 @@ export default async function projectGraph(config, projectDir) {
             dependencies: await ownLinks(projectDir),
             featureBuilds: {},
             isLibrary: true,
-            platforms: [...own, ...platformSupport(resolved, nodes, projectDir)],
+            platforms: [...support, ...platformSupport(resolved, nodes, projectDir)],
         };
     }
     const rootable = new Set(nodes.filter(({ descriptor, isLink }) => descriptor.library && !isLink).map(({ descriptor }) => descriptor.name));
-    const libraries = resolved.filter((descriptor) => descriptor.library && rootable.has(descriptor.name));
+    const libraries = resolved.filter((descriptor) => descriptor !== own && descriptor.library && rootable.has(descriptor.name));
     const listedNames = new Set((config.extensions ?? []).map(({ name }) => name));
     return {
         extensions,
         declared,
         options: declaredOptions(nodes),
-        dependencies: await libraryDependencies(libraries, nodes, listedNames, projectDir),
+        dependencies: await libraryDependencies(libraries, nodes, listedNames, projectDir, platform),
         featureBuilds: featureBuilds(changed, nodes, declared),
-        isLibrary: false,
-        platforms: platformSupport(resolved, nodes, projectDir),
+        isLibrary: Boolean(library),
+        platforms: platformSupport(resolved.filter(item => item !== own), nodes, projectDir),
     };
 }

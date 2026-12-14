@@ -119,8 +119,9 @@ export function withExtension(source, specifier, name) {
     if (exported?.type !== 'ObjectExpression') return null;
     const property = propertyOf(exported, 'extensions');
     const isSpreadAfter = exported.properties.slice(exported.properties.indexOf(property) + 1).some((node) => node.type === 'SpreadElement');
-    if ((property && property.value.type !== 'ArrayExpression') || isSpreadAfter) return null;
-    const list = property?.value;
+    const value = property?.value;
+    const list = value?.type === 'ArrowFunctionExpression' && !value.async ? value.body : value;
+    if ((property && list.type !== 'ArrayExpression') || isSpreadAfter) return null;
     const imported = program.body.find((node) => node.type === 'ImportDeclaration' && node.source.value === specifier)
         ?.specifiers.find((specifierNode) => specifierNode.type === 'ImportDefaultSpecifier')?.local.name;
     const identifier = imported ?? freeName(name, namesIn(program));
@@ -157,10 +158,11 @@ export function withCallOption(source, specifier, keys, value) {
 
 // Writes the extension a module gives into the project's crossbind.config, and says under which name and whether the
 // config listed it already, or null where it could not: a config the change would leave unreadable stays as it is.
-export function writeExtension(project, specifier, name) {
-    const file = configFileOf(project);
-    if (!file) return null;
-    const written = withExtension(fs.readFileSync(file, 'utf8'), specifier, name);
+export function writeExtension(project, specifier, name, { create = false } = {}) {
+    const existing = configFileOf(project);
+    if (!existing && !create) return null;
+    const file = existing ?? `${project}/crossbind.config.js`;
+    const written = withExtension(existing ? fs.readFileSync(file, 'utf8') : 'export default {};\n', specifier, name);
     if (written === null) return null;
     if (!written.isListed) {
         try {
