@@ -1,5 +1,5 @@
 import {
-    describe, test, expect, beforeEach, afterEach,
+    describe, test, expect, beforeEach, afterEach, vi,
 } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -23,6 +23,7 @@ describe('download integrity', () => {
     });
 
     afterEach(() => {
+        vi.restoreAllMocks();
         fs.rmSync(tmpDir, { recursive: true, force: true });
     });
 
@@ -35,10 +36,19 @@ describe('download integrity', () => {
         await expect(cached(hash.toUpperCase())).resolves.toEqual({ path: file, isNew: false });
     });
 
-    test('throws and deletes the poisoned file on a mismatch', async () => {
+    test('rejects and removes an invalid replacement after a stale cache hit', async () => {
+        const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('also wrong'));
         const wrong = 'deadbeef'.repeat(8); // 64 hex chars, not the real hash
         await expect(cached(wrong)).rejects.toThrow(/integrity check failed/);
+        expect(fetch).toHaveBeenCalledTimes(1);
         expect(fs.existsSync(file)).toBe(false);
+    });
+
+    test('names the source without credentials or signed query parameters when the pin is missing', async () => {
+        const url = 'https://user:secret@example.org/pkg.tar.gz?token=private#fragment';
+        await expect(download(url, { to: tmpDir })).rejects.toThrow(
+            'crossbind: https://example.org/pkg.tar.gz needs a sha256 of 64 hexadecimal digits.',
+        );
     });
 
     test('rejects a missing pin without deleting the file', async () => {

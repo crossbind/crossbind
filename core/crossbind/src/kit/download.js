@@ -21,13 +21,14 @@ export function sourcesOf({ getURL, getMirrors }, version) {
 
 // `urls` is one URL or a list of them: the first names the archive, the others are mirrors of it.
 export default async function download(urls, { to, sha256, unpack = false, retryDelaysMs } = {}) {
+    const sources = [urls].flat();
+    const first = new URL(sources[0]);
     if (typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(sha256)) {
-        throw new Error('crossbind: a download requires a sha256 of 64 hexadecimal digits.');
+        throw new Error(`crossbind: ${first.origin}${first.pathname} needs a sha256 of 64 hexadecimal digits.`);
     }
     if (typeof to !== 'string' || !to) throw new Error('crossbind: a download requires a destination folder (to).');
-    const sources = [urls].flat();
     sources.forEach((url) => assertHttps(url));
-    const name = path.posix.basename(new URL(sources[0]).pathname);
+    const name = path.posix.basename(first.pathname);
     if (!name || name === '.' || name === '..') throw new Error('crossbind: the download URL needs a file name.');
     const source = `${to}/source`;
     const stamp = `${name}\n${sha256.toLowerCase()}`;
@@ -44,20 +45,27 @@ export default async function download(urls, { to, sha256, unpack = false, retry
 }
 
 // A source that cannot serve the archive, or serves bytes the pin does not match, hands over to the next one.
-async function downloadFromAny(sources, output, sha256, options) {
+async function downloadFromAny(sources, output, sha256, { name, retryDelaysMs }) {
+    const filePath = `${output}/${name}`;
+    // A previous pin or an interrupted transfer must not cost the first source its turn.
+    if (fs.existsSync(filePath)) {
+        if (sumOf(filePath) === sha256.toLowerCase()) return { filePath, url: sources[0], isNew: false };
+        fs.rmSync(filePath, { force: true });
+    }
+    mkdirSync(output, { recursive: true });
     const failures = [];
     for (const url of sources) {
         try {
-            const { filePath, isNew } = await downloadFile(url, output, options);
+            await downloadFile(url, filePath, retryDelaysMs);
             verifyIntegrity(filePath, url, sha256);
-            return { filePath, url, isNew };
+            return { filePath, url, isNew: true };
         } catch (err) {
             failures.push(err);
         }
     }
     if (failures.length === 1) throw failures[0];
     throw new Error(
-        `crossbind: no source of ${options.name} could be used:\n${failures.map((err) => `  - ${err.message}`).join('\n')}`,
+        `crossbind: no source of ${name} could be used:\n${failures.map((err) => `  - ${err.message}`).join('\n')}`,
         { cause: failures.at(-1) },
     );
 }
@@ -101,8 +109,10 @@ function extractArchive(filePath, url, output) {
     }
 }
 
+const sumOf = (filePath) => crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+
 function verifyIntegrity(filePath, url, sha256) {
-    const actual = crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+    const actual = sumOf(filePath);
     if (actual !== sha256.toLowerCase()) {
         fs.rmSync(filePath, { force: true });
         throw new Error(
@@ -127,14 +137,11 @@ export function assertHttps(target, context = target) {
 
 // fetch follows redirects itself, which release downloads rely on (github and the osgeo
 // mirrors both bounce), so the download needs no redirect library of its own.
-async function downloadFile(url, folder, { name, retryDelaysMs = RETRY_DELAYS_MS }) {
-    mkdirSync(folder, { recursive: true });
-    const dest = `${folder}/${name}`;
-    if (fs.existsSync(dest)) return { filePath: dest, isNew: false };
+async function downloadFile(url, dest, retryDelaysMs = RETRY_DELAYS_MS) {
     for (let attempt = 1; ; attempt += 1) {
         try {
             await fetchTo(url, dest);
-            return { filePath: dest, isNew: true };
+            return;
         } catch (err) {
             if (!err.retryable) throw err;
             if (attempt > retryDelaysMs.length) {

@@ -98,11 +98,21 @@ describe('download', () => {
     });
 
     test('checks a new pin even if the archive name has stayed the same', async () => {
-        const url = 'https://example.org/pkg.tar.gz';
-        const archive = packArchive(upath.join(output, 'pkg.tar.gz'));
-        await expect(unpack(url, sha256Of(archive))).resolves.toBe(true);
-        await expect(unpack(url, sha256Of(archive).toUpperCase())).resolves.toBe(false);
-        await expect(unpack(url, sha256Of('other'))).rejects.toThrow(/integrity/);
+        const archive = packArchive(upath.join(output, 'pkg-1.0.tar.gz'));
+        const changed = packArchive(upath.join(output, 'next.tar.gz'), { root: 'pkg-2.0' });
+        const { server, port, requests } = await startFlakyServer(changed, 0);
+        const url = `http://127.0.0.1:${port}/downloads/pkg-1.0.tar.gz`;
+        try {
+            await expect(unpack(url, sha256Of(archive))).resolves.toBe(true);
+            await expect(unpack(url, sha256Of(archive).toUpperCase())).resolves.toBe(false);
+            expect(requests()).toBe(0);
+            await expect(unpack(url, sha256Of(changed))).resolves.toBe(true);
+            expect(fs.readFileSync(upath.join(output, 'pkg-1.0.tar.gz'))).toEqual(changed);
+            await expect(unpack(url, sha256Of(changed))).resolves.toBe(false);
+            expect(requests()).toBe(1);
+        } finally {
+            server.close();
+        }
     });
 
     test('refuses an absent or invalid pin even on a cache hit', async () => {
@@ -110,7 +120,8 @@ describe('download', () => {
         fs.mkdirSync(upath.join(output, 'source'));
         fs.writeFileSync(upath.join(output, 'source.archive'), 'pkg.tar.gz');
         for (const sha256 of [undefined, '', 'invalid']) {
-            await expect(download(url, { to: output, sha256, unpack: true })).rejects.toThrow(/sha256/);
+            await expect(download([url, 'https://mirror.example.org/pkg.tar.gz'], { to: output, sha256, unpack: true }))
+                .rejects.toThrow(`${url} needs a sha256`);
         }
         expect(fs.existsSync(upath.join(output, 'source'))).toBe(true);
     });
@@ -126,9 +137,22 @@ describe('download', () => {
             server.close();
         }
         await expect(download(urls[0], options)).resolves.toEqual({ path: file, isNew: false });
-        fs.writeFileSync(file, 'corrupt');
-        await expect(download(urls[0], options)).rejects.toThrow(/integrity/);
-        expect(fs.existsSync(file)).toBe(false);
+    });
+
+    test('replaces a partial file from the first source in one request', async () => {
+        const { server, port, requests } = await startFlakyServer(Buffer.from('complete'), 0);
+        const url = `http://127.0.0.1:${port}/downloads/pkg-1.0.tar.gz`;
+        const file = `${output}/pkg-1.0.tar.gz`;
+        const options = { to: output, sha256: sha256Of('complete') };
+        fs.writeFileSync(file, 'part');
+        try {
+            await expect(download(url, options)).resolves.toEqual({ path: file, isNew: true });
+            expect(fs.readFileSync(file, 'utf8')).toBe('complete');
+            await expect(download(url, options)).resolves.toEqual({ path: file, isNew: false });
+            expect(requests()).toBe(1);
+        } finally {
+            server.close();
+        }
     });
 
     test('keeps a cached source that came from the requested archive', async () => {
