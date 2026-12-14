@@ -1,6 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getContentHash } from './hash.js';
+import { languageHeaders } from './languages.js';
+
+// An archive depends on the headers it includes, even outside its source folders.
+export function nativeSourceDirs(config) {
+    if (!config.paths.native) return [];
+    return [...new Set([...config.paths.native, ...languageHeaders(config).dirs])];
+}
 
 // Names matter as well as dates: removing or renaming a source must invalidate its archive.
 export function nativeSourceStamp(directories = []) {

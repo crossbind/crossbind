@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import upath from 'upath';
 import loadJson from './loadJson.js';
 import { computeInputStamp } from './inputStamp.js';
+import { languageInputs } from './languageInputs.js';
 import { languageFileEndings, languages } from './languages.js';
 import { findNativeImportsIn, nativeSpecifierTest } from './nativeImports.js';
 import { importSchemesOf } from './packageSources.js';
@@ -48,7 +49,7 @@ export function devFormatOf(project) {
 // What decides whether a build is still current: the project's native sources, the files its relative native imports
 // name, its config and manifest, and which native files and names its JavaScript imports - not the rest of its code.
 export function nativeInputsFingerprint(config) {
-    const { project, native, header, module: modules } = config.paths;
+    const { project, native } = config.paths;
     const relativeTo = (importer) => upath.relative(project, importer);
     const imports = findNativeImportsIn(project, nativeSpecifierTest(importSchemesOf(config)))
         .map(({ importer, specifier }) => ({ importer: relativeTo(importer), specifier }));
@@ -60,9 +61,9 @@ export function nativeInputsFingerprint(config) {
         .map((file) => `${project}/${file}`);
     const salt = JSON.stringify({ imports: imports.map((entry) => JSON.stringify(entry)).sort(), names: names.sort() });
     return computeInputStamp(
-        [...native, ...header, ...modules],
+        native,
         [...config.ext.source, ...languageFileEndings()],
-        [...projectFiles, ...importedFiles],
+        [...projectFiles, ...importedFiles, ...languageInputs({ roots: native })],
         salt,
     );
 }

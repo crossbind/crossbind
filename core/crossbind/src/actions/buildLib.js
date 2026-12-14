@@ -11,7 +11,7 @@ import findFiles from '../utils/findFiles.js';
 import { getSourceFingerprint, isSourceFingerprintStale, staleTargetDirectories, writeSourceFingerprint } from '../utils/sourceFingerprint.js';
 import relocatePrebuilt from '../utils/relocatePrebuilt.js';
 import replaceBasePathForDocker, { DOCKER_BASE } from '../utils/replaceBasePathForDocker.js';
-import { writeNativeSourceStamp } from '../utils/nativeSourceStamp.js';
+import { nativeSourceDirs, writeNativeSourceStamp } from '../utils/nativeSourceStamp.js';
 
 export default function buildLib(targetParams, options = {}) {
     let isChanged = false;
@@ -64,7 +64,7 @@ export default function buildLib(targetParams, options = {}) {
         fs.cpSync(`${state.config.paths.build}/Source-Debug/prebuilt`, `${state.config.paths.output}/prebuilt`, { recursive: true, dereference: true });
     }
     if (isChanged) targets.forEach((target) => {
-        writeNativeSourceStamp(`${state.config.paths.output}/prebuilt/${target.path}/lib`, state.config.paths.native);
+        writeNativeSourceStamp(`${state.config.paths.output}/prebuilt/${target.path}/lib`, nativeSourceDirs(state.config));
     });
     // Cached trees too, so a rebuild fixes a prebuilt made before relocation existed.
     targets.forEach(relocateTargetPrebuilt);
