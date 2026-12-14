@@ -47,8 +47,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const base = 'https://api.cloudflare.com/client/v4/accounts/' + account + '/ai-search/namespaces/default/instances/' + SEARCH_INSTANCE;
     const count = await synchronize(pages, async (path, body) => {
         const response = await fetch(base + path, {
-            method: body ? 'POST' : 'GET', redirect: 'error', signal: AbortSignal.timeout(30000),
-            headers: { Authorization: 'Bearer ' + token }, body,
+            method: body ? 'POST' : 'GET',
+            redirect: 'error',
+            signal: AbortSignal.timeout(30000),
+            headers: { Authorization: 'Bearer ' + token },
+            body,
         });
         if (!response.ok) throw new Error('AI Search sync returned HTTP ' + response.status + '. Check AI Search Edit access.');
         const { success, result } = await response.json();
