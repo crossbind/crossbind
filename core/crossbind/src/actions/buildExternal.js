@@ -1,4 +1,4 @@
-import { prepareRecipe } from './recipe.js';
+import { withRecipeSources } from './recipe.js';
 import { archiveOf, ask, programTools } from '../config/library.js';
 import fs from 'node:fs';
 import replace from 'replace';
@@ -14,25 +14,22 @@ import { applyRecipePatches, refreshPatchedSource, writePatchedSourceStamp } fro
 export default async function buildExternal(targetParams, options = {}) {
     if (state.config.library?.recipe) {
         const { library, paths, general } = state.config;
-        const plans = new Map();
         const targets = [...new Map(getBuildTargets(targetParams).map(target => [target.path, target])).values()];
-        for (const target of targets) {
-            plans.set(target.path, await prepareRecipe(state.config, target));
-        }
-        buildLib(targetParams, { ...options, plans });
-        for (const target of targets) {
-            const context = archiveOf(state.config, target);
-            const tools = programTools(library, context);
-            for (const [name, tool] of Object.entries(tools)) {
-                if (tool.kind !== 'binary') continue;
-                const file = context.dir + '/bin/' + name + (context.platform === 'windows' ? '.exe' : '');
-                if (!fs.existsSync(file)) throw new Error(`crossbind: ${general.name} did not build ${file}.`);
+        return withRecipeSources(state.config, targets, async (plans) => {
+            buildLib(targetParams, { ...options, plans });
+            for (const target of targets) {
+                const context = archiveOf(state.config, target);
+                const tools = programTools(library, context);
+                for (const [name, tool] of Object.entries(tools)) {
+                    if (tool.kind !== 'binary') continue;
+                    const file = context.dir + '/bin/' + name + (context.platform === 'windows' ? '.exe' : '');
+                    if (!fs.existsSync(file)) throw new Error(`crossbind: ${general.name} did not build ${file}.`);
+                }
+                const bundled = ask(library.bundled, context);
+                if (bundled) copyBundledLicenses(bundled, plans.get(target.path).source, paths.output);
             }
-            const bundled = ask(library.bundled, context);
-            if (bundled) copyBundledLicenses(bundled, plans.get(target.path).source, paths.output);
-        }
-        if (state.config.build.bin) await buildBinTools(targetParams);
-        return;
+            if (state.config.build.bin) await buildBinTools(targetParams);
+        });
     }
     const version = state.config.package.nativeVersion;
     if (!version) {

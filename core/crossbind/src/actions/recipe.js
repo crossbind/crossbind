@@ -3,6 +3,9 @@ import path from 'node:path';
 import { archiveOf, ask, named } from '../config/library.js';
 import download, { extractArchive } from '../kit/download.js';
 import { configure } from '../kit/recipe.js';
+import withLock from '../kit/lock.js';
+import { configFileOf } from '../utils/configFile.js';
+import makeTreeWritable from '../utils/makeTreeWritable.js';
 import { applyRecipePatches } from '../utils/recipePatches.js';
 import { getContentHash, getFileHash } from '../utils/hash.js';
 import { targetPathOf } from '../utils/targets.js';
@@ -15,8 +18,11 @@ const digest = value => getContentHash(JSON.stringify(value, (_, v) => v instanc
 
 // Inventory the source before creating a staging directory, which can itself be below root.
 // The same entries determine the cache key and the copy, including in a nested example.
-function localFiles(root, paths) {
-    const excluded = [paths.build, paths.cache, paths.output].filter(Boolean).map(dir => path.resolve(dir));
+function localFiles(root, { paths, library }) {
+    // A consumer redirects output to its cache. The library's own archives can still be on disk.
+    const ownOutput = path.resolve(paths.project ?? library.root, library.outDir ?? 'dist');
+    const excluded = [paths.build, paths.cache, paths.output, ownOutput].filter(Boolean).map(dir => path.resolve(dir));
+    const packageRoot = path.relative(library.root, root) === '';
     const entries = [];
     function walk(dir) {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -27,6 +33,7 @@ function localFiles(root, paths) {
             if (excluded.some(item => path.relative(item, file) === '')) continue;
             const name = path.relative(root, file);
             if (entry.isDirectory()) {
+                if (packageRoot && fs.existsSync(path.join(file, 'package.json')) && configFileOf(file)) continue;
                 entries.push([name, 'dir']);
                 walk(file);
             } else if (entry.isSymbolicLink()) entries.push([name, 'link', fs.readlinkSync(file)]);
@@ -111,6 +118,31 @@ function contextOf(config, target) {
     return { base, args, buildEnv };
 }
 
+// A build can prepare different edits for different targets. Keep the whole set until
+// the compiler and the license copier finish, even when another CLI shares this cache.
+export function withRecipeSources(config, targets, use) {
+    const dir = path.join(config.paths.build, 'sources');
+    return withLock(dir + '.lock', async () => {
+        fs.mkdirSync(dir, { recursive: true });
+        if (!fs.lstatSync(dir).isDirectory()) throw new Error(`crossbind: expected a source cache directory at ${dir}.`);
+        let keep = new Set(fs.readdirSync(dir));
+        const plans = new Map();
+        try {
+            for (const target of targets) plans.set(target.path, await prepareRecipe(config, target));
+            // Only a complete batch can replace the previous one.
+            if (plans.size) keep = new Set([...plans.values()].map(plan => path.basename(plan.source)));
+        } finally {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                if (!entry.isDirectory() || !/^[a-f0-9]{64}$/.test(entry.name) || keep.has(entry.name)) continue;
+                const stale = path.join(dir, entry.name);
+                makeTreeWritable(stale);
+                fs.rmSync(stale, { recursive: true, force: true });
+            }
+        }
+        return use(plans);
+    });
+}
+
 // An unchanged source can serve multiple targets. Stage the edits before publishing a tree for reuse.
 export async function prepareRecipe(config, target) {
     const { recipe, root } = config.library;
@@ -129,7 +161,7 @@ export async function prepareRecipe(config, target) {
     const location = get('source');
     if (!location?.length) throw new Error(`crossbind: ${config.general.name} needs a recipe source.`);
     const local = typeof location === 'string' && !/^https?:\/\//.test(location) ? from(location) : null;
-    const pin = local ? localFiles(local, config.paths) : get('sha256');
+    const pin = local ? localFiles(local, config) : get('sha256');
     if (!local && !/^[a-f\d]{64}$/i.test(pin)) throw new Error(`crossbind: ${[location].flat()[0]} needs a sha256.`);
     const copied = entries => Object.entries(entries).map(([file, to]) => [getFileHash(file), to]);
     const tree = digest([pin, patches.map(({ file, ...options }) => [getFileHash(file), options]), copied(copies), edits]);

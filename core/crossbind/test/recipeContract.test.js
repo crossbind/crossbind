@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
 import * as kit from '../src/kit/index.js';
-import { prepareRecipe } from '../src/actions/recipe.js';
+import { prepareRecipe, withRecipeSources } from '../src/actions/recipe.js';
 
 let root;
 beforeEach(() => {
@@ -11,12 +11,17 @@ beforeEach(() => {
 });
 afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
-function prepare(recipe) {
-    const config = {
+function project(recipe, settings = {}) {
+    return {
         general: { name: 'test' }, paths: { output: root + '/dist', build: root + '/build' }, allDependencies: [],
-        library: { root, features: {}, recipe: { source: 'input', build() {}, ...recipe } },
+        library: { root, features: {}, ...settings, recipe: { source: 'input', build() {}, ...recipe } },
     };
-    return prepareRecipe(config, { platform: 'linux', arch: 'arm64', runtime: 'mt', buildType: 'release' });
+}
+
+const target = { platform: 'linux', arch: 'arm64', runtime: 'mt', buildType: 'release', path: 'linux-arm64-mt-release' };
+
+function prepare(recipe, settings) {
+    return prepareRecipe(project(recipe, settings), target);
 }
 
 test('the five recipe tools are public, and configure uses the target host and library kind', () => {
@@ -94,4 +99,32 @@ test('an edit needs a text replacement even when the source is cached', async ()
     const edit = { files: ['a'], find: /one/, replace: 'two' };
     await prepare({ edits: [edit] });
     await expect(prepare({ edits: [{ ...edit, replace: () => 'three' }] })).rejects.toThrow(/replace.*string/);
+});
+
+test('a package root leaves out nested projects and its own outDir when built by a consumer', async () => {
+    const stage = () => prepare({ source: '.' }, { outDir: 'lib' });
+    writeFiles(root, { 'package.json': {}, 'demo/package.json': {}, 'demo/crossbind.config.mjs': 'export default {};' });
+    const first = await stage();
+    writeFiles(root, { 'demo/main.cpp': 'example', 'lib/prebuilt/linux/libdemo.a': 'archive' });
+    const next = await stage();
+    expect(next.key).toBe(first.key);
+    expect(fs.existsSync(next.source + '/demo')).toBe(false);
+    expect(fs.existsSync(next.source + '/lib')).toBe(false);
+    writeFiles(root, { 'input/a': 'edited' });
+    expect((await stage()).key).not.toBe(first.key);
+});
+
+test('a concurrent build cannot reclaim a tree while the first still reads it', async () => {
+    const config = project({});
+    let next;
+    await withRecipeSources(config, [target], async plans => {
+        const first = plans.get(target.path).source;
+        writeFiles(root, { 'input/a': 'updated' });
+        next = withRecipeSources(config, [target], second => second.get(target.path).source);
+        await new Promise(resolve => setImmediate(resolve));
+        expect(fs.readFileSync(first + '/a', 'utf8')).toBe('one one');
+    });
+    const second = await next;
+    expect(fs.readFileSync(second + '/a', 'utf8')).toBe('updated');
+    expect(fs.readdirSync(root + '/build/sources')).toHaveLength(1);
 });
