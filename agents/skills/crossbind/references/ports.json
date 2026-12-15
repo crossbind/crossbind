@@ -238,7 +238,7 @@
       "npm": "@crossbind/extension-proj",
       "category": "geo",
       "summary": "Coordinate reference-system transformations",
-      "nativeVersion": "9.9.0",
+      "nativeVersion": "9.9.1",
       "license": "MIT",
       "homepage": "https://crossbind.dev/extensions/proj/",
       "targets": [
