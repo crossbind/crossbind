@@ -102,3 +102,17 @@ test('an assemble-only output gets every selected machine, restores its files an
     build();
     expect(fs.readFileSync(file, 'utf8')).toBe('wasm32,wasm64');
 });
+
+test.each(['node', 'edge'])('%s only writes an entry for the single-thread wasm32 release', name => {
+    const [output] = outputsOf().get(name);
+    const release = { arch: 'wasm32', machine: { name: 'wasm-wasm32' }, threading: 'st', buildType: 'release' };
+    const entry = targets => output.entry({ project: { name: 'demo' }, targets });
+    const debug = { ...release, buildType: 'debug' };
+    for (const other of [debug, { ...release, threading: 'mt' }, { ...release, arch: 'wasm64' }]) {
+        expect(entry([other])?.file).toBeUndefined();
+        expect(entry([other, release]).file).toBe(name + '/wasm.mjs');
+        expect(entry([other, release]).imports.join(' ')).toContain('wasm32-st-release');
+    }
+    // A debug binary still needs the imported code even though it publishes no entry.
+    if (name === 'node') expect(entry([debug]).hooks).toBe(true);
+});

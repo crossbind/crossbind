@@ -33,7 +33,8 @@ export function tools(target, work, image) {
 // These are link inputs, not members of the project's archive. Compile each with the same
 // optimization, language standard and assertions as the corresponding CMake build.
 export function linkInputs(target, context, spec, binding, bridge) {
-    const { machine, buildType, toolchain, work, run } = context;
+    const { machine, buildType, toolchain, image, run } = context;
+    const directory = upath.join(state.config.paths.build, 'objects', target.path);
     const linker = isWasm(machine) ? LINKERS.wasm : machine.vendor === 'apple' ? LINKERS.apple : LINKERS.other;
     const inputs = getLinkInputs(target, { keepFlag: linker.keep, withBridge: Boolean(binding), bridge });
     const { libs, keepFlags, languageLink: language } = inputs;
@@ -42,11 +43,11 @@ export function linkInputs(target, context, spec, binding, bridge) {
     const sources = [];
     const objects = (files, flags = []) => files.map(file => {
         const c = file.endsWith('.c');
-        const object = upath.join(work, hash([file, flags]).slice(0, 16) + '.o');
         const args = [c ? toolchain.buildEnv.CC : toolchain.buildEnv.CXX,
             ...toolchain.compileFlags.filter(flag => !c || flag !== '-fwasm-exceptions'),
-            ...(release ? ['-O3', '-DNDEBUG'] : ['-g']), ...(c ? [] : ['-std=gnu++20']), ...flags, '-c', file, '-o', object];
-        sources.push({ args, digest: fingerprint(file) });
+            ...(release ? ['-O3', '-DNDEBUG'] : ['-g']), ...(c ? [] : ['-std=gnu++20']), ...flags, '-c', file];
+        const object = upath.join(directory, hash([args, toolchain.buildEnv, image]).slice(0, 24) + '.o');
+        sources.push({ object, args, digest: fingerprint(file) });
         return object;
     });
     const { spec: platform, extension } = platformFor(state.config, target);
@@ -72,6 +73,15 @@ export function linkInputs(target, context, spec, binding, bridge) {
     return {
         link, toolchain: { ...toolchain, linkFlags: [...extras, ...toolchain.linkFlags] },
         inputs: [sources, ordered.map(fingerprint)],
-        compile: () => sources.forEach(({ args }) => run(args)),
+        // Share only successful compilations from this invocation. A previous invocation
+        // may have used different headers even when the source itself has not changed.
+        compile(compiled) {
+            for (const { object, args, digest } of sources) {
+                if (compiled.get(object) === digest && fs.existsSync(object)) continue;
+                fs.mkdirSync(directory, { recursive: true });
+                run([...args, '-o', object], { in: directory });
+                compiled.set(object, digest);
+            }
+        },
     };
 }

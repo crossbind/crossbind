@@ -99,8 +99,8 @@ export const wasmModule = ({
     entry,
 });
 // A runtime's entry loads its single-thread wasm32 release build.
-export const entryFrom = (form, output) => (context) => {
+export const entryFrom = (form, output, { hooks = false } = {}) => (context) => {
     const target = context.targets.find(({ arch, threading, buildType }) => arch === 'wasm32' && threading === 'st' && buildType === 'release');
-    const selected = target ?? context.targets.find(item => item.buildType === 'release') ?? context.targets[0];
-    return selected && form(`../${moduleOf({ ...context, ...selected }, output)}`);
+    // The binary can still bind imports without replacing a published entry.
+    return target ? { hooks, ...form(`../${moduleOf({ ...context, ...target }, output)}`) } : { hooks };
 };

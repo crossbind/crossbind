@@ -75,6 +75,7 @@ program.command('build')
         if (project) {
             const jobs = await prepare(state.config, rest, { building: true });
             const pending = new Map();
+            const objects = new Map();
             for (const { config, params, binaries } of buildGroups(jobs)) {
                 if (state.config !== config) useConfig(config);
                 const targets = { ...params, runtimeEnv: binaries.length ? binaries : runtimeEnvs };
@@ -83,7 +84,7 @@ program.command('build')
                     await buildExternal(targets);
                     if (binaries.length && config.library?.programs) await buildOutput(pending, targets, { programsOnly: true });
                 }
-                else if (!binaries.length || !await buildOutput(pending, targets, { rebuildOption: rebuildDeps, bindImports, jobs })) {
+                else if (!binaries.length || !await buildOutput(pending, targets, { rebuildOption: rebuildDeps, bindImports, jobs, objects })) {
                     await build(targets, rebuildDeps, binaries, { bindImports }, params.platform);
                 }
             }

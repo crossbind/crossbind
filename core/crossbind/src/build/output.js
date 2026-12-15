@@ -28,7 +28,7 @@ import { importSchemesOf } from '../utils/packageSources.js';
 import { languageOfFile, languages } from '../utils/languages.js';
 import logger from '../utils/logger.js';
 import { linkInputs, tools } from './link.js';
-import { destination, fingerprint, publish } from './files.js';
+import { destination, fingerprint, hash, publish } from './files.js';
 
 function contextOf({ extension, given }) {
     const { paths, general, package: manifest, system } = state.config;
@@ -71,7 +71,7 @@ function entryOf(entry, { headers, imports }, name, manifest) {
         const file = destination(paths.output, name + '/imports.json');
         if (manifest) writeImportManifest(file, headers, imports, paths.project);
         else fs.rmSync(file, { force: true });
-    } else if (headers.length) {
+    } else if (entry.file && headers.length) {
         const file = destination(paths.output, entry.file);
         writeRuntimeEntry(file, headers, entry);
         if (entry.hooks && imports.size) writeImportHooks(file, headers, imports, nativeExtensions(), importSchemesOf(state.config));
@@ -102,13 +102,14 @@ function projectInputs(target, context, spec, binding) {
 }
 
 const stamps = files => files.map(file => [file, fingerprint(file)]);
-async function buildOne(spec, target, context, bound, code) {
+async function buildOne(spec, target, context, bound, code, objects) {
     const { paths } = state.config;
     const { work, machine, data, env, package: packaged } = context;
     if (packaged || !spec.build) return [];
     const binding = context.binding;
     const options = binding && bindingInputs(binding, bound.headers);
-    const bridge = 'Bridge-' + spec.name;
+    // createLib checks the contents of these sources and headers inside each target's cache.
+    const bridge = binding && 'Bridge-' + hash([options, target.outputFlags]).slice(0, 16);
     if (binding && !context.compiles) createLib(target, bridge, options);
     const { compile, inputs, ...linked } = context.compiles
         ? projectInputs(target, context, spec, options)
@@ -118,7 +119,7 @@ async function buildOne(spec, target, context, bound, code) {
     const key = [code, context.project, context.settings, context.given, context.image, context.compiles ? context.toolchain : compilerKey(state.config, target), linked, inputs,
         context.forms, env, data, stamps([...adapters, ...extra, ...Object.keys(data)])];
     return publish({ work, outDir: paths.output, inputs: key }, async () => {
-        compile?.();
+        compile?.(objects);
         const files = await spec.build({ ...context, ...linked, adapters });
         if (machine.os === 'emscripten' && binding) copyWasmNotices(target);
         else if (!context.compiles) copyNativeNotices(target);
@@ -137,7 +138,7 @@ function programFiles(target) {
 }
 
 // Archive-only jobs and app integrations keep their existing driver during the transition.
-export async function buildOutput(pending, params, { rebuildOption, bindImports, jobs = [], programsOnly = false } = {}) {
+export async function buildOutput(pending, params, { rebuildOption, bindImports, jobs = [], objects = new Map(), programsOnly = false } = {}) {
     const config = state.config;
     const { paths } = config;
     const selected = getBuildTargets(params).filter(target => target.runtimeEnv && params.runtimeEnv.includes(target.runtimeEnv));
@@ -201,7 +202,7 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
                 programs.push(...own);
                 made.push(await publish({ work, outDir: paths.output, inputs: [code, own, stamps(own.map(p => p.file))] },
                     () => spec.programs({ ...item, programs: own })));
-            } else made.push(packaged ? [] : await buildOne(spec, target, item, bound, code));
+            } else made.push(packaged ? [] : await buildOne(spec, target, item, bound, code, objects));
             item.files = made.at(-1).map(file => file.to);
         }
         const id = [spec.name, spec.extension.name, spec.extension.root, String(spec.assemble)].join('/');
