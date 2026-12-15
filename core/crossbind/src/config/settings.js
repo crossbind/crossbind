@@ -91,7 +91,7 @@ export function targetSpecs(config, options) {
 export function translate(config, project, platform, libraryName) {
     const { name, extensions = [], nativeDir, outDir = 'dist', sourceTag, without, overrides, dts } = config;
     const manifest = loadJson(upath.join(project, 'package.json'));
-    const listed = typeof extensions === 'function' ? extensions({ platform }) : extensions;
+    const listed = typeof extensions === 'function' ? extensions({ platform }) ?? [] : extensions;
     return {
         general: { name: name ?? libraryName ?? manifest?.name?.split('/').pop() },
         paths: { project, base: workspace(project), output: outDir, native: nativeDir && list(nativeDir) },

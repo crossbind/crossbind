@@ -45,9 +45,9 @@ export const matrix = TARGETS.flatMap((target) => {
 export function firstPlatform([command, ...args], env = process.env) {
     // An app command passes its choice to the bundler via the environment.
     const app = env.CROSSBIND_APP_PLATFORM || publicPlatform(process.platform);
-    if (command !== 'app' && (env.CROSSBIND_APP_BUILD === '1' || env.CROSSBIND_APP_PLATFORM)) return app;
-    if (!['app', 'build', 'licenses', 'add'].includes(command)) return undefined;
+    const fromApp = env.CROSSBIND_APP_BUILD === '1' || env.CROSSBIND_APP_PLATFORM ? app : undefined;
+    if (!['app', 'build', 'licenses', 'add'].includes(command)) return fromApp;
     const { values } = parseArgs({ args, strict: false, options: { platform: { type: 'string', short: 'p', multiple: true } } });
     if (command === 'app') return values.platform?.at(-1) ?? app;
-    return (values.platform?.[0] ?? (env.CROSSBIND_PLATFORM || undefined))?.split(',')[0].trim();
+    return (values.platform?.[0] ?? fromApp ?? (env.CROSSBIND_PLATFORM || undefined))?.split(',')[0].trim();
 }

@@ -48,6 +48,7 @@ test.each([
     ["outdir: 'here'", /outdir.*outDir/], ["paths: {}, outDir: 'there'", /outDir/],
     ["platforms: 'wasm'", /platforms.*\['wasm'\]/], ["output: 'dist'", /dist.*outDir/],
     ["platforms: ['windows'], output: 'browser'", /browser/], ["linkFlags: 'flags'", /linkFlags/],
+    ["extensions: () => false", /extensions/], ["extensions: null", /extensions/],
     ["extensions: () => ({})", /extensions/], ["threading: 'both'", /threading/],
 ])('rejects %s', async (fields, message) => {
     await expect(read(fields)).rejects.toThrow(message);
@@ -279,12 +280,25 @@ test('an app command and its bundler select the app graph before looking for the
     expect(firstPlatform([], { CROSSBIND_APP_BUILD: '1' })).toBeTruthy();
 });
 
+test.each(['build', 'licenses', 'add'])('%s prefers the first explicit platform over inherited app settings', (command) => {
+    const env = { CROSSBIND_APP_PLATFORM: 'ios', CROSSBIND_PLATFORM: 'linux' };
+    expect(firstPlatform([command, '-p', 'wasm,linux'], env)).toBe('wasm');
+    expect(firstPlatform([command, '--platform=wasm'], { CROSSBIND_APP_BUILD: '1' })).toBe('wasm');
+    expect(firstPlatform([command, '-p', 'wasm', '-p', 'linux'], env)).toBe('wasm');
+    expect(firstPlatform([command, '--', '-p', '3000'], env)).toBe('ios');
+});
+
+test.each(['null', 'undefined'])('an extensions function returning %s leaves the platform without extensions', async (value) => {
+    const config = await read("platforms: ['wasm'], output: 'browser', extensions: () => " + value);
+    expect(config.extensions).toEqual([]);
+});
+
 test('without finds a child on a different platform in a CLI or CI matrix', async () => {
-    const body = `output: ['node', 'node-addon'], extensions: ({ platform }) => platform === 'macos' ? [
+    const body = `output: ['node', 'node-addon'], extensions: ({ platform }) => ({ wasm: [], macos: [
         { contract: 13, name: 'parent', root: import.meta.dirname, extensions: [
             { contract: 13, name: 'child', root: import.meta.dirname }
         ] }
-    ] : []`;
+    ] })[platform]`;
     for (const platform of [firstPlatform(['build', '-p', 'wasm'], {}), firstPlatform(['licenses'], { CROSSBIND_PLATFORM: 'wasm' })]) {
         await expect(read(body + ", without: ['child']", platform)).resolves.toMatchObject({ extensions: [] });
     }
