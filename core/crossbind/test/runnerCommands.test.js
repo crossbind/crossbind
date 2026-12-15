@@ -15,7 +15,7 @@ const { execFileSync } = await import('node:child_process');
 const { spawnSync } = await vi.importActual('node:child_process');
 const { getDockerImage } = await import('../src/utils/pullDockerImage.js');
 const {
-    runnerStartArgs, startRunner, deleteRunner, initRunner, connectCommands, deploySteps, chooseRunnerTools, toolsNote,
+    servicesFor, runnerStartArgs, startRunner, deleteRunner, initRunner, connectCommands, deploySteps, chooseRunnerTools, toolsNote,
 } = await import('../src/actions/runnerCommands.js');
 
 // Docker as `runner start` meets it: the platform image's architecture and PATH, and an Engine that mounts the Rust
@@ -98,6 +98,13 @@ describe('crossbind runner start', () => {
     test('refuses a token too short to resist guessing before it starts anything', () => {
         expect(() => startRunner({ role: 'web', token: 'short' })).toThrow(/at least 16 characters/);
         expect(execFileSync).not.toHaveBeenCalled();
+    });
+
+    test('remote start does not reuse a server token from the host environment', () => {
+        vi.stubEnv('CROSSBIND_RUNNER_TOKEN', 'old-server-token-from-host');
+        const server = servicesFor().startRunner({ role: 'web' });
+        expect(server.token).not.toBe('old-server-token-from-host');
+        expect(server.token.length).toBeGreaterThanOrEqual(16);
     });
 
     test('shows a token taken from the environment by its variable, so the line it prints carries no secret into a log', () => {

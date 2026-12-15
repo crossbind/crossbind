@@ -48,7 +48,7 @@ export default function addRunnerCommands(program, config) {
             if (options.port != null && (!Number.isInteger(options.port) || options.port < 1 || options.port > 65535)) {
                 throw new Error('crossbind: --port needs a number from 1 to 65535.');
             }
-            const token = process.env.CROSSBIND_REMOTE_TOKEN || process.env.CROSSBIND_RUNNER_TOKEN;
+            const token = process.env.CROSSBIND_REMOTE_TOKEN;
             if (!token && !hasKeychain() && !hasTerminal()) throw new Error('crossbind: set CROSSBIND_REMOTE_TOKEN or start with a terminal.');
             const result = commands.start.run({ ...context, settings: { REMOTE_TOKEN: token } });
             if (result.settings.REMOTE_TOKEN) {

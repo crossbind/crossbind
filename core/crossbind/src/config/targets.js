@@ -3,12 +3,11 @@
 import { parseArgs } from 'node:util';
 import { TARGETS } from '../utils/targets.js';
 import hostPlatform from '../utils/hostPlatform.js';
-
+import { buildPlatform } from './platformNames.js';
 import { publicPlatform, platformFor } from './platforms.js';
 
-export { publicPlatform };
+export { buildPlatform, publicPlatform };
 const binaries = { native: 'executable', wasi: 'wasi-cli', http: 'wasi-http' };
-export const buildPlatform = (name) => ({ macos: 'darwin', windows: 'win32' }[name] ?? name);
 export const resolvePlatform = (name) => (name === 'host' ? publicPlatform(hostPlatform()) : name);
 
 export function targetOf(target, config) {

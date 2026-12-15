@@ -6,7 +6,7 @@ import { runnerCommand, execution } from './runner.js';
 import { baseMount, referencedPaths, REMOTE_EXCLUDE_RULES } from '../utils/remoteRunner.js';
 import { getDockerImage, imageRoleFor, pullImage } from '../utils/pullDockerImage.js';
 import { toolsRunArgs, toolRef } from '../utils/toolImages.js';
-import replaceBase, { isUnderBase } from '../utils/replaceBasePathForDocker.js';
+import { containerPaths, isUnderBase } from '../utils/replaceBasePathForDocker.js';
 import { packagesOf } from '../config/packages.js';
 
 function selected(config, target) {
@@ -62,8 +62,7 @@ export function parameters(config, target, {
     const root = source ? { host: base, container: '/tmp/crossbind/live', inputRoots: [], outputRoots: [] }
         : baseMount(config, { extraInputs: referencedPaths(base, [...argv, ...Object.values(env)]), extraOutputs: outputs });
     const others = source ? [] : outside(config);
-    const ordered = [...others].sort((a, b) => b.host.length - a.host.length);
-    const map = word => ordered.reduce((text, { host, container }) => text.replaceAll(host, container), replaceBase(word, base));
+    const map = containerPaths([root, ...others]);
     const step = {
         role, architecture, image, cwd: map(cwd), argv: argv.map(map),
         env: Object.fromEntries(Object.entries(env).map(([key, value]) => [key, map(String(value))])),

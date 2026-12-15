@@ -6,7 +6,14 @@ import { operations } from '@crossbind/extension-remote/src/commands.js';
 
 export { RUNNER_PLATFORMS, RUNNER_ROLES, newRunnerToken, runnerHostPort, connectCommands } from '@crossbind/extension-remote/src/commands.js';
 
-export const { runnerStartArgs, startRunner, deleteRunner, deploySteps, assertRunnerInit, chooseRunnerTools, toolsNote, initRunner } = servicesFor();
+export const { runnerStartArgs, startRunner: start, deleteRunner, deploySteps, assertRunnerInit, chooseRunnerTools, toolsNote, initRunner } = servicesFor();
+
+// Only the legacy runner command reads the server variable and prints a connection command.
+export function startRunner(options = {}) {
+    const fromEnvironment = !options.token && process.env.CROSSBIND_RUNNER_TOKEN;
+    const runner = start({ ...options, token: options.token || fromEnvironment });
+    return { ...runner, displayToken: fromEnvironment ? '$CROSSBIND_RUNNER_TOKEN' : runner.token };
+}
 
 export function servicesFor(image) {
     return operations({

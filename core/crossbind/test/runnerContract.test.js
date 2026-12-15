@@ -1,8 +1,20 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { keepToken } from '../src/run/commands.js';
+import { Command } from 'commander';
+import addRunnerCommands, { keepToken } from '../src/run/commands.js';
 import { runners, runnerCommand, remoteKey } from '../src/run/runner.js';
-import { addresses } from '@crossbind/extension-remote';
+import { platforms } from '../src/config/platforms.js';
+import { crossbindExtensions } from '../src/utils/crossbindExtensions.js';
+import dockerExec from '@crossbind/extension-docker-exec';
+import remote, { addresses } from '@crossbind/extension-remote';
+import connectRust from './connectRust.js';
+
+test('platforms and runners use the very descriptors crossbind brings', () => {
+    const own = crossbindExtensions();
+    for (const extension of [...platforms.values(), ...runners.values()]) {
+        expect(own.find(item => item.name === extension.name)).toBe(extension);
+    }
+});
 
 test('a runner returns one command and receives only its own crossbind settings', () => {
     const extension = { name: 'mine', settings: { MINE_KEY: {} }, runner: ({ image, argv }) => ['other', image, ...argv] };
@@ -33,11 +45,26 @@ test('each runner is a package, and no address implicitly opts into cloud', () =
 });
 
 vi.mock('node:child_process', async importOriginal => ({ ...await importOriginal(), execFileSync: vi.fn() }));
-afterEach(() => vi.resetAllMocks());
+vi.mock('../src/utils/keychain.js', async original => ({ ...await original(), hasKeychain: () => false }));
+vi.mock('../src/utils/ask.js', async original => ({ ...await original(), hasTerminal: () => false }));
+afterEach(() => {
+    vi.resetAllMocks();
+    vi.unstubAllEnvs();
+});
+
+test('remote start requires a client token when it cannot keep a new one', async () => {
+    connectRust();
+    vi.stubEnv('CROSSBIND_REMOTE_TOKEN', undefined);
+    vi.stubEnv('CROSSBIND_RUNNER_TOKEN', 'old-server-token-from-host');
+    const program = new Command();
+    addRunnerCommands(program, { extensions: [] });
+    await expect(program.parseAsync(['remote', 'start'], { from: 'user' })).rejects.toThrow(/set CROSSBIND_REMOTE_TOKEN/);
+    expect(execFileSync).not.toHaveBeenCalled();
+});
 
 test('probing two servers gives each its own token once and selects the matching image', () => {
     const first = 'https://first.example', second = 'https://second.example';
-    const config = { system: { RUNNER: 'remote', REMOTE_URL: first + ',' + second } };
+    const config = { extensions: [remote()], system: { RUNNER: 'remote', REMOTE_URL: first + ',' + second } };
     const env = { CROSSBIND_REMOTE_TOKEN: 'one-secret,two-secret' };
     const step = { role: 'linux', image: 'registry/linux@sha256:abc', tools: [{ name: 'rust', image: 'rust-pin' }] };
     execFileSync.mockReturnValueOnce(JSON.stringify({ role: 'web', image: 'web' })).mockReturnValueOnce(JSON.stringify(step));
@@ -75,7 +102,7 @@ test('remote start keeps a token for its address, or shows it once in a terminal
 });
 
 test('docker-exec only removes this workspace’s containers and reports a failed removal', () => {
-    const remove = runners.get('docker-exec').commands.delete.run;
+    const remove = dockerExec().commands.delete.run;
     const log = vi.fn();
     const owner = { project: { workspace: 'first' }, log };
     execFileSync.mockReturnValueOnce('id container running').mockImplementationOnce(() => { throw new Error('rm'); });
@@ -88,4 +115,36 @@ test('docker-exec only removes this workspace’s containers and reports a faile
     expect(filters[0]).toMatch(/^label=dev\.crossbind\.workspace=/);
     expect(filters[0]).not.toBe(filters[1]);
     expect(execFileSync).toHaveBeenCalledTimes(3);
+});
+
+test('a stopped workspace container names the recovery command without trying to replace it', () => {
+    const { runner } = dockerExec();
+    const step = { image: 'test', mounts: [{ host: 'stopped', container: '/project' }], env: {}, argv: ['make'] };
+    let name;
+    execFileSync.mockReturnValueOnce('').mockImplementationOnce((file, args) => {
+        name = args[args.indexOf('--name') + 1];
+        throw new Error('not started');
+    });
+    expect(() => runner(step)).toThrow(/docker run failed/);
+    execFileSync.mockReturnValueOnce('id ' + name + ' exited');
+    expect(() => runner(step)).toThrow(/crossbind docker-exec delete/);
+    expect(execFileSync).toHaveBeenCalledTimes(3);
+});
+
+test('docker-exec waits for another build to finish starting the same container', () => {
+    const { runner } = dockerExec();
+    const step = { image: 'test', mounts: [{ host: 'race', container: '/project' }], env: {}, argv: ['make'] };
+    let name;
+    execFileSync.mockReturnValueOnce('').mockImplementationOnce((file, args) => {
+        name = args[args.indexOf('--name') + 1];
+        throw Object.assign(new Error('conflict'), { stderr: 'already in use' });
+    }).mockImplementationOnce(() => 'id ' + name + ' created')
+        .mockImplementationOnce(() => 'id ' + name + ' running');
+    const wait = vi.spyOn(Atomics, 'wait').mockReturnValue('timed-out');
+    try {
+        expect(runner(step)).toContain(name);
+        expect(execFileSync.mock.calls.map(([, args]) => args[0])).toEqual(['ps', 'run', 'ps', 'ps']);
+    } finally {
+        wait.mockRestore();
+    }
 });

@@ -31,3 +31,7 @@ export function crossbindExtensions() {
     }
     return own;
 }
+
+export function extensionsBy(channel) {
+    return new Map(crossbindExtensions().filter(extension => extension[channel]).map(extension => [extension.name, extension]));
+}

@@ -25,14 +25,21 @@ function containers(owner) {
 function open(name, owner, image, args) {
     const until = Date.now() + 10000;
     for (;;) {
-        if (containers(owner).some(([, found, state]) => found === name && state === 'running')) return;
-        try {
-            docker(['run', '-d', '--rm', '--init', '--name', name, '--label', label + '=' + owner, ...args, image, 'sleep', 'infinity']);
-            return;
-        } catch (error) {
-            if (!/already in use/i.test(error.message) || Date.now() >= until) throw error;
-            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+        const state = containers(owner).find(([, found]) => found === name)?.[2];
+        if (state === 'running') return;
+        if (state === 'exited' || state === 'dead' || (state && Date.now() >= until)) {
+            throw new Error('crossbind: the workspace container is ' + state
+                + '. After other builds finish, run crossbind docker-exec delete and try again.');
         }
+        if (!state) {
+            try {
+                docker(['run', '-d', '--rm', '--init', '--name', name, '--label', label + '=' + owner, ...args, image, 'sleep', 'infinity']);
+                return;
+            } catch (error) {
+                if (!/already in use/i.test(error.message) || Date.now() >= until) throw error;
+            }
+        }
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
     }
 }
 

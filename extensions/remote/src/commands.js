@@ -87,8 +87,7 @@ export function operations({
         role = 'web', port = runnerHostPort(role), host = '127.0.0.1', token, without = [],
     } = {}) {
         assertRole(role);
-        const fromEnvironment = !token && process.env.CROSSBIND_RUNNER_TOKEN;
-        const secret = token || fromEnvironment || newRunnerToken();
+        const secret = token || newRunnerToken();
         if (secret.length < MIN_TOKEN_LENGTH) throw new Error(`crossbind: a runner token needs at least ${MIN_TOKEN_LENGTH} characters.`);
         const tools = runnerTools(role, without);
         pullDockerImage(role, platformOf(role));
@@ -101,9 +100,8 @@ export function operations({
             stdio: ['ignore', 'ignore', 'inherit'],
             env: { ...process.env, CROSSBIND_RUNNER_TOKEN: secret },
         });
-        // A token taken from the environment is shown by its variable, so the line printed for it puts no secret in a log.
         return {
-            name: localRunnerName(role), url: `http://${host}:${port}`, token: secret, displayToken: fromEnvironment ? '$CROSSBIND_RUNNER_TOKEN' : secret, tools,
+            name: localRunnerName(role), url: `http://${host}:${port}`, token: secret, tools,
         };
     }
 

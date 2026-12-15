@@ -1,22 +1,12 @@
 import { codeOf } from './packages.js';
 import { getDockerImage, resolveRef } from '../utils/pullDockerImage.js';
 import { execFileSync } from 'node:child_process';
-import android from '@crossbind/extension-android';
-import ios from '@crossbind/extension-ios';
-import linux from '@crossbind/extension-linux';
-import linuxmusl from '@crossbind/extension-linuxmusl';
-import macos from '@crossbind/extension-macos';
-import wasi from '@crossbind/extension-wasi';
-import wasm from '@crossbind/extension-wasm';
-import windows from '@crossbind/extension-windows';
+import { extensionsBy } from '../utils/crossbindExtensions.js';
+import { publicPlatform } from './platformNames.js';
 
-export const platforms = new Map([android, ios, linux, linuxmusl, macos, wasi, wasm, windows].map(factory => {
-    const extension = factory();
-    return [extension.name, extension];
-}));
+export { publicPlatform };
+export const platforms = extensionsBy('platform');
 
-// The old spelling lasts as long as the steps that still use it.
-export const publicPlatform = name => ({ darwin: 'macos', win32: 'windows' }[name] ?? name);
 export const publicArch = arch => ({ iphoneos: 'device', iphonesimulator: 'simulator', 'arm64-v8a': 'arm64', x86_64: 'x64' }[arch] ?? arch);
 const hostCpu = process.arch === 'x64' ? 'x86_64' : 'aarch64';
 const pin = /^[^\s@]+@sha256:[a-f0-9]{64}$/;

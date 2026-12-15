@@ -30,6 +30,19 @@ test('all machines have a platform package, a compiler, and the pinned image or 
     }
 });
 
+test('iOS compiler flags use the CMake minimum without bitcode and Android uses the NDK symbol tool', () => {
+    for (const [arch, flag] of [['device', '-miphoneos-version-min='], ['simulator', '-mios-simulator-version-min=']]) {
+        const { compileFlags, linkFlags, cmake } = toolchainFor({}, { ...target, platform: 'ios', arch });
+        expect(cmake.CMAKE_OSX_DEPLOYMENT_TARGET).toBe('15.1');
+        for (const flags of [compileFlags, linkFlags]) {
+            expect(flags).toContain(flag + cmake.CMAKE_OSX_DEPLOYMENT_TARGET);
+            expect(flags.join(' ')).not.toContain('bitcode');
+        }
+    }
+    const android = toolchainFor({}, { ...target, platform: 'android', arch: 'arm64' });
+    expect(android.buildEnv.NM.endsWith('/bin/llvm-nm')).toBe(true);
+});
+
 test('a replacement affects its own machines and leaves the shared Linux implementation alone', () => {
     const own = { name: 'linux', platform: {
         machines: { x64: { cpu: 'custom', os: 'linux' } }, host: 'macos',

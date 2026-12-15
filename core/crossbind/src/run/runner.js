@@ -1,17 +1,11 @@
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import path from 'node:path';
-import docker from '@crossbind/extension-docker';
-import dockerExec from '@crossbind/extension-docker-exec';
-import remote from '@crossbind/extension-remote';
-import cloud from '@crossbind/extension-cloud';
+import { extensionsBy } from '../utils/crossbindExtensions.js';
 import { cloudCredentials, cloudUrl } from '../utils/cloudAccount.js';
 import { readSecret } from '../utils/keychain.js';
 
-export const runners = new Map([docker, dockerExec, remote, cloud].map(factory => {
-    const extension = factory();
-    return [extension.name, extension];
-}));
+export const runners = extensionsBy('runner');
 
 export const remoteService = { service: 'crossbind remote' };
 // A change of address or a change of order cannot give a token to another machine.
