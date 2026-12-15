@@ -7,11 +7,14 @@
     "license": "MIT",
     "type": "module",
     "exports": {
-        ".": "./index.js"
+        ".": "./index.js",
+        "./signing": "./signing.js"
     },
     "files": [
         "index.js",
-        "image.json"
+        "image.json",
+        "signing.js",
+        "jsign.sh"
     ],
     "keywords": [
         "crossbind-extension",

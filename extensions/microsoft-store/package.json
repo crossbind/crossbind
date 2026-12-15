@@ -7,10 +7,12 @@
     "license": "MIT",
     "type": "module",
     "exports": {
+        ".": "./index.js",
         "./crossbind.extension.js": "./crossbind.extension.js",
         "./listing": "./src/msStoreListing.js"
     },
     "files": [
+        "index.js",
         "crossbind.extension.js",
         "src"
     ],
@@ -19,7 +21,8 @@
         "category": "publishing"
     },
     "dependencies": {
-        "@crossbind/core-store-kit": "workspace:^"
+        "@crossbind/core-store-kit": "workspace:^",
+        "@crossbind/extension-msix": "workspace:^"
     },
     "keywords": [
         "crossbind-extension",

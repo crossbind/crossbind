@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 
+import { withAppBuild } from './utils/appBuild.js';
+import addPublishing, { buildProject } from './publish/commands.js';
+import { assemble } from './publish/distribution.js';
+import loadConfig from './state/loadConfig.js';
 import { buildOutput, assembleOutputs } from './build/output.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -74,21 +78,7 @@ program.command('build')
         const { rebuildDeps, bindImports, ...rest } = options;
         if (project) {
             const jobs = await prepare(state.config, rest, { building: true });
-            const pending = new Map();
-            const objects = new Map();
-            for (const { config, params, binaries } of buildGroups(jobs)) {
-                if (state.config !== config) useConfig(config);
-                const targets = { ...params, runtimeEnv: binaries.length ? binaries : runtimeEnvs };
-                if (config.build.withBuildConfig) {
-                    await buildDependencies({ targetParams: targets, rebuildOption: rebuildDeps });
-                    await buildExternal(targets);
-                    if (binaries.length && config.library?.programs) await buildOutput(pending, targets, { programsOnly: true });
-                }
-                else if (!binaries.length || !await buildOutput(pending, targets, { rebuildOption: rebuildDeps, bindImports, jobs, objects })) {
-                    await build(targets, rebuildDeps, binaries, { bindImports }, params.platform);
-                }
-            }
-            await assembleOutputs(pending, useConfig);
+            await buildProject(jobs, driver(rebuildDeps, bindImports));
             return;
         }
         const targetParams = { ...rest };
@@ -255,7 +245,52 @@ program.command('clean-deps')
 
 if (state.config.channels) addRunnerCommands(program, state.config);
 else legacyCommands(program, state.config);
-addSystemCommands(program);
+addSystemCommands(program, !project);
+if (project) addPublishing(program, state.config, driver());
+
+function driver(rebuildDeps, bindImports) {
+    return {
+        use(config) { if (state.config !== config) useConfig(config); },
+        project: projectOf,
+        async reload(config, platform = projectOf(config).platform) {
+            const fresh = await loadConfig(config.paths.project, undefined, { isFresh: true, platform });
+            useConfig(fresh);
+            return fresh;
+        },
+        compile: (jobs, plans, system) => compile(jobs, plans, system, rebuildDeps, bindImports),
+    };
+}
+
+async function compile(jobs, plans, system, rebuildDeps, bindImports) {
+    const products = plans.filter(plan => plan.output.product);
+    const ordinary = jobs.filter(job => !products.some(plan => plan.jobs.includes(job)));
+    const pending = new Map();
+    const objects = new Map();
+    for (const { config, params, binaries } of buildGroups(ordinary)) {
+        if (state.config !== config) useConfig(config);
+        const targets = { ...params, runtimeEnv: binaries.length ? binaries : runtimeEnvs };
+        if (config.build.withBuildConfig) {
+            await buildDependencies({ targetParams: targets, rebuildOption: rebuildDeps });
+            await buildExternal(targets);
+            if (binaries.length && config.library?.programs) await buildOutput(pending, targets, { programsOnly: true });
+        }
+        else if (!binaries.length || !await buildOutput(pending, targets, { rebuildOption: rebuildDeps, bindImports, jobs, objects, plans })) {
+            await build(targets, rebuildDeps, binaries, { bindImports }, params.platform);
+        }
+    }
+    await assembleOutputs(pending, useConfig, plans);
+    for (const plan of products) {
+        if (state.config !== plan.config) useConfig(plan.config);
+        if (plan.output.extension.host) await withAppBuild(async () => {
+            for (const { params, binaries } of buildGroups(plan.jobs)) {
+                const targetParams = { ...params, runtimeEnv: binaries };
+                await buildDependencies({ targetParams, rebuildOption: rebuildDeps });
+                buildLib(targetParams, { skipXcframework: true });
+            }
+        });
+        plan.files = await assemble(plan, system);
+    }
+}
 
 // `pnpm run <script> -- --flag` forwards the `--` literally and commander would then
 // treat the flags as positionals. Strip the first separator for commands where every

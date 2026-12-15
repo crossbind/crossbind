@@ -77,7 +77,7 @@ export function inWindowsImage(command, workdir, signing = null, label = command
         getDockerImage('windows'),
         ...replaceBasePathForDocker(command, base),
     ];
-    const result = spawnSync('docker', args, { encoding: 'utf8', maxBuffer: OUTPUT_LIMIT });
+    const result = spawnSync('docker', args, { encoding: 'utf8', maxBuffer: OUTPUT_LIMIT, ...(signing?.env ? { env: { ...process.env, ...signing.env } } : {}) });
     if (result.error) throw new Error(`crossbind: cannot run docker for ${label}: ${result.error.message}`, { cause: result.error });
     if (result.status !== 0) {
         const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim().split('\n').slice(-FAILURE_LINES).join('\n');

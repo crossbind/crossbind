@@ -78,3 +78,4 @@ export {
 } from 'crossbind/src/utils/systemConfig.js';
 export { default as systemKeys } from 'crossbind/src/utils/systemKeys.js';
 export { NATIVE_NOTICES } from 'crossbind/src/utils/toolchainNotices.js';
+export { resize, windowsIcon } from 'crossbind/src/kit/icon.js';

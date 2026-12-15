@@ -26,7 +26,7 @@ const extensionsOf = (...folder) => Object.keys(JSON.parse(fs.readFileSync(path.
 const own = extensionsOf('extensions', 'app');
 const ofTheCore = extensionsOf('core', 'crossbind');
 // Another of crossbind's own extensions, as the vite one runs the rollup one's plugin, is no part of crossbind's core.
-const isSibling = (specifier) => ofTheCore.some((name) => specifier === `${OWN_PACKAGE}${name}` || specifier.startsWith(`${OWN_PACKAGE}${name}/`));
+const isSibling = (specifier, manifest) => Object.keys(manifest.dependencies ?? {}).filter(key => key.startsWith(OWN_PACKAGE)).map(key => key.slice(OWN_PACKAGE.length)).some((name) => specifier === `${OWN_PACKAGE}${name}` || specifier.startsWith(`${OWN_PACKAGE}${name}/`));
 // A package of the extensions folder that is an extension; react-native-ios is the React Native extension's iOS pod.
 const isExtension = name => isPackageFolder(name) && (ofTheCore.includes(name) || fs.existsSync(upath.join(REPOSITORY, 'extensions', name, 'crossbind.extension.js')));
 // A folder of extensions/ that is a package itself: a library family's holds its packages instead.
@@ -36,7 +36,8 @@ describe("crossbind's own extensions", () => {
     test.each(own)("%s's README names what it reads, the roles it holds, its options and commands, and how to leave it out", async (name) => {
         const dir = path.join(REPOSITORY, 'extensions', name);
         const readme = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
-        const { default: descriptor } = await import(pathToFileURL(path.join(dir, 'crossbind.extension.js')).href);
+        const entry = JSON.parse(fs.readFileSync(upath.join(dir, 'package.json'), 'utf8')).exports?.['./crossbind.extension.js'] ?? 'crossbind.extension.js';
+        const { default: descriptor } = await import(pathToFileURL(upath.join(dir, entry)).href);
         const extension = descriptor();
         const kebab = (option) => option.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
         const named = [
@@ -88,7 +89,7 @@ describe("crossbind's own extensions", () => {
         const outside = filesIn(dir).filter((file) => file.endsWith('.js')).flatMap((file) => [...fs.readFileSync(file, 'utf8')
             .matchAll(/^\s*(?:import|export)\b[^'"=();]*?from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/gm)]
             .map((match) => match[1] ?? match[2])
-            .filter((specifier) => !specifier.startsWith('node:') && specifier !== SHARED && specifier !== 'crossbind/kit' && !external.includes(specifier) && !isSibling(specifier) && !(path.basename(file) === 'page.js' && specifier === PAGE_API)
+            .filter((specifier) => !specifier.startsWith('node:') && specifier !== SHARED && specifier !== 'crossbind/kit' && !external.includes(specifier) && !isSibling(specifier, manifest) && !(path.basename(file) === 'page.js' && specifier === PAGE_API)
                 && !(specifier.startsWith('.') && path.resolve(path.dirname(file), specifier).startsWith(`${dir}${path.sep}`)))
             .map((specifier) => `${path.relative(dir, file)}: ${specifier}`));
         expect(outside).toEqual([]);

@@ -7,9 +7,11 @@
     "license": "MIT",
     "type": "module",
     "exports": {
+        ".": "./index.js",
         "./crossbind.extension.js": "./crossbind.extension.js"
     },
     "files": [
+        "index.js",
         "crossbind.extension.js",
         "installer.nsi",
         "third_party"
@@ -24,5 +26,14 @@
         "nsis",
         "installer",
         "app"
-    ]
+    ],
+    "dependencies": {
+        "@crossbind/extension-windows": "workspace:^"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    }
 }

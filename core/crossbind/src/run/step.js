@@ -53,12 +53,12 @@ function outside(config) {
 
 // All steps of a build see the same folders. CMake can name one only at configuration time.
 export function parameters(config, target, {
-    argv, env, cwd, image: requestedImage, tools = [], mounts = [], outputs = [], hasNetwork = true, isHeavy = false, secrets = [], source = false,
+    argv, env, cwd, image: requestedImage, architecture: requestedArchitecture, tools = [], mounts = [], outputs = [], hasNetwork = true, isHeavy = false, secrets = [], source = false,
 }, options) {
     const { base } = config.paths;
     const info = selected(config, target);
     const role = imageRoleFor(target);
-    const architecture = target?.platform === 'android' ? 'linux/amd64' : undefined;
+    const architecture = requestedArchitecture ?? (target?.platform === 'android' ? 'linux/amd64' : undefined);
     const image = requestedImage ?? (info?.spec.image ? imageFor(config, { ...target, arch: info.arch }) : getDockerImage(role, architecture));
     const runner = execution(config);
     const docker = runner === 'DOCKER_RUN' || runner === 'DOCKER_EXEC';

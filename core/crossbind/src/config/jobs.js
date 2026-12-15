@@ -1,3 +1,5 @@
+import { planFor } from '../publish/plan.js';
+import { outputsOf, outputFor } from './outputs.js';
 import { jobsFor, resolvePlatform } from './targets.js';
 
 export const list = (value) => (Array.isArray(value) ? value : [value]);
@@ -71,8 +73,23 @@ function madeBy({ output, platforms, buildType = ['release'], threading, arch },
     return jobs;
 }
 
-// Publishers supply this predicate once their channels replace today's stores.
-function accepts(store, { platform, output }) {
+function acceptance(extensions = []) {
+    const stores = new Map(extensions.filter(one => one.publisher?.takes).map(one => [one.name, one]));
+    if (!stores.size) return acceptsLegacy;
+    const outputs = outputsOf(extensions);
+    return (name, job) => {
+        const store = stores.get(name);
+        if (!store) return false;
+        const output = outputFor(outputs, job);
+        if (!output) return false;
+        if (store.publisher.takes.project) return !output.product;
+        const group = { config: { extensions }, jobs: [job], output, platform: job.platform, buildType: job.buildType };
+        return !planFor(group, store, { isAsking: true }).why;
+    };
+}
+
+// Retain the old check for configurations without publisher descriptors during migration.
+function acceptsLegacy(store, { platform, output }) {
     const app = ['app', 'react-native'].includes(output);
     switch (store) {
     case 'app-store': return app && ['ios', 'macos'].includes(platform);
@@ -103,7 +120,7 @@ function checkWork(selected, jobs, where, { hasChoice }) {
 
 // A choice in the project needs a use somewhere in it. Only explicit choices
 // on the command line also need a use in this particular invocation.
-export function checkProject(config, { library = false, takes = accepts, available = catalog(config.extensions) } = {}) {
+export function checkProject(config, { library = false, takes = acceptance(config.extensions), available = catalog(config.extensions) } = {}) {
     const project = selection(config, available);
     const { stores, ...build } = project;
     if (project.platforms && (project.output || library)) {
@@ -114,7 +131,7 @@ export function checkProject(config, { library = false, takes = accepts, availab
     return project;
 }
 
-export function selectJobs(config, line = {}, { library = false, upload = false, takes = accepts, extensions = config.extensions } = {}) {
+export function selectJobs(config, line = {}, { library = false, upload = false, extensions = config.extensions, takes = acceptance(extensions) } = {}) {
     const available = catalog(extensions);
     const { matrix } = available;
     const project = checkProject(config, { library, takes, available });

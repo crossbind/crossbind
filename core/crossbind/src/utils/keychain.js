@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 // The keychain names a secret by a service and an account: an upload key's password by this service, with the key's own
@@ -51,4 +52,15 @@ export function readSecret(key, { platform = process.platform, service = SERVICE
 export function storeSecret(key, secret, { platform = process.platform, service = SERVICE } = {}) {
     keychainOf(platform).store(service, key, secret);
     return readSecret(key, { platform, service }) === secret;
+}
+
+export function deleteSecret(key, { platform = process.platform, service = SERVICE } = {}) {
+    if (platform === 'win32') {
+        if (!fs.existsSync(key + '.dpapi')) return false;
+        fs.unlinkSync(key + '.dpapi');
+        return true;
+    }
+    return (platform === 'darwin'
+        ? run('security', ['delete-generic-password', '-s', service, '-a', key])
+        : run('secret-tool', ['clear', 'service', service, 'account', key])).status === 0;
 }

@@ -2478,11 +2478,16 @@ importers:
 
   extensions/android: {}
 
+  extensions/android-key: {}
+
   extensions/app:
     dependencies:
       '@crossbind/core-embind-jsi':
         specifier: workspace:^
         version: link:../../core/embind-jsi
+      '@crossbind/extension-android-key':
+        specifier: workspace:^
+        version: link:../android-key
       '@crossbind/extension-back':
         specifier: workspace:^
         version: link:../back
@@ -2577,6 +2582,12 @@ importers:
       '@crossbind/core-store-kit':
         specifier: workspace:^
         version: link:../../core/store-kit
+      '@crossbind/extension-app':
+        specifier: workspace:^
+        version: link:../app
+      '@crossbind/extension-macos':
+        specifier: workspace:^
+        version: link:../macos
 
   extensions/back:
     devDependencies:
@@ -2950,7 +2961,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  extensions/deb: {}
+  extensions/deb:
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/dialog:
     devDependencies:
@@ -5613,8 +5628,19 @@ importers:
       '@crossbind/core-store-kit':
         specifier: workspace:^
         version: link:../../core/store-kit
+      '@crossbind/extension-msix':
+        specifier: workspace:^
+        version: link:../msix
 
-  extensions/msix: {}
+  extensions/msix:
+    dependencies:
+      '@crossbind/extension-windows':
+        specifier: workspace:^
+        version: link:../windows
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/next:
     dependencies:
@@ -5655,7 +5681,15 @@ importers:
         specifier: ^4.63.4
         version: 4.70.2
 
-  extensions/nsis: {}
+  extensions/nsis:
+    dependencies:
+      '@crossbind/extension-windows':
+        specifier: workspace:^
+        version: link:../windows
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/openssl/android:
     dependencies:

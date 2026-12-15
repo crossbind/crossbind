@@ -138,7 +138,7 @@ function programFiles(target) {
 }
 
 // Archive-only jobs and app integrations keep their existing driver during the transition.
-export async function buildOutput(pending, params, { rebuildOption, bindImports, jobs = [], objects = new Map(), programsOnly = false } = {}) {
+export async function buildOutput(pending, params, { rebuildOption, bindImports, jobs = [], plans = [], objects = new Map(), programsOnly = false } = {}) {
     const config = state.config;
     const { paths } = config;
     const selected = getBuildTargets(params).filter(target => target.runtimeEnv && params.runtimeEnv.includes(target.runtimeEnv));
@@ -158,6 +158,8 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
         const root = paths.build + '/outputs/' + spec.name;
         const contexts = await Promise.all(targets.map(async target => {
             const item = { ...base, ...targetOf(target, config), work: root + '/' + target.path };
+            const plan = plans.find(one => one.output.name === spec.name && one.platform === item.platform && one.buildType === item.buildType);
+            if (plan) Object.assign(item, { forms: plan.forms, needs: plan.asked, number: plan.number });
             item.package = spec.packaged?.(item);
             item.compiles = ask(spec.compiles, item);
             item.image = ask(spec.image, item);
@@ -220,10 +222,11 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
 
 // Build groups keep different compilers and different sets of architectures separate.
 // One loader and one entry serve all the requested machines and threading modes.
-export async function assembleOutputs(pending, useConfig) {
+export async function assembleOutputs(pending, useConfig, plans = []) {
     for (const { spec, config, base, root, contexts, available, data, programs, made, code, bound, manifest } of pending.values()) {
         if (state.config !== config) useConfig(config);
         const outDir = config.paths.output;
+        let assembled = [];
         if (spec.assemble) {
             // A debug-only run must not remove a release loader from a previous build.
             const types = [...new Set(contexts.map(item => item.buildType))].sort();
@@ -231,7 +234,13 @@ export async function assembleOutputs(pending, useConfig) {
             const targets = available ? available.map(other => contexts.find(item => item.machine.name === other.machine.name
                 && item.threading === other.threading && item.buildType === other.buildType) ?? other) : contexts;
             const context = { ...base, work, outDir, targets, programs, data };
-            await publish({ work, outDir, inputs: [code, context, made, stamps(Object.keys(data))] }, () => spec.assemble(context));
+            assembled = await publish({ work, outDir, inputs: [code, context, made, stamps(Object.keys(data))] }, () => spec.assemble(context));
+        }
+        for (const plan of plans.filter(one => one.output.name === spec.name)) {
+            const own = contexts.flatMap((item, i) => item.platform === plan.platform && item.buildType === plan.buildType
+                ? made[i].map(file => ({ ...file, arch: item.arch })) : []);
+            plan.files = [...own, ...assembled].filter(file => !file.meta?.platform || file.meta.platform === plan.platform)
+                .map(({ file, arch, to, meta }) => ({ file, arch, name: to, ...meta }));
         }
         if (bound) entryOf(await spec.entry?.({ ...base, targets: contexts }), bound, spec.name, manifest);
     }

@@ -7,6 +7,7 @@
     "license": "MIT",
     "type": "module",
     "files": [
+        "index.js",
         "android",
         "android-verification-metadata.xml",
         "app.d.ts",
@@ -19,6 +20,7 @@
     ],
     "dependencies": {
         "@crossbind/core-embind-jsi": "workspace:^",
+        "@crossbind/extension-android-key": "workspace:^",
         "@crossbind/extension-back": "workspace:^",
         "@crossbind/extension-deb": "workspace:^",
         "@crossbind/extension-dialog": "workspace:^",
@@ -70,5 +72,13 @@
     "crossbind": {
         "extension": "./crossbind.extension.js",
         "category": "system"
+    },
+    "exports": {
+        ".": "./index.js",
+        "./app": {
+            "types": "./app.d.ts"
+        },
+        "./store": "./src/store.js",
+        "./*": "./*"
     }
 }

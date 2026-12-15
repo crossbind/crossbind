@@ -44,19 +44,26 @@ export async function publish({ work, outDir, inputs }, make) {
         if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error;
     }
     const key = hash(inputs);
-    const valid = ({ file, digest }) => fs.statSync(file, { throwIfNoEntry: false })?.isFile() && getFileHash(file) === digest;
+    const valid = ({ file, digest, meta }) => meta ? fingerprint(file) === digest : fs.statSync(file, { throwIfNoEntry: false })?.isFile() && getFileHash(file) === digest;
     let files = previous?.files;
     const cached = previous?.key === key && Array.isArray(files) && files.every(valid);
     if (!cached) {
         const made = await make();
         const entries = Array.isArray(made) ? made.map(file => [file, file]) : Object.entries(made ?? {});
         files = entries.flatMap(([from, to]) => {
+            if (to && typeof to === 'object') {
+                const file = upath.isAbsolute(from) ? from : destination(work, from);
+                const digest = fingerprint(file);
+                if (!digest) throw new Error('crossbind: no file ' + file);
+                return [{ file, digest, meta: to, to: to.name }];
+            }
             destination(outDir, to);
             return expand(upath.isAbsolute(from) ? from : destination(work, from), to);
         });
     }
     const kept = new Set();
-    for (const { file, to, digest } of files) {
+    for (const { file, to, digest, meta } of files) {
+        if (meta) continue;
         const target = destination(outDir, to);
         if (kept.has(target)) throw new Error(`crossbind: duplicate output ${to}.`);
         kept.add(target);
@@ -66,7 +73,8 @@ export async function publish({ work, outDir, inputs }, make) {
         }
     }
     if (!cached) {
-        for (const { to, digest } of previous?.files ?? []) {
+        for (const { to, digest, meta } of previous?.files ?? []) {
+            if (meta) continue;
             const file = destination(outDir, to);
             if (!kept.has(file) && valid({ file, digest })) fs.unlinkSync(file);
         }

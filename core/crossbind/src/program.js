@@ -35,7 +35,7 @@ export const createProgram = () => new Command()
     .version(packageJSON.version)
     .showHelpAfterError();
 
-export function addSystemCommands(program) {
+export function addSystemCommands(program, legacyConfig = true) {
     program.command('login')
         .description('sign in to crossbind cloud with Apple, Google or GitHub, on its device page')
         .action(async () => {
@@ -87,6 +87,7 @@ export function addSystemCommands(program) {
             if (await doctor() > 0) process.exitCode = 1;
         });
 
+    if (!legacyConfig) return;
     const commandConfig = program.command('config')
         .description('manage the crossbind configuration files');
 

@@ -49,7 +49,7 @@ function readAll(root) {
 const valueOr = (value, file) => value ?? `(${path.join(STORE_LISTING, file)} would name it)`;
 
 // Why a crossbind app declares runFullTrust, as Partner Center asks of a package that does.
-const fullTrustNote = (api) => `${api.app.name} is a Win32 desktop app (${api.project.name}.exe, entry point Windows.FullTrustApplication) packaged as MSIX, not a UWP app, so it needs runFullTrust to run. It shows its user interface in WebView2 and runs its native code in its own process. The Microsoft Store updates it; it does not update itself.`;
+const fullTrustNote = (api) => `${(api.product ?? api.app).name} is a Win32 desktop app (${api.product?.executable ?? api.project.name + '.exe'}, entry point Windows.FullTrustApplication) packaged as MSIX, not a UWP app, so it needs runFullTrust to run. It shows its user interface in WebView2 and runs its native code in its own process. The Microsoft Store updates it; it does not update itself.`;
 
 // What Partner Center alone takes of the app's first submission, which an upload leaves there: the age ratings, the
 // Properties its API takes no more, the markets and the price, why the app declares runFullTrust, and when it publishes.
@@ -66,9 +66,8 @@ export function firstSubmissionFinish(api, settings) {
 // What crossbind app store says of the Microsoft Store: what an upload sends, which is the packages with the page, what
 // a release puts out, what --send sends, which is the page alone, what Partner Center would refuse of it, and the steps
 // Partner Center alone takes: the app's name, the application its API takes, and the rest of the first submission.
-export function msStoreGuide(api) {
+export function msStoreGuide(api, identity = api.parametersOf('msix')) {
     const { listings, settings, problems } = readAll(api.project.root);
-    const identity = api.parametersOf('msix');
     const uploads = [
         "the app's MSIX packages, x64 and arm64, with the page --send sends, in a submission left for the release",
         "the app's first submission likewise, committed for Partner Center to take its files, which stops it at its age ratings for Partner Center to finish",
@@ -83,7 +82,7 @@ export function msStoreGuide(api) {
         ...(settings.notesForCertification === undefined ? [] : [`the notes for certification in ${path.join(STORE_LISTING, 'notes_for_certification.txt')}`]),
     ];
     const steps = [
-        { text: `Apps and games › New product › MSIX or PWA app: reserve the app's name, as ${api.app.name}.`, url: PARTNER_CENTER },
+        { text: `Apps and games › New product › MSIX or PWA app: reserve the app's name, as ${(api.product ?? api.app).name}.`, url: PARTNER_CENTER },
         ...(identity?.name && identity.publisher && identity.publisherDisplayName ? [] : [{
             text: 'Product management › Product identity: copy Package/Identity/Name, Package/Identity/Publisher and Package/Properties/PublisherDisplayName into crossbind.config.js, as msix({ name, publisher, publisherDisplayName }).',
         }]),

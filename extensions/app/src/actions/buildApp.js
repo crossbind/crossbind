@@ -323,9 +323,11 @@ function signApp(app, target, signing) {
 
 // A Windows app is signed before its zip and its setup program are made of it; one with its page that is not, the build
 // says SmartScreen warns of.
-function signWindowsApp(app, target, page) {
+function signWindowsApp(app, target, page, settings) {
     assertUnderBase(app, target);
-    const signing = windowsSigning();
+    const env = settings && Object.fromEntries(Object.values(WINDOWS_SIGNING).map(name => [name, settings[name.slice('CROSSBIND_'.length)]]));
+    const signing = windowsSigning(env);
+    if (signing && env) signing.env = env;
     if (signing) signWindows([`${app}/${appLayout(target).executable}`], signing);
     else if (page) console.warn(`crossbind: ${path.basename(app)} is not signed, so SmartScreen warns of it and of its setup program once they are downloaded. Set ${WINDOWS_SIGNING.storetype} and the key it names to sign them with Authenticode.`);
 }
@@ -446,10 +448,11 @@ export function appOutputPath(target) {
 
 // The built app with a page's files at `to`: the bundler's output for its page, or the project's output for a build
 // with none. An iOS app is its Xcode project and an Android app its Gradle project, with every SDK or ABI built so far.
-export function publishApp(target, { to = appOutputPath(target), page = null } = {}) {
+export function publishApp(target, { to = appOutputPath(target), page = null, group, run: merge, needs, settings } = {}) {
+    const pieces = () => group ? group.map(({ arch, appName }) => ({ arch, dir: state.config.paths.build + '/' + appName })) : appParts(target);
     const built = `${state.config.paths.build}/${target.appName}`;
     if (target.platform === 'ios') {
-        const parts = appParts(target).map(({ arch, dir }) => ({ sdk: arch, dir }));
+        const parts = pieces().map(({ arch, dir }) => ({ sdk: arch, dir }));
         const icon = readAppIcon(state.config);
         const ownPrivacy = appPrivacy(state.config);
         const build = appBuildNumber();
@@ -472,7 +475,7 @@ export function publishApp(target, { to = appOutputPath(target), page = null } =
     } else if (target.platform === 'android') {
         const icon = readAppIcon(state.config);
         const options = {
-            parts: appParts(target), id: androidAppId(state.config), label: appDisplayName(state.config), version: androidVersion(), icons: icon && androidIcons(icon),
+            parts: pieces(), id: androidAppId(state.config), label: appDisplayName(state.config), version: androidVersion(), icons: icon && androidIcons(icon),
             urlSchemes: appUrlSchemes(state.config), background: appBackgroundColor(state.config), darkBackground: appDarkBackgroundColor(state.config),
             permissions: Object.keys(appPermissions(state.config)),
             fileTypes: fileTypeOwners(state.config), links: linkOwners(state.config).map(({ link }) => link), shortcutItems: shortcutItemOwners(state.config),
@@ -485,6 +488,11 @@ export function publishApp(target, { to = appOutputPath(target), page = null } =
     } else if (path.resolve(to) !== path.resolve(built)) {
         fs.rmSync(to, { recursive: true, force: true });
         fs.cpSync(built, to, { recursive: true, verbatimSymlinks: true });
+        if (target.platform === 'darwin' && group?.length > 1) {
+            for (const file of [appLayout(target).executable, 'Contents/Frameworks/hermesvm.framework/Versions/Current/hermesvm']) {
+                merge(['lipo', '-create', ...pieces().map(({ dir }) => dir + '/' + file), '-output', to + '/' + file]);
+            }
+        }
     }
     if (page) {
         // The app may land inside the page's own directory, which it then leaves out.
@@ -493,14 +501,15 @@ export function publishApp(target, { to = appOutputPath(target), page = null } =
         });
     }
     if (target.platform === 'darwin') {
-        const signing = appleSigning(process.env, state.config.system);
+        const env = settings ? Object.fromEntries(Object.values(APPLE_SIGNING).map(name => [name, settings[name.slice('CROSSBIND_'.length)]])) : process.env;
+        const signing = needs?.isSigned === false ? null : appleSigning(env, state.config.system);
         signApp(to, target, signing);
         if (page) shipMacApp(to, signing);
     } else if (target.platform === 'android' && target.buildType === 'release') {
-        packageAndroidRelease(to);
+        packageAndroidRelease(to, settings);
     }
     if (['ios', 'android'].includes(target.platform)) recordAppOutput(target, to);
-    else if (target.platform === 'win32') signWindowsApp(to, target, page);
+    else if (target.platform === 'win32' && needs?.isSigned !== false) signWindowsApp(to, target, page, settings);
     return to;
 }
 

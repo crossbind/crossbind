@@ -1,3 +1,4 @@
+import { checkExtensions } from '../publish/plan.js';
 import { checkChannels, current } from '../config/extension.js';
 import { checkProject } from '../config/jobs.js';
 import { isFlat, targetSpecs, translate, validate } from '../config/settings.js';
@@ -184,6 +185,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     });
     if (project) {
         checkChannels(output.extensions);
+        checkExtensions(output.extensions.filter(current));
         project.extensions = output.extensions;
         checkProject({ ...project.config, extensions: output.extensions }, { library: Boolean(family) });
     }

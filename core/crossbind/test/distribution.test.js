@@ -1,0 +1,241 @@
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import upath from 'upath';
+import { afterEach, expect, test, vi } from 'vitest';
+import { checkExtensions, planFor, planStores, versionsOf } from '../src/publish/plan.js';
+import { apart, common, publishProducts } from '../src/publish/distribution.js';
+import { machine } from '../src/publish/settings.js';
+import { inTurn, percentage } from '../src/publish/commands.js';
+
+const pack = (name, from, makes) => ({ name, packager: { from: { any: from }, makes, make() {} } });
+const zip = pack('zip', 'app', 'zip');
+const sign = pack('sign', 'zip', 'signed');
+const store = (takes, name = 'market') => ({ name, publisher: { takes, upload() {}, release() {} } });
+const group = (platform, name = 'shell', extensions = [sign, zip]) => ({
+    platform, config: { extensions: [...extensions, { name, outputs: { [name]: { forms: { any: ['app'] } } } }], general: { name: 'demo' } }, buildType: 'release',
+    output: { name, forms: { any: ['app'] }, runsOn: () => true, product: {} },
+    jobs: [{ platform, output: name, arch: 'x64' }],
+});
+const select = (groups, publisher, options = {}) => planStores(groups, [publisher], { command: 'upload', names: [publisher.name], ...options });
+
+test('follows a chain in dependency order and stops at the requested form', () => {
+    expect(planFor(group('linux'), store({ linux: { form: 'signed' } })).packagers).toEqual([zip, sign]);
+    expect(planFor(group('linux'), store({ linux: { form: 'zip' } })).packagers).toEqual([zip]);
+    expect(planFor(group('linux'), store({ linux: { form: 'app' } })).packagers).toEqual([]);
+});
+
+test('does not pack a debug build', () => {
+    expect(planFor({ ...group('linux'), buildType: 'debug' }).packagers).toEqual([]);
+});
+
+test('a missing conversion stops a named store', () => {
+    expect(() => select([group('linux')], store({ linux: { form: 'deb' } }))).toThrow(/deb/);
+});
+
+test('two providers of a form require a choice', () => {
+    expect(() => planFor(group('linux', 'shell', [zip, pack('other', 'app', 'zip')]))).toThrow(/zip/);
+});
+
+test('a store takes the requested form from only one output per platform', () => {
+    expect(() => select([group('linux'), group('linux', 'other')], store({ linux: { form: 'zip' } }))).toThrow(/-o/);
+});
+
+test('a platform store releases separately, any groups all platforms', () => {
+    const groups = [group('linux'), group('windows')];
+    const calls = select(groups, store({ linux: {}, windows: {} }), { command: 'release' });
+    expect(calls.map(([plan]) => plan.platform)).toEqual(['linux', 'windows']);
+    const [place] = select(groups, store({ any: {} }));
+    expect(place.map(plan => plan.platform)).toEqual(['linux', 'windows']);
+    place[0].product = { version: '1', minimumSystem: 'a' };
+    place[1].product = { version: '1', minimumSystem: 'b' };
+    expect(versionsOf(place)).toEqual([]);
+    expect(common(place.map(plan => plan.product))).toEqual({ version: '1' });
+    place[1].product.version = '2';
+    expect(versionsOf(place)[0]).toMatch(/1 for linux and 2 for windows/);
+});
+
+test('a project store receives one project across targets', () => {
+    const groups = [group('linux'), group('windows')];
+    for (const item of groups) delete item.output.product;
+    const calls = select(groups, store({ project: {} }));
+    expect(calls).toHaveLength(1);
+    expect(calls[0][0].jobs).toHaveLength(2);
+});
+
+test('a store cannot request a project and files together', () => {
+    expect(() => checkExtensions([store({ project: {}, any: {} })])).toThrow(/stands alone/);
+});
+
+test('an explicitly requested platform cannot be silently skipped', () => {
+    expect(() => select([group('linux'), group('windows')], store({ linux: {} }), { explicit: { platform: ['windows'] } })).toThrow(/windows/);
+});
+
+test('a store cannot overwrite another file of the same name', () => {
+    expect(() => apart([{ file: 'one', name: 'Demo.zip' }, { file: 'two', name: 'demo.zip' }], 'store')).toThrow(/demo.zip/);
+});
+
+test.each(['0', '1.002', '101', '3x', ' 1', '-1'])('rejects invalid rollout %s', value => {
+    expect(() => percentage(value)).toThrow(/rollout/);
+});
+
+test.each([
+    ['release', { rollout: percentage('10%') }, 'release retry --rollout 10'],
+    ['send', {}, 'store retry --send'],
+    ['upload', { platform: ['linux'], output: ['shell'], arch: ['x64'] }, 'upload retry -o shell -p linux -a x64'],
+])('keeps the original scope when resuming %s', async (command, line, expected) => {
+    const places = ['one', 'retry'].map(name => [planFor(group('linux'), store({ any: {} }, name))]);
+    await expect(inTurn(command, places, line, {}, async place => {
+        if (place === places[1]) throw new Error('failed');
+    })).rejects.toThrow('crossbind ' + expected);
+});
+
+let temporary;
+function folder() {
+    const dir = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-products-'));
+    temporary = dir;
+    vi.spyOn(os, 'homedir').mockReturnValue(dir);
+    return dir;
+}
+
+afterEach(() => {
+    vi.restoreAllMocks();
+    if (temporary) fs.rmSync(temporary, { recursive: true, force: true });
+    temporary = undefined;
+});
+
+test('replacing an app removes old resources, keeps framework links and leaves other products alone', () => {
+    const dir = folder();
+    const file = dir + '/work';
+    const output = dir + '/release';
+    fs.mkdirSync(file + '/lib', { recursive: true });
+    if (process.platform !== 'win32') fs.symlinkSync('lib', file + '/current');
+    const plans = [{ config: { paths: { output, build: dir + '/build' } }, output: { product: {} }, files: [{ file, name: 'demo.app' }] }];
+    fs.writeFileSync(file + '/old', 'old');
+    publishProducts(plans);
+    fs.writeFileSync(output + '/keep', 'keep');
+    fs.unlinkSync(file + '/old');
+    fs.writeFileSync(file + '/lib/data', 'new');
+    publishProducts(plans);
+    fs.writeFileSync(output + '/demo.app/unrelated', 'user data');
+    expect(() => publishProducts(plans)).toThrow(/unrelated/);
+    expect(fs.readFileSync(output + '/demo.app/unrelated', 'utf8')).toBe('user data');
+    expect(fs.existsSync(output + '/demo.app/old')).toBe(false);
+    expect(fs.readFileSync(output + '/keep', 'utf8')).toBe('keep');
+    if (process.platform !== 'win32') expect(fs.readlinkSync(output + '/demo.app/current')).toBe('lib');
+});
+
+const provider = { name: 'sign', settings: {
+    KEY: { help: 'file', isFile: true }, PASSWORD: { help: 'password', isSecret: true },
+    TOKEN: { help: 'token', isSecret: true }, USER: { help: 'name' },
+} };
+
+test('listing masks passwords and inline key material, even from the environment', () => {
+    folder();
+    const envVars = { CROSSBIND_PASSWORD: 'hidden', CROSSBIND_KEY: '-----BEGIN PRIVATE KEY-----\nhidden' };
+    const system = machine([provider], { envVars, terminal: null });
+    expect(system.settings.PASSWORD).toBe('hidden');
+    expect(system.shownOf('PASSWORD')).toContain('CROSSBIND_PASSWORD');
+    expect(system.shownOf('PASSWORD')).not.toContain('hidden');
+    expect(system.shownOf('KEY')).not.toContain('hidden');
+});
+
+test('a generated password cannot be lost without a terminal and a keychain', async () => {
+    const home = folder();
+    const saved = new Map();
+    const keychain = { get: key => saved.get(key), delete: key => saved.delete(key), set: (key, value) => key !== 'PASSWORD' && saved.set(key, value) };
+    const system = machine([provider], { envVars: {}, keychain, terminal: null });
+    await expect(system.saveSettings({ TOKEN: 'first', PASSWORD: 'new', USER: 'name' })).rejects.toThrow(/no keychain/);
+    expect(saved.size).toBe(0);
+    expect(fs.existsSync(home + '/.crossbind/config.json')).toBe(false);
+});
+
+test('a generated password is displayed once on the terminal and kept for this run', async () => {
+    folder();
+    const ask = vi.fn();
+    const keychain = { get() {}, set: () => false };
+    const system = machine([provider], { envVars: {}, keychain, terminal: { ask } });
+    await system.saveSettings({ PASSWORD: 'generated' });
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(ask.mock.calls[0][0]).toContain('generated');
+    expect(system.settings.PASSWORD).toBe('generated');
+    expect(system.shownOf('PASSWORD')).not.toContain('generated');
+});
+
+test('the cache key changes with the password but contains no password', () => {
+    folder();
+    const envVars = { CROSSBIND_PASSWORD: 'password-one' };
+    const system = machine([provider], { envVars, keychain: new Map(), terminal: null });
+    const first = system.signature(provider);
+    expect(JSON.stringify(first)).not.toContain('password-one');
+    envVars.CROSSBIND_PASSWORD = 'password-two';
+    expect(system.signature(provider)).not.toEqual(first);
+});
+
+test('a CLI upload validates all versions before building, then sends both products in one call', () => {
+    const cwd = folder();
+    fs.writeFileSync(cwd + '/package.json', JSON.stringify({ name: 'demo', type: 'module', version: '1.0.0' }));
+    fs.writeFileSync(cwd + '/crossbind.config.mjs', `import fs from 'node:fs';
+const note = event => fs.appendFileSync('events', JSON.stringify(event) + '\\n');
+const ext = (name, spec) => ({ name, root: import.meta.dirname, contract: 13, ...spec });
+export default {
+    name: 'demo', output: 'shell', platforms: ['linux', 'windows'], stores: ['market'],
+    extensions: [
+        ext('shell', { outputs: { shell: {
+            runsOn: ({ platform }) => ['linux', 'windows'].includes(platform),
+            forms: { any: ['app'] },
+            product: { facts: ({ platform }) => ({
+                minimumSystem: platform, version: process.env.MIXED && platform === 'windows' ? '2.0.0' : '1.0.0',
+            }) },
+            assemble({ work, platform }) {
+                note(['built', platform]);
+                const file = work + '/demo';
+                fs.writeFileSync(file, platform);
+                return { [file]: { form: 'app' } };
+            },
+        } } }),
+        ext('bundle', { packager: {
+            from: { any: 'app' }, makes: 'bundle',
+            make({ platform, work, file }) {
+                const out = work + '/' + platform + '.pkg';
+                fs.copyFileSync(file, out);
+                return [out];
+            },
+        } }),
+        ext('market', { publisher: {
+            takes: { any: {} },
+            upload({ files, product }) {
+                note(['upload', product.version, product.minimumSystem ?? null,
+                    files.map(item => [item.name, item.product.minimumSystem, fs.readFileSync(item.file, 'utf8')])]);
+            },
+        } }),
+    ],
+};`);
+    const upload = MIXED => spawnSync(process.execPath, [upath.resolve(import.meta.dirname, '../src/cli.js'), 'upload'], {
+        cwd, encoding: 'utf8', env: { ...process.env, MIXED, HOME: cwd, USERPROFILE: cwd, CROSSBIND_PLATFORM: '' },
+    });
+    const conflict = upload('yes');
+    expect(conflict.status).not.toBe(0);
+    expect(conflict.stderr).toContain('one version');
+    expect(fs.existsSync(cwd + '/events')).toBe(false);
+    const ok = upload('');
+    expect(ok.status, ok.stderr).toBe(0);
+    expect(fs.readFileSync(cwd + '/events', 'utf8').trim().split('\n').map(row => JSON.parse(row))).toEqual([
+        ['built', 'linux'], ['built', 'windows'],
+        ['upload', '1.0.0', null, [['linux.pkg', 'linux', 'linux'], ['windows.pkg', 'windows', 'windows']]],
+    ]);
+});
+
+test('a command reads an account once and invalidates it on write and delete', async () => {
+    folder();
+    const keychain = new Map();
+    const read = vi.spyOn(keychain, 'get');
+    const system = machine([provider], { envVars: {}, keychain, terminal: null });
+    expect(system.settings.PASSWORD).toBeUndefined();
+    expect(system.settings.PASSWORD).toBeUndefined();
+    expect(read).toHaveBeenCalledTimes(1);
+    await system.saveSettings({ PASSWORD: 'new' });
+    expect(system.settings.PASSWORD).toBe('new');
+    system.deleteSetting('PASSWORD');
+    expect(system.settings.PASSWORD).toBeUndefined();
+});

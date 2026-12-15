@@ -7,9 +7,11 @@
     "license": "MIT",
     "type": "module",
     "exports": {
+        ".": "./index.js",
         "./crossbind.extension.js": "./crossbind.extension.js"
     },
     "files": [
+        "index.js",
         "crossbind.extension.js"
     ],
     "crossbind": {
@@ -22,5 +24,11 @@
         "deb",
         "installer",
         "app"
-    ]
+    ],
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    }
 }

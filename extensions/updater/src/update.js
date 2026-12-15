@@ -35,7 +35,8 @@ const isSmallOrder = (key) => SMALL_ORDER_KEYS.some((point) => key.subarray(0, 3
 // Where a desktop app finds its updates, the key their signatures are checked with, and the version they are newer than:
 // package.json's, which semver orders. Null where the app lists no updater({ url, publicKey }), as github reads it.
 export function appUpdater(api) {
-    const updater = api.parametersOf('updater');
+    const updater = api.product ? api.product.update : api.parametersOf('updater');
+    if (api.product && !updater) return null;
     if (updater === null) return null;
     const keys = 'url and publicKey';
     if (typeof updater !== 'object' || Array.isArray(updater)) {
@@ -56,7 +57,7 @@ export function appUpdater(api) {
     if (isSmallOrder(publicKey)) {
         throw new Error(`crossbind: updater's publicKey ${JSON.stringify(updater.publicKey)} is a key anyone can forge signatures for, which no key pair has. Use the one \`crossbind app key updater\` prints.`);
     }
-    const { version } = api.app;
+    const { version } = api.product ?? api.app;
     if (typeof version !== 'string' || !SEMVER.test(version)) {
         throw new Error(`crossbind: package.json's version ${JSON.stringify(version)} is no semver version, as 1.2.3 and 1.2.3-beta.1 are, which an app that updates needs to tell a newer one.`);
     }
@@ -141,4 +142,50 @@ export function makeUpdate(api, { app, arch, made }) {
     const manifest = path.join(path.dirname(app), `${api.project.name}-${target}.update.json`);
     fs.writeFileSync(manifest, `${JSON.stringify({ version: signing.version, file: path.basename(file), signature }, null, 2)}\n`);
     return [file, manifest];
+}
+
+function signingFor(context) {
+    const updater = appUpdater(context);
+    const seed = Buffer.from(context.settings.UPDATER_PRIVATE_KEY, 'base64');
+    if (seed.length !== 32) throw new Error(`crossbind: ${UPDATER_KEY} is no Ed25519 private key, which \`crossbind key create updater\` prints.`);
+    const privateKey = crypto.createPrivateKey({ key: Buffer.concat([PRIVATE_DER, seed]), format: 'der', type: 'pkcs8' });
+    if (!publicKeyOf(privateKey).equals(Buffer.from(updater.publicKey, 'base64'))) {
+        throw new Error(`crossbind: ${UPDATER_KEY} is not the private key of updater's publicKey, so the app would refuse the updates it signs.`);
+    }
+    return { privateKey, version: updater.version };
+}
+
+// What stops an update before anything is built.
+export function checkProduct(context) {
+    appUpdater(context);
+    if (!context.settings.UPDATER_PRIVATE_KEY) return { missing: [`crossbind: updater() has the app update from where it says, so its release takes the update ${UPDATER_KEY} signs: set it, or make a pair with crossbind key create updater.`] };
+    signingFor(context);
+    return {};
+}
+
+// What an update's signature covers: the app's id, the platform and arch it is for, its version and its file's SHA-512,
+// so that no file passes for another app's, platform's or version's. The host checks the same text.
+function productFile({ file, form, name, work, run }) {
+    if (form !== 'app') return file;
+    const zip = `${work}/${name}.app.zip`;
+    fs.rmSync(zip, { force: true });
+    run(['ditto', '-c', '-k', '--keepParent', file, zip]);
+    return zip;
+}
+
+// The update a desktop app finds at updater's url: its file, and after it, as a store puts them up in this order, the manifest
+// that gives its version, the file's name and its signature, <name>-<platform>-<arch>.update.json, one for each machine the
+// file is for.
+export function packageUpdate(context) {
+    const { platform, arch, project, product, work } = context;
+    const signing = signingFor(context);
+    const file = productFile(context);
+    const manifests = [arch].flat().map((one) => {
+        const target = `${HOST_PLATFORMS[platform]}-${one}`;
+        const signature = crypto.sign(null, Buffer.from(signedText(product.id, target, signing.version, file)), signing.privateKey).toString('base64');
+        const manifest = path.join(work, `${project.name}-${target}.update.json`);
+        fs.writeFileSync(manifest, `${JSON.stringify({ version: signing.version, file: path.basename(file), signature }, null, 2)}\n`);
+        return manifest;
+    });
+    return [file, ...manifests];
 }

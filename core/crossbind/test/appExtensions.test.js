@@ -4,10 +4,16 @@ import path from 'node:path';
 import upath from 'upath';
 import { afterEach, describe, expect, test } from 'vitest';
 import {
-    appExtensionsOf, checkedContract, checkedExtension, checkedInstaller, checkedPackageSource, checkedPublisher, extensionCmakeArgs, extensionPart, linuxDepends, listedExtension, mergedEntitlements,
+    EXTENSION_CONTRACT, appExtensionsOf, checkedContract, checkedExtension, checkedInstaller, checkedPackageSource, checkedPublisher, extensionCmakeArgs, extensionPart, linuxDepends, listedExtension, mergedEntitlements,
     mergedPlist, mergedPrivacy, ownExtensions,
     registrationSource, withFromApp, withRoles, withoutNamed,
 } from '../src/utils/appExtensions.js';
+
+test('the native app header advertises the contract the build accepts', () => {
+    const header = upath.resolve(import.meta.dirname, '../../../extensions/app/cpp/include/crossbind/extension.h');
+    const version = fs.readFileSync(header, 'utf8').match(/^#define CROSSBIND_EXTENSION_CONTRACT (\d+)$/m);
+    expect(Number(version?.[1])).toBe(EXTENSION_CONTRACT);
+});
 
 // crossbind's own that add to an app.
 const hostExtensions = (root) => appExtensionsOf(ownExtensions(root));

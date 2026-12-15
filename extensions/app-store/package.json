@@ -7,9 +7,11 @@
     "license": "MIT",
     "type": "module",
     "exports": {
+        ".": "./index.js",
         "./crossbind.extension.js": "./crossbind.extension.js"
     },
     "files": [
+        "index.js",
         "crossbind.extension.js",
         "src"
     ],
@@ -18,7 +20,9 @@
         "category": "publishing"
     },
     "dependencies": {
-        "@crossbind/core-store-kit": "workspace:^"
+        "@crossbind/core-store-kit": "workspace:^",
+        "@crossbind/extension-macos": "workspace:^",
+        "@crossbind/extension-app": "workspace:^"
     },
     "keywords": [
         "crossbind-extension",

@@ -6,7 +6,7 @@ import {
 const { state } = vi.hoisted(() => ({ state: { config: { target: {} } } }));
 vi.mock('../src/state/index.js', () => ({ default: state }));
 
-const { default: isAppBuild } = await import('../src/utils/appBuild.js');
+const { default: isAppBuild, withAppBuild } = await import('../src/utils/appBuild.js');
 const { appApiHeader, compilesAsApp } = await import('../src/utils/appApiHeader.js');
 const { loadAppHost } = await import('../src/utils/appProject.js');
 
@@ -24,6 +24,16 @@ describe('a run that builds an app', () => {
 
         expect(isAppBuild({ CROSSBIND_APP_BUILD: '1' })).toBe(true);
         expect(isAppBuild({ CROSSBIND_APP_PLATFORM: 'ios' })).toBe(true);
+    });
+
+    test('the app output supplies the host header only during its own compilation', async () => {
+        inProject();
+        await expect(withAppBuild(async () => {
+            expect(compilesAsApp({ platform: 'darwin' })).toBe(true);
+            expect(compilesAsApp({ platform: 'wasm' })).toBe(false);
+            throw new Error('failed build');
+        })).rejects.toThrow('failed build');
+        expect(isAppBuild({})).toBe(false);
     });
 
     test('is any run of a project that is an app alone', () => {

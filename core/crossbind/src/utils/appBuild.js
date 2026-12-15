@@ -4,5 +4,12 @@ import state from '../state/index.js';
 // platform, or the project is an app alone by target.runtimeEnv. Without any of these a bundler plugin builds what a
 // browser loads, so one project makes both by the command that builds it.
 export default function isAppBuild(env = process.env) {
-    return env.CROSSBIND_APP_BUILD === '1' || Boolean(env.CROSSBIND_APP_PLATFORM) || state.config.target?.runtimeEnv === 'app';
+    return state.buildingApp === true || env.CROSSBIND_APP_BUILD === '1' || Boolean(env.CROSSBIND_APP_PLATFORM) || state.config.target?.runtimeEnv === 'app';
+}
+
+export async function withAppBuild(build) {
+    const previous = state.buildingApp;
+    state.buildingApp = true;
+    try { return await build(); }
+    finally { state.buildingApp = previous; }
 }

@@ -7,6 +7,7 @@
     "license": "MIT AND (BSD-2-Clause OR CC0-1.0)",
     "type": "module",
     "exports": {
+        ".": "./index.js",
         "./page": {
             "types": "./page.d.ts",
             "default": "./page.js"
@@ -14,6 +15,7 @@
         "./crossbind.extension.js": "./crossbind.extension.js"
     },
     "files": [
+        "index.js",
         "crossbind.extension.js",
         "native",
         "page.d.ts",

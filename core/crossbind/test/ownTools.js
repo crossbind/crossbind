@@ -1,11 +1,15 @@
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import upath from 'upath';
 
 // appExtensions.js with crossbind's own extensions loaded by vitest, whose mocks reach them, as the require() a build
 // loads them with does not.
 export default async function withOwnTools(importOriginal) {
     const original = await importOriginal();
-    const packages = original.ownPackages(upath.join(import.meta.dirname, '..', '..', '..', 'extensions', 'app'));
-    const modules = await Promise.all(packages.map((name) => import(`../../../extensions/${name.replace('@crossbind/extension-', '')}/crossbind.extension.js`)));
+    const host = upath.join(import.meta.dirname, '..', '..', '..', 'extensions', 'app');
+    const packages = original.ownPackages(host);
+    const load = createRequire(upath.join(host, 'package.json'));
+    const modules = await Promise.all(packages.map(name => import(pathToFileURL(load.resolve(name + '/crossbind.extension.js')).href)));
     const tools = modules.map(({ default: extension }) => {
         const made = extension();
         return original.checkedExtension(made, made.root, made.name);

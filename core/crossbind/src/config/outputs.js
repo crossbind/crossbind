@@ -42,7 +42,7 @@ export function outputsOf(extensions = []) {
 }
 
 export function outputFor(outputs, target) {
-    const matches = outputs.get(target.output)?.filter(spec => spec.runsOn({ ...target, given: spec.given })) ?? [];
+    const matches = outputs.get(target.output)?.filter(spec => spec.runsOn({ forms: [], ...target, given: spec.given })) ?? [];
     if (matches.length > 1) throw new Error(`crossbind: more than one ${target.output} output runs on ${target.machine.name}.`);
     return matches[0];
 }

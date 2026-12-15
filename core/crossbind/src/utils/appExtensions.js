@@ -470,7 +470,7 @@ export function listedExtension(extension, where, base) {
     const { root } = extension;
     const isFolder = typeof root === 'string' && path.isAbsolute(root) && fs.existsSync(root) && fs.statSync(root).isDirectory();
     // An extension of another contract may hold what this crossbind knows nothing of, so the contract comes first.
-    const owner = isFolder && isUnderBase(root, base) ? extensionPackage(root, base)?.manifest.name : null;
+    const owner = isFolder && (current(extension) || isUnderBase(root, base)) ? extensionPackage(root, current(extension) ? root : base)?.manifest.name : null;
     checkedContract(extension, where, `update ${owner ?? 'it'} to a version written for this crossbind`);
     const channels = current(extension) ? CHANNEL_KEYS : [];
     const allowed = [...new Set([...LISTED_KEYS, ...channels])];
@@ -578,7 +578,7 @@ export const withFromApp = (extensions, apiOf) => extensions.flatMap((extension)
 // installer, a package source or an integration alone, which leave the host's own of their name as it is.
 export const appExtensionsOf = (listed) => listed
     .filter((extension) => !extension.host)
-    .filter((extension) => (!extension.publisher && !extension.installer && !extension.packageSource && !extension.integration)
+    .filter((extension) => (!extension.keys && !extension.packager && !extension.publisher && !extension.installer && !extension.packageSource && !extension.integration)
         || Object.keys(extension.app).length > 0);
 
 // The name of the package in an extension's folder, where it has one.

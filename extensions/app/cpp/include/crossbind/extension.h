@@ -18,10 +18,8 @@
 #include <TargetConditionals.h>
 #endif
 
-// The newest version of the contract between crossbind and its extensions this host is built for, which an extension's
-// crossbind.extension.js names: one written for several tells them apart with it, as #if CROSSBIND_EXTENSION_CONTRACT >=
-// 12 does.
-#define CROSSBIND_EXTENSION_CONTRACT 11
+// Extensions supporting several host versions can select native code with #if CROSSBIND_EXTENSION_CONTRACT >= 13.
+#define CROSSBIND_EXTENSION_CONTRACT 13
 
 namespace crossbind {
 

@@ -114,9 +114,10 @@ function inContainer(project) {
 
 // An Android app as the files it ships: its release APK, and with an upload key, the environment's or this machine's,
 // also the bundle Google Play takes, beside the Gradle project as <project>.apk and <project>.aab.
-export function packageAndroidRelease(project) {
-    const key = machineUploadKey();
-    const env = key ? { ...process.env, ...uploadKeyEnv(key) } : process.env;
+export function packageAndroidRelease(project, settings) {
+    const key = settings ? null : machineUploadKey();
+    const given = settings && settings.ANDROID_KEYSTORE ? Object.fromEntries(Object.values(SIGNING).map(name => [name, settings[name.slice('CROSSBIND_'.length)]])) : {};
+    const env = settings ? { ...process.env, ...given } : key ? { ...process.env, ...uploadKeyEnv(key) } : process.env;
     const signing = releaseSigning(env);
     const workdir = inContainer(project);
     pullDockerImage(ROLE, PLATFORM);

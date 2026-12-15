@@ -1,3 +1,4 @@
+import { WINDOWS_KEY } from './signing.js';
 import image from './image.json' with { type: 'json' };
 
 const machines = (facts) => ({
@@ -7,6 +8,7 @@ const machines = (facts) => ({
 
 export default (options = {}) => ({
     name: 'windows', contract: 13, root: import.meta.dirname, options,
+    settings: { ...WINDOWS_KEY },
     platform: {
         nameInFiles: 'win32',
         machines: machines({ os: 'windows', variant: 'gnu' }),

@@ -16,3 +16,13 @@ export async function signInToPlay(api, question) {
     }
     return null;
 }
+
+export async function askForSignIn(terminal, question) {
+    let asked = question;
+    while (await terminal.askYesNo(asked)) {
+        const { refresh_token: refreshToken, scope = '' } = await signIn(PLAY_SCOPE, terminal.open);
+        if (scope.split(' ').includes(PLAY_SCOPE)) return refreshToken;
+        asked = "The sign-in left Google Play's access out, its box on Google's page. Sign in again? [Y/n] ";
+    }
+    return null;
+}

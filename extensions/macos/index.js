@@ -1,3 +1,4 @@
+import { APPLE_KEY, APPLE_TEAM, APPLE_IDENTITY } from './settings.js';
 const buildEnv = { CC: '/usr/bin/clang', CXX: '/usr/bin/clang++', PATH: '/usr/bin:/bin:/usr/sbin:/sbin', PKG_CONFIG_LIBDIR: '' };
 const machines = (facts) => ({
     arm64: { cpu: 'aarch64', ...facts },
@@ -6,6 +7,7 @@ const machines = (facts) => ({
 
 export default (options = {}) => ({
     name: 'macos', contract: 13, root: import.meta.dirname, options,
+    settings: { ...APPLE_KEY, ...APPLE_TEAM, ...APPLE_IDENTITY },
     platform: {
         nameInFiles: 'darwin', host: 'macos',
         machines: machines({ os: 'macos', vendor: 'apple', sdk: 'macosx', version: '11.0' }),
