@@ -68,7 +68,7 @@ export {
 } from 'crossbind/src/utils/languages.js';
 export { isCopyleft } from 'crossbind/src/utils/licenseReport.js';
 export { default as logger } from 'crossbind/src/utils/logger.js';
-export { writeNativeSourceStamp } from 'crossbind/src/utils/nativeSourceStamp.js';
+export { nativeSourceDirs, writeNativeSourceStamp } from 'crossbind/src/utils/nativeSourceStamp.js';
 export { default as openUrl } from 'crossbind/src/utils/openUrl.js';
 export { default as pullDockerImage, getDockerImage, imageRoleFor } from 'crossbind/src/utils/pullDockerImage.js';
 export {
