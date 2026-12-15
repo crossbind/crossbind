@@ -1,6 +1,6 @@
-import { list } from '../config/jobs.js';
+import { libraryConfig, programTools } from '../config/library.js';
 import { targetSpecs } from '../config/settings.js';
-import { current } from '../config/extension.js';
+import { current, defaultsOf } from '../config/extension.js';
 import { buildPlatform, publicPlatform } from '../config/targets.js';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -96,15 +96,19 @@ function closureOf(dirs, chosen) {
 
 // The libraries' platform packages, platform by platform, as dependency configs. One crossbind.config.js lists stays a
 // dependency of the project's own, in its order; one another extension brought is one unless another library links it.
-async function libraryDependencies(libraries, nodes, listedNames, projectDir, selected) {
+async function libraryDependencies(libraries, nodes, listedNames, projectDir, selected, switches) {
     const dependencies = [];
     const placed = new Set();
     for (const platform of PLATFORMS) {
+        const installed = new Map();
         const entries = libraries.flatMap((library) => {
             // A legacy preview looks across installed packages for a missing web build.
             if (selected && current(library) && platform !== buildPlatform(selected)) return [];
-            const fromDirs = nodes.filter(({ descriptor }) => descriptor.name === library.name).map(({ fromDir }) => fromDir);
-            const dir = platformPackage(library, platform, [...fromDirs, projectDir]);
+            const fromDirs = nodes.filter(({ descriptor }) => descriptor.name === library.name)
+                .flatMap(({ fromDir, via }) => [installed.get(via), fromDir]);
+            const dir = platformPackage(library, platform, [...fromDirs, projectDir])
+                ?? (current(library) && library.library.prebuilt === false ? library.root : null);
+            if (dir) installed.set(library.name, dir);
             return dir ? [{ library, dir }] : [];
         });
         if (entries.length === 0) continue;
@@ -113,15 +117,15 @@ async function libraryDependencies(libraries, nodes, listedNames, projectDir, se
         const linked = closureOf([...new Set(tops.map(({ top }) => top))], chosen);
         const memo = new Map();
         for (const { library, top } of tops) {
-            if (placed.has(top) || (linked.has(top) && !listedNames.has(library.name))) continue;
+            if (placed.has(top) || (!current(library) && linked.has(top) && !listedNames.has(library.name))) continue;
             placed.add(top);
             if (current(library)) {
-                const { name, library: fields } = library;
-                const libName = typeof fields.libName === 'function' ? fields.libName({ platform: publicPlatform(platform) }) : fields.libName;
-                dependencies.push({
-                    general: { name, extension: name }, paths: { project: top, output: 'dist' },
-                    export: { libName: list(libName ?? name) }, targetSpecs: targetSpecs(fields, { library: true }),
-                });
+                const key = publicPlatform(platform);
+                const defaults = defaultsOf(library, key);
+                const config = libraryConfig(library, switches.get(library.name) ?? defaults, key, top, defaults);
+                config.library.links = nodes.filter(node => node.via === library.name && node.descriptor.library).map(node => node.descriptor.name);
+                config.targetSpecs = targetSpecs(config.library, { library: true, platform });
+                dependencies.push(config);
             } else dependencies.push(await configOf(top, chosen, memo));
         }
     }
@@ -163,7 +167,7 @@ function platformSupport(resolved, nodes, projectDir) {
     return resolved.flatMap((descriptor) => {
         const reached = nodes.filter((node) => node.descriptor.name === descriptor.name);
         if (descriptor.library && reached.every(({ isLink }) => isLink)) return [];
-        const isInstalled = (platform) => platformPackage(descriptor, platform, [...reached.map(({ fromDir }) => fromDir), projectDir]);
+        const isInstalled = (platform) => descriptor.library?.prebuilt === false || platformPackage(descriptor, platform, [...reached.map(({ fromDir }) => fromDir), projectDir]);
         const supported = (current(descriptor) ? descriptor.platforms?.map(buildPlatform) : descriptor.platforms) ?? PLATFORMS;
         const isLibrary = Boolean(descriptor.library) && (current(descriptor) || !descriptor.platforms);
         const platforms = isLibrary ? supported.filter(isInstalled) : supported;
@@ -197,10 +201,15 @@ export function projectExtensions(config, projectDir, platform, own) {
     return featuredGraph(roots, projectDir, config.overrides, { platform, without: config.without });
 }
 
-export default async function projectGraph(config, projectDir, platform, family) {
+export default async function projectGraph(config, projectDir, platform, family, output) {
     const library = family === undefined ? await ownLibrary(projectDir) : family;
-    const own = current(library?.descriptor) ? library.descriptor : null;
-    const { nodes, resolved, changed, omitted } = await projectExtensions(config, projectDir, platform, own);
+    const self = current(library?.descriptor) ? library.descriptor : null;
+    const { nodes, resolved, changed, omitted, switches } = await projectExtensions(config, projectDir, platform, self);
+    // The command packages build their library with its tools enabled, from the very same recipe.
+    const producer = !self && output === 'wasi-cli' && config.extensions?.length === 1
+        && resolved.find(item => item.name === config.extensions[0].name && item.library?.programs);
+    const tools = producer && programTools(producer.library, { platform, features: switches.get(producer.name) });
+    const own = tools && Object.keys(tools).length ? producer : self;
     const extensions = resolved.filter((descriptor) => !descriptor.library).map(withoutGraphKeys);
     const declared = combineDeclarations(nodes, resolved);
     if (library && !own && !platform) {
@@ -224,16 +233,28 @@ export default async function projectGraph(config, projectDir, platform, family)
         };
     }
     const rootable = new Set(nodes.filter(({ descriptor, isLink }) => descriptor.library && !isLink).map(({ descriptor }) => descriptor.name));
-    const libraries = resolved.filter((descriptor) => descriptor !== own && descriptor.library && rootable.has(descriptor.name));
+    const libraries = resolved.filter((descriptor) => descriptor.name !== own?.name && descriptor.library && rootable.has(descriptor.name));
     const listedNames = new Set((config.extensions ?? []).map(({ name }) => name));
+    const support = platformSupport(resolved.filter(item => item.name !== own?.name), nodes, projectDir);
+    if (own?.platforms) support.unshift({ descriptor: own, via: 'this package', platforms: own.platforms.map(buildPlatform) });
+    const defaults = own && defaultsOf(own, platform);
+    const dependencies = await libraryDependencies(libraries, nodes, listedNames, projectDir, platform, switches);
+    for (const item of support) {
+        if (!current(item.descriptor) || !item.isLibrary || !platform) continue;
+        const found = dependencies.find(dep => dep.general.extension === item.descriptor.name);
+        if (found && (!item.descriptor.platforms || item.descriptor.platforms.includes(platform))) item.platforms = [...new Set([...item.platforms, buildPlatform(platform)])];
+    }
+    const root = own && libraryConfig(own, switches.get(own.name) ?? defaults, platform, projectDir, defaults);
+    if (root && producer) root.build.bin = { tools };
     return {
+        own: root,
         extensions,
         omitted,
         declared,
         options: declaredOptions(nodes),
-        dependencies: await libraryDependencies(libraries, nodes, listedNames, projectDir, platform),
+        dependencies,
         featureBuilds: featureBuilds(changed, nodes, declared),
         isLibrary: Boolean(library),
-        platforms: platformSupport(resolved.filter(item => item !== own), nodes, projectDir),
+        platforms: support,
     };
 }

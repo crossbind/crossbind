@@ -38,7 +38,7 @@ test('scaffolds a neutral port family without carrying zlib metadata', async (t)
     const destination = scaffoldPort({ name: 'demo-lib', lib: 'demo', license: 'Apache-2.0', root });
     const base = JSON.parse(fs.readFileSync(path.join(destination, 'base', 'package.json'), 'utf8'));
     const wasm = JSON.parse(fs.readFileSync(path.join(destination, 'wasm', 'package.json'), 'utf8'));
-    const build = fs.readFileSync(path.join(destination, 'base', 'build.mjs'), 'utf8');
+    const build = fs.readFileSync(path.join(destination, 'base', 'index.js'), 'utf8');
     const license = fs.readFileSync(path.join(destination, 'wasm', 'LICENSE'), 'utf8');
 
     assert.equal(base.name, '@crossbind/extension-demo-lib');
@@ -50,16 +50,17 @@ test('scaffolds a neutral port family without carrying zlib metadata', async (t)
     assert.match(build, /sha256: 'TODO'/);
     assert.match(license, /replace this file with the complete upstream demo-lib license/);
 
-    assert.equal(base.crossbind.extension, './crossbind.extension.js');
+    assert.equal(base.exports['.'], './index.js');
     assert.equal(base.dependencies['@crossbind/extension-cpp'], 'workspace:^');
     // What pnpm links once the family is installed: the cpp extension its descriptor brings.
     fs.mkdirSync(path.join(root, 'node_modules', '@crossbind'), { recursive: true });
     fs.symlinkSync(CPP, path.join(root, 'node_modules', '@crossbind', 'extension-cpp'), 'junction');
-    const descriptor = (await import(pathToFileURL(path.join(destination, 'base', 'crossbind.extension.js')).href)).default();
+    fs.symlinkSync(path.resolve(CPP, '../../core/crossbind'), path.join(root, 'node_modules', 'crossbind'), 'junction');
+    const descriptor = (await import(pathToFileURL(path.join(destination, 'base', 'index.js')).href)).default();
     assert.equal(descriptor.name, 'demo-lib');
-    assert.equal(descriptor.library.platforms.wasm, '@crossbind/extension-demo-lib-wasm');
-    assert.equal(descriptor.library.platforms.win32, '@crossbind/extension-demo-lib-win32');
-    assert.deepEqual(descriptor.extensions().map(({ name, options }) => [name, options]), [['cpp', { publicHeaders: ['demo-lib.h'] }]]);
+    assert.equal(descriptor.library.packages.wasm, '@crossbind/extension-demo-lib-wasm');
+    assert.equal(descriptor.library.packages.windows, '@crossbind/extension-demo-lib-win32');
+    assert.deepEqual(descriptor.extensions.map(({ name, options }) => [name, options]), [['cpp', { publicHeaders: ['demo-lib.h'] }]]);
 });
 
 // A root with one of crossbind's other extensions in extensions/, as the repository has them beside the families.

@@ -1,0 +1,151 @@
+import fs from 'node:fs';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { makeRoot, writeFiles } from './libraryTree.js';
+import loadConfig from '../src/state/loadConfig.js';
+import { prepare } from '../src/config/commands.js';
+import addExtension from '../src/actions/addExtension.js';
+import { filterTargetSpecs } from '../src/utils/targets.js';
+
+let root;
+beforeEach(() => { root = makeRoot(); });
+afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
+
+function library(dir, fields, extra = '') {
+    writeFiles(dir, {
+        'package.json': { name: 'paper', type: 'module', version: '1.0.0', nativeVersion: '2', keywords: ['crossbind-extension'] },
+        'index.js': `export default options => ({
+            name: 'paper', root: import.meta.dirname, contract: 13, options, ${extra}
+            library: { ${fields} }
+        });`,
+    });
+}
+
+function consumer(fields, { extra, options = '', config = '' } = {}) {
+    library(root + '/node_modules/paper', fields, extra);
+    writeFiles(root, {
+        'package.json': { name: 'app', type: 'module', dependencies: { paper: '1.0.0' } },
+        'crossbind.config.js': `import paper from 'paper'; export default {
+            platforms: ['wasm'], output: 'browser', extensions: [paper(${options})], ${config}
+        };`,
+    });
+    return loadConfig(root);
+}
+
+test('the library owns its folders, archives and supported platforms', async () => {
+    library(root, "nativeDir: ['cpp', 'more'], outDir: 'ready', libName: 'sheet'", "platforms: ['wasm'],");
+    writeFiles(root, { 'android/CMakeLists.txt': '', 'cpp/file.cpp': '', 'more/file.cpp': '' });
+    const config = await loadConfig(root);
+    expect(config.paths.native).toEqual([root + '/cpp', root + '/more']);
+    expect(config.paths.output).toBe(root + '/ready');
+    expect(config.paths.cmake).toBe(config.paths.cliCMakeListsTxt);
+    expect(config.export.libName).toEqual(['sheet']);
+    await expect(prepare(config, { platform: ['linux'] })).rejects.toThrow(/paper.*linux/);
+});
+
+test('add in a library leaves the shared dependency list in its main module', async () => {
+    library(root, '');
+    const spawn = vi.fn();
+    const config = await loadConfig(root);
+    await expect(addExtension('other', { config, platforms: ['wasm'], spawn })).rejects.toThrow(/index.js.*import other.*extensions/);
+    expect(spawn).not.toHaveBeenCalled();
+    expect(fs.existsSync(root + '/crossbind.config.js')).toBe(false);
+});
+
+test.each([
+    ["threding: 'mt'", /threding/],
+    ["recipe: { argument: [] }", /argument/],
+    ["recipe: { build() {} }, nativeDir: 'own'", /nativeDir/],
+    ["passEnv: ['*']", /passEnv/],
+    ["recipe: { source: 'https://example.org/lib.zip' }", /build/],
+])('rejects an invalid library %s', async (fields, message) => {
+    await expect(consumer(fields)).rejects.toThrow(message);
+});
+
+test('a library cannot switch a single-threaded build to mt', async () => {
+    const config = await consumer("threading: 'mt'");
+    await expect(prepare(config, {}, { building: true })).rejects.toThrow(/paper.*threads/);
+    await expect(prepare(config, { threading: ['mt'] }, { building: true })).rejects.toThrow(/paper.*libpaper.a/);
+});
+
+test('a shared object cannot satisfy a static link', async () => {
+    const config = await consumer("libName: 'sheet', outDir: 'ready'");
+    const lib = 'node_modules/paper/ready/prebuilt/wasm-wasm32-st-release/lib/';
+    writeFiles(root, { [lib + 'libsheet.so']: '' });
+    await expect(prepare(config, {}, { building: true })).rejects.toThrow(/paper.*libsheet.a/);
+    writeFiles(root, { [lib + 'libsheet.a']: '' });
+    await expect(prepare(config, {}, { building: true })).resolves.toHaveLength(1);
+});
+
+test('library functions see resolved features, the version and the target', async () => {
+    const config = await consumer(`libName: [], prebuilt: false,
+        compileFlags: ({ machine, features, version }) => [machine.name, String(features.big), version]`,
+    { extra: 'features: { big: false },', options: "{ features: ['big'] }" });
+    const [job] = await prepare(config, {}, { building: true });
+    expect(filterTargetSpecs(config.dependencies[0].targetSpecs, job.target)[0].cmake.compileOptions).toEqual(['wasm-wasm32', 'true', '2']);
+});
+
+test('replacing an argument or version rebuilds the library with its own arguments available', async () => {
+    const config = await consumer(`recipe: { build() {}, source: 'src', args: ({ version }) => [version] }`, {
+        config: `overrides: { paper: { version: '3', args: ({ own }) => [...own, 'more'] } }`,
+    });
+    const [paper] = config.dependencies;
+    expect(paper.rebuild).toBe(true);
+    expect(paper.library.recipe.args({ version: paper.library.version })).toEqual(['3', 'more']);
+});
+
+test('use-only overrides keep the ready package', async () => {
+    const config = await consumer("env: { LIB: 'off' }", { config: "overrides: { paper: { env: ({ own }) => ({ ...own, SIZE: '1' }) } }" });
+    const [paper] = config.dependencies;
+    const [job] = await prepare(config, {});
+    expect(paper.rebuild).toBeFalsy();
+    expect(filterTargetSpecs(paper.targetSpecs, job.target)[0].env).toEqual({ LIB: 'off', SIZE: '1' });
+});
+
+test('a recipe can build without the sibling binary, and an override keeps its own path base', async () => {
+    const config = await consumer(`packages: { wasm: 'paper-wasm' }, recipe: {
+        build() {}, source: 'src', sha256() { throw new Error('must not ask'); }, copyToSource: { 'paper.h': 'include/paper.h' }
+    }`, { config: `overrides: { paper: { source: 'fork', copyToSource: ({ own }) => ({ ...own, 'app.h': 'app.h' }) } }` });
+    const [paper] = config.dependencies;
+    expect(paper.library.recipe.source).toBe(root + '/fork');
+    expect(paper.library.recipe.copyToSource({})).toEqual({
+        [root + '/node_modules/paper/paper.h']: 'include/paper.h', [root + '/app.h']: 'app.h',
+    });
+    expect(paper.paths.output).toBe(root + '/.crossbind/deps/paper/dist');
+    await expect(prepare(config, {}, { building: true })).resolves.toHaveLength(1);
+});
+
+test('a nested installation finds the platform package through the library that links it', async () => {
+    const child = 'node_modules/paper-wasm/node_modules/ink-wasm';
+    writeFiles(root, {
+        'package.json': { name: 'book', type: 'module', dependencies: { 'paper-wasm': '*' } },
+        'crossbind.config.js': "import paper from 'paper'; export default { output: 'browser', platforms: ['wasm'], extensions: [paper()] };",
+        'node_modules/paper-wasm/package.json': { name: 'paper-wasm', dependencies: { 'ink-wasm': '*' } },
+        'node_modules/paper/package.json': { name: 'paper', type: 'module', keywords: ['crossbind-extension'] },
+        'node_modules/paper/index.js': `import ink from 'ink'; export default () => ({ contract: 13, name: 'paper',
+            root: import.meta.dirname, library: {packages: {wasm: 'paper-wasm'}}, extensions: [ink()] });`,
+        'node_modules/ink/package.json': { name: 'ink', type: 'module', keywords: ['crossbind-extension'] },
+        'node_modules/ink/index.js': `export default () => ({ contract: 13, name: 'ink', root: import.meta.dirname, library: {packages: {wasm: 'ink-wasm'}} });`,
+        [child + '/package.json']: { name: 'ink-wasm' },
+        'node_modules/paper-wasm/dist/prebuilt/wasm-wasm32-st-release/lib/libpaper.a': '',
+    });
+    const config = await loadConfig(root);
+    const [paper, ink] = config.dependencies;
+    expect(paper.allDependencies).toEqual([ink]);
+    expect(ink.paths.project).toBe(root + '/' + child);
+    await expect(prepare(config, {}, { building: true })).rejects.toThrow(/ink.*libink.a/);
+    writeFiles(root, { [child + '/dist/prebuilt/wasm-wasm32-st-release/lib/libink.a']: '' });
+    await expect(prepare(config, {}, { building: true })).resolves.toHaveLength(1);
+});
+
+test('an explicitly selected CMake project wins over unrelated nested CMake files', async () => {
+    const cpp = new URL('../../../extensions/cpp/crossbind.extension.js', import.meta.url).href;
+    writeFiles(root, {
+        'package.json': { name: 'paper', type: 'module' },
+        'crossbind.config.js': `import cpp from '${cpp}'; export default { output: 'node', platforms: ['wasm'],
+            extensions: [{ ...cpp({ paths: { cmake: 'code/CMakeLists.txt' }, ext: { source: ['cc'] } }), root: import.meta.dirname }] };`,
+        'code/CMakeLists.txt': '', 'android/CMakeLists.txt': '',
+    });
+    const config = await loadConfig(root);
+    expect(config.paths.cmake).toBe(root + '/code/CMakeLists.txt');
+    expect(config.ext.source).toEqual(['cc']);
+});

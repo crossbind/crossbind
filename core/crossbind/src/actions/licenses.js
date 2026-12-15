@@ -59,7 +59,7 @@ function readLicenseTexts(files, locate) {
 // become first-class notice/SBOM rows with texts from the family source tree, or from the dist
 // of whichever package of the family shipped them, and the source of the package they come in.
 async function bundledRowsOf(node, platform, familyProjects, sourceUrl) {
-    const recipe = await loadJs(node.paths.project, 'crossbind.build');
+    const recipe = node.library ? node.build : await loadJs(node.paths.project, 'crossbind.build');
     const entries = recipe?.bundled?.[platform];
     if (!entries || entries.length === 0) return [];
     const family = familyManifestOf(node);
@@ -326,7 +326,7 @@ function nodeRuntimeRows({ isAddon }) {
 async function buildRow(node) {
     const recipe = await loadJs(node.paths.project, 'crossbind.build');
     const manifest = node.package || null;
-    const nativeVersion = manifest?.nativeVersion || null;
+    const nativeVersion = node.library?.version ?? manifest?.nativeVersion ?? null;
     let sourceUrl = null;
     if (recipe?.getURL && nativeVersion) {
         try {

@@ -13,7 +13,7 @@ function getRecursiveData(obj, config, dependency, field, target) {
     Object.entries(entries).forEach(([dKey, value]) => {
         if (field === 'data') {
             let key;
-            if (dependency === config && projectOf(config)) {
+            if (dependency === config && !config.library && projectOf(config)) {
                 key = upath.resolve(config.paths.project, dKey);
             } else if (fs.existsSync(`${dependency.paths.output}/prebuilt/${target.path}`)) {
                 key = `${dependency.paths.output}/prebuilt/${target.path}/${dKey}`;

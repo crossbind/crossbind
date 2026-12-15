@@ -61,8 +61,8 @@ await Promise.all(
 let failures = 0;
 let notEvaluated = 0;
 for (const { pkgDir, manifest } of packages) {
-    // The bin map lives in the recipe (crossbind.build.js), contract C.
-    let allowed = new Set();
+    // A command package names its published programs in its manifest.
+    let allowed = new Set(Object.keys(manifest.bin ?? {}).map(name => name.replace(/-wasi$/, '')));
     const recipeFile = path.join(pkgDir, 'crossbind.build.js');
     if (fs.existsSync(recipeFile)) {
         const recipe = (await import(pathToFileURL(recipeFile).href)).default;

@@ -38,7 +38,17 @@
                 "copyright": null
             }
         },
-        "extension": "./crossbind.extension.js",
         "category": "crypto"
+    },
+    "exports": {
+        ".": "./index.js",
+        "./crossbind.extension.js": "./index.js",
+        "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
     }
 }

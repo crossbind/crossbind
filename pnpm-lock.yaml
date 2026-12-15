@@ -2575,6 +2575,13 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+      '@crossbind/extension-openssl':
+        specifier: workspace:^
+        version: link:../../openssl/base
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/curl/darwin:
     dependencies:
@@ -2903,6 +2910,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/expat/darwin:
     dependencies:
@@ -3242,6 +3253,52 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+      '@crossbind/extension-curl':
+        specifier: workspace:^
+        version: link:../../curl/base
+      '@crossbind/extension-expat':
+        specifier: workspace:^
+        version: link:../../expat/base
+      '@crossbind/extension-geos':
+        specifier: workspace:^
+        version: link:../../geos/base
+      '@crossbind/extension-geotiff':
+        specifier: workspace:^
+        version: link:../../geotiff/base
+      '@crossbind/extension-iconv':
+        specifier: workspace:^
+        version: link:../../iconv/base
+      '@crossbind/extension-jpegturbo':
+        specifier: workspace:^
+        version: link:../../jpegturbo/base
+      '@crossbind/extension-lerc':
+        specifier: workspace:^
+        version: link:../../lerc/base
+      '@crossbind/extension-proj':
+        specifier: workspace:^
+        version: link:../../proj/base
+      '@crossbind/extension-spatialite':
+        specifier: workspace:^
+        version: link:../../spatialite/base
+      '@crossbind/extension-sqlite3':
+        specifier: workspace:^
+        version: link:../../sqlite3/base
+      '@crossbind/extension-tiff':
+        specifier: workspace:^
+        version: link:../../tiff/base
+      '@crossbind/extension-webp':
+        specifier: workspace:^
+        version: link:../../webp/base
+      '@crossbind/extension-zlib':
+        specifier: workspace:^
+        version: link:../../zlib/base
+      '@crossbind/extension-zstd':
+        specifier: workspace:^
+        version: link:../../zstd/base
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/gdal/darwin:
     dependencies:
@@ -3869,6 +3926,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/geos/darwin:
     dependencies:
@@ -4169,6 +4230,22 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+      '@crossbind/extension-jpegturbo':
+        specifier: workspace:^
+        version: link:../../jpegturbo/base
+      '@crossbind/extension-proj':
+        specifier: workspace:^
+        version: link:../../proj/base
+      '@crossbind/extension-tiff':
+        specifier: workspace:^
+        version: link:../../tiff/base
+      '@crossbind/extension-zlib':
+        specifier: workspace:^
+        version: link:../../zlib/base
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/geotiff/darwin:
     dependencies:
@@ -4561,6 +4638,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/iconv/darwin:
     dependencies:
@@ -4846,6 +4927,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/jpegturbo/darwin:
     dependencies:
@@ -5134,6 +5219,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/lerc/darwin:
     dependencies:
@@ -5450,6 +5539,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/openssl/darwin:
     dependencies:
@@ -5780,6 +5873,16 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+      '@crossbind/extension-sqlite3':
+        specifier: workspace:^
+        version: link:../../sqlite3/base
+      '@crossbind/extension-tiff':
+        specifier: workspace:^
+        version: link:../../tiff/base
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/proj/darwin:
     dependencies:
@@ -6191,6 +6294,25 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+      '@crossbind/extension-geos':
+        specifier: workspace:^
+        version: link:../../geos/base
+      '@crossbind/extension-iconv':
+        specifier: workspace:^
+        version: link:../../iconv/base
+      '@crossbind/extension-proj':
+        specifier: workspace:^
+        version: link:../../proj/base
+      '@crossbind/extension-sqlite3':
+        specifier: workspace:^
+        version: link:../../sqlite3/base
+      '@crossbind/extension-zlib':
+        specifier: workspace:^
+        version: link:../../zlib/base
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/spatialite/darwin:
     dependencies:
@@ -6575,6 +6697,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/sqlite3/darwin:
     dependencies:
@@ -6877,6 +7003,22 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+      '@crossbind/extension-jpegturbo':
+        specifier: workspace:^
+        version: link:../../jpegturbo/base
+      '@crossbind/extension-lerc':
+        specifier: workspace:^
+        version: link:../../lerc/base
+      '@crossbind/extension-zlib':
+        specifier: workspace:^
+        version: link:../../zlib/base
+      '@crossbind/extension-zstd':
+        specifier: workspace:^
+        version: link:../../zstd/base
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/tiff/darwin:
     dependencies:
@@ -7276,6 +7418,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/webp/darwin:
     dependencies:
@@ -7572,6 +7718,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/zlib/darwin:
     dependencies:
@@ -7851,6 +8001,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/zstd/darwin:
     dependencies:

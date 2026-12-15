@@ -114,7 +114,13 @@ export function crateLicense({ name, version, source, dir }) {
 
 export function writeRustLicenses(file, crates) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, `${JSON.stringify({ crates: crates.map(crateLicense) }, null, 2)}\n`);
+    const ordered = crates.map(crateLicense).sort((a, b) => {
+        for (const key of ['name', 'version', 'source']) {
+            if (a[key] !== b[key]) return a[key] < b[key] ? -1 : 1;
+        }
+        return 0;
+    });
+    fs.writeFileSync(file, `${JSON.stringify({ crates: ordered }, null, 2)}\n`);
 }
 
 const ENTITIES = {

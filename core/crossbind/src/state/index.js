@@ -1,5 +1,6 @@
+import { archiveOf } from '../config/library.js';
 import fs from 'node:fs';
-import { firstPlatform } from '../config/targets.js';
+import { firstPlatform, publicPlatform } from '../config/targets.js';
 import loadJson from '../utils/loadJson.js';
 import writeJson from '../utils/writeJson.js';
 import {
@@ -118,6 +119,15 @@ export function setAllDependecyPaths() {
         state.config.allDependencyPaths[target.path] = { cmake: {} };
         const owners = new Map();
         state.config.allDependencies.forEach((d) => {
+            if (d.library) {
+                if (publicPlatform(target.platform) !== d.library.platform) return;
+                const { dir, libs } = archiveOf(d, target);
+                state.config.allDependencyPaths[target.path].cmake[d.general.name] = `${d.paths.output}/prebuilt`;
+                for (const [name, lib] of Object.entries(libs)) {
+                    state.config.allDependencyPaths[target.path][name] = { root: dir, header: dir + '/include', libPath: dir + '/lib', lib, bin: dir + '/bin' };
+                }
+                return;
+            }
             state.config.allDependencyPaths[target.path].cmake[d.general.name] = `${d.paths.output}/prebuilt`;
             // A package source's recipe can name a library on another platform only (libpng is png16 on Windows).
             const libNames = d.general.packageSource

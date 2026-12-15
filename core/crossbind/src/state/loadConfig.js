@@ -1,6 +1,6 @@
 import { checkChannels, current } from '../config/extension.js';
-import { isFlat, translate, validate } from '../config/settings.js';
-import { publicPlatform, resolvePlatform } from '../config/targets.js';
+import { isFlat, targetSpecs, translate, validate } from '../config/settings.js';
+import { buildPlatform, publicPlatform, resolvePlatform } from '../config/targets.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import loadSystemConfig, { systemConfigPath } from '../utils/systemConfig.js';
@@ -146,14 +146,24 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     if (isFlat(given)) {
         const fixed = current(family?.descriptor) && family.platform ? publicPlatform(family.platform) : undefined;
         if (fixed) given = { ...given, platforms: [fixed] };
+        if (family?.descriptor?.library?.threading === 'mt' && (fixed ?? given.platforms?.[0] ?? platform) === 'wasm' && !given.threading) {
+            given = { ...given, threading: 'mt' };
+        }
         validate(given, { library: Boolean(family) });
         const requested = typeof platform === 'function' ? platform(given) : platform;
         const selected = resolvePlatform(requested ?? given.platforms?.[0] ?? 'wasm');
         project = { config: given, platform: selected, fixed };
         given = translate(given, configDir, selected, current(family?.descriptor) ? family.descriptor.name : undefined);
     }
-    const graph = await projectGraph(given, configDir, project?.platform, family);
+    const graph = await projectGraph(given, configDir, project?.platform, family, project?.config.output);
     if (project && given.without?.length) await checkWithout(project, configDir, family, graph);
+    if (graph.own) {
+        const { general, paths, library, build } = graph.own;
+        given = {
+            ...given, library, build, general, export: graph.own.export,
+            paths: { ...given.paths, ...paths, output: project.config.outDir ?? paths.output },
+        };
+    }
     const extensions = withAppChanges(graph.extensions, appChanges);
     // An app's settings are the options of the host it lists, as app({ id }) gives them.
     const config = {
@@ -163,7 +173,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     const exclude = resolveExcludedNames(overrides);
     const seen = new Set();
     const output = getFilledConfig(config, {
-        isDepend: false, exclude, seen, replaces: overrides, declared: graph.declared, declaredOptions: graph.options,
+        isDepend: false, flat: Boolean(project), exclude, seen, replaces: overrides, declared: graph.declared, declaredOptions: graph.options,
     });
     if (project) checkChannels(output.extensions);
     output.excludedDependencies = exclude;
@@ -177,6 +187,15 @@ export default async function loadConfig(configDir = process.cwd(), configName =
 
     // A library whose features differ from its prebuilt's builds from source, and the app's own override over that.
     output.allDependencies.forEach((d) => {
+        if (d.library) {
+            d.rebuild = d.library.rebuild;
+            if (d.rebuild) {
+                d.paths.output = `${output.paths.cache}/deps/${d.general.name}/dist`;
+                d.paths.cmakeDir = d.paths.output + '/prebuilt';
+                d.paths.cmake = d.paths.cmakeDir + '/CMakeLists.txt';
+            }
+            return;
+        }
         const featured = resolveDependencyOverride(graph.featureBuilds, d)?.override;
         if (featured && !hasRecipe(d.paths.project)) {
             const what = inWords(Object.entries(featured.features).map(([feature, isOn]) => `${feature} ${isOn ? 'on' : 'off'}`));
@@ -189,6 +208,14 @@ export default async function loadConfig(configDir = process.cwd(), configName =
             d.rebuild = true;
         }
     });
+    // Only recipes use this closure. Keep the flat, ordered list for the project's link.
+    const byName = new Map(output.allDependencies.filter(d => d.library).map(d => [d.general.name, d]));
+    const children = dep => dep.library.links.map(name => byName.get(name)).filter(Boolean);
+    for (const dep of byName.values()) {
+        const closure = new Set(children(dep));
+        for (const child of closure) children(child).forEach(next => closure.add(next));
+        dep.allDependencies = [...closure];
+    }
     if (overrides) {
         const extensionNames = [...hostExtensionNames(graph.extensions), ...graph.extensions.map(({ name }) => name)];
         const unmatched = Object.keys(overrides).filter((k) => !seen.has(k) && !extensionNames.includes(k) && !(project && given.without?.includes(k)));
@@ -201,6 +228,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     // fresh artifacts win across processes — e.g. Android rebuilds at the Gradle config phase and is
     // consumed when the CMake phase reloads the config.
     output.allDependencies.forEach((d) => {
+        if (d.library) return;
         const depsDir = `${output.paths.cache}/deps/${d.general.name}`;
         const meta = loadJson(`${depsDir}/.crossbind-rebuild.json`);
         if (!meta || meta.key !== getOverrideKey(d)) return;
@@ -214,6 +242,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
         }
     });
 
+    if (byName.size) output.dependencyParameters = calculateDependencyParameters(output);
     output.paths.systemConfig = systemConfigPath();
     output.system = loadSystemConfig();
 
@@ -267,6 +296,7 @@ export function getFilledConfig(config, options = { isDepend: false }) {
 
     const newConfig = {
         general: config.general || {},
+        ...(config.library && { library: config.library }),
         dependencies,
         // 'sync' types the direct surface; 'promise' wraps every generated method return
         // for useWorker-style runtimes (constructors stay sync-typed: await new X()).
@@ -322,8 +352,17 @@ export function getFilledConfig(config, options = { isDepend: false }) {
     newConfig.paths.build = getPath(newConfig.paths.build) || getPath(`${newConfig.paths.cache}/build`);
     newConfig.paths.native = (newConfig.paths.native || ['src/native']).map((p) => getPath(p));
     newConfig.paths.output = getPath(newConfig.paths.output) || newConfig.paths.build;
+    const language = (Array.isArray(config.extensions) ? config.extensions : []).find(extension => extension?.language?.sourcesOf)?.language;
+    const sources = language?.sourcesOf(options.declaredOptions?.[language.name]?.find(call => call.isRoot)?.options);
+    if (sources?.extensions) newConfig.ext.source = sources.extensions;
+    if (sources?.cmake) {
+        newConfig.paths.cmake = getPath(sources.cmake);
+        if (!fs.statSync(newConfig.paths.cmake, { throwIfNoEntry: false })?.isFile()) {
+            throw new Error(`crossbind: missing CMake file ${newConfig.paths.cmake}.`);
+        }
+    }
     newConfig.paths.cmake = options.isDepend ? getPath(getCMakeListsFilePath(newConfig.paths.output)) : (
-        getPath(newConfig.paths.cmake || getCMakeListsFilePath(newConfig.paths.project))
+        getPath(newConfig.paths.cmake || getCMakeListsFilePath(newConfig.paths.project, { rootOnly: Boolean(options.flat) }))
     );
     newConfig.paths.cmakeDir = getParentPath(newConfig.paths.cmake);
     newConfig.paths.cli = getParentPath(getParentPath(import.meta.url));
@@ -337,6 +376,10 @@ export function getFilledConfig(config, options = { isDepend: false }) {
     newConfig.export.libName = newConfig.export.libName || [newConfig.general.name];
     newConfig.export.binHeaders = newConfig.export.binHeaders || [];
 
+    if (newConfig.library) {
+        const own = targetSpecs(newConfig.library, { library: true, platform: buildPlatform(newConfig.library.platform), owner: newConfig });
+        newConfig.targetSpecs = options.isDepend ? own : [...own, ...newConfig.targetSpecs];
+    }
     newConfig.allDependencies = flattenDependencies(newConfig.dependencies);
 
     if (!Array.isArray(newConfig.extensions)) throw new Error('crossbind: "extensions" must be a list of extensions, as their packages\' crossbind.extension.js gives them.');
@@ -366,6 +409,9 @@ export function getFilledConfig(config, options = { isDepend: false }) {
     }
 
     // A package that ships its sources serves every target.
+    if (options.isDepend && newConfig.library) {
+        newConfig.functions.isEnabled = target => newConfig.library.platform === publicPlatform(target.platform);
+    }
     newConfig.functions.isEnabled = newConfig.functions.isEnabled || ((target) => (
         isSourceCmakePackage(newConfig)
         || fs.existsSync(`${newConfig.paths.cmakeDir}/${target.path}`)

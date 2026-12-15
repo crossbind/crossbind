@@ -8,7 +8,12 @@
     "type": "module",
     "license": "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later",
     "dependencies": {
-        "@crossbind/extension-cpp": "workspace:^"
+        "@crossbind/extension-cpp": "workspace:^",
+        "@crossbind/extension-geos": "workspace:^",
+        "@crossbind/extension-iconv": "workspace:^",
+        "@crossbind/extension-proj": "workspace:^",
+        "@crossbind/extension-sqlite3": "workspace:^",
+        "@crossbind/extension-zlib": "workspace:^"
     },
     "keywords": [
         "spatialite",
@@ -38,7 +43,17 @@
                 "notes": "Tri-license; no election recorded yet."
             }
         },
-        "extension": "./crossbind.extension.js",
         "category": "database"
+    },
+    "exports": {
+        ".": "./index.js",
+        "./crossbind.extension.js": "./index.js",
+        "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
     }
 }

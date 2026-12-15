@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { compareVersions, decodeProposal, encodeProposal } from '../dependency-lib.mjs';
 import { changedDependencyUnits } from '../changed-units.mjs';
 import {
@@ -21,10 +21,9 @@ import { dependencyPathAllowed } from '../validate-dependency-update.mjs';
 import { TARGET_GROUPS } from '../target-groups.mjs';
 import { nativeDependencyBuildOrder, nativeValidationSteps, validateNativeFamily, validateNativeTargets } from '../validate-native-family.mjs';
 import { classifyBuild } from '../../release/workspace-release.mjs';
-import gdalBuild from '../../../extensions/gdal/base/build.mjs';
-import opensslBuild from '../../../extensions/openssl/base/build.mjs';
-import opensslConfig from '../../../extensions/openssl/base/mergeConfig.mjs';
-import sqliteBuild from '../../../extensions/sqlite3/base/build.mjs';
+import gdal from '../../../extensions/gdal/base/index.js';
+import openssl from '../../../extensions/openssl/base/index.js';
+import sqlite from '../../../extensions/sqlite3/base/index.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 // A folder's path from root with forward slashes, as the expectations write it on every platform.
@@ -329,8 +328,8 @@ test('on the real ports tree every target group builds each package once, depend
 test("openssl's Windows addons link the system libraries its own build lists in libcrypto.pc", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-openssl-pc-'));
     const flags = (pkg) => {
-        const config = pathToFileURL(path.join(root, pkg, 'crossbind.config.js')).href;
-        return opensslConfig({ paths: { config } }).targetSpecs.find((spec) => spec.platform === 'win32').specs.binary.addonFlags;
+        const dir = path.join(root, pkg, 'dist/prebuilt', pkg === 'linux' ? 'linux-x64-mt-release' : 'win32-arm64-mt-release');
+        return openssl().library.linkFlags({ dir, platform: pkg === 'linux' ? 'linux' : 'windows' });
     };
     const pc = (pkg, target, libs) => {
         const directory = path.join(root, pkg, 'dist/prebuilt', target, 'lib/pkgconfig');
@@ -339,7 +338,7 @@ test("openssl's Windows addons link the system libraries its own build lists in 
     };
     // OpenSSL 4.0's list: 4.1.0 added -lbcrypt.
     pc('win32', 'win32-arm64-mt-release', '-lws2_32 -lgdi32 -lcrypt32');
-    // Every platform package of the port takes part in a Windows addon's link; only the win32 one has its libraries.
+    // Only Windows reads Libs.private for its system libraries.
     pc('linux', 'linux-x64-mt-release', '-ldl -pthread');
     try {
         assert.deepEqual(flags('win32'), ['-lws2_32', '-lgdi32', '-lcrypt32']);
@@ -351,13 +350,34 @@ test("openssl's Windows addons link the system libraries its own build lists in 
 });
 
 test('native recipes use portable configure entrypoints and the generic WASI cross setup', () => {
-    assert.equal(opensslBuild.configureProgram, './Configure');
-    // SQLite's --with-wasi-sdk mode would turn extension loading and thread safety off.
-    assert.deepEqual(sqliteBuild.getBuildParams({ platform: 'wasi', runtime: 'st' }), ['--disable-shared', '--host=x86_64-pc-linux-gnu']);
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-configure-'));
+    try {
+        const source = path.join(root, 'source');
+        fs.mkdirSync(source);
+        const commands = [];
+        const context = {
+            source,
+            work: path.join(root, 'work'),
+            prefix: '/out',
+            platform: 'wasi',
+            threading: 'st',
+            toolchain: { triple: 'x86_64-pc-linux-gnu' },
+            run: (argv) => commands.push(argv),
+            args: [],
+        };
+        openssl().library.recipe.build(context);
+        assert.equal(commands[0][0], './Configure');
+        commands.length = 0;
+        const recipe = sqlite().library.recipe;
+        recipe.build({ ...context, args: recipe.args(context) });
+        assert.deepEqual(commands[0], ['./configure', '--disable-shared', '--host=x86_64-pc-linux-gnu', '--prefix=/out']);
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
 });
 
 test('the GDAL iOS cross-build does not discover unused host Python bindings', () => {
-    const params = gdalBuild.getBuildParams({ platform: 'ios' }, {});
+    const params = gdal().library.recipe.args({ platform: 'ios', features: {}, deps: {} });
     assert.ok(params.includes('-DCMAKE_DISABLE_FIND_PACKAGE_Python=ON'));
     assert.ok(params.includes('-DBUILD_PYTHON_BINDINGS=OFF'));
 });

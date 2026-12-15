@@ -18,9 +18,9 @@
         "wasm"
     ],
     "scripts": {
-        "build": "crossbind build -p wasm",
+        "build": "crossbind build",
         "clear": "rm -rf .crossbind dist *.xcframework",
-        "prepublishOnly": "crossbind build -p wasm"
+        "prepublishOnly": "crossbind build"
     },
     "dependencies": {
         "@crossbind/extension-geotiff": "workspace:^",

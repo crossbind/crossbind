@@ -182,6 +182,20 @@ export function classifyBuild(candidate) {
     if (nodeKind) return nodeKind;
     const lifecycle = candidate.manifest.scripts?.prepublishOnly;
     if (!lifecycle) return 'linux';
+    if (lifecycle.trim() === 'crossbind build' && /^extensions\/[^/]+\/[^/]+$/.test(candidate.path)) {
+        const platform = candidate.path.split('/')[2];
+        const kind = {
+            darwin: 'macos',
+            ios: 'macos',
+            linux: 'linux-native',
+            linuxmusl: 'linux-native',
+            win32: 'win32-native',
+            wasm: 'wasm',
+            android: 'android',
+            wasi: 'wasi',
+        }[platform];
+        if (typeof kind === 'string') return kind;
+    }
     if (candidate.path === 'examples/lib-prebuilt-matrix' && lifecycle.trim() === 'crossbind build') return 'multi-platform';
     if (/\bcrossbind\s+build\b[^\n]*\s-p\s+(?:ios|darwin)(?:\s|$)/.test(lifecycle)) return 'macos';
     if (/\bcrossbind\s+build\b[^\n]*\s-p\s+linux(?:musl)?(?:\s|$)/.test(lifecycle)) return 'linux-native';

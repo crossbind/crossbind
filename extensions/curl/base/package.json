@@ -8,7 +8,8 @@
     "type": "module",
     "license": "curl",
     "dependencies": {
-        "@crossbind/extension-cpp": "workspace:^"
+        "@crossbind/extension-cpp": "workspace:^",
+        "@crossbind/extension-openssl": "workspace:^"
     },
     "keywords": [
         "curl",
@@ -37,7 +38,17 @@
                 "copyright": null
             }
         },
-        "extension": "./crossbind.extension.js",
         "category": "network"
+    },
+    "exports": {
+        ".": "./index.js",
+        "./crossbind.extension.js": "./index.js",
+        "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
     }
 }

@@ -1,4 +1,7 @@
 import fs from 'node:fs';
+import { checkLibraries } from '../config/library.js';
+import { buildPlatform } from '../config/targets.js';
+import { targetSpecs } from '../config/settings.js';
 import state, { setAllDependecyPaths } from '../state/index.js';
 import loadConfig from '../state/loadConfig.js';
 import loadJson from '../utils/loadJson.js';
@@ -30,6 +33,9 @@ export default async function buildDependencies({ targetParams, rebuildOption })
     await buildMissingLanguagePackages(getBuildTargets(targetParams), targetParams);
 
     const rebuildDeps = getRebuildDeps(state.config.allDependencies, rebuildOption);
+    if (state.config.allDependencies.some(dep => dep.library)) {
+        for (const target of getBuildTargets(targetParams)) checkLibraries(state.config, target, rebuildDeps);
+    }
     if (rebuildDeps.length === 0) return;
 
     const targets = getBuildTargets(targetParams);
@@ -42,6 +48,17 @@ export default async function buildDependencies({ targetParams, rebuildOption })
     for (const dep of ordered) {
         const name = dep.general.name;
         const depsDir = `${appConfig.paths.cache}/deps/${name}`;
+        if (dep.library) {
+            const platform = buildPlatform(dep.library.platform);
+            if (!targets.some(t => t.platform === platform)) continue;
+            await withLock(`${depsDir}.lock`, () => buildLibrary(dep, appConfig, depsDir, { ...targetParams, platform: [platform] }));
+            dep.paths.output = depsDir + '/dist';
+            dep.paths.cmakeDir = dep.paths.output + '/prebuilt';
+            dep.paths.cmake = dep.paths.cmakeDir + '/CMakeLists.txt';
+            appConfig.dependencyParameters = calculateDependencyParameters(appConfig);
+            setAllDependecyPaths();
+            continue;
+        }
         const key = getOverrideKey(dep);
 
         const isUsable = await withLock(`${depsDir}.lock`, async () => {
@@ -58,6 +75,29 @@ export default async function buildDependencies({ targetParams, rebuildOption })
         dep.paths.output = `${depsDir}/dist`;
         if (hasIos) dep.paths.project = depsDir;
         setAllDependecyPaths();
+    }
+}
+
+// The graph has already settled features and overrides. Reloading the installed package would lose both.
+async function buildLibrary(dep, app, dir, params) {
+    const paths = {
+        ...dep.paths, base: app.paths.base, output: dir + '/dist', build: dir + '/build', cache: dir,
+        cmake: getCMakeListsFilePath(dep.library.root, { rootOnly: true }),
+    };
+    paths.cmakeDir = getParentPath(paths.cmake);
+    const scoped = {
+        ...dep, paths, system: app.system, extensions: app.extensions,
+        library: { ...dep.library, links: undefined }, dependencies: dep.allDependencies,
+        declaredOptions: app.declaredOptions, allDependencyPaths: app.allDependencyPaths,
+    };
+    scoped.targetSpecs = targetSpecs(scoped.library, { library: true, platform: params.platform[0], owner: scoped });
+    scoped.dependencyParameters = calculateDependencyParameters(scoped);
+    state.config = scoped;
+    try {
+        if (scoped.library.recipe) await buildExternal(params);
+        else buildLib(params);
+    } finally {
+        state.config = app;
     }
 }
 

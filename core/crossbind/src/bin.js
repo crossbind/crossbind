@@ -84,7 +84,10 @@ program.command('build')
             for (const { config, params, binaries } of buildGroups(jobs)) {
                 if (state.config !== config) useConfig(config);
                 const targets = { ...params, runtimeEnv: binaries.length ? binaries : runtimeEnvs };
-                if (config.build.withBuildConfig) await buildExternal(targets);
+                if (config.build.withBuildConfig) {
+                    await buildDependencies({ targetParams: targets, rebuildOption: rebuildDeps });
+                    await buildExternal(targets);
+                }
                 else await build(targets, rebuildDeps, binaries, { bindImports }, params.platform);
             }
             return;

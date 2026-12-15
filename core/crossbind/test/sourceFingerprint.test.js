@@ -31,6 +31,17 @@ describe('getSourceFingerprint', () => {
         expect(getSourceFingerprint(undefined)).toBe(null);
     });
 
+    test('tracks the resolved compile flags, including a change back to none', () => {
+        let flags = [];
+        const config = { general: { name: 'notes' }, targetSpecs: [{ specs: () => ({ cmake: { compileOptions: flags } }) }] };
+        const target = { platform: 'linux' };
+        const empty = getSourceFingerprint(config, target);
+        flags = ['-DVALUE=1'];
+        expect(getSourceFingerprint(config, target)).not.toBe(empty);
+        writeSourceFingerprint(libdir, getSourceFingerprint(config, target));
+        expect(isSourceFingerprintStale(libdir, empty)).toBe(true);
+    });
+
     test('changes when the upstream version changes', () => {
         const before = getSourceFingerprint(configFor('4.0.1', 'a'.repeat(64)));
         const after = getSourceFingerprint(configFor('4.0.2', 'a'.repeat(64)));

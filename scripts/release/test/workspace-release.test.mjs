@@ -96,6 +96,21 @@ test('Apple targets build on the macOS runner: iOS packages and macOS Node addon
     assert.equal(classifyBuild(lifecycle('crossbind build -p android')), 'android');
 });
 
+test('platform packages without their own config keep the platform of their folder', () => {
+    for (const [folder, job] of Object.entries({
+        ios: 'macos',
+        darwin: 'macos',
+        linux: 'linux-native',
+        linuxmusl: 'linux-native',
+        win32: 'win32-native',
+        wasm: 'wasm',
+        wasi: 'wasi',
+        android: 'android',
+    })) {
+        assert.equal(classifyBuild({ path: `extensions/x/${folder}`, manifest: { scripts: { prepublishOnly: 'crossbind build' } } }), job);
+    }
+});
+
 test('Linux and Windows Node addon packages build in shards of their own in the Linux job', () => {
     const lifecycle = (prepublishOnly) => ({ manifestPath: 'package.json', path: 'extensions/x/y', manifest: { scripts: { prepublishOnly } } });
 

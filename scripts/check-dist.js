@@ -4,8 +4,8 @@
  * `dist/` folder that contains the expected prebuilt libraries.
  *
  * For each `extensions/<family>/<platform>` directory the script:
- *   1. Reads `crossbind.config.js` to determine the library name(s)
- *      (`export.libName`, falling back to `general.name`).
+ *   1. Reads `base/index.js` to determine the library name(s)
+ *      (`library.libName`, falling back to `name`).
  *   2. Checks the expected prebuilt targets exist:
  *        wasm    → wasm-wasm32-mt-release, wasm-wasm32-st-release
  *        ios     → ios-iphoneos-mt-release, ios-iphonesimulator-mt-release
@@ -58,21 +58,11 @@ function detectPlatform(target) {
     return Object.keys(PLATFORM_TARGETS).includes(target) ? target : null;
 }
 
-// The gdal3.js-layout platform configs are thin mergeConfig() calls — name and
-// libName live in the core package. Import the config for real instead of
-// regex-parsing it; workspace links resolve the core from the package dir.
-async function loadConfigMeta(configPath, platform) {
-    const config = (await import(pathToFileURL(configPath).href)).default;
-
-    const generalName = config?.general?.name ?? null;
-    let libNames = config?.export?.libName?.length > 0 ? [...config.export.libName] : generalName ? [generalName] : [];
-
-    const specs = (config?.targetSpecs || []).filter((spec) => !spec.platform || spec.platform === platform);
-    const libType = specs.map((spec) => spec.libType ?? spec.specs?.libType).find(Boolean) ?? null;
-    const ignored = specs.flatMap((spec) => spec.ignoreLibName ?? spec.specs?.ignoreLibName ?? []);
-    libNames = libNames.filter((name) => !ignored.includes(name));
-
-    return { name: generalName, libNames, libType };
+async function loadConfigMeta(configPath, target) {
+    const { name, library } = (await import(pathToFileURL(configPath).href)).default();
+    const platform = ({ darwin: 'macos', win32: 'windows' })[target] ?? target;
+    const read = value => typeof value === 'function' ? value({ platform }) : value;
+    return { name, libNames: [read(library.libName) ?? name].flat(), libType: read(library.libType) };
 }
 
 function findPlatformPackages() {
@@ -114,9 +104,9 @@ async function checkPackage(pkg) {
         return { issues, libNames: [] };
     }
 
-    const configPath = path.join(pkg.dir, 'crossbind.config.js');
+    const configPath = path.join(pkg.dir, '..', 'base', 'index.js');
     if (!fs.existsSync(configPath)) {
-        issues.push('crossbind.config.js missing');
+        issues.push('base/index.js missing');
         return { issues, libNames: [] };
     }
 
@@ -124,12 +114,12 @@ async function checkPackage(pkg) {
     try {
         meta = await loadConfigMeta(configPath, pkg.platform);
     } catch (e) {
-        issues.push(`crossbind.config.js failed to import: ${e.message}`);
+        issues.push(`base/index.js failed to import: ${e.message}`);
         return { issues, libNames: [] };
     }
     const { libNames, libType } = meta;
     if (libNames.length === 0) {
-        issues.push('no libName resolved from crossbind.config.js');
+        issues.push('no libName resolved from base/index.js');
         return { issues, libNames };
     }
 

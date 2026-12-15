@@ -17,10 +17,10 @@
         "wasi"
     ],
     "scripts": {
-        "build": "crossbind build -p wasi",
+        "build": "crossbind build",
         "e2e": "node e2e/run.mjs",
         "clear": "rm -rf .crossbind dist",
-        "prepublishOnly": "crossbind build -p wasi"
+        "prepublishOnly": "crossbind build"
     },
     "dependencies": {
         "@crossbind/extension-lerc": "workspace:^"

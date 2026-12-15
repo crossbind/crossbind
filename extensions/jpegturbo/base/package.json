@@ -37,7 +37,17 @@
                 "copyright": null
             }
         },
-        "extension": "./crossbind.extension.js",
         "category": "image"
+    },
+    "exports": {
+        ".": "./index.js",
+        "./crossbind.extension.js": "./index.js",
+        "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
     }
 }

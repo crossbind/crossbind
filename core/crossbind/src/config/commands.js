@@ -1,3 +1,4 @@
+import { checkLibraries } from './library.js';
 import fs from 'node:fs';
 import upath from 'upath';
 import loadConfig, { platformSupportOf, projectOf } from '../state/loadConfig.js';
@@ -21,11 +22,13 @@ function checkBuild(config, { output, platform, target }) {
     }
     if (output === 'app' && !hostOf(config.extensions)) throw noHost('crossbind build -o app builds an app');
     if (output === 'react-native') throw new Error('crossbind: build the React Native app with Xcode or Gradle. Use -o react-native-module for its native module.');
-    if (projectOf(config).config.nativeDir) {
+    checkLibraries(config, target);
+    if (projectOf(config).config.nativeDir || config.library?.nativeDir) {
         for (const dir of config.paths.native) {
             if (!fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`crossbind: nativeDir directory ${dir} is missing.`);
         }
     }
+    if (config.library) return;
     const [specs] = filterTargetSpecs(config.targetSpecs, target);
     for (const file of Object.keys(specs?.data ?? {})) {
         if (!fs.existsSync(upath.resolve(config.paths.project, file))) throw new Error(`crossbind: data file ${file} is missing from ${config.paths.project}.`);
@@ -47,7 +50,7 @@ export async function prepare(config, options, { building = false } = {}) {
         const loaded = platform === project.platform ? config : await loadConfig(config.paths.project, undefined, { platform, source: project.config });
         const support = platformSupportOf(loaded);
         for (const { descriptor, direct } of support) {
-            if (!direct || !current(descriptor) || !descriptor.library) continue;
+            if (!direct || !current(descriptor) || !descriptor.library || descriptor.library.prebuilt === false) continue;
             const pkg = libraryPackages(descriptor)[buildPlatform(platform)];
             const declared = ['dependencies', 'devDependencies', 'optionalDependencies'].some((key) => Object.hasOwn(loaded.package?.[key] ?? {}, pkg));
             if (pkg && !declared) throw new Error(`crossbind: ${descriptor.name} needs ${pkg} in package.json for ${platform}. Run crossbind add with -p ${platform}.`);

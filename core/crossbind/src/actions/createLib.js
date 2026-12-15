@@ -1,3 +1,4 @@
+import { runRecipe } from './recipe.js';
 import os from 'node:os';
 import fs from 'node:fs';
 import replace from 'replace';
@@ -33,6 +34,12 @@ export default function createLib(target, fileType, options = {}) {
         return;
     }
 
+    if (state.config.library?.recipe && options.buildSource) {
+        logger.startStep(target, fileType);
+        runRecipe(state.config, target, run, options.recipe);
+        logger.doneStep(target, fileType);
+        return true;
+    }
     const buildType = target.buildType === 'release' ? 'Release' : 'Debug';
     const platformPrefix = `${fileType ? `${fileType}-` : ''}${buildType}`;
     const libdir = `${state.config.paths.build}/${platformPrefix}/prebuilt/${target.path}`;
@@ -266,6 +273,7 @@ export default function createLib(target, fileType, options = {}) {
         }
     }
     const t1 = performance.now();
+    const started = Date.now();
     if (target.platform === 'ios' && state.config.build?.buildType !== 'configure') {
         const iOSCMakeBuilder = state.config.build?.useIOSCMake ? 'ios-cmake' : 'cmake';
         run(null, [iOSCMakeBuilder, '--build', '.', '-j', cpuCount, '--config', buildType, '--target', 'install'], platformPrefix, target, { console: buildEnv.console });
@@ -278,6 +286,9 @@ export default function createLib(target, fileType, options = {}) {
         makePhases.forEach((phase) => {
             run(null, ['make', `-j${cpuCount}`, ...installParams, ...phase], platformPrefix, target, { console: buildEnv.console, exclusive: true });
         });
+    }
+    if (process.platform === 'darwin' && ['darwin', 'ios'].includes(target.platform) && !state.config.build?.withBuildConfig) {
+        ageObjects(buildPath, started);
     }
     const t2 = performance.now();
     const cmakeMs = Math.round(t1 - t0);
@@ -293,4 +304,16 @@ export default function createLib(target, fileType, options = {}) {
     writeNativeSourceStamp(`${libdir}/lib`, sourceDirs);
     // Callers can force the final link when a lib actually rebuilt.
     return true;
+}
+
+// Apple's make 3.81 compares whole seconds. Leave this build's objects older than a subsequent save
+// in the same second. The outer content cache still skips make when the inputs are unchanged.
+export function ageObjects(dir, started) {
+    if (!fs.existsSync(dir)) return;
+    for (const entry of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
+        if (!entry.isFile() || !entry.name.endsWith('.o')) continue;
+        const file = entry.parentPath + '/' + entry.name;
+        const stat = fs.statSync(file);
+        if (stat.mtimeMs >= started) fs.utimesSync(file, stat.atime, (stat.mtimeMs - 1000) / 1000);
+    }
 }

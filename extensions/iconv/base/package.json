@@ -38,7 +38,17 @@
                 "notes": "Library only; the GPL CLI is not built (see recipe)."
             }
         },
-        "extension": "./crossbind.extension.js",
         "category": "text"
+    },
+    "exports": {
+        ".": "./index.js",
+        "./crossbind.extension.js": "./index.js",
+        "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
     }
 }

@@ -22,9 +22,9 @@
         "node-api"
     ],
     "scripts": {
-        "build": "crossbind build -p linuxmusl",
+        "build": "crossbind build",
         "clear": "rm -rf .crossbind dist",
-        "prepublishOnly": "crossbind build -p linuxmusl"
+        "prepublishOnly": "crossbind build"
     },
     "dependencies": {
         "@crossbind/extension-openssl": "workspace:^"

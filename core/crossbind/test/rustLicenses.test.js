@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import {
-    crateLicense, linkedCrates, noticeText, packageOfId, rustNotice,
+    crateLicense, writeRustLicenses, linkedCrates, noticeText, packageOfId, rustNotice,
 } from '../../../extensions/rust/src/rustLicenses.js';
 
 const CRATES_IO = 'registry+https://github.com/rust-lang/crates.io-index';
@@ -254,4 +254,13 @@ describe('rustNotice', () => {
         expect(rustNotice(upath.join(work, 'none'))).toEqual({ version: null, licenseText: null });
         expect(rustNotice(null)).toEqual({ version: null, licenseText: null });
     });
+});
+
+test('license output is independent of the order of cargo messages', () => {
+    const crates = ['z', 'a'].map(name => ({ name, version: '1', dir: addCrate(name, '1') }));
+    const file = upath.join(work, 'rust-licenses.json');
+    writeRustLicenses(file, crates);
+    const first = fs.readFileSync(file, 'utf8');
+    writeRustLicenses(file, [...crates].reverse());
+    expect(fs.readFileSync(file, 'utf8')).toBe(first);
 });

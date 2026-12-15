@@ -1,3 +1,4 @@
+import { archiveOf, checkArchive } from '../config/library.js';
 import fs from 'node:fs';
 import createLib from './createLib.js';
 import { isNativeSourceNewerThan } from './isSourceNewer.js';
@@ -15,7 +16,8 @@ import { nativeSourceDirs, writeNativeSourceStamp } from '../utils/nativeSourceS
 
 export default function buildLib(targetParams, options = {}) {
     let isChanged = false;
-    const targets = getBuildTargets(targetParams);
+    const requested = getBuildTargets(targetParams);
+    const targets = state.config.library ? [...new Map(requested.map(target => [target.path, target])).values()] : requested;
     if (targets.length === 0) {
         console.error('No targets found for the given parameters.', targetParams);
         throw new Error('No targets found for the given parameters.');
@@ -26,7 +28,8 @@ export default function buildLib(targetParams, options = {}) {
         // existence-only skip below would keep serving a stale staged staticlib after source edits.
         const language = languageOfPackage(state.config);
         const libdir = `${state.config.paths.output}/prebuilt/${target.path}`;
-        const sourceFingerprint = getSourceFingerprint(state.config, target);
+        const recipe = options.plans?.get(target.path);
+        const sourceFingerprint = recipe?.key ?? getSourceFingerprint(state.config, target);
         const sourceChanged = isSourceFingerprintStale(libdir, sourceFingerprint);
         const nativeChanged = isNativeSourceNewerThan(`${libdir}/lib`);
         if (language || sourceChanged || nativeChanged || !fs.existsSync(`${libdir}/lib`)) {
@@ -40,7 +43,7 @@ export default function buildLib(targetParams, options = {}) {
             // createLib caches on existence too, so re-entering is not enough: a stale stamp means
             // the lib on disk came from a different upstream release, and a newer native source means
             // it predates an edit; either way it has to be rebuilt.
-            createLib(target, 'Source', { buildSource: true, force: sourceChanged || nativeChanged });
+            createLib(target, 'Source', { buildSource: true, ...(recipe && { recipe }), force: sourceChanged || nativeChanged });
 
             // What a language ships of the library beside its build, as C++'s SWIG modules, each in the folder of the
             // prebuilt its language says.
@@ -69,7 +72,8 @@ export default function buildLib(targetParams, options = {}) {
     // Cached trees too, so a rebuild fixes a prebuilt made before relocation existed.
     targets.forEach(relocateTargetPrebuilt);
 
-    if (!options.skipXcframework) {
+    if (state.config.library) targets.forEach(target => checkArchive(state.config, target));
+    if (!options.skipXcframework && !state.config.library) {
         createXCFramework();
 
         const iosTargets = getBuildTargets({ platform: ['ios'], arch: ['iphoneos'], runtime: ['mt'], buildType: ['release'] });
@@ -115,7 +119,15 @@ export default function buildLib(targetParams, options = {}) {
             .filter((e) => e.isDirectory() && fs.existsSync(`${state.config.paths.output}/prebuilt/${e.name}/lib`))
             .map((e) => e.name);
         const hostTargets = [...new Set([...distTargets, ...targets.map((t) => t.path)])];
-        const distCmakeContent = fs.readFileSync(`${state.config.paths.cli}/assets/cmake/dist.cmake`, { encoding: 'utf8', flag: 'r' })
+        const declaredFiles = state.config.library ? hostTargets.flatMap(host => {
+            const target = state.targets.find(item => item.path === host);
+            if (!target) return [];
+            const names = Object.values(archiveOf(state.config, target).libs).map(file => file.split('/').at(-1));
+            return [`    set(CROSSBIND_FILES_${host} "${names.join(';')}")\n`];
+        }).join('') : '';
+        const template = state.config.library ? 'library' : 'dist';
+        const distCmakeContent = fs.readFileSync(`${state.config.paths.cli}/assets/cmake/${template}.cmake`, { encoding: 'utf8', flag: 'r' })
+            .replace('___PROJECT_FILES___', () => declaredFiles.trimEnd())
             .replace('___PROJECT_NAME___', state.config.general.name)
             .replace('___PROJECT_HOST___', hostTargets.join(';'))
             .replace('___PROJECT_LIBS___', state.config.export.libName.join(';'))

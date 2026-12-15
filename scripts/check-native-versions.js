@@ -379,7 +379,7 @@ async function fetchLatestFromSource(source) {
     throw new Error(`Unknown source kind: ${source.kind}`);
 }
 
-// Walks the library families in extensions/ and dynamic-imports each library's canonical base `build.mjs`.
+// Walks the library families in extensions/ and dynamic-imports each library's canonical base `index.js`.
 // This keeps the inventory runnable before pnpm has created workspace links.
 // Returns { libKey -> source } where `source` is
 // consumable by fetchLatestFromSource().
@@ -394,19 +394,20 @@ async function buildLibraryMap() {
             continue;
         }
 
-        const buildPath = path.join(PACKAGES_DIR, group.name, 'base', 'build.mjs');
+        const buildPath = path.join(PACKAGES_DIR, group.name, 'base', 'index.js');
         if (!fs.existsSync(buildPath)) continue;
 
         let getURL;
         try {
             const mod = await import(pathToFileURL(buildPath).href);
-            getURL = mod?.default?.getURL;
+            const source = mod.default().library.recipe?.source;
+            if (typeof source === 'function') getURL = (version) => [source({ version })].flat()[0];
         } catch (e) {
-            console.error(`  ${libKey}: failed to import base/build.mjs (${e.message})`);
+            console.error(`  ${libKey}: failed to import base/index.js (${e.message})`);
             continue;
         }
         if (typeof getURL !== 'function') {
-            console.error(`  ${libKey}: base/build.mjs has no default.getURL function`);
+            console.error(`  ${libKey}: base/index.js has no recipe.source function`);
             continue;
         }
 
@@ -502,7 +503,7 @@ async function main() {
     }
 
     const libraryKeys = [...new Set(packages.map((p) => p.library))].sort();
-    console.error(`Found ${packages.length} package(s) across ${libraryKeys.length} libraries. Resolving upstream sources from base/build.mjs...`);
+    console.error(`Found ${packages.length} package(s) across ${libraryKeys.length} libraries. Resolving upstream sources from base/index.js...`);
 
     const sources = await buildLibraryMap();
 
@@ -515,7 +516,7 @@ async function main() {
                 latestByLibrary[key] = {
                     stable: null,
                     any: null,
-                    error: `No upstream source derived for '${key}' (missing or unparseable base/build.mjs)`,
+                    error: `No upstream source derived for '${key}' (missing or unparseable base/index.js)`,
                     homepage: null,
                     source: null,
                 };

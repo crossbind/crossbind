@@ -1,6 +1,7 @@
-import mergeConfig from '@crossbind/extension-curl/mergeConfig.mjs';
+import curl from '@crossbind/extension-curl';
 
-// Links what package.json names, the -wasi library variant's set; only the recipe (crossbind.build.js) differs.
-export default mergeConfig({
-    paths: { config: import.meta.url },
-});
+export default {
+    output: 'wasi-cli',
+    platforms: ['wasi'],
+    extensions: [curl({ features: ['tools'] })],
+};

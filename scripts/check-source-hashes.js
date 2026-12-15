@@ -22,17 +22,16 @@ const unsourcedPatches = [];
 let checked = 0;
 
 for (const family of families) {
-    const buildMjs = path.join(portDir(ROOT, family), 'build.mjs');
-    if (!fs.existsSync(buildMjs)) continue;
-    const recipe = (await import(pathToFileURL(buildMjs).href)).default;
-    if (typeof recipe?.getURL !== 'function') continue; // prebuilt-only, nothing downloaded
+    const entry = path.join(portDir(ROOT, family), 'index.js');
+    const recipe = (await import(pathToFileURL(entry).href)).default().library.recipe;
+    if (!recipe?.source) continue; // prebuilt-only, nothing downloaded
     checked += 1;
     if (!recipe.sha256 || !/^[0-9a-f]{64}$/i.test(String(recipe.sha256))) {
         missing.push(family);
     }
     // A patch is an upstream fix, so it names where upstream published it, ahead of the diff.
     for (const { file } of recipe.patches ?? []) {
-        const patch = file instanceof URL ? fileURLToPath(file) : file;
+        const patch = file instanceof URL ? fileURLToPath(file) : path.resolve(path.dirname(entry), file);
         const header = fs.existsSync(patch) ? fs.readFileSync(patch, 'utf8').split(/^diff --git /m)[0] : '';
         if (!/^Upstream: https:\/\//m.test(header)) unsourcedPatches.push(path.relative(ROOT, patch));
     }

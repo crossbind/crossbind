@@ -1,3 +1,4 @@
+import { archiveOf } from '../config/library.js';
 import fs from 'node:fs';
 import state from '../state/index.js';
 import getData from './getData.js';
@@ -28,21 +29,28 @@ export default function getCmakeParameters(target, options = {}) {
         ...(options.headerGlob || []),
     ];
 
+    // Vendors can ship just archives and headers, without a generated CMake project.
+    const vendor = (dependParams.getCmakeDepends?.(target) ?? [])
+        .filter(dep => dep.library && dep.paths.cmake === state.config.paths.cliCMakeListsTxt)
+        .map(dep => archiveOf(dep, target));
     const headerDirs = [
+        ...vendor.map(dep => dep.dir + '/include'),
         dependParams.headerPathWithDepends,
         ...(options.headerDirs || []),
     ];
 
     // React Native loads a library on Android as a shared one; an app's host links the project's archives into itself.
     const sharedPlatforms = ['android'];
-    const buildType = sharedPlatforms.includes(target.platform) && target.runtimeEnv !== 'app' ? 'SHARED' : 'STATIC';
+    const library = state.config.library && options.buildSource && archiveOf(state.config, target);
+    const name = library && Object.keys(library.libs)[0];
+    const buildType = library ? library.libType.toUpperCase() : sharedPlatforms.includes(target.platform) && target.runtimeEnv !== 'app' ? 'SHARED' : 'STATIC';
     const otherBuildType = buildType === 'STATIC' ? 'SHARED' : 'STATIC';
 
     // An app's own code can tell it is one, to reach <crossbind/app.h>.
     const cmakeCompileOptions = [...new Set([...(getData('cmake', target)?.compileOptions || []), ...appCompileOptions(target)])];
 
     params.push(...[
-        `-DPROJECT_NAME=${options.name || state.config.general.name}`,
+        `-DPROJECT_NAME=${options.name || name || state.config.general.name}`,
         // `-DPACKAGE_NAME_SUFFIX=${target.platform === 'ios' ? `-${target.runtime}-${target.buildType}` : ''}`,
         `-DPROJECT_TARGET_PLATFORM=${target.platform}`,
         `-DPROJECT_TARGET_ARCH=${target.arch}`,
@@ -54,6 +62,7 @@ export default function getCmakeParameters(target, options = {}) {
         `-DEXTERNAL_BRIDGE_GLOB=${externalBridgeGlob.join(';')}`,
         `-DNATIVE_GLOB=${nativeGlob.join(';')}`,
         `-DHEADER_GLOB=${headerGlob.join(';')}`,
+        ...(vendor.length ? [`-DCROSSBIND_ARCHIVES=${vendor.flatMap(dep => Object.values(dep.libs)).join(';')}`] : []),
         `-DHEADER_DIR=${headerDirs.join(';')}`,
         `-DDEPENDS_CMAKE_PATHS=${dependParams.getCmakeDependsPathAndName(target).pathsOfCmakeDepends.join(';')}`,
         `-DDEPENDS_CMAKE_NAMES=${dependParams.getCmakeDependsPathAndName(target).nameOfCmakeDepends.join(';')}`,

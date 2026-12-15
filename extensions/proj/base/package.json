@@ -8,7 +8,9 @@
     "type": "module",
     "license": "MIT",
     "dependencies": {
-        "@crossbind/extension-cpp": "workspace:^"
+        "@crossbind/extension-cpp": "workspace:^",
+        "@crossbind/extension-sqlite3": "workspace:^",
+        "@crossbind/extension-tiff": "workspace:^"
     },
     "keywords": [
         "proj",
@@ -36,7 +38,17 @@
                 "copyright": null
             }
         },
-        "extension": "./crossbind.extension.js",
         "category": "geo"
+    },
+    "exports": {
+        ".": "./index.js",
+        "./crossbind.extension.js": "./index.js",
+        "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
     }
 }

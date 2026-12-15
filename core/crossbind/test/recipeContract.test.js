@@ -1,0 +1,78 @@
+import fs from 'node:fs';
+import { afterEach, beforeEach, expect, test } from 'vitest';
+import { makeRoot, writeFiles } from './libraryTree.js';
+import * as kit from '../src/kit/index.js';
+import { prepareRecipe } from '../src/actions/recipe.js';
+
+let root;
+beforeEach(() => {
+    root = makeRoot();
+    writeFiles(root, { 'input/a': 'one one', 'b': 'two' });
+});
+afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
+
+function prepare(recipe) {
+    const config = {
+        general: { name: 'test' }, paths: { output: root + '/dist', build: root + '/build' }, allDependencies: [],
+        library: { root, features: {}, recipe: { source: 'input', build() {}, ...recipe } },
+    };
+    return prepareRecipe(config, { platform: 'linux', arch: 'arm64', runtime: 'mt', buildType: 'release' });
+}
+
+test('the five recipe tools are public, and configure uses the target host and library kind', () => {
+    const calls = [];
+    const ctx = {
+        source: root + '/input', work: root + '/work', prefix: root + '/prefix', libType: 'static',
+        args: ['--opt'], toolchain: { triple: 'test-host' }, run: argv => calls.push(argv),
+    };
+    for (const name of ['cmake', 'configure', 'make', 'copySource', 'joinPrograms']) expect(kit[name]).toBeTypeOf('function');
+    kit.configure(ctx);
+    expect(calls[0]).toEqual(['./configure', '--disable-shared', '--host=test-host', '--opt', '--prefix=' + ctx.prefix]);
+    expect(calls[1]).toContain('install');
+    expect(fs.readFileSync(ctx.work + '/a', 'utf8')).toBe('one one');
+});
+
+test('a local source stays untouched, edits replace every match and inputs invalidate separately', async () => {
+    let flag = '-DONE';
+    const recipe = {
+        args: () => [flag], edits: [{ files: ['a'], find: /one/, replace: 'two' }],
+        copyToSource: { b: 'extra/b' }, sha256: () => { throw new Error('folder has no hash'); },
+    };
+    const first = await prepare(recipe);
+    expect(fs.readFileSync(root + '/input/a', 'utf8')).toBe('one one');
+    expect(fs.readFileSync(first.source + '/a', 'utf8')).toBe('two two');
+    expect(fs.readFileSync(first.source + '/extra/b', 'utf8')).toBe('two');
+    writeFiles(root, { 'input/.git/HEAD': 'ignore' });
+    expect((await prepare(recipe)).key).toBe(first.key);
+    flag = '-DTWO';
+    const next = await prepare(recipe);
+    expect(next.key).not.toBe(first.key);
+    expect(next.source).toBe(first.source);
+    writeFiles(root, { 'input/a': 'one' });
+    expect((await prepare(recipe)).source).not.toBe(next.source);
+});
+
+test('a missed edit, an unpinned archive and a path outside the work tree stop before compilation', async () => {
+    await expect(prepare({ edits: [{ files: ['a'], find: 'missing', replace: '!' }] })).rejects.toThrow(/edit.*a/);
+    await expect(prepare({ source: 'https://example.org/lib.zip' })).rejects.toThrow(/sha256/);
+    await expect(prepare({ copyToSource: { b: '../bad' } })).rejects.toThrow(/outside/);
+});
+
+test('only objects written by this invocation move back a second for Apple make', async () => {
+    const { ageObjects } = await import('../src/actions/createLib.js');
+    writeFiles(root, { 'objects/current.o': '', 'old.o': '', 'input.cc': '' });
+    fs.utimesSync(root + '/old.o', 100, 100);
+    const time = file => fs.statSync(root + '/' + file).mtimeMs;
+    const compiled = time('objects/current.o');
+    const input = time('input.cc');
+    ageObjects(root, compiled - 10);
+    expect(time('objects/current.o')).toBeCloseTo(compiled - 1000, 1);
+    expect(time('input.cc')).toBe(input);
+    expect(time('old.o')).toBe(100000);
+});
+
+test('a command package maps aliases to the one binary the recipe makes', async () => {
+    const { programTools } = await import('../src/config/library.js');
+    const tools = programTools({ programs: { show: ['show', 'read'] } }, {});
+    expect(tools).toEqual({ show: { kind: 'binary', publish: true }, read: { kind: 'multicall-entry', publish: true } });
+});

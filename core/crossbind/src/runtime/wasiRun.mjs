@@ -16,6 +16,15 @@ const FORWARDED_ENV = /^(GDAL_|PROJ_|CPL_|OGR_|VSI|CURL_|SSL_)/;
 // The package's config and those of the libraries it links, as their package.json files name them, each library once:
 // from its package built for the target, as the build takes it, which another platform's package is not.
 async function configGraph(pkgDir, config, targetPath) {
+    if (config.output === 'wasi-cli' && config.extensions) {
+        const { default: projectGraph } = await import('../utils/projectGraph.js');
+        const { targetSpecs } = await import('../config/settings.js');
+        const { own, dependencies } = await projectGraph(config, pkgDir, 'wasi', null, config.output);
+        if (own) return [own, ...dependencies].map(node => ({
+            ...node,
+            targetSpecs: targetSpecs(node.library, { library: true, owner: node }),
+        })).filter(node => existsSync(prebuiltOf(node, targetPath)));
+    }
     const nodes = [];
     const seen = new Set();
     const visit = async (dir, node) => {
@@ -30,7 +39,7 @@ async function configGraph(pkgDir, config, targetPath) {
 }
 
 function prebuiltOf(node, targetPath) {
-    const nodeDir = dirname(fileURLToPath(node.paths.config));
+    const nodeDir = node.paths?.project ?? (node.paths?.config && dirname(fileURLToPath(node.paths.config)));
     return join(nodeDir, node.paths?.output ?? 'dist', 'prebuilt', targetPath);
 }
 
@@ -92,7 +101,7 @@ export async function run(stubUrl, tool) {
     const target = wasiTargets.find((candidate) => existsSync(join(pkgDir, config.paths?.output ?? 'dist', 'prebuilt', targetPathOf(candidate))))
         ?? wasiTargets[0];
     const targetPath = targetPathOf(target);
-    const own = prebuiltOf(config, targetPath);
+    const own = join(pkgDir, config.outDir ?? config.paths?.output ?? 'dist', 'prebuilt', targetPath);
 
     // Three states from the single-source bin map (recipe-derived crossbind-bin.json).
     const binJson = join(own, 'crossbind-bin.json');

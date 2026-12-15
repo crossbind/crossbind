@@ -9,7 +9,21 @@
     "license": "MIT",
     "dependencies": {
         "@crossbind/extension-conan": "workspace:^",
-        "@crossbind/extension-cpp": "workspace:^"
+        "@crossbind/extension-cpp": "workspace:^",
+        "@crossbind/extension-curl": "workspace:^",
+        "@crossbind/extension-expat": "workspace:^",
+        "@crossbind/extension-geos": "workspace:^",
+        "@crossbind/extension-geotiff": "workspace:^",
+        "@crossbind/extension-iconv": "workspace:^",
+        "@crossbind/extension-jpegturbo": "workspace:^",
+        "@crossbind/extension-lerc": "workspace:^",
+        "@crossbind/extension-proj": "workspace:^",
+        "@crossbind/extension-spatialite": "workspace:^",
+        "@crossbind/extension-sqlite3": "workspace:^",
+        "@crossbind/extension-tiff": "workspace:^",
+        "@crossbind/extension-webp": "workspace:^",
+        "@crossbind/extension-zlib": "workspace:^",
+        "@crossbind/extension-zstd": "workspace:^"
     },
     "keywords": [
         "gdal",
@@ -40,7 +54,17 @@
                 "copyright": null
             }
         },
-        "extension": "./crossbind.extension.js",
         "category": "geo"
+    },
+    "exports": {
+        ".": "./index.js",
+        "./crossbind.extension.js": "./index.js",
+        "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
     }
 }

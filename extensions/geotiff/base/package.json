@@ -8,7 +8,11 @@
     "type": "module",
     "license": "MIT",
     "dependencies": {
-        "@crossbind/extension-cpp": "workspace:^"
+        "@crossbind/extension-cpp": "workspace:^",
+        "@crossbind/extension-jpegturbo": "workspace:^",
+        "@crossbind/extension-proj": "workspace:^",
+        "@crossbind/extension-tiff": "workspace:^",
+        "@crossbind/extension-zlib": "workspace:^"
     },
     "keywords": [
         "geotiff",
@@ -37,7 +41,17 @@
                 "notes": "Mixed X-style/MIT with public-domain parts; see LICENSE."
             }
         },
-        "extension": "./crossbind.extension.js",
         "category": "geo"
+    },
+    "exports": {
+        ".": "./index.js",
+        "./crossbind.extension.js": "./index.js",
+        "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
     }
 }

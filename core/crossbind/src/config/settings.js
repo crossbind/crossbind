@@ -1,3 +1,4 @@
+import { archiveOf } from './library.js';
 import fs from 'node:fs';
 import upath from 'upath';
 import loadJson from '../utils/loadJson.js';
@@ -67,7 +68,7 @@ export function settingsFor(config, target, { library = false } = {}) {
         if (result.passEnv?.includes('*')) throw new Error("crossbind: only a project's passEnv can include '*'.");
         for (const key of ['libName', 'libType']) {
             const value = typeof config[key] === 'function' ? config[key](target) : config[key];
-            if (value != null) result[key] = check(key, value, key === 'libName' ? oneOrMore : (item) => ['static', 'shared'].includes(item));
+            if (value != null) result[key] = check(key, value, key === 'libName' ? value => strings(list(value)) : (item) => ['static', 'shared'].includes(item));
         }
     }
     return result;
@@ -75,10 +76,10 @@ export function settingsFor(config, target, { library = false } = {}) {
 
 export function targetSpecs(config, options) {
     const cache = new Map();
-    return [{ specs(target) {
+    return [{ platform: options?.platform, specs(target) {
         const key = [target.platform, target.arch, target.runtime, target.buildType, target.runtimeEnv].join('/');
         if (!cache.has(key)) {
-            const { compileFlags, linkFlags, ...specs } = settingsFor(config, targetOf(target), options);
+            const { compileFlags, linkFlags, ...specs } = settingsFor(config, options?.owner ? archiveOf(options.owner, target) : targetOf(target), options);
             if (compileFlags) specs.cmake = { compileOptions: compileFlags };
             const flags = { wasm: 'emccFlags', wasi: 'wasiFlags' }[target.platform] ?? 'addonFlags';
             if (linkFlags) specs.binary = { [flags]: linkFlags };

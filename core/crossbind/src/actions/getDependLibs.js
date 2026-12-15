@@ -1,3 +1,4 @@
+import { archiveOf } from '../config/library.js';
 import findFiles from '../kit/findFiles.js';
 import xcframeworkSliceOf from '../utils/xcframeworkSlice.js';
 import state from '../state/index.js';
@@ -8,7 +9,9 @@ export default function getDependLibs(target) {
         ...findFiles(`${state.config.paths.build}/Source-Release/${target.path}/dependencies/**/*.a`, { cwd: state.config.paths.project }),
     ];
     state.config.dependencyParameters.getCmakeDepends(target).forEach((d) => {
-        if (d.export.libName) {
+        if (d.library) {
+            dependLibs.push(...Object.values(archiveOf(d, target).libs));
+        } else if (d.export.libName) {
             const ignoreLibNames = getFilteredTargetSpec(d?.targetSpecs, target).map(s => s.ignoreLibName).flat();
             d.export.libName.forEach((fileName) => {
                 if (ignoreLibNames?.includes(fileName)) return;

@@ -1,3 +1,4 @@
+import { checkLibrary, named, overrideLibrary } from '../config/library.js';
 import { current, defaultsOf, extensionEntry, marked, packagesOf } from '../config/extension.js';
 import { buildPlatform } from '../config/targets.js';
 import fs from 'node:fs';
@@ -79,7 +80,7 @@ function broughtBy(descriptor, platform, switches) {
     if (descriptor.extensions === undefined) return [];
     if (current(descriptor)) {
         const features = { ...defaultsOf(descriptor, platform), ...switches };
-        const children = typeof descriptor.extensions === 'function' ? descriptor.extensions({ platform, features }) : descriptor.extensions;
+        const children = typeof descriptor.extensions === 'function' ? descriptor.extensions({ platform, features: named(features, descriptor.name + " features") }) ?? [] : descriptor.extensions;
         if (!Array.isArray(children)) throw new Error(`crossbind: ${descriptor.name}'s extensions must give a list.`);
         return children;
     }
@@ -163,6 +164,7 @@ function checkedNode({ descriptor, via, where: listedAs }) {
     }
     checkedContract(descriptor, where, 'update it to a version written for this crossbind');
     if (current(descriptor)) {
+        if (descriptor.library !== undefined) checkLibrary(descriptor);
         const platforms = Array.isArray(descriptor.platforms) ? descriptor.platforms.map(buildPlatform) : descriptor.platforms;
         checkedPlatforms({ platforms, library: descriptor.library && { platforms: libraryPackages(descriptor) } }, where);
     } else checkedPlatforms(descriptor, where);
@@ -174,7 +176,7 @@ function checkedNode({ descriptor, via, where: listedAs }) {
 
 // The graph breadth first from the root's list, one node for each time an extension is reached. A library also
 // brings the libraries its platform packages link, as links: linked where the one that links them links them.
-export async function walkGraph(listed, projectDir, extra = [], { platform, switches, without = [], omitted } = {}) {
+export async function walkGraph(listed, projectDir, extra = [], { platform, switches, without = [], omitted, overrides } = {}) {
     const nodes = [];
     const walked = new Set();
     const queue = [
@@ -185,6 +187,9 @@ export async function walkGraph(listed, projectDir, extra = [], { platform, swit
     ];
     while (queue.length > 0) {
         const node = queue.shift();
+        if (node.descriptor?.library && current(node.descriptor)) {
+            node.descriptor = overrideLibrary(node.descriptor, overrides, projectDir);
+        }
         const { descriptor, trail } = node;
         if (platform && without.includes(descriptor?.name)) {
             omitted?.add(descriptor.name);

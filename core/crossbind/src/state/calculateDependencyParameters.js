@@ -32,7 +32,7 @@ export default function calculateDependencyParameters(config) {
 
     // A language's packages expose the same generated dist/prebuilt CMakeLists as cmake packages, so
     // they join the cmake depends graph (this is how their .a reaches the android link).
-    const cmakeFilter = (d) => d !== config && (d.export.type === 'cmake' || isBuiltByLanguage(d)) && d.paths.cmake !== config.paths.cliCMakeListsTxt;
+    const cmakeFilter = (d) => d !== config && (d.export.type === 'cmake' || isBuiltByLanguage(d)) && (d.library || d.paths.cmake !== config.paths.cliCMakeListsTxt);
     let cmakeDepends = [];
     setPath(cmakeDepends, config, 'this', cmakeFilter);
     cmakeDepends = [...new Set(cmakeDepends)];
@@ -64,6 +64,7 @@ export default function calculateDependencyParameters(config) {
         const pathsOfCmakeDepends = [];
         const nameOfCmakeDepends = [];
         getCmakeDepends(target, variants).forEach((d) => {
+            if (d.library && d.paths.cmake === config.paths.cliCMakeListsTxt) return;
             const dependPath = d.paths.cmakeDir;
             if (!pathsOfCmakeDepends.includes(dependPath)) {
                 pathsOfCmakeDepends.push(dependPath);

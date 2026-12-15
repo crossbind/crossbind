@@ -1,13 +1,7 @@
 #!/usr/bin/env node
-// Verifies that every declared dependency of an extensions/<family> tree is actually WIRED into
-// its native build (referenced by getBuildParams / env / getExtraLibs on every platform it is
-// declared for). This catches the "declared + fetched + built, but never passed to the
-// compiler" class of bug - e.g. libtiff shipped without zlib (Deflate codec off) through
-// beta.24, and the GDAL OpenMP flag that was wired inconsistently across platforms.
-//
-// It works statically: it calls each build recipe's getBuildParams with a Proxy that records
-// which dependency lib-keys it reads, then checks that every declared dependency's lib-key
-// (its mergeConfig general.name, e.g. zlib -> "z") shows up.
+// Evaluate each recipe with a proxy for deps and check the names it reads against
+// each platform's package.json. A declared dependency that never reaches the compiler
+// can silently remove a codec, as happened with libtiff and zlib in beta.24.
 //
 //   node scripts/check-dependency-wiring.js            # report
 //   node scripts/check-dependency-wiring.js --check    # exit non-zero on any gap (CI gate)
@@ -21,6 +15,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STRICT = process.argv.includes('--check');
 
 const PLATFORMS = [
+    { platform: 'wasi', arch: 'wasm32', runtime: 'st', buildType: 'release' },
     { platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release' },
     { platform: 'ios', arch: 'iphoneos', runtime: 'mt', buildType: 'release' },
     { platform: 'android', arch: 'arm64-v8a', runtime: 'mt', buildType: 'release' },
@@ -30,10 +25,10 @@ const PLATFORMS = [
     { platform: 'win32', arch: 'x64', runtime: 'mt', buildType: 'release' },
 ];
 
-// Dependencies intentionally NOT wired explicitly in build.mjs. A `configure` recipe gets every
+// Dependencies intentionally NOT wired explicitly in the recipe. A `configure` recipe gets every
 // dependency's -I/-L added to CFLAGS/LDFLAGS by createLib automatically, so its configure step
 // auto-detects them without an explicit flag. Every entry needs a reason; anything NOT listed
-// here must be referenced in build.mjs - which is what would have caught the libtiff/zlib gap
+// here must be referenced in the recipe - which is what would have caught the libtiff/zlib gap
 // that shipped in beta.24 (zlib was declared and built, but never passed to libtiff's CMake).
 const ALLOWLIST = {
     spatialite: {
@@ -46,17 +41,6 @@ const ALLOWLIST = {
 async function importDefault(file) {
     if (!fs.existsSync(file)) return null;
     return (await import(pathToFileURL(file).href)).default;
-}
-
-// A family's lib-keys: the depPaths keys other packages reference it by. crossbind keys depPaths
-// by each entry of export.libName (e.g. openssl -> ["ssl","crypto"]), falling back to
-// general.name (e.g. zlib -> "z"). A dependency counts as wired if ANY of its keys is used.
-async function libKeysOfFamily(family) {
-    const mergeConfig = await importDefault(path.join(portDir(ROOT, family), 'mergeConfig.mjs'));
-    if (typeof mergeConfig !== 'function') return null;
-    const cfg = mergeConfig({});
-    const keys = cfg?.export?.libName || (cfg?.general?.name ? [cfg.general.name] : []);
-    return keys.length ? keys : null;
 }
 
 const familyOfSubpackage = familyOfName;
@@ -73,57 +57,20 @@ function declaredDeps(family, platform) {
         .filter((f) => f !== family);
 }
 
-// Everything the build recipe references for a target: the depPaths keys getBuildParams reads
-// (recorded via Proxy), plus any -l<name> in env / getExtraLibs.
-function referencedLibKeys(recipe, target) {
+// Record the dependencies whose paths are requested by the library for this target.
+function referencedLibKeys(extension, target) {
     const keys = new Set();
-    const depPaths = new Proxy(
-        {},
-        {
-            get(_t, prop) {
-                if (typeof prop !== 'string') return undefined;
-                keys.add(prop);
-                // A truthy sentinel so ifDep(depPaths.x, ...) enters and reads .header/.lib/...
-                return {
-                    header: `__H_${prop}__`,
-                    lib: `__L_${prop}__`,
-                    libPath: `__P_${prop}__`,
-                    package: prop,
-                };
-            },
-            has() {
-                return true;
-            },
+    const deps = new Proxy({}, {
+        get(_, name) {
+            keys.add(name);
+            return { dir: '/deps/' + name, libs: new Proxy({}, { get: (_, key) => '/lib/' + key }) };
         },
-    );
-
-    const collectLinkFlags = (value) => {
-        const scan = (v) => {
-            if (typeof v === 'string') {
-                const m = v.match(/-l([A-Za-z0-9_+.-]+)/g);
-                if (m) m.forEach((f) => keys.add(f.slice(2)));
-            } else if (Array.isArray(v)) {
-                v.forEach(scan);
-            }
-        };
-        scan(value);
-    };
-
-    try {
-        if (typeof recipe.getBuildParams === 'function') collectLinkFlags(recipe.getBuildParams(target, depPaths, 'a', '/tmp/build'));
-    } catch {
-        /* ignore */
-    }
-    try {
-        if (typeof recipe.env === 'function') collectLinkFlags(recipe.env(target, depPaths));
-    } catch {
-        /* ignore */
-    }
-    try {
-        if (typeof recipe.getExtraLibs === 'function') collectLinkFlags(recipe.getExtraLibs(target, depPaths));
-    } catch {
-        /* ignore */
-    }
+    });
+    const platform = ({ darwin: 'macos', win32: 'windows' })[target.platform] ?? target.platform;
+    const context = { ...target, platform, deps, features: extension.features ?? {}, threading: target.runtime };
+    const { args, buildEnv } = extension.library.recipe;
+    if (typeof args === 'function') args(context);
+    if (typeof buildEnv === 'function') buildEnv(context);
     return keys;
 }
 
@@ -133,25 +80,21 @@ const gaps = [];
 let checked = 0;
 
 for (const family of families) {
-    const recipe = await importDefault(path.join(portDir(ROOT, family), 'build.mjs'));
-    // No build recipe (prebuilt-only), or a recipe that takes no dependencies to wire.
-    if (!recipe || (typeof recipe.getBuildParams !== 'function' && typeof recipe.env !== 'function' && typeof recipe.getExtraLibs !== 'function'))
-        continue;
-
+    const extension = (await importDefault(path.join(portDir(ROOT, family), 'index.js')))();
+    if (!extension.library.recipe) continue;
     for (const target of PLATFORMS) {
         const deps = declaredDeps(family, target.platform);
         if (!deps || deps.length === 0) continue;
         checked += 1;
-        const referenced = referencedLibKeys(recipe, target);
+        const referenced = referencedLibKeys(extension, target);
         for (const dep of deps) {
             if (ALLOWLIST[family]?.[dep]) continue; // intentionally auto-detected / not wired
-            const libKeys = await libKeysOfFamily(dep);
-            if (libKeys && !libKeys.some((k) => referenced.has(k))) {
+            if (!referenced.has(dep)) {
                 gaps.push({
                     family,
                     platform: target.platform,
                     dep,
-                    libKey: libKeys.join('/'),
+                    libKey: dep,
                 });
             }
         }
@@ -168,6 +111,6 @@ for (const g of gaps) {
     console.error(`  - @crossbind/extension-${g.family} [${g.platform}] declares ${g.dep} (lib "${g.libKey}") but its build recipe never references it.`);
 }
 console.error(
-    `\n${gaps.length} gap(s). Wire the dependency in build.mjs (getBuildParams/env), or drop it from the platform's dependencies if it is not needed.`,
+    `\n${gaps.length} gap(s). Wire the dependency in the recipe (args/buildEnv), or drop it from the platform's dependencies if it is not needed.`,
 );
 process.exit(STRICT ? 1 : 0);

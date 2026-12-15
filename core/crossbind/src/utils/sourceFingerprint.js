@@ -1,3 +1,4 @@
+import { filterTargetSpecs } from './targets.js';
 import fs from 'node:fs';
 import { getContentHash } from './hash.js';
 import { recipePatchesFingerprint } from './recipePatches.js';
@@ -13,12 +14,16 @@ export function getSourceFingerprint(config, target) {
     const sha256 = config?.build?.sha256 || null;
     // An Android library built while it linked libc++ in builds again against the shared runtime, of local sources too.
     const androidRuntime = target?.platform === 'android' ? ANDROID_STL : null;
-    // Local-source packages pin neither; buildLib checks their native source inventory instead.
-    if (!nativeVersion && !sha256 && !androidRuntime) return null;
+    const flags = target && config?.targetSpecs && [config, ...(config.allDependencies ?? [])]
+        .flatMap(dep => filterTargetSpecs(dep.targetSpecs, target))
+        .flatMap(spec => [...(spec.cmake?.compileOptions ?? []), ...(spec.binary?.emccFlags ?? [])]);
+    if (!nativeVersion && !sha256 && !androidRuntime && !flags?.length && !config?.library) return null;
     const sourceReplacements = target ? config?.build?.sourceReplaceList?.(target, config.allDependencyPaths?.[target.path] ?? {}) : undefined;
     const patches = recipePatchesFingerprint(config?.build?.patches);
     return getContentHash(JSON.stringify({
         nativeVersion,
+        flags,
+        archives: config.library && config.export.libName,
         sha256,
         ...(sourceReplacements?.length ? { sourceReplacements } : {}),
         ...(patches ? { patches } : {}),
@@ -27,8 +32,8 @@ export function getSourceFingerprint(config, target) {
 }
 
 export function isSourceFingerprintStale(libdir, fingerprint) {
-    if (!fingerprint) return false;
     const file = `${libdir}/${SOURCE_FINGERPRINT_FILE}`;
+    if (!fingerprint) return fs.existsSync(file);
     return !fs.existsSync(file) || fs.readFileSync(file, { encoding: 'utf8' }) !== fingerprint;
 }
 

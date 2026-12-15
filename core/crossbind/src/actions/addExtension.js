@@ -179,6 +179,12 @@ export default async function addExtension(spec, {
     assertSpec(spec, platform);
     assertNotOwn(spec);
     const flat = projectOf(config);
+    if (config.library) {
+        const name = registryName(spec) ?? spec;
+        const identifier = importNameOf(name);
+        const entry = extensionEntry(JSON.parse(fs.readFileSync(path.join(config.library.root, 'package.json'), 'utf8')));
+        throw new Error(`crossbind: edit ${entry} in ${config.library.root} so consumers also get this dependency. Write import ${identifier} from '${name}' and add ${identifier}() to extensions. Declare ${name} in package.json.`);
+    }
     const asked = flat ? checkProject({ platforms: named ?? flat.config.platforms }).platforms?.map(buildPlatform) : named ?? projectPlatforms(config);
     if (flat && !asked) throw new Error("crossbind: add needs -p wasm or platforms: ['wasm'] in crossbind.config.js.");
     const { project, base } = config.paths;

@@ -84,7 +84,7 @@ function sourceCameFrom(output, archive, stamp) {
 // through unzip. Extracting into a scratch directory keeps the archive from choosing where its
 // files land, and gives the upstream root folder - which recipes address as build/source - one
 // place to be renamed from.
-function extractArchive(filePath, url, output) {
+export function extractArchive(filePath, url, output) {
     const work = `${output}/.extract`;
     fs.rmSync(work, { recursive: true, force: true });
     mkdirSync(work, { recursive: true });

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Downloads each package's pinned-version source tarball and writes its sha256 into the build
-// recipe (build.mjs), next to getURL, so the kit's download can verify it at build time.
+// recipe (index.js), next to source, so the kit's download can verify it at build time.
 // Run after bumping a package's nativeVersion.
 //
-//   node scripts/pin-source-hash.js             # every family with a getURL recipe
+//   node scripts/pin-source-hash.js             # every family with a source recipe
 //   node scripts/pin-source-hash.js tiff gdal   # specific families
 
 import fs from 'node:fs';
@@ -32,14 +32,14 @@ function sha256OfUrl(url) {
     }
 }
 
-// Insert or replace the `sha256:` field in a build.mjs. Replaces in place when present; new
-// pins go right under `export default {`.
+// Insert or replace the `sha256:` field in a index.js. Replaces in place when present; new
+// pins go right under `recipe: {`.
 function writeSha256(buildMjsPath, hash, basename) {
     let text = fs.readFileSync(buildMjsPath, 'utf8');
     if (/sha256:\s*'[0-9a-fA-F]*',( \/\/ [^\n]*)?/.test(text)) {
         text = text.replace(/sha256:\s*'[0-9a-fA-F]*',( \/\/ [^\n]*)?/, `sha256: '${hash}', // ${basename}`);
     } else {
-        text = text.replace(/(export default \{\n)/, `$1    sha256: '${hash}', // ${basename}\n`);
+        text = text.replace(/(recipe: \{\n)/, `$1            sha256: '${hash}', // ${basename}\n`);
     }
     fs.writeFileSync(buildMjsPath, text);
 }
@@ -50,15 +50,15 @@ let failed = 0;
 
 for (const family of families()) {
     const brandDir = portDir(ROOT, family);
-    const buildMjs = path.join(brandDir, 'build.mjs');
+    const buildMjs = path.join(brandDir, 'index.js');
     const pkgJson = path.join(brandDir, 'package.json');
     if (!fs.existsSync(buildMjs) || !fs.existsSync(pkgJson)) {
         continue;
     }
 
-    const recipe = (await import(pathToFileURL(buildMjs).href)).default;
-    if (typeof recipe?.getURL !== 'function') {
-        console.log(`- ${family}: no getURL (prebuilt), skipped`);
+    const recipe = (await import(pathToFileURL(buildMjs).href)).default().library.recipe;
+    if (typeof recipe?.source !== 'function') {
+        console.log(`- ${family}: no source (prebuilt), skipped`);
         skipped += 1;
         continue;
     }
@@ -69,7 +69,7 @@ for (const family of families()) {
         continue;
     }
 
-    const url = recipe.getURL(version);
+    const url = [recipe.source({ version })].flat()[0];
     try {
         const hash = sha256OfUrl(url);
         const basename = path.basename(new URL(url).pathname) || `${family}-${version}`;
