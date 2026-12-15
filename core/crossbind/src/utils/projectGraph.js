@@ -123,7 +123,9 @@ async function libraryDependencies(libraries, nodes, listedNames, projectDir, se
                 const key = publicPlatform(platform);
                 const defaults = defaultsOf(library, key);
                 const config = libraryConfig(library, switches.get(library.name) ?? defaults, key, top, defaults);
-                config.library.links = nodes.filter(node => node.via === library.name && node.descriptor.library).map(node => node.descriptor.name);
+                const brought = nodes.filter(node => node.via === library.name).map(node => node.descriptor);
+                config.library.links = brought.filter(d => d.library).map(d => d.name);
+                config.library.packageLinks = brought.flatMap(d => Object.keys(d.packages ?? {}).map(pkg => `${d.name}:${pkg}`));
                 config.targetSpecs = targetSpecs(config.library, { library: true, platform });
                 dependencies.push(config);
             } else dependencies.push(await configOf(top, chosen, memo));
@@ -182,16 +184,19 @@ export function assertPlatforms(asked, support = [], source) {
         const missing = support.find(({ platforms }) => !platforms.includes(platform));
         if (!missing) continue;
         const { descriptor, via, isLibrary } = missing;
-        const pkg = isLibrary && libraryPackages(descriptor)[platform];
+        const excluded = descriptor.library && current(descriptor) && descriptor.platforms && !descriptor.platforms.includes(publicPlatform(platform));
+        const missingPackage = isLibrary && !excluded && descriptor.library.prebuilt !== false;
+        const pkg = missingPackage && libraryPackages(descriptor)[platform];
         const name = source ? publicPlatform(platform) : platform;
         const request = `${source ?? '-p'} ${name}`;
         const setting = source && source !== '-p';
         const omit = setting ? `remove ${name} from ${source}` : `leave out ${request}`;
         const alternative = setting ? `leave out ${descriptor.name}` : descriptor.name;
+        const reason = excluded ? `its platforms list includes only ${inWords(descriptor.platforms)}; ` : missingPackage ? 'no package for it installed; ' : '';
         const way = pkg
             ? `Install ${pkg} (crossbind add installs a library's packages for the project's platforms), or ${omit}`
             : `${omit[0].toUpperCase()}${omit.slice(1)}${via === 'this package' ? '' : `, or ${alternative}`}`;
-        throw new Error(`crossbind: ${request}: ${descriptor.name} builds no ${named(platform)} (${isLibrary ? 'no package for it installed; ' : ''}from ${via}). ${way}.`);
+        throw new Error(`crossbind: ${request}: ${descriptor.name} builds no ${named(platform)} (${reason}from ${via}). ${way}.`);
     }
 }
 

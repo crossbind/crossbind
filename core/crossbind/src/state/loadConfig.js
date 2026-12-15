@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import loadSystemConfig, { systemConfigPath } from '../utils/systemConfig.js';
 import loadJs from '../utils/loadJs.js';
+import { configFileOf } from '../utils/configFile.js';
 import {
     composedOverride, resolveDependencyOverride, resolveDependencyReplace, restampIdentity, resolveExcludedNames, getOverrideKey, identityNames,
 } from '../utils/overrideDependency.js';
@@ -143,7 +144,12 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     // the rest of crossbind reads.
     let project;
     const family = await ownLibrary(configDir);
-    if (isFlat(given)) {
+    const flat = isFlat(given);
+    if (!flat && current(family?.descriptor)) {
+        const file = configName === 'crossbind.config' && configFileOf(configDir);
+        throw new Error(`crossbind: ${family.descriptor.name}: ${file ? path.basename(file) : configName} uses the old config format. Move the library settings to index.js and keep only project settings in the new format.`);
+    }
+    if (flat) {
         const fixed = current(family?.descriptor) && family.platform ? publicPlatform(family.platform) : undefined;
         if (fixed) given = { ...given, platforms: [fixed] };
         if (family?.descriptor?.library?.threading === 'mt' && (fixed ?? given.platforms?.[0] ?? platform) === 'wasm' && !given.threading) {

@@ -5,15 +5,19 @@ import loadConfig from '../src/state/loadConfig.js';
 import { prepare } from '../src/config/commands.js';
 import addExtension from '../src/actions/addExtension.js';
 import { filterTargetSpecs } from '../src/utils/targets.js';
+import { prepareRecipe } from '../src/actions/recipe.js';
+import attachPackageSources from '../src/state/attachPackageSources.js';
+import { dependenciesKey } from '../src/utils/packageSources.js';
+import { writeSourceManifest } from '../src/utils/packageSourceStage.js';
 
 let root;
 beforeEach(() => { root = makeRoot(); });
 afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
-function library(dir, fields, extra = '') {
+function library(dir, fields, extra = '', imports = '') {
     writeFiles(dir, {
         'package.json': { name: 'paper', type: 'module', version: '1.0.0', nativeVersion: '2', keywords: ['crossbind-extension'] },
-        'index.js': `export default options => ({
+        'index.js': `${imports}export default options => ({
             name: 'paper', root: import.meta.dirname, contract: 13, options, ${extra}
             library: { ${fields} }
         });`,
@@ -148,4 +152,58 @@ test('an explicitly selected CMake project wins over unrelated nested CMake file
     const config = await loadConfig(root);
     expect(config.paths.cmake).toBe(root + '/code/CMakeLists.txt');
     expect(config.ext.source).toEqual(['cc']);
+});
+
+test('a library with a current descriptor explains how to migrate an old config', async () => {
+    library(root, '');
+    writeFiles(root, { 'crossbind.config.js': "export default { general: { name: 'paper' } };" });
+    await expect(loadConfig(root)).rejects.toThrow(/paper.*crossbind.config.js.*old.*index.js/);
+});
+
+test('a source library that excludes linux does not suggest installing itself', async () => {
+    const config = await consumer('prebuilt: false', { extra: "platforms: ['wasm'],", config: "output: 'executable', platforms: ['linux']" });
+    await expect(prepare(config, { platform: ['linux'] })).rejects.toThrow(/paper builds no linux .*platforms.*wasm/);
+});
+
+test('a recipe sees its own staged packages by package name and their requirements, even on a debug build', async () => {
+    const conan = new URL('../../../extensions/conan/crossbind.extension.js', import.meta.url).href;
+    const dirOfPaper = root + '/node_modules/paper';
+    library(dirOfPaper, "prebuilt: false, recipe: { source: 'input', build() {} }",
+        "extensions: [{ ...conan({ libpng: '1.6.58' }), root: import.meta.dirname, extensions: () => [] }],", `import conan from '${conan}'; `);
+    writeFiles(root, {
+        'package.json': { name: 'app', type: 'module', dependencies: { paper: '*' } },
+        'crossbind.config.js': `import paper from 'paper'; import conan from '${conan}';
+            export default { output: 'browser', platforms: ['wasm'],
+                extensions: [paper(), { ...conan({ other: '1.0.0', zlib: '1.3.2' }), root: import.meta.dirname, extensions: () => [] }] };`,
+    });
+    const config = await loadConfig(root);
+    const [paper] = config.dependencies;
+    const dir = root + '/.crossbind/conan';
+    const packages = [
+        { name: 'libpng', version: '1.6.58', libs: ['png'], requires: ['zlib'] },
+        { name: 'zlib', version: '1.3.2', libs: ['z'], requires: [] },
+        { name: 'other', version: '1.0.0', libs: ['other'], requires: [] },
+    ].map(pkg => ({ ...pkg, ref: pkg.name + '/' + pkg.version, license: 'MIT' }));
+    const release = 'wasm-wasm32-st-release';
+    const key = dependenciesKey(config.packages.conan);
+    writeSourceManifest(dir, release, { key, packages });
+    // On mt, only the application needs zlib and the package exports a different archive.
+    writeSourceManifest(dir, 'wasm-wasm32-mt-release', {
+        key, packages: [{ ...packages[0], libs: ['png16'], requires: [] }, ...packages.slice(1)],
+    });
+    for (const pkg of packages) writeFiles(dir + '/packages/' + pkg.name, {
+        'package.json': { name: pkg.name, version: pkg.version }, 'dist/prebuilt/CMakeLists.txt': '',
+    });
+    writeFiles(paper.library.root, { 'input/a': 'code' });
+    attachPackageSources(config);
+    attachPackageSources(config);
+    const target = { platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'debug' };
+    const { base: { deps } } = await prepareRecipe(paper, target);
+    expect(Object.keys(deps)).toEqual(['libpng', 'zlib']);
+    expect(deps.libpng.libs.png).toBe(dir + '/packages/libpng/dist/prebuilt/' + release + '/lib/libpng.a');
+    expect(deps.zlib.libs.z).toBe(deps.zlib.dir + '/lib/libz.a');
+    const mt = await prepareRecipe(paper, { ...target, runtime: 'mt' });
+    expect(Object.keys(mt.base.deps)).toEqual(['libpng']);
+    expect(mt.base.deps.libpng.libs.png16).toContain('/wasm-wasm32-mt-release/lib/libpng16.a');
+    expect(config.allDependencies.filter(d => d.general.packageSource)).toHaveLength(3);
 });

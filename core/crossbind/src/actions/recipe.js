@@ -5,6 +5,7 @@ import download, { extractArchive } from '../kit/download.js';
 import { configure } from '../kit/recipe.js';
 import { applyRecipePatches } from '../utils/recipePatches.js';
 import { getContentHash, getFileHash } from '../utils/hash.js';
+import { targetPathOf } from '../utils/targets.js';
 import { targetArchiveFlags } from '../utils/archiveFlags.js';
 import { WASI_EMULATION_LIBS, WASI_LINK_LIBS, wasiCFlags, wasiCxxFlags } from '../utils/wasiToolchain.js';
 import { linuxBuildEnv } from '../utils/linuxToolchain.js';
@@ -12,19 +13,37 @@ import { windowsBuildEnv } from '../utils/windowsToolchain.js';
 
 const digest = value => getContentHash(JSON.stringify(value, (_, v) => v instanceof RegExp ? v.toString() : v));
 
-function localFiles(root, excluded) {
+// Inventory the source before creating a staging directory, which can itself be below root.
+// The same entries determine the cache key and the copy, including in a nested example.
+function localFiles(root, paths) {
+    const excluded = [paths.build, paths.cache, paths.output].filter(Boolean).map(dir => path.resolve(dir));
     const entries = [];
     function walk(dir) {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
             if (entry.name === '.git') continue;
+            if (entry.isDirectory() && (entry.name === 'node_modules' || entry.name === '.crossbind')) continue;
+            if (entry.name === 'dist' && fs.existsSync(path.join(dir, 'package.json'))) continue;
             const file = path.join(dir, entry.name);
-            if (excluded.includes(file)) continue;
-            if (entry.isDirectory()) walk(file);
-            else entries.push([path.relative(root, file), entry.isSymbolicLink() ? fs.readlinkSync(file) : getFileHash(file)]);
+            if (excluded.some(item => path.relative(item, file) === '')) continue;
+            const name = path.relative(root, file);
+            if (entry.isDirectory()) {
+                entries.push([name, 'dir']);
+                walk(file);
+            } else if (entry.isSymbolicLink()) entries.push([name, 'link', fs.readlinkSync(file)]);
+            else if (entry.isFile()) entries.push([name, 'file', getFileHash(file)]);
         }
     }
     walk(root);
     return entries;
+}
+
+function stageLocal(root, staging, entries) {
+    fs.mkdirSync(staging);
+    for (const [name, type] of entries) {
+        const to = path.join(staging, name);
+        if (type === 'dir') fs.mkdirSync(to);
+        else fs.cpSync(path.join(root, name), to, { preserveTimestamps: true, verbatimSymlinks: true });
+    }
 }
 
 function inside(root, file) {
@@ -64,8 +83,18 @@ function edit(root, { files, find, replace }) {
 
 function contextOf(config, target) {
     const context = archiveOf(config, target);
-    const deps = {};
+    const deps = Object.create(null);
+    const release = targetPathOf({ ...target, buildType: 'release' });
     for (const d of config.allDependencies) {
+        const source = d.general.packageSource;
+        if (source) {
+            const pkg = (config.recipeTargets ? config.recipeTargets.get(d) : source.targets)?.[release];
+            if (!pkg) continue;
+            const dir = d.paths.output + '/prebuilt/' + release;
+            const libs = Object.fromEntries(pkg.libs.map(key => [key, `${dir}/lib/lib${key}.a`]));
+            deps[pkg.name] = { dir, libs: named(libs, pkg.name + ' archives') };
+            continue;
+        }
         if (d.library && d.library.platform !== context.platform) continue;
         const dep = d.library ? archiveOf(d, target) : {
             dir: d.paths.output + '/prebuilt/' + target.path,
@@ -93,11 +122,14 @@ export async function prepareRecipe(config, target) {
     const assets = files('copyToPackage');
     const patches = (get('patches') ?? []).map(patch => ({ ...patch, file: from(patch.file) }));
     const edits = get('edits') ?? [];
+    for (const { find, replace } of edits) {
+        if (typeof find !== 'string' && !(find instanceof RegExp)) throw new Error('crossbind: recipe.edits needs a string or regular expression for find.');
+        if (typeof replace !== 'string') throw new Error('crossbind: recipe.edits replace must be a string.');
+    }
     const location = get('source');
     if (!location?.length) throw new Error(`crossbind: ${config.general.name} needs a recipe source.`);
     const local = typeof location === 'string' && !/^https?:\/\//.test(location) ? from(location) : null;
-    const excluded = [config.paths.build, config.paths.cache, config.paths.output];
-    const pin = local ? localFiles(local, excluded) : get('sha256');
+    const pin = local ? localFiles(local, config.paths) : get('sha256');
     if (!local && !/^[a-f\d]{64}$/i.test(pin)) throw new Error(`crossbind: ${[location].flat()[0]} needs a sha256.`);
     const copied = entries => Object.entries(entries).map(([file, to]) => [getFileHash(file), to]);
     const tree = digest([pin, patches.map(({ file, ...options }) => [getFileHash(file), options]), copied(copies), edits]);
@@ -108,10 +140,7 @@ export async function prepareRecipe(config, target) {
         const temp = fs.mkdtempSync(path.join(build, 'source-'));
         const staging = temp + '/source';
         try {
-            if (local) fs.cpSync(local, staging, {
-                recursive: true, preserveTimestamps: true, verbatimSymlinks: true,
-                filter: file => path.basename(file) !== '.git' && !excluded.includes(file),
-            });
+            if (local) stageLocal(local, staging, pin);
             else {
                 const { path: archive } = await download(location, { to: build, sha256: pin });
                 extractArchive(archive, [location].flat()[0], temp);

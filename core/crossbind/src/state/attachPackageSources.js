@@ -34,7 +34,13 @@ const libsOf = (name, targets) => [...new Set(Object.values(targets).flat().filt
 
 export function sourceDependencyConfigs(source, manifest, stageDir) {
     return manifest.packages.map((pkg) => ({
-        general: { name: sourceTargetName(source, pkg.name), packageSource: { name: source, package: pkg } },
+        general: {
+            name: sourceTargetName(source, pkg.name),
+            packageSource: {
+                name: source, package: pkg,
+                targets: Object.fromEntries(Object.entries(manifest.targets).map(([path, entries]) => [path, entries.find(p => p.name === pkg.name)])),
+            },
+        },
         export: { type: 'cmake', libName: libsOf(pkg.name, manifest.targets) },
         paths: { project: sourcePackageDir(stageDir, pkg.name), output: `${sourcePackageDir(stageDir, pkg.name)}/dist` },
         targetSpecs: targetSpecsOf(pkg.name, manifest.targets),
@@ -47,6 +53,29 @@ function stagedDependencies(config, source) {
     return manifest ? sourceDependencyConfigs(source, manifest, stageDir).map((d) => getFilledConfig(d, { isDepend: true })) : [];
 }
 
+// A source stages the whole project's requests together. Each library takes just its own
+// requests and those of the libraries it links, in the source's static link order.
+function attachToLibrary(dep, staged) {
+    const libraries = dep.allDependencies.filter(d => !d.general.packageSource);
+    const requests = [dep, ...libraries].flatMap(d => d.library?.packageLinks ?? []);
+    const selected = new Map();
+    function include(key, target) {
+        const dependency = staged.get(key);
+        const source = dependency?.general.packageSource;
+        const pkg = source?.targets[target];
+        if (!pkg || selected.get(dependency)?.[target]) return;
+        if (!selected.has(dependency)) selected.set(dependency, {});
+        selected.get(dependency)[target] = pkg;
+        for (const name of pkg.requires) include(`${source.name}:${name}`, target);
+    }
+    for (const key of requests) {
+        const source = staged.get(key)?.general.packageSource;
+        if (source) for (const target of Object.keys(source.targets)) include(key, target);
+    }
+    dep.recipeTargets = selected;
+    dep.allDependencies = libraries.concat([...staged.values()].filter(pkg => selected.has(pkg)));
+}
+
 // The staged packages of each source join the config as dependencies, so header resolution, the link, the
 // cmake graph and the license rows see them like any port. Only packages staged for what the config declares
 // now join; reading a manifest runs nothing, so state can do it while it loads.
@@ -55,6 +84,13 @@ export default function attachPackageSources(config) {
     if (declared.length === 0 && !config.dependencies?.some((d) => d.general.packageSource)) return;
     const staged = declared.flatMap(({ name }) => stagedDependencies(config, name));
     config.dependencies = [...config.dependencies.filter((d) => !d.general.packageSource), ...staged];
+    const byName = new Map(staged.map(d => {
+        const source = d.general.packageSource;
+        return [`${source.name}:${source.package.name}`, d];
+    }));
+    for (const dep of config.dependencies) {
+        if (dep.library) attachToLibrary(dep, byName);
+    }
     config.allDependencies = flattenDependencies(config.dependencies);
     config.dependencyParameters = calculateDependencyParameters(config);
 }

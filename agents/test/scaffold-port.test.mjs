@@ -6,6 +6,7 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { listFamilies } from '../../scripts/lib/ports.js';
+import { scaffoldNodePackages } from '../../scripts/scaffold-node-packages.mjs';
 import { parseArguments, scaffoldPort } from '../../scripts/scaffold-port.mjs';
 
 const CPP = path.join(import.meta.dirname, '..', '..', 'extensions', 'cpp');
@@ -61,6 +62,9 @@ test('scaffolds a neutral port family without carrying zlib metadata', async (t)
     assert.equal(descriptor.library.packages.wasm, '@crossbind/extension-demo-lib-wasm');
     assert.equal(descriptor.library.packages.windows, '@crossbind/extension-demo-lib-win32');
     assert.deepEqual(descriptor.extensions.map(({ name, options }) => [name, options]), [['cpp', { publicHeaders: ['demo-lib.h'] }]]);
+    await scaffoldNodePackages('demo-lib', { root });
+    const readme = fs.readFileSync(path.join(destination, 'standalone-napi', 'README.md'), 'utf8');
+    assert.match(readme, /Headers: `demo-lib\.h`/);
 });
 
 // A root with one of crossbind's other extensions in extensions/, as the repository has them beside the families.

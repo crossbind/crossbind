@@ -76,3 +76,22 @@ test('a command package maps aliases to the one binary the recipe makes', async 
     const tools = programTools({ programs: { show: ['show', 'read'] } }, {});
     expect(tools).toEqual({ show: { kind: 'binary', publish: true }, read: { kind: 'multicall-entry', publish: true } });
 });
+
+test('a package can stage its root inside itself without hashing generated files', async () => {
+    writeFiles(root, { 'example/package.json': {}, 'example/main.cpp': 'read me', 'example/dist/bundle': 'old', 'node_modules/other/a': 'ignored' });
+    writeFiles(root, { 'input/dist/header.h': 'source' });
+    const first = await prepare({ source: '.' });
+    expect(fs.readFileSync(first.source + '/input/dist/header.h', 'utf8')).toBe('source');
+    expect(fs.readFileSync(first.source + '/example/main.cpp', 'utf8')).toBe('read me');
+    for (const dir of ['build', 'example/dist', 'node_modules']) expect(fs.existsSync(first.source + '/' + dir)).toBe(false);
+    writeFiles(root, { 'example/.crossbind/result': 'new', 'example/dist/bundle': 'new', 'dist/lib': 'new', 'build/tmp': 'new' });
+    expect((await prepare({ source: '.' })).key).toBe(first.key);
+    writeFiles(root, { 'input/a': 'changed' });
+    expect((await prepare({ source: '.' })).key).not.toBe(first.key);
+});
+
+test('an edit needs a text replacement even when the source is cached', async () => {
+    const edit = { files: ['a'], find: /one/, replace: 'two' };
+    await prepare({ edits: [edit] });
+    await expect(prepare({ edits: [{ ...edit, replace: () => 'three' }] })).rejects.toThrow(/replace.*string/);
+});

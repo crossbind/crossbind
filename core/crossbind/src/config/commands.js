@@ -51,6 +51,7 @@ export async function prepare(config, options, { building = false } = {}) {
         const support = platformSupportOf(loaded);
         for (const { descriptor, direct } of support) {
             if (!direct || !current(descriptor) || !descriptor.library || descriptor.library.prebuilt === false) continue;
+            if (descriptor.platforms && !descriptor.platforms.includes(platform)) continue;
             const pkg = libraryPackages(descriptor)[buildPlatform(platform)];
             const declared = ['dependencies', 'devDependencies', 'optionalDependencies'].some((key) => Object.hasOwn(loaded.package?.[key] ?? {}, pkg));
             if (pkg && !declared) throw new Error(`crossbind: ${descriptor.name} needs ${pkg} in package.json for ${platform}. Run crossbind add with -p ${platform}.`);

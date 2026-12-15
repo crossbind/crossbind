@@ -272,15 +272,14 @@ api `src/integration/api.js` gives through `src/integration/apiHandle.js`.
 
 ## Library packages (`extensions/<name>/`)
 
-Each `extensions/<name>/<name>-<arch>/` has the same skeleton:
+Each library family has a shared descriptor and a package per platform.
 
 | File | Purpose |
 |------|---------|
-| `package.json` | npm metadata + `nativeVersion` + workspace deps to other `@crossbind/extension-<name>-<arch>` |
-| `crossbind.config.js` | exported targetSpecs (env, data, libName, build params) |
-| `crossbind.build.js` | source acquisition (URL, copy, patches), CMake/configure invocation |
-| `assets/CMakeLists.txt` *(if needed)* | per-package CMake override |
-| `crossbind-extension-<name>.podspec` *(ios only)* | CocoaPods manifest with `EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64` |
+| `extensions/<name>/base/index.js` | Library recipe, dependencies, platform package names and target settings |
+| `extensions/<name>/base/package.json` | Entry point, native version, source and license metadata |
+| `extensions/<name>/<platform>/package.json` | Build script and workspace dependencies on the base and matching native packages |
+| `<platform>/dist/prebuilt/<target>/` | Generated headers and archives, including separate iOS device and simulator targets |
 | `README.md` | one-paragraph intent + license note |
 | `LICENSE` | upstream library license |
 | `.npmignore` | exclude `.crossbind/`, `dist/.../source/`, etc. from publish |

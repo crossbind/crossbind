@@ -152,10 +152,14 @@ Built with [crossbind](https://crossbind.dev) from [${portName(family)}](https:/
 }
 
 // The public headers the family's descriptor gives cpp.
-async function publicHeadersOf(family) {
-    const { default: descriptor } = await import(pathToFileURL(path.join(portDir(ROOT, family), 'crossbind.extension.js')).href);
-    const headers = (descriptor().extensions?.() ?? []).find(({ name }) => name === 'cpp')?.options?.publicHeaders ?? [];
-    if (headers.length === 0) throw new Error(`${family}: base/crossbind.extension.js gives cpp no publicHeaders`);
+async function publicHeadersOf(root, family) {
+    const { default: descriptor } = await import(pathToFileURL(path.join(portDir(root, family), 'index.js')).href);
+    const { features, extensions } = descriptor();
+    const platform = 'linux'; // The headers the Node bridges use.
+    const defaults = typeof features === 'function' ? features({ platform }) : features ?? {};
+    const listed = typeof extensions === 'function' ? extensions({ platform, features: defaults }) : extensions;
+    const headers = listed?.find(({ name }) => name === 'cpp')?.options?.publicHeaders ?? [];
+    if (headers.length === 0) throw new Error(`${family}: base/index.js gives cpp no publicHeaders`);
     return headers;
 }
 
@@ -168,17 +172,17 @@ function writePackage(dir, files, force) {
     });
 }
 
-export async function scaffoldNodePackages(family, { force = false } = {}) {
-    if (!fs.existsSync(familyDir(ROOT, family))) throw new Error(`unknown port family: ${family}`);
-    const base = JSON.parse(fs.readFileSync(path.join(portDir(ROOT, family), 'package.json'), 'utf8'));
-    const headers = await publicHeadersOf(family);
+export async function scaffoldNodePackages(family, { force = false, root = ROOT } = {}) {
+    if (!fs.existsSync(familyDir(root, family))) throw new Error(`unknown port family: ${family}`);
+    const base = JSON.parse(fs.readFileSync(path.join(portDir(root, family), 'package.json'), 'utf8'));
+    const headers = await publicHeadersOf(root, family);
     // LICENSE and the SBOM come from each build: `crossbind licenses --package` derives them.
-    writePackage(portDir(ROOT, family, NODE_TARGET), {
+    writePackage(portDir(root, family, NODE_TARGET), {
         'package.json': nodeManifest(family, base),
         'crossbind.config.js': nodeConfig(family),
         'README.md': nodeReadme(family, headers),
     }, force);
-    ADDON_TARGETS.forEach((target) => writePackage(portDir(ROOT, family, targetOf(target)), {
+    ADDON_TARGETS.forEach((target) => writePackage(portDir(root, family, targetOf(target)), {
         'package.json': addonManifest(family, base, target),
         'crossbind.config.mjs': addonConfig(),
     }, force));
