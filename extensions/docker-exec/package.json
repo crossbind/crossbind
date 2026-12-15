@@ -1,0 +1,24 @@
+{
+    "name": "@crossbind/extension-docker-exec",
+    "version": "2.0.0-beta.88",
+    "description": "The docker-exec runner for crossbind.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/docker-exec#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js"
+    ],
+    "dependencies": {
+        "@crossbind/extension-docker": "workspace:*"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "runner",
+        "docker-exec"
+    ]
+}

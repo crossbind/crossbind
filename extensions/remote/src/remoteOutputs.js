@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { hostPathOf, isDeclaredOutput, modeOf } from '../runner/files.js';
+import { hostPathOf, isDeclaredOutput, modeOf } from '../server/files.js';
 
 // Where a file the runner hands back may land: below an output root the step declared, and in a store
 // unit only when this machine does not hold it yet. `present` lists those units per mount.

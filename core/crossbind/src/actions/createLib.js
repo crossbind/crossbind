@@ -1,3 +1,4 @@
+import { compilerKey, wasiStubs } from '../config/platforms.js';
 import { runRecipe } from './recipe.js';
 import os from 'node:os';
 import fs from 'node:fs';
@@ -84,7 +85,7 @@ export default function createLib(target, fileType, options = {}) {
     const androidRuntime = target.platform === 'android' ? ANDROID_STL : null;
     // The library is named after the project, so the same folder built under another name misses this cache too.
     const projectName = state.config.general?.name ?? null;
-    const extraKeys = [httpHeader, appArchives, appApi, androidRuntime, projectName].filter(Boolean);
+    const extraKeys = [httpHeader, appArchives, appApi, androidRuntime, projectName, state.config.system && compilerKey(state.config, target)].filter(Boolean);
     const flagsFingerprint = getContentHash(JSON.stringify(extraKeys.length ? [keyInputs, ...extraKeys] : keyInputs));
     const flagsChanged = !fs.existsSync(flagsFingerprintFile)
         || fs.readFileSync(flagsFingerprintFile, { encoding: 'utf8' }) !== flagsFingerprint;
@@ -180,7 +181,7 @@ export default function createLib(target, fileType, options = {}) {
         ];
         buildParams = getCmakeParameters(target, { ...options, nativeGlob, headerDirs });
 
-        const archiveFlags = targetArchiveFlags(target).join(' ');
+        const archiveFlags = state.config.channels ? '' : targetArchiveFlags(target).join(' ');
         if (archiveFlags) {
             buildEnv.params.push('-e', `CFLAGS=${archiveFlags}`);
             buildEnv.params.push('-e', `CXXFLAGS=${archiveFlags}`);
@@ -218,7 +219,7 @@ export default function createLib(target, fileType, options = {}) {
     const stageWasiStubs = () => {
         const staged = `${buildPath}/crossbind-wasi-stubs.c`;
         fs.mkdirSync(buildPath, { recursive: true });
-        fs.copyFileSync(`${state.config.paths.cli}/assets/wasi-runtime/stubs.c`, staged);
+        fs.copyFileSync(wasiStubs, staged);
         run(null, [
             'wasi-clang', ...wasiCFlags(), '-c', staged,
             '-o', wasiStubObj,

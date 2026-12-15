@@ -5,7 +5,8 @@ import loadConfig, { platformSupportOf, projectOf } from '../state/loadConfig.js
 import { current } from './extension.js';
 import { libraryPackages } from '../utils/extensionGraph.js';
 import { assertPlatforms } from '../utils/projectGraph.js';
-import { filterTargetSpecs, HOST_BUILT_PLATFORMS } from '../utils/targets.js';
+import { platformFor, publicPlatform } from './platforms.js';
+import { filterTargetSpecs } from '../utils/targets.js';
 import { hostOf, noHost } from '../utils/appProject.js';
 import { selectJobs } from './jobs.js';
 import { buildPlatform } from './targets.js';
@@ -17,8 +18,9 @@ export function linePlatforms(platform, env = process.env) {
 }
 
 function checkBuild(config, { output, platform, target }) {
-    if (process.platform !== 'darwin' && HOST_BUILT_PLATFORMS.includes(target.platform)) {
-        throw new Error(`crossbind: ${platform} needs a Mac. Use -p to choose a platform this machine can build.`);
+    const { host } = platformFor(config, target).spec;
+    if (host && publicPlatform(process.platform) !== host) {
+        throw new Error(`crossbind: ${platform} needs ${host === 'macos' ? 'a Mac' : host}. Use -p to choose a platform this machine can build.`);
     }
     if (output === 'app' && !hostOf(config.extensions)) throw noHost('crossbind build -o app builds an app');
     if (output === 'react-native') throw new Error('crossbind: build the React Native app with Xcode or Gradle. Use -o react-native-module for its native module.');

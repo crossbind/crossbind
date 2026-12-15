@@ -1,3 +1,5 @@
+import { usesRunner } from '../run/runner.js';
+import { where, parameters } from '../run/step.js';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import getOsUserAndGroupId from './getOsUserAndGroupId.js';
@@ -19,6 +21,7 @@ export const imageOf = (target) => getDockerImage(imageRoleFor(target), platform
 // Where a target's tools run. Apple targets link with Xcode, which is in no image, so they stay on this machine, as
 // every build under RUNNER=LOCAL does.
 export function runnerOf(config, target) {
+    if (usesRunner(config)) return where(config, target);
     const { runner } = runnerFor(imageRoleFor(target), config?.system);
     return HOST_BUILT_PLATFORMS.includes(target?.platform) ? 'LOCAL' : runner;
 }
@@ -61,6 +64,9 @@ export default function runTool(config, target, {
     const runner = runnerOf(config, target);
     if (runner === 'LOCAL') return spawnSync(argv[0], argv.slice(1), { cwd: local.cwd, env: local.env, ...spawn });
 
+    if (usesRunner(config)) {
+        return spawnSync(...parameters(config, target, { argv, env, cwd, mounts, outputs: outputs(), tools: tools(imageRoleFor(target)) }, spawn));
+    }
     const { base } = config.paths;
     const role = imageRoleFor(target);
     const platform = platformOf(target);

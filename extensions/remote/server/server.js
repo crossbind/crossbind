@@ -26,7 +26,7 @@ const CONTENT_RANGE = /^bytes (\d+)-(\d+)\/(\d+)$/;
 // step can print nothing for minutes.
 const HEARTBEAT_MS = 15_000;
 // Where crossbind mounts things into its images: the project base, and the cargo and conan caches.
-const DEFAULT_MOUNT_PREFIXES = ['/tmp/crossbind/live', '/var/cache/crossbind'];
+const DEFAULT_MOUNT_PREFIXES = ['/tmp/crossbind/live', '/tmp/crossbind/packages', '/var/cache/crossbind'];
 // cargo runs from a directory outside every mount so its upward config search finds nothing.
 const DEFAULT_SCRATCH_DIRS = ['/tmp/crossbind-cargo'];
 

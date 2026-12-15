@@ -1,0 +1,22 @@
+{
+    "name": "@crossbind/extension-wasm",
+    "version": "2.0.0-beta.88",
+    "description": "The wasm platform for crossbind.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/wasm#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "image.json"
+    ],
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "platform",
+        "wasm"
+    ]
+}

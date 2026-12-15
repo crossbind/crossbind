@@ -1,4 +1,5 @@
 import { checkChannels, current } from '../config/extension.js';
+import { checkProject } from '../config/jobs.js';
 import { isFlat, targetSpecs, translate, validate } from '../config/settings.js';
 import { buildPlatform, publicPlatform, resolvePlatform } from '../config/targets.js';
 import fs from 'node:fs';
@@ -155,7 +156,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
         if (family?.descriptor?.library?.threading === 'mt' && (fixed ?? given.platforms?.[0] ?? platform) === 'wasm' && !given.threading) {
             given = { ...given, threading: 'mt' };
         }
-        validate(given, { library: Boolean(family) });
+        validate(given, { deferSelection: true });
         const requested = typeof platform === 'function' ? platform(given) : platform;
         const selected = resolvePlatform(requested ?? given.platforms?.[0] ?? 'wasm');
         project = { config: given, platform: selected, fixed };
@@ -181,7 +182,11 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     const output = getFilledConfig(config, {
         isDepend: false, flat: Boolean(project), exclude, seen, replaces: overrides, declared: graph.declared, declaredOptions: graph.options,
     });
-    if (project) checkChannels(output.extensions);
+    if (project) {
+        checkChannels(output.extensions);
+        project.extensions = output.extensions;
+        checkProject({ ...project.config, extensions: output.extensions }, { library: Boolean(family) });
+    }
     output.excludedDependencies = exclude;
 
     const build = await loadJs(configDir, 'crossbind.build', undefined, { isFresh });
@@ -194,6 +199,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     // A library whose features differ from its prebuilt's builds from source, and the app's own override over that.
     output.allDependencies.forEach((d) => {
         if (d.library) {
+            d.extensions = output.extensions;
             d.rebuild = d.library.rebuild;
             if (d.rebuild) {
                 d.paths.output = `${output.paths.cache}/deps/${d.general.name}/dist`;
@@ -252,7 +258,10 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     output.paths.systemConfig = systemConfigPath();
     output.system = loadSystemConfig();
 
-    if (project) projects.set(output, { ...project, library: graph.isLibrary });
+    if (project) {
+        output.channels = true;
+        projects.set(output, { ...project, library: graph.isLibrary });
+    }
     exports.set(output, project?.config ?? given);
     platformSupport.set(output, graph.platforms);
     return output;

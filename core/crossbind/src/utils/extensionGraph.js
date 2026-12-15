@@ -95,10 +95,10 @@ function broughtBy(descriptor, platform, switches) {
 const noPlatform = (platform) => `${platform}, which is none of the platforms crossbind builds: ${inWords(PLATFORMS)}`;
 
 // The platforms a descriptor builds and the packages its library names, each a platform crossbind builds.
-function checkedPlatforms({ library, platforms }, where) {
+function checkedPlatforms({ library, platforms }, where, known = PLATFORMS) {
     if (platforms !== undefined) {
         if (!Array.isArray(platforms)) throw new Error(`crossbind: ${where}'s platforms is no list of the platforms it builds, as platforms: ['wasm', 'android'] is.`);
-        const unknown = platforms.find((platform) => !PLATFORMS.includes(platform));
+        const unknown = platforms.find((platform) => !known.includes(platform));
         if (unknown !== undefined) throw new Error(`crossbind: ${where}'s platforms names ${noPlatform(unknown)}.`);
     }
     if (library === undefined || typeof library?.package === 'string') return;
@@ -107,7 +107,7 @@ function checkedPlatforms({ library, platforms }, where) {
     if (!isNamed) {
         throw new Error(`crossbind: ${where}'s library names no package, as library: { package: '@acme/x' } or library: { platforms: { wasm: '@acme/x-wasm' } } does.`);
     }
-    const unknown = Object.keys(named).find((platform) => !PLATFORMS.includes(platform));
+    const unknown = Object.keys(named).find((platform) => !known.includes(platform));
     if (unknown !== undefined) throw new Error(`crossbind: ${where}'s library names a package for ${noPlatform(unknown)}.`);
 }
 
@@ -157,7 +157,7 @@ function checkedOptions({ options }, where) {
     }
 }
 
-function checkedNode({ descriptor, via, where: listedAs }) {
+function checkedNode({ descriptor, via, where: listedAs }, known) {
     const where = listedAs ?? `${descriptor?.name ?? 'an extension'}, which ${via} brings`;
     if (descriptor === null || typeof descriptor !== 'object' || typeof descriptor.name !== 'string') {
         throw new Error(`crossbind: ${where} is no extension, as an extension package's crossbind.extension.js gives one.`);
@@ -166,7 +166,7 @@ function checkedNode({ descriptor, via, where: listedAs }) {
     if (current(descriptor)) {
         if (descriptor.library !== undefined) checkLibrary(descriptor);
         const platforms = Array.isArray(descriptor.platforms) ? descriptor.platforms.map(buildPlatform) : descriptor.platforms;
-        checkedPlatforms({ platforms, library: descriptor.library && { platforms: libraryPackages(descriptor) } }, where);
+        checkedPlatforms({ platforms, library: descriptor.library && { platforms: libraryPackages(descriptor) } }, where, known);
     } else checkedPlatforms(descriptor, where);
     checkedDeclarations(descriptor, where);
     if (descriptor.features !== undefined && !descriptor.library) throw new Error(`crossbind: ${where} is no library: it has no features to define.`);
@@ -178,6 +178,7 @@ function checkedNode({ descriptor, via, where: listedAs }) {
 // brings the libraries its platform packages link, as links: linked where the one that links them links them.
 export async function walkGraph(listed, projectDir, extra = [], { platform, switches, without = [], omitted, overrides } = {}) {
     const nodes = [];
+    const known = [...PLATFORMS, ...listed.filter(item => item?.platform).map(item => buildPlatform(item.name))];
     const walked = new Set();
     const queue = [
         ...listed.map((descriptor, i) => ({
@@ -195,7 +196,7 @@ export async function walkGraph(listed, projectDir, extra = [], { platform, swit
             omitted?.add(descriptor.name);
             continue;
         }
-        checkedNode(node);
+        checkedNode(node, known);
         if (trail.includes(descriptor.name)) {
             throw new Error(`crossbind: the extensions need each other: ${[...trail.slice(trail.indexOf(descriptor.name)), descriptor.name].join(' → ')}.`);
         }

@@ -42,7 +42,14 @@ describe("crossbind doctor's machine", () => {
             { level: 'ok', text: 'Node 26.14.0' },
             { level: 'ok', text: "toolchain steps run with this machine's own tools (RUNNER=LOCAL), which doctor does not check" },
         ]);
-        expect(texts(linesOf({ system: { RUNNER: 'FAST' } }), 'fail')).toEqual(['crossbind: the runner FAST is invalid; RUNNER in ~/.crossbind/config.json is one of DOCKER_RUN, DOCKER_EXEC, LOCAL, REMOTE.']);
+        expect(texts(linesOf({ system: { RUNNER: 'FAST' } }), 'fail')).toEqual(['crossbind: the runner FAST is invalid; RUNNER in ~/.crossbind/config.json is one of DOCKER_RUN, DOCKER_EXEC, LOCAL, REMOTE, docker, docker-exec, local, remote, cloud.']);
+    });
+
+    test('remote and cloud have separate settings, with no token in the report', () => {
+        const env = { CROSSBIND_RUNNER: 'remote', CROSSBIND_REMOTE_TOKEN: 'alpha,beta', CROSSBIND_REMOTE_URL: 'https://one.example,https://two.example' };
+        expect(texts(linesOf({ env }), 'ok').join(' ')).toContain('build server at https://one.example build server at https://two.example');
+        expect(texts(linesOf({ env: { ...env, CROSSBIND_REMOTE_URL: '' } }), 'fail').join(' ')).toMatch(/needs REMOTE_URL/);
+        expect(texts(linesOf({ env: { CROSSBIND_RUNNER: 'cloud', CROSSBIND_CLOUD_TOKEN: 'secret' } }), 'ok').join(' ')).toContain('steps run on https://');
     });
 
     test("under RUNNER=REMOTE, names each image's runner, a web runner a build cannot do without", () => {

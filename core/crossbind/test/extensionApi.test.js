@@ -220,7 +220,7 @@ describe("an extension's api", () => {
         demo.settings.set({ STORE_ACCOUNT: 'grace' });
         expect(api.settings.get('STORE_ACCOUNT')).toBeUndefined();
         expect(() => api.settings.set({ account: 'ada' })).toThrow("crossbind: demo-store sets settings that are no object of this machine's settings");
-        expect(() => api.settings.set({ RUNNER: 'BOGUS', REGION: 'eu' })).toThrow('crossbind: demo-store sets RUNNER to "BOGUS", which takes DOCKER_RUN, DOCKER_EXEC, LOCAL, REMOTE alone.');
+        expect(() => api.settings.set({ RUNNER: 'BOGUS', REGION: 'eu' })).toThrow('crossbind: demo-store sets RUNNER to "BOGUS", which takes DOCKER_RUN, DOCKER_EXEC, LOCAL, REMOTE, docker, docker-exec, local, remote, cloud alone.');
         expect(api.settings.get('REGION')).toBeUndefined();
         api.settings.set({ XCODE_DEVELOPMENT_TEAM: 'ABCDE12345', REGION: 'eu' });
         expect(saved).toEqual({ XCODE_DEVELOPMENT_TEAM: 'ABCDE12345', extensions: { 'demo-store': { ACCOUNT: 'ada', REGION: 'eu' }, demo: { STORE_ACCOUNT: 'grace' } } });

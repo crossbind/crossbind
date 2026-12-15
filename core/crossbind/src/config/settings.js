@@ -45,7 +45,7 @@ export function validate(config, options) {
         if (typeof value === 'function' && (key === 'extensions' || key === 'arch' || Object.hasOwn(perTarget, key))) continue;
         check(key, value, settings[key]);
     }
-    checkProject(config, options);
+    if (!options?.deferSelection) checkProject(config, options);
 }
 
 export function workspace(project) {
@@ -79,7 +79,7 @@ export function targetSpecs(config, options) {
     return [{ platform: options?.platform, specs(target) {
         const key = [target.platform, target.arch, target.runtime, target.buildType, target.runtimeEnv].join('/');
         if (!cache.has(key)) {
-            const { compileFlags, linkFlags, ...specs } = settingsFor(config, options?.owner ? archiveOf(options.owner, target) : targetOf(target), options);
+            const { compileFlags, linkFlags, ...specs } = settingsFor(config, options?.owner ? archiveOf(options.owner, target) : targetOf(target, options?.project), options);
             if (compileFlags) specs.cmake = { compileOptions: compileFlags };
             const flags = { wasm: 'emccFlags', wasi: 'wasiFlags' }[target.platform] ?? 'addonFlags';
             if (linkFlags) specs.binary = { [flags]: linkFlags };
@@ -98,6 +98,6 @@ export function translate(config, project, platform, libraryName) {
         paths: { project, base: workspace(project), output: outDir, native: nativeDir && list(nativeDir) },
         extensions: check('extensions', listed, Array.isArray),
         licenses: { sourceTag }, without, overrides, dts,
-        targetSpecs: targetSpecs(config),
+        targetSpecs: targetSpecs(config, { project: { extensions: listed } }),
     };
 }

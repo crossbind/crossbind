@@ -44,8 +44,8 @@ function warnOnce(message) {
 
 // An override is one of three distinct situations, and only the first keeps the reproducibility
 // guarantee: same digest from another registry, a digest the release does not ship, or a bare tag.
-function resolveRef(role, expected) {
-    const key = OVERRIDE_KEYS[role];
+export function resolveRef(role, expected) {
+    const key = OVERRIDE_KEYS[role] ?? 'CROSSBIND_IMAGE_' + role.toUpperCase().replaceAll('-', '_');
     const explicit = process.env[key];
     if (explicit) {
         if (explicit !== expected) {

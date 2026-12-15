@@ -1,3 +1,4 @@
+import { compilerKey, publicPlatform, toolchainFor } from '../config/platforms.js';
 import fs from 'node:fs';
 import upath from 'upath';
 import withLock from '../kit/lock.js';
@@ -33,8 +34,17 @@ const lockOf = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : 
 const copyOf = (value) => JSON.parse(JSON.stringify(value));
 
 // What crossbind builds the target with, which a source builds its packages to match.
-function toolchainOf(name, target) {
+function toolchainOf(name, target, config) {
     const toolchain = targetToolchain(target);
+    // Preserve the existing package source API until package sources take a machine directly.
+    if (toolchain && config.channels && config.extensions?.some(ext => ext.name === publicPlatform(target.platform) && ext.platform)) {
+        const { buildEnv, compileFlags, cmake, triple } = toolchainFor(config, target);
+        return {
+            ...toolchain, flags: compileFlags, env: buildEnv,
+            compilers: { ...toolchain.compilers, c: buildEnv.CC, cpp: buildEnv.CXX },
+            cmakeToolchainFile: cmake.CMAKE_TOOLCHAIN_FILE, triple,
+        };
+    }
     if (toolchain) return toolchain;
     const names = TOOLCHAIN_PLATFORMS;
     throw new Error(`crossbind: ${name}: imports build for ${names.slice(0, -1).join(', ')} and ${names.at(-1)} so far; ${target.platform} is not supported yet, so its build cannot use ${declarationOf(name)}.`);
@@ -61,13 +71,14 @@ function inputsOf(source, config, target, toolchain) {
 // the host (RUNNER=LOCAL, and iOS and macOS always): packages build with that compiler, so a new one must restage.
 function stampKey(source, config, target) {
     const { name } = source;
-    const toolchain = toolchainOf(name, target);
+    const toolchain = toolchainOf(name, target, config);
     return getContentHash(JSON.stringify({
         format: STAGE_FORMAT,
         source: name,
         dependencies: dependenciesOf(config, name),
         toolchain,
-        identity: sourceRunner(config, target) === 'LOCAL' ? localCompilerIdentity(target) : getDockerImage(imageRoleFor(target)),
+        identity: config.channels ? compilerKey(config, target)
+            : sourceRunner(config, target) === 'LOCAL' ? localCompilerIdentity(target) : getDockerImage(imageRoleFor(target)),
         lock: lockOf(lockFileOf(config, name)),
         inputs: inputsOf(source, config, target, toolchain),
     }));
@@ -94,7 +105,7 @@ async function installTarget(source, config, stageDir, target) {
     const stampFile = stampFileOf(stageDir, target);
     const logFile = logFileOf(stageDir, target);
     const runner = sourceRunner(config, target);
-    const toolchain = toolchainOf(name, target);
+    const toolchain = toolchainOf(name, target, config);
     if (runner === 'LOCAL') assertRunsOnHost(name, target);
     if (runner === 'REMOTE') assertRunsRemotely(source);
     // A restage that stops halfway must not pass for a finished one.

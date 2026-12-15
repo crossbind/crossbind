@@ -1,3 +1,5 @@
+import { addresses } from '@crossbind/extension-remote';
+import { runners, readSettings } from '../run/runner.js';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -75,6 +77,13 @@ function runnerLines({
 }) {
     let runner;
     try {
+        const name = env.CROSSBIND_RUNNER || system.RUNNER;
+        if (name === 'remote' || name === 'cloud') {
+            const settings = readSettings(runners.get(name), system, env);
+            if (name === 'cloud') return [settings.CLOUD_TOKEN ? ok('steps run on ' + settings.CLOUD_URL)
+                : fail('crossbind: run crossbind login or set CROSSBIND_CLOUD_TOKEN.')];
+            return addresses(settings.REMOTE_URL, settings.REMOTE_TOKEN).map(({ url }) => ok('build server at ' + url));
+        }
         runner = chosenRunner(system, env);
     } catch (error) {
         return [fail(error.message)];

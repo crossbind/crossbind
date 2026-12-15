@@ -15,7 +15,19 @@ let own = null;
 export function crossbindExtensions() {
     if (!own) {
         const load = createRequire(path.join(CORE_ROOT, 'package.json'));
-        own = packagesOfCrossbind().map((name) => broughtExtension(load, name, `update ${name} to match crossbind`));
+        own = packagesOfCrossbind().map((name) => {
+            try {
+                load.resolve(name);
+            } catch (error) {
+                if (error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error;
+                return broughtExtension(load, name, `update ${name} to match crossbind`);
+            }
+            const descriptor = load(name).default();
+            if (descriptor.contract !== 13 || name !== '@crossbind/extension-' + descriptor.name) {
+                throw new Error(`crossbind: update ${name} to match crossbind.`);
+            }
+            return descriptor;
+        });
     }
     return own;
 }

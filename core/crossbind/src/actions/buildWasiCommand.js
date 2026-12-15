@@ -1,3 +1,4 @@
+import { compilerKey, wasiStubs } from '../config/platforms.js';
 import fs from 'node:fs';
 import run from './run.js';
 import getDependLibs from './getDependLibs.js';
@@ -46,9 +47,10 @@ export default async function buildWasiCommand(target, options = {}) {
     // crt1 references main only weakly: the source archive must be force-included.
     const linkLibs = buildLinkLibArgs(libs, { wholeArchiveAll, wholeArchiveNames });
 
-    const stubs = `${state.config.paths.cli}/assets/wasi-runtime/stubs.c`;
+    const stubs = wasiStubs;
     const linkFingerprintFile = `${state.config.paths.build}/${target.wasmName}.fingerprint`;
     const linkFingerprint = getContentHash(JSON.stringify({
+        compiler: state.config.channels ? compilerKey(state.config, target) : undefined,
         linkLayout: 'wasi-v2',
         wasiFlags,
         wholeArchiveAll,

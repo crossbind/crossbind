@@ -1,3 +1,4 @@
+import { wasiStubs, compilerKey, toolchainFor } from '../config/platforms.js';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,10 +12,7 @@ import makeTreeWritable from '../utils/makeTreeWritable.js';
 import { applyRecipePatches } from '../utils/recipePatches.js';
 import { getContentHash, getFileHash } from '../utils/hash.js';
 import { targetPathOf } from '../utils/targets.js';
-import { targetArchiveFlags } from '../utils/archiveFlags.js';
 import { WASI_EMULATION_LIBS, WASI_LINK_LIBS, wasiCFlags, wasiCxxFlags } from '../utils/wasiToolchain.js';
-import { linuxBuildEnv } from '../utils/linuxToolchain.js';
-import { windowsBuildEnv } from '../utils/windowsToolchain.js';
 
 const digest = value => getContentHash(JSON.stringify(value, (_, v) => v instanceof RegExp ? v.toString() : v));
 
@@ -217,21 +215,8 @@ export async function prepareRecipe(config, target) {
     }
     const deps = Object.values(base.deps).flatMap(dep => Object.values(dep.libs))
         .map(file => [file, file && fs.existsSync(file) ? getFileHash(file) : null]);
-    const key = digest([tree, args, buildEnv, base.libType, Object.keys(base.libs), ask(config.library.compileFlags, base), base.version, { ...base.features }, deps, copied(assets), String(recipe.build)]);
+    const key = digest([tree, compilerKey(config, target), args, buildEnv, base.libType, Object.keys(base.libs), ask(config.library.compileFlags, base), base.version, { ...base.features }, deps, copied(assets), String(recipe.build)]);
     return { source, key, assets, base, args, buildEnv };
-}
-
-// Until platforms supply toolchains, use the same host names as the existing configure recipes.
-function toolchainOf(target, { machine }) {
-    const { cpu, os } = machine;
-    const triple = {
-        wasm: 'wasm32-unknown-emscripten', wasi: 'x86_64-pc-linux-gnu', android: cpu + '-linux-android',
-        ios: target.arch === 'iphoneos' ? 'arm-apple-darwin' : 'x86_64-apple-darwin', darwin: cpu + '-apple-darwin',
-        linux: cpu + '-linux-gnu', linuxmusl: cpu + '-linux-musl', win32: cpu + '-w64-mingw32',
-    }[target.platform];
-    const buildEnv = os === 'windows' ? windowsBuildEnv(target) : os === 'linux' ? linuxBuildEnv(target)
-        : { CXX: os === 'wasi' ? 'wasi-clang++' : 'c++', CC: os === 'wasi' ? 'wasi-clang' : 'cc' };
-    return { triple, buildEnv, cmake: {} };
 }
 
 export function runRecipe(config, target, run, prepared) {
@@ -243,13 +228,13 @@ export function runRecipe(config, target, run, prepared) {
     const wasi = target.platform === 'wasi';
     const stub = work + '/crossbind-wasi-stubs.o';
     const deps = Object.values(base.deps);
-    const flags = targetArchiveFlags(target);
+    const toolchain = toolchainFor(config, target);
+    const flags = toolchain.compileFlags;
     const extras = ask(config.library.compileFlags, base) ?? [];
     if (!Array.isArray(extras) || extras.some(arg => typeof arg !== 'string')) throw new Error('crossbind: compileFlags needs a list of strings.');
     const include = [...deps.flatMap(d => Object.keys(d.libs).map(() => '-I' + d.dir + '/include')), ...flags, ...extras];
     const libPaths = deps.flatMap(d => Object.keys(d.libs).map(() => '-L' + d.dir + '/lib'));
     const libs = deps.flatMap(d => Object.entries(d.libs)).filter(([, file]) => !wasi || fs.existsSync(file)).map(([key]) => '-l' + key);
-    const toolchain = toolchainOf(target, base);
     const builder = config.library.recipe.build;
     let staged = false;
     function execute(argv, options = {}) {
@@ -258,20 +243,20 @@ export function runRecipe(config, target, run, prepared) {
         const configured = builder === configure || argv[0].toLowerCase().endsWith('configure');
         if (wasi && !staged) {
             const file = work + '/crossbind-wasi-stubs.c';
-            fs.copyFileSync(config.paths.cli + '/assets/wasi-runtime/stubs.c', file);
+            fs.copyFileSync(wasiStubs, file);
             run(null, ['wasi-clang', ...wasiCFlags(), '-c', file, '-o', stub], stage, target, { console: true });
             staged = true;
         }
         if (wasi && cmake) argv = [...argv, '-DCMAKE_EXE_LINKER_FLAGS=' + [...wasiCxxFlags(), stub, ...WASI_LINK_LIBS].join(' ')];
         const env = options.buildOnly ? {} : {
-            CFLAGS: include.join(' '), CXXFLAGS: include.join(' '), LDFLAGS: [...libPaths, ...flags].join(' '),
+            CFLAGS: include.filter(flag => !wasi || flag !== '-fwasm-exceptions').join(' '), CXXFLAGS: include.join(' '), LDFLAGS: [...libPaths, ...(wasi ? [] : toolchain.linkFlags)].join(' '),
             LIBS: [...(configured ? libs : []), buildEnv.LIBS, ...(wasi ? [configured && stub, ...WASI_EMULATION_LIBS, '-Wl,--wrap=lseek'] : [])].filter(Boolean).join(' '),
         };
         if (!options.buildOnly) for (const [key, value] of Object.entries(buildEnv)) {
             if (key !== 'LIBS') env[key] = [env[key], value].filter(Boolean).join(' ');
         }
-        const params = Object.entries({ ...env, ...options.env }).flatMap(([key, value]) => ['-e', key + '=' + value]);
-        run(null, argv, stage, target, { console: true, exclusive: options.isHeavy, workdir: options.in, params });
+        const params = Object.entries({ ...toolchain.buildEnv, ...env, ...options.env }).flatMap(([key, value]) => ['-e', key + '=' + value]);
+        run(argv[0], argv.slice(1), stage, target, { fromRecipe: true, console: true, exclusive: options.isHeavy, workdir: options.in, params });
     }
     builder({ ...base, source, work, prefix, args, toolchain, run: execute });
     copyFiles(assets, prefix);

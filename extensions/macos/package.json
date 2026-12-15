@@ -1,0 +1,21 @@
+{
+    "name": "@crossbind/extension-macos",
+    "version": "2.0.0-beta.88",
+    "description": "The macos platform for crossbind.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/macos#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js"
+    ],
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "platform",
+        "macos"
+    ]
+}

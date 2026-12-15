@@ -1,9 +1,10 @@
+import { platformFor } from './platforms.js';
 import fs from 'node:fs';
 import upath from 'upath';
 import { targetPathOf } from '../utils/targets.js';
 import { readManifest } from '../utils/packageLinks.js';
 import { list } from './jobs.js';
-import { buildPlatform, targetOf } from './targets.js';
+import { buildPlatform, publicPlatform, targetOf } from './targets.js';
 
 const fields = ['packages', 'prebuilt', 'outDir', 'nativeDir', 'libName', 'programs', 'data', 'libType', 'compileFlags',
     'linkFlags', 'env', 'passEnv', 'threading', 'bundled', 'recipe'];
@@ -112,9 +113,10 @@ export function programTools(library, context) {
 
 export function archiveOf(config, target) {
     const { general: { name }, library, paths } = config;
-    const context = { ...targetOf(target), features: library.features, version: library.version };
-    const libType = ask(library.libType, context) ?? (target.platform === 'android' ? 'shared' : 'static');
-    if (libType !== 'static' && !(target.platform === 'android' && libType === 'shared')) {
+    const context = { ...targetOf(target, config), features: library.features, version: library.version };
+    const types = platformFor(config, target).spec.libTypes ?? ['static'];
+    const libType = ask(library.libType, context) ?? types[0];
+    if (!types.includes(libType)) {
         throw new Error(`crossbind: ${name} cannot link ${libType} on ${context.platform}.`);
     }
     const names = list(ask(library.libName, context) ?? name);
@@ -141,7 +143,7 @@ export function checkArchive(config, target) {
 
 export function checkLibraries(config, target, rebuilding = []) {
     for (const dep of [config, ...config.allDependencies]) {
-        if (!dep.library || dep.library.platform !== targetOf(target).platform) continue;
+        if (!dep.library || dep.library.platform !== publicPlatform(target.platform)) continue;
         const context = archiveOf(dep, target);
         const threading = ask(dep.library.threading, context);
         if (threading != null && !['st', 'mt'].includes(threading)) throw new Error(`crossbind: invalid threading for ${dep.general.name}.`);

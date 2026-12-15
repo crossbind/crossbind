@@ -33,12 +33,12 @@ const systemKeys = {
         default: '',
     },
     RUNNER: {
-        description: 'Where toolchain steps run: DOCKER_RUN, DOCKER_EXEC, LOCAL, or REMOTE on the runners REMOTE_URL and REMOTE_URL_<IMAGE> name; a machine that names none builds on crossbind cloud once signed in with crossbind login. The CROSSBIND_RUNNER environment variable overrides it.',
-        options: ['DOCKER_RUN', 'DOCKER_EXEC', 'LOCAL', 'REMOTE'],
+        description: 'Choose docker, docker-exec, local, remote or cloud. CROSSBIND_RUNNER overrides this setting.',
+        options: ['DOCKER_RUN', 'DOCKER_EXEC', 'LOCAL', 'REMOTE', 'docker', 'docker-exec', 'local', 'remote', 'cloud'],
         default: 'DOCKER_RUN',
     },
     REMOTE_URL: {
-        description: 'Under RUNNER=REMOTE, the runner of every image without an address of its own. Its token comes from the CROSSBIND_TOKEN environment variable. The CROSSBIND_REMOTE_URL environment variable overrides it.',
+        description: 'With RUNNER=remote, list the server addresses separated by commas. Give CROSSBIND_REMOTE_TOKEN one token for each address in the same order. CROSSBIND_REMOTE_URL overrides the addresses.',
         default: '',
     },
     REMOTE_URL_WEB: {
@@ -98,5 +98,5 @@ export function assertRunner(runner, name = 'RUNNER') {
     if (!systemKeys.RUNNER.options.includes(runner)) {
         throw new Error(`crossbind: the runner ${runner} is invalid; ${name} is one of ${systemKeys.RUNNER.options.join(', ')}.`);
     }
-    return runner;
+    return ({ docker: 'DOCKER_RUN', 'docker-exec': 'DOCKER_EXEC', local: 'LOCAL', remote: 'REMOTE', cloud: 'REMOTE' })[runner] ?? runner;
 }

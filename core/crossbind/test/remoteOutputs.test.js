@@ -4,7 +4,7 @@ import {
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { outputTarget, writeOutputFile, removeOutputFile } from '../src/utils/remoteOutputs.js';
+import { outputTarget, writeOutputFile, removeOutputFile } from '@crossbind/extension-remote/src/remoteOutputs.js';
 
 const LIVE = '/tmp/crossbind/live';
 

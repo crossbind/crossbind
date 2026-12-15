@@ -477,7 +477,7 @@ export function listedExtension(extension, where, base) {
     const unknown = Object.keys(extension).find(key => !allowed.includes(key));
     if (unknown) throw new Error(`crossbind: ${where} takes ${allowed.join(', ')}; ${unknown} is none of them.`);
     if (!isFolder) throw new Error(`crossbind: ${where} has no root, the absolute path of the folder its files are in.`);
-    if (!isUnderBase(root, base)) throw new Error(`crossbind: ${where}'s root ${root} is outside ${base}, the project's base and all a build sees.`);
+    if (!current(extension) && !isUnderBase(root, base)) throw new Error(`crossbind: ${where}'s root ${root} is outside ${base}, the project's base and all a build sees.`);
     const fields = Object.entries(extension);
     const checked = checkedExtension(Object.fromEntries(fields.filter(([key]) => !channels.includes(key))), root, where);
     Object.assign(checked, Object.fromEntries(fields.filter(([key]) => channels.includes(key))));

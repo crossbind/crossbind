@@ -4,34 +4,19 @@ import { parseArgs } from 'node:util';
 import { TARGETS } from '../utils/targets.js';
 import hostPlatform from '../utils/hostPlatform.js';
 
-const systems = { darwin: 'macos', win32: 'windows' };
-const machines = { iphoneos: 'device', iphonesimulator: 'simulator', 'arm64-v8a': 'arm64', x86_64: 'x64' };
+import { publicPlatform, platformFor } from './platforms.js';
+
+export { publicPlatform };
 const binaries = { native: 'executable', wasi: 'wasi-cli', http: 'wasi-http' };
-export const publicPlatform = (name) => systems[name] ?? name;
 export const buildPlatform = (name) => ({ macos: 'darwin', windows: 'win32' }[name] ?? name);
 export const resolvePlatform = (name) => (name === 'host' ? publicPlatform(hostPlatform()) : name);
 
-function machineOf(platform, arch, sdk) {
-    const cpu = arch === 'x64' ? 'x86_64' : ['wasm32', 'wasm64'].includes(arch) ? arch : 'aarch64';
-    const details = {
-        wasm: { os: 'emscripten' },
-        wasi: { version: '0.3' },
-        ios: { vendor: 'apple', sdk, version: '15.1', ...(arch === 'simulator' && { variant: arch }) },
-        macos: { vendor: 'apple', sdk: 'macosx', version: '11.0' },
-        android: { version: '33' },
-        linux: { variant: 'gnu' },
-        linuxmusl: { os: 'linux', variant: 'musl' },
-        windows: { variant: 'gnu' },
-    };
-    return { name: `${platform}-${arch}`, cpu, os: platform, ...details[platform] };
-}
-
-export function targetOf(target) {
+export function targetOf(target, config) {
     const { runtimeEnv, runtime: threading, buildType } = target;
     const platform = publicPlatform(target.platform);
-    const arch = machines[target.arch] ?? target.arch;
+    const { arch, machine } = platformFor(config, target);
     const output = runtimeEnv === 'node' && platform !== 'wasm' ? 'node-addon' : binaries[runtimeEnv] ?? runtimeEnv;
-    return { platform, arch, threading, output, buildType, machine: machineOf(platform, arch, target.arch) };
+    return { platform, arch, threading, output, buildType, machine };
 }
 
 export const matrix = TARGETS.flatMap((target) => {
@@ -40,13 +25,41 @@ export const matrix = TARGETS.flatMap((target) => {
     return ['react-native-module', 'react-native'].map((output) => ({ ...job, output }));
 });
 
+// Until outputs contribute their own runsOn predicates, the existing matrix describes
+// output support. Libraries can already build on every machine a platform declares.
+export function jobsFor(extensions) {
+    if (!Array.isArray(extensions)) return matrix;
+    let jobs = matrix;
+    for (const extension of extensions) {
+        if (!extension?.platform) continue;
+        const { name, platform: spec } = extension;
+        const arches = Object.keys(spec.machines ?? {});
+        const modes = spec.threading ?? ['mt'];
+        if (!/^[a-z0-9][a-z0-9-]*$/.test(name) || !arches.length || arches.some(arch => !/^[\w-]+$/.test(arch))
+            || !Array.isArray(modes) || !modes.length || modes.some(mode => !['st', 'mt'].includes(mode))) {
+            throw new Error('crossbind: ' + name + ' needs valid platform, machine and threading names.');
+        }
+        const known = jobs.filter(job => job.platform === name);
+        jobs = jobs.filter(job => job.platform !== name);
+        for (const arch of arches) for (const runtime of modes) for (const buildType of ['release', 'debug']) {
+            const supported = known.filter(job => job.arch === arch && job.threading === runtime && job.buildType === buildType);
+            const targets = supported.length ? supported : [{ target: { platform: buildPlatform(name), arch, runtime, buildType } }];
+            for (const job of targets) {
+                const { machine } = platformFor({ extensions }, job.target);
+                jobs.push({ platform: name, arch, threading: runtime, buildType, ...job, machine });
+            }
+        }
+    }
+    return jobs;
+}
+
 // Loading state precedes the command's action. Start with the requested graph,
 // even when the first platform in the config has different requirements.
 export function firstPlatform([command, ...args], env = process.env) {
     // An app command passes its choice to the bundler via the environment.
     const app = env.CROSSBIND_APP_PLATFORM || publicPlatform(process.platform);
     const fromApp = env.CROSSBIND_APP_BUILD === '1' || env.CROSSBIND_APP_PLATFORM ? app : undefined;
-    if (!['app', 'build', 'licenses', 'add'].includes(command)) return fromApp;
+    if (!['app', 'build', 'licenses', 'add', 'remote'].includes(command)) return fromApp;
     const { values } = parseArgs({ args, strict: false, options: { platform: { type: 'string', short: 'p', multiple: true } } });
     if (command === 'app') return values.platform?.at(-1) ?? app;
     return (values.platform?.[0] ?? fromApp ?? (env.CROSSBIND_PLATFORM || undefined))?.split(',')[0].trim();

@@ -39,8 +39,10 @@ describe('chosenRunner', () => {
     });
 
     test('refuses a value that is no runner, naming the setting it came from', () => {
-        expect(() => chosenRunner({}, { CROSSBIND_RUNNER: 'docker' })).toThrow(/the runner docker is invalid; CROSSBIND_RUNNER is one of DOCKER_RUN, DOCKER_EXEC, LOCAL, REMOTE/);
-        expect(() => chosenRunner({ RUNNER: 'remote' }, {})).toThrow(/the runner remote is invalid; RUNNER in ~\/\.crossbind\/config\.json is one of/);
+        expect(chosenRunner({}, { CROSSBIND_RUNNER: 'docker' })).toBe('DOCKER_RUN');
+        expect(chosenRunner({ RUNNER: 'remote' }, {})).toBe('REMOTE');
+        expect(() => chosenRunner({}, { CROSSBIND_RUNNER: 'other' })).toThrow(/the runner other is invalid; CROSSBIND_RUNNER is one of/);
+        expect(() => chosenRunner({ RUNNER: 'other' }, {})).toThrow(/the runner other is invalid; RUNNER in ~\/\.crossbind\/config\.json is one of/);
         expect(() => chosenRunner({ RUNNER: '' }, {})).toThrow(/the runner {2}is invalid/);
     });
 });

@@ -6,8 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { Readable } from 'node:stream';
-import { createRunnerServer, PROTOCOL_VERSION } from '../src/runner/server.js';
-import { createBlobStore } from '../src/runner/blobs.js';
+import { createRunnerServer, PROTOCOL_VERSION } from '@crossbind/extension-remote/server/server.js';
+import { createBlobStore } from '@crossbind/extension-remote/server/blobs.js';
 
 const RULES = {
     dirs: ['node_modules', '.git'],

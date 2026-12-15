@@ -120,15 +120,42 @@ importers:
 
   core/crossbind:
     dependencies:
+      '@crossbind/extension-android':
+        specifier: workspace:*
+        version: link:../../extensions/android
+      '@crossbind/extension-cloud':
+        specifier: workspace:*
+        version: link:../../extensions/cloud
+      '@crossbind/extension-docker':
+        specifier: workspace:*
+        version: link:../../extensions/docker
+      '@crossbind/extension-docker-exec':
+        specifier: workspace:*
+        version: link:../../extensions/docker-exec
       '@crossbind/extension-esbuild':
         specifier: workspace:*
         version: link:../../extensions/esbuild
+      '@crossbind/extension-ios':
+        specifier: workspace:*
+        version: link:../../extensions/ios
+      '@crossbind/extension-linux':
+        specifier: workspace:*
+        version: link:../../extensions/linux
+      '@crossbind/extension-linuxmusl':
+        specifier: workspace:*
+        version: link:../../extensions/linuxmusl
+      '@crossbind/extension-macos':
+        specifier: workspace:*
+        version: link:../../extensions/macos
       '@crossbind/extension-metro':
         specifier: workspace:*
         version: link:../../extensions/metro
       '@crossbind/extension-next':
         specifier: workspace:*
         version: link:../../extensions/next
+      '@crossbind/extension-remote':
+        specifier: workspace:*
+        version: link:../../extensions/remote
       '@crossbind/extension-rollup':
         specifier: workspace:*
         version: link:../../extensions/rollup
@@ -138,9 +165,18 @@ importers:
       '@crossbind/extension-vite':
         specifier: workspace:*
         version: link:../../extensions/vite
+      '@crossbind/extension-wasi':
+        specifier: workspace:*
+        version: link:../../extensions/wasi
+      '@crossbind/extension-wasm':
+        specifier: workspace:*
+        version: link:../../extensions/wasm
       '@crossbind/extension-webpack':
         specifier: workspace:*
         version: link:../../extensions/webpack
+      '@crossbind/extension-windows':
+        specifier: workspace:*
+        version: link:../../extensions/windows
       '@rollup/plugin-commonjs':
         specifier: ^29.0.3
         version: 29.1.0(rollup@4.70.2)
@@ -2419,6 +2455,8 @@ importers:
         specifier: workspace:^
         version: link:../../core/crossbind
 
+  extensions/android: {}
+
   extensions/app:
     dependencies:
       '@crossbind/core-embind-jsi':
@@ -2536,6 +2574,12 @@ importers:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
+
+  extensions/cloud:
+    dependencies:
+      '@crossbind/extension-remote':
+        specifier: workspace:*
+        version: link:../remote
 
   extensions/conan:
     dependencies:
@@ -2888,6 +2932,14 @@ importers:
         version: link:../../core/crossbind
 
   extensions/dmg: {}
+
+  extensions/docker: {}
+
+  extensions/docker-exec:
+    dependencies:
+      '@crossbind/extension-docker':
+        specifier: workspace:*
+        version: link:../docker
 
   extensions/esbuild:
     devDependencies:
@@ -4912,6 +4964,8 @@ importers:
         specifier: workspace:^
         version: link:../../core/crossbind
 
+  extensions/ios: {}
+
   extensions/jpegturbo/android:
     dependencies:
       '@crossbind/extension-jpegturbo':
@@ -5492,6 +5546,16 @@ importers:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
+
+  extensions/linux: {}
+
+  extensions/linuxmusl:
+    dependencies:
+      '@crossbind/extension-linux':
+        specifier: workspace:*
+        version: link:../linux
+
+  extensions/macos: {}
 
   extensions/menu:
     devDependencies:
@@ -6226,6 +6290,12 @@ importers:
         version: 3.0.8
 
   extensions/react-native-ios: {}
+
+  extensions/remote:
+    dependencies:
+      '@crossbind/extension-docker':
+        specifier: workspace:*
+        version: link:../docker
 
   extensions/rollup:
     dependencies:
@@ -7403,6 +7473,14 @@ importers:
         specifier: ^8.3.3
         version: 8.3.8(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
 
+  extensions/wasi:
+    dependencies:
+      '@crossbind/extension-wasm':
+        specifier: workspace:*
+        version: link:../wasm
+
+  extensions/wasm: {}
+
   extensions/webp/android:
     dependencies:
       '@crossbind/extension-webp':
@@ -7700,6 +7778,8 @@ importers:
       webpack:
         specifier: ^5.109.2
         version: 5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.26)(sharp@0.35.5(@types/node@24.19.1))(webpack-cli@7.3.3)
+
+  extensions/windows: {}
 
   extensions/zip: {}
 

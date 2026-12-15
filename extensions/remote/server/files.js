@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-// Shared by the client (utils/remoteClient.js) and the runner (server.js). The runner reaches the toolchain
+// Shared by the client (src/remoteClient.js) and the runner (server.js). The runner reaches the toolchain
 // image as this folder alone, mounted or copied in, so nothing here may import from outside it.
 
 export const sha256Of = (data) => crypto.createHash('sha256').update(data).digest('hex');

@@ -1,3 +1,4 @@
+import { compilerKey } from '../config/platforms.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -58,6 +59,7 @@ export default async function buildNativeCommand(target, options = {}) {
 
     const fingerprintFile = `${build}/${target.commandName}.fingerprint`;
     const fingerprint = getContentHash(JSON.stringify({
+        compiler: state.config.channels ? compilerKey(state.config, target) : undefined,
         builder: getFilesFingerprint([fileURLToPath(import.meta.url), ...PROJECT_FILES.map((file) => `${PROJECT_SOURCE}/${file}`)]),
         linkArgs,
         isStatic,

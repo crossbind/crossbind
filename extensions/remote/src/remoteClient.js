@@ -2,14 +2,15 @@
 // step's output, write the files it produced back through the mounts, exit with its exit code.
 import fs from 'node:fs';
 import path from 'node:path';
-import { walk, hashIndex, presentUnits } from '../runner/files.js';
-import { isHash } from '../runner/blobs.js';
-import cacheDir from '../kit/cacheDir.js';
-import { getContentHash } from './hash.js';
+import { walk, hashIndex, presentUnits } from '../server/files.js';
+import { isHash } from '../server/blobs.js';
+import { createHash } from 'node:crypto';
+import os from 'node:os';
 import { outputTarget, writeOutputFile, removeOutputFile } from './remoteOutputs.js';
 import { request, expectOk, uploadMissing } from './remoteUpload.js';
 
-const indexDir = () => cacheDir('remote-index');
+const getContentHash = value => createHash('sha256').update(value).digest('hex');
+const indexDir = () => path.join(os.homedir(), '.crossbind', 'cache', 'remote-index');
 
 const indexFileOf = (mount) => path.join(indexDir(), `${getContentHash(`${mount.host}\n${mount.container}`).slice(0, 16)}.json`);
 
@@ -106,6 +107,9 @@ async function writeOutputs(payload, result, present, indexes, received) {
 
 async function main() {
     const payload = JSON.parse(process.argv[2]);
+    if (payload.tokenIndex !== undefined) {
+        process.env.CROSSBIND_TOKEN = process.env.CROSSBIND_REMOTE_TOKEN.split(',')[payload.tokenIndex].trim();
+    } else if (payload.cloud) process.env.CROSSBIND_TOKEN = process.env.CROSSBIND_CLOUD_TOKEN;
     const indexes = new Map(payload.mounts.map((mount) => [mount, loadIndex(mount)]));
     const described = payload.mounts.map((mount) => describeMount(mount, payload.rules, indexes.get(mount)));
     await uploadMissing(payload.url, new Map(described.flatMap((d) => d.sources)));

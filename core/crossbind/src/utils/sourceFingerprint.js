@@ -1,3 +1,4 @@
+import { compilerKey } from '../config/platforms.js';
 import { filterTargetSpecs } from './targets.js';
 import fs from 'node:fs';
 import { getContentHash } from './hash.js';
@@ -17,11 +18,12 @@ export function getSourceFingerprint(config, target) {
     const flags = target && config?.targetSpecs && [config, ...(config.allDependencies ?? [])]
         .flatMap(dep => filterTargetSpecs(dep.targetSpecs, target))
         .flatMap(spec => [...(spec.cmake?.compileOptions ?? []), ...(spec.binary?.emccFlags ?? [])]);
-    if (!nativeVersion && !sha256 && !androidRuntime && !flags?.length && !config?.library) return null;
+    const compiler = target && config?.system && compilerKey(config, target);
+    if (!compiler && !nativeVersion && !sha256 && !androidRuntime && !flags?.length && !config?.library) return null;
     const sourceReplacements = target ? config?.build?.sourceReplaceList?.(target, config.allDependencyPaths?.[target.path] ?? {}) : undefined;
     const patches = recipePatchesFingerprint(config?.build?.patches);
     return getContentHash(JSON.stringify({
-        nativeVersion,
+        nativeVersion, compiler,
         flags,
         archives: config.library && config.export.libName,
         sha256,

@@ -28,7 +28,7 @@ const ofTheCore = extensionsOf('core', 'crossbind');
 // Another of crossbind's own extensions, as the vite one runs the rollup one's plugin, is no part of crossbind's core.
 const isSibling = (specifier) => ofTheCore.some((name) => specifier === `${OWN_PACKAGE}${name}` || specifier.startsWith(`${OWN_PACKAGE}${name}/`));
 // A package of the extensions folder that is an extension; react-native-ios is the React Native extension's iOS pod.
-const isExtension = (name) => fs.existsSync(upath.join(REPOSITORY, 'extensions', name, 'crossbind.extension.js'));
+const isExtension = name => isPackageFolder(name) && (ofTheCore.includes(name) || fs.existsSync(upath.join(REPOSITORY, 'extensions', name, 'crossbind.extension.js')));
 // A folder of extensions/ that is a package itself: a library family's holds its packages instead.
 const isPackageFolder = (name) => fs.existsSync(upath.join(REPOSITORY, 'extensions', name, 'package.json'));
 
@@ -61,7 +61,9 @@ describe("crossbind's own extensions", () => {
 
     test('give no language: a project lists the language it is written in, or a library or cargo brings it', async () => {
         const languages = await Promise.all(ofTheCore.map(async (name) => {
-            const { default: descriptor } = await import(pathToFileURL(upath.join(REPOSITORY, 'extensions', name, 'crossbind.extension.js')).href);
+            const dir = upath.join(REPOSITORY, 'extensions', name);
+            const entry = JSON.parse(fs.readFileSync(upath.join(dir, 'package.json'), 'utf8')).exports['.'] ?? 'crossbind.extension.js';
+            const { default: descriptor } = await import(pathToFileURL(upath.join(dir, entry)).href);
             return descriptor().language ? [name] : [];
         }));
         expect(languages.flat()).toEqual([]);

@@ -86,7 +86,7 @@ async function buildLibrary(dep, app, dir, params) {
     };
     paths.cmakeDir = getParentPath(paths.cmake);
     const scoped = {
-        ...dep, paths, system: app.system, extensions: app.extensions,
+        ...dep, paths, system: app.system, extensions: app.extensions, channels: app.channels,
         library: { ...dep.library, links: undefined }, dependencies: dep.allDependencies,
         declaredOptions: app.declaredOptions, allDependencyPaths: app.allDependencyPaths,
     };

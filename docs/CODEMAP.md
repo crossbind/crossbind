@@ -130,10 +130,10 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | iOS xcframework assembly | `src/actions/createXCFramework.js` |
 | CMake parameter generation | `src/actions/getCmakeParameters.js` |
 | Docker / Xcode shell-out | `src/actions/run.js` |
-| `crossbind runner` start/delete and the deploy folders `runner init` writes (Fly, Cloudflare) | `src/actions/runnerCommands.js` |
+| `crossbind remote` start/delete and the deploy folders `remote init` writes | `src/run/commands.js`, `extensions/remote/src/commands.js` |
 | Tool images a build pins beside the platform images (Rust's): their pins, their mounts and the list a runner holds | `src/utils/toolImages.js`, `src/utils/buildTools.js`, `extensions/rust/src/rustTool.js` |
 | `crossbind login`, `logout`, `usage`; the cloud address and the sign-in kept in `~/.crossbind/credentials.json`, which `RUNNER=REMOTE` builds on when the machine names no runner address | `src/actions/cloudCommands.js`, `src/utils/cloudAccount.js` |
-| Remote runner server (`/v1` protocol), its blob store and the file sync it shares with the client | `src/runner/{server,blobs,files}.js` |
+| Remote runner server (`/v1` protocol), its blob store and the file sync it shares with the client | `extensions/remote/server/{server,blobs,files}.js` |
 | Bridge file generation (SWIG) | `extensions/cpp/src/createInterface.js` |
 | Every bridge on a Mac but Android's: `@crossbind/bridge-tools`' SWIG in this process, Xcode's clang for the macro table | `extensions/cpp/src/bridgeTools.js` |
 | Native version mtime check (force trigger) | `src/actions/isSourceNewer.js` |
@@ -238,10 +238,11 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Every run of a source's tool (allowlisted env, a work directory per run, store and docker mounts) | `src/utils/runPackageSource.js` |
 | Conan as a package source: `conan({ … })`, the host and build profiles, `conan install`, its graph and `conan.lock` | `extensions/conan/` |
 | Languages: those crossbind's own extensions give, the services their code takes, and a tool run for a target | `src/utils/languages.js`, `src/utils/languageRoles.js`, `src/utils/languageApi.js`, `src/utils/runTool.js`; C and C++'s in `extensions/cpp/`, what the project and each library give it in `src/settings.js`; Rust's in `extensions/rust/` |
-| `RUNNER=DOCKER_EXEC` container mount check (cargo and conan) | `src/utils/execContainer.js` |
-| Where a step runs: `RUNNER`/`CROSSBIND_RUNNER`, each image's runner address and token | `src/utils/selectRunner.js` |
+| Platform machines, pinned images and compiler identity | `src/config/platforms.js`, `extensions/<platform>/index.js` |
+| Reused containers and workspace ownership | `extensions/docker-exec/index.js` |
+| Where a step runs: `RUNNER`/`CROSSBIND_RUNNER`, each image's runner address and token | `src/run/{runner,step}.js`, `extensions/{docker,docker-exec,remote,cloud}/index.js` |
 | What a remote step sends and gets back (roots, files that stay behind) | `src/utils/remoteRunner.js` |
-| One remote step's client process (upload, streamed exec, write-back) | `src/utils/remoteClient.js` |
+| One remote step's client process (upload, streamed exec, write-back) | `extensions/remote/src/remoteClient.js` |
 | embind-rs, the crate Rust's bridges link, as `@crossbind/extension-rust` carries it in `crate/` | `extensions/rust/src/resolveEmbindRust.js` |
 | @crossbind/core-embind-napi resolution (consumer-declared) | `src/utils/resolveEmbindNapi.js` |
 | The app host's folder, the one `app()` lists, with the embind runtime and `crossbind/app` it carries | `extensions/app/src/utils/resolveAppHost.js` |

@@ -1,3 +1,4 @@
+import { compilerKey } from '../config/platforms.js';
 import fs from 'node:fs';
 import { nativeSourceDirs, writeNativeSourceStamp } from '../utils/nativeSourceStamp.js';
 import { fileURLToPath } from 'node:url';
@@ -180,6 +181,7 @@ export default async function buildWasm(target, options = {}) {
             .filter((file) => fs.statSync(file).isFile())
         : []));
     const linkFingerprint = getContentHash(JSON.stringify({
+        compiler: state.config.channels ? compilerKey(state.config, target) : undefined,
         // Bump when the link-arg layout itself changes (e.g. the move to
         // bridge-only --whole-archive), so cached artifacts from the old
         // layout cannot satisfy the new one. The effective whole-archive

@@ -22,7 +22,7 @@ export function chosenRunner(system, env = process.env) {
     return assertRunner(runner, name);
 }
 
-export const isLocalRunner = (system, env = process.env) => runnerSetting(system, env).runner === 'LOCAL';
+export const isLocalRunner = (system, env = process.env) => runnerSetting(system, env).runner?.toLowerCase() === 'local';
 
 // A variable wins over the same key in the system config, and an image's own address over the shared one.
 // A token goes only to the address it is paired with, so a shared token never reaches the runner of one image.

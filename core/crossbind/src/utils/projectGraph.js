@@ -166,11 +166,12 @@ const named = (platform) => NAMES[platform] ?? platform;
 // The platforms each extension of the graph builds: those it names, a library's those its packages are installed for,
 // else every one. A library reached through links alone is left to the package linking it, whose manifest names it.
 function platformSupport(resolved, nodes, projectDir) {
+    const available = [...PLATFORMS, ...resolved.filter(item => item.platform).map(item => buildPlatform(item.name))];
     return resolved.flatMap((descriptor) => {
         const reached = nodes.filter((node) => node.descriptor.name === descriptor.name);
         if (descriptor.library && reached.every(({ isLink }) => isLink)) return [];
         const isInstalled = (platform) => descriptor.library?.prebuilt === false || platformPackage(descriptor, platform, [...reached.map(({ fromDir }) => fromDir), projectDir]);
-        const supported = (current(descriptor) ? descriptor.platforms?.map(buildPlatform) : descriptor.platforms) ?? PLATFORMS;
+        const supported = (current(descriptor) ? descriptor.platforms?.map(buildPlatform) : descriptor.platforms) ?? available;
         const isLibrary = Boolean(descriptor.library) && (current(descriptor) || !descriptor.platforms);
         const platforms = isLibrary ? supported.filter(isInstalled) : supported;
         return [{ descriptor, direct: reached.some(node => node.isRoot), via: reached[0]?.via ?? 'crossbind.config.js', platforms, isLibrary }];

@@ -1,6 +1,6 @@
 import { archiveOf } from '../config/library.js';
 import fs from 'node:fs';
-import { firstPlatform, publicPlatform } from '../config/targets.js';
+import { firstPlatform, jobsFor, publicPlatform } from '../config/targets.js';
 import loadJson from '../utils/loadJson.js';
 import writeJson from '../utils/writeJson.js';
 import {
@@ -55,6 +55,11 @@ async function initProcessState() {
 // Each platform can have a different list of extensions in one invocation.
 export function useConfig(config) {
     state.config = config;
+    if (config.extensions?.some(item => item.platform) || state.customPlatforms) {
+        state.customPlatforms = config.extensions?.some(item => item.platform);
+        const targets = new Set(jobsFor(config.extensions).map(job => job.target));
+        state.targets = [...targets].map(target => ({ ...target }));
+    }
     useLanguages(state.config);
     assertBinarySelection(state.config);
     refreshPackageSources(state.config);

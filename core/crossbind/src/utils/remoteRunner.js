@@ -5,7 +5,7 @@ import { DOCKER_BASE } from './replaceBasePathForDocker.js';
 import { remoteVariables } from './selectRunner.js';
 import { languageHeaders, languages } from './languages.js';
 
-const CLIENT = fileURLToPath(new URL('./remoteClient.js', import.meta.url));
+const CLIENT = fileURLToPath(import.meta.resolve('@crossbind/extension-remote/src/remoteClient.js'));
 
 // Only native inputs travel to the runner; the application's JavaScript and credential files stay on the
 // machine. A language's build folder, as cargo's target folder, stays on the runner, and only the static libraries
@@ -63,7 +63,7 @@ export function remoteRoots(config, { extraInputs = [], extraOutputs = [] } = {}
     const relOf = (folder) => relativeToBase(paths.base, folder);
     const isBelowBase = (folder) => Boolean(folder) && relOf(folder) !== null;
     const dependencyFolders = allDependencies.flatMap((d) => [d.paths.output, ...(d.paths.native ?? []), ...languageHeaders(d, config).dirs]);
-    const configured = [...paths.native, ...languageHeaders(config).dirs, paths.cache, paths.output, `${paths.cli}/assets`, ...dependencyFolders].filter(isBelowBase).map(relOf);
+    const configured = [...(paths.native ?? []), ...languageHeaders(config).dirs, paths.cache, paths.output, `${paths.cli}/assets`, ...dependencyFolders].filter(isBelowBase).map(relOf);
     const outputs = [paths.cache, paths.output, ...extraOutputs].filter(isBelowBase).map(relOf);
     return {
         inputRoots: foldNested([...configured, ...extraInputs.filter(isBelowBase).map((file) => relOf(packageOf(paths.base, configured, file))), ...outputs]),

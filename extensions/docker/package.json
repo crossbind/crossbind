@@ -1,0 +1,23 @@
+{
+    "name": "@crossbind/extension-docker",
+    "version": "2.0.0-beta.88",
+    "description": "The docker runner for crossbind.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/docker#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js",
+        "./src/*": "./src/*"
+    },
+    "files": [
+        "index.js",
+        "src"
+    ],
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "runner",
+        "docker"
+    ]
+}

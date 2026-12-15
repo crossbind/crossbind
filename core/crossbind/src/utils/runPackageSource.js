@@ -1,3 +1,5 @@
+import { usesRunner } from '../run/runner.js';
+import { where, parameters } from '../run/step.js';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,6 +57,7 @@ const MAX_BUFFER = 256 * 1024 * 1024;
 const SPAWN_OPTIONS = { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: MAX_BUFFER };
 
 export function sourceRunner(config, target) {
+    if (usesRunner(config)) return where(config, target);
     const { runner } = runnerFor(imageRoleFor(target), config.system);
     // Xcode runs on the Mac alone, so iOS and macOS packages build there whatever runner the rest use.
     return HOST_BUILT_PLATFORMS.includes(target?.platform) ? 'LOCAL' : runner;
@@ -195,6 +198,14 @@ export default function runPackageSource(command, {
     if (work.runner === 'LOCAL') {
         const hostEnv = target.platform === 'ios' ? iosEnv() : allowedEnv();
         return spawnSync(program, args, { ...SPAWN_OPTIONS, cwd: work.dir, env: withAppleTools(work, { ...hostEnv, ...env }, target) });
+    }
+
+    if (usesRunner(config)) {
+        const mounts = work.runner === 'DOCKER_EXEC' ? [{ host: work.root, container: containerRootOf(work.name) }] : [
+            { host: work.store, container: work.storePath(), outputRoots: source.packageSource.storeUnits },
+            { host: work.dir, container: work.toolDir, inputRoots: ['.'], outputRoots: ['.'] },
+        ];
+        return spawnSync(...parameters(config, target, { argv: command, env, mounts, cwd: work.toolDir, source: true }, SPAWN_OPTIONS));
     }
 
     // Google ships the linux NDK for x86_64 only.

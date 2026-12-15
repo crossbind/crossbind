@@ -1,3 +1,4 @@
+import { compilerKey } from '../config/platforms.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -159,6 +160,7 @@ export default async function buildNode(target, options = {}) {
 
     const fingerprintFile = `${build}/${target.addonName}.fingerprint`;
     const fingerprint = getContentHash(JSON.stringify({
+        compiler: state.config.channels ? compilerKey(state.config, target) : undefined,
         builder: getFilesFingerprint([fileURLToPath(import.meta.url)]),
         linkArgs,
         libs: libs.map((lib) => {

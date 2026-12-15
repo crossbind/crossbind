@@ -1,3 +1,6 @@
+import { toolchainFor } from '../config/platforms.js';
+import { usesRunner } from '../run/runner.js';
+import { where, parameters } from '../run/step.js';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -175,7 +178,8 @@ export default function run(program, params = [], platformPrefix = null, target 
     }
 
     const role = imageRoleFor(target);
-    const { runner, remote } = HOST_BUILT_PLATFORMS.includes(target?.platform) && program === null
+    const packaged = usesRunner(state.config);
+    const { runner, remote } = packaged ? { runner: where(state.config, target) } : HOST_BUILT_PLATFORMS.includes(target?.platform) && (program === null || dockerOptions.fromRecipe)
         ? { runner: 'LOCAL' }
         : runnerFor(role, state.config.system);
     const isDocker = runner === 'DOCKER_RUN' || runner === 'DOCKER_EXEC';
@@ -189,7 +193,7 @@ export default function run(program, params = [], platformPrefix = null, target 
         throw new Error(`crossbind: a DOCKER_EXEC container reaches the project alone, so SCCACHE_DIR (${sccacheDir}) must sit inside ${state.config.paths.base}.`);
     }
     const wasiHostSdk = target?.platform === 'wasi' ? resolveWasiSdkPath(state.config.system) : null;
-    if (isDocker) {
+    if (isDocker && !packaged) {
         // Google ships the linux NDK for x86_64 only, so the android index carries no arm64 leaf;
         // pull its amd64 leaf by ref or an arm64 host finds no matching manifest.
         pullDockerImage(role, target?.platform === 'android' ? 'linux/amd64' : undefined);
@@ -198,7 +202,21 @@ export default function run(program, params = [], platformPrefix = null, target 
     let dProgram = program;
     let dParams = params;
     let platformParams = [];
-    if (program === null) {
+    if (program === null && state.config.channels && params[0] !== 'ios-cmake') {
+        const { buildEnv, cmake, compileFlags, linkFlags } = toolchainFor(state.config, target);
+        [dProgram, ...dParams] = params;
+        if (dProgram === 'wasi-clang' || dProgram === 'wasi-clang++') {
+            dProgram = dProgram === 'wasi-clang' ? buildEnv.CC : buildEnv.CXX;
+        } else {
+            if (isCmakeConfigure(dProgram, dParams)) {
+                dParams = [...dParams, ...Object.entries(cmake).map(([key, value]) => '-D' + key + '=' + value)];
+            }
+            const cflags = target.platform === 'wasi' ? compileFlags.filter(flag => flag !== '-fwasm-exceptions') : compileFlags;
+            platformParams = envParams({
+                ...buildEnv, CFLAGS: cflags.join(' '), CXXFLAGS: compileFlags.join(' '), LDFLAGS: linkFlags.join(' '),
+            });
+        }
+    } else if (program === null) {
         switch (target.platform) {
             case 'wasm':
                 platformParams = ['-e', `CXXFLAGS=${WASM_EXCEPTION_FLAGS.join(' ')}`, '-e', `CFLAGS=${WASM_EXCEPTION_FLAGS.join(' ')}`];
@@ -422,10 +440,13 @@ export default function run(program, params = [], platformPrefix = null, target 
             });
             env[SCCACHE_BUSTER] = sccacheBuster(target);
         }
-        env.PATH = `/opt/homebrew/bin:${env.PATH}`;
+        const localPath = state.config.channels && pParams.some(value => typeof value === 'string' && value.startsWith('PATH='));
+        const search = localPath ? [env.PATH, process.env.PATH, '/opt/homebrew/bin'].join(path.delimiter) : '/opt/homebrew/bin:' + env.PATH;
+        if (localPath && !dProgram.includes('/')) dProgram = findExecutable(dProgram, search) ?? dProgram;
+        if (!localPath) env.PATH = search;
         // A package's *-config script on the PATH (nc-config, sfcgal-config, ...) would compile that
         // package into the archives. cmake is the one host tool a darwin build takes from the PATH.
-        if (target?.platform === 'darwin') {
+        if (target?.platform === 'darwin' && !localPath) {
             if (dProgram === 'cmake') dProgram = findExecutable('cmake', env.PATH) ?? dProgram;
             env.PATH = DARWIN_BUILD_PATH;
         }
@@ -437,6 +458,24 @@ export default function run(program, params = [], platformPrefix = null, target 
             maxBuffer: EXEC_MAX_BUFFER,
         };
         fileExecParams = [dProgram, dParams, options];
+    } else if (packaged) {
+        const mounts = [];
+        const secrets = [];
+        if (isCmakeConfigure(dProgram, dParams)) dParams = [...dParams, ...compilerLaunchers(buildPath, isSccache)];
+        if (isSccache) {
+            for (const key of SCCACHE_LAUNCHERS) env[key] = 'sccache';
+            secrets.push(...sccacheSettings().filter(key => key !== SCCACHE_BUSTER && key !== 'SCCACHE_DIR'));
+            env[SCCACHE_BUSTER] = sccacheBuster(target);
+            if (sccacheDir) {
+                fs.mkdirSync(sccacheDir, { recursive: true });
+                env.SCCACHE_DIR = runner === 'DOCKER_RUN' ? SCCACHE_CONTAINER_DIR : sccacheDir;
+                if (runner === 'DOCKER_RUN') mounts.push({ host: sccacheDir, container: SCCACHE_CONTAINER_DIR });
+            }
+        }
+        const argv = isSccache ? ['sh', '-c', SCCACHE_IN_CONTAINER[runner] ?? SCCACHE_IN_CONTAINER.DOCKER_RUN, dProgram, ...dParams] : [dProgram, ...dParams];
+        fileExecParams = parameters(state.config, target, {
+            argv, env, mounts, cwd: dockerOptions.workdir || buildPath, secrets, isHeavy: Boolean(dockerOptions.exclusive),
+        }, containerOptions);
     } else if (runner === 'REMOTE') {
         fileExecParams = remoteExecParams({
             remote,

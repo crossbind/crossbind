@@ -24,7 +24,8 @@ function warnOnce(message) {
 // instead, as CROSSBIND_IMAGE_<ROLE> names a platform image; null where neither does. A registry mirror serves the same
 // digest, as it does the platform images.
 export function toolPin(name, digests = table) {
-    const key = `CROSSBIND_TOOL_${name.toUpperCase().replaceAll('-', '_')}`;
+    const oldKey = `CROSSBIND_TOOL_${name.toUpperCase().replaceAll('-', '_')}`;
+    const key = process.env[oldKey.replace('_TOOL_', '_IMAGE_')] ? oldKey.replace('_TOOL_', '_IMAGE_') : oldKey;
     const local = process.env[key];
     if (local) {
         warnOnce(`crossbind: mutable override - ${key} names ${local}, an image of this machine's Docker; the reproducibility guarantee is disabled.`);

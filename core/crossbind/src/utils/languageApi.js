@@ -1,3 +1,4 @@
+import { imageFor } from '../config/platforms.js';
 import upath from 'upath';
 import logger from './logger.js';
 import appSourceFiles from './appSources.js';
@@ -60,7 +61,7 @@ export default function languageApi({
         toolPin,
         toolsRunArgs,
         imageRoleFor,
-        imageOf,
+        imageOf: target => config()?.channels ? imageFor(config(), target) : imageOf(target),
         runnerOf: (target) => runnerOf(config(), target),
         hostPathOf: (containerPath, mounts) => hostPathOf(config(), containerPath, mounts),
         runTool: (target, options) => runTool(config(), target, options),
