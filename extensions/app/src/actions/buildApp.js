@@ -13,7 +13,7 @@ import {
     DARWIN_DEPLOYMENT_TARGET, extensionCmakeArgs, extensionPart, filesUnder, fileTypeOwners, findFiles, getContentHash,
     getData, getDockerImage, getEnv, getFilesFingerprint, getTargetParams, imageRoleFor, iosAppGroup,
     iosMultipleWindows, isNativeSourceNewerThan, isUnderBase, linkInputs, linkOwners, logger, macDocumentTypes,
-    macEntitlements, macMinimumVersion, mergedEntitlements, mergedPlist, mergedPrivacy, ownExtensions, packageStepSkip,
+    macEntitlements, macMinimumVersion, mergedEntitlements, mergedPlist, mergedPrivacy, nativeSourceDirs, ownExtensions, packageStepSkip,
     registrationSource, resetCMakeCacheForSource, run, shortcutItemOwners, state, suppressNodeBuiltinWarnings,
     unreasonedApis, unreasonedWarning, urlSchemeOwners, usageDescriptions, writeIfChanged, writeNativeSourceStamp,
 } from '../crossbind.js';
@@ -674,9 +674,13 @@ export default async function buildApp(target, { bridges = [], force = false } =
     logger.doneStep(target, 'app');
 
     fs.writeFileSync(fingerprintFile, fingerprint);
-    writeNativeSourceStamp(`${build}/${target.appName}`, state.config.paths.native);
+    writeAppSourceStamp(target);
     currentApps.add(target.appName);
     return true;
+}
+
+export function writeAppSourceStamp(target) {
+    writeNativeSourceStamp(`${state.config.paths.build}/${target.appName}`, nativeSourceDirs(state.config));
 }
 
 // The app of the project as it stands, for a bundler plugin, which needs the host before the page asks for anything:

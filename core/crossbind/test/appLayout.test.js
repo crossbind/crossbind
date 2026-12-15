@@ -37,7 +37,7 @@ const signWindows = vi.fn();
 vi.mock('../../../extensions/app/src/actions/windowsSigning.js', async (importOriginal) => ({ ...await importOriginal(), inWindowsImage, signWindows }));
 
 const {
-    appLayout, appOutputName, appOutputOf, appPlatform, appTargetParams, clearAppOutputs, emptyAppOutDir, publishApp,
+    appLayout, appOutputName, appOutputOf, appPlatform, appTargetParams, clearAppOutputs, emptyAppOutDir, publishApp, writeAppSourceStamp,
 } = await import('../../../extensions/app/src/actions/buildApp.js');
 const { shipApp } = await import('../../../extensions/app/src/actions/appInstaller.js');
 const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
@@ -77,6 +77,39 @@ describe('an app on disk', () => {
 });
 
 describe('the app a bundler builds', () => {
+    test('reuses the app until a header outside the native directory changes', async () => {
+        const { connectCppToState } = await import('./connectCpp.js');
+        await connectCppToState();
+        const { isNativeSourceNewerThan } = await import('../src/actions/isSourceNewer.js');
+        const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-app-headers-')));
+        const previous = state.config;
+        const target = { appName: 'demo.app' };
+        const app = `${root}/build/${target.appName}`;
+        const header = `${root}/include/point.h`;
+        try {
+            state.config = {
+                ...previous, paths: { project: root, build: `${root}/build`, native: [`${root}/native`] },
+                declaredOptions: { cpp: [{ isRoot: true, options: { paths: { header: ['include'] } } }] },
+            };
+            fs.mkdirSync(`${root}/native`);
+            fs.mkdirSync(`${root}/include`);
+            fs.writeFileSync(header, 'struct Point { int x, y; };');
+            fs.mkdirSync(app, { recursive: true });
+            fs.writeFileSync(`${app}/demo`, 'executable');
+            writeAppSourceStamp(target);
+            expect(isNativeSourceNewerThan(app)).toBe(false);
+
+            fs.writeFileSync(header, 'struct Point { int id, x, y; };');
+            fs.utimesSync(header, 1, 1);
+            expect(isNativeSourceNewerThan(app)).toBe(true);
+            writeAppSourceStamp(target);
+            expect(isNativeSourceNewerThan(app)).toBe(false);
+        } finally {
+            state.config = previous;
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+
     test('is this machine\'s desktop app without CROSSBIND_APP_PLATFORM', () => {
         expect(appTargetParams({}, {})).toMatchObject({ platform: [process.platform], arch: [process.arch], runtimeEnv: ['app'] });
     });
