@@ -56,10 +56,10 @@ A **target** is a `{platform, arch, runtime, runtimeEnv, buildType}` tuple — e
 
 ### Runtime adapters (JS layer)
 
-The user-facing JavaScript loader is composed from a shared `core.js` plus thin per-environment shims under `core/crossbind/src/assets/js-runtime/`:
+The user-facing JavaScript loader is composed from a shared `core.js` plus thin per-environment shims under `core/crossbind/src/runtime/`:
 
 ```
-js-runtime/
+runtime/
 ├── core.js                 ← createInitCrossbind, mergeDeep, locateFile, preRun, …
 ├── browser.js              ← thin shim: pick adapters
 ├── node.js                 ← same shape

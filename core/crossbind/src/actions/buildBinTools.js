@@ -163,10 +163,10 @@ function writeCommandStubs(bin) {
 // Derived manifest fields (contract K4): provenance plus the license expression -
 // a -bin artifact statically links every component, so its npm license field is
 // the AND of all effective component licenses. One write, only when changed.
-async function writeDerivedManifest(target) {
+export async function writeDerivedManifest(target, inventory) {
     const manifestFile = `${state.config.paths.project}/package.json`;
     const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
-    const rows = await collectLicenseRows(target.platform);
+    const rows = inventory ?? await collectLicenseRows(target.platform);
     const license = deriveLicenseExpression(rows);
     const next = {
         ...manifest,
@@ -177,7 +177,7 @@ async function writeDerivedManifest(target) {
         fs.writeFileSync(manifestFile, `${JSON.stringify(next, null, 4)}\n`);
     }
     const meta = { ...nodePackageMeta(state.config), artifact: 'command' };
-    writeIfChanged(`${state.config.paths.project}/LICENSE`, renderBinLicense(manifest.name, license, target, rows, meta));
+    writeIfChanged(`${state.config.paths.project}/LICENSE`, renderBinLicense(manifest.name, license, next.crossbind.provenance.sbom, rows, meta));
     // The inventory and the notices the LICENSE points to, from its rows: `crossbind licenses` without the platform
     // would leave out what the platform links in, such as wasi-libc.
     const sbom = `${state.config.paths.project}/${next.crossbind.provenance.sbom}`;
@@ -191,7 +191,7 @@ async function writeDerivedManifest(target) {
 // text - the same rows the NOTICE/SBOM are built from, so the four artifacts can
 // never tell different stories. A binary that links an LGPL library adds how to
 // build it again with a modified one.
-function renderBinLicense(name, license, target, rows, meta) {
+function renderBinLicense(name, license, sbom, rows, meta) {
     const relinked = meta.repository ? lgplRows(rows) : [];
     const lines = [
         `${name} ships statically linked binaries aggregating multiple`,
@@ -203,7 +203,7 @@ function renderBinLicense(name, license, target, rows, meta) {
         `    ${license}`,
         '',
         'The machine-readable component inventory ships inside this package:',
-        `dist/prebuilt/${target.path}/sbom.cdx.json (and the same sections as this`,
+        `${sbom} (and the same sections as this`,
         'file in THIRD-PARTY-LICENSES.md next to it). The reproducible build recipe',
         'is recorded in package.json "crossbind.provenance".',
         '',

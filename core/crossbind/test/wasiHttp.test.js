@@ -1,3 +1,4 @@
+import upath from 'upath';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -36,7 +37,7 @@ describe('wasi http runtime', () => {
             '-Wl,-z,stack-size=1048576',
         ]);
         for (const file of wasiHttpFiles(cli)) {
-            const staged = `${dir}/${path.relative(`${cli}/assets/wasi-runtime/http`, file)}`;
+            const staged = `${dir}/${upath.relative(fileURLToPath(new URL('./http', import.meta.resolve('@crossbind/extension-wasi-http'))), file)}`;
             expect(fs.readFileSync(staged)).toEqual(fs.readFileSync(file));
         }
     });

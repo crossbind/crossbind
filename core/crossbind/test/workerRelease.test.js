@@ -69,7 +69,7 @@ beforeEach(async () => {
         }
     });
     const Comlink = await import('comlink');
-    const worker = await import('../src/assets/js-runtime/adapters/worker-comlink.js');
+    const worker = await import('../src/runtime/adapters/worker-comlink.js');
     m = {
         makeBox: () => new Box(owned()),
         boxAt: () => new Box(borrowed()),

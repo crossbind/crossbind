@@ -1,0 +1,76 @@
+import fs from 'node:fs';
+import upath from 'upath';
+import { getFileHash, getContentHash } from '../utils/hash.js';
+import writeIfChanged from '../kit/writeIfChanged.js';
+
+export const hash = value => getContentHash(JSON.stringify(value, (_, item) => typeof item === 'function' ? String(item) : item));
+
+export function fingerprint(file) {
+    const stat = fs.statSync(file, { throwIfNoEntry: false });
+    if (!stat) return null;
+    if (stat.isFile()) return getFileHash(file);
+    if (!stat.isDirectory()) throw new Error(`crossbind: invalid input ${file}.`);
+    return hash(fs.readdirSync(file).sort().filter(name => !['node_modules', '.git', '.crossbind'].includes(name))
+        .map(name => [name, fingerprint(upath.join(file, name))]));
+}
+
+export function destination(root, name) {
+    if (typeof name !== 'string' || !name || /^[A-Za-z]:|^[/\\]/.test(name) || name.split(/[/\\]/).some(item => !item || item === '.' || item === '..')) {
+        throw new Error(`crossbind: expected a relative output file, got ${name}.`);
+    }
+    let path = root;
+    for (const piece of upath.toUnix(name).split('/')) {
+        path = upath.join(path, piece);
+        if (fs.lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error(`crossbind: cannot publish through ${path}.`);
+    }
+    return path;
+}
+
+function expand(file, to) {
+    const stat = fs.lstatSync(file);
+    if (stat.isDirectory()) return fs.readdirSync(file).flatMap(child => expand(upath.join(file, child), to + '/' + child));
+    if (!stat.isFile()) throw new Error(`crossbind: invalid output file ${file}.`);
+    return [{ file, to, digest: getFileHash(file) }];
+}
+
+// Track leaves, so publishing a directory never replaces other outputs in it.
+export async function publish({ work, outDir, inputs }, make) {
+    fs.mkdirSync(work, { recursive: true });
+    const stamp = work + '/.crossbind-output.json';
+    let previous;
+    try {
+        previous = JSON.parse(fs.readFileSync(stamp, 'utf8'));
+    } catch (error) {
+        if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error;
+    }
+    const key = hash(inputs);
+    const valid = ({ file, digest }) => fs.statSync(file, { throwIfNoEntry: false })?.isFile() && getFileHash(file) === digest;
+    let files = previous?.files;
+    const cached = previous?.key === key && Array.isArray(files) && files.every(valid);
+    if (!cached) {
+        const made = await make();
+        const entries = Array.isArray(made) ? made.map(file => [file, file]) : Object.entries(made ?? {});
+        files = entries.flatMap(([from, to]) => {
+            destination(outDir, to);
+            return expand(upath.isAbsolute(from) ? from : destination(work, from), to);
+        });
+    }
+    const kept = new Set();
+    for (const { file, to, digest } of files) {
+        const target = destination(outDir, to);
+        if (kept.has(target)) throw new Error(`crossbind: duplicate output ${to}.`);
+        kept.add(target);
+        if (!valid({ file: target, digest })) {
+            fs.mkdirSync(upath.dirname(target), { recursive: true });
+            fs.copyFileSync(file, target);
+        }
+    }
+    if (!cached) {
+        for (const { to, digest } of previous?.files ?? []) {
+            const file = destination(outDir, to);
+            if (!kept.has(file) && valid({ file, digest })) fs.unlinkSync(file);
+        }
+        writeIfChanged(stamp, JSON.stringify({ key, files }));
+    }
+    return files;
+}

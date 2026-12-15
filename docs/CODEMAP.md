@@ -166,15 +166,15 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 
 | Concept | File |
 |---------|------|
-| Shared core (createInitCrossbind, mergeDeep, locateFile, …) | `src/assets/js-runtime/core.js` |
-| Browser shim (composes URL path + browser FS + worker) | `src/assets/js-runtime/browser.js` |
-| Node shim (composes fs path + node FS) | `src/assets/js-runtime/node.js` |
-| Edge shim (Cloudflare Workers, etc.) | `src/assets/js-runtime/edge.js` |
-| URL-style locateFile | `src/assets/js-runtime/adapters/path-url.js` |
-| FS path locateFile (factory) | `src/assets/js-runtime/adapters/path-fs.js` |
-| Browser FS (OPFS, autoMount) | `src/assets/js-runtime/adapters/fs-browser.js` |
-| Node FS helpers | `src/assets/js-runtime/adapters/fs-node.js` |
-| Comlink + Embind worker bridge | `src/assets/js-runtime/adapters/worker-comlink.js` |
+| Shared core (createInitCrossbind, mergeDeep, locateFile, …) | `src/runtime/core.js` |
+| Browser shim (composes URL path + browser FS + worker) | `src/runtime/browser.js` |
+| Node shim (composes fs path + node FS) | `src/runtime/node.js` |
+| Edge shim (Cloudflare Workers, etc.) | `src/runtime/edge.js` |
+| URL-style locateFile | `src/runtime/adapters/path-url.js` |
+| FS path locateFile (factory) | `src/runtime/adapters/path-fs.js` |
+| Browser FS (OPFS, autoMount) | `src/runtime/adapters/fs-browser.js` |
+| Node FS helpers | `src/runtime/adapters/fs-node.js` |
+| Comlink + Embind worker bridge | `src/runtime/adapters/worker-comlink.js` |
 
 ### C++ runtime
 
@@ -214,7 +214,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | System config schema | `src/utils/systemKeys.js` |
 | Target inventory single source (TARGETS, targetPathOf) | `src/utils/targets.js` |
 | wasi toolchain flags + sdk resolution | `src/utils/wasiToolchain.js` |
-| wasi:http/service runtime: handler export, wit-bindgen bindings, `crossbind/http.h` | `src/utils/wasiHttp.js`, `src/assets/wasi-runtime/http/` |
+| wasi:http/service runtime: handler export, wit-bindgen bindings, `crossbind/http.h` | `src/utils/wasiHttp.js`, `../../extensions/wasi-http/http/` |
 | Bin map rendering (commands, npmignore, dispatcher) | `src/utils/binTools.js` |
 | K4 provenance block derivation | `src/utils/provenance.js` |
 | Family manifest resolution (license/provenance identity) | `src/utils/familyManifest.js` |
@@ -384,8 +384,8 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 
 ### "Add a runtime adapter (Deno, Bun, etc.)"
 
-1. Read `core/crossbind/src/assets/js-runtime/core.js` (the contract).
-2. Add `<runtime>.js` shim composing the right adapters from `js-runtime/adapters/`.
+1. Read `core/crossbind/src/runtime/core.js` (the contract).
+2. Add `<runtime>.js` shim composing the right adapters from `runtime/adapters/`.
 3. Add the runtime to `core/crossbind/src/state/index.js` target matrix if a new `runtimeEnv` is needed.
 4. Update `core/crossbind/src/actions/buildJs.js` rollup options if the bundle format differs.
 

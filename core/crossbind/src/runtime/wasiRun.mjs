@@ -136,11 +136,11 @@ export async function run(stubUrl, tool) {
         '-S', 'inherit-network=y', '-S', 'allow-ip-name-lookup=y', '-S', 'tcp=y',
         '--dir=.',
         ...mounts,
-        ...Object.entries(guestEnv).flatMap(([key, value]) => ['--env', `${key}=${value}`]),
+        ...Object.keys(guestEnv).flatMap(key => ['--env', key]),
         wasmFile,
         ...(isMulticall ? [tool] : []),
         ...process.argv.slice(2),
     ];
-    const result = spawnSync('wasmtime', args, { stdio: 'inherit' });
+    const result = spawnSync('wasmtime', args, { stdio: 'inherit', env: { ...process.env, ...guestEnv } });
     process.exit(result.status ?? 1);
 }

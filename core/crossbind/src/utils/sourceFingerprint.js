@@ -23,7 +23,7 @@ export function getSourceFingerprint(config, target) {
     const sourceReplacements = target ? config?.build?.sourceReplaceList?.(target, config.allDependencyPaths?.[target.path] ?? {}) : undefined;
     const patches = recipePatchesFingerprint(config?.build?.patches);
     return getContentHash(JSON.stringify({
-        nativeVersion, compiler,
+        nativeVersion, compiler, outputFlags: target?.outputFlags,
         flags,
         archives: config.library && config.export.libName,
         sha256,

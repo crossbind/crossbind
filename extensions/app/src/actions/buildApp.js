@@ -587,7 +587,7 @@ export default async function buildApp(target, { bridges = [], force = false } =
         version: state.config.package?.version,
         runtime: getFilesFingerprint(filesUnder([
             `${appHostRoot}/cpp`, `${appHostRoot}/js`, `${appHostRoot}/third_party`, `${jsiRoot}/cpp/src`, `${jsiRoot}/js`,
-            `${state.config.paths.cli}/assets/js-runtime/adapters`,
+            `${state.config.paths.cli}/runtime/adapters`,
         ])),
         pageApi: getFilesFingerprint(servedPageApiInputs(appHostRoot)),
         extraSources: getFilesFingerprint(extraSources),

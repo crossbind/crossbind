@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { buildOutput, assembleOutputs } from './build/output.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import legacyCommands from './run/legacyCommands.js';
@@ -16,6 +17,7 @@ import buildNode, { addonsInPackages, bundleNodeLoader, publishNodeData } from '
 import buildNativeCommand from './actions/buildNativeCommand.js';
 import { loadAppHost, noHost } from './utils/appProject.js';
 import addExtension from './actions/addExtension.js';
+import { writeDerivedManifest } from './actions/buildBinTools.js';
 import buildExternal from './actions/buildExternal.js';
 import buildLib from './actions/buildLib.js';
 import buildDependencies from './actions/buildDependencies.js';
@@ -72,15 +74,20 @@ program.command('build')
         const { rebuildDeps, bindImports, ...rest } = options;
         if (project) {
             const jobs = await prepare(state.config, rest, { building: true });
+            const pending = new Map();
             for (const { config, params, binaries } of buildGroups(jobs)) {
                 if (state.config !== config) useConfig(config);
                 const targets = { ...params, runtimeEnv: binaries.length ? binaries : runtimeEnvs };
                 if (config.build.withBuildConfig) {
                     await buildDependencies({ targetParams: targets, rebuildOption: rebuildDeps });
                     await buildExternal(targets);
+                    if (binaries.length && config.library?.programs) await buildOutput(pending, targets, { programsOnly: true });
                 }
-                else await build(targets, rebuildDeps, binaries, { bindImports }, params.platform);
+                else if (!binaries.length || !await buildOutput(pending, targets, { rebuildOption: rebuildDeps, bindImports, jobs })) {
+                    await build(targets, rebuildDeps, binaries, { bindImports }, params.platform);
+                }
             }
+            await assembleOutputs(pending, useConfig);
             return;
         }
         const targetParams = { ...rest };
@@ -157,10 +164,11 @@ program.command('licenses')
         ? new Option('-o, --output <output>', 'list what the selected outputs carry').argParser(splitNames)
         : new Option('-e, --runtime-env <runtimeEnv>', "also list the crossbind runtime an addon of --platform compiles in (without --platform the one its loader bundles), what an app's host carries, or the C library a static musl executable links").choices(['node', 'app', 'native']))
     .option('--json [file]', 'write the rows, license texts included, as JSON (default: licenses.json)')
-    .option('--package', `write this Node-API package's LICENSE, sbom.cdx.json and package.json license field (with ${project ? '-o node-addon' : '-e node'})`)
+    .option('--package', `write this ${project ? 'WASI command or ' : ''}Node-API package's LICENSE, sbom.cdx.json and package.json license field (with ${project ? '-o node-addon' : '-e node'})`)
     .action(async (options) => {
         const groups = await licenseGroups(state.config, options);
-        if (options.package && groups.some(group => group.runtimeEnv !== 'node')) {
+        const commands = project && state.config.library?.programs && groups.length === 1 && groups[0].runtimeEnv === 'wasi';
+        if (options.package && !commands && groups.some(group => group.runtimeEnv !== 'node')) {
             throw new Error(`crossbind licenses --package writes the license files of a Node-API package; pass ${project ? '-o node-addon' : '-e node'}.`);
         }
         const collected = [];
@@ -208,7 +216,10 @@ program.command('licenses')
             fs.writeFileSync(file, `${JSON.stringify(rows, null, 2)}\n`);
             logger.info(`crossbind: wrote ${file}`);
         }
-        if (options.package) {
+        if (options.package && commands) {
+            const target = state.targets.find(t => t.runtimeEnv === 'wasi' && t.buildType === 'release');
+            await writeDerivedManifest(target, rows);
+        } else if (options.package) {
             const meta = nodePackageMeta(state.config);
             const expression = writeNodePackageLicense(state.config.paths.project, { ...meta, rows: shippedRows(rows, meta) });
             logger.info(`crossbind: wrote LICENSE and ${SBOM_FILE} (${expression})`);

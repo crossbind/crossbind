@@ -81,12 +81,14 @@ describe("crossbind's own extensions", () => {
     });
 
     // An import holds no = ( ) or ;, so a declaration's text cannot run on to a `from '…'` in a comment below it.
-    test.each([...own, ...ofTheCore, ...ADDED])("%s imports nothing of crossbind's but in its page.js, as an extension's package does not: what it uses comes through the api", (name) => {
+    test.each([...own, ...ofTheCore, ...ADDED])("%s uses only the public kit, page and runtime APIs and declared third-party dependencies", (name) => {
         const dir = path.join(REPOSITORY, 'extensions', name);
+        const manifest = JSON.parse(fs.readFileSync(upath.join(dir, 'package.json'), 'utf8'));
+        const external = Object.keys(manifest.dependencies ?? {}).filter(key => !key.startsWith('@crossbind/'));
         const outside = filesIn(dir).filter((file) => file.endsWith('.js')).flatMap((file) => [...fs.readFileSync(file, 'utf8')
             .matchAll(/^\s*(?:import|export)\b[^'"=();]*?from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/gm)]
             .map((match) => match[1] ?? match[2])
-            .filter((specifier) => !specifier.startsWith('node:') && specifier !== SHARED && !isSibling(specifier) && !(path.basename(file) === 'page.js' && specifier === PAGE_API)
+            .filter((specifier) => !specifier.startsWith('node:') && specifier !== SHARED && specifier !== 'crossbind/kit' && !external.includes(specifier) && !isSibling(specifier) && !(path.basename(file) === 'page.js' && specifier === PAGE_API)
                 && !(specifier.startsWith('.') && path.resolve(path.dirname(file), specifier).startsWith(`${dir}${path.sep}`)))
             .map((specifier) => `${path.relative(dir, file)}: ${specifier}`));
         expect(outside).toEqual([]);

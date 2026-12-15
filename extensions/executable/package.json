@@ -1,0 +1,26 @@
+{
+    "name": "@crossbind/extension-executable",
+    "version": "2.0.0-beta.88",
+    "description": "The executable output for crossbind.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/executable#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "starters.js",
+        "command"
+    ],
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "output",
+        "executable"
+    ],
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    }
+}

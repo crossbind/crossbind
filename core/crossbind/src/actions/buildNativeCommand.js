@@ -14,7 +14,7 @@ import { buildLinkLibArgs } from '../utils/linkLayout.js';
 import resetCMakeCacheForSource from '../utils/resetCMakeCacheForSource.js';
 
 const cpuCount = Math.max(1, os.cpus().length - 1);
-const PROJECT_SOURCE = fileURLToPath(new URL('../assets/cmake/command', import.meta.url));
+const PROJECT_SOURCE = fileURLToPath(new URL('./command', import.meta.resolve('@crossbind/extension-executable')));
 const PROJECT_FILES = ['CMakeLists.txt', 'command.cpp'];
 
 const statOf = (lib) => {

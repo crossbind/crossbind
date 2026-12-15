@@ -9,6 +9,15 @@ const { run, state, getData, getCmakeParameters } = vi.hoisted(() => ({
     run: vi.fn(), state: { config: {} }, getData: vi.fn(), getCmakeParameters: vi.fn(() => []),
 }));
 
+vi.mock('../src/utils/wasiHttp.js', () => ({
+    wasiHttpHeader: cli => cli + '/http.h',
+    stageWasiHttpInclude(cli, dir) {
+        fs.mkdirSync(dir + '/include/crossbind', { recursive: true });
+        fs.copyFileSync(cli + '/http.h', dir + '/include/crossbind/http.h');
+        return dir + '/include';
+    },
+}));
+
 vi.mock('../src/actions/run.js', () => ({ default: run }));
 vi.mock('../../../extensions/rust/src/buildCargo.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/getCmakeParameters.js', () => ({ default: getCmakeParameters }));
@@ -193,8 +202,8 @@ describe('createLib wasi source', () => {
 
     beforeEach(() => {
         work = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-createlib-wasi-'));
-        const runtime = `${work}/cli/assets/wasi-runtime`;
-        header = `${runtime}/http/include/crossbind/http.h`;
+        const runtime = `${work}/cli`;
+        header = `${runtime}/http.h`;
         fs.mkdirSync(path.dirname(header), { recursive: true });
         fs.writeFileSync(header, '// api v1');
         fs.writeFileSync(`${runtime}/stubs.c`, '');

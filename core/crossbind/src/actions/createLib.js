@@ -67,7 +67,7 @@ export default function createLib(target, fileType, options = {}) {
     // Config emccFlags feed compile-time state too (CROSSBIND_JSPI below), so a flag change must miss this cache, and so
     // does a compile option a dependency declares (Lerc's LERC_STATIC on Windows). Without one the hash stays as it was.
     const configEmccFlags = getData('binary', target)?.emccFlags || [];
-    const compileOptions = getData('cmake', target)?.compileOptions || [];
+    const compileOptions = [...getData('cmake', target)?.compileOptions ?? [], ...options.compileFlags ?? [], ...target.outputFlags ?? []];
     const flagsFingerprintFile = `${libdir}/crossbind-emccflags.fingerprint`;
     const packageInputs = packageSourceInputsOf(state.config);
     const compileInputs = compileOptions.length ? { emccFlags: configEmccFlags, compileOptions } : configEmccFlags;
@@ -117,7 +117,7 @@ export default function createLib(target, fileType, options = {}) {
 
     // Bridges guard _JSPI registrations behind CROSSBIND_JSPI (bridgeAsyncGuard); define it only when this target links with -sJSPI.
     const isJspiTarget = target.platform === 'wasm' && configEmccFlags.includes('-sJSPI');
-    if (fileType === 'Bridge' && target.platform === 'wasm' && !isJspiTarget
+    if (fileType?.startsWith('Bridge') && target.platform === 'wasm' && !isJspiTarget
         && nativeGlob?.some((f) => fs.existsSync(f) && fs.readFileSync(f, { encoding: 'utf8' }).includes('emscripten::async()'))) {
         logger.info(`[${target.path}] _JSPI bindings skipped: this target links without -sJSPI (add it to binary.emccFlags to enable them)`);
     }

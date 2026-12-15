@@ -78,7 +78,7 @@ function addOwnExtension(target, { name, folder }, own) {
     const manifest = JSON.parse(fs.readFileSync(path.join(source, 'package.json'), 'utf8'));
     const others = Object.keys(manifest.dependencies ?? {}).filter((dependency) => !own.includes(dependency));
     if (others.length) throw new Error(`crossbind: ${name} depends on ${others.join(', ')}, which node-modules.mjs installs none of.`);
-    ['package.json', 'LICENSE', 'README.md', ...(manifest.files ?? [])].filter((entry) => fs.existsSync(path.join(source, entry)))
+    ['package.json', 'LICENSE', 'README.md', ...(manifest.files ?? ['cpp', 'js'])].filter((entry) => fs.existsSync(path.join(source, entry)))
         .forEach((entry) => fs.cpSync(path.join(source, entry), path.join(target, 'node_modules', name, entry), { recursive: true }));
     return [name, manifest.version];
 }
@@ -105,7 +105,11 @@ export function deployCli(target, platforms = []) {
     }
     PNPM_STATE.forEach((file) => fs.rmSync(path.join(target, 'node_modules', file), { force: true }));
     // crossbind finds its own extensions by its manifest's dependencies, so each is named there again, by its version.
-    const own = extensions.map(({ name }) => name);
+    const companions = ['jsi', 'napi'].map(kind => ({ name: '@crossbind/core-embind-' + kind, folder: 'core/embind-' + kind }));
+    const own = [...extensions, ...companions].map(({ name }) => name);
+    const deployed = JSON.parse(fs.readFileSync(path.join(target, 'package.json'), 'utf8'));
+    own.push(...Object.keys(deployed.dependencies ?? {}));
+    for (const pkg of companions) addOwnExtension(target, pkg, own);
     const added = extensions.map((extension) => addOwnExtension(target, extension, own));
     const manifestFile = path.join(target, 'package.json');
     const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));

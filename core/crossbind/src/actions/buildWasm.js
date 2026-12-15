@@ -13,16 +13,16 @@ import { packageStepSkip } from '../utils/languages.js';
 import logger from '../utils/logger.js';
 import { getContentHash, getFilesFingerprint } from '../utils/hash.js';
 import { buildLinkLibArgs } from '../utils/linkLayout.js';
-import { guardBigIntArguments, guardEmbindArguments } from '../utils/embindArgumentGuards.js';
-import { separateCallArguments } from '../utils/embindCallArguments.js';
-import { queueJspiCalls } from '../utils/embindJspiQueue.js';
-import { releaseOwnedHandles } from '../utils/embindObjectLifetime.js';
-import { keepPointerOwners } from '../utils/embindPointerOwners.js';
-import { emptyOptionalAsNull } from '../utils/embindOptional.js';
-import { spawnPthreadsFromMainScript } from '../utils/pthreadMainScript.js';
+import { guardBigIntArguments, guardEmbindArguments } from '@crossbind/extension-wasm/glue/embindArgumentGuards.js';
+import { separateCallArguments } from '@crossbind/extension-wasm/glue/embindCallArguments.js';
+import { queueJspiCalls } from '@crossbind/extension-wasm/glue/embindJspiQueue.js';
+import { releaseOwnedHandles } from '@crossbind/extension-wasm/glue/embindObjectLifetime.js';
+import { keepPointerOwners } from '@crossbind/extension-wasm/glue/embindPointerOwners.js';
+import { emptyOptionalAsNull } from '@crossbind/extension-wasm/glue/embindOptional.js';
+import { spawnPthreadsFromMainScript } from '@crossbind/extension-wasm/glue/pthreadMainScript.js';
 
-const GLUE_REWRITES = ['../utils/embindArgumentGuards.js', '../utils/embindCallArguments.js', '../utils/embindJspiQueue.js', '../utils/embindObjectLifetime.js', '../utils/embindPointerOwners.js', '../utils/embindOptional.js', '../utils/pthreadMainScript.js']
-    .map((file) => fileURLToPath(new URL(file, import.meta.url)));
+const GLUE_REWRITES = ['@crossbind/extension-wasm/glue/embindArgumentGuards.js', '@crossbind/extension-wasm/glue/embindCallArguments.js', '@crossbind/extension-wasm/glue/embindJspiQueue.js', '@crossbind/extension-wasm/glue/embindObjectLifetime.js', '@crossbind/extension-wasm/glue/embindPointerOwners.js', '@crossbind/extension-wasm/glue/embindOptional.js', '@crossbind/extension-wasm/glue/pthreadMainScript.js']
+    .map((file) => fileURLToPath(import.meta.resolve(file)));
 
 // embind's bigint converter turns any Number into a BigInt, so 2^53+1 silently becomes 2^53.
 // A 64-bit parameter takes a BigInt or a Number that is a safe integer instead; the jsi adapter
@@ -172,7 +172,7 @@ export default async function buildWasm(target, options = {}) {
     // entries from cpp-runtime/ - inputs a flag/lib fingerprint cannot see, so a
     // runtime edit used to keep serving the previously linked output.
     const runtimeAssetDirs = [
-        `${state.config.paths.cli}/assets/js-runtime`,
+        `${state.config.paths.cli}/runtime`,
         `${state.config.paths.cli}/assets/cpp-runtime`,
     ];
     const runtimeAssets = runtimeAssetDirs.flatMap((dir) => (fs.existsSync(dir)

@@ -13,7 +13,7 @@ const names = (value) => strings(value) && value.length > 0;
 const oneOrMore = (value) => names(list(value));
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const mapping = (value) => object(value) && Object.values(value).every((item) => typeof item === 'string');
-const perTarget = { compileFlags: strings, linkFlags: strings, env: mapping, data: mapping, passEnv: strings };
+const perTarget = { compileFlags: strings, linkFlags: strings, env: value => mapping(value) && Object.keys(value).every(key => /^[A-Za-z_][A-Za-z0-9_]*$/.test(key)), data: mapping, passEnv: value => strings(value) && value.every(key => /^(?:[A-Za-z_][A-Za-z0-9_]*\*?|\*)$/.test(key)) };
 const settings = {
     name: (value) => text(value) && !/[/\\\0]/.test(value) && !['.', '..'].includes(value), output: oneOrMore, platforms: names, stores: names, arch: oneOrMore, threading: oneOrMore,
     extensions: Array.isArray, without: strings, overrides: object, nativeDir: oneOrMore, outDir: text,

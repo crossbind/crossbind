@@ -49,6 +49,6 @@ export default function buildProvenance(target) {
             ...(wasiSdk ? { hostPlatform: `${os.platform()}-${os.arch()}`, toolchain: wasiToolchainIdentity(wasiSdk) } : {}),
         },
         // Full statically-linked component inventory with per-source hashes (contract E).
-        sbom: `dist/prebuilt/${target.path}/sbom.cdx.json`,
+        sbom: state.config.library ? 'dist/sbom.cdx.json' : `dist/prebuilt/${target.path}/sbom.cdx.json`,
     };
 }

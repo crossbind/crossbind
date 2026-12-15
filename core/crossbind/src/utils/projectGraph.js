@@ -1,3 +1,4 @@
+import { outputsOf } from '../config/outputs.js';
 import { libraryConfig, programTools } from '../config/library.js';
 import { targetSpecs } from '../config/settings.js';
 import { current, defaultsOf } from '../config/extension.js';
@@ -212,7 +213,7 @@ export default async function projectGraph(config, projectDir, platform, family,
     const self = current(library?.descriptor) ? library.descriptor : null;
     const { nodes, resolved, changed, omitted, switches } = await projectExtensions(config, projectDir, platform, self);
     // The command packages build their library with its tools enabled, from the very same recipe.
-    const producer = !self && output === 'wasi-cli' && config.extensions?.length === 1
+    const producer = !self && config.extensions?.length === 1 && [output].flat().some(name => outputsOf(resolved).get(name)?.some(spec => spec.programs))
         && resolved.find(item => item.name === config.extensions[0].name && item.library?.programs);
     const tools = producer && programTools(producer.library, { platform, features: switches.get(producer.name) });
     const own = tools && Object.keys(tools).length ? producer : self;
@@ -251,7 +252,6 @@ export default async function projectGraph(config, projectDir, platform, family,
         if (found && (!item.descriptor.platforms || item.descriptor.platforms.includes(platform))) item.platforms = [...new Set([...item.platforms, buildPlatform(platform)])];
     }
     const root = own && libraryConfig(own, switches.get(own.name) ?? defaults, platform, projectDir, defaults);
-    if (root && producer) root.build.bin = { tools };
     return {
         own: root,
         extensions,

@@ -1,5 +1,6 @@
 // The current build matrix in the project's words. This translation goes when the
 // platforms and outputs describe their own targets.
+import { outputsOf, outputFor } from './outputs.js';
 import { parseArgs } from 'node:util';
 import { TARGETS } from '../utils/targets.js';
 import hostPlatform from '../utils/hostPlatform.js';
@@ -15,7 +16,7 @@ export function targetOf(target, config) {
     const platform = publicPlatform(target.platform);
     const { arch, machine } = platformFor(config, target);
     const output = runtimeEnv === 'node' && platform !== 'wasm' ? 'node-addon' : binaries[runtimeEnv] ?? runtimeEnv;
-    return { platform, arch, threading, output, buildType, machine };
+    return { platform, arch, threading, output: target.output ?? output, buildType, machine };
 }
 
 export const matrix = TARGETS.flatMap((target) => {
@@ -24,8 +25,7 @@ export const matrix = TARGETS.flatMap((target) => {
     return ['react-native-module', 'react-native'].map((output) => ({ ...job, output }));
 });
 
-// Until outputs contribute their own runsOn predicates, the existing matrix describes
-// output support. Libraries can already build on every machine a platform declares.
+// Preserve the order and the old runtime names for the integrations still using them.
 export function jobsFor(extensions) {
     if (!Array.isArray(extensions)) return matrix;
     let jobs = matrix;
@@ -49,7 +49,27 @@ export function jobsFor(extensions) {
             }
         }
     }
-    return jobs;
+    const outputs = outputsOf(extensions);
+    const machines = new Map();
+    const selected = [];
+    for (const job of jobs) {
+        const key = [job.platform, job.arch, job.threading, job.buildType].join('/');
+        if (!machines.has(key)) machines.set(key, { job, made: new Set() });
+        if (outputs.has(job.output) ? outputFor(outputs, job) : ['app', 'react-native', 'react-native-module'].includes(job.output)) {
+            selected.push(job);
+            machines.get(key).made.add(job.output);
+        }
+    }
+    for (const { job, made } of machines.values()) {
+        for (const output of outputs.keys()) {
+            if (made.has(output) || !outputFor(outputs, { ...job, output })) continue;
+            const target = { ...job.target, output, runtimeEnv: output };
+            selected.push({ ...job, output, target });
+            made.add(output);
+        }
+        if (!made.size) selected.push({ ...job, output: undefined, target: { ...job.target, runtimeEnv: undefined } });
+    }
+    return selected;
 }
 
 // Loading state precedes the command's action. Start with the requested graph,

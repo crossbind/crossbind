@@ -1,0 +1,77 @@
+import fs from 'node:fs';
+import upath from 'upath';
+import state from '../state/index.js';
+import getLinkInputs from '../actions/getLinkInputs.js';
+import getData from '../actions/getData.js';
+import execute from '../actions/run.js';
+import { EMBIND_ABI_DIR } from '../utils/embindAbi.js';
+import { buildLinkLibArgs } from '../utils/linkLayout.js';
+import { platformFor, toolchainFor } from '../config/platforms.js';
+import { fingerprint, hash } from './files.js';
+
+const LINKERS = {
+    wasm: { keep: (symbol) => `-Wl,--export=${symbol}`, stack: (size, isRelease) => [`-sSTACK_SIZE=${size}`, ...(isRelease ? [] : ['-sSTACK_OVERFLOW_CHECK=1'])] },
+    apple: { keep: (symbol) => `-Wl,-u,_${symbol}`, isEachWhole: true, languageFirst: true },
+    other: { keep: (symbol) => `-Wl,-u,${symbol}`, languageFirst: true },
+};
+const isWasm = ({ cpu }) => cpu.startsWith('wasm');
+
+export function tools(target, work, image) {
+    const toolchain = toolchainFor(state.config, target);
+    function run(argv, options = {}) {
+        if (!Array.isArray(argv) || !argv[0] || !argv.every(arg => typeof arg === 'string')) throw new Error('crossbind: run needs a program and its arguments.');
+        const env = { ...toolchain.buildEnv, ...options.env };
+        const params = Object.entries(env).flatMap(([key, value]) => ['-e', key + '=' + value]);
+        return execute(argv[0], argv.slice(1), null, target, {
+            fromRecipe: true, console: !options.isRead, exclusive: options.isHeavy, workdir: options.in ?? work, params,
+            mounts: options.mounts, secrets: options.secrets, hasNetwork: options.hasNetwork, image: options.image === undefined ? image : options.image,
+        });
+    }
+    return { toolchain, run };
+}
+
+// These are link inputs, not members of the project's archive. Compile each with the same
+// optimization, language standard and assertions as the corresponding CMake build.
+export function linkInputs(target, context, spec, binding, bridge) {
+    const { machine, buildType, toolchain, work, run } = context;
+    const linker = isWasm(machine) ? LINKERS.wasm : machine.vendor === 'apple' ? LINKERS.apple : LINKERS.other;
+    const inputs = getLinkInputs(target, { keepFlag: linker.keep, withBridge: Boolean(binding), bridge });
+    const { libs, keepFlags, languageLink: language } = inputs;
+    const ordered = linker.languageFirst && binding ? [...language.archives, ...libs.filter(lib => !language.archives.includes(lib))] : libs;
+    const release = buildType === 'release';
+    const sources = [];
+    const objects = (files, flags = []) => files.map(file => {
+        const c = file.endsWith('.c');
+        const object = upath.join(work, hash([file, flags]).slice(0, 16) + '.o');
+        const args = [c ? toolchain.buildEnv.CC : toolchain.buildEnv.CXX,
+            ...toolchain.compileFlags.filter(flag => !c || flag !== '-fwasm-exceptions'),
+            ...(release ? ['-O3', '-DNDEBUG'] : ['-g']), ...(c ? [] : ['-std=gnu++20']), ...flags, '-c', file, '-o', object];
+        sources.push({ args, digest: fingerprint(file) });
+        return object;
+    });
+    const { spec: platform, extension } = platformFor(state.config, target);
+    const native = [platform.nativeDir ?? []].flat().flatMap(dir => {
+        const root = upath.resolve(extension.root, dir);
+        return fs.readdirSync(root).filter(file => /\.(c|cc|cpp|m|mm)$/.test(file)).map(file => upath.join(root, file));
+    });
+    const flags = getData('binary', target);
+    const own = flags.emccFlags ?? flags.wasiFlags ?? flags.addonFlags ?? [];
+    const stack = binding && language.stack && linker.stack
+        ? linker.stack(language.stack, release).filter(flag => !own.some(arg => arg.startsWith(flag.split('=')[0] + '='))) : [];
+    const link = [
+        ...objects(spec.adapters.flatMap(adapter => adapter.sources)),
+        ...(binding ? objects(language.sources(isWasm(machine) ? 'wasm' : 'native'), [...binding.compileFlags ?? [], '-I' + EMBIND_ABI_DIR + '/include']) : []),
+        ...buildLinkLibArgs(ordered, { ...inputs, forceLoad: linker.isEachWhole }),
+        ...(binding ? keepFlags : []),
+        ...stack,
+        ...(binding ? isWasm(machine) ? language.wasmFlags : language.systemLibs : []),
+        ...own,
+        ...spec.adapters.flatMap(adapter => adapter.linkFlags),
+    ];
+    const extras = objects(native);
+    return {
+        link, toolchain: { ...toolchain, linkFlags: [...extras, ...toolchain.linkFlags] },
+        inputs: [sources, ordered.map(fingerprint)],
+        compile: () => sources.forEach(({ args }) => run(args)),
+    };
+}

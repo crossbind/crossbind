@@ -55,8 +55,8 @@ async function initProcessState() {
 // Each platform can have a different list of extensions in one invocation.
 export function useConfig(config) {
     state.config = config;
-    if (config.extensions?.some(item => item.platform) || state.customPlatforms) {
-        state.customPlatforms = config.extensions?.some(item => item.platform);
+    if (config.extensions?.some(item => item.platform || item.outputs) || state.customPlatforms) {
+        state.customPlatforms = config.extensions?.some(item => item.platform || item.outputs);
         const targets = new Set(jobsFor(config.extensions).map(job => job.target));
         state.targets = [...targets].map(target => ({ ...target }));
     }

@@ -7,9 +7,10 @@ import { getFilteredTargetSpec, getBuildTargets } from './target.js';
 function getRecursiveData(obj, config, dependency, field, target) {
     // An app may list a port's wasm, Android and iOS packages together. One with no prebuilt for the target
     // drops out of the link, and its data stays out with it.
-    const skipsTarget = field === 'data' && dependency !== config && dependency.functions?.isEnabled && !dependency.functions.isEnabled(target);
+    const skipsTarget = ['data', 'passEnv'].includes(field) && dependency !== config && dependency.functions?.isEnabled && !dependency.functions.isEnabled(target);
     const entryArray = skipsTarget ? [] : getFilteredTargetSpec(dependency?.targetSpecs, target).map(s => s[field]);
-    const entries = Object.assign({}, ...entryArray);
+    if (field === 'passEnv') obj.push(...entryArray.filter(Boolean).flat());
+    const entries = field === 'passEnv' ? {} : Object.assign({}, ...entryArray);
     Object.entries(entries).forEach(([dKey, value]) => {
         if (field === 'data') {
             let key;
@@ -47,7 +48,7 @@ function getRecursiveData(obj, config, dependency, field, target) {
 }
 
 export default function getData(field, target) {
-    const output = {};
+    const output = field === 'passEnv' ? [] : {};
     getRecursiveData(output, state.config, state.config, field, target);
 
     return output;

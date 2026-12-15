@@ -1,0 +1,74 @@
+// A Node-API module that a loader picks for the running machine.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import commonjs from '@rollup/plugin-commonjs';
+import { nodeResolve } from '@rollup/plugin-node-resolve';
+import virtual from '@rollup/plugin-virtual';
+import { rollup } from 'rollup';
+import { cmake } from 'crossbind/kit';
+import scopedEmbind from './scopedEmbind.js';
+
+const folderOf = (name) => path.dirname(fs.realpathSync(fileURLToPath(import.meta.resolve(`${name}/package.json`))));
+const NAPI = folderOf('@crossbind/core-embind-napi');
+const JSI = folderOf('@crossbind/core-embind-jsi');
+// Any machine that runs Node, an outsider's too: of Apple's that is macOS alone.
+const isDesktop = ({ os, vendor }) => !['emscripten', 'wasi', 'android'].includes(os) && (vendor !== 'apple' || os === 'macos');
+const debugOf = ({ buildType }) => (buildType === 'debug' ? '.debug' : '');
+const addonOf = ({ project }, machine, target) => `${project.name}.${machine}${debugOf(target)}.node`;
+const loaderOf = ({ project }, target) => `${project.name}.native${debugOf(target)}.cjs`;
+// A project may publish each machine's addon as a package of its own, one of its optional dependencies: the file says which.
+function packaged({ project, machine }) {
+    const manifest = JSON.parse(fs.readFileSync(`${project.root}/package.json`, 'utf8'));
+    const name = `${manifest.name}-${machine.name}`;
+    return Object.hasOwn(manifest.optionalDependencies ?? {}, name) ? name : undefined;
+}
+
+async function bundle(input, file, plugins) {
+    const made = await rollup({ input, plugins, onwarn: () => {} });
+    try {
+        await made.write({ file, format: 'cjs', exports: 'default' });
+    } finally {
+        await made.close();
+    }
+}
+
+const addon = {
+    runsOn: ({ machine }) => isDesktop(machine),
+    binding: { compileFlags: [`-I${JSI}/cpp/src`, `-I${NAPI}/third_party/node-api-jsi/jsi`] },
+    packaged,
+    inputs: () => [JSI, NAPI],
+    build(context) {
+        const { machine, link, work } = context;
+        const file = addonOf(context, machine.name, context);
+        fs.rmSync(`${work}/${file}`, { force: true });
+        cmake({ ...context, source: `${NAPI}/cpp`, args: [`-DCROSSBIND_ADDON_FILE=${file}`, `-DCROSSBIND_JSI_ROOT=${JSI}`, `-DCROSSBIND_LINK_ARGS=${link.join(';')}`] });
+        return [file];
+    },
+    // One loader for every machine's addon, also for those another machine builds.
+    async assemble(context) {
+        const { project, targets, data, work } = context;
+        const files = [];
+        for (const buildType of new Set(targets.filter(({ files: made }) => made).map((target) => target.buildType))) {
+            const alike = targets.filter((target) => target.buildType === buildType);
+            const packaged = alike.filter((target) => target.package);
+            const config = {
+                env: Object.fromEntries((packaged.length ? packaged : alike).map(({ machine, env }) => [machine.name, env])),
+                general: { name: project.name },
+                paths: { addon: addonOf(context, '{platform}-{arch}', { buildType }), ...(packaged.length ? { addonPackage: `${project.packageName}-{platform}-{arch}` } : {}) },
+            };
+            const loader = loaderOf(context, { buildType });
+            await bundle(`${NAPI}/js/loader.js`, `${work}/${loader}`, [
+                virtual({ 'crossbind/systemConfig': `export default ${JSON.stringify(config)};` }), scopedEmbind(`${JSI}/js/embind.js`), nodeResolve(), commonjs(),
+            ]);
+            files.push(loader);
+        }
+        return Object.fromEntries([...files.map((file) => [file, file]), ...Object.entries(data).map(([from, to]) => [from, `data/${to}`])]);
+    },
+    entry: (context) => {
+        const loader = loaderOf(context, context.targets.find(({ buildType }) => buildType === 'release') ?? context.targets[0]);
+        return { file: 'node/napi.mjs', hooks: true, imports: ["import { createRequire } from 'node:module';", `const boot = createRequire(import.meta.url)(${JSON.stringify('../' + loader)});`], config: 'config' };
+    },
+};
+
+export default (options = {}) => ({ name: 'node-addon', contract: 13, root: import.meta.dirname, options, outputs: { 'node-addon': addon } });

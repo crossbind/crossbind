@@ -3,7 +3,7 @@ import loadJson from '../utils/loadJson.js';
 import state from '../state/index.js';
 import { languageOfFile } from '../utils/languages.js';
 import { roleOf } from '../utils/languageRoles.js';
-import { UNBOUND_MESSAGE } from '../assets/js-runtime/adapters/unboundMessage.js';
+import { UNBOUND_MESSAGE } from '../runtime/adapters/unboundMessage.js';
 
 // `base` is where the bundler serves the app from, as Vite's `base` names it; webpack's public path wins at run time,
 // unless `atBase` says the integration serves the glue at `base` itself. Metro asks for `liveExports`: it keeps a header's

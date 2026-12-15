@@ -28,7 +28,6 @@ export default async function buildExternal(targetParams, options = {}) {
                 const bundled = ask(library.bundled, context);
                 if (bundled) copyBundledLicenses(bundled, plans.get(target.path).source, paths.output);
             }
-            if (state.config.build.bin) await buildBinTools(targetParams);
         });
     }
     const version = state.config.package.nativeVersion;

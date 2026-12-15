@@ -123,6 +123,9 @@ importers:
       '@crossbind/extension-android':
         specifier: workspace:*
         version: link:../../extensions/android
+      '@crossbind/extension-browser':
+        specifier: workspace:*
+        version: link:../../extensions/browser
       '@crossbind/extension-cloud':
         specifier: workspace:*
         version: link:../../extensions/cloud
@@ -132,9 +135,15 @@ importers:
       '@crossbind/extension-docker-exec':
         specifier: workspace:*
         version: link:../../extensions/docker-exec
+      '@crossbind/extension-edge':
+        specifier: workspace:*
+        version: link:../../extensions/edge
       '@crossbind/extension-esbuild':
         specifier: workspace:*
         version: link:../../extensions/esbuild
+      '@crossbind/extension-executable':
+        specifier: workspace:*
+        version: link:../../extensions/executable
       '@crossbind/extension-ios':
         specifier: workspace:*
         version: link:../../extensions/ios
@@ -153,6 +162,12 @@ importers:
       '@crossbind/extension-next':
         specifier: workspace:*
         version: link:../../extensions/next
+      '@crossbind/extension-node':
+        specifier: workspace:*
+        version: link:../../extensions/node
+      '@crossbind/extension-node-addon':
+        specifier: workspace:*
+        version: link:../../extensions/node-addon
       '@crossbind/extension-remote':
         specifier: workspace:*
         version: link:../../extensions/remote
@@ -168,6 +183,12 @@ importers:
       '@crossbind/extension-wasi':
         specifier: workspace:*
         version: link:../../extensions/wasi
+      '@crossbind/extension-wasi-cli':
+        specifier: workspace:*
+        version: link:../../extensions/wasi-cli
+      '@crossbind/extension-wasi-http':
+        specifier: workspace:*
+        version: link:../../extensions/wasi-http
       '@crossbind/extension-wasm':
         specifier: workspace:*
         version: link:../../extensions/wasm
@@ -2563,6 +2584,12 @@ importers:
         specifier: workspace:^
         version: link:../../core/crossbind
 
+  extensions/browser:
+    dependencies:
+      '@crossbind/extension-wasm':
+        specifier: workspace:*
+        version: link:../wasm
+
   extensions/cargo:
     dependencies:
       '@crossbind/extension-rust':
@@ -2941,11 +2968,23 @@ importers:
         specifier: workspace:*
         version: link:../docker
 
+  extensions/edge:
+    dependencies:
+      '@crossbind/extension-wasm':
+        specifier: workspace:*
+        version: link:../wasm
+
   extensions/esbuild:
     devDependencies:
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
+
+  extensions/executable:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/expat/android:
     dependencies:
@@ -5586,6 +5625,36 @@ importers:
         specifier: '>=16.0.0'
         version: 16.4.6(@babel/core@8.0.6)(@playwright/test@1.66.0)(@types/node@24.19.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
+  extensions/node:
+    dependencies:
+      '@crossbind/extension-wasm':
+        specifier: workspace:*
+        version: link:../wasm
+
+  extensions/node-addon:
+    dependencies:
+      '@crossbind/core-embind-jsi':
+        specifier: workspace:^
+        version: link:../../core/embind-jsi
+      '@crossbind/core-embind-napi':
+        specifier: workspace:^
+        version: link:../../core/embind-napi
+      '@rollup/plugin-commonjs':
+        specifier: ^29.0.3
+        version: 29.1.0(rollup@4.70.2)
+      '@rollup/plugin-node-resolve':
+        specifier: ^16.0.3
+        version: 16.0.3(rollup@4.70.2)
+      '@rollup/plugin-virtual':
+        specifier: ^3.0.2
+        version: 3.1.0(rollup@4.70.2)
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+      rollup:
+        specifier: ^4.63.4
+        version: 4.70.2
+
   extensions/nsis: {}
 
   extensions/openssl/android:
@@ -7479,7 +7548,31 @@ importers:
         specifier: workspace:*
         version: link:../wasm
 
-  extensions/wasm: {}
+  extensions/wasi-cli: {}
+
+  extensions/wasi-http:
+    dependencies:
+      '@crossbind/extension-wasi-cli':
+        specifier: workspace:*
+        version: link:../wasi-cli
+
+  extensions/wasm:
+    dependencies:
+      '@rollup/plugin-commonjs':
+        specifier: ^29.0.3
+        version: 29.1.0(rollup@4.70.2)
+      '@rollup/plugin-node-resolve':
+        specifier: ^16.0.3
+        version: 16.0.3(rollup@4.70.2)
+      '@rollup/plugin-virtual':
+        specifier: ^3.0.2
+        version: 3.1.0(rollup@4.70.2)
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+      rollup:
+        specifier: ^4.63.4
+        version: 4.70.2
 
   extensions/webp/android:
     dependencies:

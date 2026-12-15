@@ -52,7 +52,7 @@ const options = {
 options.edge = options.browser;
 
 export default async function buildJS(target) {
-    const entryJS = `${state.config.paths.cli}/assets/js-runtime/${target.runtimeEnv}.js`;
+    const entryJS = `${state.config.paths.cli}/runtime/${target.runtimeEnv}.js`;
     const env = JSON.stringify(getEnv(target));
     const systemConfig = `export default {
         env: ${env},

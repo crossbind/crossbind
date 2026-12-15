@@ -1,18 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 
 // Run the shipped upstream-built gdal under wasmtime; proj.db mounts straight from the dep package.
-const P = 'wasi-wasm32-st-release';
 const pkgDir = resolve(import.meta.dirname, '..');
-const own = join(pkgDir, 'dist/prebuilt', P);
-const WASM = join(own, 'bin/gdal');
-
-// Dep data resolves through the dependency chain, so strict installs work.
-const hop = (fromDir, name) => dirname(createRequire(join(fromDir, 'package.json')).resolve(`${name}/package.json`));
-const projShare = join(hop(pkgDir, '@crossbind/extension-proj-wasi'), 'dist/prebuilt', P, 'share/proj');
+const own = join(pkgDir, 'dist');
+const WASM = join(own, 'gdal.wasm');
+const projShare = join(own, 'data/proj');
 
 // Derived, not hardcoded: a nativeVersion bump must not need an edit here.
 const expectedVersion = `GDAL ${JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8')).nativeVersion}`;
@@ -31,7 +26,7 @@ if (!existsSync(WASM)) {
 const gdalArgs = (work, ...args) => [
     'run',
     `--dir=${work}::/work`,
-    `--dir=${join(own, 'share/gdal')}::/gdal`,
+    `--dir=${join(own, 'data/gdal')}::/gdal`,
     `--dir=${projShare}::/proj`,
     '--env', 'GDAL_DATA=/gdal', '--env', 'PROJ_DATA=/proj',
     '--env', 'GDAL_CACHEMAX=64',
@@ -114,7 +109,7 @@ try {
     }
 
     // Command stub: the generated shim resolves target, mounts and env from the config graph.
-    const stub = execFileSync('node', [join(pkgDir, 'bin/gdalinfo-wasi.mjs'), '--version'], {
+    const stub = execFileSync('node', [join(pkgDir, 'dist/bin/gdalinfo.mjs'), '--version'], {
         cwd: work, encoding: 'utf8', timeout: 60000,
     });
     if (!stub.includes(expectedVersion)) {

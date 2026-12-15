@@ -21,10 +21,10 @@
         "wasmtime"
     ],
     "scripts": {
-        "build": "crossbind build -p wasi -b release",
+        "build": "crossbind build -p wasi -b release && crossbind licenses --package",
         "e2e": "node e2e/run.mjs",
         "clear": "rm -rf .crossbind dist",
-        "prepublishOnly": "crossbind build -p wasi -b release"
+        "prepublishOnly": "crossbind build -p wasi -b release && crossbind licenses --package"
     },
     "dependencies": {
         "@crossbind/extension-gdal": "workspace:^",
@@ -46,35 +46,35 @@
         "crossbind": "workspace:^"
     },
     "bin": {
-        "gdal-wasi": "bin/gdal-wasi.mjs",
-        "gdal_contour-wasi": "bin/gdal_contour-wasi.mjs",
-        "gdal_create-wasi": "bin/gdal_create-wasi.mjs",
-        "gdal_footprint-wasi": "bin/gdal_footprint-wasi.mjs",
-        "gdal_grid-wasi": "bin/gdal_grid-wasi.mjs",
-        "gdal_rasterize-wasi": "bin/gdal_rasterize-wasi.mjs",
-        "gdal_translate-wasi": "bin/gdal_translate-wasi.mjs",
-        "gdal_viewshed-wasi": "bin/gdal_viewshed-wasi.mjs",
-        "gdaladdo-wasi": "bin/gdaladdo-wasi.mjs",
-        "gdalbuildvrt-wasi": "bin/gdalbuildvrt-wasi.mjs",
-        "gdaldem-wasi": "bin/gdaldem-wasi.mjs",
-        "gdalenhance-wasi": "bin/gdalenhance-wasi.mjs",
-        "gdalinfo-wasi": "bin/gdalinfo-wasi.mjs",
-        "gdallocationinfo-wasi": "bin/gdallocationinfo-wasi.mjs",
-        "gdalmanage-wasi": "bin/gdalmanage-wasi.mjs",
-        "gdalmdiminfo-wasi": "bin/gdalmdiminfo-wasi.mjs",
-        "gdalmdimtranslate-wasi": "bin/gdalmdimtranslate-wasi.mjs",
-        "gdalsrsinfo-wasi": "bin/gdalsrsinfo-wasi.mjs",
-        "gdaltindex-wasi": "bin/gdaltindex-wasi.mjs",
-        "gdaltransform-wasi": "bin/gdaltransform-wasi.mjs",
-        "gdalwarp-wasi": "bin/gdalwarp-wasi.mjs",
-        "gnmanalyse-wasi": "bin/gnmanalyse-wasi.mjs",
-        "gnmmanage-wasi": "bin/gnmmanage-wasi.mjs",
-        "nearblack-wasi": "bin/nearblack-wasi.mjs",
-        "ogr2ogr-wasi": "bin/ogr2ogr-wasi.mjs",
-        "ogrinfo-wasi": "bin/ogrinfo-wasi.mjs",
-        "ogrlineref-wasi": "bin/ogrlineref-wasi.mjs",
-        "ogrtindex-wasi": "bin/ogrtindex-wasi.mjs",
-        "sozip-wasi": "bin/sozip-wasi.mjs"
+        "gdal-wasi": "dist/bin/gdal.mjs",
+        "gdal_contour-wasi": "dist/bin/gdal_contour.mjs",
+        "gdal_create-wasi": "dist/bin/gdal_create.mjs",
+        "gdal_footprint-wasi": "dist/bin/gdal_footprint.mjs",
+        "gdal_grid-wasi": "dist/bin/gdal_grid.mjs",
+        "gdal_rasterize-wasi": "dist/bin/gdal_rasterize.mjs",
+        "gdal_translate-wasi": "dist/bin/gdal_translate.mjs",
+        "gdal_viewshed-wasi": "dist/bin/gdal_viewshed.mjs",
+        "gdaladdo-wasi": "dist/bin/gdaladdo.mjs",
+        "gdalbuildvrt-wasi": "dist/bin/gdalbuildvrt.mjs",
+        "gdaldem-wasi": "dist/bin/gdaldem.mjs",
+        "gdalenhance-wasi": "dist/bin/gdalenhance.mjs",
+        "gdalinfo-wasi": "dist/bin/gdalinfo.mjs",
+        "gdallocationinfo-wasi": "dist/bin/gdallocationinfo.mjs",
+        "gdalmanage-wasi": "dist/bin/gdalmanage.mjs",
+        "gdalmdiminfo-wasi": "dist/bin/gdalmdiminfo.mjs",
+        "gdalmdimtranslate-wasi": "dist/bin/gdalmdimtranslate.mjs",
+        "gdalsrsinfo-wasi": "dist/bin/gdalsrsinfo.mjs",
+        "gdaltindex-wasi": "dist/bin/gdaltindex.mjs",
+        "gdaltransform-wasi": "dist/bin/gdaltransform.mjs",
+        "gdalwarp-wasi": "dist/bin/gdalwarp.mjs",
+        "gnmanalyse-wasi": "dist/bin/gnmanalyse.mjs",
+        "gnmmanage-wasi": "dist/bin/gnmmanage.mjs",
+        "nearblack-wasi": "dist/bin/nearblack.mjs",
+        "ogr2ogr-wasi": "dist/bin/ogr2ogr.mjs",
+        "ogrinfo-wasi": "dist/bin/ogrinfo.mjs",
+        "ogrlineref-wasi": "dist/bin/ogrlineref.mjs",
+        "ogrtindex-wasi": "dist/bin/ogrtindex.mjs",
+        "sozip-wasi": "dist/bin/sozip.mjs"
     },
     "crossbind": {
         "provenance": {
@@ -91,7 +91,14 @@
                 "builder": "docker",
                 "dockerImage": "ghcr.io/crossbind/web@sha256:a6e874b23aa0d2097285544d4d0b611c1ce3185aabecde73414de8df9e010d38"
             },
-            "sbom": "dist/prebuilt/wasi-wasm32-st-release/sbom.cdx.json"
+            "sbom": "dist/sbom.cdx.json"
         }
-    }
+    },
+    "files": [
+        "dist/*.wasm",
+        "dist/bin",
+        "dist/data",
+        "dist/sbom.cdx.json",
+        "dist/THIRD-PARTY-LICENSES.md"
+    ]
 }

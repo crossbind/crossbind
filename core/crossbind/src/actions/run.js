@@ -179,7 +179,7 @@ export default function run(program, params = [], platformPrefix = null, target 
 
     const role = imageRoleFor(target);
     const packaged = usesRunner(state.config);
-    const { runner, remote } = packaged ? { runner: where(state.config, target) } : HOST_BUILT_PLATFORMS.includes(target?.platform) && (program === null || dockerOptions.fromRecipe)
+    const { runner, remote } = dockerOptions.image === null ? { runner: 'LOCAL' } : packaged ? { runner: where(state.config, target) } : HOST_BUILT_PLATFORMS.includes(target?.platform) && (program === null || dockerOptions.fromRecipe)
         ? { runner: 'LOCAL' }
         : runnerFor(role, state.config.system);
     const isDocker = runner === 'DOCKER_RUN' || runner === 'DOCKER_EXEC';
@@ -459,8 +459,8 @@ export default function run(program, params = [], platformPrefix = null, target 
         };
         fileExecParams = [dProgram, dParams, options];
     } else if (packaged) {
-        const mounts = [];
-        const secrets = [];
+        const mounts = [...dockerOptions.mounts ?? []];
+        const secrets = [...dockerOptions.secrets ?? []];
         if (isCmakeConfigure(dProgram, dParams)) dParams = [...dParams, ...compilerLaunchers(buildPath, isSccache)];
         if (isSccache) {
             for (const key of SCCACHE_LAUNCHERS) env[key] = 'sccache';
@@ -474,7 +474,7 @@ export default function run(program, params = [], platformPrefix = null, target 
         }
         const argv = isSccache ? ['sh', '-c', SCCACHE_IN_CONTAINER[runner] ?? SCCACHE_IN_CONTAINER.DOCKER_RUN, dProgram, ...dParams] : [dProgram, ...dParams];
         fileExecParams = parameters(state.config, target, {
-            argv, env, mounts, cwd: dockerOptions.workdir || buildPath, secrets, isHeavy: Boolean(dockerOptions.exclusive),
+            argv, env, mounts, image: dockerOptions.image, hasNetwork: dockerOptions.hasNetwork, cwd: dockerOptions.workdir || buildPath, secrets, isHeavy: Boolean(dockerOptions.exclusive),
         }, containerOptions);
     } else if (runner === 'REMOTE') {
         fileExecParams = remoteExecParams({
@@ -543,9 +543,9 @@ export default function run(program, params = [], platformPrefix = null, target 
     try {
         // A remote step takes no share of the local Docker VM, and its runner runs one step at a time.
         if (isDocker && dockerOptions.exclusive) {
-            withLockSync(DOCKER_COMPILE_LOCK, () => execFileSync(...fileExecParams), { heldBy: 'another build is compiling in Docker' });
+            return withLockSync(DOCKER_COMPILE_LOCK, () => execFileSync(...fileExecParams), { heldBy: 'another build is compiling in Docker' });
         } else {
-            execFileSync(...fileExecParams);
+            return execFileSync(...fileExecParams)?.toString();
         }
     } catch (e) {
         if (e?.stdout?.length) console.log(e.stdout.toString());

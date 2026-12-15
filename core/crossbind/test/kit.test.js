@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import * as kit from 'crossbind/kit';
 import { UNBOUND_MESSAGE } from 'crossbind/runtime/adapters/unboundMessage.js';
-import { UNBOUND_MESSAGE as original } from '../src/assets/js-runtime/adapters/unboundMessage.js';
+import { UNBOUND_MESSAGE as original } from '../src/runtime/adapters/unboundMessage.js';
 
 test('the kit exposes the shared file and recipe helpers', () => {
     expect(Object.keys(kit).sort()).toEqual(['cacheDir', 'cmake', 'configure', 'copySource', 'download', 'findFiles', 'joinPrograms', 'make', 'withLock', 'withLockSync', 'writeIfChanged']);

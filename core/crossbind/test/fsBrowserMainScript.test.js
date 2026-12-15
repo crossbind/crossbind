@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import fsBrowser from '../src/assets/js-runtime/adapters/fs-browser.js';
+import fsBrowser from '../src/runtime/adapters/fs-browser.js';
 
 // The pthread spawn script is handed to the glue via the crossbind-specific
 // crossbindMainScript key (buildWasm rewrites the bootstrap to read it). Using

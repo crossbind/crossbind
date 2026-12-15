@@ -47,7 +47,7 @@ export default function getCmakeParameters(target, options = {}) {
     const otherBuildType = buildType === 'STATIC' ? 'SHARED' : 'STATIC';
 
     // An app's own code can tell it is one, to reach <crossbind/app.h>.
-    const cmakeCompileOptions = [...new Set([...(getData('cmake', target)?.compileOptions || []), ...appCompileOptions(target)])];
+    const cmakeCompileOptions = [...new Set([...(getData('cmake', target)?.compileOptions || []), ...appCompileOptions(target), ...options.compileFlags ?? [], ...target.outputFlags ?? []])];
 
     params.push(...[
         `-DPROJECT_NAME=${options.name || name || state.config.general.name}`,
