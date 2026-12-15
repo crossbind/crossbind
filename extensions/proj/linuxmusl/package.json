@@ -1,7 +1,7 @@
 {
     "name": "@crossbind/extension-proj-linuxmusl",
     "version": "2.0.0-beta.88",
-    "nativeVersion": "9.9.0",
+    "nativeVersion": "9.9.1",
     "description": "Linux (musl) build of the precompiled PROJ coordinate-transformation library, built with crossbind. Use it together with the main package @crossbind/extension-proj.",
     "homepage": "https://crossbind.dev/extensions/proj/",
     "repository": "https://github.com/crossbind/crossbind.git",
