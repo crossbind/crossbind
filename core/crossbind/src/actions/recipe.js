@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { archiveOf, ask, named } from '../config/library.js';
@@ -5,6 +6,7 @@ import download, { extractArchive } from '../kit/download.js';
 import { configure } from '../kit/recipe.js';
 import withLock from '../kit/lock.js';
 import { configFileOf } from '../utils/configFile.js';
+import loadJson from '../utils/loadJson.js';
 import makeTreeWritable from '../utils/makeTreeWritable.js';
 import { applyRecipePatches } from '../utils/recipePatches.js';
 import { getContentHash, getFileHash } from '../utils/hash.js';
@@ -16,13 +18,16 @@ import { windowsBuildEnv } from '../utils/windowsToolchain.js';
 
 const digest = value => getContentHash(JSON.stringify(value, (_, v) => v instanceof RegExp ? v.toString() : v));
 
+function isChild(relative) {
+    return relative !== '' && relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative);
+}
+
 // Inventory the source before creating a staging directory, which can itself be below root.
 // The same entries determine the cache key and the copy, including in a nested example.
 function localFiles(root, { paths, library }) {
     // A consumer redirects output to its cache. The library's own archives can still be on disk.
     const ownOutput = path.resolve(paths.project ?? library.root, library.outDir ?? 'dist');
     const excluded = [paths.build, paths.cache, paths.output, ownOutput].filter(Boolean).map(dir => path.resolve(dir));
-    const packageRoot = path.relative(library.root, root) === '';
     const entries = [];
     function walk(dir) {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -33,7 +38,8 @@ function localFiles(root, { paths, library }) {
             if (excluded.some(item => path.relative(item, file) === '')) continue;
             const name = path.relative(root, file);
             if (entry.isDirectory()) {
-                if (packageRoot && fs.existsSync(path.join(file, 'package.json')) && configFileOf(file)) continue;
+                // The bindings may live below the C source. Skip only projects inside the bindings package.
+                if (fs.existsSync(path.join(file, 'package.json')) && isChild(path.relative(library.root, file)) && configFileOf(file)) continue;
                 entries.push([name, 'dir']);
                 walk(file);
             } else if (entry.isSymbolicLink()) entries.push([name, 'link', fs.readlinkSync(file)]);
@@ -56,7 +62,7 @@ function stageLocal(root, staging, entries) {
 function inside(root, file) {
     const dest = path.resolve(root, file);
     const relative = path.relative(root, dest);
-    if (!relative || relative.startsWith('..' + path.sep) || relative === '..' || path.isAbsolute(relative)) {
+    if (!isChild(relative)) {
         throw new Error(`crossbind: ${file} is outside ${root}.`);
     }
     let next = root;
@@ -118,6 +124,25 @@ function contextOf(config, target) {
     return { base, args, buildEnv };
 }
 
+// One command can build the same package in several groups. Remember one digest per
+// target across groups and invocations. The index only selects trees to retain.
+function recordSources(file, previous, plans) {
+    const saved = loadJson(file) ?? {};
+    const current = new Map(Object.entries(saved).filter(([, tree]) => previous.has(tree)));
+    for (const [target, plan] of plans) current.set(target, path.basename(plan.source));
+    const content = JSON.stringify(Object.fromEntries(current));
+    if (content !== JSON.stringify(saved)) {
+        const temp = file + '.' + randomUUID();
+        try {
+            fs.writeFileSync(temp, content, { flag: 'wx' });
+            fs.renameSync(temp, file);
+        } finally {
+            fs.rmSync(temp, { force: true });
+        }
+    }
+    return new Set(current.values());
+}
+
 // A build can prepare different edits for different targets. Keep the whole set until
 // the compiler and the license copier finish, even when another CLI shares this cache.
 export function withRecipeSources(config, targets, use) {
@@ -130,7 +155,7 @@ export function withRecipeSources(config, targets, use) {
         try {
             for (const target of targets) plans.set(target.path, await prepareRecipe(config, target));
             // Only a complete batch can replace the previous one.
-            if (plans.size) keep = new Set([...plans.values()].map(plan => path.basename(plan.source)));
+            if (plans.size) keep = recordSources(dir + '.json', keep, plans);
         } finally {
             for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
                 if (!entry.isDirectory() || !/^[a-f0-9]{64}$/.test(entry.name) || keep.has(entry.name)) continue;
@@ -140,7 +165,7 @@ export function withRecipeSources(config, targets, use) {
             }
         }
         return use(plans);
-    });
+    }, { heldBy: 'another build is using these sources' });
 }
 
 // An unchanged source can serve multiple targets. Stage the edits before publishing a tree for reuse.

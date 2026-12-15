@@ -128,3 +128,41 @@ test('a concurrent build cannot reclaim a tree while the first still reads it', 
     expect(fs.readFileSync(second + '/a', 'utf8')).toBe('updated');
     expect(fs.readdirSync(root + '/build/sources')).toHaveLength(1);
 });
+
+test('a source above the package skips projects inside the package and keeps its siblings', async () => {
+    const stage = () => prepare({ source: '..' }, { root: root + '/js' });
+    writeFiles(root, {
+        'js/package.json': {}, 'js/crossbind.config.js': 'export default {};',
+        'js/bindings.h': 'needed', 'js/examples/demo/package.json': {},
+        'js/examples/demo/crossbind.config.js': 'export default {};',
+        'vendor/package.json': {}, 'vendor/crossbind.config.js': 'export default {};', 'vendor/dependency.h': 'needed',
+    });
+    const first = await stage();
+    expect(fs.existsSync(first.source + '/js/examples/demo')).toBe(false);
+    expect(fs.existsSync(first.source + '/js/bindings.h')).toBe(true);
+    expect(fs.existsSync(first.source + '/vendor/dependency.h')).toBe(true);
+    writeFiles(root, { 'js/examples/demo/main.cpp': 'example alone' });
+    expect((await stage()).key).toBe(first.key);
+    writeFiles(root, { 'input/a': 'edited' });
+    expect((await stage()).key).not.toBe(first.key);
+});
+
+test('separate target groups reuse their trees and retire only the last reference to a tree', async () => {
+    const other = { ...target, platform: 'darwin', path: 'darwin-arm64-mt-release' };
+    const stage = (machine, replacement) => withRecipeSources(
+        project({ edits: [{ files: ['a'], find: 'one', replace: replacement }] }), [machine],
+        plans => plans.get(machine.path).source,
+    );
+    const linux = await stage(target, 'linux');
+    const mac = await stage(other, 'mac');
+    expect(fs.readFileSync(linux + '/a', 'utf8')).toBe('linux linux');
+    expect(await stage(target, 'linux')).toBe(linux);
+    expect(fs.readFileSync(mac + '/a', 'utf8')).toBe('mac mac');
+    expect(await stage(other, 'linux')).toBe(linux);
+    expect(fs.existsSync(mac)).toBe(false);
+    const next = await stage(target, 'updated');
+    expect(fs.existsSync(linux)).toBe(true);
+    expect(await stage(other, 'updated')).toBe(next);
+    expect(fs.existsSync(linux)).toBe(false);
+    expect(fs.readdirSync(root + '/build/sources')).toHaveLength(1);
+});
