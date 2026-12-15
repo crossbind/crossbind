@@ -134,6 +134,18 @@ describe("an integration's api", () => {
 describe("a project's integrations", () => {
     const listed = (name, integration) => `{ contract: 11, name: '${name}', root: import.meta.dirname, integration: ${integration} }`;
 
+    test('an app tool sees the integrations listed for its platform', () => {
+        vi.stubEnv('CROSSBIND_APP_PLATFORM', 'macos');
+        try {
+            const root = projectWith(`export default { extensions: ({ platform }) => platform === 'macos' ? [
+                ${listed('farm', "{ calls: ['apply'], claims: () => false, plugin: () => ({}) }")}
+            ] : [] };`);
+            expect(projectIntegrations(root).map(({ name }) => name)).toContain('farm');
+        } finally {
+            vi.unstubAllEnvs();
+        }
+    });
+
     test("are those crossbind.config lists, asked first, then crossbind's own, one of which a listed one of its name replaces", () => {
         const root = projectWith(`export default { extensions: [
             ${listed('farm', "{ calls: ['apply'], claims: () => false, plugin: () => ({}) }")},

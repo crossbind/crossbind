@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import upath from 'upath';
+import { firstPlatform } from '../config/targets.js';
 import { projectPaths } from '../state/loadConfig.js';
 import { listedExtension } from '../utils/appExtensions.js';
 import { crossbindExtensions } from '../utils/crossbindExtensions.js';
@@ -35,7 +36,8 @@ function projectConfig(root) {
 // The integrations crossbind.config.js lists, each checked as crossbind's state checks the extensions it lists.
 function listedIntegrations(root) {
     const config = projectConfig(root);
-    const extensions = typeof config.extensions === 'function' ? config.extensions({ platform: 'wasm' }) : config.extensions;
+    const extensions = typeof config.extensions === 'function'
+        ? config.extensions({ platform: firstPlatform(process.argv.slice(2)) ?? 'wasm' }) : config.extensions;
     if (!Array.isArray(extensions)) return [];
     const { base } = projectPaths(config.paths ?? {}, root);
     return extensions.flatMap((extension, i) => (extension?.integration ? [listedExtension(extension, `extensions[${i}]`, base)] : []));

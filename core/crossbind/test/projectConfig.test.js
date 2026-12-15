@@ -222,12 +222,12 @@ test('threads, build type and arch are available without a filename alias in the
     expect(spec).toEqual({ env: { CPU: 'aarch64', SLICE: 'simulator', SDK: 'iphonesimulator' } });
 });
 
-test('add creates an importable config in a CommonJS project', async () => {
+test.each(['commonjs', undefined, 'module'])('add creates an importable config for package type %s', async (type) => {
     install();
-    writeFiles(root, { 'package.json': { name: 'notes', type: 'commonjs', dependencies: { '@demo/paper': '1.0.0', 'paper-web': '1.0.0' } } });
+    writeFiles(root, { 'package.json': { name: 'notes', type, dependencies: { '@demo/paper': '1.0.0', 'paper-web': '1.0.0' } } });
     const config = await loadConfig(root);
     await addExtension('@demo/paper', { config, platforms: ['wasm'], spawn: () => { throw Error('unexpected install'); } });
-    expect(fs.existsSync(root + '/crossbind.config.mjs')).toBe(true);
+    expect(fs.existsSync(root + (type === 'module' ? '/crossbind.config.js' : '/crossbind.config.mjs'))).toBe(true);
     const loaded = await loadConfig(root, undefined, { platform: 'wasm' });
     expect(loaded.dependencies[0].general.name).toBe('paper');
 });
@@ -256,7 +256,7 @@ test.each(['app', 'node-addon', 'executable', 'wasi-cli', 'wasi-http', 'react-na
 test('a platform error names the public setting or the flag that supplied it', async () => {
     const config = await read(`platforms: ['macos'], output: 'executable',
         extensions: [{ contract: 13, name: 'touch', root: import.meta.dirname, platforms: ['ios'] }]`);
-    await expect(prepare(config, {})).rejects.toThrow(/platforms.*macos.*touch/);
+    await expect(prepare(config, {})).rejects.toThrow(/platforms.*macos.*leave out touch/);
     await expect(prepare(config, { platform: ['macos'] })).rejects.toThrow(/-p macos.*touch/);
 });
 
@@ -266,4 +266,28 @@ test('only a named native directory must exist before building', async () => {
     await expect(prepare(config, {}, { building: true })).rejects.toThrow(/nativeDir.*nativ/);
     expect(linePlatforms(undefined, { CROSSBIND_PLATFORM: '' })).toBeUndefined();
     expect(firstPlatform(['build'], { CROSSBIND_PLATFORM: '' })).toBeUndefined();
+});
+
+test('an app command and its bundler select the app graph before looking for the page', () => {
+    const env = { CROSSBIND_APP_PLATFORM: 'ios' };
+    expect(firstPlatform(['app', 'build', '-p', 'macos'], env)).toBe('macos');
+    expect(firstPlatform(['app', 'dev', '--platform=android', '--', '-p', '3000'], env)).toBe('android');
+    expect(firstPlatform(['app', 'build'], env)).toBe('ios');
+    expect(firstPlatform(['build'], { ...env, CROSSBIND_APP_BUILD: '1' })).toBe('ios');
+    expect(firstPlatform([], env)).toBe('ios');
+    expect(firstPlatform(['app', 'dev'], {})).toBe(firstPlatform([], { CROSSBIND_APP_BUILD: '1' }));
+    expect(firstPlatform([], { CROSSBIND_APP_BUILD: '1' })).toBeTruthy();
+});
+
+test('without finds a child on a different platform in a CLI or CI matrix', async () => {
+    const body = `output: ['node', 'node-addon'], extensions: ({ platform }) => platform === 'macos' ? [
+        { contract: 13, name: 'parent', root: import.meta.dirname, extensions: [
+            { contract: 13, name: 'child', root: import.meta.dirname }
+        ] }
+    ] : []`;
+    for (const platform of [firstPlatform(['build', '-p', 'wasm'], {}), firstPlatform(['licenses'], { CROSSBIND_PLATFORM: 'wasm' })]) {
+        await expect(read(body + ", without: ['child']", platform)).resolves.toMatchObject({ extensions: [] });
+    }
+    await expect(read(body + ", without: ['childd']", 'wasm')).rejects.toThrow(/without.*childd/);
+    await expect(read(body + ", platforms: ['wasm', 'linux'], without: ['child']", 'wasm')).rejects.toThrow(/without.*child/);
 });

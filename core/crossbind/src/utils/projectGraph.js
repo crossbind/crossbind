@@ -181,10 +181,12 @@ export function assertPlatforms(asked, support = [], source) {
         const pkg = isLibrary && libraryPackages(descriptor)[platform];
         const name = source ? publicPlatform(platform) : platform;
         const request = `${source ?? '-p'} ${name}`;
-        const omit = source && source !== '-p' ? `remove ${name} from ${source}` : `leave out ${request}`;
+        const setting = source && source !== '-p';
+        const omit = setting ? `remove ${name} from ${source}` : `leave out ${request}`;
+        const alternative = setting ? `leave out ${descriptor.name}` : descriptor.name;
         const way = pkg
             ? `Install ${pkg} (crossbind add installs a library's packages for the project's platforms), or ${omit}`
-            : `${omit[0].toUpperCase()}${omit.slice(1)}${via === 'this package' ? '' : `, or ${descriptor.name}`}`;
+            : `${omit[0].toUpperCase()}${omit.slice(1)}${via === 'this package' ? '' : `, or ${alternative}`}`;
         throw new Error(`crossbind: ${request}: ${descriptor.name} builds no ${named(platform)} (${isLibrary ? 'no package for it installed; ' : ''}from ${via}). ${way}.`);
     }
 }

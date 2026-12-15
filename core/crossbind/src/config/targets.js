@@ -43,7 +43,11 @@ export const matrix = TARGETS.flatMap((target) => {
 // Loading state precedes the command's action. Start with the requested graph,
 // even when the first platform in the config has different requirements.
 export function firstPlatform([command, ...args], env = process.env) {
-    if (!['build', 'licenses', 'add'].includes(command)) return undefined;
+    // An app command passes its choice to the bundler via the environment.
+    const app = env.CROSSBIND_APP_PLATFORM || publicPlatform(process.platform);
+    if (command !== 'app' && (env.CROSSBIND_APP_BUILD === '1' || env.CROSSBIND_APP_PLATFORM)) return app;
+    if (!['app', 'build', 'licenses', 'add'].includes(command)) return undefined;
     const { values } = parseArgs({ args, strict: false, options: { platform: { type: 'string', short: 'p', multiple: true } } });
+    if (command === 'app') return values.platform?.at(-1) ?? app;
     return (values.platform?.[0] ?? (env.CROSSBIND_PLATFORM || undefined))?.split(',')[0].trim();
 }

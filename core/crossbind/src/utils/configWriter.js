@@ -162,8 +162,8 @@ export function withCallOption(source, specifier, keys, value) {
 export function writeExtension(project, specifier, name, { create = false } = {}) {
     const existing = configFileOf(project);
     if (!existing && !create) return null;
-    const commonJs = !existing && loadJson(`${project}/package.json`)?.type === 'commonjs';
-    const file = existing ?? `${project}/crossbind.config.${commonJs ? 'mjs' : 'js'}`;
+    const useMjs = !existing && loadJson(`${project}/package.json`)?.type !== 'module';
+    const file = existing ?? `${project}/crossbind.config.${useMjs ? 'mjs' : 'js'}`;
     const written = withExtension(existing ? fs.readFileSync(file, 'utf8') : 'export default {};\n', specifier, name);
     if (written === null) return null;
     if (!written.isListed) {

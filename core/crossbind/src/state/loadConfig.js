@@ -18,7 +18,7 @@ import fixPackageName from '../utils/fixPackageName.js';
 import getCMakeListsFilePath from '../utils/getCMakeListsFilePath.js';
 import calculateDependencyParameters from './calculateDependencyParameters.js';
 import logger from '../utils/logger.js';
-import { RUNTIME_ENVS } from '../utils/targets.js';
+import { PLATFORMS, RUNTIME_ENVS } from '../utils/targets.js';
 import { checkedPackages, packageSourcesOf } from '../utils/packageSources.js';
 import isSourceCmakePackage from '../utils/isSourceCmakePackage.js';
 import { listedExtension, ownPackages, withoutNamed } from '../utils/appExtensions.js';
@@ -111,7 +111,9 @@ async function checkWithout({ config, platform }, dir, family, graph) {
         for (const name of hostExtensionNames(extensions)) missing.delete(name);
     };
     accept(graph.omitted, graph.extensions);
-    for (const other of new Set(config.platforms?.map(resolvePlatform))) {
+    // A CLI or CI selection can be just one slice of a project with no declared platform list.
+    const platforms = config.platforms?.map(resolvePlatform) ?? PLATFORMS.map(publicPlatform);
+    for (const other of new Set(platforms)) {
         if (!missing.size) return;
         if (other === platform) continue;
         const own = current(family?.descriptor) ? family.descriptor : null;
