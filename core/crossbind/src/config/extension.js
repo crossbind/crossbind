@@ -12,9 +12,7 @@ function importEntry(value) {
     return condition && importEntry(value[condition]);
 }
 
-// An old extension may also have the keyword and a different main entry (its page).
 export function extensionEntry(manifest) {
-    if (typeof manifest.crossbind?.extension === 'string') return manifest.crossbind.extension;
     if (!marked(manifest)) return null;
     const entry = manifest.exports === undefined ? manifest.main ?? './index.js'
         : importEntry(manifest.exports?.['.'] ?? manifest.exports);

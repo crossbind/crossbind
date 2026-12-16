@@ -24,7 +24,8 @@ async function loadDescriptor(file) {
 }
 
 const descriptorFileOf = (dir) => {
-    const entry = extensionEntry(readManifest(dir));
+    const manifest = readManifest(dir);
+    const entry = extensionEntry(manifest) ?? manifest.crossbind?.extension;
     return typeof entry === 'string' ? upath.join(dir, entry) : null;
 };
 

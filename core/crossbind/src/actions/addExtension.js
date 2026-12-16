@@ -5,11 +5,9 @@ import { pathToFileURL } from 'node:url';
 import { configFileOf } from '../utils/configFile.js';
 import { writeExtension } from '../utils/configWriter.js';
 import { isUnderBase } from '../utils/replaceBasePathForDocker.js';
-import { packagesOfCrossbind } from '../utils/packageSources.js';
-import { isAppProject } from '../utils/appProject.js';
-import { OPT_IN_PLATFORMS, PLATFORMS, TARGETS } from '../utils/targets.js';
+import { packagesOfCrossbind } from '../utils/crossbindExtensions.js';
 import { projectOf } from '../state/loadConfig.js';
-import { current, extensionEntry, marked } from '../config/extension.js';
+import { current, extensionEntry } from '../config/extension.js';
 import { checkProject } from '../config/jobs.js';
 import { buildPlatform, publicPlatform } from '../config/targets.js';
 import { checkedContract } from '../utils/appExtensions.js';
@@ -26,23 +24,9 @@ const REGISTRY_SPEC = /^((?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*)
 const TARBALL = /\.(tgz|tar|tar\.gz)$/;
 // What a package may be given as on Windows, which runs npm, pnpm and yarn in a shell: nothing the shell reads more into.
 const WINDOWS_SPEC = /^[\w@/\\.~:+=#-]+$/;
-// What a package's crossbind.extension may name: a module of its own, as ./crossbind.extension.js.
+// Only a JavaScript module within the package can supply its descriptor.
 const EXTENSION_ENTRY = /^\.\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*\.m?js$/;
 
-// Whether a package's exports let another import a module of its by its subpath, as Node resolves one: a package
-// without exports gives every file, and one whose exports name no subpath gives its main module alone.
-function isExported(exports, entry) {
-    if (exports === undefined) return true;
-    if (exports === null || typeof exports !== 'object' || Array.isArray(exports)) return false;
-    if (Object.hasOwn(exports, entry)) return exports[entry] !== null;
-    const pattern = Object.keys(exports).filter((key) => key.startsWith('./') && key.includes('*'))
-        .sort((a, b) => b.length - a.length)
-        .find((key) => {
-            const [head, tail] = key.split('*');
-            return entry.length >= head.length + tail.length && entry.startsWith(head) && entry.endsWith(tail);
-        });
-    return pattern !== undefined && exports[pattern] !== null;
-}
 const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies'];
 // The words module code keeps, which can name no import.
 const RESERVED = new Set(('arguments await break case catch class const continue debugger default delete do else enum eval '
@@ -85,16 +69,10 @@ const dependencyNames = (manifest) => {
 const packageDir = (project, name) => foldersUp(project).map((dir) => path.join(dir, 'node_modules', name))
     .find((dir) => fs.existsSync(path.join(dir, 'package.json')));
 
-const commonFolder = (a, b) => {
-    const [partsA, partsB] = [a.split(path.sep), b.split(path.sep)];
-    const length = partsA.findIndex((part, i) => part !== partsB[i]);
-    return partsA.slice(0, length === -1 ? partsA.length : length).join(path.sep) || path.sep;
-};
-
 // Installs the specs into the project with its package manager, in one call, as its owner would at a terminal.
-function install(manager, specs, project, platform, spawn, dev) {
+function install(manager, specs, project, platform, spawn) {
     const spec = specs.join(' ');
-    const args = [manager === 'npm' ? 'install' : 'add', ...(dev ? ['-D'] : []), ...specs];
+    const args = [manager === 'npm' ? 'install' : 'add', '-D', ...specs];
     const command = [manager, ...args].join(' ');
     console.log(`crossbind: ${command}`);
     // On Windows npm, pnpm and yarn are .cmd files, which a shell alone runs; WINDOWS_SPEC keeps what it reads out of the
@@ -139,35 +117,20 @@ function installedName(spec, before, after, manifest) {
     return { name, isAdded: added.length === 1 };
 }
 
-// The platforms a project builds, which a library's platform packages are installed for: an app's web build and each
-// platform it builds, else a plain build's.
-const APP_PLATFORMS = new Set(['wasm', ...TARGETS.filter((target) => target.runtimeEnv === 'app').map((target) => target.platform)]);
-const projectPlatforms = (config) => (isAppProject(config)
-    ? PLATFORMS.filter((platform) => APP_PLATFORMS.has(platform))
-    : PLATFORMS.filter((platform) => !OPT_IN_PLATFORMS.includes(platform)));
-
 // A library's platform packages for the platforms asked, those not installed yet in one call, at the family's version or
 // from the workspace as the family was. The platforms it has a package for are those its builds link it into.
 function installPlatformPackages(descriptor, {
-    spec, name, version, asked, manager, project, platform, spawn, flat,
+    spec, name, version, asked, manager, project, platform, spawn,
 }) {
     const packages = libraryPackages(descriptor);
     const missing = asked.filter((p) => !packages[p]);
-    if (flat && missing.length) throw new Error(`crossbind: ${name} has no package for ${inWords(missing.map(publicPlatform))}. Choose another platform with -p.`);
-    if (missing.length > 0) {
-        console.log(`crossbind: ${name} has no package for ${inWords(missing)}: a build for ${missing.length > 1 ? 'them' : 'it'} stops, naming ${descriptor.name}.`);
-    }
-    const platforms = asked.filter((p) => packages[p]);
-    const unnamed = platforms.find((p) => typeof packages[p] !== 'string' || registryName(packages[p]) !== packages[p]);
-    if (unnamed) {
-        throw new Error(`crossbind: ${name} names ${JSON.stringify(packages[unnamed])} as its package for ${unnamed}, which is no package name, so crossbind.config.js lists nothing new.`);
-    }
+    if (missing.length) throw new Error(`crossbind: ${name} has no package for ${inWords(missing.map(publicPlatform))}. Choose another platform with -p.`);
     const range = spec.includes('@workspace:') ? 'workspace:^' : version;
     const declared = dependencyNames(path.join(project, 'package.json'));
-    const wanted = [...new Set(platforms.map((p) => packages[p]))].filter(pkg => (flat ? !declared.has(pkg) : !packageDir(project, pkg)));
+    const wanted = [...new Set(asked.map((p) => packages[p]))].filter(pkg => !declared.has(pkg));
     wanted.forEach(pkg => assertSpec(`${pkg}@${range}`, platform));
-    if (wanted.length > 0) install(manager, wanted.map((pkg) => `${pkg}@${range}`), project, platform, spawn, flat);
-    return flat ? platforms.map(publicPlatform) : platforms;
+    if (wanted.length > 0) install(manager, wanted.map((pkg) => `${pkg}@${range}`), project, platform, spawn);
+    return asked.map(publicPlatform);
 }
 
 // Installs an extension's package into the project and lists it in crossbind.config.js's extensions, with a library's
@@ -178,73 +141,53 @@ export default async function addExtension(spec, {
 }) {
     assertSpec(spec, platform);
     assertNotOwn(spec);
-    const flat = projectOf(config);
     if (config.library) {
         const name = registryName(spec) ?? spec;
         const identifier = importNameOf(name);
         const entry = extensionEntry(JSON.parse(fs.readFileSync(path.join(config.library.root, 'package.json'), 'utf8')));
         throw new Error(`crossbind: edit ${entry} in ${config.library.root} so consumers also get this dependency. Write import ${identifier} from '${name}' and add ${identifier}() to extensions. Declare ${name} in package.json.`);
     }
-    const asked = flat ? checkProject({ platforms: named ?? flat.config.platforms }).platforms?.map(buildPlatform) : named ?? projectPlatforms(config);
-    if (flat && !asked) throw new Error("crossbind: add needs -p wasm or platforms: ['wasm'] in crossbind.config.js.");
+    const asked = checkProject({ platforms: named ?? projectOf(config).config.platforms, extensions: config.extensions }).platforms?.map(buildPlatform);
+    if (!asked) throw new Error("crossbind: add needs -p wasm or platforms: ['wasm'] in crossbind.config.js.");
     const { project, base } = config.paths;
     const manifest = path.join(project, 'package.json');
     if (!fs.existsSync(manifest)) throw new Error(`crossbind: crossbind add installs into the project's package.json, which ${project} has none of.`);
     const manager = packageManagerOf(project, env.npm_config_user_agent);
     const before = dependencyNames(manifest);
     if (registryName(spec) === spec && before.has(spec)) console.log(`crossbind: package.json has ${spec} already.`);
-    else install(manager, [spec], project, platform, spawn, flat);
+    else install(manager, [spec], project, platform, spawn);
     const { name, isAdded } = installedName(spec, before, dependencyNames(manifest), manifest);
     const dir = packageDir(project, name);
     if (!dir) throw new Error(`crossbind: ${name} is in package.json, but not installed: run ${manager} install.`);
     const removal = isAdded ? ` ${manager} ${manager === 'npm' ? 'uninstall' : 'remove'} ${name} removes it.` : '';
     const own = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
-    const main = !own.crossbind?.extension || (flat && marked(own));
-    const entry = extensionEntry(main ? { ...own, crossbind: undefined } : own);
-    if (typeof entry !== 'string') {
-        if (flat) throw new Error(`crossbind: ${name} needs crossbind-extension in the keywords of package.json.${removal}`);
-        throw new Error(`crossbind: ${name} is installed, but it is no crossbind extension: its package.json has no crossbind.extension.${removal}`);
-    }
-    if (!EXTENSION_ENTRY.test(entry)) {
-        throw new Error(`crossbind: ${name}'s crossbind.extension, ${JSON.stringify(entry)}, is no module of its own as ./crossbind.extension.js is, so crossbind.config.js lists nothing new.${removal}`);
-    }
+    const entry = extensionEntry(own);
+    if (!entry) throw new Error(`crossbind: ${name} needs crossbind-extension in the keywords of package.json.${removal}`);
+    if (!EXTENSION_ENTRY.test(entry)) throw new Error(`crossbind: ${name}'s main export must be a JavaScript file in the package.${removal}`);
     if (!fs.statSync(path.join(dir, entry), { throwIfNoEntry: false })?.isFile()) {
-        throw new Error(`crossbind: ${name}'s crossbind.extension names ${entry}, which its package has not, so crossbind.config.js lists nothing new.${removal}`);
+        throw new Error(`crossbind: ${name}'s main export names ${entry}, which its package has not, so crossbind.config.js lists nothing new.${removal}`);
     }
-    if (!main && !isExported(own.exports, entry)) {
-        throw new Error(`crossbind: ${name}'s package.json exports no ${entry}, which crossbind.config.js would import, so it lists nothing new: its exports has to give it, as "./crossbind.extension.js": "./crossbind.extension.js" does.${removal}`);
-    }
-    // A build sees paths.base alone, and an extension's root is where its files are, links followed.
-    const real = fs.realpathSync(dir);
-    if (!isUnderBase(real, base)) {
-        if (flat) throw new Error(`crossbind: ${name} is outside the project's workspace ${base}. Install it inside this workspace.`);
-        // A Windows project's path comes with forward slashes, its real path with backslashes.
-        const home = path.resolve(project);
-        const above = path.relative(home, commonFolder(home, real)).split(path.sep).join('/') || '.';
-        throw new Error(`crossbind: ${name} is in ${real}, outside paths.base, ${base}, which is all a build sees, so crossbind.config.js lists nothing new: set paths: { base: '${above}' } in it, a folder above both, and run crossbind add ${name} again.`);
+    if (!isUnderBase(fs.realpathSync(dir), base)) {
+        throw new Error(`crossbind: ${name} is outside the project's workspace ${base}. Install it inside this workspace.`);
     }
     const { default: extension } = await import(pathToFileURL(path.join(dir, entry)).href);
     if (typeof extension !== 'function') throw new Error(`crossbind: ${name} must export a function that returns its extension.`);
     const descriptor = extension();
-    if (main) {
-        checkedContract(descriptor, name, 'update the extension');
-        if (!current(descriptor)) throw new Error(`crossbind: ${name}'s main export needs contract 13.`);
-    }
+    checkedContract(descriptor ?? {}, name, 'update the extension');
+    if (!current(descriptor)) throw new Error(`crossbind: ${name}'s main export needs contract 13.`);
     const linked = descriptor?.library
         ? installPlatformPackages(descriptor, {
-            spec, name, version: own.version, asked, flat: flat || main, manager, project, platform, spawn,
+            spec, name, version: own.version, asked, manager, project, platform, spawn,
         })
         : null;
-    const specifier = main ? name : `${name}/${entry.slice(2)}`;
     const identifier = importNameOf(name);
-    const written = writeExtension(project, specifier, identifier, { create: Boolean(flat) });
+    const written = writeExtension(project, name, identifier, { create: true });
     if (!written) {
-        throw new Error(`crossbind: ${name} is installed, but ${path.basename(configFileOf(project) ?? 'crossbind.config.js')} is no config crossbind can list it in safely: write import ${identifier} from '${specifier}' and extensions: [${identifier}()] into it yourself.`);
+        throw new Error(`crossbind: ${name} is installed, but ${path.basename(configFileOf(project) ?? 'crossbind.config.js')} is no config crossbind can list it in safely: write import ${identifier} from '${name}' and extensions: [${identifier}()] into it yourself.`);
     }
     const file = path.basename(written.file);
     const listed = written.isListed ? `crossbind: ${file} lists ${name} already, as ${written.identifier}()` : `crossbind: listed ${name} in ${file} as ${written.identifier}()`;
     if (linked) console.log(`${listed}, linked into the builds for ${inWords(linked)}; crossbind add ${name} -p <platforms> installs others.`);
-    else if (written.isListed) console.log(`${listed}.`);
-    else console.log(!flat && isAppProject(config) ? `${listed}, which crossbind app build builds in.` : `${listed}.`);
+    else console.log(`${listed}.`);
     return { name, ...written, ...(linked ? { platforms: linked } : {}) };
 }
