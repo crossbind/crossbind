@@ -8,7 +8,7 @@ export const EMBIND_ABI_DIR = upath.join(import.meta.dirname, '..', 'assets', 'c
 
 // The adapter of a module's host, which a link compiles once whichever of its languages speak the ABI: emscripten's
 // embind in wasm, embind-jsi in a Node-API addon or an app.
-export const embindAbiAdapter = (kind) => upath.join(EMBIND_ABI_DIR, 'adapters', `${kind === 'wasm' ? 'web' : 'jsi'}.cpp`);
+export const embindAbiAdapter = (kind) => upath.join(EMBIND_ABI_DIR, 'adapters', `${kind === 'web' ? 'web' : 'jsi'}.cpp`);
 
 export function assertSpoken(abi, where) {
     if (abi === undefined) return;

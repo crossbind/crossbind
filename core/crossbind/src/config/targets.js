@@ -87,8 +87,9 @@ export function firstPlatform([command, ...args], env = process.env) {
     const fromApp = env.CROSSBIND_APP_BUILD === '1' || env.CROSSBIND_APP_PLATFORM ? app : undefined;
     // Native build tools and their workers run scripts without crossbind's command line.
     const inherited = fromApp ?? (env.CROSSBIND_PLATFORM || undefined);
-    if (!['app', 'build', 'licenses', 'add', 'remote', 'upload', 'release', 'store'].includes(command)) return inherited?.split(',')[0].trim();
+    const group = !['build', 'licenses', 'add', 'upload', 'release', 'store'].includes(command);
+    if (group && (!args[0] || args[0].startsWith('-'))) return inherited?.split(',')[0].trim();
     const { values } = parseArgs({ args, strict: false, options: { platform: { type: 'string', short: 'p', multiple: true } } });
-    if (command === 'app') return values.platform?.at(-1) ?? app;
+    if (group) return values.platform?.at(-1) ?? (args[0] === 'dev' || args[0] === 'build' ? app : inherited?.split(',')[0].trim());
     return (values.platform?.[0] ?? inherited)?.split(',')[0].trim();
 }

@@ -1,3 +1,4 @@
+import { fingerprint as inputFingerprint } from '../build/files.js';
 import { compilerKey, platformSpec, publicPlatform, toolchainFor, linkProbe } from '../config/platforms.js';
 import { runRecipe } from './recipe.js';
 import os from 'node:os';
@@ -9,7 +10,6 @@ import state from '../state/index.js';
 import { languageOfPackage } from '../utils/languages.js';
 import { roleOf } from '../utils/languageRoles.js';
 import logger from '../utils/logger.js';
-import { stageWasiHttpInclude, wasiHttpHeader } from '../utils/wasiHttp.js';
 import {
     appApiHeader, appCompileOptions, compilesAsApp, stageAppApiInclude,
 } from '../utils/appApiHeader.js';
@@ -64,16 +64,12 @@ export default function createLib(target, fileType, options = {}) {
     const packageInputs = packageSourceInputsOf(state.config);
     const compileInputs = [...compileOptions, ...binding?.flags ?? []];
     const keyInputs = packageInputs ? [compileInputs, packageInputs] : compileInputs;
-    // An app's wasi source compiles against <crossbind/http.h>, so a new one misses this cache too.
-    const httpHeader = target.platform === 'wasi'
-        ? getFilesFingerprint([wasiHttpHeader(state.config.paths.cli)])
-        : null;
     const archiveKind = target.libType && target.libType !== (spec.libTypes?.[0] ?? 'static') ? target.libType : null;
     // An app's own code compiles against <crossbind/app.h>, with the options of an app.
     const appApi = compilesAsApp(target) ? [getFilesFingerprint([appApiHeader()]), ...appCompileOptions(target)] : null;
     // The library is named after the project, so the same folder built under another name misses this cache too.
     const projectName = state.config.general?.name ?? null;
-    const extraKeys = [httpHeader, archiveKind, appApi, projectName, state.config.system && compilerKey(state.config, target)].filter(Boolean);
+    const extraKeys = [...(target.compileInputs ?? []).map(inputFingerprint), archiveKind, appApi, projectName, state.config.system && compilerKey(state.config, target)].filter(Boolean);
     const flagsFingerprint = getContentHash(JSON.stringify(extraKeys.length ? [keyInputs, ...extraKeys] : keyInputs));
     const flagsChanged = !fs.existsSync(flagsFingerprintFile)
         || fs.readFileSync(flagsFingerprintFile, { encoding: 'utf8' }) !== flagsFingerprint;
@@ -108,10 +104,8 @@ export default function createLib(target, fileType, options = {}) {
         logger.info(`[${target.path}] ${binding.skipped.reason}`);
     }
     const buildEnv = { params: [] };
-    // The source of an http build includes <crossbind/http.h>, and an app's own code <crossbind/app.h>.
     const headerDirs = [
         ...(options.headerDirs ?? []),
-        ...(target.platform === 'wasi' ? [stageWasiHttpInclude(state.config.paths.cli, `${buildPath}/crossbind-wasi-http`)] : []),
         ...(compilesAsApp(target) ? [stageAppApiInclude(`${buildPath}/crossbind-app`)] : []),
     ];
     const buildParams = getCmakeParameters(target, { ...options, nativeGlob, headerDirs });

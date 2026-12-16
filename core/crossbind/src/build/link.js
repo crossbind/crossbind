@@ -60,7 +60,7 @@ export function linkInputs(target, context, spec, binding, bridge) {
         ? linker.stack(language.stack, release).filter(flag => !own.some(arg => arg.startsWith(flag.split('=')[0] + '='))) : [];
     const link = [
         ...objects(spec.adapters.flatMap(adapter => adapter.sources)),
-        ...(binding ? objects(language.sources(isWasm(machine) ? 'wasm' : 'native'), [...binding.compileFlags ?? [], '-I' + EMBIND_ABI_DIR + '/include']) : []),
+        ...(binding ? objects(language.sources(isWasm(machine) ? 'web' : 'native'), [...binding.compileFlags ?? [], '-I' + EMBIND_ABI_DIR + '/include']) : []),
         ...buildLinkLibArgs(ordered, { ...inputs, forceLoad: linker.isEachWhole }),
         ...(binding ? keepFlags : []),
         ...stack,

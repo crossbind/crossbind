@@ -42,7 +42,7 @@ function contextOf({ extension, given }) {
 }
 
 async function bridges(targets, bind, outputs, jobs) {
-    if (targetOf(targets[0], state.config).machine.os !== 'emscripten') return createNativeBridges(targets);
+    if (!platformSpec(state.config, targets[0]).spec.binding) return createNativeBridges(targets);
     const own = createBridges();
     // Language archives are shared. Discover their inputs before the first link,
     // even if only a later output exposes the corresponding JavaScript hooks.
@@ -95,7 +95,7 @@ function bindingInputs(binding, headers) {
 function projectInputs(target, context, spec, binding) {
     const { languageLink } = getLinkInputs(target, { keepFlag: () => '' });
     const nativeGlob = [...binding?.nativeGlob ?? [], ...spec.adapters.flatMap(adapter => adapter.sources),
-        ...languageLink.sources(context.machine.cpu.startsWith('wasm') ? 'wasm' : 'native')];
+        ...languageLink.sources(context.machine.cpu.startsWith('wasm') ? 'web' : 'native')];
     const headerDirs = [...binding?.headerDirs ?? [], EMBIND_ABI_DIR + '/include'];
     const source = state.config.paths.cli + '/assets/cmake';
     const args = getCmakeParameters(target, { ...binding, name: spec.name, buildSource: true, nativeGlob, headerDirs });
@@ -137,7 +137,7 @@ function programFiles(target) {
     const programs = ask(config.library.programs, archive) ?? [];
     const groups = Array.isArray(programs) ? programs.map(name => [name, [name]]) : Object.entries(programs);
     return groups.map(([name, commands]) => ({
-        name, commands, file: archive.dir + '/bin/' + name + (archive.machine.os === 'windows' ? '.exe' : ''),
+        name, commands, file: archive.dir + '/bin/' + name + (archive.machine.executableSuffix ?? ''),
     }));
 }
 
@@ -169,6 +169,7 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
             item.image = ask(spec.image, item);
             target.outputFlags = ask(spec.compileFlags, item);
             item.inputs = await ask(spec.inputs, item) ?? [];
+            target.compileInputs = target.outputFlags?.length ? item.inputs : [];
             return item;
         }));
         const available = spec.packaged && state.targets.filter(target => outputFor(outputs, targetOf(target, config)) === spec)

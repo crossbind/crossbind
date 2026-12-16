@@ -49,7 +49,7 @@ export function make({ work, run }, args = []) {
 export function joinPrograms(context, { into, target = into, commands, dir, linkFlags = [] }) {
     const { source, work, prefix, machine, toolchain, run, read = (file) => fs.readFileSync(file, 'utf8') } = context;
     if (!commands.includes(into) || ![into, target, ...commands].every(name => /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name))) throw new Error('crossbind: invalid program name.');
-    const ending = machine.os === 'windows' ? '.exe' : '';
+    const ending = machine.executableSuffix ?? '';
     const objectsIn = (tool) => `${work}/${dir}/CMakeFiles/${tool === into ? target : tool}.dir`;
     // flags.make is quoted for a shell: \" is a quote, and a plain pair goes.
     const unquoted = (token) => token.replaceAll('\\"', '\0').replaceAll('"', '').replaceAll('\0', '"');

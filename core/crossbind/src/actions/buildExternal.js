@@ -16,7 +16,7 @@ export default async function buildExternal(targetParams, options = {}) {
             const tools = programTools(library, context);
             for (const [name, tool] of Object.entries(tools)) {
                 if (tool.kind !== 'binary') continue;
-                const file = context.dir + '/bin/' + name + (context.platform === 'windows' ? '.exe' : '');
+                const file = context.dir + '/bin/' + name + (context.machine.executableSuffix ?? '');
                 if (!fs.existsSync(file)) throw new Error(`crossbind: ${general.name} did not build ${file}.`);
             }
             const bundled = ask(library.bundled, context);

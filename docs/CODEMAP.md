@@ -214,7 +214,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Machine settings and their storage | `src/publish/settings.js`, `src/utils/systemConfig.js` |
 | Target inventory single source (TARGETS, targetPathOf) | `src/utils/targets.js` |
 | wasi toolchain flags + sdk resolution | `src/utils/wasiToolchain.js` |
-| wasi:http/service runtime: handler export, wit-bindgen bindings, `crossbind/http.h` | `src/utils/wasiHttp.js`, `../../extensions/wasi-http/http/` |
+| wasi:http/service runtime: handler export, wit-bindgen bindings, `crossbind/http.h` | `../../extensions/wasi-http/http.js`, `../../extensions/wasi-http/http/` |
 | Standalone commands and data | `extensions/wasi-cli/component.js`, `extensions/executable/index.js` |
 | K4 provenance block derivation | `src/utils/provenance.js` |
 | Family manifest resolution (license/provenance identity) | `src/utils/familyManifest.js` |

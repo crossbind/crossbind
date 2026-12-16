@@ -10,15 +10,6 @@ const { run, state, getData, getCmakeParameters } = vi.hoisted(() => ({
     run: vi.fn(), state: { config: {} }, getData: vi.fn(), getCmakeParameters: vi.fn(() => []),
 }));
 
-vi.mock('../src/utils/wasiHttp.js', () => ({
-    wasiHttpHeader: cli => cli + '/http.h',
-    stageWasiHttpInclude(cli, dir) {
-        fs.mkdirSync(dir + '/include/crossbind', { recursive: true });
-        fs.copyFileSync(cli + '/http.h', dir + '/include/crossbind/http.h');
-        return dir + '/include';
-    },
-}));
-
 vi.mock('../src/actions/run.js', () => ({ default: run }));
 vi.mock('../../../extensions/rust/src/buildCargo.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/getCmakeParameters.js', () => ({ default: getCmakeParameters }));
@@ -203,6 +194,7 @@ describe('createLib wasi source', () => {
         work = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-createlib-wasi-'));
         const runtime = `${work}/cli`;
         header = `${runtime}/http.h`;
+        wasi.compileInputs = [header];
         fs.mkdirSync(path.dirname(header), { recursive: true });
         fs.writeFileSync(header, '// api v1');
         fs.writeFileSync(`${runtime}/stubs.c`, '');
@@ -222,11 +214,12 @@ describe('createLib wasi source', () => {
         fs.rmSync(work, { recursive: true, force: true });
     });
 
-    test('compiles the app against a staged <crossbind/http.h>', () => {
-        build();
-        const { headerDirs } = getCmakeParameters.mock.calls.at(-1)[1];
-        expect(headerDirs).toEqual([`${work}/build/Source-Release/${wasi.path}/crossbind-wasi-http/include`]);
-        expect(fs.readFileSync(`${headerDirs[0]}/crossbind/http.h`, 'utf8')).toBe('// api v1');
+    test('an HTTP output supplies its public include directory and tracks the header', async () => {
+        const extension = (await import('@crossbind/extension-wasi-http')).default();
+        const spec = extension.outputs['wasi-http'];
+        const [include] = spec.compileFlags({ root: extension.root });
+        expect(include.startsWith('-I')).toBe(true);
+        expect(spec.inputs()).toContain(include.slice(2) + '/crossbind/http.h');
     });
 
     test('rebuilds when crossbind brings a new <crossbind/http.h>', () => {

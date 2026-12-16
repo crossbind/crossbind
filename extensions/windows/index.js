@@ -13,7 +13,7 @@ export default (options = {}) => ({
     platform: {
         nameInFiles: 'win32',
         notices, bundled,
-        machines: machines({ os: 'windows', variant: 'gnu' }),
+        machines: machines({ os: 'windows', variant: 'gnu', executableSuffix: '.exe' }),
         image,
         toolchain({ machine, threading }) {
             const triple = machine.cpu + '-w64-mingw32';

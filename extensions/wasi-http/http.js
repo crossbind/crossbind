@@ -26,14 +26,6 @@ function stage(dir, files) {
 
 export const wasiHttpFiles = () => LINKED.map((file) => `${RUNTIME}/${file}`);
 
-export const wasiHttpHeader = () => `${RUNTIME}/${HEADER}`;
-
-// The include dir of a wasi source build, where the app's handler finds <crossbind/http.h>.
-export function stageWasiHttpInclude(dir) {
-    stage(dir, [HEADER]);
-    return `${dir}/include`;
-}
-
 // What an http link adds to a command's: the handler export, its bindings (C, hence -x c) with the world
 // they implement, the reactor model, which has no main, and a stack as large as the wasm builds'.
 export function stageWasiHttpLink(dir) {
