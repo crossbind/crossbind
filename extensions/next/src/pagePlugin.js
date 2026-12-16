@@ -99,6 +99,7 @@ export default function wrap(api, config) {
         const isExport = dir !== own && !isDev;
         await api.prepare(release);
         const basePath = (userConfig.basePath ?? '').replace(/\/$/, '');
+        if (isDev) page.served(userConfig.trailingSlash ? `${basePath}/` : basePath || '/');
         const assetPrefix = (userConfig.assetPrefix || basePath).replace(/\/$/, '');
         const devGlue = isDev ? await serveDevGlue(api) : null;
         const base = isDev ? `${basePath}${DEV_GLUE}/` : `${assetPrefix}/_next/static/crossbind/`;

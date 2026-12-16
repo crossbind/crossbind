@@ -207,8 +207,27 @@ Dec 2026 with Next 16.5.0 in `e2e/app-tools`'s next fixture.
 On Unix a signal sent only to the CLI stops the program it started directly. A script can leave its own child running.
 Terminal Ctrl+C normally reaches the foreground process group. Windows uses `taskkill /T`.
 
-- Seen on macOS and Linux in the extension trials, 2026-12-16.
-- Check in a disposable app project with `page: ['node', 'build.mjs']`. Have the script start a Node process
-  that writes a marker after two seconds and exits. Keep the script alive with a timer. Run `crossbind build`
-  and send SIGTERM to the CLI PID alone after the script reports the child has started. The marker appears
-  after the CLI exits. Use a fresh marker path for each run.
+- Seen: 2026-12-16
+- Check: from the repository root on macOS or Linux, signal only the process running the command.
+  The grandchild prints `still running` after `command ended 143`.
+- Remove when the grandchild also stops on SIGTERM to the CLI alone and the command still exits with 143.
+
+```sh
+node --input-type=module <<'JS'
+import { runToEnd, startProgram } from './core/crossbind/src/page/session.js';
+
+const script = `
+    require('node:child_process').spawn(process.execPath, [
+        '-e', "setTimeout(() => console.log('still running'), 1500)",
+    ], { stdio: 'inherit' });
+    console.log('ready');
+`;
+const code = await runToEnd(async () => {
+    const direct = startProgram(process.execPath, ['-e', script], { stdio: ['ignore', 'pipe', 'inherit'] });
+    direct.child.stdout.once('data', () => process.kill(process.pid, 'SIGTERM'));
+    direct.child.stdout.pipe(process.stdout);
+    await direct.ended;
+});
+console.log('command ended', code);
+JS
+```

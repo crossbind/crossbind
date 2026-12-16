@@ -51,10 +51,14 @@ function served(api, options = {}) {
 
 // crossbind's plugin for webpack and Rspack, on the api crossbind() hands it: what needs crossbind's state waits for the
 // compiler's first run, which the api is ready by.
-export default function webpackPlugin(api) {
+export default function webpackPlugin(api, { reportPath = true } = {}) {
     return {
         name: NAME,
         apply(compiler) {
+            if (reportPath) {
+                const at = compiler.options.devServer?.devMiddleware?.publicPath ?? compiler.options.output.publicPath;
+                api.page.served(typeof at === 'string' && at !== 'auto' ? at : '/');
+            }
             let targets = null;
             let entries = new Map();
             let schemes = [];

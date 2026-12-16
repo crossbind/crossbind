@@ -1,0 +1,139 @@
+import fs from 'node:fs';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { pathToFileURL } from 'node:url';
+import upath from 'upath';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import startPageServer from '../src/page/server.js';
+import { makeRoot, writeFiles } from './libraryTree.js';
+
+const cli = upath.resolve(import.meta.dirname, '../src/cli.js');
+const plugin = pathToFileURL(upath.resolve(import.meta.dirname, '../src/integration/page.js')).href;
+const project = `import fs from 'node:fs';
+const output = {
+    runsOn: () => true, page: true, forms: { wasm: ['kiosk'] },
+    assemble({ page, work }) {
+        if (page !== undefined) throw new Error('dev passes the URL at open');
+        if (process.env.FAIL_ASSEMBLE) throw new Error('invalid kiosk config');
+        fs.mkdirSync(work + '/kiosk', { recursive: true });
+        return { kiosk: { name: 'test.kiosk', form: 'kiosk' } };
+    },
+};
+const command = {
+    help: 'test a session',
+    async run({ dev, page }) {
+        if (process.env.SERVE) {
+            const server = await page.serve({}, { port: 0, host: '127.0.0.1' });
+            console.log('OPEN ' + server.url);
+            return server.ended;
+        }
+        return dev({
+            output: 'kiosk', platform: 'wasm', arch: 'wasm32', form: 'kiosk', host: '127.0.0.1', port: 0,
+            open({ url }) {
+                console.log('OPEN ' + url);
+                let finish;
+                let timer;
+                const ended = new Promise((resolve, reject) => {
+                    finish = resolve;
+                    if (process.env.REJECT) reject(new Error('app failed'));
+                    timer = setInterval(() => { if (fs.existsSync('.quit')) resolve(3); }, 30);
+                });
+                return { ended, close() { clearInterval(timer); console.log('CLOSED'); finish(0); } };
+            },
+        });
+    },
+};
+export default {
+    platforms: ['wasm'], output: 'kiosk', outDir: 'release', page: [process.execPath, 'make.js'],
+    extensions: [{ name: 'demo', root: import.meta.dirname, contract: 13, outputs: { kiosk: output }, commands: { dev: command } }],
+};
+`;
+
+let root, child, ended, log;
+beforeEach(() => {
+    root = makeRoot();
+    writeFiles(root, {
+        'package.json': { type: 'module', name: 'demo', version: '1.0.0' },
+        'crossbind.config.mjs': project,
+        'src/page.txt': 'one',
+        'make.js': `import fs from 'node:fs';
+import page from '${plugin}';
+const text = fs.readFileSync('src/page.txt', 'utf8');
+const dir = page.into('dist');
+fs.writeFileSync(dir + '/index.html', text);
+if (text.startsWith('bad')) { console.error('failed ' + text); process.exit(1); }
+page.written(dir);`,
+    });
+});
+afterEach(async () => {
+    if (child && child.exitCode === null && !child.signalCode) child.kill();
+    await ended;
+    fs.rmSync(root, { recursive: true, force: true });
+});
+function launch(env = {}) {
+    log = '';
+    child = spawn(process.execPath, [cli, 'demo', 'dev'], { cwd: root, env: { ...process.env, ...env }, timeout: 15000 });
+    ended = once(child, 'close').then(([code]) => code);
+    for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { log += chunk; });
+}
+const until = callback => vi.waitFor(callback, { timeout: 5000, interval: 30 });
+async function address() {
+    await until(() => expect(log).toMatch(/OPEN http:.*\n/));
+    return log.match(/OPEN (http:.*)\n/)[1].trim();
+}
+
+test.each(['dev', 'serve'])('%s keeps the last whole page across two failed builds and reloads after a good edit', async mode => {
+    launch({ SERVE: mode === 'serve' ? '1' : '' });
+    const url = await address();
+    const text = async () => (await fetch(url)).text();
+    const first = await text();
+    expect(first).toContain('one');
+    expect(first).toContain('/_crossbind/reload.js?pair=1');
+    for (const value of ['bad1', 'bad2']) {
+        writeFiles(root, { 'src/page.txt': value });
+        await until(() => expect(log).toContain('failed ' + value));
+        expect(await text()).toBe(first);
+    }
+    writeFiles(root, { 'src/page.txt': 'two' });
+    await until(async () => expect(await text()).toContain('two'));
+    const events = await fetch(url + '_crossbind/events?pair=1');
+    const reader = events.body.getReader();
+    try {
+        expect(new TextDecoder().decode((await reader.read()).value)).toContain('event: reload');
+    } finally { await reader.cancel(); }
+    expect(log.match(/OPEN /g)).toHaveLength(1);
+    if (mode === 'dev') {
+        writeFiles(root, { '.quit': 'quit' });
+        expect(await ended, log).toBe(3);
+        expect(log).toContain('CLOSED');
+    }
+}, 20000);
+
+test('an error thrown by the config ends dev instead of waiting on a stale config', async () => {
+    launch({ FAIL_ASSEMBLE: '1' });
+    await until(() => expect(log).toContain('invalid kiosk config'));
+    await until(() => expect(child.exitCode).toBe(1));
+    expect(log).not.toContain('OPEN ');
+}, 12000);
+
+test('a rejected app ends the session with a failure and closes the app', async () => {
+    launch({ REJECT: '1' });
+    expect(await ended).toBe(1);
+    expect(log).toContain('app failed');
+    expect(log).toContain('CLOSED');
+}, 20000);
+
+test.skipIf(process.platform === 'win32')('an interrupt closes the open app and returns the interrupt code', async () => {
+    launch();
+    await address();
+    child.kill('SIGINT');
+    expect(await ended).toBe(130);
+    expect(log).toContain('CLOSED');
+}, 20000);
+
+test('shutting down while the page is being published also releases the waiting build', async () => {
+    const server = await startPageServer({ host: '127.0.0.1', port: 0 });
+    const publishing = server.serve(root);
+    await server.close();
+    await publishing;
+});

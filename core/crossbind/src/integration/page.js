@@ -10,12 +10,13 @@ const asked = JSON.parse(process.env.CROSSBIND_PAGE ?? '{}');
 // The page's own crossbind.js, where its native code runs outside the page; else the module linked for a browser.
 export const glue = asked.glue ?? null;
 export const target = asked.target ?? null;
+export const output = asked.output ?? null;
 
 const WASM_FILES = ['crossbind.wasm', 'crossbind.data.txt'];
 
 let isSaid = false;
 
-const ASKED = JSON.stringify([asked.glue, asked.target, asked.platform, asked.replaced]);
+const ASKED = JSON.stringify([asked.glue, asked.target, asked.output, asked.platform, asked.replaced]);
 export default Object.freeze({
     // One project's page for a browser, for an app and for a preview differ, and a tool may keep what it built of one for the next.
     id: crypto.createHash('sha256').update(ASKED).digest('hex').slice(0, 12),
@@ -40,6 +41,9 @@ export default Object.freeze({
     },
     // Where the tool's dev server has the page, for a config that moves it from the server's root.
     served(at) {
-        if (asked.record) fs.writeFileSync(asked.record, JSON.stringify({ at }));
+        if (!asked.record || asked.dir) return;
+        // Keep the address of the local server even when a public path is an absolute URL.
+        const { pathname } = new URL(at, 'http://localhost/');
+        fs.writeFileSync(asked.record, JSON.stringify({ at: '/' + pathname.replace(/^\/+/, '') }));
     },
 });

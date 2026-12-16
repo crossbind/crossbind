@@ -15,9 +15,10 @@ export default function rsbuildPlugin(api) {
         setup(rsbuild) {
             // A web environment's: crossbind's module of a header is the page's.
             rsbuild.modifyRspackConfig((config, { appendPlugins, target }) => {
-                if (target === 'web') appendPlugins(webpackPlugin(api));
+                if (target === 'web') appendPlugins(webpackPlugin(api, { reportPath: false }));
             });
             rsbuild.modifyRsbuildConfig(async (config, { mergeRsbuildConfig }) => {
+                api.page.served(config.server?.base ?? '/');
                 await api.ready();
                 let serve = null;
                 const glue = (req, res, next) => {

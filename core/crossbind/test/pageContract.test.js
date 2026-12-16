@@ -5,6 +5,8 @@ import upath from 'upath';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
 import assertPageFolder from '../src/integration/pageFolder.js';
+import { toolOf, pageAsked, assertPage } from '../src/page/build.js';
+import { checkCommands } from '../src/run/extensionCommands.js';
 import { runToEnd, startProgram } from '../src/page/session.js';
 import { outputsOf } from '../src/config/outputs.js';
 
@@ -21,6 +23,10 @@ beforeEach(() => {
 const notes = {
     contract: 13, name: 'notes', root: import.meta.dirname,
     commands: {
+        result: { help: 'return a code', args: { code: { help: 'the code' } }, run({ args }) {
+            if (args.code === 'error') throw new Error('notes failed');
+            return Number(args.code);
+        } },
         open: { platform: true, help: 'open notes',
             args: { file: { help: 'first file' }, more: { help: 'other files', isList: true, isOptional: true } },
             options: { theme: { help: 'theme', default: 'plain' }, quiet: { help: 'quiet', isFlag: true } },
@@ -113,4 +119,118 @@ test.skipIf(process.platform === 'win32')('a signal to the command stops its own
     `], { cwd: root, encoding: 'utf8', timeout: 8000 });
     expect(result.status, result.stderr).toBe(143);
     expect(result.stdout.trim()).toBe('143');
+});
+
+test.each(['vite', 'webpack', 'rspack', 'rollup', 'rolldown', 'next', 'rsbuild'])('tool selection and messages use %s', name => {
+    const project = { root };
+    writeFiles(root, { [name + '.config.js']: '' });
+    const tool = toolOf(project);
+    expect(tool.name).toBe(name);
+    if (name === 'rspack' || name === 'rolldown') {
+        expect(tool.build({ project })[0]).toBe(name);
+        writeFiles(root, { 'vite.config.js': '' });
+        expect(toolOf(project, name).name).toBe(name);
+        expect(toolOf(project, name === 'rspack' ? 'webpack' : 'rollup').name).toBe(name);
+    }
+});
+
+test('two detected tools need a choice, and an explicit script needs no installed tool', () => {
+    const project = { root };
+    expect(() => toolOf(project)).toThrow(/no config/);
+    expect(toolOf(project, ['node', 'page.mjs']).build()).toEqual(['node', 'page.mjs']);
+    writeFiles(root, { 'vite.config.ts': '', 'next.config.mjs': '' });
+    expect(() => toolOf(project)).toThrow(/configs/);
+    expect(toolOf(project, 'next').name).toBe('next');
+    expect(() => toolOf(project, 'missing')).toThrow(/no tool/);
+});
+
+test('an output tells its page and license collector which target is being built', async () => {
+    const output = { name: 'kiosk', page: true, extension: { root } };
+    const plan = { output, platform: 'macos', jobs: [{ target: { platform: 'darwin', arch: 'arm64' } }] };
+    expect(await pageAsked(plan)).toEqual({ name: 'kiosk-macos', platform: 'macos', output: 'kiosk' });
+    output.page = { glue: 'host.js' };
+    const asked = await pageAsked(plan);
+    expect(upath.normalize(asked.glue)).toBe(upath.join(root, 'host.js'));
+    expect(asked.target).toEqual(plan.jobs[0].target);
+});
+
+test('only the page consumes the words, even in a mixed upload', () => {
+    const without = { output: {} };
+    expect(() => assertPage(['--mode', 'staging'], [without])).toThrow(/no page/);
+    expect(() => assertPage(['--mode', 'staging'], [without, { output: { page: true } }])).not.toThrow();
+    expect(() => assertPage([], [without])).not.toThrow();
+});
+
+test('build and upload name the separator for a misplaced bundler option', () => {
+    for (const command of ['build', 'upload']) {
+        const result = run(command, '--mode', 'staging');
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain(' -- --mode staging');
+    }
+});
+
+test('an extension command returns its own code or reports its exception', () => {
+    expect(run('notes', 'open', 'a', '--mode', 'staging').stderr).toContain(' -- --mode staging');
+    expect(run('notes', 'result', '3').status).toBe(3);
+    const failed = run('notes', 'result', 'error');
+    expect(failed.status).toBe(1);
+    expect(failed.stderr).toContain('notes failed');
+    expect(run('notes', 'result', '3', 'extra').status).toBe(1);
+    expect(run('notes', 'open', 'a', '--theme', 'a', '--theme', 'b').status).toBe(1);
+});
+
+test.each([
+    [{ help: '' }, /no help/],
+    [{ run: 1 }, /no run/],
+    [{ platform: 'macos' }, /platform: true/],
+    [{ alias: 'bad' }, /alias/],
+    [{ args: { files: { isList: true }, extra: {} } }, /takes a list/],
+    [{ args: { first: { isOptional: true }, next: {} } }, /needs next/],
+    [{ platform: true, options: { arch: { help: 'my arch' } } }, /own/],
+])('rejects invalid command descriptions %o', (fields, message) => {
+    const command = { help: 'help', run() {}, ...fields };
+    expect(() => checkCommands([], [{ name: 'notes', commands: { show: command } }])).toThrow(message);
+});
+
+test('the page runs once per platform before assembly, even for multiple machines', () => {
+    const path = upath.join(root, 'crossbind.config.js');
+    const source = fs.readFileSync(path, 'utf8').replace("platform === 'wasm'", 'true')
+        .replace("wasm: ['kiosk']", "linux: ['kiosk'], linuxmusl: ['kiosk']")
+        .replace("['wasm']", "['linux', 'linuxmusl']")
+        .replace("name: 'demo.kiosk'", "name: platform + '.kiosk'")
+        .replace('assemble({ page, work }) {', "assemble({ page, work, platform }) { fs.appendFileSync('order', 'assemble ' + platform + '\\n');");
+    writeFiles(root, {
+        'crossbind.config.js': source,
+        'make.js': fs.readFileSync(upath.join(root, 'make.js'), 'utf8') + "\nfs.appendFileSync('order', 'page ' + process.env.CROSSBIND_PLATFORM + '\\n');",
+    });
+    const result = run('build', '-a', 'x64,arm64');
+    expect(result.status, result.stderr).toBe(0);
+    const lines = fs.readFileSync(upath.join(root, 'order'), 'utf8').trim().split('\n');
+    expect(lines.slice(0, 2).sort()).toEqual(['page linux', 'page linuxmusl']);
+    expect(lines.slice(2).sort()).toEqual(['assemble linux', 'assemble linuxmusl']);
+});
+
+test('preflight stops the build before the page command', () => {
+    writeFiles(root, { 'make.js': "import fs from 'node:fs'; fs.writeFileSync('ran', 'bad');" });
+    expect(run('build', '-o', 'unknown').status).toBe(1);
+    expect(fs.existsSync(upath.join(root, 'ran'))).toBe(false);
+});
+
+test.each([0, 3])('the output does not assemble when a tool exits with %i without a page', status => {
+    writeFiles(root, { 'make.js': 'process.exit(' + status + ');' });
+    const result = run('build');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(status ? 'ended with 3' : 'wrote no page');
+    expect(fs.existsSync(upath.join(root, 'release/demo.kiosk'))).toBe(false);
+});
+
+test.each([
+    ['/app', '/app'], ['/app/', '/app/'], ['https://cdn.invalid/app/', '/app/'], ['//cdn.invalid//app/', '/app/'],
+])('the local dev server reports the precise path for %s without changing host', (at, expected) => {
+    const record = upath.join(root, 'served.json');
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `import page from '${plugin}'; page.served(${JSON.stringify(at)});`], {
+        cwd: root, encoding: 'utf8', env: { ...process.env, CROSSBIND_PAGE: JSON.stringify({ record }) },
+    });
+    expect(result.status, result.stderr).toBe(0);
+    expect(JSON.parse(fs.readFileSync(record, 'utf8'))).toEqual({ at: expected });
 });

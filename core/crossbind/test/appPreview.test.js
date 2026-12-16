@@ -138,6 +138,24 @@ function signIn(cloud, token = TOKEN) {
     fs.writeFileSync(file, JSON.stringify({ [cloud.url]: { token, login: ACCOUNT.name } }));
 }
 
+test('a local preview prints its address before compiling and withdraws the session if compilation fails', async () => {
+    projectWith(`export default { extensions: [app()], build: {
+        beforeRun() { console.log('COMPILING'); throw new Error('failed native build'); },
+    } };`);
+    fs.mkdirSync(upath.join(dir, 'src/native'), { recursive: true });
+    fs.writeFileSync(upath.join(dir, 'src/native/demo.cpp'), 'int demo() { return 3; }');
+    const cloud = await standInCloud();
+    signIn(cloud);
+    try {
+        const { status, stdout, stderr } = await previewWith(cloud);
+        expect(status).toBe(1);
+        expect(stderr).toContain('failed native build');
+        expect(stdout).toMatch(/  on .+:\d+[\s\S]*COMPILING/);
+        const id = stdout.match(/open https:\/\/crossbind\.dev\/open\/\?s=([A-Za-z0-9_-]{22})/)[1];
+        expect(cloud.calls.map(({ call }) => call)).toEqual(['GET /v1/account', 'PUT /v1/sessions/' + id, 'DELETE /v1/sessions/' + id]);
+    } finally { await cloud.close(); }
+});
+
 // crossbind app preview pointed at the stand-in, which answers while it runs, the QR code in its colours.
 const previewWith = (cloud, ...args) => new Promise((resolve) => {
     const child = spawn(process.execPath, [CLI, 'app', 'preview', ...args], {

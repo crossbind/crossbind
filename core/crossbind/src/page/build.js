@@ -14,13 +14,18 @@ export function toolOf(project, said) {
     if (Array.isArray(said) && said.length && said.every((word) => typeof word === 'string' && word)) return { name: said[0], build: () => said };
     const tools = projectIntegrations(project.root).filter(({ integration }) => integration.tool);
     const names = inWords(tools.map(({ name }) => name));
-    const toolBy = ({ name, integration }) => ({ name, ...integration.tool });
+    // A single integration can serve several CLIs. Its match may name the one it found.
+    const toolBy = ({ name, integration }, match) => ({ name: typeof match === 'string' ? match : name, ...integration.tool });
+    const named = tools.find(({ name }) => name === said);
+    if (named) return toolBy(named, named.integration.tool.owns({ project }));
+    const own = tools.flatMap(tool => {
+        const match = tool.integration.tool.owns({ project });
+        return match ? [toolBy(tool, match)] : [];
+    });
     if (said !== undefined) {
-        const named = tools.find(({ name }) => name === said);
-        return named ? toolBy(named) : stop(`page: ${JSON.stringify(said)} in crossbind.config.js is no tool that makes a page, as ${names}, and no command, as ['node', 'build.mjs'].`);
+        return own.find(({ name }) => name === said) ?? stop(`page: ${JSON.stringify(said)} in crossbind.config.js is no tool that makes a page, as ${names}, and no command, as ['node', 'build.mjs'].`);
     }
-    const own = tools.filter(({ integration }) => integration.tool.owns({ project }));
-    if (own.length === 1) return toolBy(own[0]);
+    if (own.length === 1) return own[0];
     return stop(own.length ? `this project has the configs of ${inWords(own.map(({ name }) => name))}, and one of them makes its page: page: '${own[0].name}' in crossbind.config.js says which.`
         : `this project has no config of a tool that makes its page, as ${names}: page: ['node', 'build.mjs'] in crossbind.config.js is the command that does.`);
 }
@@ -41,10 +46,10 @@ export function start(project, argv, { env = {}, stdio = 'inherit' } = {}) {
 
 // What the tool's plugin is told of the page it makes, and where it says the page is. The page has its platform in its code, or
 // reads it as it runs, where one page is for several. The project's own config of the tool knows it by the same name.
-export function askedOf({ project, paths }, tool, { glue = null, target = null, platform = null, platformFrom = null, replaced = {}, dir = null }, record = null) {
+export function askedOf({ project, paths }, tool, { glue = null, target = null, output = null, platform = null, platformFrom = null, replaced = {}, dir = null }, record = null) {
     if (platformFrom && !/^globalThis(\.[\w$]+)+$/.test(platformFrom)) stop(`platformFrom ${JSON.stringify(platformFrom)} is no global the page reads its platform from, as globalThis.acmePlatform is.`);
     const code = platform ? JSON.stringify(platform) : platformFrom ?? 'undefined';
-    return { CROSSBIND_PLATFORM: platform ?? undefined, CROSSBIND_PAGE: JSON.stringify({ glue, target, platform: code, replaced, dir, record, tool: tool.name, project: project.root, outDir: paths.output }) };
+    return { CROSSBIND_PLATFORM: platform ?? undefined, CROSSBIND_PAGE: JSON.stringify({ glue, target, output, platform: code, replaced, dir, record, tool: tool.name, project: project.root, outDir: paths.output }) };
 }
 
 // Where a run of the tool wrote the page. One that could not write it to `dir` is copied there. Its plugin said that folder, and the
@@ -75,7 +80,7 @@ export async function buildPage(context, { name, words = [], onWritten, ...asked
 }
 
 export async function pageAsked({ output, jobs, config, platform }) {
-    const asked = { name: output.name + '-' + platform, platform };
+    const asked = { name: output.name + '-' + platform, platform, output: output.name };
     if (!output.page.glue) return asked;
     const { target: { arch, platform: native } } = jobs[0];
     asked.target = { arch, platform: native };

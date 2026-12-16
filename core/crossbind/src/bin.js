@@ -521,6 +521,11 @@ function createListParser(validList, resolve = (items) => items) {
 
 if (project) {
     manageInterrupts();
+    for (const command of program.commands) {
+        if (['build', 'upload'].includes(command.name())) {
+            command.addHelpText('after', '\nPass options to the page tool after --, e.g. crossbind ' + command.name() + ' -- --mode staging.');
+        }
+    }
     const code = await runToEnd(() => program.parseAsync(argv)).catch(handleFatal);
     if (typeof code === 'number') process.exitCode = code;
 } else await program.parseAsync(argv).catch(handleFatal);

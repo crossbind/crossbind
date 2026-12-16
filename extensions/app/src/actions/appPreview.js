@@ -119,7 +119,7 @@ export function appHeaderBlocker(error, files, project) {
 }
 
 // The web build's native code, as the page's first /crossbind.js would build it, so a compile that fails stops the
-// preview before it prints its address.
+// preview and removes its listing.
 async function buildNative({ params, release, debug }, files) {
     await buildDependencies({ targetParams: { ...params, buildType: [debug.buildType] } });
     const force = isSourceNewer(debug);
@@ -247,7 +247,6 @@ export default async function appPreview({
     const where = previewHost(host, host === undefined || ['0.0.0.0', '::'].includes(host) ? await defaultRouteAddress() : null);
     const chosenPort = await previewPort(where.listen, port);
     const files = nativeFiles();
-    if (files.length > 0) await buildNative(targets, files);
 
     const key = newPreviewKey();
     const id = crypto.randomBytes(SESSION_ID_BYTES).toString('base64url');
@@ -274,6 +273,13 @@ export default async function appPreview({
         where: [`on ${address}${where.interface ? ` (${where.interface})` : ''}${where.listen === where.address ? '' : `, listening on ${where.listen}`}`],
     });
 
+    try {
+        if (files.length > 0) await buildNative(targets, files);
+    } catch (error) {
+        await listed.stop();
+        throw error;
+    }
+
     const session = {
         protocol: PREVIEW_PROTOCOL, project: { name }, crossbind: CROSSBIND_VERSION, update, account: { id: account.id, name: account.name }, session: id,
     };
@@ -284,8 +290,9 @@ export default async function appPreview({
         let proxy;
         try {
             const served = await page.serve(asked, { port: 0, host: '127.0.0.1' });
+            const { port: inner, pathname } = new URL(served.url);
             proxy = await startPreviewProxy({ preview, listen: where.listen, port: chosenPort, reach: address,
-                inner: Number(new URL(served.url).port), logger: console });
+                inner: Number(inner), pathname, logger: console });
             return await served.ended;
         } finally {
             proxy?.close();

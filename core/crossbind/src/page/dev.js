@@ -2,7 +2,9 @@
 // project's native code changes. It names no tool, no output and no platform.
 import fs from 'node:fs';
 import net from 'node:net';
+import { pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { configFileOf } from '../utils/configFile.js';
 import { prepare as select } from '../config/commands.js';
 import { services } from '../publish/services.js';
 import { groupsOf, measure } from '../publish/distribution.js';
@@ -75,6 +77,12 @@ export async function servePage(context, asked, { port: named, host = LOCALHOST,
         let code = null;
         server.ended.then((ended) => { code = ended; }, (error) => { code = error; });
         while (code === null && !(await answers(host, port))) await wait(POLL_MS);
+        // Some tools listen before loading their config. Wait for an HTTP response in that case,
+        // so the plugin has had a chance to report the path, including on the first request.
+        if (code === null && !fs.existsSync(record)) {
+            await fetch(url, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(10000) }).catch(() => {});
+        }
+        running();
         if (code instanceof Error) throw code;
         if (code !== null) stop(`${tool.name} ended with ${server.child.signalCode ?? code} before it served the page.`);
         const { at = '/' } = fs.existsSync(record) ? JSON.parse(fs.readFileSync(record, 'utf8')) : {};
@@ -96,7 +104,13 @@ export async function servePage(context, asked, { port: named, host = LOCALHOST,
 
 // Runs a round for each batch of edits, one at a time, and one more for what was edited meanwhile. close() ends them: the round that
 // runs goes no further than the step it is at, and says nothing of it.
-function roundsOf({ config, paths, project }, round, ignored) {
+function roundsOf({ config, paths, project }, round, ignored, onConfigError) {
+    const file = configFileOf(project.root);
+    const locations = file ? [file, pathToFileURL(file).href] : [];
+    // The config module is loaded once per command. Retrying its own failing callbacks
+    // would keep calling the old code even after the user corrected the file.
+    const fromConfig = error => locations.some(place => error?.stack?.split('\n').slice(1)
+        .some(frame => frame.includes(place + ':') || frame.includes(place + '?')));
     const native = nativeSourceDirs(config);
     let running = null;
     let isWaiting = false;
@@ -110,7 +124,11 @@ function roundsOf({ config, paths, project }, round, ignored) {
     const run = () => {
         if (isClosed) return running;
         if (running) { isWaiting = true; return running; }
-        running = round(step).catch(async (error) => { if (!(await isOver())) report(error); }).finally(() => {
+        running = round(step).catch(async (error) => {
+            if (await isOver()) return;
+            report(error);
+            if (fromConfig(error)) await onConfigError(1);
+        }).finally(() => {
             running = null;
             if (isWaiting) { isWaiting = false; run(); }
         });
@@ -127,10 +145,10 @@ function roundsOf({ config, paths, project }, round, ignored) {
 // A page at an address for whoever asks, kept as its sources are edited.
 export async function page(context, asked, options) {
     const served = await servePage(context, { ...asked, name: 'page' }, options);
-    const rounds = served.isOwn ? roundsOf(context, async (step) => { await step(served.make()); served.reload(); }, served.ignored) : null;
+    const rounds = served.isOwn ? roundsOf(context, async (step) => { await step(served.make()); served.reload(); }, served.ignored, code => close(code)) : null;
     let finish = null;
     const closed = new Promise((resolve) => { finish = resolve; });
-    const close = async () => { rounds?.close(); await served.close(); finish(0); };
+    const close = async (code = 0) => { rounds?.close(); await served.close(); finish(code); };
     const session = endsWithCommand({ url: served.url, ended: Promise.race([served.ended, closed]), close });
     await rounds?.run();
     return session;
@@ -187,7 +205,7 @@ export async function dev(context, { output: name, platform, arch, form, port, h
         const file = await step(prepare?.({ file: made, run, ...about })) ?? made;
         change = changeTo(file, key);
         await change;
-    }, served?.ignored ?? []);
+    }, served?.ignored ?? [], end);
     async function end(code) {
         if (isEnding) return;
         isEnding = true;

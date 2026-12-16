@@ -5,6 +5,6 @@ import path from 'node:path';
 const toolOf = ({ root }) => ['rolldown', 'rollup'].find((name) => ['js', 'mjs', 'cjs', 'ts', 'mts', 'cts'].some((ext) => fs.existsSync(path.join(root, `${name}.config.${ext}`))));
 
 export default {
-    owns: ({ project }) => Boolean(toolOf(project)),
+    owns: ({ project }) => toolOf(project),
     build: ({ project }) => [toolOf(project) ?? 'rollup', '-c'],
 };

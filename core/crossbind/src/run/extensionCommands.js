@@ -71,6 +71,7 @@ export default function addCommands(program, config, build) {
         group.action(() => group.outputHelp());
         for (const [name, spec] of Object.entries(extension.commands)) {
             const cmd = group.command(name).description(spec.help).allowExcessArguments(false);
+            cmd.addHelpText('after', '\nPut arguments for the extension after --, e.g. -- --mode staging.');
             const args = Object.entries(spec.args ?? {});
             for (const [key, { help, isOptional, isList }] of args) {
                 const arg = key + (isList ? '...' : '');
