@@ -2,7 +2,6 @@ import { describe, test, expect, beforeEach, afterEach } from 'vitest';
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
-import path from 'node:path';
 import upath from 'upath';
 import { fileURLToPath } from 'node:url';
 import { HOST_IMPORT, writeAppHost } from './appHostPackage.js';
@@ -14,8 +13,8 @@ const CLOUD = 'http://127.0.0.1:9';
 let dir;
 let home;
 beforeEach(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-cli-'));
-    home = path.join(dir, 'home');
+    dir = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-cli-')));
+    home = upath.join(dir, 'home');
     fs.mkdirSync(home);
 });
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -41,17 +40,47 @@ describe('crossbind outside a project', () => {
         expect(logout).toMatchObject({ status: 0, stdout: `crossbind: not signed in to ${CLOUD}.\n` });
     });
 
-    test('sets, reads and deletes a key of ~/.crossbind/config.json, on a machine with no ~/.crossbind yet', () => {
+    test('sets, shows and deletes a machine setting with no project or existing config', () => {
         const file = upath.join(home, '.crossbind', 'config.json');
-
-        expect(crossbind('config', 'set', 'RUNNER', 'LOCAL').status).toBe(0);
-        expect(JSON.parse(fs.readFileSync(file, 'utf8')).RUNNER).toBe('LOCAL');
-        expect(crossbind('config', 'get', 'RUNNER').stdout).toContain("'LOCAL'");
+        expect(crossbind('config', 'set', 'RUNNER', 'local').status).toBe(0);
+        expect(JSON.parse(fs.readFileSync(file, 'utf8')).RUNNER).toBe('local');
+        expect(crossbindWith({ CROSSBIND_RUNNER: undefined }, 'config').stdout).toMatch(/RUNNER .*?\n +local/);
         expect(crossbind('config', 'delete', 'RUNNER').status).toBe(0);
         expect(JSON.parse(fs.readFileSync(file, 'utf8'))).not.toHaveProperty('RUNNER');
     });
 
-    test("keeps the full path of an App Store Connect API key's file, and neither a key's own text nor a file that is not there", () => {
+    test.each(['list', 'keys', 'get'])('config rejects the removed %s action without reading arbitrary saved settings', action => {
+        fs.mkdirSync(upath.join(home, '.crossbind'));
+        fs.writeFileSync(upath.join(home, '.crossbind/config.json'), JSON.stringify({ UNKNOWN: 'private-value' }));
+        const { status, stderr, stdout } = crossbind('config', action);
+        expect(status).toBe(1);
+        expect(stderr).toContain('config takes set or delete');
+        expect(stderr + stdout).not.toContain('private-value');
+    });
+
+    test('build needs a project', () => {
+        const { status, stderr } = crossbind('build');
+        expect(status).toBe(1);
+        expect(stderr).toContain('no package.json found');
+        expect(stderr).toContain('scaffold a project with `npm create crossbind@beta`');
+    });
+});
+
+describe('crossbind inside a project', () => {
+    beforeEach(() => fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'sample-app' })));
+
+    function declareSettings() {
+        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `export default { extensions: [{
+            root: import.meta.dirname, name: 'demo', contract: 13, settings: {
+                APPLE_API_KEY: { help: 'File for the store', isFile: true },
+                DEMO_REGION: { help: 'Store region' },
+                DEMO_PASSWORD: { help: 'Password', isSecret: true },
+            },
+        }] };`);
+    }
+
+    test('keeps the full path of a key file and refuses raw keys or missing files', () => {
+        declareSettings();
         const file = upath.join(home, '.crossbind', 'config.json');
         const key = upath.join(home, 'AuthKey_7K2M9P4Q1Z.p8');
         fs.writeFileSync(key, 'key');
@@ -63,49 +92,28 @@ describe('crossbind outside a project', () => {
         const text = crossbind('config', 'set', 'APPLE_API_KEY', '-----BEGIN PRIVATE KEY-----MIGTAgEAMBMGByqGSM49-----END PRIVATE KEY-----');
         expect(text).toMatchObject({
             status: 1,
-            stderr: expect.stringContaining("crossbind: APPLE_API_KEY takes the path of a file, not a key's own text, which crossbind keeps in no file: set the path, or give the text as CROSSBIND_APPLE_API_KEY."),
+            stderr: expect.stringContaining('APPLE_API_KEY takes the path of a file'),
         });
         expect(text.stderr).not.toContain('MIGTAgEAMBMGByqGSM49');
         expect(crossbind('config', 'set', 'APPLE_API_KEY', 'home/missing.p8')).toMatchObject({ status: 1, stderr: expect.stringContaining('missing.p8, which is no file.') });
         expect(fs.realpathSync(kept())).toBe(fs.realpathSync(key));
     });
 
-    test("lists, reads and deletes an extension's own settings by its name and theirs", () => {
-        const file = upath.join(home, '.crossbind', 'config.json');
-        fs.mkdirSync(upath.dirname(file));
-        fs.writeFileSync(file, JSON.stringify({ RUNNER: 'LOCAL', extensions: { 'demo-store': { ACCOUNT: 'ada', REGION: 'eu' } } }));
-
-        expect(crossbind('config', 'list')).toMatchObject({ status: 0, stdout: expect.stringContaining('demo-store.REGION') });
-        expect(crossbind('config', 'get', 'demo-store.account')).toMatchObject({ status: 0, stdout: expect.stringContaining("'ada'") });
-        expect(crossbind('config', 'delete', 'demo-store.ACCOUNT').status).toBe(0);
-        expect(JSON.parse(fs.readFileSync(file, 'utf8'))).toMatchObject({ RUNNER: 'LOCAL', extensions: { 'demo-store': { REGION: 'eu' } } });
-        expect(crossbind('config', 'delete', 'demo-store.ACCOUNT')).toMatchObject({ status: 1, stderr: expect.stringContaining('Configuration demo-store.ACCOUNT is not set.') });
-        expect(crossbind('config', 'delete', 'demo-store.REGION').status).toBe(0);
-        expect(JSON.parse(fs.readFileSync(file, 'utf8')).extensions).toEqual({});
-        expect(crossbind('config', 'delete', 'DEMO_STORE_ACCOUNT')).toMatchObject({ status: 1, stderr: expect.stringContaining('Configuration DEMO_STORE_ACCOUNT is not available') });
-    });
-
-    test('still needs one to list the project configuration or to build', () => {
-        [['config', 'list', '-t', 'project'], ['build']].forEach((args) => {
-            const { status, stderr } = crossbind(...args);
-
-            expect(status).toBe(1);
-            expect(stderr).toContain('no package.json found');
-            expect(stderr).toContain('scaffold a project with `npm create crossbind@beta`');
-        });
-    });
-});
-
-describe('crossbind inside a project', () => {
-    beforeEach(() => fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'sample-app' })));
-
-    test('lists the system and the project configuration', () => {
-        const { status, stdout } = crossbind('config', 'list', '-t', 'all');
-
+    test('config shows only declared settings and redacts secret values', () => {
+        declareSettings();
+        const file = upath.join(home, '.crossbind/config.json');
+        expect(crossbind('config', 'set', 'DEMO_REGION', 'eu').status).toBe(0);
+        const { status, stdout } = crossbindWith({ CROSSBIND_DEMO_PASSWORD: 'private-value' }, 'config');
         expect(status).toBe(0);
-        expect(stdout).toContain('System Configuration');
-        expect(stdout).toContain('Project Configuration');
-        expect(stdout).toContain("'sample-app'");
+        expect(stdout).toContain('RUNNER (crossbind)');
+        expect(stdout).toMatch(/DEMO_REGION \(demo\).*\n +eu/);
+        expect(stdout).toContain('DEMO_PASSWORD (demo)');
+        expect(stdout).not.toContain('private-value');
+        expect(crossbind('config', 'delete', 'DEMO_REGION').status).toBe(0);
+        expect(JSON.parse(fs.readFileSync(file, 'utf8'))).not.toHaveProperty('DEMO_REGION');
+        expect(crossbind('config', 'delete', 'demo.REGION')).toMatchObject({
+            status: 1, stderr: expect.stringContaining('Configuration demo.REGION is not available'),
+        });
     });
 
     test('builds no app of a project that is none', () => {
@@ -171,13 +179,13 @@ setInterval(() => {}, 1000);
     const started = (stdout) => JSON.parse(stdout.trim().split('\n').at(-1));
 
     beforeEach(() => {
-        fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'sample-app' }));
+        fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'sample-app' }));
         writeAppHost(dir);
         fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `${HOST_IMPORT}export default { target: { runtimeEnv: 'app' }, extensions: [app()] };\n`);
-        const vite = path.join(dir, 'node_modules', 'vite');
+        const vite = upath.join(dir, 'node_modules', 'vite');
         fs.mkdirSync(vite, { recursive: true });
-        fs.writeFileSync(path.join(vite, 'package.json'), JSON.stringify({ name: 'vite', bin: { vite: 'vite.js' } }));
-        fs.writeFileSync(path.join(vite, 'vite.js'), VITE);
+        fs.writeFileSync(upath.join(vite, 'package.json'), JSON.stringify({ name: 'vite', bin: { vite: 'vite.js' } }));
+        fs.writeFileSync(upath.join(vite, 'vite.js'), VITE);
         // crossbind app runs Vite for a project with a Vite config.
         fs.writeFileSync(upath.join(dir, 'vite.config.mjs'), 'export default {};\n');
     });
@@ -218,7 +226,7 @@ setInterval(() => {}, 1000);
 
     // A workspace can map vite to a package of Vite's API alone, as vite-plus maps it to vite-plus-core.
     test("names what the project's vite resolves to when that has no vite command", () => {
-        fs.writeFileSync(path.join(dir, 'node_modules', 'vite', 'package.json'), JSON.stringify({ name: '@voidzero-dev/vite-plus-core', version: '0.1.24' }));
+        fs.writeFileSync(upath.join(dir, 'node_modules', 'vite', 'package.json'), JSON.stringify({ name: '@voidzero-dev/vite-plus-core', version: '0.1.24' }));
 
         const { status, stderr } = crossbindWith(UNSET, 'app', 'build', '-p', 'linux');
 
@@ -228,12 +236,12 @@ setInterval(() => {}, 1000);
 
     // vite-plus-core keeps Vite's CLI beside its entry, where vite-plus's own vp runs it, and Vite keeps it there too.
     test('runs the Vite CLI beside the entry of a vite that has no vite command', () => {
-        const vite = path.join(dir, 'node_modules', 'vite');
-        const node = path.join(vite, 'dist', 'vite', 'node');
+        const vite = upath.join(dir, 'node_modules', 'vite');
+        const node = upath.join(vite, 'dist', 'vite', 'node');
         fs.mkdirSync(node, { recursive: true });
-        fs.writeFileSync(path.join(vite, 'package.json'), JSON.stringify({ name: '@voidzero-dev/vite-plus-core', version: '0.1.24', main: './dist/vite/node/index.js' }));
-        fs.writeFileSync(path.join(node, 'index.js'), '');
-        fs.writeFileSync(path.join(node, 'cli.js'), VITE);
+        fs.writeFileSync(upath.join(vite, 'package.json'), JSON.stringify({ name: '@voidzero-dev/vite-plus-core', version: '0.1.24', main: './dist/vite/node/index.js' }));
+        fs.writeFileSync(upath.join(node, 'index.js'), '');
+        fs.writeFileSync(upath.join(node, 'cli.js'), VITE);
 
         const { status, stdout } = crossbindWith(UNSET, 'app', 'build', '-p', 'linux', '--mode', 'staging');
 
@@ -270,7 +278,7 @@ setInterval(() => {}, 1000);
     });
 
     test.skipIf(process.platform === 'win32')('passes a signal sent to crossbind alone on to Vite, and ends with it', async () => {
-        const mark = path.join(dir, 'signal');
+        const mark = upath.join(dir, 'signal');
         const cli = spawn(process.execPath, [CLI, 'app', 'dev'], { cwd: dir, env: environment({ ...UNSET, FAKE_VITE_MARK: mark }) });
         await new Promise((resolve) => { cli.stdout.once('data', resolve); });
 
@@ -306,14 +314,14 @@ handleFatal(new Error('boom'));`;
 
 describe("crossbind app's commands of extensions", () => {
     const appWith = (extensions, imports = '') => {
-        fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3', type: 'module' }));
+        fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3', type: 'module' }));
         writeAppHost(dir);
         fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `${HOST_IMPORT}${imports}export default { target: { runtimeEnv: 'app' }, extensions: [app(), ${extensions}] };\n`);
     };
     // An app that lists the updater, installed in it, and these extensions after it.
     const appWithUpdater = (extensions = '') => {
         fs.cpSync(fileURLToPath(new URL('../../../extensions/updater', import.meta.url)), upath.join(dir, 'node_modules', '@crossbind', 'extension-updater'), {
-            recursive: true, filter: (source) => path.basename(source) !== 'node_modules',
+            recursive: true, filter: (source) => upath.basename(source) !== 'node_modules',
         });
         appWith(`updater()${extensions}`, "import updater from '@crossbind/extension-updater/crossbind.extension.js';\n");
     };
@@ -367,7 +375,7 @@ describe("crossbind app's commands of extensions", () => {
         appWith('');
         writeAppHost(dir, { dependencies: { '@crossbind/extension-gone': '1.0.0' } });
         expect(crossbind('app', 'key').stderr).toContain("crossbind: cannot read @crossbind/extension-gone's crossbind.extension.js");
-        expect(crossbind('config', 'keys').status).toBe(0);
+        expect(crossbind('--version').status).toBe(0);
         const { status, stderr } = crossbind('licenses');
         expect(stderr).not.toContain('extension-gone');
         expect(status).toBe(0);
@@ -382,11 +390,11 @@ describe("crossbind app's commands of extensions", () => {
         expect(stderr).toContain(`crossbind: crossbind ${version} needs @crossbind/extension-app ${companions['@crossbind/extension-app']}, and `);
         expect(stderr).toContain('extension-app holds 2.0.0-beta.1: update @crossbind/extension-app.');
         expect(status).not.toBe(0);
-        expect(crossbind('config', 'keys').status).toBe(0);
+        expect(crossbind('--version').status).toBe(0);
     });
 
     test('has none outside an app project', () => {
-        fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'demo' }));
+        fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'demo' }));
         expect(crossbind('app', 'key', 'updater').stderr).toContain("crossbind: crossbind app builds an app, which the extension that hosts apps does, and crossbind.config.js lists none: crossbind add @crossbind/extension-app adds crossbind's own.");
     });
 });
@@ -395,7 +403,7 @@ describe('crossbind app upload', () => {
     // An app whose one store, an extension's, names what the command line gave it as all it lacks, so nothing builds. Its
     // root is the folder's real path, which the process's own is too.
     const appWithStore = (options, others = '') => {
-        fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3', type: 'module' }));
+        fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3', type: 'module' }));
         writeAppHost(dir);
         fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `${HOST_IMPORT}export default {
     target: { runtimeEnv: 'app' },

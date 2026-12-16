@@ -252,7 +252,7 @@ program.command('clean-deps')
 
 if (state.config.channels) addRunnerCommands(program, state.config);
 else legacyCommands(program, state.config);
-addSystemCommands(program, !project);
+addSystemCommands(program);
 if (project) {
     addPublishing(program, state.config, driver());
     addCommands(program, state.config, driver());

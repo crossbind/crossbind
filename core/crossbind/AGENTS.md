@@ -4,7 +4,7 @@
 
 ## What lives here
 
-- `src/cli.js` — `crossbind` CLI entry: `login`, `logout`, `usage`, `account`, `config` and `--version` run from `src/program.js` without loading a project (only `config list -t all|project` loads it); every other command goes to `src/bin.js`.
+- `src/cli.js` — `login`, `logout`, `usage`, `account`, `doctor` and `--version` run without first loading the project. `config` lists the settings of the included extensions, plus those of the project where one is present. Project commands go to `src/bin.js`.
 - `src/bin.js` — the commands that need a project; commander commands, target filtering and top-level orchestration.
 - `src/index.js` — public API barrel re-exported as the `crossbind` npm package (`createLib`, `buildWasm`, `state`, `getData`, `isSourceNewer`, …).
 - `src/actions/` — the actual build steps. **Most edits land here.**
