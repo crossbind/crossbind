@@ -39,6 +39,11 @@ test('the exact tarball is installed and smoked without release credentials', ()
         assert.equal(calls[0].args.at(-1), tarball);
         assert.equal(calls[0].options.env.NODE_AUTH_TOKEN, undefined);
         assert.equal(calls.filter((call) => call.command === process.execPath).length, 2);
+        const smokeModule = calls[2].args.at(-1);
+        assert.doesNotMatch(smokeModule, /crossbind\/src\//);
+        for (const name of ['@crossbind/extension-wasm', '@crossbind/extension-android', 'crossbind/runtime/app.js', 'crossbind/runtime/licenses.js']) {
+            assert.ok(smokeModule.includes(name), name);
+        }
         assert.deepEqual(calls[1].args, [path.join(smoke, 'node_modules', 'crossbind', 'src', 'cli.js'), '--version']);
     } finally {
         if (previousToken === undefined) delete process.env.NODE_AUTH_TOKEN;

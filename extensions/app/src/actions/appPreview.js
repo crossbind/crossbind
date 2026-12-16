@@ -92,13 +92,13 @@ async function proxiedDev({
     }
 }
 
-// The project's own crossbind/app as Node imports it, whose names the module of the project's side passes on.
+// The project's own @crossbind/extension-app/page as Node imports it, whose names the module of the project's side passes on.
 export async function projectPageApi(file = resolveAppPageApi()) {
     let api;
     try {
         api = await import(pathToFileURL(file).href);
     } catch (error) {
-        throw new Error(`crossbind: crossbind app preview reads the names of this project's crossbind/app from ${file}, which Node cannot import: ${error.message}. Update @crossbind/extension-app to match crossbind.`, { cause: error });
+        throw new Error(`crossbind: crossbind app preview reads the names of this project's @crossbind/extension-app/page from ${file}, which Node cannot import: ${error.message}. Update @crossbind/extension-app to match crossbind.`, { cause: error });
     }
     previewModuleSource(api);
     return api;

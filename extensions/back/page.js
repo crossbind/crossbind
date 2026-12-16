@@ -1,4 +1,4 @@
-import { device, invoke } from 'crossbind/app/core';
+import { device, invoke } from 'crossbind/runtime/app.js';
 
 // Android's Back, which a page takes while it shows what Back closes: each Back calls the newest taker's listener alone,
 // and does nothing else, until that taker lets go. A platform with no Back takes nothing, and the host is not asked.

@@ -1,4 +1,4 @@
-import { events } from 'crossbind/app/core';
+import { events } from 'crossbind/runtime/app.js';
 
 export const app = {
     // The links of app({ urlSchemes }) that opened the app and have not reached the page yet, the one it was launched with

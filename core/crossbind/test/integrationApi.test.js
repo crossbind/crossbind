@@ -524,7 +524,7 @@ describe("the page's licenses", () => {
     test('are read by the crossbind/licenses crossbind writes for the page, at the base the page loads the glue from, anew only as it changes', async () => {
         const file = integrationApi().licensesModule({ base: '/geosmith/' });
         expect(file).toBe(`${work}/build/licenses.mjs`);
-        expect(fs.readFileSync(file, 'utf8')).toBe("import { licensesAt } from 'crossbind/licenses/core';\n\n"
+        expect(fs.readFileSync(file, 'utf8')).toBe("import { licensesAt } from 'crossbind/runtime/licenses.js';\n\n"
             + 'export const licenses = () => licensesAt((typeof __webpack_public_path__ === \'string\' ? __webpack_public_path__ : "/geosmith/"));\n');
         const written = fs.statSync(file).mtimeMs;
         await new Promise((resolve) => { setTimeout(resolve, 20); });

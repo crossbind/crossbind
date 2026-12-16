@@ -1,4 +1,4 @@
-// What an app's host does for its page (target.runtimeEnv: 'app'): crossbind/app/core alone, which crossbind/app has with
+// What an app's host does for its page (target.runtimeEnv: 'app'): crossbind/runtime/app.js alone, which @crossbind/extension-app/page has with
 // what crossbind's own extensions give the page. A TypeScript app has their types with
 // /// <reference types="@crossbind/extension-app/app" />.
 

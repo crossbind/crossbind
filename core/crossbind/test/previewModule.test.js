@@ -19,7 +19,7 @@ export const device = Object.freeze({ get platform() { return 'ios'; } });
 export const invoke = async (name) => name;
 `;
 const fn = async () => {};
-// The project's own crossbind/app, as Node imports it: one name and one member more.
+// The project's own @crossbind/extension-app/page, as Node imports it: one name and one member more.
 const projectApi = {
     app: {
         paths: fn, launchArgs: fn, quit: fn, requestQuit: fn, relaunch: fn,
@@ -162,7 +162,7 @@ describe('the module of the project side', () => {
     });
 
     test("passes on no name it cannot write as one of a module's own", () => {
-        expect(() => previewModuleSource({ ...projectApi, default: {} })).toThrow("this project's crossbind/app exports \"default\", which a preview cannot pass on");
+        expect(() => previewModuleSource({ ...projectApi, default: {} })).toThrow("this project's @crossbind/extension-app/page exports \"default\", which a preview cannot pass on");
         expect(() => previewModuleSource({ ...projectApi, 'a-b': 1 })).toThrow('exports "a-b"');
     });
 });

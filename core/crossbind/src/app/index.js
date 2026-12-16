@@ -1,7 +1,7 @@
 // What an app's host does for its page: the app's folders, quitting, its windows, the events of the app's native code and
-// the functions of its extensions, by their names. Each call goes to the host of an app, which crossbind app builds; in a
-// browser it rejects, or events.on throws. A page imports these from crossbind/app, which an app's bundler plugin takes
-// from the app host, with what crossbind's own extensions give the page, as crossbind/app/core alone holds these.
+// the functions of its extensions, by their names. Each call goes to the host of an app, which crossbind builds; in a
+// browser it rejects, or events.on throws. A page imports these from @crossbind/extension-app/page, which an app's bundler plugin takes
+// from the app host, with what crossbind's own extensions give the page, as crossbind/runtime/app.js alone holds these.
 
 // The app's crossbind.js, which initNative() loads, hands the calls to the host, and so does the page API the host
 // answers a served origin's page at /__crossbind/app.js, under a name of its own, as that page's own crossbind.js, a web
@@ -10,8 +10,8 @@
 function hostOf(member, name) {
     const host = globalThis.__crossbind_page_api?.[member] ?? globalThis.Crossbind?.[member];
     if (host) return host;
-    if (!globalThis.__crossbind_token && !globalThis.Crossbind?.app) throw new Error(`crossbind: ${name} works in an app alone, which crossbind app builds`);
-    if (globalThis.Crossbind) throw new Error(`crossbind: this app's host is older than crossbind/app; update @crossbind/extension-app to call ${name}`);
+    if (!globalThis.__crossbind_token && !globalThis.Crossbind?.app) throw new Error(`crossbind: ${name} works in an app alone, which crossbind builds`);
+    if (globalThis.Crossbind) throw new Error(`crossbind: this app's host is older than the page API. Please update @crossbind/extension-app to call ${name}`);
     throw new Error(`crossbind: ${name} works once the page's initNative() has resolved`);
 }
 
@@ -108,8 +108,8 @@ function windowOf(name, id) {
 function deviceOf(name) {
     const device = globalThis.__crossbind_device;
     if (device) return device[name];
-    if (globalThis.__crossbind_token) throw new Error(`crossbind: this app's host is older than crossbind/app; update @crossbind/extension-app to read device.${name}`);
-    throw new Error(`crossbind: device.${name} works in an app alone, which crossbind app builds`);
+    if (globalThis.__crossbind_token) throw new Error(`crossbind: this app's host is older than the page API. Please update @crossbind/extension-app to read device.${name}`);
+    throw new Error(`crossbind: device.${name} works in an app alone, which crossbind builds`);
 }
 
 // Where the app runs, the same through its run, which the page reads at once, as it starts: the platform and the arch

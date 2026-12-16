@@ -182,13 +182,13 @@ export async function bundle(input, file, plugins, format = 'iife') {
     await build.close();
 }
 
-// crossbind/app as the page of an origin an extension serves imports it, which the host answers at /__crossbind/app.js
+// @crossbind/extension-app/page as the page of an origin an extension serves imports it, which the host answers at /__crossbind/app.js
 // from the file of this name beside its bytecode, in a built app and a development session alike: the app's own version,
-// whatever the page's source holds. It bundles the host's scripts, crossbind/app/core and the page side of each of
+// whatever the page's source holds. It bundles the host's scripts, crossbind/runtime/app.js and the page side of each of
 // crossbind's own extensions.
 const SERVED_PAGE_API = 'served-page.js';
 const servedPageApiInputs = (appHostRoot) => [
-    `${state.config.paths.cli}/app/index.js`, ...ownExtensions(appHostRoot).map(({ root }) => `${root}/page.js`),
+    fileURLToPath(import.meta.resolve('crossbind/runtime/app.js')), ...ownExtensions(appHostRoot).map(({ root }) => `${root}/page.js`),
 ];
 
 // A development build claims no scheme, no file type and no user activity: the built app, of the same id, owns them, and

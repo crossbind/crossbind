@@ -3,7 +3,7 @@ export interface ShortcutItem {
     type: string;
 }
 
-declare module 'crossbind/app/core' {
+declare module 'crossbind/runtime/app.js' {
     interface AppEvents {
         /** Calls listener with each tap of a quick action of shortcuts({ items }) on an iOS or Android app's icon once the page has called events.held('shortcut-item'), until the function it returns is called. */
         'shortcut-item': ShortcutItem;

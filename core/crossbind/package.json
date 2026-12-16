@@ -20,11 +20,7 @@
         },
         "./package.json": "./package.json",
         "./node/dev": "./src/node/dev.mjs",
-        "./app": {
-            "types": "./src/app/index.d.ts",
-            "default": "./src/app/index.js"
-        },
-        "./app/core": {
+        "./runtime/app.js": {
             "types": "./src/app/index.d.ts",
             "default": "./src/app/index.js"
         },
@@ -32,7 +28,7 @@
             "types": "./src/licenses/index.d.ts",
             "default": "./src/licenses/index.js"
         },
-        "./licenses/core": {
+        "./runtime/licenses.js": {
             "types": "./src/licenses/core.d.ts",
             "default": "./src/licenses/core.js"
         },

@@ -499,7 +499,7 @@ async function snapshotOf(dev) {
         writeFileSync(join(dir, 'index.html'), STEPS_PAGE);
         writeFileSync(join(dir, 'project-steps.js'), stepsModule());
         writeFileSync(join(dir, 'range.bin'), readFileSync(join(fixture, 'public', 'range.bin')));
-        const { uploadSnapshot: upload } = await import('crossbind/src/actions/cloudCommands.js');
+        const { uploadSnapshot: upload } = await import('../../../core/crossbind/src/actions/cloudCommands.js');
         await upload({
             url: CLOUD.cloud, token: CLI_TOKEN, project: dev.project, protocol: 1, dir,
         });

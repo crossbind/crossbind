@@ -5,7 +5,7 @@ export interface PageDrop {
     y: number;
 }
 
-declare module 'crossbind/app/core' {
+declare module 'crossbind/runtime/app.js' {
     interface AppEvents {
         /** Calls listener with the files of each drop of the app's user's on the page, on the desktop, as the page's own drop event goes on, until the function it returns is called. The page may reach each path through shell's functions, as one its user picked. */
         drop: PageDrop;

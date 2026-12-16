@@ -1,4 +1,4 @@
-import { invoke } from 'crossbind/app/core';
+import { invoke } from 'crossbind/runtime/app.js';
 
 // Opening an address or a file outside the app, as a page calls it.
 function checkedPath(name, path) {

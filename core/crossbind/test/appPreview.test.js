@@ -150,7 +150,7 @@ test('a local preview prints its address before compiling and withdraws the sess
         const { status, stdout, stderr } = await previewWith(cloud);
         expect(status).toBe(1);
         expect(stderr).toContain('failed native build');
-        expect(stdout).toMatch(/  on .+:\d+[\s\S]*COMPILING/);
+        expect(stdout).toMatch(/ {2}on .+:\d+[\s\S]*COMPILING/);
         const id = stdout.match(/open https:\/\/crossbind\.dev\/open\/\?s=([A-Za-z0-9_-]{22})/)[1];
         expect(cloud.calls.map(({ call }) => call)).toEqual(['GET /v1/account', 'PUT /v1/sessions/' + id, 'DELETE /v1/sessions/' + id]);
     } finally { await cloud.close(); }
@@ -442,7 +442,7 @@ describe("what crossbind app preview reads of the project's code", () => {
         // A page module that reads the browser's window as it loads, which Node has not.
         const file = upath.join(dir, 'app.mjs');
         fs.writeFileSync(file, 'export const app = window.crossbind;\n');
-        await expect(projectPageApi(file)).rejects.toThrow(`crossbind: crossbind app preview reads the names of this project's crossbind/app from ${file}, which Node cannot import: window is not defined. Update @crossbind/extension-app to match crossbind.`);
+        await expect(projectPageApi(file)).rejects.toThrow(`crossbind: crossbind app preview reads the names of this project's @crossbind/extension-app/page from ${file}, which Node cannot import: window is not defined. Update @crossbind/extension-app to match crossbind.`);
     });
 
     test('names the native sources that include <crossbind/app.h> where the compile stopped at it', () => {

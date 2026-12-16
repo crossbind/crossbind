@@ -9,7 +9,7 @@ const REPOSITORY = path.join(import.meta.dirname, '..', '..', '..');
 const OWN_PACKAGE = '@crossbind/extension-';
 const SHARED = '@crossbind/core-store-kit';
 // What a package's page.js alone takes of crossbind's, as a page runs it.
-const PAGE_API = 'crossbind/app/core';
+const PAGE_API = 'crossbind/runtime/app.js';
 // What an app adds to set it, with what it takes in its call: the updater, activities, shortcuts and the stores.
 const ADDED = ['activities', 'app-store', 'github', 'google-play', 'microsoft-store', 'shortcuts', 'updater'];
 // What a project lists itself: those, the app host, which makes it an app, and as its page imports it, for its native

@@ -1,4 +1,4 @@
-import { invoke } from 'crossbind/app/core';
+import { invoke } from 'crossbind/runtime/app.js';
 
 const NO_UPDATES = 'crossbind: this app does not update itself: a desktop app does with updater({ url, publicKey }) in crossbind.config.js, an iOS or Android app through its store';
 
