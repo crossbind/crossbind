@@ -112,11 +112,6 @@ export async function ownLibrary(projectDir) {
     return null;
 }
 
-const NAMES = {
-    wasm: 'WebAssembly', wasi: 'WASI', darwin: 'macOS', linuxmusl: 'Linux (musl)', win32: 'Windows',
-};
-const named = (platform) => NAMES[platform] ?? platform;
-
 // The platforms each extension of the graph builds: those it names, a library's those its packages are installed for,
 // else every one.
 function platformSupport(resolved, nodes, projectDir) {
@@ -150,7 +145,7 @@ export function assertPlatforms(asked, support = [], source) {
         const way = pkg
             ? `Install ${pkg} (crossbind add installs a library's packages for the project's platforms), or ${omit}`
             : `${omit[0].toUpperCase()}${omit.slice(1)}${via === 'this package' ? '' : `, or ${alternative}`}`;
-        throw new Error(`crossbind: ${request}: ${descriptor.name} builds no ${named(platform)} (${reason}from ${via}). ${way}.`);
+        throw new Error(`crossbind: ${request}: ${descriptor.name} builds no ${publicPlatform(platform)} (${reason}from ${via}). ${way}.`);
     }
 }
 

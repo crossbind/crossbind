@@ -7,7 +7,8 @@ import { publicPlatform } from './platformNames.js';
 export { publicPlatform };
 export const platforms = extensionsBy('platform');
 
-export const publicArch = arch => ({ iphoneos: 'device', iphonesimulator: 'simulator', 'arm64-v8a': 'arm64', x86_64: 'x64' }[arch] ?? arch);
+// Match an archive's SDK or ABI name within the selected platform only.
+export const archiveArch = (platform, arch) => platforms.get(platform)?.platform.machines[arch]?.archInFiles ?? arch;
 const hostCpu = process.arch === 'x64' ? 'x86_64' : 'aarch64';
 const pin = /^[^\s@]+@sha256:[a-f0-9]{64}$/;
 
@@ -19,7 +20,8 @@ export function platformFor(config, target) {
         || (spec.image && !pin.test(spec.image))) {
         throw new Error('crossbind: ' + name + ' needs a platform with machines, a toolchain and either a host or a pinned image.');
     }
-    const arch = Object.hasOwn(spec.machines ?? {}, target.arch) ? target.arch : publicArch(target.arch);
+    const arch = Object.hasOwn(spec.machines ?? {}, target.arch) ? target.arch
+        : Object.keys(spec.machines ?? {}).find(key => archiveArch(name, key) === target.arch) ?? target.arch;
     const facts = spec.machines?.[arch];
     if (!facts?.cpu || !facts.os) throw new Error('crossbind: ' + name + ' needs a machine with cpu and os for ' + arch + '.');
     const machine = { ...facts, name: (spec.nameInFiles ?? name) + '-' + arch };

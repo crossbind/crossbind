@@ -2,7 +2,7 @@ import { outputsOf, outputFor } from './outputs.js';
 import { parseArgs } from 'node:util';
 import hostPlatform from '../utils/hostPlatform.js';
 import { buildPlatform } from './platformNames.js';
-import { publicPlatform, platformFor, platforms } from './platforms.js';
+import { archiveArch, publicPlatform, platformFor, platforms } from './platforms.js';
 
 export { buildPlatform, publicPlatform };
 const binaries = new Map([['native', 'executable'], ['wasi', 'wasi-cli'], ['http', 'wasi-http']]);
@@ -16,13 +16,6 @@ export function targetOf(target, config) {
     const { arch, machine } = platformFor(config, target);
     const output = runtimeEnv === 'node' && platform !== 'wasm' ? 'node-addon' : binaries.get(runtimeEnv) ?? runtimeEnv;
     return { platform, arch, threading, output: target.output ?? output, buildType, machine };
-}
-
-// Archive paths already in use by the native toolchains.
-function archiveArch(platform, arch) {
-    if (platform === 'android') return { arm64: 'arm64-v8a', x64: 'x86_64' }[arch] ?? arch;
-    if (platform === 'ios') return { device: 'iphoneos', simulator: 'iphonesimulator' }[arch] ?? arch;
-    return arch;
 }
 
 function* machinesOf(extensions) {

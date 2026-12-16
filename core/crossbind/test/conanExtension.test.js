@@ -145,7 +145,7 @@ describe('the conan package source', () => {
         expect([...extension.platforms].sort()).toEqual(profiled.map(name => ({ darwin: 'macos', win32: 'windows' })[name] ?? name).sort());
         expect(profiled).not.toContain('wasi');
         expect(() => assertPlatforms(['wasi'], [{ descriptor: extension, via: 'crossbind.config.js', platforms: extension.platforms, isLibrary: false }]))
-            .toThrow('crossbind: -p wasi: conan builds no WASI (from crossbind.config.js). Leave out -p wasi, or conan.');
+            .toThrow('crossbind: -p wasi: conan builds no wasi (from crossbind.config.js). Leave out -p wasi, or conan.');
     });
 
     test('runs conan install for the declared packages, with profiles and a home of the run', () => {

@@ -146,7 +146,7 @@ describe('assertPlatforms', () => {
         const { platforms } = await projectGraph({ extensions: await listed(tiff) }, app);
         expect(() => assertPlatforms(['wasm'], platforms)).not.toThrow();
         expect(() => assertPlatforms(['wasi'], platforms)).toThrow(
-            "crossbind: -p wasi: tiff builds no WASI (no package for it installed; from crossbind.config.js). Install @t/port-tiff-wasi (crossbind add installs a library's packages for the project's platforms), or leave out -p wasi.",
+            "crossbind: -p wasi: tiff builds no wasi (no package for it installed; from crossbind.config.js). Install @t/port-tiff-wasi (crossbind add installs a library's packages for the project's platforms), or leave out -p wasi.",
         );
     });
 
@@ -155,7 +155,7 @@ describe('assertPlatforms', () => {
         const helper = { name: 'helper', contract: 13, root: app, extensions: () => [source] };
         const { platforms } = await projectGraph({ extensions: [helper] }, app);
         expect(() => assertPlatforms(['android'], platforms)).not.toThrow();
-        expect(() => assertPlatforms(['wasi'], platforms)).toThrow('crossbind: -p wasi: acme-source builds no WASI (from helper). Leave out -p wasi, or acme-source.');
+        expect(() => assertPlatforms(['wasi'], platforms)).toThrow('crossbind: -p wasi: acme-source builds no wasi (from helper). Leave out -p wasi, or acme-source.');
     });
 
     test('leaves a library reached only through a link to the package linking it, whose manifest names it per platform', async () => {

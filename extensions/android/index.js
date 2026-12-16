@@ -3,8 +3,8 @@ import image from './image.json' with { type: 'json' };
 const ndk = '/opt/android-sdk/ndk/current';
 const bin = ndk + '/toolchains/llvm/prebuilt/linux-x86_64/bin/';
 const machines = (facts) => ({
-    arm64: { cpu: 'aarch64', ...facts },
-    x64: { cpu: 'x86_64', ...facts },
+    arm64: { cpu: 'aarch64', archInFiles: 'arm64-v8a', ...facts },
+    x64: { cpu: 'x86_64', archInFiles: 'x86_64', ...facts },
 });
 
 export default (options = {}) => ({
@@ -25,7 +25,7 @@ export default (options = {}) => ({
                 },
                 cmake: {
                     CMAKE_TOOLCHAIN_FILE: ndk + '/build/cmake/android.toolchain.cmake',
-                    ANDROID_ABI: machine.cpu === 'aarch64' ? 'arm64-v8a' : 'x86_64',
+                    ANDROID_ABI: machine.archInFiles,
                     ANDROID_PLATFORM: 'android-' + machine.version, ANDROID_STL: 'c++_shared',
                 },
             };

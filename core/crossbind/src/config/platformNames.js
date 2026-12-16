@@ -1,3 +1,20 @@
-// The old spelling lasts as long as the steps that still use it.
-export const publicPlatform = name => ({ darwin: 'macos', win32: 'windows' }[name] ?? name);
-export const buildPlatform = name => ({ macos: 'darwin', windows: 'win32' }[name] ?? name);
+import { extensionsBy } from '../utils/crossbindExtensions.js';
+
+// The names in archive paths are also Node's host names. Keep them stable for installed packages.
+let aliases;
+function names() {
+    if (!aliases) {
+        const files = new Map();
+        const platforms = new Map();
+        for (const [name, { platform }] of extensionsBy('platform')) {
+            if (!platform.nameInFiles) continue;
+            files.set(name, platform.nameInFiles);
+            platforms.set(platform.nameInFiles, name);
+        }
+        aliases = { files, platforms };
+    }
+    return aliases;
+}
+
+export const publicPlatform = name => names().platforms.get(name) ?? name;
+export const buildPlatform = name => names().files.get(name) ?? name;

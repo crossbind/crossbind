@@ -6,8 +6,8 @@ export default (options = {}) => ({
     platform: {
         host: 'macos',
         machines: {
-            device: { ...ios, sdk: 'iphoneos' },
-            simulator: { ...ios, sdk: 'iphonesimulator', variant: 'simulator' },
+            device: { ...ios, sdk: 'iphoneos', archInFiles: 'iphoneos' },
+            simulator: { ...ios, sdk: 'iphonesimulator', archInFiles: 'iphonesimulator', variant: 'simulator' },
         },
         toolchain({ machine }) {
             const sdk = machine.variant ? 'iPhoneSimulator' : 'iPhoneOS';
