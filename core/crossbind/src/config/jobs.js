@@ -3,8 +3,8 @@ import { outputsOf, outputFor } from './outputs.js';
 import { jobsFor, resolvePlatform } from './targets.js';
 
 export const list = (value) => (Array.isArray(value) ? value : [value]);
-function catalog(extensions) {
-    const matrix = jobsFor(extensions);
+function catalog(extensions, byPlatform) {
+    const matrix = jobsFor(extensions, byPlatform);
     const names = key => [...new Set(matrix.map(job => job[key]).filter(Boolean))];
     const choices = { output: names('output'), platforms: names('platform'), arch: names('arch'), threading: names('threading'), buildType: names('buildType') };
     function hasChoice({ platform, output }) {
@@ -62,7 +62,7 @@ function madeBy({ output, platforms, buildType = ['release'], threading, arch },
                 const request = [entry.threading, entry.buildType].join('/');
                 if (!chosen.has(request)) chosen.set(request, machinesFor(choices, arch, entry));
                 const machines = chosen.get(request);
-                if (machines ? !machines.includes(job.arch) : job.arch === 'wasm64') continue;
+                if (machines ? !machines.includes(job.arch) : job.machine.optIn) continue;
                 const key = [job.arch, job.threading, job.buildType].join('/');
                 if (seen.has(key)) continue;
                 seen.add(key);
@@ -73,11 +73,14 @@ function madeBy({ output, platforms, buildType = ['release'], threading, arch },
     return jobs;
 }
 
-function acceptance(extensions = []) {
+function acceptance(extensions = [], byPlatform) {
+    const other = new Map();
+    for (const [platform, list] of byPlatform ?? []) other.set(platform, acceptance(list));
     const stores = new Map(extensions.filter(one => one.publisher?.takes).map(one => [one.name, one]));
-    if (!stores.size) return () => false;
+    if (!stores.size && !other.size) return () => false;
     const outputs = outputsOf(extensions);
     return (name, job) => {
+        if (other.has(job.platform)) return other.get(job.platform)(name, job);
         const store = stores.get(name);
         if (!store) return false;
         const output = outputFor(outputs, job);
@@ -108,7 +111,7 @@ function checkWork(selected, jobs, where, { hasChoice }) {
 
 // A choice in the project needs a use somewhere in it. Only explicit choices
 // on the command line also need a use in this particular invocation.
-export function checkProject(config, { library = false, takes = acceptance(config.extensions), available = catalog(config.extensions) } = {}) {
+export function checkProject(config, { library = false, byPlatform, takes = acceptance(config.extensions, byPlatform), available = catalog(config.extensions, byPlatform) } = {}) {
     const project = selection(config, available);
     const { stores, ...build } = project;
     if (project.platforms && (project.output || library)) {
@@ -119,28 +122,28 @@ export function checkProject(config, { library = false, takes = acceptance(confi
     return project;
 }
 
-export function selectJobs(config, line = {}, { library = false, upload = false, extensions = config.extensions, takes = acceptance(extensions) } = {}) {
-    const available = catalog(extensions);
+export function selectJobs(config, line = {}, { library = false, upload = false, byPlatform, extensions = config.extensions, takes = acceptance(extensions, byPlatform) } = {}) {
+    const available = catalog(extensions, byPlatform);
     const { matrix } = available;
     const project = checkProject(config, { library, takes, available });
     const explicit = selection(line, available);
     const asked = { ...project, ...explicit };
     const missing = [];
     if (!asked.output && !library) {
-        const outputs = [...new Set((asked.platforms ?? ['wasm']).map((platform) => (
-            platform === 'wasm' ? 'node' : matrix.find((job) => job.platform === platform).output
-        )))];
+        const outputs = [...new Set((asked.platforms ?? [matrix.find(job => job.output)?.platform]).map(platform =>
+            matrix.find(job => job.platform === platform && job.output)?.output).filter(Boolean))];
+        if (!outputs.length) throw new Error('crossbind: no output supports the selected platforms. Check the project extensions.');
         missing.push(`-o ${outputs.join(',')} or output: ['${outputs.join("', '")}']`);
     }
     if (!asked.platforms) {
         const host = resolvePlatform('host');
-        const platforms = [...new Set((asked.output ?? ['node']).map((output) => {
+        const platforms = [...new Set((asked.output ?? [matrix.find(job => job.output)?.output]).map((output) => {
             const choices = matrix.filter((job) => job.output === output);
             return (choices.find((job) => job.platform === host) ?? choices[0]).platform;
         }))];
         missing.push(`-p ${platforms.join(',')} or platforms: ['${platforms.join("', '")}']`);
     }
-    if (upload && !asked.stores) missing.push("a store or stores: ['github']");
+    if (upload && !asked.stores) missing.push('a store or stores');
     if (missing.length) throw new Error(`crossbind: specify ${missing.join(' and ')} in the command or crossbind.config.js.`);
     const built = madeBy(asked, library, available);
     const jobs = upload ? sentBy(built, asked.stores, takes) : built;

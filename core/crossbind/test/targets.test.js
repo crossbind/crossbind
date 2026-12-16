@@ -1,6 +1,8 @@
+import appOutput from '../../../extensions/app/index.js';
+import { jobsFor } from '../src/config/targets.js';
 import { describe, test, expect } from 'vitest';
 import {
-    TARGETS, outputsForPlatform, targetPathOf, filterTargetSpecs,
+    TARGETS, targetPathOf, filterTargetSpecs,
 } from '../src/utils/targets.js';
 
 describe('TARGETS', () => {
@@ -25,7 +27,7 @@ describe('TARGETS', () => {
     });
 
     test('macOS, glibc Linux and Windows build app hosts from the addon targets, and iOS and Android from their SDK and ABI targets', () => {
-        const app = TARGETS.filter((t) => t.output === 'app');
+        const app = jobsFor([appOutput()]).map(job => job.target).filter((t) => t.output === 'app');
         const hosts = TARGETS.filter((t) => (['darwin', 'linux', 'win32'].includes(t.platform) && t.output === 'node-addon')
             || (['ios', 'android'].includes(t.platform) && !t.output));
         expect(app.map(targetPathOf).sort()).toEqual(hosts.map(targetPathOf).sort());
@@ -66,14 +68,15 @@ describe('TARGETS', () => {
 });
 
 describe('runtime environments', () => {
-    test('outputsForPlatform lists the binaries of one platform', () => {
+    test('only installed outputs appear in a project without an app extension', () => {
+        const outputsForPlatform = platform => [...new Set(TARGETS.filter(target => target.platform === platform && target.output).map(target => target.output))];
         expect(outputsForPlatform('wasm').sort()).toEqual(['browser', 'edge', 'node']);
         expect(outputsForPlatform('wasi').sort()).toEqual(['wasi-cli', 'wasi-http']);
-        expect(outputsForPlatform('linux').sort()).toEqual(['app', 'executable', 'node-addon']);
+        expect(outputsForPlatform('linux').sort()).toEqual(['executable', 'node-addon']);
         expect(outputsForPlatform('linuxmusl').sort()).toEqual(['executable', 'node-addon']);
-        expect(outputsForPlatform('darwin').sort()).toEqual(['app', 'executable', 'node-addon']);
-        expect(outputsForPlatform('android')).toEqual(['app']);
-        expect(outputsForPlatform('ios')).toEqual(['app']);
+        expect(outputsForPlatform('darwin').sort()).toEqual(['executable', 'node-addon']);
+        expect(outputsForPlatform('android')).toEqual([]);
+        expect(outputsForPlatform('ios')).toEqual([]);
     });
 });
 

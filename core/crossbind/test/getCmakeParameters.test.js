@@ -1,3 +1,4 @@
+import appOutput from '../../../extensions/app/index.js';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const { state, getData } = vi.hoisted(() => ({ state: { config: {} }, getData: vi.fn() }));
@@ -20,6 +21,7 @@ describe('getCmakeParameters', () => {
         getData.mockReset();
         getData.mockReturnValue(['-O2']);
         state.config = {
+            extensions: [appOutput()],
             general: { name: 'demo' },
             target: { output: 'app' },
             paths: { cli: '/cli', project: '/project', build: '/build' },

@@ -6,12 +6,6 @@ export const PLATFORMS = [...new Set(TARGETS.map(target => target.platform))];
 
 export const HOST_BUILT_PLATFORMS = [...platforms.values()].filter(item => item.platform.host).map(item => buildPlatform(item.name));
 
-// The runtime environment names the binary a build makes; on android and ios React Native links
-// the archives, and the app is the one binary.
-export const outputsForPlatform = (platform) => [
-    ...new Set(TARGETS.filter((target) => target.platform === platform && target.output).map((target) => target.output)),
-];
-
 export function targetPathOf(target) {
     return `${target.platform}-${target.arch}-${target.runtime}-${target.buildType}`;
 }

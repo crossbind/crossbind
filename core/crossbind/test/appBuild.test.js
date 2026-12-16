@@ -1,3 +1,4 @@
+import appOutput from '../../../extensions/app/index.js';
 import upath from 'upath';
 import {
     afterEach, describe, expect, test, vi,
@@ -13,6 +14,7 @@ const { loadAppHost } = await import('../src/utils/appProject.js');
 const HOST_ROOT = upath.join(import.meta.dirname, '..', '..', '..', 'extensions', 'app');
 
 const inProject = (output) => {
+    state.config.extensions = [appOutput()];
     state.config.target = output ? { output } : {};
 };
 
@@ -29,8 +31,8 @@ describe('a run that builds an app', () => {
     test('the app output supplies the host header only during its own compilation', async () => {
         inProject();
         await expect(withAppBuild(async () => {
-            expect(compilesAsApp({ platform: 'darwin' })).toBe(true);
-            expect(compilesAsApp({ platform: 'wasm' })).toBe(false);
+            expect(compilesAsApp({ platform: 'darwin', arch: 'arm64' })).toBe(true);
+            expect(compilesAsApp({ platform: 'wasm', arch: 'wasm32' })).toBe(false);
             throw new Error('failed build');
         })).rejects.toThrow('failed build');
         expect(isAppBuild({})).toBe(false);
@@ -56,8 +58,8 @@ describe("a project's own native code", () => {
         inProject();
         vi.stubEnv('CROSSBIND_APP_BUILD', '1');
 
-        expect(compilesAsApp({ platform: 'darwin' })).toBe(true);
-        expect(compilesAsApp({ platform: 'wasm' })).toBe(false);
+        expect(compilesAsApp({ platform: 'darwin', arch: 'arm64' })).toBe(true);
+        expect(compilesAsApp({ platform: 'wasm', arch: 'wasm32' })).toBe(false);
     });
 
     test('compiles for the browser in a run that builds no app', () => {
@@ -65,7 +67,7 @@ describe("a project's own native code", () => {
         vi.stubEnv('CROSSBIND_APP_BUILD', '');
         vi.stubEnv('CROSSBIND_APP_PLATFORM', '');
 
-        expect(compilesAsApp({ platform: 'darwin' })).toBe(false);
+        expect(compilesAsApp({ platform: 'darwin', arch: 'arm64' })).toBe(false);
     });
 });
 

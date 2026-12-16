@@ -1,3 +1,4 @@
+import { outputsOf } from '../config/outputs.js';
 import { checkExtensions } from '../publish/plan.js';
 import { checkChannels } from '../config/extension.js';
 import { checkProject } from '../config/jobs.js';
@@ -79,20 +80,39 @@ function assertNoAppKey(exported, file) {
     throw new Error(`crossbind: app in ${file} is the app host's now: give an app's settings as app({ … }) in extensions, with app from '@crossbind/extension-app' (crossbind add @crossbind/extension-app).`);
 }
 
-// A name can belong to a different platform. Only inspect other graphs for names still unaccounted for.
-async function checkWithout({ config, platform }, dir, family, graph) {
+// Names in the config can be contributed on different platforms. Inspect another
+// graph only for a missing name or when the command requests that platform.
+async function indexChoices(project, dir, family, graph) {
+    const { config, platform } = project;
     const missing = new Set(config.without);
     for (const name of graph.omitted) missing.delete(name);
-    // A CLI or CI selection can be just one slice of a project with no declared platform list.
-    const platforms = config.platforms?.map(resolvePlatform) ?? PLATFORMS.map(publicPlatform);
-    for (const other of new Set(platforms)) {
-        if (!missing.size) return;
-        if (other === platform) continue;
-        const own = family?.descriptor;
-        const { omitted } = await projectExtensions({ ...config, extensions: listedFor(config, other) }, dir, other, own);
-        for (const name of omitted) missing.delete(name);
+    const dynamic = typeof config.extensions === 'function';
+    if (!dynamic && !missing.size) return;
+    const outputs = new Set(dynamic ? [config.output].flat().filter(Boolean) : []);
+    const stores = new Set(dynamic ? config.stores : []);
+    for (const name of outputsOf(graph.extensions).keys()) outputs.delete(name);
+    for (const item of graph.extensions) if (item.publisher) stores.delete(item.name);
+
+    const byPlatform = new Map();
+    async function include(names) {
+        for (const other of new Set(names.map(resolvePlatform))) {
+            if (other === platform || byPlatform.has(other)) continue;
+            const extensions = listedFor(config, other);
+            const { resolved, omitted } = await projectExtensions({ ...config, extensions }, dir, other, family?.descriptor);
+            for (const name of omitted) missing.delete(name);
+            for (const item of resolved) {
+                if (item.publisher) stores.delete(item.name);
+                for (const name of Object.keys(item.outputs ?? {})) outputs.delete(name);
+            }
+            byPlatform.set(other, resolved.filter(item => !item.library));
+        }
+    }
+    for (const other of config.platforms ?? PLATFORMS.map(publicPlatform)) {
+        if (!missing.size && !outputs.size && !stores.size) break;
+        await include([other]);
     }
     if (missing.size) throw new Error(`crossbind: without in crossbind.config.js names no extension in this project: ${[...missing].join(', ')}.`);
+    if (dynamic) Object.assign(project, { byPlatform, includePlatforms: include });
 }
 
 export default async function loadConfig(configDir = process.cwd(), configName = 'crossbind.config', { isFresh = false, platform, source } = {}) {
@@ -121,7 +141,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     const project = { config: given, platform: selected, fixed };
     const listed = listedFor(given, selected);
     const graph = await projectGraph({ ...given, extensions: listed }, configDir, selected, family, given.output);
-    if (given.without?.length) await checkWithout(project, configDir, family, graph);
+    await indexChoices(project, configDir, family, graph);
     const { extensions, dependencies, own } = graph;
     const manifest = loadJson(path.join(configDir, 'package.json'));
     const config = {
@@ -149,7 +169,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     checkChannels(output.extensions);
     checkExtensions(output.extensions);
     project.extensions = output.extensions;
-    checkProject({ ...project.config, extensions: output.extensions }, { library: Boolean(family) });
+    checkProject({ ...project.config, extensions: output.extensions }, { library: Boolean(family), byPlatform: project.byPlatform });
     output.excludedDependencies = exclude;
 
     // Each library owns its recipe. A changed feature or override builds in the consumer's cache.

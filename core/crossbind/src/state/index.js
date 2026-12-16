@@ -1,3 +1,4 @@
+import { platformSpec } from '../config/platforms.js';
 import { imageVariables } from '../utils/pullDockerImage.js';
 import { archiveOf } from '../config/library.js';
 import fs from 'node:fs';
@@ -124,7 +125,7 @@ export function setAllDependecyPaths() {
                     && (!t.buildType || t.buildType === target.buildType)
                 )).map(t => t?.specs);
                 const platformConfig = Object.assign({}, ...entryArray);
-                const isDynamicLib = target.platform === 'android' && platformConfig.libType !== 'static';
+                const isDynamicLib = (platformConfig.libType ?? platformSpec(state.config, target).spec.libTypes?.[0]) === 'shared';
                 const dep = state.config.allDependencyPaths[target.path][name];
                 dep.header = `${dep.root}/include`;
                 dep.libPath = `${dep.root}/lib`;

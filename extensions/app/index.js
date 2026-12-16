@@ -60,6 +60,7 @@ export default function app(options = {}) {
                 runsOn: ({ machine: { os, variant }, arch, forms = [] }) =>
                     (['macos', 'ios', 'android', 'windows'].includes(os) && !(forms.includes('xcarchive') && arch === 'simulator'))
                     || (os === 'linux' && variant === 'gnu'),
+                compileFlags: ({ platform }) => ['-DCROSSBIND_APP', ...(platform === 'ios' ? ['-g'] : [])],
                 page: { glue: 'js/page.js' },
                 forms: { macos: ['app', 'symbols'], ios: ['xcarchive', 'project'], android: ['aab', 'apk', 'symbols', 'project'], linux: ['app'], windows: ['app'] },
                 product: {

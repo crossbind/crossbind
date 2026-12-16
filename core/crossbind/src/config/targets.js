@@ -14,10 +14,14 @@ export function targetOf(target, config) {
     return { platform, arch, threading, output, buildType, machine };
 }
 
-function* machinesOf(extensions) {
+function* machinesOf(extensions, byPlatform) {
     const installed = new Map(platforms);
     for (const extension of extensions) {
         if (extension.platform) installed.set(extension.name, extension);
+    }
+    for (const [name, list] of byPlatform ?? []) {
+        const provider = list.find(item => item.name === name && item.platform) ?? platforms.get(name);
+        if (provider) installed.set(name, provider);
     }
     for (const [platform, { platform: spec }] of installed) {
         const arches = Object.keys(spec.machines ?? {});
@@ -27,7 +31,7 @@ function* machinesOf(extensions) {
             throw new Error('crossbind: ' + platform + ' needs valid platform, machine and threading names.');
         }
         for (const arch of arches) {
-            const { machine } = platformFor({ extensions }, { platform, arch });
+            const { machine } = platformFor({ extensions: byPlatform?.get(platform) ?? extensions }, { platform, arch });
             for (const threading of new Set(modes)) for (const buildType of ['release', 'debug']) {
                 yield { platform, arch, machine, threading, buildType };
             }
@@ -35,38 +39,38 @@ function* machinesOf(extensions) {
     }
 }
 
-// The page and the host may be configured on different platforms. The CLI can
-// select the host before it loads the graph which supplies that output.
-function hostChoices(platform) {
-    if (['android', 'ios'].includes(platform)) return ['react-native-module', 'react-native', 'app'];
-    return ['macos', 'linux', 'windows'].includes(platform) ? ['app'] : [];
-}
-
-function jobs(extensions) {
-    const outputs = outputsOf(extensions);
+function jobs(extensions, byPlatform) {
+    const defaults = outputsOf(extensions);
+    const catalogs = new Map();
+    for (const [name, list] of byPlatform ?? []) catalogs.set(name, outputsOf(list));
     const selected = [];
-    for (const job of machinesOf(extensions)) {
+    for (const job of machinesOf(extensions, byPlatform)) {
         const { platform, arch, threading, buildType } = job;
         const base = { platform: buildPlatform(platform), arch: archiveArch(platform, arch), runtime: threading, buildType };
-        let made = false;
-        for (const output of new Set([...outputs.keys(), ...hostChoices(platform)])) {
+        const matches = [];
+        let archiveOnly = true;
+        const outputs = catalogs.get(platform) ?? defaults;
+        for (const output of outputs.keys()) {
             const request = { ...job, output };
             const spec = outputFor(outputs, request);
-            if (outputs.has(output) && !spec) continue;
-            const archive = !outputs.has(output) && output !== 'app';
-            const target = archive ? base : { ...base, output };
+            if (!spec) continue;
+            const target = { ...base, output };
             // The native host links the project and the bridge as archives in the same build.
-            if (spec?.extension.host) target.libType = 'static';
-            selected.push({ ...request, target });
-            made = true;
+            if (spec.extension.host) target.libType = 'static';
+            matches.push({ ...request, target });
+            if (!spec.product) archiveOnly = false;
         }
-        if (!made) selected.push({ ...job, output: undefined, target: base });
+        // A machine with only product outputs still has an archive for a project to link.
+        if (archiveOnly) {
+            selected.push({ ...job, output: undefined, target: base });
+        }
+        selected.push(...matches);
     }
     return selected;
 }
 
 export const matrix = jobs([]);
-export const jobsFor = extensions => Array.isArray(extensions) && extensions.length ? jobs(extensions) : matrix;
+export const jobsFor = (extensions = [], byPlatform) => extensions.length || byPlatform?.size ? jobs(extensions, byPlatform) : matrix;
 
 // Loading state precedes the command's action. Start with the requested graph,
 // even when the first platform in the config has different requirements.

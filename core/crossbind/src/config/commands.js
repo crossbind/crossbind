@@ -7,7 +7,6 @@ import { libraryPackages } from '../utils/extensionGraph.js';
 import { assertPlatforms } from '../utils/projectGraph.js';
 import { platformFor, publicPlatform } from './platforms.js';
 import { filterTargetSpecs } from '../utils/targets.js';
-import { hostOf, noHost } from '../utils/appProject.js';
 import { selectJobs } from './jobs.js';
 import { buildPlatform } from './targets.js';
 
@@ -17,13 +16,11 @@ export function linePlatforms(platform, env = process.env) {
     return platform ?? (env.CROSSBIND_PLATFORM ? splitNames(env.CROSSBIND_PLATFORM) : undefined);
 }
 
-function checkBuild(config, { output, platform, target }) {
+function checkBuild(config, { platform, target }) {
     const { host } = platformFor(config, target).spec;
     if (host && publicPlatform(process.platform) !== host) {
-        throw new Error(`crossbind: ${platform} needs ${host === 'macos' ? 'a Mac' : host}. Use -p to choose a platform this machine can build.`);
+        throw new Error(`crossbind: ${platform} needs ${host}. Use -p to choose a platform this machine can build.`);
     }
-    if (output === 'app' && !hostOf(config.extensions) && !config.extensions.some(one => one.outputs?.app)) throw noHost('crossbind build -o app builds an app');
-    if (output === 'react-native' && !config.extensions.some(one => one.outputs?.['react-native'])) throw new Error('crossbind: build the React Native app with Xcode or Gradle. Use -o react-native-module for its native module.');
     checkLibraries(config, target);
     if (projectOf(config).config.nativeDir || config.library?.nativeDir) {
         for (const dir of config.paths.native) {
@@ -43,6 +40,7 @@ export async function prepare(config, options, { building = false } = {}) {
     const project = projectOf(config);
     const { output, threading, arch, buildType } = options;
     const platforms = linePlatforms(options.platform);
+    await project.includePlatforms?.(platforms ?? project.config.platforms ?? []);
     const jobs = selectJobs(project.config, { output, arch, platforms, threading, buildType }, project);
     if (project.fixed && jobs.some((job) => job.platform !== project.fixed)) {
         throw new Error(`crossbind: this package builds only for ${project.fixed}. Leave out -p.`);

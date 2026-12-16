@@ -1,3 +1,4 @@
+import appOutput from '../../../extensions/app/index.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -267,7 +268,7 @@ describe('createLib app source', () => {
             build: {},
             export: {},
             target: { output: 'app' },
-            extensions: [{ name: 'app', root: `${work}/app-host`, host: async () => ({}) }],
+            extensions: [{ ...appOutput(), root: `${work}/app-host`, host: async () => ({}) }],
             allDependencyPaths: { [linux.path]: {}, 'wasm-wasm32-st-release': {} },
         };
     });

@@ -1,7 +1,8 @@
+import appOutput from '../../../extensions/app/index.js';
+import { jobsFor } from '../src/config/targets.js';
 import { describe, expect, test, vi } from 'vitest';
-import { TARGETS } from '../src/utils/targets.js';
 
-const state = { config: { target: {} }, targets: TARGETS };
+const state = { config: { target: {} }, targets: jobsFor([appOutput()]).map(job => job.target) };
 vi.mock('../src/state/index.js', () => ({ default: state }));
 
 const { getBuildTargets } = await import('../src/actions/target.js');

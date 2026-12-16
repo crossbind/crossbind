@@ -1,3 +1,4 @@
+import reactNative from '../../../extensions/react-native/index.js';
 import appOutput from '../../../extensions/app/index.js';
 import appStore from '../../../extensions/app-store/index.js';
 import googlePlay from '../../../extensions/google-play/index.js';
@@ -33,7 +34,7 @@ test('checks the whole project first, then every name on the line, including mac
     expect(() => selectJobs(mixed, { ...mac, output: ['browser'] })).toThrow(/browser/);
     expect(() => selectJobs({ ...mixed, output: 'browser' }, { platforms: ['wasm'] })).toThrow(/macos/);
     expect(() => selectJobs({ ...mixed, stores: ['google-play'] }, mac)).toThrow(/google-play/);
-    expect(() => selectJobs({ output: 'app' }, { platforms: ['macos', 'ios'], arch: ['arm64'] })).toThrow(/ios/);
+    expect(() => selectJobs({ output: 'app', extensions: [appOutput()] }, { platforms: ['macos', 'ios'], arch: ['arm64'] })).toThrow(/ios/);
     expect(() => selectJobs({}, mac)).toThrow(/-o.*output/);
     expect(() => selectJobs({ output: 'node' })).toThrow(/-p.*platforms/);
 });
@@ -244,7 +245,7 @@ test('an impossible store or explicit platform fails while a narrower upload can
 });
 
 test('threads, build type and arch are available without a filename alias in the callback', async () => {
-    const config = await read(`platforms: ['ios'], output: 'app',
+    const config = await read(`platforms: ['ios'], output: 'app', extensions: [{ name: 'example', contract: 13, root: import.meta.dirname, outputs: { app: { runsOn: () => true, build() {} } } }],
         env: t => ({ CPU: t.machine.cpu, SLICE: t.arch, SDK: t.machine.sdk }),
         linkFlags: t => t.buildType === 'release' ? ['-lz'] : null`);
     const [spec] = filterTargetSpecs(config.targetSpecs, { platform: 'ios', arch: 'iphonesimulator', runtime: 'mt', output: 'app', buildType: 'debug' });
@@ -272,14 +273,15 @@ test('without can name a child on another platform, but must match somewhere', a
 });
 
 test.each(['app', 'node-addon', 'executable', 'wasi-cli', 'wasi-http', 'react-native', 'react-native-module'])('a suggested platform can build %s', (output) => {
+    const extensions = [appOutput(), reactNative()];
     let suggestion;
     try {
-        selectJobs({ output });
+        selectJobs({ output, extensions });
     } catch (error) {
         suggestion = error.message.match(/-p (\w+)/)?.[1];
     }
     expect(suggestion).toBeTruthy();
-    expect(selectJobs({ output }, { platforms: [suggestion] }).length).toBeGreaterThan(0);
+    expect(selectJobs({ output, extensions }, { platforms: [suggestion] }).length).toBeGreaterThan(0);
 });
 
 test('a platform error names the public setting or the flag that supplied it', async () => {
@@ -339,4 +341,22 @@ test.each([11, 12])('rejects contract %i before loading children, even transitiv
     await expect(read(`extensions: [${old}]`, 'wasm')).rejects.toThrow(/older than this crossbind's 13/);
     await expect(read(`extensions: [{ name: 'parent', contract: 13, root: import.meta.dirname, extensions: [${old}] }]`, 'wasm'))
         .rejects.toThrow(/older than this crossbind's 13/);
+});
+
+test('each platform supplies its own outputs, even if the other platform was loaded first', async () => {
+    const config = await read(`platforms: ['wasm', 'macos'], output: ['browser', 'desktop'],
+        extensions: ({ platform }) => platform === 'macos' ? [{
+            name: 'shell', contract: 13, root: import.meta.dirname,
+            outputs: { desktop: { runsOn: () => true, build() {} } },
+        }] : []`, 'wasm');
+    const jobs = await prepare(config, {});
+    expect(jobs.map(job => [job.platform, job.output])).toEqual([
+        ['wasm', 'browser'], ['macos', 'desktop'], ['macos', 'desktop'],
+    ]);
+    await expect(prepare(config, { output: ['desktop'], platform: ['wasm'] })).rejects.toThrow(/desktop/);
+});
+
+test('an output name alone does not install its provider', () => {
+    expect(() => selectJobs({ output: 'app', platforms: ['macos'] })).toThrow(/unknown output 'app'/);
+    expect(() => selectJobs({ output: 'react-native', platforms: ['ios'] })).toThrow(/unknown output 'react-native'/);
 });
