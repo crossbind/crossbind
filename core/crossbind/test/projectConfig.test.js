@@ -147,6 +147,22 @@ test('add imports the main module, declares even a hoisted platform package and 
     expect(loaded.dependencies[0].package.name).toBe('paper-web');
 });
 
+test('add chooses a conditional root export even when the package still offers a legacy extension', async () => {
+    writeFiles(root, {
+        'package.json': { name: 'notes', type: 'module', devDependencies: { '@demo/clipboard': '1.0.0' } },
+        'node_modules/@demo/clipboard/package.json': {
+            name: '@demo/clipboard', type: 'module', version: '1.0.0', keywords: ['crossbind-extension'],
+            crossbind: { extension: './crossbind.extension.js' },
+            exports: { '.': { types: './index.d.ts', default: './extension.js' }, './crossbind.extension.js': './crossbind.extension.js' },
+        },
+        'node_modules/@demo/clipboard/extension.js': "export default () => ({ name: 'clipboard', root: import.meta.dirname, contract: 13 });",
+        'node_modules/@demo/clipboard/crossbind.extension.js': "export default () => ({ name: 'clipboard', root: import.meta.dirname, contract: 11 });",
+    });
+    const config = await read("platforms: ['wasm'], extensions: []");
+    await addExtension('@demo/clipboard', { config, spawn: () => { throw Error('unexpected install'); } });
+    expect(fs.readFileSync(root + '/crossbind.config.js', 'utf8')).toContain("import clipboard from '@demo/clipboard'");
+});
+
 test('an old extension field cannot stand in for the keyword on a contract 13 package', async () => {
     install();
     writeFiles(root, {

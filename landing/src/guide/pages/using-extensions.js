@@ -95,7 +95,7 @@ export const REACH = [
     ['Events for the page, live or held until it asks', '`registry.events()`, `events.on()`, `events.held()`'],
     ['Options, from where the app lists it or from the app\'s config', '`options`, `app:part.options`, `registry.options()`'],
     ['The app starting and quitting, its windows and pages, going to the background', '`onStart`, `onQuitRequest`, `onQuit`, `onWindow`, `onClose`, `onPage`, `onActive`'],
-    ['What opens the app: links, files, continued activities, quick actions', '`onOpenUrl`, `onOpenFiles`, `onUserActivity`, `onShortcutItem`, each with what it declares, as `app.urlSchemes`'],
+    ['What opens the app: links, files, continued activities, quick actions', '`onOpenUrl`, `onOpenFiles`, `onUserActivity`, `onShortcutItem`, each with what it declares, as `app:part.urlSchemes`'],
     ['Notifications and push, on iOS and macOS', '`onNotification`, `onPushToken`, `onPushMessage`'],
     ['What the page asks for: navigations, sign-ins, downloads, drops, dialogs, permissions, file inputs', '`onNavigation`, `onHttpAuthentication`, `onDownload`, `onDrop`, `onPageDialog`, `onPagePermission`, `onFileInput`, each with `roles` under `app:part`'],
     ['Bytes at a URL of the app\'s own, for the page\'s `<img>`, `<video>` and `fetch()`', '`registry.route()`, `routeUrl()`'],

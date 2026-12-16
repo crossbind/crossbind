@@ -19,7 +19,7 @@ export default {
 };
 ```
 
-A library that ships headers brings it from its own `crossbind.extension.js`, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.
+A library that ships headers brings it through its main export, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.
 
 ## Use
 

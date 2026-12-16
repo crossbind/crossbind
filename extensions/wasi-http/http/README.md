@@ -1,6 +1,6 @@
 # HTTP component runtime
 
-What an http build (`crossbind build -p wasi -e http`) links besides the app: `handler.cpp`, the
+What an http build (`crossbind build -p wasi -o wasi-http`) links besides the app: `handler.cpp`, the
 `wasi:http/handler` export that calls the app's `crossbind::http::handle` (`include/crossbind/http.h`),
 and `bindings/`, which `wit-bindgen c` generated from `wit/`.
 

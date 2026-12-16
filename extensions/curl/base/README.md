@@ -23,26 +23,25 @@ Three apps on **[crossbind.dev/extensions/curl](https://crossbind.dev/extensions
 Their C++ wrappers are in [`landing/demos/lib-curl`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-curl).
 
 ## Integration
-`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
+`crossbind add` installs the library and the packages for the platforms listed in `crossbind.config.js`. Use `-p` to select platforms explicitly. This example adds the library to a browser project.
 
 ```sh
-npx crossbind add @crossbind/extension-curl@beta
+npx crossbind add @crossbind/extension-curl@beta -p wasm
 ```
 
 ```diff
-+import curl from '@crossbind/extension-curl/crossbind.extension.js';
++import curl from '@crossbind/extension-curl';
 
 export default {
 +    extensions: [curl()],
-    paths: {
-        config: import.meta.url,
-    }
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-curl-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-curl@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -p host -o node-addon`) links the desktop build of its platform instead: `@crossbind/extension-curl-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-curl@beta -p macos,linux,linuxmusl,windows` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one parses URLs with libcurl's URL API, the parser curl runs on a URL before every transfer. Put it in your project's native folder (`src/native/` by default):
@@ -118,7 +117,7 @@ Each one runs in your browser on [crossbind.dev/extensions/curl](https://crossbi
 - [Read the dates in HTTP headers](https://crossbind.dev/extensions/curl/#04-dates): `curl_getdate` on the three date formats HTTP allows.
 - [Check what this libcurl was built with](https://crossbind.dev/extensions/curl/#05-build-info): `curl_version_info`, with the protocols and features of this build.
 
-Setup for every platform: [crossbind.dev/extensions/curl](https://crossbind.dev/extensions/curl/#install). The same page has [a command-line program](https://crossbind.dev/extensions/curl/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/curl](https://crossbind.dev/extensions/curl/#install). The same page has [a command-line program](https://crossbind.dev/extensions/curl/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
 - libcurl 8.22.0 with OpenSSL 4.0.2 for TLS (`curl_version()` reports `libcurl/8.22.0 OpenSSL/4.0.2`): a static library for WebAssembly, iOS, macOS, Linux, Windows and WASI, a shared one for Android.

@@ -23,26 +23,25 @@ Three apps on **[crossbind.dev/extensions/sqlite3](https://crossbind.dev/extensi
 Their C++ wrappers are in [`landing/demos/lib-sqlite3`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-sqlite3).
 
 ## Integration
-`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
+`crossbind add` installs the library and the packages for the platforms listed in `crossbind.config.js`. Use `-p` to select platforms explicitly. This example adds the library to a browser project.
 
 ```sh
-npx crossbind add @crossbind/extension-sqlite3@beta
+npx crossbind add @crossbind/extension-sqlite3@beta -p wasm
 ```
 
 ```diff
-+import sqlite3 from '@crossbind/extension-sqlite3/crossbind.extension.js';
++import sqlite3 from '@crossbind/extension-sqlite3';
 
 export default {
 +    extensions: [sqlite3()],
-    paths: {
-        config: import.meta.url,
-    }
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-sqlite3-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-sqlite3@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -p host -o node-addon`) links the desktop build of its platform instead: `@crossbind/extension-sqlite3-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-sqlite3@beta -p macos,linux,linuxmusl,windows` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one stores notes and finds them again with prepared statements. Put it in your project's native folder (`src/native/` by default):
@@ -147,7 +146,7 @@ Each one runs in your browser on [crossbind.dev/extensions/sqlite3](https://cros
 - [Search text with FTS4](https://crossbind.dev/extensions/sqlite3/#04-search): `MATCH` with stemming, phrases, prefixes, `NOT` and `NEAR`, cut into `snippet()`s.
 - [Save a database to bytes and open it again](https://crossbind.dev/extensions/sqlite3/#05-serialize): `sqlite3_serialize` and `sqlite3_deserialize`, then the tables listed with `pragma_table_info`.
 
-Setup for every platform: [crossbind.dev/extensions/sqlite3](https://crossbind.dev/extensions/sqlite3/#install). The same page has [a command-line program](https://crossbind.dev/extensions/sqlite3/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/sqlite3](https://crossbind.dev/extensions/sqlite3/#install). The same page has [a command-line program](https://crossbind.dev/extensions/sqlite3/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
 - SQLite 3.54.1, built from the amalgamation as a static library. The recipe passes the same `SQLITE_ENABLE_*` options to every platform; the WebAssembly and WASI builds report them as below.

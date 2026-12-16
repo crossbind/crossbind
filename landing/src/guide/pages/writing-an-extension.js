@@ -37,7 +37,7 @@ export default {
             file: '<name>/',
             code: `<name>/
 ├── package.json              # @<scope>/extension-<name>, exports, the crossbind-extension keyword
-├── index.js                  # default export: (options) => ({ name, contract: 13, root, gives })
+├── crossbind.extension.js    # default export: (options) => ({ name, contract: 13, root, gives })
 ├── index.js                  # the page's functions, each through invoke('<name>.<function>')
 ├── index.d.ts
 ├── README.md                 # install, use, and what each platform does
@@ -53,7 +53,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Every platform compiles `app.sources`, so a source there that calls a platform\'s code needs that code on every platform. An extension that takes some platforms alone gives its sources per platform, the entry among them; on a platform it gives none, the page\'s call rejects as the host has no such function: say so in the README.',
+            text: "Put shared sources in `gives['app:part'].sources` and platform code under the platform name, for example `macos: { sources: ['native/darwin.mm'] }`. On platforms where the part has no sources, the host omits it and calls from the page reject. List the supported platforms in the README.",
         },
 
         { type: 'h2', id: 'steps', text: 'Steps' },
@@ -67,9 +67,9 @@ export default {
                 '**Name it.** Lowercase letters and digits, from a letter, dashes between. Look on npm for the keyword `crossbind-extension` first, so two extensions do not take one name, which stops an app that lists both: crossbind keeps `app`, `events`, `windows`, `crossbind` and those that start with `page-`, one named as a role of the host\'s stops the build, and one named as an extension of the host\'s takes its place. Give it `contract: 13`, the version of the contract it is written for, and `roles` for each role of the host\'s it takes.',
                 '**Write the shared C++.** The entry registers each function as `<name>.<function>`, which the app checks as it starts, checks the options, and hands the call to the platform\'s code. A function that waits, as one that reads a file, goes `inBackground()`; one that calls the platform\'s UI goes `onMainThread()`, which runs it after what waits there, or through the Java on Android. What the extension starts as the app runs it starts in `onStart`, and what it keeps for a page it lets go of in `onPage`.',
                 '**Write each platform.** Each answers the call once, from any thread. A failure rejects with `crossbind: ` and what happened; a function never does nothing.',
-                '**Declare what each platform links and takes** in `crossbind.extension.js`, never by editing the app\'s generated projects: its folders of includes and macros, frameworks, libraries and entitlements, an Apple app\'s Info.plist keys, as a usage description with a reason the extension\'s options take from the app, an iOS app\'s privacy reasons, an Android app\'s permissions, manifest elements and resources, and in `app.licenses` the code of others it carries. An iOS app extension, as a widget, is a target the descriptor declares in `ios.targets`, whose own sources Xcode compiles apart from the host\'s.',
+                "**Declare platform requirements.** In `crossbind.extension.js`, put include folders, defines and platform settings in `gives['app:part']`. Under `ios`, declare frameworks, entitlements, usage descriptions, privacy reasons and any separate targets such as widgets. Under `android`, list permissions, manifest entries and resources. The build generates the native projects from these settings.",
                 '**Write the page\'s module and types.** Each function checks its arguments before it calls `invoke`, so a wrong type fails at once, with the extension\'s name.',
-                '**Try it in an app.** `npm pack` it, and `crossbind add` the tarball in an app, which installs it and lists it in the app\'s `crossbind.config.js`; then build each platform: `crossbind build -p macos`, `linux`, `windows`, `ios` and `android`. Linux and Windows build in crossbind\'s Docker images. A build sees the project\'s the workspace root alone, its folder unless set, so a package linked in from beside the app, as a workspace\'s, takes `paths: { base: \'..\' }` or above both; a packed tarball installed into the app takes nothing.',
+                '**Try it in an app.** Run `npm pack` in the extension folder. From the app, run `crossbind add ./crossbind-extension-greeter-0.1.0.tgz -p macos` with the path to your tarball, then `crossbind build -o app -p macos`. Repeat for each platform you support. If you link the extension during development, keep both packages in the same workspace.',
                 '**Check it.** The app\'s page calls each function and checks its answer, on each platform: on the desktop with `crossbind app dev`, on iOS in the Simulator and on Android in the emulator. crossbind\'s own extensions have their checks in `e2e/desktop-app/src/main.js`, as `checkClipboard`. How crossbind checks its own: [Testing](/reference/extension-api/packaging/#testing).',
                 '**Publish.** `npm publish` with the package\'s license as its SPDX expression, the keyword `crossbind-extension`, `crossbind` as a peer dependency of the versions it was checked with, and `crossbind.category` naming the heading crossbind.dev\'s Extensions page lists it under: `geo`, `image`, `database`, `crypto`, `network`, `text`, `compression`, `system`, `links`, `webview`, `publishing`, `installers`, `integrations`, `languages` or `sources`. Publish from CI with `npm publish --provenance`, or through a trusted publisher, for the page\'s Provenance mark.',
             ],
@@ -91,7 +91,7 @@ export default {
                 'Notifications and push on iOS and macOS: `onNotification`, `addNotificationCategories()`, `registerForPush()`, `onPushToken`, `onPushTokenFailure`, `onPushMessage`, [Notifications and push](/reference/extension-api/links/#notifications-and-push).',
                 'The page\'s navigations, downloads, drops, dialogs, permissions and file inputs: the hooks of the role of each, which an extension takes from the host\'s with `roles`, [The page\'s requests](/reference/extension-api/page/#the-page-s-requests).',
                 'What one of the host\'s own does, as its tray: `roles`, [The host\'s own extensions](/reference/extension-api/host/#the-host-s-own-extensions).',
-                'Files the app carries for it, as models: `app.files`, `registry.files()`, [What an extension is](/reference/extension-api/descriptor/#what-an-extension-is).',
+                'Files the app carries for it, as models: `app:part.files`, `registry.files()`, [What an extension is](/reference/extension-api/descriptor/#what-an-extension-is).',
                 'A store the app is published to, or what installs a desktop app: `publisher`, `installer`, [Publishers](/reference/extension-api/publishers/#publishers), [Installers](/reference/extension-api/publishers/#installers).',
                 'A command of `crossbind app`: `commands`, [Commands](/reference/extension-api/publishers/#commands).',
                 'A widget, a share extension or a notification service of an iOS app, and the App Group it shares with the app: `ios.targets`, [iOS app extensions](/reference/extension-api/mobile/#ios-app-extensions).',
@@ -111,7 +111,7 @@ export default {
                 'Nothing holds up the module\'s thread.',
                 'Nothing reaches beyond what the page could do itself without the app\'s opt-in in the extension\'s options.',
                 'Each platform the README names has passed its page-side checks.',
-                'The package carries every source it builds from, and no binary; `app.licenses` names the code of others in it.',
+                'The package carries its sources. The `bundled` field of `app:part` lists third-party code shipped with the part.',
                 'The extension gives the `contract` it is written for, and `roles` for each role of the host\'s it takes.',
                 'Each hook does its work on the thread its section names, and hands what the page should hear of on through `registry.events()`, with `hold()` where it may come before the page listens, as a launch\'s does.',
                 'Each scheme, file type, site, user activity type and quick action the extension owns is in its descriptor, and the hook that gets them is called on each platform the system hands them over on.',

@@ -23,26 +23,25 @@ Three apps on **[crossbind.dev/extensions/iconv](https://crossbind.dev/extension
 Their C++ wrappers are in [`landing/demos/lib-iconv`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-iconv).
 
 ## Integration
-`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
+`crossbind add` installs the library and the packages for the platforms listed in `crossbind.config.js`. Use `-p` to select platforms explicitly. This example adds the library to a browser project.
 
 ```sh
-npx crossbind add @crossbind/extension-iconv@beta
+npx crossbind add @crossbind/extension-iconv@beta -p wasm
 ```
 
 ```diff
-+import iconv from '@crossbind/extension-iconv/crossbind.extension.js';
++import iconv from '@crossbind/extension-iconv';
 
 export default {
 +    extensions: [iconv()],
-    paths: {
-        config: import.meta.url,
-    }
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-iconv-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-iconv@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -p host -o node-addon`) links the desktop build of its platform instead: `@crossbind/extension-iconv-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-iconv@beta -p macos,linux,linuxmusl,windows` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one converts strictly between UTF-8 and any encoding libiconv knows. Put it in your project's native folder (`src/native/` by default), and don't call it `iconv.h`, which would hide the library's own header:
@@ -154,7 +153,7 @@ Each one runs in your browser on [crossbind.dev/extensions/iconv](https://crossb
 - [Decode a stream that cuts characters in two](https://crossbind.dev/extensions/iconv/#03-stream): `EINVAL` at a cut character, whose bytes wait for the next piece.
 - [List the encodings and check a name](https://crossbind.dev/extensions/iconv/#04-encodings): `iconvlist`, `iconv_canonicalize`, and `iconv_open` as the real test.
 
-Setup for every platform: [crossbind.dev/extensions/iconv](https://crossbind.dev/extensions/iconv/#install). The same page has [an iconv-style command-line program](https://crossbind.dev/extensions/iconv/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/iconv](https://crossbind.dev/extensions/iconv/#install). The same page has [an iconv-style command-line program](https://crossbind.dev/extensions/iconv/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
 - GNU libiconv 1.19.1 as a static library. The GPL `iconv` program and its gnulib support are not built.

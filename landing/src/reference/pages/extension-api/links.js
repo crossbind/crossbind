@@ -17,7 +17,7 @@ export default {
             type: 'code',
             file: 'C++',
             code: `void crossbind_extension_signin(crossbind::Registry &registry) {
-    // crossbind.extension.js gives app.urlSchemes: ['com.example.app.signin'].
+    // Set urlSchemes: ['com.example.app.signin'] inside gives['app:part'].
     registry.onOpenUrl([](const crossbind::OpenUrl &open) {
         // The sign-in's code is in open.url; the call that started the sign-in resolves here.
     });
@@ -33,7 +33,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'The files of a type of its own reach an extension as the links of a scheme do, through `onOpenFiles`, and the host\'s `files` holds those of `app({ fileTypes })` for the page as the event `open-files`, with those no extension\'s type takes. On iOS and Android the https links of an extension\'s `app.links` reach its `onOpenUrl` beside its schemes\'.',
+            text: 'The files of a type of its own reach an extension as the links of a scheme do, through `onOpenFiles`, and the host\'s `files` holds those of `app({ fileTypes })` for the page as the event `open-files`, with those no extension\'s type takes. On iOS and Android the https links of an extension\'s `app:part.links` reach its `onOpenUrl` beside its schemes\'.',
         },
         {
             type: 'p',

@@ -25,26 +25,25 @@ Three apps on **[crossbind.dev/extensions/lerc](https://crossbind.dev/extensions
 Their C++ wrappers are in [`landing/demos/lib-lerc`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-lerc).
 
 ## Integration
-`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
+`crossbind add` installs the library and the packages for the platforms listed in `crossbind.config.js`. Use `-p` to select platforms explicitly. This example adds the library to a browser project.
 
 ```sh
-npx crossbind add @crossbind/extension-lerc@beta
+npx crossbind add @crossbind/extension-lerc@beta -p wasm
 ```
 
 ```diff
-+import lerc from '@crossbind/extension-lerc/crossbind.extension.js';
++import lerc from '@crossbind/extension-lerc';
 
 export default {
 +    extensions: [lerc()],
-    paths: {
-        config: import.meta.url,
-    }
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-lerc-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-lerc@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -p host -o node-addon`) links the desktop build of its platform instead: `@crossbind/extension-lerc-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-lerc@beta -p macos,linux,linuxmusl,windows` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one stores one band of float32 heights within the error you allow and reads them back. Put it in your project's native folder (`src/native/` by default):
@@ -186,7 +185,7 @@ Each one runs in your browser on [crossbind.dev/extensions/lerc](https://crossbi
 - [Keep integer data exact](https://crossbind.dev/extensions/lerc/#03-lossless): lossless LERC for any of its eight data types, here a 12-bit sensor band in `uint16`.
 - [Leave out pixels that have no data](https://crossbind.dev/extensions/lerc/#04-nodata): a NoData value goes into LERC's validity mask instead of the heights, through `lerc_encode` and `lerc_decode`.
 
-Setup for every platform: [crossbind.dev/extensions/lerc](https://crossbind.dev/extensions/lerc/#install). The same page has [a command-line program](https://crossbind.dev/extensions/lerc/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/lerc](https://crossbind.dev/extensions/lerc/#install). The same page has [a command-line program](https://crossbind.dev/extensions/lerc/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
 - LERC 4.2.0 with all 12 functions of `Lerc_c_api.h`: encoding as well as decoding, the `_4D` variants with NoData values, and `lerc_encodeForVersion` for older decoders.

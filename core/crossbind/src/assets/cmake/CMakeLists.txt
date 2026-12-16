@@ -10,6 +10,10 @@ foreach(depend IN ZIP_LISTS DEPENDS_CMAKE_PATHS DEPENDS_CMAKE_NAMES)
     # name below, so their CMakeLists must create the target as CROSSBIND_LIB_NAME.
     set(CROSSBIND_LIB_NAME "${depend_1}")
     add_subdirectory("${depend_0}" "${CMAKE_CURRENT_BINARY_DIR}/dependencies/${depend_1}")
+    if(NOT TARGET "${CROSSBIND_LIB_NAME}")
+        message(FATAL_ERROR "crossbind: ${depend_0}/CMakeLists.txt did not define target '${CROSSBIND_LIB_NAME}'. "
+            "Rebuild the library for ${PROJECT_TARGET_HOST} with this version of crossbind or install a matching package.")
+    endif()
 endforeach()
 
 if (BUILD_SOURCE)

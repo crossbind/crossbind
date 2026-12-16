@@ -258,7 +258,7 @@ export default {
     ├── page/                     what Vite built, served at crossbind://app/
     ├── data/                     the packages' data (CROSSBIND_DATA_PATH)
     ├── files/                    what app({ files }) lists, each in its place in the project
-    └── ext/<name>/               what each extension's app.files lists, each in its place in the extension
+    └── ext/<name>/               what each extension's app:part.files lists, each in its place in the extension
 
 <name>-linux-<arch>/
 ├── <name>                        the window, the webview, Hermes and the bindings, in one executable

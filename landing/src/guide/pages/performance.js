@@ -128,7 +128,7 @@ export default {
         },
         {
             type: 'p',
-            text: `A wasm32 heap cannot pass 4 GB. For more, build \`wasm64\`: \`crossbind build -a wasm64\` (a plain build skips it), or \`target: { arch: 'wasm64' }\` with a bundler plugin. Every flag crossbind sets is in [Override points](/reference/config/overrides/#defaults-reference).`,
+            text: `A wasm32 heap cannot pass 4 GB. For more, build \`wasm64\`: \`crossbind build -a wasm64\` (a plain build skips it), or \`arch: 'wasm64'\` with a bundler plugin. See [how to choose flags per target](/reference/config/overrides/#flags).`,
         },
 
         { type: 'h2', id: 'leave-alone', text: 'What to leave alone' },

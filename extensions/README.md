@@ -69,8 +69,8 @@ pulls license texts from the family's extracted source tree, or in a package
 installed without one from the `LICENSE` it ships and the vendored copies' texts
 the build keeps in `dist/licenses/<name>/`). A `-standalone-wasi` build writes
 its `LICENSE`, and its `sbom.cdx.json` and `THIRD-PARTY-LICENSES.md` into
-`dist/prebuilt/<host>/`, from the rows of its own platform; a `-standalone-napi`
-build runs `crossbind licenses --platform <p> -e node --package`.
+`dist/`, from the rows of its own platform; a `-standalone-napi`
+build runs `crossbind licenses --platform <p> -o node-addon --package`.
 
 **K4 — `-bin` packages carry provenance metadata.**
 A machine-readable `crossbind.provenance` block in package.json (namespaced under
@@ -102,7 +102,7 @@ binary - or a missing/out-of-sync LICENSE file - is a K4 violation.
 Standalone Node-API packages (`@crossbind/extension-<family>-standalone-napi` and its
 `-standalone-napi-<platform>-<arch>` packages) are aggregate binaries too, and
 each one's build derives the same three things for itself with
-`crossbind licenses [--platform <platform>] -e node --package`, whose rows add the
+`crossbind licenses [--platform <platform>] -o node-addon --package`, whose rows add the
 crossbind runtime, the embind it adapts from Emscripten and node-api-jsi: the
 compound `license` field, a `LICENSE` with every text (plus the source tag and
 relinking steps when an LGPL library is linked) and `sbom.cdx.json`. The field
@@ -237,7 +237,7 @@ bundled: {
 The key is `(package, version, target triple, resolved dependency set, feature
 flags)` — not per-package: the right NOTICE on the wrong variant is more
 dangerous than a hand-written one. Outputs: `THIRD-PARTY-LICENSES.md` +
-`sbom.cdx.json` (CycloneDX), next to `dist/prebuilt/<host>/`. The difference
+`sbom.cdx.json` (CycloneDX), in `dist/` for a standalone WASI package. The difference
 from syft-class scanners: they inspect a finished artifact afterwards and
 guess; crossbind knows the link-time ground truth — the difference is accuracy,
 not existence.

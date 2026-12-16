@@ -23,26 +23,25 @@ Three apps on **[crossbind.dev/extensions/proj](https://crossbind.dev/extensions
 Their C++ wrappers are in [`landing/demos/lib-proj`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-proj).
 
 ## Integration
-`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
+`crossbind add` installs the library and the packages for the platforms listed in `crossbind.config.js`. Use `-p` to select platforms explicitly. This example adds the library to a browser project.
 
 ```sh
-npx crossbind add @crossbind/extension-proj@beta
+npx crossbind add @crossbind/extension-proj@beta -p wasm
 ```
 
 ```diff
-+import proj from '@crossbind/extension-proj/crossbind.extension.js';
++import proj from '@crossbind/extension-proj';
 
 export default {
 +    extensions: [proj()],
-    paths: {
-        config: import.meta.url,
-    }
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-proj-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-proj@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -p host -o node-addon`) links the desktop build of its platform instead: `@crossbind/extension-proj-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-proj@beta -p macos,linux,linuxmusl,windows` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one transforms coordinates between two coordinate reference systems with PROJ's C API. Put it in your project's native folder (`src/native/` by default):
@@ -146,7 +145,7 @@ Each one runs in your browser on [crossbind.dev/extensions/proj](https://crossbi
 - [Measure distances, headings and areas on the ellipsoid](https://crossbind.dev/extensions/proj/#04-geodesic): `geod_inverse`, `geod_direct` and `geod_polygonarea` from `geodesic.h`.
 - [Find the EPSG code of a .prj, and the UTM zone of a point](https://crossbind.dev/extensions/proj/#05-identify): `proj_identify` and `proj_get_crs_info_list_from_database`.
 
-Setup for every platform: [crossbind.dev/extensions/proj](https://crossbind.dev/extensions/proj/#install). The same page has [a command-line program](https://crossbind.dev/extensions/proj/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/proj](https://crossbind.dev/extensions/proj/#install). The same page has [a command-line program](https://crossbind.dev/extensions/proj/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
 - PROJ 9.9.0 as a static library, `libproj`, with its C API (`proj.h`), the geodesic library (`geodesic.h`) and the C++ API headers. SQLite 3.53.4 reads its database and libtiff 4.7.2 its GeoTIFF grid files.

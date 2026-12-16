@@ -1,4 +1,5 @@
-import { installPortDescriptor } from '../scripts/node-modules.mjs';
+import { execFileSync } from 'node:child_process';
+import { installPortDescriptor, unpackModule } from '../scripts/node-modules.mjs';
 import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,6 +29,27 @@ test('every port names the tarballs the image packs, its own among them, each pi
         assert.ok(pkg.tarballs.some(({ name }) => name === pkg.package), pkg.id);
         pkg.tarballs.forEach(({ name, integrity }) => assert.match(integrity, /^sha512-[A-Za-z0-9+/]{86}==$/, name));
     });
+});
+
+test('the compiler keeps port archives and headers without importing the old CMake target', (t) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'playground-port-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const [port] = packagesFor(['port:zlib']);
+    const prebuilt = 'dist/prebuilt';
+    const files = ['wasm-wasm32-st-release/include/zlib.h', 'wasm-wasm32-st-release/lib/libz.a'];
+    for (const name of ['CMakeLists.txt', ...files]) {
+        const file = path.join(dir, 'package', prebuilt, name);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, name);
+    }
+    const archive = path.join(dir, 'port.tgz');
+    execFileSync('tar', ['-czf', archive, '-C', dir, 'package']);
+    for (const name of [port.package, port.extension]) {
+        unpackModule(archive, dir, name, [port]);
+        const packed = path.join(dir, name, prebuilt);
+        assert.equal(fs.existsSync(path.join(packed, 'CMakeLists.txt')), name !== port.package);
+        for (const file of files) assert.equal(fs.readFileSync(path.join(packed, file), 'utf8'), file);
+    }
 });
 
 test('looks packages up by id and refuses one the image does not carry', () => {

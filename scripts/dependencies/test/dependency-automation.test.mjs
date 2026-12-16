@@ -100,12 +100,12 @@ test("the win32 group builds a port's Windows addons with their build script, af
     };
     const port = (platform) => ({
         name: `@crossbind/extension-zlib-${platform}`,
-        scripts: { prepublishOnly: `crossbind build -p ${platform}` },
+        scripts: { prepublishOnly: 'crossbind build' },
         dependencies: { '@crossbind/extension-zlib': 'workspace:^' },
     });
     const addon = (arch) => ({
         name: `@crossbind/extension-zlib-standalone-napi-win32-${arch}`,
-        scripts: { build: `crossbind build -p win32 -a ${arch} -e node -b release` },
+        scripts: { build: 'crossbind build && crossbind licenses --package' },
         devDependencies: { '@crossbind/extension-zlib-darwin': 'workspace:^', '@crossbind/extension-zlib-win32': 'workspace:^' },
     });
     write('extensions/zlib/base', { name: '@crossbind/extension-zlib' });

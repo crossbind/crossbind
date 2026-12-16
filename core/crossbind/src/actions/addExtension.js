@@ -245,6 +245,6 @@ export default async function addExtension(spec, {
     const listed = written.isListed ? `crossbind: ${file} lists ${name} already, as ${written.identifier}()` : `crossbind: listed ${name} in ${file} as ${written.identifier}()`;
     if (linked) console.log(`${listed}, linked into the builds for ${inWords(linked)}; crossbind add ${name} -p <platforms> installs others.`);
     else if (written.isListed) console.log(`${listed}.`);
-    else console.log(isAppProject(config) ? `${listed}, which crossbind app build builds in.` : `${listed}.`);
+    else console.log(!flat && isAppProject(config) ? `${listed}, which crossbind app build builds in.` : `${listed}.`);
     return { name, ...written, ...(linked ? { platforms: linked } : {}) };
 }

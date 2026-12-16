@@ -128,17 +128,23 @@ export function installPortDescriptor(target, port) {
     fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ ...manifest, main: './index.js' }, null, 4));
 }
 
+export function unpackModule(file, target, name, packages) {
+    const dir = path.join(target, name);
+    fs.mkdirSync(dir, { recursive: true });
+    // The pinned WASM ports ship old CMake target names (e.g. z for zlib). Use the descriptor's
+    // archive names and include directory directly, just as for a vendor without a CMake project.
+    const port = packages.some(pkg => pkg.source === 'port' && pkg.package === name);
+    const exclude = port ? ['--exclude=package/dist/prebuilt/CMakeLists.txt'] : [];
+    execFileSync('tar', ['-xzf', file, '-C', dir, '--strip-components=1', ...exclude]);
+}
+
 // The ports among `packages` (compiler/packages.js), packed from npm at their pinned version and refused unless npm's
 // integrity is the one the catalog pins; from this repository, cargo, conan, cpp and rust, which the config lists
 // (rust's package holds embind-rs), with what they depend on from npm as the workspace lockfile pins it.
 export function packModules(target, { packages = PACKAGES, platforms = [] } = {}) {
     const packs = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-packs-'));
     const pack = (args, cwd) => JSON.parse(execCommandSync('npm', ['pack', ...args, '--json', '--ignore-scripts', '--pack-destination', packs], { cwd, encoding: 'utf8' }))[0];
-    const unpack = (tarball, name) => {
-        const dir = path.join(target, name);
-        fs.mkdirSync(dir, { recursive: true });
-        execFileSync('tar', ['-xzf', path.join(packs, tarball), '-C', dir, '--strip-components=1']);
-    };
+    const unpack = (tarball, name) => unpackModule(path.join(packs, tarball), target, name, packages);
     const packPinned = ({ name, version, integrity }, pinner) => {
         const packed = pack([`${name}@${version}`]);
         if (packed.integrity !== integrity) throw new Error(`${name}@${version} is ${packed.integrity}; ${pinner} pins ${integrity}.`);

@@ -9,7 +9,7 @@ export default {
             type: 'code',
             file: 'shell',
             code: `crossbind add @crossbind/extension-clipboard
-crossbind add @crossbind/extension-gdal -p wasm,darwin
+crossbind add @crossbind/extension-gdal -p wasm,macos
 crossbind add ./crossbind-extension-greeter-0.1.0.tgz`,
         },
         {
@@ -21,8 +21,8 @@ crossbind add ./crossbind-extension-greeter-0.1.0.tgz`,
             items: [
                 {
                     name: '`-p, --platform <platform>`',
-                    text: 'The platforms to install a library\'s packages for, as `-p wasm,darwin`.',
-                    default: 'the platforms the project builds',
+                    text: 'The platforms to install a library\'s packages for, as `-p wasm,macos`.',
+                    default: 'the platforms in `crossbind.config.js`. If you omit `platforms`, pass `-p` to `crossbind add`.',
                 },
             ],
         },

@@ -13,7 +13,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && find / -xdev -perm /6000 -type f -exec chmod a-s {} +
 
-# Rust, where a build mounts its tool image beside the web image: crossbind's LOCAL runner here finds cargo on the PATH
+# Rust, where a build mounts its tool image beside the web image: crossbind's local runner here finds cargo on the PATH
 # and the wasm sysroots in the tool's tree.
 COPY --from=rust-tool / /opt/crossbind/tools/rust/rust/
 ENV PATH=/opt/crossbind/tools/rust/rust/toolchain/bin:${PATH}
@@ -22,7 +22,7 @@ ENV PATH=/opt/crossbind/tools/rust/rust/toolchain/bin:${PATH}
 # the toolchain image it pins always match. Nothing is fetched or run.
 COPY crossbind /opt/playground/cli/node_modules/crossbind
 RUN mkdir -p /opt/playground/home/.crossbind /srv/playground \
-    && printf '{"RUNNER":"LOCAL"}' > /opt/playground/home/.crossbind/config.json \
+    && printf '{"RUNNER":"local"}' > /opt/playground/home/.crossbind/config.json \
     && chown crossbind:crossbind /srv/playground
 
 COPY compiler /opt/playground/compiler
