@@ -55,8 +55,7 @@ export function linkInputs(target, context, spec, binding, bridge) {
         const root = upath.resolve(extension.root, dir);
         return fs.readdirSync(root).filter(file => /\.(c|cc|cpp|m|mm)$/.test(file)).map(file => upath.join(root, file));
     });
-    const flags = getData('binary', target);
-    const own = flags.emccFlags ?? flags.wasiFlags ?? flags.addonFlags ?? [];
+    const own = getData('linkFlags', target);
     const stack = binding && language.stack && linker.stack
         ? linker.stack(language.stack, release).filter(flag => !own.some(arg => arg.startsWith(flag.split('=')[0] + '='))) : [];
     const link = [

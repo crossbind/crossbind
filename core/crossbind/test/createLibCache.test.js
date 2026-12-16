@@ -54,7 +54,7 @@ describe('createLib cache', () => {
         fs.writeFileSync(bridge, '// bridge');
         fs.writeFileSync(header, '// runtime v1');
         getData.mockReset();
-        getData.mockReturnValue({});
+        getData.mockReturnValue([]);
         buildCargo.mockReset();
         state.config = {
             paths: { build: `${work}/build`, cmakeDir: `${work}/cmake` },
@@ -66,6 +66,20 @@ describe('createLib cache', () => {
 
     afterEach(() => {
         fs.rmSync(work, { recursive: true, force: true });
+    });
+
+    test('only a link flag that changes bridge compilation invalidates the archive', () => {
+        const link = [];
+        getData.mockImplementation(kind => kind === 'linkFlags' ? link : []);
+        expect(build()).toBe(true);
+        link.push('-sSTACK_SIZE=1MB');
+        expect(build()).toBe(false);
+        link.push('-sJSPI');
+        expect(build()).toBe(true);
+        expect(run.mock.calls[0][4].params).toContain('CXXFLAGS=-DCROSSBIND_JSPI');
+        expect(build()).toBe(false);
+        link.pop();
+        expect(build()).toBe(true);
     });
 
     test('serves the built library while its sources are unchanged', () => {
@@ -126,7 +140,7 @@ describe('createLib cache', () => {
     // A dependency's compile options (Lerc's LERC_STATIC on Windows) change how the same sources compile.
     test('rebuilds when the compile options the dependencies declare change', () => {
         build();
-        getData.mockImplementation((kind) => (kind === 'cmake' ? { compileOptions: ['-DLERC_STATIC'] } : {}));
+        getData.mockImplementation((kind) => (kind === 'compileFlags' ? ['-DLERC_STATIC'] : []));
 
         expect(build()).toBe(true);
     });
@@ -192,7 +206,7 @@ describe('createLib wasi source', () => {
         fs.writeFileSync(header, '// api v1');
         fs.writeFileSync(`${runtime}/stubs.c`, '');
         getData.mockReset();
-        getData.mockReturnValue({});
+        getData.mockReturnValue([]);
         state.config = {
             paths: {
                 build: `${work}/build`, cmakeDir: `${work}/cmake`, cli: `${work}/cli`, native: [],
@@ -245,7 +259,7 @@ describe('createLib app source', () => {
         fs.mkdirSync(path.dirname(header), { recursive: true });
         fs.writeFileSync(header, '// api v1');
         getData.mockReset();
-        getData.mockReturnValue({});
+        getData.mockReturnValue([]);
         state.config = {
             paths: {
                 build: `${work}/build`, cmakeDir: `${work}/cmake`, cli: `${work}/cli`, native: [],

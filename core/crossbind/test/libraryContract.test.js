@@ -87,7 +87,7 @@ test('library functions see resolved features, the version and the target', asyn
         compileFlags: ({ machine, features, version }) => [machine.name, String(features.big), version]`,
     { extra: 'features: { big: false },', options: "{ features: ['big'] }" });
     const [job] = await prepare(config, {}, { building: true });
-    expect(filterTargetSpecs(config.dependencies[0].targetSpecs, job.target)[0].cmake.compileOptions).toEqual(['wasm-wasm32', 'true', '2']);
+    expect(filterTargetSpecs(config.dependencies[0].targetSpecs, job.target)[0].compileFlags).toEqual(['wasm-wasm32', 'true', '2']);
 });
 
 test('replacing an argument or version rebuilds the library with its own arguments available', async () => {

@@ -359,21 +359,6 @@ describe('extensions', () => {
     });
 });
 
-describe('specs.cmake shape', () => {
-    const fill = (specs) => getFilledConfig(
-        { general: { name: 'app' }, paths: { project: '/app' }, targetSpecs: [{ platform: 'wasm', specs }] },
-        { isDepend: false, exclude: [], seen: new Set() },
-    );
-
-    test('rejects an array of configure flags and points to getBuildParams', () => {
-        expect(() => fill({ cmake: ['-DFOO=ON'] })).toThrow(/specs\.cmake.*compileOptions.*getBuildParams/);
-    });
-
-    test('accepts the compileOptions object', () => {
-        expect(() => fill({ cmake: { compileOptions: ['-O3', '-DFOO=1'] } })).not.toThrow();
-    });
-});
-
 describe("an extension's declarations", () => {
     let tmpDir;
     // An app's config, which lists the app host with the settings given.

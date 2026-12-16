@@ -259,9 +259,6 @@ export function getFilledConfig(config, options = { isDepend: false }) {
     if (newConfig.licenses.sourceTag !== undefined && typeof newConfig.licenses.sourceTag !== 'string') {
         throw new Error(`crossbind: "licenses.sourceTag" must be a string such as 'v{version}' (got '${newConfig.licenses.sourceTag}').`);
     }
-    if (newConfig.targetSpecs.some((t) => Array.isArray(t?.specs?.cmake))) {
-        throw new Error('crossbind: "targetSpecs[].specs.cmake" must be an object such as { compileOptions: [\'-O3\'] } (got an array). CMake configure flags (-D...) belong in a recipe\'s getBuildParams.');
-    }
 
     const { project, base } = projectPaths(newConfig.paths);
     newConfig.paths.project = project;

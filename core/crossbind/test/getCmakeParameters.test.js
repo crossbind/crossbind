@@ -18,7 +18,7 @@ const compileOptions = (target) => getCmakeParameters(target).find((param) => pa
 describe('getCmakeParameters', () => {
     beforeEach(() => {
         getData.mockReset();
-        getData.mockReturnValue({ compileOptions: ['-O2'] });
+        getData.mockReturnValue(['-O2']);
         state.config = {
             general: { name: 'demo' },
             target: { output: 'app' },

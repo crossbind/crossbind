@@ -59,9 +59,9 @@ describe('getData', () => {
     });
 
     test('adds up flags, the app\'s first', () => {
-        const port = { targetSpecs: [{ specs: { binary: { emccFlags: ['-sPORT=1'] } } }], dependencies: [] };
-        holder.config = { targetSpecs: [{ specs: { binary: { emccFlags: ['-sAPP=1'] } } }], dependencies: [port] };
+        const port = { targetSpecs: [{ specs: { linkFlags: ['-sPORT=1'] } }], dependencies: [] };
+        holder.config = { targetSpecs: [{ specs: { linkFlags: ['-sAPP=1'] } }], dependencies: [port] };
 
-        expect(getData('binary', target)).toEqual({ emccFlags: ['-sAPP=1', '-sPORT=1'] });
+        expect(getData('linkFlags', target)).toEqual(['-sAPP=1', '-sPORT=1']);
     });
 });

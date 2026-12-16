@@ -15,11 +15,11 @@ function targetSpecsOf(name, targets) {
         const target = TARGETS.find((t) => targetPathOf(t) === targetPath);
         const pkg = packages.find((entry) => entry.name === name);
         if (!target || !pkg) return [];
-        const compileOptions = pkg.defines.map((define) => `-D${define}`);
-        const addonFlags = [...pkg.frameworks.map((framework) => `-Wl,-framework,${framework}`), ...pkg.systemLibs.map((lib) => `-l${lib}`)];
+        const compileFlags = pkg.defines.map((define) => `-D${define}`);
+        const linkFlags = [...pkg.frameworks.map((framework) => `-Wl,-framework,${framework}`), ...pkg.systemLibs.map((lib) => `-l${lib}`)];
         const specs = {
-            ...(compileOptions.length > 0 ? { cmake: { compileOptions } } : {}),
-            ...(addonFlags.length > 0 ? { binary: { addonFlags } } : {}),
+            ...(compileFlags.length > 0 ? { compileFlags } : {}),
+            ...(linkFlags.length > 0 ? { linkFlags } : {}),
         };
         if (Object.keys(specs).length === 0) return [];
         return [{

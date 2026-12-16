@@ -56,13 +56,13 @@ export default function createLib(target, fileType, options = {}) {
     const fingerprintChanged = fingerprint !== null
         && (!fs.existsSync(fingerprintFile) || fs.readFileSync(fingerprintFile, { encoding: 'utf8' }) !== fingerprint);
 
-    // Config emccFlags feed compile-time state too (CROSSBIND_JSPI below), so a flag change must miss this cache, and so
-    // does a compile option a dependency declares (Lerc's LERC_STATIC on Windows). Without one the hash stays as it was.
-    const configEmccFlags = getData('binary', target)?.emccFlags || [];
-    const compileOptions = [...getData('cmake', target)?.compileOptions ?? [], ...options.compileFlags ?? [], ...target.outputFlags ?? []];
+    // Only link options that affect compilation belong in the archive key.
+    const flags = getData('linkFlags', target);
+    const binding = spec.binding?.(flags);
+    const compileOptions = [...getData('compileFlags', target), ...options.compileFlags ?? [], ...target.outputFlags ?? []];
     const flagsFingerprintFile = `${libdir}/crossbind-emccflags.fingerprint`;
     const packageInputs = packageSourceInputsOf(state.config);
-    const compileInputs = compileOptions.length ? { emccFlags: configEmccFlags, compileOptions } : configEmccFlags;
+    const compileInputs = [...compileOptions, ...binding?.flags ?? []];
     const keyInputs = packageInputs ? [compileInputs, packageInputs] : compileInputs;
     // An app's wasi source compiles against <crossbind/http.h>, so a new one misses this cache too.
     const httpHeader = target.platform === 'wasi'
@@ -103,13 +103,10 @@ export default function createLib(target, fileType, options = {}) {
         return false;
     }
 
-    // Bridges guard _JSPI registrations behind CROSSBIND_JSPI (bridgeAsyncGuard); define it only when this target links with -sJSPI.
-    const isJspiTarget = target.platform === 'wasm' && configEmccFlags.includes('-sJSPI');
-    if (fileType?.startsWith('Bridge') && target.platform === 'wasm' && !isJspiTarget
-        && nativeGlob?.some((f) => fs.existsSync(f) && fs.readFileSync(f, { encoding: 'utf8' }).includes('emscripten::async()'))) {
-        logger.info(`[${target.path}] _JSPI bindings skipped: this target links without -sJSPI (add it to binary.emccFlags to enable them)`);
+    if (binding?.skipped && fileType?.startsWith('Bridge')
+        && nativeGlob?.some(file => fs.existsSync(file) && fs.readFileSync(file, 'utf8').includes(binding.skipped.marker))) {
+        logger.info(`[${target.path}] ${binding.skipped.reason}`);
     }
-
     const buildEnv = { params: [] };
     // The source of an http build includes <crossbind/http.h>, and an app's own code <crossbind/app.h>.
     const headerDirs = [
@@ -119,9 +116,9 @@ export default function createLib(target, fileType, options = {}) {
     ];
     const buildParams = getCmakeParameters(target, { ...options, nativeGlob, headerDirs });
 
-    if (isJspiTarget) {
-        buildEnv.params.push('-e', `CFLAGS=-DCROSSBIND_JSPI`);
-        buildEnv.params.push('-e', `CXXFLAGS=-DCROSSBIND_JSPI`);
+    if (binding?.flags?.length) {
+        const value = binding.flags.join(' ');
+        buildEnv.params.push('-e', 'CFLAGS=' + value, '-e', 'CXXFLAGS=' + value);
     }
 
     logger.startStep(target, fileType);

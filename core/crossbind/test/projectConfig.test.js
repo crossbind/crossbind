@@ -66,7 +66,7 @@ test('translates paths and evaluates per-target settings with the public names',
     expect(config.paths.output).toBe(root + '/dist');
     expect(config.licenses.sourceTag).toBe('v{version}');
     const [spec] = filterTargetSpecs(config.targetSpecs, { platform: 'win32', arch: 'x64', runtime: 'mt', output: 'node-addon', buildType: 'debug' });
-    expect(spec).toMatchObject({ env: { OS: 'windows', THREADS: 'mt' }, cmake: { compileOptions: ['-Dwindows', 'false'] }, binary: { addonFlags: ['node-addon'] } });
+    expect(spec).toMatchObject({ env: { OS: 'windows', THREADS: 'mt' }, compileFlags: ['-Dwindows', 'false'], linkFlags: ['node-addon'] });
 });
 
 test('platform lists and the children of contract 13 extensions vary independently', async () => {

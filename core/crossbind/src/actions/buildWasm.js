@@ -133,8 +133,7 @@ export default async function buildWasm(target, options = {}) {
     // A language in the link brings its adapter TU, as Rust's web.cpp gives the flat crossbind_embind_* C ABI.
     const languageSources = languageLink.sources('wasm');
 
-    const binary = getData('binary', target);
-    const emccFlags = [...(binary?.emccFlags || []), ...keepFlags, ...languageLink.wasmFlags];
+    const emccFlags = [...getData('linkFlags', target), ...keepFlags, ...languageLink.wasmFlags];
     // The stack a language's code expects (rust/index.js's link): a wasm stack has no guard page, so an overflow
     // overwrites static data without a trap. A size set in the config stays; a debug build also checks for overflow.
     if (languageLink.stack) {

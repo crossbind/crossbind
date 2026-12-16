@@ -9,6 +9,12 @@ export default (options = {}) => ({
         machines: { wasm32: { cpu: 'wasm32', os: 'emscripten' }, wasm64: { cpu: 'wasm64', os: 'emscripten' } },
         threading: ['st', 'mt'],
         image, packagesOnHost: true, sccache: false,
+        // The generated bridge guards async registrations with CROSSBIND_JSPI.
+        binding(flags) {
+            return flags.includes('-sJSPI') ? { flags: ['-DCROSSBIND_JSPI'] } : {
+                skipped: { marker: 'emscripten::async()', reason: '_JSPI bindings skipped: this target links without -sJSPI (add it to linkFlags to enable them)' },
+            };
+        },
         toolchain({ arch, threading, isLocal }) {
             const flags = [...(threading === 'mt' ? ['-pthread'] : []), '-msimd128', ...(arch === 'wasm64' ? ['-sMEMORY64=1'] : [])];
             const buildEnv = { CC: 'emcc', CXX: 'em++', AR: 'emar', NM: 'emnm', RANLIB: 'emranlib', STRIP: 'emstrip' };

@@ -108,7 +108,7 @@ describe('attaching the staged packages of package sources', () => {
             'linux-x64-mt-release': { systemLibs: ['rt', 'pthread'], frameworks: [] },
         });
 
-        const flagsFor = (target) => filterTargetSpecs(targetSpecs, target).flatMap((specs) => specs.binary?.addonFlags ?? []);
+        const flagsFor = (target) => filterTargetSpecs(targetSpecs, target).flatMap((specs) => specs.linkFlags ?? []);
         // A framework goes as one linker argument: CMake collapses a repeated -framework.
         expect(flagsFor({ platform: 'darwin', arch: 'arm64', runtime: 'mt', buildType: 'debug' })).toEqual(['-Wl,-framework,CoreFoundation', '-Wl,-framework,SystemConfiguration']);
         expect(flagsFor({ platform: 'linux', arch: 'x64', runtime: 'mt', buildType: 'release', output: 'node' })).toEqual(['-lrt', '-lpthread']);
@@ -123,9 +123,9 @@ describe('attaching the staged packages of package sources', () => {
 
         // getData takes the specs of one dependency that match a target as one object.
         const specsFor = (target) => Object.assign({}, ...filterTargetSpecs(targetSpecs, target));
-        expect(specsFor({ platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release' })).toEqual({ cmake: { compileOptions: ['-DCURL_STATICLIB=1'] } });
+        expect(specsFor({ platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release' })).toEqual({ compileFlags: ['-DCURL_STATICLIB=1'] });
         expect(specsFor({ platform: 'win32', arch: 'x64', runtime: 'mt', buildType: 'debug' })).toEqual({
-            cmake: { compileOptions: ['-DCURL_STATICLIB=1'] }, binary: { addonFlags: ['-lws2_32'] },
+            compileFlags: ['-DCURL_STATICLIB=1'], linkFlags: ['-lws2_32'],
         });
     });
 

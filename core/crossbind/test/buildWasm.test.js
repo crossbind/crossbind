@@ -10,7 +10,7 @@ const { run, state, link, notices } = vi.hoisted(() => ({
 vi.mock('../src/actions/run.js', () => ({ default: run }));
 vi.mock('../src/actions/getDependLibs.js', () => ({ default: () => [] }));
 vi.mock('../src/actions/getData.js', () => ({
-    default: (kind) => ({ binary: { emccFlags: [...link.emccFlags] }, env: { ...link.env } }[kind] ?? {}),
+    default: (kind) => ({ linkFlags: [...link.emccFlags], env: { ...link.env } }[kind] ?? {}),
 }));
 vi.mock('../src/actions/buildJs.js', () => ({ default: async () => {} }));
 vi.mock('../../../extensions/rust/src/appRustCrates.js', () => ({ default: () => link.rustLibs }));

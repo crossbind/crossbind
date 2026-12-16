@@ -30,7 +30,7 @@ describe('the native host link', () => {
         };
         state.targets = [target];
         getData.mockReset();
-        getData.mockReturnValue({});
+        getData.mockReturnValue([]);
         appRustCrates.mockReset();
         appRustCrates.mockReturnValue([]);
     });
@@ -84,7 +84,7 @@ describe('the native host link', () => {
         state.config.dependencyParameters = {
             getCmakeDepends: () => [{ export: { type: 'rust', options: { crate: 'crate' }, libName: ['demo_rs'] }, paths: { project: work } }],
         };
-        getData.mockImplementation((kind) => (kind === 'binary' ? { addonFlags: ['-lxml2'] } : {}));
+        getData.mockImplementation((kind) => (kind === 'linkFlags' ? ['-lxml2'] : []));
 
         const { linkArgs } = linkInputs(linux);
         expect(linkArgs.slice(-7)).toEqual(['-lxml2', '-lgcc_s', '-lutil', '-lrt', '-lpthread', '-lm', '-ldl']);
@@ -101,7 +101,7 @@ describe('the native host link', () => {
     });
 
     test('links the system libraries the dependencies declare for hosts', () => {
-        getData.mockImplementation((kind) => (kind === 'binary' ? { addonFlags: ['-lxml2'] } : {}));
+        getData.mockImplementation((kind) => (kind === 'linkFlags' ? ['-lxml2'] : []));
 
         const { linkArgs } = linkInputs(target);
         expect(linkArgs.at(-1)).toBe('-lxml2');

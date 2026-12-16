@@ -41,7 +41,7 @@ export function linkInputs(target, { bridge } = {}) {
         ...buildLinkLibArgs(ordered, { wholeArchiveAll, wholeArchiveNames, forceLoad: isMachO }),
         ...keepFlags,
         // The system libraries the archives need, declared by the packages that bring them in.
-        ...(getData('binary', target)?.addonFlags ?? []),
+        ...getData('linkFlags', target),
         ...languageLink.systemLibs,
     ];
     // The host runs embind-jsi, so a language's packages bind through the adapter React Native links.

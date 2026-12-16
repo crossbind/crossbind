@@ -73,11 +73,7 @@ export function targetSpecs(config, options) {
     return [{ platform: options?.platform, specs(target) {
         const key = [target.platform, target.arch, target.runtime, target.buildType, target.output].join('/');
         if (!cache.has(key)) {
-            const { compileFlags, linkFlags, ...specs } = settingsFor(config, options?.owner ? archiveOf(options.owner, target) : targetOf(target, options?.project), options);
-            if (compileFlags) specs.cmake = { compileOptions: compileFlags };
-            const flags = { wasm: 'emccFlags', wasi: 'wasiFlags' }[target.platform] ?? 'addonFlags';
-            if (linkFlags) specs.binary = { [flags]: linkFlags };
-            cache.set(key, specs);
+            cache.set(key, settingsFor(config, options?.owner ? archiveOf(options.owner, target) : targetOf(target, options?.project), options));
         }
         return cache.get(key);
     } }];
