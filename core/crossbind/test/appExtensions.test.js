@@ -390,7 +390,7 @@ describe('an extension crossbind.config.js lists', () => {
         const base = hostWith({ 'page-navigation': {} });
         const root = upath.join(base, 'extensions', 'page-navigation');
         const extension = { contract: 13, name: 'page-navigation', root, app: {} };
-        const ownedBy = (name) => fs.writeFileSync(upath.join(root, 'package.json'), JSON.stringify({ name, crossbind: { extension: './crossbind.extension.js' } }));
+        const ownedBy = (name) => fs.writeFileSync(upath.join(root, 'package.json'), JSON.stringify({ name, keywords: ['crossbind-extension'] }));
         ownedBy('@crossbind/extension-page-navigation');
         expect(listedExtension(extension, 'extensions[0]', base).name).toBe('page-navigation');
         ownedBy('@acme/extension-page-navigation');
@@ -460,7 +460,7 @@ describe('an extension crossbind.config.js lists', () => {
         expect(listedExtension(cleartext, 'extensions[0]', base).app.android.cleartext).toBe(true);
         const headers = { name: 'cpp', root, contract: 13, language: { name: 'cpp', files: ['h'], schemes: [], surface: () => '', link: () => ({}), headers: () => ({ dirs: [], endings: ['h'] }) } };
         expect(listedExtension({ ...headers, contract: 13 }, 'extensions[0]', base).language.headers(null).endings).toEqual(['h']);
-        fs.writeFileSync(path.join(base, 'package.json'), JSON.stringify({ name: '@acme/extension-clipboard', crossbind: { extension: './crossbind.extension.js' } }));
+        fs.writeFileSync(upath.join(base, 'package.json'), JSON.stringify({ name: '@acme/extension-clipboard', keywords: ['crossbind-extension'] }));
         expect(() => listedExtension(extension, 'extensions[0]', base)).toThrow(': update @acme/extension-clipboard to a version written for this crossbind.');
     });
 

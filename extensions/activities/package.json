@@ -11,18 +11,15 @@
         "./page": {
             "types": "./page.d.ts",
             "default": "./page.js"
-        },
-        "./crossbind.extension.js": "./crossbind.extension.js"
+        }
     },
     "files": [
         "index.js",
-        "crossbind.extension.js",
         "native",
         "page.d.ts",
         "page.js"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "links"
     },
     "peerDependencies": {

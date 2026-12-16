@@ -482,7 +482,7 @@ void takePageRequests(Hook &owner, Hook fn, const std::string &extension, const 
     if (holds(given, role)) return;
     if (!holds(roles, role)) {
         throw std::logic_error(std::string("crossbind: the extension ") + extension + " calls " + hook + ", which the holder of the host's " + role +
-                               " alone does: replaces: '" + role + "' in its crossbind.extension.js takes it");
+                               " alone does: roles: ['" + role + "'] in its app:part takes it");
     }
     if (owner) throw std::logic_error("crossbind: the extension " + extension + " calls " + hook + " twice");
     owner = std::move(fn);

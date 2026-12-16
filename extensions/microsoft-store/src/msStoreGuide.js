@@ -17,7 +17,7 @@ const TEXTS = {
 };
 const IMAGES = { Icon: 'tile', PromotionalArt16x9: 'hero' };
 
-// What crossbind app store --send sends of a language, as a release does: its texts, its lists and its images.
+// What crossbind store --send sends of a language, as a release does: its texts, its lists and its images.
 function languageLine({ language, texts, images }) {
     const parts = [
         Object.entries(texts).map(([field, text]) => (Array.isArray(text) ? `${text.length} ${field === 'features' ? 'features' : 'search terms'}` : TEXTS[field])).join(', '),
@@ -63,7 +63,7 @@ export function firstSubmissionFinish(api, settings) {
     ];
 }
 
-// What crossbind app store says of the Microsoft Store: what an upload sends, which is the packages with the page, what
+// What crossbind store says of the Microsoft Store: what an upload sends, which is the packages with the page, what
 // a release puts out, what --send sends, which is the page alone, what Partner Center would refuse of it, and the steps
 // Partner Center alone takes: the app's name, the application its API takes, and the rest of the first submission.
 export function msStoreGuide(api, identity = api.parametersOf('msix')) {
@@ -91,10 +91,10 @@ export function msStoreGuide(api, identity = api.parametersOf('msix')) {
             url: USERS,
         },
         {
-            text: "crossbind app upload microsoft-store: the first submission, with the build's packages and the page, which Partner Center takes and stops at the age ratings. Then, in Partner Center, finish it and submit it:",
+            text: "crossbind upload microsoft-store: the first submission, with the build's packages and the page, which Partner Center takes and stops at the age ratings. Then, in Partner Center, finish it and submit it:",
             details: firstSubmissionFinish(api, settings),
         },
-        { text: 'Later versions: crossbind app upload microsoft-store, then crossbind app release microsoft-store.' },
+        { text: 'Later versions: crossbind upload microsoft-store, then crossbind release microsoft-store.' },
     ];
     return {
         uploads, sends, releases, problems, where: 'Partner Center', steps,

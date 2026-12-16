@@ -42,7 +42,6 @@
     },
     "exports": {
         ".": "./index.js",
-        "./crossbind.extension.js": "./index.js",
         "./package.json": "./package.json"
     },
     "peerDependencies": {

@@ -61,7 +61,7 @@ export default defineConfig({
             include: [
                 'src/config/**/*.js', 'src/kit/**/*.js', 'src/utils/**/*.js', 'src/state/**/*.js', 'src/assets/**/*.js', 'src/actions/**/*.js',
                 '../../extensions/*/index.js', '../../extensions/*/extension.js', '../../core/account/*.js',
-                '../../extensions/*/crossbind.extension.js', '../../extensions/*/src/**/*.js', '../../core/store-kit/*.js',
+                '../../extensions/*/index.js', '../../extensions/*/extension.js', '../../extensions/*/src/**/*.js', '../../core/store-kit/*.js',
             ],
             allowExternal: true,
             all: true,

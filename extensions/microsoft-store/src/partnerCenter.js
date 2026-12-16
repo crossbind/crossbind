@@ -262,7 +262,7 @@ async function isLeftForPartnerCenter(call, route, error) {
 async function fillSubmission(call, route, made, { isDraft, zip, ...changes }) {
     const { submission, uploads } = changedSubmission(made, changes);
     if (uploads.length > 0 && filesOf(made).some(isWaiting)) {
-        throw new Error("crossbind: the page's images changed after the upload, and Partner Center takes the files of a submission in one zip: crossbind app upload microsoft-store again sends them with the build's packages.");
+        throw new Error("crossbind: the page's images changed after the upload, and Partner Center takes the files of a submission in one zip: crossbind upload microsoft-store again sends them with the build's packages.");
     }
     await call('PUT', route, submission);
     if (uploads.length > 0) {
@@ -313,7 +313,7 @@ export async function releaseSubmission(call, {
     const route = `applications/${appId}/submissions/${submissionId}`;
     const pending = await call('GET', route);
     if (pending.status !== 'PendingCommit') {
-        throw new Error(`crossbind: Partner Center has submission ${submissionId} as ${pending.status} already, which goes on as Partner Center mails: crossbind app upload microsoft-store leaves the next one to release.`);
+        throw new Error(`crossbind: Partner Center has submission ${submissionId} as ${pending.status} already, which goes on as Partner Center mails: crossbind upload microsoft-store leaves the next one to release.`);
     }
     return fillSubmission(call, route, pending, {
         listings, settings, rollout, isDraft: false, zip,

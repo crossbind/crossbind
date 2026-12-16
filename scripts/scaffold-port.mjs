@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { identifierOf, isFamily } from './lib/ports.js';
+import { isFamily } from './lib/ports.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATE_ROOT = path.join(ROOT, 'extensions', 'zlib');
@@ -93,10 +93,6 @@ function rewriteText(content, { name, lib }) {
         .replaceAll('Zlib', name);
 }
 
-function rewriteDescriptor(content, options) {
-    return rewriteText(content, options).replace(`function ${options.name}(`, `function ${identifierOf(options.name)}(`);
-}
-
 function placeholderBuild(template, options) {
     const start = template.slice(0, template.indexOf('\n', template.indexOf('        libName:')) + 1);
     return rewriteText(start, options) + `        recipe: {
@@ -133,13 +129,11 @@ function copyTemplate(source, destination, options) {
             const relative = path.relative(options.templateRoot, sourcePath);
             const rewritten = entry.name === 'package.json'
                 ? rewritePackage(content, options)
-                : entry.name === 'crossbind.extension.js'
-                    ? rewriteDescriptor(content, options)
-                    : entry.name === 'LICENSE'
-                        ? placeholderLicense(options)
-                        : relative === path.join('base', 'index.js')
-                            ? placeholderBuild(content, options)
-                            : rewriteText(content, options);
+                : entry.name === 'LICENSE'
+                    ? placeholderLicense(options)
+                    : relative === path.join('base', 'index.js')
+                        ? placeholderBuild(content, options)
+                        : rewriteText(content, options);
             fs.writeFileSync(destinationPath, rewritten);
         }
     }

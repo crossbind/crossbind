@@ -12,7 +12,6 @@
         "android-verification-metadata.xml",
         "app.d.ts",
         "cpp",
-        "crossbind.extension.js",
         "js",
         "src",
         "third_party",
@@ -71,7 +70,6 @@
         "macos"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "system"
     },
     "exports": {

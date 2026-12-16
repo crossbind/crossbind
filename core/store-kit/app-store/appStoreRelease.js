@@ -85,14 +85,14 @@ async function testedBuild(call, {
         'filter[app]': appId, 'filter[preReleaseVersion.version]': versionString, 'filter[preReleaseVersion.platform]': platform, sort: '-uploadedDate', limit: '1',
     }));
     if (!build) {
-        throw new Error(`crossbind: App Store Connect has no ${PLATFORM_NAMES[platform]} build of ${versionString}: crossbind app upload app-store puts one on TestFlight, and once Apple has processed it, crossbind app release app-store hands it to App Review.`);
+        throw new Error(`crossbind: App Store Connect has no ${PLATFORM_NAMES[platform]} build of ${versionString}: crossbind upload app-store puts one on TestFlight, and once Apple has processed it, crossbind release app-store hands it to App Review.`);
     }
     const { version, processingState: state, usesNonExemptEncryption: answer = null } = build.attributes;
     if (state === 'PROCESSING') {
         throw new Error(`crossbind: App Store Connect is still processing build ${version} of ${versionString}, usually for 5 to 30 minutes: release it once Apple mails that it has.`);
     }
     if (state !== 'VALID') {
-        throw new Error(`crossbind: App Store Connect could not process build ${version} of ${versionString}, which it marked ${state}; Apple mails why. crossbind app upload app-store puts another on TestFlight.`);
+        throw new Error(`crossbind: App Store Connect could not process build ${version} of ${versionString}, which it marked ${state}; Apple mails why. crossbind upload app-store puts another on TestFlight.`);
     }
     if (answer !== null) return build;
     if (usesEncryption === null) {
@@ -400,7 +400,7 @@ export async function sendListing(call, {
     return { listed, settled };
 }
 
-// How App Store Connect's states of a version and of a build read, as crossbind app store says what it has.
+// How App Store Connect's states of a version and of a build read, as crossbind store says what it has.
 const VERSION_STATES = {
     PREPARE_FOR_SUBMISSION: 'being prepared for submission',
     READY_FOR_REVIEW: 'ready for review',

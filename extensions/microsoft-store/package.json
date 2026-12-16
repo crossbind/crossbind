@@ -8,16 +8,13 @@
     "type": "module",
     "exports": {
         ".": "./index.js",
-        "./crossbind.extension.js": "./crossbind.extension.js",
         "./listing": "./src/msStoreListing.js"
     },
     "files": [
         "index.js",
-        "crossbind.extension.js",
         "src"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "publishing"
     },
     "dependencies": {

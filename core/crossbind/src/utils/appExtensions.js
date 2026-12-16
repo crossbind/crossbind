@@ -368,7 +368,7 @@ export function extensionPackage(root, base) {
         if (fs.existsSync(file)) {
             try {
                 const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
-                return typeof manifest.crossbind?.extension === 'string' || marked(manifest) ? { dir, manifest } : null;
+                return marked(manifest) ? { dir, manifest } : null;
             } catch {
                 return null;
             }

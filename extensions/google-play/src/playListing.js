@@ -12,7 +12,7 @@ const DETAILS = {
 };
 // The declaration of the app's Data safety section, as Play Console exports it, which an upload sends.
 const DATA_SAFETY = 'data_safety.csv';
-// What only Play Console takes, which crossbind app store names to enter there.
+// What only Play Console takes, which crossbind store names to enter there.
 const BY_HAND = {
     privacyUrl: { most: 2000 },
     category: { most: 50 },
@@ -85,7 +85,7 @@ export const readPlayListing = (project) => languageFolders(STORE, project).map(
     .filter(({ texts, notes, images }) => [texts, notes, images].some((part) => Object.keys(part).length > 0));
 
 // The release notes of each language that has some, which an upload sends with its bundle, read alone, as the rest of
-// the folder goes with crossbind app store --send.
+// the folder goes with crossbind store --send.
 export const readPlayNotes = (project) => languageFolders(STORE, project)
     .map(({ language, folder }) => ({ language, notes: readNotes(project, path.join(folder, 'changelogs')) }))
     .filter(({ notes }) => Object.keys(notes).length > 0);

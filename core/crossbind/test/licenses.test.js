@@ -506,7 +506,7 @@ describe('collectLicenseRows for an app', () => {
         const root = path.join(base, 'node_modules', '@acme', 'extension-expr');
         fs.mkdirSync(path.join(root, 'third_party'), { recursive: true });
         fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
-            name: '@acme/extension-expr', version: '2.1.0', license: 'MIT', homepage: 'https://acme.example/expr', crossbind: { extension: './crossbind.extension.js' },
+            name: '@acme/extension-expr', version: '2.1.0', license: 'MIT', homepage: 'https://acme.example/expr', keywords: ['crossbind-extension'],
         }));
         fs.writeFileSync(path.join(root, 'LICENSE'), 'MIT License\n\nCopyright (c) 2026 Acme');
         fs.writeFileSync(path.join(root, 'third_party', 'LICENSE'), 'zlib License\n\nCopyright (c) 2016 Lewis Van Winkle');
@@ -549,7 +549,7 @@ describe('collectLicenseRows for an app', () => {
         const extensionAt = (name, manifest, licenses) => {
             const root = path.join(base, 'packages', name);
             fs.mkdirSync(root, { recursive: true });
-            fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ ...manifest, crossbind: { extension: './crossbind.extension.js' } }));
+            fs.writeFileSync(upath.join(root, 'package.json'), JSON.stringify({ ...manifest, keywords: ['crossbind-extension'] }));
             fs.writeFileSync(path.join(root, 'LICENSE'), `zlib License\n\nCopyright (c) 2026 ${name}`);
             return { name, root, app: { sources: [`${name}.cpp`], licenses: licenses.map(([library, version]) => ({ name: library, version, license: 'Zlib', file: 'LICENSE' })) } };
         };

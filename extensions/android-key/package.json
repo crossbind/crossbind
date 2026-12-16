@@ -8,11 +8,9 @@
     "type": "module",
     "exports": {
         ".": "./index.js",
-        "./crossbind.extension.js": "./legacy.js",
         "./signing": "./signing.js"
     },
     "files": [
-        "legacy.js",
         "index.js",
         "password.js",
         "signing.js"

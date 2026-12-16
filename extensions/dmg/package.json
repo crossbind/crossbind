@@ -7,15 +7,12 @@
     "license": "MIT",
     "type": "module",
     "exports": {
-        ".": "./index.js",
-        "./crossbind.extension.js": "./crossbind.extension.js"
+        ".": "./index.js"
     },
     "files": [
-        "index.js",
-        "crossbind.extension.js"
+        "index.js"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "installers"
     },
     "keywords": [
