@@ -4,26 +4,9 @@
 
 ## What lives here
 
-- `crossbind.extension.js` — the descriptor: contract 11, an `integration` with `calls: ['apply']`, which claims Vite's `apply(config, env)` by `env.command`, and `tool`, what `crossbind app` runs.
-- `src/tool.js` — that tool: `owns` a project with a `vite.config.*`, `command` runs `vite` or `vite build` (the `vite` command of the package `vite` resolves to, else, as for vite-plus-core, Vite's `cli.js` beside its entry), `options` the names `vite build` takes, which no publisher may take, and `previews`, which stops a preview on a Vite older than 8.1, names Vite by its version, and gives `--outDir <dir> --emptyOutDir` for `--cloud`'s build.
-- `src/previewSocket.js` — which socket a preview's dev server opens: Vite's ping on Vite's own socket path, or one with Vite's token, which only a page through the gate holds; `previewPart` hands it to `api.preview.guard`.
-- `src/plugin.js` — one plugin object, as `crossbind()` hands one. Its `config` hook awaits `api.ready()`, then picks the parts: Rollup's and the app's dev session (`appDevPart`) in an app build, else a preview's (`previewPart`) where there is one, Rollup's and the web's (`webPart`). Each hook runs every part's in turn or takes the first answer; a preview's `resolveId`, `load` and `configureServer` take `order: 'pre'`, which a getter on the hook object gives once the parts are known.
-
-That's it. The package is intentionally thin; logic that's bundler-agnostic lives in `@crossbind/extension-rollup` and crossbind's integration api.
-
-## Hooks the plugin implements
-
-| Hook | What it does |
-|------|--------------|
-| `configResolved` | Detects dev vs build (`config.command === 'serve'`); allows `api.dirs.build` in `server.fs.allow` |
-| `configureServer` | Adds COOP/COEP middleware **+** rewrites `/crossbind.wasm` and `/crossbind.data.txt` to `@fs/...` paths |
-| `configurePreviewServer` | Same COOP/COEP middleware (so `pnpm preview` works for multithread) |
-| `load('/crossbind.js')` | Each request to `/crossbind.js` runs `api.link(debug, { prepare: true })` (the dependencies, then `createLib` + `buildWasm`, mtime-aware via `isSourceNewer`; parallel requests share the link in flight); returns the built loader contents |
-| `handleHotUpdate` | `api.changed(file)`: on `.h` change → bridge rebuild + buildWasm; on `.cpp`/`.c`/`.cxx` change → source rebuild (force, bypassCmake) + buildWasm; on an app source → its imported headers bind again. Then full-reload. |
-
-The inner rollup plugin handles `transform('.h')` (turn header into JS bridge) and `buildStart` (`addWatchFile` for native sources).
-
-In app mode (`isAppBuild()`: a run of `crossbind app`, or `target.runtimeEnv: 'app'`; macOS, Linux, Windows, iOS and Android for now) the parts are Rollup's and `appDevPart`, and nothing builds wasm. `appDevPart` runs crossbind's app dev session (`api.app.dev`, `extensions/app/src/integration/appDevSession.js`). Once the dev server listens, the session builds the app host for this machine, or with `CROSSBIND_APP_PLATFORM=ios` for the iOS Simulator (`openInSimulator`) or for the iPhone or iPad `CROSSBIND_APP_DEVICE` names (`buildForIosDevice`, `openOnIosDevice`; its `config` hook picks the device and sets `server.host` to the Mac's address the device reaches, on its cable or the local network, unless Vite's `--host` names one, and the app opens its own `http://localhost:<port>/`, which its debug host relays to the address `CROSSBIND_APP_DEV_SERVER` names, from `iosDeviceAppEnv`), and with `android` for the attached device's ABI (`buildApk` packages a debug APK in one android-app container for the session, `openOnDevice` installs it), and opens the app on the server's URL; it serves the page runtime at `/crossbind.js`, rebuilds on native or page-import changes and reopens the app only when the build changed, and closing the window, or the app on the Simulator or device, ends the dev server. Its watcher leaves crossbind's own directories out, where Gradle writes as it builds. Check it with `examples/desktop-app` and `e2e/desktop-app`; the contract is [The tool](https://crossbind.dev/reference/cli/app/#tool).
+- `index.js` claims Vite's `apply` call. `src/pageTool.js` resolves the CLI from the project and passes the host and a strict port to the dev server.
+- `src/pagePlugin.js` composes Rollup's hooks with Vite's. Its config hook reports the output folder through `api.page.into` before Vite writes, defines `process.env.CROSSBIND_PLATFORM` and excludes replacement modules from optimization.
+- `configureServer` reports the resolved base through `api.page.served`. Keep the package header resolver at order `pre` so it runs before Vite checks package exports.
 
 ## Key invariants
 
@@ -59,7 +42,7 @@ Multithread-specific check: `e2e/web-vite-multithread/`.
 
 ## Reference
 
-- Inner kernel: `extensions/rollup/src/plugin.js`
+- Inner kernel: `extensions/rollup/src/pagePlugin.js`
 - The contract: [Integrations](https://crossbind.dev/reference/extension-api/languages/#integrations)
 - Setup: [Vite](https://crossbind.dev/guide/vite/)
 - Canonical examples and fixtures: `examples/web-{vue,react,svelte}-vite`, `e2e/web-vite{,-multithread}`

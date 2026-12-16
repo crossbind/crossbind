@@ -1,11 +1,10 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import upath from 'upath';
-import { isFlat } from '../config/settings.js';
 import { firstPlatform } from '../config/targets.js';
 import { projectPaths } from '../state/loadConfig.js';
 import { listedExtension } from '../utils/appExtensions.js';
-import { crossbindExtensions, legacyTool } from '../utils/crossbindExtensions.js';
+import { crossbindExtensions } from '../utils/crossbindExtensions.js';
 import { withoutGraphKeys } from '../utils/projectGraph.js';
 import apiHandle from './apiHandle.js';
 
@@ -48,13 +47,12 @@ const integrationsByRoot = new Map();
 
 // A project's integrations, in the order they are asked: those crossbind.config.js lists, then crossbind's own, but one
 // that a listed one of its name takes the place of.
-export function projectIntegrations(root = process.cwd(), legacy = false) {
-    if (legacy) return projectIntegrations(root).map(one => crossbindExtensions().includes(one) ? legacyTool(one) : one);
+export function projectIntegrations(root = process.cwd()) {
     if (!integrationsByRoot.has(root)) {
         const config = projectConfig(root);
         const listed = listedIntegrations(root, config);
         const own = crossbindExtensions().filter(({ name, integration }) => integration && !listed.some((it) => it.name === name));
-        integrationsByRoot.set(root, [...listed, ...isFlat(config) ? own : own.map(legacyTool)]);
+        integrationsByRoot.set(root, [...listed, ...own]);
     }
     return integrationsByRoot.get(root);
 }

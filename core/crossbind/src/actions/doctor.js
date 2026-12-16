@@ -91,7 +91,12 @@ async function projectSection(cwd, system) {
     } catch {
         // The machine's section says the runner is invalid.
     }
-    const { exportOf } = await import('../state/loadConfig.js');
+    const { exportOf, projectOf } = await import('../state/loadConfig.js');
+    if (listed.some(extension => Object.values(extension.outputs ?? {}).some(output => output.page))) {
+        const { toolOf } = await import('../page/build.js');
+        const tool = await caught(lines, () => toolOf({ root: cwd }, projectOf(config)?.config.page));
+        if (tool) lines.push(ok(`the page builds with ${tool.name}`));
+    }
     for (const extension of [...listed, ...own, ...host].filter(({ doctor }) => doctor)) {
         lines.push(...await extensionLines(extension, doctorApi(config, { exportOf, runner, platforms }, extension.name)));
     }

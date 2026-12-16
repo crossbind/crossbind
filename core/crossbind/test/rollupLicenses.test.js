@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import upath from 'upath';
-import rollupPlugin from '../../../extensions/rollup/src/plugin.js';
+import rollupPlugin from '../../../extensions/rollup/src/pagePlugin.js';
 
 const LIST = { fileName: 'crossbind-licenses.json', source: '[]' };
 
@@ -9,7 +9,7 @@ function apiOf({ list = LIST } = {}) {
     const api = {
         ready: async () => api,
         targets: { release: { buildType: 'release' } },
-        app: null,
+        page: { replaced: {} },
         link: async () => {},
         outputs: () => [],
         licenses: vi.fn(async () => list),

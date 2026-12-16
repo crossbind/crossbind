@@ -133,7 +133,7 @@ describe("an integration's api", () => {
 });
 
 describe("a project's integrations", () => {
-    const listed = (name, integration) => `{ contract: 11, name: '${name}', root: import.meta.dirname, integration: ${integration} }`;
+    const listed = (name, integration) => `{ contract: 13, name: '${name}', root: import.meta.dirname, integration: ${integration} }`;
 
     test('an app tool sees the integrations listed for its platform', () => {
         vi.stubEnv('CROSSBIND_APP_PLATFORM', 'macos');
@@ -151,7 +151,7 @@ describe("a project's integrations", () => {
         const root = projectWith(`export default { extensions: [
             ${listed('farm', "{ calls: ['apply'], claims: () => false, plugin: () => ({}) }")},
             ${listed('vite', '{ wraps: () => false, wrap: (api, config) => config }')},
-            { contract: 11, name: 'clipboard', root: import.meta.dirname, app: {} },
+            { contract: 13, name: 'clipboard', root: import.meta.dirname, app: {} },
         ] };`);
         const integrations = projectIntegrations(root);
         expect(integrations.map(({ name }) => name)).toEqual(['farm', 'vite', 'metro']);

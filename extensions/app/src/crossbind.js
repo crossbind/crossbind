@@ -17,7 +17,6 @@ export { default as copyNativeNotices } from 'crossbind/src/actions/nativeNotice
 export { default as run, EXEC_MAX_BUFFER } from 'crossbind/src/actions/run.js';
 export { getBuildTargets, getFilteredBuildTargets, getTargetParams } from 'crossbind/src/actions/target.js';
 export { default as integrationApi } from 'crossbind/src/integration/api.js';
-export { projectIntegrations } from 'crossbind/src/integration/crossbind.js';
 export { familyOf, webTargets } from 'crossbind/src/integration/pageTargets.js';
 export { default as state } from 'crossbind/src/state/index.js';
 export { default as loadConfig, exportOf } from 'crossbind/src/state/loadConfig.js';
@@ -33,7 +32,7 @@ export {
     shortcutItemOwners,
 } from 'crossbind/src/utils/appLaunches.js';
 export {
-    androidAppId, appBackgroundColor, appBuildCommand, appCategory, appCopyright, appDarkBackgroundColor,
+    androidAppId, appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor,
     appDisplayName, appEncryption, appFiles, appHeader, appId, appInstallers, appOptionName, appPermissions, appPrivacy,
     appStores, appUrlSchemes, iosAppGroup, iosMultipleWindows, macEntitlements, macMinimumVersion, PRIVACY_CATEGORIES,
     urlSchemeOwners, usageDescriptions,

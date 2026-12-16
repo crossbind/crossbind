@@ -4,28 +4,9 @@
 
 ## What lives here
 
-- `crossbind.extension.js` — the descriptor: contract 11, an `integration` that claims Rollup's and Rolldown's read of the `options` hook, which they make before any other.
-- `src/tool.js` — what `crossbind app` runs: `rolldown -c` for a project with a `rolldown.config.*`, else `rollup -c`
-  for one with a `rollup.config.*`; neither has a dev server, so `crossbind app dev` and `crossbind app preview` run the
-  watch below. `previews` names Rollup or Rolldown by its version.
-- `src/watch.js` — the watch `crossbind app dev` runs with an IPC channel: the tool's own watch of the project's config,
-  loaded as `rollup -c` or `rolldown -c` loads it, a Rolldown config's function too; it tells each round's start and end,
-  and waits for `kept` before the next.
-- `src/plugin.js` — `rollupPlugin(api)`. `api` is the one `crossbind()` hands the integration (`core/crossbind/src/integration/apiHandle.js`); each hook that needs crossbind's state awaits `api.ready()` first. The Vite plugin runs it with its own api, so both keep one bridge set per project.
-
-## Hooks the plugin implements
-
-| Rollup hook | What it does |
-|-------------|--------------|
-| `resolveId('crossbind')` | Mark the crossbind loader as `external: true` so consumers fetch it at runtime, not bundle it |
-| `transform(code, '.h')` | `api.transform`: SWIG bridge generation; the JS module for the header |
-| `transform(code)`, plain Rollup or Rolldown | `process.env.CROSSBIND_APP_PLATFORM` becomes an app build's platform, `undefined` in the web build of a project with the app host, or in a preview the device's as the page runs (`api.preview.platform`), as neither defines it; under Vite, which calls `configResolved`, Vite's define does it |
-| `resolveId('crossbind/app')`, preview | `crossbind/app` and `crossbind/app/core` become the preview's module (`api.preview.moduleFile()`) |
-| `writeBundle`, preview | `api.preview.served(dir)`, the folder `crossbind app preview` serves or uploads, under plain Rollup or Rolldown |
-| `buildStart` | `api.prepare` builds the dependencies, then `addWatchFile` for every file under `api.nativeFiles()` (the existing entries of `paths.native`). Watch mode sees `.cpp`/`.h` edits |
-| `generateBundle` | `api.link` (`createLib` + `buildWasm`, forced when `isSourceNewer(...)`); emit `api.outputs` (`crossbind.js`, `crossbind.wasm`, `crossbind.data.txt`) as bundle assets, and `crossbind-licenses.json` (`api.licenses`) when the page imports `crossbind/licenses` |
-
-In app mode (`isAppBuild()`: a run of `crossbind app`, or `target.runtimeEnv: 'app'`; macOS, Linux, Windows, iOS and Android for now) `generateBundle` builds the app host for this machine with `api.app.build()` (`buildProjectApp`) instead, or with `CROSSBIND_APP_PLATFORM`, which `crossbind app -p` sets, one for each iOS SDK, Android ABI or Linux or Windows arch (`appTargetParams`), and emits its page runtime as `crossbind.js`; `writeBundle` then puts the written page into each app beside it with `api.app.publish(dir)` (`publishApp`): `<name>.app`, `<name>-linux-<arch>/`, `<name>-win32-<arch>/`, the Xcode project `<name>-ios/` or the Gradle project `<name>-android/` and its APK. Once every app has its page, `shipApp` runs each desktop app's installers, crossbind's and its extensions', and its update, which it records for `crossbind app upload`; `buildStart` awaits `api.app.check()` (`checkInstaller` for each desktop app) first, which stops the build before anything compiles. See [The tool](https://crossbind.dev/reference/cli/app/#tool).
+- `index.js` claims the first read of `options`. `src/pageTool.js` lists every Rollup and Rolldown config it finds and builds with the selected name and `-c`. Crossbind handles watching when the tool has no dev server.
+- `src/pagePlugin.js` checks the folders in `options` and `outputOptions` before writing and calls `api.page.written` in `writeBundle`. Rollup uses the page's replacements and platform in `resolveId` and `transform`. Under Vite the platform is already defined.
+- A page includes all files the tool left in that directory. Use a dedicated folder and clean it when old assets could be picked up.
 
 ## Invariants
 
@@ -72,7 +53,7 @@ node e2e/app-tools/run.mjs rollup rolldown   # macOS: crossbind build -p macos a
 
 - Outer Vite plugin: `extensions/vite/`
 - Plain Rollup and Rolldown run through `crossbind()`: `core/crossbind/test/bundlerRuns.test.js`
-- The tool and its watch, with real Rolldown: `core/crossbind/test/appTools.test.js`
+- Tool selection and command lines: `core/crossbind/test/appTools.test.js`
 - Standalone setup: [Rollup](https://crossbind.dev/guide/rollup/)
 - Vite setup: [Vite](https://crossbind.dev/guide/vite/)
 - Force-rebuild trigger: `core/crossbind/src/actions/isSourceNewer.js`

@@ -6,27 +6,9 @@
 
 ## What lives here
 
-- `crossbind.extension.js` — the descriptor: contract 11, an `integration` with `calls: ['apply', 'setup']` and `tool`.
-- `src/plugin.js` — `rsbuildPlugin(api)`, whose `apply` answers true for each action.
-- `src/tool.js` — what `crossbind app` runs for a project with an `rsbuild.config.*`: `rsbuild dev`, on the port of
-  crossbind's own app session (`devArgs`: `--port`, `--strict-port`, `--host` for an iPhone or iPad), and
-  `rsbuild build`. `previews` names Rsbuild by its version and gives `--dist-path <dir>` for `crossbind app preview
-  --cloud`'s build; the preview's own steps are the webpack plugin's.
-
-## What `setup` adds
-
-| Where | What it does |
-|-------|--------------|
-| `modifyRspackConfig` | For a web environment, crossbind's webpack plugin (`@crossbind/extension-webpack/plugin`), which builds the page on Rspack |
-| `server.headers` | COOP/COEP, on the dev and preview servers |
-| `server.setup` (dev) | The middleware that links and serves the debug glue, `api.serve(debug, { isolate: true })`, in front of Rsbuild's own |
-| `dev.watchFiles` | `api.nativeDirs()`, reloading the page after a native source changes; not in an app's session, which opens the app anew instead |
-| `output.cleanDistPath`, `onBeforeBuild` | In an app build whose project leaves `cleanDistPath` out (read from `getRsbuildConfig('original')`), off, and crossbind empties the dist folder itself on the first build, keeping the other platforms' apps |
-
-The app's own steps, `crossbind/app`, the platform's define, `app.check()`, `app.build()` and `app.publish()`, are the
-webpack plugin's, which runs on Rsbuild's Rspack.
-
-The webpack plugin's `devServer` part is for webpack-dev-server, which Rsbuild's server is not: it reads none of it.
+- `index.js` claims Rsbuild's `apply` or `setup`. `src/pageTool.js` supplies the build and dev commands.
+- `src/pagePlugin.js` adds the shared webpack plugin to web targets. Rsbuild reports its own server base through `api.page.served`. Pass `reportPath: false` to the webpack plugin so Rspack cannot overwrite it.
+- Preserve the project's clean settings. Pass the output folder through `api.page.into` and attach the glue middleware only to the dev server. Watch the native directories for a page reload.
 
 ## Validation
 

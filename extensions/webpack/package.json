@@ -8,17 +8,13 @@
     "type": "module",
     "exports": {
         ".": "./index.js",
-        "./page-plugin": "./src/pagePlugin.js",
-        "./crossbind.extension.js": "./crossbind.extension.js",
-        "./plugin": "./src/plugin.js"
+        "./page-plugin": "./src/pagePlugin.js"
     },
     "files": [
         "index.js",
-        "crossbind.extension.js",
         "src"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "integrations"
     },
     "peerDependencies": {

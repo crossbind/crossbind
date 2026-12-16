@@ -5,31 +5,10 @@
 
 ## What lives here
 
-- `crossbind.extension.js` — the descriptor: contract 11, an `integration` whose `wraps` takes an object or function
-  config while Next's CLI runs (`NEXT_RUNTIME` is set before Next loads its config), and whose `wrap` is `src/wrap.js`.
-- `src/wrap.js` — returns the config Next calls with its phase (`config(phase, { defaultConfig })`, awaited).
-- `src/loader.cjs` — the loader for headers and `.rs` files under both bundlers.
-- `src/tool.js` — what `crossbind app` runs for a project with a `next.config.*`: `next dev`, on the port of crossbind's
-  own app session (`devArgs`: `--port`, `--hostname` for an iPhone or iPad), and `next build`, whose export crossbind
-  puts into the apps once it has ended (`page`: `{ dir: 'out', apps: 'dist' }`), as every `next build` empties `out/`.
-  `previews` names Next.js by its version; `crossbind app preview --cloud` uploads the export from `out/`.
-- `src/platform.cjs` — in a preview, Turbopack's loader for the sources that read `process.env.CROSSBIND_APP_PLATFORM`,
-  which it replaces with the code that reads the device's platform, as Next writes a define's value as JSON alone.
-
-## What the wrapped config adds
-
-| Where | What it does |
-|-------|--------------|
-| `turbopack.rules` | `*.h`, `*.i`, `*.rs` (and the config's own extensions) through the loader, `as: '*.js'` |
-| `turbopack.rules` (preview) | Sources that read `process.env.CROSSBIND_APP_PLATFORM` (a `content` condition) through `src/platform.cjs` |
-| `turbopack.rules` (not `next dev`) | `core.js` under `crossbind/src/licenses/` through `src/licenses.cjs`, which stops the build naming `next build --webpack`: Turbopack says nothing of the modules a build holds |
-| `turbopack.resolveAlias` | Each `cargo:` import, dependency header and Rust package the app's sources name, to its file, relative to the project, and `crossbind/app` to the app host's page api (`api.pageApi()`); in a preview `crossbind/app` and `crossbind/app/core` to the preview's module (`api.preview.moduleFile()`); `crossbind/licenses` to the module that reads the list where the glue is (`api.licensesModule({ base, atBase: true })`) |
-| `webpack(config, context)` | The same loader in `module.rules`, and a `NormalModuleReplacementPlugin` that replaces named imports, `crossbind/app` and `crossbind/licenses` among them, as they come; in a preview the client's `DefinePlugin` of the device's platform; in a build the client's `collectPageFiles` (`@crossbind/extension-webpack/plugin`), which writes `crossbind-licenses.json` into `<distDir>/static/crossbind/` as the client's compilation ends, in the process that compiles, which a build worker may be |
-| `rewrites` (dev only) | `/_crossbind/:file` to crossbind's own server, which links and serves the debug glue as the page asks; an app's glue it serves unlinked, as the app's session builds the host |
-| `headers` (mt only) | COOP/COEP on every route, but in an app's run, whose page the app host serves |
-| `output` (app build, preview build) | `'export'`; another `output`, or a `distDir` of the config's own, which would move the export, stops the build naming the fix |
-| `compiler.define` | `process.env.CROSSBIND_APP_PLATFORM`: an app's platform, which Next writes as JSON, or in the web build of a project with the app host `undefined`, which Next writes as undefined, so the apps' code leaves the bundle; none in a preview, whose platform the rules above and the webpack hook read |
-| `compiler.runAfterProductionCompile` | The release link (`allBridges`), and the glue into `<distDir>/static/crossbind/`; in an app build `app.build()` in place of the link, after `app.check()` ran before the dependencies compiled |
+- `index.js` wraps Next's config while its CLI sets `NEXT_RUNTIME`. `src/pageTool.js` supplies the Next commands.
+- `src/pagePlugin.js` prepares the page, delegates loaders to `src/loader.cjs` and passes the page ID to workers. `src/pagePlatform.cjs` replaces platform reads under Turbopack. webpack uses DefinePlugin.
+- A page built for an output uses static export. Dev reports `basePath` with the configured trailing slash. Preserve user rules, aliases, headers and after-compile callbacks.
+- Only the client webpack compilation can report which chunks contribute to the license list. `src/licenses.cjs` tells a Turbopack user how to rerun the build with webpack.
 
 ## Why it is shaped so
 

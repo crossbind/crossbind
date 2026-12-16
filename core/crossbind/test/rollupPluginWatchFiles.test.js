@@ -29,7 +29,7 @@ vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: () =
 vi.mock('../src/integration/getCrossbindScript.js', () => ({ default: () => 'export {};', getLanguageScript: vi.fn() }));
 vi.mock('../src/integration/getDependFilePath.js', () => ({ default: vi.fn() }));
 
-const { default: rollupPlugin } = await import('../../../extensions/rollup/src/plugin.js');
+const { default: rollupPlugin } = await import('../../../extensions/rollup/src/pagePlugin.js');
 const { default: apiHandle } = await import('../src/integration/apiHandle.js');
 const rollupCrossbindPlugin = () => rollupPlugin(apiHandle('rollup'));
 
@@ -49,14 +49,5 @@ describe('the Rollup plugin', () => {
 
     test("leaves the sources out of a header's imports on Vite's dev server, so an edit to the page still reaches it", async () => {
         expect(await watchedWithHeader('serve')).toEqual([]);
-    });
-
-    test("takes a web build's crossbind/app from the app host, where the project lists one", async () => {
-        pageApi.file = '/project/node_modules/@crossbind/extension-app/js/app.js';
-        expect(await rollupCrossbindPlugin().resolveId('crossbind/app')).toBe(pageApi.file);
-
-        pageApi.isListed = false;
-        expect(await rollupCrossbindPlugin().resolveId('crossbind/app')).toBeNull();
-        pageApi.isListed = true;
     });
 });

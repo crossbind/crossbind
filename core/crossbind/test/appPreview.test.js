@@ -13,7 +13,6 @@ import {
 import { halfBlocks, qrMatrix } from '../../../extensions/app/src/utils/qrMatrix.js';
 import { linkApp } from './appHostPackage.js';
 import { gateToken } from '../../../extensions/app/src/utils/previewSession.js';
-import { previewedTool } from '../../../extensions/app/src/actions/appDoctor.js';
 
 const CLI = fileURLToPath(new URL('../src/cli.js', import.meta.url));
 const TOKEN = `cbt_${'a'.repeat(43)}`;
@@ -434,19 +433,5 @@ describe("what crossbind app preview reads of the project's code", () => {
         const failed = new Error('crossbind: command failed (make) with exit code 2', { cause: { stderr: Buffer.from("src/native/app.cpp:1:10: fatal error: 'crossbind/app.h' file not found") } });
         expect(appHeaderBlocker(failed, [including, other], dir).message).toBe("crossbind: src/native/app.cpp includes <crossbind/app.h>, the app's native API, which a preview's WebAssembly does not have: keep it under #ifdef CROSSBIND_APP, or run crossbind app dev.");
         expect(appHeaderBlocker(new Error('crossbind: command failed', { cause: { stderr: Buffer.from('other.cpp: error') } }), [including], dir)).toBeNull();
-    });
-
-    test("takes what a tool's integration says of a preview on it, asked of the project, and stops on what is no { name, buildArgs }", () => {
-        const ownerWith = (previews, context = {}) => ({ name: 'alpha', integration: { tool: { previews } }, context });
-        const buildArgs = (folder) => ['--into', folder];
-        const previews = vi.fn(() => ({ name: 'Alpha 2.0', buildArgs }));
-        expect(previewedTool(ownerWith(previews, { project: '/p' }))).toEqual({ owner: 'alpha', name: 'Alpha 2.0', buildArgs });
-        expect(previews).toHaveBeenCalledWith({ project: '/p' });
-        for (const said of [true, () => null, () => ({})]) {
-            expect(previewedTool(ownerWith(said))).toEqual({ owner: 'alpha', name: null, buildArgs: null });
-        }
-        for (const said of ['Alpha 2.0', { name: 2 }, { buildArgs: ['--into'] }]) {
-            expect(() => previewedTool(ownerWith(() => said))).toThrow("crossbind: alpha's tool.previews gives no { name, buildArgs } as a preview takes them: the tool's name as text, and a function of the folder its build writes into.");
-        }
     });
 });
