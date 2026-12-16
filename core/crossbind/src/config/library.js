@@ -87,7 +87,6 @@ export function libraryConfig(extension, features, platform, dir, defaults) {
         export: { libName },
         library: { ...library, root, ...context, rebuild },
         build: library.recipe ? {
-            withBuildConfig: true,
             getURL: version => [ask(library.recipe.source, { ...context, version })].flat()[0],
             get sha256() {
                 const source = ask(library.recipe.source, context);

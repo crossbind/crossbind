@@ -4,15 +4,12 @@ import { buildPlatform } from '../config/targets.js';
 import { targetSpecs } from '../config/settings.js';
 import state, { setAllDependecyPaths } from '../state/index.js';
 import loadConfig from '../state/loadConfig.js';
-import loadJson from '../utils/loadJson.js';
-import writeJson from '../utils/writeJson.js';
 import logger from '../utils/logger.js';
 import { getBuildTargets } from './target.js';
 import buildExternal from './buildExternal.js';
 import buildLib from './buildLib.js';
-import { mergeBuildOverride, getOverrideKey } from '../utils/overrideDependency.js';
 import {
-    isCached, getRebuildDeps, orderByDependencies, computeDependenciesStamp,
+    getRebuildDeps, orderByDependencies, computeDependenciesStamp,
 } from '../utils/dependencyRebuild.js';
 import withLock from '../kit/lock.js';
 import preparePackageSources from './preparePackageSources.js';
@@ -46,31 +43,14 @@ export default async function buildDependencies({ targetParams, rebuildOption })
     for (const dep of ordered) {
         const name = dep.general.name;
         const depsDir = `${appConfig.paths.cache}/deps/${name}`;
-        if (dep.library) {
-            const platform = buildPlatform(dep.library.platform);
-            if (!targets.some(t => t.platform === platform)) continue;
-            await withLock(`${depsDir}.lock`, () => buildLibrary(dep, appConfig, depsDir, { ...targetParams, platform: [platform] }));
-            dep.paths.output = depsDir + '/dist';
-            dep.paths.cmakeDir = dep.paths.output + '/prebuilt';
-            dep.paths.cmake = dep.paths.cmakeDir + '/CMakeLists.txt';
-            appConfig.dependencyParameters = calculateDependencyParameters(appConfig);
-            setAllDependecyPaths();
-            continue;
-        }
-        const key = getOverrideKey(dep);
-
-        const isUsable = await withLock(`${depsDir}.lock`, async () => {
-            if (isCached(depsDir, targets, key)) {
-                logger.info(`crossbind: dependency "${name}" rebuild up to date (cached).`);
-                return true;
-            }
-            return rebuildDependency({
-                dep, name, depsDir, key, targetParams, appConfig,
-            });
-        });
-        if (!isUsable) continue;
-
-        dep.paths.output = `${depsDir}/dist`;
+        if (!dep.library) continue;
+        const platform = buildPlatform(dep.library.platform);
+        if (!targets.some(t => t.platform === platform)) continue;
+        await withLock(`${depsDir}.lock`, () => buildLibrary(dep, appConfig, depsDir, { ...targetParams, platform: [platform] }));
+        dep.paths.output = depsDir + '/dist';
+        dep.paths.cmakeDir = dep.paths.output + '/prebuilt';
+        dep.paths.cmake = dep.paths.cmakeDir + '/CMakeLists.txt';
+        appConfig.dependencyParameters = calculateDependencyParameters(appConfig);
         setAllDependecyPaths();
     }
 }
@@ -167,50 +147,6 @@ async function buildMissingLanguagePackages(buildTargets, targetParams) {
     }
 }
 
-async function rebuildDependency({
-    dep, name, depsDir, key, targetParams, appConfig,
-}) {
-    const scoped = await loadConfig(dep.paths.project);
-    if (!scoped.build?.withBuildConfig) {
-        logger.info(`crossbind: dependency "${name}" has no source build recipe (crossbind.build); using prebuilt.`);
-        return false;
-    }
-
-    const override = dep.overrideBuild;
-    if (override) {
-        scoped.build = mergeBuildOverride(scoped.build, override);
-        if (override.nativeVersion) {
-            scoped.package = { ...scoped.package, nativeVersion: override.nativeVersion };
-        }
-        if (override.targetSpecs) scoped.targetSpecs = [...(scoped.targetSpecs || []), ...override.targetSpecs];
-        if (override.export) scoped.export = { ...scoped.export, ...override.export };
-    }
-
-    // All build I/O must stay under the app base (Docker mount) — never the dep's own node_modules.
-    // Keep paths.project at the package for copyToSource reads.
-    scoped.paths.base = appConfig.paths.base;
-    scoped.paths.output = `${depsDir}/dist`;
-    scoped.paths.build = `${depsDir}/build`;
-    scoped.paths.cache = depsDir;
-    scoped.allDependencyPaths = appConfig.allDependencyPaths;
-
-    const stale = loadJson(`${depsDir}/.crossbind-rebuild.json`)?.key !== key;
-    if (stale) fs.rmSync(depsDir, { recursive: true, force: true });
-    fs.mkdirSync(depsDir, { recursive: true });
-
-    logger.info(`crossbind: rebuilding dependency "${name}" from source (v${scoped.package.nativeVersion})…`);
-    const prev = state.config;
-    state.config = scoped;
-    try {
-        await buildExternal(targetParams);
-    } finally {
-        state.config = prev;
-    }
-
-    writeJson(`${depsDir}/.crossbind-rebuild.json`, { key });
-    return true;
-}
-
 export function getDependenciesStamp() {
-    return computeDependenciesStamp(state.config.allDependencies, state.config.paths.cache);
+    return computeDependenciesStamp(state.config.allDependencies);
 }

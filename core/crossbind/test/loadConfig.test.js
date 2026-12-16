@@ -7,7 +7,6 @@ import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
 import loadConfig, { getFilledConfig } from '../src/state/loadConfig.js';
-import { getOverrideKey, mergeBuildOverride } from '../src/utils/overrideDependency.js';
 import logger from '../src/utils/logger.js';
 import { HOST_IMPORT, writeAppHost } from './appHostPackage.js';
 import { makeRoot, writeFiles, writePort } from './libraryTree.js';
@@ -219,50 +218,6 @@ describe('excludedDependencies', () => {
     });
 });
 
-describe('dependency replacement', () => {
-    const fill = (config, replaces) => getFilledConfig(
-        config,
-        { isDepend: false, exclude: [], seen: new Set(), replaces },
-    );
-
-    test('replaces a dependency, keeping old identity and taking new implementation', () => {
-        const app = {
-            general: { name: 'app' },
-            paths: { project: '/app' },
-            dependencies: [{
-                general: { name: 'gdal', alias: { package: '@crossbind/extension-gdal' } },
-                paths: { project: '/old/gdal' },
-                export: { libName: ['gdal'] },
-            }],
-        };
-        const replaces = {
-            '@crossbind/extension-gdal': {
-                replace: {
-                    general: { name: 'aaagdal' },
-                    paths: { project: '/new/aaagdal' },
-                    export: { libName: ['aaagdal'] },
-                },
-            },
-        };
-
-        const dep = fill(app, replaces).allDependencies[0];
-        expect(dep.general.name).toBe('gdal');
-        expect(dep.general.alias.package).toBe('@crossbind/extension-gdal');
-        expect(dep.export.libName).toEqual(['gdal']);
-        expect(dep.paths.project).toBe(upath.resolve('/new/aaagdal'));
-    });
-
-    test('leaves a dependency untouched when no replace entry matches', () => {
-        const app = {
-            general: { name: 'app' },
-            paths: { project: '/app' },
-            dependencies: [{ general: { name: 'gdal' }, paths: { project: '/old/gdal' } }],
-        };
-        const dep = fill(app, { proj: { replace: {} } }).allDependencies[0];
-        expect(dep.paths.project).toBe(upath.resolve('/old/gdal'));
-    });
-});
-
 describe('raw config isolation', () => {
     const fill = (config) => getFilledConfig(
         config,
@@ -270,7 +225,7 @@ describe('raw config isolation', () => {
     );
 
     // Raw crossbind.config modules are import singletons: mutating a filled node (e.g. the
-    // rebuild-marker consumption setting paths.project) must never leak into the raw
+    // resolving paths.project) must never leak into the raw
     // config, or the next loadConfig in the same process refills from poisoned paths.
     test('mutating a filled dependency path does not poison the raw config', () => {
         const rawDep = { general: { name: 'z' }, paths: { project: '/pkg/zlib-wasm' } };

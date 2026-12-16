@@ -105,9 +105,6 @@ export function useConfig(config) {
     // What a language's imports need on disk BEFORE any bundler starts, as Rust's cargo-crate markers (rust/marks.js).
     languages().forEach((language) => language.scan(state.config));
 
-    if (state.config.build?.setState) {
-        state.config.build.setState(state);
-    }
 }
 
 function loadCacheState() {

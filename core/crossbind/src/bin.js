@@ -198,7 +198,7 @@ async function compile(jobs, plans, system, rebuildDeps, bindImports) {
     for (const { config, params, binaries } of buildGroups(ordinary)) {
         if (state.config !== config) useConfig(config);
         const targets = { ...params, runtimeEnv: binaries.length ? binaries : [...new Set(state.targets.map(target => target.runtimeEnv))] };
-        if (config.build.withBuildConfig) {
+        if (config.library?.recipe) {
             await buildDependencies({ targetParams: targets, rebuildOption: rebuildDeps });
             await buildExternal(targets);
             if (binaries.length && config.library?.programs) await buildOutput(pending, targets, { programsOnly: true });

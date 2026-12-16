@@ -8,9 +8,7 @@ import path from 'node:path';
 import loadSystemConfig, { systemConfigPath } from '../utils/systemConfig.js';
 import loadJs from '../utils/loadJs.js';
 import { configFileOf } from '../utils/configFile.js';
-import {
-    resolveDependencyReplace, restampIdentity, resolveExcludedNames, getOverrideKey, identityNames,
-} from '../utils/overrideDependency.js';
+import { identityNames, resolveExcludedNames } from '../utils/overrideDependency.js';
 import projectGraph, { ownLibrary, projectExtensions } from '../utils/projectGraph.js';
 import { inWords } from '../utils/extensionGraph.js';
 import rootOverrides from '../utils/rootOverrides.js';
@@ -142,7 +140,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     const exclude = resolveExcludedNames(overrides);
     const seen = new Set();
     const output = getFilledConfig(config, {
-        isDepend: false, exclude, seen, replaces: overrides, declared: graph.declared, declaredOptions: graph.options,
+        isDepend: false, exclude, seen, declared: graph.declared, declaredOptions: graph.options,
     });
     for (const item of output.extensions) {
         const source = graph.platforms.find(entry => entry.descriptor.name === item.name);
@@ -181,21 +179,6 @@ export default async function loadConfig(configDir = process.cwd(), configName =
         }
     }
 
-    // Consume any dependency already rebuilt from source (buildDependencies writes the marker) so the
-    // fresh artifacts win across processes — e.g. Android rebuilds at the Gradle config phase and is
-    // consumed when the CMake phase reloads the config.
-    output.allDependencies.forEach((d) => {
-        if (d.library) return;
-        const depsDir = `${output.paths.cache}/deps/${d.general.name}`;
-        const meta = loadJson(`${depsDir}/.crossbind-rebuild.json`);
-        if (!meta || meta.key !== getOverrideKey(d)) return;
-        if (!fs.existsSync(`${depsDir}/dist/prebuilt/CMakeLists.txt`)) {
-            logger.info(`crossbind: rebuilt cache for "${d.general.name}" is incomplete (missing dist/prebuilt/CMakeLists.txt) — using prebuilt. Rebuild, or reset with \`crossbind clean-deps\`.`);
-            return;
-        }
-        d.paths.output = `${depsDir}/dist`;
-    });
-
     if (byName.size) output.dependencyParameters = calculateDependencyParameters(output);
     output.paths.systemConfig = systemConfigPath();
     output.system = loadSystemConfig();
@@ -233,15 +216,10 @@ function packageTypeOf(config) {
 
 export function getFilledConfig(config, options = { isDepend: false }) {
     const exclude = options.exclude || [];
-    const { seen, replaces } = options;
+    const { seen } = options;
 
     const dependencies = (config.dependencies || [])
-        .map((d) => {
-            const filled = getFilledConfig(d, { isDepend: true, exclude, seen, replaces });
-            const replacement = resolveDependencyReplace(replaces, filled);
-            if (!replacement) return filled;
-            return restampIdentity(getFilledConfig(replacement, { isDepend: true, exclude, seen, replaces }), filled);
-        })
+        .map(d => getFilledConfig(d, { isDepend: true, exclude, seen }))
         .filter((fd) => {
             const names = identityNames(fd);
             names.forEach((n) => seen?.add(n));
@@ -256,7 +234,7 @@ export function getFilledConfig(config, options = { isDepend: false }) {
         // for useWorker-style runtimes (constructors stay sync-typed: await new X()).
         dts: config.dts || 'sync',
         // Cloned: raw crossbind.config modules are import singletons; later path mutations
-        // (e.g. rebuild-marker consumption) must not leak into them across loadConfig calls.
+        // (e.g. choosing the rebuilt archive) must not leak into them across loadConfig calls.
         paths: { ...(config.paths || {}) },
         ext: config.ext || {},
         export: config.export || {},
