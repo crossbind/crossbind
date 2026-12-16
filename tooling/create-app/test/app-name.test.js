@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { androidAppId, appDisplayName, appId } from '../../../core/crossbind/src/utils/appOptions.js';
+import { androidAppId, appDisplayName, appId } from '../../../extensions/app/src/utils/appOptions.js';
 import { makeFilter } from '../scripts/build-templates.js';
 import {
     appName, nameDesktopApp, nameElectronApp, nameExpoApp,

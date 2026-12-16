@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { listedExtension, registrationSource } from '../../../core/crossbind/src/utils/appExtensions.js';
+import { checkedPart, registrationSource } from '../../../extensions/app/src/utils/appExtensions.js';
 import { makeFilter } from '../scripts/build-templates.js';
 import { extensionName, nameExtension, renamedText } from '../src/extension.js';
 
@@ -88,16 +88,17 @@ test('the scaffolded extension takes its name in its code, its file names, its p
 });
 
 test('the scaffolded extension is one crossbind takes, with the C++ entry crossbind calls', async (t) => {
-    const { dir, template, project } = scaffold(t);
+    const { template, project } = scaffold(t);
 
     await nameExtension(template, project, 'wi-fi');
 
     const extension = await extensionOf(project);
     assert.equal(extension.name, 'wiFi');
-    const listed = listedExtension(extension(), 'extensions[0]', dir);
+    const listed = extension();
+    assert.equal(listed.contract, 13);
     assert.equal(listed.name, 'wi-fi');
     assert.equal(listed.root, project);
-    assert.deepEqual(listed.gives['app:part'].sources, ['native/wi-fi.cpp']);
+    assert.deepEqual(checkedPart(listed.gives['app:part'], project, listed.name).sources, ['native/wi-fi.cpp']);
     const [, entry] = registrationSource([{ name: 'wi-fi', options: null }], []).match(/void (\w+)\(crossbind::Registry &registry\);/);
     assert.match(read(project, 'native/wi-fi.cpp'), new RegExp(`^void ${entry}\\(crossbind::Registry &registry\\) \\{$`, 'm'));
 });
