@@ -42,7 +42,7 @@ describe("crossbind doctor's machine", () => {
             { level: 'ok', text: 'Node 26.14.0' },
             { level: 'ok', text: "toolchain steps run with this machine's own tools (RUNNER=local), which doctor does not check" },
         ]);
-        expect(texts(linesOf({ system: { RUNNER: 'FAST' } }), 'fail')).toEqual(['crossbind: the runner FAST is invalid. Check CROSSBIND_RUNNER or list its extension.']);
+        expect(texts(linesOf({ system: { RUNNER: 'FAST' } }), 'fail')).toEqual([expect.stringMatching(/the runner FAST is invalid.*config\.json.*docker-exec/)]);
     });
 
     test('remote and cloud have separate settings, with no token in the report', () => {

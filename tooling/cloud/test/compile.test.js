@@ -55,6 +55,7 @@ test('builds the sources in a fresh copy of the template and returns the loader,
 
     assert.equal(seen.header, 'int answer();');
     assert.ok(seen.argv.includes('bwrap') && seen.argv.includes(paths.work));
+    assert.ok(seen.argv.includes(`${paths.cli}/crossbind`));
     assert.deepEqual({ ...result, log: undefined }, {
         ok: true, js: 'var Module = {};', wasm: Buffer.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]).toString('base64'), imports: IMPORTS, log: undefined, ms: 5,
     });

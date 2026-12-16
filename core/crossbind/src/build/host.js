@@ -3,13 +3,12 @@ import getData from '../actions/getData.js';
 import getEnv from '../actions/getEnv.js';
 import copyNativeNotices from '../actions/nativeNotices.js';
 import run from '../actions/run.js';
-import { execution } from '../run/runner.js';
-import { DOCKER_RUN_SECURITY_ARGS } from '../utils/dockerSecurity.js';
+import { runnerName, runnerOfProject } from '../run/runner.js';
 import getOsUserAndGroupId from '../utils/getOsUserAndGroupId.js';
 import { packageStepSkip } from '../utils/languages.js';
 import logger from '../utils/logger.js';
 import { nativeSourceDirs, writeNativeSourceStamp } from '../utils/nativeSourceStamp.js';
-import pullDockerImage, { getDockerImage, imageRoleFor } from '../utils/pullDockerImage.js';
+import { getDockerImage, imageRoleFor } from '../utils/pullDockerImage.js';
 import { DOCKER_BASE, isUnderBase } from '../utils/replaceBasePathForDocker.js';
 import resetCMakeCacheForSource from '../utils/resetCMakeCacheForSource.js';
 import { linkInputs } from './hostLink.js';
@@ -33,11 +32,11 @@ export function nativeHost(config) {
                 headerDirs, inputs,
             });
         },
-        runner: () => execution(config),
+        runner: () => runnerName(config) === 'local' ? { name: 'local' } : runnerOfProject(config),
         container: {
-            base: DOCKER_BASE, security: DOCKER_RUN_SECURITY_ARGS, user: getOsUserAndGroupId,
+            base: DOCKER_BASE, user: getOsUserAndGroupId,
             sees: dir => isUnderBase(dir, base),
-            image: getDockerImage, role: imageRoleFor, pull: pullDockerImage,
+            image: getDockerImage, role: imageRoleFor,
         },
     };
 }

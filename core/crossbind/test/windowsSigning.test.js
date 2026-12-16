@@ -5,6 +5,8 @@ import { afterAll, describe, expect, test, vi } from 'vitest';
 import { windowsSigner } from '@crossbind/extension-windows/signing';
 import dockerExec from '@crossbind/extension-docker-exec';
 
+vi.mock('../../../extensions/docker/pull.js', () => ({ pullImage: vi.fn() }));
+
 const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-windows-signing-')));
 const keystore = upath.join(root, 'key.p12');
 const certfile = upath.join(root, 'chain.p7b');

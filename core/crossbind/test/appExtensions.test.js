@@ -417,6 +417,15 @@ describe('an extension crossbind.config.js lists', () => {
         expect(extensionPart([listed], 'android').java.map(({ className }) => className)).toEqual(['dev.crossbind.extension.clipboard.ClipboardExtension']);
     });
 
+    test('platforms and outputs can replace providers that share a page function name', () => {
+        const { base, root } = project();
+        for (const fields of [{ name: 'windows', platform: {} }, { name: 'app', outputs: { app: {} } }]) {
+            const entry = { contract: 13, root, ...fields };
+            expect(listedExtension(entry, 'extensions[0]', base)).toMatchObject(fields);
+            expect(() => listedExtension({ ...entry, gives: { 'app:part': {} } }, 'extensions[0]', base)).toThrow(/keeps/);
+        }
+    });
+
     test("takes no name crossbind keeps for itself", () => {
         const { base, root } = project();
         const extension = { contract: 13, root };

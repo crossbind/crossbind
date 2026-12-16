@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { compilerPackages, installPortDescriptor, unpackModule } from '../scripts/node-modules.mjs';
+import { addWorkspacePackage, compilerPackages, templateExtensions, installPortDescriptor, unpackModule } from '../scripts/node-modules.mjs';
 import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -139,7 +139,8 @@ test('the config of a project with nothing to bind declares none', () => {
 test('crossbind reads the crates and the Conan packages of the config as it is written', async () => {
     const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'playground-config-')));
     try {
-        ['cargo', 'conan', 'cpp', 'rust'].forEach((name) => fs.cpSync(path.join(REPO_DIR, 'extensions', name), path.join(dir, 'node_modules', '@crossbind', `extension-${name}`), {
+        assert.ok(templateExtensions().includes('docker'));
+        templateExtensions().forEach((name) => fs.cpSync(path.join(REPO_DIR, 'extensions', name), path.join(dir, 'node_modules', '@crossbind', `extension-${name}`), {
             recursive: true, filter: (source) => path.basename(source) !== 'node_modules',
         }));
         // As in the compiler image, both languages resolve crossbind/kit from the CLI.
@@ -167,6 +168,19 @@ test('crossbind reads the crates and the Conan packages of the config as it is w
 
 test('every port imports its config under a name JavaScript accepts', () => {
     PACKAGES.filter(({ source }) => source === 'port').forEach(({ name }) => assert.match(bindingOf(name), /^[A-Za-z_$][\w$]*$/, name));
+});
+
+test('compiler deployment expands the file patterns of its workspace packages', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'playground-cli-'));
+    try {
+        const pkg = compilerPackages().find(entry => entry.name === '@crossbind/extension-docker');
+        addWorkspacePackage(dir, pkg, []);
+        for (const file of ['index.js', 'compile.js', 'tools.js', 'pull.js', 'doctor.js']) {
+            assert.ok(fs.existsSync(path.join(dir, 'node_modules', pkg.name, file)), file);
+        }
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
 });
 
 test('the compiler ships every local runtime dependency, but only direct ones enter its manifest', () => {

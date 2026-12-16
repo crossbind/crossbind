@@ -1,3 +1,4 @@
+import { security, pullImage } from '@crossbind/extension-docker';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -62,7 +63,7 @@ const gradleOf = (project) => (isOnline(project) ? GRADLE.filter((arg) => arg !=
 // build's base, the homes, and the keystore read-only, its passwords passed by name from this environment.
 function containerArgs(signing, isNetworked = false) {
     return [
-        ...host().container.security, ...(isNetworked ? [] : ['--network', 'none']), '--platform', PLATFORM, '--user', host().container.user(),
+        ...security, ...(isNetworked ? [] : ['--network', 'none']), '--platform', PLATFORM, '--user', host().container.user(),
         '-v', `${appConfig().paths.base}:${host().container.base}`,
         ...homes().flatMap(([host, container]) => {
             fs.mkdirSync(host, { recursive: true });
@@ -97,7 +98,7 @@ export function packageAndroidRelease(project, settings) {
     const env = { ...process.env, ...given };
     const signing = releaseSigning(env);
     const workdir = inContainer(project);
-    host().container.pull(ROLE, PLATFORM);
+    pullImage(host().container.image(ROLE, PLATFORM));
     removeOrphanedDevContainers();
     try {
         docker(['run', '--rm', ...containerArgs(signing, isOnline(project)), '-w', workdir, host().container.image(ROLE, PLATFORM),
@@ -163,7 +164,7 @@ let devContainer = null;
 
 function startDevContainer(isNetworked) {
     const name = `crossbind-android-app-${getContentHash(appConfig().paths.project).slice(0, 12)}`;
-    host().container.pull(ROLE, PLATFORM);
+    pullImage(host().container.image(ROLE, PLATFORM));
     removeOrphanedDevContainers();
     // One a crashed session, or the project's need of the network before, left behind holds the name.
     spawnSync('docker', ['rm', '--force', name], { stdio: 'ignore' });

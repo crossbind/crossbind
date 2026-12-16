@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
-import { security as DOCKER_RUN_SECURITY_ARGS } from '@crossbind/extension-docker';
+import { security, pullImage, toolsRunArgs } from '@crossbind/extension-docker';
 import { MIN_TOKEN_LENGTH } from '../server/server.js';
 
 // `crossbind remote`: a runner is the toolchain image this CLI pins plus the server in server/, which
@@ -53,7 +53,7 @@ export function connectCommands(_role, url, token) {
 
 // Bind the tools of the platform selected for this invocation. Nothing is kept between projects.
 export function operations({
-    getDockerImage, pullDockerImage, runnerTools, buildTools, toolsRunArgs, toolRefs, toolRef, askYesNo, hasTerminal,
+    getDockerImage, runnerTools, buildTools, toolRefs, toolRef, askYesNo, hasTerminal,
 }) {
     const runnerImage = (role) => getDockerImage(role, platformOf(role));
 
@@ -69,7 +69,7 @@ export function operations({
         return [
             'run', '-d', '--name', localRunnerName(role), '--restart', 'unless-stopped',
             ...(platform ? ['--platform', platform] : []),
-            ...DOCKER_RUN_SECURITY_ARGS,
+            ...security,
             '-p', `${host}:${port}:${RUNNER_PORT}`,
             '-v', `${RUNNER_SOURCE}:${CONTAINER_RUNNER}:ro`,
             // By name only: docker reads the value from its own environment, so the token stays off the command line.
@@ -90,7 +90,7 @@ export function operations({
         const secret = token || newRunnerToken();
         if (secret.length < MIN_TOKEN_LENGTH) throw new Error(`crossbind: a runner token needs at least ${MIN_TOKEN_LENGTH} characters.`);
         const tools = runnerTools(role, without);
-        pullDockerImage(role, platformOf(role));
+        pullImage(runnerImage(role));
         const toolArgs = tools.length > 0
             ? [...toolsRunArgs(tools, runnerImage(role)), '-e', `CROSSBIND_RUNNER_TOOLS=${JSON.stringify(toolRefs(tools))}`]
             : [];

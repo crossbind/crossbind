@@ -21,7 +21,8 @@ ENV PATH=/opt/crossbind/tools/rust/rust/toolchain/bin:${PATH}
 # crossbind from this repository with the dependencies its lockfile pins (scripts/build-image.mjs), so the CLI and
 # the toolchain image it pins always match. Nothing is fetched or run.
 COPY crossbind /opt/playground/cli/node_modules/crossbind
-RUN mkdir -p /opt/playground/home/.crossbind /srv/playground \
+RUN node -e "const dir = '/opt/playground/cli/node_modules/crossbind'; require('node:fs').symlinkSync(dir + '/' + require(dir + '/package.json').bin.crossbind, '/opt/playground/cli/crossbind')" \
+    && mkdir -p /opt/playground/home/.crossbind /srv/playground \
     && printf '{"RUNNER":"local"}' > /opt/playground/home/.crossbind/config.json \
     && chown crossbind:crossbind /srv/playground
 
@@ -41,7 +42,7 @@ RUN runuser -u crossbind -- sh -ec ' \
         mkdir -p /tmp/home/.crossbind; \
         cp /opt/playground/home/.crossbind/config.json /tmp/home/.crossbind/; \
         cd /srv/playground/work; \
-        HOME=/tmp/home node /opt/playground/cli/node_modules/crossbind/src/bin.js build -p wasm -a wasm32 -t st -o browser -b debug --bind-imports; \
+        HOME=/tmp/home node /opt/playground/cli/crossbind build -p wasm -a wasm32 -t st -o browser -b debug --bind-imports; \
         diff -u /opt/playground/compiler/template/conan.lock conan.lock; \
         diff -u /opt/playground/compiler/template/crossbind.cargo.lock crossbind.cargo.lock; \
         mkdir /srv/playground/store; \

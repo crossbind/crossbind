@@ -11,7 +11,9 @@ vi.mock('node:child_process', () => ({
 async function importFresh() {
     vi.resetModules();
     const { execFileSync } = await import('node:child_process');
-    const mod = await import('../src/utils/pullDockerImage.js');
+    const { pullImage } = await import('@crossbind/extension-docker');
+    const images = await import('../src/utils/pullDockerImage.js');
+    const mod = { ...images, default: (...args) => pullImage(images.getDockerImage(...args)) };
     return { mod, execFileSync };
 }
 

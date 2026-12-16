@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { hostname } from 'node:os';
-import dockerRun, { command, container } from '@crossbind/extension-docker';
+import dockerRun, { command, container, describe, invocation, prepare } from '@crossbind/extension-docker';
 
 const label = 'dev.crossbind.workspace';
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -43,13 +43,14 @@ function open(name, owner, image, args) {
     }
 }
 
-export const inContainer = (step, name) => ['docker', 'exec', ...command(step, name)];
+export const inContainer = (step, name) => invocation(step, ['exec', ...command(step, name)]);
 
 export default (options = {}) => ({
     name: 'docker-exec', contract: 13, root: import.meta.dirname, options,
-    runner: Object.assign(function run(step) {
+    runner: Object.assign(function run(input) {
         // A signing key must not remain mounted after the signing command finishes.
-        if (step.mounts.some(mount => mount.temporary)) return dockerRun().runner(step);
+        if (input.mounts.some(mount => mount.temporary)) return dockerRun().runner(input);
+        const step = prepare(input, true);
         const owner = ownerOf(step.workspace ?? step.mounts[0].host);
         const args = container(step);
         const name = 'crossbind-' + hash([owner, args, step.image]).slice(0, 24);
@@ -65,7 +66,7 @@ export default (options = {}) => ({
         }
         return inContainer(step, name);
     }, {
-        execution: 'DOCKER_EXEC',
+        describe, usesDocker: true, supportsSccache: true,
     }),
     commands: {
         delete: {

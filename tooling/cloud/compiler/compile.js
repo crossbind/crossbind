@@ -79,7 +79,7 @@ export function compileSandboxArgv(paths, command, limits = LIMITS) {
 export const runSandboxedCompile = (argv, limits = LIMITS, run = runSandboxed) => run(argv, { ...limits, seccomp: SECCOMP });
 
 // --bind-imports: the page maps main.js's imports itself, from the list the build writes beside the module.
-const buildCommand = (paths) => ['node', `${paths.cli}/node_modules/crossbind/src/bin.js`, 'build', '-b', 'debug', '--bind-imports'];
+const buildCommand = (paths) => ['node', `${paths.cli}/crossbind`, 'build', '-b', 'debug', '--bind-imports'];
 
 // A build can leave folders without permissions and trees deeper than a path can name. chmod -R and rm -rf walk
 // them by descriptor, and the build ran as this server's user, so every mode can be reset.

@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
+vi.mock('node:child_process', () => ({ execFileSync: vi.fn(), spawnSync: vi.fn() }));
 
 const holder = { config: {} };
 vi.mock('../src/state/index.js', () => ({
@@ -23,17 +23,39 @@ let home;
 async function importRun() {
     vi.resetModules();
     await mockRunners();
-    const { execFileSync } = await import('node:child_process');
+    const { execFileSync, spawnSync } = await import('node:child_process');
     const lock = path.join(home, '.crossbind', 'docker-compile.lock');
     const holders = [];
+    let wrapper;
     execFileSync.mockReset();
     execFileSync.mockImplementation((cmd, args) => {
         if (cmd === 'docker' && ['image', 'ps'].includes(args?.[0]) || args?.[1] === '-d') return '';
+        if (cmd === process.execPath) {
+            wrapper = [cmd, ...args];
+            return '';
+        }
         holders.push(fs.existsSync(lock) ? fs.readFileSync(lock, 'utf8').split('\n')[0] : null);
         return '';
     });
     const run = (await import('../src/actions/run.js')).default;
-    return { run, holders, lock };
+    async function compile(...args) {
+        run(...args);
+        expect(wrapper[1].replaceAll('\\', '/')).toMatch(/\/docker\/compile\.js$/);
+        const argv = process.argv;
+        spawnSync.mockImplementation((file, words) => {
+            expect(file).toBe('docker');
+            expect(words).toEqual(wrapper.slice(2));
+            holders.push(fs.readFileSync(lock, 'utf8').split('\n')[0]);
+            return { status: 0 };
+        });
+        try {
+            process.argv = wrapper;
+            await import('../../../extensions/docker/compile.js');
+        } finally {
+            process.argv = argv;
+        }
+    }
+    return { run, compile, holders, lock };
 }
 
 beforeEach(() => {
@@ -54,9 +76,9 @@ afterEach(() => {
 
 describe('run: compile steps of parallel builds take turns in Docker', () => {
     test('an exclusive step holds the compile lock while its container runs, then frees it', async () => {
-        const { run, holders, lock } = await importRun();
+        const { compile, holders, lock } = await importRun();
 
-        run(null, ['make', '-j15', 'install'], 'Source-Release', target, { exclusive: true });
+        await compile(null, ['make', '-j15', 'install'], 'Source-Release', target, { exclusive: true });
 
         expect(holders).toEqual([String(process.pid)]);
         expect(fs.existsSync(lock)).toBe(false);
@@ -72,9 +94,9 @@ describe('run: compile steps of parallel builds take turns in Docker', () => {
 
     test('a step of a long-lived build container takes turns too', async () => {
         holder.config.system.RUNNER = 'docker-exec';
-        const { run, holders } = await importRun();
+        const { compile, holders } = await importRun();
 
-        run(null, ['make', '-j15', 'install'], 'Source-Release', target, { exclusive: true });
+        await compile(null, ['make', '-j15', 'install'], 'Source-Release', target, { exclusive: true });
 
         expect(holders).toEqual([String(process.pid)]);
     });

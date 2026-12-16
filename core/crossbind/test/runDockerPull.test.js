@@ -1,3 +1,4 @@
+import mockRunners from './mockRunners.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -22,6 +23,7 @@ let work;
 
 async function importFresh() {
     vi.resetModules();
+    await mockRunners();
     const { execFileSync } = await import('node:child_process');
     execFileSync.mockReset();
     // pullDockerImage only shells out to `docker pull` when `docker image inspect` reports the ref

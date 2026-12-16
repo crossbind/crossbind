@@ -6,12 +6,21 @@ import os from 'node:os';
 import upath from 'upath';
 import addCommands from '../src/run/extensionCommands.js';
 import { machine } from '../src/publish/settings.js';
-import { runners, runnerCommand } from '../src/run/runner.js';
+import { runners, runnerCommand, runnerOfProject } from '../src/run/runner.js';
+import { parameters } from '../src/run/step.js';
 import { platforms } from '../src/config/platforms.js';
 import { crossbindExtensions } from '../src/utils/crossbindExtensions.js';
 import dockerExec from '@crossbind/extension-docker-exec';
 import remote, { addresses, keepToken, remoteKey } from '@crossbind/extension-remote';
 import connectRust from './connectRust.js';
+
+vi.mock('../../../extensions/docker/pull.js', () => ({ pullImage: vi.fn() }));
+
+test('an invalid runner identifies its source and the choices available to this project', () => {
+    const config = { system: { RUNNER: 'DOCKER_RUN' }, extensions: [{ name: 'mine', runner: () => [] }] };
+    expect(() => runnerOfProject(config, {})).toThrow(/DOCKER_RUN.*config\.json.*cloud, docker, docker-exec, local, mine, remote/);
+    expect(() => runnerOfProject(config, { CROSSBIND_RUNNER: 'LOCAL' })).toThrow(/LOCAL.*CROSSBIND_RUNNER.*docker-exec/);
+});
 
 test('platforms and runners use the very descriptors crossbind brings', () => {
     const own = crossbindExtensions();
@@ -32,6 +41,18 @@ test('a runner returns one command and receives only its own crossbind settings'
     expect(() => runnerCommand({ system: config.system }, step)).toThrow(/mine/);
     extension.runner = async () => [];
     expect(() => runnerCommand(config, step)).toThrow(/command/);
+});
+
+test('a replacement runner owns heavy steps and receives tools without invoking Docker', () => {
+    const runner = vi.fn(() => ['compile', 'here']);
+    const config = { paths: { base: '/repo' }, system: { RUNNER: 'docker' }, extensions: [{ name: 'docker', runner }] };
+    const tool = { name: 'my-tool', pin: { local: 'my-image' }, root: '/opt/my-tool', bins: [] };
+    const step = { image: 'base', argv: ['make'], cwd: '/repo', env: {}, tools: [tool], isHeavy: true };
+    expect(parameters(config, null, step).slice(0, 2)).toEqual(['compile', ['here']]);
+    expect(runner.mock.calls[0][0]).toMatchObject({ isHeavy: true, tools: [{ image: 'my-image' }] });
+    expect(execFileSync).not.toHaveBeenCalled();
+    expect(() => parameters(config, null, { ...step, cache: { keys: ['AWS_SECRET_ACCESS_KEY'] } })).toThrow(/CROSSBIND_SCCACHE/);
+    expect(runner).toHaveBeenCalledTimes(1);
 });
 
 test('a blank cloud address in the environment keeps the address used by login', () => {

@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import { imageFor, platformFor, platforms, publicPlatform } from '../config/platforms.js';
 import { runnerCommand, execution } from './runner.js';
 import { baseMount, referencedPaths, REMOTE_EXCLUDE_RULES } from '../utils/remoteRunner.js';
-import { getDockerImage, imageArchitecture, imageRoleFor, pullImage } from '../utils/pullDockerImage.js';
-import { toolsRunArgs, toolRef } from '../utils/toolImages.js';
+import { getDockerImage, imageArchitecture, imageRoleFor } from '../utils/pullDockerImage.js';
+import { toolRef } from '../utils/toolImages.js';
 import { containerPaths, isUnderBase } from '../utils/replaceBasePathForDocker.js';
 import { packagesOf } from '../config/packages.js';
 
@@ -53,16 +53,13 @@ function outside(config) {
 
 // All steps of a build see the same folders. CMake can name one only at configuration time.
 export function parameters(config, target, {
-    argv, env, cwd, image: requestedImage, architecture: requestedArchitecture, tools = [], mounts = [], outputs = [], hasNetwork = true, isHeavy = false, secrets = [], source = false,
+    argv, env, cwd, image: requestedImage, architecture: requestedArchitecture, tools = [], mounts = [], outputs = [], hasNetwork = true, isHeavy = false, secrets = [], source = false, cache,
 }, options) {
     const { base } = config.paths;
     const info = selected(config, target);
     const role = imageRoleFor(target);
     const architecture = requestedArchitecture ?? imageArchitecture(role);
     const image = requestedImage ?? (info?.spec.image ? imageFor(config, { ...target, arch: info.arch }) : getDockerImage(role, architecture));
-    const runner = execution(config);
-    const docker = runner === 'DOCKER_RUN' || runner === 'DOCKER_EXEC';
-    if (docker) pullImage(image);
     const roots = source ? [] : [baseMount(config, { extraInputs: referencedPaths(base, [...argv, ...Object.values(env)]), extraOutputs: outputs })];
     const others = source ? [] : outside(config);
     const extra = mounts.map(({ host, container, inputs, outputs: writes, isReadOnly, temporary }) => ({
@@ -75,8 +72,8 @@ export function parameters(config, target, {
         role, architecture, image, cwd: map(cwd), argv: argv.map(map),
         env: Object.fromEntries(Object.entries(env).map(([key, value]) => [key, map(String(value))])),
         workspace: base, mounts: folders,
-        tools: tools.map(({ name, pin, root, bins }) => ({ name, image: toolRef(pin), root, bins })),
-        toolArgs: docker ? toolsRunArgs(tools, image) : [], secrets, hasNetwork, isHeavy, rules: REMOTE_EXCLUDE_RULES,
+        tools: tools.map(({ name, pin, root, bins }) => Object.defineProperty({ name, image: toolRef(pin), root, bins }, 'pin', { value: pin })),
+        ...(source && { sourceRoot: source }), ...(cache && { cache }), secrets, hasNetwork, isHeavy, rules: REMOTE_EXCLUDE_RULES,
     };
     const { command: [file, ...args], env: environment } = runnerCommand(config, step);
     return [file, args, { ...options, env: environment }];

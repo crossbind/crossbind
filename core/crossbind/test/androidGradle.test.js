@@ -5,6 +5,8 @@ import path from 'node:path';
 import upath from 'upath';
 import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+vi.mock('../../../extensions/docker/pull.js', () => ({ pullImage: vi.fn() }));
+
 // docker answers as it would, or as a test's answer says; each Gradle run leaves the outputs its tasks make.
 const calls = [];
 const envs = [];

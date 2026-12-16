@@ -62,10 +62,10 @@ afterEach(() => {
 });
 
 describe('the runner a package source runs under', () => {
-    test('is DOCKER_RUN unless the system config names another', async () => {
+    test('is the default unless the system config names another', async () => {
         const { mod } = await importFresh();
 
-        expect(mod.sourceRunner({})).toBe('DOCKER_RUN');
+        expect(mod.sourceRunner({})).toHaveProperty('isDefault', true);
         expect(mod.sourceRunner(configWith('local'))).toBe('LOCAL');
     });
 
@@ -83,15 +83,15 @@ describe('the runner a package source runs under', () => {
         expect(mod.sourceRunner(configWith('docker'), ios)).toBe('LOCAL');
         expect(mod.sourceRunner(configWith('docker-exec'), ios)).toBe('LOCAL');
         expect(mod.sourceRunner(configWith('docker'), darwin)).toBe('LOCAL');
-        expect(mod.sourceRunner(configWith('docker'), wasm)).toBe('DOCKER_RUN');
+        expect(mod.sourceRunner(configWith('docker'), wasm)).toHaveProperty('isDefault', true);
     });
 
     test('follows RUNNER=remote for every package but the Apple ones, whatever addresses are set', async () => {
         const { mod } = await importFresh();
         const config = remoteConfig();
 
-        expect(mod.sourceRunner(config, wasm)).toBe('REMOTE');
-        expect(mod.sourceRunner(config, { platform: 'android', arch: 'x86_64', runtime: 'st' })).toBe('REMOTE');
+        expect(mod.sourceRunner(config, wasm)).toHaveProperty('transfersFiles', true);
+        expect(mod.sourceRunner(config, { platform: 'android', arch: 'x86_64', runtime: 'st' })).toHaveProperty('transfersFiles', true);
         expect(mod.sourceRunner(config, ios)).toBe('LOCAL');
     });
 });

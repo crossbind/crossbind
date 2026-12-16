@@ -2,17 +2,12 @@ import { platformSpec, toolchainFor } from '../config/platforms.js';
 import { where, parameters } from '../run/step.js';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { withLockSync } from '../kit/lock.js';
 import state from '../state/index.js';
 
 // Native builds can outrun Node's 1 MiB default pipe buffer; without a raised cap a successful build dies with ENOBUFS.
 export const EXEC_MAX_BUFFER = 512 * 1024 * 1024;
-// Containers share the memory of Docker's VM, and one compile at full -j can take most of a desktop VM
-// (GDAL's bindings peak at 7.5 of 7.7 GiB), so the exclusive steps of parallel builds take turns.
-const DOCKER_COMPILE_LOCK = path.join(os.homedir(), '.crossbind', 'docker-compile.lock');
 // With CROSSBIND_SCCACHE set, C, C++, Objective-C and Objective-C++ compiles go through sccache, which its SCCACHE_*
 // variables configure, by CMake's launchers. A wasm build compiles without it: sccache 0.19 recognizes neither em++
 // nor emscripten's clang, which has no default target, and cannot cache the -Xclang flags emcc passes that clang.
@@ -22,14 +17,6 @@ const SCCACHE_LAUNCHERS = ['CMAKE_C_COMPILER_LAUNCHER', 'CMAKE_CXX_COMPILER_LAUN
 const SCCACHE_BUSTER = 'SCCACHE_C_CUSTOM_CACHE_BUSTER';
 const sccacheBuster = (target) => [process.env[SCCACHE_BUSTER], target?.platform, target?.arch].filter(Boolean).join('-');
 const SCCACHE_SETTING =/^(SCCACHE_\w+|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|AWS_SESSION_TOKEN)$/;
-const SCCACHE_IN_IMAGE = 'command -v sccache >/dev/null || { echo "crossbind: CROSSBIND_SCCACHE needs toolchain images that carry sccache, '
-    + 'image family 1.0.21 or later." >&2; exit 1; }; ';
-// A docker run's sccache server ends with its container, so the command stops it first, which waits for the cache writes
-// it holds; a DOCKER_EXEC container's server serves the commands after it.
-const SCCACHE_IN_CONTAINER = {
-    DOCKER_RUN: `${SCCACHE_IN_IMAGE}"$0" "$@"; status=$?; sccache --stop-server >/dev/null 2>&1; exit $status`,
-    DOCKER_EXEC: `${SCCACHE_IN_IMAGE}exec "$0" "$@"`,
-};
 const isSccacheOn = () => /^(1|true)$/i.test(process.env.CROSSBIND_SCCACHE ?? '');
 // A compiler writing its object onto a project Docker Desktop shares from a Windows host is slow (see the launcher),
 // so a CMake build in a container compiles through the launcher, which writes each object inside the container and
@@ -46,12 +33,6 @@ function compilerLaunchers(buildPath, isSccache) {
     return ['C', 'CXX'].map((language) => `-DCMAKE_${language}_COMPILER_LAUNCHER=${chain}`);
 }
 const sccacheSettings = () => Object.keys(process.env).filter((key) => SCCACHE_SETTING.test(key)).sort();
-// Where a container finds a local sccache directory: a docker run mounts it here, a long-lived container sees the project.
-const SCCACHE_CONTAINER_DIR = '/tmp/crossbind/sccache';
-const isInside = (parent, child) => {
-    const relative = path.relative(parent, child);
-    return !relative.startsWith('..') && !path.isAbsolute(relative);
-};
 const envParams = (env) => Object.entries(env).flatMap(([variable, value]) => ['-e', `${variable}=${value}`]);
 
 // The C++ compiler of the image that runs SWIG for the target, so its -dM macro table matches that parse.
@@ -66,16 +47,7 @@ export default function run(program, params = [], platformPrefix = null, target 
     }
 
     const runner = dockerOptions.image === null ? 'LOCAL' : where(state.config, target);
-    const isDocker = runner === 'DOCKER_RUN' || runner === 'DOCKER_EXEC';
     const isSccache = isSccacheOn() && (!target?.platform || platformSpec(state.config, target).spec.sccache !== false);
-    if (isSccache && runner === 'REMOTE') {
-        throw new Error('crossbind: CROSSBIND_SCCACHE works with the DOCKER_RUN, DOCKER_EXEC and LOCAL runners; a remote runner would need your '
-            + 'cache\'s keys. Unset it for a remote build.');
-    }
-    const sccacheDir = isSccache && isDocker ? process.env.SCCACHE_DIR : undefined;
-    if (sccacheDir && runner === 'DOCKER_EXEC' && !isInside(state.config.paths.base, sccacheDir)) {
-        throw new Error(`crossbind: a DOCKER_EXEC container reaches the project alone, so SCCACHE_DIR (${sccacheDir}) must sit inside ${state.config.paths.base}.`);
-    }
 
     let dProgram = program;
     let dParams = params;
@@ -165,32 +137,23 @@ export default function run(program, params = [], platformPrefix = null, target 
         };
         fileExecParams = [dProgram, dParams, options];
     } else {
-        const mounts = [...dockerOptions.mounts ?? []];
-        const secrets = [...dockerOptions.secrets ?? []];
         if (isCmakeConfigure(dProgram, dParams)) dParams = [...dParams, ...compilerLaunchers(buildPath, isSccache)];
         if (isSccache) {
             for (const key of SCCACHE_LAUNCHERS) env[key] = 'sccache';
-            secrets.push(...sccacheSettings().filter(key => key !== SCCACHE_BUSTER && key !== 'SCCACHE_DIR'));
             env[SCCACHE_BUSTER] = sccacheBuster(target);
-            if (sccacheDir) {
-                fs.mkdirSync(sccacheDir, { recursive: true });
-                env.SCCACHE_DIR = runner === 'DOCKER_RUN' ? SCCACHE_CONTAINER_DIR : sccacheDir;
-                if (runner === 'DOCKER_RUN') mounts.push({ host: sccacheDir, container: SCCACHE_CONTAINER_DIR });
-            }
         }
-        const argv = isSccache ? ['sh', '-c', SCCACHE_IN_CONTAINER[runner] ?? SCCACHE_IN_CONTAINER.DOCKER_RUN, dProgram, ...dParams] : [dProgram, ...dParams];
+        const cache = isSccache && {
+            dir: process.env.SCCACHE_DIR, keys: sccacheSettings().filter(key => key !== SCCACHE_BUSTER && key !== 'SCCACHE_DIR'),
+        };
         fileExecParams = parameters(state.config, target, {
-            argv, env, mounts, image: dockerOptions.image, hasNetwork: dockerOptions.hasNetwork, cwd: dockerOptions.workdir || buildPath, secrets, isHeavy: Boolean(dockerOptions.exclusive),
+            argv: [dProgram, ...dParams], env, cache, mounts: dockerOptions.mounts, image: dockerOptions.image,
+            hasNetwork: dockerOptions.hasNetwork, cwd: dockerOptions.workdir || buildPath,
+            secrets: dockerOptions.secrets, isHeavy: Boolean(dockerOptions.exclusive),
         }, containerOptions);
     }
 
     try {
-        // A remote step takes no share of the local Docker VM, and its runner runs one step at a time.
-        if (isDocker && dockerOptions.exclusive) {
-            return withLockSync(DOCKER_COMPILE_LOCK, () => execFileSync(...fileExecParams), { heldBy: 'another build is compiling in Docker' });
-        } else {
-            return execFileSync(...fileExecParams)?.toString();
-        }
+        return execFileSync(...fileExecParams)?.toString();
     } catch (e) {
         if (e?.stdout?.length) console.log(e.stdout.toString());
         if (e?.stderr?.length) console.error(e.stderr.toString());

@@ -2503,6 +2503,9 @@ importers:
       '@crossbind/extension-dmg':
         specifier: workspace:^
         version: link:../dmg
+      '@crossbind/extension-docker':
+        specifier: workspace:*
+        version: link:../docker
       '@crossbind/extension-files':
         specifier: workspace:^
         version: link:../files
@@ -2984,7 +2987,11 @@ importers:
 
   extensions/dmg: {}
 
-  extensions/docker: {}
+  extensions/docker:
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/docker-exec:
     dependencies:
@@ -6435,6 +6442,10 @@ importers:
         version: 2.3.10
 
   extensions/rust:
+    dependencies:
+      '@crossbind/extension-docker':
+        specifier: workspace:*
+        version: link:../docker
     devDependencies:
       crossbind:
         specifier: workspace:^

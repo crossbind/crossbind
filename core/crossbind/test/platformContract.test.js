@@ -5,12 +5,20 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { platforms, platformFor, toolchainFor, compilerKey } from '../src/config/platforms.js';
 import { selectJobs } from '../src/config/jobs.js';
 import { targetOf } from '../src/config/targets.js';
+import { listedExtension } from '../src/utils/extensions.js';
 import { TARGETS } from '../src/utils/targets.js';
 import { getDockerImage, imageRoleFor } from '../src/utils/pullDockerImage.js';
 
 afterEach(() => vi.unstubAllEnvs());
 
 const target = { platform: 'linux', arch: 'x64', runtime: 'mt', buildType: 'release' };
+
+test('a listed windows platform replaces the built-in platform through configuration', () => {
+    const platform = { ...platforms.get('windows').platform, toolchain: () => ({ buildEnv: { CC: 'cl' } }) };
+    const listed = listedExtension({ name: 'windows', root: import.meta.dirname, contract: 13, platform }, 'extensions[0]', import.meta.dirname);
+    const { spec } = platformFor({ extensions: [listed] }, { platform: 'windows', arch: 'x64' });
+    expect(spec.toolchain().buildEnv.CC).toBe('cl');
+});
 
 test('a library archive gets the platform image even where only product outputs exist', () => {
     const archives = TARGETS.filter(target => target.platform === 'android');

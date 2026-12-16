@@ -171,7 +171,7 @@ export function recordRustBuild(target, {
     if (runner === 'LOCAL') copyHostRustNotice(build, target.platform, (args) => rustcOnHost([...toolchain, ...args]));
     // A remote runner's link copies the notice of the tool it has (rustNoticeScript); this machine keeps the one its
     // containers' cargo ran with.
-    else if (runner !== 'REMOTE' && rustTool(services().imageRoleFor(target))) {
+    else if (!runner.transfersFiles && rustTool(services().imageRoleFor(target))) {
         copyToolRustNotice(build, target.platform, rustToolNotices(services().imageRoleFor(target), services().imageOf(target)));
     }
 }

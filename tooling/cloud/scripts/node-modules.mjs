@@ -27,10 +27,23 @@ const BRIDGE_TOOLS_DIR = path.join(REPO_DIR, 'tooling', 'bridge-tools');
 const OWN_EXTENSION = /^@crossbind\/extension-(.+)$/;
 const CLI_IMPORTER = '\n  core/crossbind:\n';
 
-// What the listed extensions depend on from npm, at the version and integrity the workspace lockfile resolves for
-// each: cpp's upath. One of the workspace among them is a listed extension itself.
+// A language in the template can import another extension without the project's config listing it.
+export function templateExtensions() {
+    const names = new Set(LISTED_EXTENSIONS);
+    for (const name of names) {
+        const file = path.join(REPO_DIR, 'extensions', name, 'package.json');
+        const { dependencies } = JSON.parse(fs.readFileSync(file, 'utf8'));
+        for (const dependency of Object.keys(dependencies ?? {})) {
+            const match = OWN_EXTENSION.exec(dependency);
+            if (match) names.add(match[1]);
+        }
+    }
+    return [...names];
+}
+
+// Resolve npm dependencies of the entire template against the workspace lockfile.
 function lockedDependencies(lock) {
-    return LISTED_EXTENSIONS.flatMap((name) => {
+    return templateExtensions().flatMap((name) => {
         const { dependencies = {} } = JSON.parse(fs.readFileSync(path.join(REPO_DIR, 'extensions', name, 'package.json'), 'utf8'));
         const start = lock.indexOf(`\n  extensions/${name}:\n`);
         const importer = lock.slice(start, lock.indexOf('\n\n', start));
@@ -89,12 +102,12 @@ function withoutLocalLinks(workspace, cli, extensions) {
 
 // One of them in the deployed crossbind, as npm would lay out what its package publishes, with its version. What it
 // depends on is another of them, which comes the same way.
-function addWorkspacePackage(target, { name, folder }, own) {
+export function addWorkspacePackage(target, { name, folder }, own) {
     const source = path.join(REPO_DIR, folder);
     const manifest = JSON.parse(fs.readFileSync(path.join(source, 'package.json'), 'utf8'));
     const others = Object.keys(manifest.dependencies ?? {}).filter((dependency) => !own.includes(dependency));
     if (others.length) throw new Error(`crossbind: ${name} depends on ${others.join(', ')}, which node-modules.mjs installs none of.`);
-    ['package.json', 'LICENSE', 'README.md', ...(manifest.files ?? ['cpp', 'js'])].filter((entry) => fs.existsSync(path.join(source, entry)))
+    fs.globSync(['package.json', 'LICENSE', 'README.md', ...(manifest.files ?? ['cpp', 'js'])], { cwd: source })
         .forEach((entry) => fs.cpSync(path.join(source, entry), path.join(target, 'node_modules', name, entry), { recursive: true }));
     return [name, manifest.version];
 }
@@ -171,12 +184,12 @@ export function packModules(target, { packages = PACKAGES, platforms = [] } = {}
         for (const port of packages.filter(pkg => pkg.source === 'port')) installPortDescriptor(target, port);
         // A port's config imports the configs of the ports it depends on; cpp, which every port depends on, is listed.
         const packed = new Set(tarballs.map(({ name }) => name));
-        const listed = new Set(LISTED_EXTENSIONS.map((name) => `@crossbind/extension-${name}`));
+        const listed = new Set(templateExtensions().map((name) => `@crossbind/extension-${name}`));
         const missing = [...packed]
             .flatMap((name) => Object.keys(JSON.parse(fs.readFileSync(path.join(target, name, 'package.json'), 'utf8')).dependencies ?? {}))
             .filter((dependency) => dependency.startsWith('@crossbind/extension-') && !packed.has(dependency) && !listed.has(dependency));
         if (missing.length) throw new Error(`compiler/packages.js lacks ${[...new Set(missing)].join(', ')}, which a port it lists depends on.`);
-        LISTED_EXTENSIONS.forEach((name) => unpack(pack([], path.join(REPO_DIR, 'extensions', name)).filename, `@crossbind/extension-${name}`));
+        for (const name of listed) unpack(pack([], path.join(REPO_DIR, 'extensions', OWN_EXTENSION.exec(name)[1])).filename, name);
         lockedDependencies(fs.readFileSync(path.join(REPO_DIR, 'pnpm-lock.yaml'), 'utf8')).forEach((dependency) => {
             packPinned(dependency, 'pnpm-lock.yaml');
             const others = Object.keys(JSON.parse(fs.readFileSync(path.join(target, dependency.name, 'package.json'), 'utf8')).dependencies ?? {});

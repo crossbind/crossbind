@@ -52,7 +52,7 @@ export const sourceRunner = where;
 // Machine-wide like the cargo cache: built packages are reused by every project, and `pnpm run clear`
 // in one project must not throw them away. Containers write to the store and a tool runs the recipes
 // it keeps there, so a tool on the host never shares a store with them.
-export function sourceRoot(name, runner = 'DOCKER_RUN') {
+export function sourceRoot(name, runner) {
     return cacheDir(runner === 'LOCAL' ? `${name}-local` : name);
 }
 
@@ -169,10 +169,11 @@ export default function runPackageSource(command, {
         return spawnSync(program, args, { ...SPAWN_OPTIONS, cwd: work.dir, env: withAppleTools(work, { ...hostEnv, ...env }, native) });
     }
 
-    const mounts = work.runner === 'DOCKER_EXEC' ? [{ host: work.root, container: containerRootOf(work.name) }] : [
+    const sourceRoot = { host: work.root, container: containerRootOf(work.name) };
+    const mounts = [
         { host: work.store, container: work.storePath(), inputs: [], outputs: source.packageSource.storeUnits },
         { host: work.dir, container: work.toolDir },
     ];
-    return spawnSync(...parameters(config, target, { argv: command, env, mounts, cwd: work.toolDir, source: true }, SPAWN_OPTIONS));
+    return spawnSync(...parameters(config, target, { argv: command, env, mounts, cwd: work.toolDir, source: sourceRoot }, SPAWN_OPTIONS));
 
 }

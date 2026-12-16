@@ -16,6 +16,9 @@
         "crate/Cargo.toml",
         "crate/src"
     ],
+    "dependencies": {
+        "@crossbind/extension-docker": "workspace:*"
+    },
     "peerDependencies": {
         "crossbind": "workspace:^"
     },

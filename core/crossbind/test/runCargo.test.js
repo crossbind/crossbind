@@ -394,7 +394,7 @@ describe('cargoRunner', () => {
 
         expect(mod.cargoRunner({ platform: 'ios', arch: 'iphoneos' })).toBe('LOCAL');
         expect(mod.cargoRunner({ platform: 'darwin', arch: 'arm64' })).toBe('LOCAL');
-        expect(mod.cargoRunner({ platform: 'android', arch: 'x86_64' })).toBe('DOCKER_RUN');
+        expect(mod.cargoRunner({ platform: 'android', arch: 'x86_64' })).toHaveProperty('isDefault', true);
     });
 
     // Taken for LOCAL, a typo would build crates and run their build scripts on the host, with the user's rights.
@@ -417,8 +417,8 @@ describe('cargoRunner', () => {
         holder.config = { paths: { base: '/repo' }, system: { RUNNER: 'remote', REMOTE_URL: 'https://web.example' } };
         const { mod } = await importFresh();
 
-        expect(mod.cargoRunner({ platform: 'wasm', arch: 'wasm32' })).toBe('REMOTE');
-        expect(mod.cargoRunner({ platform: 'android', arch: 'x86_64' })).toBe('REMOTE');
+        expect(mod.cargoRunner({ platform: 'wasm', arch: 'wasm32' })).toHaveProperty('transfersFiles', true);
+        expect(mod.cargoRunner({ platform: 'android', arch: 'x86_64' })).toHaveProperty('transfersFiles', true);
         expect(mod.cargoRunner({ platform: 'ios', arch: 'iphoneos' })).toBe('LOCAL');
     });
 });

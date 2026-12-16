@@ -23,6 +23,7 @@
         "@crossbind/extension-back": "workspace:^",
         "@crossbind/extension-deb": "workspace:^",
         "@crossbind/extension-dialog": "workspace:^",
+        "@crossbind/extension-docker": "workspace:*",
         "@crossbind/extension-dmg": "workspace:^",
         "@crossbind/extension-files": "workspace:^",
         "@crossbind/extension-instance": "workspace:^",

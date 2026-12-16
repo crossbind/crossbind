@@ -11,7 +11,7 @@ export default (options = {}) => ({
         const origin = cloudUrl(step.settings, {});
         return clientCommand(step, { origin }, import.meta.dirname + '/client.js');
     }, {
-        execution: 'REMOTE',
+        transfersFiles: true,
         describe: settings => ['steps run on ' + cloudRunner(settings).url],
     }),
 });

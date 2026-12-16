@@ -1,3 +1,4 @@
+import { copyToolFolder, toolImage, toolsRunArgs } from '@crossbind/extension-docker';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -19,7 +20,7 @@ export const RUST_TOOL_NOTICES = '/toolchain/share/doc/rust';
 const toolNameOf = (role) => `rust-${role === 'android-app' ? 'android' : role}`;
 
 export const rustTool = (role) => services().toolPin(toolNameOf(role), RUST_DIGESTS);
-export const rustToolImage = (role, image) => services().toolImage(rustTool(role), image);
+export const rustToolImage = (role, image) => toolImage(rustTool(role), image);
 
 // Rust's tool as the list of a build's tools (buildTools.js) holds it; `rust` is the name --without takes.
 export function rustBuildTool(role) {
@@ -29,13 +30,13 @@ export function rustBuildTool(role) {
     };
 }
 
-export const rustToolRunArgs = (role, image) => services().toolsRunArgs([rustBuildTool(role)], image);
+export const rustToolRunArgs = (role, image) => toolsRunArgs([rustBuildTool(role)], image);
 
 // Rust's notices, out of the tool image a container of `image` mounts, in a folder of this machine.
 const notices = new Map();
 export function rustToolNotices(role, image) {
     const ref = rustToolImage(role, image);
-    if (!notices.has(ref)) notices.set(ref, services().copyToolFolder(ref, RUST_TOOL_NOTICES));
+    if (!notices.has(ref)) notices.set(ref, copyToolFolder(ref, RUST_TOOL_NOTICES));
     return notices.get(ref);
 }
 

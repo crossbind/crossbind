@@ -10,8 +10,14 @@
         ".": "./index.js"
     },
     "files": [
-        "index.js"
+        "*.js"
     ],
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    },
     "keywords": [
         "crossbind-extension",
         "crossbind",

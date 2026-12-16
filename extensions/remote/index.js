@@ -112,7 +112,7 @@ export default (options = {}) => ({
         if (tokenIndex < 0) throw new Error('crossbind: none of the servers in REMOTE_URL serves ' + step.image + '.');
         return clientCommand(step, { url: list[tokenIndex].url, tokenIndex });
     }, {
-        execution: 'REMOTE',
+        transfersFiles: true,
         commandPlatform: 'wasm',
         services: operations,
         describe: settings => addresses(settings.REMOTE_URL, settings.REMOTE_TOKEN).map(({ url }) => 'build server at ' + url),

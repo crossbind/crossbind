@@ -7,9 +7,7 @@ import fetchOciLayer from './ociArtifact.js';
 import { HOST_BUILT_PLATFORMS, TARGETS, targetPathOf } from './targets.js';
 import { isCopyleft } from './licenseReport.js';
 import toolchainNoticesDir from './toolchainNotices.js';
-import {
-    copyToolFolder, toolImage, toolPin, toolsRunArgs,
-} from './toolImages.js';
+import { toolPin } from './toolImages.js';
 import { imageRoleFor } from './pullDockerImage.js';
 import runTool, { hostPathOf, runnerOf } from './runTool.js';
 import { EMBIND_ABI_DIR, EMBIND_ABI_VERSION } from './embindAbi.js';
@@ -56,10 +54,7 @@ export default function languageApi({
         targetPathOf,
         isCopyleft,
         toolchainNoticesDir,
-        copyToolFolder,
-        toolImage,
         toolPin,
-        toolsRunArgs,
         imageRoleFor,
         imageOf: target => imageFor(config(), target),
         runnerOf: (target) => runnerOf(config(), target),

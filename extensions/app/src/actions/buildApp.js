@@ -71,9 +71,9 @@ export function appOutputName(target) {
 export function assertAppRunner(target) {
     if (['darwin', 'ios'].includes(target.platform)) return;
     const runner = host().runner();
-    if (['DOCKER_RUN', 'DOCKER_EXEC'].includes(runner)) return;
+    if (runner.runner?.usesDocker) return;
     const app = { android: 'an Android', win32: 'a Windows' }[target.platform] ?? 'a Linux';
-    throw new Error(`crossbind: ${app} app builds in crossbind's ${host().container.role(target)} image, which RUNNER=${runner.toLowerCase()} does not use. Build it with RUNNER=docker.`);
+    throw new Error(`crossbind: ${app} app builds in crossbind's ${host().container.role(target)} image, which RUNNER=${runner.name} does not use. Build it with RUNNER=docker.`);
 }
 
 // The Apple team that signs an iOS app: the project's app({ team }), else the machine's XCODE_DEVELOPMENT_TEAM, else none.
