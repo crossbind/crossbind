@@ -1,9 +1,6 @@
 import fs from 'node:fs';
 import upath from 'upath';
 
-// A platform package's manifest, its config and the crossbind libraries it links, as its package.json names them; kept
-// apart from extensionGraph.js so that a command's runner (runtime/wasiRun.mjs) loads none of the rest of the graph.
-
 const CONFIG_NAMES = ['crossbind.config.js', 'crossbind.config.mjs', 'crossbind.config.cjs'];
 
 export const readManifest = (dir) => JSON.parse(fs.readFileSync(upath.join(dir, 'package.json'), 'utf8'));

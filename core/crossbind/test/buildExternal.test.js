@@ -23,20 +23,14 @@ const RELEASES = {
 
 const extractions = { count: 0 };
 
-// download as far as buildExternal sees it: a tree is kept while it came from the same archive.
-vi.mock('../src/kit/download.js', async (importOriginal) => ({
+vi.mock('../src/kit/download.js', async importOriginal => ({
     ...(await importOriginal()),
-    default: vi.fn(async (urls, { to: output }) => {
-        const archive = upath.basename([urls].flat()[0]);
-        const marker = `${output}/source.archive`;
-        if (fs.existsSync(`${output}/source`) && fs.existsSync(marker) && fs.readFileSync(marker, 'utf8') === archive) return { path: `${output}/source`, isNew: false };
-        extractions.count += 1;
-        fs.rmSync(`${output}/source`, { recursive: true, force: true });
-        fs.mkdirSync(`${output}/source`, { recursive: true });
-        fs.writeFileSync(`${output}/source/lib.c`, RELEASES[archive]);
-        fs.writeFileSync(marker, archive);
-        return { path: `${output}/source`, isNew: true };
-    }),
+    default: async url => ({ path: upath.basename(url) }),
+    extractArchive(archive, url, output) {
+        extractions.count++;
+        fs.mkdirSync(output + '/source');
+        fs.writeFileSync(output + '/source/lib.c', RELEASES[archive]);
+    },
 }));
 
 const { default: buildExternal } = await import('../src/actions/buildExternal.js');
@@ -70,33 +64,40 @@ afterEach(() => {
     fs.rmSync(dir, { recursive: true, force: true });
 });
 
-function release(nativeVersion, build = {}) {
+const params = { platform: ['linux'], runtime: ['mt'], buildType: ['release'], arch: ['x64'] };
+
+function release(version, changes = {}) {
+    holder.targets = [{ platform: 'linux', arch: 'x64', runtime: 'mt', buildType: 'release', path: 'linux-x64-mt-release' }];
     holder.config = {
-        general: { name: 'demo' },
-        package: { nativeVersion },
-        build: {
-            getURL: (version) => `https://example.invalid/demo-${version}.tar.gz`,
-            patches: [{ file: upath.join(dir, 'fix.patch') }],
-            ...build,
+        general: { name: 'demo' }, build: {}, allDependencies: [],
+        library: {
+            root: dir, features: {}, version,
+            recipe: {
+                source: `https://example.invalid/demo-${version}.tar.gz`, sha256: version[0].repeat(64),
+                patches: [{ file: 'fix.patch' }], build() {}, ...changes,
+            },
         },
-        paths: { build: upath.join(dir, 'build'), project: dir, output: upath.join(dir, 'dist') },
+        paths: { build: dir + '/build', project: dir, output: dir + '/dist' },
     };
 }
 
-const source = () => fs.readFileSync(upath.join(dir, 'build', 'source', 'lib.c'), 'utf8');
+const source = () => {
+    const { plans } = vi.mocked(buildLib).mock.lastCall[1];
+    return fs.readFileSync(upath.join(plans.get(holder.targets[0].path).source, 'lib.c'), 'utf8');
+};
 
 describe('buildExternal applies the recipe patches', () => {
-    test('before replaceList, so crossbind edits the source as patched', async () => {
-        release('1.0', { replaceList: [{ regex: 'return 2;', replacement: 'return 4;', paths: ['lib.c'] }] });
-        await buildExternal({});
+    test('before edits, so crossbind edits the source as patched', async () => {
+        release('1.0', { edits: [{ find: 'return 2;', replace: 'return 4;', files: ['lib.c'] }] });
+        await buildExternal(params);
         expect(source()).toContain('return 4;');
         expect(buildLib).toHaveBeenCalledTimes(1);
     });
 
     test('once: the next build of the same release keeps the patched tree', async () => {
         release('1.0');
-        await buildExternal({});
-        await buildExternal({});
+        await buildExternal(params);
+        await buildExternal(params);
         expect(source()).toContain('return 2;');
         expect(extractions.count).toBe(1);
         expect(buildLib).toHaveBeenCalledTimes(2);
@@ -104,23 +105,23 @@ describe('buildExternal applies the recipe patches', () => {
 
     test('again after a patch that failed is restored, as an edit undone or a branch switched back leaves it', async () => {
         release('1.0');
-        await buildExternal({});
+        await buildExternal(params);
         fs.writeFileSync(upath.join(dir, 'fix.patch'), PATCH.replace('-    return 1;', '-    return 9;'));
-        await expect(buildExternal({})).rejects.toThrow(/fix\.patch does not apply/);
+        await expect(buildExternal(params)).rejects.toThrow(/fix\.patch does not apply/);
 
         fs.writeFileSync(upath.join(dir, 'fix.patch'), PATCH);
-        await buildExternal({});
+        await buildExternal(params);
         expect(source()).toContain('return 2;');
     });
 
     test('and a release they no longer fit stops every build, not only the first', async () => {
         release('1.0');
-        await buildExternal({});
+        await buildExternal(params);
         expect(source()).toContain('return 2;');
 
         release('2.0');
-        await expect(buildExternal({})).rejects.toThrow(/fix\.patch does not apply/);
-        await expect(buildExternal({})).rejects.toThrow(/fix\.patch does not apply/);
+        await expect(buildExternal(params)).rejects.toThrow(/fix\.patch does not apply/);
+        await expect(buildExternal(params)).rejects.toThrow(/fix\.patch does not apply/);
         expect(buildLib).toHaveBeenCalledTimes(1);
     });
 });

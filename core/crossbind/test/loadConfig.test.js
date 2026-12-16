@@ -60,10 +60,12 @@ describe('excludedDependencies', () => {
         expect(() => fill({ ...appTree(), licenses: { sourceTag: 3 } })).toThrow('"licenses.sourceTag" must be a string');
     });
 
-    test("keeps the bin map an app's config gives, which its command's npm package is made from", () => {
-        const bin = { tools: { wordfreq: { kind: 'binary', publish: true } } };
-        expect(fill({ ...appTree(), bin }).bin).toEqual(bin);
-        expect(fill(appTree()).bin).toBeUndefined();
+    test('rejects a removed bin map before building a command without its starter', async () => {
+        writeFiles(tmpDir, {
+            'package.json': { name: 'wordfreq' },
+            'crossbind.config.mjs': "export default { bin: { tools: { wordfreq: { kind: 'binary' } } } };",
+        });
+        await expect(loadConfig(tmpDir)).rejects.toThrow(/unknown setting 'bin'/);
     });
 
     test('keeps every dependency when no exclude is given', () => {

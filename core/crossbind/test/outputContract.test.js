@@ -131,3 +131,54 @@ test('the Node module provides XMLHttpRequest only for Emscripten fetch', async 
         expect(fs.readFileSync(upath.join(root, entry), 'utf8').includes("require('xhr2')")).toBe(link.includes('FETCH'));
     }
 });
+
+test.each(['release', 'debug'])('WASI commands and HTTP reactors link separately in %s', buildType => {
+    const outputs = outputsOf();
+    const project = { name: 'demo' };
+    const machine = { os: 'wasi', name: 'wasi-wasm32' };
+    for (const output of ['wasi-cli', 'wasi-http']) {
+        const run = vi.fn();
+        const spec = outputFor(outputs, { machine, output });
+        const toolchain = { buildEnv: { CXX: 'clang++' }, compileFlags: ['--target=wasm32-wasip3'], linkFlags: ['-lm'] };
+        const files = spec.build({ project, machine, threading: 'st', buildType, toolchain, link: ['source.a'], work: root, run });
+        const reactor = output === 'wasi-http';
+        expect(files).toEqual([`demo-wasi-wasm32-st-${buildType}${reactor ? '.http' : ''}.wasm`]);
+        const [command] = run.mock.calls[0];
+        expect(command.slice(0, 3)).toEqual(['clang++', '--target=wasm32-wasip3', buildType === 'debug' ? '-O0' : '-O3']);
+        expect(command.slice(-4)).toEqual(['source.a', '-lm', '-o', files[0]]);
+        expect(command.includes('-mexec-model=reactor')).toBe(reactor);
+        expect(command.some(arg => arg.endsWith('/crossbind_http.c'))).toBe(reactor);
+    }
+});
+
+test.each([
+    ['linuxmusl', 'linux', 'musl', 'demo.linuxmusl-x64'],
+    ['windows', 'windows', 'gnu', 'demo.win32-x64.exe'],
+    ['macos', 'macos', undefined, 'demo.darwin-x64'],
+])('the executable on %s passes the ordered link and uses static linking only for musl', (platform, os, variant, file) => {
+    const [job] = selectJobs({ platforms: [platform], arch: 'x64', output: 'executable' });
+    expect(job.machine).toMatchObject({ os });
+    const spec = outputFor(outputsOf(), job);
+    const run = vi.fn();
+    const files = spec.build({ ...job, project: { name: 'demo' }, link: ['project.a', 'dependency.a'], toolchain: {}, work: root, run });
+    expect(files).toEqual([file]);
+    expect(run.mock.calls[0][0]).toEqual(expect.arrayContaining([
+        '-DCROSSBIND_LINK_ARGS=project.a;dependency.a', '-DCROSSBIND_COMMAND_FILE=' + file,
+        '-DCROSSBIND_STATIC=' + (variant === 'musl' ? 'ON' : 'OFF'),
+    ]));
+});
+
+test('several commands share a standalone WASI starter and ship data beside the component', () => {
+    const spec = outputsOf().get('wasi-cli')[0];
+    const programs = [{ name: 'suite', commands: ['one', 'two'], file: 'build/suite' }];
+    expect(spec.programs({ programs })).toEqual({ 'build/suite': 'suite.wasm' });
+    const data = { 'source/proj': 'proj' };
+    const options = { env: { PROJ_DATA: '_CROSSBIND_DATA_PATH_/proj' }, passEnv: ['PROJ_DEBUG'] };
+    const files = spec.assemble({ work: root, targets: [{ files: ['suite.wasm'], ...options }], programs, data });
+    expect(Object.values(files).sort()).toEqual(['bin/crossbind-start.mjs', 'bin/one.mjs', 'bin/two.mjs', 'data/proj']);
+    for (const command of programs[0].commands) {
+        const text = fs.readFileSync(upath.join(root, command + '.mjs'), 'utf8');
+        expect(text).toContain("from './crossbind-start.mjs'");
+        expect(JSON.parse(text.match(/start\((.*)\);/)[1])).toEqual({ name: 'suite', command, ...options, data: ['proj'] });
+    }
+});

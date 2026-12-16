@@ -332,8 +332,6 @@ export function getFilledConfig(config, options = { isDepend: false }) {
         target: config.target || {},
         // An app's identity: its bundle id, on iOS the Apple team that signs it, the name it shows and its desktop window.
         app: config.app || {},
-        // An app's own WASI command as an npm command, by the bin map a port's recipe has (see actions/publishBinary.js).
-        bin: config.bin,
         // What an app's host builds in beside its own extensions.
         extensions: config.extensions || [],
         // What the project leaves out, of the libraries it links and of the extensions its app has (rootOverrides.js).

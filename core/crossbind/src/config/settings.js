@@ -6,7 +6,7 @@ import { checkProject, list } from './jobs.js';
 import { targetOf } from './targets.js';
 
 const shared = ['extensions', 'without', 'dts', 'overrides'];
-const legacy = ['paths', 'general', 'target', 'targetSpecs', 'export', 'ext', 'build', 'functions', 'licenses', 'bin', 'excludedDependencies'];
+const legacy = ['paths', 'general', 'target', 'targetSpecs', 'export', 'ext', 'build', 'functions', 'licenses', 'excludedDependencies'];
 const text = (value) => typeof value === 'string' && value.trim() !== '';
 const strings = (value) => Array.isArray(value) && value.every(text);
 const names = (value) => strings(value) && value.length > 0;

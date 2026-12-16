@@ -38,7 +38,6 @@
         },
         "./kit": "./src/kit/index.js",
         "./runtime/*": "./src/runtime/*",
-        "./wasi-run": "./src/runtime/wasiRun.mjs",
         "./*": "./*"
     },
     "scripts": {

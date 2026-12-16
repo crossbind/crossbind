@@ -121,10 +121,10 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | `crossbind/node/dev`: build this machine's Node binary when its native inputs changed, then load those hooks | `src/node/dev.mjs`, `src/utils/nodeDevBuild.js` |
 | `crossbind/app`: as a page imports it, `extensions/app/js/app.js` and `app.d.ts`, which an app's bundler plugin routes to, with each own extension's `page.js`; as a served origin's page imports it, `extensions/app/js/served-page.js`, which an app's build bundles beside the host's bytecode and the host answers at `/__crossbind/app.js`; `crossbind/app/core`, what the host alone gives a page (folders, quitting, windows, events, calls by name); `<crossbind/app.h>` for an app's own code | `src/app/index.js`, `extensions/app/src/utils/resolveAppHost.js`, `src/utils/appApiHeader.js`, `extensions/app/src/actions/buildApp.js` |
 | Archives of a final link and what stays whole (wasm and addon) | `src/actions/getLinkInputs.js` |
-| WASI command and HTTP component link (single .wasm) | `src/actions/buildWasiCommand.js` |
+| WASI command and HTTP component link (single .wasm) | `extensions/wasi-cli/component.js`, `extensions/wasi-http/http.js` |
 | Rust crate build (`rust({ crate })`) | `extensions/rust/src/buildCargo.js` |
 | Install and attach the packages of package sources, as `conan({ … })` declares them, when a build starts | `src/actions/preparePackageSources.js` |
-| -bin tool derivations (commands, multicall, provenance, license) | `src/actions/buildBinTools.js` |
+| Command package provenance, SBOM, notices and license | `src/actions/commandLicense.js` |
 | License/SBOM row collection (`crossbind licenses`) | `src/actions/licenses.js` |
 | Rollup config for runtime adapters | `src/actions/buildJs.js` |
 | iOS xcframework assembly | `src/actions/createXCFramework.js` |
@@ -215,7 +215,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Target inventory single source (TARGETS, targetPathOf) | `src/utils/targets.js` |
 | wasi toolchain flags + sdk resolution | `src/utils/wasiToolchain.js` |
 | wasi:http/service runtime: handler export, wit-bindgen bindings, `crossbind/http.h` | `src/utils/wasiHttp.js`, `../../extensions/wasi-http/http/` |
-| Bin map rendering (commands, npmignore, dispatcher) | `src/utils/binTools.js` |
+| Standalone commands and data | `extensions/wasi-cli/component.js`, `extensions/executable/index.js` |
 | K4 provenance block derivation | `src/utils/provenance.js` |
 | Family manifest resolution (license/provenance identity) | `src/utils/familyManifest.js` |
 | NOTICE/SBOM formatting + derived license expression | `src/utils/licenseReport.js` |
@@ -250,8 +250,8 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Property lists: XML for an Info.plist, the text form for a project.pbxproj | `extensions/app/src/utils/plist.js` |
 | App options: the name an app shows and its desktop window from `crossbind.config.js`, as the header a desktop host compiles; its URL schemes with their owners, the app's and its extensions'; and the options of the host's own extensions, as the instance's where it keeps one, from their calls | `src/utils/appOptions.js` |
 | App icon: each platform's icon files from the PNG `app({ icon })` names | `extensions/app/src/utils/appIcon.js` |
-| wasi bin command runner (npm shims import this; an app's as `crossbind/wasi-run`) | `src/runtime/wasiRun.mjs` |
-| An app's own wasi command on npm: the `bin` map of `crossbind.config.js` laid out as a port's tools, with its stub | `src/actions/publishBinary.js` (`publishWasiBin`) |
+| WASI command starter, data mounts and guest environment | `extensions/wasi-cli/start.mjs` |
+| App-owned WASI command on npm | `e2e/cli-wasi/bin/e2e-cli-wasi.mjs` |
 
 ## Integrations (`extensions/`)
 

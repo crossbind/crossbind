@@ -12,7 +12,7 @@ flowchart TD
     BuildLib["actions/createLib.js<br/>(per-target static lib)"]
     XCFwk["actions/createXCFramework.js<br/>(combine iOS slices, darwin only)"]
     BuildWasm["actions/buildWasm.js<br/>(emcc link → .wasm + .js)"]
-    BuildWasi["actions/buildWasiCommand.js<br/>(wasi-sdk link → single .wasm component)"]
+    BuildWasi["extensions/wasi-cli/component.js<br/>(wasi-sdk link → single .wasm component)"]
     BuildNode["actions/buildNode.js<br/>(Node-API link → .node addon + .native.cjs loader)"]
     BuildCargo["extension-rust: buildCargo.js<br/>(cargo build → staged .a, export.type 'cargo')"]
     BuildApp["actions/buildApp.js<br/>(app host link → .app, runtimeEnv 'app')"]

@@ -17,7 +17,7 @@ import { buildGroups, licenseGroups, linePlatforms, prepare, splitNames } from '
 import { addSystemCommands, createProgram, handleFatal } from './program.js';
 import { loadAppHost, noHost } from './utils/appProject.js';
 import addExtension from './actions/addExtension.js';
-import { writeDerivedManifest } from './actions/buildBinTools.js';
+import { writeDerivedManifest } from './actions/commandLicense.js';
 import buildExternal from './actions/buildExternal.js';
 import buildLib from './actions/buildLib.js';
 import buildDependencies from './actions/buildDependencies.js';
@@ -148,7 +148,7 @@ program.command('licenses')
         }
         if (options.package && commands) {
             const target = state.targets.find(t => t.runtimeEnv === 'wasi' && t.buildType === 'release');
-            await writeDerivedManifest(target, rows);
+            writeDerivedManifest(target, rows);
         } else if (options.package) {
             const meta = nodePackageMeta(state.config);
             const expression = writeNodePackageLicense(state.config.paths.project, { ...meta, rows: shippedRows(rows, meta) });
