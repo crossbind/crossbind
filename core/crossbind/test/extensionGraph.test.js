@@ -97,7 +97,7 @@ describe('walkGraph', () => {
     });
 
     test('stops on a library that names no package, or one for a platform crossbind builds none of', async () => {
-        const known = 'wasm, wasi, android, ios, darwin, linux, linuxmusl and win32';
+        const known = 'android, ios, linux, linuxmusl, darwin, wasi, wasm and win32';
         await expect(walkGraph([{ name: 'x', contract: 13, library: { packages: {} } }], app)).rejects.toThrow(/library.packages needs package names/);
         await expect(walkGraph([{ name: 'x', contract: 13, library: { packages: { web: '@t/x-web' } } }], app)).rejects.toThrow(
             `crossbind: extensions[0]'s library names a package for web, which is none of the platforms crossbind builds: ${known}.`,
@@ -109,7 +109,7 @@ describe('walkGraph', () => {
             "crossbind: extensions[0]'s platforms is no list of the platforms it builds, as platforms: ['wasm', 'android'] is.",
         );
         await expect(walkGraph([{ name: 'x', contract: 13, platforms: ['wasm', 'web'] }], app)).rejects.toThrow(
-            "crossbind: extensions[0]'s platforms names web, which is none of the platforms crossbind builds: wasm, wasi, android, ios, darwin, linux, linuxmusl and win32.",
+            "crossbind: extensions[0]'s platforms names web, which is none of the platforms crossbind builds: android, ios, linux, linuxmusl, darwin, wasi, wasm and win32.",
         );
     });
 

@@ -1,7 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import {
-    TARGETS, OPT_IN_PLATFORMS, RUNTIME_ENVS, runtimeEnvsOf, selectRuntimeEnvs, targetPathOf, filterTargetSpecs, nodeAddonNamesOf,
-    nativeCommandNamesOf, wasiNamesOf, appNamesOf,
+    TARGETS, runtimeEnvsOf, targetPathOf, filterTargetSpecs,
 } from '../src/utils/targets.js';
 
 describe('TARGETS', () => {
@@ -31,14 +30,6 @@ describe('TARGETS', () => {
             || (['ios', 'android'].includes(t.platform) && !t.runtimeEnv));
         expect(app.map(targetPathOf).sort()).toEqual(hosts.map(targetPathOf).sort());
         expect([...new Set(app.map((t) => t.platform))].sort()).toEqual(['android', 'darwin', 'ios', 'linux', 'win32']);
-    });
-
-    test('Node-API addon platforms and WASI build only when named, so a plain build keeps its output', () => {
-        const platforms = new Set(TARGETS.map((t) => t.platform));
-        expect(OPT_IN_PLATFORMS).toEqual(['darwin', 'linux', 'linuxmusl', 'win32', 'wasi']);
-        for (const platform of OPT_IN_PLATFORMS) {
-            expect(platforms.has(platform)).toBe(true);
-        }
     });
 
     test('every entry carries the four fields the target path is built from', () => {
@@ -75,70 +66,14 @@ describe('TARGETS', () => {
 });
 
 describe('runtime environments', () => {
-    test('RUNTIME_ENVS lists every binary a build can make', () => {
-        expect([...RUNTIME_ENVS].sort()).toEqual(['app', 'browser', 'edge', 'http', 'native', 'node', 'wasi']);
-    });
-
-    test('selectRuntimeEnvs takes -e first, then target.runtimeEnv, then nothing', () => {
-        expect(selectRuntimeEnvs(['node', 'wasi'], 'browser')).toEqual(['node', 'wasi']);
-        expect(selectRuntimeEnvs(undefined, 'edge')).toEqual(['edge']);
-        expect(selectRuntimeEnvs(undefined, undefined)).toEqual([]);
-    });
-
     test('runtimeEnvsOf lists the binaries of one platform', () => {
         expect(runtimeEnvsOf('wasm').sort()).toEqual(['browser', 'edge', 'node']);
-        expect(runtimeEnvsOf('wasi')).toEqual(['wasi', 'http']);
-        expect(runtimeEnvsOf('linux')).toEqual(['node', 'native', 'app']);
-        expect(runtimeEnvsOf('linuxmusl')).toEqual(['node', 'native']);
-        expect(runtimeEnvsOf('darwin')).toEqual(['node', 'native', 'app']);
+        expect(runtimeEnvsOf('wasi').sort()).toEqual(['http', 'wasi']);
+        expect(runtimeEnvsOf('linux').sort()).toEqual(['app', 'native', 'node']);
+        expect(runtimeEnvsOf('linuxmusl').sort()).toEqual(['native', 'node']);
+        expect(runtimeEnvsOf('darwin').sort()).toEqual(['app', 'native', 'node']);
         expect(runtimeEnvsOf('android')).toEqual(['app']);
         expect(runtimeEnvsOf('ios')).toEqual(['app']);
-    });
-});
-
-describe('wasiNamesOf', () => {
-    const wasi = (runtimeEnv) => TARGETS.find((t) => t.platform === 'wasi' && t.runtimeEnv === runtimeEnv && t.buildType === 'release');
-
-    test('names the command after the project and target, and the http component apart from it', () => {
-        expect(wasiNamesOf(wasi('wasi'), 'demo')).toEqual({ wasmName: 'demo-wasi-wasm32-st-release.wasm' });
-        expect(wasiNamesOf(wasi('http'), 'demo')).toEqual({ wasmName: 'demo-wasi-wasm32-st-release.http.wasm' });
-    });
-});
-
-describe('appNamesOf', () => {
-    const app = (arch, buildType, platform = 'darwin') => ({
-        platform, arch, runtime: 'mt', buildType, runtimeEnv: 'app',
-    });
-
-    test('names the app after the project, platform and arch, and the page runtime after the build type alone', () => {
-        expect(appNamesOf(app('arm64', 'release'), 'demo')).toEqual({ appName: 'demo.darwin-arm64.app', appJsName: 'demo.app.js' });
-        expect(appNamesOf(app('x64', 'debug'), 'demo')).toEqual({ appName: 'demo.darwin-x64.debug.app', appJsName: 'demo.app.debug.js' });
-    });
-
-    test('names a Linux app as a directory, without the bundle suffix', () => {
-        expect(appNamesOf(app('x64', 'release', 'linux'), 'demo')).toEqual({ appName: 'demo.linux-x64', appJsName: 'demo.app.js' });
-        expect(appNamesOf(app('arm64', 'debug', 'linux'), 'demo')).toEqual({ appName: 'demo.linux-arm64.debug', appJsName: 'demo.app.debug.js' });
-    });
-
-    test('names what an iOS SDK brings to the app after the SDK', () => {
-        expect(appNamesOf(app('iphonesimulator', 'debug', 'ios'), 'demo')).toEqual({
-            appName: 'demo.ios-iphonesimulator.debug', appJsName: 'demo.app.debug.js',
-        });
-    });
-});
-
-describe('nativeCommandNamesOf', () => {
-    const native = (platform, buildType) => ({
-        platform, arch: 'x64', runtime: 'mt', buildType, runtimeEnv: 'native',
-    });
-
-    test('names the executable after the project, platform and arch', () => {
-        expect(nativeCommandNamesOf(native('linux', 'release'), 'demo')).toEqual({ commandName: 'demo.linux-x64' });
-    });
-
-    test('gives Windows executables their extension and keeps debug builds apart', () => {
-        expect(nativeCommandNamesOf(native('win32', 'release'), 'demo').commandName).toBe('demo.win32-x64.exe');
-        expect(nativeCommandNamesOf(native('linuxmusl', 'debug'), 'demo').commandName).toBe('demo.linuxmusl-x64.debug');
     });
 });
 
@@ -147,27 +82,6 @@ describe('targetPathOf', () => {
         expect(targetPathOf({
             platform: 'wasi', arch: 'wasm32', runtime: 'st', buildType: 'release',
         })).toBe('wasi-wasm32-st-release');
-    });
-});
-
-describe('nodeAddonNamesOf', () => {
-    const darwin = (arch, buildType) => TARGETS.find((t) => (
-        t.platform === 'darwin' && t.arch === arch && t.buildType === buildType));
-
-    test('names one binary per platform and arch next to one loader per build type', () => {
-        expect(nodeAddonNamesOf(darwin('arm64', 'release'), 'matrix')).toEqual({
-            addonPattern: 'matrix.{platform}-{arch}.node',
-            addonName: 'matrix.darwin-arm64.node',
-            jsName: 'matrix.native.cjs',
-        });
-    });
-
-    test('keeps debug output apart from release output', () => {
-        expect(nodeAddonNamesOf(darwin('x64', 'debug'), 'matrix')).toEqual({
-            addonPattern: 'matrix.{platform}-{arch}.debug.node',
-            addonName: 'matrix.darwin-x64.debug.node',
-            jsName: 'matrix.native.debug.cjs',
-        });
     });
 });
 

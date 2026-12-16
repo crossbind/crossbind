@@ -3,7 +3,7 @@ import path from 'node:path';
 import { releaseKey } from '@crossbind/extension-android-key/signing';
 import { appCategory, appDisplayName, appEncryption, androidAppId, appId, appUrlSchemes, fileTypeOwners, linuxDepends,
     createNativeBridges, getBuildTargets, state } from '../crossbind.js';
-import buildApp, { androidVersion, appOutputName, appTeam, assertAppRunner, publishApp } from '../actions/buildApp.js';
+import buildApp, { androidVersion, appNamesOf, appOutputName, appTeam, assertAppRunner, publishApp } from '../actions/buildApp.js';
 import { readAppIcon } from '../utils/appIcon.js';
 import extensionsInApp from '../actions/extensionsInApp.js';
 import { resolveHermesDsym } from '../utils/hermes.js';
@@ -68,7 +68,8 @@ export async function assemble(context, options) {
         const selected = getBuildTargets({
             platform: [targets[0].target.platform], arch: targets.map(job => job.target.arch),
             runtime: [targets[0].target.runtime], buildType: [context.buildType], runtimeEnv: ['app'],
-        }).filter(target => target.runtimeEnv === 'app');
+        }).filter(target => target.runtimeEnv === 'app')
+            .map(target => ({ ...target, ...appNamesOf(target, config.general.name) }));
         selected.forEach(assertAppRunner);
         const bridges = createNativeBridges(selected).headers.flatMap(header => header.bridge ?? []);
         for (const target of selected) await buildApp(target, { bridges });

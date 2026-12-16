@@ -3,9 +3,7 @@ import fs from 'node:fs';
 import { firstPlatform, jobsFor, publicPlatform } from '../config/targets.js';
 import loadJson from '../utils/loadJson.js';
 import writeJson from '../utils/writeJson.js';
-import {
-    TARGETS, targetPathOf, nodeAddonNamesOf, nativeCommandNamesOf, wasiNamesOf, appNamesOf,
-} from '../utils/targets.js';
+import { TARGETS, targetPathOf } from '../utils/targets.js';
 import { connectLanguages, languages, useLanguages } from '../utils/languages.js';
 import languageApi from '../utils/languageApi.js';
 import { exportWasiSdkPath } from '../utils/wasiToolchain.js';
@@ -79,32 +77,12 @@ export function useConfig(config) {
     state.targets.forEach((target) => {
         target.path = targetPathOf(target);
         target.releasePath = targetPathOf({ ...target, buildType: 'release' });
-        if (target.runtimeEnv && target.platform === 'wasm') {
-            target.rawJsName = `${state.config.general.name}-${target.path}.${target.runtimeEnv}.js`;
-            target.jsName = `${state.config.general.name}-${target.path}.${target.runtimeEnv}.js`;
-            target.wasmName = `${state.config.general.name}-${target.path}.${target.runtimeEnv}.wasm`;
-            target.dataName = `${state.config.general.name}-${target.path}.${target.runtimeEnv}.data`;
-            target.dataTxtName = `${state.config.general.name}-${target.path}.${target.runtimeEnv}.data.txt`;
-        }
-        if (target.platform === 'wasi') {
-            Object.assign(target, wasiNamesOf(target, state.config.general.name));
-        }
-        if (target.runtimeEnv === 'node' && target.platform !== 'wasm') {
-            Object.assign(target, nodeAddonNamesOf(target, state.config.general.name));
-        }
-        if (target.runtimeEnv === 'native') {
-            Object.assign(target, nativeCommandNamesOf(target, state.config.general.name));
-        }
-        if (target.runtimeEnv === 'app') {
-            Object.assign(target, appNamesOf(target, state.config.general.name));
-        }
     });
 
     setAllDependecyPaths();
 
     // What a language's imports need on disk BEFORE any bundler starts, as Rust's cargo-crate markers (rust/marks.js).
     languages().forEach((language) => language.scan(state.config));
-
 }
 
 function loadCacheState() {

@@ -40,8 +40,8 @@ describe('projectGraph', () => {
         const tiff = writePort(root, 'tiff', { platforms: ['wasm', 'android'], links: { wasm: ['zlib'], android: ['zlib'] } });
         const { dependencies, extensions } = await projectGraph({ extensions: await listed(tiff) }, app);
         expect(tree(dependencies)).toEqual([
-            ['@t/port-tiff-wasm', ['zlib']], ['@t/port-zlib-wasm', []],
             ['@t/port-tiff-android', ['zlib']], ['@t/port-zlib-android', []],
+            ['@t/port-tiff-wasm', ['zlib']], ['@t/port-zlib-wasm', []],
         ]);
         expect(extensions).toEqual([]);
     });

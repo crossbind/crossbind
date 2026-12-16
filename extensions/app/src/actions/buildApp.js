@@ -316,6 +316,17 @@ function warnUnreasonedApis(project, privacy) {
     if (warning) console.warn(warning);
 }
 
+// One app per platform, arch and build type, and one page runtime per build type for all of them. A macOS app is a
+// bundle; a Linux app a directory; an iOS or Android one what its SDK or ABI brings to the app's Xcode or Gradle
+// project.
+export function appNamesOf(target, projectName) {
+    const suffix = target.buildType === 'debug' ? '.debug' : '';
+    return {
+        appName: `${projectName}.${target.platform}-${target.arch}${suffix}${target.platform === 'darwin' ? '.app' : ''}`,
+        appJsName: `${projectName}.app${suffix}.js`,
+    };
+}
+
 export const DESKTOP_PLATFORMS = { darwin: 'macos', linux: 'linux', win32: 'windows' };
 
 // Where a build without a bundler puts an app: under its own name, or for iOS and Android as the project of its build

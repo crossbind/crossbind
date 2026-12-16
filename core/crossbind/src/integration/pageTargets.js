@@ -13,6 +13,18 @@ export function familyOf(params, filter = {}) {
     return { params, release: release ?? debug, debug: debug ?? release };
 }
 
+function webFiles(family) {
+    if (!family) return null;
+    for (const target of [family.release, family.debug]) {
+        const base = state.config.general.name + '-' + target.path + '.' + target.runtimeEnv;
+        Object.assign(target, {
+            rawJsName: base + '.js', jsName: base + '.js', wasmName: base + '.wasm',
+            dataName: base + '.data', dataTxtName: base + '.data.txt',
+        });
+    }
+    return family;
+}
+
 export function webTargets() {
     const project = projectOf(state.config);
     if (!project) return familyOf(getTargetParams(WEB, true));
@@ -26,7 +38,7 @@ export function webTargets() {
     const debug = choose('debug');
     if (!release && !debug) return null;
     const params = { ...WEB, arch: [...new Set(jobs.map((job) => job.arch))], runtime: [...new Set(jobs.map((job) => job.threading))], buildType: ['release', 'debug'] };
-    return { params, release: release ?? debug, debug: debug ?? release };
+    return webFiles({ params, release: release ?? debug, debug: debug ?? release });
 }
 
 export const hostTargets = ({ platform, arch }) => familyOf(getTargetParams({

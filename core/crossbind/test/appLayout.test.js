@@ -34,7 +34,7 @@ const signWindows = vi.fn();
 vi.mock('../../../extensions/app/src/actions/windowsSigning.js', async (importOriginal) => ({ ...await importOriginal(), inWindowsImage, signWindows }));
 
 const {
-    appLayout, appOutputName, assertAppRunner, publishApp, writeAppSourceStamp,
+    appLayout, appNamesOf, appOutputName, assertAppRunner, publishApp, writeAppSourceStamp,
 } = await import('../../../extensions/app/src/actions/buildApp.js');
 const { withAppParts } = await import('./appParts.js');
 const { default: dmg } = await import('../../../extensions/dmg/index.js');
@@ -264,5 +264,27 @@ describe.skipIf(process.platform === 'win32')("a macOS app's signature", () => {
         } finally {
             fs.rmSync(path.dirname(key), { recursive: true, force: true });
         }
+    });
+});
+
+describe('appNamesOf', () => {
+    const app = (arch, buildType, platform = 'darwin') => ({
+        platform, arch, runtime: 'mt', buildType, runtimeEnv: 'app',
+    });
+
+    test('names the app after the project, platform and arch, and the page runtime after the build type alone', () => {
+        expect(appNamesOf(app('arm64', 'release'), 'demo')).toEqual({ appName: 'demo.darwin-arm64.app', appJsName: 'demo.app.js' });
+        expect(appNamesOf(app('x64', 'debug'), 'demo')).toEqual({ appName: 'demo.darwin-x64.debug.app', appJsName: 'demo.app.debug.js' });
+    });
+
+    test('names a Linux app as a directory, without the bundle suffix', () => {
+        expect(appNamesOf(app('x64', 'release', 'linux'), 'demo')).toEqual({ appName: 'demo.linux-x64', appJsName: 'demo.app.js' });
+        expect(appNamesOf(app('arm64', 'debug', 'linux'), 'demo')).toEqual({ appName: 'demo.linux-arm64.debug', appJsName: 'demo.app.debug.js' });
+    });
+
+    test('names what an iOS SDK brings to the app after the SDK', () => {
+        expect(appNamesOf(app('iphonesimulator', 'debug', 'ios'), 'demo')).toEqual({
+            appName: 'demo.ios-iphonesimulator.debug', appJsName: 'demo.app.debug.js',
+        });
     });
 });
