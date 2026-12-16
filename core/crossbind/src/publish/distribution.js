@@ -111,7 +111,7 @@ export async function forBuild(groups, machine, useConfig) {
 }
 
 // Each app assembles once for all the machines of its platform, including a universal Mac app.
-export async function assemble(plan, machine) {
+export async function assemble(plan, machine, host) {
     const { output, jobs } = plan;
     const context = { ...base(plan, machine), page: plan.page, product: plan.product };
     const targets = [];
@@ -121,7 +121,7 @@ export async function assemble(plan, machine) {
         target.files = await output.build?.(target) ?? [];
         targets.push(target);
     }
-    const made = await output.assemble?.({ ...context, targets }) ?? {};
+    const made = await output.assemble?.({ ...context, targets, ...(host && { host }) }) ?? {};
     const files = targets.flatMap(target => filesOf(target.files, target.work, target.arch));
     return [...files, ...filesOf(made, context.work)];
 }

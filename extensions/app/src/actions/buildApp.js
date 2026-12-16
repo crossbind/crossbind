@@ -112,9 +112,6 @@ export function androidVersion(env = process.env) {
     return { name: state.config.package?.version ?? '1.0.0', code: appBuildNumber(env) ?? Math.max(1, major * 1000000 + minor * 1000 + patch) };
 }
 
-// The apps this run built or found current. A part of an iOS app that an earlier run built may be stale.
-const currentApps = new Set();
-
 // What a host compiles and links against beside the project's archives: Hermes, on Linux WebKitGTK and on Windows the
 // WebView2 SDK's headers. Apple's Hermes is React Native's release on this machine; the others are in the image the host
 // builds in, android-app, linux or windows, whose reference stands for them in the fingerprint. An Android host shares
@@ -262,11 +259,6 @@ function assembleAndroidPart(target, { libDir, sharedLibs, hbc }) {
     copyAppFiles(`${part}/app`, hbc, target);
 }
 
-// The parts of an iOS or Android app this run has for its build type, one per SDK or ABI.
-const appParts = (target) => state.targets
-    .filter((t) => t.platform === target.platform && t.output === 'app' && t.buildType === target.buildType && currentApps.has(t.appName))
-    .map((t) => ({ arch: t.arch, dir: `${state.config.paths.build}/${t.appName}` }));
-
 // The container that signs a Windows app sees the project's base alone.
 function assertUnderBase(app, target) {
     if (isUnderBase(app, state.config.paths.base)) return;
@@ -335,10 +327,9 @@ export function appOutputPath(target) {
     return `${output}/${appOutputName(target)}${target.buildType === 'debug' ? '.debug' : ''}`;
 }
 
-// The built app with a page's files at `to`: the bundler's output for its page, or the project's output for a build
-// with none. An iOS app is its Xcode project and an Android app its Gradle project, with every SDK or ABI built so far.
-export function publishApp(target, { to = appOutputPath(target), page = null, group, run: merge, needs, settings } = {}) {
-    const pieces = () => group ? group.map(({ arch, appName }) => ({ arch, dir: state.config.paths.build + '/' + appName })) : appParts(target);
+// Each output supplies the SDKs or ABIs selected for this assembly.
+export function publishApp(target, { to = appOutputPath(target), page = null, group = [], run: merge, needs, settings } = {}) {
+    const pieces = () => group.map(({ arch, appName }) => ({ arch, dir: state.config.paths.build + '/' + appName }));
     const built = `${state.config.paths.build}/${target.appName}`;
     if (target.platform === 'ios') {
         const parts = pieces().map(({ arch, dir }) => ({ sdk: arch, dir }));
@@ -497,7 +488,6 @@ export default async function buildApp(target, { bridges = [], force = false } =
     const isChanged = !fs.existsSync(fingerprintFile) || fs.readFileSync(fingerprintFile, { encoding: 'utf8' }) !== fingerprint;
     if (!force && !isChanged && fs.existsSync(`${build}/${target.appName}`) && fs.existsSync(`${build}/${target.appJsName}`)) {
         logger.cachedStep(target, 'app');
-        currentApps.add(target.appName);
         return false;
     }
 
@@ -572,7 +562,6 @@ export default async function buildApp(target, { bridges = [], force = false } =
 
     fs.writeFileSync(fingerprintFile, fingerprint);
     writeAppSourceStamp(target);
-    currentApps.add(target.appName);
     return true;
 }
 

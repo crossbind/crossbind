@@ -9,10 +9,9 @@ export { default as getEnv } from 'crossbind/src/actions/getEnv.js';
 export {
     clangVersionOf, packageLicenseFile, runtimeRows, textOf, toolchainNotice,
 } from 'crossbind/src/actions/licenses.js';
-export { createBridges, createNativeBridges } from 'crossbind/src/actions/nativeBridges.js';
+export { createBridges } from 'crossbind/src/actions/nativeBridges.js';
 export { default as copyNativeNotices } from 'crossbind/src/actions/nativeNotices.js';
 export { default as run } from 'crossbind/src/actions/run.js';
-export { getBuildTargets } from 'crossbind/src/actions/target.js';
 export { linkGlue } from 'crossbind/src/integration/glue.js';
 export { webTargets } from 'crossbind/src/integration/pageTargets.js';
 export { default as state } from 'crossbind/src/state/index.js';

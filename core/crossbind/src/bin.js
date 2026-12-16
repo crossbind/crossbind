@@ -2,6 +2,8 @@
 
 import { pagesFor } from './page/build.js';
 import { runToEnd, running } from './page/session.js';
+import { createNativeBridges } from './actions/nativeBridges.js';
+import { targetPathOf } from './utils/targets.js';
 import { withAppBuild } from './utils/appBuild.js';
 import addPublishing, { buildProject } from './publish/commands.js';
 import { assemble } from './publish/distribution.js';
@@ -211,14 +213,20 @@ async function compile(jobs, plans, system, rebuildDeps, bindImports) {
     await assembleOutputs(pending, useConfig, plans);
     for (const plan of products) {
         if (state.config !== plan.config) useConfig(plan.config);
+        let host;
         if (plan.output.extension.host) await withAppBuild(async () => {
             for (const { params, binaries } of buildGroups(plan.jobs)) {
                 const targetParams = { ...params, output: binaries };
                 await buildDependencies({ targetParams, rebuildOption: rebuildDeps });
                 buildLib(targetParams);
             }
+            const targets = plan.jobs.map(({ target }) => ({
+                ...target, path: targetPathOf(target), releasePath: targetPathOf({ ...target, buildType: 'release' }),
+            }));
+            const bridges = createNativeBridges(targets).headers.flatMap(header => header.bridge ?? []);
+            host = { targets, bridges };
         });
-        plan.files = await assemble(plan, system);
+        plan.files = await assemble(plan, system, host);
     }
 }
 

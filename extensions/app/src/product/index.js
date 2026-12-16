@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { releaseKey } from '@crossbind/extension-android-key/signing';
 import { appCategory, appDisplayName, appEncryption, androidAppId, appId, appUrlSchemes, fileTypeOwners, linuxDepends,
-    createNativeBridges, getBuildTargets, state } from '../crossbind.js';
+    state } from '../crossbind.js';
 import buildApp, { androidVersion, appNamesOf, appOutputName, appTeam, assertAppRunner, publishApp } from '../actions/buildApp.js';
 import { readAppIcon } from '../utils/appIcon.js';
 import extensionsInApp from '../actions/extensionsInApp.js';
@@ -53,10 +53,9 @@ export function facts({ platform, needs, settings }, given) {
     };
 }
 
-// Use the existing native host until the page and app parts move. Changes for a store
-// are scoped to its own build, including the extensions compiled into the host.
+// A store's requirements apply only to the host that goes to that store.
 export async function assemble(context, options) {
-    const { needs, targets, settings, number } = context;
+    const { needs, host: { targets, bridges }, settings, number } = context;
     const { config } = state;
     const { app, extensions, system } = config;
     const oldNumber = process.env.CROSSBIND_APP_BUILD_NUMBER;
@@ -65,13 +64,8 @@ export async function assemble(context, options) {
         if (needs.update === false) config.extensions = extensions.filter(one => !one.gives?.['app:part']?.update && one.packager?.makes !== 'update');
         config.system = { ...system, XCODE_DEVELOPMENT_TEAM: settings.XCODE_DEVELOPMENT_TEAM };
         if (number != null) process.env.CROSSBIND_APP_BUILD_NUMBER = String(number);
-        const selected = getBuildTargets({
-            platform: [targets[0].target.platform], arch: targets.map(job => job.target.arch),
-            runtime: [targets[0].target.runtime], buildType: [context.buildType], output: ['app'],
-        }).filter(target => target.output === 'app')
-            .map(target => ({ ...target, ...appNamesOf(target, config.general.name) }));
+        const selected = targets.map(target => ({ ...target, ...appNamesOf(target, config.general.name) }));
         selected.forEach(assertAppRunner);
-        const bridges = createNativeBridges(selected).headers.flatMap(header => header.bridge ?? []);
         for (const target of selected) await buildApp(target, { bridges });
         const together = ['ios', 'android', 'macos'].includes(context.platform);
         const groups = together ? [selected] : selected.map(target => [target]);
