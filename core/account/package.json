@@ -1,0 +1,22 @@
+{
+    "name": "@crossbind/core-account",
+    "version": "2.0.0-beta.88",
+    "description": "The shared account client for crossbind login, previews and cloud builds.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/core/account#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "credentials.js",
+        "snapshotArchive.js"
+    ],
+    "keywords": [
+        "crossbind",
+        "account",
+        "cloud"
+    ]
+}

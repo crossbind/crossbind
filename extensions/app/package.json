@@ -19,6 +19,7 @@
         "windows"
     ],
     "dependencies": {
+        "@crossbind/core-account": "workspace:*",
         "@crossbind/core-embind-jsi": "workspace:^",
         "@crossbind/extension-android-key": "workspace:^",
         "@crossbind/extension-back": "workspace:^",

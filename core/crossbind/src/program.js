@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import { Command } from 'commander';
 
 import {
-    deleteAccount as deleteCloudAccount, fetchUsage, login as loginToCloud, logout as logoutOfCloud, usageLines,
-} from './actions/cloudCommands.js';
-import { cloudUrl } from './utils/cloudAccount.js';
+    cloudUrl, deleteAccount as deleteCloudAccount, fetchUsage, login as loginToCloud, logout as logoutOfCloud, usageLines,
+} from '@crossbind/core-account';
+import { askLine, hasTerminal } from './utils/ask.js';
 import loadSystemConfig from './utils/systemConfig.js';
 
 const packageJSON = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url)));
@@ -37,7 +37,7 @@ export function addSystemCommands(program) {
         .description('sign in to crossbind cloud with Apple, Google or GitHub, on its device page')
         .action(async () => {
             const url = cloudUrl(loadSystemConfig());
-            const { login } = await loginToCloud({ url, version: packageJSON.version });
+            const { login } = await loginToCloud({ url, version: packageJSON.version, ask: askLine, isTerminal: hasTerminal });
             console.log(`crossbind: signed in to ${url} as ${login}.`);
         });
 

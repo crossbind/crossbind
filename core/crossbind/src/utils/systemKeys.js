@@ -1,3 +1,5 @@
+import { DEFAULT_CLOUD_URL } from '@crossbind/core-account';
+
 const systemKeys = {
     XCODE_DEVELOPMENT_TEAM: {
         description: 'The unique identifier of the development team used for code signing and app distribution in Xcode.',
@@ -59,7 +61,7 @@ const systemKeys = {
     },
     CLOUD_URL: {
         description: 'The crossbind cloud that crossbind login, logout and usage talk to. The CROSSBIND_CLOUD_URL environment variable overrides it.',
-        default: 'https://api.crossbind.dev',
+        default: DEFAULT_CLOUD_URL,
     },
     WASI_SDK_PATH: {
         description: 'Path to an extracted wasi-sdk (>= 34, wasm32-wasip3 sysroot) that platform:\'wasi\' builds use under RUNNER=LOCAL; the other runners use the sdk in the image. The CROSSBIND_WASI_SDK_PATH environment variable overrides it.',

@@ -4,13 +4,13 @@ import {
 
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn() } }));
 // Not signed in, whatever the developer's own ~/.crossbind/credentials.json holds.
-vi.mock('../src/utils/cloudAccount.js', async (importOriginal) => ({ ...(await importOriginal()), cloudCredentials: vi.fn(() => null) }));
+vi.mock('@crossbind/core-account', async (importOriginal) => ({ ...(await importOriginal()), cloudCredentials: vi.fn(() => null) }));
 
 async function importFresh() {
     vi.resetModules();
     const logger = (await import('../src/utils/logger.js')).default;
     logger.info.mockClear();
-    const { cloudCredentials } = await import('../src/utils/cloudAccount.js');
+    const { cloudCredentials } = await import('@crossbind/core-account');
     cloudCredentials.mockReset();
     const mod = await import('../src/utils/selectRunner.js');
     return { ...mod, info: logger.info, cloudCredentials };

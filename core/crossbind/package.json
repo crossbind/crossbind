@@ -47,6 +47,7 @@
         "vitest": "^5.0.1"
     },
     "dependencies": {
+        "@crossbind/core-account": "workspace:*",
         "@crossbind/extension-android": "workspace:*",
         "@crossbind/extension-browser": "workspace:*",
         "@crossbind/extension-cloud": "workspace:*",

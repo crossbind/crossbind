@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { extensionsBy } from '../utils/crossbindExtensions.js';
-import { cloudCredentials, cloudUrl } from '../utils/cloudAccount.js';
 import { readSecret } from '../utils/keychain.js';
 
 export const runners = extensionsBy('runner');
@@ -28,10 +27,6 @@ export function readSettings(extension, system, env) {
         const variable = 'CROSSBIND_' + key;
         const value = env[variable] ?? (!spec.isSecret ? system?.[key] ?? spec.default : undefined);
         if (value != null) settings[key] = value;
-    }
-    if (extension === runners.get('cloud')) {
-        settings.CLOUD_URL = cloudUrl(system, env);
-        settings.CLOUD_TOKEN ||= cloudCredentials(settings.CLOUD_URL)?.token;
     }
     if (extension === runners.get('remote') && settings.REMOTE_URL && !settings.REMOTE_TOKEN) {
         settings.REMOTE_TOKEN = readSecret(remoteKey(settings.REMOTE_URL), remoteService);

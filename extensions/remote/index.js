@@ -32,11 +32,11 @@ function service({ url, token }) {
     return images.get(url);
 }
 
-export function clientCommand(step, destination) {
+export function clientCommand(step, destination, program = client) {
     if (step.secrets?.length) throw new Error('crossbind: a remote build cannot take local cache credentials. Unset CROSSBIND_SCCACHE.');
     const { image, role, mounts, cwd, argv, env, rules } = step;
     const tools = step.tools?.length ? Object.fromEntries(step.tools.map(tool => [tool.name, tool.image])) : undefined;
-    return [process.execPath, client, JSON.stringify({ image, role, mounts, cwd, argv, env, tools, rules, ...destination })];
+    return [process.execPath, program, JSON.stringify({ image, role, mounts, cwd, argv, env, tools, rules, ...destination })];
 }
 
 const digest = ref => ref?.split('@').at(-1);

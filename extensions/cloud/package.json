@@ -10,9 +10,11 @@
         ".": "./index.js"
     },
     "files": [
-        "index.js"
+        "index.js",
+        "client.js"
     ],
     "dependencies": {
+        "@crossbind/core-account": "workspace:*",
         "@crossbind/extension-remote": "workspace:*"
     },
     "keywords": [

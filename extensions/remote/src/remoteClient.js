@@ -105,11 +105,10 @@ async function writeOutputs(payload, result, present, indexes, received) {
     });
 }
 
-async function main() {
-    const payload = JSON.parse(process.argv[2]);
+export async function runClient(payload) {
     if (payload.tokenIndex !== undefined) {
         process.env.CROSSBIND_TOKEN = process.env.CROSSBIND_REMOTE_TOKEN.split(',')[payload.tokenIndex].trim();
-    } else if (payload.cloud) process.env.CROSSBIND_TOKEN = process.env.CROSSBIND_CLOUD_TOKEN;
+    }
     const indexes = new Map(payload.mounts.map((mount) => [mount, loadIndex(mount)]));
     const described = payload.mounts.map((mount) => describeMount(mount, payload.rules, indexes.get(mount)));
     await uploadMissing(payload.url, new Map(described.flatMap((d) => d.sources)));
@@ -123,7 +122,7 @@ async function main() {
     return result.exit;
 }
 
-main().then(
+if (import.meta.main) runClient(JSON.parse(process.argv[2])).then(
     (code) => process.exit(code),
     (error) => {
         process.stderr.write(`${error.message}\n`);

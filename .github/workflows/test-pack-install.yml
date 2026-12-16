@@ -8,6 +8,7 @@ on:
             - core/crossbind/**
             - extensions/app/**
             - core/embind-jsi/**
+            - core/account/**
             - core/store-kit/**
             - extensions/**
             - scripts/e2e-pack-install.mjs
@@ -21,6 +22,7 @@ on:
             - core/crossbind/**
             - extensions/app/**
             - core/embind-jsi/**
+            - core/account/**
             - core/store-kit/**
             - extensions/**
             - scripts/e2e-pack-install.mjs

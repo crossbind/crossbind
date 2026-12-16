@@ -1,4 +1,4 @@
-import { cloudCredentials, cloudUrl } from './cloudAccount.js';
+import { cloudCredentials, cloudUrl } from '@crossbind/core-account';
 import logger from './logger.js';
 import systemKeys, { assertRunner } from './systemKeys.js';
 

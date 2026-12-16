@@ -2,10 +2,11 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import upath from 'upath';
+import { cloudUrl, dayWords, listSession, previewAccount, removeSnapshot, uploadSnapshot } from '@crossbind/core-account';
 import {
-    buildDependencies, buildWasm, cloudUrl, createBridges, createLib, dayWords, findFiles,
-    isSourceNewer, languageFileEndings, languageHeaders, listSession, loadSystemConfig,
-    packageManagerOf, previewAccount, removeSnapshot, state, uploadSnapshot, webTargets,
+    buildDependencies, buildWasm, createBridges, createLib, findFiles,
+    isSourceNewer, languageFileEndings, languageHeaders,
+    packageManagerOf, state, webTargets,
 } from '../crossbind.js';
 import { resolveAppPageApi } from '../utils/resolveAppHost.js';
 import { identityLine, previewBlockers } from '../utils/previewBlockers.js';
@@ -114,10 +115,10 @@ async function uploadedPreview({ url, account, dir, project: { name, root } }) {
 
 // --cloud --remove: the project's snapshot removed from crossbind cloud, found as an upload finds it. It needs the
 // project's name, which crossbind cloud lists projects by, and this machine's sign-in, and nothing of a web build.
-async function removedPreview({ name, root }) {
+async function removedPreview({ name, root }, settings) {
     const named = listedNameProblem(name);
     if (named) throw new Error(named);
-    const url = cloudUrl(loadSystemConfig());
+    const url = cloudUrl(settings);
     const account = await previewAccount({ url });
     await removeSnapshot({
         url, token: account.token, project: { id: projectIdOf(name, root), name }, protocol: PREVIEW_PROTOCOL,
@@ -129,10 +130,10 @@ async function removedPreview({ name, root }) {
 }
 
 // A preview uses the same page tool as a build. Only the proxy and the account know the session key.
-export async function previewPage({ options: { host, port, cloud: asSnapshot, remove: isRemoval }, page, work, project }) {
+export async function previewPage({ options: { host, port, cloud: asSnapshot, remove: isRemoval }, page, work, project, settings }) {
     const { name, root } = project;
     if (isRemoval && !asSnapshot) throw new Error('crossbind: --remove removes this project\'s snapshot from crossbind cloud, with --cloud: crossbind app preview --cloud --remove.');
-    if (isRemoval) return removedPreview(project);
+    if (isRemoval) return removedPreview(project, settings);
     // The web build's native code compiles without CROSSBIND_APP here, and its dev server is no app's.
     for (const variable of APP_BUILD_ENV) delete process.env[variable];
     const api = await projectPageApi();
@@ -144,7 +145,7 @@ export async function previewPage({ options: { host, port, cloud: asSnapshot, re
     if (blockers.length > 0) throw new Error(blockers.join('\n'));
     const named = listedNameProblem(name);
     if (named) throw new Error(named);
-    const cloud = cloudUrl(loadSystemConfig());
+    const cloud = cloudUrl(settings);
     const account = await previewAccount({ url: cloud });
     if (asSnapshot) return uploadedPreview({ url: cloud, account, dir: await page.build(asked), project });
     const where = previewHost(host, host === undefined || ['0.0.0.0', '::'].includes(host) ? await defaultRouteAddress() : null);

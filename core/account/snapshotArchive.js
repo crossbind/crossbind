@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import upath from 'upath';
+import paths from 'node:path';
 
 // A web build as one ustar archive, which crossbind app preview --cloud streams to crossbind cloud
 // (tooling/cloud/worker/snapshots.js): each regular file a header, its bytes and their padding, then the archive's end.
@@ -44,8 +44,8 @@ export function ustarHeader(path, size) {
 export function webBuildFiles(dir) {
     const files = [];
     for (const entry of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
-        const file = upath.join(entry.parentPath, entry.name);
-        const path = upath.relative(dir, file);
+        const file = paths.join(entry.parentPath, entry.name);
+        const path = paths.relative(dir, file).split(paths.sep).join('/');
         if (entry.isDirectory()) continue;
         if (!entry.isFile()) throw new Error(`crossbind: the web build's ${path} is not a file, and a snapshot holds files alone.`);
         if (!isSnapshotPath(path)) {

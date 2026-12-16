@@ -15,6 +15,7 @@ on:
             - extensions/google-play/**
             - extensions/app-store/**
             - extensions/github/**
+            - core/account/**
             - core/store-kit/**
             - extensions/app/src/actions/publish.js
             - extensions/app/src/actions/extensionApi.js

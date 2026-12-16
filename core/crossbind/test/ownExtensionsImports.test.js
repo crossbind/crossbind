@@ -8,6 +8,7 @@ import { appOptionName } from '../src/utils/appOptions.js';
 const REPOSITORY = path.join(import.meta.dirname, '..', '..', '..');
 const OWN_PACKAGE = '@crossbind/extension-';
 const SHARED = '@crossbind/core-store-kit';
+const ACCOUNT = '@crossbind/core-account';
 // What a package's page.js alone takes of crossbind's, as a page runs it.
 const PAGE_API = 'crossbind/runtime/app.js';
 // What an app adds to set it, with what it takes in its call: the updater, activities, shortcuts and the stores.
@@ -81,11 +82,17 @@ describe("crossbind's own extensions", () => {
         expect([...own, ...ofTheCore].toSorted()).toEqual(folders.toSorted());
     });
 
+    test('only app previews and the cloud runner depend on the account client among extensions', () => {
+        const clients = fs.readdirSync(upath.join(REPOSITORY, 'extensions')).filter(isPackageFolder)
+            .filter(name => JSON.parse(fs.readFileSync(upath.join(REPOSITORY, 'extensions', name, 'package.json'), 'utf8')).dependencies?.[ACCOUNT]);
+        expect(clients.sort()).toEqual(['app', 'cloud']);
+    });
+
     // An import holds no = ( ) or ;, so a declaration's text cannot run on to a `from '…'` in a comment below it.
-    test.each([...own, ...ofTheCore, ...ADDED])("%s uses only the public kit, page and runtime APIs and declared third-party dependencies", (name) => {
+    test.each([...own, ...ofTheCore, ...ADDED])("%s uses only the public kit, page and runtime APIs and declared dependencies", (name) => {
         const dir = path.join(REPOSITORY, 'extensions', name);
         const manifest = JSON.parse(fs.readFileSync(upath.join(dir, 'package.json'), 'utf8'));
-        const external = Object.keys(manifest.dependencies ?? {}).filter(key => !key.startsWith('@crossbind/'));
+        const external = Object.keys(manifest.dependencies ?? {}).filter(key => !key.startsWith('@crossbind/') || key === ACCOUNT);
         const outside = filesIn(dir).filter((file) => file.endsWith('.js')).flatMap((file) => [...fs.readFileSync(file, 'utf8')
             .matchAll(/^\s*(?:import|export)\b[^'"=();]*?from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/gm)]
             .map((match) => match[1] ?? match[2])

@@ -1,8 +1,16 @@
-import { askLine, hasTerminal } from '../utils/ask.js';
 import {
-    CREDENTIALS_FILE, cloudCredentials, readCredentials, writeCredentials,
-} from '../utils/cloudAccount.js';
-import { archiveLength, archiveStream, webBuildFiles } from '../utils/snapshotArchive.js';
+    CREDENTIALS_FILE, cloudCredentials, cloudUrl, readCredentials, writeCredentials,
+} from './credentials.js';
+import { archiveLength, archiveStream, webBuildFiles } from './snapshotArchive.js';
+
+export { DEFAULT_CLOUD_URL, cloudCredentials, cloudUrl } from './credentials.js';
+
+export function cloudRunner(settings) {
+    const url = cloudUrl(settings, {});
+    const token = settings.CLOUD_TOKEN || cloudCredentials(url)?.token;
+    if (!token) throw new Error('crossbind: run crossbind login or set CROSSBIND_CLOUD_TOKEN.');
+    return { url, token };
+}
 
 // `crossbind login`, `logout` and `usage`, and crossbind app preview's account and session, against
 // tooling/cloud/worker/account-api.js.
@@ -99,7 +107,7 @@ async function keep(answer, { url, file, fetcher, print }) {
 // or GitHub, approves it, and types here the number that page shows, which gets one try. The page must be the cloud's
 // own, on the origin this asks.
 export async function login({
-    url, version, file = CREDENTIALS_FILE, fetcher = fetch, sleep = wait, now = Date.now, print = console.log, ask = askLine, isTerminal = hasTerminal,
+    url, version, file = CREDENTIALS_FILE, fetcher = fetch, sleep = wait, now = Date.now, print = console.log, ask, isTerminal,
 }) {
     if (!isTerminal()) throw new Error('crossbind: crossbind login asks for a number: run it in a terminal.');
     const device = await call(fetcher, url, '/v1/device/authorize', { method: 'POST', body: { client: 'cli', version } });

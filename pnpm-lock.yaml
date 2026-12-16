@@ -121,8 +121,13 @@ importers:
         specifier: ^8.3.3
         version: 8.4.2(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
 
+  core/account: {}
+
   core/crossbind:
     dependencies:
+      '@crossbind/core-account':
+        specifier: workspace:*
+        version: link:../account
       '@crossbind/extension-android':
         specifier: workspace:*
         version: link:../../extensions/android
@@ -2480,6 +2485,9 @@ importers:
 
   extensions/app:
     dependencies:
+      '@crossbind/core-account':
+        specifier: workspace:*
+        version: link:../../core/account
       '@crossbind/core-embind-jsi':
         specifier: workspace:^
         version: link:../../core/embind-jsi
@@ -2613,6 +2621,9 @@ importers:
 
   extensions/cloud:
     dependencies:
+      '@crossbind/core-account':
+        specifier: workspace:*
+        version: link:../../core/account
       '@crossbind/extension-remote':
         specifier: workspace:*
         version: link:../remote

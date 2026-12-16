@@ -2,11 +2,10 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import systemKeys from './systemKeys.js';
 
 // Where crossbind cloud is, and this machine's sign-in to it (`crossbind login`), kept per cloud address.
 
-export const DEFAULT_CLOUD_URL = systemKeys.CLOUD_URL.default;
+export const DEFAULT_CLOUD_URL = 'https://api.crossbind.dev';
 export const CREDENTIALS_FILE = path.join(os.homedir(), '.crossbind', 'credentials.json');
 const URL_VARIABLE = 'CROSSBIND_CLOUD_URL';
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);

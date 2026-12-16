@@ -67,7 +67,8 @@ function fixtureRepository(packages, { trainVersion } = {}) {
 
 test('the real workspace is classified into publishable Linux, macOS and assembled packages', () => {
     const packages = discoverPublishablePackages(ROOT);
-    assert.equal(packages.length, 374);
+    assert.equal(packages.length, 375);
+    assert.ok(packages.some(({ name }) => name === '@crossbind/core-account'));
     assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-standalone-napi').buildKind, 'node');
     assert.equal(packages.find((candidate) => candidate.name === '@crossbind/example-lib-prebuilt-matrix').buildKind, 'multi-platform');
     assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-standalone-napi-linuxmusl-x64').buildKind, 'node');

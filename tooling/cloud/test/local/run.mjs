@@ -22,7 +22,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
-import { login as cliLogin } from '../../../../core/crossbind/src/actions/cloudCommands.js';
+import { login as cliLogin } from '../../../../core/account/index.js';
 import { halfBlocks, qrMatrix } from '../../../../extensions/app/src/utils/qrMatrix.js';
 import { execCommandSync, spawnCommand } from '../../../../scripts/lib/command.mjs';
 
