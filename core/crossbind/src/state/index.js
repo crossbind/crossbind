@@ -1,3 +1,4 @@
+import { imageVariables } from '../utils/pullDockerImage.js';
 import { archiveOf } from '../config/library.js';
 import fs from 'node:fs';
 import { firstPlatform, jobsFor, publicPlatform } from '../config/targets.js';
@@ -63,11 +64,7 @@ export function useConfig(config) {
     // environment alone, so it stays free of a state import (and of the cycle that would create).
     Object.entries({
         DOCKER_REGISTRY_MIRROR: 'CROSSBIND_REGISTRY_MIRROR',
-        DOCKER_IMAGE_WEB: 'CROSSBIND_IMAGE_WEB',
-        DOCKER_IMAGE_ANDROID: 'CROSSBIND_IMAGE_ANDROID',
-        DOCKER_IMAGE_ANDROID_APP: 'CROSSBIND_IMAGE_ANDROID_APP',
-        DOCKER_IMAGE_LINUX: 'CROSSBIND_IMAGE_LINUX',
-        DOCKER_IMAGE_WINDOWS: 'CROSSBIND_IMAGE_WINDOWS',
+        ...imageVariables,
     }).forEach(([key, envKey]) => {
         if (state.config.system[key] && !process.env[envKey]) {
             process.env[envKey] = state.config.system[key];

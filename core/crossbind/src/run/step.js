@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { imageFor, platformFor, platforms, publicPlatform } from '../config/platforms.js';
 import { runnerCommand, execution } from './runner.js';
 import { baseMount, referencedPaths, REMOTE_EXCLUDE_RULES } from '../utils/remoteRunner.js';
-import { getDockerImage, imageRoleFor, pullImage } from '../utils/pullDockerImage.js';
+import { getDockerImage, imageArchitecture, imageRoleFor, pullImage } from '../utils/pullDockerImage.js';
 import { toolsRunArgs, toolRef } from '../utils/toolImages.js';
 import { containerPaths, isUnderBase } from '../utils/replaceBasePathForDocker.js';
 import { packagesOf } from '../config/packages.js';
@@ -58,7 +58,7 @@ export function parameters(config, target, {
     const { base } = config.paths;
     const info = selected(config, target);
     const role = imageRoleFor(target);
-    const architecture = requestedArchitecture ?? (target?.platform === 'android' ? 'linux/amd64' : undefined);
+    const architecture = requestedArchitecture ?? imageArchitecture(role);
     const image = requestedImage ?? (info?.spec.image ? imageFor(config, { ...target, arch: info.arch }) : getDockerImage(role, architecture));
     const runner = execution(config);
     const docker = runner === 'DOCKER_RUN' || runner === 'DOCKER_EXEC';

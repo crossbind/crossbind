@@ -6,15 +6,18 @@ function names() {
     if (!aliases) {
         const files = new Map();
         const platforms = new Map();
-        for (const [name, { platform }] of extensionsBy('platform')) {
+        const installed = extensionsBy('platform');
+        for (const [name, { platform }] of installed) {
             if (!platform.nameInFiles) continue;
             files.set(name, platform.nameInFiles);
             platforms.set(platform.nameInFiles, name);
         }
-        aliases = { files, platforms };
+        aliases = { files, platforms, installed };
     }
     return aliases;
 }
 
 export const publicPlatform = name => names().platforms.get(name) ?? name;
 export const buildPlatform = name => names().files.get(name) ?? name;
+
+export const installedPlatforms = () => names().installed;

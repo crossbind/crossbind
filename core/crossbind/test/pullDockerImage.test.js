@@ -1,7 +1,6 @@
 import {
     describe, test, expect, vi, beforeEach, afterEach,
 } from 'vitest';
-import crypto from 'node:crypto';
 
 vi.mock('node:child_process', () => ({
     execFileSync: vi.fn(),
@@ -136,31 +135,6 @@ describe('image overrides', () => {
 
         expect(mod.getDockerImage('web')).toBe(expected);
         expect(console.warn).not.toHaveBeenCalled();
-    });
-});
-
-describe('getDockerContainerName', () => {
-    test('builds a valid docker container name from the tag, the role and the base hash', async () => {
-        const { mod } = await importFresh();
-        const name = mod.getDockerContainerName('/some/base', 'web');
-        expect(name).toMatch(/^[A-Za-z0-9][A-Za-z0-9_.-]*$/);
-        expect(name).not.toContain('@');
-        expect(name.startsWith('crossbind-')).toBe(true);
-        const baseHash = crypto.createHash('sha256').update('/some/base').digest('hex');
-        expect(name.endsWith(`-${baseHash}`)).toBe(true);
-    });
-
-    test('gives each image its own container', async () => {
-        // A web container carries no NDK, so reusing one name across images would exec the
-        // android toolchain inside a container that does not have it.
-        const { mod } = await importFresh();
-        expect(mod.getDockerContainerName('/a/b', 'web')).not.toBe(mod.getDockerContainerName('/a/b', 'android'));
-    });
-
-    test('is deterministic for the same base path', async () => {
-        const { mod } = await importFresh();
-        expect(mod.getDockerContainerName('/a/b')).toBe(mod.getDockerContainerName('/a/b'));
-        expect(mod.getDockerContainerName('/a/b')).not.toBe(mod.getDockerContainerName('/a/c'));
     });
 });
 

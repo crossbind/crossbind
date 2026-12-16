@@ -1,38 +1,32 @@
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { getContentHash } from './hash.js';
+import { installedPlatforms, publicPlatform } from '../config/platformNames.js';
 
 // This committed JSON is the one digest table for the CLI, release manifests and release assets.
 // scripts/pin-docker-image.js replaces it from the image workflow's verified `digests` artifact.
 const table = createRequire(import.meta.url)('../assets/toolchain-digests.json');
 const REGISTRY = table.registry;
-const IMAGE_VERSION = table.version;
-const OVERRIDE_KEYS = {
-    web: 'CROSSBIND_IMAGE_WEB',
-    android: 'CROSSBIND_IMAGE_ANDROID',
-    'android-app': 'CROSSBIND_IMAGE_ANDROID_APP',
-    linux: 'CROSSBIND_IMAGE_LINUX',
-    windows: 'CROSSBIND_IMAGE_WINDOWS',
-};
-const IMAGES = Object.fromEntries(
-    Object.keys(OVERRIDE_KEYS).map((role) => [
-        role,
-        {
-            ref: `${REGISTRY}/${role}@${table.images[role].index}`,
-            amd64: `${REGISTRY}/${role}@${table.images[role].platforms['linux/amd64']}`,
-        },
-    ]),
-);
+const imageKeys = Object.keys(table.images).filter(key => key !== 'base');
+const variableFor = role => 'CROSSBIND_IMAGE_' + role.toUpperCase().replaceAll('-', '_');
+export const imageVariables = Object.fromEntries(imageKeys.map(role => {
+    const variable = variableFor(role);
+    return [variable.replace('CROSSBIND_', 'DOCKER_'), variable];
+}));
 
-// Which image a target compiles in: wasm and wasi share the web image, linux and linuxmusl the linux
-// image, ios and darwin never reach docker. An Android app builds in android-app, the android image with
-// what packages the app.
+export const imageName = ref => ref.split('@')[0].split('/').pop();
+
+// The image manifest can carry an output-specific variant of a platform's image.
 export function imageRoleFor(target) {
-    if (target?.platform === 'android') return target.runtimeEnv === 'app' ? 'android-app' : 'android';
-    if (target?.platform === 'linux') return 'linux';
-    if (target?.platform === 'linuxmusl') return 'linux';
-    if (target?.platform === 'win32') return 'windows';
-    return 'web';
+    const ref = installedPlatforms().get(publicPlatform(target?.platform))?.platform.image;
+    if (!ref) return 'web';
+    const role = imageName(ref);
+    const variant = role + '-' + target.runtimeEnv;
+    return target.runtimeEnv && imageKeys.includes(variant) ? variant : role;
+}
+
+export function imageArchitecture(role) {
+    const platforms = Object.keys(table.images[role]?.platforms ?? {});
+    return platforms.length === 1 ? platforms[0] : undefined;
 }
 
 const warned = new Set();
@@ -45,7 +39,7 @@ function warnOnce(message) {
 // An override is one of three distinct situations, and only the first keeps the reproducibility
 // guarantee: same digest from another registry, a digest the release does not ship, or a bare tag.
 export function resolveRef(role, expected) {
-    const key = OVERRIDE_KEYS[role] ?? 'CROSSBIND_IMAGE_' + role.toUpperCase().replaceAll('-', '_');
+    const key = variableFor(role);
     const explicit = process.env[key];
     if (explicit) {
         if (explicit !== expected) {
@@ -66,16 +60,11 @@ export function resolveRef(role, expected) {
 }
 
 export function getDockerImage(role = 'web', platform) {
-    const image = IMAGES[role];
-    if (!image) throw new Error(`crossbind: unknown docker image role "${role}".`);
-    return resolveRef(role, platform === 'linux/amd64' ? image.amd64 : image.ref);
-}
-
-// One container per image: a web container carries no NDK, and android runs a forced platform.
-// The version is part of the name so an image bump cannot silently reuse a container built from
-// the previous toolchain.
-export function getDockerContainerName(base, role = 'web') {
-    return `crossbind-${IMAGE_VERSION}-${role}-${getContentHash(base)}`.replaceAll('/', '-').replaceAll(':', '-');
+    if (!imageKeys.includes(role)) throw new Error(`crossbind: unknown docker image role "${role}".`);
+    const image = table.images[role];
+    const digest = platform ? image.platforms[platform] : image.index;
+    if (!digest) throw new Error(`crossbind: no ${role} image for ${platform}.`);
+    return resolveRef(role, `${REGISTRY}/${role}@${digest}`);
 }
 
 const pulledRefs = new Set();

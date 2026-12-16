@@ -1,11 +1,10 @@
 import { codeOf } from './packages.js';
-import { getDockerImage, resolveRef } from '../utils/pullDockerImage.js';
+import { getDockerImage, imageArchitecture, imageName, imageRoleFor, resolveRef } from '../utils/pullDockerImage.js';
 import { execFileSync } from 'node:child_process';
-import { extensionsBy } from '../utils/crossbindExtensions.js';
-import { publicPlatform } from './platformNames.js';
+import { installedPlatforms, publicPlatform } from './platformNames.js';
 
 export { publicPlatform };
-export const platforms = extensionsBy('platform');
+export const platforms = installedPlatforms();
 
 // Match an archive's SDK or ABI name within the selected platform only.
 export const archiveArch = (platform, arch) => platforms.get(platform)?.platform.machines[arch]?.archInFiles ?? arch;
@@ -64,10 +63,11 @@ export function compilerKey(config, target, read = version) {
 export function imageFor(config, target) {
     const { spec } = platformFor(config, target);
     if (!spec.image) return undefined;
-    if (target.platform === 'android' && target.runtimeEnv === 'app' && spec === platforms.get('android').platform) {
-        return getDockerImage('android-app', 'linux/amd64');
+    const name = imageName(spec.image);
+    if (spec === platforms.get(publicPlatform(target.platform))?.platform) {
+        const role = imageRoleFor(target);
+        if (role !== name) return getDockerImage(role, imageArchitecture(role));
     }
-    const name = spec.image.split('@')[0].split('/').pop();
     return resolveRef(name, spec.image);
 }
 
