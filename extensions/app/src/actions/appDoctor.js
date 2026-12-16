@@ -1,7 +1,7 @@
 import { adbPath } from './androidDevice.js';
 import { installersFor } from './extensionsInApp.js';
 import { DESKTOP_PLATFORMS } from './buildApp.js';
-import extensionApi from './extensionApi.js';
+import appContext from './appContext.js';
 
 const DESKTOP_LABELS = { darwin: 'macOS', linux: 'Linux', win32: 'Windows' };
 
@@ -29,7 +29,7 @@ async function installerLines() {
         for (const { name, packager } of installers.filter(({ packager: each }) => each.check)) {
             try {
                 const current = DESKTOP_PLATFORMS[platform];
-                const { project, app } = extensionApi(name, { platform: current, isGuided: false });
+                const { project, app } = appContext(current);
                 await packager.check({ platform: current, arch, product: app, project });
             } catch (error) {
                 problems.push({ warn: `${name} (${label}): ${withoutPrefix(error.message)}` });

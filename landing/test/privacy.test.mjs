@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import PRIVACY_PAGE from '../src/pages/privacy.js';
 import { SITE_ROUTES } from '../src/site-pages.js';
+import googlePlay from '../../extensions/google-play/index.js';
 import { PLAY_SCOPE } from '../../extensions/google-play/src/googlePlay.js';
 import { TOKEN_IDLE_DAYS, USAGE_MONTHS_KEPT } from '../../tooling/cloud/worker/accounts.js';
 import { APP_CODE_SECONDS, APP_SIGN_IN_SECONDS } from '../../tooling/cloud/worker/app-sign-in.js';
@@ -87,11 +88,7 @@ test('names how long a snapshot is kept after its last upload, that the daily pr
 });
 
 test("names the one permission the CLI's Google Play sign-in asks for, and the keychain entry it keeps", () => {
-    // The keychain keeps an extension's secrets under the service crossbind <name>, as the api names it.
-    const api = readFileSync(new URL('../../extensions/app/src/actions/extensionApi.js', import.meta.url), 'utf8');
-    const publisher = readFileSync(new URL('../../extensions/google-play/crossbind.extension.js', import.meta.url), 'utf8');
-    assert.ok(api.includes('const service = `crossbind ${name}`;'));
-    const service = `crossbind ${publisher.match(/name: '([^']+)',/)[1]}`;
+    assert.equal(googlePlay().settings.GOOGLE_PLAY_SIGN_IN.isSecret, true);
     assert.ok(text.includes(`(\`${PLAY_SCOPE.split('/').at(-1)}\`)`));
-    assert.ok(text.includes(`\`${service}\` entry`));
+    assert.ok(text.includes('`crossbind config delete GOOGLE_PLAY_SIGN_IN`'));
 });

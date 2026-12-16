@@ -1,5 +1,5 @@
 import { partsOf, partsFor } from '../product/parts.js';
-import extensionApi from './extensionApi.js';
+import appContext from './appContext.js';
 import { state } from '../crossbind.js';
 
 const API_PLATFORMS = { darwin: 'macos', win32: 'windows' };
@@ -7,7 +7,7 @@ const API_PLATFORMS = { darwin: 'macos', win32: 'windows' };
 export default function extensionsInApp(platform) {
     const { extensions = [], app: options = {} } = state.config;
     const current = API_PLATFORMS[platform] ?? platform;
-    const { project, app } = extensionApi('app', { platform: current, isGuided: false });
+    const { project, app } = appContext(current);
     return partsFor(partsOf(extensions), { platform: current, options, app, project });
 }
 

@@ -105,7 +105,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Node-API addon link (`.node`) + CommonJS loader | `extensions/node-addon/index.js` |
 | The app host (ADR-0020): the extension with a `host` role that `extensions` lists, whose role crossbind loads once its state has; what the role gives (`crossbind app`'s commands, an app's build and page, its licenses, the preview); the one module its code takes crossbind's internals from | `src/utils/appProject.js`, `extensions/app/src/host.js`, `extensions/app/src/crossbind.js` |
 | App host link: bridges against Hermes' JSI, host bytecode, page runtime; a macOS `.app` signed ad hoc or with a Developer ID, a Linux directory, a signed Windows directory, or what each iOS SDK or Android ABI brings to the Xcode or Gradle project | `extensions/app/src/actions/buildApp.js` |
-| Desktop app installers: those of the platform that run, crossbind's and the extensions', or those `app({ installers })` names, and those that run last, their checks before the build, and each app shipped once every app of the build has its page | `extensions/app/src/actions/appInstaller.js` |
+| How an output reaches a packager | `src/publish/packagers.js` |
 | crossbind's own installers, which use the api alone: `dmg` (hdiutil), `deb` (dpkg-deb in the linux image), `tar-gz`, `nsis` (NSIS in the windows image, from its `installer.nsi`), `zip` and `msix` (an MSIX package written in Node, signed with jsign in the windows image) | `extensions/dmg/`, `extensions/deb/`, `extensions/tar-gz/`, `extensions/nsis/`, `extensions/zip/`, `extensions/msix/` |
 | macOS app signing: the Developer ID and App Store Connect API key the environment names, notarization with notarytool and the stapled ticket | `extensions/app/src/actions/appleSigning.js` |
 | Windows app signing: the jsign key the environment names, passed into the windows image by name, which signs the app, its setup program and its uninstaller (`extensions/app/windows/jsign.sh`) | `extensions/app/src/actions/windowsSigning.js` |
@@ -145,11 +145,11 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Aggregate `env`/`data`/`cmake` per target | `src/actions/getData.js` |
 | Target matrix + filtering | `src/actions/target.js` |
 | App extensions: crossbind's own, which `@crossbind/extension-app` has as its dependencies, less `without`, and `extensions` in crossbind.config.js; each own one's `holds`, `reads` and `fromApp` | `src/utils/appExtensions.js`, `src/utils/extensionSteps.js`, `extensions/app/src/actions/extensionsInApp.js` |
-| The commands extensions add under `crossbind app` | `extensions/app/src/actions/extensionCommands.js` |
+| Extension commands | `src/config/commands.js` |
 | `crossbind add`: an extension's package installed and listed in crossbind.config.js | `src/actions/addExtension.js`, `src/utils/configWriter.js` |
-| `crossbind app upload`: the publishers an app has, crossbind's own and its extensions', their options on the command line, the platform, the first one's changes to the config, one build and each upload in turn | `extensions/app/src/actions/publish.js`, `src/utils/configChanges.js` |
-| `crossbind app release`: the stores it puts out on, named, from `app({ stores })` or the platform's first, `--rollout`'s share and the stores that stage it, and each publisher's `release` with no build | `extensions/app/src/actions/release.js` |
-| The api a publisher's or an installer's steps get in place of crossbind's modules: the run, the app as its platform's build makes it, the config read-only and written after a yes, the terminal, this machine's settings and keychain, Android's upload key, Apple's tools, a Windows app's icon and signer, and an installer's tools in the platform's image | `extensions/app/src/actions/extensionApi.js` |
+| `crossbind upload` and `crossbind release` | `src/publish/commands.js`, `src/publish/distribution.js` |
+| Product and store selection | `src/publish/plan.js` |
+| Project and app facts for native parts | `extensions/app/src/actions/appContext.js` |
 | crossbind's own publishers, which use the api alone: Google Play, App Store Connect with App Review, for iOS and macOS, the Microsoft Store through Partner Center's submission API, GitHub Releases, each store's `guide` for `crossbind app store`, and the listings, images and questions the stores share | `extensions/google-play/`, `extensions/app-store/`, `extensions/microsoft-store/`, `extensions/github/`, `core/store-kit/`, `extensions/app/src/actions/storeGuide.js` |
 | xcodebuild with its log, the fix of a failure's cause, and the teams Xcode is signed in to | `extensions/app/src/actions/xcodebuild.js` |
 

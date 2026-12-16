@@ -18,7 +18,6 @@ export { default as run, EXEC_MAX_BUFFER } from 'crossbind/src/actions/run.js';
 export { getBuildTargets } from 'crossbind/src/actions/target.js';
 export { webTargets } from 'crossbind/src/integration/pageTargets.js';
 export { default as state } from 'crossbind/src/state/index.js';
-export { exportOf } from 'crossbind/src/state/loadConfig.js';
 export { ANDROID_API_LEVEL } from 'crossbind/src/utils/androidToolchain.js';
 export { extensionCmakeArgs, extensionPackage, extensionPart, isJsonValue, linuxDepends, mergedEntitlements, mergedPlist, mergedPrivacy, registrationSource, stepFailure } from 'crossbind/src/utils/appExtensions.js';
 export { carriedFilesOf, copyCarriedFiles } from 'crossbind/src/utils/appFiles.js';
@@ -31,33 +30,25 @@ export { hostOf } from 'crossbind/src/utils/appProject.js';
 export {
     isHeader, targetFrameworks, targetModule, targetPlist, widgetsWithoutBackground,
 } from 'crossbind/src/utils/appTargets.js';
-export { askHidden, askLine, askYesNo, hasTerminal } from 'crossbind/src/utils/ask.js';
 export { cacheDir, download, findFiles, withLock, writeIfChanged } from 'crossbind/kit';
-export { configChangesOf } from 'crossbind/src/utils/configChanges.js';
-export { callOption, writeCallOption } from 'crossbind/src/utils/configWriter.js';
 export { DARWIN_DEPLOYMENT_TARGET } from 'crossbind/src/utils/darwinToolchain.js';
 export { DOCKER_RUN_SECURITY_ARGS } from 'crossbind/src/utils/dockerSecurity.js';
 export { default as getOsUserAndGroupId } from 'crossbind/src/utils/getOsUserAndGroupId.js';
 export { getContentHash, getFilesFingerprint } from 'crossbind/src/utils/hash.js';
 export { IOS_DEPLOYMENT_TARGET } from 'crossbind/src/utils/iosToolchain.js';
-export { hasKeychain, readSecret, storeSecret } from 'crossbind/src/utils/keychain.js';
+export { readSecret } from 'crossbind/src/utils/keychain.js';
 export {
     languageFileEndings, languageHeaders, packageStepSkip,
 } from 'crossbind/src/utils/languages.js';
 export { isCopyleft } from 'crossbind/src/utils/licenseReport.js';
 export { default as logger } from 'crossbind/src/utils/logger.js';
 export { nativeSourceDirs, writeNativeSourceStamp } from 'crossbind/src/utils/nativeSourceStamp.js';
-export { default as openUrl } from 'crossbind/src/utils/openUrl.js';
 export { default as pullDockerImage, getDockerImage, imageRoleFor } from 'crossbind/src/utils/pullDockerImage.js';
 export {
     default as replaceBasePathForDocker, DOCKER_BASE, isUnderBase,
 } from 'crossbind/src/utils/replaceBasePathForDocker.js';
-export { unreasonedApis, unreasonedImports, unreasonedWarning } from 'crossbind/src/utils/requiredReasonApis.js';
+export { unreasonedApis, unreasonedWarning } from 'crossbind/src/utils/requiredReasonApis.js';
 export { default as resetCMakeCacheForSource } from 'crossbind/src/utils/resetCMakeCacheForSource.js';
 export { chosenRunner } from 'crossbind/src/utils/selectRunner.js';
-export {
-    default as loadSystemConfig, extensionSettingsOf, updateSystemConfig,
-} from 'crossbind/src/utils/systemConfig.js';
-export { default as systemKeys } from 'crossbind/src/utils/systemKeys.js';
 export { NATIVE_NOTICES } from 'crossbind/src/utils/toolchainNotices.js';
 export { resize, windowsIcon } from 'crossbind/src/kit/icon.js';
