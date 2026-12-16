@@ -82,6 +82,13 @@ export async function assemble(context, options) {
     }
 }
 
+// Packagers get the clean project in work. Publish its entries separately so builds
+// by Xcode and Gradle can keep their own files beside the generated ones.
+function projectFiles(dir, name) {
+    const entries = fs.readdirSync(dir).map(child => [path.join(dir, child), name + '/' + child]);
+    return { [dir]: { form: 'project' }, ...Object.fromEntries(entries) };
+}
+
 const endings = { '.apk': 'apk', '.aab': 'aab', '-symbols.zip': 'symbols' };
 async function publish(group, { project, work, forms, platform, needs, settings, page, run }) {
     const [target] = group;
@@ -94,7 +101,7 @@ async function publish(group, { project, work, forms, platform, needs, settings,
     const symbols = forms.includes('symbols') || forms.includes('xcarchive');
     const dsym = release && symbols && ['macos', 'ios'].includes(platform) ? await resolveHermesDsym(platform) : null;
     if (platform === 'ios') {
-        const files = { [to]: { name, form: 'project' } };
+        const files = projectFiles(to, name);
         if (release && forms.includes('xcarchive')) {
             const archive = archiveIosApp({ project, workDir: work }, to, { facts: { id: appId(state.config), team: appTeam() } });
             addDsyms(archive, [dsym]);
@@ -103,7 +110,7 @@ async function publish(group, { project, work, forms, platform, needs, settings,
         return files;
     }
     if (platform === 'android') {
-        const files = { [to]: { name, form: 'project' } };
+        const files = projectFiles(to, name);
         if (release) for (const [ending, form] of Object.entries(endings)) {
             if (fs.existsSync(to + ending)) files[to + ending] = { name: name + ending, form };
         }

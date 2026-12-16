@@ -4,7 +4,7 @@ import os from 'node:os';
 import upath from 'upath';
 import { afterEach, expect, test, vi } from 'vitest';
 import { checkExtensions, planFor, planStores, versionsOf } from '../src/publish/plan.js';
-import { apart, common, publishProducts } from '../src/publish/distribution.js';
+import { apart, common, filesOf, publishProducts } from '../src/publish/distribution.js';
 import { machine } from '../src/publish/settings.js';
 import { inTurn, percentage } from '../src/publish/commands.js';
 
@@ -104,7 +104,38 @@ afterEach(() => {
     temporary = undefined;
 });
 
-test('replacing an app removes old resources, keeps framework links and leaves other products alone', () => {
+test('a generated project keeps build products and editor files between builds', async () => {
+    const dir = folder();
+    const file = dir + '/work';
+    const output = dir + '/release';
+    const paths = { output, build: dir + '/build' };
+    const plan = { config: { paths }, output: { name: 'shell', product: {} }, platform: 'ios', buildType: 'release' };
+    fs.mkdirSync(file + '/app.xcodeproj', { recursive: true });
+    fs.writeFileSync(file + '/app.xcodeproj/project.pbxproj', 'one');
+    fs.writeFileSync(file + '/old', 'obsolete');
+    fs.writeFileSync(file + '/edited', 'original');
+    const build = async () => {
+        const entries = fs.readdirSync(file).map(name => [file + '/' + name, 'demo/' + name]);
+        plan.files = filesOf({ [file]: { form: 'project' }, ...Object.fromEntries(entries) }, file);
+        await publishProducts([plan]);
+    };
+    await build();
+    fs.mkdirSync(output + '/demo/build');
+    fs.writeFileSync(output + '/demo/build/binary', 'linked');
+    fs.writeFileSync(output + '/demo/app.xcodeproj/workspace', 'mine');
+    fs.writeFileSync(output + '/demo/edited', 'local edit');
+    fs.writeFileSync(file + '/app.xcodeproj/project.pbxproj', 'two');
+    fs.unlinkSync(file + '/old');
+    fs.unlinkSync(file + '/edited');
+    await build();
+    expect(fs.readFileSync(output + '/demo/app.xcodeproj/project.pbxproj', 'utf8')).toBe('two');
+    expect(fs.readFileSync(output + '/demo/build/binary', 'utf8')).toBe('linked');
+    expect(fs.readFileSync(output + '/demo/app.xcodeproj/workspace', 'utf8')).toBe('mine');
+    expect(fs.readFileSync(output + '/demo/edited', 'utf8')).toBe('local edit');
+    expect(fs.existsSync(output + '/demo/old')).toBe(false);
+});
+
+test('replacing an app removes old resources, keeps framework links and leaves other products alone', async () => {
     const dir = folder();
     const file = dir + '/work';
     const output = dir + '/release';
@@ -112,13 +143,13 @@ test('replacing an app removes old resources, keeps framework links and leaves o
     if (process.platform !== 'win32') fs.symlinkSync('lib', file + '/current');
     const plans = [{ config: { paths: { output, build: dir + '/build' } }, output: { product: {} }, files: [{ file, name: 'demo.app' }] }];
     fs.writeFileSync(file + '/old', 'old');
-    publishProducts(plans);
+    await publishProducts(plans);
     fs.writeFileSync(output + '/keep', 'keep');
     fs.unlinkSync(file + '/old');
     fs.writeFileSync(file + '/lib/data', 'new');
-    publishProducts(plans);
+    await publishProducts(plans);
     fs.writeFileSync(output + '/demo.app/unrelated', 'user data');
-    expect(() => publishProducts(plans)).toThrow(/unrelated/);
+    await expect(publishProducts(plans)).rejects.toThrow(/unrelated/);
     expect(fs.readFileSync(output + '/demo.app/unrelated', 'utf8')).toBe('user data');
     expect(fs.existsSync(output + '/demo.app/old')).toBe(false);
     expect(fs.readFileSync(output + '/keep', 'utf8')).toBe('keep');

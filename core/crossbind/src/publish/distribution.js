@@ -129,7 +129,7 @@ export async function assemble(plan, machine) {
 export function filesOf(made, work, arch) {
     const entries = Array.isArray(made) ? made.map(name => [name, name]) : Object.entries(made);
     return entries.map(([file, value]) => ({
-        file: upath.isAbsolute(file) ? file : destination(work, file), arch, ...(typeof value === 'string' ? { name: value } : value),
+        file: upath.isAbsolute(file) ? file : destination(work, file), arch, ...(typeof value === 'string' ? { name: value, loose: true } : value),
     }));
 }
 
@@ -150,10 +150,19 @@ function contents(root) {
         .map(entry => upath.relative(root, upath.join(entry.parentPath, entry.name)));
 }
 
-export function publishProducts(plans) {
+export async function publishProducts(plans) {
     const all = plans.flatMap(plan => plan.files.filter(file => file.name && (plan.output.product || file.form))
         .map(file => ({ ...file, config: plan.config })));
-    for (const { config, file, name } of apart(all, 'the output folder')) {
+    const distinct = apart(all, 'the output folder');
+    // Plain path mappings use the same per-file ownership as ordinary outputs.
+    for (const { config, output, platform, buildType, files } of plans) {
+        const loose = files.filter(item => item.loose);
+        if (!loose.length) continue;
+        const work = workAt(config, output.name, platform, buildType, 'published');
+        await publish({ work, outDir: config.paths.output }, () => Object.fromEntries(loose.map(({ file, name }) => [file, name])));
+    }
+    for (const { config, file, name, loose } of distinct) {
+        if (loose) continue;
         const to = destination(config.paths.output, name);
         if (file === to) continue;
         fs.mkdirSync(upath.dirname(to), { recursive: true });

@@ -88,7 +88,7 @@ export async function inTurn(command, places, line, options, send) {
 export async function buildProject(jobs, build, system = machine(available(jobs.map(job => job.config)))) {
     const plans = await forBuild(groupsOf(jobs), system, build.use);
     await build.compile(jobs, plans, system);
-    publishProducts(plans);
+    await publishProducts(plans);
     const products = plans.flatMap(plan => plan.files.filter(file => file.name && file.form));
     for (const plan of plans) {
         build.use(plan.config);

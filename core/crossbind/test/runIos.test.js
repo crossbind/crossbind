@@ -31,7 +31,6 @@ afterEach(() => {
 });
 
 async function runIos(params, arch) {
-    vi.resetModules();
     const { execFileSync } = await import('node:child_process');
     execFileSync.mockReset();
     const run = (await import('../src/actions/run.js')).default;

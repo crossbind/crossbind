@@ -43,10 +43,11 @@ export async function publish({ work, outDir, inputs }, make) {
     } catch (error) {
         if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error;
     }
-    const key = hash(inputs);
+    // A product that is already assembled needs only the previous list of owned files.
+    const key = inputs === undefined ? null : hash(inputs);
     const valid = ({ file, digest, meta }) => meta ? fingerprint(file) === digest : fs.statSync(file, { throwIfNoEntry: false })?.isFile() && getFileHash(file) === digest;
     let files = previous?.files;
-    const cached = previous?.key === key && Array.isArray(files) && files.every(valid);
+    const cached = key !== null && previous?.key === key && Array.isArray(files) && files.every(valid);
     if (!cached) {
         const made = await make();
         const entries = Array.isArray(made) ? made.map(file => [file, file]) : Object.entries(made ?? {});
