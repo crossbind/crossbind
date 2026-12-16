@@ -306,29 +306,20 @@ export function folderChangedSince({ root, folder, from, to }) {
     }
 }
 
-// Keep the existing release check for packages whose native code and CLI change together.
-// Consumers resolve these through ordinary dependencies. They need no release policy in their manifests.
-const NATIVE_GROUP = ['crossbind', '@crossbind/core-embind-jsi', '@crossbind/core-embind-napi', '@crossbind/extension-app', '@crossbind/extension-react-native'];
-function assertNativeGroupInTrain({ root, packages, candidates, statuses, gitCommit, changedSince }) {
-    const group = NATIVE_GROUP.filter((name) => packages.some((candidate) => candidate.name === name));
-    const selected = group.filter((name) => candidates.some((candidate) => candidate.name === name));
-    if (selected.length === 0 || group.length === 1) return;
-    for (const name of group.filter((member) => !selected.includes(member))) {
-        const candidate = packages.find((entry) => entry.name === name);
+// A package may sit out several trains. Compare its entire folder with its own published commit.
+function assertChangedPackagesInTrain({ root, packages, candidates, statuses, gitCommit, changedSince }) {
+    const selected = new Set(candidates.map(({ name }) => name));
+    const omitted = [];
+    for (const { name, version, path: folder } of packages) {
+        if (selected.has(name)) continue;
         const from = statuses.get(name).provenanceCommit;
-        if (!from) {
-            throw new Error(
-                `npm names no commit ${name}@${candidate.version} was published from, so this train cannot tell whether it changed: ` +
-                    `select it: pnpm release:version --package ${name}.`,
-            );
-        }
-        if (changedSince({ root, folder: candidate.path, from, to: gitCommit })) {
-            throw new Error(
-                `${selected.join(', ')} ${selected.length === 1 ? 'builds' : 'build'} with ${name}, which changed since its release ${candidate.version}: ` +
-                    `select it too: pnpm release:version --package ${name}.`,
-            );
-        }
+        if (from && !changedSince({ root, folder, from, to: gitCommit })) continue;
+        const reason = from
+            ? `${name} changed since its release ${version}`
+            : `npm names no commit ${name}@${version} was published from, so this train cannot tell whether it changed`;
+        omitted.push(`${reason}: select it: pnpm release:version --package ${name}.`);
     }
+    if (omitted.length) throw new Error(omitted.join('\n'));
 }
 
 // npm's caret rule takes no prerelease of another version than its range's own, nor another major: a crossbind outside
@@ -589,8 +580,8 @@ export async function buildWorkspaceReleasePlan({
     }
 
     assertNodeLinksInTrain(packages, candidates);
-    assertNativeGroupInTrain({ root, packages, candidates, statuses, gitCommit, changedSince });
     assertCrossbindRangesInTrain({ packages, candidates, statuses, trainVersion });
+    assertChangedPackagesInTrain({ root, packages, candidates, statuses, gitCommit, changedSince });
 
     // npm configures a Trusted Publisher only on a package that exists, so a name it has never seen fails at
     // publication, after every build; a writing run stops here instead.

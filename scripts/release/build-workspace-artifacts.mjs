@@ -113,7 +113,17 @@ if (nodeBuild) {
         run(path.join(root, packagePath), ['exec', 'crossbind', 'build', '-p', 'macos', '-a', cpu[0], '-o', 'node-addon', '-b', 'release']);
     }
     for (const packagePath of multiPaths) {
-        run(path.join(root, packagePath), ['exec', 'crossbind', 'build', '-p', nodeBuild.platforms.map(publicPlatform).join(','), '-o', 'node-addon', '-b', 'release']);
+        run(path.join(root, packagePath), [
+            'exec',
+            'crossbind',
+            'build',
+            '-p',
+            nodeBuild.platforms.map(publicPlatform).join(','),
+            '-o',
+            'node-addon',
+            '-b',
+            'release',
+        ]);
         stageNodeOutputs({
             packageRoot: path.join(root, packagePath),
             stagingRoot: path.join(artifactRoot, 'multi', runner, packagePath),

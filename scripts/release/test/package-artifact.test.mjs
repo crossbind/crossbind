@@ -41,7 +41,12 @@ test('the exact tarball is installed and smoked without release credentials', ()
         assert.equal(calls.filter((call) => call.command === process.execPath).length, 2);
         const smokeModule = calls[2].args.at(-1);
         assert.doesNotMatch(smokeModule, /crossbind\/src\//);
-        for (const name of ['@crossbind/extension-wasm', '@crossbind/extension-android', 'crossbind/runtime/app.js', 'crossbind/runtime/licenses.js']) {
+        for (const name of [
+            '@crossbind/extension-wasm',
+            '@crossbind/extension-android',
+            'crossbind/runtime/app.js',
+            'crossbind/runtime/licenses.js',
+        ]) {
             assert.ok(smokeModule.includes(name), name);
         }
         assert.deepEqual(calls[1].args, [path.join(smoke, 'node_modules', 'crossbind', 'src', 'cli.js'), '--version']);
@@ -104,7 +109,11 @@ test('the packages crossbind is published with are installed from the tarballs b
 test('crossbind is packed with the packages of the workspace it depends on beside it', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-package-artifact-test-'));
     const artifactDirectory = path.join(root, 'artifacts');
-    const names = { 'core/crossbind': 'crossbind', 'core/embind-jsi': '@crossbind/core-embind-jsi', 'extensions/conan': '@crossbind/extension-conan' };
+    const names = {
+        'core/crossbind': 'crossbind',
+        'core/embind-jsi': '@crossbind/core-embind-jsi',
+        'extensions/conan': '@crossbind/extension-conan',
+    };
     const workspace = [
         {
             name: '@crossbind/extension-conan',
@@ -128,8 +137,7 @@ test('crossbind is packed with the packages of the workspace it depends on besid
     );
     const packed = [];
     const run = (command, args) => {
-        if (command === 'tar')
-            return JSON.stringify({ name: fs.readFileSync(args[1], 'utf8'), version: '9.9.9-beta.41' });
+        if (command === 'tar') return JSON.stringify({ name: fs.readFileSync(args[1], 'utf8'), version: '9.9.9-beta.41' });
         const folder = path.relative(root, args[1]).split(path.sep).join('/');
         const filename = path.join(args.at(-1), `${names[folder].replace('@', '').replace('/', '-')}-9.9.9-beta.41.tgz`);
         fs.writeFileSync(filename, names[folder]);

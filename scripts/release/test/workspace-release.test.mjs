@@ -24,14 +24,12 @@ import { setWorkspaceVersion } from '../set-workspace-version.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const COMMIT = '1234567890abcdef1234567890abcdef12345678';
 
+const RELEASED_AT = 'a'.repeat(40);
+const published = (version) => ({ exactVersion: version, channelVersion: version, provenanceCommit: RELEASED_AT });
+
 function registryWith(overrides = {}) {
     return {
-        status: async (candidate) =>
-            overrides[candidate.name] ?? {
-                exactVersion: candidate.version,
-                channelVersion: candidate.version,
-                provenanceCommit: null,
-            },
+        status: async (candidate) => overrides[candidate.name] ?? published(candidate.version),
     };
 }
 
@@ -283,7 +281,8 @@ test('a multi-platform build names every runtime environment of its platform', (
 // On the desktop platforms a library publishes its archives, which apps link into their own
 // Node.js addons and executables.
 test('a multi-platform library builds only archives for the desktop platforms, on their runners', () => {
-    for (const platform of ['darwin', 'linux', 'linuxmusl', 'win32']) assert.deepEqual(multiPlatformBuildArgs(platform), ['build', '-p', { darwin: 'macos', win32: 'windows' }[platform] ?? platform]);
+    for (const platform of ['darwin', 'linux', 'linuxmusl', 'win32'])
+        assert.deepEqual(multiPlatformBuildArgs(platform), ['build', '-p', { darwin: 'macos', win32: 'windows' }[platform] ?? platform]);
     assert.deepEqual(MULTI_PLATFORM_BUILDS, {
         wasm: ['wasm'],
         android: ['android'],
@@ -361,6 +360,7 @@ test('a beta train selects only version-bumped packages and keeps dependency ord
         root,
         channel: 'beta',
         gitCommit: COMMIT,
+        changedSince: () => false,
         registry: registryWith({
             '@crossbind/base': { exactVersion: null, channelVersion: '2.0.0-beta.1', provenanceCommit: null },
             '@crossbind/consumer': { exactVersion: null, channelVersion: '2.0.0-beta.1', provenanceCommit: null },
@@ -446,7 +446,7 @@ test('a fully published historical train is a clean no-op', async () => {
         { path: 'core/base', name: '@crossbind/base', version: '2.0.0-beta.2' },
         { path: 'extensions/consumer', name: '@crossbind/consumer', version: '2.0.0-beta.2' },
     ]);
-    const plan = await buildWorkspaceReleasePlan({ root, channel: 'beta', gitCommit: COMMIT, registry: registryWith() });
+    const plan = await buildWorkspaceReleasePlan({ root, channel: 'beta', gitCommit: COMMIT, registry: registryWith(), changedSince: () => false });
     assert.equal(plan.packageCount, 0);
     assert.deepEqual(plan.publishOrder, []);
 });
@@ -475,10 +475,8 @@ function withCrossbindNotes(root, version) {
     );
     return root;
 }
-const RELEASED_AT = 'a'.repeat(40);
-const published = (version) => ({ exactVersion: version, channelVersion: version, provenanceCommit: RELEASED_AT });
 const bumped = (from) => ({ exactVersion: null, channelVersion: from, provenanceCommit: null });
-const companionTrain = ({ crossbind, jsi }) =>
+const nativeTrain = ({ crossbind, jsi }) =>
     withCrossbindNotes(
         fixtureRepository(
             [
@@ -499,9 +497,78 @@ const companionTrain = ({ crossbind, jsi }) =>
         '2.0.0-beta.3',
     );
 
-// Native changes must be released together even without a companion field in the CLI manifest.
-test('a train with crossbind refuses to leave out a companion that changed since its release', async () => {
-    const root = companionTrain({ crossbind: '2.0.0-beta.3', jsi: '2.0.0-beta.2' });
+function fixtureGit(root) {
+    return (...args) =>
+        execFileSync('git', ['-c', 'user.name=fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', ...args], {
+            cwd: root,
+            encoding: 'utf8',
+        }).trim();
+}
+
+for (const [folder, file] of [
+    ['node-addon', 'README.md'],
+    ['new-output', 'check.test.js'],
+]) {
+    test(`a train cannot omit ${folder} when only ${file} changed since its own release`, async (t) => {
+        const name = `@crossbind/extension-${folder}`;
+        const version = '2.0.0-beta.2';
+        const root = fixtureRepository([
+            { path: 'extensions/selected', name: '@crossbind/extension-selected', version: '2.0.0-beta.3' },
+            { path: `extensions/${folder}`, name, version },
+            { path: 'extensions/private', name: 'private', version, manifest: { private: true } },
+        ]);
+        t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+        const git = fixtureGit(root);
+        git('init', '-q');
+        git('add', '.');
+        git('commit', '-qm', 'published');
+        const from = git('rev-parse', 'HEAD');
+        const registry = registryWith({
+            '@crossbind/extension-selected': bumped(version),
+            [name]: { ...published(version), provenanceCommit: from },
+        });
+        const plan = () => buildWorkspaceReleasePlan({ root, channel: 'beta', gitCommit: git('rev-parse', 'HEAD'), registry });
+        fs.writeFileSync(path.join(root, 'extensions/private', file), 'private\n');
+        git('add', '.');
+        git('commit', '-qm', 'private change');
+        assert.deepEqual((await plan()).publishOrder, ['@crossbind/extension-selected']);
+
+        fs.writeFileSync(path.join(root, 'extensions', folder, file), 'changed\n');
+        git('add', '.');
+        git('commit', '-qm', 'omitted change');
+        await assert.rejects(plan(), new RegExp(`--package ${name}`));
+    });
+}
+
+test('a train lists every omitted change against the commit of that particular package', async (t) => {
+    const root = fixtureRepository([
+        { path: 'extensions/selected', name: '@crossbind/selected', version: '2.0.0-beta.3' },
+        { path: 'extensions/first', name: '@crossbind/first', version: '2.0.0-beta.1' },
+        { path: 'tooling/second', name: '@crossbind/second', version: '2.0.0-beta.2' },
+        { path: 'core/unknown', name: '@crossbind/unknown', version: '2.0.0-beta.2' },
+    ]);
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const second = 'b'.repeat(40);
+    const registry = registryWith({
+        '@crossbind/selected': bumped('2.0.0-beta.2'),
+        '@crossbind/second': { ...published('2.0.0-beta.2'), provenanceCommit: second },
+        '@crossbind/unknown': { ...published('2.0.0-beta.2'), provenanceCommit: null },
+    });
+    const seen = {};
+    const changedSince = ({ folder, from, to }) => {
+        seen[folder] = { from, to };
+        return true;
+    };
+    await assert.rejects(buildWorkspaceReleasePlan({ root, channel: 'beta', gitCommit: COMMIT, registry, changedSince }), (error) => {
+        for (const name of ['first', 'second', 'unknown']) assert.ok(error.message.includes(`--package @crossbind/${name}`));
+        assert.match(error.message, /npm names no commit @crossbind\/unknown/);
+        return true;
+    });
+    assert.deepEqual(seen, { 'extensions/first': { from: RELEASED_AT, to: COMMIT }, 'tooling/second': { from: second, to: COMMIT } });
+});
+
+test('a train with crossbind refuses to leave out Embind when it changed since its release', async () => {
+    const root = nativeTrain({ crossbind: '2.0.0-beta.3', jsi: '2.0.0-beta.2' });
     const registry = registryWith({ crossbind: bumped('2.0.0-beta.2'), '@crossbind/core-embind-jsi': published('2.0.0-beta.2') });
     const seen = [];
     const changedSince = ({ folder, from, to }) => {
@@ -511,25 +578,25 @@ test('a train with crossbind refuses to leave out a companion that changed since
 
     await assert.rejects(
         buildWorkspaceReleasePlan({ root, channel: 'beta', gitCommit: COMMIT, registry, changedSince }),
-        /crossbind builds with @crossbind\/core-embind-jsi, which changed since its release 2\.0\.0-beta\.2: select it too: pnpm release:version --package @crossbind\/core-embind-jsi\./,
+        /@crossbind\/core-embind-jsi changed since its release 2\.0\.0-beta\.2: select it: pnpm release:version --package @crossbind\/core-embind-jsi\./,
     );
     assert.deepEqual(seen, ['core/embind-jsi true true']);
     const plan = await buildWorkspaceReleasePlan({ root, channel: 'beta', gitCommit: COMMIT, registry, changedSince: () => false });
     assert.deepEqual(plan.publishOrder, ['crossbind']);
 });
 
-test('a train with a companion refuses to leave out crossbind when it changed since its release', async () => {
-    const root = companionTrain({ crossbind: '2.0.0-beta.2', jsi: '2.0.0-beta.3' });
+test('a train with Embind refuses to leave out crossbind when it changed since its release', async () => {
+    const root = nativeTrain({ crossbind: '2.0.0-beta.2', jsi: '2.0.0-beta.3' });
     const registry = registryWith({ crossbind: published('2.0.0-beta.2'), '@crossbind/core-embind-jsi': bumped('2.0.0-beta.2') });
 
     await assert.rejects(
         buildWorkspaceReleasePlan({ root, channel: 'beta', gitCommit: COMMIT, registry, changedSince: ({ folder }) => folder === 'core/crossbind' }),
-        /@crossbind\/core-embind-jsi builds with crossbind, which changed since its release 2\.0\.0-beta\.2: select it too/,
+        /crossbind changed since its release 2\.0\.0-beta\.2: select it/,
     );
 });
 
-test('a train cannot tell a companion unchanged without the commit npm says it was published from', async () => {
-    const root = companionTrain({ crossbind: '2.0.0-beta.3', jsi: '2.0.0-beta.2' });
+test('a train cannot tell a package unchanged without the commit npm says it was published from', async () => {
+    const root = nativeTrain({ crossbind: '2.0.0-beta.3', jsi: '2.0.0-beta.2' });
     const registry = registryWith({
         crossbind: bumped('2.0.0-beta.2'),
         '@crossbind/core-embind-jsi': { ...published('2.0.0-beta.2'), provenanceCommit: null },
@@ -543,11 +610,7 @@ test('a train cannot tell a companion unchanged without the commit npm says it w
 
 test("a package's folder changed between two commits when git sees a difference in it, and a missing commit stops", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-folder-changed-'));
-    const git = (...args) =>
-        execFileSync('git', ['-c', 'user.name=fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', ...args], {
-            cwd: root,
-            encoding: 'utf8',
-        }).trim();
+    const git = fixtureGit(root);
     try {
         git('init', '-q');
         for (const folder of ['core/a', 'core/b']) {
@@ -601,7 +664,13 @@ test('a train whose crossbind leaves the range of its last release selects every
         buildWorkspaceReleasePlan({ root: naming('2.1.0-beta.1'), channel: 'beta', gitCommit: COMMIT, registry }),
         /crossbind 2\.1\.0-beta\.1 is outside \^2\.0\.0-beta\.5, the range of its last release a package names: select @crossbind\/extension-menu, @crossbind\/extension-rn too: pnpm release:version --package <name>\./,
     );
-    const plan = await buildWorkspaceReleasePlan({ root: naming('2.0.0-beta.6'), channel: 'beta', gitCommit: COMMIT, registry });
+    const plan = await buildWorkspaceReleasePlan({
+        root: naming('2.0.0-beta.6'),
+        channel: 'beta',
+        gitCommit: COMMIT,
+        registry,
+        changedSince: () => false,
+    });
     assert.deepEqual(plan.publishOrder, ['crossbind']);
 });
 

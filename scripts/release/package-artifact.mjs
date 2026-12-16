@@ -72,7 +72,7 @@ function npmCacheEnvironment() {
 export function packCrossbind({ root, artifactDirectory, workspace, run = execCommandSync }) {
     const packagePath = path.join('core', 'crossbind');
     const { version, dependencies = {} } = JSON.parse(fs.readFileSync(path.join(root, packagePath, 'package.json'), 'utf8'));
-    const byName = new Map(workspace.map(candidate => [candidate.name, candidate]));
+    const byName = new Map(workspace.map((candidate) => [candidate.name, candidate]));
     const visited = new Set(['crossbind']);
     function packDependencies(owner, required = {}) {
         for (const [name, range] of Object.entries(required)) {
