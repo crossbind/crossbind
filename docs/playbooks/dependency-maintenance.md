@@ -59,8 +59,7 @@ It runs one job per target group (`wasm`, `wasi`, `linux`, `linuxmusl`, `android
 families need once: a release train that touches every family compiles each library once per group,
 not once for every family that depends on it. The toolchain gate builds, smoke-tests and scans each
 image in its own job, and each job first builds the base image its image starts from. When a PR
-changes only the CLI files that drive the images (`run.js`, `linuxToolchain.js`, `windowsToolchain.js`
-or `build-linux.yml`), no image is built: `gate:pinned-local-sysroot` and `check:release:web` run
+changes only the image consumers listed in `scripts/dependencies/changed-units.mjs` (the runner, platform definitions and `build-linux.yml`), no image is built: `gate:pinned-local-sysroot` and `check:release:web` run
 against the pinned images, which are the images that code uses after the merge.
 
 ## Security checks

@@ -15,7 +15,7 @@ const sourcesUnder = (directory) => readdirSync(new URL(directory, ROOT), { with
     if (entry.name === 'node_modules') return [];
     const file = `${directory}${entry.name}`;
     if (entry.isDirectory()) return sourcesUnder(`${file}/`);
-    return /(\.m?js|\.cmake|CMakeLists\.txt)$/.test(entry.name) ? [file] : [];
+    return /(\.m?js|\.sh|\.cmake|CMakeLists\.txt)$/.test(entry.name) ? [file] : [];
 });
 
 test('every CROSSBIND_ name the Distribute pages use is one the code of crossbind or of an extension has', () => {

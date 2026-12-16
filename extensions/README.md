@@ -33,22 +33,9 @@ map is an error. Wired into the root `check` chain and CI. Note: on a fresh
 checkout most packages have no dist, so the CI leg is partial — the real gate
 is local `pnpm check` plus the pre-publish build.
 
-**K2 — `-bin` packages declare their tool surface as data.**
-The map lives in the recipe (`crossbind.build.js` → `bin` block; build-driving data
-belongs in the build file). There are no hand-written scripts inside the
-package: the engine (`crossbind` core, `actions/buildBinTools.js`, runs at the end
-of every build) derives four things from the map —
-`dist/prebuilt/<host>/crossbind-bin.json` (pure-data runtime source for launchers),
-`.npmignore` (hand negation forbidden), the multitool binary when the map
-declares multicall entries, and (unless `commands: false`) the npm command
-surface (§B). Schema in §C.
-Engine notes from real recipes: `multicall.linkFlags` (e.g. proj needs
-`-Wl,--allow-multiple-definition` for its optargpm.h copies), cmake
-helper-object reuse for multi-source tools, flags.make shell-unquoting,
-`build.makePhases` (openssl's separate `make all` / `make install`). A link
-that produces no output fails loudly (the `-o` path is replaced by regex, all
-of the target's object tokens are cleared, and the output's existence is
-checked).
+**K2 — Command packages declare their programs in the library recipe.**
+The standalone package selects `wasi-cli` and enables the library's tools.
+The output writes the launchers under `dist/bin`. See sections B and C.
 
 **K3 — NOTICE/SBOM are derived at build time, never hand-written.**
 Scope: packages whose dist carries upstream code (archives, binaries, data).
@@ -82,7 +69,7 @@ record: the digest-pinned docker image is always recorded as the canonical
 reproduction environment; `builder: host` builds additionally record the host
 platform and the wasi-sdk identity (VERSION file: release plus wasi-libc/llvm
 pins) and the clang binary's sha256. The engine derives the block on every
-wasi build (`buildBinTools`) — nothing is hand-maintained; the block records
+WASI package license step (`crossbind licenses --package`) — nothing is hand-maintained; the block records
 the environment of the packaging build. The hygiene checker enforces it as the
 K4 gate: block present, required fields set, and the referenced SBOM actually
 in the tarball. The block documents the reproducible recipe of a statically
@@ -125,62 +112,19 @@ artifact ever appears in dist. When a CLI is wanted, it is born as a separate
 
 ## B. Single-source flow
 
-```
-crossbind.build.js "bin" block (the map, §C — single source)
-        │  crossbind core engine (buildBinTools, at the end of every build)
-        ├─ dist/prebuilt/<host>/crossbind-bin.json      (pure-data runtime source)
-        ├─ .npmignore                               (derived; hand negation forbidden)
-        ├─ multitool binary                         (when the map declares multicall entries)
-        └─ npm command surface: generated bin/<tool>-wasi.mjs shims
-             + the package.json "bin" field. A shim is two lines and imports
-             the runner from crossbind itself (`crossbind/src/runtime/wasiRun.mjs`;
-             no copies — crossbind is a runtime dependency of bin packages).
-             The runner resolves everything at call time from crossbind's single
-             sources: the target path from utils/targets.js, mounts and guest
-             env from the targetSpecs data/env declarations in the package's
-             crossbind.config.js graph (`_CROSSBIND_DATA_PATH_` → `/data`; user env is
-             never overridden; e.g. the proj family declares PROJ_DATA, the
-             gdal family GDAL_DATA plus CPL settings, openssl-wasi
-             CURL_CA_BUNDLE). It also handles the wasmtime check, cwd preopen,
-             socket flags, env forwarding, the three states and multicall
-             dispatch. Command names are `<tool>-wasi` (never shadow a native
-             install); `commands: false` opts a package out (§C).
-```
+The base extension describes the library in `base/index.js`. A standalone
+package lists it in `standalone-wasi/crossbind.config.js`. See curl for a
+single command and GDAL for a program with several command names.
+`extensions/wasi-cli/component.js` writes a launcher for each command and
+copies `start.mjs` to `dist/bin/crossbind-start.mjs`. Each launcher carries
+the program name, command, environment settings and data paths.
 
-## C. Bin map schema
+## C. Command entry points
 
-```jsonc
-// crossbind.build.js
-"bin": {
-  "commands": false,   // optional opt-out: skip npm command shims (default: generate)
-  "tools": {
-    "gdal":    { "kind": "binary", "publish": true  },
-    "ogr2ogr": { "kind": "binary", "publish": false }   // known-but-unpublished
-    // kinds:
-    //   "alias"           → argument translation onto a unified CLI (waiting on RFC 104, §F)
-    //   "multicall-entry" → the engine builds one multitool binary from the map
-    //                        (buildBinTools.buildMulticall); an unknown first argument
-    //                        falls through to the host tool (drop-in). Measured examples:
-    //                        gdal packs 29 tools into one bin/gdal (45,637,853 B ≈ 45.6 MB;
-    //                        +240 KB over the single-tool binary; local dist 1.3 GB → 103 MB;
-    //                        npm tarball 12.2 MB), proj packs 6 tools into one bin/proj
-    //                        (10,642,976 B ≈ 10.6 MB; +512 KB).
-  }
-}
-```
-
-**Three states, runner behavior** (implemented by the crossbind runner, asserted
-in the bin package e2es):
-
-| State | Meaning | Behavior |
-|---|---|---|
-| built | in the map, binary present | run it |
-| known | in the map, binary absent | print what an npm build ships and the from-source command (`pnpm --dir <pkg> build`), exit 1 |
-| unknown | not in the map | print the known tool list, exit 1 |
-
-From-source is a first-class mode: the command printed by the `known` state is
-part of the contract. (After the multicall proof, the marginal cost of one more
-tool is in the KB range — the N separate ~43 MB binaries model is closed.)
+Map each npm command in the manifest's `bin` field to its launcher, for
+example `"curl-wasi": "dist/bin/curl.mjs"`. Check the packaged command
+with the standalone package's `e2e` script. The build and license
+commands run before publication.
 
 ## D. Upstream license metadata schema
 

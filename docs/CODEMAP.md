@@ -61,7 +61,7 @@ crossbind/
 Every consumer-facing field, every default, every constraint lives on a page of the [reference](https://crossbind.dev/reference/cli/), whose data is in [`landing/src/reference/pages/`](../landing/src/reference/pages/), one folder per group; how to do a task is a page of the [guide](https://crossbind.dev/guide/), in [`landing/src/guide/pages/`](../landing/src/guide/pages/). The site serves each page in every language and as Markdown at its address plus `.md`, and the skill carries that Markdown.
 
 - [CLI](https://crossbind.dev/reference/cli/) (`cli/`) — every command and its options.
-- [Config files](https://crossbind.dev/reference/config/crossbind-config/) (`config/`) — `crossbind.config.js`, `crossbind.build.js` hooks, build state and the built-in targets, the 16 override points, environment variables.
+- [Config files](https://crossbind.dev/reference/config/crossbind-config/) (`config/`) — `crossbind.config.js`, target selection and extension options. Library recipes live in the library descriptor.
 - [Extension options](https://crossbind.dev/reference/extension-options/cpp/) (`extension-options/`) — `cpp()`, `rust()` and `cargo()`, `conan()`, `crossbind()` in each tool.
 - [App settings](https://crossbind.dev/reference/app/window/) (`app/`) — every `app({ … })` key, the installers, updates and stores.
 - [JavaScript API](https://crossbind.dev/reference/js/init-native/) (`js/`) — `initNative(opts)`, the Module, TypeScript, `crossbind/app`.
@@ -119,7 +119,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | The bridges a native binary binds: own headers, headers bound whole, imported headers | `src/actions/nativeBridges.js` |
 | Node import hooks: the native imports of an app without a bundler (`dist/node/<format>.register.mjs`) | `src/actions/createImportedBridges.js`, `src/actions/writeRuntimeEntry.js`, `src/assets/node-import-hooks.mjs` |
 | `crossbind/node/dev`: build this machine's Node binary when its native inputs changed, then load those hooks | `src/node/dev.mjs`, `src/utils/nodeDevBuild.js` |
-| `crossbind/app`: as a page imports it, `extensions/app/js/app.js` and `app.d.ts`, which an app's bundler plugin routes to, with each own extension's `page.js`; as a served origin's page imports it, `extensions/app/js/served-page.js`, which an app's build bundles beside the host's bytecode and the host answers at `/__crossbind/app.js`; `crossbind/app/core`, what the host alone gives a page (folders, quitting, windows, events, calls by name); `<crossbind/app.h>` for an app's own code | `src/app/index.js`, `extensions/app/src/utils/resolveAppHost.js`, `src/utils/appApiHeader.js`, `extensions/app/src/actions/buildApp.js` |
+| App page entry `@crossbind/extension-app/page`, shared host functions in `crossbind/runtime/app.js`, and the served page | `extensions/app/js/app.js`, `src/app/index.js`, `extensions/app/js/served-page.js`, `extensions/app/src/actions/buildApp.js` |
 | Archives of a final link and what stays whole (wasm and addon) | `src/actions/getLinkInputs.js` |
 | WASI command and HTTP component link (single .wasm) | `extensions/wasi-cli/component.js`, `extensions/wasi-http/http.js` |
 | Rust crate build (`rust({ crate })`) | `extensions/rust/src/buildCargo.js` |
@@ -150,7 +150,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | `crossbind upload` and `crossbind release` | `src/publish/commands.js`, `src/publish/distribution.js` |
 | Product and store selection | `src/publish/plan.js` |
 | Project and app facts for native parts | `extensions/app/src/actions/appContext.js` |
-| crossbind's own publishers, which use the api alone: Google Play, App Store Connect with App Review, for iOS and macOS, the Microsoft Store through Partner Center's submission API, GitHub Releases, each store's `guide` for `crossbind app store`, and the listings, images and questions the stores share | `extensions/google-play/`, `extensions/app-store/`, `extensions/microsoft-store/`, `extensions/github/`, `core/store-kit/`, `extensions/app/src/actions/storeGuide.js` |
+| crossbind's own publishers, which use the api alone: Google Play, App Store Connect with App Review, for iOS and macOS, the Microsoft Store through Partner Center's submission API, GitHub Releases, each store's `guide` for `crossbind store`, and the listings, images and questions the stores share | `extensions/google-play/`, `extensions/app-store/`, `extensions/microsoft-store/`, `extensions/github/`, `core/store-kit/`, `src/publish/commands.js` |
 | xcodebuild with its log, the fix of a failure's cause, and the teams Xcode is signed in to | `extensions/app/src/actions/xcodebuild.js` |
 
 ### Configuration + state
@@ -197,7 +197,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 
 | Concept | File |
 |---------|------|
-| iOS package podspec template | `src/assets/packaging/crossbind-port.podspec` |
+| React Native pod and per-machine link list | `extensions/react-native/react-native-crossbind.podspec`, `extensions/react-native/src/modules.js` |
 
 ### Utilities
 
@@ -213,7 +213,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Download + extract sources | `src/kit/download.js` |
 | Machine settings and their storage | `src/publish/settings.js`, `src/utils/systemConfig.js` |
 | Target inventory single source (TARGETS, targetPathOf) | `src/utils/targets.js` |
-| wasi toolchain flags + sdk resolution | `src/utils/wasiToolchain.js` |
+| wasi toolchain flags + sdk resolution | `extensions/wasi/index.js` |
 | wasi:http/service runtime: handler export, wit-bindgen bindings, `crossbind/http.h` | `../../extensions/wasi-http/http.js`, `../../extensions/wasi-http/http/` |
 | Standalone commands and data | `extensions/wasi-cli/component.js`, `extensions/executable/index.js` |
 | K4 provenance block derivation | `src/utils/provenance.js` |
@@ -244,7 +244,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | What a remote step sends and gets back (roots, files that stay behind) | `src/utils/remoteRunner.js` |
 | One remote step's client process (upload, streamed exec, write-back) | `extensions/remote/src/remoteClient.js` |
 | embind-rs, the crate Rust's bridges link, as `@crossbind/extension-rust` carries it in `crate/` | `extensions/rust/src/resolveEmbindRust.js` |
-| @crossbind/core-embind-napi resolution (consumer-declared) | `src/utils/resolveEmbindNapi.js` |
+| @crossbind/core-embind-napi resolution | `extensions/node-addon/index.js` |
 | The app host's folder, the one `app()` lists, with the embind runtime and `crossbind/app` it carries | `extensions/app/src/utils/resolveAppHost.js` |
 | Hermes for apps: React Native's pinned release for macOS and iOS in `~/.crossbind/cache/hermes`, and the pins of the Android and source releases the android-app and linux images carry | `extensions/app/src/utils/hermes.js` |
 | Property lists: XML for an Info.plist, the text form for a project.pbxproj | `extensions/app/src/utils/plist.js` |
@@ -261,11 +261,11 @@ api `src/integration/api.js` gives through `src/integration/apiHandle.js`.
 
 | Extension | Entry | What it does |
 |--------|-------|--------------|
-| `extensions/rollup` | `src/plugin.js` | Rollup and Rolldown: transform for `.h`, watch native paths, link and emit the glue on `generateBundle`; Vite's plugin runs it inside |
-| `extensions/vite` | `src/plugin.js` | One plugin of Rollup's part, the web build's dev/preview servers with COOP/COEP and HMR, an app's dev session and a preview |
-| `extensions/webpack` | `src/plugin.js`, `src/loader.cjs` | Webpack/Rspack: the loader's rule, request rewrites, dev-server middleware + COOP/COEP |
-| `extensions/rsbuild` | `src/plugin.js` | Rsbuild: claims its `apply` and `setup`, runs webpack's plugin on each web environment's Rspack, gives Rsbuild's server the glue's middleware (`server.setup`), COOP/COEP and a reload after a native change |
-| `extensions/esbuild` | `src/plugin.js` | esbuild and Bun: `setup(build)`'s `onResolve`/`onLoad` for headers, `cargo:` and package headers, `prepare` on start, the link and the glue beside the output on end |
+| `extensions/rollup` | `src/pagePlugin.js` | Rollup and Rolldown: transform for `.h`, watch native paths, link and emit the glue on `generateBundle`; Vite's plugin runs it inside |
+| `extensions/vite` | `src/pagePlugin.js`, `src/pageTool.js` | Vite page builds, dev server address, isolation headers and HMR |
+| `extensions/webpack` | `src/pagePlugin.js`, `src/loader.cjs` | Webpack/Rspack: the loader's rule, request rewrites, dev-server middleware + COOP/COEP |
+| `extensions/rsbuild` | `src/pagePlugin.js` | Rsbuild: claims its `apply` and `setup`, runs webpack's plugin on each web environment's Rspack, gives Rsbuild's server the glue's middleware (`server.setup`), COOP/COEP and a reload after a native change |
+| `extensions/esbuild` | `src/pagePlugin.js` | esbuild and Bun: `setup(build)`'s `onResolve`/`onLoad` for headers, `cargo:` and package headers, `prepare` on start, the link and the glue beside the output on end |
 | `extensions/next` | `src/wrap.js`, `src/loader.cjs` | `crossbind(nextConfig)`: Turbopack's rules and aliases, webpack's rule and request rewrites, under `next dev` the glue through a rewrite to crossbind's own server, the release link after `next build` compiles |
 | `extensions/metro` | `src/wrap.js`, `src/transformer.cjs` | `crossbind(config)` around Metro's: resolver, transformer (in Metro's workers, through the api's `workerModule`), Expo web's dev middleware and the glue of its export, from Expo's serializer |
 | `extensions/react-native` | `crossbind.extension.js`, `src/expo.cjs`, `script/build_{android,ios,js}.js`, `cpp/CMakeLists.txt` | RN integration: Gradle CMake hook, podspec hook, and what `"plugins": ["crossbind"]` changes in an Expo app's native projects |
@@ -378,7 +378,7 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 
 ### "Support a new bundler"
 
-1. Read [Integrations](https://crossbind.dev/reference/extension-api/languages/#integrations) and `extensions/vite/src/plugin.js` (most-evolved reference).
+1. Read [Integrations](https://crossbind.dev/reference/extension-api/languages/#integrations) and `extensions/vite/src/pagePlugin.js` (most-evolved reference).
 2. Write an extension that gives an `integration` (contract 11): `claims` and `plugin`, or `wraps` and `wrap`.
 3. Provide: dev/preview server middleware (COOP/COEP), watch-rebuild hook, transform for `.h` files, through the api (`api.serve`, `api.transform`, …).
 

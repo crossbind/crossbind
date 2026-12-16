@@ -11,7 +11,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'The page calls them through `@crossbind/extension-app/page`, whose functions serve any extension that holds their role. An app\'s bundler plugin takes it from the host: `crossbind/app/core`\'s functions, with what each package\'s `page.js` gives. A TypeScript page reads its types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s.',
+            text: 'The page calls them through `@crossbind/extension-app/page`, whose functions serve any extension that holds their role. An app\'s bundler plugin takes it from the host: the functions in `crossbind/runtime/app.js`, with what each package\'s `page.js` gives. A TypeScript page reads its types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s.',
         },
         {
             type: 'p',

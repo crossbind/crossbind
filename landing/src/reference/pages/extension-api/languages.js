@@ -71,7 +71,7 @@ export default function toy() {
         { type: 'h3', id: 'the-language-api', text: 'The language api' },
         {
             type: 'p',
-            text: '`connect(api)` gives the language `config`, the project\'s as it stands, and crossbind\'s services: `logger`, `writeIfChanged`, `findFiles`, `appSourceFiles`, `getContentHash`, `getFileHash`, `EXCLUDED_DIRS`, `cacheDir`, `withDirLock`, `fetchOciLayer`, `HOST_BUILT_PLATFORMS`, `TARGETS`, `targetPathOf`, `isCopyleft`, `toolchainNoticesDir`; for tool images `toolPin`, `toolImage`, `toolsRunArgs`, `copyToolFolder`, `imageRoleFor` and `imageOf`; where a step runs, `runnerOf(target)`, `hostPathOf(containerPath, mounts)` and `runTool(target, options)`; and `embindAbi`, `{ version, include }`, the ABI\'s version and the folder of its header.',
+            text: '`connect(api)` gives the language `config`, the project\'s as it stands, and crossbind\'s services: `logger`, `writeIfChanged`, `findFiles`, `appSourceFiles`, `getContentHash`, `getFileHash`, `EXCLUDED_DIRS`, `cacheDir`, `withDirLock`, `fetchOciLayer`, `HOST_BUILT_PLATFORMS`, `TARGETS`, `targetPathOf`, `isCopyleft`, `toolchainNoticesDir`; for tool images `toolPin`, `imageRoleFor` and `imageOf`; where a step runs, `runnerOf(target)`, `hostPathOf(containerPath, mounts)` and `runTool(target, options)`; and `embindAbi`, `{ version, include }`, the ABI\'s version and the folder of its header. `runnerOf(target)` returns `LOCAL` for host tools and the runner function for image steps. For operations specific to Docker, import `toolImage`, `toolsRunArgs` and `copyToolFolder` from `@crossbind/extension-docker`.',
         },
 
         { type: 'h2', id: 'integrations', text: 'Integrations' },

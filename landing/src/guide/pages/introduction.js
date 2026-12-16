@@ -109,7 +109,7 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
             items: [
                 '`crossbind.config.js`, read when you build, by `crossbind build` and your bundler\'s plugin: what to build, for which platforms, with which extensions. Every project has one: [crossbind.config.js](/reference/config/crossbind-config/).',
                 '`initNative(opts)`, called when your app runs: the worker, the files and the environment the module starts with. Every app calls it: [initNative()](/reference/js/init-native/).',
-                '`library.recipe`, read when you build, only in a package that wraps a C or C++ library: [crossbind.build.js](/reference/config/crossbind-build/).',
+                '`library.recipe`, read when you build, only in a package that wraps a C or C++ library: [Library recipes](/reference/extension-api/libraries/).',
             ],
         },
         {

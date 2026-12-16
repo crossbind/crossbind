@@ -78,7 +78,7 @@ npx crossbind add @crossbind/extension-gdal${suffix}`,
         { type: 'h2', id: 'config', text: '3. Rename and update the config' },
         {
             type: 'p',
-            text: 'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.',
+            text: 'Rename `cppjs.config.js` to `crossbind.config.js`. Move project settings to the top level and list the extensions the project uses.',
         },
         {
             type: 'ul',
@@ -118,7 +118,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Everything else in the file is new and optional; see [Configuration](/reference/config/crossbind-config/).',
+            text: 'For the settings available in the new format, see [Configuration](/reference/config/crossbind-config/).',
         },
 
         { type: 'h2', id: 'bundler', text: '4. Swap the bundler plugin' },
@@ -170,10 +170,14 @@ console.log(MyClass.sample());`,
             items: [
                 {
                     name: '`cppjs build -p WebAssembly|Android|iOS|All`',
-                    text: '`crossbind build -p wasm|android|ios|wasi`, with `-a` arch, `-r` runtime (`st`, `mt`), `-e` runtime env (`browser`, `node`, `edge`, `wasi`: the binary to make) and `-b` build type.',
+                    text: 'Run `crossbind build`. Use `-p` for platforms, `-a` for architectures, `-t` for threading (`st` or `mt`), `-o` for outputs and `-b` for the build type. For example, `crossbind build -p wasm -o node -t st` builds the single-threaded Node module.',
                 },
-                { name: '`cppjs config get|set|delete|list|keys`', text: '`crossbind config ...`, the same subcommands.' },
-                { name: '`cppjs docker run|create|start|stop|delete`', text: '`crossbind docker ...`, the same subcommands.' },
+                { name: '`cppjs config get|set|delete|list|keys`', text: 'Run `crossbind config` to inspect the settings, `crossbind config set NAME value` to change one or `crossbind config delete NAME` to remove it.' },
+                { name: '`cppjs docker run|create|start|stop|delete`', text: 'With `CROSSBIND_RUNNER=docker-exec crossbind build` the container starts automatically. `crossbind docker-exec delete` removes the containers for the workspace and interrupts any builds still using them.' },
+                {
+                    name: 'Runner names from earlier releases',
+                    text: 'In `~/.crossbind/config.json` or `CROSSBIND_RUNNER`, replace `DOCKER_RUN` with `docker`, `DOCKER_EXEC` with `docker-exec` and `LOCAL` with `local`. For `REMOTE` use `remote` for your own server or `cloud` for crossbind cloud. For example, run `crossbind config set RUNNER docker`. An environment variable takes precedence over the file.',
+                },
                 { name: '`crossbind licenses`, `crossbind clean-deps`', text: 'New in 2.x.' },
                 {
                     name: '`dist/mylib.browser.js`, `mylib.node.js`, `mylib.wasm`',

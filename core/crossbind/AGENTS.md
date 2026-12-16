@@ -9,9 +9,9 @@
 - `src/index.js` — the bundler integration function.
 - `src/actions/` — the actual build steps. **Most edits land here.**
 - `src/state/` — config loading + target matrix.
-- `src/utils/` — small helpers (logger, hashing, fs, JSON I/O, Docker pull, …).
-- `src/integration/` — the integration api the bundler plugins reach crossbind through, `integrationApi()` (`api.js`, with `pageTargets.js`, `glue.js` and `appDevSession.js`), and the helpers under it (`getCrossbindScript`, `getDependFilePath`, `bindHeaderImports`).
-- `src/assets/` — runtime artifacts shipped with the published package: `js-runtime/` (browser/node/edge JS shims), `cpp-runtime/` (C++ entrypoints), `cmake/` (CMake templates), `packaging/` (podspec template).
+- `src/utils/` — small helpers (logger, hashing, fs, JSON I/O, image pins, …).
+- `src/integration/` — the bundler API in `api.js`, `page.js` and `glue.js`. The core runs dev sessions in `src/page/dev.js`.
+- `src/assets/` — runtime sources, CMake templates and toolchain digests. The Docker runners own pulls, tool mounts and compile locks.
 
 Use `docs/CODEMAP.md` (repo root) for "concept → file" lookups before guessing.
 

@@ -34,7 +34,6 @@ opensslw dgst -sha256 /work/file.bin
 
 `bin/openssl` as OpenSSL's build produces it for a WASI target: secure memory (`no-secure-memory`) is configured out, and `speed` is dropped (it needs fork/alarm). The network subcommands (`s_client`, `s_server`) run over `wasi:sockets`, which the `openssl-wasi` command grants, and `req` and `ca` read the `openssl.cnf` this package ships, which the command mounts; `version`, `dgst -sha256`, `req`, `s_server` answering an HTTPS request and `s_client` reading from a TLS server are exercised in this package's e2e. Single-threaded. crossbind's wasi runtime stubs (the dlopen family, `tmpfile`, plus `getsockname`/`getpeername` shadows) ride along in every executable link.
 
-The machine-readable tool map ships as `dist/prebuilt/<target>/crossbind-bin.json`.
 
 ## License
 
