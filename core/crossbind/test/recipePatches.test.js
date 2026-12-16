@@ -4,9 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { applyRecipePatches, refreshPatchedSource, writePatchedSourceStamp } from '../src/utils/recipePatches.js';
-import { getSourceFingerprint } from '../src/utils/sourceFingerprint.js';
-import { getContentHash } from '../src/utils/hash.js';
+import { applyRecipePatches } from '../src/utils/recipePatches.js';
+import { prepareRecipe } from '../src/actions/recipe.js';
 
 const patchText = (from, to) => [
     'Upstream: https://example.invalid/commit/1',
@@ -136,63 +135,26 @@ describe('applyRecipePatches', () => {
     });
 });
 
-describe('the source fingerprint and the extracted tree follow the patches', () => {
-    const configWith = (patches) => ({ package: { nativeVersion: '1.0.0' }, build: { sha256: 'a'.repeat(64), patches } });
-
-    test('a recipe without patches keeps the fingerprint it had before patches existed', () => {
-        const before = getContentHash(JSON.stringify({ nativeVersion: '1.0.0', sha256: 'a'.repeat(64) }));
-        expect(getSourceFingerprint(configWith([]))).toBe(before);
-        expect(getSourceFingerprint(configWith(undefined))).toBe(before);
-    });
-
-    test('adding a patch or editing one changes the fingerprint', () => {
-        const file = patchFile();
-        const patched = configWith([{ file }]);
-        const before = getSourceFingerprint(patched);
-        expect(before).not.toBe(getSourceFingerprint(configWith([])));
-        fs.appendFileSync(file, '\n');
-        expect(getSourceFingerprint(patched)).not.toBe(before);
-    });
-
-    test('a tree extracted under other patches is dropped so it is extracted and patched again', () => {
-        const patches = [{ file: patchFile() }];
-        const sourcePath = extract();
-        refreshPatchedSource(buildPath, patches);
-        expect(fs.existsSync(sourcePath)).toBe(false);
-
-        extract();
-        writePatchedSourceStamp(buildPath, patches);
-        refreshPatchedSource(buildPath, patches);
-        expect(fs.existsSync(sourcePath)).toBe(true);
-
-        fs.appendFileSync(patches[0].file, '\n');
-        refreshPatchedSource(buildPath, patches);
-        expect(fs.existsSync(sourcePath)).toBe(false);
-    });
-
-    test('a tree a patch failed on is extracted again on the next run, whatever the tree before it was stamped with', () => {
-        const patches = [{ file: patchFile() }];
-        const sourcePath = extract();
-        applyRecipePatches(sourcePath, patches);
-        writePatchedSourceStamp(buildPath, patches);
-
-        // A release the patch no longer fits replaces the tree; the build stops before the stamp is written.
-        extract('    return 3;');
-        expect(() => applyRecipePatches(sourcePath, patches)).toThrow(/does not apply/);
-        refreshPatchedSource(buildPath, patches);
-        expect(fs.existsSync(sourcePath)).toBe(false);
-    });
-
-    test('dropping every patch restores the upstream tree, and a never-patched tree stays', () => {
-        const patches = [{ file: patchFile() }];
-        extract();
-        writePatchedSourceStamp(buildPath, patches);
-        refreshPatchedSource(buildPath, []);
-        expect(fs.existsSync(path.join(buildPath, 'source'))).toBe(false);
-
-        const plain = extract();
-        writePatchedSourceStamp(buildPath, []);
-        refreshPatchedSource(buildPath, undefined);
-        expect(fs.existsSync(plain)).toBe(true);
-    });
+test('a changed patch stages a fresh tree, a failed patch publishes nothing, and dropping it restores the source', async () => {
+    const source = extract();
+    const target = { platform: 'linux', arch: 'arm64', runtime: 'mt', buildType: 'release', path: 'linux-arm64-mt-release' };
+    const prepare = patches => prepareRecipe({
+        general: { name: 'test' }, paths: { output: dir + '/dist', build: dir + '/work' }, allDependencies: [],
+        library: { root: dir, features: {}, recipe: { source, patches, build() {} } },
+    }, target);
+    const code = plan => fs.readFileSync(plan.source + '/lib.c', 'utf8');
+    const plain = await prepare();
+    const patches = [{ file: patchFile() }];
+    const first = await prepare(patches);
+    expect(code(first)).toContain('return 2;');
+    patchFile('fix.patch', patchText(4, 5));
+    await expect(prepare(patches)).rejects.toThrow(/does not apply/);
+    expect(fs.readdirSync(dir + '/work/sources')).toHaveLength(2);
+    patchFile('fix.patch', patchText(1, 3));
+    const changed = await prepare(patches);
+    expect(changed.key).not.toBe(first.key);
+    expect(code(changed)).toContain('return 3;');
+    expect(code(first)).toContain('return 2;');
+    expect((await prepare([])).key).toBe(plain.key);
+    expect(code(plain)).toContain('return 1;');
 });

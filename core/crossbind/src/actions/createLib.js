@@ -19,7 +19,6 @@ import { withDependencyBridges } from '../utils/dependencyBridges.js';
 import { packageSourceInputsOf } from '../utils/packageSources.js';
 import { nativeSourceDirs, nativeSourceStampChanged, writeNativeSourceStamp } from '../utils/nativeSourceStamp.js';
 import resetCMakeCacheForSource from '../utils/resetCMakeCacheForSource.js';
-import { ANDROID_STL } from '../utils/androidToolchain.js';
 
 const cpuCount = Math.max(1, os.cpus().length - 1);
 
@@ -73,11 +72,9 @@ export default function createLib(target, fileType, options = {}) {
     const appArchives = target.platform === 'android' && target.runtimeEnv === 'app' ? 'archives' : null;
     // An app's own code compiles against <crossbind/app.h>, with the options of an app.
     const appApi = compilesAsApp(target) ? [getFilesFingerprint([appApiHeader()]), ...appCompileOptions(target)] : null;
-    // An Android library built while it linked libc++ in links again against the shared runtime.
-    const androidRuntime = target.platform === 'android' ? ANDROID_STL : null;
     // The library is named after the project, so the same folder built under another name misses this cache too.
     const projectName = state.config.general?.name ?? null;
-    const extraKeys = [httpHeader, appArchives, appApi, androidRuntime, projectName, state.config.system && compilerKey(state.config, target)].filter(Boolean);
+    const extraKeys = [httpHeader, appArchives, appApi, projectName, state.config.system && compilerKey(state.config, target)].filter(Boolean);
     const flagsFingerprint = getContentHash(JSON.stringify(extraKeys.length ? [keyInputs, ...extraKeys] : keyInputs));
     const flagsChanged = !fs.existsSync(flagsFingerprintFile)
         || fs.readFileSync(flagsFingerprintFile, { encoding: 'utf8' }) !== flagsFingerprint;

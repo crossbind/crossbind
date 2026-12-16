@@ -95,6 +95,7 @@ describe('createLib cache', () => {
         const android = {
             platform: 'android', arch: 'arm64-v8a', runtime: 'mt', buildType: 'release', path: 'android-arm64-v8a-mt-release',
         };
+        state.config.system = {};
         state.config.allDependencyPaths = { [android.path]: {} };
         const libdir = upath.join(work, 'build', 'Bridge-Release', 'prebuilt', android.path);
         const buildAndroid = () => {

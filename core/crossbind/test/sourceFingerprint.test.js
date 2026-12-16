@@ -1,4 +1,5 @@
 import { describe, test, expect, beforeEach, afterEach } from 'vitest';
+import { platforms } from '../src/config/platforms.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -61,24 +62,20 @@ describe('getSourceFingerprint', () => {
         expect(before).not.toBe(after);
     });
 
-    // An Android library built while it linked libc++ in, before the shared runtime, builds again: of local sources too,
-    // which pin nothing else.
-    test('names the shared C++ runtime of an Android library, also one of local sources', () => {
-        const android = { path: 'android-arm64-v8a-mt-release', platform: 'android' };
-        const linux = { path: 'linux-x64-mt-release', platform: 'linux' };
-        const pinned = configFor('4.2.0', 'a'.repeat(64));
-
-        expect(getSourceFingerprint(pinned, android)).not.toBe(getSourceFingerprint(pinned, linux));
-        expect(getSourceFingerprint({ package: {}, build: {} }, android)).not.toBe(null);
-        expect(getSourceFingerprint({ package: {}, build: {} }, linux)).toBe(null);
-    });
-
-    test('invalidates an upstream archive when a target source patch changes', () => {
-        const config = configFor('4.2.0', 'a'.repeat(64));
-        const target = { path: 'wasm', platform: 'wasm' };
-        const before = getSourceFingerprint(config, target);
-        config.build.sourceReplaceList = () => [{ regex: 'malloc', replacement: 'calloc', paths: ['codec.cpp'] }];
-        expect(getSourceFingerprint(config, target)).not.toBe(before);
+    test('a change to the C++ runtime invalidates even a local source', () => {
+        const target = { path: 'android-arm64-v8a-mt-release', platform: 'android', arch: 'arm64-v8a' };
+        const config = { package: {}, build: {}, system: {} };
+        const fingerprint = getSourceFingerprint(config, target);
+        expect(fingerprint).toBeTruthy();
+        const android = platforms.get('android');
+        const replacement = { ...android, platform: {
+            ...android.platform,
+            toolchain: args => {
+                const tools = android.platform.toolchain(args);
+                return { ...tools, cmake: { ...tools.cmake, ANDROID_STL: 'c++_static' } };
+            },
+        } };
+        expect(getSourceFingerprint({ ...config, extensions: [replacement] }, target)).not.toBe(fingerprint);
     });
 });
 
