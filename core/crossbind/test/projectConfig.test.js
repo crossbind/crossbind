@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import cpp from '../../../extensions/cpp/index.js';
 import rust from '../../../extensions/rust/index.js';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
 import { firstPlatform } from '../src/config/targets.js';
 import { buildGroups, linePlatforms, prepare } from '../src/config/commands.js';
@@ -147,7 +147,7 @@ test('add imports the main module, declares even a hoisted platform package and 
     expect(loaded.dependencies[0].package.name).toBe('paper-web');
 });
 
-test('add chooses a conditional root export even when the package still offers a legacy extension', async () => {
+test('add chooses a conditional root export even when the package still offers a legacy extension', async ({ onTestFinished }) => {
     writeFiles(root, {
         'package.json': { name: 'notes', type: 'module', devDependencies: { '@demo/clipboard': '1.0.0' } },
         'node_modules/@demo/clipboard/package.json': {
@@ -159,7 +159,11 @@ test('add chooses a conditional root export even when the package still offers a
         'node_modules/@demo/clipboard/crossbind.extension.js': "export default () => ({ name: 'clipboard', root: import.meta.dirname, contract: 11 });",
     });
     const config = await read("platforms: ['wasm'], extensions: []");
+    config.extensions.push({ name: 'shell', host: {} });
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    onTestFinished(() => log.mockRestore());
     await addExtension('@demo/clipboard', { config, spawn: () => { throw Error('unexpected install'); } });
+    expect(log).toHaveBeenLastCalledWith('crossbind: listed @demo/clipboard in crossbind.config.js as clipboard().');
     expect(fs.readFileSync(root + '/crossbind.config.js', 'utf8')).toContain("import clipboard from '@demo/clipboard'");
 });
 

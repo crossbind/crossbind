@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process';
+import upath from 'upath';
 import fs from 'node:fs';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
@@ -220,3 +222,23 @@ test('a language builds the library that declares the package, while the consume
     expect(config.export.type).toBe('cmake');
     expect(config.extensions.find(e => e.name === 'script').language.files).toEqual(['script']);
 });
+
+const cmake = spawnSync('cmake', ['--version'], { encoding: 'utf8' });
+const [, major, minor] = cmake.stdout?.match(/cmake version (\d+)\.(\d+)/) ?? [];
+test.runIf(major > 3 || (major === '3' && minor >= 28))('CMake explains a prebuilt target mismatch before compiling the consumer', () => {
+    const source = upath.resolve(import.meta.dirname, '../src/assets/cmake');
+    writeFiles(root, {
+        'lib/CMakeLists.txt': 'add_library(oldname INTERFACE)\n',
+        'source.cpp': 'int value() { return 42; }\n',
+    });
+    const configure = name => spawnSync('cmake', [
+        '-S', source, '-B', root + '/build', '-DPROJECT_NAME=probe', '-DBUILD_TYPE=STATIC',
+        '-DPROJECT_TARGET_HOST=probe-x64-mt-release', '-DEXTERNAL_NATIVE_GLOB=' + root + '/source.cpp',
+        '-DDEPENDS_CMAKE_PATHS=' + root + '/lib', '-DDEPENDS_CMAKE_NAMES=' + name,
+    ], { cwd: root, encoding: 'utf8' });
+    const mismatch = configure('newname');
+    expect(mismatch.status).not.toBe(0);
+    expect(mismatch.stderr.replace(/\s+/g, ' ')).toContain("did not define target 'newname'. Rebuild the library for probe-x64-mt-release");
+    const match = configure('oldname');
+    expect(match.status, match.stderr).toBe(0);
+}, 30000);

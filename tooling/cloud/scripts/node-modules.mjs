@@ -131,8 +131,9 @@ export function installPortDescriptor(target, port) {
 export function unpackModule(file, target, name, packages) {
     const dir = path.join(target, name);
     fs.mkdirSync(dir, { recursive: true });
-    // The pinned WASM ports ship old CMake target names (e.g. z for zlib). Use the descriptor's
-    // archive names and include directory directly, just as for a vendor without a CMake project.
+    // For every port version, use the descriptor's archives and includes directly. The packaged
+    // CMake file duplicates those paths under a target name which can differ (z in beta.88, zlib now).
+    // Revisit this if ports start shipping additional link or compile settings in that file.
     const port = packages.some(pkg => pkg.source === 'port' && pkg.package === name);
     const exclude = port ? ['--exclude=package/dist/prebuilt/CMakeLists.txt'] : [];
     execFileSync('tar', ['-xzf', file, '-C', dir, '--strip-components=1', ...exclude]);
