@@ -12,6 +12,12 @@ afterEach(() => vi.unstubAllEnvs());
 
 const target = { platform: 'linux', arch: 'x64', runtime: 'mt', buildType: 'release' };
 
+test('a library archive gets the platform image even where only product outputs exist', () => {
+    const archives = TARGETS.filter(target => target.platform === 'android');
+    expect(archives.length).toBeGreaterThan(0);
+    expect(archives.map(imageRoleFor)).toEqual(archives.map(() => 'android'));
+});
+
 test('all machines have a platform package, a compiler, and the pinned image or a host', () => {
     expect(platforms.size).toBe(8);
     for (const entry of TARGETS) {

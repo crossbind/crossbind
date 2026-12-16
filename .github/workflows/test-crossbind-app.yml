@@ -16,6 +16,7 @@ on:
             - extensions/preview/**
             - extensions/clipboard/**
             - extensions/activities/**
+            - extensions/android-key/**
             - extensions/app-store/**
             - extensions/back/**
             - extensions/deb/**
@@ -43,10 +44,12 @@ on:
             - extensions/shortcuts/**
             - extensions/tar-gz/**
             - extensions/updater/**
+            - extensions/windows/**
             - extensions/zip/**
             - tooling/learn/**
             - tooling/cloud/compiler/**
             - extensions/app/**
+            - core/account/**
             - core/crossbind/src/**
             - scripts/site/build-example-demos.mjs
             - e2e/app-preview/**
@@ -67,6 +70,7 @@ on:
             - extensions/preview/**
             - extensions/clipboard/**
             - extensions/activities/**
+            - extensions/android-key/**
             - extensions/app-store/**
             - extensions/back/**
             - extensions/deb/**
@@ -94,10 +98,12 @@ on:
             - extensions/shortcuts/**
             - extensions/tar-gz/**
             - extensions/updater/**
+            - extensions/windows/**
             - extensions/zip/**
             - tooling/learn/**
             - tooling/cloud/compiler/**
             - extensions/app/**
+            - core/account/**
             - core/crossbind/src/**
             - scripts/site/build-example-demos.mjs
             - e2e/app-preview/**

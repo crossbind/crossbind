@@ -29,9 +29,8 @@ function resolveUnbound(specifier, context, nextResolve, scheme) {
 
 // `natives` lists each bound file, relative to the entry, with the bare specifiers that name it and the names it
 // exports, a name the entry exports under another as { local, wire }. `schemes` are those an import names a store
-// by, none where the project lists no source or language of one: the two every older build had, for a register file
-// such a build wrote, which names none.
-export default function registerNativeImports(entry, { extensions, schemes = ['cargo', 'conan'], natives }) {
+// by, none where the project lists no source or language of one.
+export default function registerNativeImports(entry, { extensions, schemes = [], natives }) {
     const entryUrl = new URL(entry).href;
     const dir = path.dirname(fileURLToPath(entryUrl));
     const isNative = new RegExp(`\\.(${extensions.join('|')})$`);
