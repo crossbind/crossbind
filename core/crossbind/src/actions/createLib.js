@@ -181,13 +181,6 @@ export default function createLib(target, fileType, options = {}) {
         ];
         buildParams = getCmakeParameters(target, { ...options, nativeGlob, headerDirs });
 
-        const archiveFlags = state.config.channels ? '' : targetArchiveFlags(target).join(' ');
-        if (archiveFlags) {
-            buildEnv.params.push('-e', `CFLAGS=${archiveFlags}`);
-            buildEnv.params.push('-e', `CXXFLAGS=${archiveFlags}`);
-            buildEnv.params.push('-e', `LDFLAGS=${archiveFlags}`);
-        }
-
         if (isJspiTarget) {
             buildEnv.params.push('-e', `CFLAGS=-DCROSSBIND_JSPI`);
             buildEnv.params.push('-e', `CXXFLAGS=-DCROSSBIND_JSPI`);
@@ -266,7 +259,7 @@ export default function createLib(target, fileType, options = {}) {
             }
             resetCMakeCacheForSource(buildPath, cmakeDir, target);
             run(null, [
-                target.platform === 'ios' && state.config.build?.useIOSCMake ? 'ios-cmake' : 'cmake', cmakeDir,
+                'cmake', cmakeDir,
                 `-DCMAKE_BUILD_TYPE=${buildType}`,
                 `-DCMAKE_INSTALL_PREFIX=${libdir}`,
                 ...buildParams,
@@ -276,8 +269,7 @@ export default function createLib(target, fileType, options = {}) {
     const t1 = performance.now();
     const started = Date.now();
     if (target.platform === 'ios' && state.config.build?.buildType !== 'configure') {
-        const iOSCMakeBuilder = state.config.build?.useIOSCMake ? 'ios-cmake' : 'cmake';
-        run(null, [iOSCMakeBuilder, '--build', '.', '-j', cpuCount, '--config', buildType, '--target', 'install'], platformPrefix, target, { console: buildEnv.console });
+        run(null, ['cmake', '--build', '.', '-j', cpuCount, '--config', buildType, '--target', 'install'], platformPrefix, target, { console: buildEnv.console });
     } else {
         // Some upstream makefiles race when one -j invocation carries multiple goals (openssl's
         // install builds apps twice); recipes can split phases via build.makePhases.

@@ -14,11 +14,11 @@ import { conanSource } from './listedConan.js';
 const h = vi.hoisted(() => ({
     result: null, lock: null, graph: undefined, seen: [], onRun: null, identity: null,
 }));
+vi.mock('../src/config/platforms.js', async importOriginal => ({ ...await importOriginal(), compilerKey: () => h.identity }));
 vi.mock('../src/utils/runPackageSource.js', async (importOriginal) => ({
     ...await importOriginal(),
     default: vi.fn(),
     runProbe: vi.fn(),
-    localCompilerIdentity: () => h.identity,
     assertRunsOnHost: vi.fn(),
 }));
 

@@ -1,3 +1,4 @@
+import mockRunners from './mockRunners.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -14,19 +15,20 @@ vi.mock('../src/state/index.js', () => ({
     },
 }));
 
-const target = { platform: 'wasm', path: 'wasm-wasm32-st-release' };
+const target = { platform: 'wasm', arch: 'wasm32', path: 'wasm-wasm32-st-release' };
 let work;
 let home;
 
 // The lock's holder, read at the moment each command runs: the PID inside it, or null when no lock is held.
 async function importRun() {
     vi.resetModules();
+    await mockRunners();
     const { execFileSync } = await import('node:child_process');
     const lock = path.join(home, '.crossbind', 'docker-compile.lock');
     const holders = [];
     execFileSync.mockReset();
     execFileSync.mockImplementation((cmd, args) => {
-        if (cmd === 'docker' && args?.[0] === 'image') return '';
+        if (cmd === 'docker' && ['image', 'ps'].includes(args?.[0]) || args?.[1] === '-d') return '';
         holders.push(fs.existsSync(lock) ? fs.readFileSync(lock, 'utf8').split('\n')[0] : null);
         return '';
     });
@@ -81,7 +83,7 @@ describe('run: compile steps of parallel builds take turns in Docker', () => {
         holder.config.system.RUNNER = 'LOCAL';
         const { run, holders } = await importRun();
 
-        run(null, ['make', '-j15', 'install'], 'Source-Release', target, { exclusive: true });
+        run('make', ['-j15', 'install'], 'Source-Release', target, { exclusive: true });
 
         expect(holders).toEqual([null]);
     });

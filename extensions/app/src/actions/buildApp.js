@@ -1,3 +1,4 @@
+import { iosHostFlags } from './iosHostFlags.js';
 import { builtins } from '../product/builtins.js';
 import { filesUnder, linkInputs } from '../utils/hostInputs.js';
 import fs from 'node:fs';
@@ -14,7 +15,7 @@ import {
     appUrlSchemes, carriedFilesOf, chosenRunner, copyCarriedFiles, copyNativeNotices, createLib,
     DARWIN_DEPLOYMENT_TARGET, extensionCmakeArgs, extensionPart, fileTypeOwners, findFiles, getContentHash,
     getData, getDockerImage, getEnv, getFilesFingerprint, imageRoleFor, iosAppGroup,
-    iosMultipleWindows, isUnderBase, linkOwners, logger, macDocumentTypes,
+    IOS_DEPLOYMENT_TARGET, iosMultipleWindows, isUnderBase, linkOwners, logger, macDocumentTypes,
     macEntitlements, macMinimumVersion, mergedEntitlements, mergedPlist, mergedPrivacy, nativeSourceDirs, packageStepSkip,
     registrationSource, resetCMakeCacheForSource, run, shortcutItemOwners, state, suppressNodeBuiltinWarnings,
     unreasonedApis, unreasonedWarning, urlSchemeOwners, usageDescriptions, writeIfChanged, writeNativeSourceStamp,
@@ -519,9 +520,9 @@ export default async function buildApp(target, { bridges = [], force = false } =
         ...part, includes: [...part.includes, ...[...swift, ...sysroots].filter(({ name: owner }) => owner === part.name).flatMap(({ includes }) => includes)],
     }));
     const ownLink = target.platform === 'darwin' ? swiftLink : sysroots.flatMap(({ libDir }) => [`-L${libDir}`, `-Wl,-rpath-link,${libDir}`]);
-    run(null, [
-        // An iOS host builds with crossbind's iOS toolchain file rather than as an Xcode project of its own.
-        target.platform === 'ios' ? 'ios-cmake' : 'cmake', `${appHostRoot}/cpp`,
+    const ios = target.platform === 'ios';
+    run(ios ? 'cmake' : null, [
+        ...(ios ? [] : ['cmake']), `${appHostRoot}/cpp`,
         `-DCMAKE_BUILD_TYPE=${buildType}`,
         `-DCROSSBIND_APP_FILE=${hostName}`,
         `-DCROSSBIND_JSI_ROOT=${jsiRoot}`,
@@ -534,6 +535,9 @@ export default async function buildApp(target, { bridges = [], force = false } =
         // An Android release ships the packages' shared libraries stripped as well, and keeps them as they come.
         ...(target.platform === 'android' ? [`-DCROSSBIND_SHARED_LIBS=${sharedLibs.join(';')}`] : []),
         ...cmakeArgs,
+        ...(ios ? iosHostFlags({
+            arch: target.arch, name, root: appHostRoot, version: IOS_DEPLOYMENT_TARGET, team: state.config.system?.XCODE_DEVELOPMENT_TEAM,
+        }) : []),
     ], platformPrefix, target);
     run(null, ['cmake', '--build', '.', '-j', String(cpuCount)], platformPrefix, target, { exclusive: true });
     copyNativeNotices(target);

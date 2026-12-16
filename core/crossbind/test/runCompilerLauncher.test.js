@@ -59,11 +59,10 @@ describe('run: the compiler launcher', () => {
         expect(fs.readFileSync(stagedIn(linux), 'utf8')).toBe(fs.readFileSync(LAUNCHER, 'utf8'));
     });
 
-    test('a web build, configured through emcmake, compiles through it too', async () => {
+    test('a web build, configured with the Emscripten toolchain, compiles through it too', async () => {
         const { args } = await runStep(wasm, ['cmake', '/src']);
 
-        const emcmake = args.indexOf('emcmake');
-        expect(args.slice(emcmake, emcmake + 3)).toEqual(['emcmake', 'cmake', '/src']);
+        expect(args).toContain('-DCMAKE_TOOLCHAIN_FILE=/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake');
         expect(launchersOf(args)).toEqual([`-DCMAKE_C_COMPILER_LAUNCHER=sh;${inContainer(wasm)}`, `-DCMAKE_CXX_COMPILER_LAUNCHER=sh;${inContainer(wasm)}`]);
     });
 
@@ -86,11 +85,11 @@ describe('run: the compiler launcher', () => {
 
     test('a build on the host writes its objects where it compiles them', async () => {
         holder.config.system = { RUNNER: 'LOCAL' };
-        const { program, args } = await runStep(wasm, ['cmake', '/src']);
+        const { program, args } = await runStep(linux, ['cmake', '/src']);
 
         expect(program).not.toBe('docker');
         expect(launchersOf(args)).toEqual([]);
-        expect(fs.existsSync(stagedIn(wasm))).toBe(false);
+        expect(fs.existsSync(stagedIn(linux))).toBe(false);
     });
 });
 

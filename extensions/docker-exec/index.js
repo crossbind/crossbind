@@ -48,12 +48,18 @@ export const inContainer = (step, name) => ['docker', 'exec', ...command(step, n
 export default (options = {}) => ({
     name: 'docker-exec', contract: 13, root: import.meta.dirname, options,
     runner(step) {
-        const owner = ownerOf(step.mounts[0].host);
+        const owner = ownerOf(step.workspace ?? step.mounts[0].host);
         const args = container(step);
         const name = 'crossbind-' + hash([owner, args, step.image]).slice(0, 24);
         if (!live.has(name)) {
             open(name, owner, step.image, args);
             live.add(name);
+        }
+        // docker exec requires a working directory that already exists. A tool can work
+        // outside the bind mounts, for example Cargo in a clean directory under /tmp.
+        if (step.cwd && !step.mounts.some(({ container }) => step.cwd === container || step.cwd.startsWith(container + '/'))) {
+            const prepare = { cwd: '/', argv: ['mkdir', '-p', '--', step.cwd], env: {} };
+            docker(['exec', ...command(prepare, name)]);
         }
         return inContainer(step, name);
     },

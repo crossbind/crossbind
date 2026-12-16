@@ -1,19 +1,13 @@
-import { usesRunner } from '../run/runner.js';
+import { HOST_BUILT_PLATFORMS } from './targets.js';
+import { imageRoleFor } from './pullDockerImage.js';
 import { where, parameters } from '../run/step.js';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import cacheDir from '../kit/cacheDir.js';
-import getOsUserAndGroupId from './getOsUserAndGroupId.js';
 import makeTreeWritable from './makeTreeWritable.js';
-import pullDockerImage, { getDockerImage, getDockerContainerName, imageRoleFor } from './pullDockerImage.js';
-import { DOCKER_RUN_SECURITY_ARGS } from './dockerSecurity.js';
-import assertExecContainer from './execContainer.js';
 import { IOS_DEVELOPER_DIR, XCODE_TOOLCHAIN_BIN } from './iosToolchain.js';
 import { DARWIN_CC, DARWIN_TOOLS_BIN } from './darwinToolchain.js';
-import { HOST_BUILT_PLATFORMS } from './targets.js';
-import { remoteExecParams } from './remoteRunner.js';
-import { runnerFor } from './selectRunner.js';
 
 // Every run of a package source's tool goes through here. The config is passed in instead of read from
 // state, because state attaches the staged packages while it is still being built.
@@ -56,12 +50,7 @@ export const containerRootOf = (name) => `/var/cache/crossbind/${name}`;
 const MAX_BUFFER = 256 * 1024 * 1024;
 const SPAWN_OPTIONS = { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: MAX_BUFFER };
 
-export function sourceRunner(config, target) {
-    if (usesRunner(config)) return where(config, target);
-    const { runner } = runnerFor(imageRoleFor(target), config.system);
-    // Xcode runs on the Mac alone, so iOS and macOS packages build there whatever runner the rest use.
-    return HOST_BUILT_PLATFORMS.includes(target?.platform) ? 'LOCAL' : runner;
-}
+export const sourceRunner = where;
 
 // Machine-wide like the cargo cache: built packages are reused by every project, and `pnpm run clear`
 // in one project must not throw them away. Containers write to the store and a tool runs the recipes
@@ -150,25 +139,6 @@ function withAppleTools(work, env, target) {
     return { ...env, PATH: [dir, env.PATH].filter(Boolean).join(path.delimiter) };
 }
 
-const toolVersions = new Map();
-// The first line a tool prints for --version, asked once.
-function toolVersion(command, env = allowedEnv()) {
-    const key = command.join(' ');
-    if (!toolVersions.has(key)) {
-        const [program, ...args] = command;
-        const result = spawnSync(program, [...args, '--version'], { encoding: 'utf8', env });
-        toolVersions.set(key, `${result.stdout ?? ''}`.split('\n')[0].trim());
-    }
-    return toolVersions.get(key);
-}
-
-// The compiler a tool on the host builds with; for a container the image digest says the same.
-export function localCompilerIdentity(target) {
-    if (target?.platform === 'ios') return toolVersion(['xcrun', 'clang'], iosEnv());
-    if (target?.platform === 'darwin') return toolVersion([DARWIN_CC]);
-    return toolVersion(['emcc']);
-}
-
 // What a tool on the host cannot build: the targets an image's toolchain builds, and Xcode's off a Mac.
 export function assertRunsOnHost(name, target) {
     if (!HOST_PLATFORMS.includes(target.platform)) {
@@ -194,69 +164,15 @@ export default function runPackageSource(command, {
     source, config, target, work, env = {},
 }) {
     const [program, ...args] = command;
-    const role = imageRoleFor(target);
     if (work.runner === 'LOCAL') {
         const hostEnv = target.platform === 'ios' ? iosEnv() : allowedEnv();
         return spawnSync(program, args, { ...SPAWN_OPTIONS, cwd: work.dir, env: withAppleTools(work, { ...hostEnv, ...env }, target) });
     }
 
-    if (usesRunner(config)) {
-        const mounts = work.runner === 'DOCKER_EXEC' ? [{ host: work.root, container: containerRootOf(work.name) }] : [
-            { host: work.store, container: work.storePath(), outputRoots: source.packageSource.storeUnits },
-            { host: work.dir, container: work.toolDir, inputRoots: ['.'], outputRoots: ['.'] },
-        ];
-        return spawnSync(...parameters(config, target, { argv: command, env, mounts, cwd: work.toolDir, source: true }, SPAWN_OPTIONS));
-    }
+    const mounts = work.runner === 'DOCKER_EXEC' ? [{ host: work.root, container: containerRootOf(work.name) }] : [
+        { host: work.store, container: work.storePath(), inputs: [], outputs: source.packageSource.storeUnits },
+        { host: work.dir, container: work.toolDir },
+    ];
+    return spawnSync(...parameters(config, target, { argv: command, env, mounts, cwd: work.toolDir, source: true }, SPAWN_OPTIONS));
 
-    // Google ships the linux NDK for x86_64 only.
-    const platform = target.platform === 'android' ? 'linux/amd64' : undefined;
-    if (work.runner === 'REMOTE') {
-        return spawnSync(...remoteExecParams({
-            remote: runnerFor(role, config.system).remote,
-            role,
-            image: getDockerImage(role, platform),
-            mounts: [
-                // Of the store, only the folders the source names come back: they never change once written.
-                { host: work.store, container: work.storePath(), inputRoots: [], outputRoots: source.packageSource.storeUnits },
-                { host: work.dir, container: work.toolDir, inputRoots: ['.'], outputRoots: ['.'] },
-            ],
-            cwd: work.toolDir,
-            argv: command,
-            env,
-        }, SPAWN_OPTIONS));
-    }
-
-    const containerRoot = containerRootOf(source.name);
-    const envArgs = Object.entries(env).flatMap(([key, value]) => ['-e', `${key}=${value}`]);
-    let runnerArgs;
-    if (work.runner === 'DOCKER_EXEC') {
-        const name = getDockerContainerName(config.paths.base, role);
-        assertExecContainer({
-            name,
-            mounts: [[containerRoot, work.root]],
-            workdir: work.toolDir,
-            hint: `Recreate it with \`crossbind docker stop ${role}\`, \`crossbind docker delete ${role}\` and \`crossbind docker create ${role}\`, which mount ${work.root} at ${containerRoot}.`,
-            mountNote: `It predates the ${source.name} mount.`,
-        });
-        runnerArgs = ['exec', ...envArgs, '--user', getOsUserAndGroupId(), '--workdir', work.toolDir, name];
-    } else {
-        pullDockerImage(role, platform);
-        runnerArgs = [
-            'run',
-            '--rm',
-            ...(platform ? ['--platform', platform] : []),
-            ...DOCKER_RUN_SECURITY_ARGS,
-            '-v',
-            `${work.store}:${work.storePath()}`,
-            '-v',
-            `${work.dir}:${work.toolDir}`,
-            ...envArgs,
-            '--user',
-            getOsUserAndGroupId(),
-            '--workdir',
-            work.toolDir,
-            getDockerImage(role, platform),
-        ];
-    }
-    return spawnSync('docker', [...runnerArgs, ...command], SPAWN_OPTIONS);
 }

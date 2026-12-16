@@ -200,7 +200,6 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     output.paths.systemConfig = systemConfigPath();
     output.system = loadSystemConfig();
 
-    output.channels = true;
     projects.set(output, { ...project, library: graph.isLibrary });
     exports.set(output, given);
     platformSupport.set(output, graph.platforms);

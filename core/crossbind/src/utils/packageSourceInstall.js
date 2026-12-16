@@ -6,10 +6,9 @@ import logger from './logger.js';
 import loadJson from './loadJson.js';
 import writeIfChanged from '../kit/writeIfChanged.js';
 import { getContentHash } from './hash.js';
-import { getDockerImage, imageRoleFor } from './pullDockerImage.js';
 import { extensionStep, isJsonValue, stepFailure } from './extensions.js';
 import {
-    assertRunsOnHost, assertRunsRemotely, clearSourceWork, createSourceProbe, createSourceWork, localCompilerIdentity,
+    assertRunsOnHost, assertRunsRemotely, clearSourceWork, createSourceProbe, createSourceWork,
     removeSourceWork, sourceRoot, sourceRunner, toHostPath,
 } from './runPackageSource.js';
 import packageSourceApi from './packageSourceApi.js';
@@ -37,7 +36,7 @@ const copyOf = (value) => JSON.parse(JSON.stringify(value));
 function toolchainOf(name, target, config) {
     const toolchain = targetToolchain(target);
     // Preserve the existing package source API until package sources take a machine directly.
-    if (toolchain && config.channels && config.extensions?.some(ext => ext.name === publicPlatform(target.platform) && ext.platform)) {
+    if (toolchain && config.extensions?.some(ext => ext.name === publicPlatform(target.platform) && ext.platform)) {
         const { buildEnv, compileFlags, cmake, triple } = toolchainFor(config, target);
         return {
             ...toolchain, flags: compileFlags, env: buildEnv,
@@ -77,8 +76,7 @@ function stampKey(source, config, target) {
         source: name,
         dependencies: dependenciesOf(config, name),
         toolchain,
-        identity: config.channels ? compilerKey(config, target)
-            : sourceRunner(config, target) === 'LOCAL' ? localCompilerIdentity(target) : getDockerImage(imageRoleFor(target)),
+        identity: compilerKey(config, target),
         lock: lockOf(lockFileOf(config, name)),
         inputs: inputsOf(source, config, target, toolchain),
     }));

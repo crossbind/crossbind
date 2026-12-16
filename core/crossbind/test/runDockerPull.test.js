@@ -41,7 +41,7 @@ const pulledRefs = (execFileSync) =>
 // run() carries on into the container once the image is there; only the pull is under test.
 function runIgnoringContainer(run, target) {
     try {
-        run(null, [], null, target);
+        run(null, ['make'], null, target);
     } catch {
         // The mocked docker cannot produce a usable container, and does not need to.
     }
@@ -65,7 +65,7 @@ describe('run: which image ref reaches docker pull', () => {
         const { run, execFileSync } = await importFresh();
 
         try {
-            run('true', [], null, { platform: 'wasm' });
+            run('true', [], null, { platform: 'wasm', arch: 'wasm32' });
         } catch {
             // The mock does not emulate a full Docker process; argv construction is the contract.
         }
@@ -74,19 +74,19 @@ describe('run: which image ref reaches docker pull', () => {
         expect(invocation?.[1]).toEqual(expect.arrayContaining(['--cap-drop', 'ALL', '--security-opt', 'no-new-privileges=true']));
     });
 
-    test('wasm wraps case-sensitive Configure entrypoints with emconfigure', async () => {
+    test('wasm runs Configure with the platform compiler', async () => {
         const { run, execFileSync } = await importFresh();
 
-        run(null, ['./Configure', '--prefix=/tmp/install'], null, { platform: 'wasm' });
+        run(null, ['./Configure', '--prefix=/tmp/install'], null, { platform: 'wasm', arch: 'wasm32' });
 
         const invocation = execFileSync.mock.calls.find(([cmd, args]) => cmd === 'docker' && args?.[0] === 'run');
-        expect(invocation?.[1]).toEqual(expect.arrayContaining(['emconfigure', './Configure']));
+        expect(invocation?.[1]).toEqual(expect.arrayContaining(['CC=emcc', './Configure']));
     });
 
     test('android asks for the amd64 leaf, never the index that has no arm64', async () => {
         const { run, images, execFileSync } = await importFresh();
 
-        runIgnoringContainer(run, { platform: 'android' });
+        runIgnoringContainer(run, { platform: 'android', arch: 'arm64' });
 
         const pulled = pulledRefs(execFileSync);
         expect(pulled).toContain(images.getDockerImage('android', 'linux/amd64'));
@@ -98,8 +98,8 @@ describe('run: which image ref reaches docker pull', () => {
         holder.config.system.RUNNER = 'LOCAL';
         const { run, execFileSync } = await importFresh();
 
-        run(null, ['make', '-j4', 'install'], null, { platform: 'wasm' });
-        run('swig', ['-version'], null, { platform: 'android' });
+        run(null, ['make', '-j4', 'install'], null, { platform: 'linux', arch: 'x64' });
+        run('swig', ['-version'], null, { platform: 'android', arch: 'arm64' });
 
         expect(execFileSync.mock.calls.filter(([cmd]) => cmd === 'docker')).toEqual([]);
     });
@@ -107,7 +107,7 @@ describe('run: which image ref reaches docker pull', () => {
     test('wasm keeps asking for the index so each host resolves its own leaf', async () => {
         const { run, images, execFileSync } = await importFresh();
 
-        runIgnoringContainer(run, { platform: 'wasm' });
+        runIgnoringContainer(run, { platform: 'wasm', arch: 'wasm32' });
 
         const pulled = pulledRefs(execFileSync);
         expect(pulled).toContain(images.getDockerImage('web'));

@@ -1,3 +1,4 @@
+import mockRunners from './mockRunners.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -36,6 +37,7 @@ afterEach(() => {
 
 async function runTarget(target, params) {
     vi.resetModules();
+    await mockRunners();
     const { execFileSync } = await import('node:child_process');
     execFileSync.mockReset();
     execFileSync.mockReturnValue('');
@@ -67,10 +69,10 @@ describe('run: CROSSBIND_SCCACHE', () => {
     });
 
     test("a wasm build compiles without it, as sccache neither recognizes emscripten's compilers nor caches the flags emcc passes", async () => {
-        const { args } = await runTarget({ platform: 'wasm', arch: 'wasm32' }, ['emcmake', 'cmake', '/src']);
+        const { args } = await runTarget({ platform: 'wasm', arch: 'wasm32' }, ['cmake', '/src']);
 
         expect(args).not.toContain('sh');
-        expect(args.some((arg) => /COMPILER_LAUNCHER|EM_COMPILER_WRAPPER|SCCACHE|AWS_/.test(arg))).toBe(false);
+        expect(args.some((arg) => /sccache|EM_COMPILER_WRAPPER|SCCACHE|AWS_/.test(arg))).toBe(false);
     });
 
     test("each target keys its compiles apart: llvm-mingw's compilers take their target from their own names, which sccache's keys leave out", async () => {

@@ -30,6 +30,13 @@ describe("the app host's seam to crossbind", () => {
         }
     });
 
+    test("the store entry links the app's binary inspection and privacy categories", async () => {
+        const store = await import('../../../extensions/app/src/store.js');
+        const checks = await import('../../../extensions/app/src/utils/requiredReasonApis.js');
+        expect(store.unreasonedApis).toBe(checks.unreasonedImports);
+        expect(store.privacyCategories.fileTimestamp).toBeDefined();
+    });
+
     test("names what the host's code takes, and its code takes crossbind's through it alone", () => {
         const files = filesIn(SOURCE).filter((file) => file !== SEAM && file.endsWith('.js'));
         const sources = files.map((file) => fs.readFileSync(file, 'utf8'));

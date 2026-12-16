@@ -203,9 +203,8 @@ export default function runCargo(args, {
         }),
         local: { cwd: workdir, env: { ...allowedEnv(), ...cargoEnv({ home, rustflags, panic, allowUnstable }) } },
         cwd: CONTAINER_CWD,
-        // A DOCKER_EXEC container without this mount keeps cargo's registry inside it, so bridge generation would read
-        // crate sources from a host path never written and bind nothing, silently: runTool stops on a missing mount.
-        mounts: [{ host: home, container: CONTAINER_CARGO_HOME, outputs: REMOTE_CARGO_HOME_OUTPUTS }],
+        // Only downloaded crate sources travel back. The remote runner maintains its own registry.
+        mounts: [{ host: home, container: CONTAINER_CARGO_HOME, inputs: [], outputs: REMOTE_CARGO_HOME_OUTPUTS }],
         outputs: () => crateFolders(args),
         tools: (role) => [rustBuildTool(role)].filter(Boolean),
         spawn: options,

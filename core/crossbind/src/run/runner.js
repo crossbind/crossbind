@@ -48,12 +48,6 @@ export function runnerCommand(config, step, environment = process.env) {
     return { command, env };
 }
 
-// The old runner choices stay available to projects still on the old config until their migration.
-export function usesRunner(config) {
-    const name = process.env.CROSSBIND_RUNNER || config?.system?.RUNNER;
-    return Boolean(config?.channels || (name && name === name.toLowerCase()));
-}
-
 export function execution(config, spec) {
     if (runnerName(config) === 'local') return 'LOCAL';
     const extension = runnerOfProject(config);

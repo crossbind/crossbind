@@ -63,18 +63,18 @@ export function parameters(config, target, {
     const runner = execution(config);
     const docker = runner === 'DOCKER_RUN' || runner === 'DOCKER_EXEC';
     if (docker) pullImage(image);
-    const root = source ? { host: base, container: '/tmp/crossbind/live', inputRoots: [], outputRoots: [] }
-        : baseMount(config, { extraInputs: referencedPaths(base, [...argv, ...Object.values(env)]), extraOutputs: outputs });
+    const roots = source ? [] : [baseMount(config, { extraInputs: referencedPaths(base, [...argv, ...Object.values(env)]), extraOutputs: outputs })];
     const others = source ? [] : outside(config);
     const extra = mounts.map(({ host, container, inputs, outputs: writes, isReadOnly }) => ({
         host, container: container ?? '/tmp/crossbind/mounts/' + createHash('sha256').update(host).digest('hex').slice(0, 16) + '/' + path.basename(host),
         isReadOnly, inputRoots: inputs ?? ['.'], outputRoots: isReadOnly ? [] : writes ?? ['.'],
     }));
-    const map = containerPaths([root, ...others, ...extra]);
+    const folders = [...roots, ...others, ...extra];
+    const map = containerPaths(folders);
     const step = {
         role, architecture, image, cwd: map(cwd), argv: argv.map(map),
         env: Object.fromEntries(Object.entries(env).map(([key, value]) => [key, map(String(value))])),
-        mounts: [root, ...others, ...extra],
+        workspace: base, mounts: folders,
         tools: tools.map(({ name, pin, root, bins }) => ({ name, image: toolRef(pin), root, bins })),
         toolArgs: docker ? toolsRunArgs(tools, image) : [], secrets, hasNetwork, isHeavy, rules: REMOTE_EXCLUDE_RULES,
     };

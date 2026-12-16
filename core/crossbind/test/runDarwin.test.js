@@ -58,10 +58,10 @@ describe('run: a macOS build', () => {
         expect(configure.env.PKG_CONFIG_LIBDIR).toBe('');
     });
 
-    test('a CMake build leaves the compilers to CMake', async () => {
+    test('a CMake build takes the platform compiler', async () => {
         const { args, env } = await runDarwin(['cmake', '/src'], 'x64');
 
-        expect(env.CC).toBeUndefined();
+        expect(env.CC).toBe('/usr/bin/clang');
         expect(args).toContain('-DCMAKE_OSX_ARCHITECTURES=x86_64');
     });
 });

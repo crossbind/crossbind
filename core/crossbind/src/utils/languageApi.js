@@ -11,7 +11,7 @@ import {
     copyToolFolder, toolImage, toolPin, toolsRunArgs,
 } from './toolImages.js';
 import { imageRoleFor } from './pullDockerImage.js';
-import runTool, { hostPathOf, imageOf, runnerOf } from './runTool.js';
+import runTool, { hostPathOf, runnerOf } from './runTool.js';
 import { EMBIND_ABI_DIR, EMBIND_ABI_VERSION } from './embindAbi.js';
 import { isAppSource } from './appSources.js';
 import { packageSourceInputsOf, sourceNamesOf } from './packageSources.js';
@@ -61,7 +61,7 @@ export default function languageApi({
         toolPin,
         toolsRunArgs,
         imageRoleFor,
-        imageOf: target => config()?.channels ? imageFor(config(), target) : imageOf(target),
+        imageOf: target => imageFor(config(), target),
         runnerOf: (target) => runnerOf(config(), target),
         hostPathOf: (containerPath, mounts) => hostPathOf(config(), containerPath, mounts),
         runTool: (target, options) => runTool(config(), target, options),

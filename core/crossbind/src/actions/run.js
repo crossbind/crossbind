@@ -1,5 +1,4 @@
 import { toolchainFor } from '../config/platforms.js';
-import { usesRunner } from '../run/runner.js';
 import { where, parameters } from '../run/step.js';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -7,23 +6,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withLockSync } from '../kit/lock.js';
-import pullDockerImage, { getDockerImage, getDockerContainerName, imageRoleFor } from '../utils/pullDockerImage.js';
-import getOsUserAndGroupId from '../utils/getOsUserAndGroupId.js';
-import replaceBasePathForDockerUtil from '../utils/replaceBasePathForDocker.js';
-import { DOCKER_RUN_SECURITY_ARGS } from '../utils/dockerSecurity.js';
-import { remoteExecParams, baseMount, referencedPaths } from '../utils/remoteRunner.js';
-import { runnerFor } from '../utils/selectRunner.js';
 import state from '../state/index.js';
-import { wasiCFlags, wasiCxxFlags, resolveWasiSdkPath, WASI_TARGET_TRIPLE } from '../utils/wasiToolchain.js';
-import { HOST_BUILT_PLATFORMS } from '../utils/targets.js';
-import { WASM_EXCEPTION_FLAGS } from '../utils/archiveFlags.js';
-import { ANDROID_NDK, ANDROID_API_LEVEL, ANDROID_STL } from '../utils/androidToolchain.js';
-import { IOS_DEVELOPER_DIR, IOS_DEPLOYMENT_TARGET, XCODE_TOOLCHAIN_BIN } from '../utils/iosToolchain.js';
-import { LINUX_ARCHIVE_FLAGS, linuxBuildEnv, linuxToolchainFile } from '../utils/linuxToolchain.js';
-import { windowsBuildEnv, windowsToolchainFile } from '../utils/windowsToolchain.js';
-import {
-    DARWIN_CC, DARWIN_CXX, DARWIN_DEPLOYMENT_TARGET, DARWIN_HOST_PACKAGE_PREFIXES, DARWIN_TOOLS_BIN,
-} from '../utils/darwinToolchain.js';
+import { ANDROID_NDK, ANDROID_API_LEVEL } from '../utils/androidToolchain.js';
+import { DARWIN_TOOLS_BIN } from '../utils/darwinToolchain.js';
 
 // Native builds can outrun Node's 1 MiB default pipe buffer; without a raised cap a successful build dies with ENOBUFS.
 export const EXEC_MAX_BUFFER = 512 * 1024 * 1024;
@@ -73,97 +58,7 @@ const envParams = (env) => Object.entries(env).flatMap(([variable, value]) => ['
 const CROSSCOMPILER_ARM64 = `aarch64-linux-android${ANDROID_API_LEVEL}`;
 const CROSSCOMPILER_x86_64 = `x86_64-linux-android${ANDROID_API_LEVEL}`;
 const t = `${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin`;
-const t2 = `${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64`;
-
-const iosBinPath = XCODE_TOOLCHAIN_BIN;
-const iosSdkPath = `${IOS_DEVELOPER_DIR}/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk`;
-const iosSimSdkPath = `${IOS_DEVELOPER_DIR}/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk`;
-
-const androidParamsArm64 = [
-    '-e',
-    `AR=${t}/llvm-ar`,
-    '-e',
-    `AS=${t}/llvm-as`,
-    '-e',
-    `CC=${t}/${CROSSCOMPILER_ARM64}-clang`,
-    '-e',
-    `CXX=${t}/${CROSSCOMPILER_ARM64}-clang++`,
-    '-e',
-    `LD=${t}/ld`,
-    '-e',
-    `RANLIB=${t}/llvm-ranlib`,
-    '-e',
-    `STRIP=${t}/llvm-strip`,
-    '-e',
-    `NM=${t}/nm`,
-    '-e',
-    `CFLAGS=--sysroot=${t2}/sysroot`,
-];
-
-const androidParamsX86_64 = [
-    '-e',
-    `AR=${t}/llvm-ar`,
-    '-e',
-    `AS=${t}/llvm-as`,
-    '-e',
-    `CC=${t}/${CROSSCOMPILER_x86_64}-clang`,
-    '-e',
-    `CXX=${t}/${CROSSCOMPILER_x86_64}-clang++`,
-    '-e',
-    `LD=${t}/ld`,
-    '-e',
-    `RANLIB=${t}/llvm-ranlib`,
-    '-e',
-    `STRIP=${t}/llvm-strip`,
-    '-e',
-    `NM=${t}/nm`,
-    '-e',
-    `CFLAGS=--sysroot=${t2}/sysroot`,
-];
-
-const DARWIN_HOST_ARCH = process.arch === 'x64' ? 'x86_64' : 'arm64';
-// Apple's own tools only, which find the SDK through xcrun. A GNU ar earlier on the PATH (Homebrew's
-// binutils) writes archives that Apple's linker rejects.
 const DARWIN_BUILD_PATH = [DARWIN_TOOLS_BIN, '/bin', '/usr/sbin', '/sbin'].join(':');
-const IOS_HOST_FLAGS = `-arch arm64 -isysroot ${iosSdkPath} -fembed-bitcode`;
-const IOS_SIM_HOST_FLAGS = `-arch arm64 -isysroot ${iosSimSdkPath} -fembed-bitcode`;
-const IOS_IPHONE_PARAMS = ['-e', `CFLAGS="${IOS_HOST_FLAGS}"`, '-e', `CXXFLAGS="${IOS_HOST_FLAGS}"`, '-e', `LDFLAGS="${IOS_HOST_FLAGS}"`];
-const IOS_SIM_PARAMS = ['-e', `CFLAGS="${IOS_SIM_HOST_FLAGS}"`, '-e', `CXXFLAGS="${IOS_SIM_HOST_FLAGS}"`, '-e', `LDFLAGS="${IOS_SIM_HOST_FLAGS}"`];
-const iosParams = [
-    '-e',
-    `AR=${iosBinPath}/ar`,
-    '-e',
-    `AS=${iosBinPath}/as`,
-    '-e',
-    `CC=${iosBinPath}/clang`,
-    '-e',
-    `CXX=${iosBinPath}/clang++`,
-    '-e',
-    `CPP=${iosBinPath}/cpp`,
-    '-e',
-    `LD=${iosBinPath}/ld`,
-    '-e',
-    `RANLIB=${iosBinPath}/ranlib`,
-    '-e',
-    `STRIP=${iosBinPath}/strip`,
-    '-e',
-    `NM=${iosBinPath}/llvm-nm`,
-];
-
-/* const iosMetalParams = [
-    '-e', `AR=${iosBinPath}/metal-ar`,
-    '-e', `AS=${iosBinPath}/metal-as`,
-    '-e', `CC=${iosBinPath}/clang`,
-    '-e', `CXX=${iosBinPath}/clang++`,
-    '-e', `CPP=${iosBinPath}/cpp`,
-    '-e', `LD=${iosBinPath}/ld`,
-    '-e', `RANLIB=${iosBinPath}/metal-ranlib`,
-    '-e', `STRIP=${iosBinPath}/metal-strip`,
-    '-e', `NM=${iosBinPath}/metal-nm`,
-    '-e', `CFLAGS="${IOS_HOST_FLAGS}"`,
-    '-e', `CXXFLAGS="${IOS_HOST_FLAGS}"`,
-    '-e', `LDFLAGS="${IOS_HOST_FLAGS}"`,
-]; */
 
 // The C++ compiler of the image that runs SWIG for the target, so its -dM macro table matches that parse.
 export function cxxPreprocessorFor(target) {
@@ -177,11 +72,7 @@ export default function run(program, params = [], platformPrefix = null, target 
         fs.mkdirSync(buildPath, { recursive: true });
     }
 
-    const role = imageRoleFor(target);
-    const packaged = usesRunner(state.config);
-    const { runner, remote } = dockerOptions.image === null ? { runner: 'LOCAL' } : packaged ? { runner: where(state.config, target) } : HOST_BUILT_PLATFORMS.includes(target?.platform) && (program === null || dockerOptions.fromRecipe)
-        ? { runner: 'LOCAL' }
-        : runnerFor(role, state.config.system);
+    const runner = dockerOptions.image === null ? 'LOCAL' : where(state.config, target);
     const isDocker = runner === 'DOCKER_RUN' || runner === 'DOCKER_EXEC';
     const isSccache = isSccacheOn() && target?.platform !== 'wasm';
     if (isSccache && runner === 'REMOTE') {
@@ -192,17 +83,11 @@ export default function run(program, params = [], platformPrefix = null, target 
     if (sccacheDir && runner === 'DOCKER_EXEC' && !isInside(state.config.paths.base, sccacheDir)) {
         throw new Error(`crossbind: a DOCKER_EXEC container reaches the project alone, so SCCACHE_DIR (${sccacheDir}) must sit inside ${state.config.paths.base}.`);
     }
-    const wasiHostSdk = target?.platform === 'wasi' ? resolveWasiSdkPath(state.config.system) : null;
-    if (isDocker && !packaged) {
-        // Google ships the linux NDK for x86_64 only, so the android index carries no arm64 leaf;
-        // pull its amd64 leaf by ref or an arm64 host finds no matching manifest.
-        pullDockerImage(role, target?.platform === 'android' ? 'linux/amd64' : undefined);
-    }
 
     let dProgram = program;
     let dParams = params;
     let platformParams = [];
-    if (program === null && state.config.channels && params[0] !== 'ios-cmake') {
+    if (program === null) {
         const { buildEnv, cmake, compileFlags, linkFlags } = toolchainFor(state.config, target);
         [dProgram, ...dParams] = params;
         if (dProgram === 'wasi-clang' || dProgram === 'wasi-clang++') {
@@ -215,176 +100,6 @@ export default function run(program, params = [], platformPrefix = null, target 
             platformParams = envParams({
                 ...buildEnv, CFLAGS: cflags.join(' '), CXXFLAGS: compileFlags.join(' '), LDFLAGS: linkFlags.join(' '),
             });
-        }
-    } else if (program === null) {
-        switch (target.platform) {
-            case 'wasm':
-                platformParams = ['-e', `CXXFLAGS=${WASM_EXCEPTION_FLAGS.join(' ')}`, '-e', `CFLAGS=${WASM_EXCEPTION_FLAGS.join(' ')}`];
-                if (params[0].toLowerCase().includes('configure')) dProgram = 'emconfigure';
-                else if (params[0] === 'make') dProgram = 'emmake';
-                else if (params[0] === 'cmake') dProgram = 'emcmake';
-                else if (params[0] === 'cc') dProgram = 'emcc';
-                break;
-            case 'wasi': {
-                const wasiSdk = wasiHostSdk || '/opt/wasi-sdk';
-                if (wasiHostSdk && !fs.existsSync(`${wasiHostSdk}/share/wasi-sysroot/lib/${WASI_TARGET_TRIPLE}`)) {
-                    throw new Error(
-                        `crossbind: the wasi-sdk at ${wasiHostSdk} has no ${WASI_TARGET_TRIPLE} sysroot. platform:'wasi' targets WASI 0.3 (p3) - upgrade to wasi-sdk >= 34.`,
-                    );
-                }
-                [dProgram, ...dParams] = params;
-                platformParams = [
-                    '-e',
-                    `CC=${wasiSdk}/bin/clang`,
-                    '-e',
-                    `CXX=${wasiSdk}/bin/clang++`,
-                    '-e',
-                    `AR=${wasiSdk}/bin/ar`,
-                    '-e',
-                    `RANLIB=${wasiSdk}/bin/ranlib`,
-                    '-e',
-                    `NM=${wasiSdk}/bin/nm`,
-                    '-e',
-                    `CFLAGS=${wasiCFlags().join(' ')}`,
-                    '-e',
-                    `CXXFLAGS=${wasiCxxFlags().join(' ')}`,
-                ];
-                if (dProgram === 'cmake' && dParams[0] !== '--build' && dParams[0] !== '--install') {
-                    dParams = [...dParams, `-DCMAKE_TOOLCHAIN_FILE=${wasiSdk}/share/cmake/wasi-sdk-p3.cmake`];
-                } else if (dProgram === 'wasi-clang++') {
-                    dProgram = `${wasiSdk}/bin/clang++`;
-                    platformParams = [];
-                } else if (dProgram === 'wasi-clang') {
-                    dProgram = `${wasiSdk}/bin/clang`;
-                    platformParams = [];
-                }
-                break;
-            }
-            case 'android':
-                [dProgram, ...dParams] = params;
-                platformParams = target.arch === 'x86_64' ? androidParamsX86_64 : androidParamsArm64;
-                if (dProgram === 'cmake' && dParams[0] !== '--build' && dParams[0] !== '--install') {
-                    dParams = [
-                        ...dParams,
-                        `-DCMAKE_TOOLCHAIN_FILE=${ANDROID_NDK}/build/cmake/android.toolchain.cmake`,
-                        `-DANDROID_ABI=${target.arch === 'x86_64' ? 'x86_64' : 'arm64-v8a'}`,
-                        `-DANDROID_PLATFORM=android-${ANDROID_API_LEVEL}`,
-                        `-DANDROID_NDK=${ANDROID_NDK}`,
-                        `-DANDROID_STL=${ANDROID_STL}`,
-                    ];
-                }
-                break;
-            case 'ios': {
-                [dProgram, ...dParams] = params;
-                platformParams = [...iosParams, ...(target.arch === 'iphoneos' ? IOS_IPHONE_PARAMS : IOS_SIM_PARAMS)];
-                const team = state.config.system?.XCODE_DEVELOPMENT_TEAM ?? '';
-                if (dProgram === 'cmake') {
-                    platformParams = [];
-                    if (dParams[0] !== '--build' && dParams[0] !== '--install') {
-                        // CMake's own iOS platform with Makefiles: the Xcode generator spent 40-55 s configuring even a
-                        // small project. Not the app host's toolchain file, whose searches find the Mac's own packages.
-                        dParams = [
-                            ...dParams,
-                            '-DBUILD_SHARED_LIBS=OFF',
-                            '-DFRAMEWORK=TRUE',
-                            `-DCMAKE_OSX_DEPLOYMENT_TARGET=${IOS_DEPLOYMENT_TARGET}`,
-                            '-DCMAKE_SYSTEM_NAME=iOS',
-                            `-DMACOSX_FRAMEWORK_IDENTIFIER=dev.crossbind.${state.config.general.name}`,
-                            `-DCMAKE_XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER=dev.crossbind.${state.config.general.name}`,
-                            `-DCMAKE_OSX_SYSROOT='${target.arch === 'iphoneos' ? iosSdkPath : iosSimSdkPath}'`,
-                            '-DCMAKE_OSX_ARCHITECTURES=arm64',
-                            '-DCMAKE_SYSTEM_PROCESSOR=arm64',
-                            `-DCMAKE_C_FLAGS=${target.arch === 'iphoneos' ? '-fembed-bitcode' : '-fembed-bitcode-marker'}`,
-                            `-DCMAKE_CXX_FLAGS=${target.arch === 'iphoneos' ? '-fembed-bitcode' : '-fembed-bitcode-marker'}`,
-                            // The objects carry bitcode as before; a link, as of a configure check or a recipe's tests,
-                            // takes none, since Xcode's linker reads -fembed-bitcode-marker's mode as a file.
-                            '-DCMAKE_EXE_LINKER_FLAGS=-fembed-bitcode=off',
-                            '-DCMAKE_SHARED_LINKER_FLAGS=-fembed-bitcode=off',
-                            '-DCMAKE_MODULE_LINKER_FLAGS=-fembed-bitcode=off',
-                            "-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY='iPhone Developer'",
-                            `-DCMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM=${team}`,
-                        ];
-                    }
-                } else if (dProgram === 'ios-cmake') {
-                    dProgram = 'cmake';
-                    platformParams = [];
-                    if (dParams[0] !== '--build' && dParams[0] !== '--install') {
-                        dParams = [
-                            ...dParams,
-                            `-DCMAKE_TOOLCHAIN_FILE='${state.config.paths.cli}/assets/cmake/ios.toolchain.cmake'`,
-                            `-DPLATFORM=${target.arch === 'iphoneos' ? 'OS64' : 'SIMULATORARM64'}`,
-                            `-DDEPLOYMENT_TARGET=${IOS_DEPLOYMENT_TARGET}`,
-                            '-DARCHS=arm64',
-                            '-DENABLE_BITCODE=TRUE',
-                            '-DBUILD_SHARED_LIBS=OFF',
-                            '-DFRAMEWORK=TRUE',
-                            `-DCMAKE_OSX_DEPLOYMENT_TARGET=${IOS_DEPLOYMENT_TARGET}`,
-                            '-DCMAKE_SYSTEM_NAME=iOS',
-                            `-DMACOSX_FRAMEWORK_IDENTIFIER=dev.crossbind.${state.config.general.name}`,
-                            `-DCMAKE_XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER=dev.crossbind.${state.config.general.name}`,
-                            `-DCMAKE_OSX_SYSROOT='${target.arch === 'iphoneos' ? iosSdkPath : iosSimSdkPath}'`,
-                            '-DCMAKE_OSX_ARCHITECTURES=arm64',
-                            '-DCMAKE_SYSTEM_PROCESSOR=arm64',
-                            `-DCMAKE_C_FLAGS=${target.arch === 'iphoneos' ? '-fembed-bitcode' : '-fembed-bitcode-marker'}`,
-                            `-DCMAKE_CXX_FLAGS=${target.arch === 'iphoneos' ? '-fembed-bitcode' : '-fembed-bitcode-marker'}`,
-                            "-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY='iPhone Developer'",
-                            `-DCMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM=${team}`,
-                        ];
-                    }
-                }
-                break;
-            }
-            case 'linux':
-            case 'linuxmusl': {
-                [dProgram, ...dParams] = params;
-                const archiveFlags = LINUX_ARCHIVE_FLAGS.join(' ');
-                platformParams = [
-                    ...envParams(linuxBuildEnv(target)),
-                    '-e', `CFLAGS=${archiveFlags}`, '-e', `CXXFLAGS=${archiveFlags}`,
-                ];
-                if (dProgram === 'cmake' && dParams[0] !== '--build' && dParams[0] !== '--install') {
-                    dParams = [...dParams, `-DCMAKE_TOOLCHAIN_FILE=${linuxToolchainFile(target)}`];
-                }
-                break;
-            }
-            case 'win32': {
-                [dProgram, ...dParams] = params;
-                platformParams = envParams(windowsBuildEnv(target));
-                if (dProgram === 'cmake' && dParams[0] !== '--build' && dParams[0] !== '--install') {
-                    dParams = [...dParams, `-DCMAKE_TOOLCHAIN_FILE=${windowsToolchainFile(target)}`];
-                }
-                break;
-            }
-            case 'darwin': {
-                [dProgram, ...dParams] = params;
-                const appleArch = target.arch === 'x64' ? 'x86_64' : 'arm64';
-                // None of the machine's own packages (DARWIN_HOST_PACKAGE_PREFIXES); the SDK's libraries stay visible.
-                platformParams = ['-e', 'PKG_CONFIG_LIBDIR='];
-                if (dProgram === 'cmake') {
-                    if (dParams[0] !== '--build' && dParams[0] !== '--install') {
-                        dParams = [
-                            ...dParams,
-                            `-DCMAKE_OSX_ARCHITECTURES=${appleArch}`,
-                            `-DCMAKE_OSX_DEPLOYMENT_TARGET=${DARWIN_DEPLOYMENT_TARGET}`,
-                            // Every archive ends up inside a loadable .node module.
-                            '-DCMAKE_POSITION_INDEPENDENT_CODE=ON',
-                            `-DCMAKE_IGNORE_PREFIX_PATH=${DARWIN_HOST_PACKAGE_PREFIXES.join(';')}`,
-                            // The other architecture's probes cannot run here, so CMake has to know it cross-compiles.
-                            ...(appleArch === DARWIN_HOST_ARCH ? [] : ['-DCMAKE_SYSTEM_NAME=Darwin', `-DCMAKE_SYSTEM_PROCESSOR=${appleArch}`]),
-                        ];
-                    }
-                } else {
-                    const flags = `-arch ${appleArch} -mmacosx-version-min=${DARWIN_DEPLOYMENT_TARGET}`;
-                    // A --host triple sends configure after prefixed compilers (aarch64-apple-darwin-cc) that
-                    // Xcode does not ship, and SQLite's autosetup has no fallback to the plain names.
-                    platformParams.push(
-                        '-e', `CC=${DARWIN_CC}`, '-e', `CXX=${DARWIN_CXX}`,
-                        '-e', `CFLAGS=${flags}`, '-e', `CXXFLAGS=${flags}`, '-e', `LDFLAGS=${flags}`,
-                    );
-                }
-                break;
-            }
-            default:
         }
     }
 
@@ -442,7 +157,7 @@ export default function run(program, params = [], platformPrefix = null, target 
             });
             env[SCCACHE_BUSTER] = sccacheBuster(target);
         }
-        const localPath = state.config.channels && pParams.some(value => typeof value === 'string' && value.startsWith('PATH='));
+        const localPath = pParams.some(value => typeof value === 'string' && value.startsWith('PATH='));
         const search = localPath ? [env.PATH, process.env.PATH, '/opt/homebrew/bin'].join(path.delimiter) : '/opt/homebrew/bin:' + env.PATH;
         if (localPath && !dProgram.includes('/')) dProgram = findExecutable(dProgram, search) ?? dProgram;
         if (!localPath) env.PATH = search;
@@ -460,7 +175,7 @@ export default function run(program, params = [], platformPrefix = null, target 
             maxBuffer: EXEC_MAX_BUFFER,
         };
         fileExecParams = [dProgram, dParams, options];
-    } else if (packaged) {
+    } else {
         const mounts = [...dockerOptions.mounts ?? []];
         const secrets = [...dockerOptions.secrets ?? []];
         if (isCmakeConfigure(dProgram, dParams)) dParams = [...dParams, ...compilerLaunchers(buildPath, isSccache)];
@@ -478,68 +193,6 @@ export default function run(program, params = [], platformPrefix = null, target 
         fileExecParams = parameters(state.config, target, {
             argv, env, mounts, image: dockerOptions.image, hasNetwork: dockerOptions.hasNetwork, cwd: dockerOptions.workdir || buildPath, secrets, isHeavy: Boolean(dockerOptions.exclusive),
         }, containerOptions);
-    } else if (runner === 'REMOTE') {
-        fileExecParams = remoteExecParams({
-            remote,
-            mounts: [baseMount(state.config, { extraInputs: referencedPaths(state.config.paths.base, [dProgram, ...dParams, ...Object.values(env)]) })],
-            role,
-            image: getDockerImage(role, target?.platform === 'android' ? 'linux/amd64' : undefined),
-            cwd: replaceBasePathForDocker(dockerOptions.workdir || buildPath),
-            argv: [replaceBasePathForDocker(dProgram), ...replaceBasePathForDocker(dParams)],
-            env: replaceBasePathForDocker(env),
-        }, containerOptions);
-    } else {
-        const dockerEnv = [];
-        Object.entries(env).forEach(([key, value]) => {
-            dockerEnv.push('-e', `${key}=${value}`);
-        });
-        const options = containerOptions;
-
-        let runnerParams;
-        let imageOrContainer;
-        if (runner === 'DOCKER_RUN') {
-            imageOrContainer = getDockerImage(role);
-            runnerParams = ['run', '--rm', ...DOCKER_RUN_SECURITY_ARGS, '-v', `${state.config.paths.base}:/tmp/crossbind/live`];
-            if (sccacheDir) {
-                // Made here, as docker would make a missing one owned by root.
-                fs.mkdirSync(sccacheDir, { recursive: true });
-                runnerParams.push('-v', `${sccacheDir}:${SCCACHE_CONTAINER_DIR}`);
-            }
-            if (target?.platform === 'android') {
-                // Google ships the linux NDK for x86_64 only; use the amd64 leaf ref (classic store holds one platform per digest).
-                pullDockerImage(role, 'linux/amd64');
-                imageOrContainer = getDockerImage(role, 'linux/amd64');
-                runnerParams.push('--platform', 'linux/amd64');
-            }
-        } else {
-            imageOrContainer = getDockerContainerName(state.config.paths.base, role);
-            runnerParams = ['exec'];
-        }
-
-        if (isCmakeConfigure(dProgram, dParams)) dParams = [...dParams, ...compilerLaunchers(buildPath, isSccache)];
-
-        // The settings go by name, docker taking their values from its own environment, so no key sits in the arguments.
-        const insideDir = sccacheDir && (runner === 'DOCKER_RUN' ? SCCACHE_CONTAINER_DIR : replaceBasePathForDocker(sccacheDir));
-        const sccache = isSccache ? [
-            ...SCCACHE_LAUNCHERS.flatMap((key) => ['-e', `${key}=sccache`]),
-            ...sccacheSettings().filter((key) => !(sccacheDir && key === 'SCCACHE_DIR') && key !== SCCACHE_BUSTER).flatMap((key) => ['-e', key]),
-            '-e',
-            `${SCCACHE_BUSTER}=${sccacheBuster(target)}`,
-            ...(sccacheDir ? ['-e', `SCCACHE_DIR=${insideDir}`] : []),
-        ] : [];
-        const command = isSccache ? ['sh', '-c', SCCACHE_IN_CONTAINER[runner], dProgram, ...dParams] : [dProgram, ...dParams];
-        const args = [
-            ...runnerParams,
-            '--user',
-            getOsUserAndGroupId(),
-            '--workdir',
-            replaceBasePathForDocker(dockerOptions.workdir || buildPath),
-            ...replaceBasePathForDocker(dockerEnv),
-            ...sccache,
-            imageOrContainer,
-            ...replaceBasePathForDocker(command),
-        ];
-        fileExecParams = ['docker', args, options];
     }
 
     try {
@@ -565,8 +218,4 @@ function findExecutable(name, searchPath) {
             return false;
         }
     });
-}
-
-function replaceBasePathForDocker(data) {
-    return replaceBasePathForDockerUtil(data, state.config.paths.base);
 }
