@@ -1,29 +1,6 @@
 cmake_minimum_required(VERSION 3.28)
 
-execute_process(
-    COMMAND node ${CMAKE_SOURCE_DIR}/getCliPath.js
-    WORKING_DIRECTORY ${CROSSBIND_PROJECT_PATH}
-    OUTPUT_VARIABLE NODE_OUTPUT
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-    RESULT_VARIABLE NODE_RESULT
-)
-
-if(NODE_RESULT)
-    message(FATAL_ERROR "Node script failed")
-endif()
-
 set(ENV{CROSSBIND_PLATFORM} "android")
-set(CROSSBIND_CLI_PATH "${NODE_OUTPUT}")
-
-execute_process(
-    COMMAND node ${CMAKE_SOURCE_DIR}/build_js.js android
-    WORKING_DIRECTORY ${CROSSBIND_PROJECT_PATH}
-    RESULT_VARIABLE NODE_RESULT
-)
-
-if(NODE_RESULT)
-    message(FATAL_ERROR "Node script failed")
-endif()
 
 # build_android.js writes the parameter list to a file instead of stdout, so crossbind
 # log lines can never corrupt the parsing below.
@@ -74,7 +51,8 @@ if(EXISTS "${CROSSBIND_DEPS_STAMP_FILE}")
 endif()
 message("CROSSBIND_DEPS_STAMP = ${CROSSBIND_DEPS_STAMP}")
 
-include("${CROSSBIND_CLI_PATH}/assets/cmake/CMakeLists.txt")
+file(READ "${CROSSBIND_PARAMS_FILE}.source" CROSSBIND_SOURCE)
+include("${CROSSBIND_SOURCE}/CMakeLists.txt")
 
 if(ANDROID)
     find_package(ReactAndroid REQUIRED CONFIG)

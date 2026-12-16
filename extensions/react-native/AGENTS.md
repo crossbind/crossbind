@@ -2,48 +2,22 @@
 
 > React Native (CLI **and** Expo) integration. The most multi-platform extension in the repo: it touches Gradle (Android), CocoaPods + Xcode (iOS), Metro (JS), and SWIG (C++ bridge generation).
 
-## What lives here
+## Build entry points
 
-- `package.json` — defines the extension's npm package.
-- `crossbind.extension.js` — the descriptor: contract 11, an `integration` that wraps an Expo app's config, which `"plugins": ["crossbind"]` makes Expo hand `crossbind(config)`. An Expo app lists it in `crossbind.config.js`.
-- `src/expo.cjs` — what that changes in the native projects `expo prebuild` makes: the x86_64 simulator architecture left out, the scene lifecycle, the NDK. Expo's config plugins come from the app's own `expo`.
-- `script/crossbind.js` — what the build scripts take of crossbind, by path: the main entry gives `crossbind()` alone.
-- `react-native-crossbind.podspec` — CocoaPods manifest. iOS app's `pod install` discovers this, runs the iOS build hooks (`script/build_ios.js`).
-- `android/build.gradle` — Android Gradle Plugin module config; defers native compilation to `script/CMakeLists.txt` via `externalNativeBuild`.
-- `script/CMakeLists.txt` — top-level CMake script Gradle's externalNativeBuild calls; shells out to Node scripts that produce the actual JS bridge + native lib.
-- `script/build_android.js` — emits the per-ABI CMake parameter list into the file given as 3rd argument (consumed by `script/CMakeLists.txt`).
-- `script/build_android_assets.js` — copies dependency data assets into the app's `android/app/src/main/assets/crossbind` (gradle config phase).
-- `script/build_android_deps.js` — source-rebuilds dependencies flagged via `crossbind.overrides.js` / `CROSSBIND_REBUILD_DEPS`; prints `CROSSBIND_DEPS_STAMP=` for `build.gradle`.
-- `script/resolveBuildTarget.js` — shared Android buildTarget resolution used by the two scripts above.
-- `script/build_ios.js` — runs `crossbind build -p ios` + `createXCFramework`. Skips the native build when inputs are unchanged (see `iosLibCache.js`); force with `CROSSBIND_NO_IOS_CACHE=1`. Copies the app's Conan xcframeworks into `conan/` every run, for the podspec to vendor.
-- `script/iosLibCache.js` — content-hash stamp (`.crossbind/build/ios-libs-stamp-<buildType>.json`) over app, dependency and `.rs` sources plus the generated Rust bridges, and mtime-pinned xcframework outputs (plugin dir can be shared between apps), deciding whether `build_ios.js` can skip.
-- `script/build_js.js` — generates the JS-side bridge module Metro bundles. First stages the packages of `packages.conan` for the platform's first target, which Metro resolves `conan:` imports and reads headers for. Skips Metro when inputs are unchanged (see `bridgeCache.js`); force with `CROSSBIND_NO_BRIDGE_CACHE=1`.
-- `script/bridgeCache.js` — content-hash stamp (`.crossbind/build/bridge-stamp-<platform>.json`) over app + dependency sources, `.rs` included, deciding whether `build_js.js` can skip Metro.
-- `script/getCliPath.js` — resolves the crossbind CLI path inside Gradle's CMake context. Deliberately state-free: CMake parses its stdout, so it must never load crossbind config (which can log to stdout).
-- `cpp/` — C++ glue used by the JSI bridge.
-- `js/` — JS-side runtime that user code imports.
-- `crossbind.config.mjs` — plugin's own crossbind config (used to expose its native helpers as deps).
-
-Sibling packages:
-- `extensions/react-native-ios/` — the iOS pod of the JSI module, a package of its own: this package's pod links the library crossbind builds under the pod's name, and a second library of that name, which compiling the module here would make, CocoaPods refuses.
-- `extensions/metro/` — Metro integration, crossbind's own.
+- `index.js` supplies the `react-native-module` and `react-native` outputs, the Expo config wrapper and the Android signing extension.
+- `script/module.js` resolves the CLI from the installed package manifest. Native projects invoke `crossbind build -o react-native-module` for a specific platform, architecture and configuration. Calling the full app build from one of its native tasks would recurse.
+- `src/modules.js` supplies the binding, runs the Metro bundle in `script/build_js.js` when its inputs change and records the output location under `.crossbind/react-native-module`. The public module files live under the configured output folder.
+- `src/product.js` runs the app's own Xcode or Gradle project for distribution. `src/expo.cjs` handles the projects Expo generates.
 
 ## Build flow on Android
 
-1. User runs `pnpm android` (or `react-native run-android`).
-2. Registered gradle tasks (`crossbindBridges`, `crossbindDeps`, `crossbindAssets` — wired before `preBuild`/`configureCMake*`) run the scripts; no process runs at configuration time, so the build is **configuration-cache compatible**. Each script content-caches itself, so the always-run tasks cost ~1 s warm.
-3. `crossbindAssets` copies dependency data into **this library's own** `android/src/main/assets/crossbind` (AGP merges library assets into the APK — no cross-project mergeAssets coupling); `crossbindDeps` refreshes `.crossbind/deps-stamp` only when the consumed rebuilt-dependency set changes.
-4. Gradle's externalNativeBuild fires `script/CMakeLists.txt` per requested ABI (intersection of `reactNativeArchitectures` with arm64-v8a/x86_64). The stamp file is registered as `CMAKE_CONFIGURE_DEPENDS`, so ninja re-runs the configure automatically when it changes.
-5. CMake calls `node script/build_android.js <abi> <buildType> <paramsFile>` and reads one `-DKEY=VALUE` per line from that file (stdout is the crossbind log channel — never print params there).
-6. CMake builds `lib<name>.so` via `getCmakeParameters` output, links JSI/fbjni from the ReactAndroid prefab, and the result lands in the app's APK.
+1. Gradle's `crossbindDeps` task checks the NDK, prepares Release modules for the requested ABIs and updates the CMake dependency stamp only when its inputs change.
+2. `crossbindAssets` copies the first ABI's runtime data into the library's generated assets directory.
+3. `script/CMakeLists.txt` runs `build_android.js` with the actual ABI and build type. It reads the argument file one line at a time, includes the supplied CMake project and adds the JSI and React Native dependencies.
 
 ## Build flow on iOS
 
-1. User runs `cd ios && pod install && cd ..`.
-2. CocoaPods discovers `react-native-crossbind.podspec`; the podspec's `prepare_command` runs `node script/build_js.js ios && node script/build_ios.js Debug`.
-3. `build_ios.js` invokes `createLib` + `createXCFramework` for both `iphoneos` and `iphonesimulator`.
-4. The xcframework is vendored into the app via the podspec's `vendored_frameworks`, with the Conan xcframeworks in `conan/`; a changed `packages.conan` needs another `pod install`.
-5. Subsequent `pnpm ios` builds use the cached xcframeworks; rerun `pod install` to refresh.
+The pod's script phase calls `build_ios.js` for the selected SDK. The linker reads `ios/.crossbind/ios/<sdk>.link`. A changed list must invalidate an archive read by the previous link, even when the bridge path changed. Check both adding and removing a header and an unchanged build.
 
 ## Build flow on JS side
 
@@ -55,18 +29,18 @@ crossbind's metro extension, which `crossbind(config)` in `metro.config.js` give
 
 ## Invariants
 
-- **arm64e + x86_64-simulator slices are dropped** for iOS. xcframework names are `ios-arm64` and `ios-arm64-simulator` — no `arm64e` or `x86_64`. The state/index.js path-resolution logic depends on this.
+- Build arm64 for both the device and the simulator.
 - **Podspec's `EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64`** is mandatory. Apple Silicon Macs running the iOS simulator fail to link otherwise.
 - **`script/CMakeLists.txt`** is invoked by **Gradle**, not by `crossbind build` directly. Its responsibilities differ from the crossbind asset CMakeLists; don't conflate them.
-- **`build_android.js` / `build_ios.js` shell out to `crossbind` programmatically**, not via the CLI. They import crossbind's files by path, through `script/crossbind.js` (`createLib`, `buildWasm`, `createXCFramework`).
+- Use the CLI and the module output. Native scripts must work with the published exports of crossbind.
 
 ## Common pitfalls
 
 - **Editing `script/CMakeLists.txt` to do work it shouldn't.** It's a glue layer; real work belongs in the Node scripts it calls.
 - **Forgetting to `pod install` after touching the podspec or sibling iOS helper.** iOS won't see the change.
 - **Adding an arm64e or x86_64 simulator branch.** We dropped support deliberately. Any new CI matrix entry that includes them will fail.
-- **Hardcoding paths inside scripts.** Use `state.config.paths.*` from `script/crossbind.js`; the asset reorg moved several base paths.
-- **Forgetting `script/build_js.js` step.** iOS podspec's prepare_command runs it before `build_ios.js`; CI workflow does too. Bridge JS is the link Metro relies on.
+- Read the module location from the output record so custom output directories work.
+- Metro imports belong to the binding. A warm transform cache must not skip bridge generation.
 
 ## Validation
 

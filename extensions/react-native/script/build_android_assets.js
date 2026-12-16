@@ -1,42 +1,21 @@
 import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { state, getData, getDependenciesStamp } from './crossbind.js';
-import resolveBuildTarget from './resolveBuildTarget.js';
+import path from 'node:path';
+import { androidArch } from './module.js';
+import { moduleFile } from '../src/modules.js';
 
-const arch = process.argv[2] || 'arm64-v8a';
-const buildType = process.argv[3] || 'Release';
-
-const buildTarget = resolveBuildTarget(arch, buildType);
-
-// The plugin's own library assets: AGP merges them into the APK with proper task
-// ordering, so no cross-project mergeAssets coupling is needed. Final APK path is
-// identical (assets/crossbind/…).
-const assetPath = fileURLToPath(new URL('../android/src/main/assets/crossbind', import.meta.url));
-const stampPath = `${assetPath}/.crossbind-assets-stamp`;
-const stamp = getDependenciesStamp();
-
-// Pre-task versions copied into the app project; drop any leftovers so stale data
-// cannot shadow the library-provided assets.
-fs.rmSync(`${state.config.paths.project}/android/app/src/main/assets/crossbind`, { recursive: true, force: true });
-
-// Copies below are existsSync-guarded, so data from a source-rebuilt dependency
-// (e.g. an overridden PROJ's proj.db) would stay stale forever: wipe and recopy
-// whenever the consumed rebuilt-dependency set changes.
-const previousStamp = fs.existsSync(stampPath) ? fs.readFileSync(stampPath, 'utf8') : null;
-if (previousStamp !== null && previousStamp !== stamp) {
-    fs.rmSync(assetPath, { recursive: true, force: true });
+// Gradle runs this after building the Release modules. Runtime data is shared across ABIs.
+const [abi, output] = process.argv.slice(2);
+if (!androidArch(abi) || !output || path.basename(output) !== 'crossbindAssets') {
+    throw new Error('crossbind: expected an Android ABI and the generated crossbindAssets directory.');
 }
-
-if (!fs.existsSync(assetPath)) {
-    fs.mkdirSync(assetPath, { recursive: true });
-}
-Object.entries(getData('data', buildTarget)).forEach(([key, value]) => {
-    if (fs.existsSync(key)) {
-        const dAssetPath = `${assetPath}/${value}`;
-        if (!fs.existsSync(dAssetPath)) {
-            fs.mkdirSync(dAssetPath, { recursive: true });
-            fs.cpSync(key, dAssetPath, { recursive: true });
-        }
-    }
+const name = moduleFile({ platform: 'android', arch: androidArch(abi), buildType: 'release' });
+const { data } = JSON.parse(fs.readFileSync(path.join('.crossbind', name + '.json'), 'utf8'));
+const dir = path.resolve(output, 'crossbind');
+const copies = Object.entries(data).map(([source, dest]) => {
+    const target = path.resolve(dir, dest);
+    if (target !== dir && !target.startsWith(dir + path.sep)) throw new Error('crossbind: data outside the assets folder: ' + dest);
+    return { source, target };
 });
-fs.writeFileSync(stampPath, stamp);
+fs.rmSync(dir, { recursive: true, force: true });
+fs.mkdirSync(dir, { recursive: true });
+for (const { source, target } of copies) fs.cpSync(source, target, { recursive: true });

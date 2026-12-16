@@ -1,27 +1,14 @@
 
 /* eslint-disable no-empty */
-import { state, preparePackageSources } from './crossbind.js';
 import upath from 'upath';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { isBridgeFresh, saveBridgeStamp } from './bridgeCache.js';
-
-const projectRequire = createRequire(`${state.config.paths.project}/package.json`);
-
-const platform = process.argv.length === 3 ? process.argv[2] : 'web';
-const bundleOutput = `${state.config.paths.build}/metro-${platform}.js`;
-
-// Metro resolves conan: imports, and SWIG reads their headers, for the platform's first target.
-const metroTarget = state.targets.find((target) => target.platform === platform);
-if (metroTarget) await preparePackageSources([metroTarget]);
-
-if (isBridgeFresh(platform, bundleOutput)) {
-    console.log(`crossbind: bridge bundle (${platform}) up to date — skipping Metro.`);
-} else {
-    await buildBridgeBundle();
-    saveBridgeStamp(platform, bundleOutput);
-}
+const project = process.cwd();
+const projectRequire = createRequire(upath.join(project, 'package.json'));
+const manifest = projectRequire('./package.json');
+const [platform, bundleOutput] = process.argv.slice(2);
+await buildBridgeBundle();
 
 async function buildBridgeBundle() {
     const Metro = (await import('metro')).default;
@@ -35,9 +22,9 @@ async function buildBridgeBundle() {
     // can satisfy `expoRequire.resolve('@expo/cli/...')` and we end up running an Expo bundler
     // against a non-Expo project, which fails with "Serializer did not return expected format".
     const projectDependencies = {
-        ...(state.config.package?.dependencies || {}),
-        ...(state.config.package?.devDependencies || {}),
-        ...(state.config.package?.peerDependencies || {}),
+        ...(manifest?.dependencies || {}),
+        ...(manifest?.devDependencies || {}),
+        ...(manifest?.peerDependencies || {}),
     };
 
     if (projectDependencies.expo) {
@@ -55,8 +42,8 @@ async function buildBridgeBundle() {
         } catch (e) {}
     }
 
-    const modulePath = state.config.package.main ? getModulePath(state.config.package.main) : null;
-    const entry = modulePath ? upath.relative(state.config.paths.project, modulePath) : 'index.js';
+    const modulePath = manifest.main ? getModulePath(manifest.main) : null;
+    const entry = modulePath ? upath.relative(project, modulePath) : 'index.js';
 
     const config = await Metro.loadConfig();
 
@@ -66,7 +53,7 @@ async function buildBridgeBundle() {
             '--bundle-output': bundleOutput,
             '--platform': platform,
         });
-        await exportEmbedAsync(state.config.paths.project, options);
+        await exportEmbedAsync(project, options);
     } else {
         // See callResolveOptions for why a warm transform cache must not be reused here.
         await Metro.runBuild({ ...config, resetCache: true }, {
@@ -88,7 +75,7 @@ async function callResolveOptions(resolveOptions, args) {
     const parsed = { args: { '--dev': false, '--minify': true, '--reset-cache': true } };
     // Expo CLI 0.30+ (Expo 53+) added projectRoot as the first argument.
     if (resolveOptions.length >= 3) {
-        return resolveOptions(state.config.paths.project, args, parsed);
+        return resolveOptions(project, args, parsed);
     }
     return resolveOptions(args, parsed);
 }

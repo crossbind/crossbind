@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import upath from 'upath';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -42,6 +43,42 @@ test.each(['arm64', 'x64'])('the %s Gradle configure keeps each parameter on one
         '-DPROJECT_NAME=react-native-crossbind', '-DGLOB=a b;c', '-DCROSSBIND_LANGUAGE_LIBS=rust.a',
         '-DREACT_NATIVE_DIR=' + upath.join(root, 'node_modules/react-native'),
     ]);
+});
+
+test('the module passes the selected output directory to the native project on a cache hit', () => {
+    const work = upath.join(root, 'work');
+    const bridge = upath.join(root, 'one.i.cpp');
+    writeFiles(root, {
+        'work/metro.json': { hash: 'same', outputs: [bridge] },
+        'work/metro.js': '', 'one.i.cpp': '',
+    });
+    const { imports } = outputFor(outputs, { platform: 'android', output: 'react-native-module' }).binding;
+    const info = { project: { root }, platform: 'android', work, source: 'cmake', stamp: () => 'same',
+        targets: [{ arch: 'x64', buildType: 'debug', data: { model: 'models' } }] };
+    for (const dir of ['dist', 'another folder']) {
+        const outDir = upath.join(root, dir);
+        imports({ ...info, outDir });
+        const file = 'react-native-module/android-x64-debug.args';
+        expect(JSON.parse(fs.readFileSync(upath.join(root, '.crossbind', file + '.json'))))
+            .toEqual({ file: upath.join(outDir, file), data: { model: 'models' }, source: 'cmake', stamp: 'same' });
+    }
+});
+
+test('the Gradle asset task refreshes data and refuses paths outside its generated folder', () => {
+    const script = upath.resolve(import.meta.dirname, '../../../extensions/react-native/script/build_android_assets.js');
+    const dir = upath.join(root, 'generated/crossbindAssets');
+    function copy(data) {
+        writeFiles(root, { '.crossbind/react-native-module/android-arm64-release.args.json': { data } });
+        return spawnSync(process.execPath, [script, 'arm64-v8a', dir], { cwd: root, encoding: 'utf8' });
+    }
+    writeFiles(root, { 'models/one.txt': 'one' });
+    expect(copy({ models: 'data' }).status).toBe(0);
+    const file = upath.join(dir, 'crossbind/data/one.txt');
+    expect(fs.readFileSync(file, 'utf8')).toBe('one');
+    expect(copy({ models: '../outside' }).stderr).toContain('outside the assets folder');
+    expect(fs.existsSync(file)).toBe(true);
+    expect(copy({}).status).toBe(0);
+    expect(fs.existsSync(file)).toBe(false);
 });
 
 test('the iOS link keeps argument order, quotes paths, and wakes Xcode only on a changed list', () => {

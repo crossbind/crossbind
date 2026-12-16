@@ -65,7 +65,7 @@ The tool and its watch:
 
 ```bash
 pnpm --filter crossbind exec vitest run test/appTools.test.js test/bundlerRuns.test.js
-node e2e/app-tools/run.mjs rollup rolldown   # macOS: crossbind app build and crossbind app dev
+node e2e/app-tools/run.mjs rollup rolldown   # macOS: crossbind build -p macos and crossbind app dev
 ```
 
 ## Reference

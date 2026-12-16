@@ -14,13 +14,10 @@
             "default": "./js/index.js"
         },
         "./package.json": "./package.json",
-        "./crossbind.extension.js": "./crossbind.extension.js",
-        "./crossbind.config.mjs": "./crossbind.config.mjs",
         "./script/*": "./script/*",
         "./ndk.cjs": "./ndk.cjs"
     },
     "crossbind": {
-        "extension": "./index.js",
         "category": "integrations"
     },
     "codegenConfig": {

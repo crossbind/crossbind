@@ -18,6 +18,7 @@
             "types": "./src/index.d.ts",
             "default": "./src/index.js"
         },
+        "./package.json": "./package.json",
         "./node/dev": "./src/node/dev.mjs",
         "./app": {
             "types": "./src/app/index.d.ts",

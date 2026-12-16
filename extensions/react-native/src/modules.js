@@ -2,18 +2,38 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'upath';
-import { writeIfChanged } from 'crossbind/kit';
+import { withLockSync, writeIfChanged } from 'crossbind/kit';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const EMBIND = path.join(path.dirname(createRequire(import.meta.url).resolve('@crossbind/core-embind-jsi/package.json')), 'cpp/src');
 const BIND = path.join(EMBIND, 'emscripten/bind.cpp');
 const reactNative = project => path.dirname(createRequire(path.join(project.root, 'package.json')).resolve('react-native/package.json'));
 
-// Metro's own resolver and transformer discover imports. Reuse the same bundle and bridge stamp as Gradle.
-function imports({ platform, project }) {
-    execFileSync(process.execPath, [path.join(ROOT, 'script/build_js.js'), platform], {
-        cwd: project.root, stdio: 'inherit', env: { ...process.env, CROSSBIND_PLATFORM: platform },
+// Metro's transformer discovers the header imports. Gradle may configure two ABIs at once.
+function imports({ platform, project, work, outDir, stamp, bridges, source, targets }) {
+    const bundle = path.join(work, 'metro.js');
+    const cache = path.join(work, 'metro.json');
+    const revision = withLockSync(cache + '.lock', () => {
+        let previous;
+        try { previous = JSON.parse(fs.readFileSync(cache, 'utf8')); } catch { /* cold or interrupted */ }
+        const current = stamp();
+        if (process.env.CROSSBIND_NO_BRIDGE_CACHE !== '1' && fs.existsSync(bundle)
+            && previous?.hash === current && Array.isArray(previous.outputs) && previous.outputs.every(file => fs.existsSync(file))) return current;
+        execFileSync(process.execPath, [path.join(ROOT, 'script/build_js.js'), platform, bundle], {
+            cwd: project.root, stdio: 'inherit', env: { ...process.env, CROSSBIND_PLATFORM: platform },
+        });
+        const hash = stamp();
+        writeIfChanged(cache, JSON.stringify({ hash, outputs: bridges() }));
+        return hash;
     });
+
+    // Publish a pointer for Xcode and Gradle even when the module itself came from cache.
+    for (const target of targets) {
+        const name = moduleFile({ ...target, platform });
+        writeIfChanged(path.join(project.root, '.crossbind', name + '.json'), JSON.stringify({
+            file: path.join(outDir, name), source, data: target.data, stamp: revision,
+        }));
+    }
 }
 
 export function moduleFile({ platform, arch, buildType }) {

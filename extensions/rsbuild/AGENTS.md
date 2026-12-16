@@ -34,5 +34,5 @@ The webpack plugin's `devServer` part is for webpack-dev-server, which Rsbuild's
 pnpm --filter crossbind test
 pnpm --filter @crossbind/e2e-web-rsbuild run build && pnpm --filter @crossbind/e2e-web-rsbuild run e2e:prod
 pnpm --filter @crossbind/e2e-web-rsbuild run e2e:dev
-node e2e/app-tools/run.mjs rsbuild   # macOS: crossbind app build and crossbind app dev
+node e2e/app-tools/run.mjs rsbuild   # macOS: crossbind build -p macos and crossbind app dev
 ```

@@ -1,11 +1,8 @@
 apply plugin: 'com.android.library'
 apply plugin: 'com.facebook.react'
 
-// build_js.js (SWIG/embind bridges), build_android_deps.js (dependency source rebuilds)
-// and build_android_assets.js (runtime asset copy into this library's assets) run as
-// registered tasks — no external process at configuration time, so the build stays
-// configuration-cache compatible. Each script is content-cached internally, which keeps
-// the always-run tasks cheap.
+// Keep all native work in tasks so Gradle can cache configuration.
+def crossbindAssetDir = layout.buildDirectory.dir('generated/crossbindAssets')
 def __crossbindAppRoot = new File(rootProject.projectDir, '..').absolutePath
 def __crossbindScriptDir = new File(projectDir, '../script').absolutePath
 
@@ -17,15 +14,7 @@ def crossbindAbis = providers.gradleProperty('reactNativeArchitectures')
     .map { value -> (value.split(',') as List).intersect(crossbindAndroidAbis) ?: crossbindAndroidAbis }
     .getOrElse(crossbindAndroidAbis)
 
-def crossbindBridges = tasks.register('crossbindBridges', Exec) {
-    workingDir __crossbindAppRoot
-    environment 'CROSSBIND_PLATFORM', 'android'
-    commandLine 'node', new File(__crossbindScriptDir, 'build_js.js').absolutePath, 'android'
-}
 def crossbindDeps = tasks.register('crossbindDeps', Exec) {
-    // After the bridge bundle: a first-time import writes its Rust bridge crate during
-    // bundling, and the deps stamp below must see that fresh set to bust the CMake configure.
-    mustRunAfter crossbindBridges
     workingDir __crossbindAppRoot
     environment 'CROSSBIND_PLATFORM', 'android'
     // Pinned to Release: dependency prebuilts ship Release-only, debug app builds link the same deps. The NDK this
@@ -39,7 +28,7 @@ def crossbindAssets = tasks.register('crossbindAssets', Exec) {
     environment 'CROSSBIND_PLATFORM', 'android'
     // Asset copy is ABI-agnostic (data files are identical across ABIs) — pass the first
     // requested ABI only so the script can resolve a buildTarget.
-    commandLine 'node', new File(__crossbindScriptDir, 'build_android_assets.js').absolutePath, crossbindAbis[0], 'Release'
+    commandLine 'node', new File(__crossbindScriptDir, 'build_android_assets.js').absolutePath, crossbindAbis[0], crossbindAssetDir.get().asFile.absolutePath
 }
 
 // The library's own TurboModule codegen output (generated/source/codegen/jni) must
@@ -49,10 +38,10 @@ def crossbindAssets = tasks.register('crossbindAssets', Exec) {
 // the task is registered later by the react plugin.
 def crossbindCodegen = tasks.matching { it.name == 'generateCodegenArtifactsFromSchema' }
 
-tasks.named('preBuild').configure { dependsOn(crossbindBridges, crossbindDeps, crossbindAssets, crossbindCodegen) }
+tasks.named('preBuild').configure { dependsOn(crossbindDeps, crossbindAssets, crossbindCodegen) }
 // CMake configure can also be triggered without preBuild (IDE sync, direct invocation).
 tasks.matching { it.name.startsWith('configureCMake') }.configureEach {
-    dependsOn(crossbindBridges, crossbindDeps, crossbindCodegen)
+    dependsOn(crossbindDeps, crossbindCodegen)
 }
 
 // The APP's autolinking cmake add_subdirectory()s this library's generated codegen/jni, but
@@ -90,6 +79,7 @@ if (crossbindRuntimeJs != null) {
 }
 
 android {
+    sourceSets.main.assets.srcDir(crossbindAssetDir)
     // The libraries React Native brings set a floor on compileSdk (fbjni needs 36 since RN 0.89). Track the app's.
     compileSdkVersion(rootProject.ext.has('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 36)
     if (rootProject.ext.has('buildToolsVersion')) {

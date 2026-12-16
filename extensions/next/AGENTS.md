@@ -51,5 +51,5 @@
 pnpm --filter crossbind test
 pnpm --filter @crossbind/e2e-web-next run build && pnpm --filter @crossbind/e2e-web-next run e2e:prod
 pnpm --filter @crossbind/e2e-web-next run e2e:dev
-node e2e/app-tools/run.mjs next   # macOS: crossbind app build and crossbind app dev
+node e2e/app-tools/run.mjs next   # macOS: crossbind build -p macos and crossbind app dev
 ```

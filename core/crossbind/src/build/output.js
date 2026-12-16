@@ -7,7 +7,9 @@ import { codeOf } from '../config/packages.js';
 import { ask, archiveOf } from '../config/library.js';
 import { outputFor, outputsOf } from '../config/outputs.js';
 import { targetOf } from '../config/targets.js';
-import buildDependencies from '../actions/buildDependencies.js';
+import { computeInputStamp } from '../utils/inputStamp.js';
+import { languageInputs } from '../utils/languageInputs.js';
+import buildDependencies, { getDependenciesStamp } from '../actions/buildDependencies.js';
 import buildLib from '../actions/buildLib.js';
 import createLib from '../actions/createLib.js';
 import { getBuildTargets } from '../actions/target.js';
@@ -182,7 +184,19 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
         if (imports) {
             const work = root + '/imports-' + contexts[0].platform;
             fs.mkdirSync(work, { recursive: true });
-            await imports({ ...base, platform: contexts[0].platform, work });
+            const { platform } = contexts[0];
+            const roots = [paths.project, ...config.allDependencies.map(d => d.paths.project), ...paths.native];
+            const stamp = () => computeInputStamp(roots, ['js', 'jsx', 'ts', 'tsx', 'mjs', 'cjs'], [
+                paths.cli + '/../package.json', base.root + '/package.json',
+                ...languageInputs({ roots, cache: paths.cache, runtime: true }),
+            ], platform + getDependenciesStamp());
+            await imports({
+                ...base, platform, work, outDir: paths.output, stamp, bridges: getAllBridges,
+                source: contexts[0].compiles ? paths.cli + '/assets/cmake' : undefined,
+                targets: targets.map((target, i) => ({
+                    arch: contexts[i].arch, buildType: target.buildType, data: getData('data', target),
+                })),
+            });
         }
         const bound = pageBridges ? { headers: pageBridges.map(bridge => ({ bridge })), imports: new Map() } : imports ? { headers: getAllBridges().map(bridge => ({ bridge })), imports: new Map() }
             : spec.binding && await bridges(targets, entry?.hooks || manifest, outputs, jobs);
