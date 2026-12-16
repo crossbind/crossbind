@@ -52,7 +52,7 @@ const options = {
 options.edge = options.browser;
 
 export default async function buildJS(target) {
-    const entryJS = `${state.config.paths.cli}/runtime/${target.runtimeEnv}.js`;
+    const entryJS = `${state.config.paths.cli}/runtime/${target.output}.js`;
     const env = JSON.stringify(getEnv(target));
     const systemConfig = `export default {
         env: ${env},
@@ -72,7 +72,7 @@ export default async function buildJS(target) {
     }`;
 
     // fs.renameSync(input, `${input}.raw.js`);
-    const option = options[target.runtimeEnv];
+    const option = options[target.output];
     option.plugins = [virtual({
         'crossbind/systemConfig': systemConfig,
         'crossbind/module': `export { default } from '${state.config.paths.build}/${target.rawJsName}';`,

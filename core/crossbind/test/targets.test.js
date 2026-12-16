@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import {
-    TARGETS, runtimeEnvsOf, targetPathOf, filterTargetSpecs,
+    TARGETS, outputsForPlatform, targetPathOf, filterTargetSpecs,
 } from '../src/utils/targets.js';
 
 describe('TARGETS', () => {
@@ -9,7 +9,7 @@ describe('TARGETS', () => {
     });
 
     test.each(['darwin', 'linux', 'linuxmusl', 'win32'])('%s builds Node-API addons for x64 and arm64', (platform) => {
-        const desktop = TARGETS.filter((t) => t.platform === platform && t.runtimeEnv === 'node');
+        const desktop = TARGETS.filter((t) => t.platform === platform && t.output === 'node-addon');
         expect(desktop.map((t) => `${t.arch}-${t.buildType}`).sort()).toEqual(['arm64-debug', 'arm64-release', 'x64-debug', 'x64-release']);
         for (const target of desktop) {
             expect(target.runtime).toBe('mt');
@@ -18,16 +18,16 @@ describe('TARGETS', () => {
 
     // Same paths, so an executable links the very archives the addon of its platform links.
     test.each(['darwin', 'linux', 'linuxmusl', 'win32'])('%s builds native executables from the addon targets', (platform) => {
-        const pathsOf = (runtimeEnv) => TARGETS
-            .filter((t) => t.platform === platform && t.runtimeEnv === runtimeEnv).map(targetPathOf).sort();
-        expect(pathsOf('native')).toEqual(pathsOf('node'));
-        expect(pathsOf('native')).toHaveLength(4);
+        const pathsOf = (output) => TARGETS
+            .filter((t) => t.platform === platform && t.output === output).map(targetPathOf).sort();
+        expect(pathsOf('executable')).toEqual(pathsOf('node-addon'));
+        expect(pathsOf('executable')).toHaveLength(4);
     });
 
     test('macOS, glibc Linux and Windows build app hosts from the addon targets, and iOS and Android from their SDK and ABI targets', () => {
-        const app = TARGETS.filter((t) => t.runtimeEnv === 'app');
-        const hosts = TARGETS.filter((t) => (['darwin', 'linux', 'win32'].includes(t.platform) && t.runtimeEnv === 'node')
-            || (['ios', 'android'].includes(t.platform) && !t.runtimeEnv));
+        const app = TARGETS.filter((t) => t.output === 'app');
+        const hosts = TARGETS.filter((t) => (['darwin', 'linux', 'win32'].includes(t.platform) && t.output === 'node-addon')
+            || (['ios', 'android'].includes(t.platform) && !t.output));
         expect(app.map(targetPathOf).sort()).toEqual(hosts.map(targetPathOf).sort());
         expect([...new Set(app.map((t) => t.platform))].sort()).toEqual(['android', 'darwin', 'ios', 'linux', 'win32']);
     });
@@ -42,7 +42,7 @@ describe('TARGETS', () => {
     });
 
     test('target paths are unique per runtime environment', () => {
-        const keys = TARGETS.map((t) => `${targetPathOf(t)}-${t.runtimeEnv ?? ''}`);
+        const keys = TARGETS.map((t) => `${targetPathOf(t)}-${t.output ?? ''}`);
         expect(new Set(keys).size).toBe(keys.length);
     });
 
@@ -57,23 +57,23 @@ describe('TARGETS', () => {
 
     // The runtime environment names the binary a build makes: a command, or an HTTP component, of the same archives.
     test('a wasi build makes a command or an http component', () => {
-        const pathsOf = (runtimeEnv) => TARGETS
-            .filter((t) => t.platform === 'wasi' && t.runtimeEnv === runtimeEnv).map(targetPathOf).sort();
-        expect(pathsOf('wasi')).toEqual(['wasi-wasm32-st-debug', 'wasi-wasm32-st-release']);
-        expect(pathsOf('http')).toEqual(pathsOf('wasi'));
-        expect(TARGETS.filter((t) => t.platform === 'wasi').every((t) => ['wasi', 'http'].includes(t.runtimeEnv))).toBe(true);
+        const pathsOf = (output) => TARGETS
+            .filter((t) => t.platform === 'wasi' && t.output === output).map(targetPathOf).sort();
+        expect(pathsOf('wasi-cli')).toEqual(['wasi-wasm32-st-debug', 'wasi-wasm32-st-release']);
+        expect(pathsOf('wasi-http')).toEqual(pathsOf('wasi-cli'));
+        expect(TARGETS.filter((t) => t.platform === 'wasi').every((t) => ['wasi-cli', 'wasi-http'].includes(t.output))).toBe(true);
     });
 });
 
 describe('runtime environments', () => {
-    test('runtimeEnvsOf lists the binaries of one platform', () => {
-        expect(runtimeEnvsOf('wasm').sort()).toEqual(['browser', 'edge', 'node']);
-        expect(runtimeEnvsOf('wasi').sort()).toEqual(['http', 'wasi']);
-        expect(runtimeEnvsOf('linux').sort()).toEqual(['app', 'native', 'node']);
-        expect(runtimeEnvsOf('linuxmusl').sort()).toEqual(['native', 'node']);
-        expect(runtimeEnvsOf('darwin').sort()).toEqual(['app', 'native', 'node']);
-        expect(runtimeEnvsOf('android')).toEqual(['app']);
-        expect(runtimeEnvsOf('ios')).toEqual(['app']);
+    test('outputsForPlatform lists the binaries of one platform', () => {
+        expect(outputsForPlatform('wasm').sort()).toEqual(['browser', 'edge', 'node']);
+        expect(outputsForPlatform('wasi').sort()).toEqual(['wasi-cli', 'wasi-http']);
+        expect(outputsForPlatform('linux').sort()).toEqual(['app', 'executable', 'node-addon']);
+        expect(outputsForPlatform('linuxmusl').sort()).toEqual(['executable', 'node-addon']);
+        expect(outputsForPlatform('darwin').sort()).toEqual(['app', 'executable', 'node-addon']);
+        expect(outputsForPlatform('android')).toEqual(['app']);
+        expect(outputsForPlatform('ios')).toEqual(['app']);
     });
 });
 
@@ -87,14 +87,14 @@ describe('targetPathOf', () => {
 
 describe('filterTargetSpecs', () => {
     const target = {
-        platform: 'wasm', arch: 'wasm32', runtime: 'mt', buildType: 'release', runtimeEnv: 'browser',
+        platform: 'wasm', arch: 'wasm32', runtime: 'mt', buildType: 'release', output: 'browser',
     };
 
     test('keeps specs whose declared fields all match', () => {
         const specs = filterTargetSpecs([
             { platform: 'wasm', specs: 'a' },
             { platform: 'wasm', runtime: 'mt', specs: 'b' },
-            { runtimeEnv: 'browser', specs: 'c' },
+            { output: 'browser', specs: 'c' },
         ], target);
         expect(specs).toEqual(['a', 'b', 'c']);
     });
@@ -103,7 +103,7 @@ describe('filterTargetSpecs', () => {
         const specs = filterTargetSpecs([
             { platform: 'wasi', specs: 'a' },
             { runtime: 'st', specs: 'b' },
-            { runtimeEnv: 'node', specs: 'c' },
+            { output: 'node', specs: 'c' },
             { buildType: 'debug', specs: 'd' },
             { arch: 'wasm64', specs: 'e' },
         ], target);

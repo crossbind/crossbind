@@ -8,8 +8,8 @@ export const HOST_BUILT_PLATFORMS = [...platforms.values()].filter(item => item.
 
 // The runtime environment names the binary a build makes; on android and ios React Native links
 // the archives, and the app is the one binary.
-export const runtimeEnvsOf = (platform) => [
-    ...new Set(TARGETS.filter((target) => target.platform === platform && target.runtimeEnv).map((target) => target.runtimeEnv)),
+export const outputsForPlatform = (platform) => [
+    ...new Set(TARGETS.filter((target) => target.platform === platform && target.output).map((target) => target.output)),
 ];
 
 export function targetPathOf(target) {
@@ -25,6 +25,6 @@ export function filterTargetSpecs(targetSpecs, target) {
         && (!t.arch || t.arch === target.arch)
         && (!t.runtime || t.runtime === target.runtime)
         && (!t.buildType || t.buildType === target.buildType)
-        && (!t.runtimeEnv || t.runtimeEnv === target.runtimeEnv)
+        && (!t.output || t.output === target.output)
     ))?.map(t => (typeof t?.specs === 'function' ? t.specs(target) : t?.specs))?.filter(t => t) || [];
 }

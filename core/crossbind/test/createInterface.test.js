@@ -481,7 +481,7 @@ describe('the image SWIG reads a header in', () => {
         const { run, createBridgeFile } = await importFresh();
         fs.writeFileSync(header, 'int one();\n');
 
-        createBridgeFile(header, { platform: 'android', arch: 'arm64-v8a', runtimeEnv: 'app', path: 'android-arm64-v8a-mt-app-release' });
+        createBridgeFile(header, { platform: 'android', arch: 'arm64-v8a', output: 'app', path: 'android-arm64-v8a-mt-app-release' });
 
         expect(toolPlatforms(run)).toEqual(new Set(['android']));
     });

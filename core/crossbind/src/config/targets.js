@@ -5,17 +5,13 @@ import { buildPlatform } from './platformNames.js';
 import { archiveArch, publicPlatform, platformFor, platforms } from './platforms.js';
 
 export { buildPlatform, publicPlatform };
-const binaries = new Map([['native', 'executable'], ['wasi', 'wasi-cli'], ['http', 'wasi-http']]);
-const runtimes = new Map([...binaries].map(([runtime, output]) => [output, runtime]));
-runtimes.set('node-addon', 'node');
 export const resolvePlatform = (name) => (name === 'host' ? publicPlatform(hostPlatform()) : name);
 
 export function targetOf(target, config) {
-    const { runtimeEnv, runtime: threading, buildType } = target;
+    const { output, runtime: threading, buildType } = target;
     const platform = publicPlatform(target.platform);
     const { arch, machine } = platformFor(config, target);
-    const output = runtimeEnv === 'node' && platform !== 'wasm' ? 'node-addon' : binaries.get(runtimeEnv) ?? runtimeEnv;
-    return { platform, arch, threading, output: target.output ?? output, buildType, machine };
+    return { platform, arch, threading, output, buildType, machine };
 }
 
 function* machinesOf(extensions) {
@@ -58,13 +54,9 @@ function jobs(extensions) {
             const spec = outputFor(outputs, request);
             if (outputs.has(output) && !spec) continue;
             const archive = !outputs.has(output) && output !== 'app';
-            const runtimeEnv = runtimes.get(output) ?? output;
-            const target = archive ? base : { ...base, runtimeEnv };
+            const target = archive ? base : { ...base, output };
             // The native host links the project and the bridge as archives in the same build.
             if (spec?.extension.host) target.libType = 'static';
-            if (outputs.has(output) && !runtimes.has(output) && (binaries.has(output) || (output === 'node' && platform !== 'wasm'))) {
-                target.output = output;
-            }
             selected.push({ ...request, target });
             made = true;
         }

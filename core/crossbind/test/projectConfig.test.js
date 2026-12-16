@@ -65,7 +65,7 @@ test('translates paths and evaluates per-target settings with the public names',
     expect(config.paths.native).toEqual([root + '/cpp']);
     expect(config.paths.output).toBe(root + '/dist');
     expect(config.licenses.sourceTag).toBe('v{version}');
-    const [spec] = filterTargetSpecs(config.targetSpecs, { platform: 'win32', arch: 'x64', runtime: 'mt', runtimeEnv: 'node', buildType: 'debug' });
+    const [spec] = filterTargetSpecs(config.targetSpecs, { platform: 'win32', arch: 'x64', runtime: 'mt', output: 'node-addon', buildType: 'debug' });
     expect(spec).toMatchObject({ env: { OS: 'windows', THREADS: 'mt' }, cmake: { compileOptions: ['-Dwindows', 'false'] }, binary: { addonFlags: ['node-addon'] } });
 });
 
@@ -247,7 +247,7 @@ test('threads, build type and arch are available without a filename alias in the
     const config = await read(`platforms: ['ios'], output: 'app',
         env: t => ({ CPU: t.machine.cpu, SLICE: t.arch, SDK: t.machine.sdk }),
         linkFlags: t => t.buildType === 'release' ? ['-lz'] : null`);
-    const [spec] = filterTargetSpecs(config.targetSpecs, { platform: 'ios', arch: 'iphonesimulator', runtime: 'mt', runtimeEnv: 'app', buildType: 'debug' });
+    const [spec] = filterTargetSpecs(config.targetSpecs, { platform: 'ios', arch: 'iphonesimulator', runtime: 'mt', output: 'app', buildType: 'debug' });
     expect(spec).toEqual({ env: { CPU: 'aarch64', SLICE: 'simulator', SDK: 'iphonesimulator' } });
 });
 

@@ -20,7 +20,7 @@ test('all machines have a platform package, a compiler, and the pinned image or 
         expect(extension.contract).toBe(13);
         const spec = extension.platform;
         if (spec.host) expect(spec.host).toBe('macos');
-        else expect(spec.image).toBe(getDockerImage(imageRoleFor({ ...entry, runtimeEnv: undefined }), platform === 'android' ? 'linux/amd64' : undefined));
+        else expect(spec.image).toBe(getDockerImage(imageRoleFor({ ...entry, output: undefined }), platform === 'android' ? 'linux/amd64' : undefined));
         expect(machine.cpu).toBeTruthy();
         expect(machine.os).toBeTruthy();
         const tools = toolchainFor({}, entry);

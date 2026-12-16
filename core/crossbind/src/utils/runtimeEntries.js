@@ -1,4 +1,4 @@
-// The one module a package publishes per runtime binary, dist/<runtimeEnv>/<format>.mjs. It exports every
+// The one module a package publishes per runtime binary, dist/<output>/<format>.mjs. It exports every
 // bound name as an ESM live binding that initNative() fills, the way a bundler's module for a header does,
 // so `import { initNative, X } from '<package>/node/napi'` works with or without init options.
 

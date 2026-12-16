@@ -47,7 +47,7 @@ async function build(outputs, runtime = 'st') {
     const pending = new Map();
     const objects = new Map();
     for (const output of outputs) {
-        const params = { platform: ['wasm'], runtime: [runtime], arch: ['wasm32'], buildType: ['release'], runtimeEnv: [output] };
+        const params = { platform: ['wasm'], runtime: [runtime], arch: ['wasm32'], buildType: ['release'], output: [output] };
         expect(await buildOutput(pending, params, { objects })).toBe(true);
     }
 }

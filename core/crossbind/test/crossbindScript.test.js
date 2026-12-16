@@ -15,7 +15,7 @@ vi.mock('../src/state/index.js', () => ({ default: { config: { paths: {}, ext: {
 const { default: getCrossbindScript, liveExports } = await import('../src/integration/getCrossbindScript.js');
 
 const TARGET = { platform: 'wasm' };
-const APP_TARGET = { platform: 'darwin', runtimeEnv: 'app' };
+const APP_TARGET = { platform: 'darwin', output: 'app' };
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-script-'));
 
 // The generated text is an ES module, so it has to be evaluated as one to observe live bindings.

@@ -19,7 +19,7 @@ function colorTime(rawMs) {
 
 function fmtLabel(target, fileType) {
     const path = pc.dim(target?.path || '');
-    const env = target?.runtimeEnv ? pc.dim('/') + pc.cyan(target.runtimeEnv) : '';
+    const env = target?.output ? pc.dim('/') + pc.cyan(target.output) : '';
     const ft = fileType ? ` ${pc.magenta(fileType)}` : '';
     return `${path}${env}${ft}`;
 }

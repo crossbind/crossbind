@@ -26,7 +26,7 @@ const GLUE_REWRITES = ['@crossbind/extension-wasm/glue/embindArgumentGuards.js',
 
 // embind's bigint converter turns any Number into a BigInt, so 2^53+1 silently becomes 2^53.
 // A 64-bit parameter takes a BigInt or a Number that is a safe integer instead; the jsi adapter
-// enforces the same rule natively. Each runtimeEnv links its own glue, so each one calls this.
+// enforces the same rule natively. Each output links its own glue, so each one calls this.
 function guardBigIntConversions(target) {
     const gluePath = `${state.config.paths.build}/${target.rawJsName}`;
     const { text, missed } = guardBigIntArguments(fs.readFileSync(gluePath, 'utf8'));
@@ -37,7 +37,7 @@ function guardBigIntConversions(target) {
 }
 
 // Wrong-typed integer and enum arguments cross as 0 in a release build (utils/embindArgumentGuards.js);
-// each runtimeEnv links its own glue, so each one calls this after its link.
+// each output links its own glue, so each one calls this after its link.
 function guardArgumentConversions(target) {
     const gluePath = `${state.config.paths.build}/${target.rawJsName}`;
     const { text, missed } = guardEmbindArguments(fs.readFileSync(gluePath, 'utf8'));
@@ -48,7 +48,7 @@ function guardArgumentConversions(target) {
 }
 
 // Overlapping calls of one embind function free each other's arguments (utils/embindCallArguments.js);
-// each runtimeEnv links its own glue, so each one calls this after its link.
+// each output links its own glue, so each one calls this after its link.
 function separateEmbindCalls(target) {
     const gluePath = `${state.config.paths.build}/${target.rawJsName}`;
     const { text, missed } = separateCallArguments(fs.readFileSync(gluePath, 'utf8'));
@@ -59,7 +59,7 @@ function separateEmbindCalls(target) {
 }
 
 // Suspended _JSPI calls that resume out of order overwrite each other's C stack (utils/embindJspiQueue.js);
-// each runtimeEnv links its own glue, so each one calls this after its link.
+// each output links its own glue, so each one calls this after its link.
 function queueJspiEmbindCalls(target) {
     const gluePath = `${state.config.paths.build}/${target.rawJsName}`;
     const { text, missed } = queueJspiCalls(fs.readFileSync(gluePath, 'utf8'));
@@ -70,7 +70,7 @@ function queueJspiEmbindCalls(target) {
 }
 
 // Objects JavaScript owns outside a smart pointer were freed only by .delete() (utils/embindObjectLifetime.js);
-// each runtimeEnv links its own glue, so each one calls this after its link.
+// each output links its own glue, so each one calls this after its link.
 function releaseOwnedObjects(target) {
     const gluePath = `${state.config.paths.build}/${target.rawJsName}`;
     const { text, missed } = releaseOwnedHandles(fs.readFileSync(gluePath, 'utf8'));
@@ -81,7 +81,7 @@ function releaseOwnedObjects(target) {
 }
 
 // A pointer a member hands out outlived the object it points into once JavaScript freed that object
-// (utils/embindPointerOwners.js); each runtimeEnv links its own glue, so each one calls this after its link.
+// (utils/embindPointerOwners.js); each output links its own glue, so each one calls this after its link.
 function keepPointerOwnersAlive(target) {
     const gluePath = `${state.config.paths.build}/${target.rawJsName}`;
     const { text, missed } = keepPointerOwners(fs.readFileSync(gluePath, 'utf8'));
@@ -92,7 +92,7 @@ function keepPointerOwnersAlive(target) {
 }
 
 // An empty std::optional crossed as undefined here and as null on every other runtime (utils/embindOptional.js);
-// each runtimeEnv links its own glue, so each one calls this after its link.
+// each output links its own glue, so each one calls this after its link.
 function nullEmptyOptionals(target) {
     const gluePath = `${state.config.paths.build}/${target.rawJsName}`;
     const { text, missed } = emptyOptionalAsNull(fs.readFileSync(gluePath, 'utf8'));
@@ -216,7 +216,7 @@ export default async function buildWasm(target, options = {}) {
     }
     copyWasmNotices(target);
 
-    if (target.runtimeEnv === 'browser') {
+    if (target.output === 'browser') {
         logger.startStep(target, 'wasm');
         const t0 = performance.now();
 
@@ -273,7 +273,7 @@ export default async function buildWasm(target, options = {}) {
         logger.doneStep(target, 'js');
     }
 
-    if (target.runtimeEnv === 'edge') {
+    if (target.output === 'edge') {
         logger.startStep(target, 'wasm');
         const t0 = performance.now();
 
@@ -314,7 +314,7 @@ export default async function buildWasm(target, options = {}) {
         logger.doneStep(target, 'js');
     }
 
-    if (target.runtimeEnv === 'node') {
+    if (target.output === 'node') {
         logger.startStep(target, 'wasm');
 
         run('em++', [

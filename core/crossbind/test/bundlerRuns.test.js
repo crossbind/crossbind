@@ -15,7 +15,7 @@ const HEADER_MODULE = "export const one = () => 'one from the header';";
 const EXTENSIONS = upath.normalize(fileURLToPath(new URL('../../../extensions', import.meta.url)));
 function target(buildType) {
     return {
-        platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType, runtimeEnv: 'browser', jsName: `${buildType}.js`, wasmName: `${buildType}.wasm`, dataTxtName: `${buildType}.data.txt`,
+        platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType, output: 'browser', jsName: `${buildType}.js`, wasmName: `${buildType}.wasm`, dataTxtName: `${buildType}.data.txt`,
     };
 }
 vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; }, targets: [] } }));

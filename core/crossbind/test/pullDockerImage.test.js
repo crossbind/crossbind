@@ -47,7 +47,7 @@ describe('imageRoleFor', () => {
 
     test('builds an Android app in the android-app image, which adds Gradle and Hermes to android', async () => {
         const { mod } = await importFresh();
-        expect(mod.imageRoleFor({ platform: 'android', runtimeEnv: 'app' })).toBe('android-app');
+        expect(mod.imageRoleFor({ platform: 'android', output: 'app' })).toBe('android-app');
     });
 });
 

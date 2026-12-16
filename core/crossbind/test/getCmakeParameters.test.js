@@ -8,10 +8,10 @@ vi.mock('../src/actions/getData.js', () => ({ default: getData }));
 const { default: getCmakeParameters } = await import('../src/actions/getCmakeParameters.js');
 
 const linux = {
-    platform: 'linux', arch: 'x64', runtime: 'mt', buildType: 'release', runtimeEnv: 'node',
+    platform: 'linux', arch: 'x64', runtime: 'mt', buildType: 'release', output: 'node-addon',
 };
 const wasm = {
-    platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', runtimeEnv: 'browser',
+    platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', output: 'browser',
 };
 const compileOptions = (target) => getCmakeParameters(target).find((param) => param.startsWith('-DCOMPILE_OPTIONS='));
 
@@ -21,7 +21,7 @@ describe('getCmakeParameters', () => {
         getData.mockReturnValue({ compileOptions: ['-O2'] });
         state.config = {
             general: { name: 'demo' },
-            target: { runtimeEnv: 'app' },
+            target: { output: 'app' },
             paths: { cli: '/cli', project: '/project', build: '/build' },
             dependencyParameters: {
                 headerPathWithDepends: '/headers',
@@ -32,7 +32,7 @@ describe('getCmakeParameters', () => {
 
     test("defines CROSSBIND_APP in every flavour of an app's native archives", () => {
         expect(compileOptions(linux)).toBe('-DCOMPILE_OPTIONS=-O2;-DCROSSBIND_APP');
-        expect(compileOptions({ ...linux, runtimeEnv: 'app' })).toBe('-DCOMPILE_OPTIONS=-O2;-DCROSSBIND_APP');
+        expect(compileOptions({ ...linux, output: 'app' })).toBe('-DCOMPILE_OPTIONS=-O2;-DCROSSBIND_APP');
     });
 
     test("keeps an iOS app's debug information, for its dSYM", () => {
@@ -41,8 +41,8 @@ describe('getCmakeParameters', () => {
 
     test("defines it neither in a library nor in an app's web build", () => {
         expect(compileOptions(wasm)).toBe('-DCOMPILE_OPTIONS=-O2');
-        state.config.target = { runtimeEnv: 'browser' };
+        state.config.target = { output: 'browser' };
 
-        expect(compileOptions({ ...linux, runtimeEnv: 'app' })).toBe('-DCOMPILE_OPTIONS=-O2');
+        expect(compileOptions({ ...linux, output: 'app' })).toBe('-DCOMPILE_OPTIONS=-O2');
     });
 });

@@ -17,7 +17,7 @@ vi.mock('../src/state/index.js', () => ({
 const { default: getDependLibs } = await import('../src/actions/getDependLibs.js');
 
 const simulator = {
-    platform: 'ios', arch: 'iphonesimulator', runtime: 'mt', buildType: 'release', path: 'ios-iphonesimulator-mt-release', releasePath: 'ios-iphonesimulator-mt-release', runtimeEnv: 'app',
+    platform: 'ios', arch: 'iphonesimulator', runtime: 'mt', buildType: 'release', path: 'ios-iphonesimulator-mt-release', releasePath: 'ios-iphonesimulator-mt-release', output: 'app',
 };
 
 let work;

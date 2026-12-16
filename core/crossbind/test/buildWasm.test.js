@@ -24,17 +24,17 @@ const { default: buildWasm } = await import('../src/actions/buildWasm.js');
 
 const ENVIRONMENTS = { browser: 'web,webview,worker', edge: 'web', node: 'node' };
 
-function makeTarget(runtimeEnv) {
+function makeTarget(output) {
     return {
-        runtimeEnv,
+        output,
         buildType: 'release',
         platform: 'wasm',
         arch: 'wasm32',
         runtime: 'st',
         path: 'wasm-wasm32-st-release',
-        jsName: `demo.${runtimeEnv}.js`,
-        wasmName: `demo.${runtimeEnv}.wasm`,
-        rawJsName: `demo.raw.${runtimeEnv}.js`,
+        jsName: `demo.${output}.js`,
+        wasmName: `demo.${output}.wasm`,
+        rawJsName: `demo.raw.${output}.js`,
         dataName: 'demo.data',
         dataTxtName: 'demo.data.txt',
     };
@@ -66,8 +66,8 @@ describe('buildWasm link step', () => {
         fs.rmSync(work, { recursive: true, force: true });
     });
 
-    test.each(Object.entries(ENVIRONMENTS))('links the %s target with em++ and the emsdk-6 flag set', async (runtimeEnv, environment) => {
-        const target = makeTarget(runtimeEnv);
+    test.each(Object.entries(ENVIRONMENTS))('links the %s target with em++ and the emsdk-6 flag set', async (output, environment) => {
+        const target = makeTarget(output);
 
         await buildWasm(target, { force: true });
 
@@ -85,8 +85,8 @@ describe('buildWasm link step', () => {
     });
 
     // The last -O on an em++ line wins, so a config's `-Oz` or `-Os` has to come after the default.
-    test.each(Object.keys(ENVIRONMENTS))('lets the config\'s emccFlags follow the default -O3 on the %s link line', async (runtimeEnv) => {
-        await buildWasm(makeTarget(runtimeEnv), { force: true });
+    test.each(Object.keys(ENVIRONMENTS))('lets the config\'s emccFlags follow the default -O3 on the %s link line', async (output) => {
+        await buildWasm(makeTarget(output), { force: true });
 
         const [, args] = run.mock.calls[0];
         expect(args.indexOf('-O3')).toBeGreaterThan(-1);
@@ -116,8 +116,8 @@ describe('buildWasm link step', () => {
 
     // Without dynamic execution, embind's invoker shares its argument slots between calls
     // (utils/embindCallArguments.js).
-    test.each(Object.keys(ENVIRONMENTS))('gives every embind call in the %s glue its own arguments', async (runtimeEnv) => {
-        const target = makeTarget(runtimeEnv);
+    test.each(Object.keys(ENVIRONMENTS))('gives every embind call in the %s glue its own arguments', async (output) => {
+        const target = makeTarget(output);
         fs.writeFileSync(`${work}/${target.rawJsName}`, 'var argsWired=new Array(expectedArgCount);var invokerFuncArgs=[];'
             + 'var destructors=[];var invokerFn=function(...args){destructors.length=0;var thisWired;');
 
@@ -128,8 +128,8 @@ describe('buildWasm link step', () => {
     });
 
     // An empty std::optional is null, as on every other runtime (utils/embindOptional.js).
-    test.each(Object.keys(ENVIRONMENTS))('gives an empty optional as null in the %s glue', async (runtimeEnv) => {
-        const target = makeTarget(runtimeEnv);
+    test.each(Object.keys(ENVIRONMENTS))('gives an empty optional as null in the %s glue', async (output) => {
+        const target = makeTarget(output);
         fs.writeFileSync(`${work}/${target.rawJsName}`, 'var EmValOptionalType=Object.assign({optional:true},EmValType);'
             + 'var imports={j:rawOptionalType=>{registerType(rawOptionalType,EmValOptionalType);}};');
 
@@ -138,8 +138,8 @@ describe('buildWasm link step', () => {
         expect(fs.readFileSync(`${work}/${target.rawJsName}`, 'utf8')).toContain('return value===undefined?null:value');
     });
 
-    test.each(Object.keys(ENVIRONMENTS))('exports FS from the %s link', async (runtimeEnv) => {
-        await buildWasm(makeTarget(runtimeEnv), { force: true });
+    test.each(Object.keys(ENVIRONMENTS))('exports FS from the %s link', async (output) => {
+        await buildWasm(makeTarget(output), { force: true });
 
         const [, args] = run.mock.calls[0];
         expect(args[args.indexOf('FORCE_FILESYSTEM=1') - 1]).toBe('-s');

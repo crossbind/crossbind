@@ -111,7 +111,7 @@ describe('attaching the staged packages of package sources', () => {
         const flagsFor = (target) => filterTargetSpecs(targetSpecs, target).flatMap((specs) => specs.binary?.addonFlags ?? []);
         // A framework goes as one linker argument: CMake collapses a repeated -framework.
         expect(flagsFor({ platform: 'darwin', arch: 'arm64', runtime: 'mt', buildType: 'debug' })).toEqual(['-Wl,-framework,CoreFoundation', '-Wl,-framework,SystemConfiguration']);
-        expect(flagsFor({ platform: 'linux', arch: 'x64', runtime: 'mt', buildType: 'release', runtimeEnv: 'node' })).toEqual(['-lrt', '-lpthread']);
+        expect(flagsFor({ platform: 'linux', arch: 'x64', runtime: 'mt', buildType: 'release', output: 'node' })).toEqual(['-lrt', '-lpthread']);
         expect(flagsFor({ platform: 'darwin', arch: 'x64', runtime: 'mt', buildType: 'release' })).toEqual([]);
     });
 

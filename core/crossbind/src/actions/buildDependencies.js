@@ -80,7 +80,7 @@ async function buildLibrary(dep, app, dir, params) {
 
 const isWasm = (target) => target.platform === 'wasm';
 const paramsOf = (target) => ({
-    platform: [target.platform], arch: [target.arch], runtime: [target.runtime], buildType: [target.buildType], runtimeEnv: [target.runtimeEnv],
+    platform: [target.platform], arch: [target.arch], runtime: [target.runtime], buildType: [target.buildType], output: [target.output],
 });
 
 // A language's package, as a cargo package, carries every target in ONE package, so unlike a platform-split port there

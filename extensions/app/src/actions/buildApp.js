@@ -264,7 +264,7 @@ function assembleAndroidPart(target, { libDir, sharedLibs, hbc }) {
 
 // The parts of an iOS or Android app this run has for its build type, one per SDK or ABI.
 const appParts = (target) => state.targets
-    .filter((t) => t.platform === target.platform && t.runtimeEnv === 'app' && t.buildType === target.buildType && currentApps.has(t.appName))
+    .filter((t) => t.platform === target.platform && t.output === 'app' && t.buildType === target.buildType && currentApps.has(t.appName))
     .map((t) => ({ arch: t.arch, dir: `${state.config.paths.build}/${t.appName}` }));
 
 // The container that signs a Windows app sees the project's base alone.

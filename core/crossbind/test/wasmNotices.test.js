@@ -10,7 +10,7 @@ vi.mock('../src/utils/pullDockerImage.js', () => ({ getDockerImage: () => image.
 
 const { default: copyWasmNotices, hasWasmNotices } = await import('../src/actions/wasmNotices.js');
 
-const target = { platform: 'wasm', runtimeEnv: 'browser' };
+const target = { platform: 'wasm', output: 'browser' };
 
 describe("a wasm build's toolchain notices", () => {
     let build;

@@ -141,7 +141,7 @@ describe('cargo dependencies build themselves', () => {
     // build; a cargo dependency built for the app's runtime alone then fails them as half built.
     test('builds a cargo dependency for the target bridges read, too', async () => {
         const st = {
-            path: 'wasm-wasm32-st-release', platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', runtimeEnv: 'browser',
+            path: 'wasm-wasm32-st-release', platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', output: 'browser',
         };
         const mt = { ...st, path: 'wasm-wasm32-mt-release', runtime: 'mt' };
         const output = `${work}/demo/dist`;
@@ -162,7 +162,7 @@ describe('cargo dependencies build themselves', () => {
         await expect(run([dep], { targets: [st, mt], buildTargets: [mt] })).resolves.toBeUndefined();
 
         expect(built).toContainEqual({
-            platform: ['wasm'], arch: ['wasm32'], runtime: ['st'], buildType: ['release'], runtimeEnv: ['browser'],
+            platform: ['wasm'], arch: ['wasm32'], runtime: ['st'], buildType: ['release'], output: ['browser'],
         });
         expect(isBuiltFor(st)).toBe(true);
     });

@@ -23,12 +23,12 @@ export const loadedHostRoot = () => loaded?.root ?? null;
 
 // A project an app builds from: one that says it is an app, or that lists the host and leaves its environment to the
 // command that builds it.
-export const isAppProject = ({ target, extensions }) => target?.runtimeEnv === 'app' || (!target?.runtimeEnv && Boolean(hostOf(extensions)));
+export const isAppProject = ({ target, extensions }) => target?.output === 'app' || (!target?.output && Boolean(hostOf(extensions)));
 
 // Stops what only an app does, in a project that is none, saying what would make it one.
 export function assertAppProject(config, doing) {
     if (isAppProject(config)) return;
-    const { runtimeEnv } = config.target;
-    if (!runtimeEnv) throw noHost(doing);
-    throw new Error(`crossbind: ${doing}, and this project's target.runtimeEnv says ${runtimeEnv}: leave it out, or set it to 'app'.`);
+    const { output } = config.target;
+    if (!output) throw noHost(doing);
+    throw new Error(`crossbind: ${doing}, and this project's target.output says ${output}: leave it out, or set it to 'app'.`);
 }

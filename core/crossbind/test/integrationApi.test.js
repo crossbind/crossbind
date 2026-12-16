@@ -19,7 +19,7 @@ vi.mock('../src/state/index.js', () => ({
 vi.mock('../src/actions/target.js', () => ({
     getTargetParams: (params) => ({ ...params, from: 'web' }),
     getFilteredBuildTargets: (params, filter) => holder.web
-        .filter((target) => target.buildType === filter.buildType && (!filter.runtimeEnv || target.runtimeEnv === filter.runtimeEnv)),
+        .filter((target) => target.buildType === filter.buildType && (!filter.output || target.output === filter.output)),
 }));
 vi.mock('../src/actions/buildDependencies.js', () => ({ default: vi.fn(async () => {}) }));
 vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: vi.fn((header) => `${header}.bridge`) }));
@@ -53,7 +53,7 @@ const web = (buildType) => ({
     arch: 'wasm32',
     runtime: 'st',
     buildType,
-    runtimeEnv: 'browser',
+    output: 'browser',
     path: `wasm-wasm32-st-${buildType}`,
     jsName: `${buildType}.js`,
     wasmName: `${buildType}.wasm`,
@@ -375,7 +375,7 @@ describe("the page's licenses", () => {
             process.chdir(cwd);
         }
         expect(fs.readFileSync(`${work}/dist/page/licenses.json`, 'utf8')).toBe('[]');
-        expect(pageLicensesAsset).toHaveBeenCalledWith([`${work}/src/main.js`], { platform: 'wasm', runtimeEnv: null });
+        expect(pageLicensesAsset).toHaveBeenCalledWith([`${work}/src/main.js`], { platform: 'wasm', output: null });
     });
 
     test('write nothing for a page that does not read them', async () => {

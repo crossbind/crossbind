@@ -71,7 +71,7 @@ export function settingsFor(config, target, { library = false } = {}) {
 export function targetSpecs(config, options) {
     const cache = new Map();
     return [{ platform: options?.platform, specs(target) {
-        const key = [target.platform, target.arch, target.runtime, target.buildType, target.runtimeEnv].join('/');
+        const key = [target.platform, target.arch, target.runtime, target.buildType, target.output].join('/');
         if (!cache.has(key)) {
             const { compileFlags, linkFlags, ...specs } = settingsFor(config, options?.owner ? archiveOf(options.owner, target) : targetOf(target, options?.project), options);
             if (compileFlags) specs.cmake = { compileOptions: compileFlags };

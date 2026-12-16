@@ -252,7 +252,7 @@ describe('createLib app source', () => {
             },
             build: {},
             export: {},
-            target: { runtimeEnv: 'app' },
+            target: { output: 'app' },
             extensions: [{ name: 'app', root: `${work}/app-host`, host: async () => ({}) }],
             allDependencyPaths: { [linux.path]: {}, 'wasm-wasm32-st-release': {} },
         };
@@ -263,32 +263,32 @@ describe('createLib app source', () => {
     });
 
     test("a library's app-flavoured archives need no app host", () => {
-        state.config.target = { runtimeEnv: 'browser' };
+        state.config.target = { output: 'browser' };
         state.config.extensions = [];
 
-        expect(build({ ...linux, runtimeEnv: 'app' })).toBe(true);
+        expect(build({ ...linux, output: 'app' })).toBe(true);
         expect(headerDirs()).toEqual([]);
     });
 
     test("an app's code compiles against a staged <crossbind/app.h> in every flavour of an app platform", () => {
-        expect(build({ ...linux, runtimeEnv: 'node' })).toBe(true);
+        expect(build({ ...linux, output: 'node' })).toBe(true);
         expect(headerDirs()).toEqual([`${work}/build/Source-Release/${linux.path}/crossbind-app/include`]);
         expect(fs.readFileSync(`${headerDirs()[0]}/crossbind/app.h`, 'utf8')).toBe('// api v1');
 
         // The flavours share one build, so the next one finds it built.
-        expect(build({ ...linux, runtimeEnv: 'app' })).toBe(false);
+        expect(build({ ...linux, output: 'app' })).toBe(false);
     });
 
     test("an app's web build gets no <crossbind/app.h>", () => {
         build({
-            platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', path: 'wasm-wasm32-st-release', runtimeEnv: 'browser',
+            platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', path: 'wasm-wasm32-st-release', output: 'browser',
         });
 
         expect(headerDirs()).toEqual([]);
     });
 
     test('rebuilds when the app host brings a new <crossbind/app.h>', () => {
-        const app = { ...linux, runtimeEnv: 'app' };
+        const app = { ...linux, output: 'app' };
         expect(build(app)).toBe(true);
         expect(build(app)).toBe(false);
         fs.writeFileSync(header, '// api v2');

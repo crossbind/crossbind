@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { identityLine, previewBlockers } from '../../../extensions/app/src/utils/previewBlockers.js';
 
-const web = { platform: 'wasm', arch: 'wasm32', runtime: 'st', runtimeEnv: 'browser' };
+const web = { platform: 'wasm', arch: 'wasm32', runtime: 'st', output: 'browser' };
 const project = (more = {}) => ({ target: {}, extensions: [], app: {}, ...more });
 // A package of a dependency, as loadConfig gives it, that serves the targets isEnabled takes.
 const packageOf = (name, isEnabled, type = 'cmake') => ({

@@ -67,8 +67,8 @@ export async function assemble(context, options) {
         if (number != null) process.env.CROSSBIND_APP_BUILD_NUMBER = String(number);
         const selected = getBuildTargets({
             platform: [targets[0].target.platform], arch: targets.map(job => job.target.arch),
-            runtime: [targets[0].target.runtime], buildType: [context.buildType], runtimeEnv: ['app'],
-        }).filter(target => target.runtimeEnv === 'app')
+            runtime: [targets[0].target.runtime], buildType: [context.buildType], output: ['app'],
+        }).filter(target => target.output === 'app')
             .map(target => ({ ...target, ...appNamesOf(target, config.general.name) }));
         selected.forEach(assertAppRunner);
         const bridges = createNativeBridges(selected).headers.flatMap(header => header.bridge ?? []);

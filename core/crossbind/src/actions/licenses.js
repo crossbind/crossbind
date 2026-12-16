@@ -248,12 +248,12 @@ function muslRow() {
     };
 }
 
-const BINARY_KINDS = { node: 'addon', app: 'app', native: 'executable' };
+const BINARY_KINDS = { 'node-addon': 'addon', app: 'app', executable: 'executable' };
 
 // The runtimes a binary carries without the notice their licenses ask its distribution for, which its link copies out of
-// the image. A list of no binary (no runtimeEnv), such as a static library's, leaves those notices to the binary's own.
-export function missingNotices(rows, { platform, runtimeEnv }) {
-    const kind = BINARY_KINDS[runtimeEnv];
+// the image. A list of no binary (no output), such as a static library's, leaves those notices to the binary's own.
+export function missingNotices(rows, { platform, output }) {
+    const kind = BINARY_KINDS[output];
     if (!kind) return [];
     return rows
         .filter((row) => row.isNoticeRequired && !row.licenseText)
@@ -445,11 +445,11 @@ export const missingTexts = (rows) => languages().flatMap((language) => roleOf(l
 // platform (optional, e.g. 'wasi') additionally includes what that platform's
 // artifact statically links beyond the package graph: recipe-declared vendored
 // copies and the toolchain runtime, and for wasm crossbind's runtime, which the
-// module's glue bundles. runtimeEnv 'node' adds the crossbind runtime an
+// module's glue bundles. output 'node-addon' adds the crossbind runtime an
 // addon of that platform compiles in, or without a platform the one its loader bundles;
-// runtimeEnv 'app' adds what an app's host carries; runtimeEnv 'native' adds the C library
+// output 'app' adds what an app's host carries; output 'executable' adds the C library
 // a static musl executable links.
-export default async function collectLicenseRows(platform = null, { runtimeEnv = null, outputs = [] } = {}) {
+export default async function collectLicenseRows(platform = null, { output = null, outputs = [] } = {}) {
     assertSourcesStaged();
     // The root package is a component too when it is a port: leaf -wasi packages have no deps but ship
     // their own upstream. A dependency that is no port, such as a library a project publishes, is one by
@@ -485,9 +485,9 @@ export default async function collectLicenseRows(platform = null, { runtimeEnv =
     if (platform === 'wasi') rows.push(...wasiToolchainRows(target));
     if (platform === 'wasm') rows.push(...wasmToolchainRows(), crossbindRow("crossbind's JavaScript runtime, which the module's glue bundles"));
     if (['linux', 'linuxmusl', 'win32'].includes(platform)) rows.push(...addonToolchainRows(platform));
-    if (platform === 'linuxmusl' && runtimeEnv === 'native') rows.push(muslRow());
+    if (platform === 'linuxmusl' && output === 'executable') rows.push(muslRow());
     rows.push(...outputRows(outputs));
-    if (runtimeEnv === 'app') {
+    if (output === 'app') {
         const host = await loadAppHost(state.config.extensions);
         if (!host) throw noHost("an app's licenses list what its host carries");
         const { runtime, carried } = host.licenseRows(platform);

@@ -60,7 +60,7 @@ function buildScript(target, symbols, base, atBase = false) {
     const env = JSON.stringify(getEnv(target));
     let getPlatformScript = getReactNativeScript;
     if (target.platform === 'wasm') getPlatformScript = getWebScript;
-    else if (target.runtimeEnv === 'app') getPlatformScript = getAppScript;
+    else if (target.output === 'app') getPlatformScript = getAppScript;
 
     let symbolExportDefineString = '';
     let symbolExportAssignString = '';

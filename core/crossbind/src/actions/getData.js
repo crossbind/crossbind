@@ -21,7 +21,7 @@ function getRecursiveData(obj, config, dependency, field, target) {
             } else {
                 const releaseTarget = getBuildTargets({
                     platform: [target.platform], arch: [target.arch], runtime: [target.runtime],
-                    runtimeEnv: [target.runtimeEnv], buildType: ['release']
+                    output: [target.output], buildType: ['release']
                 })?.[0];
                 if (releaseTarget) {
                     key = `${dependency.paths.output}/prebuilt/${releaseTarget.path}/${dKey}`;

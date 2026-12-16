@@ -13,8 +13,8 @@ export const bridgeTargetOrder = (targets) => [...targets].sort((a, b) => bridge
 // build are candidates too: a linux package installed beside it gives the same bridges a linux build made.
 export const bridgeTargets = (buildTargets, allTargets) => bridgeTargetOrder([
     ...buildTargets,
-    ...allTargets.filter((target) => target.platform !== 'wasm' && !buildTargets.includes(target)
-        && buildTargets.some((built) => built.runtimeEnv === target.runtimeEnv)),
+    ...allTargets.filter((target) => !buildTargets.includes(target)
+        && buildTargets.some((built) => built.output === target.output)),
 ]);
 
 // A Node build reads the app's headers for the first of its own targets, in its release form, since Conan

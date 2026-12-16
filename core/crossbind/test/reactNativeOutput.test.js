@@ -25,10 +25,10 @@ test('a config wrapper may bring other extensions, as the Expo plugin brings the
 test.each(['ios', 'android'])('Metro sees the %s module before the app host and each output has its own runtime', platform => {
     expect(firstPlatform([], { CROSSBIND_PLATFORM: platform })).toBe(platform);
     const jobs = jobsFor([extension]).filter(job => job.platform === platform);
-    expect(jobs[0].target.runtimeEnv).toBe('react-native-module');
-    expect(jobs.filter(job => job.target.runtimeEnv === 'react-native-module')).toHaveLength(4);
-    expect(jobs.filter(job => job.target.runtimeEnv === 'react-native')).toHaveLength(platform === 'ios' ? 2 : 4);
-    expect(jobs.filter(job => job.target.runtimeEnv === 'react-native').every(job => job.arch !== 'simulator')).toBe(true);
+    expect(jobs[0].target.output).toBe('react-native-module');
+    expect(jobs.filter(job => job.target.output === 'react-native-module')).toHaveLength(4);
+    expect(jobs.filter(job => job.target.output === 'react-native')).toHaveLength(platform === 'ios' ? 2 : 4);
+    expect(jobs.filter(job => job.target.output === 'react-native').every(job => job.arch !== 'simulator')).toBe(true);
 });
 
 test.each(['arm64', 'x64'])('the %s Gradle configure keeps each parameter on one line and uses the app’s own React Native', arch => {

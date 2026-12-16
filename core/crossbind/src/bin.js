@@ -87,16 +87,16 @@ program.command('licenses')
     .option('--package', `write this WASI command or Node-API package's LICENSE, sbom.cdx.json and package.json license field (with -o node-addon)`)
     .action(async (options) => {
         const groups = await licenseGroups(state.config, options);
-        const commands = state.config.library?.programs && groups.length === 1 && groups[0].runtimeEnv === 'wasi';
-        if (options.package && !commands && groups.some(group => group.runtimeEnv !== 'node')) {
+        const commands = state.config.library?.programs && groups.length === 1 && groups[0].output === 'wasi-cli';
+        if (options.package && !commands && groups.some(group => group.output !== 'node-addon')) {
             throw new Error(`crossbind licenses --package writes the license files of a Node-API package; pass -o node-addon.`);
         }
         const collected = [];
         const unnoticed = [];
-        for (const { config, platform, runtimeEnv, outputs } of groups) {
+        for (const { config, platform, output, outputs } of groups) {
             if (state.config !== config) useConfig(config);
-            const rows = await collectLicenseRows(platform, { runtimeEnv, outputs });
-            if (options.check) unnoticed.push(...missingNotices(rows, { platform, runtimeEnv }));
+            const rows = await collectLicenseRows(platform, { output, outputs });
+            if (options.check) unnoticed.push(...missingNotices(rows, { platform, output }));
             collected.push({ platform: publicPlatform(platform), rows });
         }
         const rows = mergeLicenseRows(collected);
@@ -131,7 +131,7 @@ program.command('licenses')
             logger.info(`crossbind: wrote ${file}`);
         }
         if (options.package && commands) {
-            const target = state.targets.find(t => t.runtimeEnv === 'wasi' && t.buildType === 'release');
+            const target = state.targets.find(t => t.output === 'wasi-cli' && t.buildType === 'release');
             writeDerivedManifest(target, rows);
         } else if (options.package) {
             const meta = nodePackageMeta(state.config);
@@ -197,7 +197,7 @@ async function compile(jobs, plans, system, rebuildDeps, bindImports) {
     const objects = new Map();
     for (const { config, params, binaries } of buildGroups(ordinary)) {
         if (state.config !== config) useConfig(config);
-        const targets = { ...params, runtimeEnv: binaries.length ? binaries : [...new Set(state.targets.map(target => target.runtimeEnv))] };
+        const targets = { ...params, output: binaries.length ? binaries : [...new Set(state.targets.map(target => target.output))] };
         if (config.library?.recipe) {
             await buildDependencies({ targetParams: targets, rebuildOption: rebuildDeps });
             await buildExternal(targets);
@@ -215,7 +215,7 @@ async function compile(jobs, plans, system, rebuildDeps, bindImports) {
         if (state.config !== plan.config) useConfig(plan.config);
         if (plan.output.extension.host) await withAppBuild(async () => {
             for (const { params, binaries } of buildGroups(plan.jobs)) {
-                const targetParams = { ...params, runtimeEnv: binaries };
+                const targetParams = { ...params, output: binaries };
                 await buildDependencies({ targetParams, rebuildOption: rebuildDeps });
                 buildLib(targetParams);
             }

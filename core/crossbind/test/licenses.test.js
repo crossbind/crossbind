@@ -113,7 +113,7 @@ describe('collectLicenseRows', () => {
         fs.writeFileSync(upath.join(notices, 'musl-version.txt'), '1.2.5\n');
         state.config = { allDependencies: [], paths: { build } };
 
-        const rows = await collectLicenseRows('linuxmusl', { runtimeEnv: 'native' });
+        const rows = await collectLicenseRows('linuxmusl', { output: 'executable' });
 
         expect(rows.map((row) => row.name)).toEqual(['llvm-runtimes', 'musl']);
         expect(validateSpdx(rows[1].license).isValid).toBe(true);
@@ -128,14 +128,14 @@ describe('collectLicenseRows', () => {
     });
 
     // An addon loads into a Node.js that brings the C library, and a library's list leaves the C library to the binary.
-    test.each([null, 'node'])('lists no musl for a linuxmusl list of runtimeEnv %s', async (runtimeEnv) => {
-        const rows = await collectLicenseRows('linuxmusl', { runtimeEnv });
+    test.each([null, 'node-addon'])('lists no musl for a linuxmusl list of output %s', async (output) => {
+        const rows = await collectLicenseRows('linuxmusl', { output });
 
         expect(rows.map((row) => row.name)).not.toContain('musl');
     });
 
     test("marks the runtimes whose licenses ask a binary's distribution for their notices, and not LLVM's, whose exception waives that", async () => {
-        const rows = await collectLicenseRows('win32', { runtimeEnv: 'native' });
+        const rows = await collectLicenseRows('win32', { output: 'executable' });
 
         expect(Object.fromEntries(rows.map((row) => [row.name, row.isNoticeRequired === true]))).toEqual({
             'llvm-runtimes': false,
@@ -414,11 +414,11 @@ describe('collectLicenseRows for an app', () => {
 
     test('stops where the project lists no app host, naming the package that is one', async () => {
         host.role = null;
-        await expect(collectLicenseRows(null, { runtimeEnv: 'app' })).rejects.toThrow("crossbind: an app's licenses list what its host carries, which the extension that hosts apps does, and crossbind.config.js lists none: crossbind add @crossbind/extension-app adds crossbind's own.");
+        await expect(collectLicenseRows(null, { output: 'app' })).rejects.toThrow("crossbind: an app's licenses list what its host carries, which the extension that hosts apps does, and crossbind.config.js lists none: crossbind add @crossbind/extension-app adds crossbind's own.");
     });
 
     test("lists crossbind's runtime and what the host carries, each upstream piece with its pin and its text", async () => {
-        const rows = await collectLicenseRows(null, { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows(null, { output: 'app' });
 
         expect(rows.map((row) => row.name)).toEqual(['crossbind', 'emscripten-embind', 'hermes', 'jsi', 'webview']);
         const byName = Object.fromEntries(rows.map((row) => [row.name, row]));
@@ -433,7 +433,7 @@ describe('collectLicenseRows for an app', () => {
     });
 
     test('names, for a Linux app, the Hermes source it builds and the libc++ it links', async () => {
-        const rows = await collectLicenseRows('linux', { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows('linux', { output: 'app' });
         const byName = Object.fromEntries(rows.map((row) => [row.name, row]));
 
         expect(byName.hermes.sourceUrl).toMatch(/^https:\/\/github\.com\/facebook\/hermes\/archive\/refs\/tags\/hermes-v.+\.tar\.gz$/);
@@ -442,7 +442,7 @@ describe('collectLicenseRows for an app', () => {
     });
 
     test('names, for a Windows app, the Hermes source it builds, the WebView2 SDK it compiles against, the runtimes it links and the NSIS its setup program carries', async () => {
-        const rows = await collectLicenseRows('win32', { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows('win32', { output: 'app' });
         const byName = Object.fromEntries(rows.map((row) => [row.name, row]));
 
         expect(rows.map((row) => row.name)).toEqual([
@@ -464,25 +464,25 @@ describe('collectLicenseRows for an app', () => {
             allDependencies: [], app: APP, extensions: [updater], paths: { base: os.tmpdir() }, package: { version: '1.0.0' }, general: { name: 'demo' },
         };
 
-        const rows = await collectLicenseRows('darwin', { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows('darwin', { output: 'app' });
         const monocypher = rows.find((row) => row.name === 'monocypher');
 
         expect(monocypher.license).toBe('BSD-2-Clause OR CC0-1.0');
         expect(validateSpdx(monocypher.license).isValid).toBe(true);
         expect(monocypher.sha256).toMatch(/^[0-9a-f]{64}$/);
         expect(monocypher.licenseText).toContain('Copyright (c) 2017-2023, Loup Vaillant');
-        expect((await collectLicenseRows('ios', { runtimeEnv: 'app' })).map((row) => row.name)).not.toContain('monocypher');
-        expect((await collectLicenseRows(null, { runtimeEnv: 'app' })).map((row) => row.name)).toContain('monocypher');
+        expect((await collectLicenseRows('ios', { output: 'app' })).map((row) => row.name)).not.toContain('monocypher');
+        expect((await collectLicenseRows(null, { output: 'app' })).map((row) => row.name)).toContain('monocypher');
         state.config = { allDependencies: [], app: APP, paths: { base: os.tmpdir() } };
-        expect((await collectLicenseRows('linux', { runtimeEnv: 'app' })).map((row) => row.name)).not.toContain('monocypher');
+        expect((await collectLicenseRows('linux', { output: 'app' })).map((row) => row.name)).not.toContain('monocypher');
     });
 
     test("names crossbind's own extensions the app has on its platform, each package with its text, and none another takes the place of", async () => {
         const base = path.join(import.meta.dirname, '..', '..', '..');
         state.config = { allDependencies: [], app: APP, paths: { base } };
 
-        const names = async (platform) => (await collectLicenseRows(platform, { runtimeEnv: 'app' })).map((row) => row.name);
-        const linux = await collectLicenseRows('linux', { runtimeEnv: 'app' });
+        const names = async (platform) => (await collectLicenseRows(platform, { output: 'app' })).map((row) => row.name);
+        const linux = await collectLicenseRows('linux', { output: 'app' });
 
         expect(linux.find((row) => row.name === '@crossbind/extension-dialog')).toMatchObject({
             npmName: '@crossbind/extension-dialog', license: 'MIT', licenseText: expect.stringContaining('MIT License'), licenseNotes: expect.stringContaining('the app extension dialog'),
@@ -521,7 +521,7 @@ describe('collectLicenseRows for an app', () => {
             extensions: [{ name: 'expr', root, gives: { 'app:part': { sources: ['expr.cpp'], bundled: [tinyexpr] } } }, { name: 'probe', root: own, gives: { 'app:part': { sources: ['probe.cpp'] } } }],
         };
 
-        const rows = await collectLicenseRows('linux', { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows('linux', { output: 'app' });
         const byName = Object.fromEntries(rows.map((row) => [row.name, row]));
 
         expect(byName['@acme/extension-expr']).toMatchObject({
@@ -545,7 +545,7 @@ describe('collectLicenseRows for an app', () => {
     test('lists a library once for each version the app ships, whichever extensions carry it, and no private extension package', async () => {
         const base = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-extension-licenses-'));
         state.config = { allDependencies: [], app: APP, paths: { base }, extensions: [] };
-        const { nativeVersion: webview } = (await collectLicenseRows('linux', { runtimeEnv: 'app' })).find((row) => row.name === 'webview');
+        const { nativeVersion: webview } = (await collectLicenseRows('linux', { output: 'app' })).find((row) => row.name === 'webview');
         const extensionAt = (name, manifest, licenses) => {
             const root = path.join(base, 'packages', name);
             fs.mkdirSync(root, { recursive: true });
@@ -559,7 +559,7 @@ describe('collectLicenseRows for an app', () => {
             extensionAt('second', { name: '@acme/second', version: '2.0.0', license: 'MIT' }, [['zlib', '1.2.13'], ['tinyexpr', '1.0.0'], ['webview', webview]]),
         ];
 
-        const rows = await collectLicenseRows('linux', { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows('linux', { output: 'app' });
         const named = (name) => rows.filter((row) => row.name === name);
 
         expect(named('zlib').map((row) => row.nativeVersion)).toEqual(expect.arrayContaining(['1.3.1', '1.2.13']));
@@ -574,13 +574,13 @@ describe('collectLicenseRows for an app', () => {
     });
 
     test('leaves webview/webview out of an iOS app, whose window UIKit makes', async () => {
-        const rows = await collectLicenseRows('ios', { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows('ios', { output: 'app' });
 
         expect(rows.map((row) => row.name)).toEqual(['crossbind', 'emscripten-embind', 'hermes', 'jsi']);
     });
 
     test("names, for an Android app, Hermes' AAR, what its Gradle build adds, and the NDK's libc++ it carries", async () => {
-        const rows = await collectLicenseRows('android', { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows('android', { output: 'app' });
         const byName = Object.fromEntries(rows.map((row) => [row.name, row]));
 
         expect(rows.map((row) => row.name)).toEqual(['androidx-webkit', 'crossbind', 'emscripten-embind', 'fbjni', 'hermes', 'jsi', 'llvm-runtimes']);
@@ -602,7 +602,7 @@ describe('collectLicenseRows for an app', () => {
         );
         state.config = { ...state.config, paths: { ...state.config.paths, build } };
 
-        const byName = Object.fromEntries((await collectLicenseRows('android', { runtimeEnv: 'app' })).map((row) => [row.name, row]));
+        const byName = Object.fromEntries((await collectLicenseRows('android', { output: 'app' })).map((row) => [row.name, row]));
 
         expect(byName.fbjni.licenseText).toMatch(/^\s*Apache License\s+Version 2\.0, January 2004/);
         expect(byName.fbjni.licenseText).toContain('Copyright Facebook, Inc. and its affiliates');
@@ -795,7 +795,7 @@ describe('missingNotices', () => {
     ];
 
     test("names, for a binary, each runtime it carries without the notice its license asks for, and how to get it", () => {
-        const problems = missingNotices(rows, { platform: 'win32', runtimeEnv: 'native' });
+        const problems = missingNotices(rows, { platform: 'win32', output: 'executable' });
 
         expect(problems).toHaveLength(1);
         expect(problems[0]).toContain('mingw-w64-runtime');
@@ -803,13 +803,13 @@ describe('missingNotices', () => {
         expect(problems[0]).toContain('build the win32 executable');
     });
 
-    test.each([['node', 'addon'], ['app', 'app']])('names the binary %s builds as an %s', (runtimeEnv, kind) => {
-        expect(missingNotices(rows, { platform: 'win32', runtimeEnv })[0]).toContain(`win32 ${kind}`);
+    test.each([['node-addon', 'addon'], ['app', 'app']])('names the binary %s builds as an %s', (output, kind) => {
+        expect(missingNotices(rows, { platform: 'win32', output })[0]).toContain(`win32 ${kind}`);
     });
 
     // A library's list names the runtime a binary of it links; that binary's own list carries the notices.
     test('asks nothing of a list that is no binary', () => {
-        expect(missingNotices(rows, { platform: 'win32', runtimeEnv: null })).toEqual([]);
+        expect(missingNotices(rows, { platform: 'win32', output: null })).toEqual([]);
     });
 });
 

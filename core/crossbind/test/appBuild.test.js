@@ -12,8 +12,8 @@ const { loadAppHost } = await import('../src/utils/appProject.js');
 
 const HOST_ROOT = upath.join(import.meta.dirname, '..', '..', '..', 'extensions', 'app');
 
-const inProject = (runtimeEnv) => {
-    state.config.target = runtimeEnv ? { runtimeEnv } : {};
+const inProject = (output) => {
+    state.config.target = output ? { output } : {};
 };
 
 afterEach(() => vi.unstubAllEnvs());

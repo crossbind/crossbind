@@ -51,7 +51,7 @@ async function linkGlue(target, bridges) {
         // A tool has already resolved the page's imports. Keep these files private to
         // the plugin, and leave the project's published browser output alone.
         const { buildOutput } = await import('../build/output.js');
-        const params = Object.fromEntries(['platform', 'arch', 'runtime', 'runtimeEnv', 'buildType'].map(key => [key, [target[key]]]));
+        const params = Object.fromEntries(['platform', 'arch', 'runtime', 'output', 'buildType'].map(key => [key, [target[key]]]));
         if (!await buildOutput(new Map(), params, { pageBridges: bridges })) throw new Error('crossbind: no output for this page.');
         return;
     }

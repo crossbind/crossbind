@@ -142,7 +142,7 @@ function programFiles(target) {
 export async function buildOutput(pending, params, { rebuildOption, bindImports, jobs = [], plans = [], pageBridges, objects = new Map(), programsOnly = false } = {}) {
     const config = state.config;
     const { paths } = config;
-    const selected = getBuildTargets(params).filter(target => target.runtimeEnv && params.runtimeEnv.includes(target.runtimeEnv));
+    const selected = getBuildTargets(params).filter(target => target.output && params.output.includes(target.output));
     if (!selected.length) return false;
     const outputs = outputsOf(config.extensions);
     const groups = new Map();

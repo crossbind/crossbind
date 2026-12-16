@@ -99,11 +99,11 @@ describe('the native app', () => {
     test("is no Android, Linux or Windows app under a runner without crossbind's images, before any step runs", () => {
         state.config.system = { RUNNER: 'local' };
         try {
-            expect(() => assertAppRunner({ platform: 'android', runtimeEnv: 'app' }))
+            expect(() => assertAppRunner({ platform: 'android', output: 'app' }))
                 .toThrow("an Android app builds in crossbind's android-app image, which RUNNER=local does not use");
-            expect(() => assertAppRunner({ platform: 'linux', runtimeEnv: 'app' }))
+            expect(() => assertAppRunner({ platform: 'linux', output: 'app' }))
                 .toThrow("a Linux app builds in crossbind's linux image, which RUNNER=local does not use");
-            expect(() => assertAppRunner({ platform: 'win32', runtimeEnv: 'app' }))
+            expect(() => assertAppRunner({ platform: 'win32', output: 'app' }))
                 .toThrow("a Windows app builds in crossbind's windows image, which RUNNER=local does not use");
         } finally {
             delete state.config.system;
@@ -115,7 +115,7 @@ describe("a desktop app's page", () => {
     test('is in a Windows app the build says SmartScreen warns of, without a key', () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-page-'));
         const dist = path.join(root, 'dist');
-        const x64 = { platform: 'win32', arch: 'x64', runtimeEnv: 'app', appName: 'demo.win32-x64' };
+        const x64 = { platform: 'win32', arch: 'x64', output: 'app', appName: 'demo.win32-x64' };
         state.config.paths = { base: root, build: path.join(root, 'build') };
         state.targets = [x64];
         fs.mkdirSync(path.join(root, 'build', x64.appName), { recursive: true });
@@ -145,7 +145,7 @@ describe("a desktop app's page", () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-page-'));
         const base = path.join(root, 'project');
         const elsewhere = path.join(root, 'elsewhere', 'demo-win32-x64');
-        const x64 = { platform: 'win32', arch: 'x64', runtimeEnv: 'app', appName: 'demo.win32-x64' };
+        const x64 = { platform: 'win32', arch: 'x64', output: 'app', appName: 'demo.win32-x64' };
         state.config.paths = { base, build: path.join(base, 'build') };
         fs.mkdirSync(path.join(base, 'build', x64.appName), { recursive: true });
         try {
@@ -160,7 +160,7 @@ describe("a desktop app's page", () => {
 describe.skipIf(process.platform === 'win32')("a macOS app's signature", () => {
     const DEVELOPER_ID = 'Developer ID Application: Ada Lovelace (ABCDE12345)';
     const HASH = '89ABCDEF0123456789ABCDEF0123456789ABCDEF';
-    const arm64 = { platform: 'darwin', arch: 'arm64', runtimeEnv: 'app', appName: 'demo.darwin-arm64' };
+    const arm64 = { platform: 'darwin', arch: 'arm64', output: 'app', appName: 'demo.darwin-arm64' };
     // When the last call of a mock that matches came, among the calls of every mock.
     const when = (mock, match) => mock.mock.invocationCallOrder[mock.mock.calls.findLastIndex(match)];
 
@@ -275,7 +275,7 @@ describe.skipIf(process.platform === 'win32')("a macOS app's signature", () => {
 
 describe('appNamesOf', () => {
     const app = (arch, buildType, platform = 'darwin') => ({
-        platform, arch, runtime: 'mt', buildType, runtimeEnv: 'app',
+        platform, arch, runtime: 'mt', buildType, output: 'app',
     });
 
     test('names the app after the project, platform and arch, and the page runtime after the build type alone', () => {

@@ -20,8 +20,8 @@ export function imageRoleFor(target) {
     const ref = installedPlatforms().get(publicPlatform(target?.platform))?.platform.image;
     if (!ref) return 'web';
     const role = imageName(ref);
-    const variant = role + '-' + target.runtimeEnv;
-    return target.runtimeEnv && imageKeys.includes(variant) ? variant : role;
+    const variant = role + '-' + target.output;
+    return target.output && imageKeys.includes(variant) ? variant : role;
 }
 
 export function imageArchitecture(role) {

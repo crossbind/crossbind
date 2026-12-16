@@ -17,7 +17,7 @@ const BUILD = 'phase-production-build';
 const DEV = 'phase-development-server';
 const ISOLATION = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' };
 const target = (buildType, runtime) => ({
-    platform: 'wasm', arch: 'wasm32', runtime, buildType, runtimeEnv: 'browser', path: `wasm-wasm32-${runtime}-${buildType}`,
+    platform: 'wasm', arch: 'wasm32', runtime, buildType, output: 'browser', path: `wasm-wasm32-${runtime}-${buildType}`,
 });
 // webpack as Next hands it to the config's hook.
 class NormalModuleReplacementPlugin {

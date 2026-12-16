@@ -13,7 +13,7 @@ vi.mock('../src/actions/target.js', () => ({
 const { default: getData } = await import('../src/actions/getData.js');
 
 const target = {
-    path: 'wasm-wasm32-st-release', platform: 'wasm', arch: 'wasm32', runtime: 'st', runtimeEnv: 'browser',
+    path: 'wasm-wasm32-st-release', platform: 'wasm', arch: 'wasm32', runtime: 'st', output: 'browser',
 };
 
 let work;

@@ -68,11 +68,11 @@ export async function prepare(config, options, { building = false } = {}) {
 export function buildGroups(jobs) {
     const groups = new Map();
     for (const { config, output, target } of jobs) {
-        const { platform, arch, runtime, runtimeEnv, buildType } = target;
+        const { platform, arch, runtime, buildType } = target;
         const key = [platform, output, runtime, buildType].join('/');
         if (!groups.has(key)) {
             const params = { platform: [platform], runtime: [runtime], arch: [], buildType: [buildType] };
-            groups.set(key, { config, params, binaries: output && runtimeEnv ? [runtimeEnv] : [] });
+            groups.set(key, { config, params, binaries: output && target.output ? [target.output] : [] });
         }
         groups.get(key).params.arch.push(arch);
     }
@@ -96,9 +96,8 @@ export async function licenseGroups(config, options) {
     const catalogs = new Map();
     for (const job of jobs) {
         const platform = job.target.platform;
-        const runtimeEnv = job.output && job.output !== 'node' ? job.target.runtimeEnv : null;
         const key = `${platform}/${job.output ?? ''}`;
-        if (!groups.has(key)) groups.set(key, { config: job.config, platform, runtimeEnv, outputs: [] });
+        if (!groups.has(key)) groups.set(key, { config: job.config, platform, output: job.output ?? null, outputs: [] });
         const { platform: name, arch, machine, buildType, threading, output } = job;
         const request = { platform: name, arch, machine, buildType, threading, output };
         if (!catalogs.has(job.config)) catalogs.set(job.config, outputsOf(job.config.extensions));
