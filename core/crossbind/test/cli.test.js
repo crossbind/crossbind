@@ -378,7 +378,8 @@ describe("crossbind app's commands of extensions", () => {
         expect(crossbind('--version').status).toBe(0);
         const { status, stderr } = crossbind('licenses');
         expect(stderr).not.toContain('extension-gone');
-        expect(status).toBe(0);
+        expect(stderr).toContain('old config format');
+        expect(status).toBe(1);
     });
 
     test('stops at a host of a release that does not go with this crossbind, rather than leaving its commands out', () => {
@@ -459,7 +460,18 @@ describe('project commands with a flat config', () => {
         expect(crossbind('licenses').stderr).toMatch(/-o.*output.*-p.*platforms/);
         expect(crossbind('build', '-e', 'native').status).toBe(1);
         project("general: { name: 'old' }");
-        expect(crossbind('build', '-e', 'native').stderr).toMatch(/-p host/);
+        expect(crossbind('build', '-e', 'native').stderr).toMatch(/old config format/);
+    });
+
+    test('keeps the runner commands and rejects the removed docker and runner groups', () => {
+        project('');
+        const help = crossbind('--help').stdout;
+        expect(help).toMatch(/^ {2}docker-exec /m);
+        expect(help).toMatch(/^ {2}remote /m);
+        for (const group of ['docker', 'runner']) {
+            expect(help).not.toMatch(new RegExp('^  ' + group + ' ', 'm'));
+            expect(crossbind(group)).toMatchObject({ status: 1, stderr: expect.stringContaining("unknown command '" + group + "'") });
+        }
     });
 
     test('only loads the platform requested by line, then environment, then config', () => {

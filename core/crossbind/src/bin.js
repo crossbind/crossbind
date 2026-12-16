@@ -5,11 +5,9 @@ import { runToEnd, running } from './page/session.js';
 import { withAppBuild } from './utils/appBuild.js';
 import addPublishing, { buildProject } from './publish/commands.js';
 import { assemble } from './publish/distribution.js';
-import loadConfig from './state/loadConfig.js';
+import loadConfig, { projectOf } from './state/loadConfig.js';
 import { buildOutput, assembleOutputs } from './build/output.js';
 import fs from 'node:fs';
-import path from 'node:path';
-import legacyCommands from './run/legacyCommands.js';
 import addCommands from './run/extensionCommands.js';
 import addRunnerCommands from './run/commands.js';
 import { Option } from 'commander';
@@ -17,104 +15,49 @@ import { Option } from 'commander';
 import state, { useConfig } from './state/index.js';
 import { buildGroups, licenseGroups, linePlatforms, prepare, splitNames } from './config/commands.js';
 import { addSystemCommands, createProgram, handleFatal } from './program.js';
-import createLib from './actions/createLib.js';
-import buildWasm from './actions/buildWasm.js';
-import buildWasiCommand from './actions/buildWasiCommand.js';
-import buildNode, { addonsInPackages, bundleNodeLoader, publishNodeData } from './actions/buildNode.js';
-import buildNativeCommand from './actions/buildNativeCommand.js';
 import { loadAppHost, noHost } from './utils/appProject.js';
 import addExtension from './actions/addExtension.js';
 import { writeDerivedManifest } from './actions/buildBinTools.js';
 import buildExternal from './actions/buildExternal.js';
 import buildLib from './actions/buildLib.js';
 import buildDependencies from './actions/buildDependencies.js';
-import writeRuntimeEntry, { removeImportHooks, writeImportHooks, writeImportManifest } from './actions/writeRuntimeEntry.js';
-import { bindsAppImports, createImportedBridges, findAppNativeImports } from './actions/createImportedBridges.js';
-import { nativeExtensions } from './utils/nativeImports.js';
-import { createBridges, createNativeBridges } from './actions/nativeBridges.js';
-import { ENTRY_RUNTIMES } from './utils/runtimeEntries.js';
-import { publishNativeCommand, publishNodeAddon, publishWasiBin, publishWasiCommand } from './actions/publishBinary.js';
-import { getBuildTargets, getFilteredBuildTargets } from './actions/target.js';
-import { OPT_IN_PLATFORMS, selectRuntimeEnvs } from './utils/targets.js';
-import { assertPlatforms } from './utils/projectGraph.js';
-import { platformSupportOf, projectOf } from './state/loadConfig.js';
-import { resolveHostPlatform } from './utils/hostPlatform.js';
-import resolveEmbindNapiRoot, { resolveEmbindJsiRoot } from './utils/resolveEmbindNapi.js';
 
 import logger, { manageInterrupts } from './utils/logger.js';
 import { languages } from './utils/languages.js';
-import { importSchemesOf } from './utils/packageSources.js';
 import { cleanDepsCache } from './utils/dependencyRebuild.js';
-import collectLicenseRows, { missingNotices, missingTexts, vendoringLibraries } from './actions/licenses.js';
+import collectLicenseRows, { missingNotices, missingTexts } from './actions/licenses.js';
 import { publicPlatform } from './config/targets.js';
 import { mergeLicenseRows, formatNoticesMarkdown, formatCycloneDxSbom, validateSpdx } from './utils/licenseReport.js';
 import { SBOM_FILE, nodePackageMeta, shippedRows, writeNodePackageLicense } from './utils/packageLicense.js';
-import findFiles from './kit/findFiles.js';
 import { identityNames } from './utils/overrideDependency.js';
 
 const project = projectOf(state.config);
-const platforms = [...new Set(state.targets.map(target => target.platform).filter(t => t))];
-const archs = [...new Set(state.targets.map(target => target.arch).filter(t => t))];
-const runtimes = [...new Set(state.targets.map(target => target.runtime).filter(t => t))];
-const buildTypes = [...new Set(state.targets.map(target => target.buildType).filter(t => t))];
-const runtimeEnvs = [...new Set(state.targets.map(target => target.runtimeEnv).filter(t => t))];
+const buildTypes = [...new Set(state.targets.map(target => target.buildType))];
 
 process.on('uncaughtException', handleFatal);
 process.on('unhandledRejection', handleFatal);
 
+if (!project && process.argv[2] !== 'app') throw new Error('crossbind: this project uses the old config format. Update crossbind.config.js.');
+
 const program = createProgram();
 const argv = [...process.argv];
 const split = argv.indexOf('--');
-const words = project && split > 2 && !['licenses', 'add', 'clean-deps', 'config', 'key', 'release', 'store'].includes(argv[2])
+const words = split > 2 && !['licenses', 'add', 'clean-deps', 'config', 'key', 'release', 'store'].includes(argv[2])
     ? argv.splice(split).slice(1) : [];
 
 program.command('build')
     .description('compile the project that was set up using crossbind')
-    .addOption(new Option('-p, --platform <platform>', 'target platform (host: the one of this machine)').argParser(project ? splitNames : createListParser(platforms, resolveHostPlatform)))
-    .addOption(new Option('-a, --arch <arch>', 'target architecture').argParser(project ? splitNames : createListParser(archs)))
-    .addOption(project
-        ? new Option('-t, --threading <threading>', 'threading where there is a choice (st, mt)').argParser(splitNames)
-        : new Option('-r, --runtime <runtime>', 'target runtime').argParser(createListParser(runtimes)))
+    .addOption(new Option('-p, --platform <platform>', 'target platform (host: the one of this machine)').argParser(splitNames))
+    .addOption(new Option('-a, --arch <arch>', 'target architecture').argParser(splitNames))
+    .addOption(new Option('-t, --threading <threading>', 'threading where there is a choice (st, mt)').argParser(splitNames))
     .addOption(new Option('-b, --build-type <buildType>', 'target build type').argParser(createListParser(buildTypes)))
-    .addOption(project
-        ? new Option('-o, --output <output>', 'what to build, such as browser,node or executable (set the folder with outDir)').argParser(splitNames)
-        : new Option('-e, --runtime-env <runtimeEnv>', 'binaries to make, by runtime environment (without it, only the archives are built)').argParser(createListParser(runtimeEnvs)))
+    .addOption(new Option('-o, --output <output>', 'what to build, such as browser,node or executable (set the folder with outDir)').argParser(splitNames))
     .option('--rebuild-deps [list]', 'rebuild dependencies from source instead of using prebuilt (all, or a comma-separated list of names)')
     .option('--bind-imports', "also bind what the app's JavaScript imports into browser binaries (node binaries always do), for a page that resolves those imports itself")
     .action(async (options) => {
         const { rebuildDeps, bindImports, ...rest } = options;
-        if (project) {
-            const jobs = await prepare(state.config, rest, { building: true });
-            await buildProject(jobs, driver(rebuildDeps, bindImports));
-            return;
-        }
-        const targetParams = { ...rest };
-
-        if (!targetParams.arch) {
-            targetParams.arch = archs.filter(item => item !== 'wasm64');
-        }
-        if (!targetParams.buildType) {
-            targetParams.buildType = ['release'];
-        }
-
-        if (rest.platform) assertPlatforms(rest.platform, platformSupportOf(state.config));
-        targetParams.platform = targetParams.platform || platforms.filter((item) => !OPT_IN_PLATFORMS.includes(item));
-        targetParams.arch = targetParams.arch || archs;
-        targetParams.runtime = targetParams.runtime || runtimes;
-        targetParams.buildType = targetParams.buildType || buildTypes;
-        const binaryRuntimeEnvs = selectRuntimeEnvs(targetParams.runtimeEnv, state.config.target.runtimeEnv);
-        if (binaryRuntimeEnvs.includes('native') && !rest.platform) {
-            throw new Error('crossbind: -e native needs a desktop platform. Specify -p host.');
-        }
-        // The archives do not depend on the runtime environment; only the binaries do.
-        targetParams.runtimeEnv = runtimeEnvs;
-
-        if (state.config.build.withBuildConfig) {
-            await buildExternal(targetParams);
-        } else {
-            // An app builds only for the platforms -p names, so a plain build keeps making the archives alone.
-            await build(targetParams, rebuildDeps, binaryRuntimeEnvs, { bindImports }, rest.platform ?? []);
-        }
+        const jobs = await prepare(state.config, rest, { building: true });
+        await buildProject(jobs, driver(rebuildDeps, bindImports));
     });
 
 // The path a package publishes its SBOM at, as recorded for the publish gate. Absent for ordinary
@@ -144,30 +87,25 @@ if (commandApp && process.argv[2] === 'app') {
 program.command('add')
     .description("install an extension's package with the project's package manager and list it in crossbind.config.js's extensions, with a library's packages for the project's platforms")
     .argument('<package>', "the package as a package manager takes it: its name, name@version or a path to it")
-    .addOption(new Option('-p, --platform <platform>', "the platforms to install a library's packages for (without it, those the project builds)").argParser(project ? splitNames : createListParser(platforms, resolveHostPlatform)))
+    .addOption(new Option('-p, --platform <platform>', "the platforms to install a library's packages for (without it, those the project builds)").argParser(splitNames))
     .action(async (spec, { platform }) => {
-        await addExtension(spec, { config: state.config, platforms: project ? linePlatforms(platform) : platform });
+        await addExtension(spec, { config: state.config, platforms: linePlatforms(platform) });
     });
 
 program.command('licenses')
     .description('list bundled native dependencies with SPDX license, versions and source URL')
     .option('--notices [file]', 'write a THIRD-PARTY-NOTICES markdown file (default: THIRD-PARTY-NOTICES.md)')
     .option('--sbom [file]', 'write a CycloneDX SBOM json file (default: sbom.cdx.json)')
-    .option('--check', project ? 'check SPDX licenses and required notices for the selected outputs'
-        : 'exit non-zero when a license field is missing or not valid SPDX, and with -e when the binary lacks a notice the license of a runtime it carries asks for')
-    .addOption(project
-        ? new Option('-p, --platform <platform>', "include this platform's toolchain and vendored dependencies").argParser(splitNames)
-        : new Option('--platform <platform>', "also list what this platform's artifact statically links beyond the package graph (vendored copies, toolchain runtime)"))
-    .addOption(project
-        ? new Option('-o, --output <output>', 'list what the selected outputs carry').argParser(splitNames)
-        : new Option('-e, --runtime-env <runtimeEnv>', "also list the crossbind runtime an addon of --platform compiles in (without --platform the one its loader bundles), what an app's host carries, or the C library a static musl executable links").choices(['node', 'app', 'native']))
+    .option('--check', 'check SPDX licenses and required notices for the selected outputs')
+    .addOption(new Option('-p, --platform <platform>', "include this platform's toolchain and vendored dependencies").argParser(splitNames))
+    .addOption(new Option('-o, --output <output>', 'list what the selected outputs carry').argParser(splitNames))
     .option('--json [file]', 'write the rows, license texts included, as JSON (default: licenses.json)')
-    .option('--package', `write this ${project ? 'WASI command or ' : ''}Node-API package's LICENSE, sbom.cdx.json and package.json license field (with ${project ? '-o node-addon' : '-e node'})`)
+    .option('--package', `write this WASI command or Node-API package's LICENSE, sbom.cdx.json and package.json license field (with -o node-addon)`)
     .action(async (options) => {
         const groups = await licenseGroups(state.config, options);
-        const commands = project && state.config.library?.programs && groups.length === 1 && groups[0].runtimeEnv === 'wasi';
+        const commands = state.config.library?.programs && groups.length === 1 && groups[0].runtimeEnv === 'wasi';
         if (options.package && !commands && groups.some(group => group.runtimeEnv !== 'node')) {
-            throw new Error(`crossbind licenses --package writes the license files of a Node-API package; pass ${project ? '-o node-addon' : '-e node'}.`);
+            throw new Error(`crossbind licenses --package writes the license files of a Node-API package; pass -o node-addon.`);
         }
         const collected = [];
         const unnoticed = [];
@@ -185,12 +123,6 @@ program.command('licenses')
         const copyleftRows = rows.filter((row) => row.isCopyleft);
         if (copyleftRows.length > 0) {
             console.log(`\n! ${copyleftRows.length} copyleft-licensed ${copyleftRows.length === 1 ? 'dependency' : 'dependencies'} (${copyleftRows.map((row) => row.name).join(', ')}) — see https://crossbind.dev/guide/licenses/#lgpl`);
-        }
-        if ((options.notices || options.sbom) && !options.platform && !project) {
-            const vendoring = await vendoringLibraries();
-            if (vendoring.length > 0) {
-                console.warn(`crossbind: ${vendoring.join(', ')} vendor${vendoring.length === 1 ? 's' : ''} copies of other libraries per platform; pass --platform <platform> so the notices and SBOM list them.`);
-            }
         }
         if (options.notices) {
             const file = typeof options.notices === 'string' ? options.notices : `${state.config.paths.project}/THIRD-PARTY-NOTICES.md`;
@@ -250,8 +182,7 @@ program.command('clean-deps')
         }
     });
 
-if (state.config.channels) addRunnerCommands(program, state.config);
-else legacyCommands(program, state.config);
+addRunnerCommands(program, state.config);
 addSystemCommands(program);
 if (project) {
     addPublishing(program, state.config, driver());
@@ -284,14 +215,17 @@ async function compile(jobs, plans, system, rebuildDeps, bindImports) {
     const objects = new Map();
     for (const { config, params, binaries } of buildGroups(ordinary)) {
         if (state.config !== config) useConfig(config);
-        const targets = { ...params, runtimeEnv: binaries.length ? binaries : runtimeEnvs };
+        const targets = { ...params, runtimeEnv: binaries.length ? binaries : [...new Set(state.targets.map(target => target.runtimeEnv))] };
         if (config.build.withBuildConfig) {
             await buildDependencies({ targetParams: targets, rebuildOption: rebuildDeps });
             await buildExternal(targets);
             if (binaries.length && config.library?.programs) await buildOutput(pending, targets, { programsOnly: true });
-        }
-        else if (!binaries.length || !await buildOutput(pending, targets, { rebuildOption: rebuildDeps, bindImports, jobs, objects, plans })) {
-            await build(targets, rebuildDeps, binaries, { bindImports }, params.platform);
+        } else if (!binaries.length) {
+            await buildDependencies({ targetParams: targets, rebuildOption: rebuildDeps });
+            buildLib(targets, { skipXcframework: true });
+            languages().forEach(language => language.packageTypes());
+        } else if (!await buildOutput(pending, targets, { rebuildOption: rebuildDeps, bindImports, jobs, objects, plans })) {
+            throw new Error(`crossbind: no output for ${binaries.join(', ')} on ${params.platform.join(', ')}.`);
         }
     }
     await assembleOutputs(pending, useConfig, plans);
@@ -316,200 +250,9 @@ if (['build', 'clean-deps', 'licenses'].includes(argv[2])) {
     if (separatorIndex !== -1) argv.splice(separatorIndex, 1);
 }
 
-// A package whose platform packages link its addons, building nothing else, has no archive of its own that
-// anything links.
-function onlyLoadsPackagedAddons(binaryParams) {
-    if (binaryParams.runtimeEnv.length === 0) return false;
-    const targets = getBuildTargets(binaryParams);
-    return targets.every((target) => target.runtimeEnv === 'node' && target.platform !== 'wasm') && addonsInPackages();
-}
-
-async function build(targetParams, rebuildOption, binaryRuntimeEnvs, wasmOptions = {}, appPlatforms = []) {
-    await buildDependencies({ targetParams, rebuildOption });
-    const binaryParams = { ...targetParams, runtimeEnv: binaryRuntimeEnvs };
-    if (!onlyLoadsPackagedAddons(binaryParams)) {
-        // An app links its archives into itself, so it publishes no xcframework or podspec of them.
-        buildLib(targetParams, { skipXcframework: binaryRuntimeEnvs.includes('app') || (project && !targetParams.platform.includes('ios')) });
-    }
-    if (binaryRuntimeEnvs.length === 0) {
-        if (!project) logger.info(`crossbind: no runtime environment was selected, so only the archives were built - pass -e (${runtimeEnvs.join(', ')}) for a binary.`);
-    } else {
-        await createWasmJs(binaryParams, wasmOptions);
-        await createNodeAddons(binaryParams);
-        await createNativeCommands(binaryParams);
-        await createApps({ ...binaryParams, platform: appPlatforms });
-        await createWasiCommands(binaryParams);
-    }
-    // A package's own types, as C++ writes them over its headers when the config asks for them.
-    languages().forEach((language) => language.packageTypes());
-}
-
-async function createNativeCommands(targetParams) {
-    const targets = getBuildTargets(targetParams).filter((target) => target.runtimeEnv === 'native');
-    for (const target of targets) {
-        const distCommand = `${state.config.paths.output}/${target.commandName}`;
-        const built = await buildNativeCommand(target, { force: !fs.existsSync(distCommand) });
-        publishNodeData(target, { refresh: built });
-        if (!built) {
-            continue;
-        }
-        publishNativeCommand(target);
-    }
-}
-
-// An app built without a bundler has no page; the integration of the tool that builds one puts it in.
-async function createApps(targetParams) {
-    if (getBuildTargets(targetParams).every((target) => target.runtimeEnv !== 'app')) return;
-    const host = await loadAppHost(state.config.extensions);
-    if (!host) throw noHost('crossbind build -e app builds an app');
-    await host.buildApps(targetParams);
-}
-
-async function createWasiCommands(targetParams) {
-    const targets = getFilteredBuildTargets(targetParams, { platform: 'wasi' });
-    if (targets.length === 0) {
-        return;
-    }
-    for (const target of targets) {
-        const distWasm = `${state.config.paths.output}/${target.wasmName}`;
-        const built = await buildWasiCommand(target, { force: !fs.existsSync(distWasm) });
-        if (built) publishWasiCommand(target);
-        // An app's bin map lays its command out on every build, as the map may be newer than a link that is cached.
-        if (fs.existsSync(`${state.config.paths.build}/${target.wasmName}`)) await publishWasiBin(target);
-    }
-}
-
-// A package whose platform packages link its addons ships what loads them: the loader and the data.
-async function publishLoaders(targets) {
-    fs.mkdirSync(state.config.paths.output, { recursive: true });
-    targets.forEach((target) => publishNodeData(target, { refresh: true }));
-    for (const target of new Map(targets.map((t) => [t.jsName, t])).values()) {
-        await bundleNodeLoader(target);
-        fs.copyFileSync(`${state.config.paths.build}/${target.jsName}`, `${state.config.paths.output}/${target.jsName}`);
-    }
-}
-
-async function createNodeAddons(targetParams) {
-    const targets = getBuildTargets(targetParams)
-        .filter((target) => target.runtimeEnv === 'node' && target.platform !== 'wasm');
-    if (targets.length === 0) {
-        return;
-    }
-    // The bridges compile against the embind runtime, which speaks JSI.
-    const headerDirs = [
-        `${resolveEmbindJsiRoot()}/cpp/src`,
-        `${resolveEmbindNapiRoot()}/third_party/node-api-jsi/jsi`,
-    ];
-    const { headers, imports } = createNativeBridges(targets);
-    const opt = {
-        buildSource: false,
-        nativeGlob: [
-            `${state.config.paths.cli}/assets/cpp-runtime/commonBridges.cpp`,
-            ...headers.flatMap((header) => header.bridge ?? []),
-        ],
-        headerDirs,
-        inputs: headerDirs.flatMap((dir) => findFiles('**/*.h', { cwd: dir })),
-    };
-
-    if (addonsInPackages()) {
-        await publishLoaders(targets);
-    } else {
-        for (const target of targets) {
-            const distComplete = fs.existsSync(`${state.config.paths.output}/${target.addonName}`)
-                && fs.existsSync(`${state.config.paths.output}/${target.jsName}`);
-            createLib(target, 'Bridge', opt);
-            const built = await buildNode(target, { force: !distComplete });
-            publishNodeData(target, { refresh: built });
-            if (!built) {
-                continue;
-            }
-            publishNodeAddon(target);
-        }
-    }
-    const loaderTarget = targets.find((target) => target.buildType === 'release') ?? targets[0];
-    if (headers.length && fs.existsSync(`${state.config.paths.output}/${loaderTarget.jsName}`)) {
-        const entry = `${state.config.paths.output}/node/napi.mjs`;
-        writeRuntimeEntry(entry, headers, ENTRY_RUNTIMES.node(loaderTarget.jsName));
-        if (imports.size) writeImportHooks(entry, headers, imports, nativeExtensions(), importSchemesOf(state.config));
-        else removeImportHooks(entry);
-    }
-}
-
-// The Node and edge wasm builds are CommonJS with a .js extension, which a "type": "module" package loads as
-// ESM. A package.json of the output's own scopes them back, unless the output is a package root.
-const OUTPUT_SCOPE = '{\n    "type": "commonjs"\n}\n';
-function scopeOutputToCommonJs() {
-    const file = `${state.config.paths.output}/package.json`;
-    if (!fs.existsSync(file)) {
-        fs.mkdirSync(state.config.paths.output, { recursive: true });
-        fs.writeFileSync(file, OUTPUT_SCOPE);
-    }
-}
-
-async function createWasmJs(targetParams, wasmOptions = {}) {
-    const targets = getFilteredBuildTargets(targetParams, { platform: 'wasm' });
-    if (targets.length === 0) {
-        return;
-    }
-    const headers = createBridges();
-    const bindsImports = (target) => bindsAppImports(target, wasmOptions);
-    const imports = targets.some(bindsImports) ? findAppNativeImports([state.targets.find((t) => t.platform === 'wasm')]) : new Map();
-    const appHeaders = [...headers, ...createImportedBridges(headers, imports)];
-    const optOf = (bridged) => ({
-        buildSource: false,
-        nativeGlob: [
-            `${state.config.paths.cli}/assets/cpp-runtime/commonBridges.cpp`,
-            ...bridged.flatMap((header) => header.bridge ?? []),
-        ],
-    });
-
-    for (const target of targets) {
-        // An artifact merely existing in dist used to short-circuit this whole
-        // step, which kept serving stale output after flag/runtime changes.
-        // Let the link fingerprint inside buildWasm decide instead; force the
-        // relink when dist is incomplete, because a fingerprint hit skips the copy below.
-        const distComplete = fs.existsSync(`${state.config.paths.output}/${target.jsName}`)
-            && fs.existsSync(`${state.config.paths.output}/${target.wasmName}`);
-        createLib(target, 'Bridge', optOf(bindsImports(target) ? appHeaders : headers));
-        const built = await buildWasm(target, { force: !distComplete });
-        publishNodeData(target, { refresh: built });
-        if (!built) continue;
-
-        fs.copyFileSync(`${state.config.paths.build}/${target.jsName}`, `${state.config.paths.output}/${target.jsName}`);
-        fs.copyFileSync(`${state.config.paths.build}/${target.wasmName}`, `${state.config.paths.output}/${target.wasmName}`);
-        if (fs.existsSync(`${state.config.paths.build}/${target.dataTxtName}`)) {
-            fs.copyFileSync(`${state.config.paths.build}/${target.dataTxtName}`, `${state.config.paths.output}/${target.dataTxtName}`);
-        }
-    }
-
-    if (targets.some((target) => ['node', 'edge'].includes(target.runtimeEnv))) {
-        scopeOutputToCommonJs();
-    }
-    // The list a page that maps the app's imports itself reads; a build without --bind-imports is not for one.
-    if (targets.some((target) => target.runtimeEnv === 'browser')) {
-        const manifest = `${state.config.paths.output}/browser/imports.json`;
-        if (wasmOptions.bindImports) writeImportManifest(manifest, appHeaders, imports, state.config.paths.project);
-        else fs.rmSync(manifest, { force: true });
-    }
-    // Prefer the original entry when present. A flat Node build can select mt or wasm64 alone.
-    const entryTargetOf = (runtimeEnv) => targets.find((target) => target.runtimeEnv === runtimeEnv && target.arch === 'wasm32'
-        && target.runtime === 'st' && target.buildType === 'release' && fs.existsSync(`${state.config.paths.output}/${target.jsName}`));
-    const nodeTarget = entryTargetOf('node') ?? (project && targets.find((target) => target.runtimeEnv === 'node' && target.buildType === 'release'));
-    const edgeTarget = entryTargetOf('edge');
-    if (appHeaders.length && nodeTarget) {
-        const entry = `${state.config.paths.output}/node/wasm.mjs`;
-        writeRuntimeEntry(entry, appHeaders, ENTRY_RUNTIMES.node(nodeTarget.jsName));
-        if (imports.size) writeImportHooks(entry, appHeaders, imports, nativeExtensions(), importSchemesOf(state.config));
-        else removeImportHooks(entry);
-    }
-    if (headers.length && edgeTarget) {
-        writeRuntimeEntry(`${state.config.paths.output}/edge/wasm.mjs`, headers, ENTRY_RUNTIMES.edge(edgeTarget.jsName, edgeTarget.wasmName));
-    }
-}
-
-function createListParser(validList, resolve = (items) => items) {
+function createListParser(validList) {
     return (value, previous) => {
-        const items = resolve(value.split(',').map(item => item.trim()));
+        const items = value.split(',').map(item => item.trim());
         for (const item of items) {
             if (!validList.includes(item)) {
                 throw new Error(`Invalid value: "${item}". Allowed values: ${validList.join(', ')}`);

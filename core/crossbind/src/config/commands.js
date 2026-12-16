@@ -91,7 +91,6 @@ export function buildGroups(jobs) {
 }
 
 export async function licenseGroups(config, options) {
-    if (!projectOf(config)) return [{ config, platform: options.platform, runtimeEnv: options.runtimeEnv }];
     const jobs = await prepare(config, options);
     const groups = new Map();
     for (const job of jobs) {
