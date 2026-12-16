@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
-import conan, { conanDoctor } from '../../../extensions/conan/crossbind.extension.js';
+import conan, { conanDoctor } from '../../../extensions/conan/index.js';
 import { hostProfile, BUILD_PROFILE } from '../../../extensions/conan/src/profile.js';
 import { targetToolchain } from '../src/utils/targetToolchain.js';
 import { PLATFORMS } from '../src/utils/targets.js';
@@ -124,7 +124,7 @@ describe('the conan package source', () => {
     test('is a package source named conan, of the contract that has the role', () => {
         const extension = conan();
 
-        expect(extension).toMatchObject({ name: 'conan', contract: 11 });
+        expect(extension).toMatchObject({ name: 'conan', contract: 13 });
         expect(upath.normalize(extension.root)).toBe(upath.resolve(import.meta.dirname, '../../../extensions/conan'));
         // Downloaded binaries sit in p/<ref>/p of the store, ones conan built in b/<ref>/p.
         expect(extension.packageSource.storeUnits).toEqual(['p/*/p', 'b/*/p']);
@@ -142,7 +142,7 @@ describe('the conan package source', () => {
             }
         });
 
-        expect([...extension.platforms].sort()).toEqual([...profiled].sort());
+        expect([...extension.platforms].sort()).toEqual(profiled.map(name => ({ darwin: 'macos', win32: 'windows' })[name] ?? name).sort());
         expect(profiled).not.toContain('wasi');
         expect(() => assertPlatforms(['wasi'], [{ descriptor: extension, via: 'crossbind.config.js', platforms: extension.platforms, isLibrary: false }]))
             .toThrow('crossbind: -p wasi: conan builds no WASI (from crossbind.config.js). Leave out -p wasi, or conan.');

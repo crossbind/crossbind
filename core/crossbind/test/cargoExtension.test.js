@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import cargo from '../../../extensions/cargo/crossbind.extension.js';
+import cargo from '../../../extensions/cargo/index.js';
 
 describe('cargo({ … })', () => {
     test('declares the crates its call names to cargo, each a version or one with its features', () => {

@@ -507,7 +507,7 @@ describe("a publisher's changes to the config", () => {
             fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `export default { general: { name: 'app' }, ${keys} };\n`);
             await expect(loadConfig(tmpDir, undefined, { isFresh: true })).rejects.toThrow(message);
         };
-        const cpp = "in extensions, with cpp from '@crossbind/extension-cpp/crossbind.extension.js' (crossbind add @crossbind/extension-cpp).";
+        const cpp = "in extensions, with cpp from '@crossbind/extension-cpp' (crossbind add @crossbind/extension-cpp).";
         const project = `project: ${JSON.stringify(tmpDir)}`;
         await refused(`paths: { ${project}, header: ['include'] }`, `crossbind: paths.header in ${tmpDir}/crossbind.config is cpp's now: give it as cpp({ paths: { header } }) ${cpp}`);
         await refused(`paths: { ${project} }, types: true`, `crossbind: types in ${tmpDir}/crossbind.config is cpp's now: give it as cpp({ types }) ${cpp}`);

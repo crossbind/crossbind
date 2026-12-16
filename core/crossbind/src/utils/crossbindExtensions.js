@@ -39,7 +39,7 @@ export function extensionsBy(channel) {
 // Keep the old app commands on their own tool protocol until the old configs are retired.
 const legacy = new Map();
 export function legacyTool(extension) {
-    if (!extension.integration || extension.contract !== 13) return extension;
+    if (!extension.integration?.tool || extension.contract !== 13) return extension;
     const { name } = extension;
     if (!legacy.has(name)) legacy.set(name, broughtExtension(createRequire(import.meta.url), '@crossbind/extension-' + name, 'update crossbind'));
     return legacy.get(name);

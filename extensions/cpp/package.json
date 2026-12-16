@@ -11,12 +11,10 @@
     },
     "exports": {
         ".": "./index.js",
-        "./crossbind.extension.js": "./crossbind.extension.js",
         "./src/*": "./src/*"
     },
     "files": [
         "index.js",
-        "crossbind.extension.js",
         "src"
     ],
     "dependencies": {
@@ -32,7 +30,6 @@
         "crossbind": "workspace:^"
     },
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "languages"
     },
     "keywords": [

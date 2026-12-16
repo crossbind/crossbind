@@ -87,7 +87,7 @@ function assertNoCppKeys(given, file) {
     const old = CPP_KEYS.find((keys) => keys.reduce((value, key) => value?.[key], given) !== undefined);
     if (!old) return;
     const shape = shapeOf(old[0] === 'export' ? old.slice(1) : old);
-    throw new Error(`crossbind: ${old.join('.')} in ${file} is cpp's now: give it as cpp({ ${shape} }) in extensions, with cpp from '@crossbind/extension-cpp/crossbind.extension.js' (crossbind add @crossbind/extension-cpp).`);
+    throw new Error(`crossbind: ${old.join('.')} in ${file} is cpp's now: give it as cpp({ ${shape} }) in extensions, with cpp from '@crossbind/extension-cpp' (crossbind add @crossbind/extension-cpp).`);
 }
 
 // An app's settings, which app({ … }) takes now.

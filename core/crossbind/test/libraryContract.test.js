@@ -144,7 +144,7 @@ test('a nested installation finds the platform package through the library that 
 });
 
 test('an explicitly selected CMake project wins over unrelated nested CMake files', async () => {
-    const cpp = new URL('../../../extensions/cpp/crossbind.extension.js', import.meta.url).href;
+    const cpp = new URL('../../../extensions/cpp/index.js', import.meta.url).href;
     writeFiles(root, {
         'package.json': { name: 'paper', type: 'module' },
         'crossbind.config.js': `import cpp from '${cpp}'; export default { output: 'node', platforms: ['wasm'],
@@ -168,7 +168,7 @@ test('a source library that excludes linux does not suggest installing itself', 
 });
 
 test('a recipe sees its own staged packages by package name and their requirements, even on a debug build', async () => {
-    const conan = new URL('../../../extensions/conan/crossbind.extension.js', import.meta.url).href;
+    const conan = new URL('../../../extensions/conan/index.js', import.meta.url).href;
     const dirOfPaper = root + '/node_modules/paper';
     library(dirOfPaper, "prebuilt: false, recipe: { source: 'input', build() {} }",
         "extensions: [{ ...conan({ libpng: '1.6.58' }), root: import.meta.dirname, extensions: () => [] }],", `import conan from '${conan}'; `);

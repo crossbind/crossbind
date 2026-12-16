@@ -60,7 +60,7 @@ export default defineConfig({
             // crossbind's own extensions' build-side code, which left src/ as packages of their own, is measured with it.
             include: [
                 'src/config/**/*.js', 'src/kit/**/*.js', 'src/utils/**/*.js', 'src/state/**/*.js', 'src/assets/**/*.js', 'src/actions/**/*.js',
-                '../../extensions/cpp/index.js', '../../extensions/rust/index.js',
+                '../../extensions/*/index.js', '../../extensions/*/extension.js', '../../core/account/*.js',
                 '../../extensions/*/crossbind.extension.js', '../../extensions/*/src/**/*.js', '../../core/store-kit/*.js',
             ],
             allowExternal: true,

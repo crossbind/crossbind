@@ -7,18 +7,16 @@
     "license": "MIT",
     "type": "module",
     "exports": {
-        ".": "./crossbind.extension.js",
-        "./crossbind.extension.js": "./crossbind.extension.js"
+        ".": "./index.js"
     },
     "files": [
-        "crossbind.extension.js",
+        "index.js",
         "src"
     ],
     "dependencies": {
         "@crossbind/extension-cpp": "workspace:^"
     },
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "sources"
     },
     "keywords": [

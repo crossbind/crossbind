@@ -8,7 +8,7 @@ import {
     connectLanguages, languageOfFile, languages, languagesOf, useLanguages,
 } from '../src/utils/languages.js';
 import { makeRoot } from './libraryTree.js';
-import cpp from '../../../extensions/cpp/crossbind.extension.js';
+import cpp from '../../../extensions/cpp/index.js';
 
 let root;
 beforeEach(() => {

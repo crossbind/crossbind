@@ -8,12 +8,10 @@
     "type": "module",
     "exports": {
         ".": "./index.js",
-        "./crossbind.extension.js": "./crossbind.extension.js",
         "./src/*": "./src/*"
     },
     "files": [
         "index.js",
-        "crossbind.extension.js",
         "src",
         "crate/Cargo.toml",
         "crate/src"
@@ -25,7 +23,6 @@
         "crossbind": "workspace:^"
     },
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "languages"
     },
     "keywords": [

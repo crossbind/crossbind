@@ -10,7 +10,7 @@ import {
     classOf, field, fn, top,
 } from './swigXml.js';
 import { connectCppToState } from './connectCpp.js';
-import cpp from '../../../extensions/cpp/crossbind.extension.js';
+import cpp from '../../../extensions/cpp/index.js';
 
 // The bridge depends on the header's declarations, but the interface text only names the header:
 // a cache keyed on the interface alone kept stale bindings across header edits.

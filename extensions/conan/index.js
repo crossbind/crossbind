@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp';
 import {
     hostProfile, settingsUser, BUILD_PROFILE, PROFILED_PLATFORMS,
 } from './src/profile.js';
@@ -127,10 +127,10 @@ export default function conan(packages) {
 
     return {
         name: 'conan',
-        contract: 11,
+        contract: 13,
         root: import.meta.dirname,
-        platforms: [...PROFILED_PLATFORMS],
-        extensions: () => [cpp()],
+        platforms: PROFILED_PLATFORMS.map(platform => ({ darwin: 'macos', win32: 'windows' })[platform] ?? platform),
+        extensions: [cpp()],
         ...(packages === undefined ? {} : { packages }),
         combine: combineConanDeclarations,
         doctor(api) {

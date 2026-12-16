@@ -1,4 +1,4 @@
-import conan from '../../../extensions/conan/crossbind.extension.js';
+import conan from '../../../extensions/conan/index.js';
 import { getFilledConfig } from '../src/state/loadConfig.js';
 import { listedExtension } from '../src/utils/appExtensions.js';
 
