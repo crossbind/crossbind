@@ -150,8 +150,8 @@ export default function run(program, params = [], platformPrefix = null, target 
         if (localPath && !dProgram.includes('/')) dProgram = findExecutable(dProgram, search) ?? dProgram;
         if (!localPath) env.PATH = search;
         // Keep host tools such as nc-config out of the build's search path.
-        const toolPath = !localPath && target?.platform && platformSpec(state.config, target).spec.host
-            && toolchainFor(state.config, target).buildEnv.PATH;
+        const platform = !localPath && target?.platform && platformSpec(state.config, target);
+        const toolPath = platform && platform.spec.host === platform.name && toolchainFor(state.config, target).buildEnv.PATH;
         if (toolPath) {
             if (dProgram === 'cmake') dProgram = findExecutable('cmake', env.PATH) ?? dProgram;
             env.PATH = toolPath;

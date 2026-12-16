@@ -14,8 +14,7 @@
         "cpp",
         "js",
         "src",
-        "third_party",
-        "windows"
+        "third_party"
     ],
     "dependencies": {
         "@crossbind/core-account": "workspace:*",
@@ -42,6 +41,7 @@
         "@crossbind/extension-power": "workspace:^",
         "@crossbind/extension-shell": "workspace:^",
         "@crossbind/extension-tar-gz": "workspace:^",
+        "@crossbind/extension-windows": "workspace:^",
         "@crossbind/extension-zip": "workspace:^",
         "@rollup/plugin-commonjs": "^29.0.3",
         "@rollup/plugin-node-resolve": "^16.0.3",

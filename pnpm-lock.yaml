@@ -2554,6 +2554,9 @@ importers:
       '@crossbind/extension-tar-gz':
         specifier: workspace:^
         version: link:../tar-gz
+      '@crossbind/extension-windows':
+        specifier: workspace:^
+        version: link:../windows
       '@crossbind/extension-zip':
         specifier: workspace:^
         version: link:../zip

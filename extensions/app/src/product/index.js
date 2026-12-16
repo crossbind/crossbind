@@ -69,7 +69,7 @@ export async function assemble(context, options) {
             platform: [targets[0].target.platform], arch: targets.map(job => job.target.arch),
             runtime: [targets[0].target.runtime], buildType: [context.buildType], runtimeEnv: ['app'],
         }).filter(target => target.runtimeEnv === 'app')
-            .map(target => ({ ...target, libType: 'static', ...appNamesOf(target, config.general.name) }));
+            .map(target => ({ ...target, ...appNamesOf(target, config.general.name) }));
         selected.forEach(assertAppRunner);
         const bridges = createNativeBridges(selected).headers.flatMap(header => header.bridge ?? []);
         for (const target of selected) await buildApp(target, { bridges });
@@ -93,14 +93,15 @@ function projectFiles(dir, name) {
 }
 
 const endings = { '.apk': 'apk', '.aab': 'aab', '-symbols.zip': 'symbols' };
-async function publish(group, { project, work, forms, platform, needs, settings, page, run }) {
+async function publish(group, { project, work, forms, platform, needs, settings, page, run, targets }) {
     const [target] = group;
     const release = target.buildType === 'release';
     const suffix = release ? '' : '.debug';
     const desktop = !page && ['linux', 'windows'].includes(platform);
     const name = platform === 'macos' ? project.name + suffix + '.app' : desktop ? target.appName : appOutputName(target) + suffix;
     const to = path.join(work, name);
-    publishApp(target, { to, page, group, run, needs, settings });
+    const execute = platform === 'windows' ? targets.find(job => job.target.arch === target.arch).run : run;
+    publishApp(target, { to, page, group, run: execute, needs, settings });
     const symbols = forms.includes('symbols') || forms.includes('xcarchive');
     const dsym = release && symbols && ['macos', 'ios'].includes(platform) ? await resolveHermesDsym(platform) : null;
     if (platform === 'ios') {

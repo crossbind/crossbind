@@ -1,7 +1,6 @@
 // Core functions still used by the app host during the migration.
 export { packageManagerOf } from 'crossbind/src/actions/addExtension.js';
 export { default as buildDependencies } from 'crossbind/src/actions/buildDependencies.js';
-export { suppressNodeBuiltinWarnings } from 'crossbind/src/actions/buildJs.js';
 export { default as getLinkInputs } from 'crossbind/src/actions/getLinkInputs.js';
 export { buildLinkLibArgs } from 'crossbind/src/utils/linkLayout.js';
 export { default as buildWasm } from 'crossbind/src/actions/buildWasm.js';
@@ -14,7 +13,7 @@ export {
 } from 'crossbind/src/actions/licenses.js';
 export { createBridges, createNativeBridges } from 'crossbind/src/actions/nativeBridges.js';
 export { default as copyNativeNotices } from 'crossbind/src/actions/nativeNotices.js';
-export { default as run, EXEC_MAX_BUFFER } from 'crossbind/src/actions/run.js';
+export { default as run } from 'crossbind/src/actions/run.js';
 export { getBuildTargets } from 'crossbind/src/actions/target.js';
 export { webTargets } from 'crossbind/src/integration/pageTargets.js';
 export { default as state } from 'crossbind/src/state/index.js';
@@ -27,7 +26,6 @@ export {
     shortcutItemOwners,
 } from './utils/appLaunches.js';
 export { androidAppId, appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor, appDisplayName, appEncryption, appFiles, appHeader, appId, appOptionName, appPermissions, appPrivacy, appUrlSchemes, iosAppGroup, iosMultipleWindows, macEntitlements, macMinimumVersion, PRIVACY_CATEGORIES, urlSchemeOwners, usageDescriptions } from './utils/appOptions.js';
-export { hostOf } from 'crossbind/src/utils/appProject.js';
 export {
     isHeader, targetFrameworks, targetModule, targetPlist, widgetsWithoutBackground,
 } from './utils/appTargets.js';
@@ -35,7 +33,7 @@ export { cacheDir, download, findFiles, withLock, writeIfChanged } from 'crossbi
 export { DARWIN_DEPLOYMENT_TARGET } from 'crossbind/src/utils/darwinToolchain.js';
 export { DOCKER_RUN_SECURITY_ARGS } from 'crossbind/src/utils/dockerSecurity.js';
 export { default as getOsUserAndGroupId } from 'crossbind/src/utils/getOsUserAndGroupId.js';
-export { getContentHash, getFilesFingerprint } from 'crossbind/src/utils/hash.js';
+export { EXEC_MAX_BUFFER, getContentHash, getFilesFingerprint, suppressNodeBuiltinWarnings } from './utils/buildInputs.js';
 export { IOS_DEPLOYMENT_TARGET } from 'crossbind/src/utils/iosToolchain.js';
 export { readSecret } from 'crossbind/src/utils/keychain.js';
 export {
@@ -45,11 +43,9 @@ export { isCopyleft } from 'crossbind/src/utils/licenseReport.js';
 export { default as logger } from 'crossbind/src/utils/logger.js';
 export { nativeSourceDirs, writeNativeSourceStamp } from 'crossbind/src/utils/nativeSourceStamp.js';
 export { default as pullDockerImage, getDockerImage, imageRoleFor } from 'crossbind/src/utils/pullDockerImage.js';
-export {
-    default as replaceBasePathForDocker, DOCKER_BASE, isUnderBase,
-} from 'crossbind/src/utils/replaceBasePathForDocker.js';
+export { DOCKER_BASE, isUnderBase } from 'crossbind/src/utils/replaceBasePathForDocker.js';
 export { unreasonedApis, unreasonedWarning } from './utils/requiredReasonApis.js';
 export { default as resetCMakeCacheForSource } from 'crossbind/src/utils/resetCMakeCacheForSource.js';
 export { execution } from 'crossbind/src/run/runner.js';
 export { NATIVE_NOTICES } from 'crossbind/src/utils/toolchainNotices.js';
-export { resize, windowsIcon } from 'crossbind/src/kit/icon.js';
+export { iconIco, iconPng } from 'crossbind/kit';

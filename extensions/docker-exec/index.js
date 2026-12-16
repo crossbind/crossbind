@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { hostname } from 'node:os';
-import { command, container } from '@crossbind/extension-docker';
+import dockerRun, { command, container } from '@crossbind/extension-docker';
 
 const label = 'dev.crossbind.workspace';
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -48,6 +48,8 @@ export const inContainer = (step, name) => ['docker', 'exec', ...command(step, n
 export default (options = {}) => ({
     name: 'docker-exec', contract: 13, root: import.meta.dirname, options,
     runner(step) {
+        // A signing key must not remain mounted after the signing command finishes.
+        if (step.mounts.some(mount => mount.temporary)) return dockerRun().runner(step);
         const owner = ownerOf(step.workspace ?? step.mounts[0].host);
         const args = container(step);
         const name = 'crossbind-' + hash([owner, args, step.image]).slice(0, 24);

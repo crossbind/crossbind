@@ -18,7 +18,6 @@ vi.mock('../src/state/index.js', () => ({
 }));
 
 const target = (runtimeEnv) => ({
-    libType: runtimeEnv === 'app' ? 'static' : undefined,
     platform: 'android', arch: 'x86_64', runtime: 'mt', buildType: 'release', path: 'android-x86_64-mt-release', releasePath: 'android-x86_64-mt-release', runtimeEnv,
 });
 
@@ -67,7 +66,10 @@ describe('an Android app build', () => {
     test("builds the project's own code as archives an app links, where React Native takes a shared library", async () => {
         const { default: getCmakeParameters } = await import('../src/actions/getCmakeParameters.js');
 
-        expect(getCmakeParameters(target('app'))).toContain('-DBUILD_TYPE=STATIC');
+        const { jobsFor } = await import('../src/config/targets.js');
+        const { default: app } = await import('../../../extensions/app/index.js');
+        const job = jobsFor([app()]).find(item => item.platform === 'android' && item.output === 'app');
+        expect(getCmakeParameters(job.target)).toContain('-DBUILD_TYPE=STATIC');
         expect(getCmakeParameters(target(undefined))).toContain('-DBUILD_TYPE=SHARED');
     });
 

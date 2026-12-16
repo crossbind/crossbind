@@ -24,8 +24,9 @@ const filesIn = (dir) => fs.readdirSync(dir, { withFileTypes: true })
 const extensionsOf = (...folder) => Object.keys(JSON.parse(fs.readFileSync(path.join(REPOSITORY, ...folder, 'package.json'), 'utf8')).dependencies)
     .filter((name) => name.startsWith(OWN_PACKAGE)).map((name) => name.slice(OWN_PACKAGE.length));
 // What an app has by having the host, and what every project has by having crossbind.
-const own = extensionsOf('extensions', 'app');
 const ofTheCore = extensionsOf('core', 'crossbind');
+// The app also consumes helpers from platform packages already shipped by the CLI.
+const own = extensionsOf('extensions', 'app').filter(name => !ofTheCore.includes(name));
 // Another of crossbind's own extensions, as the vite one runs the rollup one's plugin, is no part of crossbind's core.
 const isSibling = (specifier, manifest) => Object.keys(manifest.dependencies ?? {}).filter(key => key.startsWith(OWN_PACKAGE)).map(key => key.slice(OWN_PACKAGE.length)).some((name) => specifier === `${OWN_PACKAGE}${name}` || specifier.startsWith(`${OWN_PACKAGE}${name}/`));
 // A package of the extensions folder that is an extension; react-native-ios is the React Native extension's iOS pod.

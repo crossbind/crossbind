@@ -108,7 +108,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | How an output reaches a packager | `src/publish/packagers.js` |
 | crossbind's own installers, which use the api alone: `dmg` (hdiutil), `deb` (dpkg-deb in the linux image), `tar-gz`, `nsis` (NSIS in the windows image, from its `installer.nsi`), `zip` and `msix` (an MSIX package written in Node, signed with jsign in the windows image) | `extensions/dmg/`, `extensions/deb/`, `extensions/tar-gz/`, `extensions/nsis/`, `extensions/zip/`, `extensions/msix/` |
 | macOS app signing: the Developer ID and App Store Connect API key the environment names, notarization with notarytool and the stapled ticket | `extensions/app/src/actions/appleSigning.js` |
-| Windows app signing: the jsign key the environment names, passed into the windows image by name, which signs the app, its setup program and its uninstaller (`extensions/app/windows/jsign.sh`) | `extensions/app/src/actions/windowsSigning.js` |
+| Windows app signing: the jsign key the environment names, passed into the windows image by name, which signs the app, its setup program and its uninstaller (`extensions/windows/jsign.sh`) | `extensions/windows/signing.js` |
 | Desktop app updates: the Ed25519 key pair of `crossbind app key updater`, and the signed manifest and file the build writes beside an app with `CROSSBIND_UPDATER_PRIVATE_KEY`, which the updater extension's native code checks with Monocypher | `extensions/updater/src/update.js` |
 | iOS app: the Xcode project written anew from each SDK's part (archives and their link line, Hermes' slice, the app's files) | `extensions/app/src/actions/xcodeProject.js` |
 | An iOS app built for the Simulator and opened there, for `vite` and the e2e runs | `extensions/app/src/actions/iosSimulator.js` |

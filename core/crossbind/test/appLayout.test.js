@@ -29,9 +29,6 @@ vi.mock('node:child_process', async (importOriginal) => ({ ...await importOrigin
 const runTools = (program, command, prefix, target, options) => writeMade(command, options?.workdir);
 const run = vi.fn(runTools);
 vi.mock('../src/actions/run.js', () => ({ default: run }));
-const inWindowsImage = vi.fn((command, cwd) => writeMade(command, cwd));
-const signWindows = vi.fn();
-vi.mock('../../../extensions/app/src/actions/windowsSigning.js', async (importOriginal) => ({ ...await importOriginal(), inWindowsImage, signWindows }));
 
 const {
     appLayout, appNamesOf, appOutputName, assertAppRunner, publishApp, writeAppSourceStamp,
@@ -126,6 +123,15 @@ describe("a desktop app's page", () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         try {
             publishApp(x64, { to: upath.join(root, 'release/demo-win32-x64'), page: dist });
+
+            const execute = vi.fn();
+            const settings = { WINDOWS_SIGNING_STORETYPE: 'TRUSTEDSIGNING', WINDOWS_SIGNING_STOREPASS: 'fake pass' };
+            publishApp(x64, { to: upath.join(root, 'signed'), page: dist, run: execute, settings });
+            const [[argv, options]] = execute.mock.calls;
+            expect(argv[0]).toBe('sh');
+            expect(upath.basename(argv[2])).toBe('demo.exe');
+            expect(options.secrets.CROSSBIND_WINDOWS_SIGNING_STOREPASS).toBe('fake pass');
+            expect(JSON.stringify([argv, options.env])).not.toContain('fake pass');
 
             expect(warn).toHaveBeenCalledWith(expect.stringContaining('demo-win32-x64 is not signed, so SmartScreen warns of it and of its setup program'));
         } finally {

@@ -65,9 +65,9 @@ export function parameters(config, target, {
     if (docker) pullImage(image);
     const roots = source ? [] : [baseMount(config, { extraInputs: referencedPaths(base, [...argv, ...Object.values(env)]), extraOutputs: outputs })];
     const others = source ? [] : outside(config);
-    const extra = mounts.map(({ host, container, inputs, outputs: writes, isReadOnly }) => ({
+    const extra = mounts.map(({ host, container, inputs, outputs: writes, isReadOnly, temporary }) => ({
         host, container: container ?? '/tmp/crossbind/mounts/' + createHash('sha256').update(host).digest('hex').slice(0, 16) + '/' + path.basename(host),
-        isReadOnly, inputRoots: inputs ?? ['.'], outputRoots: isReadOnly ? [] : writes ?? ['.'],
+        isReadOnly, ...(temporary && { temporary }), inputRoots: inputs ?? ['.'], outputRoots: isReadOnly ? [] : writes ?? ['.'],
     }));
     const folders = [...roots, ...others, ...extra];
     const map = containerPaths(folders);

@@ -33,14 +33,16 @@ export function windowsSigner(settings) {
     }
     if (TOKENS.includes(type)) throw new Error(`crossbind: ${variable(TYPE)} ${type} is a hardware token, which crossbind's windows container does not reach. Sign with a cloud's key service, as Azure Artifact Signing (TRUSTEDSIGNING) or Azure Key Vault (AZUREKEYVAULT), or with a PKCS#12 file.`);
     if (![...FILE_STORES, ...CLOUDS].includes(type)) throw new Error(`crossbind: ${variable(TYPE)} ${type} is no store type jsign takes: ${[...FILE_STORES, ...CLOUDS].join(', ')}.`);
-    const files = { ...(values.WINDOWS_SIGNING_CERTFILE ? { WINDOWS_SIGNING_CERTFILE: values.WINDOWS_SIGNING_CERTFILE } : {}) };
-    if (FILE_STORES.includes(type)) {
-        files[FILE] = path.resolve(values[FILE] ?? '');
-        if (!values[FILE] || !fs.statSync(files[FILE], { throwIfNoEntry: false })?.isFile()) throw new Error(`crossbind: ${variable(FILE)} names ${values[FILE] ? files[FILE] : 'nothing'}, which is no file.`);
+    const files = {};
+    const required = FILE_STORES.includes(type) ? [FILE] : [];
+    if (values.WINDOWS_SIGNING_CERTFILE) required.push('WINDOWS_SIGNING_CERTFILE');
+    for (const key of required) {
+        files[key] = path.resolve(values[key] ?? '');
+        if (!values[key] || !fs.statSync(files[key], { throwIfNoEntry: false })?.isFile()) throw new Error(`crossbind: ${variable(key)} names ${values[key] ? files[key] : 'nothing'}, which is no file.`);
     }
     const asVariables = (entries) => Object.fromEntries(entries.map(([name, value]) => [variable(name), value]));
     return {
         script: path.resolve(import.meta.dirname, './jsign.sh'),
-        options: { env: asVariables(Object.entries(files)), mounts: Object.values(files).map((host) => ({ host, isReadOnly: true })), secrets: asVariables(Object.entries(values).filter(([name]) => !files[name])) },
+        options: { env: asVariables(Object.entries(files)), mounts: Object.values(files).map((host) => ({ host, isReadOnly: true, temporary: true })), secrets: asVariables(Object.entries(values).filter(([name]) => !files[name])) },
     };
 }

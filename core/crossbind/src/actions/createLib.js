@@ -68,7 +68,7 @@ export default function createLib(target, fileType, options = {}) {
     const httpHeader = target.platform === 'wasi'
         ? getFilesFingerprint([wasiHttpHeader(state.config.paths.cli)])
         : null;
-    const archiveKind = target.libType ?? null;
+    const archiveKind = target.libType && target.libType !== (spec.libTypes?.[0] ?? 'static') ? target.libType : null;
     // An app's own code compiles against <crossbind/app.h>, with the options of an app.
     const appApi = compilesAsApp(target) ? [getFilesFingerprint([appApiHeader()]), ...appCompileOptions(target)] : null;
     // The library is named after the project, so the same folder built under another name misses this cache too.

@@ -26,7 +26,7 @@ import { packageAndroidRelease } from './androidGradle.js';
 import { compileSwift, swiftLinkArgs } from './appSwift.js';
 import { unpackPackages } from './linuxPackages.js';
 import { APPLE_SIGNING, appleSigning, notarizeApp } from './appleSigning.js';
-import { WINDOWS_SIGNING, signWindows, windowsSigning } from './windowsSigning.js';
+import { windowsSigner } from '@crossbind/extension-windows/signing';
 import { xmlPlist } from '../utils/plist.js';
 import { androidIcons, iosIcon, linuxIcon, macIcon, readAppIcon, windowsIcon } from '../utils/appIcon.js';
 import resolveAppHostRoot, { resolveAppEmbindJsiRoot } from '../utils/resolveAppHost.js';
@@ -289,13 +289,11 @@ function signApp(app, target, signing) {
 
 // A Windows app is signed before its zip and its setup program are made of it; one with its page that is not, the build
 // says SmartScreen warns of.
-function signWindowsApp(app, target, page, settings) {
+function signWindowsApp(app, target, page, settings, execute) {
     assertUnderBase(app, target);
-    const env = settings && Object.fromEntries(Object.values(WINDOWS_SIGNING).map(name => [name, settings[name.slice('CROSSBIND_'.length)]]));
-    const signing = windowsSigning(env);
-    if (signing && env) signing.env = env;
-    if (signing) signWindows([`${app}/${appLayout(target).executable}`], signing);
-    else if (page) console.warn(`crossbind: ${path.basename(app)} is not signed, so SmartScreen warns of it and of its setup program once they are downloaded. Set ${WINDOWS_SIGNING.storetype} and the key it names to sign them with Authenticode.`);
+    const signer = windowsSigner(settings ?? {});
+    if (signer) execute(['sh', signer.script, path.join(app, appLayout(target).executable)], { ...signer.options, in: app });
+    else if (page) console.warn(`crossbind: ${path.basename(app)} is not signed, so SmartScreen warns of it and of its setup program once they are downloaded. Set CROSSBIND_WINDOWS_SIGNING_STORETYPE and the key it names to sign them with Authenticode.`);
 }
 
 // A macOS app with its page is the one that ships: Apple notarizes it, or the build says why another Mac refuses it.
@@ -398,7 +396,7 @@ export function publishApp(target, { to = appOutputPath(target), page = null, gr
     } else if (target.platform === 'android' && target.buildType === 'release') {
         packageAndroidRelease(to, settings);
     }
-    if (target.platform === 'win32' && needs?.isSigned !== false) signWindowsApp(to, target, page, settings);
+    if (target.platform === 'win32' && needs?.isSigned !== false) signWindowsApp(to, target, page, settings, merge);
     return to;
 }
 

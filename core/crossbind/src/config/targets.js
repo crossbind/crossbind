@@ -55,10 +55,13 @@ function jobs(extensions) {
         let made = false;
         for (const output of new Set([...outputs.keys(), ...hostChoices(platform)])) {
             const request = { ...job, output };
-            if (outputs.has(output) && !outputFor(outputs, request)) continue;
+            const spec = outputFor(outputs, request);
+            if (outputs.has(output) && !spec) continue;
             const archive = !outputs.has(output) && output !== 'app';
             const runtimeEnv = runtimes.get(output) ?? output;
             const target = archive ? base : { ...base, runtimeEnv };
+            // The native host links the project and the bridge as archives in the same build.
+            if (spec?.extension.host) target.libType = 'static';
             if (outputs.has(output) && !runtimes.has(output) && (binaries.has(output) || (output === 'node' && platform !== 'wasm'))) {
                 target.output = output;
             }

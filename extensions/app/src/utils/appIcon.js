@@ -3,8 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { PNG } from 'pngjs';
-export { resize, windowsIcon };
-import { getContentHash, resize, windowsIcon } from '../crossbind.js';
+import { getContentHash, iconIco, iconPng } from '../crossbind.js';
 
 // A macOS .icns: each kind of entry and the size of the PNG it holds.
 const ICNS_ENTRIES = [['icp4', 16], ['icp5', 32], ['ic11', 32], ['ic12', 64], ['ic07', 128], ['ic13', 256], ['ic08', 256],
@@ -40,8 +39,8 @@ export function readAppIcon(config) {
     return { file, hash: getContentHash(bytes), image: { width: image.width, height: image.height, data: image.data } };
 }
 
-function centered(image, canvas, size) {
-    const inner = resize(image, size);
+function centered(icon, canvas, size) {
+    const inner = PNG.sync.read(iconPng(icon.file, size));
     const out = Buffer.alloc(canvas * canvas * 4);
     const offset = Math.floor((canvas - size) / 2);
     for (let y = 0; y < size; y++) inner.data.copy(out, ((y + offset) * canvas + offset) * 4, y * size * 4, (y + 1) * size * 4);
@@ -54,7 +53,7 @@ const png = (image, options) => PNG.sync.write(image, options);
 export function macIcon(icon) {
     const pngs = new Map();
     const entries = ICNS_ENTRIES.map(([type, size]) => {
-        if (!pngs.has(size)) pngs.set(size, png(resize(icon.image, size)));
+        if (!pngs.has(size)) pngs.set(size, iconPng(icon.file, size));
         return chunk(type, pngs.get(size));
     });
     return chunk('icns', Buffer.concat(entries));
@@ -69,17 +68,16 @@ function chunk(type, data) {
 }
 
 // A Linux app's window icon.
-export const linuxIcon = (icon) => png(resize(icon.image, LINUX_SIZE));
+export const linuxIcon = (icon) => iconPng(icon.file, LINUX_SIZE);
 
-// A logo of a Windows app's MSIX package, square, at the size its manifest gives it.
-export const windowsLogo = (icon, size) => png(resize(icon.image, size));
+export const windowsIcon = icon => iconIco(icon.file);
 
 // The one image an iOS app's asset catalog holds, on white and without an alpha channel, which the App Store refuses
 // even when every pixel is opaque.
-export const iosIcon = (icon) => png(resize(icon.image, IOS_SIZE), { colorType: 2, bgColor: WHITE });
+export const iosIcon = (icon) => png(PNG.sync.read(iconPng(icon.file, IOS_SIZE)), { colorType: 2, bgColor: WHITE });
 
 // An Android app's adaptive icon: its foreground at each density, with the whole icon in what the mask shows; its
 // background is white.
 export const androidIcons = (icon) => Object.fromEntries(Object.entries(ANDROID_FOREGROUNDS).map(([density, size]) => [
-    `mipmap-${density}/ic_launcher_foreground.png`, png(centered(icon.image, size, Math.round(size * ANDROID_SHOWN))),
+    `mipmap-${density}/ic_launcher_foreground.png`, png(centered(icon, size, Math.round(size * ANDROID_SHOWN))),
 ]));

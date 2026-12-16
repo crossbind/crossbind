@@ -1,14 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { hostOf, state } from '../crossbind.js';
 
 const PKG = '@crossbind/extension-app';
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 
-// The host's folder: the one crossbind.config.js lists, or this package's own folder.
 export default function resolveAppHostRoot() {
-    return hostOf(state.config?.extensions)?.root ?? ROOT;
+    return ROOT;
 }
 
 // The embind runtime ships in @crossbind/core-embind-jsi, a dependency of the app host package.
