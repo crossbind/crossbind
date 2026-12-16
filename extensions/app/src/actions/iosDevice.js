@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
-import { appId, EXEC_MAX_BUFFER, state } from '../crossbind.js';
+import { appId, EXEC_MAX_BUFFER, appConfig } from '../crossbind.js';
 import { appTeam } from './buildApp.js';
 import { xcodebuild, xcodeTeams } from './xcodebuild.js';
 
@@ -180,14 +180,14 @@ export function teamOfPhone() {
 // the bundle id with the team and makes the profile as it needs, and returns the app. xcodebuild takes a destination
 // only with a scheme, which Xcode makes of the project's target.
 export function buildForIosDevice(project, device) {
-    const { name } = state.config.general;
+    const { name } = appConfig().general;
     const team = teamOfPhone();
-    const products = `${state.config.paths.build}/xcode`;
+    const products = `${appConfig().paths.build}/xcode`;
     fs.mkdirSync(products, { recursive: true });
     xcodebuild(`the build for ${device.name}`, [
         '-project', `${project}/${name}.xcodeproj`, '-scheme', name, '-configuration', 'Debug', '-sdk', 'iphoneos', '-destination', `id=${device.udid}`,
         '-allowProvisioningUpdates', '-allowProvisioningDeviceRegistration', `SYMROOT=${products}`, 'build',
-    ], { log: `${products}/device.log`, facts: { team, id: appId(state.config) } });
+    ], { log: `${products}/device.log`, facts: { team, id: appId(appConfig()) } });
     return `${products}/Debug-iphoneos/${name}.app`;
 }
 

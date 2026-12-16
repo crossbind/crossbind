@@ -1,3 +1,4 @@
+import './hostFixture.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 // The Simulator's tools, stood in for: the devices it lists, and the answers of the app's launches in turn.

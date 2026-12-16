@@ -8,7 +8,7 @@ import { isCopyleft } from '../utils/licenseReport.js';
 import familyManifestOf from '../utils/familyManifest.js';
 import { platformContext, platformSpec } from '../config/platforms.js';
 import { getDockerImage, imageRoleFor } from '../utils/pullDockerImage.js';
-import { loadAppHost, noHost } from '../utils/appProject.js';
+import { hostProject, loadAppHost, noHost } from '../utils/appProject.js';
 import { declaredSources, declarationOf, dependenciesOf } from '../utils/packageSources.js';
 import { shippedBundledLicense } from '../utils/bundledLicenses.js';
 import toolchainNoticesDir from '../utils/toolchainNotices.js';
@@ -345,7 +345,7 @@ export default async function collectLicenseRows(platform = null, { output = nul
         const host = await loadAppHost(state.config.extensions);
         if (!host) throw noHost("an app's licenses list what its host carries");
         const { runtime, carried } = host.licenseRows(platform, {
-            runtimeRows, isCopyleft, textOf,
+            host: hostProject(state.config), runtimeRows, isCopyleft, textOf,
             clangVersion: () => clangVersionOf(toolchainNotice(platform, 'clang-version.txt')),
             packageInfo(root) {
                 const own = extensionPackage(root, state.config.paths.base);

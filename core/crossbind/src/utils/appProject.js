@@ -1,9 +1,24 @@
+import { platformSpec } from '../config/platforms.js';
+
 // The extension that hosts the project's apps: the one crossbind.config.js lists with a host, whose role gives crossbind
 // app's commands, an app's build, its page's api and the preview.
 export const hostOf = (extensions) => (extensions ?? []).find((extension) => extension.host) ?? null;
 
 // What only the host does, in a project that lists none: crossbind's own is named as every extension is.
 export const noHost = (doing) => new Error(`crossbind: ${doing}, which the extension that hosts apps does, and crossbind.config.js lists none: crossbind add @crossbind/extension-app adds crossbind's own.`);
+
+// Pass a snapshot to the host, never the driver's mutable configuration.
+export function hostProject(config) {
+    const { base, build, output, project } = config.paths;
+    return {
+        name: config.general?.name, package: config.package, paths: { base, build, output, project },
+        extensions: config.extensions ?? [],
+        minimum(platform) {
+            const { spec } = platformSpec(config, { platform });
+            return Object.values(spec.machines)[0].version;
+        },
+    };
+}
 
 let loaded = null;
 

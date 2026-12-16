@@ -1,3 +1,4 @@
+import { during } from './src/utils/session.js';
 import { checkedAppKeys } from './src/utils/appKeys.js';
 import androidKey from '@crossbind/extension-android-key';
 import dmg from '@crossbind/extension-dmg';
@@ -29,8 +30,8 @@ export default function app(options = {}) {
     ]));
     return {
         name: 'app', contract: 13, root: import.meta.dirname, options,
-        host: async () => (await import('./src/host.js')).default,
-        doctor: async () => (await import('./src/actions/appDoctor.js')).default(),
+        host: async () => (await import('./src/host.js')).default(options),
+        doctor: context => during(context, options, async () => (await import('./src/actions/appDoctor.js')).default()),
         opens: ['app:part'],
         commands: {
             dev: {
@@ -41,7 +42,7 @@ export default function app(options = {}) {
                     port: { help: "the port the page's server takes" },
                     host: { help: "the address the page's server takes, as a phone reaches it" },
                 },
-                run: async (context) => (await import('./src/product/dev.js')).default(context),
+                run: context => during(context, options, async () => (await import('./src/product/dev.js')).default(context)),
             },
             preview: {
                 help: 'opens the page in the crossbind app on your own devices',
@@ -65,9 +66,9 @@ export default function app(options = {}) {
                 forms: { macos: ['app', 'symbols'], ios: ['xcarchive', 'project'], android: ['aab', 'apk', 'symbols', 'project'], linux: ['app'], windows: ['app'] },
                 product: {
                     setIn: SET_IN, ask,
-                    facts: async context => (await import('./src/product/index.js')).facts(context, options),
+                    facts: context => during(context, options, async () => (await import('./src/product/index.js')).facts(context, options)),
                 },
-                assemble: async context => (await import('./src/product/index.js')).assemble(context, options),
+                assemble: context => during(context, options, async () => (await import('./src/product/index.js')).assemble(context, options)),
             },
         },
     };

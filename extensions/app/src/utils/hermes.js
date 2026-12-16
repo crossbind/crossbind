@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { cacheDir, download, logger, withLock } from '../crossbind.js';
+import { cacheDir, download, withLock, host } from '../crossbind.js';
 
 // The Hermes React Native publishes on Maven Central for Apple platforms: the macOS framework, the iOS xcframework,
 // hermesc and the headers. A new version also moves third_party/jsi of @crossbind/extension-app to its tag, and the
@@ -39,7 +39,7 @@ export async function resolveHermesDsym(platform = 'ios') {
     if (!DSYM_FOLDERS[platform]) throw new Error(`crossbind: Hermes ships no dSYM of a ${platform} app, only of an iOS or a macOS one.`);
     const dir = `${hermesDir()}-dsym`;
     const dsym = `${dir}/source/${DSYM_FOLDERS[platform]}/hermesvm.framework.dSYM`;
-    if (!fs.existsSync(dsym)) logger.info(`crossbind: downloading the dSYM of Hermes ${HERMES.version} once, 360 MB of which 260 MB stay, for crash reports.`);
+    if (!fs.existsSync(dsym)) host().logger.info(`crossbind: downloading the dSYM of Hermes ${HERMES.version} once, 360 MB of which 260 MB stay, for crash reports.`);
     fs.mkdirSync(path.dirname(dir), { recursive: true });
     await withLock(`${dir}.lock`, async () => {
         // A cache that kept an iOS device's alone, as earlier releases did, takes the archive again.

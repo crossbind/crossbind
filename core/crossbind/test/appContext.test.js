@@ -1,3 +1,4 @@
+import './hostFixture.js';
 import { expect, test, vi } from 'vitest';
 import appContext from '../../../extensions/app/src/actions/appContext.js';
 import state from '../src/state/index.js';

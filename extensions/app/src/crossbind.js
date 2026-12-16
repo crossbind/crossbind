@@ -1,14 +1,3 @@
-// Core functions still used by the app host during the migration.
-export { default as getLinkInputs } from 'crossbind/src/actions/getLinkInputs.js';
-export { buildLinkLibArgs } from 'crossbind/src/utils/linkLayout.js';
-export { default as createLib } from 'crossbind/src/actions/createLib.js';
-export { default as getData } from 'crossbind/src/actions/getData.js';
-export { default as getEnv } from 'crossbind/src/actions/getEnv.js';
-export { default as copyNativeNotices } from 'crossbind/src/actions/nativeNotices.js';
-export { default as run } from 'crossbind/src/actions/run.js';
-export { default as state } from 'crossbind/src/state/index.js';
-export { ANDROID_API_LEVEL } from 'crossbind/src/utils/androidToolchain.js';
-export { isJsonValue, stepFailure } from 'crossbind/src/utils/extensions.js';
 export { extensionCmakeArgs, extensionPart, linuxDepends, mergedEntitlements, mergedPlist, mergedPrivacy, registrationSource } from './utils/appExtensions.js';
 export { carriedFilesOf, copyCarriedFiles } from './utils/appFiles.js';
 export {
@@ -20,18 +9,7 @@ export {
     isHeader, targetFrameworks, targetModule, targetPlist, widgetsWithoutBackground,
 } from './utils/appTargets.js';
 export { cacheDir, download, findFiles, withLock, writeIfChanged } from 'crossbind/kit';
-export { DARWIN_DEPLOYMENT_TARGET } from 'crossbind/src/utils/darwinToolchain.js';
-export { DOCKER_RUN_SECURITY_ARGS } from 'crossbind/src/utils/dockerSecurity.js';
-export { default as getOsUserAndGroupId } from 'crossbind/src/utils/getOsUserAndGroupId.js';
 export { EXEC_MAX_BUFFER, getContentHash, getFilesFingerprint, suppressNodeBuiltinWarnings } from './utils/buildInputs.js';
-export { IOS_DEPLOYMENT_TARGET } from 'crossbind/src/utils/iosToolchain.js';
-export { readSecret } from 'crossbind/src/utils/keychain.js';
-export { packageStepSkip } from 'crossbind/src/utils/languages.js';
-export { default as logger } from 'crossbind/src/utils/logger.js';
-export { nativeSourceDirs, writeNativeSourceStamp } from 'crossbind/src/utils/nativeSourceStamp.js';
-export { default as pullDockerImage, getDockerImage, imageRoleFor } from 'crossbind/src/utils/pullDockerImage.js';
-export { DOCKER_BASE, isUnderBase } from 'crossbind/src/utils/replaceBasePathForDocker.js';
 export { unreasonedApis, unreasonedWarning } from './utils/requiredReasonApis.js';
-export { default as resetCMakeCacheForSource } from 'crossbind/src/utils/resetCMakeCacheForSource.js';
-export { execution } from 'crossbind/src/run/runner.js';
 export { iconIco, iconPng } from 'crossbind/kit';
+export { host, appConfig } from './utils/session.js';

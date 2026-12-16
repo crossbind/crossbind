@@ -1,3 +1,4 @@
+import './hostFixture.js';
 import clipboard from '../../../extensions/clipboard/extension.js';
 import { describe, expect, test, vi } from 'vitest';
 

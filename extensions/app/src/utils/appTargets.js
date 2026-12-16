@@ -1,4 +1,4 @@
-import { IOS_DEPLOYMENT_TARGET } from '../crossbind.js';
+import { host } from '../crossbind.js';
 
 // Apple's app extensions an iOS app's extensions add, each a target of the app's Xcode project of its own, by their
 // kinds: the extension point each runs at, which an other target names itself, the options it needs or may give, and
@@ -122,8 +122,8 @@ export function checkedTargetOptions(at, target, sources) {
     if (version !== undefined && (typeof version !== 'string' || !VERSION.test(version))) {
         throw new Error(`crossbind: ${at}.deploymentTarget ${JSON.stringify(version)} is no iOS version, as '17.0' is.`);
     }
-    if (version !== undefined && isBelow(version, IOS_DEPLOYMENT_TARGET)) {
-        throw new Error(`crossbind: ${at}.deploymentTarget ${version} is below the app's iOS ${IOS_DEPLOYMENT_TARGET}, which each of its targets runs on as well.`);
+    if (version !== undefined && isBelow(version, host().minimum('ios'))) {
+        throw new Error(`crossbind: ${at}.deploymentTarget ${version} is below the app's iOS ${host().minimum('ios')}, which each of its targets runs on as well.`);
     }
     if (target.appGroup !== undefined && typeof target.appGroup !== 'boolean') throw new Error(`crossbind: ${at}.appGroup is no boolean.`);
     if (target.displayName !== undefined && (typeof target.displayName !== 'string' || target.displayName.trim() === '')) {

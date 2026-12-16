@@ -94,7 +94,9 @@ async function projectSection(cwd, system) {
         if (tool) lines.push(ok(`the page builds with ${tool.name}`));
     }
     for (const extension of [...listed, ...own.filter(item => !listed.some(({ name }) => name === item.name))].filter(({ doctor }) => doctor)) {
-        lines.push(...await extensionLines(extension, doctorApi(config, { exportOf, runner, platforms }, extension.name)));
+        const api = doctorApi(config, { exportOf, runner, platforms }, extension.name);
+        const host = extension.host && (await import('../utils/appProject.js')).hostProject(config);
+        lines.push(...await extensionLines(extension, host ? { ...api, host, settings: system } : api));
     }
     return {
         lines, platforms, extensions: listed, isApp, name: config.general.name,

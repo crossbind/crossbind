@@ -1,3 +1,4 @@
+import { hostProject } from '../utils/appProject.js';
 import { servicesFor, secrets } from '../actions/runnerCommands.js';
 import { Option } from 'commander';
 import { projectOf } from '../state/loadConfig.js';
@@ -100,6 +101,7 @@ export default function addCommands(program, config, build) {
                 const { project } = support;
                 const context = { config: selected, paths: selected.paths, project, build, system };
                 const { words } = build;
+                if (owner.host) support.host = { ...hostProject(selected), ...(await import('../build/host.js')).nativeHost(selected) };
                 if (owner.runner?.services) {
                     if (!target.image) stop(target.platform + ' has no image to serve.');
                     support.services = servicesFor(owner.runner.services, target.image);

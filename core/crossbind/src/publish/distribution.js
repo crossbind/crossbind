@@ -1,3 +1,4 @@
+import { hostProject } from '../utils/appProject.js';
 import fs from 'node:fs';
 import upath from 'upath';
 import { isDeepStrictEqual } from 'node:util';
@@ -29,6 +30,7 @@ function base(plan, machine) {
     const { config, output, platform, buildType, forms, asked: needs, number } = plan;
     const work = workAt(config, output.name, platform, buildType ?? 'facts');
     return { ...services(config, machine, work), platform, output: output.name, buildType, forms, needs,
+        ...(output.extension?.host && { host: hostProject(config) }),
         root: output.extension?.root, given: output.given, number, targets: plan.jobs };
 }
 
@@ -121,7 +123,8 @@ export async function assemble(plan, machine, host) {
         target.files = await output.build?.(target) ?? [];
         targets.push(target);
     }
-    const made = await output.assemble?.({ ...context, targets, ...(host && { host }) }) ?? {};
+    if (host) Object.assign(context.host, (await import('../build/host.js')).nativeHost(plan.config), host);
+    const made = await output.assemble?.({ ...context, targets }) ?? {};
     const files = targets.flatMap(target => filesOf(target.files, target.work, target.arch));
     return [...files, ...filesOf(made, context.work)];
 }

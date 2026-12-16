@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { releaseKey } from '@crossbind/extension-android-key/signing';
 import { appCategory, appDisplayName, appEncryption, androidAppId, appId, appUrlSchemes, fileTypeOwners, linuxDepends,
-    state } from '../crossbind.js';
+    appConfig } from '../crossbind.js';
 import buildApp, { androidVersion, appNamesOf, appOutputName, appTeam, assertAppRunner, publishApp } from '../actions/buildApp.js';
 import { readAppIcon } from '../utils/appIcon.js';
 import extensionsInApp from '../actions/extensionsInApp.js';
@@ -25,7 +25,7 @@ export function facts({ platform, needs, settings }, given) {
     const parts = extensionsInApp(platform);
     const updaters = parts.filter(part => part.update);
     if (updaters.length > 1) throw new Error('crossbind: only one app part can provide updates on ' + platform);
-    const { config } = state;
+    const config = appConfig();
     const isAndroid = platform === 'android';
     const isMac = platform === 'macos';
     const signed = {
@@ -55,28 +55,18 @@ export function facts({ platform, needs, settings }, given) {
 
 // A store's requirements apply only to the host that goes to that store.
 export async function assemble(context, options) {
-    const { needs, host: { targets, bridges }, settings, number } = context;
-    const { config } = state;
-    const { app, extensions, system } = config;
-    const oldNumber = process.env.CROSSBIND_APP_BUILD_NUMBER;
-    try {
-        config.app = meeting(options, needs);
-        if (needs.update === false) config.extensions = extensions.filter(one => !one.gives?.['app:part']?.update && one.packager?.makes !== 'update');
-        config.system = { ...system, XCODE_DEVELOPMENT_TEAM: settings.XCODE_DEVELOPMENT_TEAM };
-        if (number != null) process.env.CROSSBIND_APP_BUILD_NUMBER = String(number);
-        const selected = targets.map(target => ({ ...target, ...appNamesOf(target, config.general.name) }));
-        selected.forEach(assertAppRunner);
-        for (const target of selected) await buildApp(target, { bridges });
-        const together = ['ios', 'android', 'macos'].includes(context.platform);
-        const groups = together ? [selected] : selected.map(target => [target]);
-        const files = {};
-        for (const group of groups) Object.assign(files, await publish(group, context));
-        return files;
-    } finally {
-        Object.assign(config, { app, extensions, system });
-        if (oldNumber === undefined) delete process.env.CROSSBIND_APP_BUILD_NUMBER;
-        else process.env.CROSSBIND_APP_BUILD_NUMBER = oldNumber;
-    }
+    const { needs, host: { targets, bridges } } = context;
+    const config = appConfig();
+    config.app = meeting(options, needs);
+    if (needs.update === false) config.extensions = config.extensions.filter(one => !one.gives?.['app:part']?.update && one.packager?.makes !== 'update');
+    const selected = targets.map(target => ({ ...target, ...appNamesOf(target, config.general.name) }));
+    selected.forEach(assertAppRunner);
+    for (const target of selected) await buildApp(target, { bridges });
+    const together = ['ios', 'android', 'macos'].includes(context.platform);
+    const groups = together ? [selected] : selected.map(target => [target]);
+    const files = {};
+    for (const group of groups) Object.assign(files, await publish(group, context));
+    return files;
 }
 
 // Packagers get the clean project in work. Publish its entries separately so builds
@@ -101,7 +91,7 @@ async function publish(group, { project, work, forms, platform, needs, settings,
     if (platform === 'ios') {
         const files = projectFiles(to, name);
         if (release && forms.includes('xcarchive')) {
-            const archive = archiveIosApp({ project, workDir: work }, to, { facts: { id: appId(state.config), team: appTeam() } });
+            const archive = archiveIosApp({ project, workDir: work }, to, { facts: { id: appId(appConfig()), team: appTeam() } });
             addDsyms(archive, [dsym]);
             files[archive] = { form: 'xcarchive' };
         }

@@ -17,6 +17,7 @@ const { default: collectLicenseRows, missingNotices, missingTexts } = await impo
 const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
 const { listedOwn, withAppParts } = await import('./appParts.js');
 const { getDockerImage } = await import('../src/utils/pullDockerImage.js');
+const { hostProject } = await import('../src/utils/appProject.js');
 const { default: hostRole } = await import('../../../extensions/app/src/host.js');
 
 describe('collectLicenseRows', () => {
@@ -404,7 +405,7 @@ describe('collectLicenseRows for an app', () => {
                 const previous = state.config;
                 state.config = withAppParts(previous);
                 try {
-                    return hostRole.licenseRows(platform, api);
+                    return hostRole(state.config.app).licenseRows(platform, { ...api, host: hostProject(state.config) });
                 } finally {
                     state.config = previous;
                 }

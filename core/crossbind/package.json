@@ -33,8 +33,7 @@
             "default": "./src/licenses/core.js"
         },
         "./kit": "./src/kit/index.js",
-        "./runtime/*": "./src/runtime/*",
-        "./*": "./*"
+        "./runtime/*": "./src/runtime/*"
     },
     "scripts": {
         "test": "vitest run",

@@ -1,8 +1,18 @@
 import { withPart } from '../utils/appExtensions.js';
 // An app's parts: what came over app:part, whose shape is the app's. A part is in the app of each platform it has code for. It
 // does what its extension's name says and the app's roles it names, which the app's own extensions leave to any other.
-import { appOptionName, isJsonValue, stepFailure } from '../crossbind.js';
+import { appOptionName } from '../crossbind.js';
 import { builtins } from './builtins.js';
+
+// Native options are decoded by extension.cpp, with a maximum nesting depth of 64.
+function isJsonValue(value, depth = 0) {
+    if (depth > 64) return false;
+    if (typeof value === 'string') return value.isWellFormed();
+    if (typeof value !== 'object' || value === null) return value === null || typeof value === 'boolean' || Number.isFinite(value);
+    if (Array.isArray(value)) return value.every(item => isJsonValue(item, depth + 1));
+    return [null, Object.prototype].includes(Object.getPrototypeOf(value))
+        && Object.entries(value).every(([key, item]) => key.isWellFormed() && isJsonValue(item, depth + 1));
+}
 
 const isPhone = (platform) => ['ios', 'android'].includes(platform);
 const asksForAnything = (value) => value !== undefined && value !== null && value !== false && (typeof value !== 'object' || Object.keys(value).length > 0);
@@ -59,7 +69,13 @@ export function partsFor(parts, { platform, options, app, project }) {
         const part = { name, root, app: own, roles: left.filter((role) => holders.has(role)), given: does.filter((role) => !left.includes(role)) };
         let told = given;
         if (typeof given === 'function') {
-            try { told = given({ platform, app, project }); } catch (error) { throw stepFailure(name, 'app:part.options', error); }
+            try {
+                told = given({ platform, app, project });
+            } catch (error) {
+                if (error instanceof Error && error.message.startsWith('crossbind:')) throw error;
+                const message = String(error?.message ?? error).replace(/[\p{Cc}]/gu, c => ['\n', '\t'].includes(c) ? c : '');
+                throw new Error(`crossbind: ${name}'s app:part.options failed: ${message}`, { cause: error });
+            }
         }
         if (told !== undefined && !isJsonValue(told)) throw new Error(`crossbind: ${name}'s app:part gives options that are no JSON value, as the app's native code reads them.`);
         return [{ ...part, ...(told === undefined ? {} : { options: told }), ...(update ? { update } : {}) }];
