@@ -22,7 +22,7 @@ Order of operations when a user runs `pnpm crossbind build`:
 1. **`src/bin.js`** parses CLI flags, calls `getBuildTargets` to expand the target matrix.
 2. For each target:
    - **`actions/createLib.js`** compiles user C++ to a static lib per platform (cmake/make for wasm/android via Docker; xcodebuild on darwin for iOS). Cache short-circuit when `<output>/prebuilt/<target>/lib` exists, unless `options.force`.
-   - **`actions/createXCFramework.js`** combines iOS slices into an `.xcframework` (darwin only).
+   - **`config/library.js`** locates each target’s archives, including separate iOS device and simulator archives.
    - **`actions/buildWasm.js`** runs `emcc` for wasm targets, then **`actions/buildJs.js`** rolls up the JS loader.
 3. **`actions/run.js`** is the shell-out boundary: every cmake / make / emcc / xcodebuild call goes through it.
 
@@ -40,7 +40,7 @@ Currently exported (snapshot):
 
 ```
 state, createLib, createBridgeFile, buildWasm, isSourceNewer, getData,
-getCmakeParameters, createXCFramework, getAllBridges, run, getTargetParams,
+getCmakeParameters, getAllBridges, run, getTargetParams,
 getBuildTargets, getFilteredBuildTargets, getFilteredTargetSpec,
 getCrossbindScript, getDependFilePath, getParentPath
 ```
@@ -54,7 +54,7 @@ If you add a new action, decide explicitly: is this internal (don't export) or p
 - `logger.startStep(target, fileType)` — opens an in-place TTY line ("compiling…").
 - `logger.doneStep(target, fileType, detail?)` — replaces it with timing + detail.
 - `logger.cachedStep(target, fileType)` — for cache-hit short-circuits.
-- `logger.startTask(label)` / `doneTask(label, detail?)` / `cachedTask(label)` — for non-target work (xcframework, etc.).
+- `logger.startTask(label)` / `doneTask(label, detail?)` / `cachedTask(label)` — for non-target work.
 - `logger.info(text)` / `logger.error(text)` — for one-off messages.
 
 **Don't add `console.log` in this package.** Route everything through the logger; CI / non-TTY automatically gets newline output.

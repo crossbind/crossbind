@@ -2,13 +2,11 @@ import { archiveOf, checkArchive } from '../config/library.js';
 import fs from 'node:fs';
 import createLib from './createLib.js';
 import { isNativeSourceNewerThan } from './isSourceNewer.js';
-import createXCFramework from './createXCFramework.js';
-import { getBuildTargets, getFilteredTargetSpec } from './target.js';
+import { getBuildTargets } from './target.js';
 import state from '../state/index.js';
 import { languageOfPackage, languages } from '../utils/languages.js';
 import { roleOf } from '../utils/languageRoles.js';
 import logger from '../utils/logger.js';
-import findFiles from '../kit/findFiles.js';
 import { getSourceFingerprint, isSourceFingerprintStale, staleTargetDirectories, writeSourceFingerprint } from '../utils/sourceFingerprint.js';
 import relocatePrebuilt from '../utils/relocatePrebuilt.js';
 import replaceBasePathForDocker, { DOCKER_BASE } from '../utils/replaceBasePathForDocker.js';
@@ -70,42 +68,6 @@ export default function buildLib(targetParams, options = {}) {
     targets.forEach(relocateTargetPrebuilt);
 
     if (state.config.library) targets.forEach(target => checkArchive(state.config, target));
-    if (!options.skipXcframework && !state.config.library) {
-        createXCFramework();
-
-        const iosTargets = getBuildTargets({ platform: ['ios'], arch: ['iphoneos'], runtime: ['mt'], buildType: ['release'] });
-        const podSpecs = findFiles('*.podspec', { cwd: state.config.paths.project });
-        if (podSpecs.length === 0 && targets.length > 0) {
-            const iosTarget = iosTargets[0];
-            const resources = getFilteredTargetSpec(state.config.targetSpecs, iosTarget).map(s => s.data).filter(s => s).map(d => Object.keys(d)).flat();
-            const uniqueResources = [...new Set(resources)].map(r => `dist/prebuilt/${iosTarget.path}/${r}`);
-            const xcFrameworks = [];
-            xcFrameworks.push(...state.config.export.libName.map((l) => `${l}.xcframework`));
-            if (!xcFrameworks.some(f => !fs.existsSync(`${state.config.paths.project}/${f}`))) {
-                xcFrameworks.push(...state.config.dependencies.map((d) => d.export.libName.map((l) => `${l}.xcframework`)).flat());
-                // A language's package links as its role says (rust/index.js's linkMode): by a keep symbol the
-                // linker must not dead-strip, or, where it has none, whole.
-                let ldFlags = '';
-                const packageLanguage = languageOfPackage(state.config);
-                if (packageLanguage) {
-                    const role = roleOf(packageLanguage);
-                    const isWhole = role.linkMode(state.config) === 'force';
-                    const flags = state.config.export.libName.map((l) => (isWhole
-                        ? `-force_load $(PODS_XCFRAMEWORKS_BUILD_DIR)/${state.config.general.name}/lib${l}.a`
-                        : `-Wl,-u,_${role.keepSymbol(l)}`)).join(' ');
-                    ldFlags = `, 'OTHER_LDFLAGS' => '${flags}'`;
-                }
-                const distPodSpecContent = fs.readFileSync(`${state.config.paths.cli}/assets/packaging/crossbind-port.podspec`, { encoding: 'utf8', flag: 'r' })
-                    // module_name must be a valid C99 identifier (pod names may carry dashes).
-                    .replace('___PROJECT_MODULE_NAME___', state.config.general.name.replace(/[^a-zA-Z0-9_]/g, '_'))
-                    .replaceAll('___PROJECT_NAME___', state.config.general.name)
-                    .replace('___PROJECT_FRAMEWORKS___', xcFrameworks.map(f => `'${f}'`).join(', '))
-                    .replace('___PROJECT_RESOURCES___', JSON.stringify(uniqueResources))
-                    .replace('___PROJECT_LDFLAGS___', ldFlags);
-                fs.writeFileSync(`${state.config.paths.project}/${state.config.general.name}.podspec`, distPodSpecContent);
-            }
-        }
-    }
 
     if (fs.existsSync(`${state.config.paths.output}/prebuilt`)) {
         // A partial build (e.g. `crossbind build -p wasm`) must not clobber the other platforms'

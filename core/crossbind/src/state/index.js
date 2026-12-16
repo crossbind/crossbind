@@ -12,7 +12,6 @@ import { exportWasiSdkPath } from '../utils/wasiToolchain.js';
 import loadConfig, { assertBinarySelection } from './loadConfig.js';
 import { configChangesOf } from '../utils/configChanges.js';
 import refreshPackageSources from './refreshPackageSources.js';
-import xcframeworkSliceOf from '../utils/xcframeworkSlice.js';
 import getDependFilePath from '../integration/getDependFilePath.js';
 import resolveNativeImport from '../integration/resolveNativeImport.js';
 import run, { cxxPreprocessorFor } from '../actions/run.js';
@@ -157,18 +156,10 @@ export function setAllDependecyPaths() {
                 const platformConfig = Object.assign({}, ...entryArray);
                 const isDynamicLib = target.platform === 'android' && platformConfig.libType !== 'static';
                 const dep = state.config.allDependencyPaths[target.path][name];
-                if (target.platform === 'ios') {
-                    const xcRoot = xcframeworkSliceOf(d.paths.project, name, target);
-                    dep.header = `${xcRoot}/Headers`;
-                    dep.libPath = xcRoot;
-                    dep.lib = `${dep.libPath}/lib${name}.a`;
-                    dep.bin = `${dep.root}/bin`;
-                } else {
-                    dep.header = `${dep.root}/include`;
-                    dep.libPath = `${dep.root}/lib`;
-                    dep.lib = `${dep.libPath}/lib${name}.${isDynamicLib ? 'so' : 'a'}`;
-                    dep.bin = `${dep.root}/bin`;
-                }
+                dep.header = `${dep.root}/include`;
+                dep.libPath = `${dep.root}/lib`;
+                dep.lib = `${dep.libPath}/lib${name}.${isDynamicLib ? 'so' : 'a'}`;
+                dep.bin = `${dep.root}/bin`;
             });
         });
     });

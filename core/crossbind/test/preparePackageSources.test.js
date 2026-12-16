@@ -1,19 +1,14 @@
 import {
-    describe, test, expect, vi, beforeEach, afterEach,
+    test, expect, vi, beforeEach, afterEach,
 } from 'vitest';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 
 const h = vi.hoisted(() => ({ state: { config: {}, targets: [] } }));
 vi.mock('../src/state/index.js', () => ({ default: h.state, setAllDependecyPaths: vi.fn() }));
 vi.mock('../src/utils/packageSourceInstall.js', () => ({ default: vi.fn(async () => false) }));
 vi.mock('../src/state/refreshPackageSources.js', () => ({ default: vi.fn() }));
-vi.mock('../src/actions/createXCFramework.js', () => ({ default: vi.fn() }));
 
 const { default: preparePackageSources } = await import('../src/actions/preparePackageSources.js');
 const { default: installPackageSources } = await import('../src/utils/packageSourceInstall.js');
-const { default: createXCFramework } = await import('../src/actions/createXCFramework.js');
 const { nodeBridgeTarget } = await import('../src/utils/bridgeTargets.js');
 
 const target = (platform, arch, runtime, buildType = 'release') => ({
@@ -34,7 +29,6 @@ beforeEach(() => {
     h.state.config = { packageSources: [{ name: 'conan' }], packages: { conan: { zlib: { version: '1.3.2', options: {} } } }, allDependencies: [] };
     h.state.targets = [WASM32, WASM64, ANDROID];
     installPackageSources.mockClear();
-    createXCFramework.mockClear();
     // iOS and macOS packages build on a Mac alone.
     runningOn('darwin');
 });
@@ -78,98 +72,10 @@ test('a project that declares no package of any source installs nothing', async 
     expect(installPackageSources).not.toHaveBeenCalled();
 });
 
-test('an iOS build stages both SDKs, which one xcframework holds', async () => {
+test('an iOS simulator debug build stages only its release archive', async () => {
     h.state.targets = [WASM32, ...IOS];
 
     await preparePackageSources([target('ios', 'iphonesimulator', 'mt', 'debug')]);
 
-    expect(installed()).toEqual([SIMULATOR.path, IPHONE.path]);
-});
-
-describe('the xcframeworks an iOS build links', () => {
-    let scratch;
-    const conanDependency = (name, libName) => {
-        const project = path.join(scratch, name);
-        return {
-            general: { name: `conan-${name}`, packageSource: { name: 'conan', package: { name } } }, export: { libName }, paths: { project, output: path.join(project, 'dist') },
-        };
-    };
-    const archive = (dependency, t, lib) => path.join(dependency.paths.output, 'prebuilt', t.path, 'lib', `lib${lib}.a`);
-    const plist = (dependency, lib) => path.join(dependency.paths.project, `${lib}.xcframework`, 'Info.plist');
-    const touch = (file, seconds) => {
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, '');
-        fs.utimesSync(file, seconds, seconds);
-    };
-    const stage = (dependency, seconds) => dependency.export.libName.forEach((lib) => [IPHONE, SIMULATOR].forEach((t) => touch(archive(dependency, t, lib), seconds)));
-
-    beforeEach(() => {
-        scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-prepare-conan-'));
-        h.state.targets = [WASM32, ...IOS];
-    });
-
-    afterEach(() => fs.rmSync(scratch, { recursive: true, force: true }));
-
-    test('are made for a staged library that has none, with a slice for each SDK', async () => {
-        const zlib = conanDependency('zlib', ['z']);
-        h.state.config.allDependencies = [{ general: { name: 'matrix' }, export: { libName: ['matrix'] } }, zlib];
-        stage(zlib, 1000);
-
-        await preparePackageSources([IPHONE]);
-
-        expect(createXCFramework).toHaveBeenCalledTimes(1);
-        const [{ paths, export: exported, targetParams }] = createXCFramework.mock.calls[0];
-        expect(paths).toEqual(zlib.paths);
-        expect(exported.libName).toEqual(['z']);
-        expect(targetParams).toEqual({
-            platform: ['ios'], arch: expect.arrayContaining(['iphoneos', 'iphonesimulator']), runtime: ['mt'], buildType: ['release'],
-        });
-    });
-
-    test('are made again once a library is staged after its xcframework', async () => {
-        const fmt = conanDependency('fmt', ['fmt', 'fmt-c']);
-        h.state.config.allDependencies = [fmt];
-        stage(fmt, 1000);
-        touch(plist(fmt, 'fmt'), 2000);
-        touch(plist(fmt, 'fmt-c'), 500);
-
-        await preparePackageSources([IPHONE]);
-
-        expect(createXCFramework).toHaveBeenCalledTimes(1);
-    });
-
-    test('are left alone while each is newer than its archives', async () => {
-        const fmt = conanDependency('fmt', ['fmt', 'fmt-c']);
-        h.state.config.allDependencies = [fmt];
-        stage(fmt, 1000);
-        touch(plist(fmt, 'fmt'), 2000);
-        touch(plist(fmt, 'fmt-c'), 1000);
-
-        await preparePackageSources([IPHONE]);
-
-        expect(createXCFramework).not.toHaveBeenCalled();
-    });
-
-    // A recipe can name a library on another platform only, as libpng is png16 on Windows.
-    test('wrap only the libraries staged for every SDK', async () => {
-        const png = conanDependency('libpng', ['png', 'png16']);
-        h.state.config.allDependencies = [png];
-        [IPHONE, SIMULATOR].forEach((t) => touch(archive(png, t, 'png'), 1000));
-        touch(archive(png, IPHONE, 'png16'), 1000);
-
-        await preparePackageSources([IPHONE]);
-
-        expect(createXCFramework).toHaveBeenCalledTimes(1);
-        expect(createXCFramework.mock.calls[0][0].export.libName).toEqual(['png']);
-    });
-
-    test('a build without iOS targets makes none', async () => {
-        const zlib = conanDependency('zlib', ['z']);
-        h.state.config.allDependencies = [zlib];
-        stage(zlib, 1000);
-
-        await preparePackageSources([WASM32]);
-
-        expect(createXCFramework).not.toHaveBeenCalled();
-    });
+    expect(installed()).toEqual([SIMULATOR.path]);
 });

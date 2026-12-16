@@ -45,12 +45,10 @@ afterEach(() => {
     fs.rmSync(work, { recursive: true, force: true });
 });
 
-// A published port can leave its iOS archives to its xcframework, as GDAL's does.
 describe('an iOS app build', () => {
-    test("links a package's archive from its xcframework where the package has no lib directory", () => {
-        const archive = file(upath.join(slice, 'libdep.a'));
-
-        expect(getDependLibs(simulator)).toEqual([archive]);
+    test('ignores slices left from earlier builds', () => {
+        file(upath.join(slice, 'libdep.a'));
+        expect(getDependLibs(simulator)).toEqual([]);
     });
 
     test("links the archive of the package's lib directory where it has one", () => {
@@ -60,13 +58,9 @@ describe('an iOS app build', () => {
         expect(getDependLibs(simulator)).toEqual([archive]);
     });
 
-    // A project can list a port's packages for several platforms, which share the library's name.
-    test('links the xcframework of the package that serves iOS where another platform\'s package shares its name', () => {
-        const archive = file(upath.join(slice, 'libdep.a'));
-        holder.config.allDependencyPaths = {
-            [simulator.path]: { dep: { lib: upath.join(work, 'dep-win32', 'dep.xcframework', 'ios-arm64-simulator', 'libdep.a') } },
-        };
-
-        expect(getDependLibs(simulator)).toEqual([archive]);
+    test('a debug app can use the release library of the same SDK', () => {
+        const archive = file(upath.join(work, 'dep', 'dist', 'prebuilt', simulator.path, 'lib', 'libdep.a'));
+        const debug = { ...simulator, path: 'ios-iphonesimulator-mt-debug', buildType: 'debug' };
+        expect(getDependLibs(debug)).toEqual([archive]);
     });
 });

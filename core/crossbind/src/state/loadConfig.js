@@ -255,9 +255,6 @@ export default async function loadConfig(configDir = process.cwd(), configName =
             return;
         }
         d.paths.output = `${depsDir}/dist`;
-        if (d.export.libName.some((n) => fs.existsSync(`${depsDir}/${n}.xcframework`))) {
-            d.paths.project = depsDir;
-        }
     });
 
     if (byName.size) output.dependencyParameters = calculateDependencyParameters(output);
@@ -435,7 +432,6 @@ export function getFilledConfig(config, options = { isDepend: false }) {
         isSourceCmakePackage(newConfig)
         || fs.existsSync(`${newConfig.paths.cmakeDir}/${target.path}`)
         || fs.existsSync(`${newConfig.paths.cmakeDir}/${target.releasePath}`)
-        || (target.platform === 'ios' && fs.existsSync(`${newConfig.paths.cmakeDir}/../../${newConfig.general.name}-${target.runtime}.xcframework`))
     ));
 
     newConfig.dependencyParameters = calculateDependencyParameters(newConfig);

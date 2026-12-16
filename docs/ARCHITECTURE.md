@@ -10,10 +10,9 @@ flowchart TD
     Bin["cli.js → bin.js<br/>(CLI entry)"]
     State["state/loadConfig.js<br/>(merge crossbind.config.* + targets)"]
     BuildLib["actions/createLib.js<br/>(per-target static lib)"]
-    XCFwk["actions/createXCFramework.js<br/>(combine iOS slices, darwin only)"]
     BuildWasm["actions/buildWasm.js<br/>(emcc link → .wasm + .js)"]
     BuildWasi["extensions/wasi-cli/component.js<br/>(wasi-sdk link → single .wasm component)"]
-    BuildNode["actions/buildNode.js<br/>(Node-API link → .node addon + .native.cjs loader)"]
+    BuildNode["extensions/node-addon/index.js<br/>(Node-API link → .node addon + .native.cjs loader)"]
     BuildCargo["extension-rust: buildCargo.js<br/>(cargo build → staged .a, export.type 'cargo')"]
     BuildApp["actions/buildApp.js<br/>(app host link → .app, runtimeEnv 'app')"]
     BuildJs["actions/buildJs.js<br/>(rollup, runtime adapter selection)"]
@@ -27,7 +26,6 @@ flowchart TD
     Bin --> State
     State --> BuildLib
     BuildLib --> Run
-    BuildLib --> XCFwk
     BuildLib --> BuildWasm
     BuildLib --> BuildWasi
     BuildLib --> BuildNode
@@ -40,7 +38,6 @@ flowchart TD
     Cmake --> Dist
     Emcc --> Dist
     Xcode --> Dist
-    XCFwk --> Dist
     BuildJs --> Dist
     BuildWasi --> Dist
     BuildNode --> Dist
@@ -130,7 +127,7 @@ Force semantics: `actions/isSourceNewer.js` compares native source mtimes agains
 
 ## Execution boundaries (Docker, Xcode, Emscripten)
 
-`actions/run.js` shells out to host tools. WASM, Android, Linux and Windows targets run inside digest-pinned Docker images (`getDockerImage()` with the `web`, `android`, `android-app`, `linux` and `windows` roles); iOS and darwin (macOS Node.js addon) targets need a darwin host with Xcode installed. The `linux` image compiles with clang against glibc 2.28 and musl 1.2.5 sysroots and a static libc++, the `windows` image with llvm-mingw against the Universal C Runtime, so Linux and Windows addons build on any Docker host. A darwin build runs with a PATH of Apple's tools only and ignores the Homebrew and MacPorts prefixes, so no package of the build machine ends up in the archives. WASI builds with the sdk the web image carries at `/opt/wasi-sdk`, or under `RUNNER=LOCAL` with a host wasi-sdk (`WASI_SDK_PATH` in `~/.crossbind/config.json` or `CROSSBIND_WASI_SDK_PATH`). Rust builds (`rust({ crate })` packages and an app's `.rs`) mount Rust's tool image beside the platform's image, and run on the host's Rust for iOS, macOS and under `RUNNER=LOCAL`. `RUNNER` in `~/.crossbind/config.json`, overridden by `CROSSBIND_RUNNER`, decides where steps run, and `utils/selectRunner.js` resolves it for `run.js`, cargo and conan alike; under `RUNNER=REMOTE` an image's steps run on the runner at its address (`REMOTE_URL_<IMAGE>`, or `REMOTE_URL` for every image), the same image plus the server in `src/runner/` ([`remote-runner.md`](./api/remote-runner.md)). The wasm/android/wasi/linux/linuxmusl/win32 branches are CI-friendly on Linux runners; iOS branches early-return on non-darwin (`createLib.js:18`, `createXCFramework.js:13`).
+`actions/run.js` shells out to host tools. WASM, Android, Linux and Windows targets run inside digest-pinned Docker images (`getDockerImage()` with the `web`, `android`, `android-app`, `linux` and `windows` roles); iOS and darwin (macOS Node.js addon) targets need a darwin host with Xcode installed. The `linux` image compiles with clang against glibc 2.28 and musl 1.2.5 sysroots and a static libc++, the `windows` image with llvm-mingw against the Universal C Runtime, so Linux and Windows addons build on any Docker host. A darwin build runs with a PATH of Apple's tools only and ignores the Homebrew and MacPorts prefixes, so no package of the build machine ends up in the archives. WASI builds with the sdk the web image carries at `/opt/wasi-sdk`, or under `RUNNER=LOCAL` with a host wasi-sdk (`WASI_SDK_PATH` in `~/.crossbind/config.json` or `CROSSBIND_WASI_SDK_PATH`). Rust builds (`rust({ crate })` packages and an app's `.rs`) mount Rust's tool image beside the platform's image, and run on the host's Rust for iOS, macOS and under `RUNNER=LOCAL`. `RUNNER` in `~/.crossbind/config.json`, overridden by `CROSSBIND_RUNNER`, decides where steps run, and `utils/selectRunner.js` resolves it for `run.js`, cargo and conan alike; under `RUNNER=REMOTE` an image's steps run on the runner at its address (`REMOTE_URL_<IMAGE>`, or `REMOTE_URL` for every image), the same image plus the server in `src/runner/` ([`remote-runner.md`](./api/remote-runner.md)). The wasm/android/wasi/linux/linuxmusl/win32 branches are CI-friendly on Linux runners; iOS branches early-return on non-darwin (`createLib.js`).
 
 ## Logger + diagnostics
 

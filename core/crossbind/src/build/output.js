@@ -175,7 +175,7 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
             ...contexts.flatMap(item => item.inputs)].filter(Boolean))];
         if (!programsOnly && spec.build && !packaged) {
             await buildDependencies({ targetParams: params, rebuildOption });
-            if (contexts.some(item => !item.compiles)) buildLib(params, { skipXcframework: true });
+            if (contexts.some(item => !item.compiles)) buildLib(params);
         }
         const entry = await spec.entry?.({ ...base, targets: contexts });
         const manifest = Boolean(bindImports && !spec.entry);

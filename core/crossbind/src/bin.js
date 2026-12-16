@@ -222,7 +222,7 @@ async function compile(jobs, plans, system, rebuildDeps, bindImports) {
             if (binaries.length && config.library?.programs) await buildOutput(pending, targets, { programsOnly: true });
         } else if (!binaries.length) {
             await buildDependencies({ targetParams: targets, rebuildOption: rebuildDeps });
-            buildLib(targets, { skipXcframework: true });
+            buildLib(targets);
             languages().forEach(language => language.packageTypes());
         } else if (!await buildOutput(pending, targets, { rebuildOption: rebuildDeps, bindImports, jobs, objects, plans })) {
             throw new Error(`crossbind: no output for ${binaries.join(', ')} on ${params.platform.join(', ')}.`);
@@ -235,7 +235,7 @@ async function compile(jobs, plans, system, rebuildDeps, bindImports) {
             for (const { params, binaries } of buildGroups(plan.jobs)) {
                 const targetParams = { ...params, runtimeEnv: binaries };
                 await buildDependencies({ targetParams, rebuildOption: rebuildDeps });
-                buildLib(targetParams, { skipXcframework: true });
+                buildLib(targetParams);
             }
         });
         plan.files = await assemble(plan, system);

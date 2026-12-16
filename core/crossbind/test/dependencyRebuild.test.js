@@ -1,3 +1,4 @@
+import upath from 'upath';
 import { describe, test, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -129,52 +130,44 @@ describe('isCached / computeDependenciesStamp (fs-backed)', () => {
         const target = { path: 'android-arm64-v8a-mt-release', platform: 'android' };
 
         test('true when marker key matches and the dist is complete', () => {
-            const d = dep('gdal');
             const depsDir = path.join(tmpDir, 'gdal');
             writeMarker(depsDir, 'k1');
             writeDist(depsDir, target.path);
 
-            expect(isCached(depsDir, [target], 'k1', d, false)).toBe(true);
+            expect(isCached(depsDir, [target], 'k1')).toBe(true);
         });
 
         test('false when the marker key differs', () => {
-            const d = dep('gdal');
             const depsDir = path.join(tmpDir, 'gdal');
             writeMarker(depsDir, 'other');
             writeDist(depsDir, target.path);
 
-            expect(isCached(depsDir, [target], 'k1', d, false)).toBe(false);
+            expect(isCached(depsDir, [target], 'k1')).toBe(false);
         });
 
         test('false when a target lib dir is missing', () => {
-            const d = dep('gdal');
             const depsDir = path.join(tmpDir, 'gdal');
             writeMarker(depsDir, 'k1');
             fs.mkdirSync(`${depsDir}/dist/prebuilt`, { recursive: true });
             fs.writeFileSync(`${depsDir}/dist/prebuilt/CMakeLists.txt`, '');
 
-            expect(isCached(depsDir, [target], 'k1', d, false)).toBe(false);
+            expect(isCached(depsDir, [target], 'k1')).toBe(false);
         });
 
         test('false when dist CMakeLists.txt is missing even if libs exist', () => {
-            const d = dep('gdal');
             const depsDir = path.join(tmpDir, 'gdal');
             writeMarker(depsDir, 'k1');
             fs.mkdirSync(`${depsDir}/dist/prebuilt/${target.path}/lib`, { recursive: true });
 
-            expect(isCached(depsDir, [target], 'k1', d, false)).toBe(false);
+            expect(isCached(depsDir, [target], 'k1')).toBe(false);
         });
 
-        test('iOS additionally requires the xcframework per libName', () => {
-            const d = dep('gdal');
-            const depsDir = path.join(tmpDir, 'gdal');
+        test('the iOS simulator archive is usable without a device archive', () => {
+            const simulator = { path: 'ios-iphonesimulator-mt-release' };
+            const depsDir = upath.join(tmpDir, 'gdal');
             writeMarker(depsDir, 'k1');
-            writeDist(depsDir, target.path);
-
-            expect(isCached(depsDir, [target], 'k1', d, true)).toBe(false);
-
-            fs.mkdirSync(`${depsDir}/gdal.xcframework`, { recursive: true });
-            expect(isCached(depsDir, [target], 'k1', d, true)).toBe(true);
+            writeDist(depsDir, simulator.path);
+            expect(isCached(depsDir, [simulator], 'k1')).toBe(true);
         });
     });
 

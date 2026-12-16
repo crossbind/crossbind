@@ -10,7 +10,6 @@ import logger from '../utils/logger.js';
 import { getBuildTargets } from './target.js';
 import buildExternal from './buildExternal.js';
 import buildLib from './buildLib.js';
-import createXCFramework from './createXCFramework.js';
 import { mergeBuildOverride, getOverrideKey } from '../utils/overrideDependency.js';
 import {
     isCached, getRebuildDeps, orderByDependencies, computeDependenciesStamp,
@@ -40,7 +39,6 @@ export default async function buildDependencies({ targetParams, rebuildOption })
 
     const targets = getBuildTargets(targetParams);
     if (targets.length === 0) return;
-    const hasIos = targets.some((t) => t.platform === 'ios');
 
     const appConfig = state.config;
     const ordered = orderByDependencies(rebuildDeps);
@@ -62,18 +60,17 @@ export default async function buildDependencies({ targetParams, rebuildOption })
         const key = getOverrideKey(dep);
 
         const isUsable = await withLock(`${depsDir}.lock`, async () => {
-            if (isCached(depsDir, targets, key, dep, hasIos)) {
+            if (isCached(depsDir, targets, key)) {
                 logger.info(`crossbind: dependency "${name}" rebuild up to date (cached).`);
                 return true;
             }
             return rebuildDependency({
-                dep, name, depsDir, key, targetParams, hasIos, appConfig,
+                dep, name, depsDir, key, targetParams, appConfig,
             });
         });
         if (!isUsable) continue;
 
         dep.paths.output = `${depsDir}/dist`;
-        if (hasIos) dep.paths.project = depsDir;
         setAllDependecyPaths();
     }
 }
@@ -171,7 +168,7 @@ async function buildMissingLanguagePackages(buildTargets, targetParams) {
 }
 
 async function rebuildDependency({
-    dep, name, depsDir, key, targetParams, hasIos, appConfig,
+    dep, name, depsDir, key, targetParams, appConfig,
 }) {
     const scoped = await loadConfig(dep.paths.project);
     if (!scoped.build?.withBuildConfig) {
@@ -190,9 +187,7 @@ async function rebuildDependency({
     }
 
     // All build I/O must stay under the app base (Docker mount) — never the dep's own node_modules.
-    // output = depsDir/dist (libs) and project = depsDir (xcframework) mirror a normal package layout
-    // so createXCFramework's project->output relative path resolves; paths.project stays the dep pkg
-    // dir for the recipe's copyToSource asset reads.
+    // Keep paths.project at the package for copyToSource reads.
     scoped.paths.base = appConfig.paths.base;
     scoped.paths.output = `${depsDir}/dist`;
     scoped.paths.build = `${depsDir}/build`;
@@ -207,14 +202,7 @@ async function rebuildDependency({
     const prev = state.config;
     state.config = scoped;
     try {
-        await buildExternal(targetParams, { skipXcframework: hasIos });
-        if (hasIos) {
-            createXCFramework({
-                paths: { project: depsDir, output: `${depsDir}/dist` },
-                export: { libName: dep.export.libName },
-                targetParams,
-            });
-        }
+        await buildExternal(targetParams);
     } finally {
         state.config = prev;
     }

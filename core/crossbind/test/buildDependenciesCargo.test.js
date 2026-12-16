@@ -32,7 +32,6 @@ vi.mock('../src/kit/lock.js', () => ({ default: async (_lock, fn) => fn() }));
 vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => holder.buildTargets }));
 vi.mock('../../../extensions/rust/src/rustSysroot.js', () => ({ prepareRustSysroot: async () => null }));
 vi.mock('../src/actions/buildExternal.js', () => ({ default: vi.fn() }));
-vi.mock('../src/actions/createXCFramework.js', () => ({ default: vi.fn() }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn(), doneStep: vi.fn() } }));
 vi.mock('../../../extensions/rust/src/embindRsFingerprint.js', async (importOriginal) => ({
     ...(await importOriginal()),

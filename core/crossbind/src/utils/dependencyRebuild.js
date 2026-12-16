@@ -3,13 +3,12 @@ import loadJson from './loadJson.js';
 import { getOverrideKey } from './overrideDependency.js';
 import { getContentHash } from './hash.js';
 
-export function isCached(depsDir, targets, key, dep, hasIos) {
+export function isCached(depsDir, targets, key) {
     if (loadJson(`${depsDir}/.crossbind-rebuild.json`)?.key !== key) return false;
     // buildLib writes this last; without it the dep is silently dropped from CMake params,
     // so a half-written cache (killed build) must count as a miss and trigger a rebuild.
     if (!fs.existsSync(`${depsDir}/dist/prebuilt/CMakeLists.txt`)) return false;
     if (!targets.every((t) => fs.existsSync(`${depsDir}/dist/prebuilt/${t.path}/lib`))) return false;
-    if (hasIos && !dep.export.libName.every((n) => fs.existsSync(`${depsDir}/${n}.xcframework`))) return false;
     return true;
 }
 

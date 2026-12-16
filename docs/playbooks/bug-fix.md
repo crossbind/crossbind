@@ -25,7 +25,7 @@ Depends on the bug. Use `docs/CODEMAP.md` to find the right file:
 |---------|-------------|
 | `crossbind build` errors out | `core/crossbind/src/{actions,state,utils}/` |
 | Wrong artifact path / cache miss | `actions/createLib.js`, `actions/buildWasm.js`, `actions/isSourceNewer.js` |
-| iOS-only / xcframework issue | `actions/createXCFramework.js`, package podspec |
+| iOS archive or React Native link issue | `config/library.js`, `extensions/react-native/src/modules.js` |
 | Bundler dev server / HMR misbehaving | `plugins/{vite,webpack,rollup}/index.js` |
 | RN build crash | `extensions/react-native/script/build_{android,ios,js}.js`, `script/CMakeLists.txt` |
 | Linker error in package | the package's `crossbind.config.js` / `package.json` workspace deps |

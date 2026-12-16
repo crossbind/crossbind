@@ -1,6 +1,5 @@
 import { archiveOf } from '../config/library.js';
 import findFiles from '../kit/findFiles.js';
-import xcframeworkSliceOf from '../utils/xcframeworkSlice.js';
 import state from '../state/index.js';
 import { getFilteredTargetSpec } from './target.js';
 
@@ -24,11 +23,6 @@ export default function getDependLibs(target) {
                 let libPaths = libsIn(target.path);
                 if (libPaths.length === 0) {
                     libPaths = libsIn(target.releasePath);
-                }
-                // A published port can leave its iOS archive to its xcframework: the one of this package, as a project
-                // can list the port's packages of other platforms, whose libraries share the name.
-                if (libPaths.length === 0 && target.platform === 'ios') {
-                    libPaths = findFiles(`${xcframeworkSliceOf(d.paths.project, fileName, target)}/lib${fileName}.a`, { cwd: d.paths.project });
                 }
                 dependLibs.push(...libPaths);
             });

@@ -87,15 +87,15 @@ describe('setAllDependecyPaths', () => {
         expect(stat['android-arm64-v8a-mt-release'].z.lib).toMatch(/libz\.a$/);
     });
 
-    test('resolves ios to the matching xcframework slice', () => {
+    test('resolves each iOS SDK to its own prebuilt directory', () => {
         const device = target({ platform: 'ios', arch: 'iphoneos', runtime: 'mt', path: 'ios-iphoneos-mt-release' });
         const simulator = target({ platform: 'ios', arch: 'iphonesimulator', runtime: 'mt', path: 'ios-iphonesimulator-mt-release' });
 
         const paths = run([device, simulator], [dep('zlib', { libName: ['z'] })]);
 
-        expect(paths['ios-iphoneos-mt-release'].z.header).toBe('/pkg/zlib/z.xcframework/ios-arm64/Headers');
-        expect(paths['ios-iphoneos-mt-release'].z.lib).toBe('/pkg/zlib/z.xcframework/ios-arm64/libz.a');
-        expect(paths['ios-iphonesimulator-mt-release'].z.libPath).toBe('/pkg/zlib/z.xcframework/ios-arm64-simulator');
+        expect(paths['ios-iphoneos-mt-release'].z.header).toBe('/pkg/zlib/dist/prebuilt/ios-iphoneos-mt-release/include');
+        expect(paths['ios-iphoneos-mt-release'].z.lib).toBe('/pkg/zlib/dist/prebuilt/ios-iphoneos-mt-release/lib/libz.a');
+        expect(paths['ios-iphonesimulator-mt-release'].z.libPath).toBe('/pkg/zlib/dist/prebuilt/ios-iphonesimulator-mt-release/lib');
     });
 
     // A project can list a port's packages for several platforms, which share the library's name.
@@ -109,7 +109,7 @@ describe('setAllDependecyPaths', () => {
         [[ios, win32], [win32, ios]].forEach((order) => {
             const paths = run([simulator, windows], order);
 
-            expect(paths['ios-iphonesimulator-mt-release'].gdal.lib).toBe('/pkg/gdal-ios/gdal.xcframework/ios-arm64-simulator/libgdal.a');
+            expect(paths['ios-iphonesimulator-mt-release'].gdal.lib).toBe('/pkg/gdal-ios/dist/prebuilt/ios-iphonesimulator-mt-release/lib/libgdal.a');
             expect(paths['win32-x64-mt-release'].gdal.root).toBe('/pkg/gdal-win32/dist/prebuilt/win32-x64-mt-release');
         });
     });
