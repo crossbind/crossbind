@@ -17,20 +17,10 @@ function extensionBlockers({ extensions = [] }, carried) {
         .map(({ name }) => `crossbind: the extension ${name} has native code, which the crossbind app does not carry: crossbind app dev runs it.`);
 }
 
-// A dependency's packages share its name, as a port's of each platform do; one of them serves the web build's target,
-// or none does. A cargo dependency builds for the target as the build needs it.
-function dependencyBlockers(config, target) {
-    const families = new Map();
-    for (const dependency of config.allDependencies ?? []) {
-        if (dependency === config || dependency.export?.type !== 'cmake') continue;
-        families.set(dependency.general.name, [...(families.get(dependency.general.name) ?? []), dependency]);
-    }
-    return [...families.values()]
-        .filter((family) => !family.some((dependency) => dependency.functions?.isEnabled?.(target) !== false))
-        .map((family) => {
-            const names = family.map((dependency) => dependency.package?.name ?? dependency.general.name);
-            return `crossbind: crossbind app preview runs the project's web build, and ${names.join(' and ')} ${names.length > 1 ? 'have' : 'has'} no WebAssembly build: install its wasm package, or run crossbind app dev.`;
-        });
+function dependencyBlockers({ unavailable = [] }) {
+    return unavailable.map(names => {
+        return `crossbind: crossbind app preview runs the project's web build, and ${names.join(' and ')} ${names.length > 1 ? 'have' : 'has'} no WebAssembly build: install its wasm package, or run crossbind app dev.`;
+    });
 }
 
 // Each blocker of the project, in the order a developer mends them; target is the web build's of its dev server.
@@ -38,7 +28,7 @@ export function previewBlockers(config, target, carried = CARRIED_EXTENSIONS) {
     if (!target) return ["crossbind: the preview needs a browser build of the project's page."];
     const blockers = [];
     if (target.runtime === 'mt') blockers.push("crossbind: a preview runs single-threaded WebAssembly. Use threading: 'st' or run crossbind app dev.");
-    return [...blockers, ...extensionBlockers(config, carried), ...dependencyBlockers(config, target)];
+    return [...blockers, ...extensionBlockers(config, carried), ...dependencyBlockers(config)];
 }
 
 // What the crossbind app's identity stands in for in a preview: none of it stops one.

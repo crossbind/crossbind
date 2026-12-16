@@ -3,11 +3,6 @@ import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import upath from 'upath';
 import { cloudUrl, dayWords, listSession, previewAccount, removeSnapshot, uploadSnapshot } from '@crossbind/core-account';
-import {
-    buildDependencies, createBridges, findFiles, linkGlue,
-    languageFileEndings, languageHeaders,
-    packageManagerOf, state, webTargets,
-} from '../crossbind.js';
 import { resolveAppPageApi } from '../utils/resolveAppHost.js';
 import { identityLine, previewBlockers } from '../utils/previewBlockers.js';
 import { PREVIEW_PLATFORM, previewModuleSource } from '../utils/previewModule.js';
@@ -54,12 +49,6 @@ export async function projectPageApi(file = resolveAppPageApi()) {
     return api;
 }
 
-const nativeFiles = () => {
-    const { paths, ext } = state.config;
-    const pattern = `**/*.{${[...ext.source, ...languageFileEndings()].join(',')}}`;
-    return [...new Set([...paths.native, ...languageHeaders(state.config).dirs])].filter((dir) => fs.existsSync(dir)).flatMap((dir) => findFiles(pattern, { cwd: dir }));
-};
-
 // A compile that stopped at <crossbind/app.h>, which a web build does not have, named by the files that include it.
 export function appHeaderBlocker(error, files, project) {
     const said = `${error?.cause?.stdout ?? ''}${error?.cause?.stderr ?? ''}`;
@@ -70,23 +59,20 @@ export function appHeaderBlocker(error, files, project) {
 
 // The web build's native code, as the page's first /crossbind.js would build it, so a compile that fails stops the
 // preview and removes its listing.
-async function buildNative({ params, release, debug }, files) {
-    await buildDependencies({ targetParams: { ...params, buildType: [debug.buildType] } });
+async function buildNative(native, files, root) {
     try {
-        const bridges = createBridges(release).map(({ bridge }) => bridge);
-        await linkGlue(debug, bridges);
+        await native.build();
     } catch (error) {
-        throw appHeaderBlocker(error, files, state.config.paths.project) ?? error;
+        throw appHeaderBlocker(error, files, root) ?? error;
     }
 }
 
 // What a preview prints: its project, the account it opens on, where it runs,
 // and the QR code of its link, which names the session alone.
 function printPreview({
-    name, account, id, where,
+    name, account, id, where, identity,
 }) {
     const link = `${OPEN_PAGE}?s=${id}`;
-    const identity = identityLine(state.config);
     console.log(`crossbind app preview: ${name}, protocol ${PREVIEW_PROTOCOL}`);
     console.log(`  signed in to crossbind cloud as ${account.name}`);
     where.forEach((line) => console.log(`  ${line}`));
@@ -98,12 +84,12 @@ function printPreview({
 
 // --cloud: the project's web build in preview mode uploaded as a snapshot that the crossbind app on the account's devices
 // lists and opens from anywhere; it prints the same QR code, and ends.
-async function uploadedPreview({ url, account, dir, project: { name, root } }) {
+async function uploadedPreview({ url, account, dir, identity, project: { name, root } }) {
     const { id, version, expiresOn } = await uploadSnapshot({
         url, token: account.token, project: { id: projectIdOf(name, root), name }, protocol: PREVIEW_PROTOCOL, dir,
     });
     printPreview({
-        name, account, id, where: [`uploaded as a snapshot, version ${version}, kept until ${dayWords(expiresOn)}`],
+        name, account, id, identity, where: [`uploaded as a snapshot, version ${version}, kept until ${dayWords(expiresOn)}`],
     });
     return 0;
 }
@@ -125,7 +111,7 @@ async function removedPreview({ name, root }, settings) {
 }
 
 // A preview uses the same page tool as a build. Only the proxy and the account know the session key.
-export async function previewPage({ options: { host, port, cloud: asSnapshot, remove: isRemoval }, page, work, project, settings }) {
+export async function previewPage({ options: { host, port, cloud: asSnapshot, remove: isRemoval }, page, work, project, settings }, app) {
     const { name, root } = project;
     if (isRemoval && !asSnapshot) throw new Error('crossbind: --remove removes this project\'s snapshot from crossbind cloud, with --cloud: crossbind app preview --cloud --remove.');
     if (isRemoval) return removedPreview(project, settings);
@@ -135,21 +121,22 @@ export async function previewPage({ options: { host, port, cloud: asSnapshot, re
     const file = upath.join(work, 'preview.mjs');
     fs.writeFileSync(file, previewModuleSource(api, { isLoadedAtRun: true }));
     const asked = { platformFrom: PREVIEW_PLATFORM.replace('?.', '.'), replaced: { '@crossbind/extension-app/page': file } };
-    const targets = webTargets();
-    const blockers = previewBlockers(state.config, targets?.debug);
+    const native = await page.native();
+    const blockers = previewBlockers(native, native.target);
+    const identity = identityLine({ app });
     if (blockers.length > 0) throw new Error(blockers.join('\n'));
     const named = listedNameProblem(name);
     if (named) throw new Error(named);
     const cloud = cloudUrl(settings);
     const account = await previewAccount({ url: cloud });
-    if (asSnapshot) return uploadedPreview({ url: cloud, account, dir: await page.build(asked), project });
+    if (asSnapshot) return uploadedPreview({ url: cloud, account, dir: await page.build(asked), identity, project });
     const where = previewHost(host, host === undefined || ['0.0.0.0', '::'].includes(host) ? await defaultRouteAddress() : null);
     const chosenPort = await previewPort(where.listen, port);
-    const files = nativeFiles();
+    const files = native.sources();
 
     const key = newPreviewKey();
     const id = crypto.randomBytes(SESSION_ID_BYTES).toString('base64url');
-    const update = UPDATES[packageManagerOf(root, process.env.npm_config_user_agent)];
+    const update = UPDATES[native.manager];
     const address = `${urlHost(where.address)}:${chosenPort}`;
     const listed = await listSession({
         url: cloud,
@@ -165,6 +152,7 @@ export async function previewPage({ options: { host, port, cloud: asSnapshot, re
     });
     printPreview({
         name,
+        identity,
         account,
         id,
         where: [`on ${address}${where.interface ? ` (${where.interface})` : ''}${where.listen === where.address ? '' : `, listening on ${where.listen}`}`],
@@ -178,7 +166,7 @@ export async function previewPage({ options: { host, port, cloud: asSnapshot, re
     };
     let proxy;
     try {
-        if (files.length > 0) await buildNative(targets, files);
+        if (files.length > 0) await buildNative(native, files, root);
         const served = await page.serve(asked, { port: 0, host: '127.0.0.1' });
         const { port: inner, pathname } = new URL(served.url);
         proxy = await startPreviewProxy({ preview, listen: where.listen, port: chosenPort, reach: address,

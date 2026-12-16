@@ -3,5 +3,3 @@
 export default function toolchainNoticesDir(platform) {
     return `toolchain-licenses/${platform}`;
 }
-
-export const NATIVE_NOTICES = { clangVersion: 'clang-version.txt' };

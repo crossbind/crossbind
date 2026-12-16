@@ -1,8 +1,5 @@
 import path from 'node:path';
-import {
-    clangVersionOf, extensionPackage, extensionPart, isCopyleft, NATIVE_NOTICES, packageLicenseFile, runtimeRows, state, textOf,
-    toolchainNotice,
-} from '../crossbind.js';
+import { extensionPart } from '../crossbind.js';
 import {
     HERMES, HERMES_ANDROID, HERMES_SOURCE, hermesUrl,
 } from '../utils/hermes.js';
@@ -40,7 +37,7 @@ const HERMES_BUILDS = {
 
 // What an Android app's Gradle build adds from Maven, and the C++ runtime the app carries beside its host: each a file
 // of its own in the app, with its text from @crossbind/extension-app, and the libc++ with the version of the NDK's clang.
-function androidAppRows(hostRoot) {
+function androidAppRows(hostRoot, { clangVersion, textOf }) {
     const shared = {
         npmName: null, sha256: null, licenseSelected: null, isCopyleft: false,
     };
@@ -70,7 +67,7 @@ function androidAppRows(hostRoot) {
             ...shared,
             name: 'llvm-runtimes',
             version: null,
-            nativeVersion: clangVersionOf(toolchainNotice('android', NATIVE_NOTICES.clangVersion)),
+            nativeVersion: clangVersion(),
             license: llvmLicense,
             licenseDeclared: llvmLicense,
             sourceUrl: 'https://github.com/llvm/llvm-project',
@@ -82,7 +79,7 @@ function androidAppRows(hostRoot) {
 
 // The WebView2 SDK headers a Windows host compiles against. webview/webview loads the WebView2 Runtime itself, without the
 // SDK's loader.
-function windowsAppRows(hostRoot) {
+function windowsAppRows(hostRoot, { textOf }) {
     const license = 'BSD-3-Clause';
     return [{
         npmName: '@crossbind/extension-app',
@@ -113,7 +110,7 @@ function extensionsIn(platform) {
 }
 
 // A row of the code of others an extension carries, by what its licenses list says of it.
-const carriedRow = (entry, root, notes) => ({
+const carriedRow = ({ isCopyleft, textOf }, entry, root, notes) => ({
     npmName: null,
     name: entry.name,
     version: null,
@@ -129,17 +126,17 @@ const carriedRow = (entry, root, notes) => ({
 });
 
 // What the installers of a desktop app carry into what they make.
-const installerRows = (platform) => (DESKTOP_PLATFORMS[platform] ? installersFor(platform) : [])
-    .flatMap(({ name, root, packager }) => (packager.bundled ?? []).map((entry) => carriedRow(entry, root, `carried by what the installer ${name} makes`)));
+const installerRows = (platform, api) => (DESKTOP_PLATFORMS[platform] ? installersFor(platform) : [])
+    .flatMap(({ name, root, packager }) => (packager.bundled ?? []).map((entry) => carriedRow(api, entry, root, `carried by what the installer ${name} makes`)));
 
 // What an app's extensions bring into it: each extension package's own code, and the code of others each carries, as its
 // app.licenses lists it. An extension in the project's own folders is the project's code, as the app is.
-function extensionRows(platform) {
+function extensionRows(platform, api) {
+    const { isCopyleft, packageInfo } = api;
     return extensionsIn(platform).flatMap((extension) => {
-        const own = extensionPackage(extension.root, state.config.paths.base);
+        const own = packageInfo(extension.root);
         const owner = own?.manifest.name ?? null;
         const license = own?.manifest.license ?? null;
-        const shipped = own && packageLicenseFile(own.dir);
         const packageRows = own && !own.manifest.private ? [{
             npmName: owner,
             name: owner,
@@ -151,9 +148,10 @@ function extensionRows(platform) {
             isCopyleft: Boolean(license) && isCopyleft(license),
             sourceUrl: own.manifest.homepage ?? null,
             licenseNotes: `the app extension ${extension.name}, which the app's host compiles in`,
-            licenseText: shipped ? textOf(shipped) : null,
+            licenseText: own.licenseText,
         }] : [];
         const carried = (extension.app.licenses ?? []).map((entry) => carriedRow(
+            api,
             entry,
             extension.root,
             `carried by the app extension ${extension.name}${owner ? ` of ${owner}` : ''}, which the app's host compiles in`,
@@ -162,7 +160,8 @@ function extensionRows(platform) {
     });
 }
 
-function appRuntimeRows(platform) {
+function appRuntimeRows(platform, api) {
+    const { runtimeRows, textOf } = api;
     const hostRoot = resolveAppHostRoot();
     const hermesLicense = textOf(path.join(hostRoot, 'third_party', 'jsi', 'LICENSE'));
     const mit = {
@@ -193,8 +192,8 @@ function appRuntimeRows(platform) {
             licenseNotes: "JSI's jsi.cpp from the same Hermes release, compiled into the host",
             licenseText: hermesLicense,
         },
-        ...(platform === 'android' ? androidAppRows(hostRoot) : []),
-        ...(platform === 'win32' ? windowsAppRows(hostRoot) : []),
+        ...(platform === 'android' ? androidAppRows(hostRoot, api) : []),
+        ...(platform === 'win32' ? windowsAppRows(hostRoot, api) : []),
         // A mobile app makes its window with UIKit or an Android activity, without webview/webview.
         ...(['ios', 'android'].includes(platform) ? [] : [{
             ...mit,
@@ -211,6 +210,6 @@ function appRuntimeRows(platform) {
 
 // What an app of the platform carries beyond its project's libraries, for its license report: the host's runtime, and
 // the code its extensions and its installers bring.
-export default function appLicenseRows(platform) {
-    return { runtime: appRuntimeRows(platform), carried: [...extensionRows(platform), ...installerRows(platform)] };
+export default function appLicenseRows(platform, api) {
+    return { runtime: appRuntimeRows(platform, api), carried: [...extensionRows(platform, api), ...installerRows(platform, api)] };
 }

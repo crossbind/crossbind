@@ -400,11 +400,11 @@ describe('collectLicenseRows for an app', () => {
     beforeEach(() => {
         state.config = { allDependencies: [], app: APP, paths: { base: os.tmpdir() } };
         host.role = {
-            licenseRows(platform) {
+            licenseRows(platform, api) {
                 const previous = state.config;
                 state.config = withAppParts(previous);
                 try {
-                    return hostRole.licenseRows(platform);
+                    return hostRole.licenseRows(platform, api);
                 } finally {
                     state.config = previous;
                 }

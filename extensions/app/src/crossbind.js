@@ -1,22 +1,14 @@
 // Core functions still used by the app host during the migration.
-export { packageManagerOf } from 'crossbind/src/actions/addExtension.js';
-export { default as buildDependencies } from 'crossbind/src/actions/buildDependencies.js';
 export { default as getLinkInputs } from 'crossbind/src/actions/getLinkInputs.js';
 export { buildLinkLibArgs } from 'crossbind/src/utils/linkLayout.js';
 export { default as createLib } from 'crossbind/src/actions/createLib.js';
 export { default as getData } from 'crossbind/src/actions/getData.js';
 export { default as getEnv } from 'crossbind/src/actions/getEnv.js';
-export {
-    clangVersionOf, packageLicenseFile, runtimeRows, textOf, toolchainNotice,
-} from 'crossbind/src/actions/licenses.js';
-export { createBridges } from 'crossbind/src/actions/nativeBridges.js';
 export { default as copyNativeNotices } from 'crossbind/src/actions/nativeNotices.js';
 export { default as run } from 'crossbind/src/actions/run.js';
-export { linkGlue } from 'crossbind/src/integration/glue.js';
-export { webTargets } from 'crossbind/src/integration/pageTargets.js';
 export { default as state } from 'crossbind/src/state/index.js';
 export { ANDROID_API_LEVEL } from 'crossbind/src/utils/androidToolchain.js';
-export { extensionPackage, isJsonValue, stepFailure } from 'crossbind/src/utils/extensions.js';
+export { isJsonValue, stepFailure } from 'crossbind/src/utils/extensions.js';
 export { extensionCmakeArgs, extensionPart, linuxDepends, mergedEntitlements, mergedPlist, mergedPrivacy, registrationSource } from './utils/appExtensions.js';
 export { carriedFilesOf, copyCarriedFiles } from './utils/appFiles.js';
 export {
@@ -34,10 +26,7 @@ export { default as getOsUserAndGroupId } from 'crossbind/src/utils/getOsUserAnd
 export { EXEC_MAX_BUFFER, getContentHash, getFilesFingerprint, suppressNodeBuiltinWarnings } from './utils/buildInputs.js';
 export { IOS_DEPLOYMENT_TARGET } from 'crossbind/src/utils/iosToolchain.js';
 export { readSecret } from 'crossbind/src/utils/keychain.js';
-export {
-    languageFileEndings, languageHeaders, packageStepSkip,
-} from 'crossbind/src/utils/languages.js';
-export { isCopyleft } from 'crossbind/src/utils/licenseReport.js';
+export { packageStepSkip } from 'crossbind/src/utils/languages.js';
 export { default as logger } from 'crossbind/src/utils/logger.js';
 export { nativeSourceDirs, writeNativeSourceStamp } from 'crossbind/src/utils/nativeSourceStamp.js';
 export { default as pullDockerImage, getDockerImage, imageRoleFor } from 'crossbind/src/utils/pullDockerImage.js';
@@ -45,5 +34,4 @@ export { DOCKER_BASE, isUnderBase } from 'crossbind/src/utils/replaceBasePathFor
 export { unreasonedApis, unreasonedWarning } from './utils/requiredReasonApis.js';
 export { default as resetCMakeCacheForSource } from 'crossbind/src/utils/resetCMakeCacheForSource.js';
 export { execution } from 'crossbind/src/run/runner.js';
-export { NATIVE_NOTICES } from 'crossbind/src/utils/toolchainNotices.js';
 export { iconIco, iconPng } from 'crossbind/kit';

@@ -114,6 +114,7 @@ export default function addCommands(program, config, build) {
                     start: (argv, settings) => start(project, argv, settings),
                     dev: given => dev(context, { ...given, work, words }),
                     page: {
+                        native: async () => (await import('../page/native.js')).pageNative(selected),
                         build: asked => buildPage(context, { ...asked, words, name: 'preview' }),
                         serve: (asked, at) => page(context, asked, { ...at, words }),
                     },

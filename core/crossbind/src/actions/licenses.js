@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import state from '../state/index.js';
 import loadJs from '../utils/loadJs.js';
+import { extensionPackage } from '../utils/extensions.js';
 import { isCopyleft } from '../utils/licenseReport.js';
 import familyManifestOf from '../utils/familyManifest.js';
 import { platformContext, platformSpec } from '../config/platforms.js';
@@ -343,7 +344,16 @@ export default async function collectLicenseRows(platform = null, { output = nul
     if (hasHost) {
         const host = await loadAppHost(state.config.extensions);
         if (!host) throw noHost("an app's licenses list what its host carries");
-        const { runtime, carried } = host.licenseRows(platform);
+        const { runtime, carried } = host.licenseRows(platform, {
+            runtimeRows, isCopyleft, textOf,
+            clangVersion: () => clangVersionOf(toolchainNotice(platform, 'clang-version.txt')),
+            packageInfo(root) {
+                const own = extensionPackage(root, state.config.paths.base);
+                if (!own) return null;
+                const file = packageLicenseFile(own.dir);
+                return { manifest: own.manifest, licenseText: file ? textOf(file) : null };
+            },
+        });
         rows.push(...runtime);
         // A library two extensions carry, or one the app has already, is listed once for each version the app ships.
         const versionOf = (row) => `${row.name}@${row.nativeVersion ?? row.version}`;

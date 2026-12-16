@@ -51,7 +51,7 @@ export default function app(options = {}) {
                     remove: { isFlag: true, help: 'remove the uploaded snapshot' },
                     cloud: { isFlag: true, help: 'uploads the page instead, for this computer to be off' },
                 },
-                run: async (context) => (await import('./src/actions/appPreview.js')).previewPage(context),
+                run: async (context) => (await import('./src/actions/appPreview.js')).previewPage(context, options),
             },
         },
         extensions: [androidKey(), dmg(), deb(), nsis(), zip(), tarGz(), ...builtins()],
