@@ -41,6 +41,7 @@ const {
 } = await import('../../../extensions/app/src/actions/buildApp.js');
 const { shipApp } = await import('../../../extensions/app/src/actions/appInstaller.js');
 const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
+const { withAppParts } = await import('./appParts.js');
 const { listedOwn } = await import('./ownTools.js');
 
 // An app as the bundler's plugin publishes it: with its page, then with what installs it.
@@ -430,6 +431,8 @@ describe.skipIf(process.platform === 'win32')("a macOS app's signature", () => {
 
     test('claims the devices of app({ permissions }), which the hardened runtime keeps the app from otherwise', async () => {
         developerId({});
+        const previous = state.config;
+        state.config = withAppParts(previous);
         state.config.app = { permissions: { camera: 'To scan barcodes', location: 'To find the nearest store' } };
         let entitlements = '';
         run.mockImplementation((_, args) => {
@@ -446,7 +449,7 @@ describe.skipIf(process.platform === 'win32')("a macOS app's signature", () => {
             expect(entitlements).toContain('<key>com.apple.security.personal-information.location</key>\n    <true/>');
             expect(entitlements).not.toContain('audio-input');
         } finally {
-            state.config.app = {};
+            state.config = previous;
             run.mockImplementation(runTools);
         }
     });

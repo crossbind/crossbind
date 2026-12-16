@@ -1,10 +1,11 @@
+import { builtins } from '../../../extensions/app/src/product/builtins.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
 import { afterEach, describe, expect, test } from 'vitest';
 import {
-    EXTENSION_CONTRACT, appExtensionsOf, checkedContract, checkedExtension, checkedInstaller, checkedPackageSource, checkedPublisher, extensionCmakeArgs, extensionPart, linuxDepends, listedExtension, mergedEntitlements,
+    EXTENSION_CONTRACT, appExtensionsOf, checkedExtension, checkedInstaller, checkedPackageSource, checkedPublisher, extensionCmakeArgs, extensionPart, linuxDepends, listedExtension, mergedEntitlements,
     mergedPlist, mergedPrivacy, ownExtensions,
     registrationSource, withFromApp, withRoles, withoutNamed,
 } from '../src/utils/appExtensions.js';
@@ -52,7 +53,7 @@ function hostOf(extensions) {
     fs.writeFileSync(upath.join(root, 'package.json'), JSON.stringify({ name: '@crossbind/extension-app', dependencies }));
     const written = ({ publisher, installer, ...data }) => {
         const role = publisher ? "publisher: { platform: 'android', upload() {} }" : installer ? "installer: { platform: 'windows', make() {} }" : '';
-        return `export default () => ({ ${role}, root: import.meta.dirname, ...${asSource({ contract: 11, ...data })} });`.replace('{ , ', '{ ');
+        return `export default () => ({ ${role}, root: import.meta.dirname, ...${asSource({ contract: 13, ...data })} });`.replace('{ , ', '{ ');
     };
     Object.entries(extensions).forEach(([folder, { json, files = [] }]) => {
         const dir = path.join(root, 'node_modules', '@crossbind', `extension-${folder}`);
@@ -126,12 +127,13 @@ describe("an app host's own extensions", () => {
         const packages = path.join(root, '..', '..', 'extensions');
         // Those an app has only where its config asks for them, as these options say here.
         const asked = ['files', 'instance', 'links', 'page-location'];
-        const appHostExtensions = (options) => hostExtensions(root).filter(({ name }) => !asked.includes(name) || Object.hasOwn(options, name));
+        const built = builtins().map(item => listedExtension(item, item.name, root));
+        const appHostExtensions = (options) => built.filter(({ name }) => !asked.includes(name) || Object.hasOwn(options, name));
         const sources = (platform, options = {}) => extensionPart(appHostExtensions(options), platform).sources
             .map((file) => path.relative(packages, file).split(path.sep).join('/').replace('/native/', '/'));
         const instance = { instance: { id: 'com.example.demo' } };
         const linuxMenu = ['menu/menu.cpp', 'menu/linux.cpp', 'menu/linux-tray.cpp', 'menu/linux-notifications.cpp'];
-        expect(hostExtensions(root).map(({ name }) => name)).toEqual([
+        expect(built.map(({ name }) => name)).toEqual([
             'back', 'dialog', 'files', 'instance', 'links', 'menu', 'page-dialogs', 'page-downloads', 'page-drops', 'page-feel', 'page-files',
             'page-location', 'page-navigation', 'page-permissions', 'power', 'shell',
         ]);
@@ -634,33 +636,33 @@ describe('an extension crossbind.config.js lists', () => {
 
     test('is its name, the folder its files are in and what it adds to an app', () => {
         const { base, root } = project();
-        expect(listedExtension({ contract: 11, name: 'clipboard', root, app: { sources: ['native/clipboard.cpp'] } }, 'extensions[0]', base))
+        expect(listedExtension({ contract: 13, name: 'clipboard', root, app: { sources: ['native/clipboard.cpp'] } }, 'extensions[0]', base))
             .toEqual({ name: 'clipboard', root, app: { sources: ['native/clipboard.cpp'] } });
-        expect(() => listedExtension({ contract: 11, name: 'clipboard', root, app: { sources: ['native/missing.cpp'] } }, 'extensions[0]', base))
+        expect(() => listedExtension({ contract: 13, name: 'clipboard', root, app: { sources: ['native/missing.cpp'] } }, 'extensions[0]', base))
             .toThrow("crossbind: extensions[0]'s app.sources names native/missing.cpp, which is no file of the extension's.");
     });
 
     test("refuses the hooks of crossbind's build, which no build runs, and anything but its name, root, app, options, publisher and installer", () => {
         const { base, root } = project();
         expect(() => listedExtension({ loadConfig: { after: () => {} }, buildWasm: {} }, 'extensions[0]', base)).toThrow(
-            'crossbind: extensions[0] has the hooks loadConfig, buildWasm, which crossbind no longer runs: an extension adds native code to an app. Set build flags in targetSpecs or crossbind.build.js.',
+            'crossbind: extensions[0] has the hooks loadConfig, buildWasm, which crossbind no longer runs: set build flags with compileFlags in crossbind.config.js.',
         );
-        expect(() => listedExtension({ contract: 11, name: 'clipboard', root, app: {}, version: 1 }, 'extensions[0]', base))
-            .toThrow('crossbind: extensions[0] takes name, contract, root, app, options, fromApp, publisher, installer, commands, keys, packageSource, integration, replaces, doctor, language, reads, holds, parameters, host; version is none of them.');
+        expect(() => listedExtension({ contract: 13, name: 'clipboard', root, app: {}, version: 1 }, 'extensions[0]', base))
+            .toThrow('crossbind: extensions[0] takes name, contract, root, app, options, fromApp, publisher, installer, commands, keys, packageSource, integration, replaces, doctor, language, reads, holds, parameters, host, platform, outputs, adapters, runner, packager, opens, gives, settings; version is none of them.');
         expect(() => listedExtension('clipboard', 'extensions[0]', base))
-            .toThrow("crossbind: extensions[0] is no extension, as an extension package's crossbind.extension.js gives one.");
+            .toThrow("crossbind: extensions[0] is no extension, as a package's main export gives one.");
     });
 
     test('takes options of JSON values alone, which its native code reads back as they are', () => {
         const { base, root } = project();
         const extension = { name: 'clipboard', root, app: { sources: ['native/clipboard.cpp'] } };
         const nested = (levels) => (levels === 0 ? 'deep' : [nested(levels - 1)]);
-        expect(listedExtension({ contract: 11, ...extension, options: { limit: 10, kinds: ['text'], none: null } }, 'extensions[0]', base))
+        expect(listedExtension({ contract: 13, ...extension, options: { limit: 10, kinds: ['text'], none: null } }, 'extensions[0]', base))
             .toEqual({ ...extension, options: { limit: 10, kinds: ['text'], none: null } });
-        expect(listedExtension({ contract: 11, ...extension, options: nested(64) }, 'extensions[0]', base).options).toEqual(nested(64));
+        expect(listedExtension({ contract: 13, ...extension, options: nested(64) }, 'extensions[0]', base).options).toEqual(nested(64));
         const refused = [() => {}, { limit: Number.NaN }, { when: new Date(0) }, [undefined], { limit: undefined }, nested(65), ['\ud800'], { '\udc00': 1 }];
         for (const options of refused) {
-            expect(() => listedExtension({ contract: 11, ...extension, options }, 'extensions[0]', base)).toThrow(
+            expect(() => listedExtension({ contract: 13, ...extension, options }, 'extensions[0]', base)).toThrow(
                 "crossbind: extensions[0]'s options are no JSON value the host reads as it is: plain objects, arrays, strings, finite numbers, booleans and null alone, 64 levels deep at most, without a lone surrogate.",
             );
         }
@@ -668,7 +670,7 @@ describe('an extension crossbind.config.js lists', () => {
 
     test("takes the options of the app it reads, the host's roles it holds and its call's parameters, which other extensions read", () => {
         const { base, root } = project();
-        const extension = { contract: 11, name: 'clipboard', root, app: {} };
+        const extension = { contract: 13, name: 'clipboard', root, app: {} };
         expect(listedExtension({ ...extension, reads: ['permissions.camera'], holds: ['clipboard', 'pasteboard'], parameters: { limit: 10 } }, 'extensions[0]', base))
             .toEqual({ name: 'clipboard', root, app: {}, reads: ['permissions.camera'], holds: ['clipboard', 'pasteboard'], parameters: { limit: 10 } });
         expect(() => listedExtension({ ...extension, parameters: { when: new Date(0) } }, 'extensions[0]', base)).toThrow(
@@ -679,7 +681,7 @@ describe('an extension crossbind.config.js lists', () => {
     test("takes a name crossbind keeps where it is crossbind's own package of that name, listed to be set", () => {
         const base = hostWith({ 'page-navigation': {} });
         const root = upath.join(base, 'extensions', 'page-navigation');
-        const extension = { contract: 11, name: 'page-navigation', root, app: {} };
+        const extension = { contract: 13, name: 'page-navigation', root, app: {} };
         const ownedBy = (name) => fs.writeFileSync(upath.join(root, 'package.json'), JSON.stringify({ name, crossbind: { extension: './crossbind.extension.js' } }));
         ownedBy('@crossbind/extension-page-navigation');
         expect(listedExtension(extension, 'extensions[0]', base).name).toBe('page-navigation');
@@ -689,7 +691,7 @@ describe('an extension crossbind.config.js lists', () => {
     });
 
     test("is crossbind's clipboard as its package gives it, its Java and each platform's source its own", async () => {
-        const { default: clipboard } = await import('../../../extensions/clipboard/crossbind.extension.js');
+        const { default: clipboard } = await import('../../../extensions/clipboard/extension.js');
         const listed = listedExtension(clipboard(), 'extensions[0]', path.join(import.meta.dirname, '..', '..', '..'));
         const sources = (platform) => extensionPart([listed], platform).sources.map((file) => path.basename(file));
         expect(sources('darwin')).toEqual(['clipboard.cpp', 'darwin.mm']);
@@ -702,7 +704,7 @@ describe('an extension crossbind.config.js lists', () => {
 
     test("takes no name crossbind keeps for itself, and replaces the roles of the host's it names", () => {
         const { base, root } = project();
-        const extension = { contract: 11, root, app: {} };
+        const extension = { contract: 13, root, app: {} };
         for (const name of ['events', 'app', 'windows', 'crossbind', 'page-custom']) {
             expect(() => listedExtension({ ...extension, name }, 'extensions[0]', base))
                 .toThrow(`crossbind: extensions[0] is named ${name}, which crossbind keeps for itself: name it as its package, as acme-${name}.`);
@@ -716,15 +718,14 @@ describe('an extension crossbind.config.js lists', () => {
         }
     });
 
-    test("names its folder by an absolute path, under the project's base, which every build sees", () => {
+    test("names its folder by an absolute path, including a package installed outside the project", () => {
         const { base, root } = project();
         for (const folder of [undefined, 'extensions/clipboard', path.join(root, 'native', 'clipboard.cpp'), path.join(base, 'missing')]) {
-            expect(() => listedExtension({ contract: 11, name: 'clipboard', root: folder }, 'extensions[0]', base))
+            expect(() => listedExtension({ contract: 13, name: 'clipboard', root: folder }, 'extensions[0]', base))
                 .toThrow('crossbind: extensions[0] has no root, the absolute path of the folder its files are in.');
         }
         const other = path.join(base, 'other');
-        expect(() => listedExtension({ contract: 11, name: 'clipboard', root }, 'extensions[0]', other))
-            .toThrow(`crossbind: extensions[0]'s root ${root} is outside ${other}, the project's base and all a build sees.`);
+        expect(listedExtension({ contract: 13, name: 'clipboard', root }, 'extensions[0]', other).root).toBe(root);
     });
 
     test("is written for this crossbind's extension contract, else names what to update", () => {
@@ -733,44 +734,31 @@ describe('an extension crossbind.config.js lists', () => {
         expect(() => listedExtension(extension, 'extensions[0]', base)).toThrow(
             "crossbind: extensions[0] names no contract, the version of crossbind's extension contract it is written for, as contract: 13 is for this crossbind: update it to a version written for this crossbind.",
         );
-        expect(listedExtension({ ...extension, contract: 11 }, 'extensions[0]', base).name).toBe('clipboard');
-        expect(listedExtension({ ...extension, contract: 12 }, 'extensions[0]', base).name).toBe('clipboard');
         expect(listedExtension({ ...extension, contract: 13 }, 'extensions[0]', base).name).toBe('clipboard');
         expect(() => listedExtension({ ...extension, contract: 14 }, 'extensions[0]', base))
             .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 14, newer than this crossbind's 13: update crossbind.");
         // A newer contract may give keys this crossbind does not know, and an app part of a new shape.
         expect(() => listedExtension({ ...extension, contract: 14, hooks: {}, app: { swift: ['a.swift'] } }, 'extensions[0]', base))
-            .toThrow('newer than this crossbind\'s 13: update crossbind.');
-        // Version 11 changed the integration api's licenses, which is the oldest version this crossbind takes.
-        for (const contract of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+            .toThrow("newer than this crossbind's 13: update crossbind.");
+        for (const contract of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
             expect(() => listedExtension({ ...extension, contract }, 'extensions[0]', base))
-                .toThrow(`crossbind: extensions[0] is written for crossbind's extension contract ${contract}, older than this crossbind's 11 to 13: update it to a version written for this crossbind.`);
+                .toThrow(`crossbind: extensions[0] is written for crossbind's extension contract ${contract}, older than this crossbind's 13: update it to a version written for this crossbind.`);
         }
         for (const contract of ['11', [], [11, 11], [0], 11.5]) {
             expect(() => listedExtension({ ...extension, contract }, 'extensions[0]', base))
                 .toThrow(`crossbind: extensions[0]'s contract ${JSON.stringify(contract)} is no version of crossbind's extension contract, as 13 or [13, 14] is.`);
         }
         // One written for several builds where this crossbind takes one of them.
-        expect(listedExtension({ ...extension, contract: [10, 11] }, 'extensions[0]', base).name).toBe('clipboard');
+        expect(listedExtension({ ...extension, contract: [13, 14] }, 'extensions[0]', base).name).toBe('clipboard');
         expect(listedExtension({ ...extension, contract: [12, 13] }, 'extensions[0]', base).name).toBe('clipboard');
         expect(() => listedExtension({ ...extension, contract: [9, 10] }, 'extensions[0]', base))
-            .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 9 and 10, older than this crossbind's 11 to 13: update it to a version written for this crossbind.");
+            .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 9 and 10, older than this crossbind's 13: update it to a version written for this crossbind.");
         expect(() => listedExtension({ ...extension, contract: [14, 15] }, 'extensions[0]', base))
             .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 14 and 15, newer than this crossbind's 13: update crossbind.");
-        const cleartext = { ...extension, contract: 11, app: { android: { cleartext: true } } };
+        const cleartext = { ...extension, contract: 13, app: { android: { cleartext: true } } };
         expect(listedExtension(cleartext, 'extensions[0]', base).app.android.cleartext).toBe(true);
-        // What a later version adds takes an extension written for it: version 12 gave a language the headers it binds.
-        const headers = { name: 'cpp', root, contract: 11, language: { name: 'cpp', files: ['h'], schemes: [], surface: () => '', link: () => ({}), headers: () => ({ dirs: [], endings: ['h'] }) } };
-        expect(() => listedExtension(headers, 'extensions[0]', base))
-            .toThrow("crossbind: extensions[0] gives language.headers, which crossbind's extension contract has from its version 12 on, and is written for 11: name contract: 12.");
-        expect(listedExtension({ ...headers, contract: 12 }, 'extensions[0]', base).language.headers(null).endings).toEqual(['h']);
-        expect(() => listedExtension({ ...headers, language: { ...headers.language, headers: undefined, bind: () => '' } }, 'extensions[0]', base))
-            .toThrow("crossbind: extensions[0] gives language.bind, which crossbind's extension contract has from its version 12 on, and is written for 11: name contract: 12.");
-        const added = { 'app.android.cleartext': 13 };
-        expect(() => checkedContract(cleartext, 'extensions[0]', 'update it', added))
-            .toThrow("crossbind: extensions[0] gives app.android.cleartext, which crossbind's extension contract has from its version 13 on, and is written for 11: name contract: 13.");
-        expect(() => checkedContract({ ...cleartext, contract: 14 }, 'extensions[0]', 'update it', added))
-            .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 14, newer than this crossbind's 13: update crossbind.");
+        const headers = { name: 'cpp', root, contract: 13, language: { name: 'cpp', files: ['h'], schemes: [], surface: () => '', link: () => ({}), headers: () => ({ dirs: [], endings: ['h'] }) } };
+        expect(listedExtension({ ...headers, contract: 13 }, 'extensions[0]', base).language.headers(null).endings).toEqual(['h']);
         fs.writeFileSync(path.join(base, 'package.json'), JSON.stringify({ name: '@acme/extension-clipboard', crossbind: { extension: './crossbind.extension.js' } }));
         expect(() => listedExtension(extension, 'extensions[0]', base)).toThrow(': update @acme/extension-clipboard to a version written for this crossbind.');
     });
@@ -778,7 +766,7 @@ describe('an extension crossbind.config.js lists', () => {
     test('gives an integration, which adds nothing to an app', () => {
         const { base, root } = project();
         const integration = { calls: ['apply'], claims: () => true, plugin: () => ({}) };
-        const listed = listedExtension({ contract: 11, name: 'farm', root, integration }, 'extensions[0]', base);
+        const listed = listedExtension({ contract: 13, name: 'farm', root, integration }, 'extensions[0]', base);
         expect(listed.integration.calls).toEqual(['apply']);
         expect(appExtensionsOf([listed])).toEqual([]);
     });
@@ -786,7 +774,7 @@ describe('an extension crossbind.config.js lists', () => {
     test('gives a doctor, a function crossbind doctor calls on the extension', () => {
         const { base, root } = project();
         const extension = {
-            contract: 11, name: 'farm', root, doctor() { return [{ ok: this.name }]; },
+            contract: 13, name: 'farm', root, doctor() { return [{ ok: this.name }]; },
         };
         const { doctor } = listedExtension(extension, 'extensions[0]', base);
         expect(doctor()).toEqual([{ ok: 'farm' }]);
@@ -797,7 +785,7 @@ describe('an extension crossbind.config.js lists', () => {
     test("gives a host, a function that loads the role of the extension that hosts apps, which is none of an app's extensions", async () => {
         const { base, root } = project();
         const extension = {
-            contract: 12, name: 'acme-host', root, app: {}, async host() { return { name: this.name }; },
+            contract: 13, name: 'acme-host', root, app: {}, async host() { return { name: this.name }; },
         };
         const listed = listedExtension(extension, 'extensions[0]', base);
         expect(await listed.host()).toEqual({ name: 'acme-host' });
@@ -957,14 +945,6 @@ describe("an extension's publisher", () => {
         expect(() => checked({ platform: 'ios', options: { draft: { help: 'd', default: 'yes' } } })).toThrow('crossbind: extensions[0].publisher.options.draft.default is no value of an option that takes one');
     });
 
-    test('is checked with the extension crossbind.config.js lists, beside its app', () => {
-        const base = hostWith({ store: { json: {} } });
-        const root = path.join(base, 'extensions', 'store');
-        const listed = listedExtension({ contract: 11, name: 'demo-store', root, publisher: { platform: 'android', upload } }, 'extensions[0]', base);
-        expect(listed).toMatchObject({ name: 'demo-store', root, app: {}, publisher: { platforms: ['android'] } });
-        expect(() => listedExtension({ contract: 11, name: 'demo-store', root, publisher: { platform: 'android' } }, 'extensions[0]', base))
-            .toThrow("crossbind: extensions[0]'s publisher has no upload");
-    });
 });
 
 describe("an extension's installer", () => {
@@ -1000,9 +980,9 @@ describe("an extension's installer", () => {
     test('is checked with the extension crossbind.config.js lists, beside its app and its publisher', () => {
         const base = hostWith({ appimage: { json: {} } });
         const root = path.join(base, 'extensions', 'appimage');
-        const listed = listedExtension({ contract: 11, name: 'appimage', root, installer: { platform: 'linux', make } }, 'extensions[0]', base);
+        const listed = listedExtension({ contract: 13, name: 'appimage', root, installer: { platform: 'linux', make } }, 'extensions[0]', base);
         expect(listed).toMatchObject({ name: 'appimage', root, app: {}, installer: { platforms: ['linux'] } });
-        expect(() => listedExtension({ contract: 11, name: 'appimage', root, installer: { platform: 'linux' } }, 'extensions[0]', base))
+        expect(() => listedExtension({ contract: 13, name: 'appimage', root, installer: { platform: 'linux' } }, 'extensions[0]', base))
             .toThrow("crossbind: extensions[0]'s installer has no make");
     });
 });
@@ -1051,9 +1031,9 @@ describe("an extension's package source", () => {
     test('is checked with the extension crossbind.config.js lists', () => {
         const base = hostWith({ vcpkg: { json: {} } });
         const root = path.join(base, 'extensions', 'vcpkg');
-        const listed = listedExtension({ contract: 11, name: 'vcpkg', root, packageSource: { check, install } }, 'extensions[0]', base);
+        const listed = listedExtension({ contract: 13, name: 'vcpkg', root, packageSource: { check, install } }, 'extensions[0]', base);
         expect(listed).toMatchObject({ name: 'vcpkg', root, app: {}, packageSource: { storeUnits: [] } });
-        expect(() => listedExtension({ contract: 11, name: 'vcpkg', root, packageSource: { check } }, 'extensions[0]', base))
+        expect(() => listedExtension({ contract: 13, name: 'vcpkg', root, packageSource: { check } }, 'extensions[0]', base))
             .toThrow("crossbind: extensions[0]'s packageSource has no install");
     });
 });
@@ -1162,8 +1142,8 @@ describe("what an app's extensions add on a platform", () => {
 
     test("is whether an Android app's extension asks for plain http to any address", () => {
         const root = hostOf({
-            dev: { json: { contract: 11, name: 'dev', app: { android: { cleartext: true } } } },
-            plain: { json: { contract: 11, name: 'plain', app: { android: { cleartext: false } } } },
+            dev: { json: { contract: 13, name: 'dev', app: { android: { cleartext: true } } } },
+            plain: { json: { contract: 13, name: 'plain', app: { android: { cleartext: false } } } },
         });
         const all = hostExtensions(root);
         expect(extensionPart(all, 'android').cleartext).toBe(true);

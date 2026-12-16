@@ -1,5 +1,5 @@
 import { adbPath } from './androidDevice.js';
-import { installersFor } from './appInstaller.js';
+import { installersFor } from './extensionsInApp.js';
 import { DESKTOP_PLATFORMS } from './buildApp.js';
 import extensionApi from './extensionApi.js';
 
@@ -23,19 +23,14 @@ async function installerLines() {
     const lines = [];
     for (const platform of platforms) {
         const label = DESKTOP_LABELS[platform];
-        const target = { platform, arch, runtimeEnv: 'app' };
-        let installers;
-        try {
-            installers = installersFor(target);
-        } catch (error) {
-            lines.push({ fail: error.message });
-            continue;
-        }
+        const installers = installersFor(platform);
         const names = Object.freeze(installers.map(({ name }) => name));
         const problems = [];
-        for (const { name, installer } of installers.filter(({ installer: each }) => each.check)) {
+        for (const { name, packager } of installers.filter(({ packager: each }) => each.check)) {
             try {
-                await installer.check(extensionApi(name, { platform: DESKTOP_PLATFORMS[platform], isGuided: false, target }), Object.freeze({ installers: names }));
+                const current = DESKTOP_PLATFORMS[platform];
+                const { project, app } = extensionApi(name, { platform: current, isGuided: false });
+                await packager.check({ platform: current, arch, product: app, project });
             } catch (error) {
                 problems.push({ warn: `${name} (${label}): ${withoutPrefix(error.message)}` });
             }

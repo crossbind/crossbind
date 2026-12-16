@@ -1,3 +1,4 @@
+import { builtins } from '../product/builtins.js';
 import { filesUnder, linkInputs } from '../utils/hostInputs.js';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,7 +15,7 @@ import {
     DARWIN_DEPLOYMENT_TARGET, extensionCmakeArgs, extensionPart, fileTypeOwners, findFiles, getContentHash,
     getData, getDockerImage, getEnv, getFilesFingerprint, getTargetParams, imageRoleFor, iosAppGroup,
     iosMultipleWindows, isNativeSourceNewerThan, isUnderBase, linkOwners, logger, macDocumentTypes,
-    macEntitlements, macMinimumVersion, mergedEntitlements, mergedPlist, mergedPrivacy, nativeSourceDirs, ownExtensions, packageStepSkip,
+    macEntitlements, macMinimumVersion, mergedEntitlements, mergedPlist, mergedPrivacy, nativeSourceDirs, packageStepSkip,
     registrationSource, resetCMakeCacheForSource, run, shortcutItemOwners, state, suppressNodeBuiltinWarnings,
     unreasonedApis, unreasonedWarning, urlSchemeOwners, usageDescriptions, writeIfChanged, writeNativeSourceStamp,
 } from '../crossbind.js';
@@ -188,8 +189,8 @@ export async function bundle(input, file, plugins, format = 'iife') {
 // whatever the page's source holds. It bundles the host's scripts, crossbind/runtime/app.js and the page side of each of
 // crossbind's own extensions.
 const SERVED_PAGE_API = 'served-page.js';
-const servedPageApiInputs = (appHostRoot) => [
-    fileURLToPath(import.meta.resolve('crossbind/runtime/app.js')), ...ownExtensions(appHostRoot).map(({ root }) => `${root}/page.js`),
+const servedPageApiInputs = () => [
+    fileURLToPath(import.meta.resolve('crossbind/runtime/app.js')), ...builtins().map(({ root }) => `${root}/page.js`),
 ];
 
 // A development build claims no scheme, no file type and no user activity: the built app, of the same id, owns them, and
@@ -599,7 +600,7 @@ export default async function buildApp(target, { bridges = [], force = false } =
             `${appHostRoot}/cpp`, `${appHostRoot}/js`, `${appHostRoot}/third_party`, `${jsiRoot}/cpp/src`, `${jsiRoot}/js`,
             `${state.config.paths.cli}/runtime/adapters`,
         ])),
-        pageApi: getFilesFingerprint(servedPageApiInputs(appHostRoot)),
+        pageApi: getFilesFingerprint(servedPageApiInputs()),
         extraSources: getFilesFingerprint(extraSources),
         // An iOS app's frameworks reach its Xcode project through what the host's build writes.
         extensions: {

@@ -135,6 +135,13 @@ describe("an integration's api", () => {
 describe("a project's integrations", () => {
     const listed = (name, integration) => `{ contract: 13, name: '${name}', root: import.meta.dirname, integration: ${integration} }`;
 
+    test('rejects an old integration even when the bundler loads before the project graph', () => {
+        const root = projectWith(`export default { extensions: [
+            { contract: 12, name: 'farm', root: import.meta.dirname, integration: { calls: ['apply'], claims: () => false, plugin: () => ({}) } },
+        ] };`);
+        expect(() => projectIntegrations(root)).toThrow("extension contract 12, older than this crossbind's 13");
+    });
+
     test('an app tool sees the integrations listed for its platform', () => {
         vi.stubEnv('CROSSBIND_APP_PLATFORM', 'macos');
         try {

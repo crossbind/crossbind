@@ -3,27 +3,36 @@ import { describe, expect, test, vi } from 'vitest';
 const { state } = vi.hoisted(() => ({ state: { config: {}, targets: [] } }));
 vi.mock('../src/state/index.js', () => ({ default: state }));
 
+const { extensionPart } = await import('../src/utils/appExtensions.js');
 const { default: extensionsInApp } = await import('../../../extensions/app/src/actions/extensionsInApp.js');
-const { listedOwn } = await import('./ownTools.js');
+const { listedOwn, withAppParts } = await import('./appParts.js');
 
 const config = (app = {}, version = '1.2.3') => ({ general: { name: 'demo-app' }, app, package: { version } });
 
 // What crossbind's own extensions take from the app's config on a platform, by their names, of those that enter the app.
 function hostExtensionOptions(project, platform) {
-    state.config = project;
+    state.config = withAppParts(project);
     const listed = (project.extensions ?? []).map(({ name }) => name);
     return Object.fromEntries(extensionsInApp(platform).filter(({ name, options }) => options !== undefined && !listed.includes(name)).map(({ name, options }) => [name, options]));
 }
 
+function nativeParts(project, platform) {
+    state.config = withAppParts(project);
+    return extensionsInApp(platform).filter(item => {
+        const { native, java } = extensionPart([item], platform);
+        return native.length || java.length;
+    }).map(item => item.name);
+}
+
 // The options this extension of an app takes on a platform, or undefined where it has none there.
 function optionsOf(project, platform, name) {
-    state.config = project;
+    state.config = withAppParts(project);
     return extensionsInApp(platform).find((extension) => extension.name === name)?.options;
 }
 
 // The names of those that enter an app of a platform.
 function namesIn(project, platform) {
-    state.config = project;
+    state.config = withAppParts(project);
     return extensionsInApp(platform).map(({ name }) => name);
 }
 
@@ -52,47 +61,43 @@ describe("the options crossbind's own extensions take from the app's config", ()
 
     test('give the links, which hand the page the links of app({ urlSchemes }), to an app that lists any, on every platform', () => {
         ['darwin', 'linux', 'win32', 'ios', 'android'].forEach((platform) => {
-            expect(hostExtensionOptions(config({ urlSchemes: ['myapp'] }), platform).links).toEqual({});
+            expect(nativeParts(config({ urlSchemes: ['myapp'] }), platform)).toContain('links');
         });
-        expect(hostExtensionOptions(config(), 'darwin')).not.toHaveProperty('links');
+        expect(nativeParts(config(), 'darwin')).not.toContain('links');
         // An extension's schemes reach that extension, not the page.
         const extended = { ...config(), extensions: [{ name: 'oauth', app: { urlSchemes: ['myapp.oauth'] } }] };
-        expect(hostExtensionOptions(extended, 'ios')).not.toHaveProperty('links');
+        expect(nativeParts(extended, 'ios')).not.toContain('links');
     });
 
     test("give a phone's links the https links of app({ links }) as well, which a desktop's system hands no app", () => {
-        ['ios', 'android'].forEach((platform) => expect(hostExtensionOptions(config({ links: ['example.com'] }), platform).links).toEqual({}));
-        ['darwin', 'linux', 'win32'].forEach((platform) => expect(hostExtensionOptions(config({ links: ['example.com'] }), platform)).not.toHaveProperty('links'));
+        ['ios', 'android'].forEach((platform) => expect(nativeParts(config({ links: ['example.com'] }), platform)).toContain('links'));
+        ['darwin', 'linux', 'win32'].forEach((platform) => expect(nativeParts(config({ links: ['example.com'] }), platform)).not.toContain('links'));
         const extended = { ...config(), extensions: [{ name: 'invites', app: { links: ['example.com/invite'] } }] };
-        expect(hostExtensionOptions(extended, 'android')).not.toHaveProperty('links');
+        expect(nativeParts(extended, 'android')).not.toContain('links');
     });
 
     test('give the files, which hand the page the files no extension owns, to an app that opens files, and keep it to one instance on Windows and Linux', () => {
         const opening = config({ fileTypes: [{ name: 'GeoJSON', extensions: ['geojson'] }] });
-        ['darwin', 'linux', 'win32', 'ios', 'android'].forEach((platform) => expect(hostExtensionOptions(opening, platform).files).toEqual({}));
-        expect(hostExtensionOptions({ ...config(), extensions: [{ name: 'maps', app: { fileTypes: [{ name: 'KML', extensions: ['kml'] }] } }] }, 'linux'))
-            .toMatchObject({ files: {}, instance: {} });
+        ['darwin', 'linux', 'win32', 'ios', 'android'].forEach((platform) => expect(nativeParts(opening, platform)).toContain('files'));
+        expect(nativeParts({ ...config(), extensions: [{ name: 'maps', app: { fileTypes: [{ name: 'KML', extensions: ['kml'] }] } }] }, 'linux')).toEqual(expect.arrayContaining(['files', 'instance']));
         expect(hostExtensionOptions(opening, 'win32')).toHaveProperty('instance');
         expect(hostExtensionOptions(opening, 'darwin')).not.toHaveProperty('instance');
-        expect(hostExtensionOptions(config(), 'linux')).not.toHaveProperty('files');
+        expect(nativeParts(config(), 'linux')).not.toContain('files');
     });
 
     test("give a macOS app whose app({ permissions }) lists the location the page's location, which WKWebView gives a macOS page none of", () => {
         const located = config({ permissions: { location: 'To show where you are' } });
-        expect(hostExtensionOptions(located, 'darwin')['page-location']).toEqual({});
-        ['ios', 'linux', 'win32', 'android'].forEach((platform) => expect(hostExtensionOptions(located, platform)).not.toHaveProperty('page-location'));
-        expect(hostExtensionOptions(config({ permissions: { camera: 'To scan' } }), 'darwin')).not.toHaveProperty('page-location');
+        expect(nativeParts(located, 'darwin')).toContain('page-location');
+        ['ios', 'linux', 'win32', 'android'].forEach((platform) => expect(nativeParts(located, platform)).not.toContain('page-location'));
+        expect(nativeParts(config({ permissions: { camera: 'To scan' } }), 'darwin')).not.toContain('page-location');
     });
 
     // An app that lists crossbind's own extension of this name with these options.
     const listing = async (name, options) => ({ ...config(), extensions: [await listedOwn(name, options)] });
 
     test('refuse an instance({ single }) that is no boolean on the desktop, and an option it does not take', async () => {
-        const unsure = await listing('instance', { single: 'yes' });
-        expect(() => optionsOf(unsure, 'darwin', 'instance')).toThrow('crossbind: instance\'s single "yes" is no boolean');
-        expect(optionsOf(unsure, 'ios', 'instance')).toBeUndefined();
-        const misnamed = await listing('instance', { singleInstance: true });
-        expect(() => optionsOf(misnamed, 'linux', 'instance')).toThrow('crossbind: instance() takes single; singleInstance is none of it.');
+        await expect(listing('instance', { single: 'yes' })).rejects.toThrow('crossbind: instance\'s single "yes" is no boolean');
+        await expect(listing('instance', { singleInstance: true })).rejects.toThrow('crossbind: instance() takes single; singleInstance is none of it.');
     });
 
     test("give the shell where the page's shell.openPath opens files: nowhere without shell({ openPath })", async () => {
@@ -107,27 +112,21 @@ describe("the options crossbind's own extensions take from the app's config", ()
     });
 
     test('refuse a pageNavigation() of anything but origins to load', async () => {
-        const refused = async (options) => {
-            const project = await listing('page-navigation', options);
-            return () => optionsOf(project, 'linux', 'page-navigation');
-        };
-        expect(await refused(['https://a.example'])).toThrow('crossbind: pageNavigation() takes an object, as pageNavigation({ load: [\'https://login.example.com\'] }) does, not ["https://a.example"].');
-        expect(await refused({ open: [] })).toThrow('crossbind: pageNavigation() takes load alone; open is none of it.');
-        expect(await refused({ load: 'https://a.example' })).toThrow('crossbind: pageNavigation\'s load "https://a.example" is no list of origins');
+        const refused = options => listing('page-navigation', options);
+        await expect(refused(['https://a.example'])).rejects.toThrow('crossbind: pageNavigation() takes an object, as pageNavigation({ load: [\'https://login.example.com\'] }) does, not ["https://a.example"].');
+        await expect(refused({ open: [] })).rejects.toThrow('crossbind: pageNavigation() takes load alone; open is none of it.');
+        await expect(refused({ load: 'https://a.example' })).rejects.toThrow('crossbind: pageNavigation\'s load "https://a.example" is no list of origins');
         for (const origin of ['https://a.example/', 'https://a.example/login', 'https://A.example', 'https://a.example:443', 'file:///etc', 'crossbind://app', 7]) {
-            expect(await refused({ load: [origin] })).toThrow(`crossbind: pageNavigation's load holds ${JSON.stringify(origin)}, which is no http or https origin`);
+            await expect(refused({ load: [origin] })).rejects.toThrow(`crossbind: pageNavigation's load holds ${JSON.stringify(origin)}, which is no http or https origin`);
         }
     });
 
     test('refuse a shell({ openPath }) of anything but data, cache, logs and picked, and an option it does not take', async () => {
-        const refused = async (options) => {
-            const project = await listing('shell', options);
-            return () => optionsOf(project, 'linux', 'shell');
-        };
-        expect(await refused({ openPath: 'data' })).toThrow('crossbind: shell\'s openPath "data" is no list');
-        expect(await refused({ openPath: ['data', 'home'] })).toThrow('"home" is none of them');
-        expect(await refused({ open: ['data'] })).toThrow('crossbind: shell() takes openPath; open is none of it.');
-        expect(await refused('data')).toThrow('crossbind: shell() takes an object, as shell({ openPath: [\'logs\', \'picked\'] }) does, not "data".');
+        const refused = options => listing('shell', options);
+        await expect(refused({ openPath: 'data' })).rejects.toThrow('crossbind: shell\'s openPath "data" is no list');
+        await expect(refused({ openPath: ['data', 'home'] })).rejects.toThrow('"home" is none of them');
+        await expect(refused({ open: ['data'] })).rejects.toThrow('crossbind: shell() takes openPath; open is none of it.');
+        await expect(refused('data')).rejects.toThrow('crossbind: shell() takes an object, as shell({ openPath: [\'logs\', \'picked\'] }) does, not "data".');
     });
 
     test("give a Linux app's menu the app's id, which its tray names itself by on the session bus", () => {
@@ -154,8 +153,8 @@ describe('the options of the extensions an app adds, from their calls', () => {
 
     test("give a phone's shortcuts nothing, where shortcuts({ items }) lists a quick action", async () => {
         const acting = { ...config(), extensions: [await listedOwn('shortcuts', { items: [{ type: 'new-note', title: 'New note' }] })] };
-        ['ios', 'android'].forEach((platform) => expect(optionsOf(acting, platform, 'shortcuts')).toEqual({}));
-        ['darwin', 'linux', 'win32'].forEach((platform) => expect(optionsOf(acting, platform, 'shortcuts')).toBeUndefined());
+        ['ios', 'android'].forEach((platform) => expect(nativeParts(acting, platform)).toContain('shortcuts'));
+        ['darwin', 'linux', 'win32'].forEach((platform) => expect(nativeParts(acting, platform)).not.toContain('shortcuts'));
         expect(optionsOf({ ...config(), extensions: [await listedOwn('shortcuts')] }, 'android', 'shortcuts')).toBeUndefined();
     });
 
@@ -165,7 +164,7 @@ describe('the options of the extensions an app adds, from their calls', () => {
             expect(optionsOf(project, platform, 'updater')).toEqual({ url: updater.url, publicKey: updater.publicKey, version: '1.2.3', id: 'com.example.demo' });
         });
         const bare = { ...config(), extensions: [await listedOwn('updater')] };
-        expect(() => optionsOf(bare, 'linux', 'updater')).toThrow('updater() in crossbind.config.js names no url and publicKey');
+        expect(() => optionsOf(bare, 'linux', 'updater')).toThrow('updater needs url and publicKey');
     });
 
     test("give a phone's updater nothing, as its store updates it, and check nothing there", async () => {
@@ -176,7 +175,7 @@ describe('the options of the extensions an app adds, from their calls', () => {
 });
 
 describe("crossbind's own extensions an app has", () => {
-    test('are each that takes nothing from its config, and those of the others whose fromApp gives options', async () => {
+    test('are each that takes nothing from its config, and those of the others whose app:part.options gives options', async () => {
         expect(namesIn(config(), 'darwin')).toEqual([
             'back', 'dialog', 'menu', 'page-dialogs', 'page-downloads', 'page-drops', 'page-feel', 'page-files', 'page-navigation', 'page-permissions', 'power', 'shell',
         ]);
@@ -186,8 +185,8 @@ describe("crossbind's own extensions an app has", () => {
         ]);
     });
 
-    test("leave a key to the listed extension that takes every role of the one that reads it, whose fromApp does not run", () => {
-        const acme = { name: 'acme-location', root: '/acme', app: {}, replaces: ['page-location'] };
+    test("leave a key to the listed extension that takes every role of the one that reads it, whose app:part.options does not run", () => {
+        const acme = { name: 'acme-location', root: '/acme', app: { sources: ['part.cpp'] }, gives: { 'app:part': { roles: ['page-location'] } } };
         const project = { ...config({ permissions: { location: 'To map' } }), extensions: [acme] };
         const names = namesIn(project, 'darwin');
         expect(names).toContain('acme-location');
@@ -207,10 +206,10 @@ describe('without', () => {
 
     test('stops the build on a key of the app the one it leaves out reads, as nothing would honor it', () => {
         expect(() => namesIn(leaving(['links'], { urlSchemes: ['myapp'] }), 'ios'))
-            .toThrow('crossbind: without leaves out links, which app({ urlSchemes }) in crossbind.config.js needs: remove one of them.');
-        expect(() => namesIn(leaving(['page-location'], { permissions: { location: 'To map' } }), 'darwin')).toThrow('which app({ permissions: { location } }) in crossbind.config.js needs');
+            .toThrow('crossbind: app({ urlSchemes }) in crossbind.config.js needs links on ios, which without leaves out: remove one of them.');
+        expect(() => namesIn(leaving(['page-location'], { permissions: { location: 'To map' } }), 'darwin')).toThrow('app({ permissions: { location } }) in crossbind.config.js needs');
         expect(namesIn(leaving(['page-location'], { permissions: { camera: 'To scan' } }), 'darwin')).not.toContain('page-location');
-        expect(() => namesIn(leaving(['page-permissions'], { permissions: { camera: 'To scan' } }), 'linux')).toThrow('which app({ permissions }) in crossbind.config.js needs');
+        expect(() => namesIn(leaving(['page-permissions'], { permissions: { camera: 'To scan' } }), 'linux')).toThrow('app({ permissions }) in crossbind.config.js needs');
     });
 
     test('takes an option that asks for nothing beside the one that reads it', () => {
@@ -221,8 +220,8 @@ describe('without', () => {
     });
 
     test('still lets an extension take the role of one it leaves out', () => {
-        const acme = { name: 'acme-tray', root: '/acme', app: {}, replaces: ['tray'] };
-        state.config = { ...leaving(['menu']), extensions: [acme] };
+        const acme = { name: 'acme-tray', root: '/acme', app: { sources: ['part.cpp'] }, gives: { 'app:part': { roles: ['tray'] } } };
+        state.config = withAppParts({ ...leaving(['menu']), extensions: [acme] });
         const extensions = extensionsInApp('linux');
         expect(extensions.map(({ name }) => name)).not.toContain('menu');
         expect(extensions.find(({ name }) => name === 'acme-tray').roles).toEqual(['tray']);

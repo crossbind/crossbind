@@ -15,7 +15,7 @@ vi.mock('../src/utils/appProject.js', async (importOriginal) => ({ ...await impo
 
 const { default: collectLicenseRows, missingNotices, missingTexts } = await import('../src/actions/licenses.js');
 const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
-const { listedOwn } = await import('./ownTools.js');
+const { listedOwn, withAppParts } = await import('./appParts.js');
 const { getDockerImage } = await import('../src/utils/pullDockerImage.js');
 const { default: hostRole } = await import('../../../extensions/app/src/host.js');
 
@@ -399,7 +399,19 @@ describe('collectLicenseRows for an app', () => {
 
     beforeEach(() => {
         state.config = { allDependencies: [], app: APP, paths: { base: os.tmpdir() } };
-        host.role = hostRole;
+        host.role = {
+            licenseRows(platform) {
+                const previous = state.config;
+                state.config = withAppParts({ ...previous, extensions: previous.extensions?.map(item => item.gives ? item : {
+                    ...item, gives: { 'app:part': { roles: item.replaces } },
+                }) });
+                try {
+                    return hostRole.licenseRows(platform);
+                } finally {
+                    state.config = previous;
+                }
+            },
+        };
     });
 
     test('stops where the project lists no app host, naming the package that is one', async () => {
@@ -485,7 +497,7 @@ describe('collectLicenseRows for an app', () => {
         const everywhere = await names(null);
         expect(everywhere).toContain('@crossbind/extension-power');
         expect(everywhere.filter((name) => name === '@crossbind/extension-dialog')).toHaveLength(1);
-        state.config.extensions = [{ name: 'acme-dialog', root: path.join(base, 'e2e'), replaces: ['dialog'], app: {} }];
+        state.config.extensions = [{ name: 'acme-dialog', root: upath.join(base, 'e2e'), replaces: ['dialog'], app: { sources: ['dialog.cpp'] } }];
         expect(await names('linux')).not.toContain('@crossbind/extension-dialog');
     });
 

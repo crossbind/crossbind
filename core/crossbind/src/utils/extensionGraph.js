@@ -7,7 +7,7 @@ import semver from 'semver';
 import upath from 'upath';
 import logger from './logger.js';
 import { PLATFORMS } from './targets.js';
-import { checkedContract, EXTENSION_CONTRACT, isJsonValue } from './appExtensions.js';
+import { checkedContract, isJsonValue } from './appExtensions.js';
 import { packageDir, readManifest } from './packageLinks.js';
 
 // The project lists roots. Each extension declares the children it brings for this build.
@@ -137,7 +137,7 @@ function checkedNode({ descriptor, via, where: listedAs }, known) {
     if (descriptor === null || typeof descriptor !== 'object' || typeof descriptor.name !== 'string') {
         throw new Error(`crossbind: ${where} is no extension, as an extension package's main export gives one.`);
     }
-    checkedContract(descriptor, where, 'update it to a version written for this crossbind', undefined, EXTENSION_CONTRACT);
+    checkedContract(descriptor, where, 'update it to a version written for this crossbind');
     if (descriptor.library !== undefined) checkLibrary(descriptor);
     const platforms = Array.isArray(descriptor.platforms) ? descriptor.platforms.map(buildPlatform) : descriptor.platforms;
     checkedPlatforms({ platforms, library: descriptor.library && { platforms: libraryPackages(descriptor) } }, where, known);

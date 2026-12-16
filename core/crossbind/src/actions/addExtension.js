@@ -7,7 +7,7 @@ import { writeExtension } from '../utils/configWriter.js';
 import { isUnderBase } from '../utils/replaceBasePathForDocker.js';
 import { packagesOfCrossbind } from '../utils/crossbindExtensions.js';
 import { projectOf } from '../state/loadConfig.js';
-import { current, extensionEntry } from '../config/extension.js';
+import { extensionEntry } from '../config/extension.js';
 import { checkProject } from '../config/jobs.js';
 import { buildPlatform, publicPlatform } from '../config/targets.js';
 import { checkedContract } from '../utils/appExtensions.js';
@@ -174,7 +174,6 @@ export default async function addExtension(spec, {
     if (typeof extension !== 'function') throw new Error(`crossbind: ${name} must export a function that returns its extension.`);
     const descriptor = extension();
     checkedContract(descriptor ?? {}, name, 'update the extension');
-    if (!current(descriptor)) throw new Error(`crossbind: ${name}'s main export needs contract 13.`);
     const linked = descriptor?.library
         ? installPlatformPackages(descriptor, {
             spec, name, version: own.version, asked, manager, project, platform, spawn,

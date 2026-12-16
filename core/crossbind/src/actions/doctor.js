@@ -82,8 +82,6 @@ async function projectSection(cwd, system) {
     // An app's host brings extensions of its own, and its doctor runs as a listed extension's does.
     const hostExtension = hostOf(listed);
     if (isApp && !hostExtension) lines.push(fail(noHost('an app builds').message));
-    const { ownExtensions } = await import('../utils/appExtensions.js');
-    const host = isApp && hostExtension ? await caught(lines, () => ownExtensions(hostExtension.root)) ?? [] : [];
     const platforms = config.target?.platform ? [config.target.platform] : null;
     let runner = null;
     try {
@@ -97,7 +95,7 @@ async function projectSection(cwd, system) {
         const tool = await caught(lines, () => toolOf({ root: cwd }, projectOf(config)?.config.page));
         if (tool) lines.push(ok(`the page builds with ${tool.name}`));
     }
-    for (const extension of [...listed, ...own, ...host].filter(({ doctor }) => doctor)) {
+    for (const extension of [...listed, ...own.filter(item => !listed.some(({ name }) => name === item.name))].filter(({ doctor }) => doctor)) {
         lines.push(...await extensionLines(extension, doctorApi(config, { exportOf, runner, platforms }, extension.name)));
     }
     return {

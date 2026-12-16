@@ -1,4 +1,4 @@
-import { current, marked } from '../config/extension.js';
+import { marked } from '../config/extension.js';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -384,22 +384,10 @@ export function checkedExtension(extension, root, where) {
     return { name: extension.name, root, app: checked, options: extension.options, ...roles };
 }
 
-// The versions of the contract between crossbind and its extensions this crossbind takes, the oldest to the newest: an
-// extension written for any of them builds. A minor version that adds to the contract raises the newest, and a major
-// version that breaks it the oldest.
-export const OLDEST_EXTENSION_CONTRACT = 11;
 export const EXTENSION_CONTRACT = 13;
-// What a later version than the oldest added to an extension, by its path in the extension and the version that did.
-// Version 12 gave a language what C and C++'s headers take: a bridge of a file, which the Bridge lib compiles, and the
-// folders of a config's headers.
-const BRIDGE_MEMBERS = ['kindOf', 'bind', 'projectFiles', 'boundFiles', 'bindImports', 'importedNames', 'packageTypes', 'classes', 'aliases',
-    'prebuiltDir', 'headers', 'shippedFiles'];
-const ADDED_IN = Object.fromEntries(BRIDGE_MEMBERS.map((member) => [`language.${member}`, 12]));
-const valueAt = (extension, key) => key.split('.').reduce((value, part) => (isObject(value) ? value[part] : undefined), extension);
 
-// The contract an extension is written for, or the several it is written for alike, is one this crossbind takes: one
-// written for others alone stops the build, naming what to update, as one that gives what its contract has not.
-export function checkedContract(extension, where, update, addedIn = ADDED_IN, oldest = OLDEST_EXTENSION_CONTRACT) {
+// A package can support several contracts. This build requires the current one.
+export function checkedContract(extension, where, update) {
     const { contract } = extension;
     if (contract === undefined) {
         throw new Error(`crossbind: ${where} names no contract, the version of crossbind's extension contract it is written for, as contract: ${EXTENSION_CONTRACT} is for this crossbind: ${update}.`);
@@ -409,16 +397,11 @@ export function checkedContract(extension, where, update, addedIn = ADDED_IN, ol
         throw new Error(`crossbind: ${where}'s contract ${JSON.stringify(contract)} is no version of crossbind's extension contract, as ${EXTENSION_CONTRACT} or [${EXTENSION_CONTRACT}, ${EXTENSION_CONTRACT + 1}] is.`);
     }
     const named = versions.join(' and ');
-    const early = Object.entries(addedIn).find(([key, since]) => valueAt(extension, key) !== undefined && versions.some((version) => version < since));
-    if (early) {
-        throw new Error(`crossbind: ${where} gives ${early[0]}, which crossbind's extension contract has from its version ${early[1]} on, and is written for ${named}: name contract: ${early[1]}.`);
-    }
-    if (versions.some((version) => version >= oldest && version <= EXTENSION_CONTRACT)) return;
+    if (versions.includes(EXTENSION_CONTRACT)) return;
     if (versions.every((version) => version > EXTENSION_CONTRACT)) {
         throw new Error(`crossbind: ${where} is written for crossbind's extension contract ${named}, newer than this crossbind's ${EXTENSION_CONTRACT}: update crossbind.`);
     }
-    const taken = oldest === EXTENSION_CONTRACT ? `${EXTENSION_CONTRACT}` : `${oldest} to ${EXTENSION_CONTRACT}`;
-    throw new Error(`crossbind: ${where} is written for crossbind's extension contract ${named}, older than this crossbind's ${taken}: ${update}.`);
+    throw new Error(`crossbind: ${where} is written for crossbind's extension contract ${named}, older than this crossbind's ${EXTENSION_CONTRACT}: ${update}.`);
 }
 
 // The names crossbind keeps for itself, which no extension crossbind.config.js lists takes: those of the app's own
@@ -459,25 +442,23 @@ const LISTED_KEYS = ['name', 'contract', 'root', 'app', 'options', 'fromApp', 'p
 
 const CHANNEL_KEYS = ['platform', 'outputs', 'adapters', 'runner', 'packager', 'publisher', 'commands', 'keys', 'opens', 'gives', 'settings'];
 
-// An extension crossbind.config.js lists, as its package's crossbind.extension.js gives it: its name, the folder its
-// files are in, which a build sees under the project's base alone, and what it adds to an app.
+// An installed extension can live outside the project, including in a workspace's shared node_modules.
 export function listedExtension(extension, where, base) {
-    if (!isObject(extension)) throw new Error(`crossbind: ${where} is no extension, as an extension package's crossbind.extension.js gives one.`);
+    if (!isObject(extension)) throw new Error(`crossbind: ${where} is no extension, as a package's main export gives one.`);
     const hooks = Object.keys(extension).filter((key) => OLD_HOOKS.includes(key));
     if (hooks.length > 0) {
-        throw new Error(`crossbind: ${where} has the hooks ${hooks.join(', ')}, which crossbind no longer runs: an extension adds native code to an app. Set build flags in targetSpecs or crossbind.build.js.`);
+        throw new Error(`crossbind: ${where} has the hooks ${hooks.join(', ')}, which crossbind no longer runs: set build flags with compileFlags in crossbind.config.js.`);
     }
     const { root } = extension;
     const isFolder = typeof root === 'string' && path.isAbsolute(root) && fs.existsSync(root) && fs.statSync(root).isDirectory();
     // An extension of another contract may hold what this crossbind knows nothing of, so the contract comes first.
-    const owner = isFolder && (current(extension) || isUnderBase(root, base)) ? extensionPackage(root, current(extension) ? root : base)?.manifest.name : null;
+    const owner = isFolder ? extensionPackage(root, base)?.manifest.name ?? extensionPackage(root, root)?.manifest.name : null;
     checkedContract(extension, where, `update ${owner ?? 'it'} to a version written for this crossbind`);
-    const channels = current(extension) ? CHANNEL_KEYS : [];
+    const channels = CHANNEL_KEYS;
     const allowed = [...new Set([...LISTED_KEYS, ...channels])];
     const unknown = Object.keys(extension).find(key => !allowed.includes(key));
     if (unknown) throw new Error(`crossbind: ${where} takes ${allowed.join(', ')}; ${unknown} is none of them.`);
     if (!isFolder) throw new Error(`crossbind: ${where} has no root, the absolute path of the folder its files are in.`);
-    if (!current(extension) && !isUnderBase(root, base)) throw new Error(`crossbind: ${where}'s root ${root} is outside ${base}, the project's base and all a build sees.`);
     const fields = Object.entries(extension);
     const legacy = Object.fromEntries(fields.filter(([key]) => !channels.includes(key)));
     // Until the legacy launch and license readers move to the app, let them see the part's checked metadata.

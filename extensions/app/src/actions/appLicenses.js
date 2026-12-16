@@ -7,9 +7,8 @@ import {
     HERMES, HERMES_ANDROID, HERMES_SOURCE, hermesUrl,
 } from '../utils/hermes.js';
 import resolveAppHostRoot, { resolveAppEmbindJsiRoot } from '../utils/resolveAppHost.js';
-import { installersFor } from './appInstaller.js';
 import { DESKTOP_PLATFORMS } from './buildApp.js';
-import extensionsInApp from './extensionsInApp.js';
+import extensionsInApp, { installersFor } from './extensionsInApp.js';
 import { ANDROIDX_WEBKIT } from './gradleProject.js';
 
 // What an app's host carries beside crossbind's runtime, pinned as the READMEs beside them in @crossbind/extension-app
@@ -103,16 +102,14 @@ function windowsAppRows(hostRoot) {
 
 const APP_PLATFORMS = ['darwin', 'ios', 'android', 'linux', 'win32'];
 
-// The extensions an app of this platform has, of any platform's without one: crossbind's own that bring it code, and those
-// crossbind.config.js lists.
+// Parts contributing native code to this platform, or to any platform for the combined list.
 function extensionsIn(platform) {
     if (!platform) return [...new Map(APP_PLATFORMS.flatMap((one) => extensionsIn(one)).map((extension) => [extension.name, extension])).values()];
-    const listed = (state.config.extensions ?? []).map(({ name }) => name);
     const hasCode = (extension) => {
         const { native, java } = extensionPart([extension], platform);
         return native.length > 0 || java.length > 0;
     };
-    return extensionsInApp(platform).filter((extension) => listed.includes(extension.name) || hasCode(extension));
+    return extensionsInApp(platform).filter(hasCode);
 }
 
 // A row of the code of others an extension carries, by what its licenses list says of it.
@@ -132,8 +129,8 @@ const carriedRow = (entry, root, notes) => ({
 });
 
 // What the installers of a desktop app carry into what they make.
-const installerRows = (platform) => (DESKTOP_PLATFORMS[platform] ? installersFor({ platform }) : [])
-    .flatMap(({ name, root, installer }) => (installer.licenses ?? []).map((entry) => carriedRow(entry, root, `carried by what the installer ${name} makes`)));
+const installerRows = (platform) => (DESKTOP_PLATFORMS[platform] ? installersFor(platform) : [])
+    .flatMap(({ name, root, packager }) => (packager.bundled ?? []).map((entry) => carriedRow(entry, root, `carried by what the installer ${name} makes`)));
 
 // What an app's extensions bring into it: each extension package's own code, and the code of others each carries, as its
 // app.licenses lists it. An extension in the project's own folders is the project's code, as the app is.
