@@ -162,3 +162,10 @@ jobs:
                   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
                   # Signs /.well-known/security.txt; its public half is landing/public/security-txt-signing-key.txt.
                   CROSSBIND_SITE_SECURITY_TXT_KEY: ${{ secrets.SECURITY_TXT_SIGNING_KEY }}
+            # The site is already live. Search can still use its local index if a sync fails.
+            - name: Sync changed public documentation to AI Search
+              continue-on-error: true
+              run: node scripts/site/sync-search.mjs
+              env:
+                  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_AI_SEARCH_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}

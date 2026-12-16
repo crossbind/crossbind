@@ -1,7 +1,7 @@
 import { PLATFORMS } from '../extensions/platforms.js';
 
 // Shared by the browser and Pages. Keep the site pages and translations out of the function bundle.
-const MAX_RESULTS = 8;
+export const MAX_RESULTS = 8;
 const EXCERPT_LENGTH = 180;
 const FIX_LENGTH = 198; // Leave room for both ellipses within 200 characters.
 
@@ -17,10 +17,11 @@ function prepareRules(rules, lang) {
     const questions = words(QUESTIONS + ' ' + (rules.questions ?? ''));
     const fillers = new Set([...questions, ...words(FILLERS + ' ' + (rules.fillers ?? ''))]);
     const libraries = ['library', 'libraries', ...(rules.libraries ?? [])].map((noun) => fold(noun, lang));
-    const parts = [...fillers, ...libraries].sort((a, b) => b.length - a.length);
+    const platforms = ['platform', 'platforms', ...(rules.platforms ?? [])];
+    const parts = [...fillers, ...libraries, ...platforms].sort((a, b) => b.length - a.length);
     const errors = Object.entries(rules.errors ?? {}).flatMap(([name, aliases]) =>
         aliases.map((alias) => [fold(alias, lang), name]));
-    return { questions, fillers, libraries, parts, errors };
+    return { questions, fillers, libraries, platforms, parts, errors };
 }
 
 // Keep the original text for excerpts and derive the search fields once, after loading the index.
@@ -56,11 +57,9 @@ function termsOf(query, rules, lang) {
         text = text.replace(CJK_RUN, (run) => ' ' + splitRun(run, rules.parts) + ' ');
     }
     const words = text.split(' ').filter(Boolean);
-    if (/[?？؟]$/.test(query) || /^can [iı] /.test(query) || words.some((word) => rules.questions.includes(word))) {
-        const keywords = words.filter((word) => !rules.fillers.has(word));
-        if (keywords.length) return [...new Set(keywords)];
-    }
-    return [...new Set(words)];
+    const question = /[?？؟]$/.test(query) || /^can [iı] /.test(query) || words.some((word) => rules.questions.includes(word));
+    const keywords = question ? words.filter((word) => !rules.fillers.has(word)) : words;
+    return { question, terms: [...new Set(keywords.length ? keywords : words)] };
 }
 
 // The error's variable part (a symbol, path or library name) won't occur in the guide.
@@ -79,13 +78,26 @@ function diagnostic(query, errors) {
     return null;
 }
 
+function namedLibrary(index, terms) {
+    const ports = index.filter((entry) => entry.platforms && terms.some((term) =>
+        term === entry.lowerTitle || entry.href.endsWith('/extensions/' + term + '/') ||
+        (term.startsWith('@crossbind/') && entry.keywords?.includes(term))));
+    if (ports.length !== 1) return null;
+    const { title, href, sub } = ports[0];
+    return { title, href, sub, snippet: sub };
+}
+
 // For a platform list, count published packages, not mentions of the platform in prose.
-function libraryResults(index, terms, lang, libraries) {
-    let query = ' ' + terms.join(' ') + ' ';
-    for (const noun of libraries) query = query.replaceAll(' ' + noun + ' ', ' ');
+function libraryResults(index, terms, lang, rules) {
+    const phrase = ' ' + terms.join(' ') + ' ';
+    let query = phrase;
+    for (const noun of rules.libraries) query = query.replaceAll(' ' + noun + ' ', ' ');
+    if (query === phrase) return null;
+    // React Native needs the library on both mobile targets.
+    query = query.replaceAll(' react native ', ' ios android ');
     const topics = query.trim().split(' ').filter(Boolean);
-    if (!topics.length || topics.length === terms.length) return null;
-    const platforms = topics.map((word) => PLATFORMS.find(({ id, label }) => word === id || word === fold(label, lang))?.id);
+    if (!topics.length) return null;
+    const platforms = [...new Set(topics.map((word) => PLATFORMS.find(({ id, label }) => word === id || word === fold(label, lang))?.id))];
     if (platforms.includes(undefined)) return null;
     const ports = index.filter((entry) => entry.platforms && platforms.every((id) => entry.platforms.includes(id)));
     if (!ports.length) return [];
@@ -143,14 +155,17 @@ function excerpt(entry, phrase, terms, fix) {
     return (start ? '…' : '') + text.toWellFormed() + (end < entry.text.length ? '…' : '');
 }
 
-export function rankSearch({ index, rules }, query, lang) {
+export function planSearch({ index, rules }, query, lang) {
     const input = fold(query.normalize(), lang).trim();
-    const terms = termsOf(input, rules, lang);
-    if (!terms.length) return [];
-    const libraries = libraryResults(index, terms, lang, rules.libraries);
-    if (libraries) return libraries;
-    const phrase = terms.join(' ');
+    const { terms, question } = termsOf(input, rules, lang);
+    if (!terms.length) return { hits: [], semantic: false };
     const error = diagnostic(input, rules.errors);
+    const libraries = !error && libraryResults(index, terms, lang, rules);
+    if (libraries) return { hits: libraries, semantic: false };
+    const phrase = terms.join(' ');
+    const asksPlatforms = rules.platforms.some((noun) => (' ' + phrase + ' ').includes(' ' + noun + ' '));
+    const library = !error && (question || asksPlatforms) && namedLibrary(index, terms);
+    if (asksPlatforms && library) return { hits: [library], semantic: false };
     // Look for the most specific term first, so most entries can be ruled out with a single comparison.
     terms.sort((a, b) => b.length - a.length);
     const matches = [];
@@ -159,9 +174,26 @@ export function rankSearch({ index, rules }, query, lang) {
         const score = fix ? Infinity : scoreEntry(entry, terms, phrase);
         if (score) matches.push({ entry, score, fix });
     }
-    return matches.sort((a, b) => b.score - a.score).slice(0, MAX_RESULTS)
+    const hits = matches.sort((a, b) => b.score - a.score).slice(0, MAX_RESULTS)
         .map(({ entry, fix }) => ({
             title: entry.title, href: entry.href, sub: entry.sub,
             snippet: excerpt(entry, fix ? error[1] : phrase, terms, fix) || entry.sub,
         }));
+    // A question reduced to a known identifier, exact title or library needs no remote call.
+    const first = matches[0]?.entry;
+    const direct = first && (terms.length === 1 || first.lowerTitle === phrase || first.platforms ||
+        first.href.includes('/extensions/') && first.href.endsWith('/#install'));
+    // Show the named library immediately when the only match is release history
+    // or no section matched. A semantic answer can still refine this choice.
+    if (library && (!first || first.href.includes('/changelog/')) && !hits.some((hit) => hit.href === library.href)) {
+        hits.unshift(library);
+        if (hits.length > MAX_RESULTS) hits.pop();
+    }
+    // Keep pasted logs, links, email addresses and long opaque identifiers local.
+    const pasted = /[\r\n]|https?:\/\/|\S+@\S+|[a-zA-Z0-9_-]{32}/.test(query);
+    return { hits, semantic: question && !error && !direct && !pasted && input.length >= 4 };
+}
+
+export function rankSearch(index, query, lang) {
+    return planSearch(index, query, lang).hits;
 }

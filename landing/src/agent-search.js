@@ -1,9 +1,10 @@
 import { LIBRARIES_PATH } from './agent-libraries.js';
-import { prepareIndex, rankSearch } from './guide/rank-search.js';
+import { planSearch, prepareIndex } from './guide/rank-search.js';
+import { QUERY_LIMIT } from './guide/search-documents.js';
+import { semanticSearch } from './semantic-search.js';
 import { twinPath } from './llms/twin.js';
 
-export const SEARCH_PATH = '/.well-known/search';
-export const QUERY_LIMIT = 256;
+export { SEARCH_PATH, QUERY_LIMIT } from './guide/search-documents.js';
 export const indexPath = (lang) => `/search-index/${lang}.json`;
 
 // Queries and titles are plain text, including any Markdown or HTML in them.
@@ -28,10 +29,12 @@ async function loadIndex(assets, url, lang) {
     return loaded;
 }
 
-export async function agentSearch(request, assets) {
+export async function agentSearch(request, assets, ai) {
     const url = new URL(request.url);
     const headers = {
         'Content-Type': 'text/markdown; charset=utf-8',
+        'Cache-Control': 'no-store',
+        Vary: 'Accept',
         'Access-Control-Allow-Origin': '*',
         'X-Content-Type-Options': 'nosniff',
         'X-Robots-Tag': 'noindex',
@@ -51,7 +54,12 @@ export async function agentSearch(request, assets) {
     const { index, status } = await loadIndex(assets, url, lang);
     if (!index) return respond(status === 400 ? 'Unsupported language.\n' : 'Search unavailable.\n', status);
     const terms = query.trim().replace(/\s+/g, ' ');
-    const hits = rankSearch(index, terms, lang);
+    const plan = planSearch(index, query, lang);
+    const hits = plan.semantic ? await semanticSearch(ai, request, lang, terms, index, plan.hits) : plan.hits;
+    if (request.headers.get('Accept') === 'application/json') {
+        headers['Content-Type'] = 'application/json; charset=utf-8';
+        return respond(JSON.stringify({ results: hits }));
+    }
     const results = hits.map(({ title, href, sub, snippet, platforms }) => {
         const link = new URL(href, url);
         link.pathname = twinPath(link.pathname);

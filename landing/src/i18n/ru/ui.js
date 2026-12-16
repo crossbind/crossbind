@@ -46,6 +46,7 @@ export default {
         'Этот перевод приведён для информации; юридическую силу имеет [текст на английском языке]({href}).',
     'Search the guide': 'Поиск по руководству',
     'Search the guide…': 'Поиск по руководству…',
+    'Questions may be sent to Cloudflare AI Search. Keep confidential information out of searches.': 'Вопросы могут отправляться в Cloudflare AI Search. Не вводите конфиденциальные данные.',
     Results: 'Результаты',
     'No guide page matches “{query}”.': 'Ни одна страница руководства не подходит под запрос «{query}».',
     'Type to search every guide page and section.':

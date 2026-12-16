@@ -41,6 +41,7 @@ const pageCatalogs = {
 // (playground-service.js).
 export default {
     search: {
+        platforms: ['平台'],
         questions: '如何 怎样 怎么 哪些 哪个 什么',
         fillers: '我 要 可以 能 在 中 上 里 用 使用 的 和 有 是 支持 了 吗 请问',
         libraries: ['库', '函数库', '程序库'],

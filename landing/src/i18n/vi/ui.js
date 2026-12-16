@@ -42,6 +42,7 @@ export default {
         'Bản dịch này chỉ để tham khảo; [văn bản tiếng Anh]({href}) mới có giá trị ràng buộc.',
     'Search the guide': 'Tìm trong hướng dẫn',
     'Search the guide…': 'Tìm trong hướng dẫn…',
+    'Questions may be sent to Cloudflare AI Search. Keep confidential information out of searches.': 'Câu hỏi có thể được gửi đến Cloudflare AI Search. Đừng nhập thông tin bí mật.',
     Results: 'Kết quả',
     'No guide page matches “{query}”.': 'Không có trang hướng dẫn nào khớp với “{query}”.',
     'Type to search every guide page and section.': 'Gõ để tìm trong mọi trang và mục của hướng dẫn.',

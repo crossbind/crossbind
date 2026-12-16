@@ -42,6 +42,7 @@ export default {
         'Terjemahan ini hanya untuk informasi; yang mengikat adalah [teks bahasa Inggris]({href}).',
     'Search the guide': 'Cari di panduan',
     'Search the guide…': 'Cari di panduan…',
+    'Questions may be sent to Cloudflare AI Search. Keep confidential information out of searches.': 'Pertanyaan dapat dikirim ke Cloudflare AI Search. Jangan masukkan data rahasia.',
     Results: 'Hasil',
     'No guide page matches “{query}”.': 'Tidak ada halaman panduan yang cocok dengan “{query}”.',
     'Type to search every guide page and section.': 'Ketik untuk mencari di semua halaman dan bagian panduan.',

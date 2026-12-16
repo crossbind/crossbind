@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
-import { searchGuide } from './search.js';
+import { guideSearchPlan, scheduleRefinement } from './search.js';
+import { QUERY_LIMIT } from './search-documents.js';
 
 // Native <dialog> handles focus and Escape. The results list handles arrow keys and Enter.
 export default function Search({
@@ -11,7 +12,23 @@ export default function Search({
     const list = useRef(null);
     const [query, setQuery] = useState('');
     const [cursor, setCursor] = useState(0);
-    const results = searchGuide(query, lang);
+    const [refined, setRefined] = useState(null);
+    const navigating = useRef(false);
+    const { hits, semantic } = guideSearchPlan(query, lang);
+    const eligible = open && semantic && query.length <= QUERY_LIMIT;
+    const current = refined?.lang === lang && refined.query === query ? refined : null;
+    const results = current?.hits.length ? current.hits : hits;
+    const loading = eligible && !current;
+
+    useEffect(() => {
+        navigating.current = false;
+        setRefined(null);
+        if (!eligible) return;
+        // Keep the selected link in place while the user is moving through local results.
+        return scheduleRefinement(query, lang, (result) => {
+            setRefined(navigating.current ? { lang, query, hits: [] } : result);
+        });
+    }, [eligible, query, lang]);
 
     useEffect(() => {
         const onShortcut = (event) => {
@@ -39,6 +56,7 @@ export default function Search({
 
     const move = (step) => {
         if (results.length === 0) return;
+        navigating.current = true;
         const next = (cursor + step + results.length) % results.length;
         setCursor(next);
         list.current.children[next]?.scrollIntoView({ block: 'nearest' });
@@ -82,6 +100,7 @@ export default function Search({
                 onInput={(event) => { setQuery(event.target.value); setCursor(0); list.current.scrollTop = 0; }}
                 placeholder={t('Search the guide…')}
                 aria-label={t('Search the guide')}
+                aria-describedby="guide-search-privacy"
                 style={{
                     width: '100%',
                     padding: '18px 20px',
@@ -95,14 +114,17 @@ export default function Search({
                 }}
             />
 
-            <div ref={list} role="listbox" aria-label={t('Results')} style={{ maxHeight: 'min(52vh, 420px)', overflowY: 'auto' }}>
+            <div id="guide-search-privacy" style={{ padding: '8px 20px', fontSize: 12, color: tokens.textMuted }}>
+                {t('Questions may be sent to Cloudflare AI Search. Keep confidential information out of searches.')}
+            </div>
+            <div ref={list} role="listbox" aria-label={t('Results')} aria-busy={loading} style={{ maxHeight: 'min(52vh, 420px)', overflowY: 'auto' }}>
                 {results.map((result, i) => (
                     <a
                         key={result.href}
                         href={result.href}
                         role="option"
                         aria-selected={i === cursor}
-                        onMouseEnter={() => setCursor(i)}
+                        onMouseEnter={() => { navigating.current = true; setCursor(i); }}
                         style={{
                             display: 'block',
                             paddingBlock: 12,
@@ -122,7 +144,7 @@ export default function Search({
                 ))}
                 {results.length === 0 ? (
                     <div style={{ padding: '18px 20px', fontSize: 13.5, color: tokens.textMuted }}>
-                        {query ? t('No guide page matches “{query}”.', { query }) : t('Type to search every guide page and section.')}
+                        {loading ? t('Loading…') : query ? t('No guide page matches “{query}”.', { query }) : t('Type to search every guide page and section.')}
                     </div>
                 ) : null}
             </div>

@@ -66,7 +66,7 @@ const library = object({
 
 const openApi = {
     openapi: '3.1.0',
-    info: { title: 'crossbind documentation and libraries', version: '1.1.0' },
+    info: { title: 'crossbind documentation and libraries', version: '1.2.0' },
     servers: [{ url: SITE }],
     paths: {
         [SEARCH_PATH]: {
@@ -78,7 +78,15 @@ const openApi = {
                     { name: 'lang', in: 'query', schema: { type: 'string', enum: LANGUAGES.map(({ code }) => code), default: DEFAULT_LANGUAGE } },
                 ],
                 responses: {
-                    200: { description: 'Markdown links and excerpts', content: { 'text/markdown': { schema: string } } },
+                    200: {
+                        description: 'Markdown links and excerpts by default. Request application/json for site-relative page links.',
+                        content: {
+                            'text/markdown': { schema: string },
+                            'application/json': { schema: object({
+                                results: { type: 'array', items: object({ title: string, href: string, sub: string, snippet: string }) },
+                            }) },
+                        },
+                    },
                     400: { description: 'Missing or invalid query or language' },
                     503: { description: 'Search index unavailable' },
                 },

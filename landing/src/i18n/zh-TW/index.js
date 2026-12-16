@@ -40,6 +40,7 @@ const pageCatalogs = {
 // (playground-service.js).
 export default {
     search: {
+        platforms: ['平台'],
         questions: '如何 怎樣 怎麼 哪些 哪個 什麼',
         fillers: '我 要 可以 能 在 中 上 裡 用 使用 的 和 有 是 支援 了 嗎 請問',
         libraries: ['函式庫', '程式庫', '庫'],
