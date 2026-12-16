@@ -9,15 +9,10 @@ const packageOf = (name, isEnabled, type = 'cmake') => ({
 });
 
 describe('what a preview cannot run', () => {
-    test('stops a project of no web build, which target.runtimeEnv app leaves out, by that alone', () => {
-        expect(previewBlockers(project({ target: { runtimeEnv: 'app', runtime: 'mt' } }), undefined)).toEqual([
-            "crossbind: crossbind app preview runs the project's web build, which target.runtimeEnv 'app' in crossbind.config.js leaves out: leave target.runtimeEnv out, so each command builds what it runs, or run crossbind app dev.",
-        ]);
-    });
-
-    test("stops threads, which a preview's WebAssembly runs without", () => {
-        expect(previewBlockers(project({ target: { runtime: 'mt' } }), web)).toEqual([
-            "crossbind: a preview runs single-threaded WebAssembly, and target.runtime is 'mt': leave it out, or run crossbind app dev.",
+    test('requires a web build and checks the threading of the selected page', () => {
+        expect(previewBlockers(project(), undefined)).toEqual([expect.stringContaining('needs a browser build')]);
+        expect(previewBlockers(project(), { ...web, runtime: 'mt' })).toEqual([
+            "crossbind: a preview runs single-threaded WebAssembly. Use threading: 'st' or run crossbind app dev.",
         ]);
     });
 

@@ -21,7 +21,7 @@ export { default as run, EXEC_MAX_BUFFER } from 'crossbind/src/actions/run.js';
 export { getBuildTargets, getFilteredBuildTargets, getTargetParams } from 'crossbind/src/actions/target.js';
 export { default as integrationApi } from 'crossbind/src/integration/api.js';
 export { projectIntegrations } from 'crossbind/src/integration/crossbind.js';
-export { familyOf } from 'crossbind/src/integration/pageTargets.js';
+export { familyOf, webTargets } from 'crossbind/src/integration/pageTargets.js';
 export { default as state } from 'crossbind/src/state/index.js';
 export { default as loadConfig, exportOf } from 'crossbind/src/state/loadConfig.js';
 export { ANDROID_API_LEVEL } from 'crossbind/src/utils/androidToolchain.js';
@@ -41,7 +41,7 @@ export {
     appStores, appUrlSchemes, iosAppGroup, iosMultipleWindows, macEntitlements, macMinimumVersion, PRIVACY_CATEGORIES,
     urlSchemeOwners, usageDescriptions,
 } from 'crossbind/src/utils/appOptions.js';
-export { assertAppProject, hostOf, isAppProject } from 'crossbind/src/utils/appProject.js';
+export { hostOf, isAppProject } from 'crossbind/src/utils/appProject.js';
 export { appSourceDirs, isAppSource } from 'crossbind/src/utils/appSources.js';
 export {
     isHeader, targetFrameworks, targetModule, targetPlist, widgetsWithoutBackground,

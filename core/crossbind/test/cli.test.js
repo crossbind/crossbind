@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
 import { fileURLToPath } from 'node:url';
-import { HOST_IMPORT, writeAppHost } from './appHostPackage.js';
+import { linkApp } from './appHostPackage.js';
 
 const CLI = fileURLToPath(new URL('../src/cli.js', import.meta.url));
 const { version } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -116,11 +116,9 @@ describe('crossbind inside a project', () => {
         });
     });
 
-    test('builds no app of a project that is none', () => {
-        const { status, stderr } = crossbind('app', 'build', '-p', 'linux');
-
-        expect(status).toBe(1);
-        expect(stderr).toContain("crossbind app builds an app, which the extension that hosts apps does, and crossbind.config.js lists none: crossbind add @crossbind/extension-app adds crossbind's own.");
+    test('does not register app commands without the app extension', () => {
+        expect(crossbind('--help').stdout).not.toMatch(/^ {2}app /m);
+        expect(crossbind('app', 'dev').stderr).toContain("unknown command 'app'");
     });
 
     test('lists the commands that need no project in its help', () => {
@@ -166,130 +164,6 @@ describe('crossbind doctor', () => {
 
 // An app whose Vite prints what crossbind started it with, then exits with 3, or waits for SIGTERM and marks it. It
 // listens before it prints, as the test signals once it has printed.
-describe('crossbind app', () => {
-    const VITE = `const fs = require('node:fs');
-process.on('SIGTERM', () => { fs.writeFileSync(process.env.FAKE_VITE_MARK, 'SIGTERM'); process.exit(143); });
-console.log(JSON.stringify({ args: process.argv.slice(2), platform: process.env.CROSSBIND_APP_PLATFORM, device: process.env.CROSSBIND_APP_DEVICE || undefined }));
-if (!process.env.FAKE_VITE_MARK) process.exit(3);
-setInterval(() => {}, 1000);
-`;
-    const UNSET = {
-        CROSSBIND_APP_PLATFORM: '', CROSSBIND_APP_DEVICE: '', CROSSBIND_ANDROID_KEYSTORE: '', CROSSBIND_ANDROID_KEY_ALIAS: '', CROSSBIND_ANDROID_KEYSTORE_PASSWORD: '', FAKE_VITE_MARK: '',
-    };
-    const started = (stdout) => JSON.parse(stdout.trim().split('\n').at(-1));
-
-    beforeEach(() => {
-        fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'sample-app' }));
-        writeAppHost(dir);
-        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `${HOST_IMPORT}export default { target: { runtimeEnv: 'app' }, extensions: [app()] };\n`);
-        const vite = upath.join(dir, 'node_modules', 'vite');
-        fs.mkdirSync(vite, { recursive: true });
-        fs.writeFileSync(upath.join(vite, 'package.json'), JSON.stringify({ name: 'vite', bin: { vite: 'vite.js' } }));
-        fs.writeFileSync(upath.join(vite, 'vite.js'), VITE);
-        // crossbind app runs Vite for a project with a Vite config.
-        fs.writeFileSync(upath.join(dir, 'vite.config.mjs'), 'export default {};\n');
-    });
-
-    test('names the integrations that run a tool when the project has the config of none', () => {
-        fs.rmSync(upath.join(dir, 'vite.config.mjs'));
-
-        const { status, stdout, stderr } = crossbindWith(UNSET, 'app', 'build', '-p', 'linux');
-
-        expect(status).toBe(1);
-        expect(stderr).toContain("crossbind: crossbind app builds the page with the project's own tool, and none of the integrations that run one (next, rollup, rsbuild, vite and webpack) finds its tool in");
-        expect(stdout).not.toContain('"args"');
-    });
-
-    test('previews on no tool whose integration takes no preview', () => {
-        fs.rmSync(upath.join(dir, 'vite.config.mjs'));
-        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `${HOST_IMPORT}export default {
-    target: { runtimeEnv: 'app' },
-    extensions: [app(), {
-        name: 'alpha', contract: 11, root: import.meta.dirname,
-        integration: { calls: ['apply'], claims: () => false, plugin: () => ({}), tool: { owns: () => true, command: () => ({ script: 'alpha.js', args: [] }) } },
-    }],
-};
-`);
-
-        const { status, stderr } = crossbindWith(UNSET, 'app', 'preview');
-
-        expect(status).toBe(1);
-        expect(stderr).toContain("crossbind: crossbind app preview serves the page on the dev server of a tool whose integration takes a preview, and alpha's does not.");
-    });
-
-    test("runs the project's Vite for the platform named, with Vite's own options, and ends as it does", () => {
-        const { status, stdout } = crossbindWith(UNSET, 'app', 'build', '-p', 'linux', '--mode', 'staging');
-
-        expect(started(stdout)).toEqual({ args: ['build', '--mode', 'staging'], platform: 'linux' });
-        expect(status).toBe(3);
-    });
-
-    // A workspace can map vite to a package of Vite's API alone, as vite-plus maps it to vite-plus-core.
-    test("names what the project's vite resolves to when that has no vite command", () => {
-        fs.writeFileSync(upath.join(dir, 'node_modules', 'vite', 'package.json'), JSON.stringify({ name: '@voidzero-dev/vite-plus-core', version: '0.1.24' }));
-
-        const { status, stderr } = crossbindWith(UNSET, 'app', 'build', '-p', 'linux');
-
-        expect(status).toBe(1);
-        expect(stderr).toContain("its vite resolves to @voidzero-dev/vite-plus-core 0.1.24, which has neither a vite command nor Vite's cli.js beside its entry");
-    });
-
-    // vite-plus-core keeps Vite's CLI beside its entry, where vite-plus's own vp runs it, and Vite keeps it there too.
-    test('runs the Vite CLI beside the entry of a vite that has no vite command', () => {
-        const vite = upath.join(dir, 'node_modules', 'vite');
-        const node = upath.join(vite, 'dist', 'vite', 'node');
-        fs.mkdirSync(node, { recursive: true });
-        fs.writeFileSync(upath.join(vite, 'package.json'), JSON.stringify({ name: '@voidzero-dev/vite-plus-core', version: '0.1.24', main: './dist/vite/node/index.js' }));
-        fs.writeFileSync(upath.join(node, 'index.js'), '');
-        fs.writeFileSync(upath.join(node, 'cli.js'), VITE);
-
-        const { status, stdout } = crossbindWith(UNSET, 'app', 'build', '-p', 'linux', '--mode', 'staging');
-
-        expect(started(stdout)).toEqual({ args: ['build', '--mode', 'staging'], platform: 'linux' });
-        expect(status).toBe(3);
-    });
-
-    test('takes the platform from CROSSBIND_APP_PLATFORM without -p', () => {
-        const { stdout } = crossbindWith({ ...UNSET, CROSSBIND_APP_PLATFORM: 'ios' }, 'app', 'dev', '--port', '3000');
-
-        expect(started(stdout)).toEqual({ args: ['--port', '3000'], platform: 'ios' });
-    });
-
-    test('opens an iOS app on the iPhone --device names, which Vite takes as CROSSBIND_APP_DEVICE', () => {
-        const { stdout } = crossbindWith(UNSET, 'app', 'dev', '-p', 'ios', '--device', "Ada's iPhone", '--port', '3000');
-
-        expect(started(stdout)).toEqual({ args: ['--port', '3000'], platform: 'ios', device: "Ada's iPhone" });
-    });
-
-    test('opens no app of another platform on an iPhone', () => {
-        const { status, stdout, stderr } = crossbindWith(UNSET, 'app', 'dev', '-p', 'android', '--device');
-
-        expect(status).toBe(1);
-        expect(stderr).toContain('--device opens an iOS app on an iPhone or iPad: add -p ios');
-        expect(stdout).not.toContain('"args"');
-    });
-
-    test("checks an Android build's upload key before the build", () => {
-        const { status, stdout, stderr } = crossbindWith({ ...UNSET, CROSSBIND_ANDROID_KEY_ALIAS: 'upload' }, 'app', 'build', '-p', 'android');
-
-        expect(status).toBe(1);
-        expect(stderr).toContain('CROSSBIND_ANDROID_KEY_ALIAS is set without CROSSBIND_ANDROID_KEYSTORE');
-        expect(stdout).not.toContain('"args"');
-    });
-
-    test.skipIf(process.platform === 'win32')('passes a signal sent to crossbind alone on to Vite, and ends with it', async () => {
-        const mark = upath.join(dir, 'signal');
-        const cli = spawn(process.execPath, [CLI, 'app', 'dev'], { cwd: dir, env: environment({ ...UNSET, FAKE_VITE_MARK: mark }) });
-        await new Promise((resolve) => { cli.stdout.once('data', resolve); });
-
-        cli.kill('SIGTERM');
-        const status = await new Promise((resolve) => { cli.once('exit', resolve); });
-
-        expect(fs.readFileSync(mark, 'utf8')).toBe('SIGTERM');
-        expect(status).toBe(143);
-    });
-});
-
 describe('a fatal error', () => {
     // A failed build prints its whole output right before crossbind exits, and a pipe holds about 64 KiB.
     test('exits only once a pipe nobody reads yet has taken everything written before it', async () => {
@@ -312,122 +186,35 @@ handleFatal(new Error('boom'));`;
     });
 });
 
-describe("crossbind app's commands of extensions", () => {
-    const appWith = (extensions, imports = '') => {
-        fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3', type: 'module' }));
-        writeAppHost(dir);
-        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `${HOST_IMPORT}${imports}export default { target: { runtimeEnv: 'app' }, extensions: [app(), ${extensions}] };\n`);
-    };
-    // An app that lists the updater, installed in it, and these extensions after it.
-    const appWithUpdater = (extensions = '') => {
-        fs.cpSync(fileURLToPath(new URL('../../../extensions/updater', import.meta.url)), upath.join(dir, 'node_modules', '@crossbind', 'extension-updater'), {
-            recursive: true, filter: (source) => upath.basename(source) !== 'node_modules',
-        });
-        appWith(`updater()${extensions}`, "import updater from '@crossbind/extension-updater/crossbind.extension.js';\n");
-    };
-    const root = () => JSON.stringify(fs.realpathSync(dir));
-    const hello = (name) => `{ name: 'acme', contract: 11, root: ${root()}, commands: { '${name}': { help: 'says hello', options: { to: { help: 'whom', value: '<name>', default: 'you' }, loud: { help: 'louder' } }, run: (api) => api.log(\`hello \${api.options.to} \${api.options.loud === true} \${api.project.name}\`) } } }`;
-
-    test("gives the updater's key updater where the app lists it, which prints a key pair", () => {
-        appWithUpdater();
-        const { status, stdout } = crossbind('app', 'key', 'updater');
-        expect(status).toBe(0);
-        expect(stdout).toMatch(/updater's publicKey in crossbind\.config\.js: \S{44}\n/);
-        expect(stdout).toMatch(/CROSSBIND_UPDATER_PRIVATE_KEY, kept secret where the app is built: \S{44}\n/);
-    });
-
-    test('says which keys the app has and where each is kept, and names those it makes', () => {
-        appWith('');
-        expect(crossbind('app', 'key', 'signing').stderr).toContain('crossbind: crossbind app key makes upload, not signing.');
-        appWithUpdater();
-        const { status, stdout } = crossbind('app', 'key');
-        expect(status).toBe(0);
-        expect(stdout).toContain('upload: none on this machine; crossbind app key upload makes one, or takes yours with --use');
-        expect(stdout).toContain("updater: none, as updater's publicKey is not set; crossbind app key updater makes the pair");
-        expect(crossbind('app', 'key', 'signing').stderr).toContain('crossbind: crossbind app key makes upload or updater, not signing.');
-    });
-
-    test("runs a listed extension's with its options, and lists it in the help", () => {
-        appWith(hello('hello'));
-        expect(crossbind('app', 'hello', '--to', 'ada', '--loud').stdout).toContain('hello ada true demo');
-        expect(crossbind('app', 'hello').stdout).toContain('hello you false demo');
-        expect(crossbind('app', '--help').stdout).toMatch(/hello \[options\]\s+says hello/);
-    });
-
-    test('stops at a name crossbind or another extension has, naming the extension and the owner', () => {
-        const key = (name) => hello(name).replace('commands:', 'keys:');
-        appWith(hello('upload'));
-        expect(crossbind('app', 'dev').stderr).toContain('crossbind: acme adds the command crossbind app upload, which crossbind has.');
-        appWith(key('upload'));
-        expect(crossbind('app', 'dev').stderr).toContain('crossbind: acme adds the key crossbind app key upload, which crossbind has.');
-        appWithUpdater(`, ${key('updater')}`);
-        expect(crossbind('app', 'dev').stderr).toContain('crossbind: acme adds the key crossbind app key updater, which updater has.');
-    });
-
-    test('names the extension where a command fails', () => {
-        appWith(`{ name: 'acme', contract: 11, root: ${root()}, commands: { boom: { help: 'fails', run() { throw new Error('no key'); } } } }`);
-        const { status, stderr } = crossbind('app', 'boom');
-        expect(status).toBe(1);
-        expect(stderr).toContain("crossbind: acme's boom failed: no key");
-    });
-
-    test('reads the extensions of the host for crossbind app alone, so that one that cannot be read stops no other command', () => {
-        appWith('');
-        writeAppHost(dir, { dependencies: { '@crossbind/extension-gone': '1.0.0' } });
-        expect(crossbind('app', 'key').stderr).toContain("crossbind: cannot read @crossbind/extension-gone's crossbind.extension.js");
-        expect(crossbind('--version').status).toBe(0);
-        const { status, stderr } = crossbind('licenses');
-        expect(stderr).not.toContain('extension-gone');
-        expect(stderr).toContain('old config format');
-        expect(status).toBe(1);
-    });
-
-    test('has none outside an app project', () => {
-        fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'demo' }));
-        expect(crossbind('app', 'key', 'updater').stderr).toContain("crossbind: crossbind app builds an app, which the extension that hosts apps does, and crossbind.config.js lists none: crossbind add @crossbind/extension-app adds crossbind's own.");
-    });
-});
-
-describe('crossbind app upload', () => {
-    // An app whose one store, an extension's, names what the command line gave it as all it lacks, so nothing builds. Its
-    // root is the folder's real path, which the process's own is too.
-    const appWithStore = (options, others = '') => {
-        fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3', type: 'module' }));
-        writeAppHost(dir);
-        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `${HOST_IMPORT}export default {
-    target: { runtimeEnv: 'app' },
-    extensions: [app(), {
-        name: 'demo-store',
-        contract: 11,
-        root: ${JSON.stringify(fs.realpathSync(dir))},
-        publisher: {
-            platform: 'desktop',
-            options: ${options},
-            check: (api) => ({ missing: [\`GIVEN \${api.platform} \${JSON.stringify(api.options)}\`] }),
-            upload: async () => {},
-        },
-    }${others}],
-};
+describe('commands provided by the installed app extension', () => {
+    beforeEach(() => {
+        linkApp(dir);
+        fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '1.0.0' }));
+        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `import app from '@crossbind/extension-app';
+export default { output: 'app', outDir: 'release', extensions: [app()] };
 `);
-        fs.writeFileSync(upath.join(dir, 'vite.config.mjs'), 'export default {};\n');
-    };
-
-    test("gives a store's options on the command line to its publisher, with the platform -p names", () => {
-        appWithStore("{ channel: { help: 'the channel', value: '<channel>' }, draft: { help: 'a draft' } }");
-        const { status, stderr } = crossbind('app', 'upload', 'demo-store', '--channel', 'stable', '--draft', '-p', 'linux', '--mode', 'staging');
-        expect(status).toBe(1);
-        expect(stderr).toContain('GIVEN linux {"channel":"stable","draft":true}');
     });
 
-    test("refuses another store's option, a store named after the options, and an option named as crossbind's own", () => {
-        const fruit = `{ name: 'fruit-store', contract: 11, root: ${JSON.stringify(fs.realpathSync(dir))}, publisher: { platform: 'android', options: { track: { help: 'the track', value: '<track>' } }, upload: async () => {} } }`;
-        appWithStore('{}', `, ${fruit}`);
-        expect(crossbind('app', 'upload', 'demo-store', '--track', 'beta').stderr).toContain("crossbind: --track is fruit-store's, which demo-store takes none of.");
-        expect(crossbind('app', 'upload', '-p', 'linux', '--draft', 'demo-store').stderr).toContain('crossbind: crossbind app upload takes the store first, before the options');
-        appWithStore("{ version: { help: 'the version', value: '<version>' } }");
-        const named = crossbind('app', 'upload', 'demo-store', '--version', '1');
-        expect(named.status).toBe(1);
-        expect(named.stderr).toContain('names version, which is no option of its own');
+    test('lists dev and preview under app and keeps building and publishing at the top level', () => {
+        const { status, stdout } = crossbind('app', '--help');
+        expect(status).toBe(0);
+        expect(stdout).toMatch(/^ {2}dev /m);
+        expect(stdout).toMatch(/^ {2}preview /m);
+        for (const word of ['build', 'upload', 'release', 'store', 'key']) {
+            expect(stdout).not.toMatch(new RegExp('^  ' + word + ' ', 'm'));
+            expect(crossbind('app', word).status, word).toBe(1);
+        }
+    });
+
+    test('requires one platform, and rejects an iPhone or a fixed ABI on Android before opening a device', () => {
+        expect(crossbind('app', 'dev').stderr).toContain('one platform');
+        expect(crossbind('app', 'dev', '-p', 'android', '--device', 'Ada').stderr).toContain('goes with -p ios');
+        expect(crossbind('app', 'dev', '-p', 'android', '-a', 'arm64').stderr).toContain('leave -a out');
+    });
+
+    test('a project written in the old format cannot dispatch a retired app command', () => {
+        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), "export default { general: { name: 'demo' } };");
+        expect(crossbind('app', 'build').stderr).toMatch(/old config format/);
     });
 });
 

@@ -15,7 +15,6 @@ import { Option } from 'commander';
 import state, { useConfig } from './state/index.js';
 import { buildGroups, licenseGroups, linePlatforms, prepare, splitNames } from './config/commands.js';
 import { addSystemCommands, createProgram, handleFatal } from './program.js';
-import { loadAppHost, noHost } from './utils/appProject.js';
 import addExtension from './actions/addExtension.js';
 import { writeDerivedManifest } from './actions/commandLicense.js';
 import buildExternal from './actions/buildExternal.js';
@@ -31,13 +30,12 @@ import { mergeLicenseRows, formatNoticesMarkdown, formatCycloneDxSbom, validateS
 import { SBOM_FILE, nodePackageMeta, shippedRows, writeNodePackageLicense } from './utils/packageLicense.js';
 import { identityNames } from './utils/overrideDependency.js';
 
-const project = projectOf(state.config);
 const buildTypes = [...new Set(state.targets.map(target => target.buildType))];
 
 process.on('uncaughtException', handleFatal);
 process.on('unhandledRejection', handleFatal);
 
-if (!project && process.argv[2] !== 'app') throw new Error('crossbind: this project uses the old config format. Update crossbind.config.js.');
+if (!projectOf(state.config)) throw new Error('crossbind: this project uses the old config format. Update crossbind.config.js.');
 
 const program = createProgram();
 const argv = [...process.argv];
@@ -68,19 +66,6 @@ function declaredSbomPath(projectDir) {
         return manifest.crossbind?.provenance?.sbom ?? null;
     } catch {
         return null;
-    }
-}
-
-const commandApp = project && state.config.extensions.some(item => item.commands?.dev && item.host) ? null : program.command('app').description('build the project as an app, or open it on the dev server');
-// crossbind app's commands are the host's, which crossbind.config.js lists: crossbind app alone loads them, so that a host
-// that cannot be read stops no other command.
-if (commandApp && process.argv[2] === 'app') {
-    const host = await loadAppHost(state.config.extensions);
-    if (host) host.commands(commandApp);
-    else {
-        commandApp.allowUnknownOption().allowExcessArguments().action(() => {
-            throw noHost('crossbind app builds an app');
-        });
     }
 }
 
@@ -184,10 +169,8 @@ program.command('clean-deps')
 
 addRunnerCommands(program, state.config);
 addSystemCommands(program);
-if (project) {
-    addPublishing(program, state.config, driver());
-    addCommands(program, state.config, driver());
-}
+addPublishing(program, state.config, driver());
+addCommands(program, state.config, driver());
 
 function driver(rebuildDeps, bindImports) {
     const pages = pagesFor(words);
@@ -262,13 +245,11 @@ function createListParser(validList) {
     };
 }
 
-if (project) {
-    manageInterrupts();
-    for (const command of program.commands) {
-        if (['build', 'upload'].includes(command.name())) {
-            command.addHelpText('after', '\nPass options to the page tool after --, e.g. crossbind ' + command.name() + ' -- --mode staging.');
-        }
+manageInterrupts();
+for (const command of program.commands) {
+    if (['build', 'upload'].includes(command.name())) {
+        command.addHelpText('after', '\nPass options to the page tool after --, e.g. crossbind ' + command.name() + ' -- --mode staging.');
     }
-    const code = await runToEnd(() => program.parseAsync(argv)).catch(handleFatal);
-    if (typeof code === 'number') process.exitCode = code;
-} else await program.parseAsync(argv).catch(handleFatal);
+}
+const code = await runToEnd(() => program.parseAsync(argv)).catch(handleFatal);
+if (typeof code === 'number') process.exitCode = code;

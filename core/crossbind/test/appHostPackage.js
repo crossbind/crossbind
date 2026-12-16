@@ -2,6 +2,14 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import upath from 'upath';
 
+// Use the package's public entry, exports and workspace dependencies together.
+export function linkApp(dir) {
+    const modules = upath.join(dir, 'node_modules', '@crossbind');
+    fs.mkdirSync(modules, { recursive: true });
+    const app = upath.join(modules, 'extension-app');
+    if (!fs.existsSync(app)) fs.symlinkSync(HOST, app, 'junction');
+}
+
 // Install the app host in a test project with optional manifest changes.
 const HOST = fileURLToPath(new URL('../../../extensions/app', import.meta.url));
 const { version } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));

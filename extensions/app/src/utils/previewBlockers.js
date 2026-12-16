@@ -12,17 +12,6 @@ const isGiven = (value) => value !== undefined && value !== null && value !== fa
 const hasNativeParts = ({ app = {} }) => isGiven(app.sources)
     || PLATFORMS.some((platform) => NATIVE_PARTS.some((part) => isGiven(app[platform]?.[part])));
 
-// The project builds for the web, as a preview runs it.
-function webBuildBlocker({ target }) {
-    if (target.runtimeEnv !== 'app') return null;
-    return "crossbind: crossbind app preview runs the project's web build, which target.runtimeEnv 'app' in crossbind.config.js leaves out: leave target.runtimeEnv out, so each command builds what it runs, or run crossbind app dev.";
-}
-
-function threadsBlocker({ target }) {
-    if (target.runtime !== 'mt') return null;
-    return "crossbind: a preview runs single-threaded WebAssembly, and target.runtime is 'mt': leave it out, or run crossbind app dev.";
-}
-
 function extensionBlockers({ extensions = [] }, carried) {
     return extensions.filter((extension) => extension.by !== 'app' && hasNativeParts(extension) && !carried.includes(extension.name))
         .map(({ name }) => `crossbind: the extension ${name} has native code, which the crossbind app does not carry: crossbind app dev runs it.`);
@@ -46,9 +35,10 @@ function dependencyBlockers(config, target) {
 
 // Each blocker of the project, in the order a developer mends them; target is the web build's of its dev server.
 export function previewBlockers(config, target, carried = CARRIED_EXTENSIONS) {
-    const webBuild = webBuildBlocker(config);
-    if (webBuild) return [webBuild];
-    return [threadsBlocker(config), ...extensionBlockers(config, carried), ...dependencyBlockers(config, target)].filter(Boolean);
+    if (!target) return ["crossbind: the preview needs a browser build of the project's page."];
+    const blockers = [];
+    if (target.runtime === 'mt') blockers.push("crossbind: a preview runs single-threaded WebAssembly. Use threading: 'st' or run crossbind app dev.");
+    return [...blockers, ...extensionBlockers(config, carried), ...dependencyBlockers(config, target)];
 }
 
 // What the crossbind app's identity stands in for in a preview: none of it stops one.
