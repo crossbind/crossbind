@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { loadReleaseNotes, semverChannelPolicy } from './release-lib.mjs';
-import { publicPlatform } from '../../core/crossbind/src/config/platformNames.js';
+import { buildLayout } from '../../core/crossbind/scripts/workspace.mjs';
 import { nodePackageKind } from '../lib/node-registry.mjs';
 
 export const WORKSPACE_REPOSITORY = 'https://github.com/crossbind/crossbind.git';
@@ -145,7 +145,7 @@ export const MULTI_PLATFORM_RUNNERS = [...Object.keys(MULTI_PLATFORM_BUILDS), 'n
 // The Matrix example ships web entries and a WASI command. Desktop addons have separate jobs.
 export function multiPlatformBuildArgs(platform) {
     const output = { wasm: 'browser,edge,node', wasi: 'wasi-cli' }[platform];
-    return ['build', '-p', publicPlatform(platform), ...(output ? ['-o', output] : [])];
+    return ['build', '-p', buildLayout.platform(platform), ...(output ? ['-o', output] : [])];
 }
 
 // Each runner's dist/prebuilt/CMakeLists.txt names only the hosts it built, so a merged package needs one

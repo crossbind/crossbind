@@ -19,12 +19,12 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execCommand } from './lib/command.mjs';
 import { familiesRoot, listFamilies } from './lib/ports.js';
-import { DOCKER_BASE } from '../core/crossbind/src/utils/replaceBasePathForDocker.js';
+import { buildLayout } from '../core/crossbind/scripts/workspace.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PACKAGES_DIR = familiesRoot(ROOT);
 const BUILD_METADATA = /^dist\/prebuilt\/.+(\.pc|\.cmake|\.la|\/bin\/[^/]+-config)$/;
-const BUILD_PATHS = [DOCKER_BASE, ROOT];
+const BUILD_PATHS = [buildLayout.containerPath, ROOT];
 
 const packageDirs = [];
 for (const family of listFamilies(ROOT)) {

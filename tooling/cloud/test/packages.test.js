@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { installPortDescriptor, unpackModule } from '../scripts/node-modules.mjs';
+import { compilerPackages, installPortDescriptor, unpackModule } from '../scripts/node-modules.mjs';
 import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import path from 'node:path';
 import {
     PACKAGES, bindingOf, configSource, packagesFor, projectManifest,
 } from '../compiler/packages.js';
-import loadConfig from '../../../core/crossbind/src/state/loadConfig.js';
+import { compilerInputs } from '../../../core/crossbind/scripts/compiler.mjs';
 
 const REPO_DIR = path.resolve(import.meta.dirname, '../../..');
 
@@ -155,11 +155,11 @@ test('crossbind reads the crates and the Conan packages of the config as it is w
         assert.equal(descriptor.library.packages.wasm, '@crossbind/extension-zlib-wasm');
         fs.writeFileSync(path.join(dir, 'crossbind.config.mjs'), configSource(['crate:uuid', 'conan:zlib'], ['native/units.rs']));
 
-        const config = await loadConfig(dir);
+        const config = await compilerInputs(dir);
 
         assert.deepEqual(config.packages.cargo, { uuid: { version: '=1.28.0', features: ['v4'] } });
         assert.deepEqual(Object.keys(config.packages.conan), ['zlib']);
-        assert.deepEqual(config.extensions.filter(({ language }) => language).map(({ name }) => name), ['cpp', 'rust']);
+        assert.deepEqual(config.languages, ['cpp', 'rust']);
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -167,4 +167,22 @@ test('crossbind reads the crates and the Conan packages of the config as it is w
 
 test('every port imports its config under a name JavaScript accepts', () => {
     PACKAGES.filter(({ source }) => source === 'port').forEach(({ name }) => assert.match(bindingOf(name), /^[A-Za-z_$][\w$]*$/, name));
+});
+
+test('the compiler ships every local runtime dependency, but only direct ones enter its manifest', () => {
+    const packages = compilerPackages();
+    const direct = packages.filter(pkg => pkg.lock).map(pkg => pkg.name);
+    assert.ok(direct.includes('@crossbind/core-account'));
+    assert.ok(!direct.includes('@crossbind/core-embind-jsi'));
+    assert.ok(packages.some(pkg => pkg.name === '@crossbind/core-embind-jsi'));
+    assert.equal(new Set(packages.map(pkg => pkg.name)).size, packages.length);
+    const lock = fs.readFileSync(path.join(REPO_DIR, 'pnpm-lock.yaml'), 'utf8');
+    for (const pkg of packages) {
+        if (pkg.lock) assert.ok(lock.includes(pkg.lock), pkg.name);
+        const manifest = JSON.parse(fs.readFileSync(path.join(REPO_DIR, pkg.folder, 'package.json'), 'utf8'));
+        assert.equal(manifest.name, pkg.name);
+        for (const [dep, version] of Object.entries(manifest.dependencies ?? {})) {
+            if (version.startsWith('workspace:')) assert.ok(packages.some(item => item.name === dep), dep);
+        }
+    }
 });

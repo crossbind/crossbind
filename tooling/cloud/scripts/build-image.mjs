@@ -8,11 +8,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getDockerImage } from '../../../core/crossbind/src/utils/pullDockerImage.js';
-import languageApi from '../../../core/crossbind/src/utils/languageApi.js';
+import { compilerImages } from '../../../core/crossbind/scripts/compiler.mjs';
 import rust from '../../../extensions/rust/src/marks.js';
 import { rustTool } from '../../../extensions/rust/src/rustTool.js';
-import { toolRef } from '../../../core/crossbind/src/utils/toolImages.js';
 import { RUNNER_IMAGES } from '../worker/runner-api.js';
 import { IMAGE_PLATFORMS, deployCli, packModules } from './node-modules.mjs';
 
@@ -33,9 +31,8 @@ const argValue = (name, fallback) => {
 const platform = process.argv.includes('--amd64') ? 'linux/amd64' : undefined;
 const tag = argValue('--tag', DEFAULT_TAG);
 // Rust's tool pins come through crossbind's services, which a project's state connects; this script loads none.
-rust.connect(languageApi({ config: () => ({}) }));
-
-const baseImage = getDockerImage('web', platform);
+const images = compilerImages(rust, rustTool);
+const { base: baseImage, tool } = images('web', platform);
 
 const filesBelow = (dir) => fs.readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
@@ -48,7 +45,7 @@ fs.mkdirSync(CONTEXT, { recursive: true });
 // Rust tool image crossbind pins for it, by its index, which a build names to a runner as the runner names it.
 const dockerfile = fs.readFileSync(path.join(PACKAGE_DIR, 'Dockerfile'), 'utf8')
     .replace(/^ARG BASE_IMAGE$/m, `ARG BASE_IMAGE=${baseImage}`)
-    .replace(/^ARG RUST_TOOL$/m, `ARG RUST_TOOL=${toolRef(rustTool('web'))}`);
+    .replace(/^ARG RUST_TOOL$/m, `ARG RUST_TOOL=${tool}`);
 fs.writeFileSync(path.join(CONTEXT, 'Dockerfile'), dockerfile);
 fs.cpSync(path.join(PACKAGE_DIR, 'compiler'), path.join(CONTEXT, 'compiler'), { recursive: true });
 // Both unpacked here, so the image build fetches nothing and runs no install script.
@@ -63,11 +60,11 @@ fs.writeFileSync(path.join(CONTEXT, 'version'), `${hash.digest('hex').slice(0, 1
 // build does, android by its amd64 digest (src/actions/run.js), or the runner refuses the build's steps.
 function writeRunnerContext(role) {
     const dir = path.join(CONTEXT, `runner-${role}`);
-    const image = getDockerImage(role, role === 'android' ? 'linux/amd64' : undefined);
+    const { base: image, tool } = images(role, role === 'android' ? 'linux/amd64' : undefined);
     fs.mkdirSync(path.join(dir, 'runner'), { recursive: true });
     const runnerDockerfile = fs.readFileSync(path.join(RUNNER_TEMPLATE, 'Dockerfile'), 'utf8')
         .replace(/^ARG BASE_IMAGE$/m, `ARG BASE_IMAGE=${image}`)
-        .replace(/^ARG RUST_TOOL$/m, `ARG RUST_TOOL=${toolRef(rustTool(role))}`)
+        .replace(/^ARG RUST_TOOL$/m, `ARG RUST_TOOL=${tool}`)
         .replace(/^ARG RUNNER_ROLE$/m, `ARG RUNNER_ROLE=${role}`);
     fs.writeFileSync(path.join(dir, 'Dockerfile'), runnerDockerfile);
     fs.copyFileSync(path.join(RUNNER_TEMPLATE, 'entrypoint.sh'), path.join(dir, 'entrypoint.sh'));

@@ -20,16 +20,15 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const src = (f) => pathToFileURL(path.join(ROOT, 'core/crossbind/src/utils', f)).href;
 const rustSrc = (f) => pathToFileURL(path.join(ROOT, 'extensions/rust/src', f)).href;
 const { assertManifest, hostRustc, sysrootPath } = await import(rustSrc('rustSysroot.js'));
 const ensureRustSysroot = (await import(rustSrc('rustSysroot.js'))).default;
 const PIN = (await import(rustSrc('rustSysrootPin.js'))).default;
 const { cargoBuildInvocation } = await import(rustSrc('rustMt.js'));
 // Rust's code takes crossbind's services, which a project's state connects; this gate loads none.
-const { default: languageApi } = await import(src('languageApi.js'));
+import { connectLanguage } from '../core/crossbind/scripts/compiler.mjs';
 const { default: rust } = await import(rustSrc('marks.js'));
-rust.connect(languageApi({ config: () => ({}) }));
+connectLanguage(rust);
 
 const arg = (flag) => { const i = process.argv.indexOf(flag); return i !== -1 ? process.argv[i + 1] : null; };
 // The publish workflow gates the image it has just pushed, before anyone pins it: the only moment

@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { SBOM_FILE } from '../../core/crossbind/src/utils/packageLicense.js';
+import { buildLayout } from '../../core/crossbind/scripts/workspace.mjs';
 import { nodePackageKind } from '../lib/node-registry.mjs';
 import { writeAggregateDistCMake } from './workspace-release.mjs';
 
-export { SBOM_FILE };
+export const SBOM_FILE = buildLayout.sbom;
 // The exact Node.js versions the train verifies the packages with: the repository pin and the oldest
 // supported major. The release workflow's verify_node matrix names the same files.
 export const VERIFY_NODE_VERSION_FILES = ['.nvmrc', 'releases/npm/node-22.version'];

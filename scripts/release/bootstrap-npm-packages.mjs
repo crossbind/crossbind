@@ -27,7 +27,7 @@ import path from 'node:path';
 import { spawnCommand } from '../lib/command.mjs';
 import { fileURLToPath } from 'node:url';
 import { WORKSPACE_RELEASE_WORKFLOW, WORKSPACE_REPOSITORY, discoverPublishablePackages } from './workspace-release.mjs';
-import { askLine, hasTerminal } from '../../core/crossbind/src/utils/ask.js';
+import { createInterface } from 'node:readline/promises';
 
 export const BOOTSTRAP_VERSION = '0.0.0-bootstrap.0';
 export const BOOTSTRAP_TAG = 'bootstrap';
@@ -262,8 +262,20 @@ export async function setTrust(name, configs, { run = runNpm, pause = sleep } = 
     await run(name, trustCommand(name));
 }
 
+async function askLine(prompt) {
+    const reader = createInterface({ input: process.stdin, output: process.stderr });
+    try {
+        return await reader.question(prompt);
+    } finally {
+        reader.close();
+    }
+}
+
 // Revoking is the one write here that removes something, so the maintainer sees the names and answers first.
-export async function approveRenewal(names, { yes = false, canAsk = hasTerminal(), question = askLine, print = console.log } = {}) {
+export async function approveRenewal(
+    names,
+    { yes = false, canAsk = process.stdin.isTTY && process.stderr.isTTY, question = askLine, print = console.log } = {},
+) {
     if (names.length === 0 || yes) return true;
     names.forEach((name) => print(`  ${name}`));
     if (!canAsk) throw new Error('There is no terminal to ask on, so no trust was changed. Run this in a terminal, or with --yes.');

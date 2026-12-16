@@ -43,20 +43,36 @@ function lockedDependencies(lock) {
     });
 }
 
-// Each with its folder, and what the lockfile says of it for crossbind.
-function ownExtensions() {
-    const { dependencies = {} } = JSON.parse(fs.readFileSync(path.join(CLI_DIR, 'package.json'), 'utf8'));
-    return Object.entries(dependencies).filter(([, range]) => String(range).startsWith('workspace:')).map(([name, range]) => {
-        const extension = OWN_EXTENSION.exec(name);
-        if (!extension) throw new Error(`crossbind: crossbind depends on ${name} of the workspace, whose folder node-modules.mjs does not know.`);
-        const folder = `extensions/${extension[1]}`;
-        return { name, folder, lock: `      '${name}':\n        specifier: ${range}\n        version: link:../../${folder}\n` };
-    });
+// Follow production edges only. The CLI owns both extensions and core packages,
+// and a provider can bring another workspace package that the CLI never names.
+export function compilerPackages() {
+    const packages = new Map();
+    function visit(dir) {
+        const { dependencies = {} } = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+        for (const [name, range] of Object.entries(dependencies)) {
+            if (!range.startsWith('workspace:')) continue;
+            let pkg = packages.get(name);
+            if (!pkg) {
+                const match = /^@crossbind\/(extension|core)-([a-z0-9-]+)$/.exec(name);
+                if (!match) throw new Error(`crossbind: unknown workspace dependency ${name} in ${dir}.`);
+                const folder = (match[1] === 'extension' ? 'extensions/' : 'core/') + match[2];
+                pkg = { name, folder };
+                packages.set(name, pkg);
+                visit(path.join(REPO_DIR, folder));
+            }
+            if (dir === CLI_DIR) {
+                const link = path.posix.relative('core/crossbind', pkg.folder);
+                pkg.lock = `      '${name}':\n        specifier: ${range}\n        version: link:${link}\n`;
+            }
+        }
+    }
+    visit(CLI_DIR);
+    return [...packages.values()];
 }
 
-// Nor its own extensions: a deploy takes a workspace package injected, and then records the folder it came from, which
+// Remove local links: a deploy takes a workspace package injected, and then records the folder it came from, which
 // is another for every deploy.
-function withoutOwnExtensions(workspace, cli, extensions) {
+function withoutLocalLinks(workspace, cli, extensions) {
     const lockfile = path.join(workspace, 'pnpm-lock.yaml');
     const lock = extensions.reduce((text, { name, lock: entry }) => {
         const at = text.indexOf(entry, text.indexOf(CLI_IMPORTER));
@@ -73,7 +89,7 @@ function withoutOwnExtensions(workspace, cli, extensions) {
 
 // One of them in the deployed crossbind, as npm would lay out what its package publishes, with its version. What it
 // depends on is another of them, which comes the same way.
-function addOwnExtension(target, { name, folder }, own) {
+function addWorkspacePackage(target, { name, folder }, own) {
     const source = path.join(REPO_DIR, folder);
     const manifest = JSON.parse(fs.readFileSync(path.join(source, 'package.json'), 'utf8'));
     const others = Object.keys(manifest.dependencies ?? {}).filter((dependency) => !own.includes(dependency));
@@ -91,11 +107,12 @@ function addOwnExtension(target, { name, folder }, own) {
 export function deployCli(target, platforms = []) {
     const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-cli-'));
     const cli = path.join(workspace, path.relative(REPO_DIR, CLI_DIR));
-    const extensions = ownExtensions();
+    const packages = compilerPackages();
+    const direct = packages.filter(pkg => pkg.lock);
     try {
         WORKSPACE_FILES.forEach((file) => fs.copyFileSync(path.join(REPO_DIR, file), path.join(workspace, file)));
         fs.cpSync(CLI_DIR, cli, { recursive: true, filter: (source) => path.basename(source) !== 'node_modules' });
-        withoutOwnExtensions(workspace, cli, extensions);
+        withoutLocalLinks(workspace, cli, direct);
         execCommandSync('pnpm', [
             '--silent', '--filter', 'crossbind', 'deploy', '--prod', '--frozen-lockfile', '--ignore-scripts',
             '--config.inject-workspace-packages=true', '--config.node-linker=hoisted', ...platforms, target,
@@ -105,12 +122,9 @@ export function deployCli(target, platforms = []) {
     }
     PNPM_STATE.forEach((file) => fs.rmSync(path.join(target, 'node_modules', file), { force: true }));
     // crossbind finds its own extensions by its manifest's dependencies, so each is named there again, by its version.
-    const companions = ['jsi', 'napi'].map(kind => ({ name: '@crossbind/core-embind-' + kind, folder: 'core/embind-' + kind }));
-    const own = [...extensions, ...companions].map(({ name }) => name);
     const deployed = JSON.parse(fs.readFileSync(path.join(target, 'package.json'), 'utf8'));
-    own.push(...Object.keys(deployed.dependencies ?? {}));
-    for (const pkg of companions) addOwnExtension(target, pkg, own);
-    const added = extensions.map((extension) => addOwnExtension(target, extension, own));
+    const own = [...packages.map(pkg => pkg.name), ...Object.keys(deployed.dependencies ?? {})];
+    const added = packages.map(pkg => addWorkspacePackage(target, pkg, own)).filter(([name]) => direct.some(pkg => pkg.name === name));
     const manifestFile = path.join(target, 'package.json');
     const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
     const dependencies = Object.fromEntries(Object.entries({ ...manifest.dependencies, ...Object.fromEntries(added) }).sort(([a], [b]) => (a < b ? -1 : 1)));

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { publicPlatform } from '../../core/crossbind/src/config/platformNames.js';
+import { buildLayout } from '../../core/crossbind/scripts/workspace.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execCommandSync } from '../lib/command.mjs';
@@ -118,7 +118,7 @@ if (nodeBuild) {
             'crossbind',
             'build',
             '-p',
-            nodeBuild.platforms.map(publicPlatform).join(','),
+            nodeBuild.platforms.map(buildLayout.platform).join(','),
             '-o',
             'node-addon',
             '-b',

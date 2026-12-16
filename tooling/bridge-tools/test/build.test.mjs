@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { deriveLicenseExpression } from '../../../core/crossbind/src/utils/licenseReport.js';
+import { packageNotices } from '../../../core/crossbind/scripts/workspace.mjs';
 import { componentRows, includeDirsOf, swigPin } from '../scripts/build.mjs';
 
 const read = (relative) => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
@@ -37,5 +37,6 @@ test("declares in package.json the license its components' rows derive", () => {
         pcre2: { version: '10.46', url: 'https://example.com/pcre2.tar.gz', sha256: 'c'.repeat(64) },
         versions: { emscripten: '6.0.13', musl: '1.2.5', clang: '24' },
     });
-    assert.equal(deriveLicenseExpression(rows), JSON.parse(read('../package.json')).license);
+    const pkg = JSON.parse(read('../package.json'));
+    assert.equal(packageNotices(rows, pkg).license, pkg.license);
 });
