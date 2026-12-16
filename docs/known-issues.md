@@ -136,7 +136,7 @@ nothing forces it to disk.
 
 - Seen: 2026-10-15
 - Check: `docker run --rm --entrypoint grep "ghcr.io/crossbind/web@$(node -p "require('./core/crossbind/src/assets/toolchain-digests.json').images.web.index")" -c 'implement NodeFile::flush' /emsdk/upstream/emscripten/system/lib/wasmfs/backends/node_backend.cpp` prints 1.
-- Remove when the pinned emsdk implements `NodeFile::flush`; then drop the `--wrap` pair from `buildWasm.js` and `node.cpp`.
+- Remove when the pinned emsdk implements `NodeFile::flush`; then drop the `--wrap` pair from `extensions/node/index.js` and `node.cpp`.
 
 ## The Microsoft Store refuses the Windows setup program
 

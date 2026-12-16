@@ -24,7 +24,7 @@ export default {
         // Hand the pthread spawn script to the glue via a crossbind-specific key. Using emscripten's
         // own mainScriptUrlOrBlob aborts emsdk 6 debug builds ("supplied but not included in
         // INCOMING_MODULE_JS_API") on single-thread targets; a custom key is not validated, and
-        // buildWasm rewrites the pthread bootstrap to read it (falling back to _scriptName).
+        // The browser output rewrites the pthread bootstrap to read it (falling back to _scriptName).
         const pthreadScript = config.paths.worker || config.paths.js;
         if (pthreadScript) {
             m.crossbindMainScript = m.locateFile(pthreadScript);

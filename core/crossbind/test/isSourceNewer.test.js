@@ -20,7 +20,7 @@ let work;
 async function importFresh() {
     vi.resetModules();
     const mod = await import('../src/actions/isSourceNewer.js');
-    return { isSourceNewer: mod.default, isNativeSourceNewerThan: mod.isNativeSourceNewerThan };
+    return { isNativeSourceNewerThan: mod.isNativeSourceNewerThan };
 }
 
 function writeAt(file, when) {
@@ -39,30 +39,30 @@ afterEach(() => {
     fs.rmSync(work, { recursive: true, force: true });
 });
 
-describe('isSourceNewer', () => {
+describe('isNativeSourceNewerThan (file artifact)', () => {
     test('false when the artifact does not exist yet', async () => {
-        const { isSourceNewer } = await importFresh();
+        const { isNativeSourceNewerThan } = await importFresh();
         writeAt(path.join(work, 'native/a.cpp'), NEW);
-        expect(isSourceNewer({ jsName: 'out.js' })).toBe(false);
+        expect(isNativeSourceNewerThan(holder.build + '/out.js')).toBe(false);
     });
 
     test('true when a native source is newer than the built js', async () => {
-        const { isSourceNewer } = await importFresh();
+        const { isNativeSourceNewerThan } = await importFresh();
         writeAt(path.join(work, 'build/out.js'), OLD);
         writeAt(path.join(work, 'native/deep/a.h'), NEW);
-        expect(isSourceNewer({ jsName: 'out.js' })).toBe(true);
+        expect(isNativeSourceNewerThan(holder.build + '/out.js')).toBe(true);
     });
 
     test('false when the built js is newer than every source', async () => {
-        const { isSourceNewer } = await importFresh();
+        const { isNativeSourceNewerThan } = await importFresh();
         writeAt(path.join(work, 'native/a.cpp'), OLD);
         writeAt(path.join(work, 'build/out.js'), NEW);
         writeNativeSourceStamp(path.join(work, 'build/out.js'), holder.native);
-        expect(isSourceNewer({ jsName: 'out.js' })).toBe(false);
+        expect(isNativeSourceNewerThan(holder.build + '/out.js')).toBe(false);
     });
 
     test('rebuilds after a source is deleted, even though the remaining files are older', async () => {
-        const { isSourceNewer } = await importFresh();
+        const { isNativeSourceNewerThan } = await importFresh();
         const source = path.join(work, 'native/removed.cpp');
         const artifact = path.join(work, 'build/out.js');
         writeAt(source, OLD);
@@ -70,15 +70,15 @@ describe('isSourceNewer', () => {
         writeNativeSourceStamp(artifact, holder.native);
         fs.unlinkSync(source);
 
-        expect(isSourceNewer({ jsName: 'out.js' })).toBe(true);
+        expect(isNativeSourceNewerThan(holder.build + '/out.js')).toBe(true);
     });
 
     test('rebuilds once when an older build has no source inventory', async () => {
-        const { isSourceNewer } = await importFresh();
+        const { isNativeSourceNewerThan } = await importFresh();
         writeAt(path.join(work, 'native/a.cpp'), OLD);
         writeAt(path.join(work, 'build/out.js'), NEW);
 
-        expect(isSourceNewer({ jsName: 'out.js' })).toBe(true);
+        expect(isNativeSourceNewerThan(holder.build + '/out.js')).toBe(true);
     });
 });
 

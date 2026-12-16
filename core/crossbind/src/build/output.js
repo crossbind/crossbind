@@ -119,13 +119,15 @@ async function buildOne(spec, target, context, bound, code, objects, outDir) {
     const extra = context.inputs;
     const key = [code, context.project, context.settings, context.given, context.image, context.compiles ? context.toolchain : compilerKey(state.config, target), linked, inputs,
         context.forms, env, data, stamps([...adapters, ...extra, ...Object.keys(data)])];
-    return publish({ work, outDir, inputs: key }, async () => {
+    const made = await publish({ work, outDir, inputs: key }, async () => {
         compile?.(objects);
         const files = await spec.build({ ...context, ...linked, adapters });
-        if (machine.os === 'emscripten' && binding) copyWasmNotices(target);
-        else if (!context.compiles) copyNativeNotices(target, state.config);
+        if (!context.compiles && !(machine.os === 'emscripten' && binding)) copyNativeNotices(target, state.config);
         return files;
     });
+    // Notices live outside the output cache. Restore missing ones on a cache hit too.
+    if (machine.os === 'emscripten' && binding) copyWasmNotices(target);
+    return made;
 }
 
 function programFiles(target) {

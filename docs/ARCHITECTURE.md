@@ -10,12 +10,12 @@ flowchart TD
     Bin["cli.js → bin.js<br/>(CLI entry)"]
     State["state/loadConfig.js<br/>(merge crossbind.config.* + targets)"]
     BuildLib["actions/createLib.js<br/>(per-target static lib)"]
-    BuildWasm["actions/buildWasm.js<br/>(emcc link → .wasm + .js)"]
+    BuildWasm["build/output.js<br/>(emcc link → .wasm + .js)"]
     BuildWasi["extensions/wasi-cli/component.js<br/>(wasi-sdk link → single .wasm component)"]
     BuildNode["extensions/node-addon/index.js<br/>(Node-API link → .node addon + .native.cjs loader)"]
     BuildCargo["extension-rust: buildCargo.js<br/>(cargo build → staged .a, export.type 'cargo')"]
     BuildApp["actions/buildApp.js<br/>(app host link → .app, runtimeEnv 'app')"]
-    BuildJs["actions/buildJs.js<br/>(rollup, runtime adapter selection)"]
+    BuildJs["extensions/wasm/link.js<br/>(rollup, runtime adapter selection)"]
     Run["actions/run.js<br/>(Docker or host shell-out per target)"]
     Cmake["cmake / configure"]
     Emcc["emcc (Emscripten)"]
@@ -73,13 +73,13 @@ Adding a new runtime (e.g. Deno) ≈ writing one `<runtime>.js` shim that compos
 
 ### C++ runtime (native bridge)
 
-`core/crossbind/src/assets/cpp-runtime/` holds the C++ side: `browser.cpp`, `node.cpp`, `commonBridges.cpp`, `crossbindEmptySource.cpp`. These get linked by `buildWasm` along with the user's library and any package's `bridge` outputs.
+Each output contributes its own sources, such as `extensions/browser/browser.cpp` and `extensions/node/node.cpp`. The core supplies `commonBridges.cpp` from `core/crossbind/src/assets/cpp-runtime/`. The output links these with the project archive and its dependencies.
 
 ### Plugins (bundler integrations)
 
 Each `plugins/*` adapts crossbind's outputs to one bundler, through one api, `integrationApi()` from `crossbind` (`core/crossbind/src/integration/api.js`): the page's targets, a header or `.rs` turned into a module, the glue linked and served or emitted, and an app's build and dev session. Each plugin maps its bundler's hooks onto it. They share a small contract:
 
-- Watch native source dirs (`paths.native`) so bundler HMR triggers `createLib`/`buildWasm` rebuilds.
+- Watch native source dirs (`paths.native`) so bundler HMR triggers `createLib` and `buildOutput` rebuilds.
 - Pipe `/crossbind.js`, `/crossbind.wasm`, `/crossbind.data.txt` requests to dev-server middleware.
 - Set COOP/COEP headers when multithread is in use.
 
@@ -120,10 +120,10 @@ Sub-packages declare workspace deps to other `@crossbind/extension-<name>-<arch>
 ## Persistence + caching
 
 - **`<project>/.crossbind/`** — per-project build cache (cmake outputs, bridge files). Safe to delete; rebuilt on next `crossbind build`.
-- **`<project>/dist/prebuilt/<target>/`** — package output (consumed by other packages). Treated as authoritative once written; `createLib` / `buildWasm` short-circuit when artifacts exist unless `force` is set.
+- **`<project>/dist/prebuilt/<target>/`** — package output (consumed by other packages).
 - **`<project>/dist/<name>.*.{js,wasm,data.txt}`** — final consumer artifacts.
 
-Force semantics: `actions/isSourceNewer.js` compares native source mtimes against the artifact mtime. Plugins and the CLI use this to decide when to bypass the "already built" cache. Manually overriding requires `{ force: true }` on `createLib` / `buildWasm` calls.
+Both the CLI and bundler use `build/output.js`. A page links only its imported bridges and publishes to a private build folder. `build/files.js` checks inputs and the digests of the previously published files before reusing a link.
 
 ## Execution boundaries (Docker, Xcode, Emscripten)
 
@@ -131,7 +131,7 @@ Force semantics: `actions/isSourceNewer.js` compares native source mtimes agains
 
 ## Logger + diagnostics
 
-Build output is funneled through `core/crossbind/src/utils/logger.js` (`log-update` + `picocolors`). Step lines update in place when the terminal is a TTY; non-TTY (CI, pipe) falls back to plain newline output. Errors and rollup warnings unrelated to host code (Node builtins) are suppressed in `actions/buildJs.js`.
+Build output is funneled through `core/crossbind/src/utils/logger.js` (`log-update` + `picocolors`). Step lines update in place when the terminal is a TTY; non-TTY (CI, pipe) falls back to plain newline output. The wasm extension configures Rollup in `extensions/wasm/link.js`.
 
 ## Override hierarchy (where do I tweak X?)
 

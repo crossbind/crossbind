@@ -6,7 +6,7 @@
 
 - `src/cli.js` — `login`, `logout`, `usage`, `account`, `doctor` and `--version` run without first loading the project. `config` lists the settings of the included extensions, plus those of the project where one is present. Project commands go to `src/bin.js`.
 - `src/bin.js` — the commands that need a project; commander commands, target filtering and top-level orchestration.
-- `src/index.js` — public API barrel re-exported as the `crossbind` npm package (`createLib`, `buildWasm`, `state`, `getData`, `isSourceNewer`, …).
+- `src/index.js` — the bundler integration function.
 - `src/actions/` — the actual build steps. **Most edits land here.**
 - `src/state/` — config loading + target matrix.
 - `src/utils/` — small helpers (logger, hashing, fs, JSON I/O, Docker pull, …).
@@ -23,7 +23,7 @@ Order of operations when a user runs `pnpm crossbind build`:
 2. For each target:
    - **`actions/createLib.js`** compiles user C++ to a static lib per platform (cmake/make for wasm/android via Docker; xcodebuild on darwin for iOS). Cache short-circuit when `<output>/prebuilt/<target>/lib` exists, unless `options.force`.
    - **`config/library.js`** locates each target’s archives, including separate iOS device and simulator archives.
-   - **`actions/buildWasm.js`** runs `emcc` for wasm targets, then **`actions/buildJs.js`** rolls up the JS loader.
+   - **`build/output.js`** orchestrates output providers. `extensions/wasm/link.js` links Emscripten modules and bundles their JS loaders.
 3. **`actions/run.js`** is the shell-out boundary: every cmake / make / emcc / xcodebuild call goes through it.
 
 Side-quests:
@@ -36,16 +36,7 @@ Side-quests:
 
 Anything exported from `src/index.js` is consumed by `plugins/*` and a few CLI scripts (`scripts/check-*.js`). Treat its surface as semver-public — additive changes free, breaking changes need a beta bump and a human-authored `releases/crossbind/<version>.md` note.
 
-Currently exported (snapshot):
-
-```
-state, createLib, createBridgeFile, buildWasm, isSourceNewer, getData,
-getCmakeParameters, getAllBridges, run, getTargetParams,
-getBuildTargets, getFilteredBuildTargets, getFilteredTargetSpec,
-getCrossbindScript, getDependFilePath, getParentPath
-```
-
-If you add a new action, decide explicitly: is this internal (don't export) or part of the contract (export from `index.js` and document)?
+The root exports the integration function. See `package.json` for the public subpaths. Project extensions receive build services through their callbacks.
 
 ## Logger conventions
 
@@ -80,7 +71,7 @@ Plus, depending on the area:
 - **Adding `console.log` instead of using the logger.** Breaks the in-place TTY rendering and fails on CI's non-TTY pipe.
 - **Throwing inside `actions/run.js` without surfacing stderr.** Wrap exec calls so the user sees the actual cmake/make/emcc error, not just "exit code 1".
 - **Mutating `state.config` from inside an action.** Treat it as read-only after `loadConfig` runs.
-- **Forgetting `--force`-equivalent paths.** `createLib` and `buildWasm` both honor `options.force`; new actions that cache should follow the same convention so plugins can opt out.
+- **Stale output files.** Include every input that affects the output in its cache key. Verify an edit and an unchanged build through both the CLI and the bundler when they share the output.
 - **Hardcoding paths instead of going through `state.config.paths.*`.** The path resolution lives in `state/loadConfig.js` for a reason.
 - **Adding a runtime adapter that doesn't compose `core.js`.** New `js-runtime/<runtime>.js` files should be thin shims that `createInitCrossbind(...)` composes from `adapters/*`.
 

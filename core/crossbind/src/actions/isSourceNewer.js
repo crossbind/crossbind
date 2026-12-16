@@ -32,7 +32,3 @@ export function isNativeSourceNewerThan(artifactPath) {
     }
     return false;
 }
-
-export default function isSourceNewer(target) {
-    return isNativeSourceNewerThan(`${state.config.paths.build}/${target.jsName}`);
-}

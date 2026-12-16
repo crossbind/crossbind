@@ -1,208 +1,84 @@
 import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { makeRoot, writeFiles } from './libraryTree.js';
+import { useConfig } from '../src/state/index.js';
+import loadConfig from '../src/state/loadConfig.js';
+import { buildOutput } from '../src/build/output.js';
+import run from '../src/actions/run.js';
+import copyNotices from '../src/actions/wasmNotices.js';
 
-const { run, state, link, notices } = vi.hoisted(() => ({
-    run: vi.fn(), state: { config: {} }, link: { rustLibs: [], emccFlags: [], env: {} }, notices: { copy: vi.fn(), present: false },
+vi.mock('../src/actions/buildDependencies.js', () => ({ default: vi.fn() }));
+vi.mock('../src/actions/buildLib.js', () => ({ default: vi.fn() }));
+vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn() }));
+vi.mock('../src/actions/wasmNotices.js', () => ({ default: vi.fn() }));
+vi.mock('../src/actions/run.js', () => ({
+    cxxPreprocessorFor: vi.fn(),
+    default: vi.fn((program, args, prefix, target, { workdir }) => {
+        const file = args[args.indexOf('-o') + 1];
+        if (args.includes('-c')) fs.writeFileSync(file, program);
+        else {
+            fs.writeFileSync(workdir + '/' + file, 'export default function Module() {}');
+            fs.writeFileSync(workdir + '/' + file.replace(/\.js$/, '.wasm'), 'wasm');
+        }
+    }),
 }));
 
-vi.mock('../src/actions/run.js', () => ({ default: run }));
-vi.mock('../src/actions/getDependLibs.js', () => ({ default: () => [] }));
-vi.mock('../src/actions/getData.js', () => ({
-    default: (kind) => ({ linkFlags: [...link.emccFlags], env: { ...link.env } }[kind] ?? {}),
-}));
-vi.mock('../src/actions/buildJs.js', () => ({ default: async () => {} }));
-vi.mock('../../../extensions/rust/src/appRustCrates.js', () => ({ default: () => link.rustLibs }));
-vi.mock('../src/utils/logger.js', () => ({
-    default: { info() {}, error() {}, startStep() {}, doneStep() {}, cachedStep() {} },
-}));
-vi.mock('../src/state/index.js', () => ({ default: state }));
-vi.mock('../src/actions/wasmNotices.js', () => ({ default: notices.copy, hasWasmNotices: () => notices.present }));
+const link = vi.hoisted(() => ({ stack: null }));
+vi.mock('../src/utils/languageInputs.js', async original => {
+    const api = await original();
+    return { ...api, languageLink: (...args) => ({ ...api.languageLink(...args), stack: link.stack }) };
+});
 
-const { default: buildWasm } = await import('../src/actions/buildWasm.js');
+let root;
+beforeEach(() => {
+    root = makeRoot();
+    vi.stubEnv('CROSSBIND_RUNNER', 'docker');
+    writeFiles(root, { 'package.json': { name: 'demo', type: 'module' } });
+    link.stack = null;
+});
+afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.clearAllMocks();
+    fs.rmSync(root, { recursive: true, force: true });
+});
 
-const ENVIRONMENTS = { browser: 'web,webview,worker', edge: 'web', node: 'node' };
-
-function makeTarget(output) {
-    return {
-        output,
-        buildType: 'release',
-        platform: 'wasm',
-        arch: 'wasm32',
-        runtime: 'st',
-        path: 'wasm-wasm32-st-release',
-        jsName: `demo.${output}.js`,
-        wasmName: `demo.${output}.wasm`,
-        rawJsName: `demo.raw.${output}.js`,
-        dataName: 'demo.data',
-        dataTxtName: 'demo.data.txt',
-    };
+async function build(output, { buildType = 'release', flags = [], mode = 'default' } = {}) {
+    const source = { platforms: ['wasm'], output, env: { MODE: mode }, linkFlags: ['-sCUSTOM_FLAG=1', ...flags] };
+    useConfig(await loadConfig(root, undefined, { platform: 'wasm', source }));
+    const params = { platform: ['wasm'], runtime: ['st'], arch: ['wasm32'], buildType: [buildType], output: [output] };
+    await buildOutput(new Map(), params, { pageBridges: [] });
+    return run.mock.calls.filter(([, args]) => args.includes('-lembind')).at(-1);
 }
 
-describe('buildWasm link step', () => {
-    let work;
+test.each([['browser', 'web,webview,worker'], ['edge', 'web'], ['node', 'node']])('the %s output links with its environment, filesystem and config flags', async (output, environment) => {
+    const [program, args, prefix, target] = await build(output);
+    expect(program).toBe('em++');
+    expect(prefix).toBeNull();
+    expect(target.output).toBe(output);
+    expect(args).toEqual(expect.arrayContaining(['-lembind', '-msimd128', '-O3', '-fwasm-exceptions', '-sEXPORT_EXCEPTION_HANDLING_HELPERS',
+        '-sMODULARIZE=1', '-sENVIRONMENT=' + environment, '-sFORCE_FILESYSTEM=1', '-sEXPORTED_RUNTIME_METHODS=["FS", "ENV", "getExceptionMessage"]']));
+    expect(args.indexOf('-O3')).toBeLessThan(args.indexOf('-sCUSTOM_FLAG=1'));
+    expect(args[args.indexOf('-o') + 1]).toBe('demo-wasm-wasm32-st-release.' + output + '.js');
+    expect(args.some(arg => arg.includes('WASM_BIGINT'))).toBe(false);
+    expect(args.filter(arg => arg.includes('--wrap'))).toEqual(output === 'node'
+        ? expect.arrayContaining(['-Wl,--wrap=__wasi_fd_sync', '-Wl,--wrap=__syscall_fdatasync']) : []);
+    expect(args.some(arg => arg.includes('STACK_'))).toBe(false);
+});
 
-    beforeEach(() => {
-        work = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-buildwasm-'));
-        state.config = {
-            export: {},
-            general: { name: 'demo' },
-            paths: { build: work, output: `${work}/out`, cli: `${work}/cli`, cache: `${work}/cache` },
-            dependencyParameters: { getCmakeDepends: () => [] },
-            packages: { cargo: {} },
-            excludedDependencies: [],
-        };
-        for (const env of Object.keys(ENVIRONMENTS)) fs.writeFileSync(`${work}/demo.raw.${env}.js`, '');
-        run.mockReset();
-        notices.copy.mockReset();
-        notices.present = false;
-        link.rustLibs = [];
-        link.emccFlags = ['-sCUSTOM_FLAG=1'];
-        link.env = {};
-    });
+test('a language can request a stack, the config can change its size, and debug checks overflow', async () => {
+    link.stack = '1MB';
+    const [, debug] = await build('browser', { buildType: 'debug' });
+    expect(debug).toEqual(expect.arrayContaining(['-sSTACK_SIZE=1MB', '-sSTACK_OVERFLOW_CHECK=1']));
+    const [, release] = await build('browser', { flags: ['-sSTACK_SIZE=4MB'] });
+    expect(release.filter(arg => arg.includes('STACK_'))).toEqual(['-sSTACK_SIZE=4MB']);
+});
 
-    afterEach(() => {
-        fs.rmSync(work, { recursive: true, force: true });
-    });
-
-    test.each(Object.entries(ENVIRONMENTS))('links the %s target with em++ and the emsdk-6 flag set', async (output, environment) => {
-        const target = makeTarget(output);
-
-        await buildWasm(target, { force: true });
-
-        expect(run).toHaveBeenCalledTimes(1);
-        const [program, args, prefix, calledTarget] = run.mock.calls[0];
-        expect(program).toBe('em++');
-        expect(prefix).toBeNull();
-        expect(calledTarget).toBe(target);
-        expect(args).toEqual(expect.arrayContaining(['-lembind', '-sCUSTOM_FLAG=1', '-msimd128', '-O3', '-fwasm-exceptions', '-sEXPORT_EXCEPTION_HANDLING_HELPERS']));
-        expect(args[args.indexOf('MODULARIZE=1') - 1]).toBe('-s');
-        expect(args[args.indexOf(`ENVIRONMENT=${environment}`) - 1]).toBe('-s');
-        expect(args[args.indexOf('-o') + 1]).toBe(`${work}/${target.rawJsName}`);
-        // emsdk 6 links with BigInt support by default; the old explicit flag must not come back.
-        expect(args.some((arg) => String(arg).includes('WASM_BIGINT'))).toBe(false);
-    });
-
-    // The last -O on an em++ line wins, so a config's `-Oz` or `-Os` has to come after the default.
-    test.each(Object.keys(ENVIRONMENTS))('lets the config\'s emccFlags follow the default -O3 on the %s link line', async (output) => {
-        await buildWasm(makeTarget(output), { force: true });
-
-        const [, args] = run.mock.calls[0];
-        expect(args.indexOf('-O3')).toBeGreaterThan(-1);
-        expect(args.indexOf('-O3')).toBeLessThan(args.indexOf('-sCUSTOM_FLAG=1'));
-    });
-
-    test('a Rust link gets a 1 MB stack, and a debug one a stack overflow check', async () => {
-        link.rustLibs = [`${work}/libcrossbind_app_super.a`];
-
-        await buildWasm(makeTarget('browser'), { force: true });
-        await buildWasm({ ...makeTarget('browser'), buildType: 'debug', path: 'wasm-wasm32-st-debug' }, { force: true });
-
-        const [releaseArgs, debugArgs] = run.mock.calls.map((call) => call[1]);
-        expect(releaseArgs).toContain('-sSTACK_SIZE=1MB');
-        expect(releaseArgs).not.toContain('-sSTACK_OVERFLOW_CHECK=1');
-        expect(debugArgs).toEqual(expect.arrayContaining(['-sSTACK_SIZE=1MB', '-sSTACK_OVERFLOW_CHECK=1']));
-    });
-
-    test('a stack size from the config wins over the Rust default', async () => {
-        link.rustLibs = [`${work}/libcrossbind_app_super.a`];
-        link.emccFlags = ['-sSTACK_SIZE=4MB'];
-
-        await buildWasm(makeTarget('browser'), { force: true });
-
-        expect(run.mock.calls[0][1].filter((arg) => String(arg).includes('STACK_SIZE'))).toEqual(['-sSTACK_SIZE=4MB']);
-    });
-
-    // Without dynamic execution, embind's invoker shares its argument slots between calls
-    // (utils/embindCallArguments.js).
-    test.each(Object.keys(ENVIRONMENTS))('gives every embind call in the %s glue its own arguments', async (output) => {
-        const target = makeTarget(output);
-        fs.writeFileSync(`${work}/${target.rawJsName}`, 'var argsWired=new Array(expectedArgCount);var invokerFuncArgs=[];'
-            + 'var destructors=[];var invokerFn=function(...args){destructors.length=0;var thisWired;');
-
-        await buildWasm(target, { force: true });
-
-        expect(fs.readFileSync(`${work}/${target.rawJsName}`, 'utf8')).toBe('var invokerFn=function(...args){'
-            + 'var argsWired=new Array(expectedArgCount);var invokerFuncArgs=[];var destructors=[];var thisWired;');
-    });
-
-    // An empty std::optional is null, as on every other runtime (utils/embindOptional.js).
-    test.each(Object.keys(ENVIRONMENTS))('gives an empty optional as null in the %s glue', async (output) => {
-        const target = makeTarget(output);
-        fs.writeFileSync(`${work}/${target.rawJsName}`, 'var EmValOptionalType=Object.assign({optional:true},EmValType);'
-            + 'var imports={j:rawOptionalType=>{registerType(rawOptionalType,EmValOptionalType);}};');
-
-        await buildWasm(target, { force: true });
-
-        expect(fs.readFileSync(`${work}/${target.rawJsName}`, 'utf8')).toContain('return value===undefined?null:value');
-    });
-
-    test.each(Object.keys(ENVIRONMENTS))('exports FS from the %s link', async (output) => {
-        await buildWasm(makeTarget(output), { force: true });
-
-        const [, args] = run.mock.calls[0];
-        expect(args[args.indexOf('FORCE_FILESYSTEM=1') - 1]).toBe('-s');
-        expect(args[args.indexOf('EXPORTED_RUNTIME_METHODS=["FS", "ENV", "getExceptionMessage"]') - 1]).toBe('-s');
-    });
-
-    // Emscripten's Node backend traps on fsync; node.cpp answers it for host files.
-    test('wraps fsync and fdatasync on the node link only', async () => {
-        await buildWasm(makeTarget('node'), { force: true });
-        await buildWasm(makeTarget('browser'), { force: true });
-
-        const [nodeArgs, browserArgs] = run.mock.calls.map((call) => call[1]);
-        expect(nodeArgs).toEqual(expect.arrayContaining(['-Wl,--wrap=__wasi_fd_sync', '-Wl,--wrap=__syscall_fdatasync']));
-        expect(browserArgs.some((arg) => String(arg).includes('--wrap'))).toBe(false);
-    });
-
-    // The glue carries the env, so a changed value, a function's included, must not keep serving the old one.
-    test('relinks when the env changes', async () => {
-        const target = makeTarget('node');
-        let mode = 'a';
-        link.env = { STATIC: 'x', MODE: () => mode };
-        const linkOnce = async () => {
-            await buildWasm(target);
-            fs.writeFileSync(`${work}/${target.jsName}`, '');
-            fs.writeFileSync(`${work}/${target.wasmName}`, '');
-        };
-
-        await linkOnce();
-        await linkOnce();
-        expect(run).toHaveBeenCalledTimes(1);
-
-        mode = 'b';
-        await linkOnce();
-        expect(run).toHaveBeenCalledTimes(2);
-    });
-
-    // The module links Emscripten's libraries and LLVM's C++ runtime, whose notices the toolchain's image keeps.
-    test("copies the toolchain's notices with each link, and with one the cache keeps only into a build without them", async () => {
-        const target = makeTarget('node');
-        const linkOnce = async () => {
-            await buildWasm(target);
-            fs.writeFileSync(`${work}/${target.jsName}`, '');
-            fs.writeFileSync(`${work}/${target.wasmName}`, '');
-        };
-
-        await linkOnce();
-        expect(notices.copy).toHaveBeenCalledWith(target);
-        expect(notices.copy).toHaveBeenCalledTimes(1);
-
-        notices.present = true;
-        await linkOnce();
-        expect(run).toHaveBeenCalledTimes(1);
-        expect(notices.copy).toHaveBeenCalledTimes(1);
-
-        notices.present = false;
-        await linkOnce();
-        expect(run).toHaveBeenCalledTimes(1);
-        expect(notices.copy).toHaveBeenCalledTimes(2);
-    });
-
-    test('a link without Rust keeps emscripten\'s own stack', async () => {
-        await buildWasm({ ...makeTarget('browser'), buildType: 'debug', path: 'wasm-wasm32-st-debug' }, { force: true });
-
-        expect(run.mock.calls[0][1].some((arg) => String(arg).includes('STACK_'))).toBe(false);
-    });
+test('a cached page checks its notices again and relinks only for an environment change', async () => {
+    await build('browser');
+    await build('browser');
+    expect(copyNotices).toHaveBeenCalledTimes(2);
+    const links = () => run.mock.calls.filter(([, args]) => args.includes('-lembind'));
+    expect(links()).toHaveLength(1);
+    await build('browser', { mode: 'changed' });
+    expect(links()).toHaveLength(2);
 });

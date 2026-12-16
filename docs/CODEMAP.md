@@ -101,7 +101,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | CLI entry, command parsing | `src/cli.js` (entry), `src/program.js` (commands that need no project), `src/bin.js` (the rest) |
 | `crossbind doctor`: what this machine and the project lack for a build, the extensions' role checks and `doctor(api)` with them | `src/actions/doctor.js`, `src/utils/doctorMachine.js` |
 | Per-target static lib build | `src/actions/createLib.js` |
-| Wasm linking + JS loader gen | `src/actions/buildWasm.js` |
+| Wasm linking + JS loader gen | `src/build/output.js`, `extensions/wasm/link.js` |
 | Node-API addon link (`.node`) + CommonJS loader | `extensions/node-addon/index.js` |
 | The app host (ADR-0020): the extension with a `host` role that `extensions` lists, whose role crossbind loads once its state has; what the role gives (`crossbind app`'s commands, an app's build and page, its licenses, the preview); the one module its code takes crossbind's internals from | `src/utils/appProject.js`, `extensions/app/src/host.js`, `extensions/app/src/crossbind.js` |
 | App host link: bridges against Hermes' JSI, host bytecode, page runtime; a macOS `.app` signed ad hoc or with a Developer ID, a Linux directory, a signed Windows directory, or what each iOS SDK or Android ABI brings to the Xcode or Gradle project | `extensions/app/src/actions/buildApp.js` |
@@ -126,7 +126,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Install and attach the packages of package sources, as `conan({ … })` declares them, when a build starts | `src/actions/preparePackageSources.js` |
 | Command package provenance, SBOM, notices and license | `src/actions/commandLicense.js` |
 | License/SBOM row collection (`crossbind licenses`) | `src/actions/licenses.js` |
-| Rollup config for runtime adapters | `src/actions/buildJs.js` |
+| Rollup config for runtime adapters | `extensions/wasm/link.js` |
 | iOS archives and React Native link lists | `src/config/library.js`, `extensions/react-native/src/modules.js` |
 | CMake parameter generation | `src/actions/getCmakeParameters.js` |
 | Docker / Xcode shell-out | `src/actions/run.js` |
@@ -387,7 +387,7 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 1. Read `core/crossbind/src/runtime/core.js` (the contract).
 2. Add `<runtime>.js` shim composing the right adapters from `runtime/adapters/`.
 3. Add the runtime to `core/crossbind/src/state/index.js` target matrix if a new `runtimeEnv` is needed.
-4. Update `core/crossbind/src/actions/buildJs.js` rollup options if the bundle format differs.
+4. Update `extensions/wasm/link.js` rollup options if the bundle format differs.
 
 ### "Bump a native library's version"
 

@@ -3,11 +3,9 @@ export { packageManagerOf } from 'crossbind/src/actions/addExtension.js';
 export { default as buildDependencies } from 'crossbind/src/actions/buildDependencies.js';
 export { default as getLinkInputs } from 'crossbind/src/actions/getLinkInputs.js';
 export { buildLinkLibArgs } from 'crossbind/src/utils/linkLayout.js';
-export { default as buildWasm } from 'crossbind/src/actions/buildWasm.js';
 export { default as createLib } from 'crossbind/src/actions/createLib.js';
 export { default as getData } from 'crossbind/src/actions/getData.js';
 export { default as getEnv } from 'crossbind/src/actions/getEnv.js';
-export { default as isSourceNewer } from 'crossbind/src/actions/isSourceNewer.js';
 export {
     clangVersionOf, packageLicenseFile, runtimeRows, textOf, toolchainNotice,
 } from 'crossbind/src/actions/licenses.js';
@@ -15,6 +13,7 @@ export { createBridges, createNativeBridges } from 'crossbind/src/actions/native
 export { default as copyNativeNotices } from 'crossbind/src/actions/nativeNotices.js';
 export { default as run } from 'crossbind/src/actions/run.js';
 export { getBuildTargets } from 'crossbind/src/actions/target.js';
+export { linkGlue } from 'crossbind/src/integration/glue.js';
 export { webTargets } from 'crossbind/src/integration/pageTargets.js';
 export { default as state } from 'crossbind/src/state/index.js';
 export { ANDROID_API_LEVEL } from 'crossbind/src/utils/androidToolchain.js';

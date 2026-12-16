@@ -23,9 +23,7 @@ vi.mock('../src/actions/target.js', () => ({
 }));
 vi.mock('../src/actions/buildDependencies.js', () => ({ default: vi.fn(async () => {}) }));
 vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: vi.fn((header) => `${header}.bridge`) }));
-vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn(() => false) }));
-vi.mock('../src/actions/buildWasm.js', () => ({ default: vi.fn(async () => {}) }));
-vi.mock('../src/actions/isSourceNewer.js', () => ({ default: vi.fn(() => false) }));
+vi.mock('../src/build/output.js', () => ({ buildOutput: vi.fn(async () => true) }));
 vi.mock('../src/actions/getAllBridges.js', () => ({ default: vi.fn(() => ['on-disk.i.cpp']) }));
 vi.mock('../src/actions/pageLicenses.js', () => ({ default: vi.fn(async () => ({ fileName: 'licenses.json', source: '[]' })) }));
 vi.mock('../src/integration/getCrossbindScript.js', async (importOriginal) => ({
@@ -42,9 +40,7 @@ vi.mock('../src/utils/appSources.js', () => ({
 const { default: integrationApi } = await import('../src/integration/api.js');
 const { default: buildDependencies } = await import('../src/actions/buildDependencies.js');
 const { default: createBridgeFile } = await import('../../../extensions/cpp/src/createInterface.js');
-const { default: createLib } = await import('../src/actions/createLib.js');
-const { default: buildWasm } = await import('../src/actions/buildWasm.js');
-const { default: isSourceNewer } = await import('../src/actions/isSourceNewer.js');
+const { buildOutput } = await import('../src/build/output.js');
 const { default: pageLicensesAsset } = await import('../src/actions/pageLicenses.js');
 const { default: getCrossbindScript, getLanguageScript } = await import('../src/integration/getCrossbindScript.js');
 
@@ -61,7 +57,6 @@ const web = (buildType) => ({
 });
 const release = web('release');
 const debug = web('debug');
-const COMMON_BRIDGES = '/cli/assets/cpp-runtime/commonBridges.cpp';
 let work;
 
 beforeEach(() => {
@@ -77,8 +72,6 @@ beforeEach(() => {
     holder.targets = [release, debug, { platform: 'ios', arch: 'arm64', buildType: 'release' }];
     holder.web = [release, debug];
     vi.clearAllMocks();
-    isSourceNewer.mockReturnValue(false);
-    createLib.mockReturnValue(false);
 });
 
 afterEach(() => {
@@ -144,7 +137,7 @@ describe('what a native import becomes', () => {
         expect(createBridgeFile).toHaveBeenCalledWith('/project/src/native.h', release);
         expect(getCrossbindScript).toHaveBeenCalledWith(release, '/project/src/native.h.bridge', { base: '/app/', liveExports: true, atBase: false });
         await api.link(release);
-        expect(createLib).toHaveBeenCalledWith(release, 'Bridge', expect.objectContaining({ nativeGlob: [COMMON_BRIDGES, '/project/src/native.h.bridge'] }));
+        expect(buildOutput).toHaveBeenCalledWith(expect.any(Map), expect.any(Object), expect.objectContaining({ pageBridges: ['/project/src/native.h.bridge'] }));
     });
 
     test('a Rust surface needs no bridge, and other files are none of crossbind', () => {
@@ -187,11 +180,9 @@ describe('what a native import becomes', () => {
 });
 
 describe('the glue a tool links', () => {
-    test('links the sources and the bridges, forcing the wasm when a lib was rebuilt', async () => {
-        createLib.mockImplementation((target, kind) => kind === 'Source');
+    test('links the requested build through the same output as a CLI build', async () => {
         await integrationApi().link(debug);
-        expect(createLib).toHaveBeenCalledWith(debug, 'Source', { force: false, buildSource: true });
-        expect(buildWasm).toHaveBeenCalledWith(debug, { force: true });
+        expect(buildOutput).toHaveBeenCalledWith(expect.any(Map), expect.objectContaining({ buildType: ['debug'] }), { pageBridges: expect.any(Array) });
         expect(buildDependencies).not.toHaveBeenCalled();
     });
 
@@ -202,19 +193,19 @@ describe('the glue a tool links', () => {
 
     test('takes the bridges in the build directory for a tool that transformed in other processes', async () => {
         await integrationApi().link(release, { allBridges: true });
-        expect(createLib).toHaveBeenCalledWith(release, 'Bridge', expect.objectContaining({ nativeGlob: [COMMON_BRIDGES, 'on-disk.i.cpp'] }));
+        expect(buildOutput).toHaveBeenCalledWith(expect.any(Map), expect.any(Object), expect.objectContaining({ pageBridges: ['on-disk.i.cpp'] }));
     });
 
     test('a link asked for while one runs shares it; one asked for after it settles links again', async () => {
-        let finish;
-        buildWasm.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+        const { promise, resolve } = Promise.withResolvers();
+        buildOutput.mockReturnValueOnce(promise);
         const api = integrationApi();
         const first = api.link(debug);
         expect(api.link(debug)).toBe(first);
-        finish();
+        resolve(true);
         await first;
         await api.link(debug);
-        expect(buildWasm).toHaveBeenCalledTimes(2);
+        expect(buildOutput).toHaveBeenCalledTimes(2);
     });
 
     // Each api has a linker of its own, as each of a tool's processes has: loaders that link, as Next's do under `next
@@ -222,14 +213,15 @@ describe('the glue a tool links', () => {
     test('two processes link a target one after the other', async () => {
         let active = 0;
         let most = 0;
-        buildWasm.mockImplementation(async () => {
+        buildOutput.mockImplementation(async () => {
             active += 1;
             most = Math.max(most, active);
             await new Promise((resolve) => { setTimeout(resolve, 100); });
             active -= 1;
+            return true;
         });
         await Promise.all([integrationApi().link(debug), integrationApi().link(debug)]);
-        expect(buildWasm).toHaveBeenCalledTimes(2);
+        expect(buildOutput).toHaveBeenCalledTimes(2);
         expect(most).toBe(1);
     });
 
@@ -292,10 +284,10 @@ describe('what a dev server answers for the page', () => {
         fs.writeFileSync(`${work}/build/debug.wasm`, 'old');
         let finish;
         const linking = new Promise((started) => {
-            buildWasm.mockImplementationOnce(() => new Promise((done) => {
+            buildOutput.mockImplementationOnce(() => new Promise((done) => {
                 finish = () => {
                     fs.writeFileSync(`${work}/build/debug.wasm`, 'linked');
-                    done();
+                    done(true);
                 };
                 started();
             }));
@@ -318,7 +310,7 @@ describe('what a dev server answers for the page', () => {
 
     test('answers a link that failed with its message', async () => {
         const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
-        buildWasm.mockRejectedValueOnce(new Error('crossbind: the link failed'));
+        buildOutput.mockRejectedValueOnce(new Error('crossbind: the link failed'));
         const url = await listen(integrationApi().serve(debug, { link: {} }));
         const response = await fetch(`${url}/crossbind.js`);
         expect(response.status).toBe(500);
@@ -331,14 +323,12 @@ describe("a dev server's answer to an edit", () => {
     test('a header binds and relinks the debug glue', async () => {
         expect(await integrationApi().changed(`${work}/src/native.h`)).toEqual({});
         expect(createBridgeFile).toHaveBeenCalledWith(`${work}/src/native.h`, release);
-        expect(createLib).toHaveBeenCalledWith(debug, 'Bridge', expect.objectContaining({ force: true }));
-        expect(buildWasm).toHaveBeenCalledWith(debug, { force: true });
+        expect(buildOutput).toHaveBeenCalledWith(expect.any(Map), expect.objectContaining({ buildType: ['debug'] }), { pageBridges: expect.any(Array) });
     });
 
     test('a source rebuilds its lib, and a Rust file its surface', async () => {
         const api = integrationApi();
         expect(await api.changed(`${work}/src/native.cpp`)).toEqual({});
-        expect(createLib).toHaveBeenCalledWith(debug, 'Source', { force: true, buildSource: true, bypassCmake: true });
         expect(await api.changed(`${work}/src/lib.rs`)).toEqual({});
         expect(getLanguageScript).toHaveBeenCalledWith(debug, `${work}/src/lib.rs`);
     });
@@ -361,7 +351,7 @@ describe("a dev server's answer to an edit", () => {
     test('what crossbind writes itself is no edit', async () => {
         expect(await integrationApi().changed(`${work}/build/bridge/x.h`)).toBeNull();
         expect(await integrationApi().changed(`${work}/cache/conan/x.h`)).toBeNull();
-        expect(buildWasm).not.toHaveBeenCalled();
+        expect(buildOutput).not.toHaveBeenCalled();
     });
 });
 

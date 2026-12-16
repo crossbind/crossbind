@@ -4,8 +4,8 @@ import { pathToFileURL } from 'node:url';
 import upath from 'upath';
 import { cloudUrl, dayWords, listSession, previewAccount, removeSnapshot, uploadSnapshot } from '@crossbind/core-account';
 import {
-    buildDependencies, buildWasm, createBridges, createLib, findFiles,
-    isSourceNewer, languageFileEndings, languageHeaders,
+    buildDependencies, createBridges, findFiles, linkGlue,
+    languageFileEndings, languageHeaders,
     packageManagerOf, state, webTargets,
 } from '../crossbind.js';
 import { resolveAppPageApi } from '../utils/resolveAppHost.js';
@@ -72,17 +72,12 @@ export function appHeaderBlocker(error, files, project) {
 // preview and removes its listing.
 async function buildNative({ params, release, debug }, files) {
     await buildDependencies({ targetParams: { ...params, buildType: [debug.buildType] } });
-    const force = isSourceNewer(debug);
-    let sourceBuilt;
     try {
-        sourceBuilt = createLib(debug, 'Source', { force, buildSource: true });
+        const bridges = createBridges(release).map(({ bridge }) => bridge);
+        await linkGlue(debug, bridges);
     } catch (error) {
         throw appHeaderBlocker(error, files, state.config.paths.project) ?? error;
     }
-    const bridges = createBridges(release).map(({ bridge }) => bridge);
-    const nativeGlob = [`${state.config.paths.cli}/assets/cpp-runtime/commonBridges.cpp`, ...bridges];
-    const bridgeBuilt = createLib(debug, 'Bridge', { force, buildSource: false, nativeGlob });
-    await buildWasm(debug, { force: force || Boolean(sourceBuilt) || Boolean(bridgeBuilt) });
 }
 
 // What a preview prints: its project, the account it opens on, where it runs,

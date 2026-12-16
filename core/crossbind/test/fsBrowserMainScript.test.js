@@ -2,7 +2,7 @@ import { describe, test, expect } from 'vitest';
 import fsBrowser from '../src/runtime/adapters/fs-browser.js';
 
 // The pthread spawn script is handed to the glue via the crossbind-specific
-// crossbindMainScript key (buildWasm rewrites the bootstrap to read it). Using
+// crossbindMainScript key (the output rewrites the bootstrap to read it). Using
 // emscripten's own mainScriptUrlOrBlob aborted emsdk 6 debug builds on
 // single-thread targets, and an unguarded locateFile(undefined) used to set
 // the literal string "undefined" and hang direct-mode init

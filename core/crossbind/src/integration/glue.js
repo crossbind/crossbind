@@ -4,11 +4,7 @@ import fs from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import upath from 'upath';
 import state from '../state/index.js';
-import { projectOf } from '../state/loadConfig.js';
-import buildWasm from '../actions/buildWasm.js';
-import createLib from '../actions/createLib.js';
 import getAllBridges from '../actions/getAllBridges.js';
-import isSourceNewer from '../actions/isSourceNewer.js';
 import { isAppSource } from '../utils/appSources.js';
 import withLock from '../kit/lock.js';
 import { getFileHash } from '../utils/hash.js';
@@ -42,23 +38,12 @@ export function writeOutputs(target, dir) {
     });
 }
 
-const commonBridges = () => `${state.config.paths.cli}/assets/cpp-runtime/commonBridges.cpp`;
-
-// The Bridge lib's cache is keyed on its file list, so a changed bridge set rebuilds it; a rebuilt lib forces the link,
-// or the wasm keeps the stale registrations.
-async function linkGlue(target, bridges) {
-    if (projectOf(state.config)) {
-        // A tool has already resolved the page's imports. Keep these files private to
-        // the plugin, and leave the project's published browser output alone.
-        const { buildOutput } = await import('../build/output.js');
-        const params = Object.fromEntries(['platform', 'arch', 'runtime', 'output', 'buildType'].map(key => [key, [target[key]]]));
-        if (!await buildOutput(new Map(), params, { pageBridges: bridges })) throw new Error('crossbind: no output for this page.');
-        return;
-    }
-    const force = isSourceNewer(target);
-    const sourceBuilt = createLib(target, 'Source', { force, buildSource: true });
-    const bridgeBuilt = createLib(target, 'Bridge', { force, buildSource: false, nativeGlob: [commonBridges(), ...bridges] });
-    await buildWasm(target, { force: force || Boolean(sourceBuilt) || Boolean(bridgeBuilt) });
+// A tool has already resolved the page's imports. Keep these files private
+// to the plugin and leave the project's published output alone.
+export async function linkGlue(target, bridges) {
+    const { buildOutput } = await import('../build/output.js');
+    const params = Object.fromEntries(['platform', 'arch', 'runtime', 'output', 'buildType'].map(key => [key, [target[key]]]));
+    if (!await buildOutput(new Map(), params, { pageBridges: bridges })) throw new Error('crossbind: no output for this page.');
 }
 
 // One link per target at a time: a call while one runs shares it, and the first call after it settles starts anew. With
@@ -147,18 +132,14 @@ export async function devChange(file, { kindOf, bridges, release, debug }) {
     if (glue && (kind === 'source' || language)) return { isOutside: true };
     if (language?.bind && kind === 'header') {
         bridges.add(language.bind(file, release));
-        if (!projectOf(state.config)) createLib(debug, 'Bridge', { force: true, buildSource: false, nativeGlob: [commonBridges(), ...bridges] });
-    } else if (kind === 'source') {
-        if (!projectOf(state.config)) createLib(debug, 'Source', { force: true, buildSource: true, bypassCmake: true });
-    } else if (language && !language.bind) {
+    } else if (kind !== 'source' && language && !language.bind) {
         // The surface is read again so the bridge and .d.ts follow a changed API; the language's build sees the edit
-        // itself before buildWasm links.
+        // itself before the output links.
         getLanguageScript(debug, file);
-    } else {
+    } else if (kind !== 'source') {
         const headers = isAppSource(project, file) ? rebindHeaders(bridges, release) : null;
         return headers ? { headers } : null;
     }
-    if (projectOf(state.config)) await linkGlue(debug, [...bridges]);
-    else await buildWasm(debug, { force: true });
+    await linkGlue(debug, [...bridges]);
     return {};
 }
