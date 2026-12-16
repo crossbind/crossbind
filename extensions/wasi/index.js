@@ -11,15 +11,19 @@ export default (options = {}) => ({
         toolchain({ settings, isLocal }) {
             const sdk = (isLocal && settings.WASI_SDK_PATH) || '/opt/wasi-sdk';
             const tool = name => sdk + '/bin/' + name;
+            const compileFlags = [
+                '--target=wasm32-wasip3', ...emulated.map(key => '-D_WASI_EMULATED_' + key.replace('-', '_').toUpperCase()),
+                '-fwasm-exceptions', '-mexception-handling', '-mllvm', '-wasm-enable-sjlj', '-mllvm', '-wasm-use-legacy-eh=false',
+            ];
+            // The unwind and setjmp archives live in the C++ exceptions sysroot, unavailable to C configure probes.
+            const configureLibs = [...emulated.map(key => '-lwasi-emulated-' + key), '-Wl,--wrap=lseek'];
             return {
                 packages: false,
                 triple: 'x86_64-pc-linux-gnu',
                 buildEnv: { CC: tool('clang'), CXX: tool('clang++'), AR: tool('ar'), NM: tool('nm'), RANLIB: tool('ranlib'), STRIP: tool('strip') },
-                compileFlags: [
-                    '--target=wasm32-wasip3', ...emulated.map(key => '-D_WASI_EMULATED_' + key.replace('-', '_').toUpperCase()),
-                    '-fwasm-exceptions', '-mexception-handling', '-mllvm', '-wasm-enable-sjlj', '-mllvm', '-wasm-use-legacy-eh=false',
-                ],
-                linkFlags: ['-lunwind', '-lsetjmp', ...emulated.map(key => '-lwasi-emulated-' + key), '-Wl,--wrap=lseek'],
+                compileFlags, cFlags: compileFlags.filter(flag => flag !== '-fwasm-exceptions'),
+                stubs: import.meta.dirname + '/native/stubs.c',
+                configureLibs, linkFlags: ['-lunwind', '-lsetjmp', ...configureLibs],
                 cmake: { CMAKE_TOOLCHAIN_FILE: sdk + '/share/cmake/wasi-sdk-p3.cmake' },
             };
         },

@@ -1,4 +1,4 @@
-import { wasiStubs, compilerKey, toolchainFor } from '../config/platforms.js';
+import { linkProbe, compilerKey, toolchainFor } from '../config/platforms.js';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +12,6 @@ import makeTreeWritable from '../utils/makeTreeWritable.js';
 import { applyRecipePatches } from '../utils/recipePatches.js';
 import { getContentHash, getFileHash } from '../utils/hash.js';
 import { targetPathOf } from '../utils/targets.js';
-import { WASI_EMULATION_LIBS, WASI_LINK_LIBS, wasiCFlags, wasiCxxFlags } from '../utils/wasiToolchain.js';
 
 const digest = value => getContentHash(JSON.stringify(value, (_, v) => v instanceof RegExp ? v.toString() : v));
 
@@ -225,32 +224,29 @@ export function runRecipe(config, target, run, prepared) {
     const work = `${config.paths.build}/${stage}/${target.path}`;
     const prefix = `${config.paths.build}/${stage}/prebuilt/${target.path}`;
     fs.mkdirSync(work, { recursive: true });
-    const wasi = target.platform === 'wasi';
-    const stub = work + '/crossbind-wasi-stubs.o';
     const deps = Object.values(base.deps);
     const toolchain = toolchainFor(config, target);
-    const flags = toolchain.compileFlags;
+    const { compileFlags: flags, configureLibs } = toolchain;
     const extras = ask(config.library.compileFlags, base) ?? [];
     if (!Array.isArray(extras) || extras.some(arg => typeof arg !== 'string')) throw new Error('crossbind: compileFlags needs a list of strings.');
-    const include = [...deps.flatMap(d => Object.keys(d.libs).map(() => '-I' + d.dir + '/include')), ...flags, ...extras];
+    const includes = deps.flatMap(d => Object.keys(d.libs).map(() => '-I' + d.dir + '/include'));
+    const include = compile => [...includes, ...compile, ...extras].join(' ');
     const libPaths = deps.flatMap(d => Object.keys(d.libs).map(() => '-L' + d.dir + '/lib'));
-    const libs = deps.flatMap(d => Object.entries(d.libs)).filter(([, file]) => !wasi || fs.existsSync(file)).map(([key]) => '-l' + key);
+    const libs = deps.flatMap(d => Object.entries(d.libs)).filter(([, file]) => !configureLibs || fs.existsSync(file)).map(([key]) => '-l' + key);
     const builder = config.library.recipe.build;
-    let staged = false;
+    let probe;
     function execute(argv, options = {}) {
         if (!Array.isArray(argv) || !argv.length || !argv.every(arg => typeof arg === 'string')) throw new Error('crossbind: run needs a program and its arguments.');
         const cmake = argv[0] === 'cmake' && !argv[1]?.startsWith('-');
         const configured = builder === configure || argv[0].toLowerCase().endsWith('configure');
-        if (wasi && !staged) {
-            const file = work + '/crossbind-wasi-stubs.c';
-            fs.copyFileSync(wasiStubs, file);
-            run(null, ['wasi-clang', ...wasiCFlags(), '-c', file, '-o', stub], stage, target, { console: true });
-            staged = true;
+        if (toolchain.stubs && !probe) {
+            probe = linkProbe(toolchain, target, work, (program, args) => run(program, args, stage, target, { console: true }));
         }
-        if (wasi && cmake) argv = [...argv, '-DCMAKE_EXE_LINKER_FLAGS=' + [...wasiCxxFlags(), stub, ...WASI_LINK_LIBS].join(' ')];
+        if (probe && cmake) argv = [...argv, probe.cmake];
         const env = options.buildOnly ? {} : {
-            CFLAGS: include.filter(flag => !wasi || flag !== '-fwasm-exceptions').join(' '), CXXFLAGS: include.join(' '), LDFLAGS: [...libPaths, ...(wasi ? [] : toolchain.linkFlags)].join(' '),
-            LIBS: [...(configured ? libs : []), buildEnv.LIBS, ...(wasi ? [configured && stub, ...WASI_EMULATION_LIBS, '-Wl,--wrap=lseek'] : [])].filter(Boolean).join(' '),
+            CFLAGS: include(toolchain.cFlags ?? flags), CXXFLAGS: include(flags),
+            LDFLAGS: [...libPaths, ...(configureLibs ? [] : toolchain.linkFlags)].join(' '),
+            LIBS: [...(configured ? libs : []), buildEnv.LIBS, configured && probe?.object, ...configureLibs ?? []].filter(Boolean).join(' '),
         };
         if (!options.buildOnly) for (const [key, value] of Object.entries(buildEnv)) {
             if (key !== 'LIBS') env[key] = [env[key], value].filter(Boolean).join(' ');

@@ -1,4 +1,4 @@
-import { compilerKey, platformSpec, publicPlatform, toolchainFor, wasiStubs } from '../config/platforms.js';
+import { compilerKey, platformSpec, publicPlatform, toolchainFor, linkProbe } from '../config/platforms.js';
 import { runRecipe } from './recipe.js';
 import os from 'node:os';
 import fs from 'node:fs';
@@ -9,7 +9,6 @@ import state from '../state/index.js';
 import { languageOfPackage } from '../utils/languages.js';
 import { roleOf } from '../utils/languageRoles.js';
 import logger from '../utils/logger.js';
-import { WASI_LINK_LIBS, wasiCFlags, wasiCxxFlags } from '../utils/wasiToolchain.js';
 import { stageWasiHttpInclude, wasiHttpHeader } from '../utils/wasiHttp.js';
 import {
     appApiHeader, appCompileOptions, compilesAsApp, stageAppApiInclude,
@@ -44,7 +43,7 @@ export default function createLib(target, fileType, options = {}) {
     const buildPath = `${state.config.paths.build}/${platformPrefix}/${target.path}`;
     const sourceDirs = options.buildSource ? nativeSourceDirs(state.config) : [];
     const sourcesChanged = nativeSourceStampChanged(`${libdir}/lib`, sourceDirs);
-    const wasiStubObj = `${buildPath}/crossbind-wasi-stubs.o`;
+    const tools = toolchainFor(state.config, target);
 
     const nativeGlob = options.nativeGlob ? withDependencyBridges(options.nativeGlob) : undefined;
     // The lib dir is reused while the bridge list grows, so an early smaller nativeGlob build must not satisfy later sets: fingerprint the glob and miss on mismatch.
@@ -129,23 +128,9 @@ export default function createLib(target, fileType, options = {}) {
     const t0 = performance.now();
     const cmakeDir = state.config.paths.cmakeDir;
 
-    // stubs.c lives outside the docker mount (paths.cli); stage it into the build tree.
-    const stageWasiStubs = () => {
-        const staged = `${buildPath}/crossbind-wasi-stubs.c`;
-        fs.mkdirSync(buildPath, { recursive: true });
-        fs.copyFileSync(wasiStubs, staged);
-        run(null, [
-            'wasi-clang', ...wasiCFlags(), '-c', staged,
-            '-o', wasiStubObj,
-        ], platformPrefix, target);
-    };
-
     if (!options.bypassCmake || sourcesChanged) {
-        if (target.platform === 'wasi') {
-            // Upstream exe links (BUILD_APPS etc.) need the stubs + wasm-EH tail on CMAKE_EXE_LINKER_FLAGS so try_compile probes link the same way.
-            stageWasiStubs();
-            buildParams.push(`-DCMAKE_EXE_LINKER_FLAGS=${[...wasiCxxFlags(), wasiStubObj, ...WASI_LINK_LIBS].join(' ')}`);
-        }
+        const probe = linkProbe(tools, target, buildPath, (program, args) => run(program, args, platformPrefix, target));
+        if (probe) buildParams.push(probe.cmake);
         resetCMakeCacheForSource(buildPath, cmakeDir, target);
         run(null, [
             'cmake', cmakeDir,
@@ -156,7 +141,7 @@ export default function createLib(target, fileType, options = {}) {
     }
     const t1 = performance.now();
     const started = Date.now();
-    if (toolchainFor(state.config, target).cmakeBuild) {
+    if (tools.cmakeBuild) {
         run(null, ['cmake', '--build', '.', '-j', cpuCount, '--config', buildType, '--target', 'install'], platformPrefix, target);
     } else {
         run(null, ['make', `-j${cpuCount}`, 'install'], platformPrefix, target, { exclusive: true });

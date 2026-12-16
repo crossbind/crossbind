@@ -1,11 +1,12 @@
 import { describe, test, expect } from 'vitest';
-import {
-    wasiCFlags, wasiCxxFlags, resolveWasiSdkPath, exportWasiSdkPath, WASI_LINK_LIBS,
-} from '../src/utils/wasiToolchain.js';
+import { resolveWasiSdkPath, exportWasiSdkPath } from '../src/utils/wasiToolchain.js';
+import { toolchainFor } from '../src/config/platforms.js';
+
+const { cFlags, compileFlags, linkFlags } = toolchainFor({}, { platform: 'wasi', arch: 'wasm32' });
 
 describe('wasi flag composition', () => {
     test('C flags carry the emulation defines and the sjlj/new-EH toggles', () => {
-        const flags = wasiCFlags();
+        const flags = cFlags;
         expect(flags).toContain('-D_WASI_EMULATED_SIGNAL');
         expect(flags).toContain('-mexception-handling');
         expect(flags.join(' ')).toContain('-mllvm -wasm-enable-sjlj');
@@ -14,17 +15,17 @@ describe('wasi flag composition', () => {
     });
 
     test('C++ flags additionally enable wasm exceptions', () => {
-        expect(wasiCxxFlags()).toContain('-fwasm-exceptions');
+        expect(compileFlags).toContain('-fwasm-exceptions');
     });
 
     test('both flag sets lead with the wasip3 target triple', () => {
-        expect(wasiCFlags()[0]).toBe('--target=wasm32-wasip3');
-        expect(wasiCxxFlags()[0]).toBe('--target=wasm32-wasip3');
+        expect(cFlags[0]).toBe('--target=wasm32-wasip3');
+        expect(compileFlags[0]).toBe('--target=wasm32-wasip3');
     });
 
     test('link libs end with the emulation archives and start with unwind', () => {
-        expect(WASI_LINK_LIBS[0]).toBe('-lunwind');
-        expect(WASI_LINK_LIBS).toContain('-lsetjmp');
+        expect(linkFlags[0]).toBe('-lunwind');
+        expect(linkFlags).toContain('-lsetjmp');
     });
 });
 

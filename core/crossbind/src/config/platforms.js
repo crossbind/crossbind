@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { codeOf } from './packages.js';
 import { getDockerImage, imageArchitecture, imageName, imageRoleFor, resolveRef } from '../utils/pullDockerImage.js';
 import { execFileSync } from 'node:child_process';
@@ -76,4 +77,14 @@ export function imageFor(config, target) {
     return resolveRef(name, spec.image);
 }
 
-export const wasiStubs = platforms.get('wasi').root + '/native/stubs.c';
+// A toolchain can supply C stubs needed by link checks in CMake and configure.
+export function linkProbe(tools, target, work, compile) {
+    if (!tools.stubs) return;
+    const base = work + '/crossbind-' + publicPlatform(target.platform) + '-stubs';
+    const source = base + '.c';
+    const object = base + '.o';
+    fs.mkdirSync(work, { recursive: true });
+    fs.copyFileSync(tools.stubs, source);
+    compile(tools.buildEnv.CC, [...tools.cFlags ?? tools.compileFlags, '-c', source, '-o', object]);
+    return { object, cmake: '-DCMAKE_EXE_LINKER_FLAGS=' + [...tools.compileFlags, object, ...tools.linkFlags].join(' ') };
+}

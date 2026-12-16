@@ -122,9 +122,9 @@ describe('cxxPreprocessorFor: the compiler whose macro table SWIG reads', () => 
         expect(cxxPreprocessorFor({ platform: 'android', arch: 'x86_64' })).toMatch(/\/x86_64-linux-android\d+-clang\+\+$/);
     });
 
-    test('wasm and ios dump with em++, since their SWIG runs in the web image', async () => {
+    test('the compiler follows the selected tool target', async () => {
         const { cxxPreprocessorFor } = await import('../src/actions/run.js');
         expect(cxxPreprocessorFor({ platform: 'wasm', arch: 'wasm32' })).toBe('em++');
-        expect(cxxPreprocessorFor({ platform: 'ios', arch: 'iphoneos' })).toBe('em++');
+        expect(cxxPreprocessorFor({ platform: 'ios', arch: 'iphoneos' })).toBe('/usr/bin/clang++');
     });
 });

@@ -604,7 +604,7 @@ const RELEASE_DEFINE = '-DNDEBUG';
 // which defines no operating system; an android bridge is read with the NDK it compiles with. The headers
 // still come from the target's own packages. On a Mac, bridge-tools makes the same bridge, in the build directory the
 // image's tools run in.
-const toolTargetFor = (target) => (target?.platform === 'android' ? target : { ...target, platform: 'wasm' });
+const toolTargetFor = (target) => (target?.platform === 'android' ? target : { ...target, platform: 'wasm', arch: 'wasm32' });
 
 function dumpMacros(outputFile, includes, includePath, target, defines = []) {
     const args = [

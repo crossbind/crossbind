@@ -1,4 +1,4 @@
-import { toolchainFor } from '../config/platforms.js';
+import { platformSpec, toolchainFor } from '../config/platforms.js';
 import { where, parameters } from '../run/step.js';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -7,8 +7,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withLockSync } from '../kit/lock.js';
 import state from '../state/index.js';
-import { ANDROID_NDK, ANDROID_API_LEVEL } from '../utils/androidToolchain.js';
-import { DARWIN_TOOLS_BIN } from '../utils/darwinToolchain.js';
 
 // Native builds can outrun Node's 1 MiB default pipe buffer; without a raised cap a successful build dies with ENOBUFS.
 export const EXEC_MAX_BUFFER = 512 * 1024 * 1024;
@@ -55,15 +53,10 @@ const isInside = (parent, child) => {
     return !relative.startsWith('..') && !path.isAbsolute(relative);
 };
 const envParams = (env) => Object.entries(env).flatMap(([variable, value]) => ['-e', `${variable}=${value}`]);
-const CROSSCOMPILER_ARM64 = `aarch64-linux-android${ANDROID_API_LEVEL}`;
-const CROSSCOMPILER_x86_64 = `x86_64-linux-android${ANDROID_API_LEVEL}`;
-const t = `${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin`;
-const DARWIN_BUILD_PATH = [DARWIN_TOOLS_BIN, '/bin', '/usr/sbin', '/sbin'].join(':');
 
 // The C++ compiler of the image that runs SWIG for the target, so its -dM macro table matches that parse.
 export function cxxPreprocessorFor(target) {
-    if (target?.platform !== 'android') return 'em++';
-    return `${t}/${target.arch === 'x86_64' ? CROSSCOMPILER_x86_64 : CROSSCOMPILER_ARM64}-clang++`;
+    return toolchainFor(state.config, target).buildEnv.CXX;
 }
 
 export default function run(program, params = [], platformPrefix = null, target = null, dockerOptions = {}) {
@@ -74,7 +67,7 @@ export default function run(program, params = [], platformPrefix = null, target 
 
     const runner = dockerOptions.image === null ? 'LOCAL' : where(state.config, target);
     const isDocker = runner === 'DOCKER_RUN' || runner === 'DOCKER_EXEC';
-    const isSccache = isSccacheOn() && target?.platform !== 'wasm';
+    const isSccache = isSccacheOn() && (!target?.platform || platformSpec(state.config, target).spec.sccache !== false);
     if (isSccache && runner === 'REMOTE') {
         throw new Error('crossbind: CROSSBIND_SCCACHE works with the DOCKER_RUN, DOCKER_EXEC and LOCAL runners; a remote runner would need your '
             + 'cache\'s keys. Unset it for a remote build.');
@@ -88,19 +81,14 @@ export default function run(program, params = [], platformPrefix = null, target 
     let dParams = params;
     let platformParams = [];
     if (program === null) {
-        const { buildEnv, cmake, compileFlags, linkFlags } = toolchainFor(state.config, target);
+        const { buildEnv, cmake, compileFlags, cFlags = compileFlags, linkFlags } = toolchainFor(state.config, target);
         [dProgram, ...dParams] = params;
-        if (dProgram === 'wasi-clang' || dProgram === 'wasi-clang++') {
-            dProgram = dProgram === 'wasi-clang' ? buildEnv.CC : buildEnv.CXX;
-        } else {
-            if (isCmakeConfigure(dProgram, dParams)) {
-                dParams = [...dParams, ...Object.entries(cmake).map(([key, value]) => '-D' + key + '=' + value)];
-            }
-            const cflags = target.platform === 'wasi' ? compileFlags.filter(flag => flag !== '-fwasm-exceptions') : compileFlags;
-            platformParams = envParams({
-                ...buildEnv, CFLAGS: cflags.join(' '), CXXFLAGS: compileFlags.join(' '), LDFLAGS: linkFlags.join(' '),
-            });
+        if (isCmakeConfigure(dProgram, dParams)) {
+            dParams = [...dParams, ...Object.entries(cmake).map(([key, value]) => '-D' + key + '=' + value)];
         }
+        platformParams = envParams({
+            ...buildEnv, CFLAGS: cFlags.join(' '), CXXFLAGS: compileFlags.join(' '), LDFLAGS: linkFlags.join(' '),
+        });
     }
 
     const env = {};
@@ -161,11 +149,12 @@ export default function run(program, params = [], platformPrefix = null, target 
         const search = localPath ? [env.PATH, process.env.PATH, '/opt/homebrew/bin'].join(path.delimiter) : '/opt/homebrew/bin:' + env.PATH;
         if (localPath && !dProgram.includes('/')) dProgram = findExecutable(dProgram, search) ?? dProgram;
         if (!localPath) env.PATH = search;
-        // A package's *-config script on the PATH (nc-config, sfcgal-config, ...) would compile that
-        // package into the archives. cmake is the one host tool a darwin build takes from the PATH.
-        if (target?.platform === 'darwin' && !localPath) {
+        // Keep host tools such as nc-config out of the build's search path.
+        const toolPath = !localPath && target?.platform && platformSpec(state.config, target).spec.host
+            && toolchainFor(state.config, target).buildEnv.PATH;
+        if (toolPath) {
             if (dProgram === 'cmake') dProgram = findExecutable('cmake', env.PATH) ?? dProgram;
-            env.PATH = DARWIN_BUILD_PATH;
+            env.PATH = toolPath;
         }
 
         const options = {

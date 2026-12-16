@@ -8,7 +8,7 @@ export default (options = {}) => ({
     platform: {
         machines: { wasm32: { cpu: 'wasm32', os: 'emscripten' }, wasm64: { cpu: 'wasm64', os: 'emscripten' } },
         threading: ['st', 'mt'],
-        image, packagesOnHost: true,
+        image, packagesOnHost: true, sccache: false,
         toolchain({ arch, threading, isLocal }) {
             const flags = [...(threading === 'mt' ? ['-pthread'] : []), '-msimd128', ...(arch === 'wasm64' ? ['-sMEMORY64=1'] : [])];
             const buildEnv = { CC: 'emcc', CXX: 'em++', AR: 'emar', NM: 'emnm', RANLIB: 'emranlib', STRIP: 'emstrip' };
