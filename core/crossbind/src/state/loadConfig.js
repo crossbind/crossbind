@@ -3,7 +3,7 @@ import { checkExtensions } from '../publish/plan.js';
 import { checkChannels } from '../config/extension.js';
 import { checkProject } from '../config/jobs.js';
 import { listedFor, targetSpecs, validate, workspace } from '../config/settings.js';
-import { buildPlatform, publicPlatform, resolvePlatform } from '../config/targets.js';
+import { buildPlatform, publicPlatform, resolvePlatform, web } from '../config/targets.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import loadSystemConfig, { systemConfigPath } from '../utils/systemConfig.js';
@@ -132,12 +132,12 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     }
     const fixed = family?.platform ? publicPlatform(family.platform) : undefined;
     if (fixed) given = { ...given, platforms: [fixed] };
-    if (family?.descriptor?.library?.threading === 'mt' && (fixed ?? given.platforms?.[0] ?? platform) === 'wasm' && !given.threading) {
-        given = { ...given, threading: 'mt' };
-    }
     validate(given, { deferSelection: true });
     const requested = typeof platform === 'function' ? platform(given) : platform;
-    const selected = resolvePlatform(requested ?? given.platforms?.[0] ?? 'wasm');
+    const selected = resolvePlatform(requested ?? given.platforms?.[0] ?? web.platform);
+    if (family?.descriptor?.library?.threading === 'mt' && selected === web.platform && !given.threading) {
+        given = { ...given, threading: 'mt' };
+    }
     const project = { config: given, platform: selected, fixed };
     const listed = listedFor(given, selected);
     const graph = await projectGraph({ ...given, extensions: listed }, configDir, selected, family, given.output);

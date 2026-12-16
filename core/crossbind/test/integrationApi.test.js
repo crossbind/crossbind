@@ -17,7 +17,6 @@ vi.mock('../src/state/index.js', () => ({
     },
 }));
 vi.mock('../src/actions/target.js', () => ({
-    getTargetParams: (params) => ({ ...params, from: 'web' }),
     getFilteredBuildTargets: (params, filter) => holder.web
         .filter((target) => target.buildType === filter.buildType && (!filter.output || target.output === filter.output)),
 }));

@@ -146,7 +146,7 @@ test('two detected tools need a choice, and an explicit script needs no installe
 
 test('an output tells its page and license collector which target is being built', async () => {
     const output = { name: 'kiosk', page: true, extension: { root } };
-    const plan = { output, platform: 'macos', jobs: [{ target: { platform: 'darwin', arch: 'arm64' } }] };
+    const plan = { output, platform: 'macos', jobs: [{ target: { platform: 'darwin', arch: 'arm64', runtime: 'mt' } }] };
     expect(await pageAsked(plan)).toEqual({ name: 'kiosk-macos', platform: 'macos', output: 'kiosk' });
     output.page = { glue: 'host.js' };
     const asked = await pageAsked(plan);
@@ -257,7 +257,7 @@ test('the names app and node on third-party outputs do not add host or Node lice
         console.log(JSON.stringify(JSON.parse(asset.source).map(item => item.name)));`;
     const list = async (name, page = true, host) => {
         const output = { name, page, extension: { root, host } };
-        const jobs = [{ target: { platform: 'darwin', arch: 'arm64' } }];
+        const jobs = [{ target: { platform: 'darwin', arch: 'arm64', runtime: 'mt' } }];
         const asked = await pageAsked({ output, platform: 'wasm', jobs, config: { paths: { build: root } } });
         const env = askedOf({ project: { root }, paths: {} }, { name: 'demo' }, asked);
         const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], {

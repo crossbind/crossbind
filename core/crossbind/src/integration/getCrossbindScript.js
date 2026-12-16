@@ -1,3 +1,4 @@
+import { isWebTarget } from '../config/targets.js';
 import getEnv from '../actions/getEnv.js';
 import loadJson from '../utils/loadJson.js';
 import state from '../state/index.js';
@@ -59,8 +60,8 @@ function buildScript(target, symbols, base, atBase = false) {
     }
     const env = JSON.stringify(getEnv(target));
     let getPlatformScript = getReactNativeScript;
-    if (target.platform === 'wasm') getPlatformScript = getWebScript;
-    else if (target.output === 'app') getPlatformScript = getAppScript;
+    if (target.hostPage) getPlatformScript = getAppScript;
+    else if (isWebTarget(target)) getPlatformScript = getWebScript;
 
     let symbolExportDefineString = '';
     let symbolExportAssignString = '';

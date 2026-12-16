@@ -87,8 +87,8 @@ export async function buildPage(context, { name, words = [], onWritten, ...asked
 export async function pageAsked({ output, jobs, config, platform }) {
     const asked = { name: output.name + '-' + platform, platform, output: output.name };
     if (!output.page.glue) return asked;
-    const { target: { arch, platform: native } } = jobs[0];
-    asked.target = { arch, platform: native };
+    const { target: { arch, platform: native, runtime } } = jobs[0];
+    asked.target = { arch, platform: native, runtime };
     asked.glue = path.resolve(output.extension.root, output.page.glue);
     // During the host transition the app's page runtime is still shipped as ES modules.
     if (output.extension.host) {

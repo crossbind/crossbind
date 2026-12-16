@@ -24,7 +24,7 @@ vi.mock('../src/state/index.js', async () => {
 });
 vi.mock('../src/utils/appBuild.js', () => ({ default: () => false }));
 vi.mock('../src/utils/appSources.js', () => ({ default: () => ['/project/src/main.js'], isAppSource: () => false }));
-vi.mock('../src/actions/target.js', () => ({ getTargetParams: () => ({}), getFilteredBuildTargets: () => [{ buildType: 'release' }] }));
+vi.mock('../src/actions/target.js', () => ({ getFilteredBuildTargets: () => [{ buildType: 'release' }] }));
 vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: () => '/project/.crossbind/build/bridge/native.i.cpp' }));
 vi.mock('../src/integration/getCrossbindScript.js', () => ({ default: () => 'export {};', getLanguageScript: vi.fn() }));
 vi.mock('../src/integration/getDependFilePath.js', () => ({ default: vi.fn() }));

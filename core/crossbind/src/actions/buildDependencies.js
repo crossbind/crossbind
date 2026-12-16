@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { checkLibraries } from '../config/library.js';
-import { buildPlatform } from '../config/targets.js';
+import { buildPlatform, isWebTarget } from '../config/targets.js';
 import { targetSpecs } from '../config/settings.js';
 import state, { setAllDependecyPaths } from '../state/index.js';
 import loadConfig from '../state/loadConfig.js';
@@ -78,7 +78,6 @@ async function buildLibrary(dep, app, dir, params) {
     }
 }
 
-const isWasm = (target) => target.platform === 'wasm';
 const paramsOf = (target) => ({
     platform: [target.platform], arch: [target.arch], runtime: [target.runtime], buildType: [target.buildType], output: [target.output],
 });
@@ -98,7 +97,7 @@ async function buildMissingLanguagePackages(buildTargets, targetParams) {
     const roleOfPackage = (dep) => roleOf(languageOfPackage(dep));
     // Bridges read every header for the first wasm target (see preparePackageSources), which an app configured for
     // another wasm runtime does not build: there a dependency built for the app's runtime alone counts as half built.
-    const bridgeTarget = buildTargets.some(isWasm) ? state.targets.find(isWasm) : undefined;
+    const bridgeTarget = buildTargets.some(isWebTarget) ? state.targets.find(isWebTarget) : undefined;
     const extraTarget = bridgeTarget && !buildTargets.some((target) => target.path === bridgeTarget.path) ? bridgeTarget : undefined;
     const targets = extraTarget ? [...buildTargets, extraTarget] : buildTargets;
     // A prebuilt from another runtime of its language counts as missing (rust/index.js's isPrebuiltStale): linked, it

@@ -20,3 +20,11 @@ describe('getBuildTargets', () => {
         expect(ios.map((target) => target.output)).toEqual([undefined, 'app']);
     });
 });
+
+test('a page with its own glue selects both build types for the requested output', async () => {
+    const { hostTargets } = await import('../src/integration/pageTargets.js');
+    const targets = hostTargets({ platform: 'ios', arch: 'iphoneos', runtime: 'mt', output: 'app' });
+    expect(targets.release).toMatchObject({ output: 'app', buildType: 'release', hostPage: true });
+    expect(targets.debug).toMatchObject({ output: 'app', buildType: 'debug', hostPage: true });
+    expect(state.targets.some(target => target.hostPage)).toBe(false);
+});

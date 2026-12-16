@@ -1,3 +1,4 @@
+import { isWebTarget } from '../config/targets.js';
 import fs from 'node:fs';
 import state from '../state/index.js';
 import { languageOfFile, languageOfPackage, languageOfScheme } from '../utils/languages.js';
@@ -78,7 +79,7 @@ export default function getDependFilePath(source, target) {
     const packageSource = sourceOfImport(state.config, source);
     if (packageSource) {
         refreshPackageSources(state.config);
-        return resolveSourceHeader(state.config, packageSource.name, source, target ?? state.targets.find((t) => t.platform === 'wasm'));
+        return resolveSourceHeader(state.config, packageSource.name, source, target ?? state.targets.find(isWebTarget));
     }
 
     // A native file by a scheme no extension takes, as conan: where conan is not listed, stops; a JS module's, as

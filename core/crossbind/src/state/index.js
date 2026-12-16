@@ -2,7 +2,7 @@ import { platformSpec } from '../config/platforms.js';
 import { imageVariables } from '../utils/pullDockerImage.js';
 import { archiveOf } from '../config/library.js';
 import fs from 'node:fs';
-import { firstPlatform, jobsFor, publicPlatform } from '../config/targets.js';
+import { firstPlatform, jobsFor, publicPlatform, web } from '../config/targets.js';
 import loadJson from '../utils/loadJson.js';
 import writeJson from '../utils/writeJson.js';
 import { TARGETS, targetPathOf } from '../utils/targets.js';
@@ -45,7 +45,7 @@ async function initProcessState() {
     state.cache = loadCacheState();
     // A bundler reads state directly, without a CLI selection. Start with the page's graph.
     const platform = firstPlatform(process.argv.slice(2)) ?? (({ output, platforms }) => (
-        [output].flat().includes('browser') || (!output && platforms?.includes('wasm')) ? 'wasm' : undefined
+        [output].flat().includes(web.output) || (!output && platforms?.includes(web.platform)) ? web.platform : undefined
     ));
     useConfig(await loadConfig(undefined, undefined, { platform }));
 }

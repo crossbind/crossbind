@@ -22,7 +22,6 @@ vi.mock('../src/state/index.js', () => ({ default: { get config() { return holde
 vi.mock('../src/utils/appBuild.js', () => ({ default: () => false }));
 vi.mock('../src/utils/appSources.js', () => ({ default: vi.fn(() => []), isAppSource: () => false }));
 vi.mock('../src/actions/target.js', () => ({
-    getTargetParams: (params) => params,
     getFilteredBuildTargets: (params, { buildType }) => [target(buildType)],
 }));
 vi.mock('../src/actions/buildDependencies.js', () => ({ default: vi.fn(async () => {}) }));

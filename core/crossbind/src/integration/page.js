@@ -9,7 +9,7 @@ const asked = JSON.parse(process.env.CROSSBIND_PAGE ?? '{}');
 
 // The page's own crossbind.js, where its native code runs outside the page; else the module linked for a browser.
 export const glue = asked.glue ?? null;
-export const target = asked.target ?? null;
+export const target = asked.target ? { ...asked.target, output: asked.output } : null;
 export const hasHost = asked.hasHost === true;
 
 const WASM_FILES = ['crossbind.wasm', 'crossbind.data.txt'];

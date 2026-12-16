@@ -10,6 +10,6 @@ export default (options = {}) => ({
     name: 'browser',
     contract: 13, root: import.meta.dirname,
     options,
-    outputs: { browser },
+    outputs: { browser: { ...browser, binding: { ...browser.binding, forPage: true } } },
     adapters: [{ output: 'browser', module: runtimeFile('adapters/fs-browser.js'), sources: ['browser.cpp'] }],
 });
