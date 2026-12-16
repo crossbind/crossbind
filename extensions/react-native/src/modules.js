@@ -33,15 +33,43 @@ export function responseLine(arg) {
     return /[\s"'\\]/.test(arg) ? '"' + arg.replace(/["\\]/g, '\\$&') + '"' : arg;
 }
 
-// Xcode tracks archives, but a library disappearing from the list changes no archive.
-// On a changed list, touch the bridge (the last archive kept whole) to force a relink.
+// The project's source and bridge archives have the same name, in that order. The bridge's
+// directory changes with the header list. Xcode still watches the source at its stable path.
+// The old builder instead links a single, fixed XCFramework slice.
+function projectArchive(link) {
+    const force = '-Wl,-force_load,';
+    const args = link.trimEnd().split('\n').map(line => line.startsWith('"') ? JSON.parse(line) : line);
+    const at = args.findLastIndex(arg => arg.startsWith(force));
+    if (at < 0) return null;
+    const bridge = args[at].slice(force.length);
+    const source = args[at - 1]?.replace(/^-Wl,-force_load,/, '');
+    return source && path.basename(source) === path.basename(bridge) ? source : bridge;
+}
+
+// A switch between the two builders can replace every archive. Only trust an old
+// response file's path if it still resolves inside one of our build directories.
+function previousArchive(project, previous) {
+    try {
+        const file = projectArchive(previous);
+        if (!file?.endsWith('.a') || !fs.lstatSync(file).isFile()) return null;
+        const resolved = path.normalize(fs.realpathSync(file));
+        const roots = [path.join(project, '.crossbind/build'), path.join(ROOT, 'react-native-crossbind.xcframework')];
+        return roots.some(dir => resolved.startsWith(dir + '/')) ? resolved : null;
+    } catch {
+        // The previous build or its response file may have been removed or damaged.
+        return null;
+    }
+}
+
 export function installLink(project, name, link) {
     const file = path.join(project, 'ios/.crossbind/ios', name + '.link');
-    if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === link) return;
-    const line = link.trimEnd().split('\n').findLast(arg => /^"?-Wl,-force_load,/.test(arg));
-    if (!line) throw new Error('crossbind: the iOS link is missing the bridge archive.');
-    const archive = (line.startsWith('"') ? JSON.parse(line) : line).slice('-Wl,-force_load,'.length);
+    const previous = fs.existsSync(file) && fs.readFileSync(file, 'utf8');
+    if (previous === link) return;
+    const archive = projectArchive(link);
+    if (!archive) throw new Error('crossbind: the iOS link is missing the bridge archive.');
+    const old = previous && previousArchive(project, previous);
     const now = new Date();
+    if (old && old !== archive) fs.utimesSync(old, now, now);
     fs.utimesSync(archive, now, now);
     writeIfChanged(file, link);
 }

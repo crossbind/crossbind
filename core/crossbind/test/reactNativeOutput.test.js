@@ -62,6 +62,49 @@ test('the iOS link keeps argument order, quotes paths, and wakes Xcode only on a
     expect(() => responseLine('bad\nline')).toThrow(/argument/);
 });
 
+test.each([false, true])('changing bridge folders wakes the previous link through the project archive (whole %s)', whole => {
+    const source = upath.join(root, 'Source-Debug/libapp.a');
+    const dependency = upath.join(root, 'libother.a');
+    const bridges = ['Bridge-a', 'Bridge-b'].map(dir => upath.join(root, dir, 'libapp.a'));
+    const force = '-Wl,-force_load,';
+    writeFiles(root, { 'Source-Debug/libapp.a': 'source', 'libother.a': 'dependency',
+        'Bridge-a/libapp.a': 'first', 'Bridge-b/libapp.a': 'second' });
+    const install = index => installLink(root, 'iphonesimulator', [
+        force + dependency, (whole ? force : '') + source, force + bridges[index], '-lc++',
+    ].map(responseLine).join('\n') + '\n');
+    fs.utimesSync(dependency, 1, 1);
+    install(0);
+    for (const next of [1, 0]) {
+        fs.utimesSync(source, 1, 1);
+        install(next);
+        expect(fs.statSync(source).mtimeMs).toBeGreaterThan(1000);
+        fs.utimesSync(source, 1, 1);
+        install(next);
+        expect(fs.statSync(source).mtimeMs).toBe(1000);
+    }
+    expect(fs.statSync(dependency).mtimeMs).toBe(1000);
+});
+
+test('switching builders invalidates the local archive Xcode previously read, even if the new list shares none', () => {
+    const old = '.crossbind/build/Source-Debug/ios/libapp.a';
+    const other = upath.join(root, 'other.a');
+    writeFiles(root, { [old]: 'source', 'module.a': 'module', 'other.a': 'unrelated' });
+    const source = upath.join(root, old);
+    const link = file => responseLine('-Wl,-force_load,' + file) + '\n';
+    const install = content => installLink(root, 'iphoneos', content);
+    const module = link(upath.join(root, 'module.a'));
+    install(responseLine(source) + '\n' + link(upath.join(root, 'Bridge-a/libapp.a')));
+    fs.utimesSync(source, 1, 1);
+    install(module);
+    expect(fs.statSync(source).mtimeMs).toBeGreaterThan(1000);
+
+    // A stale or hand-edited response file must never cause a touch outside the build folders.
+    writeFiles(root, { 'ios/.crossbind/ios/iphoneos.link': link(other) });
+    fs.utimesSync(other, 1, 1);
+    install(module);
+    expect(fs.statSync(other).mtimeMs).toBe(1000);
+});
+
 test('the Android app gets its own version and asks Gradle only for the store format', () => {
     writeFiles(root, { 'android/app/build.gradle': 'applicationId "dev.demo"\nversionName "2.3"\nversionCode 5\nbuildTypes { release { signingConfig signingConfigs.debug } }' });
     const context = { platform: 'android', project: { root }, settings: {}, run: vi.fn(), forms: ['aab'], number: 8 };
