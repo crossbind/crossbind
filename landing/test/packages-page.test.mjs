@@ -42,7 +42,7 @@ test('the groups come in the agreed order, each package in the group of its fold
     );
     assert.deepEqual(
         rowsOf(PACKAGE_GROUPS[0]).map(({ name }) => name),
-        ['crossbind', 'create-crossbind', '@crossbind/bridge-tools'],
+        ['crossbind', 'create-crossbind', '@crossbind/bridge-tools', '@crossbind/core-account'],
     );
     assert.equal(groupOfPackage('@crossbind/extension-react-native'), 'extensions');
     assert.equal(groupOfPackage('@crossbind/extension-gdal-wasm'), 'libraries');
