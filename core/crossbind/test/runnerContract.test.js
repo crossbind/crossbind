@@ -30,6 +30,13 @@ test('a runner returns one command and receives only its own crossbind settings'
     expect(() => runnerCommand(config, step)).toThrow(/command/);
 });
 
+test('a blank cloud address in the environment keeps the address used by login', () => {
+    const config = { system: { RUNNER: 'cloud', CLOUD_URL: 'https://account.example/' } };
+    const origin = address => JSON.parse(runnerCommand(config, { role: 'web' }, { CROSSBIND_CLOUD_URL: address }).command[2]).origin;
+    expect(origin('')).toBe('https://account.example');
+    expect(origin('https://override.example/')).toBe('https://override.example');
+});
+
 test('the tokens of two servers are paired by position and checked before contacting either', () => {
     const urls = 'http://localhost:10,http://localhost:11';
     expect(addresses(urls, 'one,two')).toEqual([{ url: 'http://localhost:10', token: 'one' }, { url: 'http://localhost:11', token: 'two' }]);

@@ -25,7 +25,7 @@ export function readSettings(extension, system, env) {
     const settings = {};
     for (const [key, spec] of Object.entries(extension.settings ?? {})) {
         const variable = 'CROSSBIND_' + key;
-        const value = env[variable] ?? (!spec.isSecret ? system?.[key] ?? spec.default : undefined);
+        const value = env[variable] || (!spec.isSecret ? system?.[key] ?? spec.default : undefined);
         if (value != null) settings[key] = value;
     }
     if (extension === runners.get('remote') && settings.REMOTE_URL && !settings.REMOTE_TOKEN) {
