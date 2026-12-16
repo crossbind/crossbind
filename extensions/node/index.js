@@ -8,6 +8,8 @@ const node = wasmModule({
     }), 'node', { hooks: true }),
 });
 
+node.binding.nodeDev = { platform: 'wasm', format: 'wasm' };
+
 export default (options = {}) => ({
     name: 'node',
     contract: 13, root: import.meta.dirname,

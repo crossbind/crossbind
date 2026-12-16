@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import upath from 'upath';
 import loadJson from './loadJson.js';
 import { computeInputStamp } from './inputStamp.js';
+import { outputsOf } from '../config/outputs.js';
 import { projectOf } from '../state/loadConfig.js';
 import { languageInputs } from './languageInputs.js';
 import { languageFileEndings, languages } from './languages.js';
@@ -15,18 +16,7 @@ export const DEV_BUILD_ENV = 'CROSSBIND_DEV_BUILD';
 
 const CLI = fileURLToPath(new URL('../bin.js', import.meta.url));
 const CONFIG_EXTENSIONS = ['json', 'js', 'mjs', 'cjs', 'ts'];
-// This machine's binary, built the way the Node.js playbook builds it.
-const BUILD_ARGS = {
-    napi: ['-p', 'host', '-a', process.arch, '-o', 'node-addon', '-b', 'release'],
-    wasm: ['-p', 'wasm', '-o', 'node', '-b', 'release'],
-};
-const LEGACY_BUILD_ARGS = {
-    napi: ['-p', 'host', '-a', process.arch, '-e', 'node', '-b', 'release'],
-    wasm: ['-p', 'wasm', '-a', 'wasm32', '-r', 'st', '-e', 'node', '-b', 'release'],
-};
-
 const hasConfig = (dir) => CONFIG_EXTENSIONS.some((ext) => fs.existsSync(`${dir}/crossbind.config.${ext}`));
-const hasNapiRuntime = (dir) => fs.existsSync(`${dir}/node_modules/@crossbind/core-embind-napi/package.json`);
 
 function dirAbove(start, test) {
     let dir = upath.resolve(start);
@@ -45,11 +35,15 @@ export function projectDirOf(main, cwd = process.cwd()) {
     return project;
 }
 
-// Older projects select the addon by installing its runtime. Only look above
-// the project because pnpm's bin shims set NODE_PATH to the whole workspace.
-export function devFormatOf(project, config) {
-    if (config) return [config.output].flat().includes('node-addon') ? 'napi' : 'wasm';
-    return dirAbove(project, hasNapiRuntime) ? 'napi' : 'wasm';
+// The two bindings that supply Node hooks name their entry file and build platform.
+// Prefer the native binding when requested, even if the config lists both.
+export function devBinding(config = {}) {
+    const choices = [...outputsOf().values()].flat().filter(spec => spec.binding?.nodeDev);
+    const selected = choices.filter(spec => [config.output].flat().includes(spec.name));
+    const host = spec => spec.binding.nodeDev.platform === 'host';
+    const chosen = selected.find(host) ?? selected[0] ?? choices.find(spec => !host(spec));
+    if (!chosen) throw new Error('crossbind: no installed output supplies Node development hooks.');
+    return { output: chosen.name, ...chosen.binding.nodeDev };
 }
 
 // What decides whether a build is still current: the project's native sources, the files its relative native imports
@@ -88,11 +82,11 @@ function runBuild(project, args) {
 export function ensureDevBuild(config, { run = runBuild } = {}) {
     const { project, cache, output } = config.paths;
     const source = projectOf(config)?.config;
-    const format = devFormatOf(project, source);
+    const { format, platform, output: name } = devBinding(source);
     const stamp = `${cache}/node-dev/${format}.json`;
     const fingerprint = nativeInputsFingerprint(config);
     if (!fs.existsSync(`${output}/node/${format}.mjs`) || loadJson(stamp)?.fingerprint !== fingerprint) {
-        run(project, (source ? BUILD_ARGS : LEGACY_BUILD_ARGS)[format]);
+        run(project, ['-p', platform, ...platform === 'host' ? ['-a', process.arch] : [], '-o', name, '-b', 'release']);
         fs.mkdirSync(upath.dirname(stamp), { recursive: true });
         fs.writeFileSync(stamp, JSON.stringify({ fingerprint }));
     }

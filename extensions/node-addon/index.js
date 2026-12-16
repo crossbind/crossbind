@@ -58,7 +58,7 @@ function bundled({ platform, crossbind }) {
 const addon = {
     bundled,
     runsOn: ({ machine }) => isDesktop(machine),
-    binding: { compileFlags: [`-I${JSI}/cpp/src`, `-I${NAPI}/third_party/node-api-jsi/jsi`] },
+    binding: { nodeDev: { platform: 'host', format: 'napi' }, compileFlags: [`-I${JSI}/cpp/src`, `-I${NAPI}/third_party/node-api-jsi/jsi`] },
     packaged,
     inputs: () => [JSI, NAPI],
     build(context) {
