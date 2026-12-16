@@ -18,7 +18,7 @@ const darwin = { platform: 'darwin', arch: 'arm64', runtime: 'mt' };
 const android = { platform: 'android', arch: 'arm64-v8a', runtime: 'mt' };
 const hostPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
 const configWith = (RUNNER) => ({ paths: { base: '/repo' }, system: { RUNNER } });
-const remoteConfig = () => ({ paths: { base: '/repo' }, system: { RUNNER: 'REMOTE', REMOTE_URL: 'https://web.example' } });
+const remoteConfig = () => ({ paths: { base: '/repo' }, system: { RUNNER: 'remote', REMOTE_URL: 'https://web.example' } });
 const XCODE = '/Applications/Xcode.app/Contents/Developer';
 
 let scratch;
@@ -66,7 +66,7 @@ describe('the runner a package source runs under', () => {
         const { mod } = await importFresh();
 
         expect(mod.sourceRunner({})).toBe('DOCKER_RUN');
-        expect(mod.sourceRunner(configWith('LOCAL'))).toBe('LOCAL');
+        expect(mod.sourceRunner(configWith('local'))).toBe('LOCAL');
     });
 
     test('refuses a value that is no runner instead of building on the host', async () => {
@@ -80,13 +80,13 @@ describe('the runner a package source runs under', () => {
     test('is the host for iOS and macOS packages, which build with Xcode', async () => {
         const { mod } = await importFresh();
 
-        expect(mod.sourceRunner(configWith('DOCKER_RUN'), ios)).toBe('LOCAL');
-        expect(mod.sourceRunner(configWith('DOCKER_EXEC'), ios)).toBe('LOCAL');
-        expect(mod.sourceRunner(configWith('DOCKER_RUN'), darwin)).toBe('LOCAL');
-        expect(mod.sourceRunner(configWith('DOCKER_RUN'), wasm)).toBe('DOCKER_RUN');
+        expect(mod.sourceRunner(configWith('docker'), ios)).toBe('LOCAL');
+        expect(mod.sourceRunner(configWith('docker-exec'), ios)).toBe('LOCAL');
+        expect(mod.sourceRunner(configWith('docker'), darwin)).toBe('LOCAL');
+        expect(mod.sourceRunner(configWith('docker'), wasm)).toBe('DOCKER_RUN');
     });
 
-    test('follows RUNNER=REMOTE for every package but the Apple ones, whatever addresses are set', async () => {
+    test('follows RUNNER=remote for every package but the Apple ones, whatever addresses are set', async () => {
         const { mod } = await importFresh();
         const config = remoteConfig();
 
@@ -263,7 +263,7 @@ describe("a package source's tool on the host", () => {
         const work = mod.createSourceWork('conan', 'LOCAL');
 
         mod.default(['conan', 'install', '--build=missing'], {
-            source: CONAN, config: configWith('LOCAL'), target: wasm, work, env: { CONAN_HOME: work.toolPath('home'), CONAN_NON_INTERACTIVE: '1' },
+            source: CONAN, config: configWith('local'), target: wasm, work, env: { CONAN_HOME: work.toolPath('home'), CONAN_NON_INTERACTIVE: '1' },
         });
 
         expect(spawnSync).toHaveBeenCalledTimes(1);
@@ -290,7 +290,7 @@ describe("a package source's tool on the host", () => {
         const work = mod.createSourceWork('conan', 'LOCAL');
 
         mod.default(['conan', 'install'], {
-            source: CONAN, config: configWith('LOCAL'), target: wasm, work,
+            source: CONAN, config: configWith('local'), target: wasm, work,
         });
 
         expect(installCall(spawnSync)[2].env.CONAN_HOME).toBeUndefined();
@@ -301,7 +301,7 @@ describe("a package source's tool on the host", () => {
         const { mod, spawnSync } = await importFresh();
         const work = mod.createSourceWork('conan', 'LOCAL');
 
-        install(mod, work, { config: configWith('LOCAL'), target: wasm });
+        install(mod, work, { config: configWith('local'), target: wasm });
 
         const { env } = installCall(spawnSync)[2];
         const tools = path.join(work.dir, 'apple-tools');
@@ -317,7 +317,7 @@ describe("a package source's tool on the host", () => {
         const { mod } = await importFresh();
         const work = mod.createSourceWork('conan', 'LOCAL');
 
-        install(mod, work, { config: configWith('DOCKER_RUN'), target: darwin });
+        install(mod, work, { config: configWith('docker'), target: darwin });
 
         expect(linksIn(path.join(work.dir, 'apple-tools'))).toEqual({
             ar: '/usr/bin/ar', as: '/usr/bin/as', nm: '/usr/bin/nm', ranlib: '/usr/bin/ranlib', strip: '/usr/bin/strip',
@@ -329,8 +329,8 @@ describe("a package source's tool on the host", () => {
         const { mod, spawnSync } = await importFresh();
         const work = mod.createSourceWork('conan', 'LOCAL');
 
-        install(mod, work, { config: configWith('LOCAL'), target: wasm });
-        install(mod, work, { config: configWith('LOCAL'), target: wasm });
+        install(mod, work, { config: configWith('local'), target: wasm });
+        install(mod, work, { config: configWith('local'), target: wasm });
 
         const tools = path.join(work.dir, 'apple-tools');
         expect(spawnSync.mock.calls.map(([, , { env }]) => env.PATH)).toEqual(Array(2).fill(`${tools}${path.delimiter}${process.env.PATH}`));
@@ -342,7 +342,7 @@ describe("a package source's tool on the host", () => {
         vi.stubEnv('EMSDK_PYTHON', '/opt/python3.12/bin/python3');
         const { mod, spawnSync } = await importFresh();
 
-        install(mod, mod.createSourceWork('conan', 'LOCAL'), { config: configWith('LOCAL'), target: wasm });
+        install(mod, mod.createSourceWork('conan', 'LOCAL'), { config: configWith('local'), target: wasm });
 
         const { env } = installCall(spawnSync)[2];
         expect(env.HTTPS_PROXY).toBe('http://proxy:3128');
@@ -356,7 +356,7 @@ describe("a package source's tool on the host", () => {
         const { mod, spawnSync } = await importFresh();
         const work = mod.createSourceWork('conan', 'LOCAL');
 
-        install(mod, work, { config: configWith('DOCKER_RUN'), target: darwin });
+        install(mod, work, { config: configWith('docker'), target: darwin });
 
         const [program, , { env, cwd }] = installCall(spawnSync);
         expect(program).toBe('conan');
@@ -371,7 +371,7 @@ describe("a package source's tool on the host", () => {
         const { mod, spawnSync } = await importFresh();
         const work = mod.createSourceWork('conan', 'LOCAL');
 
-        install(mod, work, { config: configWith('DOCKER_RUN'), target: ios });
+        install(mod, work, { config: configWith('docker'), target: ios });
 
         const [program, , { env, cwd }] = installCall(spawnSync);
         expect(program).toBe('conan');
@@ -386,11 +386,11 @@ describe('what a tool on the host cannot build', () => {
         const { mod, spawnSync } = await importFresh();
 
         expect(() => mod.assertRunsOnHost('conan', android))
-            .toThrow('crossbind: conan packages for android build in the android image, which RUNNER=LOCAL does not use.');
+            .toThrow('crossbind: conan packages for android build in the android image, which RUNNER=local does not use.');
         expect(() => mod.assertRunsOnHost('conan', { platform: 'linuxmusl', arch: 'x64', runtime: 'mt' }))
-            .toThrow('crossbind: conan packages for linuxmusl build in the linux image, which RUNNER=LOCAL does not use.');
+            .toThrow('crossbind: conan packages for linuxmusl build in the linux image, which RUNNER=local does not use.');
         expect(() => mod.assertRunsOnHost('vcpkg', { platform: 'win32', arch: 'arm64', runtime: 'mt' }))
-            .toThrow('crossbind: vcpkg packages for win32 build in the windows image, which RUNNER=LOCAL does not use.');
+            .toThrow('crossbind: vcpkg packages for win32 build in the windows image, which RUNNER=local does not use.');
         expect(spawnSync).not.toHaveBeenCalled();
     });
 
@@ -438,7 +438,7 @@ describe("a package source's tool in docker", () => {
         const { mod, spawnSync } = await importFresh();
         const work = mod.createSourceWork('conan', 'DOCKER_RUN');
 
-        install(mod, work, { config: configWith('DOCKER_RUN'), target: wasm, args: ['-pr:h', work.toolPath('host.profile')] });
+        install(mod, work, { config: configWith('docker'), target: wasm, args: ['-pr:h', work.toolPath('host.profile')] });
 
         const [program, argv] = spawnSync.mock.calls[0];
         expect(program).toBe('docker');
@@ -458,7 +458,7 @@ describe("a package source's tool in docker", () => {
         const work = mod.createSourceWork('conan', 'DOCKER_RUN');
 
         mod.default(['conan', 'install'], {
-            source: CONAN, config: configWith('DOCKER_RUN'), target: wasm, work, env: { CONAN_HOME: work.toolPath('home'), CONAN_NON_INTERACTIVE: '1' },
+            source: CONAN, config: configWith('docker'), target: wasm, work, env: { CONAN_HOME: work.toolPath('home'), CONAN_NON_INTERACTIVE: '1' },
         });
 
         const argv = spawnSync.mock.calls[0][1];
@@ -469,7 +469,7 @@ describe("a package source's tool in docker", () => {
         const { mod, spawnSync } = await importFresh();
         const work = mod.createSourceWork('conan', 'DOCKER_RUN');
 
-        install(mod, work, { config: configWith('DOCKER_RUN'), target: android });
+        install(mod, work, { config: configWith('docker'), target: android });
 
         const argv = installCall(spawnSync)[1];
         expect(argv[argv.indexOf('--platform') + 1]).toBe('linux/amd64');
@@ -480,7 +480,7 @@ describe("a package source's tool in docker", () => {
         vi.stubEnv('CROSSBIND_IMAGE_LINUX', '');
         const { mod, spawnSync } = await importFresh();
 
-        install(mod, mod.createSourceWork('conan', 'DOCKER_RUN'), { config: configWith('DOCKER_RUN'), target: { platform: 'linuxmusl', arch: 'x64', runtime: 'mt' } });
+        install(mod, mod.createSourceWork('conan', 'DOCKER_RUN'), { config: configWith('docker'), target: { platform: 'linuxmusl', arch: 'x64', runtime: 'mt' } });
 
         const argv = installCall(spawnSync)[1];
         expect(argv).not.toContain('--platform');
@@ -491,7 +491,7 @@ describe("a package source's tool in docker", () => {
         vi.stubEnv('CROSSBIND_IMAGE_WINDOWS', '');
         const { mod, spawnSync } = await importFresh();
 
-        install(mod, mod.createSourceWork('conan', 'DOCKER_RUN'), { config: configWith('DOCKER_RUN'), target: { platform: 'win32', arch: 'arm64', runtime: 'mt' } });
+        install(mod, mod.createSourceWork('conan', 'DOCKER_RUN'), { config: configWith('docker'), target: { platform: 'win32', arch: 'arm64', runtime: 'mt' } });
 
         const argv = installCall(spawnSync)[1];
         expect(argv).not.toContain('--platform');
@@ -501,7 +501,7 @@ describe("a package source's tool in docker", () => {
     test('a wasm install passes no platform', async () => {
         const { mod, spawnSync } = await importFresh();
 
-        install(mod, mod.createSourceWork('conan', 'DOCKER_RUN'), { config: configWith('DOCKER_RUN'), target: wasm });
+        install(mod, mod.createSourceWork('conan', 'DOCKER_RUN'), { config: configWith('docker'), target: wasm });
 
         expect(installCall(spawnSync)[1]).not.toContain('--platform');
     });
@@ -511,7 +511,7 @@ describe("a package source's tool in docker", () => {
         const work = mod.createSourceWork('vcpkg', 'DOCKER_RUN');
 
         mod.default(['vcpkg', 'install'], {
-            source: VCPKG, config: configWith('DOCKER_RUN'), target: wasm, work,
+            source: VCPKG, config: configWith('docker'), target: wasm, work,
         });
 
         const argv = spawnSync.mock.calls[0][1];
@@ -525,7 +525,7 @@ describe("a package source's tool in docker", () => {
         const work = mod.createSourceWork('conan', 'DOCKER_EXEC');
         execFileSync.mockReturnValue('');
 
-        install(mod, work, { config: configWith('DOCKER_EXEC'), target: wasm });
+        install(mod, work, { config: configWith('docker-exec'), target: wasm });
 
         const argv = spawnSync.mock.calls[0][1];
         expect(argv[0]).toBe('exec');
@@ -541,7 +541,7 @@ describe("a package source's tool in docker", () => {
         execFileSync.mockReturnValue('');
         for (const source of [CONAN, VCPKG]) {
             const work = mod.createSourceWork(source.name, 'DOCKER_EXEC');
-            install(mod, work, { source, config: configWith('DOCKER_EXEC'), target: wasm });
+            install(mod, work, { source, config: configWith('docker-exec'), target: wasm });
         }
         const starts = execFileSync.mock.calls.filter(([, args]) => args[0] === 'run');
         expect(starts).toHaveLength(2);
@@ -606,7 +606,7 @@ describe("a package source's tool on a remote runner", () => {
         vi.stubEnv('CROSSBIND_REMOTE_TOKEN', 'web-token');
         const { mod, spawnSync } = await importFresh();
 
-        install(mod, mod.createSourceWork('conan', 'DOCKER_RUN'), { config: configWith('DOCKER_RUN'), target: wasm });
+        install(mod, mod.createSourceWork('conan', 'DOCKER_RUN'), { config: configWith('docker'), target: wasm });
 
         expect(spawnSync.mock.calls[0][0]).toBe('docker');
     });

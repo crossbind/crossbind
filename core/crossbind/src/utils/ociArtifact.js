@@ -5,7 +5,7 @@ import { pipeline } from 'node:stream/promises';
 
 // Fetches one layer out of a published OCI image over plain HTTPS - no docker, no oras, no second
 // copy of the bytes hosted anywhere. The sysroots already ship as an image; this is how a host
-// build (RUNNER=LOCAL) reads that same object instead of a repackaged tarball.
+// build (RUNNER=local) reads that same object instead of a repackaged tarball.
 //
 // Everything is verified against the ONE pinned digest the caller supplies. The index body must
 // hash to it; each descriptor inside a verified body then authenticates the next fetch, so the

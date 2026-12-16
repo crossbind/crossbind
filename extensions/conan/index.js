@@ -53,12 +53,12 @@ function isConanVersionMet(version) {
     return major > needMajor || (major === needMajor && minor >= needMinor);
 }
 
-// What a conan too old, or none, is told: for the Apple platforms `names` builds on this Mac, else under RUNNER=LOCAL.
+// What a conan too old, or none, is told: for the Apple platforms `names` builds on this Mac, else under RUNNER=local.
 function conanNeed(version, names) {
     const need = `Conan ${MIN_CONAN_VERSION.join('.')} or later; found ${version || 'none'}.`;
     return names
         ? `crossbind: Conan packages for ${names} build on this Mac, with the conan on the PATH, which must be ${need} Install or upgrade it with \`brew install conan\` (\`brew upgrade conan\`) or \`pipx install conan\`.`
-        : `crossbind: RUNNER=LOCAL runs conan from the PATH and needs ${need}`;
+        : `crossbind: RUNNER=local runs conan from the PATH and needs ${need}`;
 }
 
 function assertConanVersion(version, platform) {
@@ -79,7 +79,7 @@ function hostConanVersion(spawn) {
 }
 
 // What crossbind doctor says of conan, for a project that declares Conan packages: the conan on this machine's PATH,
-// which builds them for iOS and macOS on a Mac, and for every platform under RUNNER=LOCAL; crossbind's images bring
+// which builds them for iOS and macOS on a Mac, and for every platform under RUNNER=local; crossbind's images bring
 // their own for the rest. A Mac's is a problem where the config names iOS or macOS, else a warning, as a web build needs
 // none.
 export function conanDoctor(api, { host = process.platform, spawn = spawnSync } = {}) {
@@ -87,7 +87,7 @@ export function conanDoctor(api, { host = process.platform, spawn = spawnSync } 
     const isLocal = api.runner === 'LOCAL';
     if (!isLocal && host !== 'darwin') return [];
     const version = hostConanVersion(spawn);
-    if (isConanVersionMet(version)) return [{ ok: `${version} builds the packages ${isLocal ? 'of every platform (RUNNER=LOCAL)' : 'of iOS and macOS on this Mac'}` }];
+    if (isConanVersionMet(version)) return [{ ok: `${version} builds the packages ${isLocal ? 'of every platform (RUNNER=local)' : 'of iOS and macOS on this Mac'}` }];
     const isNeeded = isLocal || Boolean(api.platforms?.some((platform) => APPLE_PLATFORM_NAMES[platform]));
     return [{ [isNeeded ? 'fail' : 'warn']: conanNeed(version, isLocal ? null : 'iOS and macOS') }];
 }

@@ -50,6 +50,6 @@ export {
 } from 'crossbind/src/utils/replaceBasePathForDocker.js';
 export { unreasonedApis, unreasonedWarning } from './utils/requiredReasonApis.js';
 export { default as resetCMakeCacheForSource } from 'crossbind/src/utils/resetCMakeCacheForSource.js';
-export { chosenRunner } from 'crossbind/src/utils/selectRunner.js';
+export { execution } from 'crossbind/src/run/runner.js';
 export { NATIVE_NOTICES } from 'crossbind/src/utils/toolchainNotices.js';
 export { resize, windowsIcon } from 'crossbind/src/kit/icon.js';

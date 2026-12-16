@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { styleText } from 'node:util';
 import machineLines, { fail, ok } from '../utils/doctorMachine.js';
-import { chosenRunner } from '../utils/selectRunner.js';
+import { execution } from '../run/runner.js';
 import loadSystemConfig from '../utils/systemConfig.js';
 
 // crossbind doctor: what this machine and the project in the folder it runs in lack for crossbind's builds, before a
@@ -85,7 +85,7 @@ async function projectSection(cwd, system) {
     const platforms = config.target?.platform ? [config.target.platform] : null;
     let runner = null;
     try {
-        runner = chosenRunner(system);
+        runner = execution({ system, extensions: listed });
     } catch {
         // The machine's section says the runner is invalid.
     }
@@ -99,7 +99,7 @@ async function projectSection(cwd, system) {
         lines.push(...await extensionLines(extension, doctorApi(config, { exportOf, runner, platforms }, extension.name)));
     }
     return {
-        lines, platforms, isApp, name: config.general.name,
+        lines, platforms, extensions: listed, isApp, name: config.general.name,
     };
 }
 
@@ -114,11 +114,11 @@ function printLines(print, title, lines) {
 // Prints what doctor found and gives how many problems: each fail is one, as a build would stop on it.
 export default async function doctor({ cwd = process.cwd(), print = console.log, system = loadSystemConfig() } = {}) {
     const project = await projectSection(cwd, system);
-    const machine = machineLines({ system, platforms: project.platforms });
+    const machine = machineLines({ system, platforms: project.platforms, extensions: project.extensions });
     printLines(print, 'This machine', machine);
     if (project.lines.length > 0) printLines(print, `\nThis project${project.name ? ` (${project.name})` : ''}`, project.lines);
     else print(`\nNo project in ${cwd}: crossbind doctor checks the one in the folder it runs in.`);
-    if (project.isApp) print('\nWhat each store takes, and the keys that sign the app: crossbind app store, crossbind app key.');
+    if (project.isApp) print('\nWhat each store takes, and the keys that sign the app: crossbind store, crossbind key.');
     const all = [...machine, ...project.lines];
     const problems = all.filter(({ level }) => level === 'fail').length;
     const warnings = all.filter(({ level }) => level === 'warn').length;

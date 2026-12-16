@@ -57,7 +57,7 @@ beforeEach(() => {
         paths: { project: work },
         export: { type: 'rust', options: { crate: 'crate' }, libName: ['demo'] },
         general: { name: 'demo' },
-        system: { RUNNER: 'LOCAL' },
+        system: { RUNNER: 'local' },
     };
 });
 

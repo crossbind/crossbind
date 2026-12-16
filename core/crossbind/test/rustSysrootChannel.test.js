@@ -3,7 +3,7 @@ import {
 } from 'vitest';
 
 // The two consumption channels for the same trees: an image layer for containerized builds, a
-// downloaded artifact for RUNNER=LOCAL. These pin which one answers for a given target, because
+// downloaded artifact for RUNNER=local. These pin which one answers for a given target, because
 // picking wrong is silent - mt links a featureless std instead of failing.
 vi.mock('node:child_process', () => ({ spawnSync: vi.fn(), execFileSync: vi.fn() }));
 
@@ -36,7 +36,7 @@ async function importFresh() {
 }
 
 beforeEach(() => {
-    holder.config = { paths: { base: '/repo' }, system: { RUNNER: 'LOCAL' } };
+    holder.config = { paths: { base: '/repo' }, system: { RUNNER: 'local' } };
     pin.current = null;
     container.present = false;
     ensure.mockReset();
@@ -44,7 +44,7 @@ beforeEach(() => {
 
 describe('sysrootFor', () => {
     test('a containerized build takes the trees the image carries', async () => {
-        holder.config.system.RUNNER = 'DOCKER_RUN';
+        holder.config.system.RUNNER = 'docker';
         const { sysrootFor } = await importFresh();
         expect(sysrootFor(MT)).toBe(true);
         expect(sysrootFor(ST)).toBe(true);
@@ -61,7 +61,7 @@ describe('sysrootFor', () => {
     });
 
     test('a LOCAL build inside the toolchain image takes the trees on its disk', async () => {
-        // The playground compiler runs the CLI in the image with RUNNER=LOCAL; rustup's stock wasm
+        // The playground compiler runs the CLI in the image with RUNNER=local; rustup's stock wasm
         // target is not installed there, so st has no std unless the image tree answers.
         container.present = true;
         const { sysrootFor } = await importFresh();
@@ -71,7 +71,7 @@ describe('sysrootFor', () => {
     });
 
     test('ios never consumes a wasm sysroot even though it runs on the host', async () => {
-        holder.config.system.RUNNER = 'DOCKER_RUN';
+        holder.config.system.RUNNER = 'docker';
         const { sysrootFor } = await importFresh();
         // cargoRunner sends ios to the host, so this must not claim the image tree.
         expect(sysrootFor(IOS)).toBe(false);

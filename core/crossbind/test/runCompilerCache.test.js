@@ -22,7 +22,7 @@ beforeEach(() => {
     holder.config = {
         general: { name: 'sample' },
         paths: { base: work, build: path.join(work, 'build'), cli: '/cli' },
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
     };
     vi.stubEnv('CROSSBIND_SCCACHE', '1');
     vi.stubEnv('SCCACHE_BUCKET', 'bucket');
@@ -103,14 +103,14 @@ describe('run: CROSSBIND_SCCACHE', () => {
     });
 
     test('under DOCKER_EXEC a SCCACHE_DIR outside the project stops the build, as the container cannot reach it', async () => {
-        holder.config.system = { RUNNER: 'DOCKER_EXEC' };
+        holder.config.system = { RUNNER: 'docker-exec' };
         vi.stubEnv('SCCACHE_DIR', '/elsewhere/cache');
 
         await expect(runTarget({ platform: 'linux', arch: 'x64' }, ['cmake', '/src'])).rejects.toThrow(/SCCACHE_DIR/);
     });
 
     test('a long-lived DOCKER_EXEC container keeps its server, which other commands in it share', async () => {
-        holder.config.system = { RUNNER: 'DOCKER_EXEC' };
+        holder.config.system = { RUNNER: 'docker-exec' };
         const { args } = await runTarget({ platform: 'linux', arch: 'x64' }, ['cmake', '/src']);
 
         const shell = args.indexOf('sh');
@@ -155,7 +155,7 @@ describe('run: CROSSBIND_SCCACHE', () => {
     });
 
     test("a remote build refuses it, as the runner would need the cache's keys", async () => {
-        holder.config.system = { RUNNER: 'REMOTE', REMOTE_URL_LINUX: 'https://linux.example' };
+        holder.config.system = { RUNNER: 'remote', REMOTE_URL_LINUX: 'https://linux.example' };
 
         await expect(runTarget({ platform: 'linux', arch: 'x64' }, ['cmake', '/src'])).rejects.toThrow(/CROSSBIND_SCCACHE/);
     });

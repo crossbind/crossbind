@@ -44,7 +44,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Under `RUNNER=LOCAL`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`. Android, Linux and Windows packages are refused there: they need the images\' NDK, sysroots and llvm-mingw.',
+            text: 'Under `RUNNER=local`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`. Android, Linux and Windows packages are refused there: they need the images\' NDK, sysroots and llvm-mingw.',
         },
 
         { type: 'h2', id: 'what-a-recipe-can-reach', text: 'What a recipe can reach' },
@@ -61,7 +61,7 @@ export default {
                 'The store itself is shared and writable: a recipe built for one project can change what another project later takes from it, as a crate\'s build script can change cargo\'s registry cache. Delete `~/.crossbind/cache/conan/store` to build every package again.',
                 'With `CROSSBIND_RUNNER=docker-exec`, conan runs in the long-lived container the runner starts for the workspace.',
                 'With `RUNNER=remote`, conan runs on the runner of the package\'s image: the work directory travels, sources and build folders stay on the runner, and the built packages come back into the local store ([Remote builds](/guide/remote-builds/)).',
-                'With `RUNNER=LOCAL`, and for iOS and macOS whatever the runner, recipes run on your machine with your permissions, like any other host build.',
+                'With `RUNNER=local`, and for iOS and macOS whatever the runner, recipes run on your machine with your permissions, like any other host build.',
             ],
         },
 

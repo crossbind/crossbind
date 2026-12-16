@@ -30,7 +30,7 @@ beforeEach(() => {
         paths: {
             base: work, build: path.join(work, 'build'), project: work, cli: work,
         },
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
         dependencies: [],
         targetSpecs: [],
         dependencyParameters: {

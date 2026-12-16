@@ -1,11 +1,11 @@
 import {
-    describe, test, expect, vi,
+    describe, test, expect,
 } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-    remoteRoots, baseMount, remoteExecParams, referencedPaths, REMOTE_EXCLUDE_RULES,
+    remoteRoots, baseMount, referencedPaths, REMOTE_EXCLUDE_RULES,
 } from '../src/utils/remoteRunner.js';
 
 const config = {
@@ -92,51 +92,7 @@ describe('baseMount', () => {
     });
 });
 
-describe('remoteExecParams', () => {
-    const step = {
-        role: 'web', image: 'ghcr.io/crossbind/web@sha256:1',
-        mounts: [baseMount(config)], cwd: '/tmp/crossbind/live/app/.crossbind/build', argv: ['emcmake', 'cmake', '..'], env: { CFLAGS: '-O2' },
-    };
-    const remoteAt = (url, token = 'secret-token', tokenVariable = 'CROSSBIND_TOKEN_WEB') => ({
-        url, from: '$CROSSBIND_REMOTE_URL_WEB', token, tokenVariable,
-    });
-
-    test('runs the remote client with the step, its mounts and the exclusion rules, and hands it the token only through its environment', () => {
-        const options = { cwd: '/w/app/.crossbind/build', stdio: 'inherit' };
-
-        const [program, args, passedOptions] = remoteExecParams({ ...step, remote: remoteAt('https://runner.example') }, options);
-        const payload = JSON.parse(args[1]);
-
-        expect(program).toBe(process.execPath);
-        expect(args[0]).toMatch(/remoteClient\.js$/);
-        expect(passedOptions).toEqual({ ...options, env: expect.objectContaining({ CROSSBIND_TOKEN: 'secret-token' }) });
-        expect(payload).toEqual({ ...step, url: 'https://runner.example', rules: JSON.parse(JSON.stringify(REMOTE_EXCLUDE_RULES)) });
-        expect(args[1]).not.toContain('secret-token');
-    });
-
-    test('stops a step whose image has no runner address, naming the settings that would give it one', () => {
-        expect(() => remoteExecParams({ ...step, role: 'android', remote: null }, {}))
-            .toThrow('crossbind: RUNNER=REMOTE, but the android image has no runner address - set REMOTE_URL_ANDROID (or REMOTE_URL), or build with CROSSBIND_RUNNER=DOCKER_RUN. A machine that names no runner address builds on crossbind cloud after crossbind login.');
-    });
-
-    test('stops before the step when the runner\'s address comes without its own token, naming the variable to set', () => {
-        const remote = { url: 'https://linux.example', from: '$CROSSBIND_REMOTE_URL_LINUX', token: undefined, tokenVariable: 'CROSSBIND_TOKEN_LINUX' };
-
-        expect(() => remoteExecParams({ ...step, role: 'linux', remote }, {})).toThrow(/https:\/\/linux\.example needs a token - set CROSSBIND_TOKEN_LINUX\./);
-    });
-
-    test('warns once per address when the token would cross the network in plain http, and not for this machine', () => {
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-        remoteExecParams({ ...step, role: 'linux', remote: remoteAt('http://192.168.1.20:8787') }, {});
-        remoteExecParams({ ...step, role: 'linux', remote: remoteAt('http://192.168.1.20:8787') }, {});
-        remoteExecParams({ ...step, remote: remoteAt('http://127.0.0.1:8787') }, {});
-
-        expect(warn).toHaveBeenCalledTimes(1);
-        expect(warn.mock.calls[0][0]).toMatch(/http:\/\/192\.168\.1\.20:8787 is plain http/);
-        warn.mockRestore();
-    });
-
+describe('remote inputs', () => {
     test('keeps JavaScript sources on the machine and cargo target folders on the runner', () => {
         expect(REMOTE_EXCLUDE_RULES.extensions).toEqual(expect.arrayContaining(['.js', '.mjs', '.cjs', '.ts', '.jsx', '.tsx']));
         expect(REMOTE_EXCLUDE_RULES.dirs).toEqual(expect.arrayContaining(['node_modules', '.git']));

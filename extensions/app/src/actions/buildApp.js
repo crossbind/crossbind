@@ -12,7 +12,7 @@ import virtual from '@rollup/plugin-virtual';
 import {
     activityTypeOwners, androidAppId, appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor,
     appDisplayName, appEncryption, appFiles, appHeader, appId, appPermissions, appPrivacy,
-    appUrlSchemes, carriedFilesOf, chosenRunner, copyCarriedFiles, copyNativeNotices, createLib,
+    appUrlSchemes, carriedFilesOf, execution, copyCarriedFiles, copyNativeNotices, createLib,
     DARWIN_DEPLOYMENT_TARGET, extensionCmakeArgs, extensionPart, fileTypeOwners, findFiles, getContentHash,
     getData, getDockerImage, getEnv, getFilesFingerprint, imageRoleFor, iosAppGroup,
     IOS_DEPLOYMENT_TARGET, iosMultipleWindows, isUnderBase, linkOwners, logger, macDocumentTypes,
@@ -72,10 +72,10 @@ export function appOutputName(target) {
 // An Android, Linux or Windows app builds in one of crossbind's images, which a local or remote runner does not have.
 export function assertAppRunner(target) {
     if (['darwin', 'ios'].includes(target.platform)) return;
-    const runner = chosenRunner(state.config.system);
+    const runner = execution(state.config);
     if (['DOCKER_RUN', 'DOCKER_EXEC'].includes(runner)) return;
     const app = { android: 'an Android', win32: 'a Windows' }[target.platform] ?? 'a Linux';
-    throw new Error(`crossbind: ${app} app builds in crossbind's ${imageRoleFor(target)} image, which RUNNER=${runner} does not use. Build it with RUNNER=DOCKER_RUN.`);
+    throw new Error(`crossbind: ${app} app builds in crossbind's ${imageRoleFor(target)} image, which RUNNER=${runner.toLowerCase()} does not use. Build it with RUNNER=docker.`);
 }
 
 // The Apple team that signs an iOS app: the project's app({ team }), else the machine's XCODE_DEVELOPMENT_TEAM, else none.

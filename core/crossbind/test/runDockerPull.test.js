@@ -51,7 +51,7 @@ beforeEach(() => {
     work = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-rundocker-'));
     holder.config = {
         paths: { base: work, build: path.join(work, 'build') },
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
     };
 });
 
@@ -95,7 +95,7 @@ describe('run: which image ref reaches docker pull', () => {
 
     // Under LOCAL every step runs on the host, so a pulled image would only be downloaded, never run.
     test('makes no docker call when the runner is LOCAL', async () => {
-        holder.config.system.RUNNER = 'LOCAL';
+        holder.config.system.RUNNER = 'local';
         const { run, execFileSync } = await importFresh();
 
         run(null, ['make', '-j4', 'install'], null, { platform: 'linux', arch: 'x64' });

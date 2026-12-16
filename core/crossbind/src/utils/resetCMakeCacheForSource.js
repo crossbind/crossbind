@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import state from '../state/index.js';
 import replaceBasePathForDocker from './replaceBasePathForDocker.js';
-import { isLocalRunner } from './selectRunner.js';
+import { isLocalRunner } from '../run/runner.js';
 import { HOST_BUILT_PLATFORMS } from './targets.js';
 
 const normalize = (dir) => dir.replaceAll('\\', '/').replace(/\/+$/, '');

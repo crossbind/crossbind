@@ -148,7 +148,7 @@ describe('collectLicenseRows', () => {
     });
 
     test("names the image whose wasi-sdk a command built in docker links, as an app's package has no crossbind.provenance", async () => {
-        vi.stubEnv('CROSSBIND_RUNNER', 'DOCKER_RUN');
+        vi.stubEnv('CROSSBIND_RUNNER', 'docker');
         try {
             const rows = await collectLicenseRows('wasi');
 

@@ -9,10 +9,8 @@ export const runners = extensionsBy('runner');
 export const remoteService = { service: 'crossbind remote' };
 // A change of address or a change of order cannot give a token to another machine.
 export const remoteKey = urls => path.join(homedir(), '.crossbind', 'remote-' + createHash('sha256').update(urls).digest('hex'));
-export const runnerName = (config, env = process.env) => {
-    const name = env.CROSSBIND_RUNNER || config?.system?.RUNNER || 'docker';
-    return { LOCAL: 'local', DOCKER_RUN: 'docker', DOCKER_EXEC: 'docker-exec', REMOTE: 'remote' }[name] ?? name;
-};
+export const runnerName = (config, env = process.env) => env.CROSSBIND_RUNNER || config?.system?.RUNNER || 'docker';
+export const isLocalRunner = (system, env) => runnerName({ system }, env) === 'local';
 
 export function runnerOfProject(config, env) {
     const name = runnerName(config, env);

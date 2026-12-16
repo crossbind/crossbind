@@ -53,7 +53,7 @@ beforeEach(() => {
             cli: path.join(work, 'cli'),
         },
         allDependencies: [],
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
     };
 });
 
@@ -63,8 +63,8 @@ afterEach(() => {
 });
 
 describe('run: where a step runs', () => {
-    test('RUNNER=REMOTE sends the step to its image\'s runner, with no pull, no container and no turn at the Docker lock', async () => {
-        holder.config.system = { RUNNER: 'REMOTE', REMOTE_URL: 'https://web.example' };
+    test('RUNNER=remote sends the step to its image\'s runner, with no pull, no container and no turn at the Docker lock', async () => {
+        holder.config.system = { RUNNER: 'remote', REMOTE_URL: 'https://web.example' };
         const { run, commands } = await importRun();
 
         run(null, ['make', '-j4'], 'Source-Release', wasm, { exclusive: true });
@@ -87,8 +87,8 @@ describe('run: where a step runs', () => {
         expect(commands.some(({ program }) => program === process.execPath)).toBe(false);
     });
 
-    test('under RUNNER=REMOTE a step whose image has no address stops before anything runs', async () => {
-        holder.config.system = { RUNNER: 'REMOTE', REMOTE_URL_LINUX: 'https://linux.example' };
+    test('under RUNNER=remote a step whose image has no address stops before anything runs', async () => {
+        holder.config.system = { RUNNER: 'remote', REMOTE_URL_LINUX: 'https://linux.example' };
         const { run, commands } = await importRun();
 
         expect(() => run(null, ['make'], 'Source-Release', wasm)).toThrow(/needs REMOTE_URL/);
@@ -97,7 +97,7 @@ describe('run: where a step runs', () => {
 
     test('a wasi build uses the sdk in the image unless RUNNER is LOCAL, whatever WASI_SDK_PATH says', async () => {
         const sdk = path.join(work, 'wasi-sdk');
-        holder.config.system = { RUNNER: 'DOCKER_RUN', WASI_SDK_PATH: sdk };
+        holder.config.system = { RUNNER: 'docker', WASI_SDK_PATH: sdk };
         vi.stubEnv('CROSSBIND_WASI_SDK_PATH', sdk);
         const { run, commands } = await importRun();
 
@@ -109,10 +109,10 @@ describe('run: where a step runs', () => {
         expect(args).toContain('-DCMAKE_TOOLCHAIN_FILE=/opt/wasi-sdk/share/cmake/wasi-sdk-p3.cmake');
     });
 
-    test('RUNNER=LOCAL builds wasi with the wasi-sdk WASI_SDK_PATH names', async () => {
+    test('RUNNER=local builds wasi with the wasi-sdk WASI_SDK_PATH names', async () => {
         const sdk = path.join(work, 'wasi-sdk');
         fs.mkdirSync(path.join(sdk, 'share', 'wasi-sysroot', 'lib', 'wasm32-wasip3'), { recursive: true });
-        holder.config.system = { RUNNER: 'LOCAL', WASI_SDK_PATH: sdk };
+        holder.config.system = { RUNNER: 'local', WASI_SDK_PATH: sdk };
         const { run, commands } = await importRun();
 
         run(null, ['cmake', '/src'], 'Source-Release', wasi);

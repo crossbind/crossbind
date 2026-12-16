@@ -21,7 +21,7 @@ jobs:
   publish:
     runs-on: macos-latest
     env:
-      CROSSBIND_RUNNER: LOCAL
+      CROSSBIND_RUNNER: local
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -211,7 +211,7 @@ export default {
         { type: 'code', file: '.github/workflows/testflight.yml', code: TESTFLIGHT },
         {
             type: 'p',
-            text: "`CROSSBIND_RUNNER: LOCAL` keeps every build step, such as a Rust crate's, on the runner. The cache saves downloading Hermes and its debug symbols at each run. The key goes in as its secret's text, so no step writes it to a file; where a tool takes a file, crossbind writes one only the job's user can read and removes it when the upload ends.",
+            text: "`CROSSBIND_RUNNER: local` keeps every build step, such as a Rust crate's, on the runner. The cache saves downloading Hermes and its debug symbols at each run. The key goes in as its secret's text, so no step writes it to a file; where a tool takes a file, crossbind writes one only the job's user can read and removes it when the upload ends.",
         },
         {
             type: 'p',

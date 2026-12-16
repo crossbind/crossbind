@@ -1,4 +1,4 @@
-// The published sysroot image a host build (RUNNER=LOCAL) reads its Rust sysroots out of - the same
+// The published sysroot image a host build (RUNNER=local) reads its Rust sysroots out of - the same
 // object the web image embeds, not a repackaged copy, so the two channels cannot drift. The index
 // digest is the whole contract: the loader verifies the index body against it, then each descriptor
 // inside a verified body authenticates the next fetch, down to the layer.

@@ -124,7 +124,7 @@ export function assertCleanConfigChain(home, cwd) {
 }
 
 // Apple targets link with Xcode, which is in no image, so their Rust stays on the host - as does
-// every build under RUNNER=LOCAL.
+// every build under RUNNER=local.
 export const cargoRunner = (target) => services().runnerOf(target);
 
 function allowedEnv() {

@@ -67,7 +67,7 @@ function inputsOf(source, config, target, toolchain) {
 }
 
 // What a staged target was made from. The identity is the image, or the host's compiler where the tool runs on
-// the host (RUNNER=LOCAL, and iOS and macOS always): packages build with that compiler, so a new one must restage.
+// the host (RUNNER=local, and iOS and macOS always): packages build with that compiler, so a new one must restage.
 function stampKey(source, config, target) {
     const { name } = source;
     const toolchain = toolchainOf(name, target, config);

@@ -100,14 +100,14 @@ describe('the native app', () => {
     });
 
     test("is no Android, Linux or Windows app under a runner without crossbind's images, before any step runs", () => {
-        state.config.system = { RUNNER: 'LOCAL' };
+        state.config.system = { RUNNER: 'local' };
         try {
             expect(() => assertAppRunner({ platform: 'android', runtimeEnv: 'app' }))
-                .toThrow("an Android app builds in crossbind's android-app image, which RUNNER=LOCAL does not use");
+                .toThrow("an Android app builds in crossbind's android-app image, which RUNNER=local does not use");
             expect(() => assertAppRunner({ platform: 'linux', runtimeEnv: 'app' }))
-                .toThrow("a Linux app builds in crossbind's linux image, which RUNNER=LOCAL does not use");
+                .toThrow("a Linux app builds in crossbind's linux image, which RUNNER=local does not use");
             expect(() => assertAppRunner({ platform: 'win32', runtimeEnv: 'app' }))
-                .toThrow("a Windows app builds in crossbind's windows image, which RUNNER=LOCAL does not use");
+                .toThrow("a Windows app builds in crossbind's windows image, which RUNNER=local does not use");
         } finally {
             delete state.config.system;
         }

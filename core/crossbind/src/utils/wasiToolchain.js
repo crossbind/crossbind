@@ -1,6 +1,6 @@
 // Toolchain surface for platform:'wasi' (wasm32-wasip3, wasi-sdk >= 34; run under `wasmtime`).
 
-import { isLocalRunner } from './selectRunner.js';
+import { isLocalRunner } from '../run/runner.js';
 
 export const WASI_TARGET_TRIPLE = 'wasm32-wasip3';
 // The sdk's clang still defaults to wasip1, so every compile/link carries --target explicitly.
@@ -44,7 +44,7 @@ export function wasiCxxFlags() {
     return [...WASI_TARGET_FLAGS, ...WASI_COMPILE_DEFINES, '-fwasm-exceptions', ...WASI_EH_CFLAGS];
 }
 
-// The host sdk of a RUNNER=LOCAL build: env override first, then persistent ~/.crossbind/config.json; null when
+// The host sdk of a RUNNER=local build: env override first, then persistent ~/.crossbind/config.json; null when
 // unset, and under the other runners, whose builds use the sdk in the image.
 export function resolveWasiSdkPath(system, env = process.env) {
     if (!isLocalRunner(system, env)) return null;
@@ -52,7 +52,7 @@ export function resolveWasiSdkPath(system, env = process.env) {
 }
 
 // Recipes read the wasi-sdk location from the environment (lazily, in getBuildParams), so it names
-// the sdk the build uses: the host's under RUNNER=LOCAL, none (the image's) under the other runners.
+// the sdk the build uses: the host's under RUNNER=local, none (the image's) under the other runners.
 export function exportWasiSdkPath(system, env = process.env) {
     const sdk = resolveWasiSdkPath(system, env);
     if (sdk) env.CROSSBIND_WASI_SDK_PATH = sdk;

@@ -211,7 +211,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Docker image pull (digest-pinned) | `src/utils/pullDockerImage.js` |
 | Canonical toolchain digest table (platform images; Rust's tool images in `extensions/rust/src/`) | `src/assets/toolchain-digests.json` |
 | Download + extract sources | `src/kit/download.js` |
-| System config schema | `src/utils/systemKeys.js` |
+| Machine settings and their storage | `src/publish/settings.js`, `src/utils/systemConfig.js` |
 | Target inventory single source (TARGETS, targetPathOf) | `src/utils/targets.js` |
 | wasi toolchain flags + sdk resolution | `src/utils/wasiToolchain.js` |
 | wasi:http/service runtime: handler export, wit-bindgen bindings, `crossbind/http.h` | `src/utils/wasiHttp.js`, `../../extensions/wasi-http/http/` |
@@ -240,7 +240,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Languages: those crossbind's own extensions give, the services their code takes, and a tool run for a target | `src/utils/languages.js`, `src/utils/languageRoles.js`, `src/utils/languageApi.js`, `src/utils/runTool.js`; C and C++'s in `extensions/cpp/`, what the project and each library give it in `src/settings.js`; Rust's in `extensions/rust/` |
 | Platform machines, pinned images and compiler identity | `src/config/platforms.js`, `extensions/<platform>/index.js` |
 | Reused containers and workspace ownership | `extensions/docker-exec/index.js` |
-| Where a step runs: `RUNNER`/`CROSSBIND_RUNNER`, each image's runner address and token | `src/run/{runner,step}.js`, `extensions/{docker,docker-exec,remote,cloud}/index.js` |
+| Where a step runs: `RUNNER`/`CROSSBIND_RUNNER`, an address and token per remote machine | `src/run/{runner,step}.js`, `extensions/{docker,docker-exec,remote,cloud}/index.js` |
 | What a remote step sends and gets back (roots, files that stay behind) | `src/utils/remoteRunner.js` |
 | One remote step's client process (upload, streamed exec, write-back) | `extensions/remote/src/remoteClient.js` |
 | embind-rs, the crate Rust's bridges link, as `@crossbind/extension-rust` carries it in `crate/` | `extensions/rust/src/resolveEmbindRust.js` |

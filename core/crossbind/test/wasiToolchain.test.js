@@ -29,14 +29,14 @@ describe('wasi flag composition', () => {
 });
 
 describe('resolveWasiSdkPath', () => {
-    test('env override wins over system config under RUNNER=LOCAL', () => {
-        expect(resolveWasiSdkPath({ RUNNER: 'LOCAL', WASI_SDK_PATH: '/sys' }, { CROSSBIND_WASI_SDK_PATH: '/env' })).toBe('/env');
-        expect(resolveWasiSdkPath({ WASI_SDK_PATH: '/sys' }, { CROSSBIND_RUNNER: 'LOCAL', CROSSBIND_WASI_SDK_PATH: '/env' })).toBe('/env');
+    test('env override wins over system config under RUNNER=local', () => {
+        expect(resolveWasiSdkPath({ RUNNER: 'local', WASI_SDK_PATH: '/sys' }, { CROSSBIND_WASI_SDK_PATH: '/env' })).toBe('/env');
+        expect(resolveWasiSdkPath({ WASI_SDK_PATH: '/sys' }, { CROSSBIND_RUNNER: 'local', CROSSBIND_WASI_SDK_PATH: '/env' })).toBe('/env');
     });
 
     test('falls back to system config, then null', () => {
-        expect(resolveWasiSdkPath({ RUNNER: 'LOCAL', WASI_SDK_PATH: '/sys' }, {})).toBe('/sys');
-        expect(resolveWasiSdkPath({ RUNNER: 'LOCAL', WASI_SDK_PATH: '' }, {})).toBeNull();
+        expect(resolveWasiSdkPath({ RUNNER: 'local', WASI_SDK_PATH: '/sys' }, {})).toBe('/sys');
+        expect(resolveWasiSdkPath({ RUNNER: 'local', WASI_SDK_PATH: '' }, {})).toBeNull();
         expect(resolveWasiSdkPath(undefined, {})).toBeNull();
     });
 
@@ -52,8 +52,8 @@ describe('resolveWasiSdkPath', () => {
 });
 
 describe('exportWasiSdkPath', () => {
-    test('hands recipes the host sdk under RUNNER=LOCAL, from the system config too', () => {
-        const env = { CROSSBIND_RUNNER: 'LOCAL' };
+    test('hands recipes the host sdk under RUNNER=local, from the system config too', () => {
+        const env = { CROSSBIND_RUNNER: 'local' };
 
         exportWasiSdkPath({ WASI_SDK_PATH: '/sys' }, env);
 
@@ -63,7 +63,7 @@ describe('exportWasiSdkPath', () => {
     test('takes a host sdk away from recipes under the other runners, so no host path reaches the image', () => {
         const env = { CROSSBIND_WASI_SDK_PATH: '/env' };
 
-        exportWasiSdkPath({ RUNNER: 'DOCKER_RUN', WASI_SDK_PATH: '/sys' }, env);
+        exportWasiSdkPath({ RUNNER: 'docker', WASI_SDK_PATH: '/sys' }, env);
 
         expect(env).not.toHaveProperty('CROSSBIND_WASI_SDK_PATH');
     });

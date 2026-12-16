@@ -26,7 +26,7 @@ beforeEach(() => {
     holder.config = {
         general: { name: 'sample' },
         paths: { base: work, build: upath.join(work, 'build'), cli: '/cli' },
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
     };
 });
 
@@ -84,7 +84,7 @@ describe('run: the compiler launcher', () => {
     });
 
     test('a build on the host writes its objects where it compiles them', async () => {
-        holder.config.system = { RUNNER: 'LOCAL' };
+        holder.config.system = { RUNNER: 'local' };
         const { program, args } = await runStep(linux, ['cmake', '/src']);
 
         expect(program).not.toBe('docker');

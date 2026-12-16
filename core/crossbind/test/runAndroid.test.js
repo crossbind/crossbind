@@ -20,7 +20,7 @@ beforeEach(() => {
     work = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-runandroid-')));
     holder.config = {
         paths: { base: work, build: upath.join(work, 'build') },
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
     };
 });
 

@@ -248,7 +248,7 @@ jobs:
   publish:
     runs-on: macos-latest
     env:
-      CROSSBIND_RUNNER: LOCAL
+      CROSSBIND_RUNNER: local
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -268,7 +268,7 @@ jobs:
         },
         {
             type: 'p',
-            text: '`CROSSBIND_RUNNER: LOCAL` keeps the build\'s other steps, such as a Rust crate\'s, on the runner and its Xcode. The cache keeps Hermes and its dSYM, which every upload carries, from downloading again at each run.',
+            text: '`CROSSBIND_RUNNER: local` keeps the build\'s other steps, such as a Rust crate\'s, on the runner and its Xcode. The cache keeps Hermes and its dSYM, which every upload carries, from downloading again at each run.',
         },
         {
             type: 'p',

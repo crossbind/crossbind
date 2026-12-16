@@ -233,7 +233,7 @@ describe('the conan package source', () => {
     test('a conan older than the graph needs is refused, with how to upgrade it where crossbind uses no image', () => {
         version = 'Conan version 2.18.1';
 
-        expect(() => install(onThisMachine())).toThrow('crossbind: RUNNER=LOCAL runs conan from the PATH and needs Conan 2.19 or later; found Conan version 2.18.1.');
+        expect(() => install(onThisMachine())).toThrow('crossbind: RUNNER=local runs conan from the PATH and needs Conan 2.19 or later; found Conan version 2.18.1.');
         expect(() => install(onThisMachine(), { toolchain: toolchainOf('ios', 'iphoneos') })).toThrow(
             'crossbind: Conan packages for iOS build on this Mac, with the conan on the PATH, which must be Conan 2.19 or later; found Conan version 2.18.1. Install or upgrade it with `brew install conan` (`brew upgrade conan`) or `pipx install conan`.',
         );
@@ -246,8 +246,8 @@ describe('the conan package source', () => {
         expect(() => install(onThisMachine(), { toolchain: toolchainOf('darwin', 'arm64') })).toThrow(/Conan packages for macOS build on this Mac.*found none\. Install or upgrade it/);
     });
 
-    test('under RUNNER=LOCAL too, whether conan cannot be run or says nothing of its version', () => {
-        const none = 'crossbind: RUNNER=LOCAL runs conan from the PATH and needs Conan 2.19 or later; found none.';
+    test('under RUNNER=local too, whether conan cannot be run or says nothing of its version', () => {
+        const none = 'crossbind: RUNNER=local runs conan from the PATH and needs Conan 2.19 or later; found none.';
 
         version = null;
         expect(() => install(onThisMachine())).toThrow(none);
@@ -352,8 +352,8 @@ describe("conan's doctor", () => {
         expect(Object.keys(linesOf(null, { platforms: ['wasm'] }).lines[0])).toEqual(['warn']);
     });
 
-    test('under RUNNER=LOCAL, which runs conan for every platform, on any machine', () => {
-        expect(linesOf('Conan version 2.21.0', { runner: 'LOCAL' }, 'linux').lines).toEqual([{ ok: 'Conan version 2.21.0 builds the packages of every platform (RUNNER=LOCAL)' }]);
-        expect(linesOf(null, { runner: 'LOCAL' }, 'linux').lines).toEqual([{ fail: 'crossbind: RUNNER=LOCAL runs conan from the PATH and needs Conan 2.19 or later; found none.' }]);
+    test('under RUNNER=local, which runs conan for every platform, on any machine', () => {
+        expect(linesOf('Conan version 2.21.0', { runner: 'LOCAL' }, 'linux').lines).toEqual([{ ok: 'Conan version 2.21.0 builds the packages of every platform (RUNNER=local)' }]);
+        expect(linesOf(null, { runner: 'LOCAL' }, 'linux').lines).toEqual([{ fail: 'crossbind: RUNNER=local runs conan from the PATH and needs Conan 2.19 or later; found none.' }]);
     });
 });

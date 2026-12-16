@@ -1,10 +1,9 @@
 import { cloudRunner } from '@crossbind/core-account';
 import { addresses } from '@crossbind/extension-remote';
-import { runners, readSettings } from '../run/runner.js';
+import { runners, readSettings, runnerName, runnerOfProject } from '../run/runner.js';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { chosenRunner, remoteOf, remoteVariables } from './selectRunner.js';
 import { HOST_BUILT_PLATFORMS } from './targets.js';
 import { MIN_ENGINE } from './toolImages.js';
 
@@ -18,7 +17,6 @@ const NEEDED_CMAKE = fs.readFileSync(new URL('../assets/cmake/CMakeLists.txt', i
     .match(/cmake_minimum_required\(VERSION (\d+)\.(\d+)/).slice(1).map(Number);
 // How long a tool has to say its version: a Docker that does not answer takes its own time to say so.
 const TIMEOUT_MS = 20000;
-const REMOTE_ROLES = ['web', 'android', 'linux', 'windows'];
 
 export const ok = (text) => ({ level: 'ok', text });
 export const warn = (text) => ({ level: 'warn', text });
@@ -55,41 +53,21 @@ function dockerLine(exec) {
     return ok(`Docker Engine ${version}`);
 }
 
-// Where an image's steps run under RUNNER=REMOTE. The web image's run every wasm build and every bridge but Android's,
-// so a project cannot build without it; the others' only for their platforms.
-function remoteLine(role, system, env) {
-    let remote;
+function runnerLines({ exec, system, env, platforms, extensions }) {
+    const config = { system, extensions };
+    const name = runnerName(config, env);
+    if (name === 'local') return [ok("toolchain steps run with this machine's own tools (RUNNER=local), which doctor does not check")];
     try {
-        remote = remoteOf(role, system, env);
-    } catch (error) {
-        return fail(error.message);
-    }
-    const missing = role === 'web' ? fail : warn;
-    if (!remote) {
-        return missing(`${role} steps have no runner (RUNNER=REMOTE): set ${remoteVariables(role).key} or REMOTE_URL, or sign in to crossbind cloud with crossbind login.`);
-    }
-    const shown = remote.url.replace(/\/\/[^/]*@/, '//');
-    if (!remote.token) return missing(`the ${role} runner at ${shown} needs a token: set ${remote.tokenVariable}.`);
-    return ok(`${role} steps run on ${shown} (${remote.from})`);
-}
-
-function runnerLines({
-    exec, system, env, platforms,
-}) {
-    let runner;
-    try {
-        const name = env.CROSSBIND_RUNNER || system.RUNNER;
-        if (name === 'remote' || name === 'cloud') {
-            const settings = readSettings(runners.get(name), system, env);
-            if (name === 'cloud') return [ok('steps run on ' + cloudRunner(settings).url)];
+        const extension = runnerOfProject(config, env);
+        if (extension === runners.get('remote') || extension === runners.get('cloud')) {
+            const settings = readSettings(extension, system, env);
+            if (extension === runners.get('cloud')) return [ok('steps run on ' + cloudRunner(settings).url)];
             return addresses(settings.REMOTE_URL, settings.REMOTE_TOKEN).map(({ url }) => ok('build server at ' + url));
         }
-        runner = chosenRunner(system, env);
+        if (extension !== runners.get('docker') && extension !== runners.get('docker-exec')) return [ok('steps run with ' + name)];
     } catch (error) {
         return [fail(error.message)];
     }
-    if (runner === 'LOCAL') return [ok("toolchain steps run with this machine's own tools (RUNNER=LOCAL), which doctor does not check")];
-    if (runner === 'REMOTE') return REMOTE_ROLES.map((role) => remoteLine(role, system, env));
     if (platforms?.every((platform) => HOST_BUILT_PLATFORMS.includes(platform))) return [];
     return [dockerLine(exec)];
 }
@@ -127,12 +105,12 @@ function appleLines({ exec, platforms }) {
 // ~/.crossbind/config.json's settings.
 export default function machineLines({
     host = process.platform, node = process.versions.node, env = process.env, system = {}, platforms = null,
-    exec = runProgram,
+    exec = runProgram, extensions,
 } = {}) {
     return [
         nodeLine(node),
         ...runnerLines({
-            exec, system, env, platforms,
+            exec, system, env, platforms, extensions,
         }),
         ...(host === 'darwin' ? appleLines({ exec, platforms }) : []),
     ];

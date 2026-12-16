@@ -20,7 +20,7 @@ beforeEach(() => {
     work = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-runlinux-'));
     holder.config = {
         paths: { base: work, build: path.join(work, 'build') },
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
     };
 });
 

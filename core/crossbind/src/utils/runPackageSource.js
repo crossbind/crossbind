@@ -31,7 +31,7 @@ const ALLOWED_ENV = [
     /^(HTTP|HTTPS|ALL|NO)_PROXY$/i,
     /^SSL_CERT_(FILE|DIR)$/,
     /^REQUESTS_CA_BUNDLE$/,
-    // A host Emscripten under RUNNER=LOCAL.
+    // A host Emscripten under RUNNER=local.
     /^EMSDK(_NODE|_PYTHON)?$/,
     /^EM_(CONFIG|CACHE)$/,
     /^SYSTEMROOT$/i,
@@ -142,7 +142,7 @@ function withAppleTools(work, env, target) {
 // What a tool on the host cannot build: the targets an image's toolchain builds, and Xcode's off a Mac.
 export function assertRunsOnHost(name, target) {
     if (!HOST_PLATFORMS.includes(target.platform)) {
-        throw new Error(`crossbind: ${name} packages for ${target.platform} build in the ${imageRoleFor(target)} image, which RUNNER=LOCAL does not use.`);
+        throw new Error(`crossbind: ${name} packages for ${target.platform} build in the ${imageRoleFor(target)} image, which RUNNER=local does not use.`);
     }
     if (HOST_BUILT_PLATFORMS.includes(target.platform) && process.platform !== 'darwin') {
         throw new Error(`crossbind: ${name} packages for ${APPLE_PLATFORM_NAMES[target.platform]} build with Xcode, on a Mac.`);

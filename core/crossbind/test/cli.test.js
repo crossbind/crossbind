@@ -129,9 +129,9 @@ describe('crossbind inside a project', () => {
     });
 });
 
-// RUNNER=LOCAL leaves the machine's Docker out of what is checked; a Mac's Xcode and bridge-tools are this machine's.
+// RUNNER=local leaves the machine's Docker out of what is checked; a Mac's Xcode and bridge-tools are this machine's.
 describe('crossbind doctor', () => {
-    const doctor = () => crossbindWith({ CROSSBIND_RUNNER: 'LOCAL', NO_COLOR: '1' }, 'doctor');
+    const doctor = () => crossbindWith({ CROSSBIND_RUNNER: 'local', NO_COLOR: '1' }, 'doctor');
     const projectWith = (config) => {
         fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'demo', type: 'module' }));
         fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `export default ${config};\n`);
@@ -141,7 +141,7 @@ describe('crossbind doctor', () => {
     test('checks the machine alone in a folder of no project, and says so', () => {
         const { stdout } = doctor();
         expect(stdout).toMatch(/^This machine\n {2}✓ Node \d+/);
-        expect(stdout).toContain("✓ toolchain steps run with this machine's own tools (RUNNER=LOCAL), which doctor does not check");
+        expect(stdout).toContain("✓ toolchain steps run with this machine's own tools (RUNNER=local), which doctor does not check");
         expect(stdout).toContain(`No project in ${fs.realpathSync(dir)}: crossbind doctor checks the one in the folder it runs in.`);
     });
 

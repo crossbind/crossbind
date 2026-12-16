@@ -23,7 +23,7 @@ beforeEach(() => {
     holder.config = {
         general: { name: 'sample' },
         paths: { base: work, build: path.join(work, 'build'), cli: '/cli' },
-        system: { RUNNER: 'DOCKER_RUN', XCODE_DEVELOPMENT_TEAM: 'TEAM' },
+        system: { RUNNER: 'docker', XCODE_DEVELOPMENT_TEAM: 'TEAM' },
     };
 });
 

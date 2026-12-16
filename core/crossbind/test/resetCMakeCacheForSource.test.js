@@ -49,7 +49,7 @@ describe('resetCMakeCacheForSource', () => {
     });
 
     test('compares Windows paths of the LOCAL runner by their separators', () => {
-        state.config.system = { RUNNER: 'LOCAL' };
+        state.config.system = { RUNNER: 'local' };
         configureFrom('C:/repo/cmake');
 
         resetCMakeCacheForSource(build, 'C:\\repo\\cmake', WASM);

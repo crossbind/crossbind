@@ -1,11 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { DOCKER_BASE } from './replaceBasePathForDocker.js';
-import { remoteVariables } from './selectRunner.js';
 import { languageHeaders, languages } from './languages.js';
-
-const CLIENT = fileURLToPath(import.meta.resolve('@crossbind/extension-remote/src/remoteClient.js'));
 
 // Only native inputs travel to the runner; the application's JavaScript and credential files stay on the
 // machine. A language's build folder, as cargo's target folder, stays on the runner, and only the static libraries
@@ -16,19 +12,6 @@ export const REMOTE_EXCLUDE_RULES = Object.freeze({
     extensions: Object.freeze(['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts', '.jsx', '.tsx']),
     serverOnly: languages().map(({ serverOnly }) => serverOnly).find(Boolean),
 });
-
-const TOKEN_VARIABLE = 'CROSSBIND_TOKEN';
-
-const LOOPBACK = /^(localhost|127(\.\d{1,3}){3}|\[::1\])$/;
-const warnedUrls = new Set();
-
-// Plain http to another machine carries the token and the sources unencrypted.
-function warnIfPlainHttp(url) {
-    const { protocol, hostname } = new URL(url);
-    if (protocol !== 'http:' || LOOPBACK.test(hostname) || warnedUrls.has(url)) return;
-    warnedUrls.add(url);
-    console.warn(`crossbind: ${url} is plain http to another machine - the token and your sources travel unencrypted; put TLS in front of the runner.`);
-}
 
 const isInside = (rel, root) => root === '.' || rel === root || rel.startsWith(`${root}/`);
 
@@ -83,21 +66,4 @@ export function referencedPaths(base, values) {
     const pattern = new RegExp(`${escapeRegExp(base)}(?:/[^@=;:,'"\\s]*)?`, 'g');
     const found = values.flatMap((value) => String(value).match(pattern) ?? []);
     return [...new Set(found)].filter((candidate) => candidate !== base && fs.existsSync(candidate));
-}
-
-// Arguments for execFileSync/spawnSync: the client runs as its own process, so the caller stays
-// synchronous as it is with docker. The token reaches it through its environment, never its command line.
-export function remoteExecParams({
-    remote, role, image, tools, mounts, cwd, argv, env,
-}, options) {
-    if (!remote) {
-        throw new Error(`crossbind: RUNNER=REMOTE, but the ${role} image has no runner address - set ${remoteVariables(role).key} (or REMOTE_URL), or build with CROSSBIND_RUNNER=DOCKER_RUN. A machine that names no runner address builds on crossbind cloud after crossbind login.`);
-    }
-    const { url, token, tokenVariable } = remote;
-    if (!token) throw new Error(`crossbind: the ${role} runner at ${url} needs a token - set ${tokenVariable}.`);
-    warnIfPlainHttp(url);
-    const payload = {
-        url, role, image, tools, mounts, cwd, argv, env, rules: REMOTE_EXCLUDE_RULES,
-    };
-    return [process.execPath, [CLIENT, JSON.stringify(payload)], { ...options, env: { ...process.env, [TOKEN_VARIABLE]: token } }];
 }

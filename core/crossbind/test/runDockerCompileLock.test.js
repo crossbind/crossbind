@@ -43,7 +43,7 @@ beforeEach(() => {
     vi.stubEnv('USERPROFILE', home);
     holder.config = {
         paths: { base: work, build: path.join(work, 'build') },
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
     };
 });
 
@@ -71,7 +71,7 @@ describe('run: compile steps of parallel builds take turns in Docker', () => {
     });
 
     test('a step of a long-lived build container takes turns too', async () => {
-        holder.config.system.RUNNER = 'DOCKER_EXEC';
+        holder.config.system.RUNNER = 'docker-exec';
         const { run, holders } = await importRun();
 
         run(null, ['make', '-j15', 'install'], 'Source-Release', target, { exclusive: true });
@@ -80,7 +80,7 @@ describe('run: compile steps of parallel builds take turns in Docker', () => {
     });
 
     test('a build on the host leaves Docker\'s turns alone', async () => {
-        holder.config.system.RUNNER = 'LOCAL';
+        holder.config.system.RUNNER = 'local';
         const { run, holders } = await importRun();
 
         run('make', ['-j15', 'install'], 'Source-Release', target, { exclusive: true });
