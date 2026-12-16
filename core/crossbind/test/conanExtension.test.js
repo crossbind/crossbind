@@ -136,7 +136,7 @@ describe('the conan package source', () => {
         const extension = conan({ zlib: '1.3.2' });
         const profiled = PLATFORMS.filter((platform) => {
             try {
-                return Boolean(hostProfile(toolchainOf(platform, platform === 'wasm' ? 'wasm32' : 'x64')));
+                return Boolean(hostProfile(toolchainOf(platform, { wasm: 'wasm32', wasi: 'wasm32', ios: 'iphoneos' }[platform] ?? 'x64')));
             } catch {
                 return false;
             }

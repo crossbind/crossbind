@@ -1,4 +1,4 @@
-import { compilerKey, publicPlatform, toolchainFor } from '../config/platforms.js';
+import { compilerKey } from '../config/platforms.js';
 import fs from 'node:fs';
 import upath from 'upath';
 import withLock from '../kit/lock.js';
@@ -12,7 +12,7 @@ import {
     removeSourceWork, sourceRoot, sourceRunner, toHostPath,
 } from './runPackageSource.js';
 import packageSourceApi from './packageSourceApi.js';
-import { TOOLCHAIN_PLATFORMS, targetToolchain } from './targetToolchain.js';
+import { targetToolchain } from './targetToolchain.js';
 import {
     declaredSources, dependenciesKey, declarationOf, dependenciesOf,
 } from './packageSources.js';
@@ -34,19 +34,9 @@ const copyOf = (value) => JSON.parse(JSON.stringify(value));
 
 // What crossbind builds the target with, which a source builds its packages to match.
 function toolchainOf(name, target, config) {
-    const toolchain = targetToolchain(target);
-    // Preserve the existing package source API until package sources take a machine directly.
-    if (toolchain && config.extensions?.some(ext => ext.name === publicPlatform(target.platform) && ext.platform)) {
-        const { buildEnv, compileFlags, cmake, triple } = toolchainFor(config, target);
-        return {
-            ...toolchain, flags: compileFlags, env: buildEnv,
-            compilers: { ...toolchain.compilers, c: buildEnv.CC, cpp: buildEnv.CXX },
-            cmakeToolchainFile: cmake.CMAKE_TOOLCHAIN_FILE, triple,
-        };
-    }
+    const toolchain = targetToolchain(target, config);
     if (toolchain) return toolchain;
-    const names = TOOLCHAIN_PLATFORMS;
-    throw new Error(`crossbind: ${name}: imports build for ${names.slice(0, -1).join(', ')} and ${names.at(-1)} so far; ${target.platform} is not supported yet, so its build cannot use ${declarationOf(name)}.`);
+    throw new Error(`crossbind: ${name}: ${target.platform} is not supported yet, so its build cannot use ${declarationOf(name)}.`);
 }
 
 // What a source says its packages are made from beside what crossbind knows of.

@@ -1,6 +1,6 @@
 import run from './run.js';
 import toolchainNoticesDir, { NATIVE_NOTICES } from '../utils/toolchainNotices.js';
-import { linuxTriple } from '../utils/linuxToolchain.js';
+import { toolchainFor } from '../config/platforms.js';
 import { ANDROID_NDK } from '../utils/androidToolchain.js';
 import { languageNotices } from '../utils/languages.js';
 
@@ -24,8 +24,8 @@ const SCRIPTS = {
         clangVersion(MINGW_CLANG, dir),
         ifFile(MINGW_VERSION_HEADER, `grep '#define __MINGW64_VERSION_' ${MINGW_VERSION_HEADER} > ${dir}/${NATIVE_NOTICES.mingwVersion}`),
     ],
-    linux: (dir, target) => {
-        const config = `/opt/crossbind/sysroots/${linuxTriple(target)}/usr/include/c++/v1/__config`;
+    linux: (dir, triple) => {
+        const config = `/opt/crossbind/sysroots/${triple}/usr/include/c++/v1/__config`;
         return [
             ifFile(LIBCXX_LICENSE, `cp ${LIBCXX_LICENSE} ${dir}/${NATIVE_NOTICES.llvmText}`),
             ifFile(config, `grep '#  *define _LIBCPP_VERSION ' ${config} > ${dir}/${NATIVE_NOTICES.libcxxVersion}`),
@@ -35,10 +35,10 @@ const SCRIPTS = {
 };
 // A static musl executable also carries musl's libc, whose notice every musl link keeps. musl records its version only
 // in libc, as the one string of version.lo.
-SCRIPTS.linuxmusl = (dir, target) => {
-    const libc = `/opt/crossbind/sysroots/${linuxTriple(target)}/usr/lib/libc.a`;
+SCRIPTS.linuxmusl = (dir, triple) => {
+    const libc = `/opt/crossbind/sysroots/${triple}/usr/lib/libc.a`;
     return [
-        ...SCRIPTS.linux(dir, target),
+        ...SCRIPTS.linux(dir, triple),
         ifFile(MUSL_LICENSE, `cp ${MUSL_LICENSE} ${dir}/${NATIVE_NOTICES.muslText}`),
         ifFile(libc, `ar p ${libc} version.lo | tr -cs '[:print:]' '\\n' | grep -x -E '[0-9]+\\.[0-9]+\\.[0-9]+' > ${dir}/${NATIVE_NOTICES.muslVersion}`),
     ];
@@ -47,9 +47,9 @@ SCRIPTS.linuxmusl = (dir, target) => {
 // Copies them beside the build after a link in the target's image, where crossbind licenses reads them, with the notice
 // of Rust's standard library, which a binary with Rust links. A host toolchain keeps none of the others, and its build
 // goes on without them; a host build's cargo copies Rust's (recordRustBuild).
-export default function copyNativeNotices(target) {
+export default function copyNativeNotices(target, config = {}) {
     const script = SCRIPTS[target.platform];
     if (!script) return;
     const dir = toolchainNoticesDir(target.platform);
-    run('sh', ['-c', [`mkdir -p ${dir}`, ...script(dir, target), ...languageNotices().flatMap((notices) => notices.script(dir))].join('; ')], null, target);
+    run('sh', ['-c', [`mkdir -p ${dir}`, ...script(dir, toolchainFor(config, target).triple), ...languageNotices().flatMap((notices) => notices.script(dir))].join('; ')], null, target);
 }

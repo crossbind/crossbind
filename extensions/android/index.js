@@ -13,10 +13,14 @@ export default (options = {}) => ({
         machines: machines({ os: 'android', version: '33' }),
         libTypes: ['shared', 'static'],
         image,
-        toolchain({ machine }) {
+        toolchain({ machine, threading }) {
             const triple = machine.cpu + '-linux-android';
             const compiler = bin + triple + machine.version;
             return {
+                packages: {
+                    ndk, apiLevel: Number(machine.version), env: {}, flags: threading === 'mt' ? ['-pthread'] : [],
+                    compilers: { c: bin + 'clang', cpp: bin + 'clang++' },
+                },
                 triple, compileFlags: ['-pthread'], linkFlags: ['-pthread'],
                 buildEnv: {
                     CC: compiler + '-clang', CXX: compiler + '-clang++', AR: bin + 'llvm-ar', AS: bin + 'llvm-as',

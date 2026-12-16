@@ -353,7 +353,7 @@ describe('installing the declared Conan packages', () => {
         };
 
         await expect(installPackageSources(configWith({ libpng: '1.6.58' }), [wasi])).rejects.toThrow(
-            'crossbind: conan: imports build for wasm, android, ios, linux, linuxmusl, darwin and win32 so far; wasi is not supported yet, so its build cannot use conan({ … }).',
+            'crossbind: conan: wasi is not supported yet, so its build cannot use conan({ … }).',
         );
         expect(run).not.toHaveBeenCalled();
     });

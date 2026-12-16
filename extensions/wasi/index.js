@@ -12,6 +12,7 @@ export default (options = {}) => ({
             const sdk = (isLocal && settings.WASI_SDK_PATH) || '/opt/wasi-sdk';
             const tool = name => sdk + '/bin/' + name;
             return {
+                packages: false,
                 triple: 'x86_64-pc-linux-gnu',
                 buildEnv: { CC: tool('clang'), CXX: tool('clang++'), AR: tool('ar'), NM: tool('nm'), RANLIB: tool('ranlib'), STRIP: tool('strip') },
                 compileFlags: [

@@ -9,12 +9,13 @@ export default (options = {}) => ({
             device: { ...ios, sdk: 'iphoneos', archInFiles: 'iphoneos' },
             simulator: { ...ios, sdk: 'iphonesimulator', archInFiles: 'iphonesimulator', variant: 'simulator' },
         },
-        toolchain({ machine }) {
+        toolchain({ machine, threading }) {
             const sdk = machine.variant ? 'iPhoneSimulator' : 'iPhoneOS';
             const minimum = machine.variant ? '-mios-simulator-version-min=' : '-miphoneos-version-min=';
             const sysroot = `/Applications/Xcode.app/Contents/Developer/Platforms/${sdk}.platform/Developer/SDKs/${sdk}.sdk`;
             const flags = ['-pthread', '-arch', 'arm64', '-isysroot', sysroot, minimum + machine.version];
             return {
+                packages: { env: {}, flags: threading === 'mt' ? ['-pthread'] : [], deploymentTarget: machine.version },
                 // Force cross-compilation so configure never runs a probe for the phone on the Mac.
                 triple: machine.variant ? 'x86_64-apple-darwin' : 'arm-apple-darwin',
                 buildEnv: { ...buildEnv }, compileFlags: flags, linkFlags: flags,

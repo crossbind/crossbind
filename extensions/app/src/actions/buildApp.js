@@ -551,7 +551,7 @@ export default async function buildApp(target, { bridges = [], force = false } =
         }) : []),
     ], platformPrefix, target);
     run(null, ['cmake', '--build', '.', '-j', String(cpuCount)], platformPrefix, target, { exclusive: true });
-    copyNativeNotices(target);
+    copyNativeNotices(target, state.config);
 
     const systemConfig = `export default ${JSON.stringify({ env: getEnv(target) })};`;
     await bundle(`${appHostRoot}/js/host.js`, `${workDir}/host.js`, [

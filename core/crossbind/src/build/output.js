@@ -123,7 +123,7 @@ async function buildOne(spec, target, context, bound, code, objects, outDir) {
         compile?.(objects);
         const files = await spec.build({ ...context, ...linked, adapters });
         if (machine.os === 'emscripten' && binding) copyWasmNotices(target);
-        else if (!context.compiles) copyNativeNotices(target);
+        else if (!context.compiles) copyNativeNotices(target, state.config);
         return files;
     });
 }

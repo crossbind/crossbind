@@ -10,17 +10,24 @@ export function linux(variant, suffix) {
     return {
         machines: machines({ os: 'linux', variant }),
         image,
-        toolchain({ machine }) {
+        toolchain({ machine, threading }) {
             const triple = machine.cpu + '-' + suffix;
             const tool = name => `/opt/crossbind/linux/bin/${triple}-${name}`;
+            const buildEnv = {
+                CC: tool('clang'), CXX: tool('clang++'), AR: tool('ar'), RANLIB: tool('ranlib'),
+                NM: tool('nm'), STRIP: tool('strip'), PKG_CONFIG_LIBDIR: '',
+            };
+            const cmakeToolchainFile = `/opt/crossbind/linux/${triple}.cmake`;
             return {
-                triple,
-                buildEnv: {
-                    CC: tool('clang'), CXX: tool('clang++'), AR: tool('ar'), RANLIB: tool('ranlib'),
-                    NM: tool('nm'), STRIP: tool('strip'), PKG_CONFIG_LIBDIR: '',
+                packages: {
+                    triple, cmakeToolchainFile, env: buildEnv, libc: variant === 'musl' ? 'musl' : 'glibc',
+                    compilers: { c: buildEnv.CC, cpp: buildEnv.CXX },
+                    flags: ['-fPIC', ...(threading === 'mt' ? ['-pthread'] : [])],
                 },
+                triple,
+                buildEnv,
                 compileFlags: ['-pthread', '-fPIC'], linkFlags: ['-pthread'],
-                cmake: { CMAKE_TOOLCHAIN_FILE: `/opt/crossbind/linux/${triple}.cmake` },
+                cmake: { CMAKE_TOOLCHAIN_FILE: cmakeToolchainFile },
             };
         },
     };

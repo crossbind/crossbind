@@ -11,15 +11,20 @@ export default (options = {}) => ({
     platform: {
         nameInFiles: 'darwin', host: 'macos',
         machines: machines({ os: 'macos', vendor: 'apple', sdk: 'macosx', version: '11.0' }),
-        toolchain({ machine, hostCpu }) {
+        toolchain({ machine, hostCpu, threading }) {
             const arch = machine.cpu === 'aarch64' ? 'arm64' : machine.cpu;
             const flags = ['-pthread', '-arch', arch, '-mmacosx-version-min=' + machine.version];
+            const ignoredPrefixes = ['/opt/homebrew', '/usr/local', '/opt/local'];
             return {
+                packages: {
+                    compilers: { c: buildEnv.CC, cpp: buildEnv.CXX }, env: { PKG_CONFIG_LIBDIR: '' },
+                    ignoredPrefixes, deploymentTarget: machine.version, flags: threading === 'mt' ? ['-pthread'] : [],
+                },
                 triple: machine.cpu + '-apple-darwin', buildEnv: { ...buildEnv },
                 compileFlags: flags, linkFlags: flags,
                 cmake: {
                     CMAKE_OSX_ARCHITECTURES: arch, CMAKE_OSX_DEPLOYMENT_TARGET: machine.version,
-                    CMAKE_POSITION_INDEPENDENT_CODE: 'ON', CMAKE_IGNORE_PREFIX_PATH: '/opt/homebrew;/usr/local;/opt/local',
+                    CMAKE_POSITION_INDEPENDENT_CODE: 'ON', CMAKE_IGNORE_PREFIX_PATH: ignoredPrefixes.join(';'),
                     ...(hostCpu === machine.cpu ? {} : { CMAKE_SYSTEM_NAME: 'Darwin', CMAKE_SYSTEM_PROCESSOR: arch }),
                 },
             };

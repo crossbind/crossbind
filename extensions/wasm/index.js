@@ -10,13 +10,20 @@ export default (options = {}) => ({
         threading: ['st', 'mt'],
         image,
         toolchain({ arch, threading, isLocal }) {
-            const root = isLocal ? execFileSync('em-config', ['EMSCRIPTEN_ROOT'], { encoding: 'utf8' }).trim() : '/emsdk/upstream/emscripten';
             const flags = [...(threading === 'mt' ? ['-pthread'] : []), '-msimd128', ...(arch === 'wasm64' ? ['-sMEMORY64=1'] : [])];
+            const buildEnv = { CC: 'emcc', CXX: 'em++', AR: 'emar', NM: 'emnm', RANLIB: 'emranlib', STRIP: 'emstrip' };
+            const compileFlags = ['-fwasm-exceptions', ...flags];
             return {
+                packages: { flags: compileFlags, env: buildEnv, compilers: { c: buildEnv.CC, cpp: buildEnv.CXX } },
                 triple: 'wasm32-unknown-emscripten',
-                buildEnv: { CC: 'emcc', CXX: 'em++', AR: 'emar', NM: 'emnm', RANLIB: 'emranlib', STRIP: 'emstrip' },
-                compileFlags: ['-fwasm-exceptions', ...flags], linkFlags: flags,
-                cmake: { CMAKE_TOOLCHAIN_FILE: root + '/cmake/Modules/Platform/Emscripten.cmake' },
+                buildEnv, compileFlags, linkFlags: flags,
+                cmake: {
+                    // Package managers that read only the flags need no local CMake discovery.
+                    get CMAKE_TOOLCHAIN_FILE() {
+                        const root = isLocal ? execFileSync('em-config', ['EMSCRIPTEN_ROOT'], { encoding: 'utf8' }).trim() : '/emsdk/upstream/emscripten';
+                        return root + '/cmake/Modules/Platform/Emscripten.cmake';
+                    },
+                },
             };
         },
     },

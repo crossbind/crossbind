@@ -223,12 +223,12 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Rust bridge generation (crate surface parsing, dts) | `extensions/rust/src/rustBridgeGen.js` |
 | `cargo:` specifiers, import markers, app-source scan for module imports | `extensions/rust/src/cargoImport.js` |
 | `crossbind.cargo.lock`: the app's crate versions, followed before cargo resolves and recorded after a build | `extensions/rust/src/cargoLock.js` |
-| Flags every wasm archive shares (exceptions, SIMD, threads, memory64) | `src/utils/archiveFlags.js` |
+| Flags every wasm archive shares (exceptions, SIMD, threads, memory64) | `extensions/wasm/index.js` |
 | The android image's NDK and the API level every Android archive is built against | `src/utils/androidToolchain.js` |
 | The Xcode and the deployment target every iOS archive is built with | `src/utils/iosToolchain.js` |
-| The linux image's clang wrappers, CMake toolchain files and flags every Linux archive is built with | `src/utils/linuxToolchain.js` |
+| The linux image's clang wrappers, CMake toolchain files and flags every Linux archive is built with | `extensions/linux/index.js`, `extensions/linuxmusl/index.js` |
 | The clang and the macOS every macOS archive is built for, and the host package prefixes it ignores | `src/utils/darwinToolchain.js` |
-| The windows image's llvm-mingw and CMake toolchain files every Windows archive is built with | `src/utils/windowsToolchain.js` |
+| The windows image's llvm-mingw and CMake toolchain files every Windows archive is built with | `extensions/windows/index.js` |
 | What crossbind builds a target's own archives with, as the plain data a package source builds its packages to match | `src/utils/targetToolchain.js` |
 | A project's package sources: crossbind's own, which `crossbind` has as dependencies, and those `extensions` lists; the project's `packages` through each source's `check`; the import schemes | `src/utils/packageSources.js` |
 | A source's specifiers, as `conan:<package>/<header>`, and staged header resolution | `src/utils/packageSourceImport.js` |
