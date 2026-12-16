@@ -22,8 +22,12 @@ on:
             - '!extensions/react-native/android/**'
             - '!extensions/react-native-ios/ios/**'
             - core/crossbind/src/actions/run.js
-            - core/crossbind/src/utils/linuxToolchain.js
-            - core/crossbind/src/utils/windowsToolchain.js
+            - extensions/linux/index.js
+            - extensions/linuxmusl/index.js
+            - extensions/windows/index.js
+            - core/crossbind/src/run/step.js
+            - extensions/docker/index.js
+            - extensions/docker-exec/index.js
             - .github/workflows/build-linux.yml
             - scripts/dependencies/**
             - scripts/gate-pinned-local-sysroot.mjs

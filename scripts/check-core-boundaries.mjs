@@ -1,16 +1,32 @@
 // Inspect the core as source (including src/build, which a normal lint ignores).
 // Keep the shipped names in the workspace, not in a second catalog.
 import fs from 'node:fs';
+import { posix } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { Linter } from 'eslint';
 
+const extensionNames = fs.readdirSync('extensions', { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name);
+const platformNames = new Set(['darwin', 'win32']);
+for (const name of extensionNames) {
+    const file = `extensions/${name}/package.json`;
+    if (fs.existsSync(file) && JSON.parse(fs.readFileSync(file, 'utf8')).keywords?.includes('platform')) platformNames.add(name);
+}
 const names = new Set([
-    ...fs.readdirSync('extensions', { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name),
+    ...extensionNames,
     'darwin', 'win32', 'arm64-v8a', 'x86_64', 'iphoneos', 'iphonesimulator', 'wasm32', 'wasm64',
+    'DOCKER_RUN', 'DOCKER_EXEC', 'REMOTE',
     'bun', 'rspack', 'rolldown',
 ]);
-const literal = node => node?.type === 'Literal' ? node.value : undefined;
+function literal(node) {
+    if (node?.type === 'Literal') return node.value;
+    if (node?.type === 'TemplateLiteral' && !node.expressions.length) return node.quasis[0].value.cooked;
+    if (node?.type === 'BinaryExpression' && node.operator === '+') {
+        const left = literal(node.left);
+        const right = literal(node.right);
+        if (typeof left === 'string' && typeof right === 'string') return left + right;
+    }
+}
 const named = node => names.has(literal(node));
 const key = node => node?.name ?? literal(node);
 const member = node => node?.type === 'ChainExpression' ? member(node.expression)
@@ -23,6 +39,8 @@ function rules(context) {
     const selection = node => ['platform', 'output', 'extension', 'tool', 'runner', 'arch', 'runtimeEnv'].includes(key(node) || member(node));
     return {
         BinaryExpression(node) {
+            if (node.operator === '+' && /^@crossbind\/extension-[a-z]/.test(literal(node))) report(node);
+            if (node.operator === 'in' && named(node.left)) report(node);
             if (!['===', '==', '!==', '!='].includes(node.operator)) return;
             const other = named(node.left) ? node.right : named(node.right) ? node.left : null;
             if (!other || host(other)) return;
@@ -31,11 +49,26 @@ function rules(context) {
             if (other.name === 'platform' && /\b(?:hostPlatform|keychain|addExtension)\.js$/.test(file)) return;
             report(node);
         },
+        MemberExpression(node) {
+            const name = node.computed ? literal(node.property) : node.property.name;
+            if (node.object.name === 'KEYCHAINS' && file.endsWith('/keychain.js')) return;
+            const table = key(node.object) ?? member(node.object);
+            // Linker formats and runtime paths can share a spelling with a platform.
+            if (['LINKERS', 'paths'].includes(table)) return;
+            if (names.has(name) && (node.computed || platformNames.has(name)
+                || /^(platforms|outputs|tools|extensions|runners|machines)$/i.test(table))) report(node);
+        },
+        TemplateLiteral(node) {
+            if (!node.quasis[0].value.cooked?.startsWith('@crossbind/extension-')) return;
+            if (file.endsWith('/extensions.js') && node.parent.left?.name === 'owner') return;
+            report(node);
+        },
         SwitchCase(node) {
             if (named(node.test) && !host(node.parent.discriminant)) report(node);
         },
         ArrayExpression(node) {
             const parent = node.parent;
+            if (parent.type === 'NewExpression' && parent.callee.name === 'Set' && node.elements.some(named) && !['KEPT_NAMES', 'ROOT_OUTPUTS'].includes(parent.parent.id?.name)) report(node);
             if (member(parent) === 'includes') {
                 const arg = parent.parent.arguments?.[0];
                 if (host(arg) || (file.endsWith('/keychain.js') && arg?.name === 'platform')) return;
@@ -52,7 +85,9 @@ function rules(context) {
             if (selection(node.key) && named(node.value)) report(node);
         },
         CallExpression(node) {
-            if (['get', 'has'].includes(member(node.callee)) && named(node.arguments[0])) report(node);
+            const call = member(node.callee);
+            if (['startsWith', 'endsWith'].includes(call) && (key(node.callee.object) ?? member(node.callee.object)) === 'cpu') return;
+            if (['get', 'has', 'startsWith', 'endsWith'].includes(call) && named(node.arguments[0])) report(node);
         },
         Literal(node) {
             if (typeof node.value === 'string' && /^@crossbind\/extension-[a-z]/.test(node.value)) report(node);
@@ -63,8 +98,11 @@ function rules(context) {
 function imports(context) {
     function check(node) {
         if (!node) return;
-        const path = literal(node) ?? node.quasis?.[0].value.cooked;
-        if (typeof path === 'string' && /(?:^|\/)crossbind\/src\//.test(path)) {
+        const value = literal(node) ?? node.quasis?.[0].value.cooked;
+        if (typeof value !== 'string') return;
+        const path = posix.normalize(value);
+        const fromScript = /^(scripts\/|tooling\/[^/]+\/(scripts|test)\/)/.test(context.filename.replaceAll('\\', '/'));
+        if (/(?:^|\/)crossbind\/src\//.test(path) || (!fromScript && /(?:^|\/)core\/crossbind\/scripts\//.test(path))) {
             context.report({ node, message: 'Import a public crossbind entry point.' });
         }
     }
@@ -89,7 +127,7 @@ const config = rule => ({
 export function boundaryIssues(file, source) {
     const core = file.startsWith('core/crossbind/');
     if (core && !file.startsWith('core/crossbind/src/')) return [];
-    if (!core && !source.includes('crossbind/src/')) return [];
+    if (!core && !source.includes('crossbind/')) return [];
     if (!/\.[cm]?js$/.test(file)) {
         return /\b(?:from|import|require)\s*\(?\s*['"][.\/\w-]*crossbind\/src\//.test(source) ? [file + ': private import'] : [];
     }

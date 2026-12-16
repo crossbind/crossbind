@@ -16,6 +16,8 @@ const CACHE_INPUTS = [
 // What the compiler cache is built from. A workflow that sets that cache up runs such a merge in full too, as main alone
 // writes it; a missing entry costs speed alone, as sccache keys each object on what it compiles.
 const COMPILER_INPUTS = [
+    /^extensions\/(linux|linuxmusl|windows|wasm|docker|docker-exec)\/.*\.js$/,
+    /^core\/crossbind\/src\/(build|run)\/.*\.js$/,
     /\.(c|cc|cpp|cxx|h|hh|hpp|hxx|inl|ipp|m|mm|i|swg)$/,
     /(^|\/)CMakeLists\.txt$/,
     /\.cmake$/,

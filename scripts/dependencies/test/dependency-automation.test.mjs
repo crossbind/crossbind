@@ -910,8 +910,12 @@ test('pull-request validation derives native families and toolchain impact from 
 test('a change to the CLI that drives the images is checked on the pinned images, without a rebuild', () => {
     for (const file of [
         'core/crossbind/src/actions/run.js',
-        'core/crossbind/src/utils/linuxToolchain.js',
-        'core/crossbind/src/utils/windowsToolchain.js',
+        'extensions/linux/index.js',
+        'extensions/linuxmusl/index.js',
+        'extensions/windows/index.js',
+        'core/crossbind/src/run/step.js',
+        'extensions/docker/index.js',
+        'extensions/docker-exec/index.js',
         '.github/workflows/build-linux.yml',
     ]) {
         assert.equal(changedDependencyUnits([file]).toolchain, 'pinned', file);
