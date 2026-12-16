@@ -170,7 +170,7 @@ describe('installing the declared Conan packages', () => {
         await installPackageSources({ ...configWith({ libpng: '1.6.58' }), system: { RUNNER: 'docker' } }, [target]);
 
         expect(run.mock.calls[0][1].work.runner).toBe('LOCAL');
-        expect(assertRunsOnHost).toHaveBeenCalledWith('conan', target);
+        expect(assertRunsOnHost).toHaveBeenCalledWith('conan', target, expect.any(Object));
         expect(fs.existsSync(upath.join(stageDir(), 'packages', 'zlib', 'dist', 'prebuilt', target.path, 'lib', 'libz.a'))).toBe(true);
         expect(settingsUser).toBe('compiler:\n  apple-clang:\n    version: ["ANY"]\n');
     });
@@ -366,7 +366,7 @@ describe('installing the declared Conan packages', () => {
 
         await expect(installPackageSources(configWith({ libpng: '1.6.58' }), [TARGET])).rejects.toThrow(/build in the android image, which RUNNER=local does not use/);
 
-        expect(assertRunsOnHost).toHaveBeenCalledWith('conan', TARGET);
+        expect(assertRunsOnHost).toHaveBeenCalledWith('conan', TARGET, expect.any(Object));
         expect(run).not.toHaveBeenCalled();
     });
 });

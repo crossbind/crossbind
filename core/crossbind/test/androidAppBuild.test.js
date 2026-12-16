@@ -18,6 +18,7 @@ vi.mock('../src/state/index.js', () => ({
 }));
 
 const target = (runtimeEnv) => ({
+    libType: runtimeEnv === 'app' ? 'static' : undefined,
     platform: 'android', arch: 'x86_64', runtime: 'mt', buildType: 'release', path: 'android-x86_64-mt-release', releasePath: 'android-x86_64-mt-release', runtimeEnv,
 });
 

@@ -94,7 +94,7 @@ async function installTarget(source, config, stageDir, target) {
     const logFile = logFileOf(stageDir, target);
     const runner = sourceRunner(config, target);
     const toolchain = toolchainOf(name, target, config);
-    if (runner === 'LOCAL') assertRunsOnHost(name, target);
+    if (runner === 'LOCAL') assertRunsOnHost(name, target, config);
     if (runner === 'REMOTE') assertRunsRemotely(source);
     // A restage that stops halfway must not pass for a finished one.
     fs.rmSync(stampFile, { force: true });

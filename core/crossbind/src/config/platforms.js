@@ -11,7 +11,7 @@ export const archiveArch = (platform, arch) => platforms.get(platform)?.platform
 const hostCpu = process.arch === 'x64' ? 'x86_64' : 'aarch64';
 const pin = /^[^\s@]+@sha256:[a-f0-9]{64}$/;
 
-export function platformFor(config, target) {
+export function platformSpec(config, target) {
     const name = publicPlatform(target.platform);
     const extension = config?.extensions?.find(item => item.name === name) ?? platforms.get(name);
     const spec = extension?.platform;
@@ -19,6 +19,11 @@ export function platformFor(config, target) {
         || (spec.image && !pin.test(spec.image))) {
         throw new Error('crossbind: ' + name + ' needs a platform with machines, a toolchain and either a host or a pinned image.');
     }
+    return { name, spec, extension };
+}
+
+export function platformFor(config, target) {
+    const { name, spec, extension } = platformSpec(config, target);
     const arch = Object.hasOwn(spec.machines ?? {}, target.arch) ? target.arch
         : Object.keys(spec.machines ?? {}).find(key => archiveArch(name, key) === target.arch) ?? target.arch;
     const facts = spec.machines?.[arch];

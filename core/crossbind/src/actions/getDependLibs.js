@@ -1,3 +1,4 @@
+import { platformSpec } from '../config/platforms.js';
 import { archiveOf } from '../config/library.js';
 import findFiles from '../kit/findFiles.js';
 import state from '../state/index.js';
@@ -16,7 +17,7 @@ export default function getDependLibs(target) {
                 if (ignoreLibNames?.includes(fileName)) return;
                 // On Android a package ships the shared library React Native packages, which an app carries beside
                 // its host.
-                const extensions = target.platform === 'android' ? ['a', 'so'] : ['a'];
+                const extensions = platformSpec(state.config, target).spec.libTypes?.includes('shared') ? ['a', 'so'] : ['a'];
                 const libsIn = (targetPath) => extensions
                     .map((extension) => findFiles(`${d.paths.output}/prebuilt/${targetPath}/lib/lib${fileName}.${extension}`, { cwd: d.paths.project }))
                     .find((found) => found.length > 0) ?? [];

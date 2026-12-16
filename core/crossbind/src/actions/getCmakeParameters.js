@@ -1,3 +1,4 @@
+import { platformSpec } from '../config/platforms.js';
 import { archiveOf } from '../config/library.js';
 import fs from 'node:fs';
 import state from '../state/index.js';
@@ -39,11 +40,9 @@ export default function getCmakeParameters(target, options = {}) {
         ...(options.headerDirs || []),
     ];
 
-    // React Native loads a library on Android as a shared one; an app's host links the project's archives into itself.
-    const sharedPlatforms = ['android'];
     const library = state.config.library && options.buildSource && archiveOf(state.config, target);
     const name = library && Object.keys(library.libs)[0];
-    const buildType = library ? library.libType.toUpperCase() : sharedPlatforms.includes(target.platform) && target.runtimeEnv !== 'app' ? 'SHARED' : 'STATIC';
+    const buildType = (library?.libType ?? target.libType ?? platformSpec(state.config, target).spec.libTypes?.[0] ?? 'static').toUpperCase();
     const otherBuildType = buildType === 'STATIC' ? 'SHARED' : 'STATIC';
 
     // An app's own code can tell it is one, to reach <crossbind/app.h>.
@@ -51,7 +50,6 @@ export default function getCmakeParameters(target, options = {}) {
 
     params.push(...[
         `-DPROJECT_NAME=${options.name || name || state.config.general.name}`,
-        // `-DPACKAGE_NAME_SUFFIX=${target.platform === 'ios' ? `-${target.runtime}-${target.buildType}` : ''}`,
         `-DPROJECT_TARGET_PLATFORM=${target.platform}`,
         `-DPROJECT_TARGET_ARCH=${target.arch}`,
         `-DPROJECT_TARGET_RUNTIME=${target.runtime}`,

@@ -398,8 +398,8 @@ describe('what a tool on the host cannot build', () => {
         Object.defineProperty(process, 'platform', { ...hostPlatform, value: 'linux' });
         const { mod, spawnSync } = await importFresh();
 
-        expect(() => mod.assertRunsOnHost('conan', ios)).toThrow('crossbind: conan packages for iOS build with Xcode, on a Mac.');
-        expect(() => mod.assertRunsOnHost('conan', darwin)).toThrow('crossbind: conan packages for macOS build with Xcode, on a Mac.');
+        expect(() => mod.assertRunsOnHost('conan', ios)).toThrow('crossbind: conan packages for ios require a macos host.');
+        expect(() => mod.assertRunsOnHost('conan', darwin)).toThrow('crossbind: conan packages for macos require a macos host.');
         expect(spawnSync).not.toHaveBeenCalled();
     });
 

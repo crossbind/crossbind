@@ -15,6 +15,7 @@ export default (options = {}) => ({
             const sysroot = `/Applications/Xcode.app/Contents/Developer/Platforms/${sdk}.platform/Developer/SDKs/${sdk}.sdk`;
             const flags = ['-pthread', '-arch', 'arm64', '-isysroot', sysroot, minimum + machine.version];
             return {
+                cmakeBuild: true,
                 packages: { env: {}, flags: threading === 'mt' ? ['-pthread'] : [], deploymentTarget: machine.version },
                 // Force cross-compilation so configure never runs a probe for the phone on the Mac.
                 triple: machine.variant ? 'x86_64-apple-darwin' : 'arm-apple-darwin',

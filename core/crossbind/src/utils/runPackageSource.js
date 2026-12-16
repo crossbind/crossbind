@@ -1,4 +1,4 @@
-import { HOST_BUILT_PLATFORMS } from './targets.js';
+import { platformFor, platformSpec, publicPlatform } from '../config/platforms.js';
 import { imageRoleFor } from './pullDockerImage.js';
 import { where, parameters } from '../run/step.js';
 import { spawnSync } from 'node:child_process';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import cacheDir from '../kit/cacheDir.js';
 import makeTreeWritable from './makeTreeWritable.js';
 import { IOS_DEVELOPER_DIR, XCODE_TOOLCHAIN_BIN } from './iosToolchain.js';
-import { DARWIN_CC, DARWIN_TOOLS_BIN } from './darwinToolchain.js';
+import { DARWIN_TOOLS_BIN } from './darwinToolchain.js';
 
 // Every run of a package source's tool goes through here. The config is passed in instead of read from
 // state, because state attaches the staged packages while it is still being built.
@@ -40,9 +40,6 @@ const ALLOWED_ENV = [
     /^PROGRAMDATA$/i,
 ];
 
-// What a tool can build on the host: wasm with a host Emscripten, iOS and macOS with Xcode.
-const HOST_PLATFORMS = ['wasm', 'ios', 'darwin'];
-const APPLE_PLATFORM_NAMES = { ios: 'iOS', darwin: 'macOS' };
 // Where a container sees sourceRoot(): an exec container mounts all of it here, a run container only
 // the store and its own work directory, at the same places.
 export const containerRootOf = (name) => `/var/cache/crossbind/${name}`;
@@ -125,27 +122,28 @@ const iosEnv = () => ({ ...allowedEnv(), DEVELOPER_DIR: IOS_DEVELOPER_DIR });
 const APPLE_TOOLS = {
     ar: 'ar', as: 'as', nm: 'llvm-nm', ranlib: 'ranlib', strip: 'strip',
 };
-const appleToolOf = (target, name) => (target.platform === 'darwin'
+const appleToolOf = (native, name) => (native
     ? path.join(DARWIN_TOOLS_BIN, name)
     : path.join(XCODE_TOOLCHAIN_BIN, APPLE_TOOLS[name]));
 
-function withAppleTools(work, env, target) {
+function withAppleTools(work, env, native) {
     if (process.platform !== 'darwin') return env;
     const dir = path.join(work.dir, 'apple-tools');
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir);
-        Object.keys(APPLE_TOOLS).forEach((name) => fs.symlinkSync(appleToolOf(target, name), path.join(dir, name)));
+        Object.keys(APPLE_TOOLS).forEach((name) => fs.symlinkSync(appleToolOf(native, name), path.join(dir, name)));
     }
     return { ...env, PATH: [dir, env.PATH].filter(Boolean).join(path.delimiter) };
 }
 
 // What a tool on the host cannot build: the targets an image's toolchain builds, and Xcode's off a Mac.
-export function assertRunsOnHost(name, target) {
-    if (!HOST_PLATFORMS.includes(target.platform)) {
+export function assertRunsOnHost(name, target, config) {
+    const { name: platform, spec } = platformSpec(config, target);
+    if (!spec.host && !spec.packagesOnHost) {
         throw new Error(`crossbind: ${name} packages for ${target.platform} build in the ${imageRoleFor(target)} image, which RUNNER=local does not use.`);
     }
-    if (HOST_BUILT_PLATFORMS.includes(target.platform) && process.platform !== 'darwin') {
-        throw new Error(`crossbind: ${name} packages for ${APPLE_PLATFORM_NAMES[target.platform]} build with Xcode, on a Mac.`);
+    if (spec.host && spec.host !== publicPlatform(process.platform)) {
+        throw new Error(`crossbind: ${name} packages for ${platform} require a ${spec.host} host.`);
     }
 }
 
@@ -165,8 +163,10 @@ export default function runPackageSource(command, {
 }) {
     const [program, ...args] = command;
     if (work.runner === 'LOCAL') {
-        const hostEnv = target.platform === 'ios' ? iosEnv() : allowedEnv();
-        return spawnSync(program, args, { ...SPAWN_OPTIONS, cwd: work.dir, env: withAppleTools(work, { ...hostEnv, ...env }, target) });
+        const { spec, machine } = platformFor(config, target);
+        const native = spec.host === machine.os;
+        const hostEnv = !native && machine.sdk ? iosEnv() : allowedEnv();
+        return spawnSync(program, args, { ...SPAWN_OPTIONS, cwd: work.dir, env: withAppleTools(work, { ...hostEnv, ...env }, native) });
     }
 
     const mounts = work.runner === 'DOCKER_EXEC' ? [{ host: work.root, container: containerRootOf(work.name) }] : [

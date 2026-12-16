@@ -69,7 +69,7 @@ export async function assemble(context, options) {
             platform: [targets[0].target.platform], arch: targets.map(job => job.target.arch),
             runtime: [targets[0].target.runtime], buildType: [context.buildType], runtimeEnv: ['app'],
         }).filter(target => target.runtimeEnv === 'app')
-            .map(target => ({ ...target, ...appNamesOf(target, config.general.name) }));
+            .map(target => ({ ...target, libType: 'static', ...appNamesOf(target, config.general.name) }));
         selected.forEach(assertAppRunner);
         const bridges = createNativeBridges(selected).headers.flatMap(header => header.bridge ?? []);
         for (const target of selected) await buildApp(target, { bridges });
