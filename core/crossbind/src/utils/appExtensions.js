@@ -1,13 +1,10 @@
 import { marked } from '../config/extension.js';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { carriedPath, isOutside } from './appFiles.js';
-import {
-    NAME, checkedCommands, checkedInstaller, checkedIntegration, checkedKeys, checkedPackageSource, checkedPublisher,
-} from './extensionSteps.js';
+import { NAME, checkedIntegration, checkedPackageSource } from './extensionSteps.js';
 import { checkedActivityTypes, checkedFileTypes, checkedLinks, checkedShortcutItems } from './appLaunches.js';
-import { appOptionName, checkedPrivacy, checkedUrlSchemes } from './appOptions.js';
+import { checkedPrivacy, checkedUrlSchemes } from './appOptions.js';
 import { checkedTargetKind, checkedTargetOptions, isHeader } from './appTargets.js';
 import { isUnderBase } from './replaceBasePathForDocker.js';
 import { printable } from './printableText.js';
@@ -44,7 +41,7 @@ const LINK_NAME = /^[A-Za-z0-9][A-Za-z0-9_.+-]*$/;
 // A class in a package, which the activity's package can name.
 const JAVA_CLASS = /^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)+$/;
 
-export { PUBLISH_PLATFORMS, checkedInstaller, checkedPackageSource, checkedPublisher } from './extensionSteps.js';
+export { checkedPackageSource } from './extensionSteps.js';
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isEntitlement = (value) => typeof value === 'boolean' || typeof value === 'string'
@@ -289,16 +286,6 @@ function checkedPlatform(where, root, platform, part) {
     return checked;
 }
 
-// An option's path in the app's config, as a dotted name.
-const OPTION_PATH = /^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/;
-
-// A list of names, each once, none empty.
-function checkedOwnNames(where, names, pattern) {
-    if (!Array.isArray(names) || names.length === 0 || !names.every((name) => typeof name === 'string' && pattern.test(name)) || new Set(names).size !== names.length) {
-        throw new Error(`crossbind: ${where} ${JSON.stringify(names)} is no list of names, each once.`);
-    }
-    return names;
-}
 
 // What an extension that hosts apps gives: a function that loads its role, which crossbind asks once its state has.
 function checkedHost(extension, where) {
@@ -312,27 +299,6 @@ function checkedDoctor(extension, where) {
     return extension.doctor.bind(extension);
 }
 
-// What an extension of crossbind's own says of itself beside what it adds: the roles of the host's it holds, where they
-// are more than its name, and the app's options it reads, each by its path in app, which without would leave to no one.
-function checkedOwnKeys({ holds, reads }, where) {
-    return {
-        ...(holds === undefined ? {} : { holds: checkedOwnNames(`${where}'s holds`, holds, NAME) }),
-        ...(reads === undefined ? {} : { reads: checkedOwnNames(`${where}'s reads`, reads, OPTION_PATH) }),
-    };
-}
-
-// What an extension's call took, which the app's other extensions read through api.parametersOf, as github reads
-// updater's url.
-function checkedParameters(parameters, where) {
-    if (!isJsonValue(parameters)) {
-        throw new Error(`crossbind: ${where}'s parameters are no JSON value the other extensions of the app read as they are: plain objects, arrays, strings, finite numbers, booleans and null alone, 64 levels deep at most, without a lone surrogate.`);
-    }
-    return parameters;
-}
-
-// An extension as crossbind takes it, its paths relative to root: its name, in app the sources every platform compiles,
-// the schemes whose links its native code gets and what each platform adds, the options its native code reads or the
-// fromApp that takes them from the app's config, and its publisher and its installer, where it has them.
 export function checkedExtension(extension, root, where) {
     if (!isObject(extension) || typeof extension.name !== 'string' || !NAME.test(extension.name)) {
         throw new Error(`crossbind: ${where} has no name of lowercase letters and digits, which dashes may join.`);
@@ -354,28 +320,13 @@ export function checkedExtension(extension, root, where) {
         }
         return [key, checkedPlatform(at, root, key, value)];
     }));
-    if (extension.fromApp !== undefined && typeof extension.fromApp !== 'function') throw new Error(`crossbind: ${where}'s fromApp is no function.`);
-    if (extension.fromApp !== undefined && extension.options !== undefined) throw new Error(`crossbind: ${where} gives options and a fromApp, which gives them too: one of them alone.`);
-    const installerAt = `${where}'s installer`;
     const roles = {
-        ...(extension.publisher === undefined ? {} : { publisher: checkedPublisher(extension.publisher, `${where}'s publisher`) }),
-        ...(extension.installer === undefined ? {} : {
-            installer: {
-                ...checkedInstaller(extension.installer, installerAt),
-                ...(extension.installer.licenses === undefined ? {} : { licenses: checkedLicenses(`${installerAt}.licenses`, root, extension.installer.licenses) }),
-            },
-        }),
-        ...(extension.commands === undefined ? {} : { commands: checkedCommands(extension.commands, `${where}'s commands`) }),
-        ...(extension.keys === undefined ? {} : { keys: checkedKeys(extension.keys, `${where}'s keys`) }),
         ...(extension.packageSource === undefined ? {} : {
             packageSource: checkedPackageSource(extension.packageSource, `${where}'s packageSource`, extension.name),
         }),
         ...(extension.integration === undefined ? {} : { integration: checkedIntegration(extension.integration, `${where}'s integration`) }),
-        ...(extension.fromApp === undefined ? {} : { fromApp: extension.fromApp.bind(extension) }),
         ...(extension.doctor === undefined ? {} : { doctor: checkedDoctor(extension, where) }),
         ...(extension.host === undefined ? {} : { host: checkedHost(extension, where) }),
-        ...checkedOwnKeys(extension, where),
-        ...(extension.parameters === undefined ? {} : { parameters: checkedParameters(extension.parameters, where) }),
     };
     if (extension.options === undefined) return { name: extension.name, root, app: checked, ...roles };
     if (!isJsonValue(extension.options)) {
@@ -409,15 +360,6 @@ export function checkedContract(extension, where, update) {
 const KEPT_NAMES = new Set(['app', 'events', 'windows', 'crossbind']);
 const isKeptName = (name) => KEPT_NAMES.has(name) || name.startsWith('page-');
 
-// The roles of the host's a listed extension takes, each once: one, or a list of them.
-function checkedReplaces(replaces, where) {
-    const roles = Array.isArray(replaces) ? replaces : [replaces];
-    if (roles.length === 0 || roles.some((role) => typeof role !== 'string') || new Set(roles).size !== roles.length) {
-        throw new Error(`crossbind: ${where}'s replaces is no role of the host's, or list of them.`);
-    }
-    return roles;
-}
-
 // The extension package a listed extension's folder is in, under the project's base, which its package.json names as
 // one: its folder and its manifest.
 export function extensionPackage(root, base) {
@@ -438,7 +380,7 @@ export function extensionPackage(root, base) {
 
 // What an extension of crossbind's build once hooked into, which no build runs.
 const OLD_HOOKS = ['loadConfig', 'buildWasm', 'createLib'];
-const LISTED_KEYS = ['name', 'contract', 'root', 'app', 'options', 'fromApp', 'publisher', 'installer', 'commands', 'keys', 'packageSource', 'integration', 'replaces', 'doctor', 'language', 'reads', 'holds', 'parameters', 'host'];
+const LISTED_KEYS = ['name', 'contract', 'root', 'app', 'options', 'packageSource', 'integration', 'doctor', 'language', 'host'];
 
 const CHANNEL_KEYS = ['platform', 'outputs', 'adapters', 'runner', 'packager', 'publisher', 'commands', 'keys', 'opens', 'gives', 'settings'];
 
@@ -472,8 +414,7 @@ export function listedExtension(extension, where, base) {
     Object.assign(checked, Object.fromEntries(fields.filter(([key]) => channels.includes(key))));
     // crossbind's own package of a name it keeps is listed to be set, as pageNavigation({ load }).
     if (isKeptName(checked.name) && owner !== `@crossbind/extension-${checked.name}`) throw new Error(`crossbind: ${where} is named ${checked.name}, which crossbind keeps for itself: name it as its package, as acme-${checked.name}.`);
-    const withLanguage = extension.language === undefined ? checked : { ...checked, language: checkedLanguage(extension.language, where, checked.name) };
-    return extension.replaces === undefined ? withLanguage : { ...withLanguage, replaces: checkedReplaces(extension.replaces, where) };
+    return extension.language === undefined ? checked : { ...checked, language: checkedLanguage(extension.language, where, checked.name) };
 }
 
 const OWN_PACKAGE = /^@crossbind\/extension-(.+)$/;
@@ -482,51 +423,8 @@ const OWN_PACKAGE = /^@crossbind\/extension-(.+)$/;
 export const ownPackages = (appHostRoot) => Object.keys(JSON.parse(fs.readFileSync(path.join(appHostRoot, 'package.json'), 'utf8')).dependencies ?? {})
     .filter((name) => OWN_PACKAGE.test(name)).sort();
 
-// One of those packages, as its crossbind.extension.js gives it, named as its package. `fix` is what brings it in step
-// with crossbind.
-// An extension package's descriptor as it gives it, unchecked.
-export function loadedExtension(load, name, fix) {
-    try {
-        return load(`${name}/crossbind.extension.js`).default();
-    } catch (error) {
-        throw new Error(`crossbind: cannot read ${name}'s crossbind.extension.js: ${error.message}: install the project's packages, or ${fix}.`, { cause: error });
-    }
-}
-
-export function broughtExtension(load, name, fix) {
-    const where = `${name}'s crossbind.extension.js`;
-    const extension = loadedExtension(load, name, fix);
-    checkedContract(extension ?? {}, where, fix);
-    const checked = checkedExtension(extension, extension?.root, where);
-    const expected = OWN_PACKAGE.exec(name)[1];
-    if (checked.name !== expected) throw new Error(`crossbind: ${where} names the extension ${checked.name}, not ${expected} as its package.`);
-    return checked;
-}
-
-// crossbind's own extensions: the extension packages among the host's dependencies, which an app has by having the host,
-// each named as its package. crossbind finds them as it finds the embind runtime, through the host, as pnpm shows them to
-// it alone.
-export function ownExtensions(appHostRoot) {
-    const load = createRequire(path.join(appHostRoot, 'package.json'));
-    const packages = ownPackages(appHostRoot);
-    if (packages.length === 0) throw new Error(`crossbind: the app host at ${appHostRoot} brings no extensions: update @crossbind/extension-app to match crossbind.`);
-    return packages.map((name) => broughtExtension(load, name, 'update @crossbind/extension-app to match crossbind'));
-}
-
-// Whether an option of the app's config asks for anything, as false, null and an empty list or object do not.
-const asksForAnything = (value) => value !== undefined && value !== null && value !== false
-    && (typeof value !== 'object' || Object.keys(value).length > 0);
-
-// crossbind's own extensions but those without names, none whose option in the app's config would then reach no one.
-// Its other names are of the libraries and extensions the graph leaves out (rootOverrides.js).
-export function withoutNamed(own, config = {}) {
-    const { without = [], app = {} } = config;
-    const left = own.filter(({ name }) => without.includes(name));
-    for (const { name, reads = [] } of left) {
-        const read = reads.find((option) => asksForAnything(option.split('.').reduce((value, key) => value?.[key], app)));
-        if (read) throw new Error(`crossbind: without leaves out ${name}, which ${appOptionName(read)} in crossbind.config.js needs: remove one of them.`);
-    }
-    return own.filter((extension) => !left.includes(extension));
+export function withoutNamed(extensions, { without = [] } = {}) {
+    return extensions.filter(({ name }) => !without.includes(name));
 }
 
 // A failure of an extension's step: crossbind's own message as it is, else one that names the extension and the step,
@@ -534,7 +432,7 @@ export function withoutNamed(own, config = {}) {
 export const stepFailure = (name, which, error) => (error instanceof Error && error.message.startsWith('crossbind:') ? error
     : new Error(`crossbind: ${name}'s ${which} failed: ${printable(error instanceof Error ? error.message : String(error))}`, { cause: error }));
 
-// A step of an extension's publisher or installer, whose failure stops the run.
+// Add the extension and step to failures of package source hooks.
 export async function extensionStep(name, which, run) {
     try {
         return await run();
@@ -543,86 +441,7 @@ export async function extensionStep(name, which, run) {
     }
 }
 
-// What an extension's fromApp gives: the options of its native code, or null, which leaves it out of the app.
-function fromAppOf({ name, fromApp }, api) {
-    let options;
-    try {
-        options = fromApp(api);
-    } catch (error) {
-        throw stepFailure(name, 'fromApp', error);
-    }
-    if (!isJsonValue(options)) throw new Error(`crossbind: ${name}'s fromApp gives no JSON value the host reads as it is, or null, which leaves it out of the app.`);
-    return options;
-}
-
-// The extensions of an app, each that gives a fromApp with the options it takes from the app's config, or left out where
-// it gives null.
-export const withFromApp = (extensions, apiOf) => extensions.flatMap((extension) => {
-    if (!extension.fromApp) return [extension];
-    const options = fromAppOf(extension, apiOf(extension.name));
-    return options === null ? [] : [{ ...extension, options }];
-});
-
-// The extensions crossbind.config.js lists that add to an app: all but the host, and those that give a publisher, an
-// installer, a package source or an integration alone, which leave the host's own of their name as it is.
-export const appExtensionsOf = (listed) => listed
-    .filter((extension) => !extension.host)
-    .filter((extension) => (!extension.keys && !extension.packager && !extension.publisher && !extension.installer && !extension.packageSource && !extension.integration)
-        || Object.keys(extension.app).length > 0);
-
-// The name of the package in an extension's folder, where it has one.
-function packageNameAt(root) {
-    try {
-        return JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).name ?? null;
-    } catch {
-        return null;
-    }
-}
-
-// Whether a listed extension is the host's own package, which the app lists to set it.
-const isSamePackage = (listed, own) => {
-    const name = packageNameAt(own.root);
-    return name !== null && packageNameAt(listed.root) === name;
-};
-
-// The host's own extensions an app has, then those crossbind.config.js lists, each with the roles it holds, its own name
-// where it says nothing else: a role a listed one replaces leaves the host's that held it, which the app leaves out once
-// it holds none, and two that replace one stop the build, as one no extension of known holds. A listed one of the name of
-// a host's own takes its place and its roles, saying so, as a later crossbind may add one of a name an app has already.
-export function withRoles(own, listed, warn = () => {}, known = own) {
-    const holdersOf = new Map(known.flatMap(({ name, holds }) => (holds ?? [name]).map((role) => [role, name])));
-    const taken = new Map();
-    for (const extension of listed) {
-        const holder = holdersOf.get(extension.name);
-        if (holder !== undefined && holder !== extension.name) {
-            throw new Error(`crossbind: the extension ${extension.name} is named as the host's role ${extension.name}, which its ${holder} holds: name it as its package, as acme-${extension.name}, and give replaces: '${extension.name}' to take the host's place.`);
-        }
-        for (const role of extension.replaces ?? []) {
-            if (!holdersOf.has(role)) throw new Error(`crossbind: the extension ${extension.name} replaces ${role}, which is no role of the host's: it takes ${[...holdersOf.keys()].sort().join(', ')}.`);
-            if (taken.has(role)) throw new Error(`crossbind: the extensions ${taken.get(role)} and ${extension.name} both replace the host's ${role}, which one alone takes.`);
-            taken.set(role, extension.name);
-        }
-    }
-    const kept = own.flatMap((extension) => {
-        const same = listed.find(({ name }) => name === extension.name);
-        if (same) {
-            if (!isSamePackage(same, extension)) warn(`the extension ${extension.name} that crossbind.config.js lists takes the place of the host's own ${extension.name}: name it as its package, as acme-${extension.name}, to keep both`);
-            return [];
-        }
-        const held = extension.holds ?? [extension.name];
-        const roles = held.filter((role) => !taken.has(role));
-        return roles.length > 0 ? [{ ...extension, roles, given: held.filter((role) => taken.has(role)) }] : [];
-    });
-    return [...kept, ...listed.map((extension) => {
-        const named = known.find(({ name }) => name === extension.name);
-        const held = named ? named.holds ?? [named.name] : [];
-        const isAnothers = (role) => taken.has(role) && taken.get(role) !== extension.name;
-        return { ...extension, roles: [...new Set([...(extension.replaces ?? []), ...held.filter((role) => !isAnothers(role))])], given: held.filter(isAnothers) };
-    })];
-}
-
-// crossbind's own publishers or installers, then those crossbind.config.js lists: one listed under the name of one of
-// crossbind's takes its place.
+// A listed package source supersedes the built-in of the same name.
 export function withListed(own, listed) {
     const kept = own.map((extension) => listed.find(({ name }) => name === extension.name) ?? extension);
     return [...kept, ...listed.filter((extension) => !kept.includes(extension))];

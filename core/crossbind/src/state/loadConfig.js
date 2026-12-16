@@ -385,7 +385,7 @@ export function getFilledConfig(config, options = { isDepend: false }) {
     const twice = newConfig.extensions.find(({ name }, i) => newConfig.extensions.findIndex((other) => other.name === name) !== i);
     if (twice) throw new Error(`crossbind: "extensions" lists two extensions named ${twice.name}.`);
     if (!options.isDepend) {
-        checkedAppKeys(newConfig.app, newConfig.extensions);
+        checkedAppKeys(newConfig.app);
         // without leaves out what it names of every kind, as a store whose build leaves out updater.
         newConfig.extensions = withoutNamed(newConfig.extensions, newConfig);
     }

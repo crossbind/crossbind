@@ -26,19 +26,15 @@ const APP_CATEGORIES = {
     utilities: 'Utility', video: 'Video;AudioVideo', weather: 'Utility', ...Object.fromEntries(GAMES.map((category) => [category, 'Game'])),
 };
 
-// The options of an app crossbind reads itself: an extension takes its own in its call, and those of the app it reads
-// beside them it names in reads.
+// Extensions take their own options in their calls.
 const APP_KEYS = ['build', 'category', 'copyright', 'encryption', 'fileTypes', 'files', 'icon', 'id', 'installers', 'ios', 'links', 'macos', 'name',
     'permissions', 'privacy', 'stores', 'team', 'urlSchemes', 'window'];
 
-// The app's settings, app({ … }) in crossbind.config.js, whose every option crossbind or an extension the config lists
-// reads: one no one would read stops the build, as an option of an extension's own given to app({ … }) does.
-export function checkedAppKeys(app, extensions) {
+export function checkedAppKeys(app) {
     if ('without' in app) throw new Error('crossbind: app({ without }) in crossbind.config.js is no longer read: name what to leave out in without, beside the libraries it leaves out.');
-    const read = new Set([...APP_KEYS, ...extensions.flatMap(({ reads = [] }) => reads.map((option) => option.split('.')[0]))]);
-    const unread = Object.keys(app).find((key) => !read.has(key));
+    const unread = Object.keys(app).find((key) => !APP_KEYS.includes(key));
     if (unread) {
-        throw new Error(`crossbind: ${appOptionName(unread)} in crossbind.config.js is none of app's options, nor one an extension it lists reads: app takes ${APP_KEYS.join(', ')}. An extension takes its own options in its call, as extensions: [acme({ … })].`);
+        throw new Error(`crossbind: ${appOptionName(unread)} in crossbind.config.js is none of app's options: app takes ${APP_KEYS.join(', ')}. An extension takes its own options in its call, as extensions: [acme({ … })].`);
     }
     return app;
 }

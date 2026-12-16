@@ -5,7 +5,6 @@ import nsis from '@crossbind/extension-nsis';
 import zip from '@crossbind/extension-zip';
 import tarGz from '@crossbind/extension-tar-gz';
 import { builtins } from './src/product/builtins.js';
-import host from './crossbind.extension.js';
 
 // Where each fact a store asks for is set.
 const SET_IN = {
@@ -20,11 +19,16 @@ const SET_IN = {
 
 
 export default function app(options = {}) {
+    if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+        throw new Error("crossbind: app() takes an object of the app's settings, as app({ id: 'com.example.demo' }) does.");
+    }
     const ask = Object.fromEntries(Object.keys(SET_IN).filter(key => key !== 'category').map(key => [
         key, async context => (await import('./src/product/asks.js'))[key](context, options),
     ]));
     return {
-        ...host(options), contract: 13,
+        name: 'app', contract: 13, root: import.meta.dirname, options,
+        host: async () => (await import('./src/host.js')).default,
+        doctor: async () => (await import('./src/actions/appDoctor.js')).default(),
         opens: ['app:part'],
         commands: {
             dev: {

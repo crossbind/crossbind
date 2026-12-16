@@ -372,10 +372,9 @@ describe('extensions', () => {
         expect(filled.extensions.map(({ name }) => name)).toEqual(['clipboard']);
     });
 
-    test("take app()'s options of crossbind's and those an extension it lists reads, and stop on any other", () => {
-        const root = upath.join(project, 'clipboard');
-        const fillApp = (app, extensions = []) => getFilledConfig(
-            { general: { name: 'app' }, paths: { project }, app, extensions },
+    test("take app() options and stop on options of other extensions", () => {
+        const fillApp = (app) => getFilledConfig(
+            { general: { name: 'app' }, paths: { project }, app },
             { isDepend: false, exclude: [], seen: new Set() },
         ).app;
         const app = {
@@ -384,9 +383,8 @@ describe('extensions', () => {
             urlSchemes: [], window: {},
         };
         expect(fillApp(app)).toEqual(app);
-        expect(fillApp({ flags: { beta: true } }, [{ contract: 13, name: 'clipboard', root, app: {}, reads: ['flags.beta'] }])).toEqual({ flags: { beta: true } });
         expect(() => fillApp({ updater: {} })).toThrow(
-            `crossbind: app({ updater }) in crossbind.config.js is none of app's options, nor one an extension it lists reads: app takes ${Object.keys(app).join(', ')}. An extension takes its own options in its call, as extensions: [acme({ … })].`,
+            `crossbind: app({ updater }) in crossbind.config.js is none of app's options: app takes ${Object.keys(app).join(', ')}. An extension takes its own options in its call, as extensions: [acme({ … })].`,
         );
         // The options of the host's extensions are their calls', as shell({ openPath }).
         for (const key of ['openPath', 'navigation', 'singleInstance', 'windows', 'activityTypes', 'shortcutItems']) {
