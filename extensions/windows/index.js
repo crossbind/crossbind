@@ -1,3 +1,4 @@
+import { notices, bundled } from './notices.js';
 import { WINDOWS_KEY } from './signing.js';
 import image from './image.json' with { type: 'json' };
 
@@ -11,6 +12,7 @@ export default (options = {}) => ({
     settings: { ...WINDOWS_KEY },
     platform: {
         nameInFiles: 'win32',
+        notices, bundled,
         machines: machines({ os: 'windows', variant: 'gnu' }),
         image,
         toolchain({ machine, threading }) {

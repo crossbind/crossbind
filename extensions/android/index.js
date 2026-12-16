@@ -11,6 +11,7 @@ export default (options = {}) => ({
     name: 'android', contract: 13, root: import.meta.dirname, options,
     platform: {
         machines: machines({ os: 'android', version: '33' }),
+        notices: ({ dir }) => [`if [ -x ${bin}clang ]; then ${bin}clang --version > ${dir}/clang-version.txt; fi`],
         libTypes: ['shared', 'static'],
         image,
         toolchain({ machine, threading }) {

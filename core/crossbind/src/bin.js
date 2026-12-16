@@ -87,16 +87,16 @@ program.command('licenses')
     .option('--package', `write this WASI command or Node-API package's LICENSE, sbom.cdx.json and package.json license field (with -o node-addon)`)
     .action(async (options) => {
         const groups = await licenseGroups(state.config, options);
-        const commands = state.config.library?.programs && groups.length === 1 && groups[0].output === 'wasi-cli';
-        if (options.package && !commands && groups.some(group => group.output !== 'node-addon')) {
+        const commands = groups.length === 1 && groups[0].commands;
+        if (options.package && !commands && groups.some(group => !group.addon)) {
             throw new Error(`crossbind licenses --package writes the license files of a Node-API package; pass -o node-addon.`);
         }
         const collected = [];
         const unnoticed = [];
-        for (const { config, platform, output, outputs } of groups) {
+        for (const { config, platform, output, outputs, hasHost, addon } of groups) {
             if (state.config !== config) useConfig(config);
-            const rows = await collectLicenseRows(platform, { output, outputs });
-            if (options.check) unnoticed.push(...missingNotices(rows, { platform, output }));
+            const rows = await collectLicenseRows(platform, { output, outputs, hasHost });
+            if (options.check) unnoticed.push(...missingNotices(rows, { platform, kind: addon ? 'addon' : output }));
             collected.push({ platform: publicPlatform(platform), rows });
         }
         const rows = mergeLicenseRows(collected);
@@ -131,7 +131,7 @@ program.command('licenses')
             logger.info(`crossbind: wrote ${file}`);
         }
         if (options.package && commands) {
-            const target = state.targets.find(t => t.output === 'wasi-cli' && t.buildType === 'release');
+            const target = state.targets.find(t => t.output === groups[0].output && t.buildType === 'release');
             writeDerivedManifest(target, rows);
         } else if (options.package) {
             const meta = nodePackageMeta(state.config);

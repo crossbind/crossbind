@@ -364,7 +364,7 @@ describe("the page's licenses", () => {
             process.chdir(cwd);
         }
         expect(fs.readFileSync(`${work}/dist/page/licenses.json`, 'utf8')).toBe('[]');
-        expect(pageLicensesAsset).toHaveBeenCalledWith([`${work}/src/main.js`], { platform: 'wasm', output: null });
+        expect(pageLicensesAsset).toHaveBeenCalledWith([`${work}/src/main.js`], { platform: 'wasm', hasHost: false });
     });
 
     test('write nothing for a page that does not read them', async () => {

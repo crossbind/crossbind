@@ -1,5 +1,4 @@
-import { describe, test, expect } from 'vitest';
-import { resolveWasiSdkPath, exportWasiSdkPath } from '../src/utils/wasiToolchain.js';
+import { describe, test, expect, vi, afterEach } from 'vitest';
 import { toolchainFor } from '../src/config/platforms.js';
 
 const { cFlags, compileFlags, linkFlags } = toolchainFor({}, { platform: 'wasi', arch: 'wasm32' });
@@ -29,43 +28,18 @@ describe('wasi flag composition', () => {
     });
 });
 
-describe('resolveWasiSdkPath', () => {
-    test('env override wins over system config under RUNNER=local', () => {
-        expect(resolveWasiSdkPath({ RUNNER: 'local', WASI_SDK_PATH: '/sys' }, { CROSSBIND_WASI_SDK_PATH: '/env' })).toBe('/env');
-        expect(resolveWasiSdkPath({ WASI_SDK_PATH: '/sys' }, { CROSSBIND_RUNNER: 'local', CROSSBIND_WASI_SDK_PATH: '/env' })).toBe('/env');
-    });
+describe('the platform reads the local SDK setting without exporting it to later builds', () => {
+    afterEach(() => vi.unstubAllEnvs());
 
-    test('falls back to system config, then null', () => {
-        expect(resolveWasiSdkPath({ RUNNER: 'local', WASI_SDK_PATH: '/sys' }, {})).toBe('/sys');
-        expect(resolveWasiSdkPath({ RUNNER: 'local', WASI_SDK_PATH: '' }, {})).toBeNull();
-        expect(resolveWasiSdkPath(undefined, {})).toBeNull();
-    });
-
-    test('is null under every other runner: their builds use the sdk in the image', () => {
-        ['DOCKER_RUN', 'DOCKER_EXEC', 'REMOTE'].forEach((RUNNER) => {
-            expect(resolveWasiSdkPath({ RUNNER, WASI_SDK_PATH: '/sys' }, { CROSSBIND_WASI_SDK_PATH: '/env' })).toBeNull();
-        });
-    });
-
-    test('leaves an invalid runner to the step that uses it, so `crossbind config set` can still repair it', () => {
-        expect(resolveWasiSdkPath({ RUNNER: 'remote', WASI_SDK_PATH: '/sys' }, {})).toBeNull();
-    });
-});
-
-describe('exportWasiSdkPath', () => {
-    test('hands recipes the host sdk under RUNNER=local, from the system config too', () => {
-        const env = { CROSSBIND_RUNNER: 'local' };
-
-        exportWasiSdkPath({ WASI_SDK_PATH: '/sys' }, env);
-
-        expect(env.CROSSBIND_WASI_SDK_PATH).toBe('/sys');
-    });
-
-    test('takes a host sdk away from recipes under the other runners, so no host path reaches the image', () => {
-        const env = { CROSSBIND_WASI_SDK_PATH: '/env' };
-
-        exportWasiSdkPath({ RUNNER: 'docker', WASI_SDK_PATH: '/sys' }, env);
-
-        expect(env).not.toHaveProperty('CROSSBIND_WASI_SDK_PATH');
+    test.each([
+        ['local', '/env', '/env'], ['local', undefined, '/system'],
+        ['docker', '/env', '/opt/wasi-sdk'], ['remote', '/env', '/opt/wasi-sdk'],
+    ])('runner %s with override %s uses %s', (runner, override, expected) => {
+        vi.stubEnv('CROSSBIND_RUNNER', runner);
+        vi.stubEnv('CROSSBIND_WASI_SDK_PATH', override);
+        const config = { system: { WASI_SDK_PATH: '/system' } };
+        const { buildEnv } = toolchainFor(config, { platform: 'wasi', arch: 'wasm32' });
+        expect(buildEnv.CC).toBe(expected + '/bin/clang');
+        expect(process.env.CROSSBIND_WASI_SDK_PATH).toBe(override);
     });
 });

@@ -12,6 +12,7 @@
     },
     "files": [
         "index.js",
+        "notices.js",
         "image.json",
         "signing.js",
         "jsign.sh"

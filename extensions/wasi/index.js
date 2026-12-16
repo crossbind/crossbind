@@ -1,3 +1,4 @@
+import { identity, bundled } from './notices.js';
 import { image } from '@crossbind/extension-wasm';
 
 const emulated = ['signal', 'process-clocks', 'mman', 'getpid'];
@@ -6,6 +7,7 @@ export default (options = {}) => ({
     name: 'wasi', contract: 13, root: import.meta.dirname, options,
     settings: { WASI_SDK_PATH: { help: 'The local WASI SDK folder.' } },
     platform: {
+        identity, bundled,
         machines: { wasm32: { cpu: 'wasm32', os: 'wasi', version: '0.3' } },
         threading: ['st'], image, nativeDir: 'native',
         toolchain({ settings, isLocal }) {

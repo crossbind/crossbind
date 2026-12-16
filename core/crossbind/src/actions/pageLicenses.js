@@ -77,10 +77,10 @@ const nativeEntry = (row) => ({
 // links and an app carries, as `crossbind licenses` lists them, and the npm packages the page's output holds, each once.
 // files are what the output holds, as the page's tool names them: its modules, and the files of its assets, as the font
 // a stylesheet's url() takes.
-export default async function pageLicensesAsset(ids, { platform, output = null }) {
+export default async function pageLicensesAsset(ids, { platform, hasHost = false }) {
     const files = ids.map(fileOf);
     if (!files.some((file) => HELPER.test(file))) return null;
-    const native = (await collectLicenseRows(platform, { output })).map(nativeEntry);
+    const native = (await collectLicenseRows(platform, { hasHost })).map(nativeEntry);
     const listed = new Set();
     const entries = [...native, ...npmEntriesOf(files)]
         .filter(({ name, version }) => !listed.has(`${name}@${version}`) && listed.add(`${name}@${version}`))

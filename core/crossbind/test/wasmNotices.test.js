@@ -8,7 +8,7 @@ vi.mock('../src/actions/run.js', () => ({ default: run }));
 vi.mock('../src/state/index.js', () => ({ default: state }));
 vi.mock('../src/utils/pullDockerImage.js', () => ({ getDockerImage: () => image.ref, imageRoleFor: () => 'web' }));
 
-const { default: copyWasmNotices, hasWasmNotices } = await import('../src/actions/wasmNotices.js');
+const { default: copyImageNotices, hasImageNotices } = await import('../src/actions/imageNotices.js');
 
 const target = { platform: 'wasm', output: 'browser' };
 
@@ -27,9 +27,9 @@ describe("a wasm build's toolchain notices", () => {
     });
 
     test("are Emscripten's and LLVM's license texts and versions, copied out of the web image the module links in", () => {
-        expect(hasWasmNotices()).toBe(false);
+        expect(hasImageNotices(target)).toBe(false);
 
-        copyWasmNotices(target);
+        copyImageNotices(target);
 
         expect(run).toHaveBeenCalledTimes(1);
         const [program, [flag, script], prefix, calledTarget] = run.mock.calls[0];
@@ -40,21 +40,21 @@ describe("a wasm build's toolchain notices", () => {
         expect(script).toContain('if [ -f /opt/licenses/llvm-LICENSE.TXT ]; then cp /opt/licenses/llvm-LICENSE.TXT toolchain-licenses/wasm/llvm-LICENSE.TXT; fi');
         expect(script).toContain('cp /emsdk/upstream/emscripten/emscripten-version.txt toolchain-licenses/wasm/emscripten-version.txt');
         expect(script).toContain('/emsdk/upstream/bin/clang --version > toolchain-licenses/wasm/clang-version.txt');
-        expect(hasWasmNotices()).toBe(true);
+        expect(hasImageNotices(target)).toBe(true);
     });
 
     test('are copied once for each image', () => {
-        copyWasmNotices(target);
-        copyWasmNotices(target);
+        copyImageNotices(target);
+        copyImageNotices(target);
         expect(run).toHaveBeenCalledTimes(1);
 
         image.ref = 'ghcr.io/crossbind/web@sha256:bbb';
-        copyWasmNotices(target);
+        copyImageNotices(target);
         expect(run).toHaveBeenCalledTimes(2);
     });
 
     test("carry the notice of Rust's standard library, which a module with Rust links, from the image or its rust tool", () => {
-        copyWasmNotices(target);
+        copyImageNotices(target);
 
         const [, [, script]] = run.mock.calls[0];
         expect(script).toContain('if [ -f /opt/crossbind/tools/rust/rust/toolchain/share/doc/rust/COPYRIGHT-library.html ]; then mkdir -p toolchain-licenses/wasm/rust && cp /opt/crossbind/tools/rust/rust/toolchain/share/doc/rust/COPYRIGHT-library.html toolchain-licenses/wasm/rust/');
@@ -65,10 +65,10 @@ describe("a wasm build's toolchain notices", () => {
         fs.mkdirSync(upath.join(build, 'toolchain-licenses', 'wasm'), { recursive: true });
         fs.writeFileSync(upath.join(build, 'toolchain-licenses', 'wasm', 'image.txt'), image.ref);
 
-        expect(hasWasmNotices()).toBe(false);
-        copyWasmNotices(target);
+        expect(hasImageNotices(target)).toBe(false);
+        copyImageNotices(target);
 
         expect(run).toHaveBeenCalledTimes(1);
-        expect(hasWasmNotices()).toBe(true);
+        expect(hasImageNotices(target)).toBe(true);
     });
 });

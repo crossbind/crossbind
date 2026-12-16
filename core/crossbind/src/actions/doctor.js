@@ -77,11 +77,9 @@ async function projectSection(cwd, system) {
     ];
     const { crossbindExtensions } = await import('../utils/crossbindExtensions.js');
     const own = await caught(lines, () => crossbindExtensions()) ?? [];
-    const { hostOf, isAppProject, noHost } = await import('../utils/appProject.js');
-    const isApp = isAppProject(config);
-    // An app's host brings extensions of its own, and its doctor runs as a listed extension's does.
+    const { hostOf } = await import('../utils/appProject.js');
     const hostExtension = hostOf(listed);
-    if (isApp && !hostExtension) lines.push(fail(noHost('an app builds').message));
+    const isApp = Boolean(hostExtension);
     const platforms = config.target?.platform ? [config.target.platform] : null;
     let runner = null;
     try {

@@ -160,7 +160,7 @@ export default function integrationApi() {
         // page's output holds, which `dir`, where the glue goes, gets when given.
         async licenses(files, { dir = null } = {}) {
             if (!Array.isArray(files)) throw new Error("crossbind: api.licenses(files) takes the files the page's output holds, a list of their paths as the tool names them.");
-            const asset = await pageLicensesAsset(files, { platform: hostTarget?.platform ?? pageTargets().release.platform, output: hasHost ? 'app' : null });
+            const asset = await pageLicensesAsset(files, { platform: hostTarget?.platform ?? pageTargets().release.platform, hasHost });
             if (asset && dir) {
                 fs.mkdirSync(fromTool(dir), { recursive: true });
                 fs.writeFileSync(upath.join(fromTool(dir), asset.fileName), asset.source);

@@ -37,13 +37,17 @@ export function localTools(config, spec) {
     return Boolean(spec.host) || (process.env.CROSSBIND_RUNNER || config?.system?.RUNNER)?.toLowerCase() === 'local';
 }
 
+export function platformContext(config, { spec, extension }) {
+    const settings = Object.fromEntries(Object.keys(extension.settings ?? {}).map(key =>
+        [key, process.env['CROSSBIND_' + key] ?? config?.system?.[key]]));
+    return { isLocal: localTools(config, spec), settings };
+}
+
 export function toolchainFor(config, target) {
     const { name, arch, machine, spec, extension } = platformFor(config, target);
-    const settings = Object.fromEntries(Object.keys(extension.settings ?? {}).map(key =>
-        [key, process.env['CROSSBIND_' + key] ?? config.system?.[key]]));
     const tools = spec.toolchain({
         platform: name, arch, machine, threading: target.runtime, buildType: target.buildType,
-        isLocal: localTools(config, spec), hostCpu, settings,
+        hostCpu, ...platformContext(config, { spec, extension }),
     });
     if (!tools?.buildEnv?.CC || !tools.buildEnv.CXX) throw new Error('crossbind: ' + name + ' needs CC and CXX in toolchain.buildEnv.');
     return { compileFlags: [], linkFlags: [], cmake: {}, ...tools };

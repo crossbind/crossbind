@@ -10,7 +10,7 @@ import run from '../src/actions/run.js';
 vi.mock('../src/actions/buildDependencies.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/buildLib.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn() }));
-vi.mock('../src/actions/wasmNotices.js', () => ({ default: vi.fn() }));
+vi.mock('../src/actions/imageNotices.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/run.js', () => ({
     cxxPreprocessorFor: vi.fn(),
     default: vi.fn((program, args) => fs.writeFileSync(args[args.indexOf('-o') + 1], program)),

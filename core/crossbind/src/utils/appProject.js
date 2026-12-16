@@ -20,15 +20,3 @@ export async function loadAppHost(extensions) {
 
 // The root of the host this run loaded: a dependency built for the app compiles against it while state.config is its own.
 export const loadedHostRoot = () => loaded?.root ?? null;
-
-// A project an app builds from: one that says it is an app, or that lists the host and leaves its environment to the
-// command that builds it.
-export const isAppProject = ({ target, extensions }) => target?.output === 'app' || (!target?.output && Boolean(hostOf(extensions)));
-
-// Stops what only an app does, in a project that is none, saying what would make it one.
-export function assertAppProject(config, doing) {
-    if (isAppProject(config)) return;
-    const { output } = config.target;
-    if (!output) throw noHost(doing);
-    throw new Error(`crossbind: ${doing}, and this project's target.output says ${output}: leave it out, or set it to 'app'.`);
-}

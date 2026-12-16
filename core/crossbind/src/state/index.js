@@ -8,7 +8,6 @@ import writeJson from '../utils/writeJson.js';
 import { TARGETS, targetPathOf } from '../utils/targets.js';
 import { connectLanguages, languages, useLanguages } from '../utils/languages.js';
 import languageApi from '../utils/languageApi.js';
-import { exportWasiSdkPath } from '../utils/wasiToolchain.js';
 import loadConfig from './loadConfig.js';
 import refreshPackageSources from './refreshPackageSources.js';
 import getDependFilePath from '../integration/getDependFilePath.js';
@@ -60,7 +59,6 @@ export function useConfig(config) {
     }
     useLanguages(state.config);
     refreshPackageSources(state.config);
-    exportWasiSdkPath(state.config.system);
     // Same idea for the docker image overrides: pullDockerImage.js resolves them from the
     // environment alone, so it stays free of a state import (and of the cycle that would create).
     Object.entries({

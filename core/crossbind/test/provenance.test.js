@@ -52,7 +52,7 @@ afterAll(() => {
 
 describe('wasiToolchainIdentity', () => {
     test('reads the sdk release, its pins and the clang hash', async () => {
-        const { wasiToolchainIdentity } = await import('../src/utils/provenance.js');
+        const { wasiToolchainIdentity } = await import('../../../extensions/wasi/notices.js');
         expect(wasiToolchainIdentity(sdkDir)).toMatchObject({
             name: 'wasi-sdk',
             version: '34.0',
@@ -63,7 +63,7 @@ describe('wasiToolchainIdentity', () => {
     });
 
     test('still hashes clang when the sdk ships no VERSION file', async () => {
-        const { wasiToolchainIdentity } = await import('../src/utils/provenance.js');
+        const { wasiToolchainIdentity } = await import('../../../extensions/wasi/notices.js');
         const bare = path.join(work, 'bare-sdk');
         fs.mkdirSync(path.join(bare, 'bin'), { recursive: true });
         fs.writeFileSync(path.join(bare, 'bin/clang'), 'not a real compiler');

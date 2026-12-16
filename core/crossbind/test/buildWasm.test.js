@@ -5,12 +5,12 @@ import { useConfig } from '../src/state/index.js';
 import loadConfig from '../src/state/loadConfig.js';
 import { buildOutput } from '../src/build/output.js';
 import run from '../src/actions/run.js';
-import copyNotices from '../src/actions/wasmNotices.js';
+import copyNotices from '../src/actions/imageNotices.js';
 
 vi.mock('../src/actions/buildDependencies.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/buildLib.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn() }));
-vi.mock('../src/actions/wasmNotices.js', () => ({ default: vi.fn() }));
+vi.mock('../src/actions/imageNotices.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/run.js', () => ({
     cxxPreprocessorFor: vi.fn(),
     default: vi.fn((program, args, prefix, target, { workdir }) => {

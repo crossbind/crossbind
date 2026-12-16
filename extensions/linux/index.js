@@ -1,3 +1,4 @@
+import { notices, bundled } from './notices.js';
 import image from './image.json' with { type: 'json' };
 
 const machines = (facts) => ({
@@ -8,6 +9,8 @@ const machines = (facts) => ({
 // Both Linux targets use the same image. The compiler wrapper names include the libc.
 export function linux(variant, suffix) {
     return {
+        notices: context => notices(context, variant),
+        bundled: context => bundled(context, variant),
         machines: machines({ os: 'linux', variant }),
         image,
         toolchain({ machine, threading }) {

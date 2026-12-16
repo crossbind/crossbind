@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import upath from 'upath';
 import state from '../state/index.js';
-import { compilerKey, platformFor } from '../config/platforms.js';
+import { compilerKey, platformFor, platformSpec } from '../config/platforms.js';
 import { readSettings } from '../run/runner.js';
 import { codeOf } from '../config/packages.js';
 import { ask, archiveOf } from '../config/library.js';
@@ -23,7 +23,7 @@ import { createBridges, createNativeBridges } from '../actions/nativeBridges.js'
 import { createImportedBridges, findAppNativeImports } from '../actions/createImportedBridges.js';
 import writeRuntimeEntry, { removeImportHooks, writeImportHooks, writeImportManifest } from '../actions/writeRuntimeEntry.js';
 import copyNativeNotices from '../actions/nativeNotices.js';
-import copyWasmNotices from '../actions/wasmNotices.js';
+import copyImageNotices from '../actions/imageNotices.js';
 import { getLanguageNames } from '../integration/getCrossbindScript.js';
 import { nativeExtensions } from '../utils/nativeImports.js';
 import { importSchemesOf } from '../utils/packageSources.js';
@@ -105,9 +105,10 @@ function projectInputs(target, context, spec, binding) {
 
 const stamps = files => files.map(file => [file, fingerprint(file)]);
 async function buildOne(spec, target, context, bound, code, objects, outDir) {
-    const { work, machine, data, env, package: packaged } = context;
+    const { work, data, env, package: packaged } = context;
     if (packaged || !spec.build) return [];
     const binding = context.binding;
+    const perImage = platformSpec(state.config, target).spec.noticesPerImage;
     const options = binding && bindingInputs(binding, bound.headers);
     // createLib checks the contents of these sources and headers inside each target's cache.
     const bridge = binding && 'Bridge-' + hash([options, target.outputFlags]).slice(0, 16);
@@ -122,11 +123,11 @@ async function buildOne(spec, target, context, bound, code, objects, outDir) {
     const made = await publish({ work, outDir, inputs: key }, async () => {
         compile?.(objects);
         const files = await spec.build({ ...context, ...linked, adapters });
-        if (!context.compiles && !(machine.os === 'emscripten' && binding)) copyNativeNotices(target, state.config);
+        if (!context.compiles && !perImage) copyNativeNotices(target, state.config);
         return files;
     });
     // Notices live outside the output cache. Restore missing ones on a cache hit too.
-    if (machine.os === 'emscripten' && binding) copyWasmNotices(target);
+    if (perImage && binding) copyImageNotices(target);
     return made;
 }
 

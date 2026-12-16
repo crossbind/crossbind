@@ -58,10 +58,10 @@ describe('pageLicensesAsset', () => {
             { name: 'hermes', version: '250829098.0.17', nativeVersion: null, license: 'MIT', sourceUrl: null, licenseText: null },
         ]);
 
-        const { fileName, source } = await pageLicensesAsset([helper()], { platform: 'ios', output: 'app' });
+        const { fileName, source } = await pageLicensesAsset([helper()], { platform: 'ios', hasHost: true });
 
         expect(fileName).toBe('crossbind-licenses.json');
-        expect(collectLicenseRows).toHaveBeenCalledWith('ios', { output: 'app' });
+        expect(collectLicenseRows).toHaveBeenCalledWith('ios', { hasHost: true });
         expect(others(JSON.parse(source))).toEqual([
             { name: 'hermes', version: '250829098.0.17', license: 'MIT', source: null, text: null },
             {

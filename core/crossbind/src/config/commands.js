@@ -100,7 +100,11 @@ export async function licenseGroups(config, options) {
         const request = { platform: name, arch, machine, buildType, threading, output };
         if (!catalogs.has(job.config)) catalogs.set(job.config, outputsOf(job.config.extensions));
         const spec = outputFor(catalogs.get(job.config), request);
-        if (spec?.bundled) groups.get(key).outputs.push({ spec, request });
+        const group = groups.get(key);
+        if (spec?.bundled) group.outputs.push({ spec, request });
+        if (spec?.extension.host) group.hasHost = true;
+        if (spec?.programs && job.config.library?.programs && job.config.package?.bin) group.commands = true;
+        if (spec?.packaged) group.addon = true;
     }
     return [...groups.values()];
 }
