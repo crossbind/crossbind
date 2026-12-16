@@ -42,7 +42,7 @@ for (const { name, version, license, source, text } of await licenses()) {
             type: 'ul',
             items: [
                 'the libraries the module links, with the copies they vendor, by the names their projects give them;',
-                'what the app\'s host carries, as `crossbind licenses -e app --platform <platform>` lists it: crossbind\'s runtime, Hermes, JSI\'s `jsi.cpp`, webview/webview and what the platform adds;',
+                'what the app\'s host carries, as `crossbind licenses -o app --platform <platform>` lists it: crossbind\'s runtime, Hermes, JSI\'s `jsi.cpp`, webview/webview and what the platform adds;',
                 'every npm package whose modules or files the page\'s bundle holds, the fonts a stylesheet takes from a package among them, with the license files the package carries (`LICENSE`, `COPYING`, `NOTICE`, `OFL`), but for the project\'s own package and private ones.',
             ],
         },
@@ -52,7 +52,7 @@ for (const { name, version, license, source, text } of await licenses()) {
         },
         {
             type: 'p',
-            text: 'Turbopack, Next\'s default, says nothing of the modules a build holds: `next build` under Turbopack stops at a page that imports `crossbind/licenses`, naming the fix, `next build --webpack` or `crossbind app build --webpack`; `next dev` runs. A React Native app\'s bundle is no page, and Metro stops at the import.',
+            text: 'Turbopack, Next\'s default, says nothing of the modules a build holds: `next build` under Turbopack stops at a page that imports `crossbind/licenses`, naming the fix, `next build --webpack` or `crossbind build --webpack`; `next dev` runs. A React Native app\'s bundle is no page, and Metro stops at the import.',
         },
 
         { type: 'h2', id: 'lgpl', text: 'A closed app with LGPL libraries' },
@@ -83,7 +83,7 @@ for (const { name, version, license, source, text } of await licenses()) {
         {
             type: 'ol',
             items: [
-                '**No closed native code in the same artifact.** Keep `paths.native` empty in the closed app, and put any C++ you write, as the calls into the LGPL library, in an openly published crossbind package. Closed native code leaves this pattern: see the relink kit below.',
+                '**No closed native code in the same artifact.** Keep `nativeDir` empty in the closed app, and put any C++ you write, as the calls into the LGPL library, in an openly published crossbind package. Closed native code leaves this pattern: see the relink kit below.',
                 '**Keep the artifact a separate file a user can replace.** Do not inline the wasm into the JavaScript bundle. On Android the `.so` already ships as a separate entry of the APK; on iOS, prefer a dynamic framework.',
                 '**Pin and point.** Ship the notices `--notices` writes, which name the exact package versions, and keep the npm packages and their recipes public for those versions.',
                 '**Keep the interface stable.** A user\'s modified library with the same interface has to work: document the API you call, and do not break it without need.',

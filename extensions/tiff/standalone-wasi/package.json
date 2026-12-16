@@ -23,7 +23,7 @@
         "clear": "rm -rf .crossbind dist",
         "prepublishOnly": "crossbind build -p wasi -b release && crossbind licenses --package"
     },
-    "dependencies": {
+    "devDependencies": {
         "@crossbind/extension-tiff": "workspace:^",
         "@crossbind/extension-zlib-wasi": "workspace:^",
         "@crossbind/extension-jpegturbo-wasi": "workspace:^",

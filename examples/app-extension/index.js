@@ -1,5 +1,5 @@
 // The extension's functions, from an app's page.
-import { invoke } from 'crossbind/app';
+import { invoke } from '@crossbind/extension-app/page';
 
 // What the app's native code says to the name given.
 export const greet = async (name) => {

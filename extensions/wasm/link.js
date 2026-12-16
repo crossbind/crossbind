@@ -86,6 +86,10 @@ export const wasmModule = ({
             virtual({ runtime: runtimeOf(start, adapters), 'crossbind/systemConfig': configOf(context, name), 'crossbind/module': `export { default } from ${JSON.stringify(glue)};` }),
             ...(inNode ? [nodeResolve(), commonjs()] : [virtual(emptyModules), nodeResolve(), commonjs({ transformMixedEsModules: true, ignoreTryCatch: 'remove' })]),
         ], { format: 'umd', name: 'initNative' });
+        // Emscripten fetch expects the browser's XMLHttpRequest. Resolve the polyfill from the Node consumer.
+        if (inNode && link.some(flag => /^(?:-s)?FETCH(?:=1)?$/.test(flag))) {
+            fs.appendFileSync(glue, "\nvar XMLHttpRequest = require('xhr2');\n");
+        }
         if (inNode || !Object.keys(data).length) return [`${name}.js`, `${name}.wasm`];
         fs.renameSync(`${work}/${name}.data`, `${work}/${name}.data.txt`);
         return [`${name}.js`, `${name}.wasm`, `${name}.data.txt`];

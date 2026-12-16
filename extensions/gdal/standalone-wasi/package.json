@@ -26,7 +26,7 @@
         "clear": "rm -rf .crossbind dist",
         "prepublishOnly": "crossbind build -p wasi -b release && crossbind licenses --package"
     },
-    "dependencies": {
+    "devDependencies": {
         "@crossbind/extension-gdal": "workspace:^",
         "@crossbind/extension-geotiff-wasi": "workspace:^",
         "@crossbind/extension-proj-wasi": "workspace:^",

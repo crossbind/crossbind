@@ -1,15 +1,10 @@
-import conan from '@crossbind/extension-conan/crossbind.extension.js';
+import conan from '@crossbind/extension-conan';
 import { name, packages } from './addon.mjs';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: {
-        name,
-    },
+    name,
+    output: 'node-addon',
+    platforms: ['host'],
     extensions: [cpp(), conan(packages)],
-    paths: {
-        config: import.meta.url,
-        base: '../..',
-        output: 'dist',
-    },
 };

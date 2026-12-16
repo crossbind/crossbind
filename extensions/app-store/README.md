@@ -11,10 +11,12 @@ npx crossbind add @crossbind/extension-app-store
 That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:
 
 ```js
-import appStore from '@crossbind/extension-app-store/crossbind.extension.js';
+import appStore from '@crossbind/extension-app-store';
 
 export default {
-    target: { runtimeEnv: 'app' },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [appStore()],
 };
 ```
@@ -22,14 +24,14 @@ export default {
 ## Use
 
 ```sh
-npx crossbind app store app-store
-npx crossbind app store app-store --send
-npx crossbind app upload app-store
-npx crossbind app release app-store -p macos --rollout 10
+npx crossbind store app-store
+npx crossbind store app-store --send
+npx crossbind upload app-store
+npx crossbind release app-store -p macos --rollout 10
 ```
 
-An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind app upload -p ios` with no
-store name comes here. `crossbind app store` lists what only Apple's sites take, and `crossbind app store app-store
+An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind upload -p ios` with no
+store name comes here. `crossbind store` lists what only Apple's sites take, and `crossbind store app-store
 --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number,
 through the App Store Connect API key.
 

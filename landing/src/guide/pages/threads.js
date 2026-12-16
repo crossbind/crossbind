@@ -2,12 +2,12 @@ export default {
     slug: 'threads',
     title: 'Threads and workers',
     description: 'st versus mt, useWorker, and the COOP/COEP headers production needs.',
-    lede: 'Two independent switches: `runtime: \'st\' | \'mt\'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.',
+    lede: 'Two independent switches: `threading: \'st\' | \'mt\'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.',
     blocks: [
         { type: 'h2', id: 'axes', text: 'The two axes' },
         {
             type: 'table',
-            head: ['', 'runtime: \'st\'', 'runtime: \'mt\''],
+            head: ['', 'threading: \'st\'', 'threading: \'mt\''],
             rows: [
                 [
                     '`useWorker: true`, the browser default',
@@ -39,9 +39,10 @@ export default {
             type: 'code',
             file: 'crossbind.config.js',
             code: `export default {
-    general: { name: 'myapp' },
-    paths: { config: import.meta.url },
-    target: { runtime: 'mt' },
+    name: 'myapp',
+    output: 'browser',
+    platforms: ['wasm'],
+    threading: 'mt',
 };`,
         },
         {

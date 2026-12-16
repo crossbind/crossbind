@@ -10,7 +10,7 @@ When its user drops files on a desktop page, the page gets the event `drop`, `{ 
 which a web page never gets, and where they were dropped. The page's own `drop` event still fires, with its `File`s.
 
 ```js
-import { events } from 'crossbind/app';
+import { events } from '@crossbind/extension-app/page';
 
 events.on('drop', ({ paths }) => importAll(paths));
 ```

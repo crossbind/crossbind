@@ -1,4 +1,4 @@
-import rust from '@crossbind/extension-rust/crossbind.extension.js';
+import rust from '@crossbind/extension-rust';
 import { checkedCrates, combineCrateDeclarations } from './src/crates.js';
 
 // Crates from crates.io, as cargo({ uuid: { version: '1', features: ['v4'] } }) declares them, with those the rest of
@@ -8,9 +8,9 @@ export default function cargo(crates) {
     if (crates !== undefined) checkedCrates(crates);
     return {
         name: 'cargo',
-        contract: 11,
+        contract: 13,
         root: import.meta.dirname,
-        extensions: () => [rust()],
+        extensions: [rust()],
         ...(crates === undefined ? {} : { packages: crates }),
         combine: combineCrateDeclarations,
     };

@@ -115,7 +115,7 @@ test("every library of the repository gives the graph what its call asks of it",
     const files = [
         ...fs.readdirSync(upath.join(repo, 'extensions')).map((port) => upath.join(repo, 'extensions', port, 'base', 'index.js')).filter((file) => fs.existsSync(file)),
         ...['examples/lib-prebuilt-matrix', 'e2e/embind-rust-demo', 'e2e/conformance-rust', 'examples/lib-source', 'examples/lib-cmake']
-            .map((dir) => upath.join(repo, dir, 'crossbind.extension.js')),
+            .map((dir) => upath.join(repo, dir, 'index.js')),
     ];
     expect(files.length).toBe(21);
     for (const file of files) {

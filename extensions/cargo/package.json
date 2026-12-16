@@ -10,6 +10,7 @@
     },
     "type": "module",
     "exports": {
+        ".": "./crossbind.extension.js",
         "./crossbind.extension.js": "./crossbind.extension.js"
     },
     "files": [

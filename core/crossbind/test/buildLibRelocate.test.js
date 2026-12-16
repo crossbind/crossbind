@@ -59,6 +59,16 @@ describe('buildLib', () => {
         expect(fs.readFileSync(pcFile(`${work}/dist/prebuilt/${TARGET.path}`), 'utf8')).toBe('prefix=${pcfiledir}/../..\n');
     });
 
+    test('building a second target does not overwrite the first target with its unrelocated staging tree', () => {
+        const other = 'linux-arm64-mt-release';
+        const staged = `${work}/build/Source-Release/prebuilt/${other}`;
+        const published = `${work}/dist/prebuilt/${other}`;
+        writePc(staged, staged);
+        writePc(published, '${pcfiledir}/../..');
+        buildLib({}, { skipXcframework: true });
+        expect(fs.readFileSync(pcFile(published), 'utf8')).toBe('prefix=${pcfiledir}/../..\n');
+    });
+
     test('relocates a cached prebuilt that a docker build installed', () => {
         const prefixDir = `${work}/dist/prebuilt/${TARGET.path}`;
         writePc(prefixDir, `/tmp/crossbind/live/build/Source-Release/prebuilt/${TARGET.path}`);

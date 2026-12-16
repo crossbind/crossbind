@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { loadReleaseNotes, semverChannelPolicy } from './release-lib.mjs';
-import { DESKTOP_PLATFORMS, runtimeEnvsOf } from '../../core/crossbind/src/utils/targets.js';
+import { publicPlatform } from '../../core/crossbind/src/config/platformNames.js';
 import { nodePackageKind } from '../lib/node-registry.mjs';
 
 export const WORKSPACE_REPOSITORY = 'https://github.com/crossbind/crossbind.git';
@@ -142,15 +142,10 @@ export const MULTI_PLATFORM_BUILDS = {
 };
 export const MULTI_PLATFORM_RUNNERS = [...Object.keys(MULTI_PLATFORM_BUILDS), 'node', 'node-macos'];
 
-// A build makes binaries only for the runtime environments it names, and the multi-platform
-// package publishes every binary its platform has but an HTTP component, which needs a handler of
-// the app's own, and an app. On the desktop platforms a library publishes its archives, which apps
-// link into their own Node.js addons and executables.
+// The Matrix example ships web entries and a WASI command. Desktop addons have separate jobs.
 export function multiPlatformBuildArgs(platform) {
-    const runtimeEnvs = DESKTOP_PLATFORMS.includes(platform)
-        ? []
-        : runtimeEnvsOf(platform).filter((runtimeEnv) => !['http', 'app'].includes(runtimeEnv));
-    return ['build', '-p', platform, ...(runtimeEnvs.length ? ['-e', runtimeEnvs.join(',')] : [])];
+    const output = { wasm: 'browser,edge,node', wasi: 'wasi-cli' }[platform];
+    return ['build', '-p', publicPlatform(platform), ...(output ? ['-o', output] : [])];
 }
 
 // Each runner's dist/prebuilt/CMakeLists.txt names only the hosts it built, so a merged package needs one

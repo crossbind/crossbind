@@ -1,10 +1,10 @@
 // The conformance suite inside an app: the page reaches the module the app's host runs as a worker-backed web build
 // reaches its worker, and the host runs embind-jsi as React Native does.
 import { runConformance } from '@crossbind/conformance/spec/run.mjs';
-import { app as host, device, events, invoke, menu, notification, routeUrl, shell, tray, windows } from 'crossbind/app';
+import { app as host, device, events, invoke, menu, notification, routeUrl, shell, tray, windows } from '@crossbind/extension-app/page';
 import { app as activity } from '@crossbind/extension-activities/page';
 import { updater } from '@crossbind/extension-updater/page';
-import * as clipboard from '@crossbind/extension-clipboard';
+import * as clipboard from '@crossbind/extension-clipboard/page';
 // Constants bind only for the names imported here; the header also defines one no leg imports.
 import {
     initNative, AllSymbols as confConstantsModule, CONF_BASE, CONF_BASE_NAME, CONF_CHAR, CONF_DOUBLE, CONF_EXPRESSION,
@@ -399,7 +399,7 @@ async function checkEndSession() {
 // messages Windows sends the app, on Linux as the tray and the notification server of the run's own session bus. A
 // macOS app's icon shows unclicked, and its notification would ask its user first; a phone has neither.
 async function checkTray(isDesktop) {
-    // The host holds a page that went around crossbind/app to the same menus.
+    // The host holds a page that went around @crossbind/extension-app/page to the same menus.
     const unchecked = await globalThis.Crossbind.app('tray.set', { menu: [{ label: 'Quit', role: 'quit' }] }).then(() => 'set', (error) => error.message);
     if (!unchecked.includes('takes no role')) throw new Error(`a tray menu with a standard item was not refused: ${unchecked}`);
     const set = await tray.set(TRAY).then(() => 'set', (error) => error.message);
@@ -437,8 +437,8 @@ function checkDevice(isDesktop, isAndroid) {
     const agent = navigator.userAgent;
     const seen = isAndroid ? 'android' : !isDesktop ? 'ios' : agent.includes('Macintosh') ? 'macos' : agent.includes('Windows') ? 'windows' : 'linux';
     const { platform, arch, formFactor, os, isVirtual } = device;
-    if (platform !== seen || platform !== process.env.CROSSBIND_APP_PLATFORM) {
-        throw new Error(`device.platform is ${platform}, where the build is for ${process.env.CROSSBIND_APP_PLATFORM} and the webview is ${seen}'s`);
+    if (platform !== seen || platform !== process.env.CROSSBIND_PLATFORM) {
+        throw new Error(`device.platform is ${platform}, where the build is for ${process.env.CROSSBIND_PLATFORM} and the webview is ${seen}'s`);
     }
     if (!['arm64', 'x64'].includes(arch)) throw new Error(`device.arch is ${arch}`);
     if (!(isDesktop ? ['desktop'] : ['phone', 'tablet', 'desktop']).includes(formFactor)) throw new Error(`device.formFactor is ${formFactor} on ${platform}`);
@@ -1104,7 +1104,7 @@ else if (!goWithinTheAppFirst()) initNative().then(async (m) => {
         }
         // The probe's origins first, whose round trip sends the window to a project's page and back, each time to this page
         // anew; a development session has no endpoint to serve the project's page, and serves the dev server's page that
-        // imports crossbind/app alone.
+        // imports @crossbind/extension-app/page alone.
         const served = import.meta.env.DEV ? await runPageApiTrip() : await runServedRoundTrip(isAndroid);
         if (served === false) return;
         const features = await reportWebFeatures(isAndroid);
@@ -1151,7 +1151,7 @@ else if (!goWithinTheAppFirst()) initNative().then(async (m) => {
         }
         const opened = await shell.openExternal('javascript:void 0').then(() => 'opened', (error) => error.message);
         if (!opened.includes('http, https and mailto')) throw new Error(`a javascript: address was not refused: ${opened}`);
-        // The host refuses a message dialog no platform shows to a page that went around crossbind/app, before showing one.
+        // The host refuses a message dialog no platform shows to a page that went around @crossbind/extension-app/page, before showing one.
         const unshowable = [
             [{ message: '' }, 'takes a message'],
             [{ message: 'Saved.', buttons: ['A', 'B', 'C', 'D'] }, 'three buttons at most'],

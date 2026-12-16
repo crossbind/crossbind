@@ -1,4 +1,5 @@
 export default {
-    general: { name: 'playground' },
-    paths: { config: import.meta.url },
+    name: 'playground',
+    output: 'browser',
+    platforms: ['wasm'],
 };

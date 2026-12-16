@@ -11,20 +11,21 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tagIndex = process.argv.indexOf('--tag');
 const TAG = tagIndex === -1 ? 'beta' : process.argv[tagIndex + 1];
-// Under the repository so the Docker mount of paths.base ('../..') carries the CLI, the packages and the project.
+// Under the repository so the Docker mount of the workspace carries the CLI, the packages and the project.
 const PROJECT = path.join(ROOT, 'tmp', 'port-links');
 const PORTS = ['gdal', 'proj', 'geos'];
 
 const FILES = {
     'package.json': '{ "name": "port-links", "private": true }\n',
-    // GDAL's descriptor written here, as its package names it: a release from before descriptors links the same. The
-    // project's own header binds through this repository's cpp, as its CLI is this repository's.
-    'crossbind.config.mjs': `import cpp from '../../extensions/cpp/crossbind.extension.js';
+    // Use the CLI and descriptors under test. Resolve GDAL's prebuilt archives from this project's npm install.
+    'crossbind.config.mjs': `import cpp from '../../extensions/cpp/index.js';
+import gdal from '../../extensions/gdal/base/index.js';
 
 export default {
-    general: { name: 'portlinks' },
-    extensions: [cpp(), { name: 'gdal', contract: 11, library: { platforms: { wasm: '@crossbind/extension-gdal-wasm' } } }],
-    paths: { config: import.meta.url, base: '../..', output: 'dist' },
+    name: 'portlinks',
+    output: 'node',
+    platforms: ['wasm'],
+    extensions: [cpp(), gdal()],
 };
 `,
     'src/native/portlinks.h': `#pragma once
@@ -72,6 +73,6 @@ for (const port of PORTS) {
     const manifest = JSON.parse(fs.readFileSync(path.join(PROJECT, 'node_modules', '@crossbind', `extension-${port}-wasm`, 'package.json'), 'utf8'));
     console.log(`@crossbind/extension-${port}-wasm ${manifest.version}`);
 }
-run('node', [path.join(ROOT, 'core/crossbind/src/bin.js'), 'build', '-p', 'wasm', '-e', 'node', '-r', 'st'], PROJECT);
+run('node', [path.join(ROOT, 'core/crossbind/src/bin.js'), 'build'], PROJECT);
 run('node', ['src/check.mjs'], PROJECT);
 console.log(`port links OK: ${PORTS.join(', ')} linked with the pinned image and answered.`);

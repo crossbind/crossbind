@@ -1,16 +1,14 @@
 cmake_minimum_required(VERSION 3.28)
 set(CMAKE_CXX_STANDARD 11)
 
-# The consuming crossbind build adds this file with add_subdirectory and links the library by
-# the name it passes in as CROSSBIND_LIB_NAME; PUBLIC includes only propagate to the app when
-# the target carries exactly that name.
-if(NOT DEFINED CROSSBIND_LIB_NAME)
-    set(CROSSBIND_LIB_NAME crossbind-lib-samplebasiccmake-wasm)
-endif()
-project(${CROSSBIND_LIB_NAME})
+# crossbind builds this package on its own, then links the installed archive into each consumer.
+project(lib-cmake)
 
-add_library(${CROSSBIND_LIB_NAME} STATIC ${CMAKE_CURRENT_SOURCE_DIR}/src/native/samplebasiccmake.cpp)
+add_library(${PROJECT_NAME} STATIC ${CMAKE_CURRENT_SOURCE_DIR}/src/native/samplebasiccmake.cpp)
 
-target_include_directories(${CROSSBIND_LIB_NAME} PUBLIC
+target_include_directories(${PROJECT_NAME} PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/native
 )
+
+install(TARGETS ${PROJECT_NAME} ARCHIVE DESTINATION lib)
+install(DIRECTORY src/native/ DESTINATION include FILES_MATCHING PATTERN "*.h")

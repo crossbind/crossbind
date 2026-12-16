@@ -79,7 +79,7 @@ export function functionNames(config) {
     const fromHost = createRequire(join(host, 'package.json'));
     const own = Object.keys(JSON.parse(readFileSync(join(host, 'package.json'), 'utf8')).dependencies ?? {})
         .filter((name) => name.startsWith('@crossbind/extension-'))
-        .map((name) => dirname(fromHost.resolve(`${name}/crossbind.extension.js`)));
+        .map((name) => dirname(fromHost.resolve(name)));
     const names = new Set();
     for (const folder of [join(host, 'cpp'), ...own, ...config.extensions.map((extension) => extension.root)]) {
         for (const file of filesBelow(folder)) {

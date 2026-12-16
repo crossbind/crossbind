@@ -3,9 +3,13 @@
 export default function pageNavigation() {
     return {
         name: 'e2e-page-navigation',
-        contract: 11,
-        replaces: 'page-navigation',
+        contract: 13,
         root: import.meta.dirname,
-        app: { sources: ['navigation.cpp'] },
+        gives: {
+            'app:part': {
+                roles: ['page-navigation'],
+                sources: ['navigation.cpp'],
+            },
+        },
     };
 }

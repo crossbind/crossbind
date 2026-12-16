@@ -7,7 +7,7 @@ export default {
         { type: 'h2', id: 'languages', text: 'Languages' },
         {
             type: 'p',
-            text: 'An extension\'s `language` lets a project import files of a language as JavaScript. crossbind asks the language what a file gives JavaScript, links what the language builds into the module with the project\'s own native code, and adds the adapter of its flat binding ABI, through which the language\'s code registers what it binds, once to every link of a language that speaks it. crossbind\'s own `cpp`, C and C++ headers through SWIG ([extensions/cpp](https://github.com/crossbind/crossbind/blob/main/extensions/cpp/README.md)), and `rust` ([Rust](/guide/rust/)) are two, which a project that uses them adds; a library that ships headers brings cpp. [`e2e/language-toy`](https://github.com/crossbind/crossbind/tree/main/e2e/language-toy/) holds a made-up one, `toy`, a language of functions of ints, which its project lists from a folder of its own: a start for another. A language needs no app, so every kind of project takes one. It names `contract: 11`, as [Versions](/reference/extension-api/descriptor/#versions) says.',
+            text: 'An extension\'s `language` lets a project import files of a language as JavaScript. crossbind asks the language what a file gives JavaScript, links what the language builds into the module with the project\'s own native code, and adds the adapter of its flat binding ABI, through which the language\'s code registers what it binds, once to every link of a language that speaks it. crossbind\'s own `cpp`, C and C++ headers through SWIG ([extensions/cpp](https://github.com/crossbind/crossbind/blob/main/extensions/cpp/README.md)), and `rust` ([Rust](/guide/rust/)) are two, which a project that uses them adds; a library that ships headers brings cpp. [`e2e/language-toy`](https://github.com/crossbind/crossbind/tree/main/e2e/language-toy/) holds a made-up one, `toy`, a language of functions of ints, which its project lists from a folder of its own: a start for another. A language needs no app, so every kind of project takes one. It names `contract: 13`, as [Versions](/reference/extension-api/descriptor/#versions) says.',
         },
         {
             type: 'code',
@@ -16,7 +16,7 @@ export default {
 import language from './language.js';
 
 export default function toy() {
-    return { name: 'toy', contract: 11, root: import.meta.dirname, language };
+    return { name: 'toy', contract: 13, root: import.meta.dirname, language };
 }`,
         },
         {
@@ -37,7 +37,7 @@ export default function toy() {
                 '`prepare(targets)`: runs before a build\'s dependencies build, as Rust readies its sysroot.',
                 '`inputs({ roots, cache, runtime })`: the files a cached result of the language is made from, for a build outside crossbind\'s own steps, as React Native\'s Xcode build: its files under `roots`, what it wrote in the `cache` folder, and with `runtime` its runtime\'s.',
                 '`tool(role)`: the tool its steps run in a container of a platform image\'s role, as `{ name, pin, root, bins, isNeededBy(config) }`: `pin` is `api.toolPin(name, table)` of the extension\'s own digest table, which a step\'s container mounts read-only at `root`, its `bins` first on `PATH`. The table names in `builtFor` the toolchains of the platform images it was built for, as `{ "emscripten": "6.0.13" }`, or `{}` for none: a build stops before it mounts the tool where crossbind\'s images hold others, or where crossbind names its own and the table none.',
-                '`containerMounts()`: what a container a developer keeps (`RUNNER=DOCKER_EXEC`) mounts for the language, each `{ source, target }`.',
+                '`containerMounts()`: what a container a developer keeps (`RUNNER=docker-exec`) mounts for the language, each `{ source, target }`.',
                 '`licenses(platform, api)`, `missingTexts(rows)` and `notices`, `{ dir, script(dir) }`: the license rows of what the language links, the rows whose texts it adds, and the notices it copies beside a build.',
             ],
         },
@@ -62,7 +62,7 @@ export default function toy() {
         },
         {
             type: 'p',
-            text: 'The flat binding ABI is `crossbind_embind.h`, which reads as C and as C++: the functions that register with the module\'s runtime a function, a class and its members, a value object, a constant, an enum, an optional and a smart pointer, one that raises an error, and the ids of the primitive types. A language\'s code includes it from `api.embindAbi.include`, the folder of the header crossbind holds, or from a copy beside the files it generates, which a container reaches where it reaches the project: a container sees `paths.base` alone. It calls `crossbind_embind_abi_v1()`, the marker of the version it speaks, which a link with no adapter of that version fails at, then registers what it binds from `crossbind_embind_register_bindings(init)`. The versions add to each other: a function, once in the header, never changes.',
+            text: 'The flat binding ABI is `crossbind_embind.h`, which reads as C and as C++: the functions that register with the module\'s runtime a function, a class and its members, a value object, a constant, an enum, an optional and a smart pointer, one that raises an error, and the ids of the primitive types. A language\'s code includes it from `api.embindAbi.include`, the folder of the header crossbind holds, or from a copy beside the files it generates, which a container reaches where it reaches the project: a container sees the workspace root alone. It calls `crossbind_embind_abi_v1()`, the marker of the version it speaks, which a link with no adapter of that version fails at, then registers what it binds from `crossbind_embind_register_bindings(init)`. The versions add to each other: a function, once in the header, never changes.',
         },
         {
             type: 'p',
@@ -116,7 +116,7 @@ import packPlugin from './src/plugin.js';
 export default function pack() {
     return {
         name: 'pack',
-        contract: 11,
+        contract: 13,
         root: import.meta.dirname,
         integration: {
             calls: ['register'],
@@ -140,7 +140,7 @@ export default function pack() {
         },
         {
             type: 'p',
-            text: 'An integration may also give `tool`, what `crossbind app` runs: `owns({ project })`, whether the project has the tool, as its config file shows; `command(action, args, { project, binOf })`, `{ script, args }`, the script crossbind runs with Node for `dev` or `build`, with the arguments the command line gave, where `binOf(package, command)` is the script of a package\'s command as the project resolves the package, or null; `options`, the names of the options the tool\'s build takes, which no store\'s publisher may take, as an upload hands the build the options no publisher takes; `previews`, whether `crossbind app preview` runs on the tool: `true`, or `previews({ project, binOf })`, which checks the project\'s tool before the preview prints anything, throwing the words that stop it, as Vite\'s does for a Vite older than 8.1, and gives `{ name, buildArgs }`, either left out: the tool as the preview names it, as `\'Vite 8.3.8\'`, and `buildArgs(dir)`, the arguments that make the tool\'s build write the page into `dir`, emptied first, which `--cloud` uploads, as Vite\'s `[\'--outDir\', dir, \'--emptyOutDir\']`; without `buildArgs`, `--cloud` uploads the folder the build\'s plugin names with `api.preview.served(dir)`, else the tool\'s `page` folder. A tool with `devArgs` or `watch`, and `app({ build })`\'s command, runs in a preview behind crossbind\'s own proxy: the tool\'s dev server, or crossbind\'s own page server for a tool with none, listens on a port of the loopback, and the proxy, where a device reaches it, holds the gate, puts a script, `/__crossbind/preview.js`, first in each page\'s head, which sends the sockets and event streams the page opens to its own origin or to the tool\'s port to the tool under a token that only a page that came through the gate holds, and prints the page\'s console in the terminal. A tool with neither serves the preview on its own server, guarded with `api.preview.guard`, as Vite\'s does. `devArgs({ port, host })`, for a dev server that leaves the app to crossbind, the arguments that put it on the port crossbind picks, and on the address an iPhone or iPad reaches it at, where `host` is given. With `devArgs` crossbind holds the app\'s session in its own process: it opens the app once the server listens, at the server\'s root, and opens it anew as the native code or the page\'s sources change; the app\'s end ends the server, and the server\'s the app. Without it the tool\'s dev server opens the app itself, through `app.dev(tool)`. `page({ project })`, for a tool that writes the page after its own hooks have run, gives `{ dir, apps }`: the page\'s folder once the tool\'s build has ended, and the folder the apps go to, as Next\'s export in `out/`, which every `next build` empties; crossbind then puts the page into the apps. And `watch({ project })`, for a tool with no dev server of its own, gives `{ script, args }`, a script crossbind runs with Node and an IPC channel, which rebuilds the page as its sources change: it sends `{ type: \'start\' }` as each round starts and `{ type: \'round\', ok }` as it ends, and waits for `{ type: \'kept\' }`, which crossbind sends once it has kept the page, before its next round. crossbind serves the page itself then, in `crossbind app dev`. `crossbind app` runs the tool of the one integration whose `owns` says yes, and stops naming the integrations where none or two do. Vite\'s integration has one, which opens the app itself, and Rsbuild\'s, webpack\'s and Next\'s have one each, with `devArgs`, Next\'s with `page` as well; Rollup\'s has one with `watch`, of Rollup\'s or Rolldown\'s own. Each previews, and `app({ build })`\'s command does too. A tool that no integration finds by a config file, as an esbuild or Bun script, runs as `crossbind.config.js`\'s `app({ build })` names it, and anew at each edit in `crossbind app dev` (see [Apps](/guide/apps/)).',
+            text: "The integration’s `tool` tells crossbind how to build and serve the page. `owns({ project })` returns a boolean, a tool name or a list of names found in this project. When two match, choose one with `page`. Both `build({ project, name })` and `serve({ project, name, host, port })` receive the chosen name and return a command array.",
         },
         { type: 'h3', id: 'what-the-api-gives', text: 'What the api gives' },
         {
@@ -155,8 +155,8 @@ export default function pack() {
                     text: '`{ release, debug }`, the page\'s build: a browser\'s wasm, or in an app build the app\'s host. Each stands in for the other where `crossbind.config.js` leaves one out, and a project with neither stops here. `web` is the web build\'s, or null, and `nativeTarget(platform)` that of `ios` or `android`.',
                 },
                 {
-                    name: '`app`',
-                    text: 'In an app build, `platform`, `targets`, `check()`, `build()`, `publish(dir, { apps })`, `emptyOutDir(dir)` and `dev(tool)`, the session that opens the app and opens it again after a native change; else null. `publish` puts the apps beside the page, or in `apps` where it is given. A relative `dir` is the tool\'s working directory\'s. `isDev` is true in a build crossbind\'s own session runs, with `CROSSBIND_APP_DEV=1`, where the plugin builds the page alone, with no `check()`, `build()` or `publish()`, and calls `served(dir)` once the page is written, which tells the session its folder. `preview`: in a preview `crossbind app preview` runs, what its dev server takes; else null. Its `server()` gives `{ listen, port, address }`, where the server listens and the address and port a device reaches it at; `moduleId` and `moduleSource()` the module `crossbind/app` resolves to, and `moduleFile()` the same module as a file in crossbind\'s build folder, which loads the page API as the page runs, for a tool that resolves an import to a file alone; `platform` what the page reads of the device\'s platform, as code a define takes, as the crossbind app sets it before a page runs; `served(dir)` tells the preview the folder a build wrote the page to, for a tool with no dev server of its own and for `--cloud`; `pageApiPath` the path the crossbind app answers itself; and `guard(httpServer, { logger, isSocketAllowed })` puts the gate in front of the server, which answers the device that opened the preview alone, and in front of its sockets, which the device\'s proxy does not carry: `isSocketAllowed(req)` says whether one opens, as Vite\'s does for one with Vite\'s token, which only a page that came through the gate holds.',
+                    name: '`page`',
+                    text: "Call `api.page.into(dir)` before writing to the output folder. Report the finished folder through the page API. Call `api.page.served(base)` with the dev server’s base path so a preview opens at the right URL.",
                 },
                 {
                     name: '`ext`, `dirs`',
@@ -164,7 +164,7 @@ export default function pack() {
                 },
                 {
                     name: '`kindOf(file)`',
-                    text: '`rust`, `header`, `module`, `source` or null. `languages()`: the languages the project binds, C and C++ as cpp gives them among them, each `{ name, files, schemes }`, as `{ name: \'rust\', files: [\'rs\'], schemes: [\'cargo\'] }`, and `languageOf(file)` the name of the one a file is, or null. `resolve(source, target)`: the file an import of a dependency\'s header, a `cargo:` crate or a package source\'s header names, or null. `pageApi()`: the file `crossbind/app` is.',
+                    text: '`rust`, `header`, `module`, `source` or null. `languages()`: the languages the project binds, C and C++ as cpp gives them among them, each `{ name, files, schemes }`, as `{ name: \'rust\', files: [\'rs\'], schemes: [\'cargo\'] }`, and `languageOf(file)` the name of the one a file is, or null. `resolve(source, target)`: the file an import of a dependency\'s header, a `cargo:` crate or a package source\'s header names, or null. `pageApi()`: the file `@crossbind/extension-app/page` is.',
                 },
                 {
                     name: '`prepare(target)`',

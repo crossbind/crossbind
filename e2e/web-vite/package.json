@@ -17,6 +17,16 @@
     },
     "dependencies": {
         "vue": "^3.5.43",
+        "@crossbind/conformance": "workspace:^"
+    },
+    "devDependencies": {
+        "@crossbind/extension-cargo": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^",
+        "@crossbind/typescript-config": "workspace:^",
+        "@playwright/test": "^1.63.0",
+        "@vitejs/plugin-vue": "^6.0.9",
+        "crossbind": "workspace:^",
+        "vite": "^8.2.1",
         "@crossbind/example-lib-prebuilt-matrix": "workspace:^",
         "@crossbind/extension-expat-wasm": "workspace:^",
         "@crossbind/extension-gdal-wasm": "workspace:^",
@@ -32,7 +42,6 @@
         "@crossbind/extension-zlib-wasm": "workspace:^",
         "@crossbind/embind-rust-demo": "workspace:^",
         "@crossbind/conformance-rust": "workspace:^",
-        "@crossbind/conformance": "workspace:^",
         "@crossbind/extension-expat": "workspace:^",
         "@crossbind/extension-gdal": "workspace:^",
         "@crossbind/extension-geos": "workspace:^",
@@ -45,15 +54,6 @@
         "@crossbind/extension-tiff": "workspace:^",
         "@crossbind/extension-webp": "workspace:^",
         "@crossbind/extension-zlib": "workspace:^"
-    },
-    "devDependencies": {
-        "@crossbind/extension-cargo": "workspace:^",
-        "@crossbind/extension-cpp": "workspace:^",
-        "@crossbind/typescript-config": "workspace:^",
-        "@playwright/test": "^1.63.0",
-        "@vitejs/plugin-vue": "^6.0.9",
-        "crossbind": "workspace:^",
-        "vite": "^8.2.1"
     },
     "keywords": [
         "crossbind-sample",

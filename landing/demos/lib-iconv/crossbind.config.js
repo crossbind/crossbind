@@ -1,7 +1,8 @@
-import iconv from '@crossbind/extension-iconv/crossbind.extension.js';
+import iconv from '@crossbind/extension-iconv';
 
 export default {
-    general: { name: 'iconvapps' },
+    name: 'iconvapps',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [iconv()],
-    paths: { config: import.meta.url },
 };

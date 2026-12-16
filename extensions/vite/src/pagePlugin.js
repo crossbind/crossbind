@@ -17,6 +17,8 @@ export default function vitePlugin(api) {
     return {
         ...rollup,
         name: 'vite-plugin-crossbind',
+        // A public header lives in the platform archive, outside the base package's JavaScript exports.
+        resolveId: { order: 'pre', handler: rollup.resolveId },
         // The call that chose this plugin: it runs as Vite serves and as it builds.
         apply: () => true,
         // An alias comes before Vite's own resolving, and its dependency optimizer would bundle the package that is

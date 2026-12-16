@@ -15,6 +15,7 @@ export default {
     description: 'Call C++ from React Native and Expo apps over JSI: install, Metro, iOS, Android and Expo.',
     lede: 'On Android and iOS your C++ compiles to native libraries inside the app\'s Gradle and Xcode builds, and JavaScript calls them over JSI, with no WebAssembly. You import a header from a component, as on the web, and call it after `initNative()`.',
     blocks: [
+        { type: 'p', text: 'Run `crossbind build -o react-native -p ios` for the Xcode archive or `crossbind build -o react-native -p android` for the Android application. Gradle and the crossbind pod request `react-native-module` for the selected machine. The pod writes one link list for that SDK, so libraries need no individual podspecs. Keep `dist/` and `.crossbind/` out of version control.' },
         { type: 'h2', id: 'setup', text: 'Set up' },
         {
             type: 'p',
@@ -35,11 +36,14 @@ npm install --save-dev crossbind${tag}`,
         {
             type: 'code',
             file: 'crossbind.config.mjs',
-            code: `import zlib from '@crossbind/extension-zlib/crossbind.extension.js';
+            code: `import reactNative from '@crossbind/extension-react-native';
+import cpp from '@crossbind/extension-cpp';
+import zlib from '@crossbind/extension-zlib';
 
 export default {
-    extensions: [zlib()],
-    paths: { config: import.meta.url },
+    extensions: [reactNative(), cpp(), zlib()],
+    output: 'react-native',
+    platforms: ['ios', 'android'],
 };`,
         },
         {
@@ -88,7 +92,7 @@ npm run ios`,
         },
         {
             type: 'p',
-            text: '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.',
+            text: 'Run `pod install` to add the crossbind build phase. Xcode runs that phase for the selected SDK when it builds the app.',
         },
         {
             type: 'callout',
@@ -140,11 +144,12 @@ npm run ios`,
         {
             type: 'code',
             file: 'crossbind.config.mjs',
-            code: `import reactNative from '@crossbind/extension-react-native/crossbind.extension.js';
+            code: `import reactNative from '@crossbind/extension-react-native';
 
 export default {
     extensions: [reactNative()],
-    paths: { config: import.meta.url },
+    output: 'react-native',
+    platforms: ['ios', 'android'],
 };`,
         },
         {
@@ -173,7 +178,7 @@ npx expo export -p web --clear`,
         { type: 'h2', id: 'threads-files', text: 'Threads and files' },
         {
             type: 'p',
-            text: 'Android and iOS builds are always multithreaded with the device\'s own threads: no headers are needed, and `useWorker` does not apply. `target.runtime` changes only the Expo web build.',
+            text: 'Android and iOS builds are always multithreaded with the device\'s own threads: no headers are needed, and `useWorker` does not apply. `threading` changes only the Expo web build.',
         },
         {
             type: 'p',

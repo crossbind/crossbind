@@ -3,11 +3,11 @@ import logger from '../utils/logger.js';
 import { isBuiltByLanguage } from '../utils/packageType.js';
 import { languageHeaders, listedLanguages } from '../utils/languages.js';
 
-export default function calculateDependencyParameters(config) {
+export default function calculateDependencyParameters(config, project = config) {
     const sourceFilter = (d) => d === config || d.export.type === 'source';
     // The headers' folders and endings as the project's languages say, which its state has not chosen yet as it loads.
     const languages = listedLanguages(config);
-    const headersOf = (d) => languageHeaders(d, config, languages);
+    const headersOf = (d) => languageHeaders(d, project, languages);
     let headerPathWithDepends = [];
     setPath(headerPathWithDepends, config, (d) => headersOf(d).dirs, sourceFilter);
     headerPathWithDepends = [...new Set(headerPathWithDepends)].join(';');

@@ -128,9 +128,9 @@ export function ownPackages(root = REPOSITORY_ROOT) {
     const folder = path.join(root, 'extensions');
     const extensions = fs
         .readdirSync(folder, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(folder, entry.name, 'crossbind.extension.js')))
+        .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(folder, entry.name, 'package.json')))
         .map((entry) => JSON.parse(fs.readFileSync(path.join(folder, entry.name, 'package.json'), 'utf8')))
-        .filter((manifest) => manifest.private !== true)
+        .filter((manifest) => manifest.private !== true && (manifest.keywords?.includes('crossbind-extension') || manifest.crossbind?.category))
         .map((manifest) => manifest.name);
     return [...extensions, ...listFamilies(root).map((family) => portName(family))].sort();
 }

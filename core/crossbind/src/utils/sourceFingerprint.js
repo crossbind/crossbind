@@ -26,6 +26,7 @@ export function getSourceFingerprint(config, target) {
         nativeVersion, compiler, outputFlags: target?.outputFlags,
         flags,
         archives: config.library && config.export.libName,
+        headers: config.library && config.dependencyParameters?.headerGlob,
         sha256,
         ...(sourceReplacements?.length ? { sourceReplacements } : {}),
         ...(patches ? { patches } : {}),

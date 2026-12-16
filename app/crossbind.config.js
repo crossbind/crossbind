@@ -1,6 +1,7 @@
-import app from '@crossbind/extension-app/crossbind.extension.js';
-import clipboard from '@crossbind/extension-clipboard/crossbind.extension.js';
-import preview from '@crossbind/extension-preview/crossbind.extension.js';
+import msix from '@crossbind/extension-msix';
+import app from '@crossbind/extension-app';
+import clipboard from '@crossbind/extension-clipboard';
+import preview from '@crossbind/extension-preview';
 import { TEST_CLOUD, TEST_ID } from './e2e/test-build.mjs';
 import { HAS_PROJECTS } from './projects-switch.mjs';
 import { APP_NAME } from './src/name.js';
@@ -20,13 +21,13 @@ const PERMISSIONS = {
 };
 
 export default {
-    general: {
-        name: 'crossbind',
-    },
-    target: {
-        runtimeEnv: 'app',
-    },
+    name: 'crossbind',
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
+    without: ['dmg', 'nsis', 'zip'],
     extensions: [
+        msix(),
         app({
             // The system's encryption alone: on Apple's platforms its HTTPS, the keychain, and CommonCrypto's
             // HMAC-SHA256 and SHA-256 (extensions/preview/native/apple.mm); no algorithm of its own and no library of
@@ -41,13 +42,8 @@ export default {
             permissions: HAS_PROJECTS ? PERMISSIONS : { camera: CAMERA },
             macos: { sandbox: true },
             // The stores update the app; a Linux one comes from GitHub's releases as a Debian package or a tarball.
-            installers: ['deb', 'tar-gz', 'msix'],
         }),
         preview({ ...(isTestBuild ? TEST_CLOUD : {}), projects: HAS_PROJECTS }),
         clipboard(),
     ],
-    paths: {
-        config: import.meta.url,
-        base: '..',
-    },
 };

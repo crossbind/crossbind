@@ -117,6 +117,17 @@ export function deployCli(target, platforms = []) {
     fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, dependencies }, null, 4));
 }
 
+// The pinned beta.88 ports supply the archives and their license and version metadata.
+// They predate the root descriptor. Use the build interface of this CLI alongside those files.
+export function installPortDescriptor(target, port) {
+    const dir = path.join(target, port.extension);
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+    if (manifest.exports?.['.'] || manifest.main) return;
+    const base = path.join(REPO_DIR, 'extensions', port.name, 'base');
+    fs.copyFileSync(path.join(base, 'index.js'), path.join(dir, 'index.js'), fs.constants.COPYFILE_EXCL);
+    fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ ...manifest, main: './index.js' }, null, 4));
+}
+
 // The ports among `packages` (compiler/packages.js), packed from npm at their pinned version and refused unless npm's
 // integrity is the one the catalog pins; from this repository, cargo, conan, cpp and rust, which the config lists
 // (rust's package holds embind-rs), with what they depend on from npm as the workspace lockfile pins it.
@@ -136,6 +147,7 @@ export function packModules(target, { packages = PACKAGES, platforms = [] } = {}
     try {
         const tarballs = packages.flatMap(({ version, tarballs: own = [] }) => own.map((tarball) => ({ ...tarball, version })));
         tarballs.forEach((tarball) => packPinned(tarball, 'compiler/packages.js'));
+        for (const port of packages.filter(pkg => pkg.source === 'port')) installPortDescriptor(target, port);
         // A port's config imports the configs of the ports it depends on; cpp, which every port depends on, is listed.
         const packed = new Set(tarballs.map(({ name }) => name));
         const listed = new Set(LISTED_EXTENSIONS.map((name) => `@crossbind/extension-${name}`));

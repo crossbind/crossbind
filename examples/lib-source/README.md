@@ -16,15 +16,14 @@ npx crossbind add @crossbind/example-lib-source@beta
 ```
 
 ```diff
-+import libSource from '@crossbind/example-lib-source/crossbind.extension.js';
++import libSource from '@crossbind/example-lib-source';
 
 export default {
     extensions: [
 +        libSource(),
     ],
-    paths: {
-        config: import.meta.url,
-    },
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 

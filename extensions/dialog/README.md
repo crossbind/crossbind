@@ -7,7 +7,7 @@ It comes with `@crossbind/extension-app`: there is nothing to install or list.
 ## Use
 
 ```js
-import { dialog } from 'crossbind/app';
+import { dialog } from '@crossbind/extension-app/page';
 
 const files = await dialog.open({ multiple: true, filters: [{ name: 'Text', extensions: ['txt'] }] });
 const button = await dialog.message({ message: 'Saved.', buttons: ['OK', 'Show'] });

@@ -25,7 +25,7 @@ export default {
                 ['`@cpp.js/core-embind-jsi`', '`@crossbind/core-embind-jsi`'],
                 ['`@cpp.js/package-<name>`, every platform in one package', '`@crossbind/extension-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`'],
                 ['`cppjs.config.js`', '`crossbind.config.js`'],
-                ['`cppjs.build.js`, package authors only', '`crossbind.build.js`'],
+                ['`cppjs.build.js`, package authors only', '`library.recipe`'],
                 ['`.cppjs/` cache directory', '`.crossbind/`'],
                 ['`~/.cppjs.json` system config', '`~/.crossbind/config.json`'],
                 ['`initCppJs()`', '`initNative()`'],
@@ -83,8 +83,8 @@ npx crossbind add @crossbind/extension-gdal${suffix}`,
         {
             type: 'ul',
             items: [
-                '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.',
-                "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.",
+                '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.',
+                "**Per-platform settings move.** Select platforms and outputs in the project. Write data, environment and flags as functions when they vary by target.",
             ],
         },
         {
@@ -106,21 +106,14 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js (2.x)',
-            code: `import proj from '@crossbind/extension-proj/crossbind.extension.js';
+            code: `import proj from '@crossbind/extension-proj';
 
 export default {
     extensions: [proj()],
-    targetSpecs: [
-        {
-            platform: 'android',
-            arch: 'arm64-v8a',
-            specs: {
-                data: { 'share/proj': 'proj' },
-                env: { PROJ_LIB: '_CROSSBIND_DATA_PATH_/proj' },
-            },
-        },
-    ],
-    paths: { config: import.meta.url },
+    output: 'browser',
+    platforms: ['wasm'],
+    data: { 'share/proj': '/usr/share/proj' },
+    env: { PROJ_LIB: '/usr/share/proj' },
 };`,
         },
         {
@@ -209,7 +202,7 @@ console.log(MyClass.sample());`,
             items: [
                 '[Rust](/guide/rust/): `.rs` imports, `cargo({ … })` and `rust({ crate })` packages.',
                 "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.",
-                "[Threads and workers](/guide/threads/): `target.runtime: 'mt'` and worker mode.",
+                "[Threads and workers](/guide/threads/): `threading: 'mt'` and worker mode.",
                 '[Files](/guide/files/): persistent OPFS storage in the browser.',
                 'Generated TypeScript types through `dts`, see [Configuration](/reference/config/crossbind-config/).',
             ],
@@ -221,7 +214,7 @@ console.log(MyClass.sample());`,
             items: [
                 'Node.js 24.20 or newer.',
                 'Packages swapped; one library variant per platform.',
-                '`crossbind.config.js` renamed, dependency imports and `targetSpecs` updated.',
+                '`crossbind.config.js` renamed, dependency imports and target settings updated.',
                 'Bundler plugin import renamed.',
                 '`initCppJs` is `initNative`; no hard-coded `/virtual/` paths.',
                 'Build scripts use the new CLI flags and output names.',

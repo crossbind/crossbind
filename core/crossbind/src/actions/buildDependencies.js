@@ -91,7 +91,7 @@ async function buildLibrary(dep, app, dir, params) {
         declaredOptions: app.declaredOptions, allDependencyPaths: app.allDependencyPaths,
     };
     scoped.targetSpecs = targetSpecs(scoped.library, { library: true, platform: params.platform[0], owner: scoped });
-    scoped.dependencyParameters = calculateDependencyParameters(scoped);
+    scoped.dependencyParameters = calculateDependencyParameters(scoped, app);
     state.config = scoped;
     try {
         if (scoped.library.recipe) await buildExternal(params);

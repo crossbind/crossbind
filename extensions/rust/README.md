@@ -9,7 +9,7 @@ crossbind has it as a dependency: there is nothing to install or list.
 A `.rs` file under `src/native` binds as it is. Crates come from `cargo({ … })`:
 
 ```js
-import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+import cargo from '@crossbind/extension-cargo';
 
 export default {
     extensions: [cargo({ uuid: { version: '1', features: ['v4'] } })],

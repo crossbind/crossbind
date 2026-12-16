@@ -1,17 +1,17 @@
 import { conformanceCpp } from '@crossbind/conformance/config.mjs';
-import embindRustDemo from '@crossbind/embind-rust-demo/crossbind.extension.js';
-import conformanceRust from '@crossbind/conformance-rust/crossbind.extension.js';
-import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+import embindRustDemo from '@crossbind/embind-rust-demo';
+import conformanceRust from '@crossbind/conformance-rust';
+import cargo from '@crossbind/extension-cargo';
 import { name } from './addon.mjs';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: {
-        name,
-    },
+    name,
+    output: 'node-addon',
+    platforms: ['host'],
     extensions: [
         // The conformance kit's headers need a prelude and an ignored declaration on every leg.
-        cpp({ ...conformanceCpp, paths: { header: ['../conformance/native'] } }),
+        cpp({ ...conformanceCpp, headerDir: ['../conformance/native'] }),
         embindRustDemo(),
         conformanceRust(),
         // The crates src/index.mjs imports as `cargo:<crate>`, bridged from their own sources.
@@ -24,9 +24,4 @@ export default {
             'lzma-rust2': '0.16',
         }),
     ],
-    paths: {
-        config: import.meta.url,
-        base: '../..',
-        output: 'dist',
-    },
 };

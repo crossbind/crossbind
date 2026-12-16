@@ -1,15 +1,12 @@
-import zlib from '@crossbind/extension-zlib/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import zlib from '@crossbind/extension-zlib';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: { name: 'zlib-standalone-napi' },
+    name: 'zlib-standalone-napi',
+    output: 'node-addon',
+    platforms: ['macos', 'linux', 'linuxmusl', 'windows'],
     extensions: [
         zlib(),
         cpp({ bindings: { headers: ['@crossbind/extension-zlib'] } }),
     ],
-    paths: {
-        config: import.meta.url,
-        base: '../../..',
-        output: 'dist',
-    },
 };

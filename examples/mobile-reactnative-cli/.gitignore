@@ -88,3 +88,6 @@ android/app/src/main/assets/crossbind/
 # skip SWIG generation), so re-include it past the generic build/ rule above.
 !ci/crossbind-snapshot
 !ci/crossbind-snapshot/build
+
+# crossbind build outputs
+/dist/

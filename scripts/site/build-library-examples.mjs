@@ -281,7 +281,7 @@ function checkSelfCheckBoot(directory, demo, init) {
 // A JavaScript-only build that needs more than its library (a declaration the port cannot link,
 // say, or libraries left out) shows that configuration on the page, since a visitor copying the
 // examples needs it too: crossbind.config.js when it sets more than the usual keys.
-const EXTRA_CONFIG = /\b(export|targetSpecs|without|overrides|build|functions)\s*:/;
+const EXTRA_CONFIG = /\b(env|compileFlags|linkFlags|without|overrides|data)\s*:/;
 const CONFIG_FILES = [{ file: 'crossbind.config.js', shown: (code) => EXTRA_CONFIG.test(code) }];
 
 const directConfig = (directory) =>

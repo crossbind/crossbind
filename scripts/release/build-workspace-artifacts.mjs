@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { publicPlatform } from '../../core/crossbind/src/config/platformNames.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execCommandSync } from '../lib/command.mjs';
@@ -109,10 +110,10 @@ if (nodeBuild) {
     for (const packagePath of packagePaths) run(path.join(root, packagePath), ['run', 'build']);
     for (const packagePath of bridgeOnlyPaths) {
         const { cpu } = JSON.parse(fs.readFileSync(path.join(root, packagePath, 'package.json'), 'utf8'));
-        run(path.join(root, packagePath), ['exec', 'crossbind', 'build', '-p', 'darwin', '-a', cpu[0], '-e', 'node', '-b', 'release']);
+        run(path.join(root, packagePath), ['exec', 'crossbind', 'build', '-p', 'macos', '-a', cpu[0], '-o', 'node-addon', '-b', 'release']);
     }
     for (const packagePath of multiPaths) {
-        run(path.join(root, packagePath), ['exec', 'crossbind', 'build', '-p', nodeBuild.platforms.join(','), '-e', 'node', '-b', 'release']);
+        run(path.join(root, packagePath), ['exec', 'crossbind', 'build', '-p', nodeBuild.platforms.map(publicPlatform).join(','), '-o', 'node-addon', '-b', 'release']);
         stageNodeOutputs({
             packageRoot: path.join(root, packagePath),
             stagingRoot: path.join(artifactRoot, 'multi', runner, packagePath),

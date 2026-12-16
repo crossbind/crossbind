@@ -8,9 +8,9 @@ export default {
             type: 'ul',
             items: [
                 'macOS 11 or later, built on macOS.',
-                'Linux: a glibc system with WebKitGTK 4.1, release 2.40 or later (`libwebkit2gtk-4.1-0` on Debian and Ubuntu). A Linux app builds in crossbind\'s linux image, so it needs Docker (`RUNNER=DOCKER_RUN` or `DOCKER_EXEC`), on a Mac as well.',
-                'Windows, x64 and arm64, with the WebView2 Runtime, which Windows 11 includes. A Windows app builds in crossbind\'s windows image, so it needs Docker (`RUNNER=DOCKER_RUN` or `DOCKER_EXEC`), on a Mac or a Linux machine as well.',
-                'iOS 15.1 or later, arm64 only: devices, and the Simulator of an Apple silicon Mac. It builds on macOS with Xcode. During development an iOS app runs in the Simulator, or with `--device` on an iPhone or iPad on iOS 17 or later.',
+                'Linux: a glibc system with WebKitGTK 4.1, release 2.40 or later (`libwebkit2gtk-4.1-0` on Debian and Ubuntu). A Linux app builds in crossbind\'s linux image, so it needs Docker (`RUNNER=docker` or `docker-exec`), on a Mac as well.',
+                'Windows, x64 and arm64, with the WebView2 Runtime, which Windows 11 includes. A Windows app builds in crossbind\'s windows image, so it needs Docker (`RUNNER=docker` or `docker-exec`), on a Mac or a Linux machine as well.',
+                'iOS 15.1 or later, arm64 only: devices, and the Simulator of an Apple silicon Mac. It builds on macOS with Xcode. During development an iOS app runs in the Simulator, or with `-a device` on an iPhone or iPad on iOS 17 or later.',
                 'Android 13 (API 33) or later, the level crossbind\'s Android libraries build against, with Android System WebView 116 or later, the first that passes byte arrays as ArrayBuffer messages; an older WebView gets a message that names the version it needs. arm64-v8a and x86_64. An Android app builds on macOS and Linux. Its one activity shows the page under the system bars\' insets.',
                 'Vite, Rsbuild, Rspack, webpack, Next\'s static export, Rollup, Rolldown, esbuild and Bun only.',
             ],

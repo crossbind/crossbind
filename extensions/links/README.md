@@ -7,7 +7,7 @@ It comes with `@crossbind/extension-app`: there is nothing to install or list.
 ## Use
 
 ```js
-import { app, events } from 'crossbind/app';
+import { app, events } from '@crossbind/extension-app/page';
 
 events.on('open-url', ({ url }) => route(url));
 for (const url of await app.launchUrls()) route(url);

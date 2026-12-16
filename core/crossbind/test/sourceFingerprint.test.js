@@ -26,6 +26,13 @@ afterEach(() => {
 });
 
 describe('getSourceFingerprint', () => {
+    test('a source library reinstalls its headers when their build folders change', () => {
+        const library = { library: {}, export: { libName: ['paper'] } };
+        const key = dir => getSourceFingerprint({ ...library, dependencyParameters: { headerGlob: [`${dir}/*.h`] } });
+        expect(key('include')).not.toBe(key('app'));
+        expect(key('include')).toBe(key('include'));
+    });
+
     test('returns null when the recipe pins neither a version nor a source hash', () => {
         expect(getSourceFingerprint({ package: {}, build: {} })).toBe(null);
         expect(getSourceFingerprint(undefined)).toBe(null);

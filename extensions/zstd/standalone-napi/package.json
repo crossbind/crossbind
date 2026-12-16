@@ -24,7 +24,7 @@
         "sbom.cdx.json"
     ],
     "scripts": {
-        "build": "crossbind build -p darwin,linux,linuxmusl,win32 -e node -b release && crossbind licenses -e node --package",
+        "build": "crossbind build && crossbind licenses --package",
         "clear": "rm -rf .crossbind dist",
         "e2e": "node ../../../scripts/e2e-node-package.mjs",
         "prepack": "node ../../../scripts/check-node-package.mjs"

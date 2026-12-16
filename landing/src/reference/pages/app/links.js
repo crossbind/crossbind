@@ -12,7 +12,7 @@ export default {
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import instance from '@crossbind/extension-instance/crossbind.extension.js';
+            code: `import instance from '@crossbind/extension-instance';
 
 export default {
     extensions: [instance({ single: true })],
@@ -25,7 +25,7 @@ export default {
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import { events } from 'crossbind/app';
+            code: `import { events } from '@crossbind/extension-app/page';
 
 events.on('second-instance', ({ args, cwd }) => {
     if (args.length > 0) runCommandLine(args, cwd);
@@ -75,7 +75,7 @@ events.on('second-instance', ({ args, cwd }) => {
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import { app, events } from 'crossbind/app';
+            code: `import { app, events } from '@crossbind/extension-app/page';
 
 events.on('open-url', ({ url }) => show(new URL(url)));
 for (const url of await app.launchUrls()) show(new URL(url));`,
@@ -136,7 +136,7 @@ for (const url of await app.launchUrls()) show(new URL(url));`,
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import activities from '@crossbind/extension-activities/crossbind.extension.js';
+            code: `import activities from '@crossbind/extension-activities';
 
 export default {
     extensions: [activities({ types: ['com.example.notes.edit'] })],
@@ -149,7 +149,7 @@ export default {
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import { events } from 'crossbind/app';
+            code: `import { events } from '@crossbind/extension-app/page';
 import { app } from '@crossbind/extension-activities/page';
 
 await app.setUserActivity({
@@ -179,7 +179,7 @@ for (const activity of await events.held('user-activity')) open(activity);`,
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import shortcuts from '@crossbind/extension-shortcuts/crossbind.extension.js';
+            code: `import shortcuts from '@crossbind/extension-shortcuts';
 
 export default {
     extensions: [shortcuts({ items: [{ type: 'new-note', title: 'New note', icon: 'compose' }] })],
@@ -192,7 +192,7 @@ export default {
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import { events } from 'crossbind/app';
+            code: `import { events } from '@crossbind/extension-app/page';
 
 events.on('shortcut-item', ({ type }) => run(type));
 for (const { type } of await events.held('shortcut-item')) run(type);`,
@@ -221,7 +221,7 @@ for (const { type } of await events.held('shortcut-item')) run(type);`,
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import { app, events } from 'crossbind/app';
+            code: `import { app, events } from '@crossbind/extension-app/page';
 
 events.on('open-files', ({ paths }) => paths.forEach(open));
 for (const path of await app.launchFiles()) open(path);`,

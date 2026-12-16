@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import pagePlugin from '../../../extensions/vite/src/pagePlugin.js';
 import vitePlugin from '../../../extensions/vite/src/plugin.js';
 
 // The api crossbind() hands Vite's plugin, of an app build, a web build or a preview's web build.
@@ -14,6 +15,14 @@ function apiOf({ app = null, preview = null } = {}) {
     };
     return api;
 }
+
+test('a package header resolves before Vite checks the package exports', async () => {
+    const api = { ...apiOf(), page: { replaced: {} }, resolve: (name) => name === '@test/lib/lib.h' ? '/include/lib.h' : null };
+    const { resolveId } = pagePlugin(api);
+    expect(resolveId.order).toBe('pre');
+    expect(await resolveId.handler('@test/lib/lib.h')).toBe('/include/lib.h');
+    expect(await resolveId.handler('unrelated')).toBeNull();
+});
 
 const definesOf = async (api) => (await vitePlugin(api).config.call({}, {}, { command: 'build', mode: 'production' })).define;
 

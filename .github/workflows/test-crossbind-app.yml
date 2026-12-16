@@ -174,7 +174,7 @@ jobs:
             deployment: false
         timeout-minutes: 60
         env:
-            CROSSBIND_RUNNER: LOCAL
+            CROSSBIND_RUNNER: local
             CROSSBIND_APP_E2E: '1'
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -249,7 +249,8 @@ jobs:
             deployment: false
         timeout-minutes: 60
         env:
-            CROSSBIND_RUNNER: LOCAL
+            CROSSBIND_RUNNER: local
+            CROSSBIND_PLATFORM: ios
             CROSSBIND_APP_PLATFORM: ios
             CROSSBIND_APP_E2E: '1'
         steps:
@@ -371,7 +372,7 @@ jobs:
             - name: Install the app's Debian package, whose dependencies bring the WebKitGTK it runs on
               run: |
                   sudo apt-get update
-                  sudo apt-get install -y --no-install-recommends ./app/dist/crossbind-linux-x64.deb
+                  sudo apt-get install -y --no-install-recommends ./app/release/crossbind-linux-x64.deb
             - name: Run its page's flow in the installed app
               # WebKitGTK runs without its sandbox and GPU compositing, as in the containers the app was measured in.
               env:
@@ -391,6 +392,7 @@ jobs:
             deployment: false
         timeout-minutes: 60
         env:
+            CROSSBIND_PLATFORM: windows
             CROSSBIND_APP_PLATFORM: windows
             CROSSBIND_APP_E2E: '1'
         steps:
@@ -435,10 +437,10 @@ jobs:
                   if-no-files-found: error
                   overwrite: true
                   path: |
-                      app/dist/crossbind-win32-x64/crossbind.exe
-                      app/dist/crossbind-win32-arm64/crossbind.exe
-                      app/dist/crossbind-win32-x64.msix
-                      app/dist/crossbind-win32-arm64.msix
+                      app/release/crossbind-win32-x64/crossbind.exe
+                      app/release/crossbind-win32-arm64/crossbind.exe
+                      app/release/crossbind-win32-x64.msix
+                      app/release/crossbind-win32-arm64.msix
                   retention-days: 1
             # sccache finishes the cache writes it still holds as it stops, and reports what the job took from the cache.
             - name: Stop the compiler cache
@@ -474,7 +476,7 @@ jobs:
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   name: crossbind-app-windows
-                  path: app/dist
+                  path: app/release
             - name: Restore the samples, whose function module the run's stand-in answers a compile with
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
@@ -483,7 +485,7 @@ jobs:
             - name: Trust the key the build signed with, as a user who installs a package handed out does
               run: |
                   # The build signs the app's executable with the same key.
-                  $certificate = (Get-AuthenticodeSignature app\dist\crossbind-win32-${{ matrix.arch }}\crossbind.exe).SignerCertificate
+                  $certificate = (Get-AuthenticodeSignature app\release\crossbind-win32-${{ matrix.arch }}\crossbind.exe).SignerCertificate
                   if (-not $certificate) { throw 'the app carries no signature' }
                   $store = [System.Security.Cryptography.X509Certificates.X509Store]::new('TrustedPeople', 'LocalMachine')
                   $store.Open('ReadWrite')
@@ -491,7 +493,7 @@ jobs:
                   $store.Close()
             - name: Install the package, which names the build's key as its publisher
               run: |
-                  Add-AppxPackage -Path app\dist\crossbind-win32-${{ matrix.arch }}.msix
+                  Add-AppxPackage -Path app\release\crossbind-win32-${{ matrix.arch }}.msix
                   $package = Get-AppxPackage dev.crossbind.app.e2e
                   if ($package.Status -ne 'Ok') { throw "the package is $($package.Status)" }
                   if ($package.Architecture -ne '${{ matrix.arch }}') { throw "the package is for $($package.Architecture)" }
@@ -518,6 +520,7 @@ jobs:
             deployment: false
         timeout-minutes: 60
         env:
+            CROSSBIND_PLATFORM: android
             CROSSBIND_APP_PLATFORM: android
             CROSSBIND_APP_E2E: '1'
         steps:

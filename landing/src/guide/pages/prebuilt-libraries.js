@@ -20,12 +20,13 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
+            code: `import gdal from '@crossbind/extension-gdal';
 
 export default {
-    general: { name: 'my-geo-app' },
+    name: 'my-geo-app',
     extensions: [gdal()],
-    paths: { config: import.meta.url },
+    output: 'browser',
+    platforms: ['wasm'],
 };`,
         },
         {
@@ -49,7 +50,7 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
         {
             type: 'code',
             file: 'shell',
-            code: `npx crossbind add @crossbind/extension-gdal${DIST_TAG_SUFFIX} -p darwin,linux,win32`,
+            code: `npx crossbind add @crossbind/extension-gdal${DIST_TAG_SUFFIX} -p macos,linux,win32`,
         },
         {
             type: 'entries',
@@ -98,7 +99,7 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
+            code: `import gdal from '@crossbind/extension-gdal';
 
 export default {
     extensions: [gdal({ features: ['jpeg2000'] })],

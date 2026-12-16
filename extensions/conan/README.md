@@ -12,7 +12,7 @@ That installs it with the project's package manager and lists it in `crossbind.c
 the project uses:
 
 ```js
-import conan from '@crossbind/extension-conan/crossbind.extension.js';
+import conan from '@crossbind/extension-conan';
 
 export default {
     extensions: [conan({ zlib: '1.3.2' })],

@@ -1,16 +1,12 @@
-import spatialite from '@crossbind/extension-spatialite/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import spatialite from '@crossbind/extension-spatialite';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: { name: 'spatialite-standalone-napi' },
+    name: 'spatialite-standalone-napi',
+    output: 'node-addon',
+    platforms: ['macos', 'linux', 'linuxmusl', 'windows'],
     extensions: [
         spatialite(),
-        // A spatialite connection is a sqlite3 one, opened and queried through sqlite3's own API.
-        cpp({ bindings: { headers: ['@crossbind/extension-spatialite', '@crossbind/extension-sqlite3'] } }),
+        cpp({ bindings: { headers: ['@crossbind/extension-spatialite'] } }),
     ],
-    paths: {
-        config: import.meta.url,
-        base: '../../..',
-        output: 'dist',
-    },
 };

@@ -315,17 +315,18 @@ function previewProject() {
     const repository = path.resolve(PACKAGE_DIR, '../..');
     fs.mkdirSync(path.join(project, 'node_modules', '@crossbind'));
     fs.symlinkSync(path.join(repository, 'extensions/app'), path.join(project, 'node_modules', '@crossbind', 'extension-app'), 'dir');
-    fs.writeFileSync(path.join(project, 'crossbind.config.mjs'), `import app from '@crossbind/extension-app/crossbind.extension.js';\n\nexport default { paths: { base: ${JSON.stringify(repository)} }, extensions: [app()] };\n`);
+    fs.writeFileSync(path.join(project, 'crossbind.config.mjs'), `import app from '@crossbind/extension-app';\n\nexport default { output: 'app', platforms: ['host'], outDir: 'release', extensions: [app()] };\n`);
     fs.writeFileSync(path.join(project, 'vite.config.mjs'), 'export default {};\n');
     fs.writeFileSync(path.join(vite, 'package.json'), JSON.stringify({ name: 'vite', version: '8.3.8', bin: { vite: 'bin/vite.js' } }));
     fs.writeFileSync(path.join(vite, 'bin', 'vite.js'), `const fs = require('node:fs');
 const args = process.argv.slice(2);
 if (args[0] === 'build') {
-    const out = args[args.indexOf('--outDir') + 1];
+    const { dir: out, record } = JSON.parse(process.env.CROSSBIND_PAGE);
     fs.mkdirSync(out + '/assets', { recursive: true });
     fs.writeFileSync(out + '/index.html', '<!doctype html><title>made-up snapshot</title><script type="module" src="/assets/app.js"></script>');
     fs.writeFileSync(out + '/assets/app.js', 'console.log("made up");');
     fs.writeFileSync(out + '/empty.txt', '');
+    fs.writeFileSync(record, JSON.stringify({ dir: out }));
 } else {
     console.log('VITE running');
     setInterval(() => {}, 1000);

@@ -7,11 +7,18 @@
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "MIT",
     "scripts": {
-        "build": "crossbind build -p wasm -a wasm32 -r mt -e browser && mkdir -p dist/conformance && cp -R node_modules/@crossbind/conformance/spec/. dist/conformance/",
+        "build": "crossbind build && mkdir -p dist/conformance && cp -R node_modules/@crossbind/conformance/spec/. dist/conformance/",
         "preview": "serve -c ./serve.json",
         "e2e:prod": "playwright test --config playwright.prod.config.cjs"
     },
     "dependencies": {
+        "@crossbind/conformance": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^",
+        "serve": "^14.2.6",
+        "@playwright/test": "^1.63.0",
+        "@crossbind/extension-cpp": "workspace:^",
         "@crossbind/example-lib-prebuilt-matrix": "workspace:^",
         "@crossbind/extension-curl-wasm": "workspace:^",
         "@crossbind/extension-expat-wasm": "workspace:^",
@@ -28,7 +35,6 @@
         "@crossbind/extension-zlib-wasm": "workspace:^",
         "@crossbind/embind-rust-demo": "workspace:^",
         "@crossbind/conformance-rust": "workspace:^",
-        "@crossbind/conformance": "workspace:^",
         "@crossbind/extension-curl": "workspace:^",
         "@crossbind/extension-expat": "workspace:^",
         "@crossbind/extension-gdal": "workspace:^",
@@ -42,12 +48,6 @@
         "@crossbind/extension-tiff": "workspace:^",
         "@crossbind/extension-webp": "workspace:^",
         "@crossbind/extension-zlib": "workspace:^"
-    },
-    "devDependencies": {
-        "crossbind": "workspace:^",
-        "serve": "^14.2.6",
-        "@playwright/test": "^1.63.0",
-        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "crossbind-sample",

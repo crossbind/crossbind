@@ -92,9 +92,9 @@ const commonFolder = (a, b) => {
 };
 
 // Installs the specs into the project with its package manager, in one call, as its owner would at a terminal.
-function install(manager, specs, project, platform, spawn) {
+function install(manager, specs, project, platform, spawn, dev) {
     const spec = specs.join(' ');
-    const args = [manager === 'npm' ? 'install' : 'add', ...specs];
+    const args = [manager === 'npm' ? 'install' : 'add', ...(dev ? ['-D'] : []), ...specs];
     const command = [manager, ...args].join(' ');
     console.log(`crossbind: ${command}`);
     // On Windows npm, pnpm and yarn are .cmd files, which a shell alone runs; WINDOWS_SPEC keeps what it reads out of the
@@ -166,7 +166,7 @@ function installPlatformPackages(descriptor, {
     const declared = dependencyNames(path.join(project, 'package.json'));
     const wanted = [...new Set(platforms.map((p) => packages[p]))].filter(pkg => (flat ? !declared.has(pkg) : !packageDir(project, pkg)));
     wanted.forEach(pkg => assertSpec(`${pkg}@${range}`, platform));
-    if (wanted.length > 0) install(manager, wanted.map((pkg) => `${pkg}@${range}`), project, platform, spawn);
+    if (wanted.length > 0) install(manager, wanted.map((pkg) => `${pkg}@${range}`), project, platform, spawn, flat);
     return flat ? platforms.map(publicPlatform) : platforms;
 }
 
@@ -193,13 +193,13 @@ export default async function addExtension(spec, {
     const manager = packageManagerOf(project, env.npm_config_user_agent);
     const before = dependencyNames(manifest);
     if (registryName(spec) === spec && before.has(spec)) console.log(`crossbind: package.json has ${spec} already.`);
-    else install(manager, [spec], project, platform, spawn);
+    else install(manager, [spec], project, platform, spawn, flat);
     const { name, isAdded } = installedName(spec, before, dependencyNames(manifest), manifest);
     const dir = packageDir(project, name);
     if (!dir) throw new Error(`crossbind: ${name} is in package.json, but not installed: run ${manager} install.`);
     const removal = isAdded ? ` ${manager} ${manager === 'npm' ? 'uninstall' : 'remove'} ${name} removes it.` : '';
     const own = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
-    const main = !own.crossbind?.extension || (flat && typeof own.exports?.['.'] === 'string' && marked(own));
+    const main = !own.crossbind?.extension || (flat && marked(own));
     const entry = extensionEntry(main ? { ...own, crossbind: undefined } : own);
     if (typeof entry !== 'string') {
         if (flat) throw new Error(`crossbind: ${name} needs crossbind-extension in the keywords of package.json.${removal}`);

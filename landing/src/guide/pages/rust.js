@@ -63,11 +63,12 @@ console.log(await counter.add(2));`,
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+            code: `import cargo from '@crossbind/extension-cargo';
 
 export default {
     extensions: [cargo({ geo: '0.29', wkt: '0.11' })],
-    paths: { config: import.meta.url },
+    output: 'browser',
+    platforms: ['wasm'],
 };`,
         },
 
@@ -102,7 +103,7 @@ export default {
         },
         {
             type: 'p',
-            text: "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `targetSpecs` `binary.emccFlags`.",
+            text: "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `linkFlags`.",
         },
         {
             type: 'p',

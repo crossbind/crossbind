@@ -24,7 +24,7 @@ function threadsBlocker({ target }) {
 }
 
 function extensionBlockers({ extensions = [] }, carried) {
-    return extensions.filter((extension) => hasNativeParts(extension) && !carried.includes(extension.name))
+    return extensions.filter((extension) => extension.by !== 'app' && hasNativeParts(extension) && !carried.includes(extension.name))
         .map(({ name }) => `crossbind: the extension ${name} has native code, which the crossbind app does not carry: crossbind app dev runs it.`);
 }
 

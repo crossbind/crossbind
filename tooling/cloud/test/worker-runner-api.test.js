@@ -58,7 +58,7 @@ test('gives a new account with no GitHub account linked no runner, says when it 
     advance(31 * 1000);
     const linked = await call('/web/v1/missing', { bearer: token });
 
-    assert.deepEqual([refused.status, (await refused.json()).error], [403, 'Cloud builds open to this account on 7 November 2026, or as soon as a GitHub account at least 30 days old is linked; build with CROSSBIND_RUNNER=DOCKER_RUN meanwhile.']);
+    assert.deepEqual([refused.status, (await refused.json()).error], [403, 'Cloud builds open to this account on 7 November 2026, or as soon as a GitHub account at least 30 days old is linked; build with CROSSBIND_RUNNER=docker meanwhile.']);
     assert.equal(linked.status, 200);
     assert.deepEqual(forwarded.map(({ userId }) => userId), ['1099511627776']);
 });
@@ -75,7 +75,7 @@ test('gives an account a GitHub account younger than 30 days made no runner unti
     advance(27 * 24 * 3600 * 1000);
     const ofAge = await call('/web/v1/missing', { bearer: token });
 
-    assert.deepEqual([refused.status, (await refused.json()).error], [403, 'Cloud builds open to this account on 4 November 2026, or as soon as a GitHub account at least 30 days old is linked; build with CROSSBIND_RUNNER=DOCKER_RUN meanwhile.']);
+    assert.deepEqual([refused.status, (await refused.json()).error], [403, 'Cloud builds open to this account on 4 November 2026, or as soon as a GitHub account at least 30 days old is linked; build with CROSSBIND_RUNNER=docker meanwhile.']);
     assert.equal(ofAge.status, 200);
     assert.deepEqual(forwarded.map(({ userId }) => userId), ['1099511627776']);
 });

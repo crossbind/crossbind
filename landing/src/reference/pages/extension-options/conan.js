@@ -12,7 +12,7 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import conan from '@crossbind/extension-conan/crossbind.extension.js';
+            code: `import conan from '@crossbind/extension-conan';
 
 export default {
     extensions: [
@@ -56,11 +56,11 @@ export default {
             type: 'ul',
             items: [
                 'Every `conan install` gets a work directory and a Conan home of its own, both deleted when it ends. Plugins, hooks, remotes or settings a recipe writes there never reach the next install, and no remote login carries over: packages come from ConanCenter, Conan\'s default remote.',
-                'With the default `RUNNER=DOCKER_RUN`, the container sees the package store and that work directory, not your project. What it reports back is checked before anything is copied: names and library names must be plain names, and every path, links followed, must stay inside the package\'s own folder in the store.',
+                'With the default `RUNNER=docker`, the container sees the package store and that work directory, not your project. What it reports back is checked before anything is copied: names and library names must be plain names, and every path, links followed, must stay inside the package\'s own folder in the store.',
                 'A define a recipe declares for the code that uses it reaches your compile as one argument, and only as a plain name with a plain value (letters, digits and `_`, and `. + - / , :` in the value); any other is left out, with a notice.',
                 'The store itself is shared and writable: a recipe built for one project can change what another project later takes from it, as a crate\'s build script can change cargo\'s registry cache. Delete `~/.crossbind/cache/conan/store` to build every package again.',
-                'With `RUNNER=DOCKER_EXEC`, conan runs in the long-lived container `crossbind docker create` made, which mounts your project for the other build steps.',
-                'With `RUNNER=REMOTE`, conan runs on the runner of the package\'s image: the work directory travels, sources and build folders stay on the runner, and the built packages come back into the local store ([Remote builds](/guide/remote-builds/)).',
+                'With `CROSSBIND_RUNNER=docker-exec`, conan runs in the long-lived container the runner starts for the workspace.',
+                'With `RUNNER=remote`, conan runs on the runner of the package\'s image: the work directory travels, sources and build folders stay on the runner, and the built packages come back into the local store ([Remote builds](/guide/remote-builds/)).',
                 'With `RUNNER=LOCAL`, and for iOS and macOS whatever the runner, recipes run on your machine with your permissions, like any other host build.',
             ],
         },

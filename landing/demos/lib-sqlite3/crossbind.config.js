@@ -1,7 +1,8 @@
-import sqlite3 from '@crossbind/extension-sqlite3/crossbind.extension.js';
+import sqlite3 from '@crossbind/extension-sqlite3';
 
 export default {
-    general: { name: 'sqliteapps' },
+    name: 'sqliteapps',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [sqlite3()],
-    paths: { config: import.meta.url },
 };

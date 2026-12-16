@@ -10,10 +10,12 @@ npx crossbind add @crossbind/extension-page-navigation
 ```
 
 ```js
-import pageNavigation from '@crossbind/extension-page-navigation/crossbind.extension.js';
+import pageNavigation from '@crossbind/extension-page-navigation';
 
 export default {
-    target: { runtimeEnv: 'app' },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [pageNavigation({ load: ['https://login.example.com'] })],
 };
 ```

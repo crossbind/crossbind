@@ -7,7 +7,7 @@ import PromptShowcase, {
 import { useI18n } from '../i18n/context.jsx';
 import { msg } from '../i18n/index.js';
 
-// What the Apps section's app carries, as crossbind licenses -e app lists it (core/crossbind/src/actions/licenses.js):
+// What the Apps section's app carries, as crossbind licenses -o app lists it (core/crossbind/src/actions/licenses.js):
 // the SQLite port by its upstream's name, crossbind's runtime and embind, Hermes and its jsi.cpp, the menu and dialog
 // extensions, and on the desktop webview/webview, which an iOS or Android app does not use. Every tool that builds the
 // page writes the list licenses() reads (the guide's Licenses page).
@@ -50,18 +50,18 @@ export default function Licenses() {
 }`;
 
 const SCREEN_STEPS = Object.freeze([
-    { comment: 'The build writes the list, and the app carries it', commands: ['npx crossbind app build'] },
-    { comment: 'The same list in the terminal', commands: ['npx crossbind licenses -e app --platform darwin'] },
+    { comment: 'The build writes the list, and the app carries it', commands: ['npx crossbind build'] },
+    { comment: 'The same list in the terminal', commands: ['npx crossbind licenses -o app --platform macos'] },
 ]);
 
 const FILE_STEPS = Object.freeze([
-    { comment: 'Every library the macOS app carries, with its license and its source', commands: ['npx crossbind licenses -e app --platform darwin'] },
+    { comment: 'Every library the macOS app carries, with its license and its source', commands: ['npx crossbind licenses -o app --platform macos'] },
     {
         comment: 'The notices to ship with it, and a CycloneDX SBOM',
-        commands: ['npx crossbind licenses -e app --platform darwin --notices --sbom'],
+        commands: ['npx crossbind licenses -o app --platform macos --notices --sbom'],
         output: ['crossbind: wrote THIRD-PARTY-NOTICES.md', 'crossbind: wrote sbom.cdx.json'],
     },
-    { comment: 'In CI: fails on a license that is missing or not valid SPDX', commands: ['npx crossbind licenses -e app --platform darwin --check'] },
+    { comment: 'In CI: fails on a license that is missing or not valid SPDX', commands: ['npx crossbind licenses -o app --platform macos --check'] },
 ]);
 
 // The opening of each file, as core/crossbind/src/utils/licenseReport.js writes it.

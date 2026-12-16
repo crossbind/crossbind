@@ -1,8 +1,9 @@
-import geos from '@crossbind/extension-geos/crossbind.extension.js';
+import geos from '@crossbind/extension-geos';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
-    general: { name: 'geosdirect' },
+    name: 'geosdirect',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [geos()],
-    paths: { config: import.meta.url },
 };

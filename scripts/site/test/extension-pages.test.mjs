@@ -19,11 +19,12 @@ function treeOf(t, name, readme, manifest = {}, { isExtension = true, extension 
             homepage: `https://example.com/${name}`,
             license: 'MIT',
             crossbind: { category: 'system' },
+            ...(isExtension ? { exports: { '.': './index.js' } } : {}),
             ...manifest,
         }),
     );
     fs.writeFileSync(path.join(folder, 'README.md'), readme);
-    if (isExtension) fs.writeFileSync(path.join(folder, 'crossbind.extension.js'), extension);
+    if (isExtension) fs.writeFileSync(path.join(folder, 'index.js'), extension);
     return root;
 }
 
@@ -145,7 +146,7 @@ test('an extension whose role the site does not know stops the build, naming it'
     );
     await assert.rejects(
         readExtensionPages(root),
-        /extensions\/odd\/crossbind\.extension\.js gives none of publisher, installer, host, app, integration, language, packageSource/,
+        /extensions\/odd\/index\.js gives none of publisher, installer, host, app, integration, language, packageSource/,
     );
 });
 
@@ -153,7 +154,7 @@ test('a private extension, which npm has not, has no page', async (t) => {
     assert.deepEqual(await readExtensionPages(treeOf(t, 'preview', '# @crossbind/extension-preview\n\nThe previews.\n', { private: true })), []);
 });
 
-test('a package with no crossbind.extension.js, which is no extension, has no page', async (t) => {
+test('a package with no index.js, which is no extension, has no page', async (t) => {
     const root = treeOf(t, 'react-native-ios', '# @crossbind/extension-react-native-ios\n\nThe pod.\n', {}, { isExtension: false });
     assert.deepEqual(await readExtensionPages(root), []);
 });
@@ -163,7 +164,8 @@ test("the repository's published extensions each have a page, which the module h
     const folder = new URL('../../../extensions/', import.meta.url);
     const published = fs
         .readdirSync(folder)
-        .filter((name) => fs.existsSync(new URL(`${name}/crossbind.extension.js`, folder)))
+        .filter((name) => fs.existsSync(new URL(`${name}/package.json`, folder)))
+        .filter((name) => JSON.parse(fs.readFileSync(new URL(`${name}/package.json`, folder), 'utf8')).crossbind?.category)
         .filter((name) => JSON.parse(fs.readFileSync(new URL(`${name}/package.json`, folder), 'utf8')).private !== true);
     assert.deepEqual(
         pages.map(({ name }) => name),

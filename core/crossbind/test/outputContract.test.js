@@ -8,6 +8,7 @@ import { selectJobs } from '../src/config/jobs.js';
 import { settingsFor } from '../src/config/settings.js';
 import { destination, publish } from '../src/build/files.js';
 import { environment } from '../../../extensions/wasi-cli/start.mjs';
+import node from '../../../extensions/node/index.js';
 
 let root;
 beforeEach(() => { root = makeRoot(); });
@@ -115,4 +116,18 @@ test.each(['node', 'edge'])('%s only writes an entry for the single-thread wasm3
     }
     // A debug binary still needs the imported code even though it publishes no entry.
     if (name === 'node') expect(entry([debug]).hooks).toBe(true);
+});
+
+test('the Node module provides XMLHttpRequest only for Emscripten fetch', async () => {
+    const { build } = node().outputs.node;
+    for (const link of [[], ['-s', 'FETCH', '-sFETCH_SUPPORT_INDEXEDDB=0']]) {
+        const [entry] = await build({
+            project: { name: 'demo' }, machine: { name: 'wasm' }, buildType: 'release', threading: 'st',
+            work: root, adapters: [], link, data: {}, toolchain: { buildEnv: { CXX: 'em++' }, compileFlags: [], linkFlags: [] },
+            run(args) {
+                fs.writeFileSync(upath.join(root, args[args.indexOf('-o') + 1]), 'export default () => new XMLHttpRequest();');
+            },
+        });
+        expect(fs.readFileSync(upath.join(root, entry), 'utf8').includes("require('xhr2')")).toBe(link.includes('FETCH'));
+    }
 });

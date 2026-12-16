@@ -81,7 +81,7 @@ test('the scaffolded extension takes its name in its code, its file names, its p
     assert.equal(pkg.private, undefined);
     const readme = read(project, 'README.md');
     assert.match(readme, /^# crossbind-extension-wi-fi$/m);
-    assert.match(readme, /import wiFi from 'crossbind-extension-wi-fi\/crossbind\.extension\.js';/);
+    assert.match(readme, /import wiFi from 'crossbind-extension-wi-fi';/);
     assert.match(readme, /extensions: \[wiFi\(\)\]/);
     assert.deepEqual(filesHolding(project, 'starter'), []);
     assert.deepEqual(filesHolding(project, 'example-app-extension'), []);
@@ -94,7 +94,10 @@ test('the scaffolded extension is one crossbind takes, with the C++ entry crossb
 
     const extension = await extensionOf(project);
     assert.equal(extension.name, 'wiFi');
-    assert.deepEqual(listedExtension(extension(), 'extensions[0]', dir), { name: 'wi-fi', root: project, app: { sources: ['native/wi-fi.cpp'] } });
+    const listed = listedExtension(extension(), 'extensions[0]', dir);
+    assert.equal(listed.name, 'wi-fi');
+    assert.equal(listed.root, project);
+    assert.deepEqual(listed.gives['app:part'].sources, ['native/wi-fi.cpp']);
     const [, entry] = registrationSource([{ name: 'wi-fi', options: null }], []).match(/void (\w+)\(crossbind::Registry &registry\);/);
     assert.match(read(project, 'native/wi-fi.cpp'), new RegExp(`^void ${entry}\\(crossbind::Registry &registry\\) \\{$`, 'm'));
 });
@@ -105,7 +108,7 @@ test('a name that holds the template\'s word stays whole in the package and the 
     await nameExtension(template, project, 'starter-kit');
 
     assert.equal(JSON.parse(read(project, 'package.json')).name, 'crossbind-extension-starter-kit');
-    assert.match(read(project, 'README.md'), /import starterKit from 'crossbind-extension-starter-kit\/crossbind\.extension\.js';/);
+    assert.match(read(project, 'README.md'), /import starterKit from 'crossbind-extension-starter-kit';/);
 });
 
 test('an extension named with a word module code keeps loads', async (t) => {
@@ -116,7 +119,7 @@ test('an extension named with a word module code keeps loads', async (t) => {
     const extension = await extensionOf(project);
     assert.equal(extension.name, 'deleteExtension');
     assert.equal(extension().name, 'delete');
-    assert.match(read(project, 'README.md'), /import deleteExtension from 'crossbind-extension-delete\/crossbind\.extension\.js';/);
+    assert.match(read(project, 'README.md'), /import deleteExtension from 'crossbind-extension-delete';/);
 });
 
 test('a file of the project folder\'s own keeps its text', async (t) => {

@@ -16,15 +16,14 @@ npx crossbind add @crossbind/example-lib-cmake@beta
 ```
 
 ```diff
-+import libCmake from '@crossbind/example-lib-cmake/crossbind.extension.js';
++import libCmake from '@crossbind/example-lib-cmake';
 
 export default {
     extensions: [
 +        libCmake(),
     ],
-    paths: {
-        config: import.meta.url,
-    },
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 

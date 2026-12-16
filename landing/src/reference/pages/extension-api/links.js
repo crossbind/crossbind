@@ -29,7 +29,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'An extension that hands the page what came before it listened, as `links` does, holds it with `registry.events()`\'s `hold()`, which the page takes with `events.held(name)` from `crossbind/app` (see [Events and callbacks](/reference/js/app/#events-and-callbacks)). One that takes the role `links` gets the links of `app({ urlSchemes })` through `onOpenUrl`, which it calls, and hands each it lets through to the page as the host\'s does, with `<crossbind/app.h>`\'s `holdEvent("open-url", {"url": …})`, which `app.launchUrls()` and the event `open-url` give.',
+            text: 'An extension that hands the page what came before it listened, as `links` does, holds it with `registry.events()`\'s `hold()`, which the page takes with `events.held(name)` from `@crossbind/extension-app/page` (see [Events and callbacks](/reference/js/app/#events-and-callbacks)). One that takes the role `links` gets the links of `app({ urlSchemes })` through `onOpenUrl`, which it calls, and hands each it lets through to the page as the host\'s does, with `<crossbind/app.h>`\'s `holdEvent("open-url", {"url": …})`, which `app.launchUrls()` and the event `open-url` give.',
         },
         {
             type: 'p',

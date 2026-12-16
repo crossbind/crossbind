@@ -9,6 +9,8 @@ import {
     UPDATER_KEY, appUpdater, checkUpdate, makeUpdate, newUpdaterKey, signedText, updaterSigning,
 } from '../../../extensions/updater/src/update.js';
 
+import updater from '../../../extensions/updater/index.js';
+
 const URL = 'https://example.com/updates/demo-{platform}-{arch}.update.json';
 // The DER before an Ed25519 public key's 32 bytes.
 const PUBLIC_DER = Buffer.from('302a300506032b6570032100', 'hex');
@@ -161,6 +163,13 @@ describe("a desktop app's updater", () => {
     });
     const publicKey = Buffer.alloc(32, 7).toString('base64');
     const url = 'https://example.com/updates/demo-app-{platform}-{arch}.update.json';
+
+    test('the app part passes the project name and app version through update validation', () => {
+        const { options } = updater({ url, publicKey }).gives['app:part'];
+        const app = { id: 'com.example.demo', version: '2.3.4' };
+        expect(options({ app, project: { name: 'demo' } })).toEqual({ url, publicKey, id: app.id, version: app.version });
+        expect(() => options({ app, project: { name: '.bad' } })).toThrow('names an app');
+    });
 
     test('is none where the app lists no updater({ url, publicKey })', () => {
         expect(appUpdater(config())).toBeNull();

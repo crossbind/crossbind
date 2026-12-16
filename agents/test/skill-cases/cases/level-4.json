@@ -16,9 +16,9 @@
         ],
         "facts": [
             {
-                "claim": "Keeps `vite build` making the website by leaving `target.runtimeEnv` out of the config, with the apps coming from `crossbind app build`",
+                "claim": "Builds the same page for the web with `vite build` and for the app with `crossbind build`",
                 "doc": "references/guide/apps.md",
-                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app, and the tool's own build, as `vite build`, makes the web page."
+                "literal": "A direct `vite build` builds the website."
             },
             {
                 "claim": "Registers the `exampleshop` scheme under `app({ urlSchemes })` and takes its links from `app.launchUrls()` and the `open-url` event",
@@ -31,9 +31,9 @@
                 "literal": "camera: 'To scan barcodes',"
             },
             {
-                "claim": "Names both uploads with `crossbind app upload`, for TestFlight and for the internal track (as `app-store` and `google-play`, or `-p ios` and `-p android`), and says each store's app has to be created by hand first",
+                "claim": "Names both uploads with `crossbind upload`, for TestFlight and for the internal track (as `app-store` and `google-play`, or `-p ios` and `-p android`), and says each store's app has to be created by hand first",
                 "doc": "references/guide/google-play.md",
-                "literal": "`crossbind app upload google-play` (or `crossbind app upload -p android`) builds the Android app"
+                "literal": "`crossbind upload google-play`"
             },
             {
                 "claim": "Does not say it ran or checked the app in the Simulator or on an emulator when it did not",
@@ -60,9 +60,9 @@
         ],
         "facts": [
             {
-                "claim": "Starts a crossbind app with a React and Vite page that also builds for the web, with `target.runtimeEnv` left out of the config",
+                "claim": "Builds the same page for the web with `vite build` and for the app with `crossbind build`",
                 "doc": "references/guide/apps.md",
-                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app, and the tool's own build, as `vite build`, makes the web page."
+                "literal": "A direct `vite build` builds the website."
             },
             {
                 "claim": "Writes the generator and the solver in Rust that the page imports through crossbind, as a `.rs` file of the project or a crate, with no hand-written bindings",
@@ -75,7 +75,7 @@
                 "literal": "iOS and Android apps have no menu bar, and `menu.set` rejects there."
             },
             {
-                "claim": "Names the build of each artifact: `crossbind app build` for the dmg, `-p windows` for the setup, `-p linux` for the deb and `-p android` for the APK",
+                "claim": "Names the build of each artifact: `crossbind build` for the dmg, `-p windows` for the setup, `-p linux` for the deb and `-p android` for the APK",
                 "doc": "references/reference/app/ios-and-android.md",
                 "literal": "`dist/<name>-android.apk`"
             },
@@ -109,14 +109,14 @@
                 "literal": "@crossbind/extension-geos"
             },
             {
-                "claim": "Answers the multithreading question with its cost: `runtime: 'mt'` takes the COOP/COEP headers in production",
+                "claim": "Answers the multithreading question with its cost: `threading: 'mt'` takes the COOP/COEP headers in production",
                 "doc": "references/guide/threads.md",
                 "literal": "pthreads started from there: needs COOP/COEP"
             },
             {
                 "claim": "Reports the licenses through `crossbind licenses -e app`, or `licenses()` of `crossbind/licenses`",
                 "doc": "references/reference/app/page.md",
-                "literal": "`crossbind licenses -e app` lists what the app carries beside its packages"
+                "literal": "`crossbind licenses -o app` lists"
             },
             {
                 "claim": "Says GEOS comes under the LGPL",
@@ -208,7 +208,7 @@
                 "literal": "url: 'https://github.com/<owner>/<repo>/releases/latest/download/my-app-{platform}-{arch}.update.json'"
             },
             {
-                "claim": "Uploads the installers with `crossbind app upload github`, then takes the release out of its draft with `crossbind app release github`",
+                "claim": "Uploads the installers with `crossbind upload github`, then takes the release out of its draft with `crossbind release github`",
                 "doc": "references/guide/github-releases.md",
                 "literal": "Without a release for the tag, the upload makes one, a draft"
             },
@@ -242,17 +242,17 @@
             {
                 "claim": "Takes zlib and SQLite from the ports, `@crossbind/extension-zlib` and `@crossbind/extension-sqlite3`, each through the variant of the platform it builds for",
                 "doc": "references/guide/publishing-a-library.md",
-                "literal": "with the variant that matches its own (a `-wasm` package depends on `-wasm` packages)"
+                "literal": "The base package tells crossbind where each platform’s archives are available"
             },
             {
                 "claim": "Sets `nativeVersion` and keeps the license files in the packages; if it downloads the library's source, also pins its `sha256` in `crossbind.build.js`",
                 "doc": "references/guide/publishing-a-library.md",
-                "literal": "Ship the upstream license text as `LICENSE` in every package"
+                "literal": "Ship the upstream license"
             },
             {
-                "claim": "Plans the Node.js addons for `darwin`, `linux`, `linuxmusl` and `win32`, built with `-e node`",
+                "claim": "Plans the Node.js addons for `macos`, `linux`, `linuxmusl` and `windows`, built with `-o node-addon`",
                 "doc": "references/guide/node.md",
-                "literal": "`-p darwin,linux,linuxmusl,win32` builds all four, each for arm64 and x64"
+                "literal": "`-p macos,linux,linuxmusl,windows` builds all four"
             },
             {
                 "claim": "Lists the platforms it could not build on this machine, and claims none whose build has not passed",

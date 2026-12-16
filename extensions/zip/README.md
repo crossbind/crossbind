@@ -7,7 +7,7 @@ It comes with `@crossbind/extension-app`: there is nothing to install or list.
 ## Use
 
 ```sh
-npx crossbind app build -p windows
+npx crossbind build -p windows
 ```
 
 A Windows build writes a `.zip` of the signed app beside its folder. It registers nothing on the system.

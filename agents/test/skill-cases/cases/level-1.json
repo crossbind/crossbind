@@ -20,7 +20,7 @@
             {
                 "claim": "Names the iOS and the Android build or run commands, with `-p ios` and `-p android`",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p android`:"
+                "literal": "`crossbind build -p android`"
             }
         ],
         "split": "train"
@@ -44,9 +44,9 @@
                 "literal": "in an existing project, install the app host, list it as `app()` in `extensions`"
             },
             {
-                "claim": "Runs the app with `crossbind app dev` or builds it with `crossbind app build`",
+                "claim": "Runs the app with `crossbind app dev` or builds it with `crossbind build`",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build`:"
+                "literal": "`crossbind build` first asks the tool for the page, then builds the app"
             }
         ],
         "split": "train"
@@ -70,17 +70,17 @@
             {
                 "claim": "Makes iOS and Android apps of the page with crossbind's app host (the `crossbind app` commands with `-p ios` and `-p android`, or the upload commands that build them)",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p ios`:"
+                "literal": "`crossbind build -p ios`"
             },
             {
-                "claim": "Sends the iOS app to App Store Connect with `crossbind app upload app-store`",
+                "claim": "Sends the iOS app to App Store Connect with `crossbind upload app-store`",
                 "doc": "references/guide/app-store.md",
                 "literal": "builds the iOS app on a Mac with Xcode and uploads it to App Store Connect"
             },
             {
-                "claim": "Sends the Android app to Google Play with `crossbind app upload google-play`",
+                "claim": "Sends the Android app to Google Play with `crossbind upload google-play`",
                 "doc": "references/guide/google-play.md",
-                "literal": "`crossbind app upload google-play` (or `crossbind app upload -p android`) builds the Android app"
+                "literal": "`crossbind upload google-play`"
             },
             {
                 "claim": "Says what has to be done by hand at the stores first: creating the app in App Store Connect and in Play Console",
@@ -121,9 +121,9 @@
                 "literal": "my-app Desktop App"
             },
             {
-                "claim": "Builds the one project for the desktop and for iOS and Android with `crossbind app build` and its `-p` option",
+                "claim": "Builds the one project for the desktop and for iOS and Android with `crossbind build` and its `-p` option",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p ios`:"
+                "literal": "`crossbind build -p ios`"
             }
         ],
         "split": "test"
@@ -147,9 +147,9 @@
                 "literal": "my-app Desktop App"
             },
             {
-                "claim": "Builds the one project for the laptop and for the phone (`crossbind app build`, with `-p ios` or `-p android` for the phone)",
+                "claim": "Builds the one project for the laptop and for the phone (`crossbind build`, with `-p ios` or `-p android` for the phone)",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p android`:"
+                "literal": "`crossbind build -p android`"
             }
         ],
         "split": "test"
@@ -173,9 +173,9 @@
                 "literal": "my-app Desktop App"
             },
             {
-                "claim": "Builds the one project for the computer and for the phone (`crossbind app build`, with `-p ios` or `-p android` for the phone)",
+                "claim": "Builds the one project for the computer and for the phone (`crossbind build`, with `-p ios` or `-p android` for the phone)",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p ios`:"
+                "literal": "`crossbind build -p ios`"
             }
         ],
         "split": "test"
@@ -223,14 +223,14 @@
                 "literal": "my-app Desktop App"
             },
             {
-                "claim": "Keeps a web build of the same page beside the apps: `vite build` makes the website and `crossbind app build` the apps",
+                "claim": "Keeps a web build of the same page beside the apps: `vite build` makes the website and `crossbind build` the apps",
                 "doc": "references/guide/apps.md",
-                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app, and the tool's own build, as `vite build`, makes the web page."
+                "literal": "A direct `vite build` builds the website."
             },
             {
-                "claim": "Builds the mobile apps with `crossbind app build -p ios` and `-p android`",
+                "claim": "Builds the mobile apps with `crossbind build -p ios` and `-p android`",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p android`:"
+                "literal": "`crossbind build -p android`"
             }
         ],
         "split": "train"
@@ -278,9 +278,9 @@
                 "literal": "my-app Desktop App"
             },
             {
-                "claim": "Builds the Windows app with `crossbind app build -p windows`",
+                "claim": "Builds the Windows app with `crossbind build -p windows`",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p windows`:"
+                "literal": "`crossbind build -p windows`"
             }
         ],
         "split": "test"
@@ -305,7 +305,7 @@
                 "literal": "my-app Desktop App"
             },
             {
-                "claim": "Puts the app's icon and menu in the menu bar with `tray.set` from `crossbind/app`",
+                "claim": "Puts the app's icon and menu in the menu bar with `tray.set` from `@crossbind/extension-app/page`",
                 "doc": "references/reference/js/app.md",
                 "literal": "- `tray.set({ tooltip, menu })` (desktop): The app's icon in the menu bar"
             }
@@ -470,9 +470,9 @@
         ],
         "facts": [
             {
-                "claim": "Uploads with `crossbind app upload`, naming the store, as `google-play` or `app-store`, or to the stores `app({ stores })` lists",
+                "claim": "Uploads with `crossbind upload`, naming the store, as `google-play` or `app-store`, or to the stores `app({ stores })` lists",
                 "doc": "references/guide/google-play.md",
-                "literal": "`crossbind app upload google-play` (or `crossbind app upload -p android`) builds the Android app"
+                "literal": "`crossbind upload google-play`"
             },
             {
                 "claim": "Gives the app an id of its own in `app({ id })` before the first upload, as a store keeps it for good",
@@ -508,9 +508,9 @@
                 "literal": "installs and lists, from where its call says, with updates the key it names has signed"
             },
             {
-                "claim": "Makes the key pair with `crossbind app key updater`",
+                "claim": "Makes the key pair with `crossbind key create updater`",
                 "doc": "references/guide/updates.md",
-                "literal": "`crossbind app key updater` makes the key pair"
+                "literal": "`crossbind key create updater`"
             },
             {
                 "claim": "Keeps the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and out of the repository",
@@ -539,19 +539,19 @@
         ],
         "facts": [
             {
-                "claim": "Gets the macOS disk image (`.dmg`) from `crossbind app build`",
+                "claim": "Gets the macOS disk image (`.dmg`) from `crossbind build`",
                 "doc": "references/reference/app/installers.md",
-                "literal": "`dist/<name>.dmg`, a disk image"
+                "literal": "`release/<name>.dmg`"
             },
             {
-                "claim": "Gets the Windows setup program (`-setup.exe`) from `crossbind app build -p windows`",
+                "claim": "Gets the Windows setup program (`-setup.exe`) from `crossbind build -p windows`",
                 "doc": "references/reference/app/installers.md",
-                "literal": "`dist/<name>-win32-<arch>-setup.exe`, which installs the app for the user who runs it"
+                "literal": "`release/<name>-win32-<arch>-setup.exe`"
             },
             {
-                "claim": "Gets the Linux packages (the `.deb`, and the `.tar.gz`) from `crossbind app build -p linux`",
+                "claim": "Gets the Linux packages (the `.deb`, and the `.tar.gz`) from `crossbind build -p linux`",
                 "doc": "references/reference/app/installers.md",
-                "literal": "`dist/<name>-linux-<arch>.deb`, a Debian package"
+                "literal": "`release/<name>-linux-<arch>.deb`"
             },
             {
                 "claim": "Says the downloads warn their users unless the apps are signed: without keys the Windows app is unsigned and the macOS app signed ad hoc",
@@ -613,7 +613,7 @@
                 "literal": "Vite, Rsbuild, Rspack, webpack, Next.js's static export, Rollup, Rolldown, esbuild or Bun"
             },
             {
-                "claim": "Names how the iOS app reaches App Store Connect: `crossbind app upload app-store`, or a build with `-p ios` uploaded from Xcode",
+                "claim": "Names how the iOS app reaches App Store Connect: `crossbind upload app-store`, or a build with `-p ios` uploaded from Xcode",
                 "doc": "references/guide/app-store.md",
                 "literal": "builds the iOS app on a Mac with Xcode and uploads it to App Store Connect"
             },

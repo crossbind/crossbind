@@ -37,12 +37,12 @@ export default {
         { type: 'h2', id: 'the-device', text: 'The device' },
         {
             type: 'p',
-            text: '`device` from `crossbind/app` tells the page where the app runs, before the page\'s own scripts run, so the page reads it as it starts, without `initNative()`. It stays the same through the app\'s run, and is frozen.',
+            text: '`device` from `@crossbind/extension-app/page` tells the page where the app runs, before the page\'s own scripts run, so the page reads it as it starts, without `initNative()`. It stays the same through the app\'s run, and is frozen.',
         },
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import { device } from 'crossbind/app';
+            code: `import { device } from '@crossbind/extension-app/page';
 
 if (device.formFactor === 'phone') mountPhoneLayout();`,
         },
@@ -70,16 +70,16 @@ if (device.formFactor === 'phone') mountPhoneLayout();`,
         },
         {
             type: 'p',
-            text: 'Read `formFactor` for what differs by the kind of device, such as a phone\'s tab bar, and lay the page out by its window\'s size with CSS, as on the web: a foldable or a Chromebook keeps the `formFactor` it started with when it unfolds or resizes. Reading `device` outside an app throws, as the rest of `crossbind/app` does.',
+            text: 'Read `formFactor` for what differs by the kind of device, such as a phone\'s tab bar, and lay the page out by its window\'s size with CSS, as on the web: a foldable or a Chromebook keeps the `formFactor` it started with when it unfolds or resizes. Reading `device` outside an app throws, as the rest of `@crossbind/extension-app/page` does.',
         },
         {
             type: 'p',
-            text: 'The page also has the platform at build time: the integration of the tool that builds it sets `process.env.CROSSBIND_APP_PLATFORM` to the platform `-p` names, else this machine\'s desktop, so a build leaves out the code of the other platforms. The page reads it as written, as the build replaces just that, and a page has no `process` of its own. The page\'s types have it with `/// <reference types="@crossbind/extension-app/app" />`, with `@types/node` or without.',
+            text: 'The page also has the platform at build time: the integration of the tool that builds it sets `process.env.CROSSBIND_PLATFORM` to the platform `-p` names, else this machine\'s desktop, so a build leaves out the code of the other platforms. The page reads it as written, as the build replaces just that, and a page has no `process` of its own. The page\'s types have it with `/// <reference types="@crossbind/extension-app/app" />`, with `@types/node` or without.',
         },
         {
             type: 'code',
             file: 'JavaScript',
-            code: 'if (process.env.CROSSBIND_APP_PLATFORM === \'ios\') registerSwipeBack();',
+            code: 'if (process.env.CROSSBIND_PLATFORM === \'ios\') registerSwipeBack();',
         },
 
         { type: 'h2', id: 'devices', text: 'Devices' },
@@ -126,7 +126,7 @@ if (device.formFactor === 'phone') mountPhoneLayout();`,
         },
         {
             type: 'p',
-            text: '`crossbind licenses -e app` lists what the app carries beside its packages: crossbind\'s runtime, Hermes, JSI\'s `jsi.cpp` from the same release and webview/webview, each with its version, its sha256 and its license text; with `--platform linux`, the Hermes source and the libc++ a Linux app links; with `--platform win32`, the Hermes source, the WebView2 SDK and the llvm-mingw and mingw-w64 runtimes a Windows app links, and the NSIS its setup program carries; with `--platform ios`, no webview/webview, which an iOS app does not use; with `--platform android`, Hermes\' AAR, the fbjni and androidx.webkit Gradle adds and the NDK\'s libc++ the app carries. The runtimes a Linux or Windows app links have the texts and versions its build copies out of the image; the NDK\'s libc++ has the version of the NDK\'s clang, and it, fbjni and androidx.webkit the texts @crossbind/extension-app keeps, as each is a file of its own in the app. `--notices` writes them to a file to ship with the app.',
+            text: '`crossbind licenses -o app` lists what the app carries beside its packages: crossbind\'s runtime, Hermes, JSI\'s `jsi.cpp` from the same release and webview/webview, each with its version, its sha256 and its license text; with `--platform linux`, the Hermes source and the libc++ a Linux app links; with `--platform windows`, the Hermes source, the WebView2 SDK and the llvm-mingw and mingw-w64 runtimes a Windows app links, and the NSIS its setup program carries; with `--platform ios`, no webview/webview, which an iOS app does not use; with `--platform android`, Hermes\' AAR, the fbjni and androidx.webkit Gradle adds and the NDK\'s libc++ the app carries. The runtimes a Linux or Windows app links have the texts and versions its build copies out of the image; the NDK\'s libc++ has the version of the NDK\'s clang, and it, fbjni and androidx.webkit the texts @crossbind/extension-app keeps, as each is a file of its own in the app. `--notices` writes them to a file to ship with the app.',
         },
     ],
 };

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { events } from 'crossbind/app';
-import { preview } from '@crossbind/extension-preview';
+import { events } from '@crossbind/extension-app/page';
+import { preview } from '@crossbind/extension-preview/page';
 import Sheet from './Sheet.jsx';
 import {
     checkingWords, openLines, projectsState, rowLine,

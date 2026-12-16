@@ -10,8 +10,8 @@ export default {
         {
             type: 'ol',
             items: [
-                '**Config.** `crossbind.config.js` is read and merged with `crossbind.build.js` (packages only) and the machine settings in `~/.crossbind/config.json`. Dependencies of dependencies come along; if any is multithreaded, the project builds `mt`.',
-                '**Targets.** CLI options narrow the target matrix to the `{platform, arch, runtime, runtimeEnv, buildType}` combinations this machine can build.',
+                '**Config.** `crossbind.config.js` is read and merged with the extensions listed by the project and the machine settings in `~/.crossbind/config.json`. Dependencies of dependencies come along; if any is multithreaded, the project builds `mt`.',
+                '**Targets.** CLI options narrow the target matrix to the `{platform, arch, threading, output, buildType}` combinations this machine can build.',
                 '**Library.** Per target, your C++ compiles to a static library with CMake or configure: in Docker for wasm, Android and WASI, through Xcode for iOS.',
                 '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.',
                 "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and the iOS slices become an xcframework.",
@@ -55,7 +55,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).',
+            text: 'Docker sees nothing above the project folder; in a monorepo, set the workspace root ([Configuration](/reference/config/crossbind-config/#paths)).',
         },
 
         { type: 'h2', id: 'cache', text: 'Cache and rebuilds' },
@@ -76,7 +76,7 @@ export default {
             type: 'callout',
             tone: 'note',
             title: 'When a change is not picked up',
-            text: 'Restart the dev server first. A stale artifact almost always means the source is older than the output, or `paths.native` does not point where you think it does.',
+            text: 'Restart the dev server first. A stale artifact almost always means the source is older than the output, or `nativeDir` does not point where you think it does.',
         },
 
         { type: 'h2', id: 'overrides', text: 'The override hierarchy' },
@@ -88,9 +88,9 @@ export default {
             type: 'ol',
             items: [
                 'Narrow which targets build: `target.{platform, arch, runtime, buildType}`.',
-                'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
-                'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.',
-                'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.',
+                'Compiler and linker options: `compileFlags` and `linkFlags` take lists or functions of the target.',
+                'Project-wide: `extensions`, `overrides`, `without`, `platforms`, `output`.',
+                'Package authoring: `library.recipe` hooks - source fetch, patches, build parameters, extra libs.',
                 'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).',
             ],
         },

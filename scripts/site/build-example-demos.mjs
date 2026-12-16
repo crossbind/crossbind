@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { scriptsOf } from '../../tooling/learn/src/project.js';
 import { SAMPLE_LIST } from '../../tooling/learn/src/sampleList.js';
 import { SANDBOX_URL } from '../../tooling/learn/src/sandbox.js';
-import { configSource, packagesFor } from '../../tooling/cloud/compiler/packages.js';
+import { configSource, packagesFor, projectManifest } from '../../tooling/cloud/compiler/packages.js';
 import { deployCli, packModules } from '../../tooling/cloud/scripts/node-modules.mjs';
 import { channelDistTag, distTagSuffix } from '../release/resolve-site-release.mjs';
 import { execCommand } from '../lib/command.mjs';
@@ -198,7 +198,8 @@ async function buildSource(project, id, out) {
     if (fs.existsSync(path.join(project, 'examples'))) copyDir(path.join(project, 'examples'), path.join(out, 'examples'));
     const nativeVersions = readNativeVersions(project);
     fs.writeFileSync(path.join(out, 'native-versions.js'), `export default ${JSON.stringify(nativeVersions)};\n`);
-    const build = path.join(project, '.crossbind', 'build');
+    // A header demo runs Vite. Its bundle renames the files to crossbind.*, but the standalone page uses their original names.
+    const build = path.join(project, id.endsWith('-direct') ? '.crossbind/build' : 'dist');
     // Libraries with runtime data (PROJ's proj.db, GDAL's tables) preload a `.data.txt` next to the wasm.
     const artifacts = fs.readdirSync(build).filter((name) => /\.browser\.(js|wasm|data\.txt)$/.test(name));
     for (const name of artifacts) fs.copyFileSync(path.join(build, name), path.join(out, 'dist', name));
@@ -341,6 +342,7 @@ function writeSampleProject(sample, project, { cli, modules }, dir) {
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, text);
     });
+    fs.writeFileSync(path.join(project, 'package.json'), projectManifest([...packages].sort()));
     fs.writeFileSync(path.join(project, 'crossbind.config.js'), configSource([...packages].sort(), Object.keys(files)));
 }
 
@@ -358,12 +360,8 @@ function sampleModules(workspace) {
 // loader, its wasm and the list of what main.js imports, in `dist`. Answers the loader's and the wasm's bytes.
 async function buildSampleModule(project, dist) {
     const cli = path.join(project, 'node_modules', 'crossbind', 'src', 'bin.js');
-    await run(
-        process.execPath,
-        [cli, 'build', '-p', 'wasm', '-a', 'wasm32', '-r', 'st', '-e', 'browser', '-b', 'release', '--bind-imports'],
-        project,
-    );
-    const build = path.join(project, '.crossbind', 'build');
+    await run(process.execPath, [cli, 'build', '--bind-imports'], project);
+    const build = path.join(project, 'dist');
     fs.mkdirSync(dist, { recursive: true });
     fs.copyFileSync(path.join(build, 'playground-wasm-wasm32-st-release.browser.js'), path.join(dist, 'sample.js'));
     fs.copyFileSync(path.join(build, 'playground-wasm-wasm32-st-release.browser.wasm'), path.join(dist, 'sample.wasm'));

@@ -9,14 +9,15 @@ import { msg } from '../i18n/index.js';
 import { systemWordsOf } from '../components/systemWords.js';
 
 // The SQLite demo's page as an app, two ways: what to ask an agent, and what it writes. Every key, command and file
-// name is as the reference's App settings give it: app({ name }) titles the window and the menu bar, general.name names what a build writes.
+// name is as the reference's App settings give it: app({ name }) titles the window and the menu bar, name names what a build writes.
 const APP_NAME = 'Catalog';
 
-const CONFIG = `import app from '@crossbind/extension-app/crossbind.extension.js';
+const CONFIG = `import app from '@crossbind/extension-app';
 
 export default {
-    general: { name: 'catalog' },
-    paths: { config: import.meta.url },
+    name: 'catalog',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [
         app({
             name: '${APP_NAME}',
@@ -32,17 +33,17 @@ const STEPS = Object.freeze([
     { comment: 'Open it on this machine', commands: ['npx crossbind app dev'] },
     { comment: 'Open it in the iOS Simulator', commands: ['npx crossbind app dev -p ios'] },
     { comment: 'Open it on an Android phone or emulator', commands: ['npx crossbind app dev -p android'] },
-    { comment: 'Build it for this Mac, with its installer', commands: ['npx crossbind app build'], output: ['dist/catalog.app', 'dist/catalog.dmg'] },
-    { comment: 'Build the Windows app, on a Mac as well', commands: ['npx crossbind app build -p windows'], output: ['dist/catalog-win32-x64/', 'dist/catalog-win32-arm64/'] },
-    { comment: 'Build the Android app', commands: ['npx crossbind app build -p android'], output: ['dist/catalog-android.apk'] },
+    { comment: 'Build it for this Mac, with its installer', commands: ['npx crossbind build'], output: ['dist/catalog.app', 'dist/catalog.dmg'] },
+    { comment: 'Build the Windows app, on a Mac as well', commands: ['npx crossbind build -p windows'], output: ['dist/catalog-win32-x64/', 'dist/catalog-win32-arm64/'] },
+    { comment: 'Build the Android app', commands: ['npx crossbind build -p android'], output: ['dist/catalog-android.apk'] },
 ]);
 
-// menu.set rejects on iOS and Android, and CROSSBIND_APP_PLATFORM is undefined in the web build, where crossbind/app's
+// menu.set rejects on iOS and Android, and CROSSBIND_APP_PLATFORM is undefined in the web build, where @crossbind/extension-app/page's
 // calls reject too: the menu goes on the desktop alone, and a phone takes the page's own button. events.on returns what
-// stops it (the reference's crossbind/app), the effect's cleanup. The labels are the app's, in the reader's language, as its screens
+// stops it (the reference's @crossbind/extension-app/page), the effect's cleanup. The labels are the app's, in the reader's language, as its screens
 // show them: the File menu by the Mac's own name for it.
 const appJsx = ({ heading, file, open }) => `import { useEffect, useState } from 'react';
-import { dialog, events, menu } from 'crossbind/app';
+import { dialog, events, menu } from '@crossbind/extension-app/page';
 // The page's own modules: the file opened with the SQLite port, and its table.
 import { readDatabase } from './database.js';
 import CatalogTable from './CatalogTable.jsx';

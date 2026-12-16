@@ -87,3 +87,6 @@ yarn-error.log
 
 # crossbind: generated runtime assets (copied dependency data + stamp)
 android/app/src/main/assets/crossbind/
+
+# crossbind build outputs
+/dist/

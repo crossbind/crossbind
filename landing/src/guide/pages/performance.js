@@ -99,19 +99,15 @@ export default {
         { type: 'h2', id: 'overrides', text: 'Safe overrides' },
         {
             type: 'p',
-            text: 'Emscripten flags go in `binary.emccFlags` of a `targetSpecs` entry. Filter the entry by `platform`, `arch`, `runtime`, `buildType` or `runtimeEnv` so a flag reaches only the builds that need it.',
+            text: "Set `linkFlags` for Emscripten. Use a function to restrict the flags to your WebAssembly targets.",
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
             code: `export default {
-    paths: { config: import.meta.url },
-    targetSpecs: [
-        {
-            platform: 'wasm',
-            specs: { binary: { emccFlags: ['-sINITIAL_MEMORY=64MB'] } },
-        },
-    ],
+    output: 'browser',
+    platforms: ['wasm'],
+    linkFlags: ['-sINITIAL_MEMORY=64MB'],
 };`,
         },
         { type: 'p', text: 'Flags worth changing, and when:' },
@@ -139,7 +135,7 @@ export default {
         {
             type: 'ul',
             items: [
-                '`-Os` or `-Oz` for a smaller file: an `-O` flag in `emccFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.',
+                '`-Os` or `-Oz` for a smaller file: an `-O` flag in `linkFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.',
                 'Turning off `ALLOW_MEMORY_GROWTH` for predictable allocation: the first allocation past the initial heap then fails with out of memory instead of growing.',
                 'A pool of 32 pthreads for parallelism: each pthread is a Web Worker with its own startup, runtime and stack (only the heap is shared), so raise the pool only as far as a measurement shows the work scales.',
                 'Flags that fight the defaults: the loader, `m.FS`, OPFS and data files depend on `MODULARIZE`, `WASMFS` and `FORCE_FILESYSTEM`; strict-CSP pages on `DYNAMIC_EXECUTION=0`; and C++ errors in JavaScript on `-fwasm-exceptions` (the standard library throws even when your own code does not).',

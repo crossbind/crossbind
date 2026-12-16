@@ -125,6 +125,8 @@ async function libraryDependencies(libraries, nodes, listedNames, projectDir, se
                 const defaults = defaultsOf(library, key);
                 const config = libraryConfig(library, switches.get(library.name) ?? defaults, key, top, defaults);
                 const brought = nodes.filter(node => node.via === library.name).map(node => node.descriptor);
+                // A language can build several libraries, each with its own package options.
+                config.extensions = brought.filter(isLanguagePackage);
                 config.library.links = brought.filter(d => d.library).map(d => d.name);
                 config.library.packageLinks = brought.flatMap(d => Object.keys(d.packages ?? {}).map(pkg => `${d.name}:${pkg}`));
                 config.targetSpecs = targetSpecs(config.library, { library: true, platform });
@@ -217,7 +219,14 @@ export default async function projectGraph(config, projectDir, platform, family,
         && resolved.find(item => item.name === config.extensions[0].name && item.library?.programs);
     const tools = producer && programTools(producer.library, { platform, features: switches.get(producer.name) });
     const own = tools && Object.keys(tools).length ? producer : self;
-    const extensions = resolved.filter((descriptor) => !descriptor.library).map(withoutGraphKeys);
+    const extensions = resolved.filter((descriptor) => !descriptor.library).map(descriptor => {
+        const extension = withoutGraphKeys(descriptor);
+        // A library brings its language to the consumer, but only its own crate is a language package.
+        if (isLanguagePackage(extension) && !nodes.some(node => node.descriptor.name === extension.name && (node.isRoot || node.via === own?.name))) {
+            delete extension.options;
+        }
+        return extension;
+    });
     const declared = combineDeclarations(nodes, resolved);
     if (library && !own && !platform) {
         const direct = nodes.find(({ isRoot, descriptor }) => isRoot && descriptor.library);

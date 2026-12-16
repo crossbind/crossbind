@@ -12,22 +12,20 @@
         "dev:ios": "crossbind app dev -p ios",
         "dev:android": "crossbind app dev -p android",
         "dev:web": "vite",
-        "build": "crossbind app build",
-        "build:linux": "crossbind app build -p linux",
-        "build:windows": "crossbind app build -p windows",
-        "build:ios": "crossbind app build -p ios",
-        "build:android": "crossbind app build -p android",
+        "build": "crossbind build",
+        "build:linux": "crossbind build -p linux",
+        "build:windows": "crossbind build -p windows",
+        "build:ios": "crossbind build -p ios",
+        "build:android": "crossbind build -p android",
         "build:web": "vite build",
         "e2e:prod": "node e2e/run.mjs"
-    },
-    "dependencies": {
-        "@crossbind/example-lib-prebuilt-matrix": "workspace:^"
     },
     "devDependencies": {
         "@crossbind/extension-cpp": "workspace:^",
         "@crossbind/extension-app": "workspace:^",
         "crossbind": "workspace:^",
-        "vite": "^8.2.1"
+        "vite": "^8.2.1",
+        "@crossbind/example-lib-prebuilt-matrix": "workspace:^"
     },
     "keywords": [
         "crossbind-sample",

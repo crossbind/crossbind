@@ -3,12 +3,14 @@
 export default function pagePermissions() {
     return {
         name: 'e2e-page-permissions',
-        contract: 11,
-        replaces: 'page-permissions',
+        contract: 13,
         root: import.meta.dirname,
-        app: {
-            sources: ['permissions.cpp'],
-            android: { java: 'android', class: 'dev.crossbind.e2e.pagepermissions.PagePermissionsExtension' },
+        gives: {
+            'app:part': {
+                roles: ['page-permissions'],
+                sources: ['permissions.cpp'],
+                android: { java: 'android', class: 'dev.crossbind.e2e.pagepermissions.PagePermissionsExtension' },
+            },
         },
     };
 }

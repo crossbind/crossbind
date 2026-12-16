@@ -12,12 +12,12 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+            code: `import cpp from '@crossbind/extension-cpp';
 
 export default {
     extensions: [
         cpp({
-            paths: { header: undefined, module: undefined },
+            headerDir: undefined, moduleDir: undefined,
             ext: { header: ['h', 'hpp', 'hxx', 'hh'], module: ['i'] },
             types: false,
             bindings: { headers: [] },
@@ -36,16 +36,16 @@ export default {
             type: 'entries',
             items: [
                 {
-                    name: '`paths.header`',
+                    name: '`headerDir`',
                     type: 'string[]',
                     text: 'The folders of the project\'s headers, relative to `crossbind.config.js`. A library gives its own, relative to its descriptor\'s package.',
-                    default: '`paths.native`',
+                    default: '`nativeDir`',
                 },
                 {
-                    name: '`paths.module`',
+                    name: '`moduleDir`',
                     type: 'string[]',
                     text: 'The folders of its SWIG modules, the `.i` files of [Custom bindings](/guide/custom-bindings/).',
-                    default: '`paths.native`',
+                    default: '`nativeDir`',
                 },
                 {
                     name: '`ext.header`',

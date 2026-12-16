@@ -91,7 +91,7 @@ const text = new XzReader(xzBytes, false).readAll()`,
         {
             type: 'code',
             file: 'JavaScript',
-            code: 'targetSpecs: [{ platform: \'wasm\', specs: { binary: { emccFlags: [\'-sSTACK_SIZE=4MB\'] } } }],',
+            code: `linkFlags: ['-sSTACK_SIZE=4MB']`,
         },
     ],
 };

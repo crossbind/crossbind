@@ -12,10 +12,10 @@ That installs it with the project's package manager and lists it in `crossbind.c
 project's headers are and what it binds:
 
 ```js
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    extensions: [cpp({ paths: { header: ['include'] } })],
+    extensions: [cpp({ headerDir: ['include'] })],
 };
 ```
 

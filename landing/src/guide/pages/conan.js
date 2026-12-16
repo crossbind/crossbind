@@ -18,7 +18,7 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import conan from '@crossbind/extension-conan/crossbind.extension.js';
+            code: `import conan from '@crossbind/extension-conan';
 
 export default {
     extensions: [
@@ -28,7 +28,8 @@ export default {
             sqlite3: { version: '3.53.4', options: { enable_fts5: true } },
         }),
     ],
-    paths: { config: import.meta.url },
+    output: 'browser',
+    platforms: ['wasm'],
 };`,
         },
         {
@@ -55,7 +56,7 @@ console.log(await zlibVersion(), await compressBound(1000));`,
         },
         {
             type: 'p',
-            text: 'The header binds like any [library header](/guide/cpp/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).',
+            text: 'The header binds like any [library header](/guide/cpp/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).',
         },
 
         { type: 'h2', id: 'own-header', text: 'Through your own header' },

@@ -1,16 +1,10 @@
-import app from '@crossbind/extension-app/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import app from '@crossbind/extension-app';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: {
-        name: 'crossbind-e2e-app-next',
-    },
-    target: {
-        runtimeEnv: 'app',
-    },
+    name: 'crossbind-e2e-app-next',
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [app(), cpp()],
-    paths: {
-        config: import.meta.url,
-        base: '../../..',
-    },
 };

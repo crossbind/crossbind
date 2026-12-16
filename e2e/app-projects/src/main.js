@@ -3,8 +3,8 @@
 // ends and the clearings the extension holds for it as they come. A step that opens a preview or goes to a page goes once
 // reported, and one that clears a project's data is reported as it is asked; the page loads again as the preview ends.
 import '/crossbind.js';
-import { back, events, invoke } from 'crossbind/app';
-import { preview } from '@crossbind/extension-preview';
+import { back, events, invoke } from '@crossbind/extension-app/page';
+import { preview } from '@crossbind/extension-preview/page';
 import {
     armPush, clickFileInput, exitFullScreen, field, fileInput, fullScreen, keepKeyboard, shownDialog, storage,
 } from '../../app-preview/src/project-steps.js';

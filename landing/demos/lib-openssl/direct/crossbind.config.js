@@ -1,8 +1,9 @@
-import openssl from '@crossbind/extension-openssl/crossbind.extension.js';
+import openssl from '@crossbind/extension-openssl';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
-    general: { name: 'openssldirect' },
+    name: 'openssldirect',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [openssl()],
-    paths: { config: import.meta.url },
 };

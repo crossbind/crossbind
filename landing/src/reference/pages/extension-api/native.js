@@ -193,7 +193,7 @@ void crossbind_extension_clipboard(crossbind::Registry &registry) {
                 },
                 {
                     name: '`allowPath(path)`',
-                    text: 'Lets the page reach a file or folder through `crossbind/app`\'s shell functions from now on, as what its user picked: a picker\'s answer, for one.',
+                    text: 'Lets the page reach a file or folder through `@crossbind/extension-app/page`\'s shell functions from now on, as what its user picked: a picker\'s answer, for one.',
                 },
                 { name: '`allowedPaths()`', text: 'What `allowPath()` was given so far, as it was given.' },
                 {

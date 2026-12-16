@@ -8,8 +8,8 @@
     "license": "MIT",
     "main": "src/main.js",
     "scripts": {
-        "build": "crossbind build -p host -e node -b release",
-        "build:desktop": "crossbind build -p darwin,linux,win32 -e node -b release",
+        "build": "crossbind build",
+        "build:desktop": "crossbind build -p macos,linux,windows",
         "start": "electron .",
         "package": "electron-builder --dir",
         "e2e:dev": "playwright test --project=dev",

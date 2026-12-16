@@ -38,6 +38,17 @@ afterEach(() => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
 });
 
+test('building a dependency resolves headers as a library of its consumer', () => {
+    const consumer = app([]);
+    const library = app([]);
+    library.extensions = [{ language: {
+        headers: (config, project) => ({ dirs: [config === project ? '/app/include' : '/library/include'], endings: ['h'] }),
+    } }];
+    const parameters = calculateDependencyParameters(library, consumer);
+    expect(parameters.headerPathWithDepends).toBe('/library/include');
+    expect(parameters.headerGlob).toEqual(['/library/include/*.h']);
+});
+
 describe('getCmakeDependsPathAndName', () => {
     test('returns path and name for every dependency enabled on the target', () => {
         const zlib = dep('zlib', 'cmake', { enabled: true, cmakeDir: '/virtual/zlib/dist/prebuilt' });

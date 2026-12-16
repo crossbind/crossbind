@@ -275,15 +275,15 @@ test('a writing train refuses a package name npm has never seen, and a dry run l
 // A build makes binaries only for the runtime environments it names, and the multi-platform
 // package publishes every binary its platform has.
 test('a multi-platform build names every runtime environment of its platform', () => {
-    assert.deepEqual(multiPlatformBuildArgs('wasm'), ['build', '-p', 'wasm', '-e', 'browser,edge,node']);
-    assert.deepEqual(multiPlatformBuildArgs('wasi'), ['build', '-p', 'wasi', '-e', 'wasi']);
+    assert.deepEqual(multiPlatformBuildArgs('wasm'), ['build', '-p', 'wasm', '-o', 'browser,edge,node']);
+    assert.deepEqual(multiPlatformBuildArgs('wasi'), ['build', '-p', 'wasi', '-o', 'wasi-cli']);
     assert.deepEqual(multiPlatformBuildArgs('ios'), ['build', '-p', 'ios']);
 });
 
 // On the desktop platforms a library publishes its archives, which apps link into their own
 // Node.js addons and executables.
 test('a multi-platform library builds only archives for the desktop platforms, on their runners', () => {
-    for (const platform of ['darwin', 'linux', 'linuxmusl', 'win32']) assert.deepEqual(multiPlatformBuildArgs(platform), ['build', '-p', platform]);
+    for (const platform of ['darwin', 'linux', 'linuxmusl', 'win32']) assert.deepEqual(multiPlatformBuildArgs(platform), ['build', '-p', { darwin: 'macos', win32: 'windows' }[platform] ?? platform]);
     assert.deepEqual(MULTI_PLATFORM_BUILDS, {
         wasm: ['wasm'],
         android: ['android'],

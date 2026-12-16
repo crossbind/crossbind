@@ -2,7 +2,7 @@ export default {
     slug: 'menus-and-tray',
     title: 'Menus and tray',
     description: 'Give a desktop app its menus, a context menu, a Dock menu, an icon in the tray and the system\'s notifications, from its page.',
-    lede: 'A desktop app\'s page sets its window\'s menus, opens a menu where its user right-clicks, and puts the app\'s icon in the menu bar or the notification area, all through `crossbind/app`. Their clicks reach the page as events.',
+    lede: 'A desktop app\'s page sets its window\'s menus, opens a menu where its user right-clicks, and puts the app\'s icon in the menu bar or the notification area, all through `@crossbind/extension-app/page`. Their clicks reach the page as events.',
     blocks: [
         { type: 'h2', id: 'menus', text: 'The window\'s menus' },
         {
@@ -12,7 +12,7 @@ export default {
         {
             type: 'code',
             file: 'src/main.js',
-            code: `import { events, menu } from 'crossbind/app';
+            code: `import { events, menu } from '@crossbind/extension-app/page';
 
 await menu.set([
     { label: 'File', items: [
@@ -69,7 +69,7 @@ events.on('menu', ({ id, checked }) => {
         {
             type: 'code',
             file: 'src/main.js',
-            code: `import { app, events, notification, tray } from 'crossbind/app';
+            code: `import { app, events, notification, tray } from '@crossbind/extension-app/page';
 
 await tray.set({
     tooltip: 'Sync',

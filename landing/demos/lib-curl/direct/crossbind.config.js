@@ -1,8 +1,9 @@
-import curl from '@crossbind/extension-curl/crossbind.extension.js';
+import curl from '@crossbind/extension-curl';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
-    general: { name: 'curldirect' },
+    name: 'curldirect',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [curl()],
-    paths: { config: import.meta.url },
 };

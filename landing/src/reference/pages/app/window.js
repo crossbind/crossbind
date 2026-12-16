@@ -11,7 +11,7 @@ export default {
                 {
                     name: '`id`',
                     text: 'The bundle id of a macOS or iOS app and the application id of an Android app, which takes no hyphens.',
-                    default: '`dev.crossbind.<general.name>`, on Android with an underscore for each hyphen',
+                    default: '`dev.crossbind.<name>`, on Android with an underscore for each hyphen',
                 },
                 {
                     name: '`team`',
@@ -21,7 +21,7 @@ export default {
                 {
                     name: '`name`',
                     text: 'The name the app shows: its window\'s title, its macOS menus, its Windows file description and the label under its icon on iOS and Android. Text without a quotation mark, a backslash or a control character ([The window](#the-window)).',
-                    default: '`general.name`',
+                    default: '`name`',
                 },
                 {
                     name: '`copyright`',
@@ -106,16 +106,6 @@ export default {
                     text: 'A square PNG, at best 1024 × 1024, from which the build makes each platform\'s icon ([The icon](#the-icon)).',
                     default: 'the system\'s',
                 },
-                {
-                    name: '`installers`',
-                    text: 'The installers a desktop build makes: of crossbind\'s, `dmg`, `deb`, `tar-gz`, `nsis`, `zip` and `msix`, and of its extensions\'. A name that is no installer stops the build ([Installers](/reference/app/installers/#installers)).',
-                    default: 'each of the platform\'s, but `msix`',
-                },
-                {
-                    name: '`stores`',
-                    text: 'The stores `crossbind app upload`, `release` and `store` go to, in order ([Stores](/reference/app/stores/)).',
-                    default: 'the store that goes first for the platform',
-                },
             ],
         },
         {
@@ -126,7 +116,7 @@ export default {
         { type: 'h2', id: 'the-window', text: 'The window' },
         {
             type: 'p',
-            text: '`app({ name })` in `crossbind.config.js` is the name the app shows: its window\'s title, its macOS menus, its Windows file description and the label under its icon on iOS and Android; without it, the app shows `general.name`. A Windows app\'s executable also carries `package.json`\'s version, which Windows takes as up to four numbers from 0 to 65535 and a prerelease part, as 1.2.3-beta.1. `app({ copyright })` is the line a macOS app\'s About panel and a Windows executable\'s details show. `app({ category })`, one of Apple\'s app categories (`developer-tools`, `games`, `puzzle-games` and the rest of `public.app-category.*`), is the one macOS shows the app under, and a Linux menu shows it under the freedesktop main category closest to it: Development for `developer-tools`, Game for any of the games, Utility for those with none of their own. `app({ window })` sizes the desktop window, and colors what the app shows behind its page:',
+            text: '`app({ name })` in `crossbind.config.js` is the name the app shows: its window\'s title, its macOS menus, its Windows file description and the label under its icon on iOS and Android; without it, the app shows `name`. A Windows app\'s executable also carries `package.json`\'s version, which Windows takes as up to four numbers from 0 to 65535 and a prerelease part, as 1.2.3-beta.1. `app({ copyright })` is the line a macOS app\'s About panel and a Windows executable\'s details show. `app({ category })`, one of Apple\'s app categories (`developer-tools`, `games`, `puzzle-games` and the rest of `public.app-category.*`), is the one macOS shows the app under, and a Linux menu shows it under the freedesktop main category closest to it: Development for `developer-tools`, Game for any of the games, Utility for those with none of their own. `app({ window })` sizes the desktop window, and colors what the app shows behind its page:',
         },
         {
             type: 'code',
@@ -175,7 +165,7 @@ export default {
         { type: 'h2', id: 'windows', text: 'More windows' },
         {
             type: 'p',
-            text: 'A desktop page opens more windows of the app\'s own pages with `crossbind/app`\'s `windows`, as an iPad page does where `app({ ios: { multipleWindows } })` lets it ([iOS](/reference/app/ios-and-android/#ios)), as [More windows](/guide/windows/#more) shows.',
+            text: 'A desktop page opens more windows of the app\'s own pages with `@crossbind/extension-app/page`\'s `windows`, as an iPad page does where `app({ ios: { multipleWindows } })` lets it ([iOS](/reference/app/ios-and-android/#ios)), as [More windows](/guide/windows/#more) shows.',
         },
         {
             type: 'p',

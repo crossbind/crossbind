@@ -60,13 +60,10 @@ export default function buildLib(targetParams, options = {}) {
         }
     });
 
-    if (isChanged && fs.existsSync(`${state.config.paths.build}/Source-Release/prebuilt`)) {
-        fs.cpSync(`${state.config.paths.build}/Source-Release/prebuilt`, `${state.config.paths.output}/prebuilt`, { recursive: true, dereference: true });
-    }
-    if (isChanged && fs.existsSync(`${state.config.paths.build}/Source-Debug/prebuilt`)) {
-        fs.cpSync(`${state.config.paths.build}/Source-Debug/prebuilt`, `${state.config.paths.output}/prebuilt`, { recursive: true, dereference: true });
-    }
+    // Another target's staging tree still contains build-machine paths. Keep its relocated output intact.
     if (isChanged) targets.forEach((target) => {
+        const source = installPrefixOf(target);
+        if (fs.existsSync(source)) fs.cpSync(source, `${state.config.paths.output}/prebuilt/${target.path}`, { recursive: true, dereference: true });
         writeNativeSourceStamp(`${state.config.paths.output}/prebuilt/${target.path}/lib`, nativeSourceDirs(state.config));
     });
     // Cached trees too, so a rebuild fixes a prebuilt made before relocation existed.
@@ -140,11 +137,15 @@ export default function buildLib(targetParams, options = {}) {
     }
 }
 
+function installPrefixOf(target) {
+    return `${state.config.paths.build}/Source-${target.buildType === 'release' ? 'Release' : 'Debug'}/prebuilt/${target.path}`;
+}
+
 function relocateTargetPrebuilt(target) {
-    const { base, build, output } = state.config.paths;
+    const { base, output } = state.config.paths;
     const prefixDir = `${output}/prebuilt/${target.path}`;
     if (!fs.existsSync(prefixDir)) return;
-    const installPrefix = `${build}/Source-${target.buildType === 'release' ? 'Release' : 'Debug'}/prebuilt/${target.path}`;
+    const installPrefix = installPrefixOf(target);
     relocatePrebuilt(prefixDir, {
         installPrefixes: [installPrefix, replaceBasePathForDocker(installPrefix, base)],
         buildBases: [base, DOCKER_BASE],

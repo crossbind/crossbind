@@ -68,7 +68,7 @@ function nodeManifest(family, base) {
         },
         files: ['dist/**/*.cjs', 'dist/node', 'dist/data', SBOM_FILE],
         scripts: {
-            build: 'crossbind build -p darwin,linux,linuxmusl,win32 -e node -b release && crossbind licenses -e node --package',
+            build: 'crossbind build && crossbind licenses --package',
             clear: 'rm -rf .crossbind dist',
             e2e: 'node ../../../scripts/e2e-node-package.mjs',
             prepack: PREPACK,
@@ -91,7 +91,7 @@ function addonManifest(family, base, target) {
         main,
         files: [main, SBOM_FILE],
         scripts: {
-            build: `crossbind build -p ${target.platform} -a ${target.arch} -e node -b release && crossbind licenses --platform ${target.platform} -e node --package`,
+            build: `crossbind build && crossbind licenses --package`,
             clear: 'rm -rf .crossbind dist',
             prepack: PREPACK,
         },
@@ -100,28 +100,26 @@ function addonManifest(family, base, target) {
 }
 
 // An addon binds what the package of the bindings binds, so the hand-picked headers stay in one config.
-function addonConfig() {
+function addonConfig({ platform, arch }) {
+    const os = { darwin: 'macos', win32: 'windows' }[platform] ?? platform;
     return `import bindings from '../${NODE_TARGET}/crossbind.config.js';
 
-export default { ...bindings, paths: { ...bindings.paths, config: import.meta.url } };
+export default { ...bindings, platforms: ['${os}'], arch: '${arch}' };
 `;
 }
 
 function nodeConfig(family) {
-    return `import ${identifierOf(family)} from '${portName(family)}/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+    return `import ${identifierOf(family)} from '${portName(family)}';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: { name: '${family}-${NODE_TARGET}' },
+    name: '${family}-${NODE_TARGET}',
+    output: 'node-addon',
+    platforms: ['macos', 'linux', 'linuxmusl', 'windows'],
     extensions: [
         ${identifierOf(family)}(),
         cpp({ bindings: { headers: ['${portName(family)}'] } }),
     ],
-    paths: {
-        config: import.meta.url,
-        base: '../../..',
-        output: 'dist',
-    },
 };
 `;
 }
@@ -184,7 +182,7 @@ export async function scaffoldNodePackages(family, { force = false, root = ROOT 
     }, force);
     ADDON_TARGETS.forEach((target) => writePackage(portDir(root, family, targetOf(target)), {
         'package.json': addonManifest(family, base, target),
-        'crossbind.config.mjs': addonConfig(),
+        'crossbind.config.mjs': addonConfig(target),
     }, force));
 }
 

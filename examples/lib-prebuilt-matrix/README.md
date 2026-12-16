@@ -20,15 +20,14 @@ npx crossbind add @crossbind/example-lib-prebuilt-matrix@beta
 ```
 
 ```diff
-+import matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.extension.js';
++import matrix from '@crossbind/example-lib-prebuilt-matrix';
 
 export default {
     extensions: [
 +        matrix(),
     ],
-    paths: {
-        config: import.meta.url,
-    },
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 

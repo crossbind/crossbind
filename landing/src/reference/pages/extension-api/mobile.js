@@ -74,7 +74,7 @@ public final class ClipboardExtension implements Extension {
         { type: 'h2', id: 'ios-app-extensions', text: 'iOS app extensions' },
         {
             type: 'p',
-            text: 'An extension adds Apple\'s app extensions to an iOS app with `app({ ios: { targets } })`: a widget, a share extension, a notification service or content extension, or one of iOS\'s other extension points. Each is a target of the app\'s Xcode project of its own, whose sources Xcode compiles alone, in Swift, Objective-C, Objective-C++, C and C++, with none of the host\'s: no page, no module and no `<crossbind/…>`, as iOS gives an extension little memory, 24 MB to a notification service. The app builds each first and carries it in its PlugIns.',
+            text: 'An extension adds Apple\'s app extensions to an iOS app with `ios.targets` on `app:part`: a widget, a share extension, a notification service or content extension, or one of iOS\'s other extension points. Each is a target of the app\'s Xcode project of its own, whose sources Xcode compiles alone, in Swift, Objective-C, Objective-C++, C and C++, with none of the host\'s: no page, no module and no `<crossbind/…>`, as iOS gives an extension little memory, 24 MB to a notification service. The app builds each first and carries it in its PlugIns.',
         },
         {
             type: 'code',
@@ -198,7 +198,7 @@ struct Clock: Widget {
         },
         {
             type: 'p',
-            text: 'Each target is signed as the app is: Xcode signs a development build with the app\'s team, and `crossbind app upload app-store -p ios` signs each target in the archive with its own entitlements before the app, checks its binary against its own privacy manifest, and uploads them together. Each takes an App ID of its own, of which a free team makes ten a week.',
+            text: 'Each target is signed as the app is: Xcode signs a development build with the app\'s team, and `crossbind upload app-store -p ios` signs each target in the archive with its own entitlements before the app, checks its binary against its own privacy manifest, and uploads them together. Each takes an App ID of its own, of which a free team makes ten a week.',
         },
         {
             type: 'p',

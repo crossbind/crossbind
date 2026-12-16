@@ -1,14 +1,14 @@
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp';
 
 // The source example library, compiled into the project that lists it: one package for every platform.
 export default function libSource(options) {
     return {
         name: 'lib-source',
-        contract: 11,
+        contract: 13,
         root: import.meta.dirname,
-        library: { package: '@crossbind/example-lib-source' },
+        library: { prebuilt: false, nativeDir: 'src/native' },
         // Its headers are C and C++'s, which cpp binds.
-        extensions: () => [cpp()],
+        extensions: [cpp()],
         ...(options === undefined ? {} : { options }),
     };
 }

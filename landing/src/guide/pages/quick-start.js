@@ -119,15 +119,14 @@ export default defineConfig({
         },
         {
             type: 'p',
-            text: '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:',
+            text: "The config sits at the root of your project. Relative paths start there. Choose the platform and output for a plain `crossbind build`.",
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
             code: `export default {
-    paths: {
-        config: import.meta.url,
-    },
+    output: 'browser',
+    platforms: ['wasm'],
 };`,
         },
         {

@@ -128,17 +128,19 @@ function install() {
 
 test('add imports the main module, declares even a hoisted platform package and lists the call once', async () => {
     install();
+    writeFiles(root, { 'package.json': { name: 'notes', type: 'module' } });
     const config = await read("platforms: ['wasm'], extensions: ({ platform }) => []");
     const calls = [];
     const spawn = (manager, args) => {
         calls.push([manager, args]);
-        writeFiles(root, { 'package.json': { ...config.package, dependencies: { ...config.package.dependencies, 'paper-web': '1.0.0' } } });
+        const devDependencies = { '@demo/paper': '1.0.0', ...(calls.length === 2 && { 'paper-web': '1.0.0' }) };
+        writeFiles(root, { 'package.json': { ...config.package, devDependencies } });
         return { status: 0 };
     };
     const add = () => addExtension('@demo/paper', { config, spawn, env: {}, platform: 'linux' });
     expect(await add()).toMatchObject({ isListed: false, platforms: ['wasm'] });
     expect(await add()).toMatchObject({ isListed: true });
-    expect(calls).toEqual([['npm', ['install', 'paper-web@1.0.0']]]);
+    expect(calls).toEqual([['npm', ['install', '-D', '@demo/paper']], ['npm', ['install', '-D', 'paper-web@1.0.0']]]);
     expect(fs.readFileSync(root + '/crossbind.config.js', 'utf8')).toContain("import paper from '@demo/paper'");
     const loaded = await loadConfig(root, undefined, { isFresh: true });
     expect(loaded.extensions.map((e) => e.name)).toEqual(['ink']);

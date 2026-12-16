@@ -8,14 +8,12 @@
     },
     "files": [
         "bin/",
-        "dist/prebuilt/*/bin/*",
-        "dist/prebuilt/*/crossbind-bin.json",
-        "dist/prebuilt/*/sbom.cdx.json",
-        "dist/prebuilt/*/THIRD-PARTY-LICENSES.md",
-        "crossbind.config.mjs"
+        "dist/*.wasm",
+        "dist/sbom.cdx.json",
+        "dist/THIRD-PARTY-LICENSES.md"
     ],
     "scripts": {
-        "build": "crossbind build -p wasi -e wasi -b release",
+        "build": "crossbind build && crossbind licenses --notices dist/THIRD-PARTY-LICENSES.md --sbom dist/sbom.cdx.json",
         "e2e:prod": "node e2e/run.mjs",
         "clear": "rm -rf .crossbind dist"
     },

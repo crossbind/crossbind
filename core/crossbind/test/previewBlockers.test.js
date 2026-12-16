@@ -21,6 +21,12 @@ describe('what a preview cannot run', () => {
         ]);
     });
 
+    test('accepts built-in parts brought by the app, but checks replacements even with the same name', () => {
+        const dialog = { name: 'dialog', app: { sources: ['dialog.cpp'] } };
+        expect(previewBlockers(project({ extensions: [{ ...dialog, by: 'app' }] }), web)).toEqual([]);
+        expect(previewBlockers(project({ extensions: [dialog] }), web)).toEqual([expect.stringContaining('the extension dialog')]);
+    });
+
     test('stops each extension with native code the crossbind app does not carry, by its name', () => {
         const extensions = [
             { name: 'acme-camera', app: { sources: ['camera.cpp'] } },

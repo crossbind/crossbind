@@ -207,3 +207,16 @@ test('a recipe sees its own staged packages by package name and their requiremen
     expect(mt.base.deps.libpng.libs.png16).toContain('/wasm-wasm32-mt-release/lib/libpng16.a');
     expect(config.allDependencies.filter(d => d.general.packageSource)).toHaveLength(3);
 });
+
+test('a language builds the library that declares the package, while the consumer only uses its bindings', async () => {
+    const config = await consumer("libName: ['paper']", {
+        extra: `extensions: [{
+            name: 'script', root: import.meta.dirname, contract: 13,
+            language: { name: 'script', files: ['script'], schemes: [], surface() {}, link() {}, isPackage: options => Boolean(options?.crate) },
+            options: { crate: '.', vectors: ['point'] },
+        }],`,
+    });
+    expect(config.dependencies[0].export).toMatchObject({ type: 'script', options: { crate: '.', vectors: ['point'] } });
+    expect(config.export.type).toBe('cmake');
+    expect(config.extensions.find(e => e.name === 'script').language.files).toEqual(['script']);
+});

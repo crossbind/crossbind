@@ -11,9 +11,9 @@ export default function updater(parameters) {
     return {
         gives: { 'app:part': {
             ...platforms, bundled: licenses, update: parameters,
-            options({ app }) {
+            options({ app, project }) {
                 if (!parameters) throw new Error('crossbind: updater needs url and publicKey.');
-                return { ...appUpdater({ product: { update: parameters } }), id: app.id };
+                return { ...appUpdater({ project, product: { version: app.version, update: parameters } }), id: app.id };
             },
         } },
         name: 'updater',

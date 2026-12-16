@@ -14,7 +14,7 @@ const port = (name, summary, [wasmIntegrity, baseIntegrity], use) => ({
     version: PORT_VERSION,
     summary,
     package: `@crossbind/extension-${name}-wasm`,
-    extension: `@crossbind/extension-${name}/crossbind.extension.js`,
+    extension: `@crossbind/extension-${name}`,
     tarballs: [
         { name: `@crossbind/extension-${name}-wasm`, integrity: wasmIntegrity },
         { name: `@crossbind/extension-${name}`, integrity: baseIntegrity },
@@ -131,6 +131,16 @@ export function packagesFor(ids) {
 }
 
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
+// A build checks that every prebuilt package it uses is declared by the project.
+export function projectManifest(ids) {
+    const devDependencies = {};
+    for (const pkg of packagesFor(ids)) {
+        if (pkg.source !== 'port') continue;
+        for (const { name } of pkg.tarballs) devDependencies[name] = pkg.version;
+    }
+    return JSON.stringify({ name: 'crossbind-playground', private: true, type: 'module', devDependencies });
+}
+
 export const bindingOf = (name) => name.replace(/\W/g, '_');
 const keyOf = (name) => (IDENTIFIER.test(name) ? name : `'${name}'`);
 const quoted = (text) => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
@@ -141,12 +151,12 @@ const literal = (value) => {
 };
 // The sources a project's crates and Conan packages come from: each an extension that takes them in its call.
 const SOURCES = Object.freeze([
-    { source: 'crate', binding: 'cargo', extension: '@crossbind/extension-cargo/crossbind.extension.js', value: ({ spec }) => spec },
-    { source: 'conan', binding: 'conan', extension: '@crossbind/extension-conan/crossbind.extension.js', value: ({ version }) => version },
+    { source: 'crate', binding: 'cargo', extension: '@crossbind/extension-cargo', value: ({ spec }) => spec },
+    { source: 'conan', binding: 'conan', extension: '@crossbind/extension-conan', value: ({ version }) => version },
 ]);
 
-const CPP = { binding: 'cpp', extension: '@crossbind/extension-cpp/crossbind.extension.js' };
-const RUST = { binding: 'rust', extension: '@crossbind/extension-rust/crossbind.extension.js' };
+const CPP = { binding: 'cpp', extension: '@crossbind/extension-cpp' };
+const RUST = { binding: 'rust', extension: '@crossbind/extension-rust' };
 // A project with Rust sources of its own, by its files' names: its config lists rust, the language they are written in.
 export const hasRustSource = (names) => names.some((name) => name.endsWith('.rs'));
 // A project with C or C++ headers of its own; it lists cpp, which binds them, as one that uses a port or a Conan
@@ -180,9 +190,10 @@ export function configSource(ids, names = []) {
         ...imports,
         ...(imports.length ? [''] : []),
         'export default {',
-        "    general: { name: 'playground' },",
+        "    name: 'playground',",
+        "    output: 'browser',",
+        "    platforms: ['wasm'],",
         ...(calls.length ? ['    extensions: [', ...calls.flat().map((line) => `        ${line}`), '    ],'] : []),
-        '    paths: { config: import.meta.url },',
         '};',
         '',
     ].join('\n');
