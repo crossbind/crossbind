@@ -1,3 +1,4 @@
+import { withPart } from './appExtensions.js';
 // What opens an app beside its schemes' links: the files of its types, on iOS and Android the https links of its sites
 // and the quick actions of its icon, and on iOS and macOS the user activities of its types, each with the extension that
 // declared it, whose native code gets them, or null for the app's own, which the host hands the page.
@@ -58,7 +59,7 @@ export function checkedFileTypes(types, where) {
 export function fileTypeOwners(config) {
     const owned = [
         ...checkedFileTypes(config.app.fileTypes ?? [], 'app({ fileTypes })').map((type) => ({ ...type, extension: null })),
-        ...(config.extensions ?? []).flatMap(({ name, app }) => (app.fileTypes ?? []).map((type) => ({ ...type, extension: name }))),
+        ...(config.extensions ?? []).map(withPart).flatMap(({ name, app = {} }) => (app.fileTypes ?? []).map((type) => ({ ...type, extension: name }))),
     ];
     const owners = new Map();
     for (const { extensions, extension } of owned) {
@@ -152,7 +153,7 @@ export function checkedActivityTypes(types, where) {
 // The types of the user activities the app continues, its extensions', as activities({ types }) declares those it hands
 // the page, each with the extension that declared it. Two owners of one stop the build, naming both.
 export function activityTypeOwners(config) {
-    const owned = (config.extensions ?? []).flatMap(({ name, app }) => (app.activityTypes ?? []).map((type) => ({ type, extension: name })));
+    const owned = (config.extensions ?? []).map(withPart).flatMap(({ name, app = {} }) => (app.activityTypes ?? []).map((type) => ({ type, extension: name })));
     owned.forEach(({ type, extension }, index) => {
         const first = owned.findIndex((other) => other.type === type);
         if (first !== index) {
@@ -207,7 +208,7 @@ export function checkedShortcutItems(items, where) {
 // The quick actions of the app's icon, its extensions', as shortcuts({ items }) declares those whose taps it hands the
 // page, each with the extension that declared it. Two owners of one type stop the build, naming both.
 export function shortcutItemOwners(config) {
-    const owned = (config.extensions ?? []).flatMap(({ name, app }) => (app.shortcutItems ?? []).map((item) => ({ ...item, extension: name })));
+    const owned = (config.extensions ?? []).map(withPart).flatMap(({ name, app = {} }) => (app.shortcutItems ?? []).map((item) => ({ ...item, extension: name })));
     owned.forEach(({ type, extension }, index) => {
         const first = owned.findIndex((other) => other.type === type);
         if (first !== index) {
@@ -236,7 +237,7 @@ export function appLinkParts(link) {
 export function linkOwners(config) {
     const owned = [
         ...checkedLinks(config.app.links ?? [], 'app({ links })').map((link) => ({ link, extension: null })),
-        ...(config.extensions ?? []).flatMap(({ name, app }) => (app.links ?? []).map((link) => ({ link, extension: name }))),
+        ...(config.extensions ?? []).map(withPart).flatMap(({ name, app = {} }) => (app.links ?? []).map((link) => ({ link, extension: name }))),
     ];
     owned.forEach(({ link, extension }, index) => {
         const first = owned.findIndex((other) => other.link === link);

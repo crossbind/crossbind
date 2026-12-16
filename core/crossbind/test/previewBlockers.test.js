@@ -17,19 +17,19 @@ describe('what a preview cannot run', () => {
     });
 
     test('accepts built-in parts brought by the app, but checks replacements even with the same name', () => {
-        const dialog = { name: 'dialog', app: { sources: ['dialog.cpp'] } };
+        const dialog = { name: 'dialog', gives: { 'app:part': { sources: ['dialog.cpp'] } } };
         expect(previewBlockers(project({ extensions: [{ ...dialog, by: 'app' }] }), web)).toEqual([]);
         expect(previewBlockers(project({ extensions: [dialog] }), web)).toEqual([expect.stringContaining('the extension dialog')]);
     });
 
     test('stops each extension with native code the crossbind app does not carry, by its name', () => {
         const extensions = [
-            { name: 'acme-camera', app: { sources: ['camera.cpp'] } },
-            { name: 'acme-plist', app: { ios: { plist: { NSCameraUsageDescription: 'x' } } } },
-            { name: 'acme-java', app: { android: { java: 'native/android', class: 'dev.acme.Camera' } } },
-            { name: 'acme-page', app: {} },
-            { name: 'acme-files', app: { files: ['data.txt'] } },
-            { name: 'clipboard', app: { sources: ['native/clipboard.cpp'] } },
+            { name: 'acme-camera', gives: { 'app:part': { sources: ['camera.cpp'] } } },
+            { name: 'acme-plist', gives: { 'app:part': { ios: { plist: { NSCameraUsageDescription: 'x' } } } } },
+            { name: 'acme-java', gives: { 'app:part': { android: { java: 'native/android', class: 'dev.acme.Camera' } } } },
+            { name: 'acme-page', gives: { 'app:part': {} } },
+            { name: 'acme-files', gives: { 'app:part': { files: ['data.txt'] } } },
+            { name: 'clipboard', gives: { 'app:part': { sources: ['native/clipboard.cpp'] } } },
         ];
         expect(previewBlockers(project({ extensions }), web)).toEqual(['acme-camera', 'acme-plist', 'acme-java'].map((name) => `crossbind: the extension ${name} has native code, which the crossbind app does not carry: crossbind app dev runs it.`));
     });

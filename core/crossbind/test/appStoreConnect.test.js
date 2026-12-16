@@ -34,7 +34,7 @@ const spawnSync = vi.fn((program, args, options) => {
 vi.mock('node:child_process', async (importOriginal) => ({ ...await importOriginal(), spawnSync }));
 
 const { xcodebuild, xcodeTeams } = await import('../../../extensions/app/src/actions/xcodebuild.js');
-const { PRIVACY_CATEGORIES } = await import('../src/utils/appOptions.js');
+const { PRIVACY_CATEGORIES } = await import('../../../extensions/app/src/utils/appOptions.js');
 const { APP_STORE_CONNECT } = await import('../../store-kit/index.js');
 const {
     addDsyms, archiveIosApp, archivedBinary, archivedPrivacy, archivedTargets, uploadIosArchive,

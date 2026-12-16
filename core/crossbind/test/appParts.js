@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import upath from 'upath';
 import app from '../../../extensions/app/index.js';
-import { listedExtension } from '../src/utils/appExtensions.js';
+import { listedExtension } from '../src/utils/extensions.js';
 
 const base = upath.join(import.meta.dirname, '..', '..', '..');
 const check = item => listedExtension(item, item.name, base);

@@ -24,9 +24,8 @@ import logger from '../utils/logger.js';
 import { PLATFORMS } from '../utils/targets.js';
 import { checkedPackages, packageSourcesOf } from '../utils/packageSources.js';
 import isSourceCmakePackage from '../utils/isSourceCmakePackage.js';
-import { listedExtension, withoutNamed } from '../utils/appExtensions.js';
+import { listedExtension, withoutNamed } from '../utils/extensions.js';
 import { hostOf } from '../utils/appProject.js';
-import { checkedAppKeys } from '../utils/appOptions.js';
 import { languagesOf } from '../utils/languages.js';
 import { C_TYPES } from '../utils/packageType.js';
 
@@ -343,7 +342,6 @@ export function getFilledConfig(config, options = { isDepend: false }) {
     const twice = newConfig.extensions.find(({ name }, i) => newConfig.extensions.findIndex((other) => other.name === name) !== i);
     if (twice) throw new Error(`crossbind: "extensions" lists two extensions named ${twice.name}.`);
     if (!options.isDepend) {
-        checkedAppKeys(newConfig.app);
         // without leaves out what it names of every kind, as a store whose build leaves out updater.
         newConfig.extensions = withoutNamed(newConfig.extensions, newConfig);
     }

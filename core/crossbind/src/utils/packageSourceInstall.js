@@ -7,7 +7,7 @@ import loadJson from './loadJson.js';
 import writeIfChanged from '../kit/writeIfChanged.js';
 import { getContentHash } from './hash.js';
 import { getDockerImage, imageRoleFor } from './pullDockerImage.js';
-import { extensionStep, isJsonValue, stepFailure } from './appExtensions.js';
+import { extensionStep, isJsonValue, stepFailure } from './extensions.js';
 import {
     assertRunsOnHost, assertRunsRemotely, clearSourceWork, createSourceProbe, createSourceWork, localCompilerIdentity,
     removeSourceWork, sourceRoot, sourceRunner, toHostPath,

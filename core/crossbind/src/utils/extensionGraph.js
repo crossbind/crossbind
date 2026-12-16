@@ -7,7 +7,7 @@ import semver from 'semver';
 import upath from 'upath';
 import logger from './logger.js';
 import { PLATFORMS } from './targets.js';
-import { checkedContract, isJsonValue } from './appExtensions.js';
+import { checkedContract, isJsonValue } from './extensions.js';
 import { packageDir, readManifest } from './packageLinks.js';
 
 // The project lists roots. Each extension declares the children it brings for this build.

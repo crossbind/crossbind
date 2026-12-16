@@ -1,3 +1,4 @@
+import { withPart } from '../utils/appExtensions.js';
 // An app's parts: what came over app:part, whose shape is the app's. A part is in the app of each platform it has code for. It
 // does what its extension's name says and the app's roles it names, which the app's own extensions leave to any other.
 import { appOptionName, isJsonValue, stepFailure } from '../crossbind.js';
@@ -22,7 +23,7 @@ const holders = new Map(builtins().flatMap(({ name, gives }) =>
     [name, ...(gives['app:part'].roles ?? [])].map(role => [role, name])));
 
 export function partsOf(extensions) {
-    const parts = extensions.filter(item => item.gives?.['app:part']).map(({ name, root, by, app, gives }) => {
+    const parts = extensions.map(withPart).filter(item => item.gives?.['app:part']).map(({ name, root, by, app, gives }) => {
         const { roles = [], options, update } = gives['app:part'];
         if (!Array.isArray(roles) || roles.some(role => typeof role !== 'string')) throw new Error(`crossbind: invalid roles of ${name}'s app:part.`);
         return { name, root, by, app, options, update, does: [name, ...roles] };

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { listedExtension } from '../src/utils/appExtensions.js';
+import { listedExtension } from '../src/utils/extensions.js';
 import { builtins } from '../../../extensions/app/src/product/builtins.js';
 import { partsFor, partsOf } from '../../../extensions/app/src/product/parts.js';
 
@@ -42,5 +42,5 @@ test('two providers of a role conflict only on platforms where both run', () => 
 test('the host selects optional parts and sees the launch metadata of another part', () => {
     expect(parts('macos', []).some(item => item.name === 'links')).toBe(false);
     expect(parts('macos', [], { urlSchemes: ['demo'] }).some(item => item.name === 'links')).toBe(true);
-    expect(provider('other', { urlSchemes: ['other'] }).app.urlSchemes).toEqual(['other']);
+    expect(partsOf([provider('other', { urlSchemes: ['other'] })])[0].app.urlSchemes).toEqual(['other']);
 });

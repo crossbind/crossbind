@@ -6,7 +6,7 @@ import * as pageApi from '../../../extensions/app/js/app.js';
 import { app as activities } from '../../../extensions/activities/page.js';
 import { updater } from '../../../extensions/updater/page.js';
 import * as coreApi from '../src/app/index.js';
-import { ownPackages } from '../src/utils/appExtensions.js';
+import { ownPackages } from '../src/utils/extensions.js';
 import { resolveAppPageApi } from '../../../extensions/app/src/utils/resolveAppHost.js';
 
 const HOST = upath.join(import.meta.dirname, '..', '..', '..', 'extensions', 'app');

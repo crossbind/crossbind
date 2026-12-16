@@ -9,7 +9,7 @@ const NATIVE_PARTS = ['sources', 'java', 'libraries', 'frameworks', 'plist', 'en
 
 const isGiven = (value) => value !== undefined && value !== null && value !== false
     && (typeof value !== 'object' || Object.keys(value).length > 0);
-const hasNativeParts = ({ app = {} }) => isGiven(app.sources)
+const hasNativeParts = ({ gives: { 'app:part': app = {} } = {} }) => isGiven(app.sources)
     || PLATFORMS.some((platform) => NATIVE_PARTS.some((part) => isGiven(app[platform]?.[part])));
 
 function extensionBlockers({ extensions = [] }, carried) {

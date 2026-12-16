@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
     activityTypeOwners, appLinkParts, checkedActivityTypes, checkedFileTypes, checkedLinks, checkedShortcutItems, fileTypeOwners, iosDocumentTypes,
     iosShortcutItems, linkOwners, macDocumentTypes, shortcutItemOwners,
-} from '../src/utils/appLaunches.js';
+} from '../../../extensions/app/src/utils/appLaunches.js';
 
 const config = (app = {}, extensions = []) => ({ general: { name: 'demo-app' }, app, extensions });
 const kml = { name: 'KML', extensions: ['kml'], mimeTypes: ['application/vnd.google-earth.kml+xml'], role: 'viewer', contentTypes: [] };

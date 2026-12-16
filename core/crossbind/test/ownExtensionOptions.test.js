@@ -1,9 +1,10 @@
+import clipboard from '../../../extensions/clipboard/extension.js';
 import { describe, expect, test, vi } from 'vitest';
 
 const { state } = vi.hoisted(() => ({ state: { config: {}, targets: [] } }));
 vi.mock('../src/state/index.js', () => ({ default: state }));
 
-const { extensionPart } = await import('../src/utils/appExtensions.js');
+const { extensionPart } = await import('../../../extensions/app/src/utils/appExtensions.js');
 const { default: extensionsInApp } = await import('../../../extensions/app/src/actions/extensionsInApp.js');
 const { listedOwn, withAppParts } = await import('./appParts.js');
 
@@ -186,7 +187,7 @@ describe("crossbind's own extensions an app has", () => {
     });
 
     test("leave a key to the listed extension that takes every role of the one that reads it, whose app:part.options does not run", () => {
-        const acme = { name: 'acme-location', root: '/acme', app: { sources: ['part.cpp'] }, gives: { 'app:part': { roles: ['page-location'] } } };
+        const acme = { name: 'acme-location', root: clipboard().root, gives: { 'app:part': { sources: ['native/clipboard.cpp'], roles: ['page-location'] } } };
         const project = { ...config({ permissions: { location: 'To map' } }), extensions: [acme] };
         const names = namesIn(project, 'darwin');
         expect(names).toContain('acme-location');
@@ -220,7 +221,7 @@ describe('without', () => {
     });
 
     test('still lets an extension take the role of one it leaves out', () => {
-        const acme = { name: 'acme-tray', root: '/acme', app: { sources: ['part.cpp'] }, gives: { 'app:part': { roles: ['tray'] } } };
+        const acme = { name: 'acme-tray', root: clipboard().root, gives: { 'app:part': { sources: ['native/clipboard.cpp'], roles: ['tray'] } } };
         state.config = withAppParts({ ...leaving(['menu']), extensions: [acme] });
         const extensions = extensionsInApp('linux');
         expect(extensions.map(({ name }) => name)).not.toContain('menu');

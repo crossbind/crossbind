@@ -1,3 +1,4 @@
+import { checkedAppKeys } from './src/utils/appKeys.js';
 import androidKey from '@crossbind/extension-android-key';
 import dmg from '@crossbind/extension-dmg';
 import deb from '@crossbind/extension-deb';
@@ -22,6 +23,7 @@ export default function app(options = {}) {
     if (options === null || typeof options !== 'object' || Array.isArray(options)) {
         throw new Error("crossbind: app() takes an object of the app's settings, as app({ id: 'com.example.demo' }) does.");
     }
+    checkedAppKeys(options);
     const ask = Object.fromEntries(Object.keys(SET_IN).filter(key => key !== 'category').map(key => [
         key, async context => (await import('./src/product/asks.js'))[key](context, options),
     ]));

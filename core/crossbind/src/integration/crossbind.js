@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import upath from 'upath';
 import { firstPlatform } from '../config/targets.js';
 import { projectPaths } from '../state/loadConfig.js';
-import { listedExtension } from '../utils/appExtensions.js';
+import { listedExtension } from '../utils/extensions.js';
 import { crossbindExtensions } from '../utils/crossbindExtensions.js';
 import { withoutGraphKeys } from '../utils/projectGraph.js';
 import apiHandle from './apiHandle.js';

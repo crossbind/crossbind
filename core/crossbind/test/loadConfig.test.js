@@ -1,3 +1,4 @@
+import appExtension from '../../../extensions/app/index.js';
 import {
     describe, test, expect, beforeEach, afterEach, vi,
 } from 'vitest';
@@ -339,7 +340,7 @@ describe('extensions', () => {
 
     test('are what an app builds in beside its host\'s own, checked as the config loads', () => {
         const root = path.join(project, 'clipboard');
-        expect(fill([{ contract: 13, name: 'clipboard', root, app: {} }]).extensions).toEqual([{ name: 'clipboard', root, app: {} }]);
+        expect(fill([{ contract: 13, name: 'clipboard', root, gives: { 'app:part': {} } }]).extensions).toEqual([{ name: 'clipboard', root, gives: { 'app:part': {} } }]);
         expect(fill(undefined).extensions).toEqual([]);
         expect(() => fill([{ loadConfig: { after: () => {} } }])).toThrow('crossbind: extensions[0] has the hooks loadConfig, which crossbind no longer runs');
         expect(() => fill({ name: 'clipboard' })).toThrow('crossbind: "extensions" must be a list of extensions');
@@ -347,7 +348,7 @@ describe('extensions', () => {
 
     test('leave out those without names, as a store whose build leaves out updater does', () => {
         const root = upath.join(project, 'clipboard');
-        const listed = [{ contract: 13, name: 'clipboard', root, app: {} }, { contract: 13, name: 'updater', root, app: {} }];
+        const listed = [{ contract: 13, name: 'clipboard', root, gives: { 'app:part': {} } }, { contract: 13, name: 'updater', root, gives: { 'app:part': {} } }];
         const filled = getFilledConfig(
             { general: { name: 'app' }, paths: { project }, extensions: listed, without: ['updater', 'Lerc'] },
             { isDepend: false, exclude: [], seen: new Set() },
@@ -356,13 +357,10 @@ describe('extensions', () => {
     });
 
     test("take app() options and stop on options of other extensions", () => {
-        const fillApp = (app) => getFilledConfig(
-            { general: { name: 'app' }, paths: { project }, app },
-            { isDepend: false, exclude: [], seen: new Set() },
-        ).app;
+        const fillApp = (options) => appExtension(options).options;
         const app = {
-            build: ['node', 'build.mjs'], category: 'utilities', copyright: '2026 Example', encryption: false, fileTypes: [], files: [], icon: 'icon.png',
-            id: 'com.example.app', installers: [], ios: {}, links: [], macos: {}, name: 'App', permissions: {}, privacy: {}, stores: [], team: 'ABCDE12345',
+            category: 'utilities', copyright: '2026 Example', encryption: false, fileTypes: [], files: [], icon: 'icon.png',
+            id: 'com.example.app', ios: {}, links: [], macos: {}, name: 'App', permissions: {}, privacy: {}, team: 'ABCDE12345',
             urlSchemes: [], window: {},
         };
         expect(fillApp(app)).toEqual(app);
@@ -370,7 +368,7 @@ describe('extensions', () => {
             `crossbind: app({ updater }) in crossbind.config.js is none of app's options: app takes ${Object.keys(app).join(', ')}. An extension takes its own options in its call, as extensions: [acme({ … })].`,
         );
         // The options of the host's extensions are their calls', as shell({ openPath }).
-        for (const key of ['openPath', 'navigation', 'singleInstance', 'windows', 'activityTypes', 'shortcutItems']) {
+        for (const key of ['installers', 'stores', 'build', 'openPath', 'navigation', 'singleInstance', 'windows', 'activityTypes', 'shortcutItems']) {
             expect(() => fillApp({ [key]: {} })).toThrow(`crossbind: app({ ${key} }) in crossbind.config.js is none of app's options`);
         }
         expect(() => fillApp({ without: ['menu'] }))

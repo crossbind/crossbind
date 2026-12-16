@@ -1,3 +1,4 @@
+import { withPart } from '../utils/appExtensions.js';
 import {
     androidAppId, appCategory, appDisplayName, appEncryption, appId, appUrlSchemes,
     fileTypeOwners, linuxDepends, state,
@@ -28,7 +29,7 @@ export default function appContext(platform) {
             get urlSchemes() { return Object.freeze(appUrlSchemes(state.config)); },
             get fileTypes() { return Object.freeze(fileTypeOwners(state.config).map(({ extension, ...type }) => Object.freeze(type))); },
             // The Debian packages a Linux app needs beside WebKitGTK and GTK, as its extensions' Linux parts list them.
-            get depends() { return Object.freeze(linuxDepends(state.config.extensions ?? [])); },
+            get depends() { return Object.freeze(linuxDepends((state.config.extensions ?? []).map(withPart))); },
             get category() {
                 const category = appCategory(state.config);
                 return category && Object.freeze({ macos: category.darwin, linux: category.linux });

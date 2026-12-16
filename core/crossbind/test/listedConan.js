@@ -1,6 +1,6 @@
 import conan from '../../../extensions/conan/index.js';
 import { getFilledConfig } from '../src/state/loadConfig.js';
-import { listedExtension } from '../src/utils/appExtensions.js';
+import { listedExtension } from '../src/utils/extensions.js';
 
 // conan as a project lists it, its folder under the project's base, as the graph hands it on: without what it declares,
 // the extensions it brings and the platforms it builds.

@@ -402,9 +402,7 @@ describe('collectLicenseRows for an app', () => {
         host.role = {
             licenseRows(platform) {
                 const previous = state.config;
-                state.config = withAppParts({ ...previous, extensions: previous.extensions?.map(item => item.gives ? item : {
-                    ...item, gives: { 'app:part': { roles: item.replaces } },
-                }) });
+                state.config = withAppParts(previous);
                 try {
                     return hostRole.licenseRows(platform);
                 } finally {
@@ -497,7 +495,7 @@ describe('collectLicenseRows for an app', () => {
         const everywhere = await names(null);
         expect(everywhere).toContain('@crossbind/extension-power');
         expect(everywhere.filter((name) => name === '@crossbind/extension-dialog')).toHaveLength(1);
-        state.config.extensions = [{ name: 'acme-dialog', root: upath.join(base, 'e2e'), replaces: ['dialog'], app: { sources: ['dialog.cpp'] } }];
+        state.config.extensions = [{ name: 'acme-dialog', root: upath.join(base, 'extensions/clipboard'), gives: { 'app:part': { roles: ['dialog'], sources: ['native/clipboard.cpp'] } } }];
         expect(await names('linux')).not.toContain('@crossbind/extension-dialog');
     });
 
@@ -513,12 +511,14 @@ describe('collectLicenseRows for an app', () => {
         fs.writeFileSync(path.join(base, 'package.json'), JSON.stringify({ name: 'my-app', version: '1.0.0', license: 'MIT' }));
         const own = path.join(base, 'extensions', 'probe');
         fs.mkdirSync(own, { recursive: true });
+        fs.writeFileSync(upath.join(root, 'expr.cpp'), '');
+        fs.writeFileSync(upath.join(own, 'probe.cpp'), '');
         const tinyexpr = { name: 'tinyexpr', version: '1.0.0', license: 'Zlib', file: 'third_party/LICENSE', source: 'https://github.com/codeplea/tinyexpr' };
         state.config = {
             allDependencies: [],
             app: APP,
             paths: { base },
-            extensions: [{ name: 'expr', root, app: { sources: ['expr.cpp'], licenses: [tinyexpr] } }, { name: 'probe', root: own, app: { sources: ['probe.cpp'] } }],
+            extensions: [{ name: 'expr', root, gives: { 'app:part': { sources: ['expr.cpp'], bundled: [tinyexpr] } } }, { name: 'probe', root: own, gives: { 'app:part': { sources: ['probe.cpp'] } } }],
         };
 
         const rows = await collectLicenseRows('linux', { runtimeEnv: 'app' });
@@ -551,7 +551,8 @@ describe('collectLicenseRows for an app', () => {
             fs.mkdirSync(root, { recursive: true });
             fs.writeFileSync(upath.join(root, 'package.json'), JSON.stringify({ ...manifest, keywords: ['crossbind-extension'] }));
             fs.writeFileSync(path.join(root, 'LICENSE'), `zlib License\n\nCopyright (c) 2026 ${name}`);
-            return { name, root, app: { sources: [`${name}.cpp`], licenses: licenses.map(([library, version]) => ({ name: library, version, license: 'Zlib', file: 'LICENSE' })) } };
+            fs.writeFileSync(upath.join(root, `${name}.cpp`), '');
+            return { name, root, gives: { 'app:part': { sources: [`${name}.cpp`], bundled: licenses.map(([library, version]) => ({ name: library, version, license: 'Zlib', file: 'LICENSE' })) } } };
         };
         state.config.extensions = [
             extensionAt('first', { name: '@acme/first', version: '1.0.0', license: 'MIT', private: true }, [['zlib', '1.3.1'], ['tinyexpr', '1.0.0']]),

@@ -1,4 +1,4 @@
-import { isJsonValue, stepFailure, withListed } from './appExtensions.js';
+import { isJsonValue, stepFailure, withListed } from './extensions.js';
 import { crossbindExtensions, packagesOfCrossbind } from './crossbindExtensions.js';
 import { getContentHash } from './hash.js';
 import { languageSchemes } from './languages.js';

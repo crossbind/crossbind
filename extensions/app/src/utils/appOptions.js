@@ -1,9 +1,9 @@
+import { withPart } from './appExtensions.js';
 // The app's settings, app({ … }) in crossbind.config.js: what a user sees of an app, its name and, on the desktop, its
 // window, and where its page opens files.
 import { carriedPath } from './appFiles.js';
-
-// An option of the app by its path, as app({ … }) in crossbind.config.js takes it: window.width is app({ window: { width } }).
-export const appOptionName = (option) => `app({ ${option.split('.').reduceRight((inner, key) => (inner ? `${key}: { ${inner} }` : key), '')} })`;
+import { appOptionName } from './appKeys.js';
+export { appOptionName } from './appKeys.js';
 
 const WINDOW_DEFAULTS = { width: 1024, height: 768, minWidth: 0, minHeight: 0, maxWidth: 0, maxHeight: 0, resizable: true, fullscreen: false, backgroundColor: null, titleBar: 'visible' };
 const TITLE_BARS = ['visible', 'hidden'];
@@ -26,18 +26,6 @@ const APP_CATEGORIES = {
     utilities: 'Utility', video: 'Video;AudioVideo', weather: 'Utility', ...Object.fromEntries(GAMES.map((category) => [category, 'Game'])),
 };
 
-// Extensions take their own options in their calls.
-const APP_KEYS = ['build', 'category', 'copyright', 'encryption', 'fileTypes', 'files', 'icon', 'id', 'installers', 'ios', 'links', 'macos', 'name',
-    'permissions', 'privacy', 'stores', 'team', 'urlSchemes', 'window'];
-
-export function checkedAppKeys(app) {
-    if ('without' in app) throw new Error('crossbind: app({ without }) in crossbind.config.js is no longer read: name what to leave out in without, beside the libraries it leaves out.');
-    const unread = Object.keys(app).find((key) => !APP_KEYS.includes(key));
-    if (unread) {
-        throw new Error(`crossbind: ${appOptionName(unread)} in crossbind.config.js is none of app's options: app takes ${APP_KEYS.join(', ')}. An extension takes its own options in its call, as extensions: [acme({ … })].`);
-    }
-    return app;
-}
 
 // An app's bundle id, which also names its folders on the desktop: app({ id }), else one made from the project's name.
 export function appId(config) {
@@ -391,7 +379,7 @@ const ownerName = (extension) => (extension === null ? 'app({ urlSchemes })' : `
 export function urlSchemeOwners(config) {
     const owned = [
         ...checkedUrlSchemes(config.app.urlSchemes ?? [], 'app({ urlSchemes })').map((scheme) => ({ scheme, extension: null })),
-        ...(config.extensions ?? []).flatMap(({ name, app }) => (app.urlSchemes ?? []).map((scheme) => ({ scheme, extension: name }))),
+        ...(config.extensions ?? []).map(withPart).flatMap(({ name, app = {} }) => (app.urlSchemes ?? []).map((scheme) => ({ scheme, extension: name }))),
     ];
     owned.forEach(({ scheme, extension }, index) => {
         const first = owned.findIndex((other) => other.scheme === scheme);
@@ -404,28 +392,6 @@ export function urlSchemeOwners(config) {
 
 // The schemes whose links open the app: app({ urlSchemes })'s, then its extensions'.
 export const appUrlSchemes = (config) => urlSchemeOwners(config).map(({ scheme }) => scheme);
-
-// The installers app({ installers }) names, which alone of each desktop platform's make what installs its app; null without
-// it, when every one does.
-export function appInstallers(config) {
-    const { installers } = config.app;
-    if (installers === undefined) return null;
-    if (!Array.isArray(installers) || !installers.every((name) => typeof name === 'string') || new Set(installers).size !== installers.length) {
-        throw new Error(`crossbind: app({ installers }) ${JSON.stringify(installers)} is no list of installers' names, each once.`);
-    }
-    return installers;
-}
-
-// The stores app({ stores }) names, in order, which crossbind app upload, release and store go to where they name none;
-// null without it.
-export function appStores(config) {
-    const stores = config.app?.stores;
-    if (stores === undefined) return null;
-    if (!Array.isArray(stores) || stores.length === 0 || !stores.every((name) => typeof name === 'string') || new Set(stores).size !== stores.length) {
-        throw new Error(`crossbind: app({ stores }) ${JSON.stringify(stores)} is no list of stores' names, each once, as ['google-play', 'app-store'].`);
-    }
-    return stores;
-}
 
 // A desktop host's window: its page's size and limits, whether it resizes, whether it opens full screen and whether its
 // page lies under its title bar. A maximum of one side alone leaves the other as large as any display.

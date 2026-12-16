@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
     appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor, appDisplayName, appEncryption, appHeader, appId, appPermissions, appPrivacy,
     appUrlSchemes, appWindow, iosAppGroup, iosMultipleWindows, macEntitlements, macMinimumVersion, macSandbox, urlSchemeOwners, usageDescriptions,
-} from '../src/utils/appOptions.js';
+} from '../../../extensions/app/src/utils/appOptions.js';
 
 const config = (app = {}, version = '1.2.3') => ({ general: { name: 'demo-app' }, app, package: { version } });
 

@@ -10,7 +10,7 @@ import { projectOf } from '../state/loadConfig.js';
 import { extensionEntry } from '../config/extension.js';
 import { checkProject } from '../config/jobs.js';
 import { buildPlatform, publicPlatform } from '../config/targets.js';
-import { checkedContract } from '../utils/appExtensions.js';
+import { checkedContract } from '../utils/extensions.js';
 import { inWords, libraryPackages } from '../utils/extensionGraph.js';
 
 // The lockfiles by which a project names the package manager it is installed with.

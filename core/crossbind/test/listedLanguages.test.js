@@ -3,7 +3,7 @@ import {
     afterEach, beforeEach, describe, expect, test, vi,
 } from 'vitest';
 import logger from '../src/utils/logger.js';
-import { listedExtension } from '../src/utils/appExtensions.js';
+import { listedExtension } from '../src/utils/extensions.js';
 import {
     connectLanguages, languageOfFile, languages, languagesOf, useLanguages,
 } from '../src/utils/languages.js';

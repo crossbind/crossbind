@@ -19,17 +19,18 @@ export { getBuildTargets } from 'crossbind/src/actions/target.js';
 export { webTargets } from 'crossbind/src/integration/pageTargets.js';
 export { default as state } from 'crossbind/src/state/index.js';
 export { ANDROID_API_LEVEL } from 'crossbind/src/utils/androidToolchain.js';
-export { extensionCmakeArgs, extensionPackage, extensionPart, isJsonValue, linuxDepends, mergedEntitlements, mergedPlist, mergedPrivacy, registrationSource, stepFailure } from 'crossbind/src/utils/appExtensions.js';
-export { carriedFilesOf, copyCarriedFiles } from 'crossbind/src/utils/appFiles.js';
+export { extensionPackage, isJsonValue, stepFailure } from 'crossbind/src/utils/extensions.js';
+export { extensionCmakeArgs, extensionPart, linuxDepends, mergedEntitlements, mergedPlist, mergedPrivacy, registrationSource } from './utils/appExtensions.js';
+export { carriedFilesOf, copyCarriedFiles } from './utils/appFiles.js';
 export {
     activityTypeOwners, appLinkParts, fileTypeOwners, iosDocumentTypes, iosShortcutItems, linkOwners, macDocumentTypes,
     shortcutItemOwners,
-} from 'crossbind/src/utils/appLaunches.js';
-export { androidAppId, appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor, appDisplayName, appEncryption, appFiles, appHeader, appId, appOptionName, appPermissions, appPrivacy, appUrlSchemes, iosAppGroup, iosMultipleWindows, macEntitlements, macMinimumVersion, PRIVACY_CATEGORIES, urlSchemeOwners, usageDescriptions } from 'crossbind/src/utils/appOptions.js';
+} from './utils/appLaunches.js';
+export { androidAppId, appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor, appDisplayName, appEncryption, appFiles, appHeader, appId, appOptionName, appPermissions, appPrivacy, appUrlSchemes, iosAppGroup, iosMultipleWindows, macEntitlements, macMinimumVersion, PRIVACY_CATEGORIES, urlSchemeOwners, usageDescriptions } from './utils/appOptions.js';
 export { hostOf } from 'crossbind/src/utils/appProject.js';
 export {
     isHeader, targetFrameworks, targetModule, targetPlist, widgetsWithoutBackground,
-} from 'crossbind/src/utils/appTargets.js';
+} from './utils/appTargets.js';
 export { cacheDir, download, findFiles, withLock, writeIfChanged } from 'crossbind/kit';
 export { DARWIN_DEPLOYMENT_TARGET } from 'crossbind/src/utils/darwinToolchain.js';
 export { DOCKER_RUN_SECURITY_ARGS } from 'crossbind/src/utils/dockerSecurity.js';
@@ -47,7 +48,7 @@ export { default as pullDockerImage, getDockerImage, imageRoleFor } from 'crossb
 export {
     default as replaceBasePathForDocker, DOCKER_BASE, isUnderBase,
 } from 'crossbind/src/utils/replaceBasePathForDocker.js';
-export { unreasonedApis, unreasonedWarning } from 'crossbind/src/utils/requiredReasonApis.js';
+export { unreasonedApis, unreasonedWarning } from './utils/requiredReasonApis.js';
 export { default as resetCMakeCacheForSource } from 'crossbind/src/utils/resetCMakeCacheForSource.js';
 export { chosenRunner } from 'crossbind/src/utils/selectRunner.js';
 export { NATIVE_NOTICES } from 'crossbind/src/utils/toolchainNotices.js';

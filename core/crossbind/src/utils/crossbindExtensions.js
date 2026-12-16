@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { ownPackages } from './appExtensions.js';
+import { ownPackages } from './extensions.js';
 
 // crossbind's own folder, whose dependencies name the extensions it brings.
 const CORE_ROOT = path.join(import.meta.dirname, '..', '..');
