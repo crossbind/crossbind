@@ -100,3 +100,21 @@ test('all three dependency groups affect the cache, only dependencies travel', (
         expect(codeOf({ root })).not.toEqual(before);
     }
 });
+
+test('replacing a platform uses just its declared machines and matching outputs, even when a machine keeps its name', () => {
+    const own = { name: 'linux', platform: {
+        machines: { x64: { cpu: 'x86_64', os: 'emscripten' }, chip: { cpu: 'custom', os: 'emscripten' } },
+        threading: ['st', 'mt'], host: 'macos', toolchain() {},
+    } };
+    const tool = { name: 'example', outputs: { test: {
+        runsOn: ({ machine, threading }) => machine.os === 'emscripten' && (threading === 'st' || machine.cpu === 'custom'),
+        build() {},
+    } } };
+    const config = { extensions: [own, tool], platforms: ['linux'], output: 'test' };
+    expect(selectJobs(config).map(job => job.arch)).toEqual(['x64', 'chip']);
+    expect(selectJobs(config, { threading: 'mt' }).map(job => job.arch)).toEqual(['chip']);
+    const [job] = selectJobs(config, { output: 'node', arch: 'x64' });
+    expect(targetOf(job.target, config).output).toBe('node');
+    expect(() => selectJobs(config, { output: 'node-addon' })).toThrow(/node-addon/);
+    expect(selectJobs({ platforms: ['linux'], output: 'node-addon' }).map(job => job.arch)).toEqual(['arm64', 'x64']);
+});

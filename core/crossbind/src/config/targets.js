@@ -1,78 +1,84 @@
-// The current build matrix in the project's words. This translation goes when the
-// platforms and outputs describe their own targets.
 import { outputsOf, outputFor } from './outputs.js';
 import { parseArgs } from 'node:util';
-import { TARGETS } from '../utils/targets.js';
 import hostPlatform from '../utils/hostPlatform.js';
 import { buildPlatform } from './platformNames.js';
-import { publicPlatform, platformFor } from './platforms.js';
+import { publicPlatform, platformFor, platforms } from './platforms.js';
 
 export { buildPlatform, publicPlatform };
-const binaries = { native: 'executable', wasi: 'wasi-cli', http: 'wasi-http' };
+const binaries = new Map([['native', 'executable'], ['wasi', 'wasi-cli'], ['http', 'wasi-http']]);
+const runtimes = new Map([...binaries].map(([runtime, output]) => [output, runtime]));
+runtimes.set('node-addon', 'node');
 export const resolvePlatform = (name) => (name === 'host' ? publicPlatform(hostPlatform()) : name);
 
 export function targetOf(target, config) {
     const { runtimeEnv, runtime: threading, buildType } = target;
     const platform = publicPlatform(target.platform);
     const { arch, machine } = platformFor(config, target);
-    const output = runtimeEnv === 'node' && platform !== 'wasm' ? 'node-addon' : binaries[runtimeEnv] ?? runtimeEnv;
+    const output = runtimeEnv === 'node' && platform !== 'wasm' ? 'node-addon' : binaries.get(runtimeEnv) ?? runtimeEnv;
     return { platform, arch, threading, output: target.output ?? output, buildType, machine };
 }
 
-export const matrix = TARGETS.flatMap((target) => {
-    const job = { ...targetOf(target), target };
-    if (job.output) return [job];
-    return ['react-native-module', 'react-native'].map((output) => ({ ...job, output }));
-});
+// Archive paths already in use by the native toolchains.
+function archiveArch(platform, arch) {
+    if (platform === 'android') return { arm64: 'arm64-v8a', x64: 'x86_64' }[arch] ?? arch;
+    if (platform === 'ios') return { device: 'iphoneos', simulator: 'iphonesimulator' }[arch] ?? arch;
+    return arch;
+}
 
-// Preserve the order and the old runtime names for the integrations still using them.
-export function jobsFor(extensions) {
-    if (!Array.isArray(extensions)) return matrix;
-    let jobs = matrix;
+function* machinesOf(extensions) {
+    const installed = new Map(platforms);
     for (const extension of extensions) {
-        if (!extension?.platform) continue;
-        const { name, platform: spec } = extension;
+        if (extension.platform) installed.set(extension.name, extension);
+    }
+    for (const [platform, { platform: spec }] of installed) {
         const arches = Object.keys(spec.machines ?? {});
         const modes = spec.threading ?? ['mt'];
-        if (!/^[a-z0-9][a-z0-9-]*$/.test(name) || !arches.length || arches.some(arch => !/^[\w-]+$/.test(arch))
+        if (!/^[a-z0-9][a-z0-9-]*$/.test(platform) || !arches.length || arches.some(arch => !/^[\w-]+$/.test(arch))
             || !Array.isArray(modes) || !modes.length || modes.some(mode => !['st', 'mt'].includes(mode))) {
-            throw new Error('crossbind: ' + name + ' needs valid platform, machine and threading names.');
+            throw new Error('crossbind: ' + platform + ' needs valid platform, machine and threading names.');
         }
-        const known = jobs.filter(job => job.platform === name);
-        jobs = jobs.filter(job => job.platform !== name);
-        for (const arch of arches) for (const runtime of modes) for (const buildType of ['release', 'debug']) {
-            const supported = known.filter(job => job.arch === arch && job.threading === runtime && job.buildType === buildType);
-            const targets = supported.length ? supported : [{ target: { platform: buildPlatform(name), arch, runtime, buildType } }];
-            for (const job of targets) {
-                const { machine } = platformFor({ extensions }, job.target);
-                jobs.push({ platform: name, arch, threading: runtime, buildType, ...job, machine });
+        for (const arch of arches) {
+            const { machine } = platformFor({ extensions }, { platform, arch });
+            for (const threading of new Set(modes)) for (const buildType of ['release', 'debug']) {
+                yield { platform, arch, machine, threading, buildType };
             }
         }
     }
+}
+
+// The page and the host may be configured on different platforms. The CLI can
+// select the host before it loads the graph which supplies that output.
+function hostChoices(platform) {
+    if (['android', 'ios'].includes(platform)) return ['react-native-module', 'react-native', 'app'];
+    return ['macos', 'linux', 'windows'].includes(platform) ? ['app'] : [];
+}
+
+function jobs(extensions) {
     const outputs = outputsOf(extensions);
-    const machines = new Map();
     const selected = [];
-    for (const job of jobs) {
-        const key = [job.platform, job.arch, job.threading, job.buildType].join('/');
-        if (!machines.has(key)) machines.set(key, { job, made: new Set() });
-        if (outputs.has(job.output) ? outputFor(outputs, job) : ['app', 'react-native', 'react-native-module'].includes(job.output)) {
-            // Keep the archive slot ahead of the app host for Metro, but give each output its own runtime.
-            selected.push(!job.target.runtimeEnv && outputs.has(job.output)
-                ? { ...job, target: { ...job.target, output: job.output, runtimeEnv: job.output } } : job);
-            machines.get(key).made.add(job.output);
+    for (const job of machinesOf(extensions)) {
+        const { platform, arch, threading, buildType } = job;
+        const base = { platform: buildPlatform(platform), arch: archiveArch(platform, arch), runtime: threading, buildType };
+        let made = false;
+        for (const output of new Set([...outputs.keys(), ...hostChoices(platform)])) {
+            const request = { ...job, output };
+            if (outputs.has(output) && !outputFor(outputs, request)) continue;
+            const archive = !outputs.has(output) && output !== 'app';
+            const runtimeEnv = runtimes.get(output) ?? output;
+            const target = archive ? base : { ...base, runtimeEnv };
+            if (outputs.has(output) && !runtimes.has(output) && (binaries.has(output) || (output === 'node' && platform !== 'wasm'))) {
+                target.output = output;
+            }
+            selected.push({ ...request, target });
+            made = true;
         }
-    }
-    for (const { job, made } of machines.values()) {
-        for (const output of outputs.keys()) {
-            if (made.has(output) || !outputFor(outputs, { ...job, output })) continue;
-            const target = { ...job.target, output, runtimeEnv: output };
-            selected.push({ ...job, output, target });
-            made.add(output);
-        }
-        if (!made.size) selected.push({ ...job, output: undefined, target: { ...job.target, runtimeEnv: undefined } });
+        if (!made) selected.push({ ...job, output: undefined, target: base });
     }
     return selected;
 }
+
+export const matrix = jobs([]);
+export const jobsFor = extensions => Array.isArray(extensions) && extensions.length ? jobs(extensions) : matrix;
 
 // Loading state precedes the command's action. Start with the requested graph,
 // even when the first platform in the config has different requirements.
