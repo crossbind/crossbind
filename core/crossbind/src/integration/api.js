@@ -3,12 +3,9 @@ import { nativeSourceDirs } from '../utils/nativeSourceStamp.js';
 import fs from 'node:fs';
 import upath from 'upath';
 import state from '../state/index.js';
-import { projectOf } from '../state/loadConfig.js';
 import buildDependencies from '../actions/buildDependencies.js';
 import pageLicensesAsset from '../actions/pageLicenses.js';
-import isAppBuild from '../utils/appBuild.js';
 import appSourceFiles, { appSourceImports } from '../utils/appSources.js';
-import { loadedAppHost, noHost } from '../utils/appProject.js';
 import getCrossbindScript, { getLanguageScript, getLicensesScript } from './getCrossbindScript.js';
 import getDependFilePath from './getDependFilePath.js';
 import {
@@ -77,31 +74,21 @@ function packageEntries() {
 }
 
 // What a bundler integration needs of crossbind, once per tool session: the targets of the page it builds, what turns a
-// native import into a module, the glue it links and serves or emits, and an app's build and dev session.
+// native import into a module, the glue it links and serves or emits.
 export default function integrationApi() {
-    const isApp = !projectOf(state.config) && isAppBuild();
-    // The extension that hosts apps gives an app's targets, its build and its dev session, the preview and crossbind/app.
-    const host = loadedAppHost(state.config.extensions);
-    const hostRole = () => {
-        if (!host) throw noHost(isApp ? "an app's page builds" : "crossbind/app is an app's");
-        return host;
-    };
     // One entry per bridge: a repeated one would change the Bridge lib's fingerprint.
     const bridges = new Set();
     let page = null;
-    let preview;
-    let app = null;
 
     const pageTargets = () => {
-        page ??= glue ? hostTargets(hostTarget) : isApp ? hostRole().appTargets() : webTargets();
+        page ??= glue ? hostTargets(hostTarget) : webTargets();
         if (!page) throw new Error(NO_WEB_TARGET);
         return page;
     };
     const prepare = (target) => {
         if (glue) return Promise.resolve();
         const params = pageTargets().params;
-        const machine = projectOf(state.config) && !isApp ? { arch: [target.arch], runtime: [target.runtime] } : {};
-        return buildDependencies({ targetParams: { ...params, ...machine, buildType: [target.buildType] } });
+        return buildDependencies({ targetParams: { ...params, arch: [target.arch], runtime: [target.runtime], buildType: [target.buildType] } });
     };
     const linker = createLinker(bridges, prepare);
 
@@ -117,7 +104,7 @@ export default function integrationApi() {
                 build, cache, project, output,
             } = state.config.paths;
             return {
-                build, cache, project, artifacts: output, output: projectOf(state.config) || output === build ? null : output,
+                build, cache, project, artifacts: output, output: null,
             };
         },
         isolationHeaders: ISOLATION_HEADERS,
@@ -131,23 +118,11 @@ export default function integrationApi() {
             return webTargets();
         },
         nativeTarget,
-        get app() {
-            if (!isApp) return null;
-            app ??= hostRole().appApi({ pageTargets, fromTool, kindOf });
-            return app;
-        },
-        get preview() {
-            if (isApp || !host) return null;
-            if (preview === undefined) preview = host.previewApi({ fromTool, writtenModule });
-            return preview;
-        },
         kindOf,
         // The languages crossbind binds, C and C++ first, each by its name, the endings of its files and the schemes of its
         // imports, and the language a file is, or null: a tool names none of them.
         languages: () => languages().map(({ name, files, schemes }) => ({ name, files: [...files], schemes: [...schemes] })),
         languageOf: (file) => languageOfFile(file)?.name ?? null,
-        // crossbind/app: the app host's page api.
-        pageApi: () => (isApp || host ? hostRole().pageApi() : null),
         // A dependency's file for an import: a package's header, a cargo: crate, a Conan package's header.
         resolve: (source, target) => getDependFilePath(source, target) ?? null,
         // Before any transform: a header's bridge reads the include roots of every dependency, and a cargo dependency built
@@ -185,7 +160,7 @@ export default function integrationApi() {
         // page's output holds, which `dir`, where the glue goes, gets when given.
         async licenses(files, { dir = null } = {}) {
             if (!Array.isArray(files)) throw new Error("crossbind: api.licenses(files) takes the files the page's output holds, a list of their paths as the tool names them.");
-            const asset = await pageLicensesAsset(files, { platform: pageTargets().release.platform, runtimeEnv: isApp || hasHost ? 'app' : null });
+            const asset = await pageLicensesAsset(files, { platform: pageTargets().release.platform, runtimeEnv: hasHost ? 'app' : null });
             if (asset && dir) {
                 fs.mkdirSync(fromTool(dir), { recursive: true });
                 fs.writeFileSync(upath.join(fromTool(dir), asset.fileName), asset.source);

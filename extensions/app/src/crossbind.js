@@ -15,9 +15,8 @@ export {
 export { createBridges, createNativeBridges } from 'crossbind/src/actions/nativeBridges.js';
 export { default as copyNativeNotices } from 'crossbind/src/actions/nativeNotices.js';
 export { default as run, EXEC_MAX_BUFFER } from 'crossbind/src/actions/run.js';
-export { getBuildTargets, getFilteredBuildTargets, getTargetParams } from 'crossbind/src/actions/target.js';
-export { default as integrationApi } from 'crossbind/src/integration/api.js';
-export { familyOf, webTargets } from 'crossbind/src/integration/pageTargets.js';
+export { getBuildTargets, getTargetParams } from 'crossbind/src/actions/target.js';
+export { webTargets } from 'crossbind/src/integration/pageTargets.js';
 export { default as state } from 'crossbind/src/state/index.js';
 export { default as loadConfig, exportOf } from 'crossbind/src/state/loadConfig.js';
 export { ANDROID_API_LEVEL } from 'crossbind/src/utils/androidToolchain.js';
@@ -38,7 +37,6 @@ export {
     urlSchemeOwners, usageDescriptions,
 } from 'crossbind/src/utils/appOptions.js';
 export { hostOf, isAppProject } from 'crossbind/src/utils/appProject.js';
-export { appSourceDirs, isAppSource } from 'crossbind/src/utils/appSources.js';
 export {
     isHeader, targetFrameworks, targetModule, targetPlist, widgetsWithoutBackground,
 } from 'crossbind/src/utils/appTargets.js';
@@ -53,7 +51,7 @@ export { getContentHash, getFilesFingerprint } from 'crossbind/src/utils/hash.js
 export { IOS_DEPLOYMENT_TARGET } from 'crossbind/src/utils/iosToolchain.js';
 export { hasKeychain, readSecret, storeSecret } from 'crossbind/src/utils/keychain.js';
 export {
-    languageFileEndings, languageHeaders, languageOfFile, packageStepSkip,
+    languageFileEndings, languageHeaders, packageStepSkip,
 } from 'crossbind/src/utils/languages.js';
 export { isCopyleft } from 'crossbind/src/utils/licenseReport.js';
 export { default as logger } from 'crossbind/src/utils/logger.js';
@@ -66,7 +64,6 @@ export {
 export { unreasonedApis, unreasonedImports, unreasonedWarning } from 'crossbind/src/utils/requiredReasonApis.js';
 export { default as resetCMakeCacheForSource } from 'crossbind/src/utils/resetCMakeCacheForSource.js';
 export { chosenRunner } from 'crossbind/src/utils/selectRunner.js';
-export { recordServedPage, takeServedPageDir } from 'crossbind/src/utils/servedPage.js';
 export {
     default as loadSystemConfig, extensionSettingsOf, updateSystemConfig,
 } from 'crossbind/src/utils/systemConfig.js';

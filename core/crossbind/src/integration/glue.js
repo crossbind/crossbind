@@ -25,12 +25,10 @@ const WEB_OUTPUTS = [
     { name: 'crossbind.wasm', field: 'wasmName', contentType: 'application/wasm' },
     { name: 'crossbind.data.txt', field: 'dataTxtName', contentType: 'text/plain', optional: true },
 ];
-const APP_OUTPUTS = [{ name: 'crossbind.js', field: 'appJsName', contentType: 'text/javascript' }];
 
 export function outputsOf(target) {
     if (glue) return [{ name: 'crossbind.js', path: glue, contentType: 'text/javascript', optional: false }];
-    const outputs = target.runtimeEnv === 'app' ? APP_OUTPUTS : WEB_OUTPUTS;
-    return outputs.map(({ name, field, contentType, optional = false }) => ({
+    return WEB_OUTPUTS.map(({ name, field, contentType, optional = false }) => ({
         name, path: `${state.config.paths.build}/${target[field]}`, contentType, optional,
     }));
 }

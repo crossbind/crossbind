@@ -18,9 +18,6 @@ export async function loadAppHost(extensions) {
     return loaded.role;
 }
 
-// The role loadAppHost loaded, for what runs without waiting, as a tool's api does: null before it, or without a host.
-export const loadedAppHost = (extensions) => (loaded && loaded.root === hostOf(extensions)?.root ? loaded.role : null);
-
 // The root of the host this run loaded: a dependency built for the app compiles against it while state.config is its own.
 export const loadedHostRoot = () => loaded?.root ?? null;
 

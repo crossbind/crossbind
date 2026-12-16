@@ -8,7 +8,7 @@ import upath from 'upath';
 
 // crossbind's integration api, which a bundler's plugin reaches crossbind through, with the steps under it stood in for.
 const holder = {
-    config: {}, targets: [], isApp: false, preview: null, web: [], app: [], pageApi: '/host/page-api.js',
+    config: {}, targets: [], web: [],
 };
 vi.mock('../src/state/index.js', () => ({
     default: {
@@ -16,22 +16,11 @@ vi.mock('../src/state/index.js', () => ({
         get targets() { return holder.targets; },
     },
 }));
-vi.mock('../src/utils/appBuild.js', () => ({ default: () => holder.isApp }));
 vi.mock('../src/actions/target.js', () => ({
     getTargetParams: (params) => ({ ...params, from: 'web' }),
-    getFilteredBuildTargets: (params, filter) => (params.from === 'app' ? holder.app : holder.web)
+    getFilteredBuildTargets: (params, filter) => holder.web
         .filter((target) => target.buildType === filter.buildType && (!filter.runtimeEnv || target.runtimeEnv === filter.runtimeEnv)),
 }));
-vi.mock('../../../extensions/app/src/actions/buildApp.js', () => ({
-    appTargetParams: () => ({ from: 'app' }),
-    appOutputName: (target) => `app-${target.arch}`,
-    appPlatform: () => 'macos',
-    appLayout: vi.fn(),
-    buildProjectApp: vi.fn(),
-    emptyAppOutDir: vi.fn(),
-    publishApp: vi.fn((target, { to }) => to),
-}));
-vi.mock('../../../extensions/app/src/actions/appInstaller.js', () => ({ checkInstaller: vi.fn(), shipApp: vi.fn() }));
 vi.mock('../src/actions/buildDependencies.js', () => ({ default: vi.fn(async () => {}) }));
 vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: vi.fn((header) => `${header}.bridge`) }));
 vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn(() => false) }));
@@ -50,18 +39,6 @@ vi.mock('../src/utils/appSources.js', () => ({
     default: vi.fn(() => ['/project/src/main.js']),
     isAppSource: vi.fn((project, file) => file.endsWith('.js')),
 }));
-vi.mock('../../../extensions/app/src/utils/resolveAppHost.js', async (importOriginal) => ({ ...await importOriginal(), resolveAppPageApi: () => holder.pageApi }));
-vi.mock('../../../extensions/app/src/utils/previewSession.js', async (importOriginal) => ({
-    ...await importOriginal(),
-    PAGE_API_PATH: '/__crossbind/app.js',
-    guardServer: vi.fn(),
-    previewGate: vi.fn(() => 'gate'),
-    previewOf: () => holder.preview,
-    previewSocketGate: vi.fn(() => 'socket gate'),
-}));
-// The project lists the app host, whose role crossbind loaded before a tool asked for the api.
-vi.mock('../src/utils/appProject.js', async (importOriginal) => ({ ...await importOriginal(), loadedAppHost: () => holder.host }));
-
 const { default: integrationApi } = await import('../src/integration/api.js');
 const { default: buildDependencies } = await import('../src/actions/buildDependencies.js');
 const { default: createBridgeFile } = await import('../../../extensions/cpp/src/createInterface.js');
@@ -70,10 +47,6 @@ const { default: buildWasm } = await import('../src/actions/buildWasm.js');
 const { default: isSourceNewer } = await import('../src/actions/isSourceNewer.js');
 const { default: pageLicensesAsset } = await import('../src/actions/pageLicenses.js');
 const { default: getCrossbindScript, getLanguageScript } = await import('../src/integration/getCrossbindScript.js');
-const { checkInstaller, shipApp } = await import('../../../extensions/app/src/actions/appInstaller.js');
-const { buildProjectApp, emptyAppOutDir, publishApp } = await import('../../../extensions/app/src/actions/buildApp.js');
-const { guardServer, previewSocketGate } = await import('../../../extensions/app/src/utils/previewSession.js');
-const { default: hostRole } = await import('../../../extensions/app/src/host.js');
 
 const web = (buildType) => ({
     platform: 'wasm',
@@ -102,12 +75,7 @@ beforeEach(() => {
         allDependencies: [],
     };
     holder.targets = [release, debug, { platform: 'ios', arch: 'arm64', buildType: 'release' }];
-    holder.isApp = false;
-    holder.preview = null;
-    holder.pageApi = '/host/page-api.js';
-    holder.host = hostRole;
     holder.web = [release, debug];
-    holder.app = [];
     vi.clearAllMocks();
     isSourceNewer.mockReturnValue(false);
     createLib.mockReturnValue(false);
@@ -147,19 +115,6 @@ describe('the targets of the page a tool builds', () => {
         holder.web = [];
         expect(() => integrationApi().targets).toThrow('crossbind.config.js leaves no wasm32 browser target');
         expect(integrationApi().web).toBeNull();
-    });
-
-    test("in an app build, every arch's app; and none on a machine apps do not build on", () => {
-        holder.isApp = true;
-        const apps = ['x64', 'arm64'].map((arch) => ({
-            platform: 'darwin', arch, buildType: 'release', runtimeEnv: 'app',
-        }));
-        holder.app = apps;
-        const api = integrationApi();
-        expect(api.targets.release).toBe(apps[0]);
-        expect(api.app.targets).toEqual(apps);
-        holder.app = [];
-        expect(() => integrationApi().targets).toThrow('desktop apps build on macOS, Linux and Windows so far');
     });
 
     test("React Native's target for iOS and Android", () => {
@@ -278,14 +233,12 @@ describe('the glue a tool links', () => {
         expect(most).toBe(1);
     });
 
-    test("names a web target's files and an app's", () => {
+    test("names a web target's files", () => {
         expect(integrationApi().outputs(release).map(({ name, path, optional }) => [name, path, optional])).toEqual([
             ['crossbind.js', `${work}/build/release.js`, false],
             ['crossbind.wasm', `${work}/build/release.wasm`, false],
             ['crossbind.data.txt', `${work}/build/release.data.txt`, true],
         ]);
-        const app = { platform: 'darwin', runtimeEnv: 'app', appJsName: 'app.js' };
-        expect(integrationApi().outputs(app).map(({ name, path }) => [name, path])).toEqual([['crossbind.js', `${work}/build/app.js`]]);
     });
 
     test('copies the files into a directory it makes, leaving out data the build has none of', () => {
@@ -295,10 +248,10 @@ describe('the glue a tool links', () => {
         expect(fs.readdirSync(`${work}/out/page`).sort()).toEqual(['crossbind.js', 'crossbind.wasm']);
     });
 
-    test('names the output directory crossbind.config.js gives, else none', () => {
+    test('leaves the output directory to the bundler', () => {
         expect(integrationApi().dirs.output).toBeNull();
         holder.config.paths.output = `${work}/public`;
-        expect(integrationApi().dirs.output).toBe(`${work}/public`);
+        expect(integrationApi().dirs.output).toBeNull();
     });
 });
 
@@ -412,90 +365,6 @@ describe("a dev server's answer to an edit", () => {
     });
 });
 
-describe("an app's build", () => {
-    const apps = ['x64', 'arm64'].map((arch) => ({
-        platform: 'darwin', arch, buildType: 'release', runtimeEnv: 'app',
-    }));
-
-    test('is null outside one', () => {
-        expect(integrationApi().app).toBeNull();
-    });
-
-    test("checks, builds and publishes every arch's app, the installers last", async () => {
-        holder.isApp = true;
-        holder.app = apps;
-        const { app } = integrationApi();
-        await app.check();
-        await app.build();
-        await app.publish('/dist');
-        expect(checkInstaller.mock.calls.map(([target]) => target.arch)).toEqual(['x64', 'arm64']);
-        expect(buildProjectApp.mock.calls.map(([target]) => target.arch)).toEqual(['x64', 'arm64']);
-        expect(publishApp).toHaveBeenCalledWith(apps[1], { to: '/dist/app-arm64', page: '/dist' });
-        expect(shipApp.mock.invocationCallOrder[0]).toBeGreaterThan(publishApp.mock.invocationCallOrder[1]);
-        expect(app.platform).toBe('macos');
-    });
-
-    test("takes a folder plain Rollup gives as written, from the tool's working directory, where codesign does not run", async () => {
-        holder.isApp = true;
-        holder.app = apps;
-        const { app } = integrationApi();
-        const dist = upath.resolve('dist');
-        await app.publish('dist');
-        app.emptyOutDir('dist');
-        expect(publishApp).toHaveBeenCalledWith(apps[1], { to: `${dist}/app-arm64`, page: dist });
-        expect(shipApp).toHaveBeenCalledWith(apps[1], `${dist}/app-arm64`);
-        expect(emptyAppOutDir).toHaveBeenCalledWith(dist);
-    });
-
-    test("says a dev run of crossbind's own session, and records where the page went, which the session serves", async () => {
-        holder.isApp = true;
-        holder.app = apps;
-        const { takeServedPageDir } = await import('../src/utils/servedPage.js');
-        const record = upath.join(fs.mkdtempSync(upath.join(os.tmpdir(), 'served-record-')), 'page.json');
-        vi.stubEnv('CROSSBIND_APP_DEV', '');
-        expect(integrationApi().app.isDev).toBe(false);
-        vi.stubEnv('CROSSBIND_APP_DEV', '1');
-        vi.stubEnv('CROSSBIND_APP_DEV_PAGE', record);
-        const { app } = integrationApi();
-
-        app.served('dist');
-
-        expect(app.isDev).toBe(true);
-        // The session takes the record as it reads it, which the next build writes anew.
-        expect(takeServedPageDir(record)).toBe(upath.resolve('dist'));
-        expect(takeServedPageDir(record)).toBeNull();
-        // A dev run with no session to tell records nothing.
-        vi.stubEnv('CROSSBIND_APP_DEV_PAGE', '');
-        app.served('dist');
-        expect(takeServedPageDir(record)).toBeNull();
-        vi.unstubAllEnvs();
-    });
-
-    test("puts the apps in a folder of their own where the tool empties the page's at every build", async () => {
-        holder.isApp = true;
-        holder.app = apps;
-        await integrationApi().app.publish('/project/out', { apps: '/project/dist' });
-        expect(publishApp).toHaveBeenCalledWith(apps[1], { to: '/project/dist/app-arm64', page: '/project/out' });
-        expect(shipApp).toHaveBeenCalledWith(apps[1], '/project/dist/app-arm64');
-    });
-
-    test('a mobile app publishes its one project', async () => {
-        holder.isApp = true;
-        holder.app = ['arm64', 'x64'].map((arch) => ({
-            platform: 'ios', arch, buildType: 'release', runtimeEnv: 'app',
-        }));
-        await integrationApi().app.publish('/dist');
-        expect(publishApp).toHaveBeenCalledTimes(1);
-    });
-
-    test("finds the page's licenses for the app's platform, from the files the page's output holds", async () => {
-        holder.isApp = true;
-        holder.app = apps;
-        expect(await integrationApi().licenses(['/project/src/main.js'])).toEqual({ fileName: 'licenses.json', source: '[]' });
-        expect(pageLicensesAsset).toHaveBeenCalledWith(['/project/src/main.js'], { platform: 'darwin', runtimeEnv: 'app' });
-    });
-});
-
 describe("the page's licenses", () => {
     test('are written into the folder the glue goes to, which a tool may give as its working directory does', async () => {
         const cwd = process.cwd();
@@ -532,91 +401,6 @@ describe("the page's licenses", () => {
         expect(fs.statSync(file).mtimeMs).toBe(written);
         integrationApi().licensesModule({ base: '/_next/static/crossbind/', atBase: true });
         expect(fs.readFileSync(file, 'utf8')).toContain('licensesAt("/_next/static/crossbind/")');
-    });
-});
-
-describe('a preview', () => {
-    test('is null where crossbind app preview started none, and in an app build', () => {
-        expect(integrationApi().preview).toBeNull();
-        holder.isApp = true;
-        holder.preview = { key: 'k' };
-        expect(integrationApi().preview).toBeNull();
-    });
-
-    test("names where its server listens, and refuses a web build's", () => {
-        holder.preview = {
-            key: 'k', listen: '0.0.0.0', port: 5173, address: '192.168.1.2',
-        };
-        expect(integrationApi().preview.server()).toEqual({ listen: '0.0.0.0', port: 5173, address: '192.168.1.2' });
-        holder.preview = { build: true };
-        expect(() => integrationApi().preview.server()).toThrow("names a preview's web build, which serves nothing");
-    });
-
-    test("guards the server, and its sockets by the rule of the tool's integration", () => {
-        holder.preview = { key: 'k' };
-        const httpServer = { prependListener: vi.fn() };
-        const logger = {};
-        const isSocketAllowed = () => true;
-        integrationApi().preview.guard(httpServer, { logger, isSocketAllowed });
-        expect(guardServer).toHaveBeenCalledWith(httpServer, 'gate');
-        expect(httpServer.prependListener).toHaveBeenCalledWith('upgrade', 'socket gate');
-        expect(previewSocketGate).toHaveBeenCalledWith(isSocketAllowed, logger);
-    });
-
-    test("writes the module that loads the page API as the page runs into the build folder, anew only as it changes", async () => {
-        holder.preview = { key: 'k' };
-        holder.pageApi = `${work}/page-api.mjs`;
-        fs.writeFileSync(holder.pageApi, 'export const invoke = async () => {};\n');
-        const file = await integrationApi().preview.moduleFile();
-        expect(file).toBe(`${work}/build/preview/app.mjs`);
-        expect(fs.readFileSync(file, 'utf8')).toContain('await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ PAGE_API)');
-        const written = fs.statSync(file).mtimeMs;
-        await new Promise((resolve) => { setTimeout(resolve, 20); });
-        await integrationApi().preview.moduleFile();
-        expect(fs.statSync(file).mtimeMs).toBe(written);
-    });
-
-    test("reads the platform from the device's own global, and records where a tool with no dev server wrote the page", () => {
-        holder.preview = { key: 'k' };
-        expect(integrationApi().preview.platform).toBe('globalThis.__crossbind_device?.platform');
-        const record = `${work}/page.json`;
-        vi.stubEnv('CROSSBIND_APP_DEV_PAGE', record);
-        try {
-            integrationApi().preview.served(`${work}/dist`);
-            expect(JSON.parse(fs.readFileSync(record, 'utf8'))).toEqual({ dir: `${work}/dist` });
-        } finally {
-            vi.unstubAllEnvs();
-        }
-    });
-
-    test('guards no server whose integration gives no rule for its sockets', () => {
-        holder.preview = { key: 'k' };
-        const httpServer = { prependListener: vi.fn() };
-        expect(() => integrationApi().preview.guard(httpServer, { logger: {} })).toThrow("crossbind: a preview's guard takes isSocketAllowed(req), which says whether a socket of the tool's dev server opens.");
-        expect(httpServer.prependListener).not.toHaveBeenCalled();
-    });
-});
-
-describe('a project that lists no app host', () => {
-    const NO_HOST = "which the extension that hosts apps does, and crossbind.config.js lists none: crossbind add @crossbind/extension-app adds crossbind's own.";
-
-    test('builds its web page with no preview and no page API', () => {
-        holder.host = null;
-        holder.preview = { key: 'k' };
-        const api = integrationApi();
-        expect(api.preview).toBeNull();
-        expect(api.app).toBeNull();
-        expect(api.pageApi()).toBeNull();
-        expect(api.targets.release).toBe(release);
-    });
-
-    test("stops an app's build, naming the package that hosts apps", () => {
-        holder.host = null;
-        holder.isApp = true;
-        const api = integrationApi();
-        expect(() => api.targets).toThrow(`crossbind: an app's page builds, ${NO_HOST}`);
-        expect(() => api.app).toThrow(`crossbind: an app's page builds, ${NO_HOST}`);
-        expect(() => api.pageApi()).toThrow(NO_HOST);
     });
 });
 
