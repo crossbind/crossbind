@@ -1,115 +1,79 @@
-import { describe, expect, test } from 'vitest';
-import {
-    checkedGuide, checkedState, guideText, guidedPublishers, ofStores, pagePlatforms, sendingPublishers,
-} from '../../../extensions/app/src/actions/storeGuide.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
+import upath from 'upath';
+import { afterEach, beforeEach, expect, test } from 'vitest';
 
-const publisherOf = (name, { guide = false, send = false, platforms = ['android'] } = {}) => ({
-    name, publisher: { store: null, platforms, ...(guide ? { guide: () => null } : {}), ...(send ? { send: () => null } : {}) },
+let cwd;
+beforeEach(() => {
+    cwd = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-store-')));
+    fs.writeFileSync(cwd + '/package.json', JSON.stringify({ name: 'demo', version: '1.2.3', type: 'module' }));
+    fs.writeFileSync(cwd + '/crossbind.config.mjs', `
+const root = import.meta.dirname;
+const output = {
+    forms: { any: ['app'] }, runsOn: () => true,
+    product: { facts: () => ({ version: '1.2.3' }) },
+    assemble() { throw new Error('unexpected build'); },
+};
+const store = name => ({ name, root, contract: 13, publisher: {
+    takes: { linux: { form: 'app' }, windows: { form: 'app' } },
+    guide: ({ platform }) => ({ uploads: ['an archive ' + platform], sends: ['the listing'], releases: ['the draft'],
+        problems: ['missing listing'], where: 'the account', steps: [{ text: 'create a page', url: 'https://example.test/' }] }),
+    state: ({ platform }) => ['draft on ' + platform],
+    upload() { throw new Error('unexpected upload'); },
+    send: ({ platform }) => console.log('send ' + name + ' ' + platform),
+    canStage: name === 'alpha',
+    release: ({ platform, rollout }) => console.log('put out ' + name + ' ' + platform + ' ' + rollout),
+} });
+export default {
+    name: 'demo', output: 'shell', platforms: ['linux', 'windows'], stores: ['beta', 'alpha'],
+    extensions: [{ name: 'shell', contract: 13, root, outputs: { shell: output } }, store('alpha'), store('beta')],
+};
+`);
 });
-const PUBLISHERS = [
-    publisherOf('app-store', { guide: true, send: true, platforms: ['ios', 'macos'] }),
-    publisherOf('github', { platforms: ['macos', 'linux', 'windows'] }),
-    publisherOf('google-play', { guide: true, send: true }),
-];
+afterEach(() => fs.rmSync(cwd, { recursive: true, force: true }));
 
-describe('the stores crossbind app store tells of', () => {
-    test('are every one whose publisher has a guide, or the one named', () => {
-        expect(guidedPublishers(PUBLISHERS).map(({ name }) => name)).toEqual(['app-store', 'google-play']);
-        expect(guidedPublishers(PUBLISHERS, 'google-play').map(({ name }) => name)).toEqual(['google-play']);
+function cli(...args) {
+    return spawnSync(process.execPath, [upath.resolve(import.meta.dirname, '../src/cli.js'), ...args], {
+        cwd, encoding: 'utf8', env: { ...process.env, HOME: cwd, USERPROFILE: cwd, CROSSBIND_PLATFORM: '', NO_COLOR: '1' },
     });
+}
 
-    test('are none of a name no publisher has, or one whose publisher has no guide', () => {
-        expect(() => guidedPublishers(PUBLISHERS, 'winget')).toThrow('crossbind: crossbind app store tells of app-store or google-play, not winget.');
-        expect(() => guidedPublishers(PUBLISHERS, 'github')).toThrow("crossbind: github's publisher has no guide, so it tells nothing of its store.");
-    });
-});
-
-describe('the stores crossbind app store --send sends the page of', () => {
-    test('are every one whose publisher sends one, or the one named', () => {
-        expect(sendingPublishers(PUBLISHERS).map(({ name }) => name)).toEqual(['app-store', 'google-play']);
-        expect(sendingPublishers(PUBLISHERS, 'app-store').map(({ name }) => name)).toEqual(['app-store']);
-    });
-
-    test('are none of a name no publisher has, or one whose store has no page', () => {
-        expect(() => sendingPublishers(PUBLISHERS, 'winget')).toThrow('crossbind: crossbind app store --send sends the page of app-store or google-play, not winget.');
-        expect(() => sendingPublishers(PUBLISHERS, 'github')).toThrow("crossbind: github's publisher sends no page of its store.");
-    });
-
-    test('are those app({ stores }) names, in its order, where it is set', () => {
-        expect(ofStores(PUBLISHERS, ['google-play', 'app-store']).map(({ name }) => name)).toEqual(['google-play', 'app-store']);
-        expect(ofStores(PUBLISHERS, null)).toBe(PUBLISHERS);
-    });
-
-    test('go for every platform the publisher takes, or the one -p names', () => {
-        const [appStore] = PUBLISHERS;
-        expect(pagePlatforms(appStore)).toEqual(['ios', 'macos']);
-        expect(pagePlatforms(appStore, 'macos')).toEqual(['macos']);
-        expect(() => pagePlatforms(appStore, 'android')).toThrow("crossbind: app-store takes ios or macos apps, not android's, which -p names.");
-    });
-});
-
-describe("a store's guide", () => {
-    const guide = {
-        uploads: ['the bundle'],
-        sends: ['store/demo/en-US: title'],
-        releases: ['the newest testing build, on production'],
-        problems: ['crossbind: store/demo/en-US/icon.png is 500 × 500, and Demo Store takes an icon of 512 × 512.'],
-        where: 'Demo Console',
-        steps: [
-            { text: 'Create the app.', url: 'https://demo.example/console' },
-            { text: 'Store listing, each field from its file:', details: ['Title ← store/demo/en-US/title.txt'] },
-        ],
-    };
-
-    test('is written as what an upload sends, what a release puts out, what --send sends, what to fix first, the steps by hand and what the store has, in order', () => {
-        expect(guideText({ name: 'demo-store', publisher: { store: 'Demo Store' } }, guide, 'Demo 1.2.3', ['crossbind: internal: versionCode 7, out'])).toBe([
-            'Demo Store · Demo 1.2.3',
-            '',
-            'crossbind app upload demo-store sends:',
-            '  ✓ the bundle',
-            '',
-            'crossbind app release demo-store puts out:',
-            '  ✓ the newest testing build, on production',
-            '',
-            'crossbind app store demo-store --send sends:',
-            '  ✓ store/demo/en-US: title',
-            '',
-            'To fix first, as Demo Store would refuse it:',
-            '  ✗ store/demo/en-US/icon.png is 500 × 500, and Demo Store takes an icon of 512 × 512.',
-            '',
-            'By hand in Demo Console, once for the app:',
-            '  1. Create the app.',
-            '     https://demo.example/console',
-            '  2. Store listing, each field from its file:',
-            '     - Title ← store/demo/en-US/title.txt',
-            '',
-            'Demo Store has now:',
-            '  internal: versionCode 7, out',
-        ].join('\n'));
-    });
-
-    test('leaves out a part it has nothing of, and names the store by its extension where it has no name', () => {
-        expect(guideText({ name: 'demo-store', publisher: { store: null } }, {
-            uploads: [], sends: [], releases: [], problems: [], where: 'Demo Console', steps: [],
-        }, 'Demo 1.2.3')).toBe('demo-store · Demo 1.2.3');
-    });
-
-    test('is refused where it is not the shape crossbind writes, naming the publisher', () => {
-        expect(checkedGuide('demo-store', guide)).toBe(guide);
-        const message = "crossbind: demo-store's guide gives no { uploads, sends, releases, problems, where, steps }";
-        expect(() => checkedGuide('demo-store', null)).toThrow(message);
-        expect(() => checkedGuide('demo-store', { ...guide, uploads: 'the bundle' })).toThrow(message);
-        expect(() => checkedGuide('demo-store', { ...guide, releases: undefined })).toThrow(message);
-        expect(() => checkedGuide('demo-store', { ...guide, sends: undefined })).toThrow(message);
-        expect(() => checkedGuide('demo-store', { ...guide, steps: [{ text: 'Create the app.', details: 'Title' }] })).toThrow(message);
-        expect(() => checkedGuide('demo-store', { ...guide, where: undefined })).toThrow(message);
-    });
+test('the guide describes every configured store, its manual steps and its state in config order', () => {
+    const { stdout, stderr, status } = cli('store', '-p', 'linux');
+    expect(status, stderr).toBe(0);
+    expect(stdout).toMatch(/upload beta[\s\S]+upload alpha/);
+    for (const text of ['an archive linux', 'the listing', 'the draft', 'missing listing', 'create a page', 'https://example.test/', 'draft on linux']) {
+        expect(stdout).toContain(text);
+    }
+    expect(stdout).not.toContain('draft on windows');
 });
 
-describe("what a store has now, as its publisher's state tells", () => {
-    test('is lines of text, naming the publisher where it is none', () => {
-        expect(checkedState('demo-store', ['internal: versionCode 7, out'])).toEqual(['internal: versionCode 7, out']);
-        expect(() => checkedState('demo-store', 'out')).toThrow("crossbind: demo-store's state gives no list of lines of what its store has.");
-        expect(() => checkedState('demo-store', [7])).toThrow("crossbind: demo-store's state gives no list of lines");
-    });
+test('sending a listing uses only the named store and never builds', () => {
+    const { stdout, stderr, status } = cli('store', 'alpha', '--send');
+    expect(status, stderr).toBe(0);
+    expect(stdout).toContain('send alpha linux');
+    expect(stdout).toContain('send alpha windows');
+    expect(stdout).not.toContain('send beta');
+});
+
+test('the whole release stops before the first store if any selected store cannot stage', () => {
+    const { stdout, stderr, status } = cli('release', 'alpha,beta', '--rollout', '10');
+    expect(status).toBe(1);
+    expect(stderr).toContain('beta cannot stage');
+    expect(stdout).not.toContain('put out');
+});
+
+test.each([['12.5%', '12.5'], ['100', 'null']])('release handles a rollout of %s without building', (value, expected) => {
+    const { stdout, stderr, status } = cli('release', 'alpha', '-p', 'linux', '--rollout', value);
+    expect(status, stderr).toBe(0);
+    expect(stdout).toContain('put out alpha linux ' + expected);
+    expect(stdout).not.toContain('put out alpha windows');
+});
+
+test('a misspelled rollout cannot become an immediate release', () => {
+    const { stdout, stderr, status } = cli('release', 'alpha', '--rolout', '10');
+    expect(status).toBe(1);
+    expect(stderr).toContain('rolout');
+    expect(stdout).not.toContain('put out');
 });

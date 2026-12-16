@@ -8,41 +8,32 @@ export { default as buildWasm } from 'crossbind/src/actions/buildWasm.js';
 export { default as createLib } from 'crossbind/src/actions/createLib.js';
 export { default as getData } from 'crossbind/src/actions/getData.js';
 export { default as getEnv } from 'crossbind/src/actions/getEnv.js';
-export { default as isSourceNewer, isNativeSourceNewerThan } from 'crossbind/src/actions/isSourceNewer.js';
+export { default as isSourceNewer } from 'crossbind/src/actions/isSourceNewer.js';
 export {
     clangVersionOf, packageLicenseFile, runtimeRows, textOf, toolchainNotice,
 } from 'crossbind/src/actions/licenses.js';
 export { createBridges, createNativeBridges } from 'crossbind/src/actions/nativeBridges.js';
 export { default as copyNativeNotices } from 'crossbind/src/actions/nativeNotices.js';
 export { default as run, EXEC_MAX_BUFFER } from 'crossbind/src/actions/run.js';
-export { getBuildTargets, getTargetParams } from 'crossbind/src/actions/target.js';
+export { getBuildTargets } from 'crossbind/src/actions/target.js';
 export { webTargets } from 'crossbind/src/integration/pageTargets.js';
 export { default as state } from 'crossbind/src/state/index.js';
-export { default as loadConfig, exportOf } from 'crossbind/src/state/loadConfig.js';
+export { exportOf } from 'crossbind/src/state/loadConfig.js';
 export { ANDROID_API_LEVEL } from 'crossbind/src/utils/androidToolchain.js';
-export {
-    appExtensionsOf, extensionCmakeArgs, extensionPackage, extensionPart, extensionStep, isJsonValue, linuxDepends,
-    mergedEntitlements, mergedPlist, mergedPrivacy, ownExtensions, PUBLISH_PLATFORMS, registrationSource, stepFailure,
-    withListed, withoutNamed,
-} from 'crossbind/src/utils/appExtensions.js';
+export { extensionCmakeArgs, extensionPackage, extensionPart, isJsonValue, linuxDepends, mergedEntitlements, mergedPlist, mergedPrivacy, registrationSource, stepFailure } from 'crossbind/src/utils/appExtensions.js';
 export { carriedFilesOf, copyCarriedFiles } from 'crossbind/src/utils/appFiles.js';
 export {
     activityTypeOwners, appLinkParts, fileTypeOwners, iosDocumentTypes, iosShortcutItems, linkOwners, macDocumentTypes,
     shortcutItemOwners,
 } from 'crossbind/src/utils/appLaunches.js';
-export {
-    androidAppId, appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor,
-    appDisplayName, appEncryption, appFiles, appHeader, appId, appInstallers, appOptionName, appPermissions, appPrivacy,
-    appStores, appUrlSchemes, iosAppGroup, iosMultipleWindows, macEntitlements, macMinimumVersion, PRIVACY_CATEGORIES,
-    urlSchemeOwners, usageDescriptions,
-} from 'crossbind/src/utils/appOptions.js';
-export { hostOf, isAppProject } from 'crossbind/src/utils/appProject.js';
+export { androidAppId, appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor, appDisplayName, appEncryption, appFiles, appHeader, appId, appOptionName, appPermissions, appPrivacy, appUrlSchemes, iosAppGroup, iosMultipleWindows, macEntitlements, macMinimumVersion, PRIVACY_CATEGORIES, urlSchemeOwners, usageDescriptions } from 'crossbind/src/utils/appOptions.js';
+export { hostOf } from 'crossbind/src/utils/appProject.js';
 export {
     isHeader, targetFrameworks, targetModule, targetPlist, widgetsWithoutBackground,
 } from 'crossbind/src/utils/appTargets.js';
 export { askHidden, askLine, askYesNo, hasTerminal } from 'crossbind/src/utils/ask.js';
 export { cacheDir, download, findFiles, withLock, writeIfChanged } from 'crossbind/kit';
-export { CONFIG_CHANGES, configChangesOf } from 'crossbind/src/utils/configChanges.js';
+export { configChangesOf } from 'crossbind/src/utils/configChanges.js';
 export { callOption, writeCallOption } from 'crossbind/src/utils/configWriter.js';
 export { DARWIN_DEPLOYMENT_TARGET } from 'crossbind/src/utils/darwinToolchain.js';
 export { DOCKER_RUN_SECURITY_ARGS } from 'crossbind/src/utils/dockerSecurity.js';

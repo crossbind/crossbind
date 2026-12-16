@@ -270,3 +270,23 @@ test('a command reads an account once and invalidates it on write and delete', a
     system.deleteSetting('PASSWORD');
     expect(system.settings.PASSWORD).toBeUndefined();
 });
+
+test.each(['10', '12.5%', '0.01', '100'])('accepts a rollout of %s', value => {
+    expect(percentage(value)).toBe(parseFloat(value));
+});
+
+test('a release skips config-only stores without a release step and honors explicit choices', () => {
+    const first = store({ any: {} }, 'first');
+    const second = store({ any: {} }, 'second');
+    const uploadOnly = store({ any: {} }, 'upload-only');
+    delete uploadOnly.publisher.release;
+    const release = (names, rollout) => planStores([group('linux')], [first, second, uploadOnly], {
+        command: 'release', configNames: ['second', 'upload-only', 'first'], names, rollout,
+    }).map(([{ store }]) => store.name);
+    expect(release()).toEqual(['second', 'first']);
+    expect(release(['first'])).toEqual(['first']);
+    expect(() => release(['upload-only'])).toThrow(/has no release step/);
+    expect(() => release(['missing'])).toThrow(/no publisher named missing/);
+    first.publisher.canStage = true;
+    expect(() => release(['first', 'second'], 10)).toThrow(/second cannot stage/);
+});

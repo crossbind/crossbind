@@ -10,18 +10,17 @@ import commonjs from '@rollup/plugin-commonjs';
 import virtual from '@rollup/plugin-virtual';
 import {
     activityTypeOwners, androidAppId, appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor,
-    appDisplayName, appEncryption, appExtensionsOf, appFiles, appHeader, appId, appPermissions, appPrivacy,
-    appUrlSchemes, carriedFilesOf, chosenRunner, copyCarriedFiles, copyNativeNotices, createLib, createNativeBridges,
+    appDisplayName, appEncryption, appFiles, appHeader, appId, appPermissions, appPrivacy,
+    appUrlSchemes, carriedFilesOf, chosenRunner, copyCarriedFiles, copyNativeNotices, createLib,
     DARWIN_DEPLOYMENT_TARGET, extensionCmakeArgs, extensionPart, fileTypeOwners, findFiles, getContentHash,
-    getData, getDockerImage, getEnv, getFilesFingerprint, getTargetParams, imageRoleFor, iosAppGroup,
-    iosMultipleWindows, isNativeSourceNewerThan, isUnderBase, linkOwners, logger, macDocumentTypes,
+    getData, getDockerImage, getEnv, getFilesFingerprint, imageRoleFor, iosAppGroup,
+    iosMultipleWindows, isUnderBase, linkOwners, logger, macDocumentTypes,
     macEntitlements, macMinimumVersion, mergedEntitlements, mergedPlist, mergedPrivacy, nativeSourceDirs, packageStepSkip,
     registrationSource, resetCMakeCacheForSource, run, shortcutItemOwners, state, suppressNodeBuiltinWarnings,
     unreasonedApis, unreasonedWarning, urlSchemeOwners, usageDescriptions, writeIfChanged, writeNativeSourceStamp,
 } from '../crossbind.js';
-import writeXcodeProject, { HERMES_SLICES, IOS_SDKS } from './xcodeProject.js';
-import writeGradleProject, { ANDROID_ABIS } from './gradleProject.js';
-import { attachedDevice } from './androidDevice.js';
+import writeXcodeProject, { HERMES_SLICES } from './xcodeProject.js';
+import writeGradleProject from './gradleProject.js';
 import { packageAndroidRelease } from './androidGradle.js';
 import { compileSwift, swiftLinkArgs } from './appSwift.js';
 import { unpackPackages } from './linuxPackages.js';
@@ -76,42 +75,6 @@ export function assertAppRunner(target) {
     if (['DOCKER_RUN', 'DOCKER_EXEC'].includes(runner)) return;
     const app = { android: 'an Android', win32: 'a Windows' }[target.platform] ?? 'a Linux';
     throw new Error(`crossbind: ${app} app builds in crossbind's ${imageRoleFor(target)} image, which RUNNER=${runner} does not use. Build it with RUNNER=DOCKER_RUN.`);
-}
-
-// The app a bundler builds: this machine's desktop app, or with CROSSBIND_APP_PLATFORM an iOS app for both SDKs, an
-// Android app for both ABIs, or a Linux or Windows app for both arches, which builds in Docker on any machine. During
-// development only what runs it: the Simulator, or the iPhone or iPad CROSSBIND_APP_DEVICE names, the attached Android
-// device, or this machine.
-export function appTargetParams({ dev = false } = {}, env = process.env) {
-    const platform = env.CROSSBIND_APP_PLATFORM;
-    const app = (platforms, archs) => {
-        platforms.forEach((name) => assertAppRunner({ platform: name, runtimeEnv: 'app' }));
-        return getTargetParams({ platform: platforms, arch: archs, runtime: ['mt'], runtimeEnv: ['app'] }, true);
-    };
-    if (!platform) return app([process.platform], [process.arch]);
-    if (platform === 'android') return app(['android'], dev ? [attachedDevice().abi] : ANDROID_ABIS);
-    if (platform === 'linux') {
-        if (dev && process.platform !== 'linux') {
-            throw new Error('crossbind: a Linux app runs on Linux, and so does its development session; build it here with crossbind app build -p linux.');
-        }
-        return app(['linux'], dev ? [process.arch] : Object.keys(LINUX_MULTIARCH));
-    }
-    if (platform === 'macos') {
-        if (process.platform !== 'darwin') throw new Error('crossbind: macOS apps build on macOS.');
-        return app(['darwin'], [process.arch]);
-    }
-    if (platform === 'windows') {
-        if (dev && process.platform !== 'win32') {
-            throw new Error('crossbind: a Windows app runs on Windows, and so does its development session; build it here with crossbind app build -p windows.');
-        }
-        return app(['win32'], dev ? [process.arch] : ['x64', 'arm64']);
-    }
-    if (platform !== 'ios') {
-        throw new Error(`crossbind: CROSSBIND_APP_PLATFORM=${platform} names no platform an app builds for. Set it to android, ios, linux, macos or windows, or leave it unset for this machine's desktop app.`);
-    }
-    if (process.platform !== 'darwin') throw new Error('crossbind: iOS apps build on macOS, with Xcode.');
-    const devSdk = env.CROSSBIND_APP_DEVICE ? 'iphoneos' : 'iphonesimulator';
-    return getTargetParams({ platform: ['ios'], arch: dev ? [devSdk] : IOS_SDKS, runtime: ['mt'], runtimeEnv: ['app'] }, true);
 }
 
 // The Apple team that signs an iOS app: the project's app({ team }), else the machine's XCODE_DEVELOPMENT_TEAM, else none.
@@ -352,93 +315,7 @@ function warnUnreasonedApis(project, privacy) {
     if (warning) console.warn(warning);
 }
 
-// Where publishApp last put this project's apps, for `crossbind app upload`, which runs Vite and so cannot know the
-// outDir it builds into: an iOS or Android app's project, and each arch's desktop app under its platform's name on the
-// command line.
-const appOutputsFile = () => `${state.config.paths.build}/app-outputs.json`;
-const readAppOutputs = () => (fs.existsSync(appOutputsFile()) ? JSON.parse(fs.readFileSync(appOutputsFile(), 'utf8')) : {});
-// What each desktop app's installers wrote beside it, as builds recorded them.
-const shippedFiles = () => new Set(Object.values(readAppOutputs()).filter(Array.isArray).flat()
-    .flatMap(({ installers = [] }) => installers.flatMap(({ files }) => files)));
-// The command line's names of the desktop platforms.
 export const DESKTOP_PLATFORMS = { darwin: 'macos', linux: 'linux', win32: 'windows' };
-
-// The platform an app is built for, which its page reads as process.env.CROSSBIND_APP_PLATFORM: CROSSBIND_APP_PLATFORM,
-// else this machine's desktop.
-export const appPlatform = (env = process.env) => env.CROSSBIND_APP_PLATFORM || DESKTOP_PLATFORMS[process.platform];
-
-// Forgets what the builds wrote, as an upload's own build writes it anew, but for the installers' files, which a folder the
-// bundler kept holds still, for the page to leave out.
-export function clearAppOutputs() {
-    const earlier = [...shippedFiles()];
-    if (earlier.length > 0) fs.writeFileSync(appOutputsFile(), JSON.stringify({ earlier: [{ installers: [{ files: earlier }] }] }));
-    else fs.rmSync(appOutputsFile(), { force: true });
-}
-
-// The app target an entry of the folder the bundler builds into was written for, by its name: the target's app, or what
-// packages it.
-function outputTarget(entry) {
-    const { name } = state.config.general;
-    return state.targets.filter((t) => t.runtimeEnv === 'app').find((t) => [appOutputName(t), `${name}-${t.platform}-${t.arch}`]
-        .some((app) => entry === app || entry.startsWith(`${app}.`) || entry.startsWith(`${app}-`)));
-}
-
-// The entries of the page's own directory that are the page's, past every app built there and what packages it: what is
-// named after a target of the app, and every installer's files as a build recorded them, which a folder the bundler left
-// as it was holds still.
-export function pageEntries(page) {
-    const shipped = shippedFiles();
-    const isApp = (entry) => entry.endsWith('.app') || Boolean(outputTarget(entry)) || shipped.has(path.resolve(page, entry));
-    return fs.readdirSync(page).filter((entry) => !isApp(entry));
-}
-
-// The paths a recorded output names: each desktop app with its installers' files, or a mobile app's project with its APK,
-// bundle and debug symbols.
-const outputPaths = (output) => (Array.isArray(output)
-    ? output.flatMap(({ app, installers = [] }) => [app, ...installers.flatMap(({ files }) => files)])
-    : Object.values(output)).filter(Boolean);
-
-// Empties the folder the bundler builds an app into, as the bundler would, but for git's own folder and what builds for the
-// app's other platforms wrote there: their apps, named after their targets, and the files their installers recorded.
-export function emptyAppOutDir(dir, platform = appPlatform()) {
-    if (!fs.existsSync(dir)) return;
-    const others = new Set(Object.entries(readAppOutputs()).filter(([name]) => name !== platform)
-        .flatMap(([, output]) => outputPaths(output)).map((file) => path.resolve(file)));
-    for (const entry of fs.readdirSync(dir)) {
-        const target = outputTarget(entry);
-        const isOthers = target ? (DESKTOP_PLATFORMS[target.platform] ?? target.platform) !== platform : others.has(path.resolve(dir, entry));
-        if (entry !== '.git' && !isOthers) fs.rmSync(path.join(dir, entry), { recursive: true, force: true });
-    }
-}
-
-// What a publisher's upload gets of the app the build wrote for a platform: a desktop platform's apps, one for each arch.
-export function appOutputOf(platform) {
-    const output = readAppOutputs()[platform];
-    if (!output) throw new Error(`crossbind: the build wrote no ${platform} app, so there is nothing to publish.`);
-    return Object.values(DESKTOP_PLATFORMS).includes(platform) ? { apps: output } : output;
-}
-
-const madeFile = (file) => (fs.existsSync(file) ? file : null);
-
-// What a publisher's upload takes of an app: an iOS app's project, an Android app's with its APK, bundle and native
-// debug symbols where the build made them, and each arch's desktop app with its installers.
-export function recordAppOutput(target, to, { installers = [] } = {}) {
-    const outputs = readAppOutputs();
-    const app = path.resolve(to);
-    const desktop = DESKTOP_PLATFORMS[target.platform];
-    const mobile = target.platform === 'android'
-        ? { project: app, apk: madeFile(`${app}.apk`), bundle: madeFile(`${app}.aab`), symbols: madeFile(`${app}-symbols.zip`) }
-        : { project: app };
-    const recorded = desktop
-        ? { [desktop]: [...(outputs[desktop] ?? []).filter((entry) => entry.app !== app), {
-            app,
-            arch: target.arch,
-            installers: installers.map(({ name, files }) => ({ name, files: files.map((file) => path.resolve(file)) })),
-        }] }
-        : { [target.platform]: mobile };
-    fs.mkdirSync(state.config.paths.build, { recursive: true });
-    fs.writeFileSync(appOutputsFile(), `${JSON.stringify({ ...outputs, ...recorded }, null, 4)}\n`);
-}
 
 // Where a build without a bundler puts an app: under its own name, or for iOS and Android as the project of its build
 // type.
@@ -497,8 +374,7 @@ export function publishApp(target, { to = appOutputPath(target), page = null, gr
         }
     }
     if (page) {
-        // The app may land inside the page's own directory, which it then leaves out.
-        pageEntries(page).filter((entry) => entry !== path.basename(to)).forEach((entry) => {
+        fs.readdirSync(page).forEach((entry) => {
             fs.cpSync(`${page}/${entry}`, `${to}/${appLayout(target).resources}/page/${entry}`, { recursive: true });
         });
     }
@@ -510,8 +386,7 @@ export function publishApp(target, { to = appOutputPath(target), page = null, gr
     } else if (target.platform === 'android' && target.buildType === 'release') {
         packageAndroidRelease(to, settings);
     }
-    if (['ios', 'android'].includes(target.platform)) recordAppOutput(target, to);
-    else if (target.platform === 'win32' && needs?.isSigned !== false) signWindowsApp(to, target, page, settings);
+    if (target.platform === 'win32' && needs?.isSigned !== false) signWindowsApp(to, target, page, settings);
     return to;
 }
 
@@ -551,8 +426,6 @@ export default async function buildApp(target, { bridges = [], force = false } =
     const buildType = target.buildType === 'release' ? 'Release' : 'Debug';
     const { build } = state.config.paths;
     const appHostRoot = resolveAppHostRoot();
-    appExtensionsOf(state.config.extensions).filter(({ replaces }) => replaces)
-        .forEach(({ name, root, replaces }) => logger.info(`[${target.path}] the extension ${name} of ${root} takes the host's ${replaces.join(', ')}`));
     const jsiRoot = resolveAppEmbindJsiRoot();
     const { hermes, cmakeArgs, inputs } = await hostInputs(target);
 
@@ -692,13 +565,4 @@ export default async function buildApp(target, { bridges = [], force = false } =
 
 export function writeAppSourceStamp(target) {
     writeNativeSourceStamp(`${state.config.paths.build}/${target.appName}`, nativeSourceDirs(state.config));
-}
-
-// The app of the project as it stands, for a bundler plugin, which needs the host before the page asks for anything:
-// the bridges a plain build binds, found in the project's headers and sources, then its own archive and the host.
-export async function buildProjectApp(target) {
-    const bridges = createNativeBridges([target]).headers.flatMap((header) => header.bridge ?? []);
-    const force = isNativeSourceNewerThan(`${state.config.paths.build}/${target.appName}`);
-    createLib(target, 'Source', { force, buildSource: true });
-    return buildApp(target, { bridges, force });
 }
