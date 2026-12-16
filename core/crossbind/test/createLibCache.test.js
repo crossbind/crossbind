@@ -167,23 +167,6 @@ describe('createLib cache', () => {
 
         expect(build()).toBe(true);
     });
-
-    test('CMake source patches stay in the target copy and a changed patch rebuilds', () => {
-        fs.mkdirSync(state.config.paths.cmakeDir);
-        const original = `${state.config.paths.cmakeDir}/codec.cpp`;
-        fs.writeFileSync(original, 'allocate();');
-        state.config.build.sourceReplaceList = () => [{ regex: 'allocate', replacement: 'zeroAllocate', paths: ['codec.cpp'] }];
-        expect(build()).toBe(true);
-        const copy = `${work}/build/Bridge-Release/${target.path}/crossbind-source`;
-        expect(fs.readFileSync(`${copy}/codec.cpp`, 'utf8')).toBe('zeroAllocate();');
-        expect(fs.readFileSync(original, 'utf8')).toBe('allocate();');
-        expect(run.mock.calls[0][1].slice(0, 2)).toEqual(['cmake', copy]);
-        expect(build()).toBe(false);
-
-        state.config.build.sourceReplaceList = () => [{ regex: 'allocate', replacement: 'safeAllocate', paths: ['codec.cpp'] }];
-        expect(build()).toBe(true);
-        expect(fs.readFileSync(`${copy}/codec.cpp`, 'utf8')).toBe('safeAllocate();');
-    });
 });
 
 describe('createLib wasi source', () => {

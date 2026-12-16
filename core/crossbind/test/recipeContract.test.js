@@ -44,6 +44,9 @@ test('a local source stays untouched, edits replace every match and inputs inval
         copyToSource: { b: 'extra/b' }, sha256: () => { throw new Error('folder has no hash'); },
     };
     const first = await prepare(recipe);
+    const edited = await prepare({ ...recipe, edits: [{ files: ['a'], find: /one/, replace: 'three' }] });
+    expect(edited.key).not.toBe(first.key);
+    expect(fs.readFileSync(edited.source + '/a', 'utf8')).toBe('three three');
     expect(fs.readFileSync(root + '/input/a', 'utf8')).toBe('one one');
     expect(fs.readFileSync(first.source + '/a', 'utf8')).toBe('two two');
     expect(fs.readFileSync(first.source + '/extra/b', 'utf8')).toBe('two');

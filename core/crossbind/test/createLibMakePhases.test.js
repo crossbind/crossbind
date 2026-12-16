@@ -1,3 +1,4 @@
+import { copySource, make } from '../src/kit/recipe.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -28,12 +29,11 @@ describe('createLib make phases', () => {
     beforeEach(() => {
         run.mockClear();
         work = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-createlib-install-'));
-        // A recipe build unpacks its upstream source here; a cmake one reads paths.cmakeDir.
         fs.mkdirSync(`${work}/build/source`, { recursive: true });
         fs.mkdirSync(`${work}/cmake`);
         state.config = {
             paths: { build: `${work}/build`, cmakeDir: `${work}/cmake`, cli: path.resolve(import.meta.dirname, '../src') },
-            build: { withBuildConfig: true, buildType: 'configure', makePhases: [['all'], ['install']] },
+            build: {},
             export: {},
             allDependencyPaths: { [target.path]: {} },
         };
@@ -43,23 +43,22 @@ describe('createLib make phases', () => {
         fs.rmSync(work, { recursive: true, force: true });
     });
 
-    test('configure builds install through the retrying wrapper, staged inside the build tree', () => {
-        createLib(target, 'Source', { buildSource: true });
+    const recipe = () => ({
+        source: `${work}/build/source`, work: `${work}/build/Source-Release/${target.path}`,
+        run: (args, options) => run(null, args, options),
+    });
 
-        const staged = `${work}/build/Source-Release/${target.path}/crossbind-install.sh`;
+    test('configure recipes stage an executable retrying installer for each heavy make phase', () => {
+        const context = recipe();
+        copySource(context);
+        const staged = `${context.work}/crossbind-install.sh`;
+        for (const phase of ['all', 'install']) make(context, [phase]);
         expect(makeCalls()).toEqual([
             ['make', JOBS, `INSTALL=${staged}`, 'all'],
             ['make', JOBS, `INSTALL=${staged}`, 'install'],
         ]);
-        // Windows keeps no execute bit; the build there runs the wrapper inside the Linux container.
+        expect(run.mock.calls.map(([, , options]) => options.isHeavy)).toEqual([true, true]);
         if (process.platform !== 'win32') expect(fs.statSync(staged).mode & 0o111).not.toBe(0);
-    });
-
-    test('every make phase compiles in turn with other builds', () => {
-        createLib(target, 'Source', { buildSource: true });
-
-        const makeOptions = run.mock.calls.filter(([, params]) => params[0] === 'make').map(([, , , , options]) => options);
-        expect(makeOptions).toEqual([{ console: true, exclusive: true }, { console: true, exclusive: true }]);
     });
 
     // make compares times: a source copied at the time of the copy can look newer than what it generates, and an
@@ -72,7 +71,7 @@ describe('createLib make phases', () => {
         const extracted = new Date('2020-01-02T03:04:05Z');
         fs.utimesSync(`${work}/build/source/configure.ac`, extracted, extracted);
 
-        createLib(target, 'Source', { buildSource: true });
+        copySource(recipe());
 
         expect(fs.existsSync(`${buildPath}/stale.o`)).toBe(false);
         expect(fs.statSync(`${buildPath}/configure.ac`).mtime).toEqual(extracted);

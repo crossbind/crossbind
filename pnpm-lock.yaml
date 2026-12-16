@@ -236,9 +236,6 @@ importers:
       pngjs:
         specifier: ^7.0.0
         version: 7.0.0
-      replace:
-        specifier: ^1.2.2
-        version: 1.2.2
       rollup:
         specifier: ^4.63.4
         version: 4.70.2
@@ -16021,11 +16018,6 @@ packages:
     resolution: {integrity: sha512-ZBYo+KTM71P9fdt2tN1WQKGxx0r0VJ/UrVzBAN/x+gLxU8h+jA5D4Alhc66PkrNk/Ii3wP4rcZ1F3M98qxWnDQ==}
     hasBin: true
 
-  replace@1.2.2:
-    resolution: {integrity: sha512-C4EDifm22XZM2b2JOYe6Mhn+lBsLBAvLbK8drfUQLTfD1KYl/n3VaW/CDju0Ny4w3xTtegBpg8YNSpFJPUDSjA==}
-    engines: {node: '>= 6'}
-    hasBin: true
-
   require-directory@2.1.1:
     resolution: {integrity: sha512-fGxEI7+wsG9xrvdjsrlmL22OMTTiHRwAMroiEeMgq8gzoLC/PQr7RsRDSTLUg/bZAZtF+TVIkHc6/4RIKrui+Q==}
     engines: {node: '>=0.10.0'}
@@ -26152,12 +26144,6 @@ snapshots:
   regjsparser@1.0.1:
     dependencies:
       jsesc: 3.1.0
-
-  replace@1.2.2:
-    dependencies:
-      chalk: 2.4.2
-      minimatch: 3.1.5
-      yargs: 15.4.1
 
   require-directory@2.1.1: {}
 
