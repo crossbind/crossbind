@@ -3,19 +3,19 @@ import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
 import { readSecret, storeSecret, deleteSecret } from '../utils/keychain.js';
-import { remoteKey, remoteService } from '../run/runner.js';
+import { defaultRunner } from '../run/runner.js';
 import { systemConfigPath, writeSystemConfig } from '../utils/systemConfig.js';
 import { stop, isInside, prompt } from './terminal.js';
 
 const FIELDS = ['help', 'default', 'isFile', 'isSecret', 'env'];
-const OWN = { RUNNER: { help: 'Where commands run.', default: 'docker' } };
+const OWN = { RUNNER: { help: 'Where commands run.', default: defaultRunner } };
 const home = () => upath.dirname(systemConfigPath());
 const shownConfig = '~/.crossbind/config.json';
 const sameAs = (one, other) => FIELDS.filter((field) => field !== 'help').every((field) => JSON.stringify(one[field]) === JSON.stringify(other[field]) && `${one[field]}` === `${other[field]}`);
 
 // Secret files and passwords never go into config.json. On Windows DPAPI uses an absolute file per account.
 function account(key) {
-    if (upath.isAbsolute(key)) return [key, remoteService];
+    if (Array.isArray(key)) return key;
     const id = crypto.createHash('sha256').update(key).digest('hex');
     return [process.platform === 'win32' ? home() + '/' + id : key, { service: 'crossbind settings' }];
 }
@@ -48,6 +48,8 @@ export function machine(extensions, { keychain = system, envVars = process.env, 
         return all;
     }
     const declared = declarations();
+    const scoped = new Map();
+    const locations = Object.assign({}, ...extensions.map(item => item.runner?.accounts));
     const oneOf = (name) => declared.get(name)?.one ?? stop(`no extension of this project has a setting ${name}: the one that reads it says what it is, as settings: { ${name}: { help: '…' } }.`);
 
     const kept = () => fs.existsSync(systemConfigPath()) ? JSON.parse(fs.readFileSync(systemConfigPath(), 'utf8')) : {};
@@ -89,9 +91,13 @@ export function machine(extensions, { keychain = system, envVars = process.env, 
     // A key's secret is kept with the file it opens, as another keystore's password is not this one's: so for a file that is not here, or
     // that the environment gives as its text, the keychain has none.
     function accountOf(name, places = {}) {
-        if (name === 'REMOTE_TOKEN') {
-            const urls = found('REMOTE_URL').value;
-            return urls && remoteKey(urls);
+        if (Object.hasOwn(locations, name)) {
+            const account = locations[name](key => found(key).value);
+            if (!account) return null;
+            // Keep the identity stable for the keychain and this command's password cache.
+            const id = JSON.stringify(account);
+            if (!scoped.has(id)) scoped.set(id, account);
+            return scoped.get(id);
         }
         const opens = fileOfKey(name);
         if (!opens) return name;

@@ -11,8 +11,9 @@ export default async function mockRunners() {
     const { image } = await import('@crossbind/extension-wasm');
     runners.set('docker-exec', dockerExec());
     const server = remote();
-    runners.set('remote', { ...server, runner(step) {
+    const runner = step => {
         execFileSync.mockReturnValueOnce(JSON.stringify({ role: 'web', image }));
         return server.runner(step);
-    } });
+    };
+    runners.set('remote', { ...server, runner: Object.assign(runner, server.runner) });
 }

@@ -1,12 +1,16 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { Command } from 'commander';
-import addRunnerCommands, { keepToken } from '../src/run/commands.js';
-import { runners, runnerCommand, remoteKey } from '../src/run/runner.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import upath from 'upath';
+import addCommands from '../src/run/extensionCommands.js';
+import { machine } from '../src/publish/settings.js';
+import { runners, runnerCommand } from '../src/run/runner.js';
 import { platforms } from '../src/config/platforms.js';
 import { crossbindExtensions } from '../src/utils/crossbindExtensions.js';
 import dockerExec from '@crossbind/extension-docker-exec';
-import remote, { addresses } from '@crossbind/extension-remote';
+import remote, { addresses, keepToken, remoteKey } from '@crossbind/extension-remote';
 import connectRust from './connectRust.js';
 
 test('platforms and runners use the very descriptors crossbind brings', () => {
@@ -64,9 +68,58 @@ test('remote start requires a client token when it cannot keep a new one', async
     vi.stubEnv('CROSSBIND_REMOTE_TOKEN', undefined);
     vi.stubEnv('CROSSBIND_RUNNER_TOKEN', 'old-server-token-from-host');
     const program = new Command();
-    addRunnerCommands(program, { extensions: [] });
-    await expect(program.parseAsync(['remote', 'start'], { from: 'user' })).rejects.toThrow(/set CROSSBIND_REMOTE_TOKEN/);
+    const build = fs.mkdtempSync(upath.join(os.tmpdir(), 'runner-test-'));
+    addCommands(program, { extensions: [], general: {}, paths: { build } }, {});
+    try {
+        await expect(program.parseAsync(['remote', 'start'], { from: 'user' })).rejects.toThrow(/set CROSSBIND_REMOTE_TOKEN/);
+    } finally {
+        fs.rmSync(build, { recursive: true, force: true });
+    }
     expect(execFileSync).not.toHaveBeenCalled();
+});
+
+test('the remote account follows the ordered addresses, even for a single command', async () => {
+    const first = 'https://first.example,https://second.example';
+    const envVars = { CROSSBIND_REMOTE_URL: first };
+    const keychain = new Map();
+    const system = machine([remote()], { envVars, keychain, terminal: null });
+    await system.saveSettings({ REMOTE_TOKEN: 'a,b' });
+    expect([...keychain.keys()]).toEqual([[remoteKey(first), { service: 'crossbind remote' }]]);
+    envVars.CROSSBIND_REMOTE_URL = 'https://second.example,https://first.example';
+    expect(system.settings.REMOTE_TOKEN).toBeUndefined();
+    envVars.CROSSBIND_REMOTE_URL = first;
+    expect(system.settings.REMOTE_TOKEN).toBe('a,b');
+    system.deleteSetting('REMOTE_TOKEN');
+    expect(keychain.size).toBe(0);
+});
+
+test('the shared parser passes the selected image and tool exclusions to the server command', async () => {
+    const build = fs.mkdtempSync(upath.join(os.tmpdir(), 'runner-cli-'));
+    const extension = remote();
+    const run = vi.fn();
+    extension.commands.init.run = run;
+    const program = new Command();
+    addCommands(program, { extensions: [extension], general: {}, paths: { build } }, {});
+    try {
+        await program.parseAsync(['remote', 'init', 'fly', '-p', 'linux', '--without', 'rust', 'cpp'], { from: 'user' });
+        expect(run).toHaveBeenCalledWith(expect.objectContaining({
+            platform: 'linux', role: 'linux', image: expect.stringContaining('@sha256:'),
+            args: { platform: 'fly' }, options: expect.objectContaining({ without: ['rust', 'cpp'] }),
+        }));
+    } finally {
+        fs.rmSync(build, { recursive: true, force: true });
+    }
+});
+
+test('remote init converts the vCPU option before checking the deployment', async () => {
+    const services = {
+        assertRunnerInit: vi.fn(), chooseRunnerTools: () => [], initRunner: () => ({ dir: 'local' }),
+        toolsNote: () => '', deploySteps: () => [],
+    };
+    await remote().commands.init.run({
+        role: 'web', options: { vcpu: '2' }, args: { platform: 'cloudflare' }, services, log: vi.fn(),
+    });
+    expect(services.assertRunnerInit).toHaveBeenCalledWith(expect.objectContaining({ vcpu: 2 }));
 });
 
 test('probing two servers gives each its own token once and selects the matching image', () => {

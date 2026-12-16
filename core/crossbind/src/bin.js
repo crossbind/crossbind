@@ -9,7 +9,6 @@ import loadConfig, { projectOf } from './state/loadConfig.js';
 import { buildOutput, assembleOutputs } from './build/output.js';
 import fs from 'node:fs';
 import addCommands from './run/extensionCommands.js';
-import addRunnerCommands from './run/commands.js';
 import { Option } from 'commander';
 
 import state, { useConfig } from './state/index.js';
@@ -166,7 +165,6 @@ program.command('clean-deps')
         }
     });
 
-addRunnerCommands(program, state.config);
 addSystemCommands(program);
 addPublishing(program, state.config, driver());
 addCommands(program, state.config, driver());

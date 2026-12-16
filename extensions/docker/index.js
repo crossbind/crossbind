@@ -25,5 +25,7 @@ export function command({ cwd, env, secrets = [], argv }, image) {
 
 export default (options = {}) => ({
     name: 'docker', contract: 13, root: import.meta.dirname, options,
-    runner: step => ['docker', 'run', '--rm', ...container(step), ...command(step, step.image)],
+    runner: Object.assign(step => ['docker', 'run', '--rm', ...container(step), ...command(step, step.image)], {
+        execution: 'DOCKER_RUN', isDefault: true,
+    }),
 });

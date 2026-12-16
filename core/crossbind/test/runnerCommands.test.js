@@ -14,9 +14,9 @@ vi.mock('../src/utils/pullDockerImage.js', async (importOriginal) => ({ ...(awai
 const { execFileSync } = await import('node:child_process');
 const { spawnSync } = await vi.importActual('node:child_process');
 const { getDockerImage } = await import('../src/utils/pullDockerImage.js');
-const {
-    servicesFor, runnerStartArgs, startRunner, deleteRunner, initRunner, connectCommands, deploySteps, chooseRunnerTools, toolsNote,
-} = await import('../src/actions/runnerCommands.js');
+const { servicesFor } = await import('../src/actions/runnerCommands.js');
+const { connectCommands, operations } = await import('@crossbind/extension-remote/src/commands.js');
+const { runnerStartArgs, startRunner, deleteRunner, initRunner, deploySteps, chooseRunnerTools, toolsNote } = servicesFor(operations);
 
 // Docker as `runner start` meets it: the platform image's architecture and PATH, and an Engine that mounts the Rust
 // tool image the digest table pins. toolImages.js keeps an image's facts for the process, so every test here gives
@@ -102,19 +102,9 @@ describe('crossbind runner start', () => {
 
     test('remote start does not reuse a server token from the host environment', () => {
         vi.stubEnv('CROSSBIND_RUNNER_TOKEN', 'old-server-token-from-host');
-        const server = servicesFor().startRunner({ role: 'web' });
+        const server = servicesFor(operations).startRunner({ role: 'web' });
         expect(server.token).not.toBe('old-server-token-from-host');
         expect(server.token.length).toBeGreaterThanOrEqual(16);
-    });
-
-    test('shows a token taken from the environment by its variable, so the line it prints carries no secret into a log', () => {
-        vi.stubEnv('CROSSBIND_RUNNER_TOKEN', 'token-from-the-environment');
-
-        const runner = startRunner({ role: 'web' });
-
-        expect(runner.token).toBe('token-from-the-environment');
-        expect(runner.displayToken).toBe('$CROSSBIND_RUNNER_TOKEN');
-        expect(startRunner({ role: 'web', token: 'token-given-on-the-line' }).displayToken).toBe('token-given-on-the-line');
     });
 
     test('names the local runner apart from the runners that runner init deploys', () => {

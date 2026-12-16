@@ -1,3 +1,4 @@
+import { servicesFor, secrets } from '../actions/runnerCommands.js';
 import { Option } from 'commander';
 import { projectOf } from '../state/loadConfig.js';
 import { resolvePlatform, buildPlatform } from '../config/targets.js';
@@ -12,7 +13,7 @@ import { stop } from '../publish/terminal.js';
 import { dev, page } from '../page/dev.js';
 import { buildPage, start } from '../page/build.js';
 
-const OPTION = ['help', 'default', 'isFlag'];
+const OPTION = ['help', 'default', 'isFlag', 'isList'];
 const FIELDS = ['help', 'platform', 'args', 'options', 'run'];
 const ARG = ['help', 'isOptional', 'isList'];
 
@@ -46,8 +47,8 @@ export function checkCommands(own, extensions) {
 }
 
 
-function onePlatform(config, options) {
-    const names = linePlatforms(options.platform) ?? projectOf(config).config.platforms ?? [];
+function onePlatform(config, options, fallback) {
+    const names = options.platform ?? (fallback ? [fallback] : linePlatforms() ?? projectOf(config).config.platforms ?? []);
     if (names.length !== 1) stop('this command needs one platform. Choose one with -p <platform>.');
     const platform = resolvePlatform(names[0]);
     const descriptor = config.extensions.find(item => item.name === platform && item.platform) ?? platforms.get(platform);
@@ -55,7 +56,8 @@ function onePlatform(config, options) {
     const arch = options.arch;
     const target = { platform: buildPlatform(platform), arch: arch ?? Object.keys(descriptor.platform.machines)[0] };
     const image = descriptor.platform.image && imageFor(config, target);
-    return { platform, arch, image, tools: image ? buildTools(imageRoleFor(target)) : [] };
+    const role = image && imageRoleFor(target);
+    return { platform, arch, role, image, tools: image ? buildTools(role) : [] };
 }
 
 function optionValue(value, before) {
@@ -64,7 +66,7 @@ function optionValue(value, before) {
 }
 
 export default function addCommands(program, config, build) {
-    const extensions = config.extensions.filter(one => one.commands && !Array.isArray(one.commands));
+    const extensions = available([config]).filter(one => one.commands && !Array.isArray(one.commands));
     checkCommands(program.commands.map(cmd => cmd.name()), extensions);
     for (const extension of extensions) {
         const group = program.command(extension.name).description('commands of ' + extension.name);
@@ -77,16 +79,20 @@ export default function addCommands(program, config, build) {
                 const arg = key + (isList ? '...' : '');
                 cmd.argument(isOptional ? '[' + arg + ']' : '<' + arg + '>', help);
             }
-            if (spec.platform) cmd.option('-p, --platform <name>', 'target platform', splitNames).option('-a, --arch <name>', 'target machine');
+            if (spec.platform) {
+                cmd.option('-p, --platform <name>', 'target platform', splitNames);
+                if (!extension.runner?.commandPlatform) cmd.option('-a, --arch <name>', 'target machine');
+            }
             const fields = Object.entries(spec.options ?? {});
             for (const [key, field] of fields) {
-                cmd.addOption(new Option('--' + key + (field.isFlag ? '' : ' <value>'), field.help).argParser(optionValue));
+                if (field.isList) cmd.option('--' + key + ' <value...>', field.help);
+                else cmd.addOption(new Option('--' + key + (field.isFlag ? '' : ' <value>'), field.help).argParser(optionValue));
             }
             cmd.action(async (...values) => {
                 const options = values[args.length];
-                const target = spec.platform ? onePlatform(config, options) : {};
-                const selected = target.platform && target.platform !== projectOf(config).platform ? await build.reload(config, target.platform) : config;
-                const owner = selected.extensions.find(item => item.name === extension.name && item.commands?.[name]);
+                const target = spec.platform ? onePlatform(config, options, extension.runner?.commandPlatform) : {};
+                const selected = target.platform && !extension.runner?.commandPlatform && target.platform !== projectOf(config).platform ? await build.reload(config, target.platform) : config;
+                const owner = available([selected]).find(item => item.name === extension.name && item.commands?.[name]);
                 if (!owner) stop(extension.name + ' has no ' + name + ' for ' + target.platform);
                 const system = machine(available([selected]));
                 const work = workAt(selected, 'commands', owner.name, name);
@@ -94,6 +100,11 @@ export default function addCommands(program, config, build) {
                 const { project } = support;
                 const context = { config: selected, paths: selected.paths, project, build, system };
                 const { words } = build;
+                if (owner.runner?.services) {
+                    if (!target.image) stop(target.platform + ' has no image to serve.');
+                    support.services = servicesFor(owner.runner.services, target.image);
+                    support.secrets = secrets;
+                }
                 const result = await owner.commands[name].run({
                     ...support, ...target, root: owner.root, words,
                     args: Object.fromEntries(args.map(([key], i) => [key, values[i]])),

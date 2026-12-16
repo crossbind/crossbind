@@ -47,7 +47,7 @@ export const inContainer = (step, name) => ['docker', 'exec', ...command(step, n
 
 export default (options = {}) => ({
     name: 'docker-exec', contract: 13, root: import.meta.dirname, options,
-    runner(step) {
+    runner: Object.assign(function run(step) {
         // A signing key must not remain mounted after the signing command finishes.
         if (step.mounts.some(mount => mount.temporary)) return dockerRun().runner(step);
         const owner = ownerOf(step.workspace ?? step.mounts[0].host);
@@ -64,7 +64,9 @@ export default (options = {}) => ({
             docker(['exec', ...command(prepare, name)]);
         }
         return inContainer(step, name);
-    },
+    }, {
+        execution: 'DOCKER_EXEC',
+    }),
     commands: {
         delete: {
             help: 'remove this workspace’s containers, interrupting any builds still using them',

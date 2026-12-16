@@ -1,15 +1,10 @@
-import { createHash } from 'node:crypto';
-import { homedir } from 'node:os';
-import path from 'node:path';
 import { extensionsBy } from '../utils/crossbindExtensions.js';
 import { readSecret } from '../utils/keychain.js';
 
 export const runners = extensionsBy('runner');
 
-export const remoteService = { service: 'crossbind remote' };
-// A change of address or a change of order cannot give a token to another machine.
-export const remoteKey = urls => path.join(homedir(), '.crossbind', 'remote-' + createHash('sha256').update(urls).digest('hex'));
-export const runnerName = (config, env = process.env) => env.CROSSBIND_RUNNER || config?.system?.RUNNER || 'docker';
+export const defaultRunner = [...runners.values()].find(item => item.runner.isDefault).name;
+export const runnerName = (config, env = process.env) => env.CROSSBIND_RUNNER || config?.system?.RUNNER || defaultRunner;
 export const isLocalRunner = (system, env) => runnerName({ system }, env) === 'local';
 
 export function runnerOfProject(config, env) {
@@ -26,8 +21,10 @@ export function readSettings(extension, system, env) {
         const value = env[variable] || (!spec.isSecret ? system?.[key] ?? spec.default : undefined);
         if (value != null) settings[key] = value;
     }
-    if (extension === runners.get('remote') && settings.REMOTE_URL && !settings.REMOTE_TOKEN) {
-        settings.REMOTE_TOKEN = readSecret(remoteKey(settings.REMOTE_URL), remoteService);
+    for (const [name, locate] of Object.entries(extension.runner?.accounts ?? {})) {
+        if (settings[name]) continue;
+        const account = locate(key => settings[key]);
+        if (account) settings[name] = readSecret(...account);
     }
     return settings;
 }
@@ -50,8 +47,5 @@ export function execution(config, spec) {
     if (runnerName(config) === 'local') return 'LOCAL';
     const extension = runnerOfProject(config);
     if (spec?.host) return 'LOCAL';
-    if (extension === runners.get('docker')) return 'DOCKER_RUN';
-    if (extension === runners.get('docker-exec')) return 'DOCKER_EXEC';
-    if (extension === runners.get('remote') || extension === runners.get('cloud')) return 'REMOTE';
-    return 'EXTENSION';
+    return extension.runner.execution ?? 'EXTENSION';
 }

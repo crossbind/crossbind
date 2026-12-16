@@ -1,6 +1,4 @@
-import { cloudRunner } from '@crossbind/core-account';
-import { addresses } from '@crossbind/extension-remote';
-import { runners, readSettings, runnerName, runnerOfProject } from '../run/runner.js';
+import { readSettings, runnerName, runnerOfProject } from '../run/runner.js';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -59,12 +57,9 @@ function runnerLines({ exec, system, env, platforms, extensions }) {
     if (name === 'local') return [ok("toolchain steps run with this machine's own tools (RUNNER=local), which doctor does not check")];
     try {
         const extension = runnerOfProject(config, env);
-        if (extension === runners.get('remote') || extension === runners.get('cloud')) {
-            const settings = readSettings(extension, system, env);
-            if (extension === runners.get('cloud')) return [ok('steps run on ' + cloudRunner(settings).url)];
-            return addresses(settings.REMOTE_URL, settings.REMOTE_TOKEN).map(({ url }) => ok('build server at ' + url));
-        }
-        if (extension !== runners.get('docker') && extension !== runners.get('docker-exec')) return [ok('steps run with ' + name)];
+        const { describe, execution } = extension.runner;
+        if (describe) return describe(readSettings(extension, system, env)).map(text => ok(text));
+        if (!['DOCKER_RUN', 'DOCKER_EXEC'].includes(execution)) return [ok('steps run with ' + name)];
     } catch (error) {
         return [fail(error.message)];
     }
