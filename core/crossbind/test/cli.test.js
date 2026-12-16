@@ -148,12 +148,12 @@ describe('crossbind doctor', () => {
     test('names a config that does not load as a problem, and exits 1', () => {
         projectWith(`{ extensions: [{ name: 'acme', contract: 8, root: ${root()}, doctor: () => [] }] }`);
         const { status, stdout } = doctor();
-        expect(stdout).toContain("✗ the project's config does not load: extensions[0] is written for crossbind's extension contract 8, older than this crossbind's 11 to 13: update it to a version written for this crossbind.");
+        expect(stdout).toContain("✗ the project's config does not load: extensions[0] is written for crossbind's extension contract 8, older than this crossbind's 13: update it to a version written for this crossbind.");
         expect(status).toBe(1);
     });
 
     test("shows each extension's own lines under its name, a fail among them a problem", () => {
-        projectWith(`{ extensions: [{ name: 'acme', contract: 11, root: ${root()}, doctor: (api) => [{ ok: 'ready for ' + api.project.name + ' on ' + api.runner }, { fail: 'no acme-tool on the PATH' }] }] }`);
+        projectWith(`{ extensions: [{ name: 'acme', contract: 13, root: ${root()}, doctor: (api) => [{ ok: 'ready for ' + api.project.name + ' on ' + api.runner }, { fail: 'no acme-tool on the PATH' }] }] }`);
         const { status, stdout } = doctor();
         expect(stdout).toContain('This project (demo)\n  ✓ crossbind.config.mjs loads\n  ✓ extensions: acme\n');
         expect(stdout).toContain('  ✓ acme: ready for demo on LOCAL\n  ✗ acme: no acme-tool on the PATH\n');

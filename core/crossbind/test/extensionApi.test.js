@@ -71,7 +71,7 @@ const { default: extensionApi } = await import('../../../extensions/app/src/acti
 let base;
 let home;
 const config = () => fs.readFileSync(path.join(base, 'crossbind.config.js'), 'utf8');
-const HOST_IMPORT = "import app from '@crossbind/extension-app/crossbind.extension.js';\n\n";
+const HOST_IMPORT = "import app from '@crossbind/extension-app';\n\n";
 
 beforeEach(() => {
     base = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-extension-api-'));

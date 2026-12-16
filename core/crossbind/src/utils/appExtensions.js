@@ -399,7 +399,7 @@ const valueAt = (extension, key) => key.split('.').reduce((value, part) => (isOb
 
 // The contract an extension is written for, or the several it is written for alike, is one this crossbind takes: one
 // written for others alone stops the build, naming what to update, as one that gives what its contract has not.
-export function checkedContract(extension, where, update, addedIn = ADDED_IN) {
+export function checkedContract(extension, where, update, addedIn = ADDED_IN, oldest = OLDEST_EXTENSION_CONTRACT) {
     const { contract } = extension;
     if (contract === undefined) {
         throw new Error(`crossbind: ${where} names no contract, the version of crossbind's extension contract it is written for, as contract: ${EXTENSION_CONTRACT} is for this crossbind: ${update}.`);
@@ -413,11 +413,11 @@ export function checkedContract(extension, where, update, addedIn = ADDED_IN) {
     if (early) {
         throw new Error(`crossbind: ${where} gives ${early[0]}, which crossbind's extension contract has from its version ${early[1]} on, and is written for ${named}: name contract: ${early[1]}.`);
     }
-    if (versions.some((version) => version >= OLDEST_EXTENSION_CONTRACT && version <= EXTENSION_CONTRACT)) return;
+    if (versions.some((version) => version >= oldest && version <= EXTENSION_CONTRACT)) return;
     if (versions.every((version) => version > EXTENSION_CONTRACT)) {
         throw new Error(`crossbind: ${where} is written for crossbind's extension contract ${named}, newer than this crossbind's ${EXTENSION_CONTRACT}: update crossbind.`);
     }
-    const taken = OLDEST_EXTENSION_CONTRACT === EXTENSION_CONTRACT ? `${EXTENSION_CONTRACT}` : `${OLDEST_EXTENSION_CONTRACT} to ${EXTENSION_CONTRACT}`;
+    const taken = oldest === EXTENSION_CONTRACT ? `${EXTENSION_CONTRACT}` : `${oldest} to ${EXTENSION_CONTRACT}`;
     throw new Error(`crossbind: ${where} is written for crossbind's extension contract ${named}, older than this crossbind's ${taken}: ${update}.`);
 }
 

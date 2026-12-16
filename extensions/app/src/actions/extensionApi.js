@@ -23,7 +23,7 @@ import { xcodebuild, xcodeTeams } from './xcodebuild.js';
 
 const PATH_PART = /^[A-Za-z_$][\w$]*$/;
 // The module whose app({ … }) takes an app's settings, which api.config.write writes into.
-const HOST_DESCRIPTOR = '@crossbind/extension-app/crossbind.extension.js';
+const HOST_DESCRIPTOR = '@crossbind/extension-app';
 const SETTING = /^[A-Z][A-Z0-9_]*$/;
 const ACCOUNT = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 

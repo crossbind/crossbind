@@ -16,11 +16,11 @@ export function packageDir(name, fromDir) {
     }
 }
 
-// The crossbind libraries a platform package links: the dependencies its package.json names that have a crossbind
-// config, in its order.
-export function linksOf(dir) {
-    return Object.keys(readManifest(dir).dependencies ?? {}).flatMap((name) => {
-        const found = packageDir(name, dir);
-        return found && configFileOf(found) ? [found] : [];
-    });
+// Only packages in the selected library graph can contribute archives. A package
+// may have a config for its own development, which says nothing about its consumers.
+export function linksOf(dir, packages) {
+    return Object.keys(readManifest(dir).dependencies ?? {})
+        .filter(name => packages.has(name))
+        .map(name => packageDir(name, dir))
+        .filter(Boolean);
 }

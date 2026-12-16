@@ -14,7 +14,7 @@ export function linkApp(dir) {
 const HOST = fileURLToPath(new URL('../../../extensions/app', import.meta.url));
 const { version } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
-export const HOST_IMPORT = "import app from '@crossbind/extension-app/crossbind.extension.js';\n";
+export const HOST_IMPORT = "import app from '@crossbind/extension-app';\n";
 
 export function writeAppHost(dir, manifest = {}) {
     const host = upath.join(dir, 'node_modules', '@crossbind', 'extension-app');
@@ -32,7 +32,7 @@ export function writeAppHost(dir, manifest = {}) {
         type: 'module',
         dependencies,
         peerDependencies: { crossbind: `^${version}` },
-        crossbind: { extension: './crossbind.extension.js' },
+        exports: './index.js', keywords: ['crossbind-extension'],
         ...manifest,
     }));
 }

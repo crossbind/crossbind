@@ -9,9 +9,9 @@ import loadSystemConfig, { systemConfigPath } from '../utils/systemConfig.js';
 import loadJs from '../utils/loadJs.js';
 import { configFileOf } from '../utils/configFile.js';
 import {
-    composedOverride, resolveDependencyOverride, resolveDependencyReplace, restampIdentity, resolveExcludedNames, getOverrideKey, identityNames,
+    resolveDependencyReplace, restampIdentity, resolveExcludedNames, getOverrideKey, identityNames,
 } from '../utils/overrideDependency.js';
-import projectGraph, { hasRecipe, ownLibrary, projectExtensions } from '../utils/projectGraph.js';
+import projectGraph, { ownLibrary, projectExtensions } from '../utils/projectGraph.js';
 import { inWords } from '../utils/extensionGraph.js';
 import rootOverrides from '../utils/rootOverrides.js';
 import loadJson from '../utils/loadJson.js';
@@ -93,7 +93,7 @@ function assertNoCppKeys(given, file) {
 // An app's settings, which app({ … }) takes now.
 function assertNoAppKey(exported, file) {
     if (exported.app === undefined) return;
-    throw new Error(`crossbind: app in ${file} is the app host's now: give an app's settings as app({ … }) in extensions, with app from '@crossbind/extension-app/crossbind.extension.js' (crossbind add @crossbind/extension-app).`);
+    throw new Error(`crossbind: app in ${file} is the app host's now: give an app's settings as app({ … }) in extensions, with app from '@crossbind/extension-app' (crossbind add @crossbind/extension-app).`);
 }
 
 // The extensions with a publisher's changes to an app's settings merged into the options of the host that takes them.
@@ -135,7 +135,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     const { app: appChanges, ...exportChanges } = changes ?? {};
     let given = changes ? changedConfig(exported, exportChanges) : exported;
     if ('dependencies' in given) {
-        throw new Error("crossbind: dependencies in crossbind.config.js is no longer read: list each library in extensions, as extensions: [gdal()] with gdal from '@crossbind/extension-gdal/crossbind.extension.js' is, or add it with crossbind add @crossbind/extension-gdal.");
+        throw new Error("crossbind: dependencies in crossbind.config.js is no longer read: list each library in extensions, as extensions: [gdal()] with gdal from '@crossbind/extension-gdal' is, or add it with crossbind add @crossbind/extension-gdal.");
     }
     assertNoPackagesKey(given, `${configDir}/${configName}`);
     assertNoCppKeys(given, `${configDir}/${configName}`);
@@ -195,37 +195,17 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     }
     output.excludedDependencies = exclude;
 
-    const build = await loadJs(configDir, 'crossbind.build', undefined, { isFresh });
-
-    if (build) {
-        build.withBuildConfig = true;
+    // Each library owns its recipe. A changed feature or override builds in the consumer's cache.
+    for (const dependency of output.allDependencies) {
+        if (!dependency.library) continue;
+        dependency.extensions = output.extensions;
+        dependency.rebuild = dependency.library.rebuild;
+        if (dependency.rebuild) {
+            dependency.paths.output = `${output.paths.cache}/deps/${dependency.general.name}/dist`;
+            dependency.paths.cmakeDir = dependency.paths.output + '/prebuilt';
+            dependency.paths.cmake = dependency.paths.cmakeDir + '/CMakeLists.txt';
+        }
     }
-    output.build = { ...build, ...output.build };
-
-    // A library whose features differ from its prebuilt's builds from source, and the app's own override over that.
-    output.allDependencies.forEach((d) => {
-        if (d.library) {
-            d.extensions = output.extensions;
-            d.rebuild = d.library.rebuild;
-            if (d.rebuild) {
-                d.paths.output = `${output.paths.cache}/deps/${d.general.name}/dist`;
-                d.paths.cmakeDir = d.paths.output + '/prebuilt';
-                d.paths.cmake = d.paths.cmakeDir + '/CMakeLists.txt';
-            }
-            return;
-        }
-        const featured = resolveDependencyOverride(graph.featureBuilds, d)?.override;
-        if (featured && !hasRecipe(d.paths.project)) {
-            const what = inWords(Object.entries(featured.features).map(([feature, isOn]) => `${feature} ${isOn ? 'on' : 'off'}`));
-            const library = d.general.extension;
-            throw new Error(`crossbind: ${library}: ${what} needs ${library} built from source, and ${d.package?.name ?? d.general.name} has no recipe (crossbind.build.js) to build it with.`);
-        }
-        const override = composedOverride(featured, overrides ? resolveDependencyOverride(overrides, d)?.override : null);
-        if (override) {
-            d.overrideBuild = override;
-            d.rebuild = true;
-        }
-    });
     // Only recipes use this closure. Keep the flat, ordered list for the project's link.
     const byName = new Map(output.allDependencies.filter(d => d.library).map(d => [d.general.name, d]));
     const children = dep => dep.library.links.map(name => byName.get(name)).filter(Boolean);
@@ -398,7 +378,7 @@ export function getFilledConfig(config, options = { isDepend: false }) {
     }
     newConfig.allDependencies = flattenDependencies(newConfig.dependencies);
 
-    if (!Array.isArray(newConfig.extensions)) throw new Error('crossbind: "extensions" must be a list of extensions, as their packages\' crossbind.extension.js gives them.');
+    if (!Array.isArray(newConfig.extensions)) throw new Error('crossbind: "extensions" must be a list of extensions, as their packages\' main exports give them.');
     // A dependency's extensions serve its own build: the project that links it has what its library's descriptor brings.
     if (options.isDepend) newConfig.extensions = [];
     newConfig.extensions = newConfig.extensions.map((extension, i) => listedExtension(extension, `extensions[${i}]`, newConfig.paths.base));

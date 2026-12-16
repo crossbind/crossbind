@@ -1,5 +1,5 @@
 import { checkLibrary, named, overrideLibrary } from '../config/library.js';
-import { current, defaultsOf, extensionEntry, marked, packagesOf } from '../config/extension.js';
+import { defaultsOf, extensionEntry, marked, packagesOf } from '../config/extension.js';
 import { buildPlatform } from '../config/targets.js';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -7,11 +7,10 @@ import semver from 'semver';
 import upath from 'upath';
 import logger from './logger.js';
 import { PLATFORMS } from './targets.js';
-import { checkedContract, isJsonValue } from './appExtensions.js';
-import { linksOf, packageDir, readManifest } from './packageLinks.js';
+import { checkedContract, EXTENSION_CONTRACT, isJsonValue } from './appExtensions.js';
+import { packageDir, readManifest } from './packageLinks.js';
 
-// The extension graph: from the extensions crossbind.config.js lists, what each brings through its descriptor's
-// extensions, and for a library what its platform packages link, as their package.json files say.
+// The project lists roots. Each extension declares the children it brings for this build.
 
 export {
     configFileOf, linksOf, packageDir, readManifest,
@@ -25,13 +24,13 @@ async function loadDescriptor(file) {
 
 const descriptorFileOf = (dir) => {
     const manifest = readManifest(dir);
-    const entry = extensionEntry(manifest) ?? manifest.crossbind?.extension;
+    const entry = extensionEntry(manifest);
     return typeof entry === 'string' ? upath.join(dir, entry) : null;
 };
 
 // The platform packages a library's descriptor names: one per platform, or one serving every platform.
 export function libraryPackages(descriptor) {
-    const given = current(descriptor) ? packagesOf(descriptor) : descriptor.library?.package ?? descriptor.library?.platforms;
+    const given = packagesOf(descriptor);
     if (typeof given === 'string') return Object.fromEntries(PLATFORMS.map(platform => [platform, given]));
     return given ?? {};
 }
@@ -79,18 +78,10 @@ export function platformPackage(descriptor, platform, fromDirs) {
 // is called again.
 function broughtBy(descriptor, platform, switches) {
     if (descriptor.extensions === undefined) return [];
-    if (current(descriptor)) {
-        const features = { ...defaultsOf(descriptor, platform), ...switches };
-        const children = typeof descriptor.extensions === 'function' ? descriptor.extensions({ platform, features: named(features, descriptor.name + " features") }) ?? [] : descriptor.extensions;
-        if (!Array.isArray(children)) throw new Error(`crossbind: ${descriptor.name}'s extensions must give a list.`);
-        return children;
-    }
-    if (typeof descriptor.extensions !== 'function') {
-        throw new Error(`crossbind: ${descriptor.name}'s extensions is no function returning the extensions it brings, as extensions: () => [zlib()] is.`);
-    }
-    const brought = descriptor.extensions();
-    if (!Array.isArray(brought)) throw new Error(`crossbind: ${descriptor.name}'s extensions returns no list of extensions.`);
-    return brought;
+    const features = { ...defaultsOf(descriptor, platform), ...switches };
+    const children = typeof descriptor.extensions === 'function' ? descriptor.extensions({ platform, features: named(features, descriptor.name + " features") }) ?? [] : descriptor.extensions;
+    if (!Array.isArray(children)) throw new Error(`crossbind: ${descriptor.name}'s extensions must give a list.`);
+    return children;
 }
 
 const noPlatform = (platform) => `${platform}, which is none of the platforms crossbind builds: ${inWords(PLATFORMS)}`;
@@ -124,23 +115,6 @@ function checkedDeclarations({ packages, combine }, where) {
 }
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-const FEATURE_KEYS = ['extensions', 'getBuildParams', 'getOffBuildParams'];
-
-// The features `label` defines, each what it brings and the params it builds with, and the defaults its prebuilt is
-// built with, when it may name them.
-export function checkedFeatureDefinitions(features, label, { hasDefaults = true } = {}) {
-    if (!isObject(features)) throw new Error(`crossbind: ${label} is no object of the features it defines, as { jpeg2000: { getBuildParams } } is.`);
-    const { default: defaults, ...defined } = features;
-    Object.entries(defined).forEach(([name, feature]) => {
-        const isFeature = isObject(feature) && Object.entries(feature).every(([key, value]) => FEATURE_KEYS.includes(key) && typeof value === 'function');
-        if (!isFeature) throw new Error(`crossbind: ${label}.${name} is no feature: it takes ${inWords(FEATURE_KEYS)}, each a function.`);
-    });
-    if (defaults === undefined) return;
-    if (!hasDefaults) throw new Error(`crossbind: ${label}.default is the library's own: which features its prebuilt is built with is its to say.`);
-    if (!Array.isArray(defaults)) throw new Error(`crossbind: ${label}.default is no list of the features its prebuilt is built with.`);
-    const unknown = defaults.find((name) => !Object.hasOwn(defined, name));
-    if (unknown !== undefined) throw new Error(`crossbind: ${label}.default names ${unknown}, which it defines no feature of.`);
-}
 
 // What a library's call asks of it: the features to turn on, as a list, or on and off, as an object. Another
 // extension's options are its own.
@@ -161,35 +135,28 @@ function checkedOptions({ options }, where) {
 function checkedNode({ descriptor, via, where: listedAs }, known) {
     const where = listedAs ?? `${descriptor?.name ?? 'an extension'}, which ${via} brings`;
     if (descriptor === null || typeof descriptor !== 'object' || typeof descriptor.name !== 'string') {
-        throw new Error(`crossbind: ${where} is no extension, as an extension package's crossbind.extension.js gives one.`);
+        throw new Error(`crossbind: ${where} is no extension, as an extension package's main export gives one.`);
     }
-    checkedContract(descriptor, where, 'update it to a version written for this crossbind');
-    if (current(descriptor)) {
-        if (descriptor.library !== undefined) checkLibrary(descriptor);
-        const platforms = Array.isArray(descriptor.platforms) ? descriptor.platforms.map(buildPlatform) : descriptor.platforms;
-        checkedPlatforms({ platforms, library: descriptor.library && { platforms: libraryPackages(descriptor) } }, where, known);
-    } else checkedPlatforms(descriptor, where);
+    checkedContract(descriptor, where, 'update it to a version written for this crossbind', undefined, EXTENSION_CONTRACT);
+    if (descriptor.library !== undefined) checkLibrary(descriptor);
+    const platforms = Array.isArray(descriptor.platforms) ? descriptor.platforms.map(buildPlatform) : descriptor.platforms;
+    checkedPlatforms({ platforms, library: descriptor.library && { platforms: libraryPackages(descriptor) } }, where, known);
     checkedDeclarations(descriptor, where);
     if (descriptor.features !== undefined && !descriptor.library) throw new Error(`crossbind: ${where} is no library: it has no features to define.`);
-    if (descriptor.features !== undefined && !current(descriptor)) checkedFeatureDefinitions(descriptor.features, `${where}'s features`);
     if (descriptor.library) checkedOptions(descriptor, where);
 }
 
-// The graph breadth first from the root's list, one node for each time an extension is reached. A library also
-// brings the libraries its platform packages link, as links: linked where the one that links them links them.
-export async function walkGraph(listed, projectDir, extra = [], { platform, switches, without = [], omitted, overrides } = {}) {
+// Keep each path to a descriptor for version selection and feature requests.
+export async function walkGraph(listed, projectDir, { platform, switches, without = [], omitted, overrides } = {}) {
     const nodes = [];
     const known = [...PLATFORMS, ...listed.filter(item => item?.platform).map(item => buildPlatform(item.name))];
     const walked = new Set();
-    const queue = [
-        ...listed.map((descriptor, i) => ({
-            descriptor, isRoot: true, via: 'crossbind.config.js', where: `extensions[${i}]`, trail: [], fromDir: projectDir,
-        })),
-        ...extra,
-    ];
+    const queue = listed.map((descriptor, i) => ({
+        descriptor, isRoot: true, via: 'crossbind.config.js', where: `extensions[${i}]`, trail: [], fromDir: projectDir,
+    }));
     while (queue.length > 0) {
         const node = queue.shift();
-        if (node.descriptor?.library && current(node.descriptor)) {
+        if (node.descriptor?.library) {
             node.descriptor = overrideLibrary(node.descriptor, overrides, projectDir);
         }
         const { descriptor, trail } = node;
@@ -202,7 +169,7 @@ export async function walkGraph(listed, projectDir, extra = [], { platform, swit
             throw new Error(`crossbind: the extensions need each other: ${[...trail.slice(trail.indexOf(descriptor.name)), descriptor.name].join(' → ')}.`);
         }
         const pkg = packageOf(descriptor);
-        if (current(descriptor) && pkg.dir && pkg.dir !== projectDir && !marked(readManifest(pkg.dir))) {
+        if (pkg.dir && pkg.dir !== projectDir && !marked(readManifest(pkg.dir))) {
             throw new Error(`crossbind: ${pkg.name} must list crossbind-extension in the keywords of package.json.`);
         }
         nodes.push({ ...node, pkg });
@@ -213,21 +180,8 @@ export async function walkGraph(listed, projectDir, extra = [], { platform, swit
             isRoot: false, via: descriptor.name, where: undefined, trail: [...trail, descriptor.name], fromDir: pkg.dir ?? node.fromDir,
         };
         queue.push(...broughtBy(descriptor, platform, switches?.get(descriptor.name)).map((child) => ({ ...next, descriptor: child })));
-        if (descriptor.library && !current(descriptor)) queue.push(...(await linkedNodes(descriptor, [node.fromDir, pkg.dir, projectDir], next)));
     }
     return nodes;
-}
-
-async function linkedNodes(descriptor, fromDirs, next) {
-    const linked = new Map();
-    for (const platform of PLATFORMS) {
-        const dir = platformPackage(descriptor, platform, fromDirs);
-        for (const link of dir ? linksOf(dir) : []) {
-            const family = await familyOf(link);
-            if (family && !linked.has(family.dir)) linked.set(family.dir, { ...next, descriptor: family.descriptor, fromDir: dir, isLink: true });
-        }
-    }
-    return [...linked.values()];
 }
 
 export const isHigher = (a, b) => Boolean(semver.valid(a) && semver.valid(b) && semver.gt(a, b));

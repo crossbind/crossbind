@@ -327,3 +327,10 @@ test('without finds a child on a different platform in a CLI or CI matrix', asyn
     await expect(read(body + ", without: ['childd']", 'wasm')).rejects.toThrow(/without.*childd/);
     await expect(read(body + ", platforms: ['wasm', 'linux'], without: ['child']", 'wasm')).rejects.toThrow(/without.*child/);
 });
+
+test.each([11, 12])('rejects contract %i before loading children, even transitively', async contract => {
+    const old = `{ name: 'previous', root: import.meta.dirname, contract: ${contract}, extensions() { throw Error('called'); } }`;
+    await expect(read(`extensions: [${old}]`, 'wasm')).rejects.toThrow(/older than this crossbind's 13/);
+    await expect(read(`extensions: [{ name: 'parent', contract: 13, root: import.meta.dirname, extensions: [${old}] }]`, 'wasm'))
+        .rejects.toThrow(/older than this crossbind's 13/);
+});
