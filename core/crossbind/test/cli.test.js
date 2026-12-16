@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { HOST_IMPORT, writeAppHost } from './appHostPackage.js';
 
 const CLI = fileURLToPath(new URL('../src/cli.js', import.meta.url));
-const { version, crossbind: { companions } } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const { version } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const CLOUD = 'http://127.0.0.1:9';
 
 let dir;
@@ -380,18 +380,6 @@ describe("crossbind app's commands of extensions", () => {
         expect(stderr).not.toContain('extension-gone');
         expect(stderr).toContain('old config format');
         expect(status).toBe(1);
-    });
-
-    test('stops at a host of a release that does not go with this crossbind, rather than leaving its commands out', () => {
-        appWith('');
-        writeAppHost(dir, { version: '2.0.0-beta.1', peerDependencies: { crossbind: '^2.0.0-beta.1' } });
-
-        const { status, stderr } = crossbind('app', 'key');
-
-        expect(stderr).toContain(`crossbind: crossbind ${version} needs @crossbind/extension-app ${companions['@crossbind/extension-app']}, and `);
-        expect(stderr).toContain('extension-app holds 2.0.0-beta.1: update @crossbind/extension-app.');
-        expect(status).not.toBe(0);
-        expect(crossbind('--version').status).toBe(0);
     });
 
     test('has none outside an app project', () => {

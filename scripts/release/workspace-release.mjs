@@ -306,17 +306,15 @@ export function folderChangedSince({ root, folder, from, to }) {
     }
 }
 
-// crossbind compiles against its companions (crossbind.companions of its manifest) and they against it, each naming the
-// oldest release of the other it goes with when it is released: a train that publishes one of them publishes every
-// other that changed since its release, so none goes with an unpublished change of another.
-function assertCompanionsInTrain({ root, packages, candidates, statuses, gitCommit, changedSince }) {
-    const crossbind = packages.find((candidate) => candidate.name === 'crossbind');
-    const group = ['crossbind', ...Object.keys(crossbind?.manifest.crossbind?.companions ?? {})];
+// Keep the existing release check for packages whose native code and CLI change together.
+// Consumers resolve these through ordinary dependencies. They need no release policy in their manifests.
+const NATIVE_GROUP = ['crossbind', '@crossbind/core-embind-jsi', '@crossbind/core-embind-napi', '@crossbind/extension-app', '@crossbind/extension-react-native'];
+function assertNativeGroupInTrain({ root, packages, candidates, statuses, gitCommit, changedSince }) {
+    const group = NATIVE_GROUP.filter((name) => packages.some((candidate) => candidate.name === name));
     const selected = group.filter((name) => candidates.some((candidate) => candidate.name === name));
     if (selected.length === 0 || group.length === 1) return;
     for (const name of group.filter((member) => !selected.includes(member))) {
         const candidate = packages.find((entry) => entry.name === name);
-        if (!candidate) throw new Error(`crossbind.companions names ${name}, which is no public workspace package.`);
         const from = statuses.get(name).provenanceCommit;
         if (!from) {
             throw new Error(
@@ -591,7 +589,7 @@ export async function buildWorkspaceReleasePlan({
     }
 
     assertNodeLinksInTrain(packages, candidates);
-    assertCompanionsInTrain({ root, packages, candidates, statuses, gitCommit, changedSince });
+    assertNativeGroupInTrain({ root, packages, candidates, statuses, gitCommit, changedSince });
     assertCrossbindRangesInTrain({ packages, candidates, statuses, trainVersion });
 
     // npm configures a Trusted Publisher only on a package that exists, so a name it has never seen fails at

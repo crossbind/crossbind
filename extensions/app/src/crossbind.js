@@ -1,5 +1,4 @@
-// What the app host's own code takes of crossbind's: its internals, from the crossbind the project has, which the
-// companion check keeps at the host's release.
+// Core functions still used by the app host during the migration.
 export { packageManagerOf } from 'crossbind/src/actions/addExtension.js';
 export { default as buildDependencies } from 'crossbind/src/actions/buildDependencies.js';
 export { suppressNodeBuiltinWarnings } from 'crossbind/src/actions/buildJs.js';
@@ -50,7 +49,6 @@ export {
 export { askHidden, askLine, askYesNo, hasTerminal } from 'crossbind/src/utils/ask.js';
 export { cacheDir, download, findFiles, withLock, writeIfChanged } from 'crossbind/kit';
 export { cloudUrl } from 'crossbind/src/utils/cloudAccount.js';
-export { assertCompanion } from 'crossbind/src/utils/companions.js';
 export { CONFIG_CHANGES, configChangesOf } from 'crossbind/src/utils/configChanges.js';
 export { callOption, writeCallOption } from 'crossbind/src/utils/configWriter.js';
 export { DARWIN_DEPLOYMENT_TARGET } from 'crossbind/src/utils/darwinToolchain.js';

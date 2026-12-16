@@ -1,5 +1,3 @@
-import { assertCompanion } from './companions.js';
-
 // The extension that hosts the project's apps: the one crossbind.config.js lists with a host, whose role gives crossbind
 // app's commands, an app's build, its page's api and the preview.
 export const hostOf = (extensions) => (extensions ?? []).find((extension) => extension.host) ?? null;
@@ -10,12 +8,11 @@ export const noHost = (doing) => new Error(`crossbind: ${doing}, which the exten
 let loaded = null;
 
 // The host's role, loaded once crossbind's state has: its modules import crossbind's own, which a config's load cannot.
-// Its package goes with this crossbind's release, as a companion does. null where the project lists no host.
+// A project that lists no host has no such role.
 export async function loadAppHost(extensions) {
     const host = hostOf(extensions);
     if (!host) return null;
     if (loaded?.root !== host.root) {
-        assertCompanion(host.root);
         loaded = { root: host.root, role: await host.host() };
     }
     return loaded.role;

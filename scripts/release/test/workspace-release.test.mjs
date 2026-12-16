@@ -321,32 +321,6 @@ test('workspace version command releases bridge-tools with crossbind, which pins
     );
 });
 
-const COMPANION_FIXTURE = [
-    {
-        path: 'core/crossbind',
-        name: 'crossbind',
-        version: '2.0.0-beta.2',
-        manifest: { crossbind: { companions: { '@crossbind/core-embind-jsi': '^2.0.0-beta.1', '@crossbind/extension-app': '^2.0.0-beta.2' } } },
-    },
-    { path: 'core/embind-jsi', name: '@crossbind/core-embind-jsi', version: '2.0.0-beta.1' },
-    { path: 'extensions/app', name: '@crossbind/extension-app', version: '2.0.0-beta.2' },
-    { path: 'tooling/bridge-tools', name: '@crossbind/bridge-tools', version: '2.0.0-beta.2' },
-];
-const companionsOf = (root) => JSON.parse(fs.readFileSync(path.join(root, 'core', 'crossbind', 'package.json'), 'utf8')).crossbind.companions;
-
-// crossbind names the oldest release of each companion it goes with: the versions they have when it is released.
-test("workspace version command writes crossbind's companion ranges at the versions its train leaves them", () => {
-    const root = fixtureRepository(COMPANION_FIXTURE);
-    setWorkspaceVersion({ root, version: '2.0.0-beta.3', packageNames: ['crossbind', '@crossbind/core-embind-jsi'], apply: true });
-    assert.deepEqual(companionsOf(root), { '@crossbind/core-embind-jsi': '^2.0.0-beta.3', '@crossbind/extension-app': '^2.0.0-beta.2' });
-});
-
-test("a train without crossbind leaves crossbind's companion ranges as they are", () => {
-    const root = fixtureRepository(COMPANION_FIXTURE);
-    setWorkspaceVersion({ root, version: '2.0.0-beta.3', packageNames: ['@crossbind/core-embind-jsi'], apply: true });
-    assert.deepEqual(companionsOf(root), { '@crossbind/core-embind-jsi': '^2.0.0-beta.1', '@crossbind/extension-app': '^2.0.0-beta.2' });
-});
-
 test('workspace version command refuses an already-used local version', () => {
     const root = fixtureRepository([{ path: 'core/base', name: '@crossbind/base', version: '2.0.0-beta.2' }]);
     assert.throws(() => setWorkspaceVersion({ root, version: '2.0.0-beta.2', packageNames: ['@crossbind/base'], apply: true }), /must be newer/);
@@ -512,7 +486,6 @@ const companionTrain = ({ crossbind, jsi }) =>
                     path: 'core/crossbind',
                     name: 'crossbind',
                     version: crossbind,
-                    manifest: { crossbind: { companions: { '@crossbind/core-embind-jsi': '^2.0.0-beta.2' } } },
                 },
                 {
                     path: 'core/embind-jsi',
@@ -526,8 +499,7 @@ const companionTrain = ({ crossbind, jsi }) =>
         '2.0.0-beta.3',
     );
 
-// crossbind compiles against its companions and they against it: a train that publishes one of them publishes every
-// other that changed since its release, so none goes with an unpublished change of another.
+// Native changes must be released together even without a companion field in the CLI manifest.
 test('a train with crossbind refuses to leave out a companion that changed since its release', async () => {
     const root = companionTrain({ crossbind: '2.0.0-beta.3', jsi: '2.0.0-beta.2' });
     const registry = registryWith({ crossbind: bumped('2.0.0-beta.2'), '@crossbind/core-embind-jsi': published('2.0.0-beta.2') });
