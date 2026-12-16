@@ -7,12 +7,14 @@
     "license": "MIT",
     "type": "module",
     "exports": {
+        ".": "./index.js",
         "./page": {
             "types": "./page.d.ts"
         },
         "./crossbind.extension.js": "./crossbind.extension.js"
     },
     "files": [
+        "index.js",
         "crossbind.extension.js",
         "native",
         "page.d.ts"

@@ -1,7 +1,10 @@
+import isInside from './isInside.js';
+import { glue } from './page.js';
 import fs from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import upath from 'upath';
 import state from '../state/index.js';
+import { projectOf } from '../state/loadConfig.js';
 import buildWasm from '../actions/buildWasm.js';
 import createLib from '../actions/createLib.js';
 import getAllBridges from '../actions/getAllBridges.js';
@@ -25,6 +28,7 @@ const WEB_OUTPUTS = [
 const APP_OUTPUTS = [{ name: 'crossbind.js', field: 'appJsName', contentType: 'text/javascript' }];
 
 export function outputsOf(target) {
+    if (glue) return [{ name: 'crossbind.js', path: glue, contentType: 'text/javascript', optional: false }];
     const outputs = target.runtimeEnv === 'app' ? APP_OUTPUTS : WEB_OUTPUTS;
     return outputs.map(({ name, field, contentType, optional = false }) => ({
         name, path: `${state.config.paths.build}/${target[field]}`, contentType, optional,
@@ -45,6 +49,14 @@ const commonBridges = () => `${state.config.paths.cli}/assets/cpp-runtime/common
 // The Bridge lib's cache is keyed on its file list, so a changed bridge set rebuilds it; a rebuilt lib forces the link,
 // or the wasm keeps the stale registrations.
 async function linkGlue(target, bridges) {
+    if (projectOf(state.config)) {
+        // A tool has already resolved the page's imports. Keep these files private to
+        // the plugin, and leave the project's published browser output alone.
+        const { buildOutput } = await import('../build/output.js');
+        const params = Object.fromEntries(['platform', 'arch', 'runtime', 'runtimeEnv', 'buildType'].map(key => [key, [target[key]]]));
+        if (!await buildOutput(new Map(), params, { pageBridges: bridges })) throw new Error('crossbind: no output for this page.');
+        return;
+    }
     const force = isSourceNewer(target);
     const sourceBuilt = createLib(target, 'Source', { force, buildSource: true });
     const bridgeBuilt = createLib(target, 'Bridge', { force, buildSource: false, nativeGlob: [commonBridges(), ...bridges] });
@@ -57,6 +69,7 @@ async function linkGlue(target, bridges) {
 export function createLinker(bridges, prepare) {
     const linking = new Map();
     const link = (target, { prepare: withDependencies = false, allBridges = false } = {}) => {
+        if (glue) return Promise.resolve();
         if (!linking.has(target)) {
             const run = async () => {
                 if (withDependencies) await prepare(target);
@@ -130,14 +143,15 @@ function rebindHeaders(bridges, target) {
 export async function devChange(file, { kindOf, bridges, release, debug }) {
     const { build, cache, project } = state.config.paths;
     // The cache holds what crossbind writes itself, staged Conan headers among it.
-    if (file.startsWith(build) || file.startsWith(cache)) return null;
+    if ([build, cache, state.config.paths.output].some(dir => dir && dir !== project && isInside(dir, file))) return null;
     const kind = kindOf(file);
     const language = languageOfFile(file);
+    if (glue && (kind === 'source' || language)) return { isOutside: true };
     if (language?.bind && kind === 'header') {
         bridges.add(language.bind(file, release));
-        createLib(debug, 'Bridge', { force: true, buildSource: false, nativeGlob: [commonBridges(), ...bridges] });
+        if (!projectOf(state.config)) createLib(debug, 'Bridge', { force: true, buildSource: false, nativeGlob: [commonBridges(), ...bridges] });
     } else if (kind === 'source') {
-        createLib(debug, 'Source', { force: true, buildSource: true, bypassCmake: true });
+        if (!projectOf(state.config)) createLib(debug, 'Source', { force: true, buildSource: true, bypassCmake: true });
     } else if (language && !language.bind) {
         // The surface is read again so the bridge and .d.ts follow a changed API; the language's build sees the edit
         // itself before buildWasm links.
@@ -146,6 +160,7 @@ export async function devChange(file, { kindOf, bridges, release, debug }) {
         const headers = isAppSource(project, file) ? rebindHeaders(bridges, release) : null;
         return headers ? { headers } : null;
     }
-    await buildWasm(debug, { force: true });
+    if (projectOf(state.config)) await linkGlue(debug, [...bridges]);
+    else await buildWasm(debug, { force: true });
     return {};
 }

@@ -87,7 +87,7 @@ export async function askFor(plan, machine, need) {
 export async function forBuild(groups, machine, useConfig) {
     const plans = [];
     for (const group of groups) {
-        if (!group.output.product && !group.output.forms) continue;
+        if (!group.output.page && !group.output.product && !group.output.forms) continue;
         useConfig(group.config);
         const without = [];
         for (;;) {
@@ -113,7 +113,7 @@ export async function forBuild(groups, machine, useConfig) {
 // Each app assembles once for all the machines of its platform, including a universal Mac app.
 export async function assemble(plan, machine) {
     const { output, jobs } = plan;
-    const context = { ...base(plan, machine), product: plan.product };
+    const context = { ...base(plan, machine), page: plan.page, product: plan.product };
     const targets = [];
     for (const job of jobs) {
         const work = workAt(plan.config, output.name, job.machine.name, job.buildType);

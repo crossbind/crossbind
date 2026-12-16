@@ -50,7 +50,7 @@ export function appTool(project = state.config.paths.project) {
     const context = Object.freeze({ project, binOf: (packageName, command) => binOf(project, packageName, command) });
     const command = appBuildCommand(state.config);
     if (command) return { name: 'app({ build })', integration: { tool: commandTool(command) }, context };
-    const candidates = projectIntegrations(project).filter(({ integration }) => integration.tool);
+    const candidates = projectIntegrations(project, true).filter(({ integration }) => integration.tool);
     const owners = candidates.filter(({ integration }) => integration.tool.owns(context));
     if (owners.length === 1) return { name: owners[0].name, integration: owners[0].integration, context };
     if (owners.length === 0) {

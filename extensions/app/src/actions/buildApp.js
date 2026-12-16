@@ -176,7 +176,7 @@ async function hostInputs(target) {
     };
 }
 
-async function bundle(input, file, plugins, format = 'iife') {
+export async function bundle(input, file, plugins, format = 'iife') {
     const build = await rollup({ input, plugins, onwarn: suppressNodeBuiltinWarnings });
     await build.write({ file, format });
     await build.close();

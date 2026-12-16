@@ -26,8 +26,8 @@ export { default as state } from 'crossbind/src/state/index.js';
 export { default as loadConfig, exportOf } from 'crossbind/src/state/loadConfig.js';
 export { ANDROID_API_LEVEL } from 'crossbind/src/utils/androidToolchain.js';
 export {
-    appExtensionsOf, extensionCmakeArgs, extensionPackage, extensionPart, extensionStep, isJsonValue, linuxDepends,
-    mergedEntitlements, mergedPlist, mergedPrivacy, ownExtensions, PUBLISH_PLATFORMS, registrationSource, withFromApp,
+    appExtensionsOf, checkedExtension, extensionCmakeArgs, extensionPackage, extensionPart, extensionStep, isJsonValue, linuxDepends,
+    mergedEntitlements, mergedPlist, mergedPrivacy, ownExtensions, PUBLISH_PLATFORMS, registrationSource, stepFailure, withFromApp,
     withListed, withoutNamed, withRoles,
 } from 'crossbind/src/utils/appExtensions.js';
 export { carriedFilesOf, copyCarriedFiles } from 'crossbind/src/utils/appFiles.js';

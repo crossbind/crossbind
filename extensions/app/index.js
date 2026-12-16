@@ -4,6 +4,7 @@ import deb from '@crossbind/extension-deb';
 import nsis from '@crossbind/extension-nsis';
 import zip from '@crossbind/extension-zip';
 import tarGz from '@crossbind/extension-tar-gz';
+import { builtins } from './src/product/builtins.js';
 import host from './crossbind.extension.js';
 
 // Where each fact a store asks for is set.
@@ -24,12 +25,36 @@ export default function app(options = {}) {
     ]));
     return {
         ...host(options), contract: 13,
-        extensions: [androidKey(), dmg(), deb(), nsis(), zip(), tarGz()],
+        opens: ['app:part'],
+        commands: {
+            dev: {
+                help: 'opens the app as you edit it',
+                platform: true,
+                options: {
+                    device: { help: 'the iPhone or iPad the app opens on, by its name, where several are connected' },
+                    port: { help: "the port the page's server takes" },
+                    host: { help: "the address the page's server takes, as a phone reaches it" },
+                },
+                run: async (context) => (await import('./src/product/dev.js')).default(context),
+            },
+            preview: {
+                help: 'opens the page in the crossbind app on your own devices',
+                options: {
+                    host: { help: 'the address a device reaches this computer at' },
+                    port: { help: 'the port the preview listens on' },
+                    remove: { isFlag: true, help: 'remove the uploaded snapshot' },
+                    cloud: { isFlag: true, help: 'uploads the page instead, for this computer to be off' },
+                },
+                run: async (context) => (await import('./src/actions/appPreview.js')).previewPage(context),
+            },
+        },
+        extensions: [androidKey(), dmg(), deb(), nsis(), zip(), tarGz(), ...builtins()],
         outputs: {
             app: {
                 runsOn: ({ machine: { os, variant }, arch, forms = [] }) =>
                     (['macos', 'ios', 'android', 'windows'].includes(os) && !(forms.includes('xcarchive') && arch === 'simulator'))
                     || (os === 'linux' && variant === 'gnu'),
+                page: { glue: 'js/page.js' },
                 forms: { macos: ['app', 'symbols'], ios: ['xcarchive', 'project'], android: ['aab', 'apk', 'symbols', 'project'], linux: ['app'], windows: ['app'] },
                 product: {
                     setIn: SET_IN, ask,

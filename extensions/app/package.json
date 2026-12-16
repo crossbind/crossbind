@@ -75,6 +75,10 @@
     },
     "exports": {
         ".": "./index.js",
+        "./page": {
+            "types": "./app.d.ts",
+            "default": "./js/app.js"
+        },
         "./app": {
             "types": "./app.d.ts"
         },

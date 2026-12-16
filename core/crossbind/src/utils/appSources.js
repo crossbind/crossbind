@@ -69,12 +69,13 @@ function dependencySources(specifier, importer) {
 const EXTENSION_CODE = /^crossbind\.(?:config\.[cm]?[jt]s|extension\.js)$/;
 
 // Own sources and the dependency modules they reach. Follow imports rather than walking every installed package.
-export default function appSourceFiles(projectDir) {
+export default function appSourceFiles(projectDir, output) {
     const files = [];
     const walk = (dir) => {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
             if (entry.name.startsWith('.') || entry.name === 'node_modules' || (dir === projectDir && ROOT_OUTPUTS.has(entry.name))) continue;
             const full = path.join(dir, entry.name);
+            if (output && path.resolve(full) === path.resolve(output)) continue;
             if (entry.isDirectory()) walk(full);
             else if (dir === projectDir && EXTENSION_CODE.test(entry.name)) continue;
             else if (entry.isFile() && SOURCE_EXTENSIONS.has(path.extname(entry.name))) files.push(full);
@@ -111,8 +112,8 @@ export default function appSourceFiles(projectDir) {
 }
 
 // What those sources import, each once, for a tool with no resolver crossbind can hook, which names each import ahead.
-export function appSourceImports(projectDir) {
-    return [...new Set(appSourceFiles(projectDir).flatMap((file) => importsOf(fs.readFileSync(file, 'utf8'))))];
+export function appSourceImports(projectDir, output) {
+    return [...new Set(appSourceFiles(projectDir, output).flatMap((file) => importsOf(fs.readFileSync(file, 'utf8'))))];
 }
 
 // The project's own folders below its root, which a watcher of its sources watches with all they hold, beside the files

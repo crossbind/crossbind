@@ -23,6 +23,8 @@ function meeting(options, needs) {
 export function facts({ platform, needs, settings }, given) {
     const options = meeting(given, needs);
     const parts = extensionsInApp(platform);
+    const updaters = parts.filter(part => part.update);
+    if (updaters.length > 1) throw new Error('crossbind: only one app part can provide updates on ' + platform);
     const { config } = state;
     const isAndroid = platform === 'android';
     const isMac = platform === 'macos';
@@ -44,7 +46,7 @@ export function facts({ platform, needs, settings }, given) {
         fileTypes: fileTypeOwners(config).map(({ extension, ...type }) => type),
         depends: platform === 'linux' ? linuxDepends(parts) : undefined,
         executable: platform === 'windows' ? `${config.general.name}.exe` : config.general.name,
-        update: needs.update === false ? undefined : config.extensions.find(item => item.packager?.makes === 'update')?.parameters,
+        update: needs.update === false ? undefined : updaters[0]?.update,
         isSandboxed: isMac ? options.macos?.sandbox : undefined,
         minimumSystem: isMac ? options.macos?.minimumVersion : undefined,
         isSigned: signed[platform]?.(),
@@ -60,7 +62,7 @@ export async function assemble(context, options) {
     const oldNumber = process.env.CROSSBIND_APP_BUILD_NUMBER;
     try {
         config.app = meeting(options, needs);
-        if (needs.update === false) config.extensions = extensions.filter(one => one.packager?.makes !== 'update');
+        if (needs.update === false) config.extensions = extensions.filter(one => !one.gives?.['app:part']?.update && one.packager?.makes !== 'update');
         config.system = { ...system, XCODE_DEVELOPMENT_TEAM: settings.XCODE_DEVELOPMENT_TEAM };
         if (number != null) process.env.CROSSBIND_APP_BUILD_NUMBER = String(number);
         const selected = getBuildTargets({

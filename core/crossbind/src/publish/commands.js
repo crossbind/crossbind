@@ -1,3 +1,4 @@
+import { assertPage } from '../page/build.js';
 import { current } from '../config/extension.js';
 import { Option } from 'commander';
 import { splitNames, prepare } from '../config/commands.js';
@@ -70,7 +71,8 @@ function resume(command, places, line, options) {
         }
     }
     if (line.rollout !== undefined) argv.push('--rollout', String(line.rollout));
-    for (const [name, value] of Object.entries(options)) if (value !== undefined) argv.push('--' + name, value);
+    for (const [name, value] of Object.entries(options)) if (value !== undefined && value !== false) argv.push('--' + name, ...value === true ? [] : [value]);
+    if (line.words?.length && places.flat().some(place => place.output?.page)) argv.push('--', ...line.words);
     return argv.map(word => /^[\w@%+=:,./-]+$/.test(word) ? word : "'" + word.replaceAll("'", "'\\''") + "'").join(' ');
 }
 
@@ -87,6 +89,7 @@ export async function inTurn(command, places, line, options, send) {
 
 export async function buildProject(jobs, build, system = machine(available(jobs.map(job => job.config)))) {
     const plans = await forBuild(groupsOf(jobs), system, build.use);
+    assertPage(build.words, plans);
     await build.compile(jobs, plans, system);
     await publishProducts(plans);
     const products = plans.flatMap(plan => plan.files.filter(file => file.name && file.form));
@@ -169,6 +172,7 @@ async function publishTo(config, command, names, line, build) {
         for (const place of places) await shownStore(place, system);
         return;
     }
+    if (command === 'upload') assertPage(build.words, places.flat());
     if (command === 'upload') for (const place of places) {
         const { product } = storeContext(place, command, system);
         const [{ store }] = place;
@@ -176,7 +180,7 @@ async function publishTo(config, command, names, line, build) {
         console.log('crossbind: ' + product.name + ' ' + product.version + ' goes to ' + titleOf(store) + (targets.length ? ' for ' + targets.join(', ') : '') + '.');
         if (!store.publisher.release) console.warn('crossbind: ' + titleOf(store) + ' publishes immediately.');
     }
-    await inTurn(command, places, line, options, async place => {
+    await inTurn(command, places, { ...line, words: build.words }, options, async place => {
         const [{ store, number }] = place;
         if (command !== 'upload') return store.publisher[command](storeContext(place, command, system));
         for (let tries = 1; ; tries++) {
@@ -212,7 +216,7 @@ export default function addPublishing(program, config, build) {
             for (const { publisher } of extensions) for (const [name, field] of Object.entries(publisher?.options ?? {})) {
                 if (known.has(name)) continue;
                 known.add(name);
-                cli.addOption(new Option('--' + name + ' <value>', field.help));
+                cli.addOption(new Option('--' + name + (field.isFlag ? '' : ' <value>'), field.help));
             }
         }
         cli.action((stores, line) => publishTo(config, command === 'store' ? 'guide' : command, stores && splitNames(stores), line, build));

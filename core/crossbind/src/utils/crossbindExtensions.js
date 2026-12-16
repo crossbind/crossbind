@@ -19,7 +19,7 @@ export function crossbindExtensions() {
             try {
                 load.resolve(name);
             } catch (error) {
-                if (error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error;
+                if (!['ERR_PACKAGE_PATH_NOT_EXPORTED', 'MODULE_NOT_FOUND'].includes(error.code)) throw error;
                 return broughtExtension(load, name, `update ${name} to match crossbind`);
             }
             const descriptor = load(name).default();
@@ -34,4 +34,13 @@ export function crossbindExtensions() {
 
 export function extensionsBy(channel) {
     return new Map(crossbindExtensions().filter(extension => extension[channel]).map(extension => [extension.name, extension]));
+}
+
+// Keep the old app commands on their own tool protocol until the old configs are retired.
+const legacy = new Map();
+export function legacyTool(extension) {
+    if (!extension.integration || extension.contract !== 13) return extension;
+    const { name } = extension;
+    if (!legacy.has(name)) legacy.set(name, broughtExtension(createRequire(import.meta.url), '@crossbind/extension-' + name, 'update crossbind'));
+    return legacy.get(name);
 }

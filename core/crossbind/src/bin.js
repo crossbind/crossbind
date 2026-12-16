@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { pagesFor } from './page/build.js';
+import { runToEnd, running } from './page/session.js';
 import { withAppBuild } from './utils/appBuild.js';
 import addPublishing, { buildProject } from './publish/commands.js';
 import { assemble } from './publish/distribution.js';
@@ -8,6 +10,7 @@ import { buildOutput, assembleOutputs } from './build/output.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import legacyCommands from './run/legacyCommands.js';
+import addCommands from './run/extensionCommands.js';
 import addRunnerCommands from './run/commands.js';
 import { Option } from 'commander';
 
@@ -38,7 +41,7 @@ import { platformSupportOf, projectOf } from './state/loadConfig.js';
 import { resolveHostPlatform } from './utils/hostPlatform.js';
 import resolveEmbindNapiRoot, { resolveEmbindJsiRoot } from './utils/resolveEmbindNapi.js';
 
-import logger from './utils/logger.js';
+import logger, { manageInterrupts } from './utils/logger.js';
 import { languages } from './utils/languages.js';
 import { importSchemesOf } from './utils/packageSources.js';
 import { cleanDepsCache } from './utils/dependencyRebuild.js';
@@ -60,6 +63,10 @@ process.on('uncaughtException', handleFatal);
 process.on('unhandledRejection', handleFatal);
 
 const program = createProgram();
+const argv = [...process.argv];
+const split = argv.indexOf('--');
+const words = project && split > 2 && !['licenses', 'add', 'clean-deps', 'config', 'key', 'release', 'store'].includes(argv[2])
+    ? argv.splice(split).slice(1) : [];
 
 program.command('build')
     .description('compile the project that was set up using crossbind')
@@ -121,10 +128,10 @@ function declaredSbomPath(projectDir) {
     }
 }
 
-const commandApp = program.command('app').description('build the project as an app, or open it on the dev server');
+const commandApp = project && state.config.extensions.some(item => item.commands?.dev && item.host) ? null : program.command('app').description('build the project as an app, or open it on the dev server');
 // crossbind app's commands are the host's, which crossbind.config.js lists: crossbind app alone loads them, so that a host
 // that cannot be read stops no other command.
-if (process.argv[2] === 'app') {
+if (commandApp && process.argv[2] === 'app') {
     const host = await loadAppHost(state.config.extensions);
     if (host) host.commands(commandApp);
     else {
@@ -246,10 +253,15 @@ program.command('clean-deps')
 if (state.config.channels) addRunnerCommands(program, state.config);
 else legacyCommands(program, state.config);
 addSystemCommands(program, !project);
-if (project) addPublishing(program, state.config, driver());
+if (project) {
+    addPublishing(program, state.config, driver());
+    addCommands(program, state.config, driver());
+}
 
 function driver(rebuildDeps, bindImports) {
+    const pages = pagesFor(words);
     return {
+        words,
         use(config) { if (state.config !== config) useConfig(config); },
         project: projectOf,
         async reload(config, platform = projectOf(config).platform) {
@@ -257,12 +269,16 @@ function driver(rebuildDeps, bindImports) {
             useConfig(fresh);
             return fresh;
         },
-        compile: (jobs, plans, system) => compile(jobs, plans, system, rebuildDeps, bindImports),
+        async compile(jobs, plans, system, dev = false) {
+            if (!dev) await pages(plans);
+            running();
+            await compile(jobs, plans, system, rebuildDeps, bindImports);
+        },
     };
 }
 
 async function compile(jobs, plans, system, rebuildDeps, bindImports) {
-    const products = plans.filter(plan => plan.output.product);
+    const products = plans.filter(plan => plan.output.product || plan.output.page);
     const ordinary = jobs.filter(job => !products.some(plan => plan.jobs.includes(job)));
     const pending = new Map();
     const objects = new Map();
@@ -295,7 +311,6 @@ async function compile(jobs, plans, system, rebuildDeps, bindImports) {
 // `pnpm run <script> -- --flag` forwards the `--` literally and commander would then
 // treat the flags as positionals. Strip the first separator for commands where every
 // argument is an option; `run` keep it for program arguments.
-const argv = [...process.argv];
 if (['build', 'clean-deps', 'licenses'].includes(argv[2])) {
     const separatorIndex = argv.indexOf('--');
     if (separatorIndex !== -1) argv.splice(separatorIndex, 1);
@@ -504,4 +519,8 @@ function createListParser(validList, resolve = (items) => items) {
     };
 }
 
-await program.parseAsync(argv).catch(handleFatal);
+if (project) {
+    manageInterrupts();
+    const code = await runToEnd(() => program.parseAsync(argv)).catch(handleFatal);
+    if (typeof code === 'number') process.exitCode = code;
+} else await program.parseAsync(argv).catch(handleFatal);

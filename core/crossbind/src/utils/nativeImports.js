@@ -40,8 +40,8 @@ export const nativeSpecifierTest = (schemes) => {
     return (specifier) => hasScheme(specifier) || hasEnding(specifier);
 };
 
-export function findNativeImportsIn(projectDir, isNative) {
-    return appSourceFiles(projectDir).flatMap((importer) => findImportSpecifiers(fs.readFileSync(importer, 'utf8'))
+export function findNativeImportsIn(projectDir, isNative, output) {
+    return appSourceFiles(projectDir, output).flatMap((importer) => findImportSpecifiers(fs.readFileSync(importer, 'utf8'))
         .filter(isNative)
         .map((specifier) => ({ importer, specifier })));
 }

@@ -479,7 +479,15 @@ export function listedExtension(extension, where, base) {
     if (!isFolder) throw new Error(`crossbind: ${where} has no root, the absolute path of the folder its files are in.`);
     if (!current(extension) && !isUnderBase(root, base)) throw new Error(`crossbind: ${where}'s root ${root} is outside ${base}, the project's base and all a build sees.`);
     const fields = Object.entries(extension);
-    const checked = checkedExtension(Object.fromEntries(fields.filter(([key]) => !channels.includes(key))), root, where);
+    const legacy = Object.fromEntries(fields.filter(([key]) => !channels.includes(key)));
+    // Until the legacy launch and license readers move to the app, let them see the part's checked metadata.
+    if (Object.hasOwn(extension.gives ?? {}, 'app:part')) {
+        const part = extension.gives['app:part'];
+        if (!isObject(part)) throw new Error(`crossbind: ${where}'s app:part must be an object.`);
+        const { roles, options, update, bundled, ...app } = part;
+        legacy.app = { ...app, ...(bundled === undefined ? {} : { licenses: bundled }) };
+    }
+    const checked = checkedExtension(legacy, root, where);
     Object.assign(checked, Object.fromEntries(fields.filter(([key]) => channels.includes(key))));
     // crossbind's own package of a name it keeps is listed to be set, as pageNavigation({ load }).
     if (isKeptName(checked.name) && owner !== `@crossbind/extension-${checked.name}`) throw new Error(`crossbind: ${where} is named ${checked.name}, which crossbind keeps for itself: name it as its package, as acme-${checked.name}.`);

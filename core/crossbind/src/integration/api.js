@@ -1,3 +1,5 @@
+import pageInfo, { glue, target as hostTarget } from './page.js';
+import { nativeSourceDirs } from '../utils/nativeSourceStamp.js';
 import fs from 'node:fs';
 import upath from 'upath';
 import state from '../state/index.js';
@@ -12,7 +14,7 @@ import getDependFilePath from './getDependFilePath.js';
 import {
     ISOLATION_HEADERS, createLinker, devChange, outputsOf, serveOutputs, writeOutputs,
 } from './glue.js';
-import { NO_WEB_TARGET, nativeTarget, webTargets } from './pageTargets.js';
+import { NO_WEB_TARGET, hostTargets, nativeTarget, webTargets } from './pageTargets.js';
 import {
     bridgeLanguages, languageOfFile, languageOfPackage, languages,
 } from '../utils/languages.js';
@@ -77,7 +79,7 @@ function packageEntries() {
 // What a bundler integration needs of crossbind, once per tool session: the targets of the page it builds, what turns a
 // native import into a module, the glue it links and serves or emits, and an app's build and dev session.
 export default function integrationApi() {
-    const isApp = isAppBuild();
+    const isApp = !projectOf(state.config) && isAppBuild();
     // The extension that hosts apps gives an app's targets, its build and its dev session, the preview and crossbind/app.
     const host = loadedAppHost(state.config.extensions);
     const hostRole = () => {
@@ -91,11 +93,12 @@ export default function integrationApi() {
     let app = null;
 
     const pageTargets = () => {
-        page ??= isApp ? hostRole().appTargets() : webTargets();
+        page ??= glue ? hostTargets(hostTarget) : isApp ? hostRole().appTargets() : webTargets();
         if (!page) throw new Error(NO_WEB_TARGET);
         return page;
     };
     const prepare = (target) => {
+        if (glue) return Promise.resolve();
         const params = pageTargets().params;
         const machine = projectOf(state.config) && !isApp ? { arch: [target.arch], runtime: [target.runtime] } : {};
         return buildDependencies({ targetParams: { ...params, ...machine, buildType: [target.buildType] } });
@@ -103,6 +106,7 @@ export default function integrationApi() {
     const linker = createLinker(bridges, prepare);
 
     return Object.freeze({
+        page: pageInfo,
         get ext() {
             return { source: [...state.config.ext.source] };
         },
@@ -113,7 +117,7 @@ export default function integrationApi() {
                 build, cache, project, output,
             } = state.config.paths;
             return {
-                build, cache, project, output: projectOf(state.config) || output === build ? null : output,
+                build, cache, project, artifacts: output, output: projectOf(state.config) || output === build ? null : output,
             };
         },
         isolationHeaders: ISOLATION_HEADERS,
@@ -170,18 +174,18 @@ export default function integrationApi() {
         writeOutputs,
         serve: (target, options) => serveOutputs(linker, target, options),
         // The names the app imports decide what a header binds, so a watcher transforms a header again after any of these.
-        appSources: () => appSourceFiles(state.config.paths.project),
+        appSources: () => appSourceFiles(state.config.paths.project, state.config.paths.output),
         // What those sources import, past comments and imports of types alone, for a tool that names each import ahead.
-        appImports: () => appSourceImports(state.config.paths.project),
-        nativeDirs: () => [...state.config.paths.native],
-        nativeFiles: () => state.config.paths.native.filter((dir) => fs.existsSync(dir)).flatMap(filesUnder),
+        appImports: () => appSourceImports(state.config.paths.project, state.config.paths.output),
+        nativeDirs: () => glue ? [] : nativeSourceDirs(state.config),
+        nativeFiles: () => glue ? [] : nativeSourceDirs(state.config).filter((dir) => fs.existsSync(dir)).flatMap(filesUnder),
         packageEntries,
         changed: (file) => devChange(file, { kindOf, bridges, ...pageTargets() }),
         // A page that reads its licenses with crossbind/licenses finds them beside the glue: the list of the files the
         // page's output holds, which `dir`, where the glue goes, gets when given.
         async licenses(files, { dir = null } = {}) {
             if (!Array.isArray(files)) throw new Error("crossbind: api.licenses(files) takes the files the page's output holds, a list of their paths as the tool names them.");
-            const asset = await pageLicensesAsset(files, { platform: pageTargets().release.platform, runtimeEnv: isApp ? 'app' : null });
+            const asset = await pageLicensesAsset(files, { platform: pageTargets().release.platform, runtimeEnv: glue || isApp ? 'app' : null });
             if (asset && dir) {
                 fs.mkdirSync(fromTool(dir), { recursive: true });
                 fs.writeFileSync(upath.join(fromTool(dir), asset.fileName), asset.source);

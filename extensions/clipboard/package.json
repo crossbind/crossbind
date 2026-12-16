@@ -9,11 +9,16 @@
     "exports": {
         ".": {
             "types": "./index.d.ts",
+            "default": "./extension.js"
+        },
+        "./page": {
+            "types": "./index.d.ts",
             "default": "./index.js"
         },
         "./crossbind.extension.js": "./crossbind.extension.js"
     },
     "files": [
+        "extension.js",
         "crossbind.extension.js",
         "index.d.ts",
         "index.js",

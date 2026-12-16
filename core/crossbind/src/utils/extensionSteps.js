@@ -170,6 +170,13 @@ const TOOL_STEPS = ['owns', 'command'];
 // each round over IPC.
 function checkedTool(tool, where) {
     if (!isObject(tool)) throw new Error(`crossbind: ${where}'s tool is no object, as { owns, command } is.`);
+    if (tool.build) {
+        const fields = ['owns', 'build', 'serve'];
+        const bad = Object.keys(tool).find(key => !fields.includes(key));
+        if (bad || !tool.owns) throw new Error('crossbind: ' + where + "'s tool needs owns, build and optionally serve.");
+        assertSteps(where, tool, fields);
+        return Object.fromEntries(Object.keys(tool).map(key => [key, tool[key].bind(tool)]));
+    }
     const unknown = Object.keys(tool).find((key) => !TOOL_KEYS.includes(key));
     if (unknown) throw new Error(`crossbind: ${where}'s tool takes ${TOOL_KEYS.join(', ')}; ${unknown} is none of them.`);
     if (!tool.command) throw new Error(`crossbind: ${where}'s tool gives no command, which crossbind app runs the tool with.`);

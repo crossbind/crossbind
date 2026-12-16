@@ -10,7 +10,7 @@ import {
 } from '../crossbind.js';
 import { resolveAppPageApi } from '../utils/resolveAppHost.js';
 import { identityLine, previewBlockers } from '../utils/previewBlockers.js';
-import { previewModuleSource } from '../utils/previewModule.js';
+import { PREVIEW_PLATFORM, previewModuleSource } from '../utils/previewModule.js';
 import { PREVIEW_PROTOCOL, listedNameProblem, newPreviewKey } from '../utils/previewSession.js';
 import startPreviewProxy from '../utils/previewProxy.js';
 import {
@@ -180,10 +180,10 @@ async function builtSnapshot({
 // --cloud: the project's web build in preview mode uploaded as a snapshot that the crossbind app on the account's devices
 // lists and opens from anywhere; it prints the same QR code, and ends.
 async function uploadedPreview({
-    url, account, args, owner, tool, runTool,
+    url, account, args, owner, tool, runTool, snapshot,
 }) {
     const { name } = state.config.general;
-    const { code, dir } = await builtSnapshot({
+    const { code, dir } = snapshot ? { code: 0, dir: await snapshot() } : await builtSnapshot({
         owner, args, tool, runTool,
     });
     if (code !== 0) return code;
@@ -218,14 +218,20 @@ async function removedPreview() {
 // account's list meanwhile; with --cloud (`asSnapshot`), its web build uploaded as a snapshot instead, or with --remove
 // too (`isRemoval`), the snapshot removed.
 export default async function appPreview({
-    host, port, asSnapshot, isRemoval, args, owner, runTool,
+    host, port, asSnapshot, isRemoval, args, owner, runTool, page, work,
 }) {
     if (isRemoval && !asSnapshot) throw new Error('crossbind: --remove removes this project\'s snapshot from crossbind cloud, with --cloud: crossbind app preview --cloud --remove.');
     if (isRemoval) return removedPreview();
     // The web build's native code compiles without CROSSBIND_APP here, and its dev server is no app's.
     for (const variable of APP_BUILD_ENV) delete process.env[variable];
-    const tool = previewedTool(owner);
-    await projectPageApi();
+    const tool = page ? {} : previewedTool(owner);
+    const api = await projectPageApi();
+    let asked;
+    if (page) {
+        const file = upath.join(work, 'preview.mjs');
+        fs.writeFileSync(file, previewModuleSource(api, { isLoadedAtRun: true }));
+        asked = { platformFrom: PREVIEW_PLATFORM.replace('?.', '.'), replaced: { '@crossbind/extension-app/page': file } };
+    }
     const targets = webTargets();
     const blockers = previewBlockers(state.config, targets.debug);
     if (blockers.length > 0) throw new Error(blockers.join('\n'));
@@ -235,7 +241,7 @@ export default async function appPreview({
     const account = await previewAccount({ url: cloud });
     if (asSnapshot) {
         return uploadedPreview({
-            url: cloud, account, args, owner, tool, runTool,
+            url: cloud, account, args, owner, tool, runTool, snapshot: page && (() => page.build(asked)),
         });
     }
     const where = previewHost(host, host === undefined || ['0.0.0.0', '::'].includes(host) ? await defaultRouteAddress() : null);
@@ -274,6 +280,18 @@ export default async function appPreview({
     const preview = {
         key, address: where.address, listen: where.listen, port: chosenPort, session, update,
     };
+    if (page) {
+        let proxy;
+        try {
+            const served = await page.serve(asked, { port: 0, host: '127.0.0.1' });
+            proxy = await startPreviewProxy({ preview, listen: where.listen, port: chosenPort, reach: address,
+                inner: Number(new URL(served.url).port), logger: console });
+            return await served.ended;
+        } finally {
+            proxy?.close();
+            await listed.stop();
+        }
+    }
     const env = { ...process.env, CROSSBIND_APP_PREVIEW: JSON.stringify(preview) };
     // A Ctrl-C ends the tool, then the preview once its session is off the list: crossbind's own end at a SIGINT
     // (utils/logger.js) is set aside until the tool has ended, and a second Ctrl-C meanwhile ends it at once.
@@ -291,4 +309,8 @@ export default async function appPreview({
         onInterrupt.forEach((listener) => process.on('SIGINT', listener));
         await listed.stop();
     }
+}
+
+export function previewPage({ options: { host, port, cloud, remove }, page, work }) {
+    return appPreview({ host, port, asSnapshot: cloud, isRemoval: remove, page, work });
 }

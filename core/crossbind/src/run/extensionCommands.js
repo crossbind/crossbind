@@ -1,0 +1,114 @@
+import { Option } from 'commander';
+import { projectOf } from '../state/loadConfig.js';
+import { resolvePlatform, buildPlatform } from '../config/targets.js';
+import { platforms, imageFor } from '../config/platforms.js';
+import { imageRoleFor } from '../utils/pullDockerImage.js';
+import { buildTools } from '../utils/buildTools.js';
+import { linePlatforms, splitNames } from '../config/commands.js';
+import { available } from '../publish/commands.js';
+import { keep, services, workAt } from '../publish/services.js';
+import { machine } from '../publish/settings.js';
+import { stop } from '../publish/terminal.js';
+import { dev, page } from '../page/dev.js';
+import { buildPage, start } from '../page/build.js';
+
+const OPTION = ['help', 'default', 'isFlag'];
+const FIELDS = ['help', 'platform', 'args', 'options', 'run'];
+const ARG = ['help', 'isOptional', 'isList'];
+
+const only = (where, given, known) => {
+    const unknown = Object.keys(given).find((key) => !known.includes(key));
+    if (unknown) stop(`${where} has ${unknown}, which is none of ${known.join(', ')}.`);
+};
+export function checkCommands(own, extensions) {
+    for (const { name, commands } of extensions) {
+        if (own.includes(name)) stop(`crossbind ${name} is crossbind's own command, so an extension of that name can have none.`);
+        for (const [word, command] of Object.entries(commands)) {
+            const where = `the command ${name} ${word}`;
+            if (!/^[a-z][a-z0-9-]*$/.test(word)) stop('invalid command ' + word);
+            only(where, command, FIELDS);
+            if (!command.help) stop(`${where} has no help, its line where crossbind lists the commands.`);
+            if (typeof command.run !== 'function') stop(`${where} has no run, which does its work.`);
+            if (![undefined, true].includes(command.platform)) stop(`${where} says platform: ${JSON.stringify(command.platform)}. One for a platform of the project's says platform: true, and the line or the config says which.`);
+            for (const [option, said] of Object.entries(command.options ?? {})) {
+                only(`${where}'s --${option}`, said, OPTION);
+                if (!said.help) stop(`${where}'s --${option} has no help, its line where crossbind lists the options.`);
+                if (command.platform && ['p', 'a', 'platform', 'arch'].includes(option)) stop(`${where} has an option ${option}, which is crossbind's own for a command that says platform.`);
+            }
+            const args = Object.entries(command.args ?? {});
+            args.forEach(([arg, said], at) => {
+                only(`${where}'s ${arg}`, said, ARG);
+                if (said.isList && at < args.length - 1) stop(`${where} takes a list of ${arg}, after which nothing can stand.`);
+                if (!said.isOptional && args[at - 1]?.[1].isOptional) stop(`${where} needs ${arg} after ${args[at - 1][0]}, which may be left out.`);
+            });
+        }
+    }
+}
+
+
+function onePlatform(config, options) {
+    const names = linePlatforms(options.platform) ?? projectOf(config).config.platforms ?? [];
+    if (names.length !== 1) stop('this command needs one platform. Choose one with -p <platform>.');
+    const platform = resolvePlatform(names[0]);
+    const descriptor = config.extensions.find(item => item.name === platform && item.platform) ?? platforms.get(platform);
+    if (!descriptor) stop('unknown platform ' + platform);
+    const arch = options.arch;
+    const target = { platform: buildPlatform(platform), arch: arch ?? Object.keys(descriptor.platform.machines)[0] };
+    const image = descriptor.platform.image && imageFor(config, target);
+    return { platform, arch, image, tools: image ? buildTools(imageRoleFor(target)) : [] };
+}
+
+function optionValue(value, before) {
+    if (before !== undefined) stop('give each option once.');
+    return value;
+}
+
+export default function addCommands(program, config, build) {
+    const extensions = config.extensions.filter(one => one.commands && !Array.isArray(one.commands));
+    checkCommands(program.commands.map(cmd => cmd.name()), extensions);
+    for (const extension of extensions) {
+        const group = program.command(extension.name).description('commands of ' + extension.name);
+        group.action(() => group.outputHelp());
+        for (const [name, spec] of Object.entries(extension.commands)) {
+            const cmd = group.command(name).description(spec.help).allowExcessArguments(false);
+            const args = Object.entries(spec.args ?? {});
+            for (const [key, { help, isOptional, isList }] of args) {
+                const arg = key + (isList ? '...' : '');
+                cmd.argument(isOptional ? '[' + arg + ']' : '<' + arg + '>', help);
+            }
+            if (spec.platform) cmd.option('-p, --platform <name>', 'target platform', splitNames).option('-a, --arch <name>', 'target machine');
+            const fields = Object.entries(spec.options ?? {});
+            for (const [key, field] of fields) {
+                cmd.addOption(new Option('--' + key + (field.isFlag ? '' : ' <value>'), field.help).argParser(optionValue));
+            }
+            cmd.action(async (...values) => {
+                const options = values[args.length];
+                const target = spec.platform ? onePlatform(config, options) : {};
+                const selected = target.platform && target.platform !== projectOf(config).platform ? await build.reload(config, target.platform) : config;
+                const owner = selected.extensions.find(item => item.name === extension.name && item.commands?.[name]);
+                if (!owner) stop(extension.name + ' has no ' + name + ' for ' + target.platform);
+                const system = machine(available([selected]));
+                const work = workAt(selected, 'commands', owner.name, name);
+                const support = services(selected, system, work);
+                const { project } = support;
+                const context = { config: selected, paths: selected.paths, project, build, system };
+                const { words } = build;
+                const result = await owner.commands[name].run({
+                    ...support, ...target, root: owner.root, words,
+                    args: Object.fromEntries(args.map(([key], i) => [key, values[i]])),
+                    options: Object.fromEntries(fields.map(([key, field]) => [
+                        key, options[cmd.options.find(item => item.long === '--' + key).attributeName()] ?? field.default,
+                    ])),
+                    start: (argv, settings) => start(project, argv, settings),
+                    dev: given => dev(context, { ...given, work, words }),
+                    page: {
+                        build: asked => buildPage(context, { ...asked, words, name: 'preview' }),
+                        serve: (asked, at) => page(context, asked, { ...at, words }),
+                    },
+                });
+                if (typeof result === 'number') process.exitCode = result;
+                else if (result?.settings || result?.options) await keep(system, owner, result, support);
+            });
+        }
+    }
+}

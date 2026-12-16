@@ -184,6 +184,10 @@ export default async function loadConfig(configDir = process.cwd(), configName =
         isDepend: false, flat: Boolean(project), exclude, seen, replaces: overrides, declared: graph.declared, declaredOptions: graph.options,
     });
     if (project) {
+        for (const item of output.extensions) {
+            const source = graph.platforms.find(entry => entry.descriptor.name === item.name);
+            if (source && !source.direct) item.by = source.via;
+        }
         checkChannels(output.extensions);
         checkExtensions(output.extensions.filter(current));
         project.extensions = output.extensions;

@@ -29,6 +29,10 @@ export function webTargets() {
     return { params, release: release ?? debug, debug: debug ?? release };
 }
 
+export const hostTargets = ({ platform, arch }) => familyOf(getTargetParams({
+    platform: [platform], arch: [arch], runtime: ['mt'], runtimeEnv: ['app'],
+}, true), { runtimeEnv: 'app' });
+
 export const NO_WEB_TARGET = 'crossbind: crossbind.config.js leaves no wasm32 browser target to build the web app with.';
 
 // React Native's build for iOS or Android, which Xcode and Gradle link.

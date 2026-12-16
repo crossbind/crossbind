@@ -33,3 +33,7 @@ declare namespace NodeJS {
     }
 }
 declare var process: NodeJS.Process;
+
+declare module '@crossbind/extension-app/page' {
+    export * from 'crossbind/app';
+}

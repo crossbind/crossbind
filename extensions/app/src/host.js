@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { createNativeBridges, getBuildTargets } from './crossbind.js';
 import appLicenseRows from './actions/appLicenses.js';
-import buildApp, { appOutputPath, assertAppRunner, publishApp } from './actions/buildApp.js';
+import buildApp, { bundle, appOutputPath, assertAppRunner, publishApp } from './actions/buildApp.js';
 import addAppCommands from './commands.js';
 import { appApi, appTargets, previewApi } from './integration/appApi.js';
 import { resolveAppPageApi } from './utils/resolveAppHost.js';
@@ -29,6 +29,7 @@ async function buildApps(targetParams) {
 // What crossbind asks of the extension that hosts apps: crossbind app's commands, the apps of crossbind build -e app, a
 // tool's api.app, api.preview and crossbind/app, the targets of an app's page, and what an app carries for its licenses.
 export default Object.freeze({
+    bundle: (...args) => bundle(...args),
     commands: addAppCommands,
     buildApps,
     appTargets,

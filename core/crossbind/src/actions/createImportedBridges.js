@@ -51,7 +51,7 @@ export function findAppNativeImports(targets) {
     if (!projectDir || !fs.existsSync(projectDir)) return imports;
     const schemes = importSchemesOf(state.config);
     const hasScheme = schemeTest(schemes);
-    for (const { importer, specifier } of findNativeImportsIn(projectDir, nativeSpecifierTest(schemes))) {
+    for (const { importer, specifier } of findNativeImportsIn(projectDir, nativeSpecifierTest(schemes), state.config.paths.output)) {
         const scheme = hasScheme(specifier) ? null : schemeOf(specifier);
         if (scheme) throw unlistedScheme(specifier, scheme);
         const resolved = resolveImport(specifier, importer, targets, hasScheme);

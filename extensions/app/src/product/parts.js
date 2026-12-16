@@ -1,0 +1,66 @@
+// An app's parts: what came over app:part, whose shape is the app's. A part is in the app of each platform it has code for. It
+// does what its extension's name says and the app's roles it names, which the app's own extensions leave to any other.
+import { appOptionName, isJsonValue, stepFailure } from '../crossbind.js';
+import { builtins } from './builtins.js';
+
+const isPhone = (platform) => ['ios', 'android'].includes(platform);
+const asksForAnything = (value) => value !== undefined && value !== null && value !== false && (typeof value !== 'object' || Object.keys(value).length > 0);
+const optionOf = (options, name) => name.split('.').reduce((value, key) => value?.[key], options);
+
+// The role that does what an option of the app's asks for, which nobody else does.
+const DONE_BY = { urlSchemes: 'links', links: 'links', fileTypes: 'files', permissions: 'page-permissions', 'permissions.location': 'page-location' };
+// The roles an app has no use for until something asks for them: what the app brings for one is then left out.
+const NEEDED = {
+    links: ({ platform, options }) => asksForAnything(options.urlSchemes) || (isPhone(platform) && asksForAnything(options.links)),
+    files: ({ app }) => app.fileTypes.length > 0,
+    'page-location': ({ options }) => options.permissions?.location !== undefined,
+    // Windows and Linux start the app again for a link or a file. macOS hands them to the app that runs.
+    instance: ({ platform, app }) => platform !== 'macos' && (app.urlSchemes.length > 0 || app.fileTypes.length > 0),
+};
+
+const holders = new Map(builtins().flatMap(({ name, gives }) =>
+    [name, ...(gives['app:part'].roles ?? [])].map(role => [role, name])));
+
+export function partsOf(extensions) {
+    const parts = extensions.filter(item => item.gives?.['app:part']).map(({ name, root, by, app, gives }) => {
+        const { roles = [], options, update } = gives['app:part'];
+        if (!Array.isArray(roles) || roles.some(role => typeof role !== 'string')) throw new Error(`crossbind: invalid roles of ${name}'s app:part.`);
+        return { name, root, by, app, options, update, does: [name, ...roles] };
+    });
+    for (const { name, does } of parts) {
+        const unknown = does.slice(1).find((role) => !holders.has(role));
+        if (unknown !== undefined) throw new Error(`crossbind: ${name}'s app:part names the role ${unknown}, which the app does not have: it has ${[...holders.keys()].sort().join(', ')}.`);
+    }
+    return parts;
+}
+
+// The parts an app of one platform has: each with the roles it does there, those it left to others, and its options.
+const hasCode = ({ app }, platform) => Boolean(app.sources?.length || app[platform]?.sources?.length || app[platform]?.java);
+export function partsFor(parts, { platform, options, app, project }) {
+    const isNeeded = (role) => !NEEDED[role] || NEEDED[role]({ platform, options, app });
+    const taken = new Map();
+    const take = (role, name) => {
+        if (taken.has(role)) throw new Error(`crossbind: ${taken.get(role)} and ${name} both do the app's ${role} on ${platform}: list one of them in crossbind.config.js.`);
+        taken.set(role, name);
+    };
+    const there = parts.filter((part) => hasCode(part, platform));
+    there.forEach(({ name, does }) => does.filter((role) => holders.get(role) !== name).forEach((role) => take(role, name)));
+    there.filter(({ update }) => update).forEach(({ name }) => take('update', name));
+    const isDone = (role) => taken.has(role) || parts.some(({ name }) => name === holders.get(role));
+    const [undone] = Object.entries(DONE_BY).filter(([option, role]) => asksForAnything(optionOf(options, option)) && isNeeded(role) && !isDone(role));
+    if (undone) throw new Error(`crossbind: ${appOptionName(undone[0])} in crossbind.config.js needs ${holders.get(undone[1])} on ${platform}, which without leaves out: remove one of them.`);
+    return parts.flatMap((one) => {
+        const { name, root, by, app: own, options: given, update, does } = one;
+        const left = does.filter((role) => (taken.get(role) ?? name) === name);
+        if (left.length === 0 || (by === 'app' && !left.some(isNeeded))) return [];
+        // What one without code there gives beside it, as its files, is in the app all the same.
+        if (!there.includes(one)) return [{ name, root, app: own, roles: [], given: [] }];
+        const part = { name, root, app: own, roles: left.filter((role) => holders.has(role)), given: does.filter((role) => !left.includes(role)) };
+        let told = given;
+        if (typeof given === 'function') {
+            try { told = given({ platform, app, project }); } catch (error) { throw stepFailure(name, 'app:part.options', error); }
+        }
+        if (told !== undefined && !isJsonValue(told)) throw new Error(`crossbind: ${name}'s app:part gives options that are no JSON value, as the app's native code reads them.`);
+        return [{ ...part, ...(told === undefined ? {} : { options: told }), ...(update ? { update } : {}) }];
+    });
+}

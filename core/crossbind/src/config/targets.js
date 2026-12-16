@@ -75,6 +75,7 @@ export function jobsFor(extensions) {
 // Loading state precedes the command's action. Start with the requested graph,
 // even when the first platform in the config has different requirements.
 export function firstPlatform([command, ...args], env = process.env) {
+    if (env.CROSSBIND_PAGE) return JSON.parse(env.CROSSBIND_PAGE).target ? env.CROSSBIND_PLATFORM : 'wasm';
     // An app command passes its choice to the bundler via the environment.
     const app = env.CROSSBIND_APP_PLATFORM || publicPlatform(process.platform);
     const fromApp = env.CROSSBIND_APP_BUILD === '1' || env.CROSSBIND_APP_PLATFORM ? app : undefined;

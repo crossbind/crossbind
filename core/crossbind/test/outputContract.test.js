@@ -25,7 +25,7 @@ test('an outside output selects by machine and gets only its channel and adapter
     const jobs = selectJobs({ output: 'shared', platforms: ['macos'], extensions });
     expect(jobs.map(job => job.arch).sort()).toEqual(['arm64', 'x64']);
     expect(outputFor(outputsOf(extensions), jobs[0])).toMatchObject({
-        given: { 'x:part': [{ word: 'hi' }] },
+        given: { 'x:part': [{ name: 'contributor', root, by: null, value: { word: 'hi' } }] },
         adapters: [{ module: root + '/adapter.js', sources: [root + '/part.cpp'], linkFlags: ['-lm'] }],
     });
     expect(() => selectJobs({ output: 'shared', platforms: ['linux'], extensions })).toThrow(/shared|linux/);

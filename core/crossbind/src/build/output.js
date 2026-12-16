@@ -102,8 +102,7 @@ function projectInputs(target, context, spec, binding) {
 }
 
 const stamps = files => files.map(file => [file, fingerprint(file)]);
-async function buildOne(spec, target, context, bound, code, objects) {
-    const { paths } = state.config;
+async function buildOne(spec, target, context, bound, code, objects, outDir) {
     const { work, machine, data, env, package: packaged } = context;
     if (packaged || !spec.build) return [];
     const binding = context.binding;
@@ -118,7 +117,7 @@ async function buildOne(spec, target, context, bound, code, objects) {
     const extra = context.inputs;
     const key = [code, context.project, context.settings, context.given, context.image, context.compiles ? context.toolchain : compilerKey(state.config, target), linked, inputs,
         context.forms, env, data, stamps([...adapters, ...extra, ...Object.keys(data)])];
-    return publish({ work, outDir: paths.output, inputs: key }, async () => {
+    return publish({ work, outDir, inputs: key }, async () => {
         compile?.(objects);
         const files = await spec.build({ ...context, ...linked, adapters });
         if (machine.os === 'emscripten' && binding) copyWasmNotices(target);
@@ -138,7 +137,7 @@ function programFiles(target) {
 }
 
 // Archive-only jobs and app integrations keep their existing driver during the transition.
-export async function buildOutput(pending, params, { rebuildOption, bindImports, jobs = [], plans = [], objects = new Map(), programsOnly = false } = {}) {
+export async function buildOutput(pending, params, { rebuildOption, bindImports, jobs = [], plans = [], pageBridges, objects = new Map(), programsOnly = false } = {}) {
     const config = state.config;
     const { paths } = config;
     const selected = getBuildTargets(params).filter(target => target.runtimeEnv && params.runtimeEnv.includes(target.runtimeEnv));
@@ -155,7 +154,7 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
         const base = contextOf(spec);
         const extensions = [spec.extension, ...spec.providers, ...spec.adapters.map(adapter => adapter.extension)];
         const code = extensions.map(extension => [extension.name, extension.options, codeOf(extension), extension.root ? undefined : extension]);
-        const root = paths.build + '/outputs/' + spec.name;
+        const root = paths.build + (pageBridges ? '/page/outputs/' : '/outputs/') + spec.name;
         const contexts = await Promise.all(targets.map(async target => {
             const item = { ...base, ...targetOf(target, config), work: root + '/' + target.path };
             const plan = plans.find(one => one.output.name === spec.name && one.platform === item.platform && one.buildType === item.buildType);
@@ -185,7 +184,7 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
             fs.mkdirSync(work, { recursive: true });
             await imports({ ...base, platform: contexts[0].platform, work });
         }
-        const bound = imports ? { headers: getAllBridges().map(bridge => ({ bridge })), imports: new Map() }
+        const bound = pageBridges ? { headers: pageBridges.map(bridge => ({ bridge })), imports: new Map() } : imports ? { headers: getAllBridges().map(bridge => ({ bridge })), imports: new Map() }
             : spec.binding && await bridges(targets, entry?.hooks || manifest, outputs, jobs);
         const programs = [];
         const made = [];
@@ -204,9 +203,10 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
                 programs.push(...own);
                 made.push(await publish({ work, outDir: paths.output, inputs: [code, own, stamps(own.map(p => p.file))] },
                     () => spec.programs({ ...item, programs: own })));
-            } else made.push(packaged ? [] : await buildOne(spec, target, item, bound, code, objects));
+            } else made.push(packaged ? [] : await buildOne(spec, target, item, bound, code, objects, pageBridges ? paths.build : paths.output));
             item.files = made.at(-1).map(file => file.to);
         }
+        if (pageBridges) continue;
         const id = [spec.name, spec.extension.name, spec.extension.root, String(spec.assemble)].join('/');
         if (!pending.has(id)) pending.set(id, { base, root, spec, config, code, manifest, bound, available,
             programs: [], made: [], contexts: [], data: {} });

@@ -17,8 +17,16 @@ export function outputsOf(extensions = []) {
                     throw new Error(`crossbind: ${name} needs runsOn and build or assemble.`);
                 }
                 for (const key of Object.keys(spec)) if (!fields.has(key)) throw new Error(`crossbind: unknown field ${name}.${key}.`);
+                if (spec.page !== undefined) {
+                    if (spec.page !== true && (!spec.page?.glue || typeof spec.page.glue !== 'string' || Object.keys(spec.page).length !== 1)) {
+                        throw new Error(`crossbind: ${name}.page must be true or give a glue file.`);
+                    }
+                    if (!spec.assemble) throw new Error(`crossbind: ${name} needs assemble to include the page.`);
+                }
                 const providers = extensions.filter(item => extension.opens?.some(key => Object.hasOwn(item.gives ?? {}, key)));
-                const given = Object.fromEntries((extension.opens ?? []).map(key => [key, providers.flatMap(item => item.gives[key] ?? [])]));
+                const given = Object.fromEntries((extension.opens ?? []).map(key => [key, providers
+                    .filter(item => Object.hasOwn(item.gives, key))
+                    .map(item => ({ name: item.name, root: item.root, by: item.by ?? null, value: item.gives[key] }))]));
                 definitions.push({ ...spec, name, extension, providers, given, adapters: [] });
             }
             outputs.set(name, definitions);
