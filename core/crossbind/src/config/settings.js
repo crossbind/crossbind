@@ -5,8 +5,6 @@ import loadJson from '../utils/loadJson.js';
 import { checkProject, list } from './jobs.js';
 import { targetOf } from './targets.js';
 
-const shared = ['extensions', 'without', 'dts', 'overrides'];
-const legacy = ['paths', 'general', 'target', 'targetSpecs', 'export', 'ext', 'build', 'functions', 'licenses', 'excludedDependencies'];
 const text = (value) => typeof value === 'string' && value.trim() !== '';
 const strings = (value) => Array.isArray(value) && value.every(text);
 const names = (value) => strings(value) && value.length > 0;
@@ -28,13 +26,9 @@ function check(key, value, validate) {
     return value;
 }
 
-// Keep the old projects readable until their configs and extensions move together.
-export function isFlat(config) {
-    const keys = Object.keys(config);
-    const old = keys.find((key) => legacy.includes(key));
-    const flat = keys.find((key) => !shared.includes(key) && Object.hasOwn(settings, key));
-    if (old && flat) throw new Error(`crossbind: ${flat} and ${old} belong to different config formats. Use one format throughout crossbind.config.js.`);
-    return !old;
+export function listedFor({ extensions = [] }, platform) {
+    const listed = typeof extensions === 'function' ? extensions({ platform }) ?? [] : extensions;
+    return check('extensions', listed, Array.isArray);
 }
 
 export function validate(config, options) {
@@ -87,17 +81,4 @@ export function targetSpecs(config, options) {
         }
         return cache.get(key);
     } }];
-}
-
-export function translate(config, project, platform, libraryName) {
-    const { name, extensions = [], nativeDir, outDir = 'dist', sourceTag, without, overrides, dts } = config;
-    const manifest = loadJson(upath.join(project, 'package.json'));
-    const listed = typeof extensions === 'function' ? extensions({ platform }) ?? [] : extensions;
-    return {
-        general: { name: name ?? libraryName ?? manifest?.name?.split('/').pop() },
-        paths: { project, base: workspace(project), output: outDir, native: nativeDir && list(nativeDir) },
-        extensions: check('extensions', listed, Array.isArray),
-        licenses: { sourceTag }, without, overrides, dts,
-        targetSpecs: targetSpecs(config, { project: { extensions: listed } }),
-    };
 }

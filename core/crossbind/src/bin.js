@@ -35,7 +35,6 @@ const buildTypes = [...new Set(state.targets.map(target => target.buildType))];
 process.on('uncaughtException', handleFatal);
 process.on('unhandledRejection', handleFatal);
 
-if (!projectOf(state.config)) throw new Error('crossbind: this project uses the old config format. Update crossbind.config.js.');
 
 const program = createProgram();
 const argv = [...process.argv];

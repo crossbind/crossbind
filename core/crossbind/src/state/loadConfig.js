@@ -1,7 +1,7 @@
 import { checkExtensions } from '../publish/plan.js';
 import { checkChannels } from '../config/extension.js';
 import { checkProject } from '../config/jobs.js';
-import { isFlat, targetSpecs, translate, validate } from '../config/settings.js';
+import { listedFor, targetSpecs, validate, workspace } from '../config/settings.js';
 import { buildPlatform, publicPlatform, resolvePlatform } from '../config/targets.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,28 +21,14 @@ import fixPackageName from '../utils/fixPackageName.js';
 import getCMakeListsFilePath from '../utils/getCMakeListsFilePath.js';
 import calculateDependencyParameters from './calculateDependencyParameters.js';
 import logger from '../utils/logger.js';
-import { PLATFORMS, RUNTIME_ENVS } from '../utils/targets.js';
+import { PLATFORMS } from '../utils/targets.js';
 import { checkedPackages, packageSourcesOf } from '../utils/packageSources.js';
 import isSourceCmakePackage from '../utils/isSourceCmakePackage.js';
-import { listedExtension, ownPackages, withoutNamed } from '../utils/appExtensions.js';
+import { listedExtension, withoutNamed } from '../utils/appExtensions.js';
 import { hostOf } from '../utils/appProject.js';
 import { checkedAppKeys } from '../utils/appOptions.js';
 import { languagesOf } from '../utils/languages.js';
 import { C_TYPES } from '../utils/packageType.js';
-import { changedConfig, mergePatch } from '../utils/configChanges.js';
-// import getCmakeParameters from './getCmakeParameters.js';
-
-// For the project being built only: dependency builds load published configs that may still set
-// export.bundle.
-export function assertBinarySelection(config) {
-    if ('bundle' in config.export) {
-        throw new Error('crossbind: export.bundle was removed. A build makes binaries only for the runtime environments it is asked for: -e on the command line, target.runtimeEnv in crossbind.config.js, or a bundler plugin. Remove export.bundle.');
-    }
-    const { runtimeEnv } = config.target;
-    if (runtimeEnv !== undefined && runtimeEnv !== null && !RUNTIME_ENVS.includes(runtimeEnv)) {
-        throw new Error(`crossbind: target.runtimeEnv must be one of ${RUNTIME_ENVS.join(', ')} (got ${JSON.stringify(runtimeEnv)}).`);
-    }
-}
 
 // The export each loaded config was filled from, as crossbind read it, which an extension's api shows.
 const exports = new WeakMap();
@@ -96,103 +82,77 @@ function assertNoAppKey(exported, file) {
     throw new Error(`crossbind: app in ${file} is the app host's now: give an app's settings as app({ … }) in extensions, with app from '@crossbind/extension-app' (crossbind add @crossbind/extension-app).`);
 }
 
-// The extensions with a publisher's changes to an app's settings merged into the options of the host that takes them.
-const withAppChanges = (extensions, changes) => (changes === undefined ? extensions
-    : extensions.map((extension) => (extension === hostOf(extensions) ? { ...extension, options: mergePatch(extension.options ?? {}, changes) } : extension)));
-
-// The names of the app host's own extensions, which without leaves out of an app: none where the project lists no host.
-function hostExtensionNames(extensions) {
-    const host = hostOf(extensions);
-    return host ? ownPackages(host.root).map((name) => name.slice('@crossbind/extension-'.length)) : [];
-}
-
 // A name can belong to a different platform. Only inspect other graphs for names still unaccounted for.
 async function checkWithout({ config, platform }, dir, family, graph) {
     const missing = new Set(config.without);
-    const accept = (omitted, extensions) => {
-        for (const name of omitted) missing.delete(name);
-        for (const name of hostExtensionNames(extensions)) missing.delete(name);
-    };
-    accept(graph.omitted, graph.extensions);
+    for (const name of graph.omitted) missing.delete(name);
     // A CLI or CI selection can be just one slice of a project with no declared platform list.
     const platforms = config.platforms?.map(resolvePlatform) ?? PLATFORMS.map(publicPlatform);
     for (const other of new Set(platforms)) {
         if (!missing.size) return;
         if (other === platform) continue;
         const own = family?.descriptor;
-        const { omitted, resolved } = await projectExtensions(translate(config, dir, other), dir, other, own);
-        accept(omitted, resolved);
+        const { omitted } = await projectExtensions({ ...config, extensions: listedFor(config, other) }, dir, other, own);
+        for (const name of omitted) missing.delete(name);
     }
     if (missing.size) throw new Error(`crossbind: without in crossbind.config.js names no extension in this project: ${[...missing].join(', ')}.`);
 }
 
-// The project's config, with the changes a publisher makes for its build, as a JSON merge patch of the export, whose app
-// patches the app's settings; isFresh reads its files again, as an upload of more than one platform does once a check
-// may have written into them.
-export default async function loadConfig(configDir = process.cwd(), configName = 'crossbind.config', { changes = null, isFresh = false, platform, source } = {}) {
-    const exported = source ?? (await loadJs(configDir, configName, undefined, { isFresh }) || {});
-    assertNoAppKey(exported, `${configDir}/${configName}`);
-    const { app: appChanges, ...exportChanges } = changes ?? {};
-    let given = changes ? changedConfig(exported, exportChanges) : exported;
+export default async function loadConfig(configDir = process.cwd(), configName = 'crossbind.config', { isFresh = false, platform, source } = {}) {
+    let given = source ?? (await loadJs(configDir, configName, undefined, { isFresh }) || {});
+    assertNoAppKey(given, `${configDir}/${configName}`);
     if ('dependencies' in given) {
         throw new Error("crossbind: dependencies in crossbind.config.js is no longer read: list each library in extensions, as extensions: [gdal()] with gdal from '@crossbind/extension-gdal' is, or add it with crossbind add @crossbind/extension-gdal.");
     }
     assertNoPackagesKey(given, `${configDir}/${configName}`);
     assertNoCppKeys(given, `${configDir}/${configName}`);
-    if (given.excludedDependencies?.length) {
-        logger.info('crossbind: `excludedDependencies` in crossbind.config.js is no longer read — name what to leave out in without: [<name>].');
-    }
-    // The extensions the config lists, what they bring and the libraries those link, as the dependencies and extensions
-    // the rest of crossbind reads.
-    let project;
     const family = await ownLibrary(configDir);
-    const flat = isFlat(given);
-    if (!flat && family) {
+    if (given.general || given.paths || given.target || given.targetSpecs || given.export) {
         const file = configName === 'crossbind.config' && configFileOf(configDir);
-        throw new Error(`crossbind: ${family.descriptor.name}: ${file ? path.basename(file) : configName} uses the old config format. Move the library settings to index.js and keep only project settings in the new format.`);
+        const who = family ? family.descriptor.name + ': ' : '';
+        const next = family ? 'Move the library settings to index.js and keep only project settings in the new format.' : 'Use name, nativeDir, outDir and platforms in crossbind.config.js.';
+        throw new Error(`crossbind: ${who}${file ? path.basename(file) : configName} uses the old config format. ${next}`);
     }
-    if (flat) {
-        const fixed = family?.platform ? publicPlatform(family.platform) : undefined;
-        if (fixed) given = { ...given, platforms: [fixed] };
-        if (family?.descriptor?.library?.threading === 'mt' && (fixed ?? given.platforms?.[0] ?? platform) === 'wasm' && !given.threading) {
-            given = { ...given, threading: 'mt' };
-        }
-        validate(given, { deferSelection: true });
-        const requested = typeof platform === 'function' ? platform(given) : platform;
-        const selected = resolvePlatform(requested ?? given.platforms?.[0] ?? 'wasm');
-        project = { config: given, platform: selected, fixed };
-        given = translate(given, configDir, selected, family?.descriptor.name);
+    const fixed = family?.platform ? publicPlatform(family.platform) : undefined;
+    if (fixed) given = { ...given, platforms: [fixed] };
+    if (family?.descriptor?.library?.threading === 'mt' && (fixed ?? given.platforms?.[0] ?? platform) === 'wasm' && !given.threading) {
+        given = { ...given, threading: 'mt' };
     }
-    const graph = await projectGraph(given, configDir, project?.platform, family, project?.config.output);
-    if (project && given.without?.length) await checkWithout(project, configDir, family, graph);
-    if (graph.own) {
-        const { general, paths, library, build } = graph.own;
-        given = {
-            ...given, library, build, general, export: graph.own.export,
-            paths: { ...given.paths, ...paths, output: project.config.outDir ?? paths.output },
-        };
-    }
-    const extensions = withAppChanges(graph.extensions, appChanges);
-    // An app's settings are the options of the host it lists, as app({ id }) gives them.
+    validate(given, { deferSelection: true });
+    const requested = typeof platform === 'function' ? platform(given) : platform;
+    const selected = resolvePlatform(requested ?? given.platforms?.[0] ?? 'wasm');
+    const project = { config: given, platform: selected, fixed };
+    const listed = listedFor(given, selected);
+    const graph = await projectGraph({ ...given, extensions: listed }, configDir, selected, family, given.output);
+    if (given.without?.length) await checkWithout(project, configDir, family, graph);
+    const { extensions, dependencies, own } = graph;
+    const manifest = loadJson(path.join(configDir, 'package.json'));
     const config = {
-        ...given, app: hostOf(extensions)?.options, dependencies: graph.dependencies, extensions,
+        general: own?.general ?? { name: given.name ?? manifest?.name?.split('/').pop() },
+        paths: {
+            project: configDir, base: workspace(configDir), ...own?.paths,
+            output: given.outDir ?? own?.paths.output ?? 'dist',
+            ...(given.nativeDir && { native: [given.nativeDir].flat() }),
+        },
+        ...(own && { library: own.library, build: own.build, export: own.export }),
+        extensions, dependencies, app: hostOf(extensions)?.options,
+        licenses: { sourceTag: given.sourceTag }, without: given.without, overrides: given.overrides, dts: given.dts,
+        targetSpecs: targetSpecs(given, { project: { extensions } }),
     };
     const overrides = rootOverrides(given, { configDir, isLibrary: graph.isLibrary });
     const exclude = resolveExcludedNames(overrides);
     const seen = new Set();
     const output = getFilledConfig(config, {
-        isDepend: false, flat: Boolean(project), exclude, seen, replaces: overrides, declared: graph.declared, declaredOptions: graph.options,
+        isDepend: false, exclude, seen, replaces: overrides, declared: graph.declared, declaredOptions: graph.options,
     });
-    if (project) {
-        for (const item of output.extensions) {
-            const source = graph.platforms.find(entry => entry.descriptor.name === item.name);
-            if (source && !source.direct) item.by = source.via;
-        }
-        checkChannels(output.extensions);
-        checkExtensions(output.extensions);
-        project.extensions = output.extensions;
-        checkProject({ ...project.config, extensions: output.extensions }, { library: Boolean(family) });
+    for (const item of output.extensions) {
+        const source = graph.platforms.find(entry => entry.descriptor.name === item.name);
+        if (source && !source.direct) item.by = source.via;
     }
+    checkChannels(output.extensions);
+    checkExtensions(output.extensions);
+    project.extensions = output.extensions;
+    checkProject({ ...project.config, extensions: output.extensions }, { library: Boolean(family) });
     output.excludedDependencies = exclude;
 
     // Each library owns its recipe. A changed feature or override builds in the consumer's cache.
@@ -215,8 +175,8 @@ export default async function loadConfig(configDir = process.cwd(), configName =
         dep.allDependencies = [...closure];
     }
     if (overrides) {
-        const extensionNames = [...hostExtensionNames(graph.extensions), ...graph.extensions.map(({ name }) => name)];
-        const unmatched = Object.keys(overrides).filter((k) => !seen.has(k) && !extensionNames.includes(k) && !(project && given.without?.includes(k)));
+        const extensionNames = graph.extensions.map(({ name }) => name);
+        const unmatched = Object.keys(overrides).filter((k) => !seen.has(k) && !extensionNames.includes(k) && !given.without?.includes(k));
         if (unmatched.length) {
             logger.info(`crossbind: overrides and without in crossbind.config.js name no library the project links: ${unmatched.join(', ')}. It links ${[...seen].sort().join(', ')}.`);
         }
@@ -241,11 +201,9 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     output.paths.systemConfig = systemConfigPath();
     output.system = loadSystemConfig();
 
-    if (project) {
-        output.channels = true;
-        projects.set(output, { ...project, library: graph.isLibrary });
-    }
-    exports.set(output, project?.config ?? given);
+    output.channels = true;
+    projects.set(output, { ...project, library: graph.isLibrary });
+    exports.set(output, given);
     platformSupport.set(output, graph.platforms);
     return output;
 }
@@ -358,7 +316,7 @@ export function getFilledConfig(config, options = { isDepend: false }) {
         }
     }
     newConfig.paths.cmake = options.isDepend ? getPath(getCMakeListsFilePath(newConfig.paths.output)) : (
-        getPath(newConfig.paths.cmake || getCMakeListsFilePath(newConfig.paths.project, { rootOnly: Boolean(options.flat) }))
+        getPath(newConfig.paths.cmake || getCMakeListsFilePath(newConfig.paths.project, { rootOnly: true }))
     );
     newConfig.paths.cmakeDir = getParentPath(newConfig.paths.cmake);
     newConfig.paths.cli = getParentPath(getParentPath(import.meta.url));

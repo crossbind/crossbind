@@ -9,8 +9,7 @@ import {
 import { connectLanguages, languages, useLanguages } from '../utils/languages.js';
 import languageApi from '../utils/languageApi.js';
 import { exportWasiSdkPath } from '../utils/wasiToolchain.js';
-import loadConfig, { assertBinarySelection } from './loadConfig.js';
-import { configChangesOf } from '../utils/configChanges.js';
+import loadConfig from './loadConfig.js';
 import refreshPackageSources from './refreshPackageSources.js';
 import getDependFilePath from '../integration/getDependFilePath.js';
 import resolveNativeImport from '../integration/resolveNativeImport.js';
@@ -48,7 +47,7 @@ async function initProcessState() {
     const platform = firstPlatform(process.argv.slice(2)) ?? (({ output, platforms }) => (
         [output].flat().includes('browser') || (!output && platforms?.includes('wasm')) ? 'wasm' : undefined
     ));
-    useConfig(await loadConfig(undefined, undefined, { changes: configChangesOf(), platform }));
+    useConfig(await loadConfig(undefined, undefined, { platform }));
 }
 
 // Each platform can have a different list of extensions in one invocation.
@@ -60,7 +59,6 @@ export function useConfig(config) {
         state.targets = [...targets].map(target => ({ ...target }));
     }
     useLanguages(state.config);
-    assertBinarySelection(state.config);
     refreshPackageSources(state.config);
     exportWasiSdkPath(state.config.system);
     // Same idea for the docker image overrides: pullDockerImage.js resolves them from the

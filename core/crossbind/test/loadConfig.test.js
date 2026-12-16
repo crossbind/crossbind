@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
-import loadConfig, { getFilledConfig, assertBinarySelection, exportOf } from '../src/state/loadConfig.js';
+import loadConfig, { getFilledConfig } from '../src/state/loadConfig.js';
 import { getOverrideKey, mergeBuildOverride } from '../src/utils/overrideDependency.js';
 import logger from '../src/utils/logger.js';
 import { HOST_IMPORT, writeAppHost } from './appHostPackage.js';
@@ -135,7 +135,7 @@ describe('excludedDependencies', () => {
         writeFiles(appDir, {
             'package.json': { name: 'app', version: '1.0.0' },
             'crossbind.config.mjs': "import zlib from '@t/port-zlib';\nimport jpeg from '@t/port-jpeg';\n"
-                + "export default { general: { name: 'app' }, extensions: [zlib(), jpeg()], without: ['zlib'] };\n",
+                + "export default { name: 'app', extensions: [zlib(), jpeg()], without: ['zlib'] };\n",
         });
         const cfg = await loadConfig(appDir);
         expect(depNames(cfg)).toEqual(['jpeg']);
@@ -152,7 +152,7 @@ describe('excludedDependencies', () => {
         writeFiles(appDir, {
             'package.json': { name: 'app', version: '1.0.0' },
             'crossbind.config.mjs': ['lerc', 'jpegturbo', 'zlib'].map((name) => `import ${name} from '@t/port-${name}';\n`).join('')
-                + "export default { general: { name: 'app' }, extensions: [lerc(), jpegturbo(), zlib()], without: ['lerc'], overrides: { jpegturbo: { prebuilt: false } } };\n",
+                + "export default { name: 'app', extensions: [lerc(), jpegturbo(), zlib()], without: ['lerc'], overrides: { jpegturbo: { prebuilt: false } } };\n",
         });
         const info = vi.spyOn(logger, 'info').mockImplementation(() => {});
         const cfg = await loadConfig(appDir);
@@ -163,27 +163,24 @@ describe('excludedDependencies', () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
-    test("loadConfig says nothing of a name in without that is one of the host's own extensions, which it leaves out of an app", async () => {
+    test("without accepts an extension brought by a host and reports just the name missing from the graph", async () => {
         const root = makeRoot();
         writePort(root, 'zlib');
         const appDir = upath.join(root, 'app');
         writeFiles(upath.join(appDir, 'node_modules', '@crossbind', 'extension-app'), {
             'package.json': {
-                name: '@crossbind/extension-app', keywords: ['crossbind-extension'], version: '1.0.0', dependencies: { '@crossbind/extension-menu': '1.0.0', '@crossbind/core-embind-jsi': '1.0.0' }, type: 'module', keywords: ['crossbind-extension'], exports: './index.js',
+                name: '@crossbind/extension-app', keywords: ['crossbind-extension'], version: '1.0.0', type: 'module', exports: './index.js',
             },
-            'index.js': "export default () => ({ name: 'app', contract: 13, root: import.meta.dirname, host: async () => ({}) });\n",
+            'index.js': "export default () => ({ name: 'app', contract: 13, root: import.meta.dirname, host: async () => ({}), extensions: [{ name: 'menu', root: import.meta.dirname, contract: 13 }] });\n",
         });
         writeFiles(appDir, {
             'package.json': { name: 'app', version: '1.0.0' },
             'crossbind.config.mjs': "import app from '@crossbind/extension-app';\n"
                 + "import zlib from '@t/port-zlib';\n"
                 + "const acme = { name: 'acme', contract: 13, root: import.meta.dirname, app: {} };\n"
-                + "export default { general: { name: 'app' }, paths: { base: import.meta.dirname }, extensions: [app(), zlib(), acme], without: ['menu', 'nothing', 'acme'] };\n",
+                + "export default { name: 'app', extensions: [app(), zlib(), acme], without: ['menu', 'nothing', 'acme'] };\n",
         });
-        const info = vi.spyOn(logger, 'info').mockImplementation(() => {});
-        await loadConfig(appDir);
-        expect(info).toHaveBeenCalledWith('crossbind: overrides and without in crossbind.config.js name no library the project links: nothing. It links @t/port-zlib, @t/port-zlib-wasm, zlib.');
-        info.mockRestore();
+        await expect(loadConfig(appDir)).rejects.toThrow('names no extension in this project: nothing.');
         fs.rmSync(root, { recursive: true, force: true });
     });
 
@@ -303,7 +300,7 @@ describe('binary selection', () => {
     });
 
     const writeConfig = (fields) => {
-        const config = { general: { name: 'app' }, paths: { project: tmpDir }, ...fields };
+        const config = { name: 'app', ...fields };
         fs.writeFileSync(path.join(tmpDir, 'crossbind.config.mjs'), `export default ${JSON.stringify(config)};\n`);
     };
 
@@ -312,28 +309,14 @@ describe('binary selection', () => {
         writeFiles(upath.join(tmpDir, 'node_modules', '@t/port-dep-wasm'), {
             'crossbind.config.js': "export default { general: { name: 'dep' }, paths: { config: import.meta.url }, export: { bundle: false } };\n",
         });
-        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `import dep from ${JSON.stringify(descriptor)};\nexport default { general: { name: 'app' }, extensions: [dep()] };\n`);
+        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `import dep from ${JSON.stringify(descriptor)};\nexport default { name: 'app', extensions: [dep()] };\n`);
         const config = await loadConfig(tmpDir);
         expect(config.dependencies[0].export.bundle).toBeUndefined();
     });
 
     test('the project being built may not set export.bundle, which a build no longer reads', async () => {
         writeConfig({ export: { bundle: false } });
-        const config = await loadConfig(tmpDir);
-        expect(() => assertBinarySelection(config)).toThrow(/export\.bundle.*-e.*target\.runtimeEnv/);
-    });
-
-    test('accepts one known target.runtimeEnv, or none', () => {
-        expect(() => assertBinarySelection({ export: {}, target: { runtimeEnv: 'node' } })).not.toThrow();
-        expect(() => assertBinarySelection({ export: {}, target: { runtimeEnv: null } })).not.toThrow();
-        expect(() => assertBinarySelection({ export: {}, target: {} })).not.toThrow();
-    });
-
-    test('rejects an unknown or list-valued target.runtimeEnv', () => {
-        expect(() => assertBinarySelection({ export: {}, target: { runtimeEnv: ['node'] } }))
-            .toThrow(/target\.runtimeEnv must be one of browser, edge, node/);
-        expect(() => assertBinarySelection({ export: {}, target: { runtimeEnv: 'deno' } }))
-            .toThrow(/target\.runtimeEnv must be one of/);
+        await expect(loadConfig(tmpDir)).rejects.toThrow(/old config format/);
     });
 });
 
@@ -438,10 +421,10 @@ describe('specs.cmake shape', () => {
     });
 });
 
-describe("a publisher's changes to the config", () => {
+describe("an extension's declarations", () => {
     let tmpDir;
     // An app's config, which lists the app host with the settings given.
-    const appConfig = (settings) => `${HOST_IMPORT}export default { general: { name: 'app' }, paths: { project: ${JSON.stringify(tmpDir)} }, extensions: [app(${JSON.stringify(settings)})] };\n`;
+    const appConfig = (settings) => `${HOST_IMPORT}export default { name: 'app', extensions: [app(${JSON.stringify(settings)})] };\n`;
 
     beforeEach(() => {
         tmpDir = fs.realpathSync(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-config-changes-')));
@@ -455,7 +438,7 @@ describe("a publisher's changes to the config", () => {
 
     test('come with extensions of one name each, whatever each gives', async () => {
         const store = `{ name: 'store', contract: 13, root: ${JSON.stringify(tmpDir)}, publisher: { platform: 'android', upload: async () => {} } }`;
-        fs.writeFileSync(path.join(tmpDir, 'crossbind.config.mjs'), `export default { general: { name: 'app' }, paths: { project: ${JSON.stringify(tmpDir)} }, extensions: [${store}, ${store}] };\n`);
+        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `export default { name: 'app', extensions: [${store}, ${store}] };\n`);
         await expect(loadConfig(tmpDir)).rejects.toThrow('crossbind: "extensions" lists two extensions named store.');
     });
 
@@ -487,36 +470,17 @@ describe("a publisher's changes to the config", () => {
     test('what the graph gives an extension that is no library is kept by its declarer', async () => {
         const dir = upath.normalize(tmpDir);
         const acme = `{ name: 'acme', contract: 13, root: ${JSON.stringify(dir)}, options: { level: 2 } }`;
-        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `export default { general: { name: 'app' }, paths: { project: ${JSON.stringify(dir)} }, extensions: [${acme}] };\n`);
+        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `export default { name: 'app', extensions: [${acme}] };\n`);
         const config = await loadConfig(tmpDir);
         expect(config.declaredOptions).toEqual({ acme: [{ via: 'crossbind.config.js', isRoot: true, dir, options: { level: 2 } }] });
     });
 
     test('what the graph declares to an extension is the config\'s packages of it', async () => {
         const acme = `{ name: 'acme', contract: 13, root: ${JSON.stringify(tmpDir)}, packages: { zlib: '1.3.2' } }`;
-        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `export default { general: { name: 'app' }, paths: { project: ${JSON.stringify(upath.normalize(tmpDir))} }, extensions: [${acme}] };\n`);
+        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `export default { name: 'app', extensions: [${acme}] };\n`);
         const config = await loadConfig(tmpDir);
         expect(config.packages.acme).toEqual({ zlib: '1.3.2' });
         expect(config.extensions.find(({ name }) => name === 'acme').packages).toBeUndefined();
-    });
-
-    test("merge their app into the app's settings, which app({ … }) gives, null removing a key", async () => {
-        const changed = await loadConfig(tmpDir, undefined, { changes: { app: { links: null, name: 'Demo for the store', window: { height: 600 } } } });
-        expect(changed.app).toEqual({ name: 'Demo for the store', window: { width: 800, height: 600 } });
-        expect((await loadConfig(tmpDir)).app).toEqual({ name: 'Demo', links: ['example.com/notes'], window: { width: 800 } });
-    });
-
-    test("leave the export an extension's api reads as the build took it, not as crossbind filled it in", async () => {
-        const changed = await loadConfig(tmpDir, undefined, { changes: { app: { name: 'Demo for the store' }, general: { name: 'store' } } });
-        expect(exportOf(changed)).toMatchObject({ general: { name: 'store' }, paths: { project: tmpDir } });
-        expect(exportOf(changed)).not.toHaveProperty('app');
-        expect(changed.paths.build).toBeTruthy();
-        expect(exportOf({ ...changed })).toBeNull();
-    });
-
-    test("take a list's place whole, as of the installers a store's build runs", async () => {
-        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), appConfig({ installers: ['dmg', 'deb', 'nsis'] }));
-        expect((await loadConfig(tmpDir, undefined, { changes: { app: { installers: ['pkg'] } } })).app.installers).toEqual(['pkg']);
     });
 });
 
@@ -533,7 +497,7 @@ describe("an app's settings", () => {
     });
 
     const configWith = (rest) => {
-        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `${HOST_IMPORT}export default { general: { name: 'app' }, paths: { project: ${JSON.stringify(tmpDir)} }, ${rest} };\n`);
+        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `${HOST_IMPORT}export default { name: 'app', ${rest} };\n`);
         return loadConfig(tmpDir, undefined, { isFresh: true });
     };
 
