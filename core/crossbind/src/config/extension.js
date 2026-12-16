@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import upath from 'upath';
 import { buildPlatform } from './platformNames.js';
 
-export const current = (descriptor) => [descriptor?.contract].flat().includes(13);
 export const marked = (manifest) => Array.isArray(manifest.keywords) && manifest.keywords.includes('crossbind-extension');
 
 function importEntry(value) {

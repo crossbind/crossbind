@@ -75,7 +75,7 @@ function madeBy({ output, platforms, buildType = ['release'], threading, arch },
 
 function acceptance(extensions = []) {
     const stores = new Map(extensions.filter(one => one.publisher?.takes).map(one => [one.name, one]));
-    if (!stores.size) return acceptsLegacy;
+    if (!stores.size) return () => false;
     const outputs = outputsOf(extensions);
     return (name, job) => {
         const store = stores.get(name);
@@ -86,18 +86,6 @@ function acceptance(extensions = []) {
         const group = { config: { extensions }, jobs: [job], output, platform: job.platform, buildType: job.buildType };
         return !planFor(group, store, { isAsking: true }).why;
     };
-}
-
-// Retain the old check for configurations without publisher descriptors during migration.
-function acceptsLegacy(store, { platform, output }) {
-    const app = ['app', 'react-native'].includes(output);
-    switch (store) {
-    case 'app-store': return app && ['ios', 'macos'].includes(platform);
-    case 'google-play': return app && platform === 'android';
-    case 'microsoft-store': return output === 'app' && platform === 'windows';
-    case 'github': return ['app', 'executable'].includes(output) && ['linux', 'macos', 'windows'].includes(platform);
-    default: return true;
-    }
 }
 
 function sentBy(jobs, stores, takes) {

@@ -1,3 +1,6 @@
+import appOutput from '../../../extensions/app/index.js';
+import appStore from '../../../extensions/app-store/index.js';
+import googlePlay from '../../../extensions/google-play/index.js';
 import fs from 'node:fs';
 import cpp from '../../../extensions/cpp/index.js';
 import rust from '../../../extensions/rust/index.js';
@@ -229,10 +232,13 @@ test('a platform package cannot name a directory outside its package tree', asyn
 });
 
 test('an impossible store or explicit platform fails while a narrower upload can skip a configured store', () => {
-    const app = { output: 'app', platforms: ['ios', 'android'], stores: ['app-store', 'google-play'] };
+    const app = { output: 'app', platforms: ['ios', 'android'], stores: ['app-store', 'google-play'],
+        extensions: [appOutput(), appStore(), googlePlay()] };
     const line = { platforms: ['ios'] };
     const upload = { upload: true };
-    expect(selectJobs(app, line, upload).map((job) => job.store)).toEqual(['app-store', 'app-store']);
+    expect(() => selectJobs({ ...app, extensions: [appOutput()] }, line, upload)).toThrow(/app-store/);
+    expect(() => selectJobs({ ...app, extensions: [appOutput()], stores: ['custom'] }, line, upload)).toThrow(/custom/);
+    expect(selectJobs(app, line, upload)).toMatchObject([{ store: 'app-store', arch: 'device' }]);
     expect(() => selectJobs(app, { ...line, stores: ['google-play'] }, upload)).toThrow();
     expect(() => selectJobs({ ...app, stores: ['microsoft-store'] }, line, upload)).toThrow(/microsoft-store/);
 });

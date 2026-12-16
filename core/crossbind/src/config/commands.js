@@ -3,7 +3,6 @@ import { checkLibraries } from './library.js';
 import fs from 'node:fs';
 import upath from 'upath';
 import loadConfig, { platformSupportOf, projectOf } from '../state/loadConfig.js';
-import { current } from './extension.js';
 import { libraryPackages } from '../utils/extensionGraph.js';
 import { assertPlatforms } from '../utils/projectGraph.js';
 import { platformFor, publicPlatform } from './platforms.js';
@@ -53,7 +52,7 @@ export async function prepare(config, options, { building = false } = {}) {
         const loaded = platform === project.platform ? config : await loadConfig(config.paths.project, undefined, { platform, source: project.config });
         const support = platformSupportOf(loaded);
         for (const { descriptor, direct } of support) {
-            if (!direct || !current(descriptor) || !descriptor.library || descriptor.library.prebuilt === false) continue;
+            if (!direct || !descriptor.library || descriptor.library.prebuilt === false) continue;
             if (descriptor.platforms && !descriptor.platforms.includes(platform)) continue;
             const pkg = libraryPackages(descriptor)[buildPlatform(platform)];
             const declared = ['dependencies', 'devDependencies', 'optionalDependencies'].some((key) => Object.hasOwn(loaded.package?.[key] ?? {}, pkg));

@@ -1,5 +1,5 @@
 import { checkExtensions } from '../publish/plan.js';
-import { checkChannels, current } from '../config/extension.js';
+import { checkChannels } from '../config/extension.js';
 import { checkProject } from '../config/jobs.js';
 import { isFlat, targetSpecs, translate, validate } from '../config/settings.js';
 import { buildPlatform, publicPlatform, resolvePlatform } from '../config/targets.js';
@@ -119,7 +119,7 @@ async function checkWithout({ config, platform }, dir, family, graph) {
     for (const other of new Set(platforms)) {
         if (!missing.size) return;
         if (other === platform) continue;
-        const own = current(family?.descriptor) ? family.descriptor : null;
+        const own = family?.descriptor;
         const { omitted, resolved } = await projectExtensions(translate(config, dir, other), dir, other, own);
         accept(omitted, resolved);
     }
@@ -147,12 +147,12 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     let project;
     const family = await ownLibrary(configDir);
     const flat = isFlat(given);
-    if (!flat && current(family?.descriptor)) {
+    if (!flat && family) {
         const file = configName === 'crossbind.config' && configFileOf(configDir);
         throw new Error(`crossbind: ${family.descriptor.name}: ${file ? path.basename(file) : configName} uses the old config format. Move the library settings to index.js and keep only project settings in the new format.`);
     }
     if (flat) {
-        const fixed = current(family?.descriptor) && family.platform ? publicPlatform(family.platform) : undefined;
+        const fixed = family?.platform ? publicPlatform(family.platform) : undefined;
         if (fixed) given = { ...given, platforms: [fixed] };
         if (family?.descriptor?.library?.threading === 'mt' && (fixed ?? given.platforms?.[0] ?? platform) === 'wasm' && !given.threading) {
             given = { ...given, threading: 'mt' };
@@ -161,7 +161,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
         const requested = typeof platform === 'function' ? platform(given) : platform;
         const selected = resolvePlatform(requested ?? given.platforms?.[0] ?? 'wasm');
         project = { config: given, platform: selected, fixed };
-        given = translate(given, configDir, selected, current(family?.descriptor) ? family.descriptor.name : undefined);
+        given = translate(given, configDir, selected, family?.descriptor.name);
     }
     const graph = await projectGraph(given, configDir, project?.platform, family, project?.config.output);
     if (project && given.without?.length) await checkWithout(project, configDir, family, graph);
@@ -189,7 +189,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
             if (source && !source.direct) item.by = source.via;
         }
         checkChannels(output.extensions);
-        checkExtensions(output.extensions.filter(current));
+        checkExtensions(output.extensions);
         project.extensions = output.extensions;
         checkProject({ ...project.config, extensions: output.extensions }, { library: Boolean(family) });
     }

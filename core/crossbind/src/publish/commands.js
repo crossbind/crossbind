@@ -1,5 +1,4 @@
 import { assertPage } from '../page/build.js';
-import { current } from '../config/extension.js';
 import { Option } from 'commander';
 import { splitNames, prepare } from '../config/commands.js';
 import { resolvePlatform } from '../config/targets.js';
@@ -156,7 +155,7 @@ async function publishTo(config, command, names, line, build) {
         if (round) config = await build.reload(config);
         const jobs = await prepare(config, { ...explicit, buildType: ['release'] });
         const extensions = available(jobs.map(job => job.config));
-        checkExtensions(extensions.filter(current));
+        checkExtensions(extensions);
         system ??= machine(extensions);
         const stores = extensions.filter(item => item.publisher?.takes);
         places = planStores(groupsOf(jobs), stores, {
