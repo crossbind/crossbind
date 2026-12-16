@@ -42,6 +42,20 @@ async function runIos(params, arch) {
 
 describe('run: an iOS CMake build', () => {
     test.each([
+        ['cmake', 'iphoneos'],
+        ['cmake', 'iphonesimulator'],
+        ['ios-cmake', 'iphoneos'],
+        ['ios-cmake', 'iphonesimulator'],
+    ])('%s passes an empty or configured development team for %s', async (command, arch) => {
+        const flag = '-DCMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM=';
+        for (const team of [undefined, 'ABCDE12345']) {
+            holder.config.system.XCODE_DEVELOPMENT_TEAM = team;
+            const { args } = await runIos([command, '/src'], arch);
+            expect(args.filter(arg => arg.startsWith(flag))).toEqual([flag + (team ?? '')]);
+        }
+    });
+
+    test.each([
         ['iphoneos', 'iPhoneOS'],
         ['iphonesimulator', 'iPhoneSimulator'],
     ])("a %s library configures with CMake's own iOS platform and Makefiles, not as an Xcode project", async (arch, sdk) => {

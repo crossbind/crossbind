@@ -274,9 +274,10 @@ export default function run(program, params = [], platformPrefix = null, target 
                     ];
                 }
                 break;
-            case 'ios':
+            case 'ios': {
                 [dProgram, ...dParams] = params;
                 platformParams = [...iosParams, ...(target.arch === 'iphoneos' ? IOS_IPHONE_PARAMS : IOS_SIM_PARAMS)];
+                const team = state.config.system?.XCODE_DEVELOPMENT_TEAM ?? '';
                 if (dProgram === 'cmake') {
                     platformParams = [];
                     if (dParams[0] !== '--build' && dParams[0] !== '--install') {
@@ -301,7 +302,7 @@ export default function run(program, params = [], platformPrefix = null, target 
                             '-DCMAKE_SHARED_LINKER_FLAGS=-fembed-bitcode=off',
                             '-DCMAKE_MODULE_LINKER_FLAGS=-fembed-bitcode=off',
                             "-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY='iPhone Developer'",
-                            `-DCMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM=${state.config.system.XCODE_DEVELOPMENT_TEAM}`,
+                            `-DCMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM=${team}`,
                         ];
                     }
                 } else if (dProgram === 'ios-cmake') {
@@ -327,11 +328,12 @@ export default function run(program, params = [], platformPrefix = null, target 
                             `-DCMAKE_C_FLAGS=${target.arch === 'iphoneos' ? '-fembed-bitcode' : '-fembed-bitcode-marker'}`,
                             `-DCMAKE_CXX_FLAGS=${target.arch === 'iphoneos' ? '-fembed-bitcode' : '-fembed-bitcode-marker'}`,
                             "-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY='iPhone Developer'",
-                            `-DCMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM=${state.config.system.XCODE_DEVELOPMENT_TEAM}`,
+                            `-DCMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM=${team}`,
                         ];
                     }
                 }
                 break;
+            }
             case 'linux':
             case 'linuxmusl': {
                 [dProgram, ...dParams] = params;
