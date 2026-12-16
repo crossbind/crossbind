@@ -1,4 +1,4 @@
-import pageInfo, { glue, output as pageOutput, target as hostTarget } from './page.js';
+import pageInfo, { glue, hasHost, target as hostTarget } from './page.js';
 import { nativeSourceDirs } from '../utils/nativeSourceStamp.js';
 import fs from 'node:fs';
 import upath from 'upath';
@@ -185,7 +185,7 @@ export default function integrationApi() {
         // page's output holds, which `dir`, where the glue goes, gets when given.
         async licenses(files, { dir = null } = {}) {
             if (!Array.isArray(files)) throw new Error("crossbind: api.licenses(files) takes the files the page's output holds, a list of their paths as the tool names them.");
-            const asset = await pageLicensesAsset(files, { platform: pageTargets().release.platform, runtimeEnv: isApp ? 'app' : pageOutput });
+            const asset = await pageLicensesAsset(files, { platform: pageTargets().release.platform, runtimeEnv: isApp || hasHost ? 'app' : null });
             if (asset && dir) {
                 fs.mkdirSync(fromTool(dir), { recursive: true });
                 fs.writeFileSync(upath.join(fromTool(dir), asset.fileName), asset.source);

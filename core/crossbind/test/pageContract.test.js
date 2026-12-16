@@ -5,7 +5,7 @@ import upath from 'upath';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
 import assertPageFolder from '../src/integration/pageFolder.js';
-import { toolOf, pageAsked, assertPage } from '../src/page/build.js';
+import { toolOf, pageAsked, askedOf, assertPage } from '../src/page/build.js';
 import { checkCommands } from '../src/run/extensionCommands.js';
 import { runToEnd, startProgram } from '../src/page/session.js';
 import { outputsOf } from '../src/config/outputs.js';
@@ -233,4 +233,49 @@ test.each([
     });
     expect(result.status, result.stderr).toBe(0);
     expect(JSON.parse(fs.readFileSync(record, 'utf8'))).toEqual({ at: expected });
+});
+
+test.each([['webpack', 'rspack', 'webpack-cli'], ['rollup', 'rolldown', 'rollup']])(
+    '%s and %s together need a choice that both build and serve honor', (first, second, executable) => {
+        const project = { root };
+        writeFiles(root, { [first + '.config.mjs']: '', [second + '.config.mjs']: '' });
+        expect(() => toolOf(project)).toThrow(/configs/);
+        for (const [name, bin] of [[first, executable], [second, second]]) {
+            const tool = toolOf(project, name);
+            expect(tool.name).toBe(name);
+            expect(tool.build({ project })[0]).toBe(bin);
+            if (first === 'webpack') expect(tool.serve({ project, port: 1234, host: 'localhost' })[0]).toBe(bin);
+        }
+    },
+);
+
+test('the names app and node on third-party outputs do not add host or Node licenses', async () => {
+    const api = pathToFileURL(upath.resolve(import.meta.dirname, '../src/integration/readyApi.js')).href;
+    const helper = upath.resolve(import.meta.dirname, '../src/licenses/core.js');
+    const script = `import api from '${api}';
+        const asset = await api().licenses([${JSON.stringify(helper)}]);
+        console.log(JSON.stringify(JSON.parse(asset.source).map(item => item.name)));`;
+    const list = async (name, page = true, host) => {
+        const output = { name, page, extension: { root, host } };
+        const jobs = [{ target: { platform: 'darwin', arch: 'arm64' } }];
+        const asked = await pageAsked({ output, platform: 'wasm', jobs, config: { paths: { build: root } } });
+        const env = askedOf({ project: { root }, paths: {} }, { name: 'demo' }, asked);
+        const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+            cwd: root, encoding: 'utf8', env: { ...process.env, ...env },
+        });
+        expect(result.status, result.stderr).toBe(0);
+        return JSON.parse(result.stdout.trim().split('\n').at(-1));
+    };
+    const plain = await list('kiosk');
+    expect(plain).toContain('crossbind');
+    expect(await list('app')).toEqual(plain);
+    expect(await list('node')).toEqual(plain);
+
+    // A project may also have an app extension. Only its own page uses its host's licenses.
+    const app = pathToFileURL(upath.resolve(import.meta.dirname, '../../../extensions/app/index.js')).href;
+    writeFiles(root, { 'crossbind.config.js': `import app from '${app}';
+        export default { extensions: [app()], outDir: 'release', output: 'app', platforms: ['macos'] };` });
+    const page = { glue: 'host.js' };
+    expect(await list('kiosk', page)).not.toContain('hermes');
+    expect(await list('kiosk', page, async () => ({ bundle() {} }))).toContain('hermes');
 });

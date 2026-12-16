@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import pagePlugin from '../../../extensions/webpack/src/pagePlugin.js';
 import webpackPlugin from '../../../extensions/webpack/src/plugin.js';
 
 const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
@@ -210,4 +211,15 @@ describe("crossbind's webpack and Rspack plugin", () => {
 
         expect(applied.filter(({ define }) => define)).toEqual([]);
     });
+});
+
+test('webpack and Rspack report the public path that serves the page', () => {
+    const paths = [];
+    const api = { page: { into: dir => dir, served: at => paths.push(at) } };
+    for (const devServer of [false, { devMiddleware: { publicPath: '/override/' } }]) {
+        const { compiler } = compilerOf('development', { devServer });
+        compiler.options.output.publicPath = '/app/';
+        pagePlugin(api).apply(compiler);
+    }
+    expect(paths).toEqual(['/app/', '/override/']);
 });

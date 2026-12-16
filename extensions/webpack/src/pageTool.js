@@ -1,15 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-// The config names webpack's CLI and Rspack's look for, one of which a project whose page either builds with crossbind()
-// has.
+// Both CLIs can have a config in the same project.
 const COMMANDS = { rspack: 'rspack', webpack: 'webpack-cli' };
-const toolOf = ({ root }) => Object.keys(COMMANDS).find((name) => ['js', 'mjs', 'cjs', 'ts', 'mts', 'cts'].some((ext) => fs.existsSync(path.join(root, `${name}.config.${ext}`))));
-const commandOf = project => COMMANDS[toolOf(project)] ?? COMMANDS.webpack;
+const toolsOf = ({ root }) => Object.keys(COMMANDS).filter((name) => ['js', 'mjs', 'cjs', 'ts', 'mts', 'cts'].some((ext) => fs.existsSync(path.join(root, `${name}.config.${ext}`))));
 
 export default {
-    owns: ({ project }) => toolOf(project),
-    build: ({ project }) => [commandOf(project), 'build'],
+    owns: ({ project }) => toolsOf(project),
+    build: ({ name }) => [COMMANDS[name], 'build'],
     // webpack's serve builds for development only where the config says so.
-    serve: ({ project, port, host }) => [commandOf(project), 'serve', '--mode', 'development', '--port', port, '--host', host],
+    serve: ({ name, port, host }) => [COMMANDS[name], 'serve', '--mode', 'development', '--port', port, '--host', host],
 };

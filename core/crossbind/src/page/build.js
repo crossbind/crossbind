@@ -14,16 +14,21 @@ export function toolOf(project, said) {
     if (Array.isArray(said) && said.length && said.every((word) => typeof word === 'string' && word)) return { name: said[0], build: () => said };
     const tools = projectIntegrations(project.root).filter(({ integration }) => integration.tool);
     const names = inWords(tools.map(({ name }) => name));
-    // A single integration can serve several CLIs. Its match may name the one it found.
-    const toolBy = ({ name, integration }, match) => ({ name: typeof match === 'string' ? match : name, ...integration.tool });
+    // A shared integration can find several configs. Bind the chosen name once for both build and serve.
     const named = tools.find(({ name }) => name === said);
-    if (named) return toolBy(named, named.integration.tool.owns({ project }));
-    const own = tools.flatMap(tool => {
-        const match = tool.integration.tool.owns({ project });
-        return match ? [toolBy(tool, match)] : [];
+    const own = (named ? [named] : tools).flatMap(({ name, integration: { tool } }) => {
+        const matches = [tool.owns({ project })].flat().filter(Boolean);
+        if (!matches.length && named) matches.push(name);
+        return matches.map(found => {
+            const selected = typeof found === 'string' ? found : name;
+            const bind = run => options => run({ ...options, name: selected });
+            return { name: selected, build: bind(tool.build), serve: tool.serve && bind(tool.serve) };
+        });
     });
     if (said !== undefined) {
-        return own.find(({ name }) => name === said) ?? stop(`page: ${JSON.stringify(said)} in crossbind.config.js is no tool that makes a page, as ${names}, and no command, as ['node', 'build.mjs'].`);
+        const found = own.find(({ name }) => name === said);
+        if (found) return found;
+        if (!named) stop(`page: ${JSON.stringify(said)} in crossbind.config.js is no tool that makes a page, as ${names}, and no command, as ['node', 'build.mjs'].`);
     }
     if (own.length === 1) return own[0];
     return stop(own.length ? `this project has the configs of ${inWords(own.map(({ name }) => name))}, and one of them makes its page: page: '${own[0].name}' in crossbind.config.js says which.`
@@ -46,10 +51,10 @@ export function start(project, argv, { env = {}, stdio = 'inherit' } = {}) {
 
 // What the tool's plugin is told of the page it makes, and where it says the page is. The page has its platform in its code, or
 // reads it as it runs, where one page is for several. The project's own config of the tool knows it by the same name.
-export function askedOf({ project, paths }, tool, { glue = null, target = null, output = null, platform = null, platformFrom = null, replaced = {}, dir = null }, record = null) {
+export function askedOf({ project, paths }, tool, { glue = null, target = null, output = null, hasHost = false, platform = null, platformFrom = null, replaced = {}, dir = null }, record = null) {
     if (platformFrom && !/^globalThis(\.[\w$]+)+$/.test(platformFrom)) stop(`platformFrom ${JSON.stringify(platformFrom)} is no global the page reads its platform from, as globalThis.acmePlatform is.`);
     const code = platform ? JSON.stringify(platform) : platformFrom ?? 'undefined';
-    return { CROSSBIND_PLATFORM: platform ?? undefined, CROSSBIND_PAGE: JSON.stringify({ glue, target, output, platform: code, replaced, dir, record, tool: tool.name, project: project.root, outDir: paths.output }) };
+    return { CROSSBIND_PLATFORM: platform ?? undefined, CROSSBIND_PAGE: JSON.stringify({ glue, target, output, hasHost, platform: code, replaced, dir, record, tool: tool.name, project: project.root, outDir: paths.output }) };
 }
 
 // Where a run of the tool wrote the page. One that could not write it to `dir` is copied there. Its plugin said that folder, and the
@@ -87,6 +92,7 @@ export async function pageAsked({ output, jobs, config, platform }) {
     asked.glue = path.resolve(output.extension.root, output.page.glue);
     // During the host transition the app's page runtime is still shipped as ES modules.
     if (output.extension.host) {
+        asked.hasHost = true;
         const { bundle } = await output.extension.host();
         const file = path.join(config.paths.build, 'page', asked.name + '.js');
         await bundle(asked.glue, file);

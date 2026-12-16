@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import pagePlugin from '../../../extensions/rsbuild/src/pagePlugin.js';
 import rsbuildPlugin from '../../../extensions/rsbuild/src/plugin.js';
 
 // Rsbuild's plugin api, as far as crossbind's plugin uses it, with the config the project gives, and the hooks tapped.
@@ -81,4 +82,14 @@ describe("crossbind's Rsbuild plugin", () => {
         expect(webConfig.dev).toEqual({ watchFiles: { paths: ['/project/src/native'], type: 'reload-page' } });
         expect(webConfig.output).toEqual({ cleanDistPath: 'auto' });
     });
+});
+
+test('Rsbuild reports its own server base to the page', async () => {
+    const { rsbuild, hooks } = rsbuildOf();
+    const { api } = apiOf({ isApp: false });
+    const paths = [];
+    api.page = { into: dir => dir, served: at => paths.push(at) };
+    pagePlugin(api).setup(rsbuild);
+    await hooks.config({ server: { base: '/app' } }, { mergeRsbuildConfig: (config, part) => part });
+    expect(paths).toEqual(['/app']);
 });

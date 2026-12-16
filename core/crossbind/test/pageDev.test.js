@@ -137,3 +137,41 @@ test('shutting down while the page is being published also releases the waiting 
     await server.close();
     await publishing;
 });
+
+test('dev stops for a callback imported from a local module by the config', async () => {
+    writeFiles(root, {
+        'crossbind.config.mjs': project.replace(/const output = [\s\S]*?\n};/, "import output from './config parts/kiosk.mjs';"),
+        'config parts/kiosk.mjs': `export default {
+            runsOn: () => true, page: true, forms: { wasm: ['kiosk'] },
+            assemble() { throw new Error('invalid imported config'); },
+        };`,
+    });
+    launch();
+    await until(() => expect(log).toContain('invalid imported config'));
+    await until(() => expect(child.exitCode).toBe(1));
+    expect(log).not.toContain('OPEN ');
+}, 12000);
+
+test('page.serve uses the path a tool reports after it starts listening', async () => {
+    const config = project.replace("page: [process.execPath, 'make.js']", "page: 'demo'").replace('outputs: { kiosk: output }', `
+        integration: {
+            claims: () => true, plugin() {},
+            tool: {
+                owns: () => true, build: () => [process.execPath, 'make.js'],
+                serve: ({ port }) => [process.execPath, 'serve.js', String(port)],
+            },
+        }, outputs: { kiosk: output }`);
+    writeFiles(root, {
+        'crossbind.config.mjs': config,
+        'serve.js': `import http from 'node:http';
+            import page from '${plugin}';
+            http.createServer((req, res) => {
+                page.served('/app/');
+                res.writeHead(req.url === '/app/' ? 200 : 404).end('demo');
+            }).listen(Number(process.argv[2]), '127.0.0.1');`,
+    });
+    launch({ SERVE: '1' });
+    const url = await address();
+    expect(new URL(url).pathname).toBe('/app/');
+    expect((await fetch(url, { redirect: 'error' })).status).toBe(200);
+}, 12000);

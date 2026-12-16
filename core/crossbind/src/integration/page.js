@@ -10,13 +10,13 @@ const asked = JSON.parse(process.env.CROSSBIND_PAGE ?? '{}');
 // The page's own crossbind.js, where its native code runs outside the page; else the module linked for a browser.
 export const glue = asked.glue ?? null;
 export const target = asked.target ?? null;
-export const output = asked.output ?? null;
+export const hasHost = asked.hasHost === true;
 
 const WASM_FILES = ['crossbind.wasm', 'crossbind.data.txt'];
 
 let isSaid = false;
 
-const ASKED = JSON.stringify([asked.glue, asked.target, asked.output, asked.platform, asked.replaced]);
+const ASKED = JSON.stringify([asked.glue, asked.target, asked.output, hasHost, asked.platform, asked.replaced]);
 export default Object.freeze({
     // One project's page for a browser, for an app and for a preview differ, and a tool may keep what it built of one for the next.
     id: crypto.createHash('sha256').update(ASKED).digest('hex').slice(0, 12),

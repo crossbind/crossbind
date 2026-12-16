@@ -2,9 +2,8 @@
 // project's native code changes. It names no tool, no output and no platform.
 import fs from 'node:fs';
 import net from 'node:net';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { configFileOf } from '../utils/configFile.js';
 import { prepare as select } from '../config/commands.js';
 import { services } from '../publish/services.js';
 import { groupsOf, measure } from '../publish/distribution.js';
@@ -105,12 +104,19 @@ export async function servePage(context, asked, { port: named, host = LOCALHOST,
 // Runs a round for each batch of edits, one at a time, and one more for what was edited meanwhile. close() ends them: the round that
 // runs goes no further than the step it is at, and says nothing of it.
 function roundsOf({ config, paths, project }, round, ignored, onConfigError) {
-    const file = configFileOf(project.root);
-    const locations = file ? [file, pathToFileURL(file).href] : [];
-    // The config module is loaded once per command. Retrying its own failing callbacks
-    // would keep calling the old code even after the user corrected the file.
-    const fromConfig = error => locations.some(place => error?.stack?.split('\n').slice(1)
-        .some(frame => frame.includes(place + ':') || frame.includes(place + '?')));
+    // Project callbacks, including those imported by the config, stay loaded for the whole session.
+    // The tool builds the page in a separate process. Its errors and compiler diagnostics can be retried.
+    const generated = [paths.cli, paths.build, paths.output, paths.cache].filter(Boolean);
+    const fromConfig = error => typeof error?.stack === 'string' && error.stack.split('\n').slice(1).some(frame => {
+        const location = frame.match(/^\s*at (?:async )?(?:.*? \()?((?:file:\/\/|[a-zA-Z]:[\\/]|\/).+):\d+:\d+\)?$/)?.[1];
+        if (!location) return false;
+        let file = location;
+        if (location.startsWith('file:')) {
+            try { file = fileURLToPath(location); } catch { return false; }
+        }
+        return isInside(project.root, file) && !path.relative(project.root, file).split(path.sep).includes('node_modules')
+            && !generated.some(dir => isInside(dir, file));
+    });
     const native = nativeSourceDirs(config);
     let running = null;
     let isWaiting = false;

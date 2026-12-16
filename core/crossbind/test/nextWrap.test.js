@@ -381,3 +381,11 @@ describe('crossbind(nextConfig)', () => {
         expect(config.compiler.define).toBeUndefined();
     });
 });
+
+test.each([[false, '/app'], [true, '/app/']])('Next reports the page path without a redirect for trailingSlash %s', async (trailingSlash, expected) => {
+    const { default: wrapPage } = await import('../../../extensions/next/src/pagePlugin.js');
+    const { api } = fakeApi();
+    api.page = { served: vi.fn(), into: dir => dir, replaced: {} };
+    await wrapPage(api, { basePath: '/app', trailingSlash })(DEV, {});
+    expect(api.page.served).toHaveBeenCalledWith(expected);
+});
