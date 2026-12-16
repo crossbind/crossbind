@@ -8,6 +8,7 @@ import { assertCompanion } from 'crossbind/src/utils/companions.js';
 export { default as state } from 'crossbind/src/state/index.js';
 export { default as getParentPath } from 'crossbind/src/utils/getParentPath.js';
 export { default as createLib } from 'crossbind/src/actions/createLib.js';
+export { default as getDependLibs } from 'crossbind/src/actions/getDependLibs.js';
 export { default as getData } from 'crossbind/src/actions/getData.js';
 export { default as getCmakeParameters } from 'crossbind/src/actions/getCmakeParameters.js';
 export { default as createXCFramework } from 'crossbind/src/actions/createXCFramework.js';

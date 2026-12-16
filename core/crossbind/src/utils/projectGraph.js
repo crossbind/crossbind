@@ -19,7 +19,7 @@ import {
 // platform packages, linking what their package.json files name; every other extension as it is listed.
 
 const GRAPH_KEYS = ['extensions', 'library', 'platforms', 'packages', 'combine', 'features'];
-const withoutGraphKeys = (descriptor) => Object.fromEntries(Object.entries(descriptor).filter(([key]) => !GRAPH_KEYS.includes(key)));
+export const withoutGraphKeys = (descriptor) => Object.fromEntries(Object.entries(descriptor).filter(([key]) => !GRAPH_KEYS.includes(key)));
 
 // The range a package.json gives a dependency, a workspace: one read as publishing writes it.
 function rangeOf(spec, version) {

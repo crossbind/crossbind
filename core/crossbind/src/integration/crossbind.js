@@ -6,6 +6,7 @@ import { firstPlatform } from '../config/targets.js';
 import { projectPaths } from '../state/loadConfig.js';
 import { listedExtension } from '../utils/appExtensions.js';
 import { crossbindExtensions, legacyTool } from '../utils/crossbindExtensions.js';
+import { withoutGraphKeys } from '../utils/projectGraph.js';
 import apiHandle from './apiHandle.js';
 
 // crossbind() is the one plugin crossbind gives every tool. It names no tool: at the first use of the object it hands a
@@ -40,7 +41,7 @@ function listedIntegrations(root, config) {
         ? config.extensions({ platform: firstPlatform(process.argv.slice(2)) ?? 'wasm' }) : config.extensions;
     if (!Array.isArray(extensions)) return [];
     const { base } = projectPaths(config.paths ?? {}, root);
-    return extensions.flatMap((extension, i) => (extension?.integration ? [listedExtension(extension, `extensions[${i}]`, base)] : []));
+    return extensions.flatMap((extension, i) => (extension?.integration ? [listedExtension(withoutGraphKeys(extension), `extensions[${i}]`, base)] : []));
 }
 
 const integrationsByRoot = new Map();

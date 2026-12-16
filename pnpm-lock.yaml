@@ -6379,6 +6379,12 @@ importers:
       '@crossbind/core-embind-jsi':
         specifier: workspace:^
         version: link:../../core/embind-jsi
+      '@crossbind/extension-android-key':
+        specifier: workspace:^
+        version: link:../android-key
+      '@crossbind/extension-macos':
+        specifier: workspace:^
+        version: link:../macos
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind

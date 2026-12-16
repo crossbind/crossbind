@@ -23,7 +23,7 @@ function checkBuild(config, { output, platform, target }) {
         throw new Error(`crossbind: ${platform} needs ${host === 'macos' ? 'a Mac' : host}. Use -p to choose a platform this machine can build.`);
     }
     if (output === 'app' && !hostOf(config.extensions) && !config.extensions.some(one => one.outputs?.app)) throw noHost('crossbind build -o app builds an app');
-    if (output === 'react-native') throw new Error('crossbind: build the React Native app with Xcode or Gradle. Use -o react-native-module for its native module.');
+    if (output === 'react-native' && !config.extensions.some(one => one.outputs?.['react-native'])) throw new Error('crossbind: build the React Native app with Xcode or Gradle. Use -o react-native-module for its native module.');
     checkLibraries(config, target);
     if (projectOf(config).config.nativeDir || config.library?.nativeDir) {
         for (const dir of config.paths.native) {

@@ -12,6 +12,7 @@ if(NODE_RESULT)
     message(FATAL_ERROR "Node script failed")
 endif()
 
+set(ENV{CROSSBIND_PLATFORM} "android")
 set(CROSSBIND_CLI_PATH "${NODE_OUTPUT}")
 
 execute_process(

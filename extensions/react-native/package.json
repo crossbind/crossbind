@@ -7,8 +7,20 @@
     "license": "MIT",
     "main": "js/index.js",
     "type": "module",
+    "exports": {
+        ".": {
+            "react-native": "./js/index.js",
+            "node": "./index.js",
+            "default": "./js/index.js"
+        },
+        "./package.json": "./package.json",
+        "./crossbind.extension.js": "./crossbind.extension.js",
+        "./crossbind.config.mjs": "./crossbind.config.mjs",
+        "./script/*": "./script/*",
+        "./ndk.cjs": "./ndk.cjs"
+    },
     "crossbind": {
-        "extension": "./crossbind.extension.js",
+        "extension": "./index.js",
         "category": "integrations"
     },
     "codegenConfig": {
@@ -26,6 +38,8 @@
     "dependencies": {
         "crossbind": "workspace:^",
         "@crossbind/core-embind-jsi": "workspace:^",
+        "@crossbind/extension-android-key": "workspace:^",
+        "@crossbind/extension-macos": "workspace:^",
         "@babel/runtime": "^7.29.7",
         "upath": "^3.0.8"
     },
