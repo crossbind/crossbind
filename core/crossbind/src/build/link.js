@@ -70,7 +70,7 @@ export function linkInputs(config, target, context, spec, binding, bridge) {
     const extras = objects(native);
     return {
         link, toolchain: { ...toolchain, linkFlags: [...extras, ...toolchain.linkFlags] },
-        inputs: [sources, ordered.map(fingerprint)],
+        inputs: [sources, ordered.map(file => fingerprint(file))],
         // Share only successful compilations from this invocation. A previous invocation
         // may have used different headers even when the source itself has not changed.
         compile(compiled) {

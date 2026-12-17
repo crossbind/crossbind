@@ -6,7 +6,7 @@ import { makeRoot, writeFiles } from './libraryTree.js';
 import { outputFor, outputsOf } from '../src/config/outputs.js';
 import { selectJobs } from '../src/config/jobs.js';
 import { settingsFor } from '../src/config/settings.js';
-import { destination, publish } from '../src/build/files.js';
+import { destination, fingerprint, publish } from '../src/build/files.js';
 import { environment } from '../../../extensions/wasi-cli/start.mjs';
 import node from '../../../extensions/node/index.js';
 
@@ -61,6 +61,18 @@ test('a cache hit restores a missing file and leaves the other output alone', as
     expect(fs.existsSync(outDir + '/private.txt')).toBe(false);
     await publish({ ...step, inputs: ['v2'] }, () => []);
     expect(fs.readdirSync(outDir + '/data')).toEqual(['shared.txt']);
+});
+
+test('only the configured output directory is excluded from a containing input', () => {
+    const output = root + '/release';
+    writeFiles(root, { 'game/release/assets': 'one', 'release/binary': 'old' });
+    const project = fingerprint(root, output);
+    const direct = fingerprint(output, output);
+    writeFiles(root, { 'release/binary': 'new' });
+    expect(fingerprint(root, output)).toBe(project);
+    expect(fingerprint(output, output)).not.toBe(direct);
+    writeFiles(root, { 'game/release/assets': 'two' });
+    expect(fingerprint(root, output)).not.toBe(project);
 });
 
 test('an invalid destination or a symlink cannot redirect an output', () => {

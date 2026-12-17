@@ -31,15 +31,15 @@ function run(command, env = {}) {
 
 const fixture = `import fs from 'node:fs';
 const ext = (name, fields) => ({ name, root: import.meta.dirname, contract: 13, ...fields });
-const note = text => fs.appendFileSync('events', text + '\\n');
+const note = text => fs.appendFileSync('.crossbind/events', text + '\\n');
 const market = ext('market', { publisher: {
     takes: { any: { form: 'bundle' } },
     upload({ files }) { note('received ' + fs.readFileSync(files[0].file, 'utf8')); },
 } });
 `;
-const events = () => fs.readFileSync(root + '/events', 'utf8').trim().split('\n');
+const events = () => fs.readFileSync(root + '/.crossbind/events', 'utf8').trim().split('\n');
 
-test('a product without native inputs caches build and upload without its platform tools or image', () => {
+test.each(['file', 'project'])('a shell caches its %s input without platform tools or an image', input => {
     writeFiles(root, { 'game.txt': 'one', 'crossbind.config.mjs': fixture + `
 const platform = ext('desk', { platform: {
     machines: { small: { os: 'desk', cpu: 'test' } },
@@ -49,11 +49,11 @@ const platform = ext('desk', { platform: {
 const shell = ext('shell', { outputs: { shell: {
     runsOn: ({ platform }) => platform === 'desk',
     forms: { any: ['bundle'] }, product: { facts: () => ({}) },
-    inputs: ({ project }) => [project.root + '/game.txt'],
-    build({ toolchain, product, run, inputs }) {
+    inputs: ({ project }) => [project.root + '${input === 'file' ? '/game.txt' : ''}'],
+    build({ toolchain, product, run, project }) {
         note('built');
         if (toolchain) throw new Error('unneeded toolchain');
-        run([process.execPath, '-e', 'require("fs").writeFileSync("file", process.argv[1])', product.name + ':' + fs.readFileSync(inputs[0], 'utf8')]);
+        run([process.execPath, '-e', 'require("fs").writeFileSync("file", process.argv[1])', product.name + ':' + fs.readFileSync(project.root + '/game.txt', 'utf8')]);
         return { file: { form: 'bundle', name: 'demo.txt' } };
     },
 } } });

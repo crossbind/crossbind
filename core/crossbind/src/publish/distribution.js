@@ -222,7 +222,7 @@ export async function pack(plan, machine, publishing) {
             const context = packContext(plan, machine, extension, source);
             const { make, makes, inputs } = extension.packager;
             const sources = [source.file, product.icon, ...await inputs?.(context) ?? []].filter(Boolean);
-            const key = [product, context.name, arch, codeOf(extension, config.paths.output), sources.map(file => [file, fingerprint(file)])];
+            const key = [product, context.name, arch, codeOf(extension, config.paths.output), sources.map(file => [file, fingerprint(file, config.paths.output)])];
             const made = await publish({ work: context.work, outDir: publishing ? context.work : config.paths.output,
                 inputs: [key, machine.signature(extension)] }, async () => {
                 const made = await make(context);

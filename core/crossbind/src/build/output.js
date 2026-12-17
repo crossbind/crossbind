@@ -103,7 +103,7 @@ function projectInputs(config, target, context, spec, binding) {
     return { source, args, inputs: stamps([source, ...nativeGlob, ...languageLink.archives, ...config.paths.native ?? []]) };
 }
 
-const stamps = files => files.map(file => [file, fingerprint(file)]);
+const stamps = (files, outDir) => files.map(file => [file, fingerprint(file, outDir)]);
 async function buildOne(config, spec, target, context, bound, code, objects, outDir, assembly) {
     const { work, data, env, package: packaged } = context;
     if (packaged || !spec.build) return [];
@@ -121,7 +121,7 @@ async function buildOne(config, spec, target, context, bound, code, objects, out
     const settings = assembly ? assembly.machine.signature(spec.extension) : context.settings;
     const compiler = context.compiles ? context.toolchain : target && compilerKey(config, target);
     const key = [code, context.project, settings, context.given, context.image, compiler, linked, inputs,
-        context.forms, env, data, stamps([...adapters, ...extra, ...Object.keys(data)])];
+        context.forms, env, data, stamps([...adapters, ...extra, ...Object.keys(data)], config.paths.output)];
     if (assembly) key.push(context.product, context.needs, context.number, context.page && fingerprint(context.page));
     const made = await publish({ work, outDir, inputs: key, stageOnly: Boolean(assembly) }, async () => {
         compile?.(objects);

@@ -68,7 +68,8 @@ export default function createLib(config, target, fileType, options = {}) {
     const appApi = compilesAsApp(config, target) ? [getFilesFingerprint([appApiHeader(config)]), ...appCompileOptions(config, target)] : null;
     // The library is named after the project, so the same folder built under another name misses this cache too.
     const projectName = config.general?.name ?? null;
-    const extraKeys = [...(target.compileInputs ?? []).map(inputFingerprint), archiveKind, appApi, projectName, config.system && compilerKey(config, target)].filter(Boolean);
+    const inputs = (target.compileInputs ?? []).map(file => inputFingerprint(file, config.paths.output));
+    const extraKeys = [...inputs, archiveKind, appApi, projectName, config.system && compilerKey(config, target)].filter(Boolean);
     const flagsFingerprint = getContentHash(JSON.stringify(extraKeys.length ? [keyInputs, ...extraKeys] : keyInputs));
     const flagsChanged = !fs.existsSync(flagsFingerprintFile)
         || fs.readFileSync(flagsFingerprintFile, { encoding: 'utf8' }) !== flagsFingerprint;

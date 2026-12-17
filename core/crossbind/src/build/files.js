@@ -6,13 +6,16 @@ import writeIfChanged from '../kit/writeIfChanged.js';
 
 export const hash = value => getContentHash(JSON.stringify(value, (_, item) => typeof item === 'function' ? String(item) : item));
 
-export function fingerprint(file) {
+// Skip only the configured output tree when walking an input that contains it.
+// A file or a folder explicitly named as an input still counts on its own.
+export function fingerprint(file, outDir) {
     const stat = fs.statSync(file, { throwIfNoEntry: false });
     if (!stat) return null;
     if (stat.isFile()) return getFileHash(file);
     if (!stat.isDirectory()) throw new Error(`crossbind: invalid input ${file}.`);
     return hash(fs.readdirSync(file).sort().filter(name => !['node_modules', '.git', '.crossbind'].includes(name))
-        .map(name => [name, fingerprint(upath.join(file, name))]));
+        .filter(name => !outDir || upath.join(file, name) !== outDir)
+        .map(name => [name, fingerprint(upath.join(file, name), outDir)]));
 }
 
 export function destination(root, name) {
