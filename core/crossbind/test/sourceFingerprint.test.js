@@ -145,3 +145,10 @@ describe('staleTargetDirectories', () => {
         }
     });
 });
+
+test('an external library misses the cache when its mounted source root changes', () => {
+    const config = { paths: { base: '/work/app' }, library: { root: '/work/lib-a' }, export: { libName: ['lib'] } };
+    const first = getSourceFingerprint(config);
+    config.library.root = '/work/lib-b';
+    expect(getSourceFingerprint(config)).not.toBe(first);
+});

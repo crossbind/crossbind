@@ -1,5 +1,6 @@
 import { compilerKey, platformSpec } from '../config/platforms.js';
 import fs from 'node:fs';
+import { isUnderBase } from './replaceBasePathForDocker.js';
 import { getContentHash } from './hash.js';
 
 // The prebuilt-lib cache in buildLib is existence-only, so a nativeVersion or recipe-sha256 bump
@@ -15,8 +16,11 @@ export function getSourceFingerprint(config, target) {
         .flatMap(spec => [...spec.compileFlags ?? [], ...(spec.linkFlags?.length ? platformSpec(config, target).spec.binding?.(spec.linkFlags)?.flags ?? [] : [])]);
     const compiler = target && config?.system && compilerKey(config, target);
     if (!compiler && !nativeVersion && !sha256 && !flags?.length && !config?.library) return null;
+    // A sibling package has its own mount. Older builds could cache an empty archive without that mount.
+    const root = config?.library?.root;
+    const externalRoot = root && config.paths?.base && !isUnderBase(root, config.paths.base) ? root : undefined;
     return getContentHash(JSON.stringify({
-        nativeVersion, compiler, outputFlags: target?.outputFlags,
+        externalRoot, nativeVersion, compiler, outputFlags: target?.outputFlags,
         flags,
         archives: config.library && config.export.libName,
         headers: config.library && config.dependencyParameters?.headerGlob,

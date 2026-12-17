@@ -44,3 +44,20 @@ test('a container path starting with the workspace name is mapped only once', ()
     const [step] = runner.mock.calls[0];
     expect(step.argv[1]).toBe('-I' + step.mounts[1].container + '/lib');
 });
+
+test('a library built for a consumer mounts its own external sources read-only', () => {
+    vi.stubEnv('CROSSBIND_RUNNER', 'probe');
+    const root = '/work/lib-source';
+    vi.spyOn(fs, 'existsSync').mockImplementation(file => file === root);
+    const runner = vi.fn(() => ['probe']);
+    const config = {
+        paths: { base: '/work/app', project: root, native: [root + '/src'] },
+        library: { root },
+        extensions: [{ name: 'probe', runner }],
+    };
+    parameters(config, null, { cwd: '/work/app/build', argv: ['cmake', '-DHEADER_DIR=' + root + '/src'], env: {} });
+    const [step] = runner.mock.calls[0];
+    expect(step.mounts).toHaveLength(2);
+    expect(step.mounts[1]).toMatchObject({ host: root, isReadOnly: true, outputRoots: [] });
+    expect(step.argv[1]).toBe('-DHEADER_DIR=' + step.mounts[1].container + '/src');
+});

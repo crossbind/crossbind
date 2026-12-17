@@ -39,6 +39,8 @@ function outside(config) {
     for (const root of config.outputRoots ?? []) {
         if (root && !isUnderBase(root, config.paths.base)) seen.add(root);
     }
+    // While compiling a dependency its own package is no longer in allDependencies.
+    visit(config.library?.root);
     for (const dep of config.allDependencies ?? []) {
         visit(dep.library?.root);
         visit(dep.paths?.project);
