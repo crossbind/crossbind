@@ -130,7 +130,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | iOS archives and React Native link lists | `src/config/library.js`, `extensions/react-native/src/modules.js` |
 | CMake parameter generation | `src/actions/getCmakeParameters.js` |
 | Docker / Xcode shell-out | `src/actions/run.js` |
-| `crossbind remote` start/delete and the deploy folders `remote init` writes | `src/run/commands.js`, `extensions/remote/src/commands.js` |
+| `crossbind remote` start/delete and the deploy folders `remote init` writes | `src/run/extensionCommands.js`, `src/actions/runnerCommands.js`, `extensions/remote/src/commands.js` |
 | Tool images a build pins beside the platform images (Rust's): their pins, their mounts and the list a runner holds | `src/utils/toolImages.js`, `src/utils/buildTools.js`, `extensions/rust/src/rustTool.js` |
 | `crossbind login`, `logout`, `usage`; the cloud address and the sign-in kept in `~/.crossbind/credentials.json`, shared with app previews and `RUNNER=cloud` | `core/account/index.js`, `core/account/credentials.js` |
 | Remote runner server (`/v1` protocol), its blob store and the file sync it shares with the client | `extensions/remote/server/{server,blobs,files}.js` |
@@ -191,7 +191,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 |---------|------|
 | Top-level CMakeLists template | `src/assets/cmake/CMakeLists.txt` |
 | Distribution CMake template (consumer-side) | `src/assets/cmake/dist.cmake` |
-| iOS toolchain reference (legacy) | `src/assets/cmake/ios.toolchain.cmake` |
+| iOS app toolchain | `extensions/app/cpp/ios.toolchain.cmake` |
 
 ### Packaging
 

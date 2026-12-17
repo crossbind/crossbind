@@ -4,7 +4,7 @@ import { bearerToken, jsonResponse, log } from './http.js';
 import { minAccountDays } from './oauth.js';
 
 // /runner/<image>/v1/*: crossbind cloud's runners, one per user and toolchain image (worker/runner.js), for builds
-// under RUNNER=REMOTE signed in with `crossbind login`. The caller's token stays here; the runner learns whose
+// under RUNNER=cloud signed in with `crossbind login`. The caller's token stays here; the runner learns whose
 // build it is from USER_HEADER, which only this Worker can set.
 
 export const RUNNER_IMAGES = Object.freeze(['web', 'android', 'linux', 'windows']);

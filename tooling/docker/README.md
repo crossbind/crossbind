@@ -34,7 +34,7 @@ Rust is a tool image of its own. `rust-web`, `rust-android`, `rust-linux` and `r
 `FROM rust`, so they share its toolchain layer, and they hold Rust's files and nothing else. A build mounts
 the one of its platform image read-only into the step's container, at `/opt/crossbind/tools/rust/rust`
 (`docker run --mount type=image`, which takes Docker Engine 28 or later), with its `toolchain/bin` first
-on the PATH. `rust-web`'s sysroots are the `rust-sysroot` image's own bytes, which `RUNNER=LOCAL` reads too. `linux` and `windows` each cross-compile Node.js addons for both x64 and arm64, whichever
+on the PATH. `rust-web`'s sysroots are the `rust-sysroot` image's own bytes, which `RUNNER=local` reads too. `linux` and `windows` each cross-compile Node.js addons for both x64 and arm64, whichever
 architecture they run on; `linux` builds them against glibc 2.28 and against musl 1.2.5 alike, and also carries what a Linux
 app's host links: WebKitGTK from Ubuntu 22.04 packages and Hermes, built here from its source. `windows` does the same for a
 Windows app's host: Hermes built here with llvm-mingw, the headers of WebView2's SDK, whose runtime the system carries, zip
