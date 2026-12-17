@@ -4,7 +4,6 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import state from '../state/index.js';
 
 // Native builds can outrun Node's 1 MiB default pipe buffer; without a raised cap a successful build dies with ENOBUFS.
 export const EXEC_MAX_BUFFER = 512 * 1024 * 1024;
@@ -36,24 +35,24 @@ const sccacheSettings = () => Object.keys(process.env).filter((key) => SCCACHE_S
 const envParams = (env) => Object.entries(env).flatMap(([variable, value]) => ['-e', `${variable}=${value}`]);
 
 // The C++ compiler of the image that runs SWIG for the target, so its -dM macro table matches that parse.
-export function cxxPreprocessorFor(target) {
-    return toolchainFor(state.config, target).buildEnv.CXX;
+export function cxxPreprocessorFor(config, target) {
+    return toolchainFor(config, target).buildEnv.CXX;
 }
 
-export default function run(program, params = [], platformPrefix = null, target = null, dockerOptions = {}) {
-    const buildPath = platformPrefix ? `${state.config.paths.build}/${platformPrefix}/${target.path}` : state.config.paths.build;
+export default function run(config, program, params = [], platformPrefix = null, target = null, dockerOptions = {}) {
+    const buildPath = platformPrefix ? `${config.paths.build}/${platformPrefix}/${target.path}` : config.paths.build;
     if (!fs.existsSync(buildPath)) {
         fs.mkdirSync(buildPath, { recursive: true });
     }
 
-    const runner = dockerOptions.image === null ? 'LOCAL' : where(state.config, target);
-    const isSccache = isSccacheOn() && (!target?.platform || platformSpec(state.config, target).spec.sccache !== false);
+    const runner = dockerOptions.image === null ? 'LOCAL' : where(config, target);
+    const isSccache = isSccacheOn() && (!target?.platform || platformSpec(config, target).spec.sccache !== false);
 
     let dProgram = program;
     let dParams = params;
     let platformParams = [];
     if (program === null) {
-        const { buildEnv, cmake, compileFlags, cFlags = compileFlags, linkFlags } = toolchainFor(state.config, target);
+        const { buildEnv, cmake, compileFlags, cFlags = compileFlags, linkFlags } = toolchainFor(config, target);
         [dProgram, ...dParams] = params;
         if (isCmakeConfigure(dProgram, dParams)) {
             dParams = [...dParams, ...Object.entries(cmake).map(([key, value]) => '-D' + key + '=' + value)];
@@ -122,8 +121,8 @@ export default function run(program, params = [], platformPrefix = null, target 
         if (localPath && !dProgram.includes('/')) dProgram = findExecutable(dProgram, search) ?? dProgram;
         if (!localPath) env.PATH = search;
         // Keep host tools such as nc-config out of the build's search path.
-        const platform = !localPath && target?.platform && platformSpec(state.config, target);
-        const toolPath = platform && platform.spec.host === platform.name && toolchainFor(state.config, target).buildEnv.PATH;
+        const platform = !localPath && target?.platform && platformSpec(config, target);
+        const toolPath = platform && platform.spec.host === platform.name && toolchainFor(config, target).buildEnv.PATH;
         if (toolPath) {
             if (dProgram === 'cmake') dProgram = findExecutable('cmake', env.PATH) ?? dProgram;
             env.PATH = toolPath;
@@ -145,7 +144,7 @@ export default function run(program, params = [], platformPrefix = null, target 
         const cache = isSccache && {
             dir: process.env.SCCACHE_DIR, keys: sccacheSettings().filter(key => key !== SCCACHE_BUSTER && key !== 'SCCACHE_DIR'),
         };
-        fileExecParams = parameters(state.config, target, {
+        fileExecParams = parameters(config, target, {
             argv: [dProgram, ...dParams], env, cache, mounts: dockerOptions.mounts, image: dockerOptions.image,
             hasNetwork: dockerOptions.hasNetwork, cwd: dockerOptions.workdir || buildPath,
             secrets: dockerOptions.secrets, isHeavy: Boolean(dockerOptions.exclusive),

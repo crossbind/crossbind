@@ -1,7 +1,7 @@
 import './hostFixture.js';
 import { expect, test, vi } from 'vitest';
 import appContext from '../../../extensions/app/src/actions/appContext.js';
-import state from '../src/state/index.js';
+import state from './projectFixture.js';
 
 test('a part gets the project and platform facts without access to mutable package metadata', () => {
     vi.stubEnv('CROSSBIND_APP_BUILD_NUMBER', '42');

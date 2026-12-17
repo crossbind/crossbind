@@ -6,9 +6,10 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import apiHandle from '../src/integration/apiHandle.js';
 import { createCrossbind, projectIntegrations } from '../src/integration/crossbind.js';
 
+vi.mock('../src/config/project.js', () => ({ loadProject: async () => ({ extensions: [] }) }));
 vi.mock('../src/integration/api.js', () => ({ default: () => Object.freeze({ targets: { release: 'wasm32' } }) }));
 // The state ready() waits for: a project that lists no app host, whose role it would load first.
-vi.mock('../src/state/index.js', () => ({ default: { config: { extensions: [] } } }));
+
 // crossbind's own: two integrations, and a package source, which is none.
 vi.mock('../src/utils/crossbindExtensions.js', async importOriginal => {
     const { default: rust } = await import('../../../extensions/rust/src/language.js');

@@ -29,7 +29,7 @@ const nativeFiles = (config) => {
 
 // The same inputs and native link as the first request to the page's development server.
 export function pageNative(config) {
-    const targets = webTargets();
+    const targets = webTargets(config);
     const target = targets?.debug;
     return {
         target,
@@ -39,8 +39,8 @@ export function pageNative(config) {
         sources: () => nativeFiles(config),
         async build() {
             const { params, release } = targets;
-            await buildDependencies({ targetParams: { ...params, buildType: [target.buildType] } });
-            await linkGlue(target, createBridges(release).map(({ bridge }) => bridge));
+            await buildDependencies(config, { targetParams: { ...params, buildType: [target.buildType] } });
+            await linkGlue(config, target, createBridges(release).map(({ bridge }) => bridge));
         },
     };
 }

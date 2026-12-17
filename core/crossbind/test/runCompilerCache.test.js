@@ -7,13 +7,7 @@ import path from 'node:path';
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() {
-            return holder.config;
-        },
-    },
-}));
+
 
 let work;
 
@@ -42,7 +36,7 @@ async function runTarget(target, params) {
     execFileSync.mockReset();
     execFileSync.mockReturnValue('');
     const run = (await import('../src/actions/run.js')).default;
-    run(null, params, null, target);
+    run(holder.config, null, params, null, target);
     const [program, args, options] = execFileSync.mock.calls.at(-1);
     return { program, args, env: options.env };
 }

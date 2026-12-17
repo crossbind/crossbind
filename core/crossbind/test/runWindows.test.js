@@ -6,13 +6,7 @@ import path from 'node:path';
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() {
-            return holder.config;
-        },
-    },
-}));
+
 
 let work;
 
@@ -36,7 +30,7 @@ async function runWindows(arch, params) {
     execFileSync.mockReset();
     execFileSync.mockReturnValue('');
     const run = (await import('../src/actions/run.js')).default;
-    run(null, params, null, { platform: 'win32', arch });
+    run(holder.config, null, params, null, { platform: 'win32', arch });
     const [program, args] = execFileSync.mock.calls.at(-1);
     return { program, args };
 }

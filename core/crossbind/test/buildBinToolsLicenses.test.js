@@ -6,12 +6,7 @@ import os from 'node:os';
 import upath from 'upath';
 
 const holder = { config: null };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() { return holder.config; },
-        targets: [],
-    },
-}));
+
 
 const TARGET = { path: 'wasi-wasm32-st-release', platform: 'wasi' };
 
@@ -21,7 +16,7 @@ const ROWS = [
     { name: 'wasi-libc', license: 'Apache-2.0 WITH LLVM-exception', licenseText: 'wasi-libc license' },
 ];
 const listed = { rows: ROWS };
-vi.mock('../src/utils/provenance.js', () => ({ default: (target) => ({ sbom: `dist/prebuilt/${target.path}/sbom.cdx.json` }) }));
+vi.mock('../src/utils/provenance.js', () => ({ default: (_config, target) => ({ sbom: `dist/prebuilt/${target.path}/sbom.cdx.json` }) }));
 
 const { writeDerivedManifest } = await import('../src/actions/commandLicense.js');
 
@@ -45,7 +40,7 @@ afterEach(() => {
 
 describe('a wasi bin build derives its license files from one set of rows', () => {
     test('the SBOM and the notices beside the binary list what the platform links in, as the LICENSE does', async () => {
-        writeDerivedManifest(TARGET, listed.rows);
+        writeDerivedManifest(holder.config, TARGET, listed.rows);
         const prebuilt = upath.join(dir, 'dist', 'prebuilt', TARGET.path);
         const sbom = JSON.parse(fs.readFileSync(upath.join(prebuilt, 'sbom.cdx.json'), 'utf8'));
         expect(sbom.metadata.component).toEqual({ type: 'library', name: NAME, version: '1.0.0' });
@@ -62,7 +57,7 @@ describe('a wasi bin build derives its license files from one set of rows', () =
             package: { ...holder.config.package, repository: 'https://github.com/crossbind/crossbind.git' },
         };
 
-        writeDerivedManifest(TARGET, listed.rows);
+        writeDerivedManifest(holder.config, TARGET, listed.rows);
 
         const prebuilt = upath.join(dir, 'dist', 'prebuilt', TARGET.path);
         for (const text of [fs.readFileSync(upath.join(dir, 'LICENSE'), 'utf8'), fs.readFileSync(upath.join(prebuilt, 'THIRD-PARTY-LICENSES.md'), 'utf8')]) {

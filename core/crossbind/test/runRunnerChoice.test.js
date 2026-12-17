@@ -8,13 +8,7 @@ vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn() } }));
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() {
-            return holder.config;
-        },
-    },
-}));
+
 
 const wasm = { platform: 'wasm', arch: 'wasm32', path: 'wasm-wasm32-st-release' };
 const wasi = { platform: 'wasi', arch: 'wasm32', path: 'wasi-wasm32-st-release' };
@@ -67,7 +61,7 @@ describe('run: where a step runs', () => {
         holder.config.system = { RUNNER: 'remote', REMOTE_URL: 'https://web.example' };
         const { run, commands } = await importRun();
 
-        run(null, ['make', '-j4'], 'Source-Release', wasm, { exclusive: true });
+        run(holder.config, null, ['make', '-j4'], 'Source-Release', wasm, { exclusive: true });
 
         expect(commands.map(({ program }) => program)).toEqual([process.execPath]);
         const [{ args, options, locked }] = commands;
@@ -80,7 +74,7 @@ describe('run: where a step runs', () => {
         vi.stubEnv('CROSSBIND_REMOTE_URL', 'https://web.example');
         const { run, commands } = await importRun();
 
-        run(null, ['make'], 'Source-Release', wasm);
+        run(holder.config, null, ['make'], 'Source-Release', wasm);
 
         expect(commands.at(-1).program).toBe('docker');
         expect(commands.at(-1).args[0]).toBe('run');
@@ -91,7 +85,7 @@ describe('run: where a step runs', () => {
         holder.config.system = { RUNNER: 'remote', REMOTE_URL_LINUX: 'https://linux.example' };
         const { run, commands } = await importRun();
 
-        expect(() => run(null, ['make'], 'Source-Release', wasm)).toThrow(/needs REMOTE_URL/);
+        expect(() => run(holder.config, null, ['make'], 'Source-Release', wasm)).toThrow(/needs REMOTE_URL/);
         expect(commands).toEqual([]);
     });
 
@@ -101,7 +95,7 @@ describe('run: where a step runs', () => {
         vi.stubEnv('CROSSBIND_WASI_SDK_PATH', sdk);
         const { run, commands } = await importRun();
 
-        run(null, ['cmake', '/src'], 'Source-Release', wasi);
+        run(holder.config, null, ['cmake', '/src'], 'Source-Release', wasi);
 
         const { program, args } = commands.at(-1);
         expect(program).toBe('docker');
@@ -115,7 +109,7 @@ describe('run: where a step runs', () => {
         holder.config.system = { RUNNER: 'local', WASI_SDK_PATH: sdk };
         const { run, commands } = await importRun();
 
-        run(null, ['cmake', '/src'], 'Source-Release', wasi);
+        run(holder.config, null, ['cmake', '/src'], 'Source-Release', wasi);
 
         const { program, args, options } = commands.at(-1);
         expect(program).toBe('cmake');

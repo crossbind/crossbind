@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import upath from 'upath';
-import state from '../state/index.js';
 import { compilerKey, platformFor, platformSpec } from '../config/platforms.js';
 import { readSettings } from '../run/runner.js';
 import { codeOf } from '../config/packages.js';
@@ -31,8 +30,8 @@ import logger from '../utils/logger.js';
 import { linkInputs, tools } from './link.js';
 import { destination, fingerprint, hash, publish } from './files.js';
 
-function contextOf({ extension, given }) {
-    const { paths, general, package: manifest, system } = state.config;
+function contextOf(config, { extension, given }) {
+    const { paths, general, package: manifest, system } = config;
     return {
         project: { root: paths.project, workspace: paths.base, name: general.name, packageName: manifest?.name, version: manifest?.version },
         given, root: extension.root ?? paths.project, settings: readSettings(extension, system, process.env),
@@ -40,34 +39,34 @@ function contextOf({ extension, given }) {
     };
 }
 
-async function bridges(targets, bind, outputs, jobs) {
-    if (!platformSpec(state.config, targets[0]).spec.binding) return createNativeBridges(targets);
+async function bridges(config, targets, bind, outputs, jobs) {
+    if (!platformSpec(config, targets[0]).spec.binding) return createNativeBridges(config, targets);
     const own = createBridges();
     // Language archives are shared. Discover their inputs before the first link,
     // even if only a later output exposes the corresponding JavaScript hooks.
     if (bind) {
-        const imports = findAppNativeImports(targets);
-        return { headers: [...own, ...createImportedBridges(own, imports)], imports };
+        const imports = findAppNativeImports(config, targets);
+        return { headers: [...own, ...createImportedBridges(config, own, imports)], imports };
     }
-    const requested = jobs.filter(job => job.config === state.config);
+    const requested = jobs.filter(job => job.config === config);
     const sources = [];
     for (const name of new Set(requested.map(job => job.output))) {
         const peers = requested.filter(job => job.output === name);
         const peer = outputFor(outputs, peers[0]);
         if (!peer?.entry) continue;
-        const entry = await peer.entry({ ...contextOf(peer), targets: peers.map(job => targetOf(job.target, job.config)) });
+        const entry = await peer.entry({ ...contextOf(config, peer), targets: peers.map(job => targetOf(job.target, job.config)) });
         if (entry?.hooks) sources.push(...peers.map(job => job.target));
     }
     if (sources.length) {
-        for (const { file } of findAppNativeImports(sources).values()) {
-            if (!languageOfFile(file).bind) getLanguageNames(file);
+        for (const { file } of findAppNativeImports(config, sources).values()) {
+            if (!languageOfFile(file).bind) getLanguageNames(config, file);
         }
     }
     return { headers: own, imports: new Map() };
 }
 
-function entryOf(entry, { headers, imports }, name, manifest) {
-    const { paths } = state.config;
+function entryOf(config, entry, { headers, imports }, name, manifest) {
+    const { paths } = config;
     if (!entry) {
         const file = destination(paths.output, name + '/imports.json');
         if (manifest) writeImportManifest(file, headers, imports, paths.project);
@@ -75,13 +74,13 @@ function entryOf(entry, { headers, imports }, name, manifest) {
     } else if (entry.file && headers.length) {
         const file = destination(paths.output, entry.file);
         writeRuntimeEntry(file, headers, entry);
-        if (entry.hooks && imports.size) writeImportHooks(file, headers, imports, nativeExtensions(), importSchemesOf(state.config));
+        if (entry.hooks && imports.size) writeImportHooks(file, headers, imports, nativeExtensions(), importSchemesOf(config));
         else removeImportHooks(file);
     }
 }
 
-function bindingInputs(binding, headers) {
-    const { paths } = state.config;
+function bindingInputs(config, binding, headers) {
+    const { paths } = config;
     const headerDirs = (binding.compileFlags ?? []).filter(flag => flag.startsWith('-I')).map(flag => flag.slice(2));
     return {
         buildSource: false, headerDirs, compileFlags: binding.compileFlags?.filter(flag => !flag.startsWith('-I')),
@@ -91,47 +90,46 @@ function bindingInputs(binding, headers) {
 }
 
 // A host build system can take the CMake project and compile it together with its own sources.
-function projectInputs(target, context, spec, binding) {
-    const { languageLink } = getLinkInputs(target, { keepFlag: () => '' });
+function projectInputs(config, target, context, spec, binding) {
+    const { languageLink } = getLinkInputs(config, target, { keepFlag: () => '' });
     const nativeGlob = [...binding?.nativeGlob ?? [], ...spec.adapters.flatMap(adapter => adapter.sources),
         ...languageLink.sources(context.machine.cpu.startsWith('wasm') ? 'web' : 'native')];
     const headerDirs = [...binding?.headerDirs ?? [], EMBIND_ABI_DIR + '/include'];
-    const source = state.config.paths.cli + '/assets/cmake';
-    const args = getCmakeParameters(target, { ...binding, name: spec.name, buildSource: true, nativeGlob, headerDirs });
+    const source = config.paths.cli + '/assets/cmake';
+    const args = getCmakeParameters(config, target, { ...binding, name: spec.name, buildSource: true, nativeGlob, headerDirs });
     if (languageLink.archives.length) args.push('-DCROSSBIND_LANGUAGE_LIBS=' + languageLink.archives.join(';'));
-    return { source, args, inputs: stamps([source, ...nativeGlob, ...languageLink.archives, ...state.config.paths.native ?? []]) };
+    return { source, args, inputs: stamps([source, ...nativeGlob, ...languageLink.archives, ...config.paths.native ?? []]) };
 }
 
 const stamps = files => files.map(file => [file, fingerprint(file)]);
-async function buildOne(spec, target, context, bound, code, objects, outDir) {
+async function buildOne(config, spec, target, context, bound, code, objects, outDir) {
     const { work, data, env, package: packaged } = context;
     if (packaged || !spec.build) return [];
     const binding = context.binding;
-    const perImage = platformSpec(state.config, target).spec.noticesPerImage;
-    const options = binding && bindingInputs(binding, bound.headers);
+    const perImage = platformSpec(config, target).spec.noticesPerImage;
+    const options = binding && bindingInputs(config, binding, bound.headers);
     // createLib checks the contents of these sources and headers inside each target's cache.
     const bridge = binding && 'Bridge-' + hash([options, target.outputFlags]).slice(0, 16);
-    if (binding && !context.compiles) createLib(target, bridge, options);
+    if (binding && !context.compiles) createLib(config, target, bridge, options);
     const { compile, inputs, ...linked } = context.compiles
-        ? projectInputs(target, context, spec, options)
-        : linkInputs(target, context, spec, binding, bridge);
+        ? projectInputs(config, target, context, spec, options)
+        : linkInputs(config, target, context, spec, binding, bridge);
     const adapters = spec.adapters.flatMap(adapter => adapter.module ?? []);
     const extra = context.inputs;
-    const key = [code, context.project, context.settings, context.given, context.image, context.compiles ? context.toolchain : compilerKey(state.config, target), linked, inputs,
+    const key = [code, context.project, context.settings, context.given, context.image, context.compiles ? context.toolchain : compilerKey(config, target), linked, inputs,
         context.forms, env, data, stamps([...adapters, ...extra, ...Object.keys(data)])];
     const made = await publish({ work, outDir, inputs: key }, async () => {
         compile?.(objects);
         const files = await spec.build({ ...context, ...linked, adapters });
-        if (!context.compiles && !perImage) copyNativeNotices(target, state.config);
+        if (!context.compiles && !perImage) copyNativeNotices(target, config);
         return files;
     });
     // Notices live outside the output cache. Restore missing ones on a cache hit too.
-    if (perImage && binding) copyImageNotices(target);
+    if (perImage && binding) copyImageNotices(config, target);
     return made;
 }
 
-function programFiles(target) {
-    const config = state.config;
+function programFiles(config, target) {
     const archive = archiveOf(config, target);
     const programs = ask(config.library.programs, archive) ?? [];
     const groups = Array.isArray(programs) ? programs.map(name => [name, [name]]) : Object.entries(programs);
@@ -141,10 +139,9 @@ function programFiles(target) {
 }
 
 // Archive-only jobs and app integrations keep their existing driver during the transition.
-export async function buildOutput(pending, params, { rebuildOption, bindImports, jobs = [], plans = [], pageBridges, objects = new Map(), programsOnly = false } = {}) {
-    const config = state.config;
+export async function buildOutput(config, pending, params, { rebuildOption, bindImports, jobs = [], plans = [], pageBridges, objects = new Map(), programsOnly = false } = {}) {
     const { paths } = config;
-    const selected = getBuildTargets(params).filter(target => target.output && params.output.includes(target.output));
+    const selected = getBuildTargets(config, params).filter(target => target.output && params.output.includes(target.output));
     if (!selected.length) return false;
     const outputs = outputsOf(config.extensions);
     const groups = new Map();
@@ -155,7 +152,7 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
         groups.get(spec).push(target);
     }
     for (const [spec, targets] of groups) {
-        const base = contextOf(spec);
+        const base = contextOf(config, spec);
         const extensions = [spec.extension, ...spec.providers, ...spec.adapters.map(adapter => adapter.extension)];
         const code = extensions.map(extension => [extension.name, extension.options, codeOf(extension), extension.root ? undefined : extension]);
         const root = paths.build + (pageBridges ? '/page/outputs/' : '/outputs/') + spec.name;
@@ -171,14 +168,14 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
             target.compileInputs = target.outputFlags?.length ? item.inputs : [];
             return item;
         }));
-        const available = spec.packaged && state.targets.filter(target => outputFor(outputs, targetOf(target, config)) === spec)
-            .map(target => ({ ...targetOf(target, config), package: spec.packaged({ ...base, ...targetOf(target, config) }), env: getData('env', target) }));
+        const available = spec.packaged && config.targets.filter(target => outputFor(outputs, targetOf(target, config)) === spec)
+            .map(target => ({ ...targetOf(target, config), package: spec.packaged({ ...base, ...targetOf(target, config) }), env: getData(config, 'env', target) }));
         const packaged = available && available.some(item => item.package);
         config.outputRoots = [...new Set([...(config.outputRoots ?? []), ...extensions.map(item => item.root), platformFor(config, targets[0]).extension.root,
             ...contexts.flatMap(item => item.inputs)].filter(Boolean))];
         if (!programsOnly && spec.build && !packaged) {
-            await buildDependencies({ targetParams: params, rebuildOption });
-            if (contexts.some(item => !item.compiles)) buildLib(params);
+            await buildDependencies(config, { targetParams: params, rebuildOption });
+            if (contexts.some(item => !item.compiles)) buildLib(config, params);
         }
         const entry = await spec.entry?.({ ...base, targets: contexts });
         const manifest = Boolean(bindImports && !spec.entry);
@@ -192,35 +189,35 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
             const stamp = () => computeInputStamp(roots, ['js', 'jsx', 'ts', 'tsx', 'mjs', 'cjs'], [
                 paths.cli + '/../package.json', base.root + '/package.json',
                 ...languageInputs({ roots, cache: paths.cache, runtime: true }),
-            ], platform + getDependenciesStamp());
+            ], platform + getDependenciesStamp(config));
             await imports({
-                ...base, platform, work, outDir: paths.output, stamp, bridges: getAllBridges,
+                ...base, platform, work, outDir: paths.output, stamp, bridges: getAllBridges.bind(null, config),
                 source: contexts[0].compiles ? paths.cli + '/assets/cmake' : undefined,
                 targets: targets.map((target, i) => ({
-                    arch: contexts[i].arch, buildType: target.buildType, data: getData('data', target),
+                    arch: contexts[i].arch, buildType: target.buildType, data: getData(config, 'data', target),
                 })),
             });
         }
-        const bound = pageBridges ? { headers: pageBridges.map(bridge => ({ bridge })), imports: new Map() } : imports ? { headers: getAllBridges().map(bridge => ({ bridge })), imports: new Map() }
-            : spec.binding && await bridges(targets, entry?.hooks || manifest, outputs, jobs);
+        const bound = pageBridges ? { headers: pageBridges.map(bridge => ({ bridge })), imports: new Map() } : imports ? { headers: getAllBridges(config).map(bridge => ({ bridge })), imports: new Map() }
+            : spec.binding && await bridges(config, targets, entry?.hooks || manifest, outputs, jobs);
         const programs = [];
         const made = [];
         const data = {};
         for (const [index, target] of targets.entries()) {
             const item = contexts[index];
-            Object.assign(item, { data: getData('data', target), env: getData('env', target), passEnv: getData('passEnv', target) });
+            Object.assign(item, { data: getData(config, 'data', target), env: getData(config, 'env', target), passEnv: getData(config, 'passEnv', target) });
             Object.assign(data, item.data);
             const work = item.work;
             if (!packaged && !programsOnly) {
                 fs.mkdirSync(work, { recursive: true });
-                Object.assign(item, tools(target, work, item.image));
+                Object.assign(item, tools(config, target, work, item.image));
             }
             if (programsOnly) {
-                const own = programFiles(target);
+                const own = programFiles(config, target);
                 programs.push(...own);
                 made.push(await publish({ work, outDir: paths.output, inputs: [code, own, stamps(own.map(p => p.file))] },
                     () => spec.programs({ ...item, programs: own })));
-            } else made.push(packaged ? [] : await buildOne(spec, target, item, bound, code, objects, pageBridges ? paths.build : paths.output));
+            } else made.push(packaged ? [] : await buildOne(config, spec, target, item, bound, code, objects, pageBridges ? paths.build : paths.output));
             item.files = made.at(-1).map(file => file.to);
         }
         if (pageBridges) continue;
@@ -241,7 +238,7 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
 // One loader and one entry serve all the requested machines and threading modes.
 export async function assembleOutputs(pending, useConfig, plans = []) {
     for (const { spec, config, base, root, contexts, available, data, programs, made, code, bound, manifest } of pending.values()) {
-        if (state.config !== config) useConfig(config);
+        useConfig(config);
         const outDir = config.paths.output;
         let assembled = [];
         if (spec.assemble) {
@@ -259,6 +256,6 @@ export async function assembleOutputs(pending, useConfig, plans = []) {
             plan.files = [...own, ...assembled].filter(file => !file.meta?.platform || file.meta.platform === plan.platform)
                 .map(({ file, arch, to, meta }) => ({ file, arch, name: to, ...meta }));
         }
-        if (bound) entryOf(await spec.entry?.({ ...base, targets: contexts }), bound, spec.name, manifest);
+        if (bound) entryOf(config, await spec.entry?.({ ...base, targets: contexts }), bound, spec.name, manifest);
     }
 }

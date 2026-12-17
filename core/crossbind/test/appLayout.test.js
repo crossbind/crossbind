@@ -8,7 +8,7 @@ import {
 } from 'vitest';
 
 const state = { config: { general: { name: 'demo' }, app: {}, target: {}, extensions: [] }, targets: [] };
-vi.mock('../src/state/index.js', () => ({ default: state }));
+vi.mock('./projectFixture.js', () => ({ default: state }));
 // What the tools that package an app make, as they would: the last argument of dpkg-deb and hdiutil, the zip in the
 // folder zip runs in, makensis's OUTFILE and tar's archive.
 function writeMade(command, cwd) {
@@ -29,7 +29,7 @@ vi.mock('node:child_process', async (importOriginal) => ({ ...await importOrigin
 // and runs the makensis that writes its setup program.
 const runTools = (program, command, prefix, target, options) => writeMade(command, options?.workdir);
 const run = vi.fn(runTools);
-vi.mock('../src/actions/run.js', () => ({ default: run }));
+vi.mock('../src/actions/run.js', () => ({ default: (_config, ...args) => run(...args) }));
 
 const {
     appLayout, appNamesOf, appOutputName, assertAppRunner, publishApp, writeAppSourceStamp,
@@ -84,13 +84,13 @@ describe('the native app', () => {
             fs.mkdirSync(app, { recursive: true });
             fs.writeFileSync(`${app}/demo`, 'executable');
             writeAppSourceStamp(target);
-            expect(isNativeSourceNewerThan(app)).toBe(false);
+            expect(isNativeSourceNewerThan(state.config, app)).toBe(false);
 
             fs.writeFileSync(header, 'struct Point { int id, x, y; };');
             fs.utimesSync(header, 1, 1);
-            expect(isNativeSourceNewerThan(app)).toBe(true);
+            expect(isNativeSourceNewerThan(state.config, app)).toBe(true);
             writeAppSourceStamp(target);
-            expect(isNativeSourceNewerThan(app)).toBe(false);
+            expect(isNativeSourceNewerThan(state.config, app)).toBe(false);
         } finally {
             state.config = previous;
             fs.rmSync(root, { recursive: true, force: true });

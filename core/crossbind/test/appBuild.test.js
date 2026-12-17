@@ -5,9 +5,9 @@ import {
 } from 'vitest';
 
 const { state } = vi.hoisted(() => ({ state: { config: { target: {} } } }));
-vi.mock('../src/state/index.js', () => ({ default: state }));
 
-const { default: isAppBuild, withAppBuild } = await import('../src/utils/appBuild.js');
+
+const { default: isAppBuild } = await import('../src/utils/appBuild.js');
 const { appApiHeader, compilesAsApp } = await import('../src/utils/appApiHeader.js');
 const { loadAppHost } = await import('../src/utils/appProject.js');
 
@@ -24,32 +24,29 @@ describe('a run that builds an app', () => {
     test('is one that crossbind app starts, or that names the platform of an app', () => {
         inProject();
 
-        expect(isAppBuild({ CROSSBIND_APP_BUILD: '1' })).toBe(true);
-        expect(isAppBuild({ CROSSBIND_APP_PLATFORM: 'ios' })).toBe(true);
+        expect(isAppBuild(state.config, { CROSSBIND_APP_BUILD: '1' })).toBe(true);
+        expect(isAppBuild(state.config, { CROSSBIND_APP_PLATFORM: 'ios' })).toBe(true);
     });
 
     test('the app output supplies the host header only during its own compilation', async () => {
         inProject();
-        await expect(withAppBuild(async () => {
-            expect(compilesAsApp({ platform: 'darwin', arch: 'arm64' })).toBe(true);
-            expect(compilesAsApp({ platform: 'wasm', arch: 'wasm32' })).toBe(false);
-            throw new Error('failed build');
-        })).rejects.toThrow('failed build');
-        expect(isAppBuild({})).toBe(false);
+        expect(compilesAsApp(state.config, { platform: 'darwin', arch: 'arm64', forHost: true })).toBe(true);
+        expect(compilesAsApp(state.config, { platform: 'wasm', arch: 'wasm32', forHost: true })).toBe(false);
+        expect(isAppBuild(state.config, {})).toBe(false);
     });
 
     test('is any run of a project that is an app alone', () => {
         inProject('app');
 
-        expect(isAppBuild({})).toBe(true);
+        expect(isAppBuild(state.config, {})).toBe(true);
     });
 
     test('is no run of a bundler that nothing says builds an app, which builds for the browser', () => {
         inProject();
-        expect(isAppBuild({})).toBe(false);
+        expect(isAppBuild(state.config, {})).toBe(false);
 
         inProject('browser');
-        expect(isAppBuild({})).toBe(false);
+        expect(isAppBuild(state.config, {})).toBe(false);
     });
 });
 
@@ -58,8 +55,8 @@ describe("a project's own native code", () => {
         inProject();
         vi.stubEnv('CROSSBIND_APP_BUILD', '1');
 
-        expect(compilesAsApp({ platform: 'darwin', arch: 'arm64' })).toBe(true);
-        expect(compilesAsApp({ platform: 'wasm', arch: 'wasm32' })).toBe(false);
+        expect(compilesAsApp(state.config, { platform: 'darwin', arch: 'arm64' })).toBe(true);
+        expect(compilesAsApp(state.config, { platform: 'wasm', arch: 'wasm32' })).toBe(false);
     });
 
     test('compiles for the browser in a run that builds no app', () => {
@@ -67,7 +64,7 @@ describe("a project's own native code", () => {
         vi.stubEnv('CROSSBIND_APP_BUILD', '');
         vi.stubEnv('CROSSBIND_APP_PLATFORM', '');
 
-        expect(compilesAsApp({ platform: 'darwin', arch: 'arm64' })).toBe(false);
+        expect(compilesAsApp(state.config, { platform: 'darwin', arch: 'arm64' })).toBe(false);
     });
 });
 
@@ -75,13 +72,13 @@ describe("the header an app's native code compiles against", () => {
     test('names the host to add where the run has loaded none and the config lists none', () => {
         state.config = { target: {}, extensions: [] };
 
-        expect(() => appApiHeader()).toThrow('crossbind add @crossbind/extension-app');
+        expect(() => appApiHeader(state.config)).toThrow('crossbind add @crossbind/extension-app');
     });
 
     test("is the run's host's, also while a dependency built for the app holds the state with a config of its own", async () => {
         await loadAppHost([{ name: 'app', root: HOST_ROOT, host: async () => ({}) }]);
         state.config = { target: {}, extensions: [{ name: 'rust', root: '/elsewhere' }] };
 
-        expect(appApiHeader()).toBe(`${HOST_ROOT}/cpp/include/crossbind/app.h`);
+        expect(appApiHeader(state.config)).toBe(`${HOST_ROOT}/cpp/include/crossbind/app.h`);
     });
 });

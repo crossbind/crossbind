@@ -11,7 +11,7 @@ import { firstPlatform } from '../src/config/targets.js';
 import { buildGroups, linePlatforms, prepare } from '../src/config/commands.js';
 import { settingsFor } from '../src/config/settings.js';
 import addExtension from '../src/actions/addExtension.js';
-import loadConfig, { projectOf } from '../src/state/loadConfig.js';
+import loadConfig, { projectOf } from '../src/config/loadConfig.js';
 import { selectJobs } from '../src/config/jobs.js';
 
 let root;

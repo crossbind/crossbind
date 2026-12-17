@@ -6,7 +6,7 @@ import { EventEmitter } from 'node:events';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const state = { config: { general: { name: 'demo' }, paths: {}, app: { id: 'com.example.demo' }, system: {} }, targets: [] };
-vi.mock('../src/state/index.js', () => ({ default: state }));
+vi.mock('./projectFixture.js', () => ({ default: state }));
 vi.mock('../src/actions/run.js', () => ({ EXEC_MAX_BUFFER: 1024 * 1024 }));
 const team = { id: 'ABCDE12345' };
 vi.mock('../../../extensions/app/src/actions/buildApp.js', () => ({ appTeam: () => team.id }));

@@ -11,6 +11,7 @@ import upath from 'upath';
 // api with the builds under it stood in for: a page that imports a header bundles the header's module, and the glue lands
 // beside the page. A header the plugin left alone would stop any of them, which cannot parse C.
 const holder = { config: {} };
+vi.mock('../src/config/project.js', () => ({ loadProject: async () => holder.config }));
 const HEADER_MODULE = "export const one = () => 'one from the header';";
 const EXTENSIONS = upath.normalize(fileURLToPath(new URL('../../../extensions', import.meta.url)));
 function target(buildType) {
@@ -18,11 +19,11 @@ function target(buildType) {
         platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType, output: 'browser', jsName: `${buildType}.js`, wasmName: `${buildType}.wasm`, dataTxtName: `${buildType}.data.txt`,
     };
 }
-vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; }, targets: [] } }));
+
 vi.mock('../src/utils/appBuild.js', () => ({ default: () => false }));
 vi.mock('../src/utils/appSources.js', () => ({ default: vi.fn(() => []), isAppSource: () => false }));
 vi.mock('../src/actions/target.js', () => ({
-    getFilteredBuildTargets: (params, { buildType }) => [target(buildType)],
+    getFilteredBuildTargets: (_config, params, { buildType }) => [target(buildType)],
 }));
 vi.mock('../src/actions/buildDependencies.js', () => ({ default: vi.fn(async () => {}) }));
 vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: vi.fn((header) => `${header}.i.cpp`) }));
@@ -45,13 +46,13 @@ beforeEach(() => {
     fs.writeFileSync(`${work}/src/native.h`, 'int one();\n');
     fs.writeFileSync(`${work}/build/release.js`, 'glue release');
     fs.writeFileSync(`${work}/build/release.wasm`, 'wasm release');
-    holder.config = {
+    Object.assign(holder.config, {
         ext: { header: ['h'], module: ['i'], source: ['cpp'] },
         paths: {
             project: work, build: `${work}/build`, cache: `${work}/cache`, output: `${work}/build`, native: [], cli: '/cli',
         },
         allDependencies: [],
-    };
+    });
     vi.clearAllMocks();
 });
 
@@ -115,7 +116,7 @@ describe('crossbind() on the tools it speaks to', { timeout: BUNDLER_TIMEOUT_MS 
         expect(read('dist/main.js')).toContain('one from the header');
         expect(read('dist/crossbind.js')).toBe('glue release');
         expect(read('dist/crossbind.wasm')).toBe('wasm release');
-        expect(buildDependencies).toHaveBeenCalledWith({ targetParams: expect.objectContaining({ buildType: ['release'] }) });
+        expect(buildDependencies).toHaveBeenCalledWith(holder.config, { targetParams: expect.objectContaining({ buildType: ['release'] }) });
         expect(buildOutput).toHaveBeenCalledTimes(1);
     });
 
@@ -134,7 +135,7 @@ describe('crossbind() on the tools it speaks to', { timeout: BUNDLER_TIMEOUT_MS 
         expect(read('dist/main.js')).toContain('one from the header');
         expect(read('dist/crossbind.js')).toBe('glue release');
         expect(read('dist/crossbind.wasm')).toBe('wasm release');
-        expect(buildDependencies).toHaveBeenCalledWith({ targetParams: expect.objectContaining({ buildType: ['release'] }) });
+        expect(buildDependencies).toHaveBeenCalledWith(holder.config, { targetParams: expect.objectContaining({ buildType: ['release'] }) });
         expect(buildOutput).toHaveBeenCalledTimes(1);
     });
 
@@ -156,7 +157,7 @@ describe('crossbind() on the tools it speaks to', { timeout: BUNDLER_TIMEOUT_MS 
         expect(read('dist/main.js')).toContain('one from the header');
         expect(read('dist/crossbind.js')).toBe('glue release');
         expect(read('dist/crossbind.wasm')).toBe('wasm release');
-        expect(buildDependencies).toHaveBeenCalledWith({ targetParams: expect.objectContaining({ buildType: ['release'] }) });
+        expect(buildDependencies).toHaveBeenCalledWith(holder.config, { targetParams: expect.objectContaining({ buildType: ['release'] }) });
         expect(buildOutput).toHaveBeenCalledTimes(1);
     });
 });

@@ -1,9 +1,9 @@
-import { outputsOf } from '../config/outputs.js';
+import { outputsOf } from './outputs.js';
 import { checkExtensions } from '../publish/plan.js';
-import { checkChannels } from '../config/extension.js';
-import { checkProject } from '../config/jobs.js';
-import { combinedSettings, listedFor, settingsReader, validate, workspace } from '../config/settings.js';
-import { buildPlatform, publicPlatform, resolvePlatform, web } from '../config/targets.js';
+import { checkChannels } from './extension.js';
+import { checkProject } from './jobs.js';
+import { combinedSettings, listedFor, settingsReader, validate, workspace } from './settings.js';
+import { buildPlatform, publicPlatform, resolvePlatform, web } from './targets.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import loadSystemConfig, { systemConfigPath } from '../utils/systemConfig.js';

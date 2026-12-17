@@ -17,16 +17,16 @@ import { linkInputs } from './hostLink.js';
 export function nativeHost(config) {
     const { base, cli, build } = config.paths;
     return {
-        logger, run, linkInputs,
-        data: target => getData('data', target),
-        environment: target => getData('env', target),
+        logger, run: run.bind(null, config), linkInputs: linkInputs.bind(null, config),
+        data: target => getData(config, 'data', target),
+        environment: target => getData(config, 'env', target),
         skip: (target, step) => packageStepSkip(config, target, step),
         notices: target => copyNativeNotices(target, config),
         stamp: name => writeNativeSourceStamp(`${build}/${name}`, nativeSourceDirs(config)),
-        resetCache: resetCMakeCacheForSource,
+        resetCache: resetCMakeCacheForSource.bind(null, config),
         adapters: `${cli}/runtime/adapters`,
         compile(target, archive, { bridges, headerDirs, inputs }) {
-            createLib(target, archive, {
+            createLib(config, target, archive, {
                 buildSource: false, nativeGlob: [`${cli}/assets/cpp-runtime/commonBridges.cpp`, ...bridges],
                 headerDirs, inputs,
             });

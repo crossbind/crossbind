@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
-import { useConfig } from '../src/state/index.js';
-import loadConfig from '../src/state/loadConfig.js';
+import { useConfig } from '../src/config/project.js';
+import loadConfig from '../src/config/loadConfig.js';
 import { buildOutput } from '../src/build/output.js';
 import run from '../src/actions/run.js';
 import copyNotices from '../src/actions/imageNotices.js';
@@ -13,7 +13,7 @@ vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/imageNotices.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/run.js', () => ({
     cxxPreprocessorFor: vi.fn(),
-    default: vi.fn((program, args, prefix, target, { workdir }) => {
+    default: vi.fn((_config, program, args, prefix, target, { workdir }) => {
         const file = args[args.indexOf('-o') + 1];
         if (args.includes('-c')) fs.writeFileSync(file, program);
         else {
@@ -44,10 +44,11 @@ afterEach(() => {
 
 async function build(output, { buildType = 'release', flags = [], mode = 'default' } = {}) {
     const source = { platforms: ['wasm'], output, env: { MODE: mode }, linkFlags: ['-sCUSTOM_FLAG=1', ...flags] };
-    useConfig(await loadConfig(root, undefined, { platform: 'wasm', source }));
+    const config = await loadConfig(root, undefined, { platform: 'wasm', source });
+    useConfig(config);
     const params = { platform: ['wasm'], runtime: ['st'], arch: ['wasm32'], buildType: [buildType], output: [output] };
-    await buildOutput(new Map(), params, { pageBridges: [] });
-    return run.mock.calls.filter(([, args]) => args.includes('-lembind')).at(-1);
+    await buildOutput(config, new Map(), params, { pageBridges: [] });
+    return run.mock.calls.map(call => call.slice(1)).filter(([, args]) => args.includes('-lembind')).at(-1);
 }
 
 test.each([['browser', 'web,webview,worker'], ['edge', 'web'], ['node', 'node']])('the %s output links with its environment, filesystem and config flags', async (output, environment) => {
@@ -77,7 +78,7 @@ test('a cached page checks its notices again and relinks only for an environment
     await build('browser');
     await build('browser');
     expect(copyNotices).toHaveBeenCalledTimes(2);
-    const links = () => run.mock.calls.filter(([, args]) => args.includes('-lembind'));
+    const links = () => run.mock.calls.map(call => call.slice(1)).filter(([, args]) => args.includes('-lembind'));
     expect(links()).toHaveLength(1);
     await build('browser', { mode: 'changed' });
     expect(links()).toHaveLength(2);

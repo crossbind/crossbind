@@ -8,16 +8,10 @@ import upath from 'upath';
 
 // crossbind's integration api, which a bundler's plugin reaches crossbind through, with the steps under it stood in for.
 const holder = {
-    config: {}, targets: [], web: [],
+    config: {}, web: [],
 };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() { return holder.config; },
-        get targets() { return holder.targets; },
-    },
-}));
 vi.mock('../src/actions/target.js', () => ({
-    getFilteredBuildTargets: (params, filter) => holder.web
+    getFilteredBuildTargets: (_config, params, filter) => holder.web
         .filter((target) => target.buildType === filter.buildType && (!filter.output || target.output === filter.output)),
 }));
 vi.mock('../src/actions/buildDependencies.js', () => ({ default: vi.fn(async () => {}) }));
@@ -26,11 +20,11 @@ vi.mock('../src/build/output.js', () => ({ buildOutput: vi.fn(async () => true) 
 vi.mock('../src/actions/getAllBridges.js', () => ({ default: vi.fn(() => ['on-disk.i.cpp']) }));
 vi.mock('../src/actions/pageLicenses.js', () => ({ default: vi.fn(async () => ({ fileName: 'licenses.json', source: '[]' })) }));
 vi.mock('../src/integration/getCrossbindScript.js', async (importOriginal) => ({
-    default: vi.fn((target, bridge) => `module of ${bridge}`),
-    getLanguageScript: vi.fn((target, file) => `rust module of ${file}`),
+    default: vi.fn((_config, target, bridge) => `module of ${bridge}`),
+    getLanguageScript: vi.fn((_config, target, file) => `rust module of ${file}`),
     getLicensesScript: (await importOriginal()).getLicensesScript,
 }));
-vi.mock('../src/integration/getDependFilePath.js', () => ({ default: vi.fn((source) => (source === 'dep/x.h' ? '/deps/x.h' : undefined)) }));
+vi.mock('../src/integration/getDependFilePath.js', () => ({ default: vi.fn((_config, source) => (source === 'dep/x.h' ? '/deps/x.h' : undefined)) }));
 vi.mock('../../../extensions/cpp/src/bindImports.js', () => ({ default: vi.fn(() => []) }));
 vi.mock('../src/utils/appSources.js', () => ({
     default: vi.fn(() => ['/project/src/main.js']),
@@ -68,7 +62,7 @@ beforeEach(() => {
         },
         allDependencies: [],
     };
-    holder.targets = [release, debug, { platform: 'ios', arch: 'arm64', buildType: 'release' }];
+    holder.config.targets = [release, debug, { platform: 'ios', arch: 'arm64', buildType: 'release' }];
     holder.web = [release, debug];
     vi.clearAllMocks();
 });
@@ -79,51 +73,51 @@ afterEach(() => {
 
 describe('the targets of the page a tool builds', () => {
     test('a flat project keeps the bundler directory and its chosen web machines', async () => {
-        const { default: loadConfig } = await import('../src/state/loadConfig.js');
+        const { default: loadConfig } = await import('../src/config/loadConfig.js');
         fs.writeFileSync(`${work}/package.json`, '{"name":"demo"}');
         holder.config = await loadConfig(work, undefined, { platform: 'wasm', source: {
             output: ['browser', 'node-addon'], platforms: ['macos', 'wasm'], threading: 'mt', outDir: 'release',
             arch: ({ platform, buildType }) => (platform === 'wasm' && buildType === 'release' ? 'wasm64' : null),
         } });
-        holder.targets = [release, debug].map((t) => ({ ...t, arch: t === release ? 'wasm64' : 'wasm32', runtime: 'mt' }));
-        const api = integrationApi();
+        holder.config.targets = [release, debug].map((t) => ({ ...t, arch: t === release ? 'wasm64' : 'wasm32', runtime: 'mt' }));
+        const api = integrationApi(holder.config);
         expect(api.dirs.output).toBeNull();
         expect(api.web.release).toMatchObject({ arch: 'wasm64', runtime: 'mt' });
         expect(api.web.debug).toMatchObject({ arch: 'wasm32', runtime: 'mt' });
     });
 
     test("a browser's wasm, release and debug", () => {
-        expect(integrationApi().targets).toMatchObject({ release, debug });
+        expect(integrationApi(holder.config).targets).toMatchObject({ release, debug });
     });
 
     test('each of release and debug stands in for the other', () => {
         holder.web = [release];
-        expect(integrationApi().targets).toMatchObject({ release, debug: release });
+        expect(integrationApi(holder.config).targets).toMatchObject({ release, debug: release });
         holder.web = [debug];
-        expect(integrationApi().targets).toMatchObject({ release: debug, debug });
+        expect(integrationApi(holder.config).targets).toMatchObject({ release: debug, debug });
     });
 
     test('a project that builds no wasm32 browser target stops, naming why', () => {
         holder.web = [];
-        expect(() => integrationApi().targets).toThrow('crossbind.config.js leaves no wasm32 browser target');
-        expect(integrationApi().web).toBeNull();
+        expect(() => integrationApi(holder.config).targets).toThrow('crossbind.config.js leaves no wasm32 browser target');
+        expect(integrationApi(holder.config).web).toBeNull();
     });
 
     test("React Native's target for iOS and Android", () => {
-        expect(integrationApi().nativeTarget('ios')).toBe(holder.targets[2]);
-        expect(integrationApi().nativeTarget('android')).toBeUndefined();
+        expect(integrationApi(holder.config).nativeTarget('ios')).toBe(holder.config.targets[2]);
+        expect(integrationApi(holder.config).nativeTarget('android')).toBeUndefined();
     });
 });
 
 describe('what a native import becomes', () => {
     test('tells headers, modules, sources and Rust apart', () => {
-        const { kindOf } = integrationApi();
+        const { kindOf } = integrationApi(holder.config);
         expect(['a.h', 'b.hpp', 'c.i', 'd.cpp', 'e.rs', 'f.js', 'g.h?import'].map(kindOf))
             .toEqual(['header', 'header', 'module', 'source', 'rust', null, null]);
     });
 
     test('names the languages it binds and the one a file is, so a tool names none', () => {
-        const { languages, languageOf } = integrationApi();
+        const { languages, languageOf } = integrationApi(holder.config);
         expect(languages()).toEqual([
             { name: 'cpp', files: ['h', 'hpp', 'hxx', 'hh', 'i'], schemes: [] }, { name: 'rust', files: ['rs'], schemes: ['cargo'] },
         ]);
@@ -131,24 +125,24 @@ describe('what a native import becomes', () => {
     });
 
     test('a header binds for the target and becomes its module, its bridge kept for the link', async () => {
-        const api = integrationApi();
+        const api = integrationApi(holder.config);
         expect(api.transform('/project/src/native.h', release, { base: '/app/', liveExports: true })).toBe('module of /project/src/native.h.bridge');
         expect(createBridgeFile).toHaveBeenCalledWith('/project/src/native.h', release);
-        expect(getCrossbindScript).toHaveBeenCalledWith(release, '/project/src/native.h.bridge', { base: '/app/', liveExports: true, atBase: false });
+        expect(getCrossbindScript).toHaveBeenCalledWith(holder.config, release, '/project/src/native.h.bridge', { base: '/app/', liveExports: true, atBase: false });
         await api.link(release);
-        expect(buildOutput).toHaveBeenCalledWith(expect.any(Map), expect.any(Object), expect.objectContaining({ pageBridges: ['/project/src/native.h.bridge'] }));
+        expect(buildOutput).toHaveBeenCalledWith(holder.config, expect.any(Map), expect.any(Object), expect.objectContaining({ pageBridges: ['/project/src/native.h.bridge'] }));
     });
 
     test('a Rust surface needs no bridge, and other files are none of crossbind', () => {
-        const api = integrationApi();
+        const api = integrationApi(holder.config);
         expect(api.transform('/project/src/lib.rs', release, { base: '/app/', atBase: true })).toBe('rust module of /project/src/lib.rs');
-        expect(getLanguageScript).toHaveBeenCalledWith(release, '/project/src/lib.rs', { base: '/app/', atBase: true });
+        expect(getLanguageScript).toHaveBeenCalledWith(holder.config, release, '/project/src/lib.rs', { base: '/app/', atBase: true });
         expect(createBridgeFile).not.toHaveBeenCalled();
         expect(api.transform('/project/src/main.js', release)).toBeNull();
     });
 
     test('a file of the native folders that no language builds stops, as a tool would read it as JavaScript', () => {
-        const api = integrationApi();
+        const api = integrationApi(holder.config);
         expect(() => api.transform(`${work}/src/native/hull.zig`, release)).toThrow(
             'crossbind: src/native/hull.zig: no extension of this project builds .zig files. List the one that does in crossbind.config.js (crossbind add <its package>); crossbind.dev/extensions lists them.',
         );
@@ -163,7 +157,7 @@ describe('what a native import becomes', () => {
         const listedOf = (extensions) => ({ ext: holder.config.ext, extensions, packageSources: [] });
         useLanguages(listedOf(listed.filter(({ name }) => name !== 'cpp')));
         try {
-            expect(() => integrationApi().transform(`${work}/src/native/math.hpp`, release)).toThrow(
+            expect(() => integrationApi(holder.config).transform(`${work}/src/native/math.hpp`, release)).toThrow(
                 "crossbind: src/native/math.hpp: no extension of this project builds .hpp files. C and C++ headers are cpp's: list cpp() in crossbind.config.js (crossbind add @crossbind/extension-cpp).",
             );
         } finally {
@@ -172,7 +166,7 @@ describe('what a native import becomes', () => {
     });
 
     test("resolves a dependency's file, and nothing else", () => {
-        const api = integrationApi();
+        const api = integrationApi(holder.config);
         expect(api.resolve('dep/x.h', release)).toBe('/deps/x.h');
         expect(api.resolve('react', release)).toBeNull();
     });
@@ -180,25 +174,25 @@ describe('what a native import becomes', () => {
 
 describe('the glue a tool links', () => {
     test('links the requested build through the same output as a CLI build', async () => {
-        await integrationApi().link(debug);
-        expect(buildOutput).toHaveBeenCalledWith(expect.any(Map), expect.objectContaining({ buildType: ['debug'] }), { pageBridges: expect.any(Array) });
+        await integrationApi(holder.config).link(debug);
+        expect(buildOutput).toHaveBeenCalledWith(holder.config, expect.any(Map), expect.objectContaining({ buildType: ['debug'] }), { pageBridges: expect.any(Array) });
         expect(buildDependencies).not.toHaveBeenCalled();
     });
 
     test('builds the dependencies first when asked, for the build type linked', async () => {
-        await integrationApi().link(debug, { prepare: true });
-        expect(buildDependencies).toHaveBeenCalledWith({ targetParams: expect.objectContaining({ buildType: ['debug'] }) });
+        await integrationApi(holder.config).link(debug, { prepare: true });
+        expect(buildDependencies).toHaveBeenCalledWith(holder.config, { targetParams: expect.objectContaining({ buildType: ['debug'] }) });
     });
 
     test('takes the bridges in the build directory for a tool that transformed in other processes', async () => {
-        await integrationApi().link(release, { allBridges: true });
-        expect(buildOutput).toHaveBeenCalledWith(expect.any(Map), expect.any(Object), expect.objectContaining({ pageBridges: ['on-disk.i.cpp'] }));
+        await integrationApi(holder.config).link(release, { allBridges: true });
+        expect(buildOutput).toHaveBeenCalledWith(holder.config, expect.any(Map), expect.any(Object), expect.objectContaining({ pageBridges: ['on-disk.i.cpp'] }));
     });
 
     test('a link asked for while one runs shares it; one asked for after it settles links again', async () => {
         const { promise, resolve } = Promise.withResolvers();
         buildOutput.mockReturnValueOnce(promise);
-        const api = integrationApi();
+        const api = integrationApi(holder.config);
         const first = api.link(debug);
         expect(api.link(debug)).toBe(first);
         resolve(true);
@@ -219,13 +213,13 @@ describe('the glue a tool links', () => {
             active -= 1;
             return true;
         });
-        await Promise.all([integrationApi().link(debug), integrationApi().link(debug)]);
+        await Promise.all([integrationApi(holder.config).link(debug), integrationApi(holder.config).link(debug)]);
         expect(buildOutput).toHaveBeenCalledTimes(2);
         expect(most).toBe(1);
     });
 
     test("names a web target's files", () => {
-        expect(integrationApi().outputs(release).map(({ name, path, optional }) => [name, path, optional])).toEqual([
+        expect(integrationApi(holder.config).outputs(release).map(({ name, path, optional }) => [name, path, optional])).toEqual([
             ['crossbind.js', `${work}/build/release.js`, false],
             ['crossbind.wasm', `${work}/build/release.wasm`, false],
             ['crossbind.data.txt', `${work}/build/release.data.txt`, true],
@@ -235,14 +229,14 @@ describe('the glue a tool links', () => {
     test('copies the files into a directory it makes, leaving out data the build has none of', () => {
         fs.writeFileSync(`${work}/build/release.js`, 'js');
         fs.writeFileSync(`${work}/build/release.wasm`, 'wasm');
-        integrationApi().writeOutputs(release, `${work}/out/page`);
+        integrationApi(holder.config).writeOutputs(release, `${work}/out/page`);
         expect(fs.readdirSync(`${work}/out/page`).sort()).toEqual(['crossbind.js', 'crossbind.wasm']);
     });
 
     test('leaves the output directory to the bundler', () => {
-        expect(integrationApi().dirs.output).toBeNull();
+        expect(integrationApi(holder.config).dirs.output).toBeNull();
         holder.config.paths.output = `${work}/public`;
-        expect(integrationApi().dirs.output).toBeNull();
+        expect(integrationApi(holder.config).dirs.output).toBeNull();
     });
 });
 
@@ -262,7 +256,7 @@ describe('what a dev server answers for the page', () => {
 
     test('serves the files under any base, with their type, isolated when asked', async () => {
         fs.writeFileSync(`${work}/build/debug.wasm`, 'wasm bytes');
-        const url = await listen(integrationApi().serve(debug, { isolate: true }));
+        const url = await listen(integrationApi(holder.config).serve(debug, { isolate: true }));
         const response = await fetch(`${url}/app/crossbind.wasm?v=1`);
         expect(response.status).toBe(200);
         expect(await response.text()).toBe('wasm bytes');
@@ -272,7 +266,7 @@ describe('what a dev server answers for the page', () => {
     });
 
     test('answers 404 for a file the build has not made', async () => {
-        const url = await listen(integrationApi().serve(debug));
+        const url = await listen(integrationApi(holder.config).serve(debug));
         const response = await fetch(`${url}/crossbind.data.txt`);
         expect(response.status).toBe(404);
         expect(response.headers.get('cross-origin-opener-policy')).toBeNull();
@@ -291,7 +285,7 @@ describe('what a dev server answers for the page', () => {
                 started();
             }));
         });
-        const url = await listen(integrationApi().serve(debug, { link: { prepare: true } }));
+        const url = await listen(integrationApi(holder.config).serve(debug, { link: { prepare: true } }));
         const glue = fetch(`${url}/crossbind.js`).then((response) => response.text());
         await linking;
         let isAnswered = false;
@@ -310,7 +304,7 @@ describe('what a dev server answers for the page', () => {
     test('answers a link that failed with its message', async () => {
         const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
         buildOutput.mockRejectedValueOnce(new Error('crossbind: the link failed'));
-        const url = await listen(integrationApi().serve(debug, { link: {} }));
+        const url = await listen(integrationApi(holder.config).serve(debug, { link: {} }));
         const response = await fetch(`${url}/crossbind.js`);
         expect(response.status).toBe(500);
         expect(await response.text()).toBe('crossbind: the link failed');
@@ -320,16 +314,16 @@ describe('what a dev server answers for the page', () => {
 
 describe("a dev server's answer to an edit", () => {
     test('a header binds and relinks the debug glue', async () => {
-        expect(await integrationApi().changed(`${work}/src/native.h`)).toEqual({});
+        expect(await integrationApi(holder.config).changed(`${work}/src/native.h`)).toEqual({});
         expect(createBridgeFile).toHaveBeenCalledWith(`${work}/src/native.h`, release);
-        expect(buildOutput).toHaveBeenCalledWith(expect.any(Map), expect.objectContaining({ buildType: ['debug'] }), { pageBridges: expect.any(Array) });
+        expect(buildOutput).toHaveBeenCalledWith(holder.config, expect.any(Map), expect.objectContaining({ buildType: ['debug'] }), { pageBridges: expect.any(Array) });
     });
 
     test('a source rebuilds its lib, and a Rust file its surface', async () => {
-        const api = integrationApi();
+        const api = integrationApi(holder.config);
         expect(await api.changed(`${work}/src/native.cpp`)).toEqual({});
         expect(await api.changed(`${work}/src/lib.rs`)).toEqual({});
-        expect(getLanguageScript).toHaveBeenCalledWith(debug, `${work}/src/lib.rs`);
+        expect(getLanguageScript).toHaveBeenCalledWith(holder.config, debug, `${work}/src/lib.rs`);
     });
 
     test('an app source binds the headers it imports again, naming them when a bridge changed', async () => {
@@ -339,7 +333,7 @@ describe("a dev server's answer to an edit", () => {
         const bridge = `${work}/build/bridge/native.h.i.cpp`;
         fs.writeFileSync(bridge, 'one');
         fs.writeFileSync(`${bridge}.source`, `${header}\n`);
-        const api = integrationApi();
+        const api = integrationApi(holder.config);
         createBridgeFile.mockReturnValueOnce(bridge);
         api.transform(header, release);
         createBridgeFile.mockImplementationOnce(() => fs.writeFileSync(bridge, 'one two'));
@@ -348,8 +342,8 @@ describe("a dev server's answer to an edit", () => {
     });
 
     test('what crossbind writes itself is no edit', async () => {
-        expect(await integrationApi().changed(`${work}/build/bridge/x.h`)).toBeNull();
-        expect(await integrationApi().changed(`${work}/cache/conan/x.h`)).toBeNull();
+        expect(await integrationApi(holder.config).changed(`${work}/build/bridge/x.h`)).toBeNull();
+        expect(await integrationApi(holder.config).changed(`${work}/cache/conan/x.h`)).toBeNull();
         expect(buildOutput).not.toHaveBeenCalled();
     });
 });
@@ -359,36 +353,36 @@ describe("the page's licenses", () => {
         const cwd = process.cwd();
         process.chdir(work);
         try {
-            expect(await integrationApi().licenses([`${work}/src/main.js`], { dir: 'dist/page' })).toEqual({ fileName: 'licenses.json', source: '[]' });
+            expect(await integrationApi(holder.config).licenses([`${work}/src/main.js`], { dir: 'dist/page' })).toEqual({ fileName: 'licenses.json', source: '[]' });
         } finally {
             process.chdir(cwd);
         }
         expect(fs.readFileSync(`${work}/dist/page/licenses.json`, 'utf8')).toBe('[]');
-        expect(pageLicensesAsset).toHaveBeenCalledWith([`${work}/src/main.js`], { platform: 'wasm', hasHost: false });
+        expect(pageLicensesAsset).toHaveBeenCalledWith(holder.config, [`${work}/src/main.js`], { platform: 'wasm', hasHost: false });
     });
 
     test('write nothing for a page that does not read them', async () => {
         pageLicensesAsset.mockResolvedValueOnce(null);
-        expect(await integrationApi().licenses([`${work}/src/main.js`], { dir: `${work}/dist` })).toBeNull();
+        expect(await integrationApi(holder.config).licenses([`${work}/src/main.js`], { dir: `${work}/dist` })).toBeNull();
         expect(fs.existsSync(`${work}/dist`)).toBe(false);
     });
 
     test('are found from a list of files alone, which the api names', async () => {
-        await expect(integrationApi().licenses({ 'main.js': { type: 'chunk' } }, { root: work }))
+        await expect(integrationApi(holder.config).licenses({ 'main.js': { type: 'chunk' } }, { root: work }))
             .rejects.toThrow("crossbind: api.licenses(files) takes the files the page's output holds, a list of their paths as the tool names them.");
         expect(pageLicensesAsset).not.toHaveBeenCalled();
     });
 
     test('are read by the crossbind/licenses crossbind writes for the page, at the base the page loads the glue from, anew only as it changes', async () => {
-        const file = integrationApi().licensesModule({ base: '/geosmith/' });
+        const file = integrationApi(holder.config).licensesModule({ base: '/geosmith/' });
         expect(file).toBe(`${work}/build/licenses.mjs`);
         expect(fs.readFileSync(file, 'utf8')).toBe("import { licensesAt } from 'crossbind/runtime/licenses.js';\n\n"
             + 'export const licenses = () => licensesAt((typeof __webpack_public_path__ === \'string\' ? __webpack_public_path__ : "/geosmith/"));\n');
         const written = fs.statSync(file).mtimeMs;
         await new Promise((resolve) => { setTimeout(resolve, 20); });
-        integrationApi().licensesModule({ base: '/geosmith/' });
+        integrationApi(holder.config).licensesModule({ base: '/geosmith/' });
         expect(fs.statSync(file).mtimeMs).toBe(written);
-        integrationApi().licensesModule({ base: '/_next/static/crossbind/', atBase: true });
+        integrationApi(holder.config).licensesModule({ base: '/_next/static/crossbind/', atBase: true });
         expect(fs.readFileSync(file, 'utf8')).toContain('licensesAt("/_next/static/crossbind/")');
     });
 });
@@ -399,8 +393,8 @@ describe('what a tool watches', () => {
         fs.writeFileSync(`${work}/src/native/a.cpp`, '');
         fs.writeFileSync(`${work}/src/native/inner/b.h`, '');
         holder.config.paths.native.push(`${work}/missing`);
-        expect(integrationApi().nativeFiles().sort()).toEqual([`${work}/src/native/a.cpp`, `${work}/src/native/inner/b.h`]);
-        expect(integrationApi().nativeDirs()).toEqual([`${work}/src/native`, `${work}/missing`]);
+        expect(integrationApi(holder.config).nativeFiles().sort()).toEqual([`${work}/src/native/a.cpp`, `${work}/src/native/inner/b.h`]);
+        expect(integrationApi(holder.config).nativeDirs()).toEqual([`${work}/src/native`, `${work}/missing`]);
     });
 
     test("a cargo dependency's crate root, for a tool that resolves bare imports as Node does", () => {
@@ -411,6 +405,6 @@ describe('what a tool watches', () => {
             { package: { name: '@demo/gone' }, export: { type: 'rust', options: { crate: 'crate' } }, paths: { project: `${work}/gone` } },
             { package: { name: '@demo/cpp' }, export: { type: 'cmake' }, paths: { project: `${work}/cpp` } },
         ];
-        expect(integrationApi().packageEntries()).toEqual([{ name: '@demo/rust', entry: `${work}/rust/crate/src/lib.rs` }]);
+        expect(integrationApi(holder.config).packageEntries()).toEqual([{ name: '@demo/rust', entry: `${work}/rust/crate/src/lib.rs` }]);
     });
 });

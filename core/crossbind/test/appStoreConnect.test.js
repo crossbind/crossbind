@@ -5,7 +5,7 @@ import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const state = { config: { general: { name: 'demo' }, paths: {} }, targets: [] };
-vi.mock('../src/state/index.js', () => ({ default: state }));
+
 vi.mock('../src/actions/run.js', () => ({ EXEC_MAX_BUFFER: 1024 * 1024 }));
 // xcodebuild writes its output where its stdio points, and an archive's app with Hermes in it; codesign signs as
 // `xcode.signFailure` says; plutil reads a plist as the JSON it is here, and Xcode's settings hold `xcode.teams`.

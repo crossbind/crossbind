@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-vi.mock('../src/state/index.js', () => ({ default: { config: {} } }));
+
 // The uploads of screenshots' bytes where App Store Connect reserved them.
 const parts = [];
 vi.mock('../../store-kit/app-store/appStoreApi.js', () => ({

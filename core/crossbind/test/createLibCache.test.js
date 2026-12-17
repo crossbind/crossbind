@@ -10,14 +10,14 @@ const { run, state, getData, getCmakeParameters } = vi.hoisted(() => ({
     run: vi.fn(), state: { config: {} }, getData: vi.fn(), getCmakeParameters: vi.fn(() => []),
 }));
 
-vi.mock('../src/actions/run.js', () => ({ default: run }));
+vi.mock('../src/actions/run.js', () => ({ default: (_config, ...args) => run(...args) }));
 vi.mock('../../../extensions/rust/src/buildCargo.js', () => ({ default: vi.fn() }));
-vi.mock('../src/actions/getCmakeParameters.js', () => ({ default: getCmakeParameters }));
-vi.mock('../src/actions/getData.js', () => ({ default: getData }));
+vi.mock('../src/actions/getCmakeParameters.js', () => ({ default: (_config, ...args) => getCmakeParameters(...args) }));
+vi.mock('../src/actions/getData.js', () => ({ default: (_config, ...args) => getData(...args) }));
 vi.mock('../src/utils/logger.js', () => ({
     default: { info() {}, error() {}, startStep() {}, doneStep() {}, cachedStep() {} },
 }));
-vi.mock('../src/state/index.js', () => ({ default: state }));
+
 
 const { default: createLib } = await import('../src/actions/createLib.js');
 const { default: buildCargo } = await import('../../../extensions/rust/src/buildCargo.js');
@@ -33,7 +33,7 @@ describe('createLib cache', () => {
 
     const build = (options = {}) => {
         run.mockClear();
-        createLib(target, 'Bridge', { buildSource: false, nativeGlob: [bridge], ...options });
+        createLib(state.config, target, 'Bridge', { buildSource: false, nativeGlob: [bridge], ...options });
         // run is mocked, so stand in for `make install` creating the library directory.
         fs.mkdirSync(`${work}/build/Bridge-Release/prebuilt/${target.path}/lib`, { recursive: true });
         return run.mock.calls.length > 0;
@@ -90,7 +90,7 @@ describe('createLib cache', () => {
         });
         run.mockClear();
 
-        expect(createLib(target, 'Source', { buildSource: true })).toBe(true);
+        expect(createLib(state.config, target, 'Source', { buildSource: true })).toBe(true);
         expect(buildCargo).toHaveBeenCalledOnce();
         expect(run).not.toHaveBeenCalled();
     });
@@ -106,7 +106,7 @@ describe('createLib cache', () => {
         const libdir = upath.join(work, 'build', 'Bridge-Release', 'prebuilt', android.path);
         const buildAndroid = () => {
             run.mockClear();
-            createLib(android, 'Bridge', { buildSource: false, nativeGlob: [bridge] });
+            createLib(state.config, android, 'Bridge', { buildSource: false, nativeGlob: [bridge] });
             fs.mkdirSync(upath.join(libdir, 'lib'), { recursive: true });
             return run.mock.calls.length > 0;
         };
@@ -185,7 +185,7 @@ describe('createLib wasi source', () => {
 
     const build = () => {
         run.mockClear();
-        createLib(wasi, 'Source', { buildSource: true });
+        createLib(state.config, wasi, 'Source', { buildSource: true });
         fs.mkdirSync(`${work}/build/Source-Release/prebuilt/${wasi.path}/lib`, { recursive: true });
         return run.mock.calls.length > 0;
     };
@@ -241,7 +241,7 @@ describe('createLib app source', () => {
     const build = (target) => {
         run.mockClear();
         getCmakeParameters.mockClear();
-        createLib(target, 'Source', { buildSource: true });
+        createLib(state.config, target, 'Source', { buildSource: true });
         fs.mkdirSync(`${work}/build/Source-Release/prebuilt/${target.path}/lib`, { recursive: true });
         return run.mock.calls.length > 0;
     };

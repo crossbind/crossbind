@@ -3,7 +3,7 @@
 import { vi } from 'vitest';
 
 vi.mock('../../../extensions/app/src/utils/session.js', async original => {
-    const { default: state } = await import('../src/state/index.js');
+    const { default: state } = await import('./projectFixture.js');
     const { nativeHost } = await import('../src/build/host.js');
     const { hostProject } = await import('../src/utils/appProject.js');
     return {

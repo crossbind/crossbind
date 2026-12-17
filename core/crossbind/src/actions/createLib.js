@@ -6,7 +6,6 @@ import fs from 'node:fs';
 import getData from './getData.js';
 import run from './run.js';
 import getCmakeParameters from './getCmakeParameters.js';
-import state from '../state/index.js';
 import { languageOfPackage } from '../utils/languages.js';
 import { roleOf } from '../utils/languageRoles.js';
 import logger from '../utils/logger.js';
@@ -21,29 +20,29 @@ import resetCMakeCacheForSource from '../utils/resetCMakeCacheForSource.js';
 
 const cpuCount = Math.max(1, os.cpus().length - 1);
 
-export default function createLib(target, fileType, options = {}) {
+export default function createLib(config, target, fileType, options = {}) {
     if (!target || !options || typeof options !== 'object' || Array.isArray(options)) {
         throw new Error('invalid target or options');
     }
 
-    const { spec } = platformSpec(state.config, target);
+    const { spec } = platformSpec(config, target);
     if (spec.host && spec.host !== publicPlatform(process.platform)) {
         return;
     }
 
-    if (state.config.library?.recipe && options.buildSource) {
+    if (config.library?.recipe && options.buildSource) {
         logger.startStep(target, fileType);
-        runRecipe(state.config, target, run, options.recipe);
+        runRecipe(config, target, run.bind(null, config), options.recipe);
         logger.doneStep(target, fileType);
         return true;
     }
     const buildType = target.buildType === 'release' ? 'Release' : 'Debug';
     const platformPrefix = `${fileType ? `${fileType}-` : ''}${buildType}`;
-    const libdir = `${state.config.paths.build}/${platformPrefix}/prebuilt/${target.path}`;
-    const buildPath = `${state.config.paths.build}/${platformPrefix}/${target.path}`;
-    const sourceDirs = options.buildSource ? nativeSourceDirs(state.config) : [];
+    const libdir = `${config.paths.build}/${platformPrefix}/prebuilt/${target.path}`;
+    const buildPath = `${config.paths.build}/${platformPrefix}/${target.path}`;
+    const sourceDirs = options.buildSource ? nativeSourceDirs(config) : [];
     const sourcesChanged = nativeSourceStampChanged(`${libdir}/lib`, sourceDirs);
-    const tools = toolchainFor(state.config, target);
+    const tools = toolchainFor(config, target);
 
     const nativeGlob = options.nativeGlob ? withDependencyBridges(options.nativeGlob) : undefined;
     // The lib dir is reused while the bridge list grows, so an early smaller nativeGlob build must not satisfy later sets: fingerprint the glob and miss on mismatch.
@@ -57,19 +56,19 @@ export default function createLib(target, fileType, options = {}) {
         && (!fs.existsSync(fingerprintFile) || fs.readFileSync(fingerprintFile, { encoding: 'utf8' }) !== fingerprint);
 
     // Only link options that affect compilation belong in the archive key.
-    const flags = getData('linkFlags', target);
+    const flags = getData(config, 'linkFlags', target);
     const binding = spec.binding?.(flags);
-    const compileOptions = [...getData('compileFlags', target), ...options.compileFlags ?? [], ...target.outputFlags ?? []];
+    const compileOptions = [...getData(config, 'compileFlags', target), ...options.compileFlags ?? [], ...target.outputFlags ?? []];
     const flagsFingerprintFile = `${libdir}/crossbind-emccflags.fingerprint`;
-    const packageInputs = packageSourceInputsOf(state.config);
+    const packageInputs = packageSourceInputsOf(config);
     const compileInputs = [...compileOptions, ...binding?.flags ?? []];
     const keyInputs = packageInputs ? [compileInputs, packageInputs] : compileInputs;
     const archiveKind = target.libType && target.libType !== (spec.libTypes?.[0] ?? 'static') ? target.libType : null;
     // An app's own code compiles against <crossbind/app.h>, with the options of an app.
-    const appApi = compilesAsApp(target) ? [getFilesFingerprint([appApiHeader()]), ...appCompileOptions(target)] : null;
+    const appApi = compilesAsApp(config, target) ? [getFilesFingerprint([appApiHeader(config)]), ...appCompileOptions(config, target)] : null;
     // The library is named after the project, so the same folder built under another name misses this cache too.
-    const projectName = state.config.general?.name ?? null;
-    const extraKeys = [...(target.compileInputs ?? []).map(inputFingerprint), archiveKind, appApi, projectName, state.config.system && compilerKey(state.config, target)].filter(Boolean);
+    const projectName = config.general?.name ?? null;
+    const extraKeys = [...(target.compileInputs ?? []).map(inputFingerprint), archiveKind, appApi, projectName, config.system && compilerKey(config, target)].filter(Boolean);
     const flagsFingerprint = getContentHash(JSON.stringify(extraKeys.length ? [keyInputs, ...extraKeys] : keyInputs));
     const flagsChanged = !fs.existsSync(flagsFingerprintFile)
         || fs.readFileSync(flagsFingerprintFile, { encoding: 'utf8' }) !== flagsFingerprint;
@@ -78,7 +77,7 @@ export default function createLib(target, fileType, options = {}) {
     // normal prebuilt-link machinery then links it for every platform (no SWIG bridge). Runs BEFORE the existence
     // cache below: the language's build is the incremental cache, and an existence skip would keep serving a stale
     // archive after source edits.
-    const language = languageOfPackage(state.config);
+    const language = languageOfPackage(config);
     if (language) {
         // A platform the language does not build, as a Rust package's wasi, is skipped, so a plain `crossbind build`
         // still completes every other platform instead of dying on the first unsupported one.
@@ -106,9 +105,9 @@ export default function createLib(target, fileType, options = {}) {
     const buildEnv = { params: [] };
     const headerDirs = [
         ...(options.headerDirs ?? []),
-        ...(compilesAsApp(target) ? [stageAppApiInclude(`${buildPath}/crossbind-app`)] : []),
+        ...(compilesAsApp(config, target) ? [stageAppApiInclude(config, `${buildPath}/crossbind-app`)] : []),
     ];
-    const buildParams = getCmakeParameters(target, { ...options, nativeGlob, headerDirs });
+    const buildParams = getCmakeParameters(config, target, { ...options, nativeGlob, headerDirs });
 
     if (binding?.flags?.length) {
         const value = binding.flags.join(' ');
@@ -117,13 +116,13 @@ export default function createLib(target, fileType, options = {}) {
 
     logger.startStep(target, fileType);
     const t0 = performance.now();
-    const cmakeDir = state.config.paths.cmakeDir;
+    const cmakeDir = config.paths.cmakeDir;
 
     if (!options.bypassCmake || sourcesChanged) {
-        const probe = linkProbe(tools, target, buildPath, (program, args) => run(program, args, platformPrefix, target));
+        const probe = linkProbe(tools, target, buildPath, (program, args) => run(config, program, args, platformPrefix, target));
         if (probe) buildParams.push(probe.cmake);
-        resetCMakeCacheForSource(buildPath, cmakeDir, target);
-        run(null, [
+        resetCMakeCacheForSource(config, buildPath, cmakeDir, target);
+        run(config, null, [
             'cmake', cmakeDir,
             `-DCMAKE_BUILD_TYPE=${buildType}`,
             `-DCMAKE_INSTALL_PREFIX=${libdir}`,
@@ -133,9 +132,9 @@ export default function createLib(target, fileType, options = {}) {
     const t1 = performance.now();
     const started = Date.now();
     if (tools.cmakeBuild) {
-        run(null, ['cmake', '--build', '.', '-j', cpuCount, '--config', buildType, '--target', 'install'], platformPrefix, target);
+        run(config, null, ['cmake', '--build', '.', '-j', cpuCount, '--config', buildType, '--target', 'install'], platformPrefix, target);
     } else {
-        run(null, ['make', `-j${cpuCount}`, 'install'], platformPrefix, target, { exclusive: true });
+        run(config, null, ['make', `-j${cpuCount}`, 'install'], platformPrefix, target, { exclusive: true });
     }
     if (spec.host) {
         ageObjects(buildPath, started);

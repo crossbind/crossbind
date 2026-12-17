@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import { checkLibraries } from '../config/library.js';
 import { buildPlatform, isWebTarget } from '../config/targets.js';
 import { settingsReader } from '../config/settings.js';
-import state, { setAllDependecyPaths } from '../state/index.js';
-import loadConfig from '../state/loadConfig.js';
+import { setDependencyPaths } from '../config/dependencyPaths.js';
+import loadConfig from '../config/loadConfig.js';
 import logger from '../utils/logger.js';
 import { getBuildTargets } from './target.js';
 import buildExternal from './buildExternal.js';
@@ -16,42 +16,41 @@ import preparePackageSources from './preparePackageSources.js';
 import getAbsolutePath from '../utils/getAbsolutePath.js';
 import getCMakeListsFilePath from '../utils/getCMakeListsFilePath.js';
 import getParentPath from '../utils/getParentPath.js';
-import calculateDependencyParameters from '../state/calculateDependencyParameters.js';
+import calculateDependencyParameters from '../config/calculateDependencyParameters.js';
 import { languageOfPackage, languages } from '../utils/languages.js';
 import { roleOf } from '../utils/languageRoles.js';
 
-export default async function buildDependencies({ targetParams, rebuildOption }) {
+export default async function buildDependencies(config, { targetParams, rebuildOption }) {
     // Before the early returns below: this is the one async step every build path awaits, and the
     // languages' sync work downstream, as cargo's, reads what it resolves. A project with nothing to rebuild still
     // needs it, as Rust's sysroot.
-    for (const language of languages()) await roleOf(language).prepare(getBuildTargets(targetParams));
-    await preparePackageSources(getBuildTargets(targetParams));
-    await buildMissingLanguagePackages(getBuildTargets(targetParams), targetParams);
+    for (const language of languages()) await roleOf(language).prepare(getBuildTargets(config, targetParams));
+    await preparePackageSources(config, getBuildTargets(config, targetParams));
+    await buildMissingLanguagePackages(config, getBuildTargets(config, targetParams), targetParams);
 
-    const rebuildDeps = getRebuildDeps(state.config.allDependencies, rebuildOption);
-    if (state.config.allDependencies.some(dep => dep.library)) {
-        for (const target of getBuildTargets(targetParams)) checkLibraries(state.config, target, rebuildDeps);
+    const rebuildDeps = getRebuildDeps(config.allDependencies, rebuildOption);
+    if (config.allDependencies.some(dep => dep.library)) {
+        for (const target of getBuildTargets(config, targetParams)) checkLibraries(config, target, rebuildDeps);
     }
     if (rebuildDeps.length === 0) return;
 
-    const targets = getBuildTargets(targetParams);
+    const targets = getBuildTargets(config, targetParams);
     if (targets.length === 0) return;
 
-    const appConfig = state.config;
     const ordered = orderByDependencies(rebuildDeps);
 
     for (const dep of ordered) {
         const name = dep.general.name;
-        const depsDir = `${appConfig.paths.cache}/deps/${name}`;
+        const depsDir = `${config.paths.cache}/deps/${name}`;
         if (!dep.library) continue;
         const platform = buildPlatform(dep.library.platform);
         if (!targets.some(t => t.platform === platform)) continue;
-        await withLock(`${depsDir}.lock`, () => buildLibrary(dep, appConfig, depsDir, { ...targetParams, platform: [platform] }));
+        await withLock(`${depsDir}.lock`, () => buildLibrary(dep, config, depsDir, { ...targetParams, platform: [platform] }));
         dep.paths.output = depsDir + '/dist';
         dep.paths.cmakeDir = dep.paths.output + '/prebuilt';
         dep.paths.cmake = dep.paths.cmakeDir + '/CMakeLists.txt';
-        appConfig.dependencyParameters = calculateDependencyParameters(appConfig);
-        setAllDependecyPaths();
+        config.dependencyParameters = calculateDependencyParameters(config);
+        setDependencyPaths(config);
     }
 }
 
@@ -63,19 +62,14 @@ async function buildLibrary(dep, app, dir, params) {
     };
     paths.cmakeDir = getParentPath(paths.cmake);
     const scoped = {
-        ...dep, paths, system: app.system, extensions: app.extensions,
+        ...dep, paths, targets: app.targets, system: app.system, extensions: app.extensions,
         library: { ...dep.library, links: undefined }, dependencies: dep.allDependencies,
         declaredOptions: app.declaredOptions, allDependencyPaths: app.allDependencyPaths,
     };
     scoped.forTarget = settingsReader(scoped.library, { library: true, platform: params.platform[0], owner: scoped });
     scoped.dependencyParameters = calculateDependencyParameters(scoped, app);
-    state.config = scoped;
-    try {
-        if (scoped.library.recipe) await buildExternal(params);
-        else buildLib(params);
-    } finally {
-        state.config = app;
-    }
+    if (scoped.library.recipe) await buildExternal(scoped, params);
+    else buildLib(scoped, params);
 }
 
 const paramsOf = (target) => ({
@@ -89,15 +83,14 @@ const paramsOf = (target) => ({
 // pre-build step nobody had written down. Worse, only the cmake link asserts the dependency is
 // there: on wasm a missing one silently drops out and the module builds clean, then dies at init.
 // Build it here instead, in the dependency's own package, where its prebuilt belongs.
-async function buildMissingLanguagePackages(buildTargets, targetParams) {
+async function buildMissingLanguagePackages(config, buildTargets, targetParams) {
     if (buildTargets.length === 0) return;
-    const appConfig = state.config;
-    const packages = (appConfig.allDependencies ?? []).filter((dep) => dep !== appConfig && languageOfPackage(dep));
+    const packages = (config.allDependencies ?? []).filter((dep) => dep !== config && languageOfPackage(dep));
     if (packages.length === 0) return;
     const roleOfPackage = (dep) => roleOf(languageOfPackage(dep));
     // Bridges read every header for the first wasm target (see preparePackageSources), which an app configured for
     // another wasm runtime does not build: there a dependency built for the app's runtime alone counts as half built.
-    const bridgeTarget = buildTargets.some(isWebTarget) ? state.targets.find(isWebTarget) : undefined;
+    const bridgeTarget = buildTargets.some(isWebTarget) ? config.targets.find(isWebTarget) : undefined;
     const extraTarget = bridgeTarget && !buildTargets.some((target) => target.path === bridgeTarget.path) ? bridgeTarget : undefined;
     const targets = extraTarget ? [...buildTargets, extraTarget] : buildTargets;
     // A prebuilt from another runtime of its language counts as missing (rust/index.js's isPrebuiltStale): linked, it
@@ -117,20 +110,15 @@ async function buildMissingLanguagePackages(buildTargets, targetParams) {
             if (targets.every((target) => isBuilt(dep, target))) return;
             logger.info(`crossbind: building ${dep.export.type} dependency "${name}" - it has no prebuilt from this ${roleOfPackage(dep).runtime} for this target yet…`);
             const scoped = await loadConfig(dep.paths.project);
-            const prev = state.config;
-            state.config = scoped;
-            try {
-                buildLib(targetParams);
-                if (extraTarget) buildLib(paramsOf(extraTarget));
-            } finally {
-                state.config = prev;
-            }
+            scoped.targets = config.targets;
+            buildLib(scoped, targetParams);
+            if (extraTarget) buildLib(scoped, paramsOf(extraTarget));
         });
         // loadConfig resolved a never-built package's CMakeLists to the CLI's own, and isEnabled and the link read it.
         dep.paths.cmake = getAbsolutePath(dep.paths.project, getCMakeListsFilePath(dep.paths.output));
         dep.paths.cmakeDir = getParentPath(dep.paths.cmake);
     }
-    if (missing.length > 0) appConfig.dependencyParameters = calculateDependencyParameters(appConfig);
+    if (missing.length > 0) config.dependencyParameters = calculateDependencyParameters(config);
 
     // The build above is the fix; this is the guard behind it. assertDependsBuilt only runs while
     // the cmake link is being configured, so a cached native build skips the check and a missing
@@ -146,6 +134,6 @@ async function buildMissingLanguagePackages(buildTargets, targetParams) {
     }
 }
 
-export function getDependenciesStamp() {
-    return computeDependenciesStamp(state.config.allDependencies);
+export function getDependenciesStamp(config) {
+    return computeDependenciesStamp(config.allDependencies);
 }

@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import state from '../state/index.js';
 import collectLicenseRows, { repositoryUrl } from './licenses.js';
 
 const FILE = 'crossbind-licenses.json';
@@ -55,9 +54,9 @@ function npmEntry({ dir, manifest }) {
 }
 
 // The npm packages the page carries, but for the project's own code: its package and private ones.
-function npmEntriesOf(files) {
+function npmEntriesOf(config, files) {
     const manifests = new Map();
-    const project = path.resolve(state.config.paths.project);
+    const project = path.resolve(config.paths.project);
     const packages = new Map(files
         .map((file) => packageOf(file, manifests))
         .filter((found) => found && found.dir !== project && !found.manifest.private)
@@ -77,12 +76,12 @@ const nativeEntry = (row) => ({
 // links and an app carries, as `crossbind licenses` lists them, and the npm packages the page's output holds, each once.
 // files are what the output holds, as the page's tool names them: its modules, and the files of its assets, as the font
 // a stylesheet's url() takes.
-export default async function pageLicensesAsset(ids, { platform, hasHost = false }) {
+export default async function pageLicensesAsset(config, ids, { platform, hasHost = false }) {
     const files = ids.map(fileOf);
     if (!files.some((file) => HELPER.test(file))) return null;
-    const native = (await collectLicenseRows(platform, { hasHost })).map(nativeEntry);
+    const native = (await collectLicenseRows(config, platform, { hasHost })).map(nativeEntry);
     const listed = new Set();
-    const entries = [...native, ...npmEntriesOf(files)]
+    const entries = [...native, ...npmEntriesOf(config, files)]
         .filter(({ name, version }) => !listed.has(`${name}@${version}`) && listed.add(`${name}@${version}`))
         .sort((a, b) => a.name.localeCompare(b.name));
     return { fileName: FILE, source: JSON.stringify(entries) };

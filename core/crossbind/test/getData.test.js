@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const holder = { config: null };
-vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; } } }));
+
 vi.mock('../src/actions/target.js', () => ({
     getBuildTargets: () => [],
 }));
@@ -45,7 +45,7 @@ describe('getData', () => {
             dependencies: [wasm, projPackage('proj-android', { servesTarget: false }), projPackage('proj-ios', { servesTarget: false })],
         };
 
-        expect(getData('data', target)).toEqual({ [`${wasm.paths.output}/prebuilt/${target.path}/share/proj`]: 'proj' });
+        expect(getData(holder.config, 'data', target)).toEqual({ [`${wasm.paths.output}/prebuilt/${target.path}/share/proj`]: 'proj' });
     });
 
     // @crossbind/extension-openssl points CURL_CA_BUNDLE at its own bundle; an app that sets another has to keep it.
@@ -54,13 +54,13 @@ describe('getData', () => {
         const curl = { forTarget: () => ({ env: { SSL_DIR: 'curl' } }), dependencies: [openssl] };
         holder.config = { forTarget: () => ({ env: { CURL_CA_BUNDLE: 'app' } }), dependencies: [curl] };
 
-        expect(getData('env', target)).toEqual({ CURL_CA_BUNDLE: 'app', SSL_DIR: 'curl' });
+        expect(getData(holder.config, 'env', target)).toEqual({ CURL_CA_BUNDLE: 'app', SSL_DIR: 'curl' });
     });
 
     test('adds up flags, the app\'s first', () => {
         const port = { forTarget: () => ({ linkFlags: ['-sPORT=1'] }), dependencies: [] };
         holder.config = { forTarget: () => ({ linkFlags: ['-sAPP=1'] }), dependencies: [port] };
 
-        expect(getData('linkFlags', target)).toEqual(['-sAPP=1', '-sPORT=1']);
+        expect(getData(holder.config, 'linkFlags', target)).toEqual(['-sAPP=1', '-sPORT=1']);
     });
 });

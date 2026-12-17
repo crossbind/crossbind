@@ -1,7 +1,7 @@
 // `node --import crossbind/node/dev app.mjs`: builds this machine's binary when the app's native sources or imports
 // changed since the last build it ran, then serves the app's native imports through the hooks that build wrote.
 import { pathToFileURL } from 'node:url';
-import loadConfig from '../state/loadConfig.js';
+import loadConfig from '../config/loadConfig.js';
 import { connectLanguages, useLanguages } from '../utils/languages.js';
 import languageApi from '../utils/languageApi.js';
 import { DEV_BUILD_ENV, devBinding, ensureDevBuild, projectDirOf } from '../utils/nodeDevBuild.js';

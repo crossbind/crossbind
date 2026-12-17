@@ -9,7 +9,7 @@ import {
 } from '../../../extensions/rust/src/cargoImport.js';
 
 const h = vi.hoisted(() => ({ config: null }));
-vi.mock('../src/state/index.js', () => ({ default: { get config() { return h.config; } } }));
+
 
 describe('cargo import specifiers', () => {
     test('a bare crate import has no module path', () => {
@@ -62,18 +62,18 @@ describe('getDependFilePath for cargo imports', () => {
 
     test('a module import resolves to its own marker', async () => {
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
-        const marker = getDependFilePath('cargo:xxhash-rust/xxh3');
+        const marker = getDependFilePath(h.config, 'cargo:xxhash-rust/xxh3');
         expect(marker).toBe(path.join(cache, 'rust-crates', 'xxhash-rust.xxh3.rs'));
         expect(fs.existsSync(marker)).toBe(true);
     });
 
     test('a module of an undeclared crate is refused like the crate itself', async () => {
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
-        expect(() => getDependFilePath('cargo:uuid/fmt')).toThrow(/add 'uuid' to cargo\(\{ … \}\)/);
+        expect(() => getDependFilePath(h.config, 'cargo:uuid/fmt')).toThrow(/add 'uuid' to cargo\(\{ … \}\)/);
     });
 
     test('a module path that could leave the marker directory is refused', async () => {
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
-        expect(() => getDependFilePath('cargo:xxhash-rust/../../escape')).toThrow(/Rust module/);
+        expect(() => getDependFilePath(h.config, 'cargo:xxhash-rust/../../escape')).toThrow(/Rust module/);
     });
 });

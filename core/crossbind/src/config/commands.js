@@ -2,7 +2,7 @@ import { outputsOf, outputFor } from './outputs.js';
 import { checkLibraries } from './library.js';
 import fs from 'node:fs';
 import upath from 'upath';
-import loadConfig, { platformSupportOf, projectOf } from '../state/loadConfig.js';
+import loadConfig, { platformSupportOf, projectOf } from './loadConfig.js';
 import { libraryPackages } from '../utils/extensionGraph.js';
 import { assertPlatforms } from '../utils/projectGraph.js';
 import { platformFor, publicPlatform } from './platforms.js';

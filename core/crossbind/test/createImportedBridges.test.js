@@ -11,10 +11,10 @@ const { state, createBridgeFile, getLanguageNames, getDependFilePath } = vi.hois
     getDependFilePath: vi.fn(),
 }));
 
-vi.mock('../src/state/index.js', () => ({ default: state }));
+vi.mock('./projectFixture.js', () => ({ default: state }));
 vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: createBridgeFile }));
 vi.mock('../src/integration/getCrossbindScript.js', () => ({ getLanguageNames }));
-vi.mock('../src/integration/getDependFilePath.js', () => ({ default: getDependFilePath }));
+vi.mock('../src/integration/getDependFilePath.js', () => ({ default: (_config, ...args) => getDependFilePath(...args) }));
 
 await connectCppToState();
 const { findAppNativeImports, createImportedBridges } = await import('../src/actions/createImportedBridges.js');
@@ -53,7 +53,7 @@ describe('findAppNativeImports', () => {
         write('src/app.mjs', "import { Native } from './native/native.h';\n");
         write('src/worker.cjs', "const native = require('./native/native.h');\n");
 
-        expect([...findAppNativeImports([TARGET]).values()]).toEqual([{ file: header, target: TARGET, specifiers: [] }]);
+        expect([...findAppNativeImports(state.config, [TARGET]).values()]).toEqual([{ file: header, target: TARGET, specifiers: [] }]);
     });
 
     test('keeps each bare specifier once, from any source the app writes in', () => {
@@ -62,26 +62,26 @@ describe('findAppNativeImports', () => {
         write('src/a.mts', "import { X } from '@demo/pkg/x.h';\n");
         write('src/b.cts', "export { X } from '@demo/pkg/x.h';\n");
 
-        expect([...findAppNativeImports([TARGET]).values()]).toEqual([{ file: header, target: TARGET, specifiers: ['@demo/pkg/x.h'] }]);
+        expect([...findAppNativeImports(state.config, [TARGET]).values()]).toEqual([{ file: header, target: TARGET, specifiers: ['@demo/pkg/x.h'] }]);
     });
 
     test('fails the build for a cargo: import the config does not declare, with what to declare', () => {
         write('src/app.mjs', "import { Uuid } from 'cargo:uuid';\n");
 
-        expect(() => findAppNativeImports([TARGET])).toThrow(/add 'uuid' to cargo\(\{ … \}\)/);
+        expect(() => findAppNativeImports(state.config, [TARGET])).toThrow(/add 'uuid' to cargo\(\{ … \}\)/);
     });
 
     test('fails the build for a header imported by a scheme no extension takes, naming the package that would', () => {
         write('src/app.mjs', "import { deflate } from 'conan:zlib/zlib.h';\n");
 
-        expect(() => findAppNativeImports([TARGET])).toThrow(/crossbind add @crossbind\/extension-conan/);
+        expect(() => findAppNativeImports(state.config, [TARGET])).toThrow(/crossbind add @crossbind\/extension-conan/);
     });
 
     test('warns about a header no dependency ships and goes on', () => {
         write('src/app.mjs', "import { X } from '@missing/pkg/x.h';\n");
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-        expect(findAppNativeImports([TARGET]).size).toBe(0);
+        expect(findAppNativeImports(state.config, [TARGET]).size).toBe(0);
         expect(warn).toHaveBeenCalledWith(expect.stringContaining('imports @missing/pkg/x.h, which no dependency ships'));
         warn.mockRestore();
     });
@@ -94,7 +94,7 @@ describe('createImportedBridges', () => {
         const counter = write('src/native/counter.rs');
         const imports = new Map([bound, other, counter].map((file) => [file, { file, target: TARGET, specifiers: [] }]));
 
-        const bridges = createImportedBridges([{ file: bound, bridge: `${bound}.i.cpp` }], imports);
+        const bridges = createImportedBridges(state.config, [{ file: bound, bridge: `${bound}.i.cpp` }], imports);
 
         expect(bridges).toEqual([{ file: other, bridge: `${other}.i.cpp` }, { file: counter, names: ['Counter'] }]);
         expect(createBridgeFile).toHaveBeenCalledWith(other, TARGET);

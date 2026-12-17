@@ -7,7 +7,7 @@ import { connectCppToState } from './connectCpp.js';
 
 const TARGET = { path: 'wasm-wasm32-st-release', releasePath: 'wasm-wasm32-st-release', platform: 'wasm' };
 const holder = { config: null };
-vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; } } }));
+vi.mock('./projectFixture.js', () => ({ default: { get config() { return holder.config; } } }));
 vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => [TARGET] }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn(), cachedStep: vi.fn() } }));
@@ -46,7 +46,7 @@ describe('buildLib', () => {
     test('stamps a cargo package prebuilt with the embind-rs it was built from', () => {
         holder.config = configOf('rust');
 
-        buildLib({}, { skipXcframework: true });
+        buildLib(holder.config, {}, { skipXcframework: true });
 
         expect(fs.readFileSync(stamp(), 'utf8')).toBe('current');
     });
@@ -54,7 +54,7 @@ describe('buildLib', () => {
     test('leaves the prebuilt of a cmake package unstamped', () => {
         holder.config = configOf('cmake');
 
-        buildLib({}, { skipXcframework: true });
+        buildLib(holder.config, {}, { skipXcframework: true });
 
         expect(fs.existsSync(stamp())).toBe(false);
     });

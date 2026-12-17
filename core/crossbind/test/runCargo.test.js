@@ -14,7 +14,7 @@ vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn() } }));
 // Where cargo runs follows the runner, so the runner belongs in the fixture rather than being read
 // from whatever ~/.crossbind/config.json happens to say on the machine running the suite.
 const holder = { config: { paths: { base: '/repo' }, system: {} } };
-vi.mock('../src/state/index.js', () => ({
+vi.mock('./projectFixture.js', () => ({
     default: {
         get config() {
             return holder.config;
@@ -31,7 +31,7 @@ let work;
 async function importFresh() {
     vi.resetModules();
     await mockRunners();
-    const { default: state } = await import('../src/state/index.js');
+    const { default: state } = await import('./projectFixture.js');
     (await import('./connectRust.js')).default(() => state.config);
     const { spawnSync } = await import('node:child_process');
     // The mock instance outlives resetModules, so calls[0] would otherwise be an earlier test's.

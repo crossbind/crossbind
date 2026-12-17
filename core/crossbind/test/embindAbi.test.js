@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 const { state } = vi.hoisted(() => ({ state: { config: {} } }));
 
 vi.mock('../src/actions/getDependLibs.js', () => ({ default: () => [] }));
-vi.mock('../src/state/index.js', () => ({ default: state }));
+
 
 const { default: getLinkInputs } = await import('../src/actions/getLinkInputs.js');
 const { languageLink } = await import('../src/utils/languageInputs.js');
@@ -40,7 +40,7 @@ describe('the flat embind ABI', () => {
             export: {}, general: { name: 'demo' }, paths: { build: '/b', output: '/o' },
             dependencyParameters: { getCmakeDepends: () => [] },
         };
-        return getLinkInputs(target, { keepFlag: (name) => name }).languageLink;
+        return getLinkInputs(state.config, target, { keepFlag: (name) => name }).languageLink;
     }
 
     test("adds its adapter once to a link whose languages speak it, from crossbind's runtime, for the module's host", () => {

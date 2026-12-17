@@ -11,23 +11,16 @@ import path from 'node:path';
 // check entirely, and the module then died at init (measured: BUILD=0, 22 of 43 conformance
 // features dead). These pin both halves - the build, and the guard behind it.
 
-const holder = { config: null, targets: [], onBuild: null };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() { return holder.config; },
-        set config(v) { holder.config = v; },
-        get targets() { return holder.targets; },
-    },
-    setAllDependecyPaths: vi.fn(),
-}));
+const holder = { config: null, onBuild: null };
+vi.mock('../src/config/dependencyPaths.js', () => ({ setDependencyPaths: vi.fn() }));
 
 const built = [];
 // The real buildLib is what puts the prebuilt on disk, which is what flips isEnabled.
 vi.mock('../src/actions/buildLib.js', () => ({
-    default: (params) => { built.push(params); holder.onBuild?.(params); },
+    default: (_config, params) => { built.push(params); holder.onBuild?.(params); },
 }));
-vi.mock('../src/state/loadConfig.js', () => ({ default: async () => ({ scoped: true }) }));
-vi.mock('../src/state/calculateDependencyParameters.js', () => ({ default: () => ({ recalculated: true }) }));
+vi.mock('../src/config/loadConfig.js', () => ({ default: async () => ({ scoped: true }) }));
+vi.mock('../src/config/calculateDependencyParameters.js', () => ({ default: () => ({ recalculated: true }) }));
 vi.mock('../src/kit/lock.js', () => ({ default: async (_lock, fn) => fn() }));
 vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => holder.buildTargets }));
 vi.mock('../../../extensions/rust/src/rustSysroot.js', () => ({ prepareRustSysroot: async () => null }));
@@ -65,11 +58,10 @@ function cargoDep(name, { enabled = false, fingerprint = 'current' } = {}) {
 async function run(deps, { targets = [TARGET], buildTargets = targets } = {}) {
     vi.resetModules();
     built.length = 0;
-    holder.targets = targets;
     holder.buildTargets = buildTargets;
-    holder.config = { paths: { base: '/app', cache: '/app/.crossbind' }, allDependencies: deps, system: {} };
+    holder.config = { targets, paths: { base: '/app', cache: '/app/.crossbind' }, allDependencies: deps, system: {} };
     const { default: buildDependencies } = await import('../src/actions/buildDependencies.js');
-    return buildDependencies({ targetParams: {} });
+    return buildDependencies(holder.config, { targetParams: {} });
 }
 
 beforeEach(() => {

@@ -1,8 +1,8 @@
-import { describe, test, expect, afterEach } from 'vitest';
+import { describe, test, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import state, { setAllDependecyPaths } from '../src/state/index.js';
+import { setDependencyPaths } from '../src/config/dependencyPaths.js';
 
 // These strings become the -I / -L / -l flags and the --with-<lib>config arguments a build
 // recipe passes to configure. A wrong shape here does not fail loudly: the compiler just cannot
@@ -16,22 +16,13 @@ const dep = (name, { libName = [name], forTarget } = {}) => ({
 
 const target = (over) => ({ platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', path: 'wasm-wasm32-st-release', ...over });
 
-const originalTargets = state.targets;
-const originalConfig = state.config;
-
 const run = (targets, allDependencies) => {
-    state.targets = targets;
-    state.config = { allDependencies };
-    setAllDependecyPaths();
-    return state.config.allDependencyPaths;
+    const config = { targets, allDependencies };
+    setDependencyPaths(config);
+    return config.allDependencyPaths;
 };
 
-afterEach(() => {
-    state.targets = originalTargets;
-    state.config = originalConfig;
-});
-
-describe('setAllDependecyPaths', () => {
+describe('setDependencyPaths', () => {
     test('lays out the prebuilt tree the recipes expect', () => {
         const paths = run([target()], [dep('zlib', { libName: ['z'] })]);
 

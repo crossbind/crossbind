@@ -1,9 +1,8 @@
-import state from '../state/index.js';
 
-export function getBuildTargets(targetParams) {
+export function getBuildTargets(config, targetParams) {
     // A lookup that names no runtime environment finds the targets that have none: the archives' alone.
     const { platform, arch, runtime, buildType, output = [] } = targetParams;
-    return state.targets.filter(t => (
+    return config.targets.filter(t => (
         (!t.platform || platform.includes(t.platform))
         && (!t.arch || arch.includes(t.arch))
         && (!t.runtime || runtime.includes(t.runtime))
@@ -12,8 +11,8 @@ export function getBuildTargets(targetParams) {
     ));
 }
 
-export function getFilteredBuildTargets(targetParams, targetFilter) {
-    const buildTargets = getBuildTargets(targetParams);
+export function getFilteredBuildTargets(config, targetParams, targetFilter) {
+    const buildTargets = getBuildTargets(config, targetParams);
     return buildTargets.filter(t => (
         (!targetFilter.platform || t.platform === targetFilter.platform)
         && (!targetFilter.arch || t.arch === targetFilter.arch)

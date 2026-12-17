@@ -2,7 +2,7 @@ import { describe, test, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import calculateDependencyParameters from '../src/state/calculateDependencyParameters.js';
+import calculateDependencyParameters from '../src/config/calculateDependencyParameters.js';
 import { languages, useLanguages } from '../src/utils/languages.js';
 
 const target = { path: 'android-arm64-v8a-mt-debug', releasePath: 'android-arm64-v8a-mt-release', platform: 'android' };

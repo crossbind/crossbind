@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 
 // buildProvenance reads the live build state; give it a synthetic package graph instead.
 const state = { config: {} };
-vi.mock('../src/state/index.js', () => ({ default: state }));
+
 
 let work;
 let variantDir;
@@ -77,7 +77,7 @@ describe('buildProvenance', () => {
     test('derives recipe, source and environment for a wasi build', async () => {
         setState();
         const { default: buildProvenance } = await import('../src/utils/provenance.js');
-        const provenance = buildProvenance({ platform: 'wasi', path: 'wasi-wasm32-st-release' });
+        const provenance = buildProvenance(state.config, { platform: 'wasi', path: 'wasi-wasm32-st-release' });
         expect(provenance.recipe).toEqual({ name: '@demo/family', version: '2.0.0-beta.33', nativeVersion: '3.13.2' });
         expect(provenance.source).toEqual({ url: 'https://example.invalid/demo-3.13.2.tar.gz', sha256: 'a'.repeat(64) });
         expect(provenance.environment.builder).toBe('host');
@@ -91,7 +91,7 @@ describe('buildProvenance', () => {
         setState();
         state.config = { ...state.config, system: { ...state.config.system, RUNNER: 'docker' } };
         const { default: buildProvenance } = await import('../src/utils/provenance.js');
-        const provenance = buildProvenance({ platform: 'wasi', path: 'wasi-wasm32-st-release' });
+        const provenance = buildProvenance(state.config, { platform: 'wasi', path: 'wasi-wasm32-st-release' });
         expect(provenance.environment.builder).toBe('docker');
         expect(provenance.environment.toolchain).toBeUndefined();
     });
@@ -99,7 +99,7 @@ describe('buildProvenance', () => {
     test('records the docker builder for non-wasi targets and omits the host toolchain', async () => {
         setState();
         const { default: buildProvenance } = await import('../src/utils/provenance.js');
-        const provenance = buildProvenance({ platform: 'wasm', path: 'wasm-wasm32-st-release-browser' });
+        const provenance = buildProvenance(state.config, { platform: 'wasm', path: 'wasm-wasm32-st-release-browser' });
         expect(provenance.environment.builder).toBe('docker');
         expect(provenance.environment.toolchain).toBeUndefined();
         expect(provenance.environment.hostPlatform).toBeUndefined();
@@ -108,7 +108,7 @@ describe('buildProvenance', () => {
     test('refuses to derive provenance without a source hash', async () => {
         setState({ withSha256: false });
         const { default: buildProvenance } = await import('../src/utils/provenance.js');
-        expect(() => buildProvenance({ platform: 'wasm', path: 'wasm-wasm32-st-release-browser' }))
+        expect(() => buildProvenance(state.config, { platform: 'wasm', path: 'wasm-wasm32-st-release-browser' }))
             .toThrow(/no source sha256/);
     });
 
@@ -116,7 +116,7 @@ describe('buildProvenance', () => {
         setState();
         state.config.general.alias.package = '@demo/absent';
         const { default: buildProvenance } = await import('../src/utils/provenance.js');
-        expect(() => buildProvenance({ platform: 'wasm', path: 'wasm-wasm32-st-release-browser' }))
+        expect(() => buildProvenance(state.config, { platform: 'wasm', path: 'wasm-wasm32-st-release-browser' }))
             .toThrow(/cannot resolve the family recipe package/);
     });
 });

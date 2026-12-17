@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import state from '../state/index.js';
 import buildProvenance from '../utils/provenance.js';
 import writeIfChanged from '../kit/writeIfChanged.js';
 import {
@@ -12,23 +11,23 @@ import { lgplRows, relinkSection } from '../utils/relinking.js';
 // Derived manifest fields (contract K4): provenance plus the license expression -
 // a -bin artifact statically links every component, so its npm license field is
 // the AND of all effective component licenses. One write, only when changed.
-export function writeDerivedManifest(target, rows) {
-    const manifestFile = `${state.config.paths.project}/package.json`;
+export function writeDerivedManifest(config, target, rows) {
+    const manifestFile = `${config.paths.project}/package.json`;
     const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
     const license = deriveLicenseExpression(rows);
     const next = {
         ...manifest,
         license,
-        crossbind: { ...manifest.crossbind, provenance: buildProvenance(target) },
+        crossbind: { ...manifest.crossbind, provenance: buildProvenance(config, target) },
     };
     if (next.license !== manifest.license || JSON.stringify(next.crossbind) !== JSON.stringify(manifest.crossbind)) {
         fs.writeFileSync(manifestFile, `${JSON.stringify(next, null, 4)}\n`);
     }
-    const meta = { ...nodePackageMeta(state.config), artifact: 'command' };
-    writeIfChanged(`${state.config.paths.project}/LICENSE`, renderBinLicense(manifest.name, license, next.crossbind.provenance.sbom, rows, meta));
+    const meta = { ...nodePackageMeta(config), artifact: 'command' };
+    writeIfChanged(`${config.paths.project}/LICENSE`, renderBinLicense(manifest.name, license, next.crossbind.provenance.sbom, rows, meta));
     // The inventory and the notices the LICENSE points to, from its rows: `crossbind licenses` without the platform
     // would leave out what the platform links in, such as wasi-libc.
-    const sbom = `${state.config.paths.project}/${next.crossbind.provenance.sbom}`;
+    const sbom = `${config.paths.project}/${next.crossbind.provenance.sbom}`;
     fs.mkdirSync(path.dirname(sbom), { recursive: true });
     writeIfChanged(sbom, formatCycloneDxSbom(rows, { name: manifest.name, version: manifest.version }));
     writeIfChanged(`${path.dirname(sbom)}/THIRD-PARTY-LICENSES.md`, formatNoticesMarkdown(rows, meta));

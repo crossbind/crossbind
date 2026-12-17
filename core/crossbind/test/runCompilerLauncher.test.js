@@ -6,13 +6,7 @@ import upath from 'upath';
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() {
-            return holder.config;
-        },
-    },
-}));
+
 
 const LAUNCHER = upath.join(import.meta.dirname, '../src/assets/cmake/compiler-launcher.sh');
 const STAGED = 'crossbind-compiler-launcher.sh';
@@ -41,7 +35,7 @@ async function runStep(target, params) {
     execFileSync.mockReset();
     execFileSync.mockReturnValue('');
     const run = (await import('../src/actions/run.js')).default;
-    run(null, params, 'Source-Release', target);
+    run(holder.config, null, params, 'Source-Release', target);
     const [program, args] = execFileSync.mock.calls.at(-1);
     return { program, args };
 }

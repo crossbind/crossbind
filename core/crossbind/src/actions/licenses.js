@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import state from '../state/index.js';
 import loadJs from '../utils/loadJs.js';
 import { extensionPackage } from '../utils/extensions.js';
 import { isCopyleft } from '../utils/licenseReport.js';
@@ -82,22 +81,22 @@ async function bundledRowsOf(node, platform, familyProjects, sourceUrl) {
 
 // What a build copied out of its toolchain image (actions/imageNotices.js, actions/nativeNotices.js): a file's text, or a
 // license file's under its name.
-export function toolchainNotice(platform, file) {
-    const build = state.config?.paths?.build;
+export function toolchainNotice(config, platform, file) {
+    const build = config?.paths?.build;
     const notice = build ? path.join(build, toolchainNoticesDir(platform), file) : null;
     return notice && fs.existsSync(notice) ? fs.readFileSync(notice, 'utf8').trim() : null;
 }
 
-function toolchainNoticeText(platform, file) {
-    const text = toolchainNotice(platform, file);
+function toolchainNoticeText(config, platform, file) {
+    const text = toolchainNotice(config, platform, file);
     return text ? `=== ${file} ===\n\n${text}` : null;
 }
 
 export const clangVersionOf = (text) => text?.match(/clang version (\S+)/)?.[1] ?? null;
 
 // The notices of one runtime a build copied out of its toolchain image, each under its file's name.
-function toolchainNoticeTexts(platform, pattern) {
-    const build = state.config?.paths?.build;
+function toolchainNoticeTexts(config, platform, pattern) {
+    const build = config?.paths?.build;
     const dir = build ? path.join(build, toolchainNoticesDir(platform)) : null;
     if (!dir || !fs.existsSync(dir)) return null;
     const texts = fs.readdirSync(dir).filter((file) => pattern.test(file)).sort()
@@ -270,11 +269,11 @@ function sourcePackageRow(node) {
 }
 
 // The packages of package sources join the graph from the stage a build makes; without it they would be left out unseen.
-function assertSourcesStaged() {
-    declaredSources(state.config).forEach(({ name }) => {
-        const attached = new Set(state.config.allDependencies.filter((d) => d.general.packageSource?.name === name)
+function assertSourcesStaged(config) {
+    declaredSources(config).forEach(({ name }) => {
+        const attached = new Set(config.allDependencies.filter((d) => d.general.packageSource?.name === name)
             .map((d) => d.general.packageSource.package.name));
-        const missing = Object.keys(dependenciesOf(state.config, name)).filter((pkg) => !attached.has(pkg));
+        const missing = Object.keys(dependenciesOf(config, name)).filter((pkg) => !attached.has(pkg));
         if (missing.length > 0) {
             throw new Error(`crossbind: the ${name} packages ${missing.join(', ')} are not installed for what ${declarationOf(name)} declares now, so their rows would be missing. Build the project first.`);
         }
@@ -282,9 +281,9 @@ function assertSourcesStaged() {
 }
 
 // The libraries whose recipes vendor copies for some platform, which only a listing for that platform includes.
-export async function vendoringLibraries() {
+export async function vendoringLibraries(config) {
     const names = [];
-    for (const node of [state.config, ...state.config.allDependencies]) {
+    for (const node of [config, ...config.allDependencies]) {
         if (!node?.paths?.project || node.general?.packageSource) continue;
         const recipe = await loadJs(node.paths.project, 'crossbind.build');
         const isVendoring = Object.values(recipe?.bundled ?? {}).some((entries) => entries?.length > 0);
@@ -298,19 +297,19 @@ export async function vendoringLibraries() {
 export const missingTexts = (rows) => languages().flatMap((language) => roleOf(language).missingTexts(rows));
 
 // Platform providers supply their linked toolchains. Each selected output supplies its own runtime.
-export default async function collectLicenseRows(platform = null, { output = null, outputs = [], hasHost = false } = {}) {
-    assertSourcesStaged();
+export default async function collectLicenseRows(config, platform = null, { output = null, outputs = [], hasHost = false } = {}) {
+    assertSourcesStaged(config);
     // The root package is a component too when it is a port: leaf -wasi packages have no deps but ship
     // their own upstream. A dependency that is no port, such as a library a project publishes, is one by
     // its package name; a private package is the project's own code, like the app.
     const keyOf = ({ general, package: manifest }) => (general.packageSource
         ? `${general.packageSource.name}:${general.packageSource.package.name}`
         : general.alias?.package ?? manifest?.name);
-    const nodes = [state.config, ...state.config.allDependencies]
+    const nodes = [config, ...config.allDependencies]
         .filter((node, index) => node?.paths?.project
             && (node.general?.alias?.package || node.general?.packageSource || (index > 0 && node.package?.name && !node.package.private)));
     // A project can depend on a library's packages for several platforms; the report names the one its platform links.
-    const target = platform ? state.targets?.find((t) => t.platform === platform) : null;
+    const target = platform ? config.targets?.find((t) => t.platform === platform) : null;
     const serves = (node) => !target || node.functions?.isEnabled?.(target) !== false;
     const rows = [];
     const seen = new Set();
@@ -328,28 +327,28 @@ export default async function collectLicenseRows(platform = null, { output = nul
         }
     }
     if (platform) {
-        const api = { config: state.config, runtimeRow: RUNTIME_ROW, crossbindVersion: () => versionOf(CROSSBIND_ROOT) };
+        const api = { config, runtimeRow: RUNTIME_ROW, crossbindVersion: () => versionOf(CROSSBIND_ROOT) };
         rows.push(...languages().flatMap((language) => roleOf(language).licenses(platform, api)));
-        const provider = platformSpec(state.config, { platform });
+        const provider = platformSpec(config, { platform });
         const { bundled } = provider.spec;
         const context = {
-            ...platformContext(state.config, provider), output, crossbindRow, clangVersionOf,
+            ...platformContext(config, provider), output, crossbindRow, clangVersionOf,
             image: () => getDockerImage(imageRoleFor(target)),
-            notice: file => toolchainNotice(platform, file),
-            noticeText: file => toolchainNoticeText(platform, file),
-            noticeTexts: pattern => toolchainNoticeTexts(platform, pattern),
+            notice: file => toolchainNotice(config, platform, file),
+            noticeText: file => toolchainNoticeText(config, platform, file),
+            noticeTexts: pattern => toolchainNoticeTexts(config, platform, pattern),
         };
         if (bundled) rows.push(...(typeof bundled === 'function' ? bundled(context) : bundled));
     }
     rows.push(...outputRows(outputs));
     if (hasHost) {
-        const host = await loadAppHost(state.config.extensions);
+        const host = await loadAppHost(config.extensions);
         if (!host) throw noHost("an app's licenses list what its host carries");
         const { runtime, carried } = host.licenseRows(platform, {
-            host: hostProject(state.config), runtimeRows, isCopyleft, textOf,
-            clangVersion: () => clangVersionOf(toolchainNotice(platform, 'clang-version.txt')),
+            host: hostProject(config), runtimeRows, isCopyleft, textOf,
+            clangVersion: () => clangVersionOf(toolchainNotice(config, platform, 'clang-version.txt')),
             packageInfo(root) {
-                const own = extensionPackage(root, state.config.paths.base);
+                const own = extensionPackage(root, config.paths.base);
                 if (!own) return null;
                 const file = packageLicenseFile(own.dir);
                 return { manifest: own.manifest, licenseText: file ? textOf(file) : null };

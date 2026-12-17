@@ -10,7 +10,7 @@ import { groupsOf, measure } from '../publish/distribution.js';
 import { planFor } from '../publish/plan.js';
 import { stop } from '../publish/terminal.js';
 import { nativeSourceDirs, nativeSourceStamp } from '../utils/nativeSourceStamp.js';
-import { projectOf } from '../state/loadConfig.js';
+import { projectOf } from '../config/loadConfig.js';
 import { askedOf, buildPage, start, toolOf, assertPage, pageAsked } from './build.js';
 import { endsWithCommand, heard, running } from './session.js';
 import startPageServer from './server.js';

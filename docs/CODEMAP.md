@@ -103,7 +103,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Per-target static lib build | `src/actions/createLib.js` |
 | Wasm linking + JS loader gen | `src/build/output.js`, `extensions/wasm/link.js` |
 | Node-API addon link (`.node`) + CommonJS loader | `extensions/node-addon/index.js` |
-| The app host (ADR-0020): the extension with a `host` role that `extensions` lists, whose role crossbind loads once its state has; what the role gives (`crossbind app`'s commands, an app's build and page, its licenses, the preview); the one module its code takes crossbind's internals from | `src/utils/appProject.js`, `extensions/app/src/host.js`, `extensions/app/src/crossbind.js` |
+| The app host (ADR-0020): the extension with a `host` role that `extensions` lists, whose role crossbind loads after loading the project; what the role gives (`crossbind app`'s commands, an app's build and page, its licenses, the preview); the one module its code takes crossbind's internals from | `src/utils/appProject.js`, `extensions/app/src/host.js`, `extensions/app/src/crossbind.js` |
 | App host link: bridges against Hermes' JSI, host bytecode, page runtime; a macOS `.app` signed ad hoc or with a Developer ID, a Linux directory, a signed Windows directory, or what each iOS SDK or Android ABI brings to the Xcode or Gradle project | `extensions/app/src/actions/buildApp.js` |
 | How an output reaches a packager | `src/publish/packagers.js` |
 | crossbind's own installers, which use the api alone: `dmg` (hdiutil), `deb` (dpkg-deb in the linux image), `tar-gz`, `nsis` (NSIS in the windows image, from its `installer.nsi`), `zip` and `msix` (an MSIX package written in Node, signed with jsign in the windows image) | `extensions/dmg/`, `extensions/deb/`, `extensions/tar-gz/`, `extensions/nsis/`, `extensions/zip/`, `extensions/msix/` |
@@ -153,14 +153,16 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | crossbind's own publishers, which use the api alone: Google Play, App Store Connect with App Review, for iOS and macOS, the Microsoft Store through Partner Center's submission API, GitHub Releases, each store's `guide` for `crossbind store`, and the listings, images and questions the stores share | `extensions/google-play/`, `extensions/app-store/`, `extensions/microsoft-store/`, `extensions/github/`, `core/store-kit/`, `src/publish/commands.js` |
 | xcodebuild with its log, the fix of a failure's cause, and the teams Xcode is signed in to | `extensions/app/src/actions/xcodebuild.js` |
 
-### Configuration + state
+### Project configuration
 
 | Concept | File |
 |---------|------|
-| Merge `crossbind.config.*` + defaults | `src/state/loadConfig.js` |
-| Runtime config singleton | `src/state/index.js` |
-| Default ext lists, paths.\*, dependency graph | `src/state/loadConfig.js` |
-| Staged packages of package sources joining the dependencies | `src/state/attachPackageSources.js`, `src/state/refreshPackageSources.js` |
+| Merge `crossbind.config.*` + defaults | `src/config/loadConfig.js` |
+| Load a project and connect its language services | `src/config/project.js` |
+| Per-target flags, data and environment | `src/config/settings.js` |
+| Compute dependency paths for each target | `src/config/dependencyPaths.js` |
+| Default ext lists, paths.\*, dependency graph | `src/config/loadConfig.js` |
+| Staged packages of package sources joining the dependencies | `src/config/attachPackageSources.js`, `src/config/refreshPackageSources.js` |
 
 ### Runtime (JS) layer
 
@@ -300,7 +302,7 @@ To add a new `extensions/<X>`: see `docs/playbooks/new-port.md` (uses `extension
 | `examples/backend-nodejs-native` | Node.js app that builds its own addon (`-p host -e node`, `build:desktop` for every desktop platform) |
 | `examples/backend-nodejs-standalone` | Node.js app on the Node-API addons `@crossbind/example-lib-prebuilt-matrix` ships (`/node/napi`), nothing to build |
 | `examples/desktop-electron` | Electron app with its own addon in the main process, packaged with electron-builder (`dist/` stays outside the asar archive) |
-| `examples/desktop-app` | macOS, Linux, Windows, iOS and Android app on crossbind's own host (`target.runtimeEnv: 'app'`): Vite page in the system webview, the C++ in Hermes; the `Desktop App` template; builds in the macOS and Linux CI jobs |
+| `examples/desktop-app` | macOS, Linux, Windows, iOS and Android app on crossbind's own host (`output: 'app'`): Vite page in the system webview, the C++ in Hermes; the `Desktop App` template; builds in the macOS and Linux CI jobs |
 | `examples/native-executable` | Native executable from `main()` (`-e native`); the `Native Executable` template |
 | `examples/app-extension` | App extension package: one C++ function every platform compiles and the page's module; the `Extension` template, which names it after the project |
 | `examples/cloud-cloudflare-worker` | Cloudflare Worker / edge |
@@ -386,7 +388,7 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 
 1. Read `core/crossbind/src/runtime/core.js` (the contract).
 2. Add `<runtime>.js` shim composing the right adapters from `runtime/adapters/`.
-3. Add the runtime to `core/crossbind/src/state/index.js` target matrix if a new `runtimeEnv` is needed.
+3. Declare supported targets in the platform or output extension. `core/crossbind/src/config/targets.js` combines them.
 4. Update `extensions/wasm/link.js` rollup options if the bundle format differs.
 
 ### "Bump a native library's version"

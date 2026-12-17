@@ -12,7 +12,7 @@ const TARGET = {
     path: 'linux-x64-mt-release', releasePath: 'linux-x64-mt-release', platform: 'linux', buildType: 'release',
 };
 const holder = { config: null };
-vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; } } }));
+vi.mock('./projectFixture.js', () => ({ default: { get config() { return holder.config; } } }));
 vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => [TARGET] }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn(), cachedStep: vi.fn() } }));
@@ -52,7 +52,7 @@ describe('buildLib', () => {
         const installPrefix = `${work}/build/Source-Release/prebuilt/${TARGET.path}`;
         writePc(installPrefix, installPrefix);
 
-        buildLib({}, { skipXcframework: true });
+        buildLib(holder.config, {}, { skipXcframework: true });
 
         expect(fs.readFileSync(pcFile(`${work}/dist/prebuilt/${TARGET.path}`), 'utf8')).toBe('prefix=${pcfiledir}/../..\n');
     });
@@ -63,7 +63,7 @@ describe('buildLib', () => {
         const published = `${work}/dist/prebuilt/${other}`;
         writePc(staged, staged);
         writePc(published, '${pcfiledir}/../..');
-        buildLib({}, { skipXcframework: true });
+        buildLib(holder.config, {}, { skipXcframework: true });
         expect(fs.readFileSync(pcFile(published), 'utf8')).toBe('prefix=${pcfiledir}/../..\n');
     });
 
@@ -71,7 +71,7 @@ describe('buildLib', () => {
         const prefixDir = `${work}/dist/prebuilt/${TARGET.path}`;
         writePc(prefixDir, `/tmp/crossbind/live/build/Source-Release/prebuilt/${TARGET.path}`);
 
-        buildLib({}, { skipXcframework: true });
+        buildLib(holder.config, {}, { skipXcframework: true });
 
         expect(fs.readFileSync(pcFile(prefixDir), 'utf8')).toBe('prefix=${pcfiledir}/../..\n');
     });

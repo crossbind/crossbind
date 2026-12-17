@@ -6,13 +6,13 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const { run, state } = vi.hoisted(() => ({ run: vi.fn(), state: { config: {} } }));
 
-vi.mock('../src/actions/run.js', () => ({ default: run }));
+vi.mock('../src/actions/run.js', () => ({ default: (_config, ...args) => run(...args) }));
 vi.mock('../src/actions/getCmakeParameters.js', () => ({ default: () => [] }));
 vi.mock('../src/actions/getData.js', () => ({ default: () => [] }));
 vi.mock('../src/utils/logger.js', () => ({
     default: { info() {}, error() {}, startStep() {}, doneStep() {}, cachedStep() {} },
 }));
-vi.mock('../src/state/index.js', () => ({ default: state }));
+
 
 const { default: createLib } = await import('../src/actions/createLib.js');
 
@@ -80,7 +80,7 @@ describe('createLib make phases', () => {
     test('cmake builds keep the install rules cmake generated', () => {
         state.config.build = {};
 
-        createLib(target, 'Source', { buildSource: true });
+        createLib(state.config, target, 'Source', { buildSource: true });
 
         expect(makeCalls()).toEqual([['make', JOBS, 'install']]);
     });
@@ -97,7 +97,7 @@ describe('createLib make phases', () => {
             if (params[0] === 'cmake' && params[1] === `${work}/cmake`) cacheAtConfigure.push(fs.existsSync(`${buildPath}/CMakeCache.txt`));
         });
 
-        createLib(target, 'Source', { buildSource: true });
+        createLib(state.config, target, 'Source', { buildSource: true });
         run.mockReset();
 
         expect(cacheAtConfigure).toEqual([false]);

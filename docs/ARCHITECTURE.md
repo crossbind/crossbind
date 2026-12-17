@@ -8,23 +8,23 @@
 flowchart TD
     User["User: pnpm crossbind build"]
     Bin["cli.js → bin.js<br/>(CLI entry)"]
-    State["state/loadConfig.js<br/>(merge crossbind.config.* + targets)"]
+    Project["config/project.js<br/>(load config and select targets)"]
     BuildLib["actions/createLib.js<br/>(per-target static lib)"]
     BuildWasm["build/output.js<br/>(emcc link → .wasm + .js)"]
     BuildWasi["extensions/wasi-cli/component.js<br/>(wasi-sdk link → single .wasm component)"]
     BuildNode["extensions/node-addon/index.js<br/>(Node-API link → .node addon + .native.cjs loader)"]
     BuildCargo["extension-rust: buildCargo.js<br/>(cargo build → staged .a, export.type 'cargo')"]
-    BuildApp["actions/buildApp.js<br/>(app host link → .app, runtimeEnv 'app')"]
+    BuildApp["actions/buildApp.js<br/>(app host link → .app, output 'app')"]
     BuildJs["extensions/wasm/link.js<br/>(rollup, runtime adapter selection)"]
     Run["actions/run.js<br/>(Docker or host shell-out per target)"]
     Cmake["cmake / configure"]
     Emcc["emcc (Emscripten)"]
     Xcode["xcodebuild"]
-    Dist["dist/<br/>prebuilt/<target>/{lib,include}<br/>+ <name>.<runtimeEnv>.{js,wasm}"]
+    Dist["dist/<br/>prebuilt/<target>/{lib,include}<br/>+ <name>.<output>.{js,wasm}"]
 
     User --> Bin
-    Bin --> State
-    State --> BuildLib
+    Bin --> Project
+    Project --> BuildLib
     BuildLib --> Run
     BuildLib --> BuildWasm
     BuildLib --> BuildWasi
@@ -49,7 +49,7 @@ flowchart TD
 
 ### Targets (the unit of build work)
 
-A **target** is a `{platform, arch, runtime, runtimeEnv, buildType}` tuple — e.g. `wasm-wasm32-mt-release-browser`, `wasi-wasm32-st-release` or `ios-iphoneos-mt-release`. The inventory's single source is `core/crossbind/src/utils/targets.js` (state and the wasi command runner both read it). CLI flags (`-p`, `-a`, `-r`, `-e`, `-b`) filter which targets actually build; defaults try the full matrix that the host can support, except opt-in platforms (`darwin`, `linux` and `win32`, the Node-API addons of ADR-0011), which build only when named with `-p`.
+A **target** combines platform, architecture, threading and build type with an optional output. `core/crossbind/src/config/targets.js` builds the available combinations from the platform and output extensions. The CLI passes the project configuration and the selected targets to each build step. `config/settings.js` resolves settings such as `compileFlags` for each target.
 
 ### Runtime adapters (JS layer)
 

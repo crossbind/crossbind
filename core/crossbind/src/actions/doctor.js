@@ -62,13 +62,13 @@ async function projectSection(cwd, system) {
     if (!['package.json', ...CONFIG_FILES].some((name) => fs.existsSync(path.join(cwd, name)))) {
         return { lines: [], platforms: null, isApp: false };
     }
-    let state;
+    let config;
     try {
-        ({ default: state } = await import('../state/index.js'));
+        const { loadProject } = await import('../config/project.js');
+        config = await loadProject();
     } catch (error) {
         return { lines: [fail(`the project's config does not load: ${withoutPrefix(error.message)}`)], platforms: null, isApp: false };
     }
-    const { config } = state;
     const file = CONFIG_FILES.find((name) => fs.existsSync(path.join(cwd, name)));
     const listed = config.extensions ?? [];
     const lines = [
@@ -87,7 +87,7 @@ async function projectSection(cwd, system) {
     } catch {
         // The machine's section says the runner is invalid.
     }
-    const { exportOf, projectOf } = await import('../state/loadConfig.js');
+    const { exportOf, projectOf } = await import('../config/loadConfig.js');
     if (listed.some(extension => Object.values(extension.outputs ?? {}).some(output => output.page))) {
         const { toolOf } = await import('../page/build.js');
         const tool = await caught(lines, () => toolOf({ root: cwd }, projectOf(config)?.config.page));

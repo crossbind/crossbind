@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import upath from 'upath';
 import { firstPlatform, web } from '../config/targets.js';
-import { projectPaths } from '../state/loadConfig.js';
+import { projectPaths } from '../config/loadConfig.js';
 import { listedExtension } from '../utils/extensions.js';
 import { crossbindExtensions } from '../utils/crossbindExtensions.js';
 import { withoutGraphKeys } from '../utils/projectGraph.js';
@@ -12,7 +12,7 @@ import apiHandle from './apiHandle.js';
 // tool, it asks the project's integrations whose use that is, and the one that says yes makes the plugin the object
 // stands for from then on. A tool with no plugin list takes crossbind(config) around its config instead.
 
-// The files crossbind's config is read from, in the order its state looks for them.
+// The files crossbind's config is read from, in the order the project loader checks them.
 const CONFIG_FILES = ['json', 'js', 'mjs', 'cjs', 'ts'].map((ext) => `crossbind.config.${ext}`);
 
 // The project's config, read as the tool's config loads, which waits for nothing.
@@ -34,7 +34,7 @@ function projectConfig(root) {
     return config ?? {};
 }
 
-// The integrations crossbind.config.js lists, each checked as crossbind's state checks the extensions it lists.
+// The integrations crossbind.config.js lists, each checked as the project loader checks the extensions it lists.
 function listedIntegrations(root, config) {
     const extensions = typeof config.extensions === 'function'
         ? config.extensions({ platform: firstPlatform(process.argv.slice(2)) ?? web.platform }) : config.extensions;

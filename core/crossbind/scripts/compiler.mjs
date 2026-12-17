@@ -14,7 +14,7 @@ export function compilerImages(language, tool) {
 }
 
 export async function compilerInputs(dir) {
-    const { default: loadConfig } = await import('../src/state/loadConfig.js');
+    const { default: loadConfig } = await import('../src/config/loadConfig.js');
     const { packages, extensions } = await loadConfig(dir);
     return { packages, languages: extensions.filter(item => item.language).map(item => item.name) };
 }

@@ -5,7 +5,7 @@ import upath from 'upath';
 import loadJson from './loadJson.js';
 import { computeInputStamp } from './inputStamp.js';
 import { outputsOf } from '../config/outputs.js';
-import { projectOf } from '../state/loadConfig.js';
+import { projectOf } from '../config/loadConfig.js';
 import { languageInputs } from './languageInputs.js';
 import { languageFileEndings, languages } from './languages.js';
 import { findNativeImportsIn, nativeSpecifierTest } from './nativeImports.js';

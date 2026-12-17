@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { projectOf } from '../state/loadConfig.js';
+import { projectOf } from '../config/loadConfig.js';
 import { projectIntegrations } from '../integration/crossbind.js';
 import { stop } from '../publish/terminal.js';
 import { startProgram } from './session.js';

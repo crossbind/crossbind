@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const { state, getData } = vi.hoisted(() => ({ state: { config: {} }, getData: vi.fn() }));
 
-vi.mock('../src/state/index.js', () => ({ default: state }));
+
 vi.mock('../src/actions/getData.js', () => ({ default: getData }));
 
 const { default: getCmakeParameters } = await import('../src/actions/getCmakeParameters.js');
@@ -14,7 +14,7 @@ const linux = {
 const wasm = {
     platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', output: 'browser',
 };
-const compileOptions = (target) => getCmakeParameters(target).find((param) => param.startsWith('-DCOMPILE_OPTIONS='));
+const compileOptions = (target) => getCmakeParameters(state.config, target).find((param) => param.startsWith('-DCOMPILE_OPTIONS='));
 
 describe('getCmakeParameters', () => {
     beforeEach(() => {

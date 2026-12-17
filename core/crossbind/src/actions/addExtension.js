@@ -6,7 +6,7 @@ import { configFileOf } from '../utils/configFile.js';
 import { writeExtension } from '../utils/configWriter.js';
 import { isUnderBase } from '../utils/replaceBasePathForDocker.js';
 import { packagesOfCrossbind } from '../utils/crossbindExtensions.js';
-import { projectOf } from '../state/loadConfig.js';
+import { projectOf } from '../config/loadConfig.js';
 import { extensionEntry } from '../config/extension.js';
 import { checkProject } from '../config/jobs.js';
 import { buildPlatform, publicPlatform } from '../config/targets.js';

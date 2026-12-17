@@ -5,7 +5,7 @@ import upath from 'upath';
 import {
     afterEach, beforeEach, describe, expect, test, vi,
 } from 'vitest';
-import loadConfig from '../src/state/loadConfig.js';
+import loadConfig from '../src/config/loadConfig.js';
 import addExtension, { importNameOf, packageManagerOf, registryName } from '../src/actions/addExtension.js';
 
 const APP_CONFIG = "export default {\n    platforms: ['wasm'],\n};\n";

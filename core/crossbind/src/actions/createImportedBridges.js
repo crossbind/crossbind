@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import upath from 'upath';
-import state from '../state/index.js';
 import getDependFilePath from '../integration/getDependFilePath.js';
 import resolveNativeImport from '../integration/resolveNativeImport.js';
 import { getLanguageNames } from '../integration/getCrossbindScript.js';
@@ -22,11 +21,11 @@ function realPath(file) {
 
 // The first target whose packages ship the file. An import by a scheme, as cargo: and conan: are, that none resolves
 // fails the build with what to declare or install, as it does in a bundler.
-function resolveImport(specifier, importer, targets, hasScheme) {
+function resolveImport(config, specifier, importer, targets, hasScheme) {
     let failure = null;
     for (const target of targets) {
         try {
-            const file = hasScheme(specifier) ? getDependFilePath(specifier, target) : resolveNativeImport(specifier, importer, target);
+            const file = hasScheme(specifier) ? getDependFilePath(config, specifier, target) : resolveNativeImport(config, specifier, importer, target);
             if (file && fs.existsSync(file)) return { target, file };
         } catch (error) {
             failure ??= error;
@@ -38,16 +37,16 @@ function resolveImport(specifier, importer, targets, hasScheme) {
 
 // The native files the app's own sources import, by real path, each under the first target whose packages ship it
 // and with the bare specifiers that name it, which Node cannot resolve on its own.
-export function findAppNativeImports(targets) {
-    const projectDir = state.config.paths.project;
+export function findAppNativeImports(config, targets) {
+    const projectDir = config.paths.project;
     const imports = new Map();
     if (!projectDir || !fs.existsSync(projectDir)) return imports;
-    const schemes = importSchemesOf(state.config);
+    const schemes = importSchemesOf(config);
     const hasScheme = schemeTest(schemes);
-    for (const { importer, specifier } of findNativeImportsIn(projectDir, nativeSpecifierTest(schemes), state.config.paths.output)) {
+    for (const { importer, specifier } of findNativeImportsIn(projectDir, nativeSpecifierTest(schemes), config.paths.output)) {
         const scheme = hasScheme(specifier) ? null : schemeOf(specifier);
         if (scheme) throw unlistedScheme(specifier, scheme);
-        const resolved = resolveImport(specifier, importer, targets, hasScheme);
+        const resolved = resolveImport(config, specifier, importer, targets, hasScheme);
         if (!resolved) {
             console.warn(`crossbind: ${upath.relative(projectDir, importer)} imports ${specifier}, which no dependency ships for ${targets.map((t) => t.path).join(', ')}.`);
             continue;
@@ -62,10 +61,10 @@ export function findAppNativeImports(targets) {
 
 // The imported files no bridge of the build covers yet, bound the way a bundler plugin binds what it transforms. The
 // import of a language that binds no bridge, as Rust's, has no bridge file: its build links it, so it brings its names.
-export function createImportedBridges(bound, imports) {
+export function createImportedBridges(config, bound, imports) {
     const boundFiles = new Set(bound.map(({ file }) => realPath(file)));
     return [...imports.values()].filter(({ file }) => !boundFiles.has(file)).map(({ file, target }) => {
         const language = languageOfFile(file);
-        return language.bind ? { file, bridge: language.bind(file, target) } : { file, names: getLanguageNames(file) };
+        return language.bind ? { file, bridge: language.bind(file, target) } : { file, names: getLanguageNames(config, file) };
     });
 }

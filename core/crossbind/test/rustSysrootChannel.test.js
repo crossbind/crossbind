@@ -8,7 +8,7 @@ import {
 vi.mock('node:child_process', () => ({ spawnSync: vi.fn(), execFileSync: vi.fn() }));
 
 const holder = { config: { paths: { base: '/repo' }, system: {} } };
-vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; } } }));
+vi.mock('./projectFixture.js', () => ({ default: { get config() { return holder.config; } } }));
 
 const pin = { current: null };
 vi.mock('../../../extensions/rust/src/rustSysrootPin.js', () => ({ get default() { return pin.current; } }));
@@ -30,7 +30,7 @@ const IOS = { platform: 'ios', arch: 'iphoneos', runtime: 'st' };
 
 async function importFresh() {
     vi.resetModules();
-    const { default: state } = await import('../src/state/index.js');
+    const { default: state } = await import('./projectFixture.js');
     (await import('./connectRust.js')).default(() => state.config);
     return import('../../../extensions/rust/src/rustSysroot.js');
 }

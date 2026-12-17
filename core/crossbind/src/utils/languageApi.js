@@ -18,8 +18,8 @@ import isSourceCmakePackage from './isSourceCmakePackage.js';
 import { DARWIN_CC } from './darwinToolchain.js';
 import emitModuleDts from './moduleDts.js';
 import { languageOfFile } from './languages.js';
-import refreshPackageSources from '../state/refreshPackageSources.js';
-import refreshBuiltDependencies from '../state/refreshBuiltDependencies.js';
+import refreshPackageSources from '../config/refreshPackageSources.js';
+import refreshBuiltDependencies from '../config/refreshBuiltDependencies.js';
 
 const NO_STATE = () => {
     throw new Error("crossbind: a language read the project's state before crossbind loaded it.");
@@ -27,7 +27,7 @@ const NO_STATE = () => {
 
 // What a language's code gets of crossbind: the project's config as it stands, the targets and the cache of what it
 // made, and crossbind's services, named as the core names them. It names no language; each language's role takes it
-// when a project's state loads (state/index.js), which also gives the steps that read the state themselves (`steps`):
+// when config/project.js connects it. The project also supplies these bound steps (`steps`):
 // a dependency's file for an import, a project's file for an import from one of its sources, a command where the target
 // builds and the C++ preprocessor there.
 export default function languageApi({

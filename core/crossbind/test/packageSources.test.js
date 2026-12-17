@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
-import { getFilledConfig } from '../src/state/loadConfig.js';
+import { getFilledConfig } from '../src/config/loadConfig.js';
 import {
     checkedDependencies, declaredSources, dependenciesKey, dependenciesOf, importSchemesOf, packageSourceInputsOf, packageSourcesOf, sourceNamesOf,
 } from '../src/utils/packageSources.js';

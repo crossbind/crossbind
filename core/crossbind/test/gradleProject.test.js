@@ -6,7 +6,7 @@ import upath from 'upath';
 import { describe, expect, test, vi } from 'vitest';
 
 const state = { config: { general: { name: 'demo-app' }, target: {}, app: {}, paths: {}, extensions: [] }, targets: [] };
-vi.mock('../src/state/index.js', () => ({ default: state }));
+vi.mock('./projectFixture.js', () => ({ default: state }));
 
 const { default: writeGradleProject } = await import('../../../extensions/app/src/actions/gradleProject.js');
 const { androidVersion, appBuildNumber, publishApp } = await import('../../../extensions/app/src/actions/buildApp.js');

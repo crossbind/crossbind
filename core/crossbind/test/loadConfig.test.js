@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
-import loadConfig, { getFilledConfig } from '../src/state/loadConfig.js';
+import loadConfig, { getFilledConfig } from '../src/config/loadConfig.js';
 import logger from '../src/utils/logger.js';
 import { HOST_IMPORT, writeAppHost } from './appHostPackage.js';
 import { makeRoot, writeFiles, writePort } from './libraryTree.js';

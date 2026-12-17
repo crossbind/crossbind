@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const { state } = vi.hoisted(() => ({ state: { config: {} } }));
 
-vi.mock('../src/state/index.js', () => ({ default: state }));
+
 
 const { default: resetCMakeCacheForSource } = await import('../src/utils/resetCMakeCacheForSource.js');
 
@@ -35,7 +35,7 @@ describe('resetCMakeCacheForSource', () => {
     test('keeps a cache a container configured from the same source', () => {
         configureFrom('/tmp/crossbind/live/node_modules/crossbind/src/assets/cmake');
 
-        resetCMakeCacheForSource(build, '/repo/node_modules/crossbind/src/assets/cmake', WASM);
+        resetCMakeCacheForSource(state.config, build, '/repo/node_modules/crossbind/src/assets/cmake', WASM);
 
         expect(hasCache()).toBe(true);
     });
@@ -43,7 +43,7 @@ describe('resetCMakeCacheForSource', () => {
     test('keeps a cache this machine configured from the same source', () => {
         configureFrom('/repo/node_modules/@crossbind/core-embind-napi/cpp');
 
-        resetCMakeCacheForSource(build, '/repo/node_modules/@crossbind/core-embind-napi/cpp/', DARWIN);
+        resetCMakeCacheForSource(state.config, build, '/repo/node_modules/@crossbind/core-embind-napi/cpp/', DARWIN);
 
         expect(hasCache()).toBe(true);
     });
@@ -52,7 +52,7 @@ describe('resetCMakeCacheForSource', () => {
         state.config.system = { RUNNER: 'local' };
         configureFrom('C:/repo/cmake');
 
-        resetCMakeCacheForSource(build, 'C:\\repo\\cmake', WASM);
+        resetCMakeCacheForSource(state.config, build, 'C:\\repo\\cmake', WASM);
 
         expect(hasCache()).toBe(true);
     });
@@ -61,14 +61,14 @@ describe('resetCMakeCacheForSource', () => {
     test('starts afresh a cache configured from another source and keeps what the build made', () => {
         configureFrom('/tmp/crossbind/live/node_modules/.pnpm/crossbind@2.0.0-beta.53/node_modules/crossbind/src/assets/cmake');
 
-        resetCMakeCacheForSource(build, '/repo/node_modules/.pnpm/crossbind@2.0.0-beta.63/node_modules/crossbind/src/assets/cmake', WASM);
+        resetCMakeCacheForSource(state.config, build, '/repo/node_modules/.pnpm/crossbind@2.0.0-beta.63/node_modules/crossbind/src/assets/cmake', WASM);
 
         expect(hasCache()).toBe(false);
         expect(fs.existsSync(path.join(build, 'libapp.a'))).toBe(true);
     });
 
     test('leaves a tree without a cache alone', () => {
-        resetCMakeCacheForSource(build, '/repo/cmake', WASM);
+        resetCMakeCacheForSource(state.config, build, '/repo/cmake', WASM);
 
         expect(fs.readdirSync(build)).toEqual([]);
     });

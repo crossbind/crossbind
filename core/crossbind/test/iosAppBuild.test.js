@@ -5,14 +5,7 @@ import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() {
-            return holder.config;
-        },
-        targets: [],
-    },
-}));
+
 
 const { default: getDependLibs } = await import('../src/actions/getDependLibs.js');
 
@@ -48,19 +41,19 @@ afterEach(() => {
 describe('an iOS app build', () => {
     test('ignores slices left from earlier builds', () => {
         file(upath.join(slice, 'libdep.a'));
-        expect(getDependLibs(simulator)).toEqual([]);
+        expect(getDependLibs(holder.config, simulator)).toEqual([]);
     });
 
     test("links the archive of the package's lib directory where it has one", () => {
         file(upath.join(slice, 'libdep.a'));
         const archive = file(upath.join(work, 'dep', 'dist', 'prebuilt', simulator.path, 'lib', 'libdep.a'));
 
-        expect(getDependLibs(simulator)).toEqual([archive]);
+        expect(getDependLibs(holder.config, simulator)).toEqual([archive]);
     });
 
     test('a debug app can use the release library of the same SDK', () => {
         const archive = file(upath.join(work, 'dep', 'dist', 'prebuilt', simulator.path, 'lib', 'libdep.a'));
         const debug = { ...simulator, path: 'ios-iphonesimulator-mt-debug', buildType: 'debug' };
-        expect(getDependLibs(debug)).toEqual([archive]);
+        expect(getDependLibs(holder.config, debug)).toEqual([archive]);
     });
 });

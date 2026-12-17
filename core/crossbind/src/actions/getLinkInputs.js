@@ -1,15 +1,14 @@
 import fs from 'node:fs';
 import getDependLibs from './getDependLibs.js';
-import state from '../state/index.js';
 import { languageLink as linkOfLanguages } from '../utils/languageInputs.js';
 
 // The archives of a final link (wasm, Node-API addon, native executable or app host) and which of them must
 // survive whole. keepFlag spells "keep this symbol" for the target's linker; a native executable
 // binds nothing, so it links no bridge. An app host's bridges compile against another JSI, in an archive of their own.
-export default function getLinkInputs(target, { keepFlag, withBridge = true, bridge = 'Bridge' }) {
+export default function getLinkInputs(config, target, { keepFlag, withBridge = true, bridge = 'Bridge' }) {
     const buildType = target.buildType === 'release' ? 'Release' : 'Debug';
-    const { build, output } = state.config.paths;
-    const { name } = state.config.general;
+    const { build, output } = config.paths;
+    const { name } = config.general;
 
     // buildLib's cache is keyed on paths.output/prebuilt; after a cache clean the
     // build-dir copy can be gone while the output artifact is still valid — link it then.
@@ -20,11 +19,11 @@ export default function getLinkInputs(target, { keepFlag, withBridge = true, bri
     ];
     const sourceLibCandidates = [...builtLib('Source'), `${output}/prebuilt/${target.path}/lib/lib${name}.a`];
     const bridgeLibCandidates = builtLib(bridge);
-    const depends = state.config.dependencyParameters.getCmakeDepends(target);
+    const depends = config.dependencyParameters.getCmakeDepends(target);
     // The app's own code of a language, as Rust's single super staticlib, goes ahead of the project archive.
-    const languageLink = linkOfLanguages(target, { config: state.config, depends });
+    const languageLink = linkOfLanguages(target, { config, depends });
     const libs = [
-        ...getDependLibs(target),
+        ...getDependLibs(config, target),
         ...languageLink.archives,
         sourceLibCandidates.find((lib) => fs.existsSync(lib)) ?? sourceLibCandidates[0],
         ...(withBridge ? [bridgeLibCandidates.find((lib) => fs.existsSync(lib)) ?? bridgeLibCandidates[0]] : []),
@@ -36,7 +35,7 @@ export default function getLinkInputs(target, { keepFlag, withBridge = true, bri
     // wholesale); on a LIBRARY's own config it keeps that library's archives whole in every
     // consumer link (for members that self-register from static initializers). A language's archives load whole where
     // its role says so.
-    const wholeArchiveAll = state.config.export.wholeArchive === true;
+    const wholeArchiveAll = config.export.wholeArchive === true;
     const wholeArchiveNames = new Set(languageLink.whole);
     depends.forEach((dep) => {
         if (dep.export.wholeArchive === true) {

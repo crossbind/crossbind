@@ -9,7 +9,7 @@ const { default: copyNativeNotices } = await import('../src/actions/nativeNotice
 function scriptFor(target) {
     copyNativeNotices(target);
     expect(run).toHaveBeenCalledTimes(1);
-    const [program, [flag, script], prefix, calledTarget] = run.mock.calls[0];
+    const [, program, [flag, script], prefix, calledTarget] = run.mock.calls[0];
     expect([program, flag, prefix, calledTarget]).toEqual(['sh', '-c', null, target]);
     return script;
 }

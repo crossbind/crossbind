@@ -4,7 +4,7 @@ import os from 'node:os';
 import upath from 'upath';
 
 const { state, collectLicenseRows } = vi.hoisted(() => ({ state: { config: {}, targets: [] }, collectLicenseRows: vi.fn() }));
-vi.mock('../src/state/index.js', () => ({ default: state }));
+
 vi.mock('../src/actions/licenses.js', async (importOriginal) => ({ ...(await importOriginal()), default: collectLicenseRows }));
 
 const { default: pageLicensesAsset } = await import('../src/actions/pageLicenses.js');
@@ -22,7 +22,7 @@ const helper = () => {
     write('node_modules/crossbind/package.json', { name: 'crossbind', version: '9.9.9', license: 'MIT' });
     return write('node_modules/crossbind/src/licenses/core.js', 'export async function licensesAt() {}');
 };
-const listOf = async (files, options = {}) => JSON.parse((await pageLicensesAsset(files, { platform: 'wasm', ...options })).source);
+const listOf = async (files, options = {}) => JSON.parse((await pageLicensesAsset(state.config, files, { platform: 'wasm', ...options })).source);
 const others = (list) => list.filter((entry) => entry.name !== 'crossbind');
 
 beforeEach(() => {
@@ -41,7 +41,7 @@ describe('pageLicensesAsset', () => {
         const main = write('src/main.js', '');
         write('node_modules/crossbind/src/licenses/index.js', '');
 
-        expect(await pageLicensesAsset([main, upath.join(root, 'node_modules/crossbind/src/licenses/index.js')], { platform: 'wasm' })).toBeNull();
+        expect(await pageLicensesAsset(state.config, [main, upath.join(root, 'node_modules/crossbind/src/licenses/index.js')], { platform: 'wasm' })).toBeNull();
         expect(collectLicenseRows).not.toHaveBeenCalled();
     });
 
@@ -58,10 +58,10 @@ describe('pageLicensesAsset', () => {
             { name: 'hermes', version: '250829098.0.17', nativeVersion: null, license: 'MIT', sourceUrl: null, licenseText: null },
         ]);
 
-        const { fileName, source } = await pageLicensesAsset([helper()], { platform: 'ios', hasHost: true });
+        const { fileName, source } = await pageLicensesAsset(state.config, [helper()], { platform: 'ios', hasHost: true });
 
         expect(fileName).toBe('crossbind-licenses.json');
-        expect(collectLicenseRows).toHaveBeenCalledWith('ios', { hasHost: true });
+        expect(collectLicenseRows).toHaveBeenCalledWith(state.config, 'ios', { hasHost: true });
         expect(others(JSON.parse(source))).toEqual([
             { name: 'hermes', version: '250829098.0.17', license: 'MIT', source: null, text: null },
             {
@@ -141,6 +141,6 @@ describe('pageLicensesAsset', () => {
         write('node_modules/broken/package.json', '{ name: ');
         const broken = write('node_modules/broken/index.js', '');
 
-        await expect(pageLicensesAsset([helper(), broken], { platform: 'wasm' })).rejects.toThrow(/node_modules[\\/]broken[\\/]package\.json/);
+        await expect(pageLicensesAsset(state.config, [helper(), broken], { platform: 'wasm' })).rejects.toThrow(/node_modules[\\/]broken[\\/]package\.json/);
     });
 });

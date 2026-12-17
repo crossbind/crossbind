@@ -5,7 +5,7 @@ import upath from 'upath';
 import {
     devBinding, ensureDevBuild, nativeInputsFingerprint, projectDirOf,
 } from '../src/utils/nodeDevBuild.js';
-import loadConfig from '../src/state/loadConfig.js';
+import loadConfig from '../src/config/loadConfig.js';
 import { connectLanguages, languages, useLanguages } from '../src/utils/languages.js';
 import languageApi from '../src/utils/languageApi.js';
 

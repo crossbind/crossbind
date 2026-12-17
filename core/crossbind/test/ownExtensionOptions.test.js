@@ -3,7 +3,7 @@ import clipboard from '../../../extensions/clipboard/extension.js';
 import { describe, expect, test, vi } from 'vitest';
 
 const { state } = vi.hoisted(() => ({ state: { config: {}, targets: [] } }));
-vi.mock('../src/state/index.js', () => ({ default: state }));
+vi.mock('./projectFixture.js', () => ({ default: state }));
 
 const { extensionPart } = await import('../../../extensions/app/src/utils/appExtensions.js');
 const { default: extensionsInApp } = await import('../../../extensions/app/src/actions/extensionsInApp.js');

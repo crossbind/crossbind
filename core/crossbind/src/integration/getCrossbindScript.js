@@ -1,7 +1,6 @@
 import { isWebTarget } from '../config/targets.js';
 import getData from '../actions/getData.js';
 import loadJson from '../utils/loadJson.js';
-import state from '../state/index.js';
 import { languageOfFile } from '../utils/languages.js';
 import { roleOf } from '../utils/languageRoles.js';
 import { UNBOUND_MESSAGE } from '../runtime/adapters/unboundMessage.js';
@@ -9,11 +8,11 @@ import { UNBOUND_MESSAGE } from '../runtime/adapters/unboundMessage.js';
 // `base` is where the bundler serves the app from, as Vite's `base` names it; webpack's public path wins at run time,
 // unless `atBase` says the integration serves the glue at `base` itself. Metro asks for `liveExports`: it keeps a header's
 // module as it first transformed it while the app's imports change.
-export default function getCrossbindScript(target, bridgePath, { base = '/', liveExports: isLive = false, atBase = false } = {}) {
+export default function getCrossbindScript(config, target, bridgePath, { base = '/', liveExports: isLive = false, atBase = false } = {}) {
     if (!bridgePath) {
         throw new Error('getCrossbindScript needs the bridge file of the imported header');
     }
-    const script = buildScript(target, loadJson(`${bridgePath}.exports.json`), base, atBase);
+    const script = buildScript(config, target, loadJson(`${bridgePath}.exports.json`), base, atBase);
     return isLive ? `${script}${liveExportsScript()}` : script;
 }
 
@@ -44,21 +43,21 @@ function liveExportsScript() {
 
 // The names a language's file exports, from its surface, which also writes the bridge its build links, as
 // createBridgeFile writes a header's.
-export function getLanguageNames(file) {
-    return roleOf(languageOfFile(file)).surface(file, { config: state.config });
+export function getLanguageNames(config, file) {
+    return roleOf(languageOfFile(file)).surface(file, { config: config });
 }
 
 // A language's file as a header's import: the same proxy module, with per-symbol lets assigned inside this module's
 // initNative, over the names its surface gives.
-export function getLanguageScript(target, file, { base = '/', atBase = false } = {}) {
-    return buildScript(target, getLanguageNames(file), base, atBase);
+export function getLanguageScript(config, target, file, { base = '/', atBase = false } = {}) {
+    return buildScript(config, target, getLanguageNames(config, file), base, atBase);
 }
 
-function buildScript(target, symbols, base, atBase = false) {
+function buildScript(config, target, symbols, base, atBase = false) {
     if (!target) {
         throw new Error('The target is not available!');
     }
-    const env = JSON.stringify(getData('env', target));
+    const env = JSON.stringify(getData(config, 'env', target));
     let getPlatformScript = getReactNativeScript;
     if (target.hostPage) getPlatformScript = getAppScript;
     else if (isWebTarget(target)) getPlatformScript = getWebScript;

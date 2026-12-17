@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
 import { getFileHash } from '../src/utils/hash.js';
-import calculateDependencyParameters from '../src/state/calculateDependencyParameters.js';
+import calculateDependencyParameters from '../src/config/calculateDependencyParameters.js';
 import { getCliCMakeListsFile } from '../src/utils/getCMakeListsFilePath.js';
 import {
     classOf, field, fn, top,
@@ -14,8 +14,9 @@ import cpp from '../../../extensions/cpp/index.js';
 
 // The bridge depends on the header's declarations, but the interface text only names the header:
 // a cache keyed on the interface alone kept stale bindings across header edits.
+const run = vi.hoisted(() => vi.fn());
 vi.mock('../src/actions/run.js', () => ({
-    default: vi.fn(),
+    default: (_config, ...args) => run(...args),
     cxxPreprocessorFor: () => 'em++',
 }));
 // Off a Mac unless a test says otherwise: there, bridge-tools makes the bridges.
@@ -27,7 +28,7 @@ vi.mock('../../../extensions/cpp/src/bridgeTools.js', () => ({
 }));
 
 const holder = { config: {}, cache: {} };
-vi.mock('../src/state/index.js', () => ({
+vi.mock('./projectFixture.js', () => ({
     default: {
         get config() { return holder.config; },
         get cache() { return holder.cache; },
@@ -35,7 +36,7 @@ vi.mock('../src/state/index.js', () => ({
     },
     saveCache: vi.fn(),
 }));
-vi.mock('../src/state/refreshPackageSources.js', () => ({ default: vi.fn(() => false) }));
+vi.mock('../src/config/refreshPackageSources.js', () => ({ default: vi.fn(() => false) }));
 
 let work;
 let header;
@@ -51,7 +52,6 @@ async function importFresh() {
         fs.writeFileSync(out, program === 'swig' ? swigOutput(args) : '');
         return '';
     };
-    const { default: run } = await import('../src/actions/run.js');
     run.mockReset();
     run.mockImplementation(writeOutput);
     const bridgeTools = await import('../../../extensions/cpp/src/bridgeTools.js');

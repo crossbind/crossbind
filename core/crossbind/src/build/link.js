@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import upath from 'upath';
-import state from '../state/index.js';
 import getLinkInputs from '../actions/getLinkInputs.js';
 import getData from '../actions/getData.js';
 import execute from '../actions/run.js';
@@ -16,13 +15,13 @@ const LINKERS = {
 };
 const isWasm = ({ cpu }) => cpu.startsWith('wasm');
 
-export function tools(target, work, image) {
-    const toolchain = toolchainFor(state.config, target);
+export function tools(config, target, work, image) {
+    const toolchain = toolchainFor(config, target);
     function run(argv, options = {}) {
         if (!Array.isArray(argv) || !argv[0] || !argv.every(arg => typeof arg === 'string')) throw new Error('crossbind: run needs a program and its arguments.');
         const env = { ...toolchain.buildEnv, ...options.env };
         const params = Object.entries(env).flatMap(([key, value]) => ['-e', key + '=' + value]);
-        return execute(argv[0], argv.slice(1), null, target, {
+        return execute(config, argv[0], argv.slice(1), null, target, {
             fromRecipe: true, console: !options.isRead, exclusive: options.isHeavy, workdir: options.in ?? work, params,
             mounts: options.mounts, secrets: options.secrets, hasNetwork: options.hasNetwork, image: options.image === undefined ? image : options.image,
         });
@@ -32,11 +31,11 @@ export function tools(target, work, image) {
 
 // These are link inputs, not members of the project's archive. Compile each with the same
 // optimization, language standard and assertions as the corresponding CMake build.
-export function linkInputs(target, context, spec, binding, bridge) {
+export function linkInputs(config, target, context, spec, binding, bridge) {
     const { machine, buildType, toolchain, image, run } = context;
-    const directory = upath.join(state.config.paths.build, 'objects', target.path);
+    const directory = upath.join(config.paths.build, 'objects', target.path);
     const linker = isWasm(machine) ? LINKERS.wasm : machine.vendor === 'apple' ? LINKERS.apple : LINKERS.other;
-    const inputs = getLinkInputs(target, { keepFlag: linker.keep, withBridge: Boolean(binding), bridge });
+    const inputs = getLinkInputs(config, target, { keepFlag: linker.keep, withBridge: Boolean(binding), bridge });
     const { libs, keepFlags, languageLink: language } = inputs;
     const ordered = linker.languageFirst && binding ? [...language.archives, ...libs.filter(lib => !language.archives.includes(lib))] : libs;
     const release = buildType === 'release';
@@ -50,12 +49,12 @@ export function linkInputs(target, context, spec, binding, bridge) {
         sources.push({ object, args, digest: fingerprint(file) });
         return object;
     });
-    const { spec: platform, extension } = platformFor(state.config, target);
+    const { spec: platform, extension } = platformFor(config, target);
     const native = [platform.nativeDir ?? []].flat().flatMap(dir => {
         const root = upath.resolve(extension.root, dir);
         return fs.readdirSync(root).filter(file => /\.(c|cc|cpp|m|mm)$/.test(file)).map(file => upath.join(root, file));
     });
-    const own = getData('linkFlags', target);
+    const own = getData(config, 'linkFlags', target);
     const stack = binding && language.stack && linker.stack
         ? linker.stack(language.stack, release).filter(flag => !own.some(arg => arg.startsWith(flag.split('=')[0] + '='))) : [];
     const link = [

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
-import attachPackageSources from '../src/state/attachPackageSources.js';
+import attachPackageSources from '../src/config/attachPackageSources.js';
 import { dependenciesKey } from '../src/utils/packageSources.js';
 import { writeSourceManifest } from '../src/utils/packageSourceStage.js';
 import { conanProject } from './listedConan.js';

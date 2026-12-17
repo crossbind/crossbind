@@ -4,16 +4,15 @@ import { pagesFor } from './page/build.js';
 import { runToEnd, running } from './page/session.js';
 import { createNativeBridges } from './actions/nativeBridges.js';
 import { targetPathOf } from './utils/targets.js';
-import { withAppBuild } from './utils/appBuild.js';
 import addPublishing, { buildProject } from './publish/commands.js';
 import { assemble } from './publish/distribution.js';
-import loadConfig, { projectOf } from './state/loadConfig.js';
+import loadConfig, { projectOf } from './config/loadConfig.js';
 import { buildOutput, assembleOutputs } from './build/output.js';
 import fs from 'node:fs';
 import addCommands from './run/extensionCommands.js';
 import { Option } from 'commander';
 
-import state, { useConfig } from './state/index.js';
+import { loadProject, useConfig } from './config/project.js';
 import { buildGroups, licenseGroups, linePlatforms, prepare, splitNames } from './config/commands.js';
 import { addSystemCommands, createProgram, handleFatal } from './program.js';
 import addExtension from './actions/addExtension.js';
@@ -31,7 +30,8 @@ import { mergeLicenseRows, formatNoticesMarkdown, formatCycloneDxSbom, validateS
 import { SBOM_FILE, nodePackageMeta, shippedRows, writeNodePackageLicense } from './utils/packageLicense.js';
 import { identityNames } from './utils/overrideDependency.js';
 
-const buildTypes = [...new Set(state.targets.map(target => target.buildType))];
+const config = await loadProject();
+const buildTypes = [...new Set(config.targets.map(target => target.buildType))];
 
 process.on('uncaughtException', handleFatal);
 process.on('unhandledRejection', handleFatal);
@@ -54,7 +54,7 @@ program.command('build')
     .option('--bind-imports', "also bind what the app's JavaScript imports into browser binaries (node binaries always do), for a page that resolves those imports itself")
     .action(async (options) => {
         const { rebuildDeps, bindImports, ...rest } = options;
-        const jobs = await prepare(state.config, rest, { building: true });
+        const jobs = await prepare(config, rest, { building: true });
         await buildProject(jobs, driver(rebuildDeps, bindImports));
     });
 
@@ -74,7 +74,7 @@ program.command('add')
     .argument('<package>', "the package as a package manager takes it: its name, name@version or a path to it")
     .addOption(new Option('-p, --platform <platform>', "the platforms to install a library's packages for (without it, those the project builds)").argParser(splitNames))
     .action(async (spec, { platform }) => {
-        await addExtension(spec, { config: state.config, platforms: linePlatforms(platform) });
+        await addExtension(spec, { config, platforms: linePlatforms(platform) });
     });
 
 program.command('licenses')
@@ -87,7 +87,7 @@ program.command('licenses')
     .option('--json [file]', 'write the rows, license texts included, as JSON (default: licenses.json)')
     .option('--package', `write this WASI command or Node-API package's LICENSE, sbom.cdx.json and package.json license field (with -o node-addon)`)
     .action(async (options) => {
-        const groups = await licenseGroups(state.config, options);
+        const groups = await licenseGroups(config, options);
         const commands = groups.length === 1 && groups[0].commands;
         if (options.package && !commands && groups.some(group => !group.addon)) {
             throw new Error(`crossbind licenses --package writes the license files of a Node-API package; pass -o node-addon.`);
@@ -95,8 +95,8 @@ program.command('licenses')
         const collected = [];
         const unnoticed = [];
         for (const { config, platform, output, outputs, hasHost, addon } of groups) {
-            if (state.config !== config) useConfig(config);
-            const rows = await collectLicenseRows(platform, { output, outputs, hasHost });
+            useConfig(config);
+            const rows = await collectLicenseRows(config, platform, { output, outputs, hasHost });
             if (options.check) unnoticed.push(...missingNotices(rows, { platform, kind: addon ? 'addon' : output }));
             collected.push({ platform: publicPlatform(platform), rows });
         }
@@ -110,8 +110,8 @@ program.command('licenses')
             console.log(`\n! ${copyleftRows.length} copyleft-licensed ${copyleftRows.length === 1 ? 'dependency' : 'dependencies'} (${copyleftRows.map((row) => row.name).join(', ')}) — see https://crossbind.dev/guide/licenses/#lgpl`);
         }
         if (options.notices) {
-            const file = typeof options.notices === 'string' ? options.notices : `${state.config.paths.project}/THIRD-PARTY-NOTICES.md`;
-            fs.writeFileSync(file, formatNoticesMarkdown(rows, nodePackageMeta(state.config)));
+            const file = typeof options.notices === 'string' ? options.notices : `${config.paths.project}/THIRD-PARTY-NOTICES.md`;
+            fs.writeFileSync(file, formatNoticesMarkdown(rows, nodePackageMeta(config)));
             logger.info(`crossbind: wrote ${file}`);
         }
         if (options.sbom) {
@@ -121,22 +121,22 @@ program.command('licenses')
             // in every package - and from disagreeing with the gate when one of them is edited.
             const file = typeof options.sbom === 'string'
                 ? options.sbom
-                : `${state.config.paths.project}/${declaredSbomPath(state.config.paths.project) ?? 'sbom.cdx.json'}`;
-            const target = { name: state.config.package?.name, version: state.config.package?.version };
+                : `${config.paths.project}/${declaredSbomPath(config.paths.project) ?? 'sbom.cdx.json'}`;
+            const target = { name: config.package?.name, version: config.package?.version };
             fs.writeFileSync(file, formatCycloneDxSbom(rows, target));
             logger.info(`crossbind: wrote ${file}`);
         }
         if (options.json) {
-            const file = typeof options.json === 'string' ? options.json : `${state.config.paths.project}/licenses.json`;
+            const file = typeof options.json === 'string' ? options.json : `${config.paths.project}/licenses.json`;
             fs.writeFileSync(file, `${JSON.stringify(rows, null, 2)}\n`);
             logger.info(`crossbind: wrote ${file}`);
         }
         if (options.package && commands) {
-            const target = state.targets.find(t => t.output === groups[0].output && t.buildType === 'release');
-            writeDerivedManifest(target, rows);
+            const target = groups[0].config.targets.find(t => t.output === groups[0].output && t.buildType === 'release');
+            writeDerivedManifest(groups[0].config, target, rows);
         } else if (options.package) {
-            const meta = nodePackageMeta(state.config);
-            const expression = writeNodePackageLicense(state.config.paths.project, { ...meta, rows: shippedRows(rows, meta) });
+            const meta = nodePackageMeta(config);
+            const expression = writeNodePackageLicense(config.paths.project, { ...meta, rows: shippedRows(rows, meta) });
             logger.info(`crossbind: wrote LICENSE and ${SBOM_FILE} (${expression})`);
         }
         if (options.check) {
@@ -156,10 +156,10 @@ program.command('clean-deps')
     .argument('[names...]', 'dependency names (general name, package name, alias or extension name)')
     .action((names) => {
         const dirNames = names.length === 0 ? undefined : names.map((given) => {
-            const match = state.config.allDependencies.find((d) => identityNames(d).includes(given));
+            const match = config.allDependencies.find((d) => identityNames(d).includes(given));
             return match ? match.general.name : given;
         });
-        const removed = cleanDepsCache(state.config.paths.cache, dirNames);
+        const removed = cleanDepsCache(config.paths.cache, dirNames);
         if (removed.length === 0) {
             logger.info('crossbind: no rebuilt dependency cache to remove.');
         } else {
@@ -168,14 +168,14 @@ program.command('clean-deps')
     });
 
 addSystemCommands(program);
-addPublishing(program, state.config, driver());
-addCommands(program, state.config, driver());
+addPublishing(program, config, driver());
+addCommands(program, config, driver());
 
 function driver(rebuildDeps, bindImports) {
     const pages = pagesFor(words);
     return {
         words,
-        use(config) { if (state.config !== config) useConfig(config); },
+        use: useConfig,
         project: projectOf,
         async reload(config, platform = projectOf(config).platform) {
             const fresh = await loadConfig(config.paths.project, undefined, { isFresh: true, platform });
@@ -196,36 +196,37 @@ async function compile(jobs, plans, system, rebuildDeps, bindImports) {
     const pending = new Map();
     const objects = new Map();
     for (const { config, params, binaries } of buildGroups(ordinary)) {
-        if (state.config !== config) useConfig(config);
-        const targets = { ...params, output: binaries.length ? binaries : [...new Set(state.targets.map(target => target.output))] };
+        useConfig(config);
+        const targets = { ...params, output: binaries.length ? binaries : [...new Set(config.targets.map(target => target.output))] };
         if (config.library?.recipe) {
-            await buildDependencies({ targetParams: targets, rebuildOption: rebuildDeps });
-            await buildExternal(targets);
-            if (binaries.length && config.library?.programs) await buildOutput(pending, targets, { programsOnly: true });
+            await buildDependencies(config, { targetParams: targets, rebuildOption: rebuildDeps });
+            await buildExternal(config, targets);
+            if (binaries.length && config.library?.programs) await buildOutput(config, pending, targets, { programsOnly: true });
         } else if (!binaries.length) {
-            await buildDependencies({ targetParams: targets, rebuildOption: rebuildDeps });
-            buildLib(targets);
+            await buildDependencies(config, { targetParams: targets, rebuildOption: rebuildDeps });
+            buildLib(config, targets);
             languages().forEach(language => language.packageTypes());
-        } else if (!await buildOutput(pending, targets, { rebuildOption: rebuildDeps, bindImports, jobs, objects, plans })) {
+        } else if (!await buildOutput(config, pending, targets, { rebuildOption: rebuildDeps, bindImports, jobs, objects, plans })) {
             throw new Error(`crossbind: no output for ${binaries.join(', ')} on ${params.platform.join(', ')}.`);
         }
     }
     await assembleOutputs(pending, useConfig, plans);
     for (const plan of products) {
-        if (state.config !== plan.config) useConfig(plan.config);
+        const config = plan.config;
+        useConfig(config);
         let host;
-        if (plan.output.extension.host) await withAppBuild(async () => {
+        if (plan.output.extension.host) {
             for (const { params, binaries } of buildGroups(plan.jobs)) {
                 const targetParams = { ...params, output: binaries };
-                await buildDependencies({ targetParams, rebuildOption: rebuildDeps });
-                buildLib(targetParams);
+                await buildDependencies(config, { targetParams, rebuildOption: rebuildDeps });
+                buildLib(config, targetParams, { forHost: true });
             }
             const targets = plan.jobs.map(({ target }) => ({
                 ...target, path: targetPathOf(target), releasePath: targetPathOf({ ...target, buildType: 'release' }),
             }));
-            const bridges = createNativeBridges(targets).headers.flatMap(header => header.bridge ?? []);
+            const bridges = createNativeBridges(config, targets).headers.flatMap(header => header.bridge ?? []);
             host = { targets, bridges };
-        });
+        }
         plan.files = await assemble(plan, system, host);
     }
 }

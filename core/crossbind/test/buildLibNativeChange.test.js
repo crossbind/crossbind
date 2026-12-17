@@ -13,7 +13,7 @@ const TARGET = {
     path: 'wasm-wasm32-st-release', releasePath: 'wasm-wasm32-st-release', platform: 'wasm', buildType: 'release',
 };
 const holder = { config: null };
-vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; } } }));
+vi.mock('./projectFixture.js', () => ({ default: { get config() { return holder.config; } } }));
 vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => [TARGET] }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn(), cachedStep: vi.fn() } }));
@@ -56,16 +56,16 @@ describe('buildLib and the project\'s own native sources', () => {
     test('rebuilds the library when a native source changed after it was built', () => {
         age(lib(), 60);
 
-        buildLib({}, { skipXcframework: true });
+        buildLib(holder.config, {}, { skipXcframework: true });
 
-        expect(createLib).toHaveBeenCalledWith(TARGET, 'Source', expect.objectContaining({ force: true }));
+        expect(createLib).toHaveBeenCalledWith(holder.config, TARGET, 'Source', expect.objectContaining({ force: true }));
     });
 
     test('serves the built library while every native source is older', () => {
         age(header(), 60);
         writeNativeSourceStamp(path.dirname(lib()), holder.config.paths.native);
 
-        buildLib({}, { skipXcframework: true });
+        buildLib(holder.config, {}, { skipXcframework: true });
 
         expect(createLib).not.toHaveBeenCalled();
     });
@@ -78,14 +78,14 @@ describe('buildLib and the project\'s own native sources', () => {
         fs.writeFileSync(point, 'struct Point { int x, y; };');
         age(header(), 60);
         age(point, 60);
-        buildLib({}, { skipXcframework: true });
+        buildLib(holder.config, {}, { skipXcframework: true });
         createLib.mockClear();
 
         fs.writeFileSync(point, 'struct Point { int id, x, y; };');
         age(point, 30);
-        buildLib({}, { skipXcframework: true });
-        expect(createLib).toHaveBeenCalledWith(TARGET, 'Source', expect.objectContaining({ force: true }));
-        buildLib({}, { skipXcframework: true });
+        buildLib(holder.config, {}, { skipXcframework: true });
+        expect(createLib).toHaveBeenCalledWith(holder.config, TARGET, 'Source', expect.objectContaining({ force: true }));
+        buildLib(holder.config, {}, { skipXcframework: true });
         expect(createLib).toHaveBeenCalledTimes(1);
     });
 
@@ -93,10 +93,10 @@ describe('buildLib and the project\'s own native sources', () => {
         writeNativeSourceStamp(path.dirname(lib()), holder.config.paths.native);
         fs.unlinkSync(header());
 
-        buildLib({}, { skipXcframework: true });
-        expect(createLib).toHaveBeenCalledWith(TARGET, 'Source', expect.objectContaining({ force: true }));
+        buildLib(holder.config, {}, { skipXcframework: true });
+        expect(createLib).toHaveBeenCalledWith(holder.config, TARGET, 'Source', expect.objectContaining({ force: true }));
         createLib.mockClear();
-        buildLib({}, { skipXcframework: true });
+        buildLib(holder.config, {}, { skipXcframework: true });
         expect(createLib).not.toHaveBeenCalled();
     });
 });

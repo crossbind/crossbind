@@ -7,13 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn(), spawnSync: vi.fn() }));
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() {
-            return holder.config;
-        },
-    },
-}));
+
 
 const target = { platform: 'wasm', arch: 'wasm32', path: 'wasm-wasm32-st-release' };
 let work;
@@ -39,7 +33,7 @@ async function importRun() {
     });
     const run = (await import('../src/actions/run.js')).default;
     async function compile(...args) {
-        run(...args);
+        run(holder.config, ...args);
         expect(wrapper[1].replaceAll('\\', '/')).toMatch(/\/docker\/compile\.js$/);
         const argv = process.argv;
         spawnSync.mockImplementation((file, words) => {
@@ -87,7 +81,7 @@ describe('run: compile steps of parallel builds take turns in Docker', () => {
     test('every other step runs without it', async () => {
         const { run, holders } = await importRun();
 
-        run(null, ['cmake', '/src'], 'Source-Release', target);
+        run(holder.config, null, ['cmake', '/src'], 'Source-Release', target);
 
         expect(holders).toEqual([null]);
     });
@@ -105,7 +99,7 @@ describe('run: compile steps of parallel builds take turns in Docker', () => {
         holder.config.system.RUNNER = 'local';
         const { run, holders } = await importRun();
 
-        run('make', ['-j15', 'install'], 'Source-Release', target, { exclusive: true });
+        run(holder.config, 'make', ['-j15', 'install'], 'Source-Release', target, { exclusive: true });
 
         expect(holders).toEqual([null]);
     });

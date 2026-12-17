@@ -2,17 +2,16 @@ import { withRecipeSources } from './recipe.js';
 import { archiveOf, ask, programTools } from '../config/library.js';
 import fs from 'node:fs';
 import { getBuildTargets } from './target.js';
-import state from '../state/index.js';
 import buildLib from './buildLib.js';
 import { copyBundledLicenses } from '../utils/bundledLicenses.js';
 
-export default async function buildExternal(targetParams, options = {}) {
-    const { library, paths, general } = state.config;
-    const targets = [...new Map(getBuildTargets(targetParams).map(target => [target.path, target])).values()];
-    return withRecipeSources(state.config, targets, async (plans) => {
-        buildLib(targetParams, { ...options, plans });
+export default async function buildExternal(config, targetParams, options = {}) {
+    const { library, paths, general } = config;
+    const targets = [...new Map(getBuildTargets(config, targetParams).map(target => [target.path, target])).values()];
+    return withRecipeSources(config, targets, async (plans) => {
+        buildLib(config, targetParams, { ...options, plans });
         for (const target of targets) {
-            const context = archiveOf(state.config, target);
+            const context = archiveOf(config, target);
             const tools = programTools(library, context);
             for (const [name, tool] of Object.entries(tools)) {
                 if (tool.kind !== 'binary') continue;

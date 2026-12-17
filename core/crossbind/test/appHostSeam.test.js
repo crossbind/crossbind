@@ -18,7 +18,7 @@ const importedNames = (source) => [...source.matchAll(/import\s*\{([^}]*)\}\s*fr
 describe("the app host's seam to crossbind", () => {
     test('the public kit is available and internal modules are private', () => {
         expect(import.meta.resolve('crossbind/kit')).toMatch(/kit\/index\.js$/);
-        expect(() => import.meta.resolve('crossbind/src/state/index.js')).toThrow(/not defined by "exports"/);
+        expect(() => import.meta.resolve('crossbind/src/config/project.js')).toThrow(/not defined by "exports"/);
     });
 
     // Node links a module's exports as it loads, which a bundler's test runner does not: a name crossbind no longer

@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
-import { useConfig } from '../src/state/index.js';
-import loadConfig from '../src/state/loadConfig.js';
+import { useConfig } from '../src/config/project.js';
+import loadConfig from '../src/config/loadConfig.js';
 import { buildOutput } from '../src/build/output.js';
 import createLib from '../src/actions/createLib.js';
 import run from '../src/actions/run.js';
@@ -13,10 +13,11 @@ vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/imageNotices.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/run.js', () => ({
     cxxPreprocessorFor: vi.fn(),
-    default: vi.fn((program, args) => fs.writeFileSync(args[args.indexOf('-o') + 1], program)),
+    default: vi.fn((_config, program, args) => fs.writeFileSync(args[args.indexOf('-o') + 1], program)),
 }));
 
 let root;
+let config;
 beforeEach(async () => {
     root = makeRoot();
     vi.stubEnv('CROSSBIND_RUNNER', 'docker');
@@ -35,7 +36,8 @@ beforeEach(async () => {
             }],
         };`,
     });
-    useConfig(await loadConfig(root, undefined, { platform: 'wasm', isFresh: true }));
+    config = await loadConfig(root, undefined, { platform: 'wasm', isFresh: true });
+    useConfig(config);
 });
 afterEach(() => {
     vi.unstubAllEnvs();
@@ -48,13 +50,13 @@ async function build(outputs, runtime = 'st') {
     const objects = new Map();
     for (const output of outputs) {
         const params = { platform: ['wasm'], runtime: [runtime], arch: ['wasm32'], buildType: ['release'], output: [output] };
-        expect(await buildOutput(pending, params, { objects })).toBe(true);
+        expect(await buildOutput(config, pending, params, { objects })).toBe(true);
     }
 }
 
 test('bridge cache directories follow the binding, including its compile flags', async () => {
     await build(['one', 'two', 'other']);
-    const [one, two, other] = createLib.mock.calls.map(([, dir]) => dir);
+    const [one, two, other] = createLib.mock.calls.map(([, , dir]) => dir);
     expect(one).toBeDefined();
     expect(two).toBe(one);
     expect(other).not.toBe(one);
@@ -70,5 +72,5 @@ test('compile a shared adapter once, then rebuild for a new source or a differen
     expect(run).toHaveBeenCalledTimes(2);
     await build(['one', 'two'], 'mt');
     expect(run).toHaveBeenCalledTimes(3);
-    expect(run.mock.calls[2][1]).toContain('-pthread');
+    expect(run.mock.calls[2][2]).toContain('-pthread');
 });

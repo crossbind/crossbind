@@ -33,7 +33,7 @@ vi.mock('../src/utils/getOsUserAndGroupId.js', () => ({ default: () => '1000:100
 let base;
 let home;
 const state = { config: { paths: {} }, targets: [] };
-vi.mock('../src/state/index.js', () => ({ default: state }));
+vi.mock('./projectFixture.js', () => ({ default: state }));
 vi.mock('node:os', async (importOriginal) => {
     const real = await importOriginal();
     // Modules read it as they load, before a test sets one.

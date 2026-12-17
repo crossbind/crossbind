@@ -65,18 +65,11 @@ async function upstreamSource(root, family, nativeVersion) {
 // package.json depends on.
 async function hasWasiData(root, family, seen = new Set()) {
     const folder = portDir(root, family, 'wasi');
-    const file = path.join(folder, 'crossbind.config.js');
     if (seen.has(family) || !fs.existsSync(path.join(folder, 'package.json'))) return false;
     const entry = path.join(portDir(root, family), 'index.js');
     if (fs.existsSync(entry)) {
         const { library } = (await import(pathToFileURL(entry).href)).default();
         if (library.env || library.data) return true;
-    } else if (fs.existsSync(file)) {
-        const { default: config } = await import(pathToFileURL(file).href);
-        const carries = (config.targetSpecs ?? []).some(
-            (spec) => (!spec.platform || spec.platform === 'wasi') && (spec.specs?.data || spec.specs?.env),
-        );
-        if (carries) return true;
     }
     const linked = Object.keys(readJson(path.join(folder, 'package.json')).dependencies ?? {})
         .map((name) => name.match(/^@crossbind\/extension-(.+)-wasi$/)?.[1])

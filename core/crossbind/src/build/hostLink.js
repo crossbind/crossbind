@@ -3,10 +3,10 @@ import getData from '../actions/getData.js';
 import { buildLinkLibArgs } from '../utils/linkLayout.js';
 
 // The app host's link, whose bridges come from an archive of their own.
-export function linkInputs(target, { bridge, isMachO }) {
+export function linkInputs(config, target, { bridge, isMachO }) {
     const {
         libs, wholeArchiveAll, wholeArchiveNames, keepFlags, languageLink,
-    } = getLinkInputs(target, {
+    } = getLinkInputs(config, target, {
         // The linker loads the archive member that defines a -u symbol; Mach-O prefixes C names with _.
         keepFlag: (symbol) => `-Wl,-u,${isMachO ? '_' : ''}${symbol}`,
         bridge,
@@ -20,7 +20,7 @@ export function linkInputs(target, { bridge, isMachO }) {
         ...buildLinkLibArgs(ordered, { wholeArchiveAll, wholeArchiveNames, forceLoad: isMachO }),
         ...keepFlags,
         // The system libraries the archives need, declared by the packages that bring them in.
-        ...getData('linkFlags', target),
+        ...getData(config, 'linkFlags', target),
         ...languageLink.systemLibs,
     ];
     // The host runs embind-jsi, so a language's packages bind through the adapter React Native links.

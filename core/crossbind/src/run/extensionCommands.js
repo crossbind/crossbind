@@ -1,7 +1,7 @@
 import { hostProject } from '../utils/appProject.js';
 import { servicesFor, secrets } from '../actions/runnerCommands.js';
 import { Option } from 'commander';
-import { projectOf } from '../state/loadConfig.js';
+import { projectOf } from '../config/loadConfig.js';
 import { resolvePlatform, buildPlatform } from '../config/targets.js';
 import { platforms, imageFor } from '../config/platforms.js';
 import { imageRoleFor } from '../utils/pullDockerImage.js';

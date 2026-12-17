@@ -3,23 +3,21 @@ import { describe, expect, test, vi } from 'vitest';
 // The Rollup plugin's header transform, on crossbind's integration api with the steps under it stood in for: which files
 // it asks the bundler to watch with the header. Vite takes those for imports of the header.
 const pageApi = vi.hoisted(() => ({ file: null, isListed: true }));
-vi.mock('../src/state/index.js', async () => {
+vi.mock('../src/config/project.js', async () => {
     // The app host at the repository's own folder, whose role gives its page API as the test names it, and no preview.
     const { fileURLToPath } = await import('node:url');
     const role = { pageApi: () => pageApi.file, previewApi: () => null };
     const host = { name: 'app', root: fileURLToPath(new URL('../../../extensions/app', import.meta.url)), host: async () => role };
     return {
-        default: {
-            config: {
+        loadProject: async () => ({
                 target: {},
                 get extensions() {
                     return pageApi.isListed ? [host] : [];
                 },
                 ext: { header: ['h'], module: ['i'], source: ['cpp'] },
                 paths: { project: '/project', native: [], build: '/project/.crossbind/build', cache: '/project/.crossbind/cache' },
-            },
             targets: [],
-        },
+        }),
     };
 });
 vi.mock('../src/utils/appBuild.js', () => ({ default: () => false }));

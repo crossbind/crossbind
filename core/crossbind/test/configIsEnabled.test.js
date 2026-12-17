@@ -3,7 +3,7 @@ import { describe, test, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { getFilledConfig } from '../src/state/loadConfig.js';
+import { getFilledConfig } from '../src/config/loadConfig.js';
 
 // isEnabled decides whether a dependency joins the CMake link at all. A false negative drops it
 // silently: the build stays green and the binary dies at init (that is how a missing prebuilt

@@ -8,7 +8,7 @@
 - `src/bin.js` — the commands that need a project; commander commands, target filtering and top-level orchestration.
 - `src/index.js` — the bundler integration function.
 - `src/actions/` — the actual build steps. **Most edits land here.**
-- `src/state/` — config loading + target matrix.
+- `src/config/` — config loading + target matrix.
 - `src/utils/` — small helpers (logger, hashing, fs, JSON I/O, image pins, …).
 - `src/integration/` — the bundler API in `api.js`, `page.js` and `glue.js`. The core runs dev sessions in `src/page/dev.js`.
 - `src/assets/` — runtime sources, CMake templates and toolchain digests. The Docker runners own pulls, tool mounts and compile locks.
@@ -64,15 +64,15 @@ Plus, depending on the area:
 - Touched `actions/run.js` (Docker / Xcode shell-out) → smoke a fresh `pnpm crossbind build` against `examples/lib-prebuilt-matrix` (smallest C++ surface).
 - Touched `src/assets/js-runtime/` (browser/node/edge adapters) → at least one example per runtime must build and run (`examples/web-vue-vite`, `examples/backend-nodejs-wasm`, `examples/cloud-cloudflare-worker`).
 - Touched `src/runtime/adapters/worker-comlink.js` → coverage MUST include embind **instance** methods, not just statics: statics skip embind's `this` conversion, so a statics-only smoke passes while every instance call is broken (this shipped once, as beta.26's "Expected null or instance of X, got an instance of X"). Run the `e2e/web-vite-multithread` e2e (its Counter spec exists for exactly this), and before publishing run gdal3.js's `packages/wasm-test` suite against the packed tarball — it calls every binding, one method at a time.
-- Touched `state/loadConfig.js` defaults → assume blast radius = whole monorepo. Run the full matrix.
+- Touched `config/loadConfig.js` defaults → assume blast radius = whole monorepo. Run the full matrix.
 
 ## Common pitfalls
 
 - **Adding `console.log` instead of using the logger.** Breaks the in-place TTY rendering and fails on CI's non-TTY pipe.
 - **Throwing inside `actions/run.js` without surfacing stderr.** Wrap exec calls so the user sees the actual cmake/make/emcc error, not just "exit code 1".
-- **Mutating `state.config` from inside an action.** Treat it as read-only after `loadConfig` runs.
+- **Mutating `config` from inside an action.** Treat it as read-only after `loadConfig` runs.
 - **Stale output files.** Include every input that affects the output in its cache key. Verify an edit and an unchanged build through both the CLI and the bundler when they share the output.
-- **Hardcoding paths instead of going through `state.config.paths.*`.** The path resolution lives in `state/loadConfig.js` for a reason.
+- **Hardcoding paths instead of going through `config.paths.*`.** The path resolution lives in `config/loadConfig.js` for a reason.
 - **Adding a runtime adapter that doesn't compose `core.js`.** New `js-runtime/<runtime>.js` files should be thin shims that `createInitCrossbind(...)` composes from `adapters/*`.
 
 ## Reference

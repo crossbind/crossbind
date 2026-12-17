@@ -1,7 +1,6 @@
 import upath from 'upath';
-import { projectOf } from '../state/loadConfig.js';
+import { projectOf } from '../config/loadConfig.js';
 import fs from 'node:fs';
-import state from '../state/index.js';
 import { getBuildTargets } from './target.js';
 
 const listField = field => ['passEnv', 'compileFlags', 'linkFlags'].includes(field);
@@ -20,7 +19,7 @@ function getRecursiveData(obj, config, dependency, field, target) {
             } else if (fs.existsSync(`${dependency.paths.output}/prebuilt/${target.path}`)) {
                 key = `${dependency.paths.output}/prebuilt/${target.path}/${dKey}`;
             } else {
-                const releaseTarget = getBuildTargets({
+                const releaseTarget = getBuildTargets(config, {
                     platform: [target.platform], arch: [target.arch], runtime: [target.runtime],
                     output: [target.output], buildType: ['release']
                 })?.[0];
@@ -48,9 +47,9 @@ function getRecursiveData(obj, config, dependency, field, target) {
     });
 }
 
-export default function getData(field, target) {
+export default function getData(config, field, target) {
     const output = listField(field) ? [] : {};
-    getRecursiveData(output, state.config, state.config, field, target);
+    getRecursiveData(output, config, config, field, target);
 
     return output;
 }

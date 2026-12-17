@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 const { state, getData, appRustCrates } = vi.hoisted(() => ({
     state: { config: {}, targets: [] }, getData: vi.fn(), appRustCrates: vi.fn(),
 }));
-vi.mock('../src/state/index.js', () => ({ default: state }));
+
 vi.mock('../src/actions/getDependLibs.js', () => ({ default: () => ['/deps/libproj.a'] }));
 vi.mock('../../../extensions/rust/src/appRustCrates.js', () => ({ default: appRustCrates }));
 vi.mock('../src/actions/getData.js', () => ({ default: getData }));
@@ -38,7 +38,7 @@ describe('the native host link', () => {
             getCmakeDepends: () => [{ export: { type: 'rust', options: { crate: 'crate' }, libName: ['demo_rs'] }, paths: { project: work } }],
         };
 
-        const { linkArgs, extraSources } = linkInputs(target, { isMachO: true });
+        const { linkArgs, extraSources } = linkInputs(state.config, target, { isMachO: true });
         expect(extraSources).toContain(embindAbiAdapter('native'));
         expect(linkArgs).toContain('-Wl,-u,_crossbind_keep_demo_rs');
     });
@@ -52,7 +52,7 @@ describe('the native host link', () => {
             getCmakeDepends: () => [{ export: { type: 'rust', options: { crate: 'crate' }, libName: ['demo_rs'] }, paths: { project: work } }],
         };
 
-        const { linkArgs } = linkInputs(linux, { isMachO: false });
+        const { linkArgs } = linkInputs(state.config, linux, { isMachO: false });
         expect(linkArgs).toContain('-Wl,--whole-archive');
         expect(linkArgs).toContain('-Wl,-u,crossbind_keep_demo_rs');
         expect(linkArgs.some((arg) => arg.includes('force_load'))).toBe(false);
@@ -68,7 +68,7 @@ describe('the native host link', () => {
         };
         appRustCrates.mockReturnValue([`${work}/libcrossbind_app_super.a`]);
 
-        const { linkArgs } = linkInputs(linux, { isMachO: false });
+        const { linkArgs } = linkInputs(state.config, linux, { isMachO: false });
         expect(linkArgs.indexOf(`${work}/libcrossbind_app_super.a`)).toBeLessThan(linkArgs.indexOf('/deps/libproj.a'));
         expect(linkArgs).not.toContain('-Wl,--allow-multiple-definition');
     });
@@ -81,9 +81,9 @@ describe('the native host link', () => {
         state.config.dependencyParameters = {
             getCmakeDepends: () => [{ export: { type: 'rust', options: { crate: 'crate' }, libName: ['demo_rs'] }, paths: { project: work } }],
         };
-        getData.mockImplementation((kind) => (kind === 'linkFlags' ? ['-lxml2'] : []));
+        getData.mockImplementation((_config, kind) => (kind === 'linkFlags' ? ['-lxml2'] : []));
 
-        const { linkArgs } = linkInputs(linux, { isMachO: false });
+        const { linkArgs } = linkInputs(state.config, linux, { isMachO: false });
         expect(linkArgs.slice(-7)).toEqual(['-lxml2', '-lgcc_s', '-lutil', '-lrt', '-lpthread', '-lm', '-ldl']);
     });
 
@@ -93,14 +93,14 @@ describe('the native host link', () => {
         };
         state.targets = [linux];
 
-        const { linkArgs } = linkInputs(linux, { isMachO: false });
+        const { linkArgs } = linkInputs(state.config, linux, { isMachO: false });
         expect(linkArgs).not.toContain('-lgcc_s');
     });
 
     test('links the system libraries the dependencies declare for hosts', () => {
-        getData.mockImplementation((kind) => (kind === 'linkFlags' ? ['-lxml2'] : []));
+        getData.mockImplementation((_config, kind) => (kind === 'linkFlags' ? ['-lxml2'] : []));
 
-        const { linkArgs } = linkInputs(target, { isMachO: true });
+        const { linkArgs } = linkInputs(state.config, target, { isMachO: true });
         expect(linkArgs.at(-1)).toBe('-lxml2');
     });
 });

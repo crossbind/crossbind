@@ -6,7 +6,7 @@ import os from 'node:os';
 import upath from 'upath';
 
 const h = vi.hoisted(() => ({ config: null }));
-vi.mock('../src/state/index.js', () => ({ default: { get config() { return h.config; } } }));
+
 
 const TARGET = { path: 'wasm-wasm32-st-release', platform: 'wasm' };
 
@@ -40,7 +40,7 @@ describe('getDependFilePath for a header of an npm dependency', () => {
     async function resolver(dependencies) {
         h.config = { allDependencies: dependencies, ext: { header: ['h'], module: ['i'] } };
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
-        return (source) => getDependFilePath(source, TARGET);
+        return (source) => getDependFilePath(h.config, source, TARGET);
     }
 
     test('a prebuilt package resolves the header its target ships', async () => {
@@ -75,7 +75,7 @@ describe('getDependFilePath for an import by a scheme no extension of the projec
     async function resolver() {
         h.config = { allDependencies: [], packageSources: [], ext: { header: ['h'], module: ['i'] } };
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
-        return (source) => getDependFilePath(source, TARGET);
+        return (source) => getDependFilePath(h.config, source, TARGET);
     }
 
     test('a header by an unlisted scheme stops, naming the package that takes it', async () => {

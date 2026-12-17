@@ -10,5 +10,5 @@ export default function copyNativeNotices(target, config = {}) {
     const { notices, noticesPerImage } = platformSpec(config, target).spec;
     if (!notices || noticesPerImage) return;
     const dir = toolchainNoticesDir(target.platform);
-    run('sh', ['-c', [`mkdir -p ${dir}`, ...notices({ dir, triple: toolchainFor(config, target).triple }), ...languageNotices().flatMap((notices) => notices.script(dir))].join('; ')], null, target);
+    run(config, 'sh', ['-c', [`mkdir -p ${dir}`, ...notices({ dir, triple: toolchainFor(config, target).triple }), ...languageNotices().flatMap((notices) => notices.script(dir))].join('; ')], null, target);
 }

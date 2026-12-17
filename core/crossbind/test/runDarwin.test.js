@@ -6,13 +6,7 @@ import path from 'node:path';
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() {
-            return holder.config;
-        },
-    },
-}));
+
 
 let work;
 
@@ -34,7 +28,7 @@ async function runDarwin(params, arch = 'arm64') {
     const { execFileSync } = await import('node:child_process');
     execFileSync.mockReset();
     const run = (await import('../src/actions/run.js')).default;
-    run(null, params, null, { platform: 'darwin', arch });
+    run(holder.config, null, params, null, { platform: 'darwin', arch });
     const [, args, options] = execFileSync.mock.calls.at(-1);
     return { args, env: options.env };
 }

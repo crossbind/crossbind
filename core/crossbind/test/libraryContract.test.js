@@ -3,11 +3,11 @@ import upath from 'upath';
 import fs from 'node:fs';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
-import loadConfig from '../src/state/loadConfig.js';
+import loadConfig from '../src/config/loadConfig.js';
 import { prepare } from '../src/config/commands.js';
 import addExtension from '../src/actions/addExtension.js';
 import { prepareRecipe } from '../src/actions/recipe.js';
-import attachPackageSources from '../src/state/attachPackageSources.js';
+import attachPackageSources from '../src/config/attachPackageSources.js';
 import { dependenciesKey } from '../src/utils/packageSources.js';
 import { writeSourceManifest } from '../src/utils/packageSourceStage.js';
 

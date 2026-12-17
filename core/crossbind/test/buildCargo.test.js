@@ -13,9 +13,8 @@ vi.mock('../src/utils/logger.js', () => ({
     },
 }));
 
-// state resolves the project config at import time; feed it through a holder getter instead.
 const holder = { config: null };
-vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; } } }));
+vi.mock('./projectFixture.js', () => ({ default: { get config() { return holder.config; } } }));
 
 const ST = { platform: 'wasm', arch: 'wasm32', runtime: 'st', path: 'wasm-wasm32-st-release' };
 const MT = { platform: 'wasm', arch: 'wasm32', runtime: 'mt', path: 'wasm-wasm32-mt-release' };
@@ -26,7 +25,7 @@ let libdir;
 
 async function importFresh() {
     vi.resetModules();
-    const { default: state } = await import('../src/state/index.js');
+    const { default: state } = await import('./projectFixture.js');
     (await import('./connectRust.js')).default(() => state.config);
     const { spawnSync } = await import('node:child_process');
     spawnSync.mockClear();

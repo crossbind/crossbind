@@ -22,7 +22,7 @@ export function hostProject(config) {
 
 let loaded = null;
 
-// The host's role, loaded once crossbind's state has: its modules import crossbind's own, which a config's load cannot.
+// The host's role, loaded after the project configuration: its modules import crossbind's own, which a config's load cannot.
 // A project that lists no host has no such role.
 export async function loadAppHost(extensions) {
     const host = hostOf(extensions);
@@ -33,5 +33,5 @@ export async function loadAppHost(extensions) {
     return loaded.role;
 }
 
-// The root of the host this run loaded: a dependency built for the app compiles against it while state.config is its own.
+// The root of the host this run loaded: a dependency built for the app compiles against it while config is its own.
 export const loadedHostRoot = () => loaded?.root ?? null;
