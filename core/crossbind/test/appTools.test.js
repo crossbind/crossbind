@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { toolOf } from '../src/page/build.js';
+import { start, toolOf } from '../src/page/build.js';
 
 let project;
 beforeEach(() => {
@@ -50,4 +50,18 @@ test('a project can name its own command without a config', () => {
 
 test.each([[], ['node', ''], ['node', 3], [{ node: 'build.mjs' }]])('rejects invalid page arguments %j', (...words) => {
     expect(() => toolOf(project, words)).toThrow(/no tool/);
+});
+
+// A package manager links a package's command into node_modules/.bin, on Windows as a .cmd, which cmd.exe alone runs.
+test("starts a command of the project's node_modules/.bin with its arguments as given, and names one it lacks", async () => {
+    const bin = upath.join(project.root, 'node_modules/.bin');
+    const script = upath.join(project.root, 'tell.cjs');
+    fs.mkdirSync(bin, { recursive: true });
+    fs.writeFileSync(script, "require('node:fs').writeFileSync('told.json', JSON.stringify(process.argv.slice(2)));");
+    fs.writeFileSync(upath.join(bin, 'tell'), `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`, { mode: 0o755 });
+    fs.writeFileSync(upath.join(bin, 'tell.cmd'), `@"${process.execPath}" "${script}" %*\r\n`);
+    const args = ['plain', 'with space', 'a&b', '50%'];
+    await expect(start(project, ['tell', ...args], { stdio: 'ignore' }).ended).resolves.toBe(0);
+    expect(JSON.parse(fs.readFileSync(upath.join(project.root, 'told.json'), 'utf8'))).toEqual(args);
+    await expect(start(project, ['absent'], { stdio: 'ignore' }).ended).rejects.toThrow('there is no absent here');
 });

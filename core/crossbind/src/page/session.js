@@ -1,5 +1,7 @@
 import os from 'node:os';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
+// A package's command is a .cmd on Windows, which cmd.exe alone runs: cross-spawn quotes each argument for it.
+import { spawn } from 'cross-spawn';
 
 const codeOf = signal => 128 + os.constants.signals[signal];
 const open = new Set();

@@ -226,6 +226,9 @@ importers:
       commander:
         specifier: ^15.0.0
         version: 15.1.0
+      cross-spawn:
+        specifier: ^8.0.0
+        version: 8.0.0
       glob:
         specifier: ^15.0.0
         version: 15.0.3
