@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
 import { readSecret, storeSecret, deleteSecret } from '../utils/keychain.js';
-import { defaultRunner } from '../run/runner.js';
+import { defaultRunner, storedRunner } from '../run/runner.js';
 import { systemConfigPath, writeSystemConfig } from '../utils/systemConfig.js';
 import { stop, isInside, prompt } from './terminal.js';
 
@@ -113,7 +113,8 @@ export function machine(extensions, { keychain = system, envVars = process.env, 
         if (variable) return { from: variable, value: envVars[variable] };
         const account = isSecret ? accountOf(name) : null;
         if (isSecret && forThisRun.has(account ?? name)) return { from: THIS_RUN, value: forThisRun.get(account ?? name) };
-        const value = isSecret ? account && password(account) : kept()[name];
+        const saved = isSecret ? account && password(account) : kept()[name];
+        const value = name === 'RUNNER' ? storedRunner(saved) : saved;
         if (value !== undefined && value !== null) return { from: isSecret ? 'this machine\'s keychain' : shownConfig, value };
         return { from: null, value: typeof usual === 'function' ? usual() : usual };
     }

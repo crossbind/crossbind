@@ -176,7 +176,7 @@ console.log(MyClass.sample());`,
                 { name: '`cppjs docker run|create|start|stop|delete`', text: 'With `CROSSBIND_RUNNER=docker-exec crossbind build` the container starts automatically. `crossbind docker-exec delete` removes the containers for the workspace and interrupts any builds still using them.' },
                 {
                     name: 'Runner names from earlier releases',
-                    text: 'In `~/.crossbind/config.json` or `CROSSBIND_RUNNER`, replace `DOCKER_RUN` with `docker`, `DOCKER_EXEC` with `docker-exec` and `LOCAL` with `local`. For `REMOTE` use `remote` for your own server or `cloud` for crossbind cloud. For example, run `crossbind config set RUNNER docker`. An environment variable takes precedence over the file.',
+                    text: 'Earlier versions could save a default runner when you changed another setting. Crossbind reads `DOCKER_RUN`, `DOCKER_EXEC` and `LOCAL` in `~/.crossbind/config.json` as `docker`, `docker-exec` and `local` without rewriting the file. To save the new name, run `crossbind config set RUNNER docker`, for example. For `REMOTE`, choose `remote` for your own server or `cloud` for crossbind cloud. `CROSSBIND_RUNNER` takes precedence over the file and requires the new names.',
                 },
                 { name: '`crossbind licenses`, `crossbind clean-deps`', text: 'New in 2.x.' },
                 {

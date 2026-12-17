@@ -49,6 +49,17 @@ describe('crossbind outside a project', () => {
         expect(JSON.parse(fs.readFileSync(file, 'utf8'))).not.toHaveProperty('RUNNER');
     });
 
+    test('config shows the effective runner without rewriting settings from an earlier release', () => {
+        const file = upath.join(home, '.crossbind/config.json');
+        fs.mkdirSync(upath.dirname(file));
+        const saved = JSON.stringify({ RUNNER: 'DOCKER_RUN', APPLE_API_ISSUER: 'sample' });
+        fs.writeFileSync(file, saved);
+        expect(crossbindWith({ CROSSBIND_RUNNER: undefined }, 'config').stdout).toMatch(/RUNNER .*?\n +docker\b/);
+        expect(fs.readFileSync(file, 'utf8')).toBe(saved);
+        expect(crossbind('config', 'set', 'APPLE_API_ISSUER', 'new').status).toBe(0);
+        expect(JSON.parse(fs.readFileSync(file, 'utf8'))).toEqual({ RUNNER: 'DOCKER_RUN', APPLE_API_ISSUER: 'new' });
+    });
+
     test.each(['list', 'keys', 'get'])('config rejects the removed %s action without reading arbitrary saved settings', action => {
         fs.mkdirSync(upath.join(home, '.crossbind'));
         fs.writeFileSync(upath.join(home, '.crossbind/config.json'), JSON.stringify({ UNKNOWN: 'private-value' }));
@@ -238,14 +249,14 @@ describe('project commands with a flat config', () => {
         expect(crossbind('build', '-e', 'native').stderr).toMatch(/old config format/);
     });
 
-    test.each(['file', 'environment'])('build reports the old LOCAL runner from the %s before looking for tools', source => {
+    test.each([['file', 'REMOTE'], ['environment', 'LOCAL']])('build reports an invalid runner from the %s before looking for tools', (source, name) => {
         project("name: 'probe'");
         fs.mkdirSync(upath.join(home, '.crossbind'));
-        fs.writeFileSync(upath.join(home, '.crossbind/config.json'), JSON.stringify({ RUNNER: source === 'file' ? 'LOCAL' : 'local' }));
-        const env = { CROSSBIND_RUNNER: source === 'environment' ? 'LOCAL' : undefined };
+        fs.writeFileSync(upath.join(home, '.crossbind/config.json'), JSON.stringify({ RUNNER: source === 'file' ? name : 'local' }));
+        const env = { CROSSBIND_RUNNER: source === 'environment' ? name : undefined };
         const { status, stderr } = crossbindWith(env, 'build', '-p', 'linux', '-a', 'arm64', '-o', 'executable');
         expect(status).toBe(1);
-        expect(stderr).toContain('the runner LOCAL is invalid');
+        expect(stderr).toContain(`the runner ${name} is invalid`);
         expect(upath.toUnix(stderr)).toContain(source === 'file' ? '.crossbind/config.json' : 'CROSSBIND_RUNNER');
         expect(stderr).toContain('cloud, docker, docker-exec, local, remote');
         expect(stderr).not.toContain('ENOENT');

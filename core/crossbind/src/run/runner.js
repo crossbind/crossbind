@@ -5,7 +5,14 @@ import { readSecret } from '../utils/keychain.js';
 export const runners = extensionsBy('runner');
 
 export const defaultRunner = [...runners.values()].find(item => item.runner.isDefault).name;
-export const runnerName = (config, env = process.env) => env.CROSSBIND_RUNNER || config?.system?.RUNNER || defaultRunner;
+// Earlier config set saved the default runner even when changing a different setting.
+// Only the bundled runners can identify an unambiguous name from that file.
+const previousNames = new Map([['LOCAL', 'local']]);
+for (const { runner, name } of runners.values()) {
+    if (runner.previousName) previousNames.set(runner.previousName, name);
+}
+export const storedRunner = value => previousNames.get(value) ?? value;
+export const runnerName = (config, env = process.env) => env.CROSSBIND_RUNNER || storedRunner(config?.system?.RUNNER) || defaultRunner;
 export const isLocalRunner = (system, env) => runnerName({ system }, env) === 'local';
 
 export function runnerOfProject(config, env = process.env) {

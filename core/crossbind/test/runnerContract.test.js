@@ -6,7 +6,7 @@ import os from 'node:os';
 import upath from 'upath';
 import addCommands from '../src/run/extensionCommands.js';
 import { machine } from '../src/publish/settings.js';
-import { runners, runnerCommand, runnerOfProject } from '../src/run/runner.js';
+import { runners, runnerCommand, runnerName, runnerOfProject } from '../src/run/runner.js';
 import { parameters } from '../src/run/step.js';
 import { platforms } from '../src/config/platforms.js';
 import { crossbindExtensions } from '../src/utils/crossbindExtensions.js';
@@ -16,9 +16,17 @@ import connectRust from './connectRust.js';
 
 vi.mock('../../../extensions/docker/pull.js', () => ({ pullImage: vi.fn() }));
 
+test.each([['DOCKER_RUN', 'docker'], ['DOCKER_EXEC', 'docker-exec'], ['LOCAL', 'local']])('only a stored %s is read as %s', (old, name) => {
+    const config = { system: { RUNNER: old } };
+    expect(runnerName(config, {})).toBe(name);
+    expect(runnerName(config, { CROSSBIND_RUNNER: 'mine' })).toBe('mine');
+    expect(runnerName(config, { CROSSBIND_RUNNER: old })).toBe(old);
+    expect(config.system.RUNNER).toBe(old);
+});
+
 test('an invalid runner identifies its source and the choices available to this project', () => {
-    const config = { system: { RUNNER: 'DOCKER_RUN' }, extensions: [{ name: 'mine', runner: () => [] }] };
-    expect(() => runnerOfProject(config, {})).toThrow(/DOCKER_RUN.*config\.json.*cloud, docker, docker-exec, local, mine, remote/);
+    const config = { system: { RUNNER: 'REMOTE' }, extensions: [{ name: 'mine', runner: () => [] }] };
+    expect(() => runnerOfProject(config, {})).toThrow(/REMOTE.*config\.json.*cloud, docker, docker-exec, local, mine, remote/);
     expect(() => runnerOfProject(config, { CROSSBIND_RUNNER: 'LOCAL' })).toThrow(/LOCAL.*CROSSBIND_RUNNER.*docker-exec/);
 });
 

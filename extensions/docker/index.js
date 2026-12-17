@@ -66,5 +66,5 @@ export default (options = {}) => ({
     runner: Object.assign(input => {
         const step = prepare(input, false);
         return invocation(step, ['run', '--rm', ...container(step), ...command(step, step.image)]);
-    }, { isDefault: true, describe, usesDocker: true, supportsSccache: true }),
+    }, { isDefault: true, previousName: 'DOCKER_RUN', describe, usesDocker: true, supportsSccache: true }),
 });

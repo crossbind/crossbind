@@ -66,7 +66,7 @@ export default (options = {}) => ({
         }
         return inContainer(step, name);
     }, {
-        describe, usesDocker: true, supportsSccache: true,
+        previousName: 'DOCKER_EXEC', describe, usesDocker: true, supportsSccache: true,
     }),
     commands: {
         delete: {
