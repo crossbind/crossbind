@@ -139,4 +139,18 @@ test('two distinct ports cannot supply one archive even without a package manage
     config.packages = {};
     config.allDependencies = [library('compression', 'z'), library('zlib', 'z')];
     await expect(preparePackageSources(config, [WASM32])).rejects.toThrow(/compression.*zlib/);
+    await expect(preparePackageSources(config, [WASM32])).rejects.toThrow(/one library comes from one source\. Remove one provider or get both dependencies from the same source\.$/);
+});
+
+test('a port of another platform takes no part in the link', async () => {
+    const pkg = staged('zlib', ['z']);
+    pkg.general.packageSource.targets[ANDROID.path] = { name: 'zlib', libs: ['z'], requires: [] };
+    config.allDependencies = [library('compression', 'z'), pkg];
+    await preparePackageSources(config, [ANDROID]);
+    await expect(preparePackageSources(config, [WASM32])).rejects.toThrow(/compression.*conan.*zlib/);
+});
+
+test('a package that repeats a library in its link order does not conflict with itself', async () => {
+    config.allDependencies = [staged('cycle', ['a', 'b', 'a'], [], 'vendor')];
+    await preparePackageSources(config, [WASM32]);
 });

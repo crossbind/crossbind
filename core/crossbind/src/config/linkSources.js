@@ -2,6 +2,8 @@ import { archiveOf } from './library.js';
 import { publicPlatform } from './targets.js';
 import { dependenciesOf } from '../utils/packageSourceImport.js';
 
+export const ONE_SOURCE = 'one library comes from one source. Remove one provider or get both dependencies from the same source.';
+
 // Only on a conflict, trace the staged requirement back to a package the project requested.
 function packageRoute(config, target, source, name) {
     const packages = new Map();
@@ -42,7 +44,7 @@ export default function checkLinkSources(config, target) {
         if (owner && owner !== dep) {
             const first = describe(config, target, owner);
             const second = describe(config, target, dep);
-            throw new Error(`crossbind: ${target.path} links '${name}' from both ${first} and ${second}: one library comes from one source. Remove one provider or get both dependencies from the same source.`);
+            throw new Error(`crossbind: ${target.path} links '${name}' from both ${first} and ${second}: ${ONE_SOURCE}`);
         }
         owners.set(name, dep);
     }

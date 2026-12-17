@@ -1,6 +1,7 @@
 import { defaultsOf } from '../config/extension.js';
 import logger from './logger.js';
 import { declarationOf } from './packageSourceImport.js';
+import { ONE_SOURCE } from '../config/linkSources.js';
 import {
     inWords, resolveGraph, walkGraph,
 } from './extensionGraph.js';
@@ -32,7 +33,7 @@ function assertOneSource(brought, resolved) {
         if (twice === undefined) return;
         const { trail } = brought.find(node => node.descriptor.name === twice);
         const route = [...trail, twice].join(' → ');
-        throw new Error(`crossbind: ${via} brings ${twice} from ${declarationOf(descriptor.name)}, and the graph links ${route}: one library comes from one source. Leave out one of them.`);
+        throw new Error(`crossbind: ${via} brings ${twice} from ${declarationOf(descriptor.name)}, and the graph links ${route}: ${ONE_SOURCE}`);
     });
 }
 
