@@ -18,16 +18,15 @@ jobs:
               with:
                   node-version-file: .nvmrc
             - run: pnpm install --frozen-lockfile
-            - run: pnpm --filter @crossbind/e2e-binding-bench run build:app -p windows
             - run: pnpm --filter @crossbind/e2e-native-ui run build -p windows
+            - run: python3 e2e/native-ui/debug-windows.py x64
+            - run: python3 e2e/native-ui/debug-windows.py arm64
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
               with:
                   name: windows-fixtures
                   if-no-files-found: error
                   retention-days: 1
-                  path: |
-                      e2e/native-ui/dist/crossbind-e2e-native-ui-win32-*/
-                      e2e/binding-bench/dist/app/crossbind-binding-bench-win32-*/
+                  path: e2e/native-ui/dist/crossbind-e2e-native-ui-win32-*/
     desktop:
         needs: build
         strategy:
@@ -48,8 +47,8 @@ jobs:
             - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
               with:
                   name: windows-fixtures
-                  path: e2e
-            - run: node e2e/native-ui/run-windows.mjs ${{ matrix.arch }}
+                  path: e2e/native-ui/dist
+            - run: node e2e/native-ui/run-windows.mjs ${{ matrix.arch }} --desktop-only --debug-host
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
               if: always()
               with:

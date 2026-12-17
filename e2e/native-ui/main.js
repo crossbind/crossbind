@@ -396,7 +396,8 @@ async function run() {
     if (args.includes('--test-uia')) {
         await new Promise(resolve => {
             edit = () => { status('UIA passed'); resolve(); };
-            setTimeout(resolve, 30000);
+            invoke('a11yprobe.toolbar', { automation: true }).then(handle => console.log('UIA_HANDLE ' + handle), error);
+            setTimeout(resolve, 45000);
         });
         await app.quit();
     } else if (args.includes('--test-toolbar')) {
@@ -404,6 +405,21 @@ async function run() {
             const { checkToolbar } = await import('./probes/accessibility/toolbar.js');
             await checkToolbar(stop[0], bar);
             status('Toolbar passed');
+        } catch (reason) {
+            error(reason);
+        }
+        await app.quit();
+    } else if (args.includes('--test-reload')) {
+        try {
+            const { checkWindows } = await import('./probes/accessibility/windows.js');
+            await checkWindows();
+            if (!sessionStorage.getItem('native-ui-reloading')) {
+                sessionStorage.setItem('native-ui-reloading', '1');
+                location.reload();
+                return;
+            }
+            sessionStorage.removeItem('native-ui-reloading');
+            status('Reload passed');
         } catch (reason) {
             error(reason);
         }

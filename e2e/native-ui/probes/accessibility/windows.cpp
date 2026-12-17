@@ -136,6 +136,8 @@ void crossbind_extension_a11yprobe(crossbind::Registry &registry) {
             if (!tab || !action || !GetWindowRect(tab, &bounds)) return call.resolve("pending");
             MapWindowPoints(nullptr, parent, reinterpret_cast<POINT *>(&bounds), 2);
             if (bounds.bottom > web.top || bounds.bottom <= bounds.top) return call.resolve("pending");
+            if (call.options()["automation"].asBool(false))
+                return call.resolve(double(reinterpret_cast<UINT_PTR>(action)));
             if (call.options()["click"].asBool(false)) {
                 SendMessageW(tab, BM_CLICK, 0, 0);
                 SendMessageW(action, BM_CLICK, 0, 0);

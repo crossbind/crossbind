@@ -1,27 +1,20 @@
-param([int]$AppProcessId)
+param([int]$AppProcessId, [long]$ButtonHandle)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 
-# Inspect only the current fixture process. Invoke through the real button
-# provider so the page must receive an event independently of the HWND probe.
-$button = New-Object System.Windows.Automation.PropertyCondition(
-    [System.Windows.Automation.AutomationElement]::NameProperty, 'Edit')
-$timeout = [DateTime]::UtcNow.AddSeconds(25)
-while ([DateTime]::UtcNow -lt $timeout) {
-    Start-Sleep -Milliseconds 250
-    $handle = (Get-Process -Id $AppProcessId).MainWindowHandle
-    if ($handle -eq [IntPtr]::Zero) { continue }
-    $root = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
-    $targets = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $button)
-    foreach ($target in $targets) {
-        if ($target.Current.ProcessId -ne $AppProcessId -or $target.Current.IsOffscreen) { continue }
-        if ($target.Current.ControlType -ne [System.Windows.Automation.ControlType]::Button) { continue }
-        if ($target.Current.NativeWindowHandle -eq 0) { continue }
-        $invoke = $target.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
-        $invoke.Invoke()
-        Write-Output 'Invoked native Edit via UI Automation'
-        exit 0
-    }
+# A WebView2 subtree need not expose its Win32 siblings. Ask the standard
+# HWND provider directly, and only invoke a native button from this fixture.
+$target = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$ButtonHandle)
+$state = $target.Current
+Write-Output "Provider $($state.ClassName) $($state.Name) $($state.ControlType.ProgrammaticName)"
+if ($state.ProcessId -ne $AppProcessId -or $state.NativeWindowHandle -ne $ButtonHandle) {
+    throw 'Unexpected UI Automation target'
 }
-throw 'Missing native Edit button'
+if ($state.Name -ne 'Edit' -or $state.ControlType -ne [System.Windows.Automation.ControlType]::Button) {
+    throw "Unexpected native role $($state.ControlType.ProgrammaticName) or name $($state.Name)"
+}
+if (-not $state.IsEnabled -or $state.BoundingRectangle.IsEmpty) { throw 'Unavailable native button' }
+$invoke = $target.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+$invoke.Invoke()
+Write-Output 'Invoked native Edit via UI Automation'
