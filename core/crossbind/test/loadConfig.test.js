@@ -408,7 +408,8 @@ describe('extensions', () => {
         ).app;
         const app = {
             build: ['node', 'build.mjs'], category: 'utilities', copyright: '2026 Example', encryption: false, fileTypes: [], files: [], icon: 'icon.png',
-            id: 'com.example.app', installers: [], ios: {}, links: [], macos: {}, name: 'App', permissions: {}, privacy: {}, stores: [], team: 'ABCDE12345',
+            id: 'com.example.app', installers: [], ios: {}, jobs: { workers: 2, maxOutstanding: 4, bufferBudgetBytes: 33554432 },
+            links: [], macos: {}, name: 'App', permissions: {}, privacy: {}, stores: [], team: 'ABCDE12345',
             urlSchemes: [], window: {},
         };
         expect(fillApp(app)).toEqual(app);
