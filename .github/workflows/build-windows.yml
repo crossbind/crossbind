@@ -1,18 +1,93 @@
 name: build windows
-# Runs on a SELF-HOSTED Windows runner (label: Windows) with Docker Desktop running
-# Linux images — GitHub-hosted Windows runners cannot run Linux containers, so this
-# is manual-only: no push trigger (queued-then-cancelled noise while the runner is
-# offline) and no pull_request trigger (public repo: fork PRs must never execute on
-# a self-hosted machine). Hosted Windows coverage lives in test-core's windows lane.
+# A Windows developer's build: crossbind on Windows runs its Linux toolchain images in Docker Desktop on WSL 2. GitHub
+# does not support WSL 2 on its hosted Windows runners, yet windows-2025 runs it; should an image update take it away,
+# the job fails at Docker Desktop's start and shows its logs.
 on:
     workflow_dispatch:
+    push:
+        branches:
+            - main
+        paths:
+            - core/**
+            - extensions/**
+            - tooling/**
+            - examples/**
+            - e2e/**
+            - .nvmrc
+            - .github/workflows/build-windows.yml
+            - '!tooling/learn/**'
+            - '!**/*.md'
+    pull_request:
+        branches:
+            - main
+        paths:
+            - core/**
+            - extensions/**
+            - tooling/**
+            - examples/**
+            - e2e/**
+            - .nvmrc
+            - .github/workflows/build-windows.yml
+            - '!tooling/learn/**'
+            - '!**/*.md'
 
 permissions: {}
+concurrency:
+    # A newer push to the same pull request or branch supersedes the running checks.
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
 jobs:
+    tested:
+        uses: ./.github/workflows/tested-tree.yml
+        permissions:
+            actions: read
+            contents: read
+            pull-requests: read
+        with:
+            workflow: build-windows.yml
     build:
-        runs-on: Windows
+        needs: tested
+        if: needs.tested.outputs.tested != 'true'
+        runs-on: windows-2025
+        timeout-minutes: 60
+        defaults:
+            run:
+                shell: pwsh
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - name: Install Docker Desktop on WSL 2, its disk on D:, where the runner has room
+              run: |
+                  # The runner's own engine runs Windows containers.
+                  Stop-Service docker -ErrorAction SilentlyContinue
+                  $ProgressPreference = 'SilentlyContinue'
+                  $installer = "$env:RUNNER_TEMP\DockerDesktopInstaller.exe"
+                  Invoke-WebRequest 'https://desktop.docker.com/win/main/amd64/249122/Docker%20Desktop%20Installer.exe' -OutFile $installer
+                  $hash = (Get-FileHash $installer -Algorithm SHA256).Hash
+                  if ($hash -ne 'F4466956220AFA71A3FAABA6EE37B695DBA9EC5E26F8E59081556F107DD9F81A') { throw "Docker Desktop 4.103.0's installer hashes $hash" }
+                  $install = Start-Process $installer -Wait -PassThru -ArgumentList 'install', '--quiet', '--accept-license', '--backend=wsl-2', '--always-run-service', '--wsl-default-data-root=D:\DockerDesktop'
+                  if ($install.ExitCode -ne 0) {
+                      Get-ChildItem "$env:ProgramData\DockerDesktop" -Recurse -Filter '*.txt' -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 60 }
+                      throw "Docker Desktop's installer exited $($install.ExitCode)"
+                  }
+                  Add-LocalGroupMember -Group docker-users -Member $env:USERNAME -ErrorAction SilentlyContinue
+                  'C:\Program Files\Docker\Docker\resources\bin' | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+            - name: Start Docker Desktop and wait for its Linux engine
+              run: |
+                  $docker = 'C:\Program Files\Docker\Docker\resources\bin\docker.exe'
+                  $start = Get-Date
+                  Start-Process 'C:\Program Files\Docker\Docker\Docker Desktop.exe'
+                  while (((Get-Date) - $start).TotalMinutes -lt 10) {
+                      $engine = & $docker info --format '{{.OSType}} {{.ServerVersion}}' 2>$null
+                      if ($LASTEXITCODE -eq 0 -and "$engine" -like 'linux*') {
+                          "engine $engine after $([int]((Get-Date) - $start).TotalSeconds) s, its disk $((Get-ChildItem D:\DockerDesktop -Recurse -Filter '*.vhdx').FullName)"
+                          exit 0
+                      }
+                      Start-Sleep -Seconds 5
+                  }
+                  wsl --list --verbose
+                  Get-ChildItem "$env:LOCALAPPDATA\Docker\log" -Recurse -Filter '*.log' -ErrorAction SilentlyContinue |
+                      Sort-Object LastWriteTime | Select-Object -Last 6 | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 40 }
+                  throw 'Docker Desktop gave no Linux engine in 10 minutes'
             - name: Install pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
             - name: Use Node.js
@@ -22,5 +97,5 @@ jobs:
                   cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
-            - name: Build for windows
+            - name: Build for Windows
               run: pnpm run ci:windows:build
