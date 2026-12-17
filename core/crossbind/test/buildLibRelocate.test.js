@@ -52,7 +52,7 @@ describe('buildLib', () => {
         const installPrefix = `${work}/build/Source-Release/prebuilt/${TARGET.path}`;
         writePc(installPrefix, installPrefix);
 
-        buildLib(holder.config, {}, { skipXcframework: true });
+        buildLib(holder.config, {});
 
         expect(fs.readFileSync(pcFile(`${work}/dist/prebuilt/${TARGET.path}`), 'utf8')).toBe('prefix=${pcfiledir}/../..\n');
     });
@@ -63,7 +63,7 @@ describe('buildLib', () => {
         const published = `${work}/dist/prebuilt/${other}`;
         writePc(staged, staged);
         writePc(published, '${pcfiledir}/../..');
-        buildLib(holder.config, {}, { skipXcframework: true });
+        buildLib(holder.config, {});
         expect(fs.readFileSync(pcFile(published), 'utf8')).toBe('prefix=${pcfiledir}/../..\n');
     });
 
@@ -71,7 +71,7 @@ describe('buildLib', () => {
         const prefixDir = `${work}/dist/prebuilt/${TARGET.path}`;
         writePc(prefixDir, `/tmp/crossbind/live/build/Source-Release/prebuilt/${TARGET.path}`);
 
-        buildLib(holder.config, {}, { skipXcframework: true });
+        buildLib(holder.config, {});
 
         expect(fs.readFileSync(pcFile(prefixDir), 'utf8')).toBe('prefix=${pcfiledir}/../..\n');
     });

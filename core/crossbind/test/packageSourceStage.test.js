@@ -2,6 +2,7 @@ import {
     describe, test, expect, vi, beforeEach, afterEach,
 } from 'vitest';
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import {
@@ -272,6 +273,30 @@ describe("staging a source's package as a crossbind prebuilt", () => {
 
         expect(template.indexOf('___PROJECT_LIBS___')).toBeGreaterThan(template.indexOf(`set(PROJECT_TARGET_HOST "\${PROJECT_TARGET_HOST_RELEASE}")`));
     });
+
+    const simulator = process.platform === 'darwin' && spawnSync('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-path']).status === 0;
+    const version = simulator && spawnSync('cmake', ['--version'], { encoding: 'utf8' }).stdout;
+    const [, major, minor] = String(version).match(/cmake version (\d+)\.(\d+)/) ?? [];
+    test.runIf(major > 3 || (major === '3' && minor >= 28))('an iOS consumer gets the archive and headers of its staged target', () => {
+        const target = 'ios-iphonesimulator-mt-release';
+        const template = fs.readFileSync(new URL('../src/assets/cmake/dist.cmake', import.meta.url), 'utf8');
+        stage(zlibWith(), { ...options(target), distCmake: template });
+        const dir = packageDir('zlib') + '/dist/prebuilt';
+        fs.writeFileSync(scratch + '/CMakeLists.txt', `cmake_minimum_required(VERSION 3.28)
+project(reader)
+set(PROJECT_TARGET_HOST "${target}")
+add_subdirectory("${dir}" staged)
+get_target_property(libs conan_zlib INTERFACE_LINK_LIBRARIES)
+get_target_property(headers conan_zlib INTERFACE_INCLUDE_DIRECTORIES)
+file(WRITE "${scratch}/usage.txt" "\${libs}\\n\${headers}")
+`);
+        const result = spawnSync('cmake', [
+            '-S', scratch, '-B', scratch + '/build', '-DCMAKE_SYSTEM_NAME=iOS',
+            '-DCMAKE_OSX_SYSROOT=iphonesimulator', '-DCMAKE_OSX_ARCHITECTURES=arm64',
+        ], { encoding: 'utf8' });
+        expect(result.status, result.stderr).toBe(0);
+        expect(fs.readFileSync(scratch + '/usage.txt', 'utf8')).toBe(`${dir}/${target}/lib/libz.a\n${dir}/${target}/include`);
+    }, 30000);
 
     // libpng is png16 on Windows.
     test('each target links the archives staged for it, as its recipe names them there', () => {

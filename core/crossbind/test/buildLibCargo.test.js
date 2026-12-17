@@ -46,7 +46,7 @@ describe('buildLib', () => {
     test('stamps a cargo package prebuilt with the embind-rs it was built from', () => {
         holder.config = configOf('rust');
 
-        buildLib(holder.config, {}, { skipXcframework: true });
+        buildLib(holder.config, {});
 
         expect(fs.readFileSync(stamp(), 'utf8')).toBe('current');
     });
@@ -54,7 +54,7 @@ describe('buildLib', () => {
     test('leaves the prebuilt of a cmake package unstamped', () => {
         holder.config = configOf('cmake');
 
-        buildLib(holder.config, {}, { skipXcframework: true });
+        buildLib(holder.config, {});
 
         expect(fs.existsSync(stamp())).toBe(false);
     });

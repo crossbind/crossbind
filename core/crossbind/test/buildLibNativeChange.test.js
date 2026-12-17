@@ -56,7 +56,7 @@ describe('buildLib and the project\'s own native sources', () => {
     test('rebuilds the library when a native source changed after it was built', () => {
         age(lib(), 60);
 
-        buildLib(holder.config, {}, { skipXcframework: true });
+        buildLib(holder.config, {});
 
         expect(createLib).toHaveBeenCalledWith(holder.config, TARGET, 'Source', expect.objectContaining({ force: true }));
     });
@@ -65,7 +65,7 @@ describe('buildLib and the project\'s own native sources', () => {
         age(header(), 60);
         writeNativeSourceStamp(path.dirname(lib()), holder.config.paths.native);
 
-        buildLib(holder.config, {}, { skipXcframework: true });
+        buildLib(holder.config, {});
 
         expect(createLib).not.toHaveBeenCalled();
     });
@@ -78,14 +78,14 @@ describe('buildLib and the project\'s own native sources', () => {
         fs.writeFileSync(point, 'struct Point { int x, y; };');
         age(header(), 60);
         age(point, 60);
-        buildLib(holder.config, {}, { skipXcframework: true });
+        buildLib(holder.config, {});
         createLib.mockClear();
 
         fs.writeFileSync(point, 'struct Point { int id, x, y; };');
         age(point, 30);
-        buildLib(holder.config, {}, { skipXcframework: true });
+        buildLib(holder.config, {});
         expect(createLib).toHaveBeenCalledWith(holder.config, TARGET, 'Source', expect.objectContaining({ force: true }));
-        buildLib(holder.config, {}, { skipXcframework: true });
+        buildLib(holder.config, {});
         expect(createLib).toHaveBeenCalledTimes(1);
     });
 
@@ -93,10 +93,10 @@ describe('buildLib and the project\'s own native sources', () => {
         writeNativeSourceStamp(path.dirname(lib()), holder.config.paths.native);
         fs.unlinkSync(header());
 
-        buildLib(holder.config, {}, { skipXcframework: true });
+        buildLib(holder.config, {});
         expect(createLib).toHaveBeenCalledWith(holder.config, TARGET, 'Source', expect.objectContaining({ force: true }));
         createLib.mockClear();
-        buildLib(holder.config, {}, { skipXcframework: true });
+        buildLib(holder.config, {});
         expect(createLib).not.toHaveBeenCalled();
     });
 });
