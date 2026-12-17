@@ -3,6 +3,7 @@ import upath from 'upath';
 import fs from 'node:fs';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
+import { archiveOf } from '../src/config/library.js';
 import loadConfig from '../src/config/loadConfig.js';
 import { prepare } from '../src/config/commands.js';
 import addExtension from '../src/actions/addExtension.js';
@@ -70,6 +71,17 @@ test('a library cannot switch a single-threaded build to mt', async () => {
     const config = await consumer("threading: 'mt'");
     await expect(prepare(config, {}, { building: true })).rejects.toThrow(/paper.*threads/);
     await expect(prepare(config, { threading: ['mt'] }, { building: true })).rejects.toThrow(/paper.*libpaper.a/);
+});
+
+test('a debug link uses a release-only archive until the debug package is installed', async () => {
+    const config = await consumer("libName: 'sheet', outDir: 'ready'");
+    const [paper] = config.dependencies;
+    const target = { platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'debug' };
+    const archive = type => 'node_modules/paper/ready/prebuilt/wasm-wasm32-st-' + type + '/lib/libsheet.a';
+    writeFiles(root, { [archive('release')]: '' });
+    expect(archiveOf(paper, target).libs.sheet).toBe(root + '/' + archive('release'));
+    writeFiles(root, { [archive('debug')]: '' });
+    expect(archiveOf(paper, target).libs.sheet).toBe(root + '/' + archive('debug'));
 });
 
 test('a shared object cannot satisfy a static link', async () => {

@@ -69,6 +69,19 @@ describe('getDependFilePath for a header of an npm dependency', () => {
         expect(resolve('my-lib/Matrix.h', debug)).toBe(debugHeader);
     });
 
+    test('a package source stages release headers even if a stale debug tree exists', async () => {
+        const dep = packageConfig(root, 'zlib', { type: 'cmake' });
+        dep.general.packageSource = { name: 'conan' };
+        const debug = { ...TARGET, buildType: 'debug', path: 'wasm-wasm32-st-debug', releasePath: TARGET.path };
+        const header = target => upath.join(dep.paths.output, 'prebuilt', target.path, 'include/zlib.h');
+        for (const target of [TARGET, debug]) {
+            fs.mkdirSync(upath.dirname(header(target)), { recursive: true });
+            fs.writeFileSync(header(target), '');
+        }
+        const resolve = await resolver([dep]);
+        expect(resolve('zlib/zlib.h', debug)).toBe(header(TARGET));
+    });
+
     test('a prebuilt package without this target names the folder it looked for', async () => {
         const lib = packageConfig(root, 'my-unbuilt-lib', { type: 'cmake' });
         const resolve = await resolver([lib]);
