@@ -325,6 +325,26 @@ export function appOutputPath(target) {
     return `${output}/${appOutputName(target)}${target.buildType === 'debug' ? '.debug' : ''}`;
 }
 
+// The app that runs, as in `app dev`, may be where the next one goes. Windows does not delete a program that runs but
+// moves its folder, so that folder goes aside, and is deleted once its executable can be: at once elsewhere, on Windows
+// once its app has closed.
+function replaceApp(to, built, executable) {
+    const aside = `${path.basename(to)}.old-`;
+    let n = 1;
+    while (fs.existsSync(`${to}.old-${n}`)) n += 1;
+    if (fs.existsSync(to)) fs.renameSync(to, `${to}.old-${n}`);
+    fs.cpSync(built, to, { recursive: true, verbatimSymlinks: true });
+    for (const entry of fs.readdirSync(path.dirname(to))) {
+        if (!entry.startsWith(aside) || !/^\d+$/.test(entry.slice(aside.length))) continue;
+        try {
+            fs.rmSync(path.join(path.dirname(to), entry, executable), { force: true });
+            fs.rmSync(path.join(path.dirname(to), entry), { recursive: true, force: true });
+        } catch (error) {
+            if (!['EPERM', 'EBUSY'].includes(error.code)) throw error;
+        }
+    }
+}
+
 // Each output supplies the SDKs or ABIs selected for this assembly.
 export function publishApp(target, { to = appOutputPath(target), page = null, group = [], run: merge, needs, settings } = {}) {
     const pieces = () => group.map(({ arch, appName }) => ({ arch, dir: appConfig().paths.build + '/' + appName }));
@@ -364,8 +384,7 @@ export function publishApp(target, { to = appOutputPath(target), page = null, gr
             cleartext: extensions.cleartext,
         });
     } else if (path.resolve(to) !== path.resolve(built)) {
-        fs.rmSync(to, { recursive: true, force: true });
-        fs.cpSync(built, to, { recursive: true, verbatimSymlinks: true });
+        replaceApp(to, built, appLayout(target).executable);
         if (target.platform === 'darwin' && group?.length > 1) {
             for (const file of [appLayout(target).executable, 'Contents/Frameworks/hermesvm.framework/Versions/Current/hermesvm']) {
                 merge(['lipo', '-create', ...pieces().map(({ dir }) => dir + '/' + file), '-output', to + '/' + file]);

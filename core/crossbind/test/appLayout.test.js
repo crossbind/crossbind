@@ -1,4 +1,5 @@
 import './hostFixture.js';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -155,6 +156,55 @@ describe("a desktop app's page", () => {
             fs.rmSync(root, { recursive: true, force: true });
         }
     });
+});
+
+describe('a desktop app published again', () => {
+    test('takes the place of the app before it, and deletes what an earlier publish set aside', () => {
+        const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-again-')));
+        const x64 = { platform: 'linux', arch: 'x64', output: 'app', appName: 'demo.linux-x64' };
+        const to = `${root}/work/${x64.appName}`;
+        state.config.paths = { base: root, build: `${root}/build` };
+        fs.mkdirSync(`${root}/build/${x64.appName}`, { recursive: true });
+        fs.writeFileSync(`${root}/build/${x64.appName}/demo`, 'next');
+        fs.mkdirSync(`${to}.old-1`, { recursive: true });
+        fs.writeFileSync(`${to}.old-1/demo`, 'closed');
+        fs.mkdirSync(to, { recursive: true });
+        fs.writeFileSync(`${to}/demo`, 'before');
+        try {
+            publishApp(x64, { to });
+            expect(fs.readFileSync(`${to}/demo`, 'utf8')).toBe('next');
+            expect(fs.readdirSync(`${root}/work`)).toEqual([x64.appName]);
+        } finally {
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+
+    // Windows does not delete a program that runs, but it moves its folder: `app dev` publishes the next app where the one
+    // that runs came from, in a folder it names with backslashes.
+    test.runIf(process.platform === 'win32')('takes the place of a Windows app that runs, whose folder stays aside', async () => {
+        const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-running-')));
+        const x64 = { platform: 'win32', arch: 'x64', output: 'app', appName: 'demo.win32-x64' };
+        const to = `${root}/work/${x64.appName}`;
+        state.config.paths = { base: root, build: `${root}/build` };
+        fs.mkdirSync(`${root}/build/${x64.appName}`, { recursive: true });
+        fs.writeFileSync(`${root}/build/${x64.appName}/demo.exe`, 'next');
+        fs.mkdirSync(to, { recursive: true });
+        fs.copyFileSync(process.execPath, `${to}/demo.exe`);
+        const { spawn } = await import('node:child_process');
+        const app = spawn(`${to}/demo.exe`, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });
+        const ended = once(app, 'exit');
+        try {
+            await once(app, 'spawn');
+            publishApp(x64, { to: to.replaceAll('/', '\\'), needs: { isSigned: false } });
+            expect(fs.readFileSync(`${to}/demo.exe`, 'utf8')).toBe('next');
+            expect(fs.readdirSync(`${root}/work`).sort()).toEqual([x64.appName, `${x64.appName}.old-1`]);
+        } finally {
+            app.kill();
+            await ended;
+            // Windows may hold a program's file a moment after it ends.
+            fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 });
+        }
+    }, 20000);
 });
 
 // A macOS app builds on a Mac alone, and its disk image links to /Applications, which Windows writes its own way.
