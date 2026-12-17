@@ -15,6 +15,7 @@ assert.equal(process.platform, 'win32');
 assert.ok(['x64', 'arm64'].includes(arch));
 const output = resolve('windows-reports');
 await mkdir(output, { recursive: true });
+const automationExe = resolve(output, 'windows-uia.exe');
 const save = (name, data) => writeFile(resolve(output, name + '.json'), JSON.stringify(data));
 
 async function run(dir, name, args, devUrl, debug = false) {
@@ -24,14 +25,14 @@ async function run(dir, name, args, devUrl, debug = false) {
     });
     if (args.includes('--test-uia')) {
         const automation = (async () => {
-            let output = '';
+            let messages = '';
             for await (const data of result.child.stdout.iterator({ destroyOnReturn: false })) {
-                output += data;
-                const handle = output.match(/UIA_HANDLE (\d+)\r?\n/);
-                if (handle) return promisify(execFile)(resolve(output, 'windows-uia.exe'),
+                messages += data;
+                const handle = messages.match(/UIA_HANDLE (\d+)\r?\n/);
+                if (handle) return promisify(execFile)(automationExe,
                     [String(result.child.pid), handle[1]], { timeout: 32000 });
             }
-            throw Error('Missing toolbar HWND ' + output.slice(-300));
+            throw Error('Missing toolbar HWND ' + messages.slice(-300));
         })();
         const [, check] = await Promise.allSettled([result, automation]);
         if (check.status === 'rejected') throw check.reason;
@@ -46,6 +47,7 @@ async function run(dir, name, args, devUrl, debug = false) {
 await promisify(execFile)('powershell.exe', ['-NoProfile', '-NonInteractive', '-File',
     resolve(import.meta.dirname, 'windows-uia.ps1')], { timeout: 90000 });
 
+assert.ok((await stat(automationExe)).isFile());
 const packaged = resolve(import.meta.dirname, 'dist/crossbind-e2e-native-ui-win32-' + arch);
 await save('package', { arch, exeBytes: (await stat(resolve(packaged, 'crossbind-e2e-native-ui.exe'))).size });
 
