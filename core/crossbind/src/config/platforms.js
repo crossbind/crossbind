@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { isLocalRunner } from '../run/runner.js';
 import { codeOf } from './packages.js';
 import { getDockerImage, imageArchitecture, imageName, imageRoleFor, resolveRef } from '../utils/pullDockerImage.js';
 import { execFileSync } from 'node:child_process';
@@ -34,7 +35,7 @@ export function platformFor(config, target) {
 }
 
 export function localTools(config, spec) {
-    return Boolean(spec.host) || (process.env.CROSSBIND_RUNNER || config?.system?.RUNNER)?.toLowerCase() === 'local';
+    return Boolean(spec.host) || isLocalRunner(config?.system);
 }
 
 export function platformContext(config, { spec, extension }) {

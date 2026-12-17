@@ -68,7 +68,12 @@ function rules(context) {
         },
         ArrayExpression(node) {
             const parent = node.parent;
-            if (parent.type === 'NewExpression' && parent.callee.name === 'Set' && node.elements.some(named) && !['KEPT_NAMES', 'ROOT_OUTPUTS'].includes(parent.parent.id?.name)) report(node);
+            if (parent.type === 'NewExpression' && parent.callee.name === 'Set' && node.elements.some(named)) {
+                const id = parent.parent.id?.name;
+                if (id === 'KEPT_NAMES' && file.endsWith('/utils/extensions.js')) return;
+                if (id === 'ROOT_OUTPUTS' && file.endsWith('/utils/appSources.js')) return;
+                report(node);
+            }
             if (member(parent) === 'includes') {
                 const arg = parent.parent.arguments?.[0];
                 if (host(arg) || (file.endsWith('/keychain.js') && arg?.name === 'platform')) return;

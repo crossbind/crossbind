@@ -102,6 +102,15 @@ describe('run: CROSSBIND_SCCACHE', () => {
         expect(fs.existsSync(dir)).toBe(true);
     });
 
+    test('docker-exec uses the mounted project path for a cache inside it', async () => {
+        holder.config.system = { RUNNER: 'docker-exec' };
+        vi.stubEnv('SCCACHE_DIR', work + '/cache');
+        const { args } = await runTarget({ platform: 'linux', arch: 'x64' }, ['cmake', '/src']);
+
+        expect(args).toContain('SCCACHE_DIR=/tmp/crossbind/live/cache');
+        expect(args.join(' ')).not.toContain(work);
+    });
+
     test('under DOCKER_EXEC a SCCACHE_DIR outside the project stops the build, as the container cannot reach it', async () => {
         holder.config.system = { RUNNER: 'docker-exec' };
         vi.stubEnv('SCCACHE_DIR', '/elsewhere/cache');

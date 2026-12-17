@@ -238,6 +238,19 @@ describe('project commands with a flat config', () => {
         expect(crossbind('build', '-e', 'native').stderr).toMatch(/old config format/);
     });
 
+    test.each(['file', 'environment'])('build reports the old LOCAL runner from the %s before looking for tools', source => {
+        project("name: 'probe'");
+        fs.mkdirSync(upath.join(home, '.crossbind'));
+        fs.writeFileSync(upath.join(home, '.crossbind/config.json'), JSON.stringify({ RUNNER: source === 'file' ? 'LOCAL' : 'local' }));
+        const env = { CROSSBIND_RUNNER: source === 'environment' ? 'LOCAL' : undefined };
+        const { status, stderr } = crossbindWith(env, 'build', '-p', 'linux', '-a', 'arm64', '-o', 'executable');
+        expect(status).toBe(1);
+        expect(stderr).toContain('the runner LOCAL is invalid');
+        expect(upath.toUnix(stderr)).toContain(source === 'file' ? '.crossbind/config.json' : 'CROSSBIND_RUNNER');
+        expect(stderr).toContain('cloud, docker, docker-exec, local, remote');
+        expect(stderr).not.toContain('ENOENT');
+    });
+
     test('keeps the runner commands and rejects the removed docker and runner groups', () => {
         project('');
         const help = crossbind('--help').stdout;

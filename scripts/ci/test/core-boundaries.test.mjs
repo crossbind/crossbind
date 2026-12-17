@@ -14,6 +14,8 @@ test('the driver must not select a platform, output, tool, or extension by name'
         "const flags = table['android']",
         "'ios' in byPlatform",
         "new Set(['ios', 'macos']).has(target)",
+        "const ROOT_OUTPUTS = new Set(['ios']);",
+        "const KEPT_NAMES = new Set(['windows']);",
         'const pkg = `@crossbind/extension-${name}`',
         "const pkg = '@crossbind/' + 'extension-cloud'",
         "switch (name) { case 'browser': break; }",
