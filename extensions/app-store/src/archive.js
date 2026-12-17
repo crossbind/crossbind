@@ -42,4 +42,4 @@ export function archivedTargets(archive) {
 
 // The prebuilt frameworks crossbind puts in an app, as Hermes, leave their dSYMs out of the archive, which App Store
 
-export { addDsyms } from './appStoreConnect.js';
+export { addDsyms } from '@crossbind/extension-app/store';
