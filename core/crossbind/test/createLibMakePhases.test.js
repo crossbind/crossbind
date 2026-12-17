@@ -1,4 +1,5 @@
 import { copySource, make } from '../src/kit/recipe.js';
+import { publicPlatform } from '../src/config/platforms.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -83,6 +84,17 @@ describe('createLib make phases', () => {
         createLib(state.config, target, 'Source', { buildSource: true });
 
         expect(makeCalls()).toEqual([['make', JOBS, 'install']]);
+    });
+
+    test.each([true, false])('a host rebuild installs even when the old archive has the same timestamp (cmakeBuild=%s)', cmakeBuild => {
+        state.config.extensions = [{ name: 'linux', platform: {
+            host: publicPlatform(process.platform),
+            machines: { x64: { os: 'linux', cpu: 'x64' } },
+            toolchain: () => ({ cmakeBuild, buildEnv: { CC: 'cc', CXX: 'c++' } }),
+        } }];
+        createLib(state.config, target, 'Source', { buildSource: true });
+        const install = run.mock.calls.find(([, params]) => params.at(-1) === 'install');
+        expect(install[4].params).toEqual(['-e', 'CMAKE_INSTALL_ALWAYS=1']);
     });
 
     // An upgrade moves the CMake project crossbind ships (node_modules/.pnpm/crossbind@<version>/...), and CMake

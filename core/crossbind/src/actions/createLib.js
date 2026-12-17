@@ -131,10 +131,13 @@ export default function createLib(config, target, fileType, options = {}) {
     }
     const t1 = performance.now();
     const started = Date.now();
+    // ranlib can give the installed archive the same timestamp as a later build.
+    // Install this rebuild even when CMake would consider that file up to date.
+    const install = spec.host ? { params: ['-e', 'CMAKE_INSTALL_ALWAYS=1'] } : {};
     if (tools.cmakeBuild) {
-        run(config, null, ['cmake', '--build', '.', '-j', cpuCount, '--config', buildType, '--target', 'install'], platformPrefix, target);
+        run(config, null, ['cmake', '--build', '.', '-j', cpuCount, '--config', buildType, '--target', 'install'], platformPrefix, target, install);
     } else {
-        run(config, null, ['make', `-j${cpuCount}`, 'install'], platformPrefix, target, { exclusive: true });
+        run(config, null, ['make', `-j${cpuCount}`, 'install'], platformPrefix, target, { ...install, exclusive: true });
     }
     if (spec.host) {
         ageObjects(buildPath, started);
@@ -155,12 +158,12 @@ export default function createLib(config, target, fileType, options = {}) {
     return true;
 }
 
-// Apple's make 3.81 compares whole seconds. Leave this build's objects older than a subsequent save
-// in the same second. The outer content cache still skips make when the inputs are unchanged.
+// Apple's make 3.81 compares whole seconds. A quick edit must update both the object and its archive.
+// The outer content cache still skips make when the inputs are unchanged.
 export function ageObjects(dir, started) {
     if (!fs.existsSync(dir)) return;
     for (const entry of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
-        if (!entry.isFile() || !entry.name.endsWith('.o')) continue;
+        if (!entry.isFile() || !/\.(?:o|a)$/.test(entry.name)) continue;
         const file = entry.parentPath + '/' + entry.name;
         const stat = fs.statSync(file);
         if (stat.mtimeMs >= started) fs.utimesSync(file, stat.atime, (stat.mtimeMs - 1000) / 1000);

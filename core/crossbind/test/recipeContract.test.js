@@ -66,15 +66,19 @@ test('a missed edit, an unpinned archive and a path outside the work tree stop b
     await expect(prepare({ copyToSource: { b: '../bad' } })).rejects.toThrow(/outside/);
 });
 
-test('only objects written by this invocation move back a second for Apple make', async () => {
+test('only objects and archives written by this invocation move back a second for Apple make', async () => {
     const { ageObjects } = await import('../src/actions/createLib.js');
-    writeFiles(root, { 'objects/current.o': '', 'old.o': '', 'input.cc': '' });
+    writeFiles(root, { 'objects/current.o': '', 'libapp.a': '', 'old.o': '', 'old.a': '', 'input.cc': '' });
     fs.utimesSync(root + '/old.o', 100, 100);
+    fs.utimesSync(root + '/old.a', 100, 100);
     const time = file => fs.statSync(root + '/' + file).mtimeMs;
     const compiled = time('objects/current.o');
+    const archived = time('libapp.a');
     const input = time('input.cc');
     ageObjects(root, compiled - 10);
     expect(time('objects/current.o')).toBeCloseTo(compiled - 1000, 1);
+    expect(time('libapp.a')).toBeCloseTo(archived - 1000, 1);
+    expect(time('old.a')).toBe(100000);
     expect(time('input.cc')).toBe(input);
     expect(time('old.o')).toBe(100000);
 });
