@@ -47,6 +47,7 @@ test('the groups come in the agreed order, each package in the group of its fold
     assert.equal(groupOfPackage('@crossbind/extension-react-native'), 'extensions');
     assert.equal(groupOfPackage('@crossbind/extension-gdal-wasm'), 'libraries');
     assert.equal(groupOfPackage('@crossbind/core-store-kit'), 'apps');
+    assert.equal(groupOfPackage('@crossbind/core-app-page'), 'apps');
     assert.equal(groupOfPackage('@crossbind/extension-dialog'), 'extensions');
     assert.equal(groupOfPackage('@crossbind/core-embind-napi'), 'bindings');
     assert.equal(groupOfPackage('@crossbind/typescript-config'), 'examples');
