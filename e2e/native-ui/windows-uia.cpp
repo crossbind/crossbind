@@ -1,8 +1,9 @@
 // Build with the Windows SDK. Query the element through UI Automation from
 // another process. A window class or a successful BM_CLICK proves neither
 // the accessible role nor the availability of the Invoke pattern.
-#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <ole2.h>
+#include <oleacc.h>
 #include <UIAutomation.h>
 #include <wrl/client.h>
 #include <cstdio>
@@ -23,7 +24,7 @@ int inspect(DWORD pid, HWND handle) {
     if (!handle || !pid || !GetWindowThreadProcessId(handle, &actual) || pid != actual) return 2;
     ComPtr<IUIAutomation> client;
     check(CoCreateInstance(__uuidof(CUIAutomation), nullptr, CLSCTX_INPROC_SERVER,
-                           IID_PPV_ARGS(&client)), "create");
+                           IID_PPV_ARGS(client.GetAddressOf())), "create");
     ComPtr<IUIAutomationElement> button;
     check(client->ElementFromHandle(handle, &button), "button");
     int owner = 0;
@@ -43,7 +44,7 @@ int inspect(DWORD pid, HWND handle) {
     if (DWORD(owner) != pid || text != L"Edit" || !enabled || IsRectEmpty(&rect) || role != UIA_ButtonControlTypeId)
         return 3;
     ComPtr<IUIAutomationInvokePattern> invoke;
-    check(button->GetCurrentPatternAs(UIA_InvokePatternId, IID_PPV_ARGS(&invoke)), "pattern");
+    check(button->GetCurrentPatternAs(UIA_InvokePatternId, IID_PPV_ARGS(invoke.GetAddressOf())), "pattern");
     if (!invoke) return 4;
     check(invoke->Invoke(), "invoke");
     std::puts("Invoked native Edit via UI Automation");
