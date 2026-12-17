@@ -1,4 +1,4 @@
-import { PACKAGES } from '../../tooling/cloud/compiler/packages.js';
+import { PACKAGES, conflictingPackage } from '../../tooling/cloud/compiler/packages.js';
 import { canAddPackage, usageOf } from '@crossbind/learn/src/project.js';
 import { FULL_WORDS } from './projects.js';
 
@@ -22,16 +22,18 @@ export default function Packages({
                     <div class="rows">
                         {PACKAGES.filter((pkg) => pkg.source === source).map((pkg) => {
                             const isAdded = project.packages.includes(pkg.id);
+                            const conflict = conflictingPackage(project.packages, pkg.id);
                             return (
                                 <div key={pkg.id} class="row top" role="group" aria-label={pkg.name}>
                                     <span class="main">
                                         <span class="name">{pkg.name}</span>
                                         <span class="words">{pkg.summary}</span>
+                                        {conflict && <span class="words">Choose one source for zlib. Remove {conflict} first.</span>}
                                         {isAdded && <span class="use">{usageOf(pkg).line}</span>}
                                     </span>
                                     {isAdded
                                         ? <button type="button" class="act" onClick={() => onRemove(pkg.id)}>Remove</button>
-                                        : <button type="button" class="act" disabled={isFull} title={isFull ? FULL_WORDS : undefined} onClick={() => onAdd(pkg.id)}>Add</button>}
+                                        : <button type="button" class="act" disabled={isFull || Boolean(conflict)} title={isFull ? FULL_WORDS : undefined} onClick={() => onAdd(pkg.id)}>Add</button>}
                                 </div>
                             );
                         })}

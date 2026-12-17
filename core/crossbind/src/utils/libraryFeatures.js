@@ -24,7 +24,7 @@ function askedOf(name, nodes) {
     return { asked: [...asked].map(([feature, { on }]) => ({ feature, isOn: on.length > 0 })), notices };
 }
 
-// One library comes from one source: a package a feature declares to a source that the graph links as a library stops.
+// Check the project's packages and the ones brought by dependencies and features against every linked library.
 function assertOneSource(brought, resolved) {
     const libraries = new Set(resolved.filter(({ library }) => library).map(({ name }) => name));
     brought.forEach(({ descriptor, via }) => {

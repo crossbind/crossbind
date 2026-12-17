@@ -30,6 +30,7 @@ export default {
         { type: 'p', text: 'List other libraries in `extensions` and declare their packages in package.json. Use `features` for optional components. The recipe’s `deps` includes the dependencies it uses. A project can [override fields](/reference/config/overrides/) without editing an installed library.' },
         { type: 'p', text: 'A Rust library declares `rust({ crate: \'.\' })` in its descriptor’s `extensions`. A consumer then sees the crate’s bindings while retaining its own language and build options.' },
         { type: 'h2', id: 'package-sources', text: 'Package sources' },
+        { type: 'p', text: 'Choose one source for each library across the project and its dependencies. For example, `tiff()` already links the zlib port. If you use `tiff()` or `zlib()`, omit `zlib` from `conan({ … })`.' },
         { type: 'p', text: 'A package source resolves named packages from another package manager. For example, [Conan](/reference/extension-options/conan/) supplies C and C++ libraries. List the source in `extensions` where it is needed. Its package names also appear in the recipe’s `deps`.' },
     ],
 };

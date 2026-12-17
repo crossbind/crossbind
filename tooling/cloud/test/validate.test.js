@@ -82,3 +82,14 @@ test('takes only packages the image carries, each once and not too many', () => 
     assert.ok(MAX_PACKAGES >= 3);
     assert.deepEqual(validateRequest({ files: { 'native/a.h': '' }, packages: undefined }).packages, []);
 });
+
+test('a compile cannot request zlib through both a port and Conan', () => {
+    const validate = packages => validateRequest({ files: { 'main.js': '', 'native/demo.h': 'int demo();' }, packages });
+    for (const port of ['port:zlib', 'port:tiff']) {
+        for (const ids of [[port, 'conan:zlib'], ['conan:zlib', port]]) {
+            assert.throws(() => validate(ids), error => error instanceof InvalidRequest && ids.every(id => error.message.includes(id)));
+        }
+    }
+    assert.doesNotThrow(() => validate(['port:zlib', 'port:tiff']));
+    assert.doesNotThrow(() => validate(['port:sqlite3', 'conan:zlib']));
+});

@@ -122,6 +122,15 @@ export const PACKAGES = Object.freeze([
 
 const BY_ID = new Map(PACKAGES.map((pkg) => [pkg.id, pkg]));
 
+// TIFF already links the zlib port. This selection rule is separate from the package pins
+// that determine the sample binaries. Check both selection orders.
+const usesZlibPort = id => id === 'port:zlib' || id === 'port:tiff';
+export function conflictingPackage(selected, id) {
+    if (id === 'conan:zlib') return selected.find(usesZlibPort);
+    if (usesZlibPort(id) && selected.includes('conan:zlib')) return 'conan:zlib';
+    return undefined;
+}
+
 export function packagesFor(ids) {
     return ids.map((id) => {
         const pkg = BY_ID.get(id);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PACKAGES } from '../../../tooling/cloud/compiler/packages.js';
+import { PACKAGES, conflictingPackage } from '../../../tooling/cloud/compiler/packages.js';
 import { MAX_PACKAGES } from '../../../tooling/cloud/compiler/validate.js';
 import Tabs from '../components/Tabs.jsx';
 import { TURBO, TitlePart, turboTokens } from '../components/turbo.jsx';
@@ -185,6 +185,8 @@ export default function PackageDialog({
                 >
                     {shown.map((pkg) => {
                         const added = project.packages.includes(pkg.id);
+                        const conflict = conflictingPackage(project.packages, pkg.id);
+                        const disabled = full || Boolean(conflict);
                         const add = look.add(added);
                         return (
                             // The Turbo rows' grid is in styles.css (.turbo-package), which stacks them on a phone.
@@ -203,7 +205,7 @@ export default function PackageDialog({
                             >
                                 <span className="package-name" style={{ fontFamily: tokens.mono, fontSize: 13, fontWeight: turbo ? 400 : 600 }}>{pkg.name}</span>
                                 <span className="package-summary" style={{ fontSize: 13, color: look.dim }}>
-                                    {t(pkg.summary)}
+                                    {conflict ? t('Choose one source for zlib. Remove {id} first.', { id: conflict }) : t(pkg.summary)}
                                     <span className="package-version" style={{ color: look.muted, fontSize: 12 }}>{` · ${versionOf(pkg)}`}</span>
                                 </span>
                                 {added ? (
@@ -218,14 +220,14 @@ export default function PackageDialog({
                                     <button
                                         type="button"
                                         aria-label={t('Add {name}', { name: pkg.name })}
-                                        disabled={full}
+                                        disabled={disabled}
                                         onClick={() => {
                                             setChosen(pkg.id);
                                             onAdd(pkg.id);
                                         }}
                                         className="tap-target package-add"
                                         style={{
-                                            fontSize: 12.5, fontFamily: turbo ? tokens.mono : 'inherit', padding: turbo ? 0 : '4px 12px', background: 'transparent', cursor: full ? 'default' : 'pointer', opacity: full ? 0.55 : 1, ...add.style,
+                                            fontSize: 12.5, fontFamily: turbo ? tokens.mono : 'inherit', padding: turbo ? 0 : '4px 12px', background: 'transparent', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.55 : 1, ...add.style,
                                         }}
                                     >
                                         {add.label}
