@@ -31,7 +31,7 @@ struct Call::State {
     std::string role;
     std::string label;
     // The answer, with how many messages went before it, and the messages of a call whose page takes them.
-    std::function<void(Failure, Value, double sent)> answer;
+    decltype(app::PageCall::answer) answer;
     std::function<void(Value)> message;
     // Keeps the messages, the answer and the cancel in one order.
     std::mutex mutex;
@@ -60,7 +60,7 @@ struct Call::State {
         double before = 0;
         if (!answers(before)) return;
         try {
-            answer("crossbind: " + name + " gave no answer", {}, before);
+            answer("crossbind: " + name + " gave no answer", {}, before, {});
         } catch (const std::exception &error) {
             std::fprintf(stderr, "crossbind: the answer to %s failed: %s\n", name.c_str(), error.what());
         } catch (...) {
@@ -206,12 +206,13 @@ Value::Bytes bytesOf(jsi::Runtime &rt, jsi::ArrayBuffer buffer, size_t offset, s
 }
 
 // What the page passed, which came as JSON text with its bytes beside it; undefined, which JSON.stringify drops, is null.
-Value valueOf(jsi::Runtime &rt, const jsi::Value &value, int depth) {
+Value valueOf(jsi::Runtime &rt, const jsi::Value &value, int depth, const app::FrameAttachment &attachment) {
     if (depth > MAX_DEPTH) throw std::invalid_argument("crossbind: the page passed options nested deeper than an app takes");
     if (value.isBool()) return value.getBool();
     if (value.isNumber()) return value.getNumber();
     if (value.isString()) return value.getString(rt).utf8(rt);
     if (!value.isObject()) return {};
+    if (attachment.marker && jsi::Value::strictEquals(rt, value, *attachment.marker)) return attachment.bytes;
     const jsi::Object object = value.getObject(rt);
     if (object.isArrayBuffer(rt)) {
         jsi::ArrayBuffer buffer = object.getArrayBuffer(rt);
@@ -228,14 +229,14 @@ Value valueOf(jsi::Runtime &rt, const jsi::Value &value, int depth) {
     if (object.isArray(rt)) {
         const jsi::Array array = object.getArray(rt);
         Value::Array items;
-        for (size_t i = 0; i < array.size(rt); i += 1) items.push_back(valueOf(rt, array.getValueAtIndex(rt, i), depth + 1));
+        for (size_t i = 0; i < array.size(rt); i += 1) items.push_back(valueOf(rt, array.getValueAtIndex(rt, i), depth + 1, attachment));
         return items;
     }
     const jsi::Array names = object.getPropertyNames(rt);
     Value::Object members;
     for (size_t i = 0; i < names.size(rt); i += 1) {
         const jsi::String name = names.getValueAtIndex(rt, i).toString(rt);
-        members.emplace_back(name.utf8(rt), valueOf(rt, object.getProperty(rt, name), depth + 1));
+        members.emplace_back(name.utf8(rt), valueOf(rt, object.getProperty(rt, name), depth + 1, attachment));
     }
     return members;
 }
@@ -530,7 +531,7 @@ const Value::Object &Value::asObject() const {
 
 const Value::Bytes &Value::asBytes() const {
     if (!isBytes()) wrongKind(*this, "bytes");
-    return *std::get<std::shared_ptr<const Bytes>>(data_);
+    return *std::get<std::shared_ptr<Bytes>>(data_);
 }
 
 const Value &Value::operator[](std::string_view key) const {
@@ -558,12 +559,12 @@ Page Call::page() const { return app::make<Page>(state_->page, state_->window, s
 
 void Call::resolve(Value result) const {
     double before = 0;
-    if (state_->answers(before)) state_->answer(std::nullopt, std::move(result), before);
+    if (state_->answers(before)) state_->answer(std::nullopt, std::move(result), before, {});
 }
 
 void Call::reject(const std::string &message) const {
     double before = 0;
-    if (state_->answers(before)) state_->answer(message, {}, before);
+    if (state_->answers(before)) state_->answer(message, {}, before, {});
 }
 
 void Call::send(Value message) const {
@@ -985,7 +986,8 @@ void run(const Call &call) {
 
 }  // namespace
 
-std::shared_ptr<StateOf<Call>> pageCall(jsi::Runtime &rt, const std::string &name, const jsi::Value &options, PageCall page) {
+std::shared_ptr<StateOf<Call>> pageCall(jsi::Runtime &rt, const std::string &name, const jsi::Value &options, PageCall page,
+    const FrameAttachment &attachment) {
     auto state = std::make_shared<StateOf<Call>>();
     state->name = name;
     state->answer = std::move(page.answer);
@@ -995,7 +997,7 @@ std::shared_ptr<StateOf<Call>> pageCall(jsi::Runtime &rt, const std::string &nam
     state->role = std::move(page.role);
     state->label = std::move(page.label);
     try {
-        state->options = valueOf(rt, options, 0);
+        state->options = valueOf(rt, options, 0, attachment);
     } catch (const std::exception &error) {
         make<Call>(std::move(state)).reject(error.what());
         return nullptr;
@@ -1004,6 +1006,30 @@ std::shared_ptr<StateOf<Call>> pageCall(jsi::Runtime &rt, const std::string &nam
 }
 
 void runCall(std::shared_ptr<StateOf<Call>> state) { run(make<Call>(std::move(state))); }
+
+// Only the host's buffer handlers consume their own page call, before publishing it to a worker.
+// Drop the options tree first. Any retained copy of the tree or leaf must remain immutable.
+Value::Bytes JobInput::take(const Call &call) {
+    auto &options = stateOf(call)->options;
+    auto bytes = std::get<std::shared_ptr<Value::Bytes>>(options["input"].data_);
+    options = Value();
+    if (bytes.use_count() == 1) return std::move(*bytes);
+    return *bytes;
+}
+
+void answerJob(const Call &call, Failure failure, Value result, std::shared_ptr<void> slot) {
+    const auto &state = stateOf(call);
+    double before = 0;
+    if (!state->answers(before)) return;
+    // A native invoke callback can throw. The call is already settled and the worker must survive.
+    try {
+        state->answer(std::move(failure), std::move(result), before, std::move(slot));
+    } catch (const std::exception &error) {
+        std::fprintf(stderr, "crossbind: the answer to %s failed: %s\n", call.name().c_str(), error.what());
+    } catch (...) {
+        std::fprintf(stderr, "crossbind: the answer to %s failed\n", call.name().c_str());
+    }
+}
 
 bool cancelCall(const std::shared_ptr<StateOf<Call>> &state) {
     std::vector<std::function<void()>> cancelled;
@@ -1033,7 +1059,10 @@ void invoke(const std::string &name, Value options, std::function<void(Failure, 
     state->name = name;
     state->options = std::move(options);
     state->isFromApp = true;
-    state->answer = [done = std::move(done)](Failure failure, Value result, double) { done(std::move(failure), std::move(result)); };
+    state->answer = [done = std::move(done)](Failure failure, Value result, double, std::shared_ptr<void> slot) {
+        slot.reset();
+        done(std::move(failure), std::move(result));
+    };
     run(make<Call>(std::move(state)));
 }
 
@@ -1646,6 +1675,7 @@ bool askFileInput(FileInput input) {
 #endif
 
 void pageGone(uint64_t page) {
+    releasePageBuffers(page);
 #if !defined(__ANDROID__)
     // What its user picks afterwards reaches no page.
     for (const auto &state : takeAsked(askedInputs, page)) cancelGone(*state, "page-files", "a file input's");

@@ -23,6 +23,8 @@
 
 namespace crossbind {
 
+class NativeBuffer;
+
 // A notification as the platform hands it to the extensions, and how the first of them decided to show it.
 struct Notification::State {
     std::string id;
@@ -58,7 +60,8 @@ std::string validUtf8(const std::string &text);
 // where the page takes them, its messages, each from any thread; and the page that made it, in its window, its role and
 // its label.
 struct PageCall {
-    std::function<void(Failure, Value, double sent)> answer;
+    // A bounded job holds its slot until the module consumes or discards the reply.
+    std::function<void(Failure, Value, double sent, std::shared_ptr<void> slot)> answer;
     std::function<void(Value)> message;
     uint64_t page = 0;
     uint64_t window = 0;
@@ -113,6 +116,8 @@ void endCallsOf(const std::string &name);
 // The page of this id went, as its origin ended, another page replaced it or its window closed: each dialog and file
 // input of it that waits for its answer answers as cancelled, and its holder hears of it. On the module's thread.
 void pageGone(uint64_t page);
+void releasePageBuffers(uint64_t page);
+std::string randomToken();
 // Ends the origin of this name that this serveOrigin() of it made, once, from any thread: its pages' calls are cancelled
 // and refused from then on, its windows show the app's first page, and its requests get 404.
 void endOrigin(const std::string &name, uint64_t generation);
@@ -149,10 +154,22 @@ std::string declaredTooLarge(std::uint64_t declared);
 std::string passedTheLimit();
 std::string tookTooLong();
 std::string redirectedTooOften();
+struct FrameAttachment {
+    // The marker is borrowed only during synchronous option conversion on the module thread.
+    const jsi::Value *marker = nullptr;
+    Value bytes;
+};
 // A call of the page's to one of the app's functions through crossbind/app, for runCall() to hand its function; null for
 // options of no Value, which the call's answer then refuses.
-std::shared_ptr<StateOf<Call>> pageCall(jsi::Runtime &rt, const std::string &name, const jsi::Value &options, PageCall page);
+std::shared_ptr<StateOf<Call>> pageCall(jsi::Runtime &rt, const std::string &name, const jsi::Value &options, PageCall page,
+    const FrameAttachment &attachment = {});
 void runCall(std::shared_ptr<StateOf<Call>> state);
+struct JobInput {
+    static Value::Bytes take(const Call &call);
+    static NativeBuffer consume(const Call &call);
+    static NativeBuffer slice(const NativeBuffer &input, std::size_t offset, std::size_t length);
+};
+void answerJob(const Call &call, Failure failure, Value result, std::shared_ptr<void> slot);
 // Ends a call that waits for its answer, as its page cancelled it or went away: the call's onCancel runs, on the caller's
 // thread, and the call answers nothing more. false for one that has answered.
 bool cancelCall(const std::shared_ptr<StateOf<Call>> &state);
@@ -353,6 +370,11 @@ private:
     struct Reply {
         ReplyFn answer;
         uint64_t window;
+        // A frame's body is taken once, either by Hermes or directly by a page call.
+        std::optional<Value::Bytes> frame = std::nullopt;
+        // Only a frame whose page opted in can take bytes as its first reply.
+        SchemeRespond direct = {};
+        Value::Bytes takeFrame();
     };
     // The window and the origin, "app" or a served origin's name, whose pages a token is of.
     struct TokenOwner {
@@ -372,7 +394,8 @@ private:
     // The window that shows the page of this id, on the JS thread; none once it went.
     std::optional<uint64_t> windowOfPage(long long page) const;
     // A call of the page's to one of the app's functions, which call names the reply of, and id the page's own.
-    void callApp(jsi::Runtime &rt, std::string call, const std::string &name, const jsi::Value &options, long long id, bool wantsMessages);
+    void callApp(jsi::Runtime &rt, std::string call, const std::string &name, const jsi::Value &options, long long id, bool wantsMessages,
+        const jsi::Value *marker, bool byteGroups);
     // The page whose message call names the reply of cancelled its call of this id, which it sent in a frame or as a
     // message.
     void cancelCall(const std::string &call, long long id, bool isFramed);

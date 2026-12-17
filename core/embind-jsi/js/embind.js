@@ -1263,6 +1263,10 @@ function embindRepr(v) {
 }
 
 
+// Only built-in types with identity return conversion may skip toWireType
+// for numbers at or above this bound. All other inputs use the converter.
+var directNumberMin = Symbol("directNumberMin");
+
 function __embind_register_integer(primitiveType, name, size, minRange, maxRange) {
   // console.log('integer', name, primitiveType, size, minRange, maxRange);
   name = readLatin1String(name);
@@ -1284,37 +1288,25 @@ function __embind_register_integer(primitiveType, name, size, minRange, maxRange
   var isUnsignedType = (name.includes('unsigned'));
   // As the wasm glue does (embindArgumentGuards.js): an enum member crosses as its value, and a one-letter string
   // as its code when the integer is a char.
-  var fromJs = (value) => {
-    if (typeof value == "string" && size == 1 && value.length == 1) return value.charCodeAt(0);
-    if (value !== null && typeof value == "object" && typeof value.value == "number") return value.value;
-    return value;
-  };
-  var checkAssertions = (value, toTypeName) => {
-    if (typeof value != "number" && typeof value != "boolean" && typeof value != "bigint") {
-      throw new TypeError(`Cannot convert "${embindRepr(value)}" to ${toTypeName}`);
+  var checkUpperBound = maxRange !== -1 && shift !== 2 && shift !== 3;
+  // Keep the common numeric path in this converter. Calling two additional
+  // JS helpers per integer dominates small synchronous calls on Hermes.
+  var toWireType = function (destructors, value) {
+    if (typeof value !== "number") {
+      if (typeof value === "string" && size == 1 && value.length === 1) value = value.charCodeAt(0);
+      else if (value !== null && typeof value === "object" && typeof value.value === "number") value = value.value;
+      if (typeof value !== "number" && typeof value !== "boolean" && typeof value !== "bigint") {
+        throw new TypeError(`Cannot convert "${embindRepr(value)}" to ${this.name}`);
+      }
     }
-    if (value < minRange || (maxRange !== -1 && shift !== 2 && shift !== 3 && value > maxRange)) {
+    if (value < minRange || (checkUpperBound && value > maxRange)) {
       throw new TypeError(`Passing a number "${embindRepr(value)}" from JS side to C/C++ side to an argument of type "${name}", which is outside the valid range [${minRange}, ${maxRange}]!`);
     }
-  }
-  var toWireType;
-  if (isUnsignedType) {
-    toWireType = function (destructors, value) {
-      value = fromJs(value);
-      checkAssertions(value, this.name);
-      return value >>> 0;
-    }
-  } else {
-    toWireType = function (destructors, value) {
-      value = fromJs(value);
-      checkAssertions(value, this.name);
-      // The VM will perform JS to Wasm value conversion, according to the spec:
-      // https://www.w3.org/TR/wasm-js-api-1/#towebassemblyvalue
-      return value;
-    }
-  }
+    return isUnsignedType ? value >>> 0 : value;
+  };
   registerType(primitiveType, {
     name: name,
+    [directNumberMin]: shift === 2 && minRange === -2147483648 && !isUnsignedType ? minRange : undefined,
     'fromWireType': fromWireType,
     'toWireType': toWireType,
     'argPackAdvance': 8n,
@@ -1370,6 +1362,7 @@ function __embind_register_float(rawType, name, size) {
   name = readLatin1String(name);
   registerType(rawType, {
     name: name,
+    [directNumberMin]: -Infinity,
     'fromWireType': function (value) {
       return value;
     },
@@ -1731,6 +1724,53 @@ function newFunc(constructor, argumentList) {
   var r = constructor.apply(obj, argumentList);
   return (r instanceof Object) ? r : obj;
 }
+// Cache only the factory for a generated signature. Each binding still gets
+// its own function, converters, exception handler and native target.
+var invokerFactories = new Map();
+
+function namedInvoker(humanName, bound) {
+  Object.defineProperty(bound, "name", { value: makeLegalFunctionName(humanName), configurable: true });
+  return bound;
+}
+
+// Hermes can optimize these bodies when compiling the host bytecode, unlike
+// the equivalent code compiled by Function at registration. Only take the
+// numeric shortcut for built-in types with no cleanup or return conversion.
+function smallInvoker(raw, throwCount, ret, first, second) {
+  if (!first && ret.isVoid && ret.name === "void") {
+    return function () {
+      if (arguments.length !== 0) throwCount(arguments.length);
+      globalThis.__crossbindParkedError = null;
+      raw();
+      if (globalThis.__crossbindParkedError) throwParkedError();
+    };
+  }
+  if (!first || ret[directNumberMin] === undefined || first.destructorFunction !== null) return;
+  var minA = first[directNumberMin];
+  if (minA === undefined) return;
+  if (!second) {
+    return function (a) {
+      if (arguments.length !== 1) throwCount(arguments.length);
+      if (typeof a !== "number" || !(a >= minA)) a = first.toWireType(null, a);
+      globalThis.__crossbindParkedError = null;
+      var result = raw(a);
+      if (globalThis.__crossbindParkedError) throwParkedError();
+      return result;
+    };
+  }
+  var minB = second[directNumberMin];
+  if (minB === undefined || second.destructorFunction !== null) return;
+  return function (a, b) {
+    if (arguments.length !== 2) throwCount(arguments.length);
+    if (typeof a !== "number" || !(a >= minA)) a = first.toWireType(null, a);
+    if (typeof b !== "number" || !(b >= minB)) b = second.toWireType(null, b);
+    globalThis.__crossbindParkedError = null;
+    var result = raw(a, b);
+    if (globalThis.__crossbindParkedError) throwParkedError();
+    return result;
+  };
+}
+
 function craftInvokerFunction(humanName, argTypes, classType, cppInvokerFunc, cppTargetFunc, /** boolean= */ isAsync) {
   // console.log('craftInvokerFunction', humanName, argTypes);
   // humanName: a human-readable string name for the function to be generated.
@@ -1783,26 +1823,41 @@ function craftInvokerFunction(humanName, argTypes, classType, cppInvokerFunc, cp
   while (minArgs > 0 && argTypes[minArgs + 1].optional) --minArgs;
   var expectedArgs = minArgs === argCount - 2 ? minArgs : minArgs + " to " + (argCount - 2);
 
+  // Keep diagnostic text out of the generated source. Most signatures have
+  // fixed arity and need just one comparison.
+  var wrongCount = minArgs === argCount - 2
+    ? "arguments.length !== " + minArgs
+    : "arguments.length < " + minArgs + " || arguments.length > " + (argCount - 2);
+  var throwCount = (actual) => throwBindingError("function " + humanName + " called with " + actual + " arguments, expected " + expectedArgs + " args!");
+  if (globalThis.HermesInternal && cppInvokerFunc.rawFunction && argTypes[1] === null &&
+      argCount <= 4 && minArgs === argCount - 2) {
+    var small = smallInvoker(cppInvokerFunc.rawFunction, throwCount, argTypes[0], argTypes[2], argTypes[3]);
+    if (small) return namedInvoker(humanName, small);
+  }
   var invokerFnBody =
-    "return function " + makeLegalFunctionName(humanName) + "(" + argsList + ") {\n" +
-    "if (arguments.length < " + minArgs + " || arguments.length > " + (argCount - 2) + ") {\n" +
-    "throwBindingError('function " + humanName + " called with ' + arguments.length + ' arguments, expected " + expectedArgs + " args!');\n" +
-    "}\n";
+    "return function (" + argsList + ") {\n" +
+    "if (" + wrongCount + ") throwCount(arguments.length);\n";
 
   if (needsDestructorStack) {
     invokerFnBody += "var destructors = [];\n";
   }
 
   var dtorStack = needsDestructorStack ? "destructors" : "null";
-  var args1 = ["throwBindingError", "invoker", "fn", "runDestructors", "retType", "classParam"];
-  var args2 = [throwBindingError, cppInvokerFunc, cppTargetFunc, runDestructors, argTypes[0], argTypes[1]];
+  var args1 = ["throwCount", "invoker", "fn", "runDestructors", "retType", "classParam"];
+  var args2 = [throwCount, cppInvokerFunc, cppTargetFunc, runDestructors, argTypes[0], argTypes[1]];
 
   if (isClassMethodFunc) {
     invokerFnBody += "var thisWired = classParam.toWireType(" + dtorStack + ", this);\n";
   }
 
   for (var i = 0; i < argCount - 2; ++i) {
-    invokerFnBody += "var arg" + i + "Wired = argType" + i + ".toWireType(" + dtorStack + ", arg" + i + "); // " + argTypes[i + 2].name + "\n";
+    // The regular converter still handles enum objects, coercions and errors.
+    var arg = "arg" + i;
+    var wire = "argType" + i + ".toWireType(" + dtorStack + ", " + arg + ")";
+    if (argTypes[i + 2][directNumberMin] === -2147483648) {
+      wire = "typeof " + arg + " === 'number' && " + arg + " >= -2147483648 ? " + arg + " : " + wire;
+    }
+    invokerFnBody += "var " + arg + "Wired = " + wire + ";\n";
     args1.push("argType" + i);
     args2.push(argTypes[i + 2]);
   }
@@ -1833,7 +1888,7 @@ function craftInvokerFunction(humanName, argTypes, classType, cppInvokerFunc, cp
     for (var i = isClassMethodFunc ? 1 : 2; i < argTypes.length; ++i) { // Skip return value at index 0 - it's not deleted here. Also skip class type if not a method.
       var paramName = (i === 1 ? "thisWired" : ("arg" + (i - 2) + "Wired"));
       if (argTypes[i].destructorFunction !== null) {
-        invokerFnBody += paramName + "_dtor(" + paramName + "); // " + argTypes[i].name + "\n";
+        invokerFnBody += paramName + "_dtor(" + paramName + ");\n";
         args1.push(paramName + "_dtor");
         args2.push(argTypes[i].destructorFunction);
       }
@@ -1841,25 +1896,18 @@ function craftInvokerFunction(humanName, argTypes, classType, cppInvokerFunc, cp
   }
 
   if (returns) {
-    invokerFnBody += "var ret = retType.fromWireType(rv);\n" +
-      "return ret;\n";
-  } else {
+    invokerFnBody += argTypes[0][directNumberMin] === -2147483648 ? "return rv;\n" : "return retType.fromWireType(rv);\n";
   }
 
   invokerFnBody += "}\n";
 
-  args1.push(invokerFnBody);
-  //console.log('newFunc 1', args1);
-  //console.log('newFunc 2', args2);
-
-  return newFunc(Function, args1).apply(null, args2);
-  /* return (...az) => {
-    console.log('craftInvokerFunction2', humanName, az);
-    const y = newFunc(Function, args1).apply(null, args2);
-    const k = y(...az);
-    console.log('craftInvokerFunction21', humanName, k, az);
-    return k;
-  } */
+  var key = args1.join(",") + "\n" + invokerFnBody;
+  var factory = invokerFactories.get(key);
+  if (!factory) {
+    factory = Function(...args1, invokerFnBody);
+    if (invokerFactories.size < 128) invokerFactories.set(key, factory);
+  }
+  return namedInvoker(humanName, factory(...args2));
 }
 
 function ensureOverloadTable(proto, methodName, humanName) {
@@ -3191,15 +3239,14 @@ function validateThis(this_, classType, humanName) {
   if (!(this_ instanceof classType.registeredClass.constructor)) {
     throwBindingError(humanName + ' incompatible with "this" of type ' + this_.constructor.name);
   }
-  if (!this_.$$.ptr) {
+  var handle = this_.$$;
+  var ptr = handle.ptr;
+  if (!ptr) {
     throwBindingError(`cannot call emscripten binding method ${humanName} on deleted object`);
   }
-  // console.log('validateThis');
-
-  // todo: kill this
-  return upcastPointer(this_.$$.ptr,
-    this_.$$.ptrType.registeredClass,
-    classType.registeredClass);
+  var actual = handle.ptrType.registeredClass;
+  var expected = classType.registeredClass;
+  return actual === expected ? ptr : upcastPointer(ptr, actual, expected);
 }
 function __embind_register_class_property(classType,
   fieldName,
@@ -3212,7 +3259,6 @@ function __embind_register_class_property(classType,
   setter,
   setterContext) {
   fieldName = readLatin1String(fieldName);
-  getter = embind__requireFunction(getterSignature, getter);
 
   whenDependentTypesAreResolved([], [classType], function (classType) {
     classType = classType[0];
@@ -3241,23 +3287,46 @@ function __embind_register_class_property(classType,
       (setter && setterContext ? [getterReturnType, setterArgumentType] : [getterReturnType]),
       function (types) {
         var getterReturnType = types[0];
+        var getterName = humanName + ' getter';
+        var numeric = getterReturnType[directNumberMin] !== undefined;
+        var convertedGetter = numeric ? null : embind__requireFunction(getterSignature, getter);
         var desc = {
-          get: function () {
-            // console.log('get -> ', this.$$.ptr);
-            var ptr = validateThis(this, classType, humanName + ' getter');
-            return keepOwner(getterReturnType['fromWireType'](getter(getterContext, ptr)), this);
+          // Built-in numbers need neither a return conversion nor a retained
+          // owner. Pass both native arguments directly, without a rest array.
+          get: numeric ? function () {
+            var ptr = validateThis(this, classType, getterName);
+            globalThis.__crossbindParkedError = null;
+            var result = getter(getterContext, ptr);
+            if (globalThis.__crossbindParkedError) throwParkedError();
+            return result;
+          } : function () {
+            var ptr = validateThis(this, classType, getterName);
+            return keepOwner(getterReturnType['fromWireType'](convertedGetter(getterContext, ptr)), this);
           },
           enumerable: true
         };
 
         if (setter && setterContext) {
-          setter = embind__requireFunction(setterSignature, setter);
+          var setterName = humanName + ' setter';
           var setterArgumentType = types[1];
-          desc.set = function (v) {
-            // console.log('set -> ', this.$$.ptr);
-            var ptr = validateThis(this, classType, humanName + ' setter');
+          var min = setterArgumentType[directNumberMin];
+          var direct = min !== undefined && setterArgumentType.destructorFunction === null;
+          var convertedSetter = direct ? null : embind__requireFunction(setterSignature, setter);
+          desc.set = direct ? function (v) {
+            var ptr = validateThis(this, classType, setterName);
+            if (typeof v !== "number" || !(v >= min)) {
+              v = setterArgumentType.toWireType(null, v);
+              // Reading an enum-like object's value can run user JS and
+              // release the receiver during conversion.
+              ptr = validateThis(this, classType, setterName);
+            }
+            globalThis.__crossbindParkedError = null;
+            setter(setterContext, ptr, v);
+            if (globalThis.__crossbindParkedError) throwParkedError();
+          } : function (v) {
+            var ptr = validateThis(this, classType, setterName);
             var destructors = [];
-            setter(setterContext, ptr, setterArgumentType['toWireType'](destructors, v));
+            convertedSetter(setterContext, ptr, setterArgumentType['toWireType'](destructors, v));
             runDestructors(destructors);
           };
         }

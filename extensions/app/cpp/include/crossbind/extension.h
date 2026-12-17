@@ -28,6 +28,7 @@ namespace crossbind {
 namespace app {
 // How the host makes what it hands an extension, which no extension makes.
 struct RegistryAccess;
+struct JobInput;
 }  // namespace app
 
 // A JSON value, or bytes, which a call carries beside JSON: what a typed array, a DataView or an ArrayBuffer of the
@@ -56,7 +57,7 @@ public:
     Value(const std::vector<std::string> &texts) : Value(Array(texts.begin(), texts.end())) {}
     Value(Array items) : data_(std::make_shared<const Array>(std::move(items))) {}
     Value(Object members) : data_(std::make_shared<const Object>(std::move(members))) {}
-    Value(Bytes bytes) : data_(std::make_shared<const Bytes>(std::move(bytes))) {}
+    Value(Bytes bytes) : data_(std::make_shared<Bytes>(std::move(bytes))) {}
 
     bool isNull() const { return std::holds_alternative<std::monostate>(data_); }
     bool isBool() const { return std::holds_alternative<bool>(data_); }
@@ -64,7 +65,7 @@ public:
     bool isString() const { return std::holds_alternative<std::string>(data_); }
     bool isArray() const { return std::holds_alternative<std::shared_ptr<const Array>>(data_); }
     bool isObject() const { return std::holds_alternative<std::shared_ptr<const Object>>(data_); }
-    bool isBytes() const { return std::holds_alternative<std::shared_ptr<const Bytes>>(data_); }
+    bool isBytes() const { return std::holds_alternative<std::shared_ptr<Bytes>>(data_); }
 
     // Each throws when the value is of another kind; given a fallback, it returns that for null.
     bool asBool() const;
@@ -82,8 +83,10 @@ public:
     std::string json() const;
 
 private:
+    friend struct app::RegistryAccess;
+    friend struct app::JobInput;
     std::variant<std::monostate, bool, double, std::string, std::shared_ptr<const Array>, std::shared_ptr<const Object>,
-        std::shared_ptr<const Bytes>>
+        std::shared_ptr<Bytes>>
         data_;
 };
 

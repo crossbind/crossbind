@@ -28,7 +28,7 @@ const APP_CATEGORIES = {
 
 // The options of an app crossbind reads itself: an extension takes its own in its call, and those of the app it reads
 // beside them it names in reads.
-const APP_KEYS = ['build', 'category', 'copyright', 'encryption', 'fileTypes', 'files', 'icon', 'id', 'installers', 'ios', 'links', 'macos', 'name',
+const APP_KEYS = ['build', 'category', 'copyright', 'encryption', 'fileTypes', 'files', 'icon', 'id', 'installers', 'ios', 'jobs', 'links', 'macos', 'name',
     'permissions', 'privacy', 'stores', 'team', 'urlSchemes', 'window'];
 
 // The app's settings, app({ … }) in crossbind.config.js, whose every option crossbind or an extension the config lists
@@ -40,7 +40,26 @@ export function checkedAppKeys(app, extensions) {
     if (unread) {
         throw new Error(`crossbind: ${appOptionName(unread)} in crossbind.config.js is none of app's options, nor one an extension it lists reads: app takes ${APP_KEYS.join(', ')}. An extension takes its own options in its call, as extensions: [acme({ … })].`);
     }
+    checkedJobs(app.jobs);
     return app;
+}
+
+// One policy for the entire host. No implicit thread pool or byte allowance for existing apps.
+function checkedJobs(jobs) {
+    if (jobs === undefined) return null;
+    const fields = ['workers', 'maxOutstanding', 'bufferBudgetBytes'];
+    if (!jobs || typeof jobs !== 'object' || Array.isArray(jobs) || Object.keys(jobs).some(key => !fields.includes(key))) {
+        throw new Error(`crossbind: app({ jobs }) takes an object with ${fields.join(', ')}.`);
+    }
+    const { workers, maxOutstanding, bufferBudgetBytes } = jobs;
+    const policy = { workers, maxOutstanding, bufferBudgetBytes };
+    for (const key of fields) {
+        if (!Number.isSafeInteger(policy[key]) || policy[key] <= 0) {
+            throw new Error(`crossbind: ${appOptionName(`jobs.${key}`)} takes a positive safe integer.`);
+        }
+    }
+    if (workers > maxOutstanding) throw new Error('crossbind: app({ jobs }) workers cannot exceed maxOutstanding.');
+    return policy;
 }
 
 // The command crossbind app build runs for a tool no integration finds by its config file, as an esbuild or Bun script:
@@ -477,6 +496,12 @@ export function appHeader(config, platform, appGroup = null) {
         ...(dark ? [`#define CROSSBIND_APP_BACKGROUND_COLOR_DARK 0x${dark.slice(1).toLowerCase()}`] : []),
         ...PERMISSIONS.map((name) => `#define CROSSBIND_APP_PERMISSION_${name.toUpperCase()} ${name in permissions ? 1 : 0}`),
     ];
+    const jobs = checkedJobs(config.app.jobs);
+    if (jobs) page.push(
+        `#define CROSSBIND_APP_JOB_WORKERS ${jobs.workers}`,
+        `#define CROSSBIND_APP_JOB_LIMIT ${jobs.maxOutstanding}`,
+        `#define CROSSBIND_APP_BUFFER_BUDGET ${jobs.bufferBudgetBytes}`,
+    );
     const windows = platform === 'ios' && iosMultipleWindows(config) ? ['#define CROSSBIND_APP_IOS_MULTIPLE_WINDOWS 1'] : [];
     const group = platform === 'ios' && appGroup ? [`#define CROSSBIND_APP_GROUP "${appGroup}"`] : [];
     if (!DESKTOP.includes(platform)) return [comment, ...page, ...windows, ...group, id, name, ''].join('\n');

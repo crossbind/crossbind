@@ -68,6 +68,7 @@ set(SOURCES
     src/extension.cpp
     src/fetch.cpp
     src/host_core.cpp
+    src/jobs.cpp
     src/origins.cpp
     src/page_downloads.cpp
     src/page_navigation.cpp
@@ -176,7 +177,9 @@ elseif(WIN32)
 else()
     # WebKitGTK's libraries are only linked against, as the system's load at run time.
     set(GTK_LIB "${CROSSBIND_GTK_SYSROOT}/usr/lib/${CROSSBIND_GTK_MULTIARCH}")
-    target_link_directories(app PRIVATE "${GTK_LIB}")
+    # Look up an extension's pinned shared libraries before the base sysroot's
+    # development archives. A build container path must not enter RUNPATH.
+    target_link_libraries(app PRIVATE "-L${GTK_LIB}")
     target_link_libraries(app PRIVATE "${CROSSBIND_HERMES}/lib/libhermesvm_a.a" "${CROSSBIND_HERMES}/lib/libboost_context.a"
         -Wl,--as-needed webkit2gtk-4.1 javascriptcoregtk-4.1 soup-3.0 gtk-3 gdk-3 gio-2.0 gobject-2.0 glib-2.0 pthread dl)
     # The static libc++ stays inside: WebKitGTK loads the system's libstdc++, which must not bind to it.

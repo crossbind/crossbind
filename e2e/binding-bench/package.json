@@ -1,0 +1,38 @@
+{
+    "name": "@crossbind/e2e-binding-bench",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "license": "MIT",
+    "scripts": {
+        "build:native": "crossbind build -p host -e node -b release",
+        "build:wasm": "crossbind build -p wasm -e node -r st -b release",
+        "build:reuse": "BENCH_REUSE=1 pnpm run build:native && BENCH_REUSE=1 pnpm run build:wasm",
+        "build:media": "BENCH_MEDIA=1 pnpm run build:native && BENCH_MEDIA=1 pnpm run build:wasm",
+        "build:sqlite": "BENCH_SQLITE=1 pnpm run build:native && BENCH_SQLITE=1 pnpm run build:wasm",
+        "test:ownership": "node run-ownership.mjs",
+        "test:sqlite": "node run-sqlite.mjs native && node run-sqlite.mjs wasm",
+        "test:media": "node run-media.mjs",
+        "test:callbacks": "node run-callbacks.mjs native && node run-callbacks.mjs wasm",
+        "test:fields": "node run-fields.mjs native && node run-fields.mjs wasm",
+        "test:pairs": "node run-pairs.mjs native && node run-pairs.mjs wasm",
+        "test:reuse": "node run-reuse.mjs native && node run-reuse.mjs wasm",
+        "build:web": "vite build",
+        "build:app": "vite build && BENCH_APP=1 crossbind app build",
+        "test:smoke": "node --test test/sqlite.test.mjs test/media.test.mjs test/contention.test.mjs test/groups.test.mjs test/spans.test.mjs test/trace.test.mjs test/web-heap.test.mjs",
+        "test": "node --test test/*.test.mjs"
+    },
+    "devDependencies": {
+        "@crossbind/core-embind-napi": "workspace:^",
+        "@crossbind/extension-app": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^",
+        "@crossbind/extension-sqlite3": "workspace:^",
+        "@crossbind/extension-sqlite3-darwin": "workspace:^",
+        "@crossbind/extension-sqlite3-wasm": "workspace:^",
+        "@crossbind/extension-webp": "workspace:^",
+        "@crossbind/extension-webp-darwin": "workspace:^",
+        "@crossbind/extension-webp-wasm": "workspace:^",
+        "crossbind": "workspace:^",
+        "vite": "^8.2.1"
+    }
+}

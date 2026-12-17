@@ -3,7 +3,7 @@
 // a frame waits for the messages sent before it, so order holds where the two take different channels. A function
 // passed to the module goes as an id, and the host's calls of it run it here, later and without an answer.
 import {
-    concatenate, pack, unpack, CODEC_TAG as TAG,
+    concatenate, isScalarList, pack, unpack, CODEC_TAG as TAG,
 } from './codec.js';
 
 const FUNCTION = Symbol('remote function');
@@ -19,8 +19,15 @@ const callbacks = new Map();
 const callbackIds = new WeakMap();
 let nextCallback = 1;
 
+// A failed notification must not prevent the rest of the poll from running.
+function reportCallbackError(error) {
+    queueMicrotask(() => {
+        throw error;
+    });
+}
+
 // Native code called a function the page passed, or let go of one.
-function receivePush([kind, id, value]) {
+function receivePush([kind, id, value, width]) {
     const callback = callbacks.get(id);
     if (!callback) return;
     if (kind === 'drop') {
@@ -31,13 +38,36 @@ function receivePush([kind, id, value]) {
         return;
     }
     const { fn, decode } = callback;
+    if (kind === 'tuples') {
+        if (!Number.isInteger(width) || width < 2 || width > 8 || !Array.isArray(value) || value.length % width !== 0) return;
+        // The function receives individual values, so one argument list can
+        // serve the whole run even if a callback keeps its rest arguments.
+        const args = new Array(width);
+        for (let i = 0; i < value.length; i += width) {
+            for (let j = 0; j < width; ++j) args[j] = value[i + j];
+            try {
+                fn(...args);
+            } catch (error) {
+                reportCallbackError(error);
+            }
+        }
+        return;
+    }
+    if (kind === 'numbers') {
+        // Each number is a separate call. Preserve arity, order and errors.
+        for (let i = 0; i < value.length; ++i) {
+            try {
+                fn(value[i]);
+            } catch (error) {
+                reportCallbackError(error);
+            }
+        }
+        return;
+    }
     try {
-        fn(...decode(value));
+        fn(...(isScalarList(value) ? value : decode(value)));
     } catch (error) {
-        // Nothing waits for it, so the page hears of its failure as of any uncaught one.
-        queueMicrotask(() => {
-            throw error;
-        });
+        reportCallbackError(error);
     }
 }
 
@@ -69,8 +99,26 @@ function createSession(transport) {
     }
     function sendWithAttachments(message, attachments) {
         const query = `m=${encodeURIComponent(JSON.stringify([...message, attachments.map((view) => [view.constructor.name, view.byteLength])]))}`;
+        const url = `${query}&t=${transport.token}`;
+        const [view] = attachments;
+        // fetch and the Android port snapshot the exact byte range before returning.
+        // A queued frame still needs its own copy before the caller can mutate it.
+        if (transport.snapshotsFrame && !inflight.size && attachments.length === 1
+            && view.buffer instanceof ArrayBuffer && !view.buffer.resizable) {
+            const body = new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
+            // Install the barrier before calling out, even if the transport re-enters.
+            let reply;
+            const done = track(gate.then(() => reply));
+            gate = done.then(() => undefined, () => undefined);
+            try {
+                reply = transport.frame(url, body);
+            } catch (error) {
+                reply = Promise.reject(error);
+            }
+            return done;
+        }
         const body = concatenate(attachments);
-        const done = Promise.allSettled([...inflight]).then(() => transport.frame(`${query}&t=${transport.token}`, body));
+        const done = Promise.allSettled([...inflight]).then(() => transport.frame(url, body));
         gate = done.then(() => undefined, () => undefined);
         return track(done);
     }
@@ -94,6 +142,7 @@ function createSession(transport) {
 
     // The functions a message passes count once it is made: one that could not be holds none of them.
     function encodeArgs(args, attachments) {
+        if (isScalarList(args)) return args;
         const fresh = new Map();
         const passed = [];
         const callbackIdOf = (fn) => {

@@ -179,5 +179,62 @@ export interface InvokeOptions<M = unknown> {
 /** A function of one of the app's extensions, by its name, as clipboard.readText, with options of JSON values and bytes, a typed array, a DataView or an ArrayBuffer, whose result's bytes come back as a Uint8Array; an extension's own package calls it so. */
 export declare function invoke<T = unknown, M = unknown>(name: string, options?: Record<string, unknown>, call?: InvokeOptions<M>): Promise<T>;
 
+/** Build-time app({ jobs }) settings. All three limits are required when jobs is present. */
+export interface AppJobs {
+    workers: number;
+    maxOutstanding: number;
+    bufferBudgetBytes: number;
+}
+
+declare const nativeBuffer: unique symbol;
+/** An extension-owned input for a single registered job. A copy is independent of the native input. */
+export interface NativeBuffer<Result = unknown> {
+    readonly [nativeBuffer]: true;
+    readonly byteLength: number;
+    readonly state: 'ready' | 'pending' | 'moved' | 'disposed';
+    copy(): Promise<Uint8Array>;
+    move(options?: { signal?: AbortSignal }): Promise<Result>;
+    dispose(): Promise<void>;
+}
+
+/** Copies the supplied bytes into a registered native job's input. Dispose unused inputs explicitly. */
+export declare function openNativeBuffer<Result = unknown>(name: string, bytes: Uint8Array | ArrayBuffer): Promise<NativeBuffer<Result>>;
+
+declare const nativeInputSnapshot: unique symbol;
+/** A reusable copy of a byte range held on this page. */
+export interface NativeInputSnapshot {
+    readonly [nativeInputSnapshot]: true;
+    readonly byteLength: number;
+}
+
+/** Copy the current bytes once for repeated submissions. The original remains writable.
+ * Each waiting call counts the full size against maxPendingBytes. Batches still pack their inputs. */
+export declare function snapshotNativeInput(bytes: Uint8Array | ArrayBuffer): NativeInputSnapshot;
+
+type NativeJobInput = Uint8Array | ArrayBuffer | NativeInputSnapshot;
+
+/** Snapshot a mutable input or reuse an existing snapshot in a single host call. */
+export declare function runNative<Result = unknown>(name: string, bytes: NativeJobInput, options?: { signal?: AbortSignal }): Promise<Result>;
+
+/** Run a nonempty batch in order as one queued job. Cancellation or failure stops further items without rolling back completed work. */
+export declare function runNativeBatch<Result = unknown>(name: string, inputs: readonly NativeJobInput[], options?: { signal?: AbortSignal }): Promise<Result[]>;
+
+/** Both methods snapshot inputs at submission and share one FIFO. A batch uses one slot. */
+export interface NativeJobQueue {
+    readonly run: typeof runNative;
+    readonly runBatch: typeof runNativeBatch;
+}
+
+/** Limit calls from this producer only. A waiting call can be cancelled before it reaches the host.
+ * Host limits still apply and failures are never retried. Direct runNative and runNativeBatch bypass this queue. */
+export declare function createNativeJobQueue(options: {
+    /** Maximum simultaneous calls to the host, at least one. */
+    concurrency: number;
+    /** Maximum waiting calls, zero to reject immediately when busy (QUEUE_FULL). */
+    maxPending: number;
+    /** Total input bytes held by waiting calls. Excess submissions reject with MEMORY_LIMIT. */
+    maxPendingBytes: number;
+}): NativeJobQueue;
+
 /** The URL of a path an extension's route serves, as "/clips/intro.mp4" or "/thumb/42?size=256", for the page's <img>, <video> or fetch(): crossbind://app/ext/<extension><path>, and https://appassets.androidplatform.net/ext/<extension><path> on Android. The path is as a URL holds it, escaped where it must be, without a part "." or ".."; the route gets it decoded. */
 export declare function routeUrl(extension: string, path: string): string;

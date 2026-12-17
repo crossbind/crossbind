@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Native UI</title>
+<style>
+    body { margin: 0; background: #f2f2f7; color: #18181b; font: 17px system-ui; }
+    main { padding: 22px 18px max(24px, env(safe-area-inset-bottom)); }
+    header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 30px; }
+    header button { width: auto; padding: 8px 0; }
+    #directory:not([hidden]) { height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; }
+    #records { flex: 1; min-height: 0; }
+    #detail, #review { height: 100dvh; box-sizing: border-box; overflow-y: auto; }
+    #detail article { min-height: 70dvh; padding: 12px; }
+    #directory nav { display: flex; }
+    #directory nav button { text-align: center; padding-inline: 4px; }
+    section { background: white; border-radius: 14px; overflow: hidden; }
+    button, input { display: block; border: 0; width: 100%; text-align: start; font: inherit;
+        padding: 15px 18px; box-sizing: border-box; color: #174eb6; background: transparent; }
+    button + button { border-top: 1px solid #ddd; }
+    #sheets { display: flex; border-block: 1px solid #ddd; }
+    #sheets button { text-align: center; padding-inline: 4px; border-top: 0; }
+    #sheets #rules { width: 24%; flex-shrink: 0; }
+    #renderer { height: 380px; }
+    #examples { display: flex; }
+    #examples button { text-align: center; padding-inline: 2px; }
+    #tools { display: flex; border-block: 1px solid #ddd; }
+    #tools button { padding-inline: 10px; text-align: center; border-top: 0; }
+    #tools button + button { width: 27%; flex-shrink: 0; padding-inline: 2px; border-inline-start: 1px solid #ddd; }
+    #actions-row { display: flex; border-top: 1px solid #ddd; }
+    #actions-row button { padding-inline: 4px; text-align: center; }
+    #actions-row button + button { width: 20%; flex-shrink: 0; border-top: 0; border-inline-start: 1px solid #ddd; }
+    #sheets button + button { border-inline-start: 1px solid #ddd; }
+    button:active { background: #eee; }
+    [hidden] { display: none; }
+    output, small { display: block; margin: 14px 4px; color: #52525a; }
+    input { border-radius: 14px; background: white; color: inherit; }
+    #scroll { height: 300px; overflow: auto; }
+    #scroll div { height: 50px; line-height: 50px; padding-inline: 16px; }
+</style>
+<main id="home">
+    <header><h1>Interactions</h1><button id="inline">Directory</button></header>
+    <section>
+        <div style="display: flex">
+            <button id="next">Open detail</button>
+            <button id="open-tasks">Tasks</button>
+        </div>
+        <div id="actions-row">
+            <button id="actions">Choose an action</button>
+            <button id="react">React</button>
+            <button id="vue">Vue</button>
+            <button id="svelte">Svelte</button>
+        </div>
+        <button id="sheet">Open sheet</button>
+        <div id="sheets">
+            <button id="search-sheet">Search folders</button>
+            <button id="form-sheet">New folder</button>
+            <button id="rules">Rules</button>
+        </div>
+        <button id="list">Browse 10,000 native rows</button>
+        <div style="display: flex">
+            <button id="accessibility">Accessibility</button>
+            <button id="widgets">Widgets</button>
+        </div>
+        <button id="web">Browse 10,000 web rows</button>
+        <div id="tools">
+            <button id="feedback">Play selection feedback</button>
+            <button id="render">Renderer</button>
+            <button id="layout">Layout</button>
+        </div>
+        <div id="examples">
+            <button id="calendar">Pick date</button>
+            <button id="controls">Form controls</button>
+            <button id="styles">Styles</button>
+            <button id="gestures">Gestures</button>
+        </div>
+    </section>
+    <output role="status">Starting…</output>
+    <input aria-label="Keyboard test" placeholder="Tap to show keyboard">
+    <button id="hide">Dismiss keyboard</button>
+    <small id="keyboard"></small>
+    <small id="timing"></small>
+</main>
+<main id="components" hidden>
+    <header><h1>Native views</h1></header>
+    <section id="renderer"></section>
+</main>
+<main id="detail" hidden>
+    <header><h1>Detail</h1><button id="back">Go back</button></header>
+    <section>
+        <button id="draft">Save draft</button>
+        <input id="note" aria-label="Draft" placeholder="Your note">
+        <button id="review-note">Review note</button>
+    </section>
+    <article>Scroll for more</article>
+    <button id="review-bottom">Review from bottom</button>
+</main>
+<main id="review" hidden>
+    <header><h1>Review</h1><button id="edit-note">Return to draft</button></header>
+    <output id="preview"></output>
+</main>
+<main id="directory" hidden>
+    <header><h1>Directory</h1><button id="rename">Rename</button><button id="undo" hidden>Undo</button><button id="close">Close</button></header>
+    <div id="record-editor" style="height: 28px; margin-bottom: 10px" hidden></div>
+    <section id="records"></section>
+    <nav><button id="jump">Go to 5001</button><button id="reload">Favorites</button><button id="inbox">Inbox</button></nav>
+</main>
+<!-- The stack owns only route visibility. Both screens lay out entirely in native views. -->
+<main id="tasks" hidden></main>
+<main id="task-editor" hidden></main>
+<script type="module" src="./main.js"></script>
+</html>
