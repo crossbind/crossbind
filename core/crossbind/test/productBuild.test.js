@@ -39,8 +39,8 @@ const market = ext('market', { publisher: {
 `;
 const events = () => fs.readFileSync(root + '/events', 'utf8').trim().split('\n');
 
-test('a product without native inputs builds without its platform tools or image', () => {
-    writeFiles(root, { 'crossbind.config.mjs': fixture + `
+test('a product without native inputs caches build and upload without its platform tools or image', () => {
+    writeFiles(root, { 'game.txt': 'one', 'crossbind.config.mjs': fixture + `
 const platform = ext('desk', { platform: {
     machines: { small: { os: 'desk', cpu: 'test' } },
     image: 'example.invalid/tools@sha256:' + '0'.repeat(64),
@@ -49,15 +49,27 @@ const platform = ext('desk', { platform: {
 const shell = ext('shell', { outputs: { shell: {
     runsOn: ({ platform }) => platform === 'desk',
     forms: { any: ['bundle'] }, product: { facts: () => ({}) },
-    build({ work, toolchain, product, run }) {
+    inputs: ({ project }) => [project.root + '/game.txt'],
+    build({ toolchain, product, run, inputs }) {
+        note('built');
         if (toolchain) throw new Error('unneeded toolchain');
-        run([process.execPath, '-e', 'require("fs").writeFileSync("file", process.argv[1])', product.name]);
+        run([process.execPath, '-e', 'require("fs").writeFileSync("file", process.argv[1])', product.name + ':' + fs.readFileSync(inputs[0], 'utf8')]);
         return { file: { form: 'bundle', name: 'demo.txt' } };
     },
 } } });
-export default { platforms: ['desk'], output: 'shell', extensions: [platform, shell], outDir: 'release' };` });
+export default { platforms: ['desk'], output: 'shell', extensions: [platform, shell, market], stores: ['market'], outDir: 'release' };` });
     run('build');
-    expect(fs.readFileSync(root + '/release/demo.txt', 'utf8')).toBe('demo');
+    run('build');
+    expect(events()).toEqual(['built']);
+    expect(fs.readFileSync(root + '/release/demo.txt', 'utf8')).toBe('demo:one');
+    writeFiles(root, { 'game.txt': 'two' });
+    run('build');
+    expect(events()).toEqual(['built', 'built']);
+    expect(fs.readFileSync(root + '/release/demo.txt', 'utf8')).toBe('demo:two');
+    // The publisher requests a different form. Reuse that build on a second upload.
+    run('upload');
+    run('upload');
+    expect(events().slice(2)).toEqual(['built', 'received demo:two', 'received demo:two']);
 }, 15000);
 
 test.runIf(process.platform === 'darwin')('native product and page builds link once per machine and pass their files to assembly and upload', () => {

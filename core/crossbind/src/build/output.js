@@ -108,24 +108,25 @@ async function buildOne(config, spec, target, context, bound, code, objects, out
     const { work, data, env, package: packaged } = context;
     if (packaged || !spec.build) return [];
     const binding = context.binding;
-    const perImage = platformSpec(config, target).spec.noticesPerImage;
+    const perImage = target && platformSpec(config, target).spec.noticesPerImage;
     const options = binding && bindingInputs(config, binding, bound.headers);
     // createLib checks the contents of these sources and headers inside each target's cache.
     const bridge = binding && 'Bridge-' + hash([options, target.outputFlags]).slice(0, 16);
     if (binding && !context.compiles) createLib(config, target, bridge, options);
-    const { compile, inputs, ...linked } = context.compiles
+    const { compile, inputs, ...linked } = !target ? { link: [] } : context.compiles
         ? projectInputs(config, target, context, spec, options)
         : linkInputs(config, target, context, spec, binding, bridge);
     const adapters = spec.adapters.flatMap(adapter => adapter.module ?? []);
     const extra = context.inputs;
     const settings = assembly ? assembly.machine.signature(spec.extension) : context.settings;
-    const key = [code, context.project, settings, context.given, context.image, context.compiles ? context.toolchain : compilerKey(config, target), linked, inputs,
+    const compiler = context.compiles ? context.toolchain : target && compilerKey(config, target);
+    const key = [code, context.project, settings, context.given, context.image, compiler, linked, inputs,
         context.forms, env, data, stamps([...adapters, ...extra, ...Object.keys(data)])];
     if (assembly) key.push(context.product, context.needs, context.number, context.page && fingerprint(context.page));
     const made = await publish({ work, outDir, inputs: key, stageOnly: Boolean(assembly) }, async () => {
         compile?.(objects);
         const files = await spec.build({ ...context, ...linked, adapters });
-        if (!context.compiles && !perImage) copyNativeNotices(target, config);
+        if (target && !context.compiles && !perImage) copyNativeNotices(target, config);
         return files;
     });
     // Notices live outside the output cache. Restore missing ones on a cache hit too.
@@ -222,11 +223,7 @@ export async function buildOutput(config, pending, params, { rebuildOption, bind
             Object.assign(item, { data: getData(config, 'data', target), env: getData(config, 'env', target), passEnv: getData(config, 'passEnv', target) });
             Object.assign(data, item.data);
             const work = item.work;
-            if (!native) {
-                item.files = await spec.build({ ...item, link: [], adapters: spec.adapters.flatMap(adapter => adapter.module ?? []) }) ?? [];
-                continue;
-            }
-            if (!packaged && !programsOnly) {
+            if (native && !packaged && !programsOnly) {
                 fs.mkdirSync(work, { recursive: true });
                 Object.assign(item, tools(config, target, work, item.image));
             }
@@ -235,7 +232,11 @@ export async function buildOutput(config, pending, params, { rebuildOption, bind
                 programs.push(...own);
                 made.push(await publish({ work, outDir: paths.output, inputs: [code, own, stamps(own.map(p => p.file))] },
                     () => spec.programs({ ...item, programs: own })));
-            } else made.push(packaged ? [] : await buildOne(config, spec, target, item, bound, code, objects, pageBridges ? paths.build : paths.output, assembly));
+            } else {
+                // A shell without native inputs still caches its declared inputs and staged files.
+                const outDir = pageBridges ? paths.build : paths.output;
+                made.push(packaged ? [] : await buildOne(config, spec, native ? target : null, item, bound, code, objects, outDir, assembly));
+            }
             item.files = assembly ? made.at(-1) : made.at(-1).map(file => file.to);
         }
         if (pageBridges) continue;
