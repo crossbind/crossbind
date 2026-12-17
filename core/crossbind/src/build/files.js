@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import replaceFile from '../utils/replaceFile.js';
 import upath from 'upath';
 import { getFileHash, getContentHash } from '../utils/hash.js';
 import writeIfChanged from '../kit/writeIfChanged.js';
@@ -81,7 +82,7 @@ export async function publish({ work, outDir, inputs, stageOnly = false }, make)
         kept.add(target);
         if (!valid({ file: target, digest })) {
             fs.mkdirSync(upath.dirname(target), { recursive: true });
-            fs.copyFileSync(file, target);
+            replaceFile(file, target);
         }
     }
     if (!cached) {

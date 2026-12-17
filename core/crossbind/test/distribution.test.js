@@ -104,6 +104,22 @@ afterEach(() => {
     temporary = undefined;
 });
 
+test.each(['plain', 'product'])('publishes a changed %s binary without overwriting a loaded file', async kind => {
+    const dir = folder();
+    const paths = { output: dir + '/release', build: dir + '/build' };
+    const file = dir + '/binary';
+    const name = 'demo';
+    const files = filesOf({ [file]: kind === 'plain' ? name : { name, form: 'binary' } }, dir);
+    const plan = { ...group('macos'), config: { paths }, files };
+    fs.writeFileSync(file, 'first');
+    await publishProducts([plan]);
+    fs.linkSync(paths.output + '/demo', dir + '/loaded');
+    fs.writeFileSync(file, 'second');
+    await publishProducts([plan]);
+    expect(fs.readFileSync(paths.output + '/demo', 'utf8')).toBe('second');
+    expect(fs.readFileSync(dir + '/loaded', 'utf8')).toBe('first');
+});
+
 test('a generated project keeps build products and editor files between builds', async () => {
     const dir = folder();
     const file = dir + '/work';

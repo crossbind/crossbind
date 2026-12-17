@@ -1,5 +1,6 @@
 import { hostProject } from '../utils/appProject.js';
 import fs from 'node:fs';
+import replaceFile from '../utils/replaceFile.js';
 import upath from 'upath';
 import { isDeepStrictEqual } from 'node:util';
 import { outputsOf, outputFor } from '../config/outputs.js';
@@ -177,7 +178,7 @@ export async function publishProducts(plans) {
         if (file === to) continue;
         fs.mkdirSync(upath.dirname(to), { recursive: true });
         if (!fs.lstatSync(file).isDirectory()) {
-            fs.copyFileSync(file, to);
+            replaceFile(file, to);
             continue;
         }
         // A signed bundle is a unit. Merging trees leaves removed files and breaks framework symlinks.

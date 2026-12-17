@@ -111,14 +111,18 @@ export default { platforms: ['macos'], output: 'shell', extensions: [numbers(), 
     });
     const binary = root + '/release/demo-' + process.arch;
     const linked = () => events().filter(e => e.startsWith('link')).sort();
+    const checkProgram = value => {
+        const result = spawnSync(binary, [], { encoding: 'utf8' });
+        expect(result).toMatchObject({ status: 0, signal: null, stdout: value });
+    };
     run('build');
-    expect(spawnSync(binary, [], { encoding: 'utf8' }).stdout).toBe('7');
+    checkProgram('7');
     run('build');
     expect(linked()).toEqual(['link arm64', 'link x64']);
     writeFiles(root, { 'node_modules/numbers/src/native/numbers.cpp': 'int fromLibrary() { return 8; }' });
     run('build');
     expect(linked()).toHaveLength(4);
-    expect(spawnSync(binary, [], { encoding: 'utf8' }).stdout).toBe('8');
+    checkProgram('8');
     run('upload');
     expect(events().at(-1)).toBe('received arm64,x64');
     run('build', { ONLY_PAGE: '1' });
