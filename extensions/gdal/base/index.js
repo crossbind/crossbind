@@ -62,7 +62,8 @@ export default (options) => ({
             swigPreamble: { 'ogr_srs_api.h': ['#undef SWIG'], 'cpl_vsi.h': ['#define VSI_STAT64_T VSI_STAT64_T'] },
         }),
         ...(features.curl ? [curl()] : []),
-        expat(), geos(), geotiff(), iconv(), jpegturbo(), zstd(), lerc(), proj(), spatialite(), sqlite3(), tiff(), webp(), zlib(),
+        // Resolve z_errmsg from zlib before Apple's linker can pull the private copy from libturbojpeg.
+        expat(), geos(), geotiff(), iconv(), zlib(), jpegturbo(), zstd(), lerc(), proj(), spatialite(), sqlite3(), tiff(), webp(),
         ...(features.jpeg2000 ? [conan({ openjpeg: '2.5.3' })] : []),
     ],
     library: {

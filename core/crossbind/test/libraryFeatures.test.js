@@ -84,6 +84,14 @@ test('an override can extend the dependencies the chosen features brought', asyn
     expect(declared).toEqual({ 'acme-source': { openjpeg: '2.5.3', x: '2' } });
 });
 
+test('GDAL resolves zlib symbols before the private copy in TurboJPEG', async () => {
+    const { default: library } = await import('../../../extensions/gdal/base/index.js');
+    const nodes = await walkGraph([library()], app, { platform: 'macos' });
+    const names = nodes.map(({ descriptor }) => descriptor.name);
+    expect(names).toContain('zlib');
+    expect(names.indexOf('jpegturbo')).toBeGreaterThan(names.indexOf('zlib'));
+});
+
 test("every library of the repository gives the graph what its call asks of it", async () => {
     const repo = upath.resolve(import.meta.dirname, '../../..');
     const files = [
