@@ -222,6 +222,19 @@ describe('createLib wasi source', () => {
         expect(spec.inputs()).toContain(include.slice(2) + '/crossbind/http.h');
     });
 
+    test('a compile input directory tracks edits but ignores its output tree', () => {
+        const input = upath.dirname(header);
+        const output = input + '/release';
+        state.config.paths.output = output;
+        wasi.compileInputs = [input];
+        expect(build()).toBe(true);
+        fs.mkdirSync(output);
+        fs.writeFileSync(output + '/app.wasm', 'built');
+        expect(build()).toBe(false);
+        fs.writeFileSync(header, '// api v2');
+        expect(build()).toBe(true);
+    });
+
     test('rebuilds when crossbind brings a new <crossbind/http.h>', () => {
         expect(build()).toBe(true);
         expect(build()).toBe(false);

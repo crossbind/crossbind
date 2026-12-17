@@ -4,7 +4,7 @@ import os from 'node:os';
 import upath from 'upath';
 import { afterEach, expect, test, vi } from 'vitest';
 import { checkExtensions, planFor, planStores, versionsOf } from '../src/publish/plan.js';
-import { apart, common, filesOf, publishProducts } from '../src/publish/distribution.js';
+import { apart, common, filesOf, pack as packFiles, publishProducts } from '../src/publish/distribution.js';
 import { machine } from '../src/publish/settings.js';
 import { inTurn, percentage } from '../src/publish/commands.js';
 
@@ -102,6 +102,32 @@ afterEach(() => {
     vi.restoreAllMocks();
     if (temporary) fs.rmSync(temporary, { recursive: true, force: true });
     temporary = undefined;
+});
+
+test('a packager tracking the project ignores its own published files but sees input edits', async () => {
+    const root = upath.normalize(folder());
+    const plan = group('linux');
+    plan.config.paths = { project: root, base: root, build: root + '/.crossbind/build', output: root + '/release' };
+    plan.jobs[0].target = { platform: 'linux', arch: 'x64' };
+    plan.files = [{ file: root + '/app', form: 'app' }];
+    plan.product = {};
+    fs.writeFileSync(root + '/app', 'binary');
+    fs.writeFileSync(root + '/note.txt', 'one');
+    const bundle = pack('bundle', 'app', 'zip');
+    bundle.packager.inputs = () => [root];
+    bundle.packager.make = vi.fn(({ work }) => {
+        fs.copyFileSync(root + '/note.txt', work + '/demo.zip');
+        return ['demo.zip'];
+    });
+    plan.packagers = [bundle];
+    const build = () => packFiles(plan, { signature: () => [] }, false);
+    await build();
+    await build();
+    expect(bundle.packager.make).toHaveBeenCalledTimes(1);
+    fs.writeFileSync(root + '/note.txt', 'two');
+    await build();
+    expect(bundle.packager.make).toHaveBeenCalledTimes(2);
+    expect(fs.readFileSync(root + '/release/demo.zip', 'utf8')).toBe('two');
 });
 
 test.each(['plain', 'product'])('publishes a changed %s binary without overwriting a loaded file', async kind => {
