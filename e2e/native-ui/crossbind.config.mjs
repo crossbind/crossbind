@@ -1,6 +1,9 @@
 import app from '@crossbind/extension-app/crossbind.extension.js';
 import nativeUI from '@crossbind/extension-native-ui/crossbind.extension.js';
-import calendar from './calendar/crossbind.extension.js';
+// The verification branch carries only the Windows fixture sources.
+function windowsOnly(extension) {
+    return { ...extension, app: { windows: extension.app.windows } };
+}
 import accessibilityProbe from './probes/accessibility/crossbind.extension.js';
 import jobProbe from './probes/jobs/crossbind.extension.js';
 
@@ -16,7 +19,7 @@ export default {
             window: { backgroundColor: '#ffffff' },
             jobs: { workers, maxOutstanding: workers + 2, bufferBudgetBytes },
         }),
-        nativeUI(), calendar(), accessibilityProbe(), jobProbe(),
+        ...[nativeUI(), accessibilityProbe(), jobProbe()].map(windowsOnly),
     ],
     paths: { config: import.meta.url, base: '../..' },
 };

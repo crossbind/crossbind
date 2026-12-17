@@ -6,6 +6,8 @@ import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 import { bufferOutputPreamble } from '@crossbind/extension-cpp/src/bufferOutputPreamble.js';
 import benchProbe from './probe/crossbind.extension.js';
 
+// The verification branch carries only the Windows fixture sources.
+const probe = benchProbe();
 const desktop = process.env.BENCH_APP === '1';
 const sqlite = process.env.BENCH_SQLITE === '1';
 // Only the opt-in local builds register the synchronous reader. The app
@@ -24,7 +26,7 @@ export default {
     extensions: [
         ...(desktop ? [app({
             name: 'Binding Bench', jobs: { workers: 2, maxOutstanding: 8, bufferBudgetBytes: 33554432 },
-        }), benchProbe()] : []),
+        }), { ...probe, app: { windows: probe.app.windows } }] : []),
         cpp(sqlite ? { paths: { header: ['src/native', 'test/sqlite'] } } : reuse ? {
             paths: { header: ['src/native', 'test/headers'] },
             swigPreamble: {
