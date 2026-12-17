@@ -28,8 +28,8 @@ async function run(dir, name, args, devUrl, debug = false) {
             for await (const data of result.child.stdout.iterator({ destroyOnReturn: false })) {
                 output += data;
                 const handle = output.match(/UIA_HANDLE (\d+)\r?\n/);
-                if (handle) return promisify(execFile)('powershell.exe', ['-NoProfile', '-NonInteractive', '-File',
-                    resolve(import.meta.dirname, 'windows-uia.ps1'), String(result.child.pid), handle[1]], { timeout: 32000 });
+                if (handle) return promisify(execFile)(resolve(output, 'windows-uia.exe'),
+                    [String(result.child.pid), handle[1]], { timeout: 32000 });
             }
             throw Error('Missing toolbar HWND ' + output.slice(-300));
         })();
@@ -42,6 +42,9 @@ async function run(dir, name, args, devUrl, debug = false) {
     assert.doesNotMatch(stdout, /NATIVE_UI Failed|BINDING_FAILURE/);
     return stdout;
 }
+
+await promisify(execFile)('powershell.exe', ['-NoProfile', '-NonInteractive', '-File',
+    resolve(import.meta.dirname, 'windows-uia.ps1')], { timeout: 90000 });
 
 const packaged = resolve(import.meta.dirname, 'dist/crossbind-e2e-native-ui-win32-' + arch);
 await save('package', { arch, exeBytes: (await stat(resolve(packaged, 'crossbind-e2e-native-ui.exe'))).size });

@@ -1,10 +1,17 @@
 name: Windows native desktop verification
 on:
     workflow_dispatch:
+        inputs:
+            reuse:
+                type: boolean
+                description: Test only the client against the verified packages from 3958c5116 while available
+                default: false
 permissions:
     contents: read
+    actions: read
 jobs:
     build:
+        if: ${{ !inputs.reuse }}
         runs-on: ubuntu-latest
         timeout-minutes: 45
         env:
@@ -29,6 +36,7 @@ jobs:
                   path: e2e/native-ui/dist/crossbind-e2e-native-ui-win32-*/
     desktop:
         needs: build
+        if: ${{ !cancelled() && (inputs.reuse || needs.build.result == 'success') }}
         strategy:
             fail-fast: false
             matrix:
@@ -48,6 +56,8 @@ jobs:
               with:
                   name: windows-fixtures
                   path: e2e/native-ui/dist
+                  github-token: ${{ github.token }}
+                  run-id: ${{ inputs.reuse && '50171117051' || github.run_id }}
             - run: node e2e/native-ui/run-windows.mjs ${{ matrix.arch }} --desktop-only --debug-host
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
               if: always()
