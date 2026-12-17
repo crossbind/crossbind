@@ -110,8 +110,18 @@ export function programTools(library, context) {
     ])));
 }
 
+// Debug builds can consume a release-only library. Use the same tree for its archive, imports and SWIG.
+export function prebuiltDir(config, target) {
+    const root = config.paths.output + '/prebuilt/';
+    const dir = root + (target.path ?? targetPathOf(target));
+    if (target.buildType !== 'debug' || !(config.library?.links || config.general?.packageSource)) return dir;
+    const release = root + (target.releasePath ?? targetPathOf({ ...target, buildType: 'release' }));
+    if (!config.general?.packageSource && fs.existsSync(dir)) return dir;
+    return fs.existsSync(release) ? release : dir;
+}
+
 export function archiveOf(config, target) {
-    const { general: { name }, library, paths } = config;
+    const { general: { name }, library } = config;
     const context = { ...targetOf(target, config), features: library.features, version: library.version };
     const types = platformFor(config, target).spec.libTypes ?? ['static'];
     const libType = ask(library.libType, context) ?? types[0];
@@ -120,12 +130,7 @@ export function archiveOf(config, target) {
     }
     const names = list(ask(library.libName, context) ?? name);
     if (names.some(item => typeof item !== 'string' || !/^[\w.+-]+$/.test(item))) throw new Error(`crossbind: invalid libName for ${name}.`);
-    const prebuilt = paths.output + '/prebuilt';
-    let dir = prebuilt + '/' + targetPathOf(target);
-    if (library.links && target.buildType === 'debug' && !fs.existsSync(dir)) {
-        const release = prebuilt + '/' + targetPathOf({ ...target, buildType: 'release' });
-        if (fs.existsSync(release)) dir = release;
-    }
+    const dir = prebuiltDir(config, target);
     const suffix = libType === 'shared' ? 'so' : 'a';
     const libs = Object.fromEntries(names.map(key => [key, `${dir}/lib/lib${key}.${suffix}`]));
     return { ...context, dir, libType, libs };

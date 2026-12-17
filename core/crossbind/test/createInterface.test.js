@@ -116,6 +116,20 @@ describe('createBridgeFile', () => {
         expect(fs.readFileSync(`${bridge}.deps`, 'utf8')).toContain('box.i.cpp');
     });
 
+    test('a debug bridge searches the release include and SWIG folders of a staged package', async () => {
+        const { run, createBridgeFile } = await importFresh();
+        const target = { platform: 'wasm', path: 'wasm-wasm32-st-debug', releasePath: 'wasm-wasm32-st-release', buildType: 'debug' };
+        const output = upath.join(work, 'cjson/dist');
+        const dir = output + '/prebuilt/' + target.releasePath;
+        fs.mkdirSync(dir + '/include', { recursive: true });
+        holder.config.allDependencies = [{
+            paths: { output }, general: { name: 'cjson', packageSource: { name: 'conan' } }, export: { type: 'cmake' },
+        }];
+        fs.writeFileSync(header, 'int one();\n');
+        createBridgeFile(header, target);
+        expect(swigRuns(run)[0][1]).toEqual(expect.arrayContaining(['-I' + dir + '/include', '-I' + dir + '/swig']));
+    });
+
     test('regenerates the bridge when the header changes but the interface text does not', async () => {
         const { run, createBridgeFile } = await importFresh();
         const target = { platform: 'wasm', path: 'wasm-wasm32-st-release' };

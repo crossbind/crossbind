@@ -623,9 +623,10 @@ const runSwigFor = (args, target) => (usesBridgeTools(target) ? runSwig(args, st
 
 function swigIncludePath(target, sourceDir) {
     const allHeaders = state.config.dependencyParameters.headerPathWithDepends.split(';');
+    const roots = state.config.allDependencies.map(d => services().prebuiltDir(d, target));
     const includePath = [
-        ...state.config.allDependencies.map((d) => `${d.paths.output}/prebuilt/${target.path}/include`),
-        ...state.config.allDependencies.map((d) => `${d.paths.output}/prebuilt/${target.path}/swig`),
+        ...roots.map(dir => dir + '/include'),
+        ...roots.map(dir => dir + '/swig'),
         ...projectSettings().header,
         ...allHeaders,
         // A package that ships its sources has no prebuilt include directory: the app reaches its headers through

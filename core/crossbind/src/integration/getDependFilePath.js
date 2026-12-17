@@ -1,3 +1,4 @@
+import { prebuiltDir } from '../config/library.js';
 import { isWebTarget } from '../config/targets.js';
 import fs from 'node:fs';
 import { languageOfFile, languageOfPackage, languageOfScheme } from '../utils/languages.js';
@@ -99,7 +100,7 @@ export default function getDependFilePath(config, source, target) {
             const entry = languageOfPackage(pkg).entry(pkg);
             if (existsCached(entry)) return entry;
         }
-        const prebuiltRoot = `${pkg.paths.output}/prebuilt/${target.path}`;
+        const prebuiltRoot = prebuiltDir(pkg, target);
         // Skip packages that don't produce artifacts for this target — multiple
         // packages may share the same alias (one per platform), so this filters
         // out the wrong-platform matches without needing explicit metadata.

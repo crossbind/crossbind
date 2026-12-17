@@ -1,3 +1,4 @@
+import { prebuiltDir } from '../config/library.js';
 import { imageFor } from '../config/platforms.js';
 import upath from 'upath';
 import logger from './logger.js';
@@ -67,6 +68,7 @@ export default function languageApi({
         sourceNamesOf,
         sourceImportOfHeader,
         sourceStageDir,
+        prebuiltDir,
         isSourceCmakePackage,
         DARWIN_CC,
         emitModuleDts,
