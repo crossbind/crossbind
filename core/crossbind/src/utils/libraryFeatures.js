@@ -30,7 +30,9 @@ function assertOneSource(brought, resolved) {
     brought.forEach(({ descriptor, via }) => {
         const twice = Object.keys(descriptor.packages ?? {}).find((name) => libraries.has(name));
         if (twice === undefined) return;
-        throw new Error(`crossbind: ${via} brings ${twice} from ${declarationOf(descriptor.name)}, and the graph links the library ${twice}: one library comes from one source. Leave out one of them.`);
+        const { trail } = brought.find(node => node.descriptor.name === twice);
+        const route = [...trail, twice].join(' → ');
+        throw new Error(`crossbind: ${via} brings ${twice} from ${declarationOf(descriptor.name)}, and the graph links ${route}: one library comes from one source. Leave out one of them.`);
     });
 }
 

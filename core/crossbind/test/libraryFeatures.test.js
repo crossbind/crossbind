@@ -132,6 +132,9 @@ test('the one-source rule covers project declarations and dependencies of a port
     const zlib = await descriptorOf(writePort(app, 'zlib'));
     const tiff = { name: 'tiff', root: app, contract: 13, extensions: [zlib] };
     const conan = source({ zlib: '1.3.2' });
+    const { dependencies } = await graph(tiff, source({ libpng: '1.6.58' }));
+    expect(dependencies.find(dep => dep.general.name === 'zlib').library.trail).toEqual(['tiff']);
+    await expect(graph(tiff, conan)).rejects.toThrow(/acme-source.*tiff → zlib/);
     for (const port of [zlib, tiff]) {
         await expect(graph(port, conan)).rejects.toThrow(/zlib.*one library comes from one source/);
         await expect(graph(conan, port)).rejects.toThrow(/zlib.*one library comes from one source/);

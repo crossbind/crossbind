@@ -9,6 +9,7 @@ vi.mock('../src/config/refreshPackageSources.js', () => ({ default: vi.fn() }));
 
 const { default: preparePackageSources } = await import('../src/actions/preparePackageSources.js');
 const { default: installPackageSources } = await import('../src/utils/packageSourceInstall.js');
+const { default: refreshPackageSources } = await import('../src/config/refreshPackageSources.js');
 const { nodeBridgeTarget } = await import('../src/utils/bridgeTargets.js');
 
 const target = (platform, arch, runtime, buildType = 'release') => ({
@@ -78,4 +79,64 @@ test('an iOS simulator debug build stages only its release archive', async () =>
     await preparePackageSources(config, [target('ios', 'iphonesimulator', 'mt', 'debug')]);
 
     expect(installed()).toEqual([SIMULATOR.path]);
+});
+
+const library = (name, libName, trail = []) => ({
+    general: { name }, paths: { output: 'dist' }, library: { platform: 'wasm', libName, trail },
+});
+const staged = (name, libs, requires = [], source = 'conan') => ({
+    general: { packageSource: { name: source, package: { name }, targets: {
+        [WASM32.path]: { name, libs, requires },
+    } } },
+});
+
+test('a transitive package conflicts after staging and on an unchanged debug rebuild', async () => {
+    config.packages.conan = { libpng: '1.6.58' };
+    config.allDependencies = [library('zlib', 'z', ['tiff'])];
+    refreshPackageSources.mockImplementationOnce(() => {
+        config.allDependencies.push(staged('libpng', ['png'], ['zlib']), staged('zlib', ['z']));
+    });
+    const debug = target('wasm', 'wasm32', 'st', 'debug');
+    for (const job of [WASM32, debug]) {
+        await expect(preparePackageSources(config, [job])).rejects.toThrow(/tiff → zlib.*conan.*libpng → zlib/);
+    }
+});
+
+test('different package names can supply the same library, including a secondary archive', async () => {
+    config.packages.conan = { libtiff: '4.7.1' };
+    config.allDependencies = [library('tiff', ['tiffxx', 'tiff']), staged('libtiff', ['other', 'tiff'])];
+    await expect(preparePackageSources(config, [WASM32])).rejects.toThrow(/wasm-wasm32-st-release.*tiff.*conan.*libtiff/);
+});
+
+test('a transitive copy keeps its package identity when the target changes the archive name', async () => {
+    config.packages.conan = { libpng: '1.6.58' };
+    config.allDependencies = [library('zlib', 'z'), staged('libpng', ['png'], ['zlib']), staged('zlib', ['zlibstatic'])];
+    await expect(preparePackageSources(config, [WASM32])).rejects.toThrow(/library zlib.*conan.*libpng → zlib/);
+});
+
+test('two requests resolved to the same package and unrelated archive names stay valid', async () => {
+    config.packages.conan = { libpng: '1.6.58', zlib: '1.4' };
+    config.allDependencies = [library('pictures', 'image'), staged('libpng', ['png'], ['zlib']), staged('zlib', ['z'])];
+    await preparePackageSources(config, [WASM32]);
+});
+
+test('only the requested link counts, even when another target is staged for headers', async () => {
+    const port = library('pictures', ({ arch, buildType }) => arch === 'wasm64' && buildType === 'debug' ? 'z64' : 'z');
+    const pkg = staged('zlib', ['z']);
+    pkg.general.packageSource.targets[WASM64.path] = { name: 'zlib', libs: ['z64'], requires: [] };
+    config.allDependencies = [port, pkg, staged('headers', [])];
+    await preparePackageSources(config, [WASM64]);
+    await preparePackageSources(config, [ANDROID]);
+    await expect(preparePackageSources(config, [target('wasm', 'wasm64', 'st', 'debug')])).rejects.toThrow(/z64/);
+});
+
+test('two package sources cannot supply the same library', async () => {
+    config.allDependencies = [staged('zlib', ['z']), staged('other', ['z'], [], 'vendor')];
+    await expect(preparePackageSources(config, [WASM32])).rejects.toThrow(/conan.*zlib.*vendor.*other/);
+});
+
+test('two distinct ports cannot supply one archive even without a package manager', async () => {
+    config.packages = {};
+    config.allDependencies = [library('compression', 'z'), library('zlib', 'z')];
+    await expect(preparePackageSources(config, [WASM32])).rejects.toThrow(/compression.*zlib/);
 });

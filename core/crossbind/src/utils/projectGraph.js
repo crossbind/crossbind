@@ -87,6 +87,7 @@ function libraryDependencies(libraries, nodes, projectDir, selected, switches) {
             const key = publicPlatform(platform);
             const defaults = defaultsOf(library, key);
             const config = libraryConfig(library, switches.get(library.name) ?? defaults, key, top, defaults);
+            config.library.trail = nodes.find(node => node.descriptor.name === library.name).trail;
             const brought = nodes.filter(node => node.via === library.name).map(node => node.descriptor);
             // A language can build several libraries, each with its own package options.
             config.extensions = brought.filter(isLanguagePackage);
