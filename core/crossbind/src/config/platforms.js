@@ -68,7 +68,7 @@ export function compilerKey(config, target, read = version) {
     const tools = toolchainFor(config, target);
     const { CC, CXX, PATH = process.env.PATH } = tools.buildEnv;
     const compiler = localTools(config, spec) ? [read(CC, PATH), read(CXX, PATH)] : imageFor(config, target);
-    return JSON.stringify([compiler, tools, codeOf(extension)]);
+    return JSON.stringify([compiler, tools, codeOf(extension, config.paths?.output)]);
 }
 
 export function imageFor(config, target) {

@@ -1,11 +1,9 @@
-import fs from 'node:fs';
 import { packageManagerOf } from '../actions/addExtension.js';
 import buildDependencies from '../actions/buildDependencies.js';
 import { createBridges } from '../actions/nativeBridges.js';
 import { linkGlue } from '../integration/glue.js';
 import { webTargets } from '../integration/pageTargets.js';
-import findFiles from '../kit/findFiles.js';
-import { languageFileEndings, languageHeaders } from '../utils/languages.js';
+import { nativeFiles } from '../utils/nativeSourceStamp.js';
 
 // A dependency's packages share its name, as a port's of each platform do; one of them serves the web build's target,
 // or none does. A cargo dependency builds for the target as the build needs it.
@@ -20,12 +18,6 @@ export function unavailable(config, target) {
         .filter((family) => !family.some((dependency) => dependency.functions?.isEnabled?.(target) !== false))
         .map(family => family.map(dependency => dependency.package?.name ?? dependency.general.name));
 }
-
-const nativeFiles = (config) => {
-    const { paths, ext } = config;
-    const pattern = `**/*.{${[...ext.source, ...languageFileEndings()].join(',')}}`;
-    return [...new Set([...paths.native, ...languageHeaders(config).dirs])].filter((dir) => fs.existsSync(dir)).flatMap((dir) => findFiles(pattern, { cwd: dir }));
-};
 
 // The same inputs and native link as the first request to the page's development server.
 export function pageNative(config) {

@@ -5,7 +5,7 @@ import { runToEnd, running } from './page/session.js';
 import { createNativeBridges } from './actions/nativeBridges.js';
 import { targetPathOf } from './utils/targets.js';
 import addPublishing, { buildProject } from './publish/commands.js';
-import { assemble } from './publish/distribution.js';
+import { assemble, assemblyOf } from './publish/distribution.js';
 import loadConfig, { projectOf } from './config/loadConfig.js';
 import { buildOutput, assembleOutputs } from './build/output.js';
 import fs from 'node:fs';
@@ -227,7 +227,16 @@ async function compile(jobs, plans, system, rebuildDeps, bindImports) {
             const bridges = createNativeBridges(config, targets).headers.flatMap(header => header.bridge ?? []);
             host = { targets, bridges };
         }
-        plan.files = await assemble(plan, system, host);
+        const assembly = assemblyOf(plan, system);
+        if (plan.output.build) {
+            for (const { params, binaries } of buildGroups(plan.jobs)) {
+                const built = await buildOutput(config, pending, { ...params, output: binaries }, {
+                    assembly, rebuildOption: rebuildDeps, bindImports, jobs, objects, plans: [plan],
+                });
+                if (!built) throw new Error(`crossbind: no output for ${plan.output.name} on ${plan.platform}.`);
+            }
+        }
+        plan.files = await assemble(plan, assembly, host);
     }
 }
 

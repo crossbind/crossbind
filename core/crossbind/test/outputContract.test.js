@@ -219,3 +219,18 @@ test.each([false, true])('the native loader keeps target environments separate a
     expect(loader.includes('demo-{platform}-{arch}')).toBe(installed);
     expect(loader).toContain('demo.{platform}-{arch}.node');
 });
+
+test('staging preserves unnamed files on cache hits and checks their contents before assembly', async () => {
+    const step = { work: root + '/work', outDir: root + '/release', inputs: ['v1'], stageOnly: true };
+    const make = vi.fn(() => {
+        writeFiles(step.work, { 'one.bin': 'payload', extra: 'bits' });
+        return { 'one.bin': 'public.bin', extra: { form: 'symbols' } };
+    });
+    const made = await publish(step, make);
+    expect(await publish(step, make)).toEqual(made);
+    expect(make).toHaveBeenCalledTimes(1);
+    expect(fs.existsSync(step.outDir)).toBe(false);
+    fs.writeFileSync(step.work + '/extra', 'changed');
+    expect(await publish(step, make)).toEqual(made);
+    expect(make).toHaveBeenCalledTimes(2);
+});

@@ -22,13 +22,15 @@ export function packagesOf(root, includeTools = false) {
 }
 
 // Installed dependencies change with their version. A workspace package can change between builds.
-export function codeOf(extension) {
+export function codeOf(extension, outDir) {
     const code = [];
     for (const [dir, { name, version }] of packagesOf(extension.root, true)) {
         if (code.length && dir.includes('/node_modules/')) code.push([name, dir, version]);
         else {
             const roots = name === 'crossbind' ? [dir + '/src/kit', dir + '/src/runtime'] : [dir];
-            code.push([name, computeInputStamp(roots, ['js', 'mjs', 'cjs', 'json', 'ts', 'c', 'h', 'cpp', 'hpp', 'cmake', 'sh'])]);
+            // A project-local extension can generate JS and headers in its own package.
+            const output = outDir?.startsWith(dir + '/') ? outDir : undefined;
+            code.push([name, computeInputStamp(roots, ['js', 'mjs', 'cjs', 'json', 'ts', 'c', 'h', 'cpp', 'hpp', 'cmake', 'sh'], [], '', output)]);
         }
     }
     return code;

@@ -24,7 +24,9 @@ import copyNativeNotices from '../actions/nativeNotices.js';
 import copyImageNotices from '../actions/imageNotices.js';
 import { getLanguageNames } from '../integration/getCrossbindScript.js';
 import { nativeExtensions } from '../utils/nativeImports.js';
-import { importSchemesOf } from '../utils/packageSources.js';
+import { targetPathOf } from '../utils/targets.js';
+import { nativeFiles } from '../utils/nativeSourceStamp.js';
+import { declaredSources, importSchemesOf } from '../utils/packageSources.js';
 import { languageOfFile, languages } from '../utils/languages.js';
 import logger from '../utils/logger.js';
 import { linkInputs, tools } from './link.js';
@@ -102,7 +104,7 @@ function projectInputs(config, target, context, spec, binding) {
 }
 
 const stamps = files => files.map(file => [file, fingerprint(file)]);
-async function buildOne(config, spec, target, context, bound, code, objects, outDir) {
+async function buildOne(config, spec, target, context, bound, code, objects, outDir, assembly) {
     const { work, data, env, package: packaged } = context;
     if (packaged || !spec.build) return [];
     const binding = context.binding;
@@ -116,9 +118,11 @@ async function buildOne(config, spec, target, context, bound, code, objects, out
         : linkInputs(config, target, context, spec, binding, bridge);
     const adapters = spec.adapters.flatMap(adapter => adapter.module ?? []);
     const extra = context.inputs;
-    const key = [code, context.project, context.settings, context.given, context.image, context.compiles ? context.toolchain : compilerKey(config, target), linked, inputs,
+    const settings = assembly ? assembly.machine.signature(spec.extension) : context.settings;
+    const key = [code, context.project, settings, context.given, context.image, context.compiles ? context.toolchain : compilerKey(config, target), linked, inputs,
         context.forms, env, data, stamps([...adapters, ...extra, ...Object.keys(data)])];
-    const made = await publish({ work, outDir, inputs: key }, async () => {
+    if (assembly) key.push(context.product, context.needs, context.number, context.page && fingerprint(context.page));
+    const made = await publish({ work, outDir, inputs: key, stageOnly: Boolean(assembly) }, async () => {
         compile?.(objects);
         const files = await spec.build({ ...context, ...linked, adapters });
         if (!context.compiles && !perImage) copyNativeNotices(target, config);
@@ -138,8 +142,15 @@ function programFiles(config, target) {
     }));
 }
 
-// Archive-only jobs and app integrations keep their existing driver during the transition.
-export async function buildOutput(config, pending, params, { rebuildOption, bindImports, jobs = [], plans = [], pageBridges, objects = new Map(), programsOnly = false } = {}) {
+// A shell may supply a build step that only handles its own files. It can run
+// without a compiler or platform image until the project adds native inputs.
+function hasNativeBuild(config, spec, contexts) {
+    return spec.binding || contexts.some(item => item.compiles) || config.library || config.allDependencies.length > 0
+        || spec.adapters.some(adapter => adapter.sources.length || adapter.linkFlags.length)
+        || declaredSources(config).length || config.paths.cmake !== config.paths.cliCMakeListsTxt || nativeFiles(config).length > 0;
+}
+
+export async function buildOutput(config, pending, params, { rebuildOption, bindImports, jobs = [], plans = [], assembly, pageBridges, objects = new Map(), programsOnly = false } = {}) {
     const { paths } = config;
     const selected = getBuildTargets(config, params).filter(target => target.output && params.output.includes(target.output));
     if (!selected.length) return false;
@@ -154,10 +165,12 @@ export async function buildOutput(config, pending, params, { rebuildOption, bind
     for (const [spec, targets] of groups) {
         const base = contextOf(config, spec);
         const extensions = [spec.extension, ...spec.providers, ...spec.adapters.map(adapter => adapter.extension)];
-        const code = extensions.map(extension => [extension.name, extension.options, codeOf(extension), extension.root ? undefined : extension]);
+        const code = extensions.map(extension => [extension.name, extension.options, codeOf(extension, paths.output), extension.root ? undefined : extension]);
         const root = paths.build + (pageBridges ? '/page/outputs/' : '/outputs/') + spec.name;
         const contexts = await Promise.all(targets.map(async target => {
-            const item = { ...base, ...targetOf(target, config), work: root + '/' + target.path };
+            const item = assembly
+                ? assembly.targets.find(one => targetPathOf(one.target) === target.path)
+                : { ...base, ...targetOf(target, config), work: root + '/' + target.path };
             const plan = plans.find(one => one.output.name === spec.name && one.platform === item.platform && one.buildType === item.buildType);
             if (plan) Object.assign(item, { forms: plan.forms, needs: plan.asked, number: plan.number });
             item.package = spec.packaged?.(item);
@@ -173,7 +186,8 @@ export async function buildOutput(config, pending, params, { rebuildOption, bind
         const packaged = available && available.some(item => item.package);
         config.outputRoots = [...new Set([...(config.outputRoots ?? []), ...extensions.map(item => item.root), platformFor(config, targets[0]).extension.root,
             ...contexts.flatMap(item => item.inputs)].filter(Boolean))];
-        if (!programsOnly && spec.build && !packaged) {
+        const native = !assembly || hasNativeBuild(config, spec, contexts);
+        if (native && !programsOnly && spec.build && !packaged) {
             await buildDependencies(config, { targetParams: params, rebuildOption });
             if (contexts.some(item => !item.compiles)) buildLib(config, params);
         }
@@ -208,6 +222,10 @@ export async function buildOutput(config, pending, params, { rebuildOption, bind
             Object.assign(item, { data: getData(config, 'data', target), env: getData(config, 'env', target), passEnv: getData(config, 'passEnv', target) });
             Object.assign(data, item.data);
             const work = item.work;
+            if (!native) {
+                item.files = await spec.build({ ...item, link: [], adapters: spec.adapters.flatMap(adapter => adapter.module ?? []) }) ?? [];
+                continue;
+            }
             if (!packaged && !programsOnly) {
                 fs.mkdirSync(work, { recursive: true });
                 Object.assign(item, tools(config, target, work, item.image));
@@ -217,10 +235,15 @@ export async function buildOutput(config, pending, params, { rebuildOption, bind
                 programs.push(...own);
                 made.push(await publish({ work, outDir: paths.output, inputs: [code, own, stamps(own.map(p => p.file))] },
                     () => spec.programs({ ...item, programs: own })));
-            } else made.push(packaged ? [] : await buildOne(config, spec, target, item, bound, code, objects, pageBridges ? paths.build : paths.output));
-            item.files = made.at(-1).map(file => file.to);
+            } else made.push(packaged ? [] : await buildOne(config, spec, target, item, bound, code, objects, pageBridges ? paths.build : paths.output, assembly));
+            item.files = assembly ? made.at(-1) : made.at(-1).map(file => file.to);
         }
         if (pageBridges) continue;
+        if (assembly) {
+            if (bound) entryOf(config, entry, bound, spec.name, manifest);
+            if (native) languages().forEach(language => language.packageTypes());
+            continue;
+        }
         const id = [spec.name, spec.extension.name, spec.extension.root, String(spec.assemble)].join('/');
         if (!pending.has(id)) pending.set(id, { base, root, spec, config, code, manifest, bound, available,
             programs: [], made: [], contexts: [], data: {} });

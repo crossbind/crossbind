@@ -33,8 +33,15 @@ function expand(file, to) {
     return [{ file, to, digest: getFileHash(file) }];
 }
 
+function whole(work, from) {
+    const file = upath.isAbsolute(from) ? from : destination(work, from);
+    const digest = fingerprint(file);
+    if (!digest) throw new Error('crossbind: no file ' + file);
+    return { file, digest };
+}
+
 // Track leaves, so publishing a directory never replaces other outputs in it.
-export async function publish({ work, outDir, inputs }, make) {
+export async function publish({ work, outDir, inputs, stageOnly = false }, make) {
     fs.mkdirSync(work, { recursive: true });
     const stamp = work + '/.crossbind-output.json';
     let previous;
@@ -45,19 +52,23 @@ export async function publish({ work, outDir, inputs }, make) {
     }
     // A product that is already assembled needs only the previous list of owned files.
     const key = inputs === undefined ? null : hash(inputs);
-    const valid = ({ file, digest, meta }) => meta ? fingerprint(file) === digest : fs.statSync(file, { throwIfNoEntry: false })?.isFile() && getFileHash(file) === digest;
+    const valid = ({ file, digest, meta }) => (stageOnly || meta) ? fingerprint(file) === digest : fs.statSync(file, { throwIfNoEntry: false })?.isFile() && getFileHash(file) === digest;
     let files = previous?.files;
     const cached = key !== null && previous?.key === key && Array.isArray(files) && files.every(valid);
+    // A product's build feeds assemble and the selected store. Preserve its
+    // original mapping on cache hits, including unnamed files and whole bundles.
+    if (stageOnly) {
+        if (cached && previous.made) return previous.made;
+        const made = await make() ?? [];
+        files = (Array.isArray(made) ? made : Object.keys(made)).map(from => whole(work, from));
+        writeIfChanged(stamp, JSON.stringify({ key, files, made }));
+        return made;
+    }
     if (!cached) {
         const made = await make();
         const entries = Array.isArray(made) ? made.map(file => [file, file]) : Object.entries(made ?? {});
         files = entries.flatMap(([from, to]) => {
-            if (to && typeof to === 'object') {
-                const file = upath.isAbsolute(from) ? from : destination(work, from);
-                const digest = fingerprint(file);
-                if (!digest) throw new Error('crossbind: no file ' + file);
-                return [{ file, digest, meta: to, to: to.name }];
-            }
+            if (to && typeof to === 'object') return [{ ...whole(work, from), meta: to, to: to.name }];
             destination(outDir, to);
             return expand(upath.isAbsolute(from) ? from : destination(work, from), to);
         });

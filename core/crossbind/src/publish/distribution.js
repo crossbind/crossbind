@@ -112,19 +112,26 @@ export async function forBuild(groups, machine, useConfig) {
     return plans;
 }
 
-// Each app assembles once for all the machines of its platform, including a universal Mac app.
-export async function assemble(plan, machine, host) {
+// Keep the product context and each machine's files until assembly. Upload uses
+// these same work files without first publishing them into the project's outDir.
+export function assemblyOf(plan, machine) {
     const { output, jobs } = plan;
-    const context = { ...base(plan, machine), page: plan.page, product: plan.product };
-    const targets = [];
-    for (const job of jobs) {
-        const work = workAt(plan.config, output.name, job.machine.name, job.buildType);
-        const target = { ...context, ...job, work, ...services(job.config, machine, work, job.target) };
-        target.files = await output.build?.(target) ?? [];
-        targets.push(target);
-    }
+    const context = { ...base(plan, machine), page: plan.page, product: plan.product, outDir: plan.config.paths.output };
+    const targets = jobs.map(job => {
+        const work = workAt(plan.config, output.name, job.machine.name, job.buildType, ...(output.build ? [job.threading] : []));
+        // Assemble-only hosts can run platform tools (for example a Windows packager).
+        // A build starts on the host until the native driver supplies its platform tools.
+        const service = services(job.config, machine, work, output.build ? undefined : job.target);
+        return { ...context, ...job, ...service, files: [] };
+    });
+    return { context, targets, machine };
+}
+
+export async function assemble(plan, { context, targets }, host) {
+    const { output } = plan;
     if (host) Object.assign(context.host, (await import('../build/host.js')).nativeHost(plan.config), host);
-    const made = await output.assemble?.({ ...context, targets }) ?? {};
+    const data = Object.assign({}, ...targets.map(target => target.data));
+    const made = await output.assemble?.({ ...context, targets, data, programs: [] }) ?? {};
     const files = targets.flatMap(target => filesOf(target.files, target.work, target.arch));
     return [...files, ...filesOf(made, context.work)];
 }
@@ -214,7 +221,7 @@ export async function pack(plan, machine, publishing) {
             const context = packContext(plan, machine, extension, source);
             const { make, makes, inputs } = extension.packager;
             const sources = [source.file, product.icon, ...await inputs?.(context) ?? []].filter(Boolean);
-            const key = [product, context.name, arch, codeOf(extension), sources.map(file => [file, fingerprint(file)])];
+            const key = [product, context.name, arch, codeOf(extension, config.paths.output), sources.map(file => [file, fingerprint(file)])];
             const made = await publish({ work: context.work, outDir: publishing ? context.work : config.paths.output,
                 inputs: [key, machine.signature(extension)] }, async () => {
                 const made = await make(context);

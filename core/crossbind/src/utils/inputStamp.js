@@ -21,8 +21,9 @@ export function collectInputFiles(roots, exts, extraFiles = []) {
     return [...files].filter((file) => fs.existsSync(file)).sort();
 }
 
-export function computeInputStamp(roots, exts, extraFiles, salt) {
-    const lines = collectInputFiles(roots, exts, extraFiles).map((file) => `${file}:${getFileHash(file)}`);
+export function computeInputStamp(roots, exts, extraFiles, salt, output) {
+    const files = collectInputFiles(roots, exts, extraFiles);
+    const lines = files.filter(file => !output || !file.startsWith(output + '/')).map((file) => `${file}:${getFileHash(file)}`);
     lines.push(salt);
     return getContentHash(lines.join('\n'));
 }
