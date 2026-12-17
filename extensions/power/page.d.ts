@@ -1,6 +1,6 @@
 export {};
 
-declare module 'crossbind/runtime/app.js' {
+declare module '@crossbind/core-app-page' {
     interface AppEvents {
         /** Calls listener as the system of a desktop app goes to sleep, which it may do before the page has run, until the function it returns is called. */
         suspend: void;

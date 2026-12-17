@@ -20,6 +20,9 @@
     "crossbind": {
         "category": "system"
     },
+    "dependencies": {
+        "@crossbind/core-app-page": "workspace:^"
+    },
     "peerDependencies": {
         "crossbind": "workspace:^"
     },

@@ -11,7 +11,7 @@ export declare const app: {
     setUserActivity(activity: UserActivity | null): Promise<void>;
 };
 
-declare module 'crossbind/runtime/app.js' {
+declare module '@crossbind/core-app-page' {
     interface AppEvents {
         /** Calls listener with each user activity of activities({ types }) the system continues an iOS or macOS app with once the page has called events.held('user-activity'), until the function it returns is called. */
         'user-activity': UserActivity;

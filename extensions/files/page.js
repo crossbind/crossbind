@@ -1,4 +1,4 @@
-import { events } from 'crossbind/runtime/app.js';
+import { events } from '@crossbind/core-app-page';
 
 export const app = {
     // The files the system opened the app with that have not reached the page yet, those no extension's type takes, the

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import * as pageApi from '../../../extensions/app/js/app.js';
 import { app as activities } from '../../../extensions/activities/page.js';
 import { updater } from '../../../extensions/updater/page.js';
-import * as coreApi from '../src/app/index.js';
+import * as coreApi from '../../app-page/index.js';
 import { ownPackages } from '../src/utils/extensions.js';
 import { resolveAppPageApi } from '../../../extensions/app/src/utils/resolveAppHost.js';
 
@@ -27,14 +27,14 @@ describe("@crossbind/extension-app/page as an app's page imports it", () => {
         expect(packages.filter((name) => has(name, 'page.js') && !has(name, 'page.d.ts'))).toEqual([]);
     });
 
-    test("holds crossbind/runtime/app.js's, with each extension's", () => {
+    test("holds @crossbind/core-app-page's, with each extension's", () => {
         expect(Object.keys(pageApi).sort()).toEqual([
             ...new Set([...Object.keys(coreApi), 'back', 'dialog', 'menu', 'notification', 'shell', 'tray']),
         ].sort());
         expect(Object.keys(pageApi.app).sort()).toEqual(['launchArgs', 'launchFiles', 'launchUrls', 'paths', 'quit', 'relaunch', 'requestQuit']);
     });
 
-    test('leaves crossbind/runtime/app.js with none of the functions of an extension', () => {
+    test('leaves @crossbind/core-app-page with none of the functions of an extension', () => {
         expect(Object.keys(coreApi).sort()).toEqual(['app', 'checkedOptions', 'device', 'events', 'invoke', 'routeUrl', 'windows']);
         expect(Object.keys(coreApi.app).sort()).toEqual(['launchArgs', 'paths', 'quit', 'relaunch', 'requestQuit']);
     });

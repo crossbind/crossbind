@@ -1,7 +1,7 @@
 // What an app's host does for its page: the app's folders, quitting, its windows, the events of the app's native code and
 // the functions of its extensions, by their names. Each call goes to the host of an app, which crossbind builds; in a
 // browser it rejects, or events.on throws. A page imports these from @crossbind/extension-app/page, which an app's bundler plugin takes
-// from the app host, with what crossbind's own extensions give the page, as crossbind/runtime/app.js alone holds these.
+// from the app host, with what crossbind's own extensions give the page, as @crossbind/core-app-page alone holds these.
 
 // The app's crossbind.js, which initNative() loads, hands the calls to the host, and so does the page API the host
 // answers a served origin's page at /__crossbind/app.js, under a name of its own, as that page's own crossbind.js, a web

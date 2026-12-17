@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -41,14 +42,10 @@ test('the exact tarball is installed and smoked without release credentials', ()
         assert.equal(calls.filter((call) => call.command === process.execPath).length, 2);
         const smokeModule = calls[2].args.at(-1);
         assert.doesNotMatch(smokeModule, /crossbind\/src\//);
-        for (const name of [
-            '@crossbind/extension-wasm',
-            '@crossbind/extension-android',
-            'crossbind/runtime/app.js',
-            'crossbind/runtime/licenses.js',
-        ]) {
-            assert.ok(smokeModule.includes(name), name);
-        }
+        const probe = path.join(root, 'probe');
+        fs.mkdirSync(path.join(probe, 'node_modules'), { recursive: true });
+        fs.symlinkSync(path.resolve(import.meta.dirname, '../../../core/crossbind'), path.join(probe, 'node_modules', 'crossbind'), 'junction');
+        execFileSync(process.execPath, calls[2].args, { ...calls[2].options, cwd: probe });
         assert.deepEqual(calls[1].args, [path.join(smoke, 'node_modules', 'crossbind', 'src', 'cli.js'), '--version']);
     } finally {
         if (previousToken === undefined) delete process.env.NODE_AUTH_TOKEN;

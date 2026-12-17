@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { withPart } from '../utils/appExtensions.js';
 // An app's parts: what came over app:part, whose shape is the app's. A part is in the app of each platform it has code for. It
 // does what its extension's name says and the app's roles it names, which the app's own extensions leave to any other.
@@ -32,8 +34,18 @@ const NEEDED = {
 const holders = new Map(builtins().flatMap(({ name, gives }) =>
     [name, ...(gives['app:part'].roles ?? [])].map(role => [role, name])));
 
+const pageNames = new Set(['app', 'events', 'windows', 'crossbind']);
+
+function checkPartName(name, root) {
+    if (!pageNames.has(name) && !name.startsWith('page-')) return;
+    const file = path.join(root, 'package.json');
+    if (fs.existsSync(file) && JSON.parse(fs.readFileSync(file, 'utf8')).name === `@crossbind/extension-${name}`) return;
+    throw new Error(`crossbind: the app reserves ${name} for its page. Name the part after its package, for example acme-${name}.`);
+}
+
 export function partsOf(extensions) {
     const parts = extensions.map(withPart).filter(item => item.gives?.['app:part']).map(({ name, root, by, app, gives }) => {
+        checkPartName(name, root);
         const { roles = [], options, update } = gives['app:part'];
         if (!Array.isArray(roles) || roles.some(role => typeof role !== 'string')) throw new Error(`crossbind: invalid roles of ${name}'s app:part.`);
         return { name, root, by, app, options, update, does: [name, ...roles] };

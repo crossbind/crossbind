@@ -17,6 +17,7 @@
         "third_party"
     ],
     "dependencies": {
+        "@crossbind/core-app-page": "workspace:^",
         "@crossbind/core-account": "workspace:*",
         "@crossbind/core-embind-jsi": "workspace:^",
         "@crossbind/extension-android-key": "workspace:^",

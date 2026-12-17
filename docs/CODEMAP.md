@@ -119,7 +119,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | The bridges a native binary binds: own headers, headers bound whole, imported headers | `src/actions/nativeBridges.js` |
 | Node import hooks: the native imports of an app without a bundler (`dist/node/<format>.register.mjs`) | `src/actions/createImportedBridges.js`, `src/actions/writeRuntimeEntry.js`, `src/assets/node-import-hooks.mjs` |
 | `crossbind/node/dev`: build this machine's Node binary when its native inputs changed, then load those hooks | `src/node/dev.mjs`, `src/utils/nodeDevBuild.js` |
-| App page entry `@crossbind/extension-app/page`, shared host functions in `crossbind/runtime/app.js`, and the served page | `extensions/app/js/app.js`, `src/app/index.js`, `extensions/app/js/served-page.js`, `extensions/app/src/actions/buildApp.js` |
+| App page entry `@crossbind/extension-app/page`, shared host functions in `@crossbind/core-app-page`, and the served page | `extensions/app/js/app.js`, `core/app-page/index.js`, `extensions/app/js/served-page.js`, `extensions/app/src/actions/buildApp.js` |
 | Archives of a final link and what stays whole (wasm and addon) | `src/actions/getLinkInputs.js` |
 | WASI command and HTTP component link (single .wasm) | `extensions/wasi-cli/component.js`, `extensions/wasi-http/http.js` |
 | Rust crate build (`rust({ crate })`) | `extensions/rust/src/buildCargo.js` |

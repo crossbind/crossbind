@@ -3,13 +3,13 @@
 declare module '@crossbind/extension-app/page' {
     import type { app as files } from '@crossbind/extension-files/page';
     import type { app as links } from '@crossbind/extension-links/page';
-    import type { app as ownApp } from 'crossbind/runtime/app.js';
-    // Each adds the events it sends to those of crossbind/runtime/app.js.
+    import type { app as ownApp } from '@crossbind/core-app-page';
+    // Each adds the events it sends to those of @crossbind/core-app-page.
     import type {} from '@crossbind/extension-instance/page';
     import type {} from '@crossbind/extension-page-drops/page';
     import type {} from '@crossbind/extension-power/page';
 
-    export * from 'crossbind/runtime/app.js';
+    export * from '@crossbind/core-app-page';
     export * from '@crossbind/extension-back/page';
     export * from '@crossbind/extension-dialog/page';
     export * from '@crossbind/extension-menu/page';

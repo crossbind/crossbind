@@ -70,7 +70,6 @@ function rules(context) {
             const parent = node.parent;
             if (parent.type === 'NewExpression' && parent.callee.name === 'Set' && node.elements.some(named)) {
                 const id = parent.parent.id?.name;
-                if (id === 'KEPT_NAMES' && file.endsWith('/utils/extensions.js')) return;
                 if (id === 'ROOT_OUTPUTS' && file.endsWith('/utils/appSources.js')) return;
                 report(node);
             }

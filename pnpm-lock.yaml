@@ -123,6 +123,8 @@ importers:
 
   core/account: {}
 
+  core/app-page: {}
+
   core/crossbind:
     dependencies:
       '@crossbind/core-account':
@@ -2471,6 +2473,10 @@ importers:
         version: 8.4.2(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
 
   extensions/activities:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -2485,6 +2491,9 @@ importers:
       '@crossbind/core-account':
         specifier: workspace:*
         version: link:../../core/account
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
       '@crossbind/core-embind-jsi':
         specifier: workspace:^
         version: link:../../core/embind-jsi
@@ -2599,6 +2608,10 @@ importers:
         version: link:../macos
 
   extensions/back:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -2617,6 +2630,10 @@ importers:
         version: link:../rust
 
   extensions/clipboard:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -2980,6 +2997,10 @@ importers:
         version: link:../../core/crossbind
 
   extensions/dialog:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -3310,6 +3331,10 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/files:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -5029,6 +5054,10 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/instance:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -5612,6 +5641,10 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/links:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -5628,6 +5661,10 @@ importers:
   extensions/macos: {}
 
   extensions/menu:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -6004,6 +6041,10 @@ importers:
   extensions/page-downloads: {}
 
   extensions/page-drops:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -6024,12 +6065,20 @@ importers:
   extensions/page-permissions: {}
 
   extensions/power:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
 
   extensions/preview:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -6452,12 +6501,20 @@ importers:
         version: link:../../core/crossbind
 
   extensions/shell:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
 
   extensions/shortcuts:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -7588,6 +7645,10 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/updater:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^

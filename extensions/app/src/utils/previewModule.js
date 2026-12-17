@@ -1,6 +1,6 @@
 import { PAGE_API_PATH } from './previewSession.js';
 
-// The id under which a preview's page takes @crossbind/extension-app/page and crossbind/runtime/app.js, which a tool serves at a
+// The id under which a preview's page takes @crossbind/extension-app/page and @crossbind/core-app-page, which a tool serves at a
 // path of its own, as Vite at /@id/__x00__crossbind-preview:app.
 export const PREVIEW_MODULE_ID = '\0crossbind-preview:app';
 // What a preview's page reads of its platform: the device's, which the crossbind app sets before the page runs.

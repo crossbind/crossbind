@@ -150,7 +150,7 @@ export function smokeTestCrossbindTarball({ tarball, expectedVersion, temporaryR
             "const load = createRequire(import.meta.resolve('crossbind'));",
             "const web = load('@crossbind/extension-wasm').default().platform.image;",
             "const android = load('@crossbind/extension-android').default().platform.image;",
-            "for (const entry of ['crossbind/kit', 'crossbind/runtime/app.js', 'crossbind/runtime/licenses.js']) await import(entry);",
+            "for (const entry of ['crossbind/kit', 'crossbind/runtime/licenses.js']) await import(entry);",
             'if (!/^ghcr\\.io\\/crossbind\\/web@sha256:[0-9a-f]{64}$/.test(web)) throw new Error(`bad web digest ref: ${web}`);',
             'if (!/^ghcr\\.io\\/crossbind\\/android@sha256:[0-9a-f]{64}$/.test(android)) throw new Error(`bad android digest ref: ${android}`);',
         ].join('\n');

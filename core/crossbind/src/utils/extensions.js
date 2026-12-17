@@ -71,10 +71,6 @@ export function checkedContract(extension, where, update) {
     throw new Error(`crossbind: ${where} is written for crossbind's extension contract ${named}, older than this crossbind's ${EXTENSION_CONTRACT}: ${update}.`);
 }
 
-// Page functions and events are a different namespace from platforms and outputs.
-const KEPT_NAMES = new Set(['app', 'events', 'windows', 'crossbind']);
-const isKeptName = (name) => KEPT_NAMES.has(name) || name.startsWith('page-');
-
 // The extension package a listed extension's folder is in, under the project's base, which its package.json names as
 // one: its folder and its manifest.
 export function extensionPackage(root, base) {
@@ -119,9 +115,6 @@ export function listedExtension(extension, where, base) {
     const fields = Object.entries(extension);
     const checked = checkedExtension(extension, root, where);
     Object.assign(checked, Object.fromEntries(fields.filter(([key]) => channels.includes(key))));
-    // crossbind's own package of a name it keeps is listed to be set, as pageNavigation({ load }).
-    const provider = (checked.platform || checked.outputs) && !checked.gives?.['app:part'];
-    if (!provider && isKeptName(checked.name) && owner !== `@crossbind/extension-${checked.name}`) throw new Error(`crossbind: ${where} is named ${checked.name}, which crossbind keeps for itself: name it as its package, as acme-${checked.name}.`);
     return extension.language === undefined ? checked : { ...checked, language: checkedLanguage(extension.language, where, checked.name) };
 }
 

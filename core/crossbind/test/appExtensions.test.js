@@ -1,4 +1,5 @@
 import './hostFixture.js';
+import { partsOf } from '../../../extensions/app/src/product/parts.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -396,13 +397,12 @@ describe('an extension crossbind.config.js lists', () => {
     test("takes a name crossbind keeps where it is crossbind's own package of that name, listed to be set", () => {
         const base = hostWith({ 'page-navigation': {} });
         const root = upath.join(base, 'extensions', 'page-navigation');
-        const extension = { contract: 13, name: 'page-navigation', root };
+        const extension = { contract: 13, name: 'page-navigation', root, gives: { 'app:part': {} } };
         const ownedBy = (name) => fs.writeFileSync(upath.join(root, 'package.json'), JSON.stringify({ name, keywords: ['crossbind-extension'] }));
         ownedBy('@crossbind/extension-page-navigation');
-        expect(listedExtension(extension, 'extensions[0]', base).name).toBe('page-navigation');
+        expect(partsOf([listedExtension(extension, 'extensions[0]', base)])[0].name).toBe('page-navigation');
         ownedBy('@acme/extension-page-navigation');
-        expect(() => listedExtension(extension, 'extensions[0]', base))
-            .toThrow('crossbind: extensions[0] is named page-navigation, which crossbind keeps for itself: name it as its package, as acme-page-navigation.');
+        expect(() => partsOf([listedExtension(extension, 'extensions[0]', base)])).toThrow('the app reserves page-navigation');
     });
 
     test("is crossbind's clipboard as its package gives it, its Java and each platform's source its own", async () => {
@@ -422,16 +422,18 @@ describe('an extension crossbind.config.js lists', () => {
         for (const fields of [{ name: 'windows', platform: {} }, { name: 'app', outputs: { app: {} } }]) {
             const entry = { contract: 13, root, ...fields };
             expect(listedExtension(entry, 'extensions[0]', base)).toMatchObject(fields);
-            expect(() => listedExtension({ ...entry, gives: { 'app:part': {} } }, 'extensions[0]', base)).toThrow(/keeps/);
+            expect(() => partsOf([listedExtension({ ...entry, gives: { 'app:part': {} } }, 'extensions[0]', base)])).toThrow(/reserves/);
         }
     });
 
-    test("takes no name crossbind keeps for itself", () => {
+    test("only app parts are subject to the page name restrictions", () => {
         const { base, root } = project();
         const extension = { contract: 13, root };
         for (const name of ['events', 'app', 'windows', 'crossbind', 'page-custom']) {
-            expect(() => listedExtension({ ...extension, name }, 'extensions[0]', base))
-                .toThrow(`crossbind: extensions[0] is named ${name}, which crossbind keeps for itself: name it as its package, as acme-${name}.`);
+            const other = listedExtension({ ...extension, name }, 'extensions[0]', base);
+            expect(partsOf([other])).toEqual([]);
+            const part = listedExtension({ ...extension, name, gives: { 'app:part': {} } }, 'extensions[0]', base);
+            expect(() => partsOf([part])).toThrow(`the app reserves ${name}`);
         }
     });
 

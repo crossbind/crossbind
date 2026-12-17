@@ -20,7 +20,7 @@
   the host pushes: the events of the app's C++ and the calls of the functions the page passed.
 - `js/served-page.js` — `@crossbind/extension-app/page` for the page of an origin an extension serves, over the same channel, which an
   app's build puts beside the host's bytecode and the host answers at `/__crossbind/app.js`.
-- `js/app.js`, `app.d.ts` — `@crossbind/extension-app/page` as a page imports it and its types: `crossbind/runtime/app.js`'s functions, with what
+- `js/app.js`, `app.d.ts` — `@crossbind/extension-app/page` as a page imports it and its types: `@crossbind/core-app-page`'s functions, with what
   each of crossbind's own extensions gives the page in its `page.js`. Beside `package.json`'s dependencies, they alone name
   those extensions; an app's bundler plugin routes `@crossbind/extension-app/page` here.
 - `cpp/include/crossbind/app.h` — the host's functions for an app's own code: the app's folders, quitting and opening

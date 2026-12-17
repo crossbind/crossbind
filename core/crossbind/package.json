@@ -20,10 +20,6 @@
         },
         "./package.json": "./package.json",
         "./node/dev": "./src/node/dev.mjs",
-        "./runtime/app.js": {
-            "types": "./src/app/index.d.ts",
-            "default": "./src/app/index.js"
-        },
         "./licenses": {
             "types": "./src/licenses/index.d.ts",
             "default": "./src/licenses/index.js"

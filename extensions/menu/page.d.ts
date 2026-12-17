@@ -64,7 +64,7 @@ export declare const notification: {
     show(options: NotificationOptions): Promise<void>;
 };
 
-declare module 'crossbind/runtime/app.js' {
+declare module '@crossbind/core-app-page' {
     interface AppEvents {
         /** Calls listener with each click of an item with an id in the menus menu.set sets or in the tray's menu, until the function it returns is called. */
         menu: MenuClick;
