@@ -1,9 +1,16 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import logger from './logger.js';
 import { C_TYPES } from './packageType.js';
 
 // The languages crossbind binds, by what marks a file, an import and a package as theirs: those the project's
 // extensions give, listed or brought, C and C++ headers among them as cpp gives them; crossbind brings none. A
 // language connects to the services for the active project after its config loads.
+
+// The project's languages stay connected while building a dependency. Its hooks, including
+// any nested steps, read the package being built until the build returns or throws.
+const building = new AsyncLocalStorage();
+export const withPackageConfig = (config, build) => building.run(config, build);
+export const languageConfig = project => building.getStore() ?? project;
 
 let chosen = [];
 let services = null;

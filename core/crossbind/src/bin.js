@@ -53,8 +53,8 @@ program.command('build')
     .option('--rebuild-deps [list]', 'rebuild dependencies from source instead of using prebuilt (all, or a comma-separated list of names)')
     .option('--bind-imports', "also bind what the app's JavaScript imports into browser binaries (node binaries always do), for a page that resolves those imports itself")
     .action(async (options) => {
-        const { rebuildDeps, bindImports, ...rest } = options;
-        const jobs = await prepare(config, rest, { building: true });
+        const { rebuildDeps, bindImports } = options;
+        const jobs = await prepare(config, options, { building: true });
         await buildProject(jobs, driver(rebuildDeps, bindImports));
     });
 

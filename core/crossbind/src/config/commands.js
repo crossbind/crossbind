@@ -1,4 +1,5 @@
 import { outputsOf, outputFor } from './outputs.js';
+import { getRebuildDeps } from '../utils/dependencyRebuild.js';
 import { checkLibraries } from './library.js';
 import fs from 'node:fs';
 import upath from 'upath';
@@ -15,12 +16,12 @@ export function linePlatforms(platform, env = process.env) {
     return platform ?? (env.CROSSBIND_PLATFORM ? splitNames(env.CROSSBIND_PLATFORM) : undefined);
 }
 
-function checkBuild(config, { platform, target }) {
+function checkBuild(config, { platform, target }, rebuildDeps) {
     const { host } = platformFor(config, target).spec;
     if (host && publicPlatform(process.platform) !== host) {
         throw new Error(`crossbind: ${platform} needs ${host}. Use -p to choose a platform this machine can build.`);
     }
-    checkLibraries(config, target);
+    checkLibraries(config, target, getRebuildDeps(config.allDependencies, rebuildDeps));
     if (projectOf(config).config.nativeDir || config.library?.nativeDir) {
         for (const dir of config.paths.native) {
             if (!fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`crossbind: nativeDir directory ${dir} is missing.`);
@@ -58,7 +59,7 @@ export async function prepare(config, options, { building = false } = {}) {
         assertPlatforms([buildPlatform(platform)], support, options.platform ? '-p' : platforms ? 'CROSSBIND_PLATFORM' : 'platforms');
         configs.set(platform, loaded);
     }
-    if (building) jobs.forEach((job) => checkBuild(configs.get(job.platform), job));
+    if (building) jobs.forEach((job) => checkBuild(configs.get(job.platform), job, options.rebuildDeps));
     return jobs.map((job) => ({ ...job, config: configs.get(job.platform) }));
 }
 

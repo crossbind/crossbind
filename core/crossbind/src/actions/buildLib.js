@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import createLib from './createLib.js';
 import { isNativeSourceNewerThan } from './isSourceNewer.js';
 import { getBuildTargets } from './target.js';
-import { languageOfPackage, languages } from '../utils/languages.js';
+import { languageOfPackage, languages, withPackageConfig } from '../utils/languages.js';
+import { getContentHash, getFilesFingerprint } from '../utils/hash.js';
 import { roleOf } from '../utils/languageRoles.js';
 import logger from '../utils/logger.js';
 import { getSourceFingerprint, isSourceFingerprintStale, staleTargetDirectories, writeSourceFingerprint } from '../utils/sourceFingerprint.js';
@@ -12,6 +13,10 @@ import replaceBasePathForDocker, { DOCKER_BASE } from '../utils/replaceBasePathF
 import { nativeSourceDirs, writeNativeSourceStamp } from '../utils/nativeSourceStamp.js';
 
 export default function buildLib(config, targetParams, options = {}) {
+    return withPackageConfig(config, () => buildArchives(config, targetParams, options));
+}
+
+function buildArchives(config, targetParams, options) {
     let isChanged = false;
     const matches = getBuildTargets(config, targetParams);
     const requested = options.forHost ? matches.map(target => ({ ...target, forHost: true })) : matches;
@@ -21,13 +26,18 @@ export default function buildLib(config, targetParams, options = {}) {
         throw new Error('No targets found for the given parameters.');
     }
 
+    // Include the empty list too. An older dependency build may have staged the consumer's
+    // files, and a renamed or removed module must disappear from the installed tree.
+    const shipped = languages().flatMap(language => language.shippedFiles().map(file => ({ file, dir: language.prebuiltDir(file) })));
+    const filesKey = config.library && getFilesFingerprint(shipped.map(item => item.file));
     targets.forEach((target) => {
         // A language's package re-enters the build unconditionally: its build is the incremental cache, and the
         // existence-only skip below would keep serving a stale staged staticlib after source edits.
         const language = languageOfPackage(config);
         const libdir = `${config.paths.output}/prebuilt/${target.path}`;
         const recipe = options.plans?.get(target.path);
-        const sourceFingerprint = recipe?.key ?? getSourceFingerprint(config, target);
+        const source = recipe?.key ?? getSourceFingerprint(config, target);
+        const sourceFingerprint = filesKey ? getContentHash(`${source}:${filesKey}`) : source;
         const sourceChanged = isSourceFingerprintStale(libdir, sourceFingerprint);
         const nativeChanged = isNativeSourceNewerThan(config, `${libdir}/lib`);
         if (language || sourceChanged || nativeChanged || !fs.existsSync(`${libdir}/lib`)) {
@@ -43,13 +53,10 @@ export default function buildLib(config, targetParams, options = {}) {
             // it predates an edit; either way it has to be rebuilt.
             createLib(config, target, 'Source', { buildSource: true, ...(recipe && { recipe }), force: sourceChanged || nativeChanged });
 
-            // What a language ships of the library beside its build, as C++'s SWIG modules, each in the folder of the
-            // prebuilt its language says.
-            languages().forEach((shipping) => shipping.shippedFiles().forEach((file) => {
-                const dir = `${config.paths.output}/prebuilt/${target.path}/${shipping.prebuiltDir(file)}`;
-                fs.mkdirSync(dir, { recursive: true });
-                fs.copyFileSync(file, `${dir}/${file.split('/').at(-1)}`);
-            }));
+            for (const { file, dir } of shipped) {
+                fs.mkdirSync(`${libdir}/${dir}`, { recursive: true });
+                fs.copyFileSync(file, `${libdir}/${dir}/${file.split('/').at(-1)}`);
+            }
             writeSourceFingerprint(libdir, sourceFingerprint);
             if (language) roleOf(language).stampPrebuilt(libdir, target);
             isChanged = true;

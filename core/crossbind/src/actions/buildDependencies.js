@@ -24,18 +24,18 @@ export default async function buildDependencies(config, { targetParams, rebuildO
     // Before the early returns below: this is the one async step every build path awaits, and the
     // languages' sync work downstream, as cargo's, reads what it resolves. A project with nothing to rebuild still
     // needs it, as Rust's sysroot.
-    for (const language of languages()) await roleOf(language).prepare(getBuildTargets(config, targetParams));
-    await preparePackageSources(config, getBuildTargets(config, targetParams));
-    await buildMissingLanguagePackages(config, getBuildTargets(config, targetParams), targetParams);
-
-    const rebuildDeps = getRebuildDeps(config.allDependencies, rebuildOption);
-    if (config.allDependencies.some(dep => dep.library)) {
-        for (const target of getBuildTargets(config, targetParams)) checkLibraries(config, target, rebuildDeps);
-    }
-    if (rebuildDeps.length === 0) return;
-
     const targets = getBuildTargets(config, targetParams);
-    if (targets.length === 0) return;
+    for (const language of languages()) await roleOf(language).prepare(targets);
+    await preparePackageSources(config, targets);
+    const rebuildDeps = getRebuildDeps(config.allDependencies, rebuildOption);
+    // The bridge reads the first web target's headers, even when building a different runtime.
+    const bridge = targets.some(isWebTarget) ? config.targets.find(isWebTarget) : undefined;
+    const extra = bridge && !targets.some(target => target.path === bridge.path) ? bridge : undefined;
+    await buildMissingLanguagePackages(config, targets, targetParams, rebuildDeps, extra);
+    if (config.allDependencies.some(dep => dep.library)) {
+        for (const target of targets) checkLibraries(config, target, rebuildDeps);
+    }
+    if (!rebuildDeps.length || !targets.length) return;
 
     const ordered = orderByDependencies(rebuildDeps);
 
@@ -45,7 +45,7 @@ export default async function buildDependencies(config, { targetParams, rebuildO
         if (!dep.library) continue;
         const platform = buildPlatform(dep.library.platform);
         if (!targets.some(t => t.platform === platform)) continue;
-        await withLock(`${depsDir}.lock`, () => buildLibrary(dep, config, depsDir, { ...targetParams, platform: [platform] }));
+        await withLock(`${depsDir}.lock`, () => buildLibrary(dep, config, depsDir, { ...targetParams, platform: [platform] }, extra));
         dep.paths.output = depsDir + '/dist';
         dep.paths.cmakeDir = dep.paths.output + '/prebuilt';
         dep.paths.cmake = dep.paths.cmakeDir + '/CMakeLists.txt';
@@ -55,21 +55,27 @@ export default async function buildDependencies(config, { targetParams, rebuildO
 }
 
 // The graph has already settled features and overrides. Reloading the installed package would lose both.
-async function buildLibrary(dep, app, dir, params) {
+async function buildLibrary(dep, app, dir, params, extra) {
     const paths = {
         ...dep.paths, base: app.paths.base, output: dir + '/dist', build: dir + '/build', cache: dir,
         cmake: getCMakeListsFilePath(dep.library.root, { rootOnly: true }),
     };
     paths.cmakeDir = getParentPath(paths.cmake);
+    const declaredOptions = Object.fromEntries(Object.entries(app.declaredOptions ?? {}).map(([name, calls]) => [
+        name, calls.filter(call => !call.isRoot).map(call => ({ ...call, isRoot: call.via === dep.general.extension })),
+    ]));
     const scoped = {
         ...dep, paths, targets: app.targets, system: app.system, extensions: app.extensions,
         library: { ...dep.library, links: undefined }, dependencies: dep.allDependencies,
-        declaredOptions: app.declaredOptions, allDependencyPaths: app.allDependencyPaths,
+        declaredOptions, allDependencyPaths: app.allDependencyPaths,
     };
     scoped.forTarget = settingsReader(scoped.library, { library: true, platform: params.platform[0], owner: scoped });
     scoped.dependencyParameters = calculateDependencyParameters(scoped, app);
     if (scoped.library.recipe) await buildExternal(scoped, params);
-    else buildLib(scoped, params);
+    else {
+        buildLib(scoped, params);
+        if (extra && languageOfPackage(dep)) buildLib(scoped, paramsOf(extra));
+    }
 }
 
 const paramsOf = (target) => ({
@@ -78,20 +84,15 @@ const paramsOf = (target) => ({
 
 // A language's package, as a cargo package, carries every target in ONE package, so unlike a platform-split port there
 // is no "this sibling isn't for this target" case: a missing prebuilt means it was never built.
-// Nothing else builds these packages - buildDependencies only rebuilds deps that carry a source
-// recipe, and such a package carries none - so an app with a plugin used to need a manual
-// pre-build step nobody had written down. Worse, only the cmake link asserts the dependency is
-// there: on wasm a missing one silently drops out and the module builds clean, then dies at init.
-// Build it here instead, in the dependency's own package, where its prebuilt belongs.
-async function buildMissingLanguagePackages(config, buildTargets, targetParams) {
+// Only fill in a missing prebuilt in the installed package when using that package's own
+// archives. An explicit rebuild writes directly into the consumer's cache under its own lock.
+async function buildMissingLanguagePackages(config, buildTargets, targetParams, rebuilding, extraTarget) {
     if (buildTargets.length === 0) return;
-    const packages = (config.allDependencies ?? []).filter((dep) => dep !== config && languageOfPackage(dep));
+    const packages = (config.allDependencies ?? []).filter((dep) =>
+        dep !== config && !(dep.library && rebuilding.includes(dep)) && languageOfPackage(dep)
+    );
     if (packages.length === 0) return;
     const roleOfPackage = (dep) => roleOf(languageOfPackage(dep));
-    // Bridges read every header for the first wasm target (see preparePackageSources), which an app configured for
-    // another wasm runtime does not build: there a dependency built for the app's runtime alone counts as half built.
-    const bridgeTarget = buildTargets.some(isWebTarget) ? config.targets.find(isWebTarget) : undefined;
-    const extraTarget = bridgeTarget && !buildTargets.some((target) => target.path === bridgeTarget.path) ? bridgeTarget : undefined;
     const targets = extraTarget ? [...buildTargets, extraTarget] : buildTargets;
     // A prebuilt from another runtime of its language counts as missing (rust/index.js's isPrebuiltStale): linked, it
     // carries stale glue or clashes with the others.

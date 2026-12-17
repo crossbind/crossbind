@@ -4,7 +4,7 @@ import { targetPathOf } from '../utils/targets.js';
 import { imageVariables } from '../utils/pullDockerImage.js';
 import loadJson from '../utils/loadJson.js';
 import writeJson from '../utils/writeJson.js';
-import { languages, useLanguages } from '../utils/languages.js';
+import { languageConfig, languages, useLanguages } from '../utils/languages.js';
 import languageApi from '../utils/languageApi.js';
 import loadConfig from './loadConfig.js';
 import refreshPackageSources from './refreshPackageSources.js';
@@ -22,19 +22,26 @@ export async function loadProject() {
     return config;
 }
 
-function servicesFor(config) {
-    const file = `${config.paths.cache}/cache.json`;
-    const cache = loadJson(file) || { hashes: {}, interfaces: {}, bridges: {} };
+function servicesFor(project) {
+    const config = () => languageConfig(project);
+    const step = fn => (...args) => fn(config(), ...args);
+    const caches = new WeakMap();
+    const file = () => `${config().paths.cache}/cache.json`;
+    function cache() {
+        const current = config();
+        if (!caches.has(current)) caches.set(current, loadJson(file()) || { hashes: {}, interfaces: {}, bridges: {} });
+        return caches.get(current);
+    }
     return languageApi({
-        config: () => config,
-        targets: () => config.targets,
-        cache: () => cache,
-        saveCache: () => writeJson(file, cache),
+        config,
+        targets: () => config().targets,
+        cache,
+        saveCache: () => writeJson(file(), cache()),
         steps: {
-            getDependFilePath: getDependFilePath.bind(null, config),
-            resolveNativeImport: resolveNativeImport.bind(null, config),
-            run: run.bind(null, config),
-            cxxPreprocessorFor: cxxPreprocessorFor.bind(null, config),
+            getDependFilePath: step(getDependFilePath),
+            resolveNativeImport: step(resolveNativeImport),
+            run: step(run),
+            cxxPreprocessorFor: step(cxxPreprocessorFor),
         },
     });
 }
