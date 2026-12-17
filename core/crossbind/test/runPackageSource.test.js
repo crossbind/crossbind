@@ -545,7 +545,7 @@ describe("a package source's tool in docker", () => {
         }
         const starts = execFileSync.mock.calls.filter(([, args]) => args[0] === 'run');
         expect(starts).toHaveLength(2);
-        expect(starts.map(([, args]) => mountsOf(args))).toEqual([CONAN, VCPKG].map(({ name }) =>
+        expect(starts.map(([, args]) => mountsOf(args).map((mount) => upath.normalize(mount)))).toEqual([CONAN, VCPKG].map(({ name }) =>
             [`${upath.join(cacheDir(), name)}:/var/cache/crossbind/${name}`]));
     });
 });

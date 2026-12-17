@@ -16,13 +16,26 @@ const { version } = JSON.parse(fs.readFileSync(new URL('../package.json', import
 
 export const HOST_IMPORT = "import app from '@crossbind/extension-app';\n";
 
+// pnpm links a package's dependencies by relative links, which Windows follows from where a junction put them: each is
+// linked by its real folder.
+function linkModules(from, to) {
+    fs.mkdirSync(to, { recursive: true });
+    for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
+        if (entry.name.startsWith('.')) continue;
+        const [source, target] = [upath.join(from, entry.name), upath.join(to, entry.name)];
+        if (entry.name.startsWith('@')) linkModules(source, target);
+        else fs.symlinkSync(fs.realpathSync(source), target, 'junction');
+    }
+}
+
 export function writeAppHost(dir, manifest = {}) {
     const host = upath.join(dir, 'node_modules', '@crossbind', 'extension-app');
     fs.mkdirSync(host, { recursive: true });
     for (const entry of fs.readdirSync(HOST, { withFileTypes: true })) {
         const [from, to] = [upath.join(HOST, entry.name), upath.join(host, entry.name)];
         if (entry.name === 'package.json' || fs.existsSync(to)) continue;
-        if (entry.isDirectory()) fs.symlinkSync(from, to, 'junction');
+        if (entry.name === 'node_modules') linkModules(from, to);
+        else if (entry.isDirectory()) fs.symlinkSync(from, to, 'junction');
         else fs.copyFileSync(from, to);
     }
     const { dependencies } = JSON.parse(fs.readFileSync(upath.join(HOST, 'package.json'), 'utf8'));

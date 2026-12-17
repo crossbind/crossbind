@@ -1,3 +1,4 @@
+import upath from 'upath';
 import { describe, expect, test } from 'vitest';
 import rollupPlugin from '../../../extensions/rollup/src/pagePlugin.js';
 
@@ -50,5 +51,5 @@ test('uses the replacements and output folder the page supplies', async () => {
     } });
     expect(await plugin.resolveId('host/page')).toBe('/host/page.js');
     await plugin.writeBundle({ dir: '/project/site' });
-    expect(written).toEqual(['/project/site']);
+    expect(written.map((dir) => upath.normalize(dir))).toEqual([upath.resolve('/project/site')]);
 });

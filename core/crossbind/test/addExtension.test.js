@@ -124,7 +124,7 @@ describe('crossbind add', () => {
 
         const added = await addExtension('@crossbind/extension-clipboard', { config: configOf(), spawn, platform: 'darwin' });
 
-        expect(spawn).toHaveBeenCalledWith('pnpm', ['add', '-D', '@crossbind/extension-clipboard'], { cwd: project, stdio: 'inherit' });
+        expect(spawn).toHaveBeenCalledWith('pnpm', ['add', '-D', '@crossbind/extension-clipboard'], { cwd: upath.normalize(project), stdio: 'inherit' });
         expect(added).toMatchObject({ name: '@crossbind/extension-clipboard', identifier: 'clipboard', isListed: false });
         expect(readConfig()).toBe("import clipboard from '@crossbind/extension-clipboard';\n\nexport default {\n    extensions: [clipboard()],\n    platforms: ['wasm'],\n};\n");
     });
@@ -133,7 +133,7 @@ describe('crossbind add', () => {
         const fromPath = installing('crossbind-extension-wi-fi');
         expect(await addExtension('../crossbind-extension-wi-fi-0.1.0.tgz', { config: configOf(), spawn: fromPath, platform: 'linux', env: {} }))
             .toMatchObject({ name: 'crossbind-extension-wi-fi', identifier: 'wiFi' });
-        expect(fromPath).toHaveBeenCalledWith('npm', ['install', '-D', '../crossbind-extension-wi-fi-0.1.0.tgz'], { cwd: project, stdio: 'inherit' });
+        expect(fromPath).toHaveBeenCalledWith('npm', ['install', '-D', '../crossbind-extension-wi-fi-0.1.0.tgz'], { cwd: upath.normalize(project), stdio: 'inherit' });
 
         // An scp-like repository reads as the package git at version github.com:… to a registry's eye.
         const fromGit = installing('crossbind-extension-share', EXTENSION, 'devDependencies');
@@ -155,11 +155,11 @@ describe('crossbind add', () => {
     test('runs the package manager through a shell on Windows, where it is a .cmd file, and without one elsewhere', async () => {
         const windows = installing('crossbind-extension-greeter');
         await addExtension('crossbind-extension-greeter@1.2.0', { config: configOf(), spawn: windows, platform: 'win32', env: {} });
-        expect(windows).toHaveBeenCalledWith('npm install -D crossbind-extension-greeter@1.2.0', { cwd: project, stdio: 'inherit', shell: true });
+        expect(windows).toHaveBeenCalledWith('npm install -D crossbind-extension-greeter@1.2.0', { cwd: upath.normalize(project), stdio: 'inherit', shell: true });
 
         const mac = vi.fn(() => ({ status: 0 }));
         await addExtension('crossbind-extension-greeter@^1.2.0', { config: configOf(), spawn: mac, platform: 'darwin', env: {} });
-        expect(mac).toHaveBeenCalledWith('npm', ['install', '-D', 'crossbind-extension-greeter@^1.2.0'], { cwd: project, stdio: 'inherit' });
+        expect(mac).toHaveBeenCalledWith('npm', ['install', '-D', 'crossbind-extension-greeter@^1.2.0'], { cwd: upath.normalize(project), stdio: 'inherit' });
     });
 
     test.each(['&', '|', '<', '>', '^', '(', ')', '%', '!', '"', ';', ',', ' '])("stops before installing on Windows on a spec with %s, which its shell reads", async (character) => {

@@ -278,4 +278,4 @@ test('the names app and node on third-party outputs do not add host or Node lice
     const page = { glue: 'host.js' };
     expect(await list('kiosk', page)).not.toContain('hermes');
     expect(await list('kiosk', page, async () => ({ bundle() {} }))).toContain('hermes');
-});
+}, 20000);

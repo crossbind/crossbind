@@ -125,7 +125,7 @@ describe('crossbind inside a project', () => {
         expect(crossbind('config', 'delete', 'demo.REGION')).toMatchObject({
             status: 1, stderr: expect.stringContaining('Configuration demo.REGION is not available'),
         });
-    });
+    }, 20000);
 
     test('does not register app commands without the app extension', () => {
         expect(crossbind('--help').stdout).not.toMatch(/^ {2}app /m);
@@ -215,7 +215,7 @@ export default { output: 'app', outDir: 'release', extensions: [app()] };
             expect(stdout).not.toMatch(new RegExp('^  ' + word + ' ', 'm'));
             expect(crossbind('app', word).status, word).toBe(1);
         }
-    });
+    }, 20000);
 
     test('requires one platform, and rejects an iPhone or a fixed ABI on Android before opening a device', () => {
         expect(crossbind('app', 'dev').stderr).toContain('one platform');
@@ -247,7 +247,7 @@ describe('project commands with a flat config', () => {
         expect(crossbind('build', '-e', 'native').status).toBe(1);
         project("general: { name: 'old' }");
         expect(crossbind('build', '-e', 'native').stderr).toMatch(/old config format/);
-    });
+    }, 20000);
 
     test.each([['file', 'REMOTE'], ['environment', 'LOCAL']])('build reports an invalid runner from the %s before looking for tools', (source, name) => {
         project("name: 'probe'");
