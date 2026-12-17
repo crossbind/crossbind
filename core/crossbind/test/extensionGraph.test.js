@@ -90,6 +90,20 @@ describe('walkGraph', () => {
         await expect(walkGraph([a], app)).rejects.toThrow('crossbind: the extensions need each other: cyc-a → cyc-b → cyc-a.');
     });
 
+    // On Windows process.cwd() gives the project's folder with backslashes, and the walk finds its package with slashes.
+    test("takes the project's own extension without the keyword, whichever separator its folder has", async () => {
+        await expect(walkGraph([{ name: 'own', contract: 13, root: app }], app.replaceAll('/', '\\'))).resolves.toHaveLength(1);
+        writeFiles(upath.join(root, 'other'), { 'package.json': { name: 'other', version: '1.0.0' } });
+        await expect(walkGraph([{ name: 'other', contract: 13, root: upath.join(root, 'other') }], app)).rejects.toThrow('other must list crossbind-extension');
+    });
+
+    // A project opened through a link, as a junction on Windows, finds its own extensions where the link leads.
+    test("takes the project's own extension without the keyword where the project is opened through a link", async () => {
+        const link = upath.join(root, 'link');
+        fs.symlinkSync(app, link, 'junction');
+        await expect(walkGraph([{ name: 'own', contract: 13, root: app }], link)).resolves.toHaveLength(1);
+    });
+
     test('accepts a list or a function that gives a list', async () => {
         const listed = { name: 'lister', contract: 13, root: app };
         await expect(walkGraph([{ ...listed, extensions: [] }], app)).resolves.toHaveLength(1);

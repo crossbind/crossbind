@@ -63,6 +63,10 @@ function packageOf(descriptor) {
     }
 }
 
+// The project's own folder, however the way to it is written: with either separator, through a link, as a junction on
+// Windows, or by a short name.
+const isProjectFolder = (dir, projectDir) => fs.realpathSync.native(dir) === fs.realpathSync.native(upath.normalize(projectDir));
+
 // A library's platform package for a platform, as the first of fromDirs that installed it has it.
 export function platformPackage(descriptor, platform, fromDirs) {
     const name = libraryPackages(descriptor)[platform];
@@ -169,7 +173,7 @@ export async function walkGraph(listed, projectDir, { platform, switches, withou
             throw new Error(`crossbind: the extensions need each other: ${[...trail.slice(trail.indexOf(descriptor.name)), descriptor.name].join(' → ')}.`);
         }
         const pkg = packageOf(descriptor);
-        if (pkg.dir && pkg.dir !== projectDir && !marked(readManifest(pkg.dir))) {
+        if (pkg.dir && !marked(readManifest(pkg.dir)) && !isProjectFolder(pkg.dir, projectDir)) {
             throw new Error(`crossbind: ${pkg.name} must list crossbind-extension in the keywords of package.json.`);
         }
         nodes.push({ ...node, pkg });
