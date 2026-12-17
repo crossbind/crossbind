@@ -1,5 +1,4 @@
 import state from '../state/index.js';
-import { filterTargetSpecs } from '../utils/targets.js';
 
 export function getBuildTargets(targetParams) {
     // A lookup that names no runtime environment finds the targets that have none: the archives' alone.
@@ -22,8 +21,4 @@ export function getFilteredBuildTargets(targetParams, targetFilter) {
         && (!targetFilter.buildType || t.buildType === targetFilter.buildType)
         && (!targetFilter.output || t.output === targetFilter.output)
     ));
-}
-
-export function getFilteredTargetSpec(targetSpecs, target) {
-    return filterTargetSpecs(targetSpecs, target);
 }

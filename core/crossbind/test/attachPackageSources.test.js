@@ -8,7 +8,6 @@ import upath from 'upath';
 import attachPackageSources from '../src/state/attachPackageSources.js';
 import { dependenciesKey } from '../src/utils/packageSources.js';
 import { writeSourceManifest } from '../src/utils/packageSourceStage.js';
-import { filterTargetSpecs } from '../src/utils/targets.js';
 import { conanProject } from './listedConan.js';
 
 const TARGET = { platform: 'wasm', path: 'wasm-wasm32-st-release', releasePath: 'wasm-wasm32-st-release' };
@@ -103,12 +102,12 @@ describe('attaching the staged packages of package sources', () => {
     });
 
     test('a package links the system libraries and frameworks its recipe declares for each target', () => {
-        const { targetSpecs } = stageCurl({
+        const curl = stageCurl({
             'darwin-arm64-mt-release': { systemLibs: [], frameworks: ['CoreFoundation', 'SystemConfiguration'] },
             'linux-x64-mt-release': { systemLibs: ['rt', 'pthread'], frameworks: [] },
         });
 
-        const flagsFor = (target) => filterTargetSpecs(targetSpecs, target).flatMap((specs) => specs.linkFlags ?? []);
+        const flagsFor = (target) => curl.forTarget(target).linkFlags ?? [];
         // A framework goes as one linker argument: CMake collapses a repeated -framework.
         expect(flagsFor({ platform: 'darwin', arch: 'arm64', runtime: 'mt', buildType: 'debug' })).toEqual(['-Wl,-framework,CoreFoundation', '-Wl,-framework,SystemConfiguration']);
         expect(flagsFor({ platform: 'linux', arch: 'x64', runtime: 'mt', buildType: 'release', output: 'node' })).toEqual(['-lrt', '-lpthread']);
@@ -116,13 +115,12 @@ describe('attaching the staged packages of package sources', () => {
     });
 
     test('your code compiles with the defines a recipe declares on every target, beside its link flags', () => {
-        const { targetSpecs } = stageCurl({
+        const curl = stageCurl({
             'wasm-wasm32-st-release': { defines: ['CURL_STATICLIB=1'] },
             'win32-x64-mt-release': { defines: ['CURL_STATICLIB=1'], systemLibs: ['ws2_32'] },
         });
 
-        // getData takes the specs of one dependency that match a target as one object.
-        const specsFor = (target) => Object.assign({}, ...filterTargetSpecs(targetSpecs, target));
+        const specsFor = target => curl.forTarget(target);
         expect(specsFor({ platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release' })).toEqual({ compileFlags: ['-DCURL_STATICLIB=1'] });
         expect(specsFor({ platform: 'win32', arch: 'x64', runtime: 'mt', buildType: 'debug' })).toEqual({
             compileFlags: ['-DCURL_STATICLIB=1'], linkFlags: ['-lws2_32'],

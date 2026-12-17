@@ -7,12 +7,11 @@ import state, { setAllDependecyPaths } from '../src/state/index.js';
 // These strings become the -I / -L / -l flags and the --with-<lib>config arguments a build
 // recipe passes to configure. A wrong shape here does not fail loudly: the compiler just cannot
 // find the dependency it was told to link.
-// Shaped like a filled config: getFilledConfig always defaults targetSpecs to [].
-const dep = (name, { libName = [name], targetSpecs = [] } = {}) => ({
+const dep = (name, { libName = [name], forTarget } = {}) => ({
     general: { name },
     paths: { output: `/pkg/${name}/dist`, project: `/pkg/${name}` },
     export: { libName },
-    targetSpecs,
+    forTarget,
 });
 
 const target = (over) => ({ platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', path: 'wasm-wasm32-st-release', ...over });
@@ -82,7 +81,7 @@ describe('setAllDependecyPaths', () => {
         const shared = run([androidTarget], [dep('zlib', { libName: ['z'] })]);
         expect(shared['android-arm64-v8a-mt-release'].z.lib).toMatch(/libz\.so$/);
 
-        const staticDep = dep('zlib', { libName: ['z'], targetSpecs: [{ platform: 'android', specs: { libType: 'static' } }] });
+        const staticDep = dep('zlib', { libName: ['z'], forTarget: target => target.platform === 'android' ? { libType: 'static' } : {} });
         const stat = run([androidTarget], [staticDep]);
         expect(stat['android-arm64-v8a-mt-release'].z.lib).toMatch(/libz\.a$/);
     });

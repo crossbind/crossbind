@@ -68,13 +68,27 @@ export function settingsFor(config, target, { library = false } = {}) {
     return result;
 }
 
-export function targetSpecs(config, options) {
+export function settingsReader(config, options) {
     const cache = new Map();
-    return [{ platform: options?.platform, specs(target) {
+    return target => {
+        if (options.platform && target.platform !== options.platform) return {};
         const key = [target.platform, target.arch, target.runtime, target.buildType, target.output].join('/');
         if (!cache.has(key)) {
-            cache.set(key, settingsFor(config, options?.owner ? archiveOf(options.owner, target) : targetOf(target, options?.project), options));
+            cache.set(key, settingsFor(config, options.owner ? archiveOf(options.owner, target) : targetOf(target, options.project), options));
         }
         return cache.get(key);
-    } }];
+    };
+}
+
+// A library building its own package can also set project options.
+export function combinedSettings(library, project) {
+    return target => {
+        const result = { ...library(target) };
+        for (const [key, value] of Object.entries(project(target))) {
+            if (!result[key]) result[key] = value;
+            else if (Array.isArray(value)) result[key] = [...result[key], ...value];
+            else result[key] = { ...result[key], ...value };
+        }
+        return result;
+    };
 }

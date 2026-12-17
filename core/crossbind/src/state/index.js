@@ -116,14 +116,7 @@ export function setAllDependecyPaths() {
                 state.config.allDependencyPaths[target.path][name] = {
                     root: `${d.paths.output}/prebuilt/${target.path}`,
                 };
-                const entryArray = d?.targetSpecs?.filter(t => (
-                    (!t.platform || t.platform === target.platform)
-                    && (!t.arch || t.arch === target.arch)
-                    && (!t.runtime || t.runtime === target.runtime)
-                    && (!t.buildType || t.buildType === target.buildType)
-                )).map(t => t?.specs);
-                const platformConfig = Object.assign({}, ...entryArray);
-                const isDynamicLib = (platformConfig.libType ?? platformSpec(state.config, target).spec.libTypes?.[0]) === 'shared';
+                const isDynamicLib = (d.forTarget?.(target).libType ?? platformSpec(state.config, target).spec.libTypes?.[0]) === 'shared';
                 const dep = state.config.allDependencyPaths[target.path][name];
                 dep.header = `${dep.root}/include`;
                 dep.libPath = `${dep.root}/lib`;

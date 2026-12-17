@@ -169,7 +169,7 @@ function outputRows(outputs) {
     return [...rows.values()];
 }
 
-async function buildRow(node) {
+async function buildRow(node, target) {
     const recipe = await loadJs(node.paths.project, 'crossbind.build');
     const manifest = node.package || null;
     const nativeVersion = node.library?.version ?? manifest?.nativeVersion ?? null;
@@ -228,7 +228,7 @@ async function buildRow(node) {
         licenseText,
         isCopyleft: isCopyleft(license),
         isPort: Boolean(upstream),
-        shipsData: shipsData(node),
+        shipsData: shipsData(node, target),
     };
 }
 
@@ -238,8 +238,9 @@ export function repositoryUrl(manifest) {
 }
 
 // The data a dependency declares (GDAL's and PROJ's) travels with the package that ships the module or its loader.
-function shipsData(node) {
-    return (node.targetSpecs ?? []).some((entry) => entry?.specs?.data && Object.keys(entry.specs.data).length > 0);
+function shipsData(node, target) {
+    const data = target ? node.forTarget?.(target).data : node.library?.data;
+    return typeof data === 'function' || Object.keys(data ?? {}).length > 0;
 }
 
 // The facts of a package source's package come from its recipe, and its texts from the licenses/ its package ships.
@@ -318,7 +319,7 @@ export default async function collectLicenseRows(platform = null, { output = nul
         if (seen.has(key)) continue;
         seen.add(key);
         const node = nodes.find((other) => keyOf(other) === key && serves(other)) ?? listed;
-        const row = node.general.packageSource ? sourcePackageRow(node) : await buildRow(node);
+        const row = node.general.packageSource ? sourcePackageRow(node) : await buildRow(node, target);
         rows.push(row);
         // A package source's package folder is written from what its recipe produced: nothing there is run.
         if (platform && !node.general.packageSource) {

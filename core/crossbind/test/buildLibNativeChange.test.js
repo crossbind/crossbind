@@ -15,7 +15,7 @@ const TARGET = {
 const holder = { config: null };
 vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; } } }));
 vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn() }));
-vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => [TARGET], getFilteredTargetSpec: () => [] }));
+vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => [TARGET] }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn(), cachedStep: vi.fn() } }));
 
 const { default: createLib } = await import('../src/actions/createLib.js');
@@ -44,7 +44,6 @@ beforeEach(() => {
             base: work, project: work, output: `${work}/dist`, build: `${work}/build`, native: [`${work}/src/native`], cli,
         },
         dependencies: [],
-        targetSpecs: [],
     };
     createLib.mockClear();
 });

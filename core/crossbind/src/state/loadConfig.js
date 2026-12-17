@@ -2,7 +2,7 @@ import { outputsOf } from '../config/outputs.js';
 import { checkExtensions } from '../publish/plan.js';
 import { checkChannels } from '../config/extension.js';
 import { checkProject } from '../config/jobs.js';
-import { listedFor, targetSpecs, validate, workspace } from '../config/settings.js';
+import { combinedSettings, listedFor, settingsReader, validate, workspace } from '../config/settings.js';
 import { buildPlatform, publicPlatform, resolvePlatform, web } from '../config/targets.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -154,7 +154,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
         ...(own && { library: own.library, build: own.build, export: own.export }),
         extensions, dependencies, app: hostOf(extensions)?.options,
         licenses: { sourceTag: given.sourceTag }, without: given.without, overrides: given.overrides, dts: given.dts,
-        targetSpecs: targetSpecs(given, { project: { extensions } }),
+        forTarget: settingsReader(given, { project: { extensions } }),
     };
     const overrides = rootOverrides(given, { configDir, isLibrary: graph.isLibrary });
     const exclude = resolveExcludedNames(overrides);
@@ -258,7 +258,7 @@ export function getFilledConfig(config, options = { isDepend: false }) {
         paths: { ...(config.paths || {}) },
         ext: config.ext || {},
         export: config.export || {},
-        targetSpecs: config.targetSpecs || [],
+        forTarget: config.forTarget,
         build: config.build || {},
         target: config.target || {},
         // An app's identity: its bundle id, on iOS the Apple team that signs it, the name it shows and its desktop window.
@@ -324,8 +324,8 @@ export function getFilledConfig(config, options = { isDepend: false }) {
     newConfig.export.binHeaders = newConfig.export.binHeaders || [];
 
     if (newConfig.library) {
-        const own = targetSpecs(newConfig.library, { library: true, platform: buildPlatform(newConfig.library.platform), owner: newConfig });
-        newConfig.targetSpecs = options.isDepend ? own : [...own, ...newConfig.targetSpecs];
+        const own = settingsReader(newConfig.library, { library: true, platform: buildPlatform(newConfig.library.platform), owner: newConfig });
+        newConfig.forTarget = options.isDepend || !config.forTarget ? own : combinedSettings(own, config.forTarget);
     }
     newConfig.allDependencies = flattenDependencies(newConfig.dependencies);
 

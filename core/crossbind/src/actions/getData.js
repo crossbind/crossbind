@@ -2,7 +2,7 @@ import upath from 'upath';
 import { projectOf } from '../state/loadConfig.js';
 import fs from 'node:fs';
 import state from '../state/index.js';
-import { getFilteredTargetSpec, getBuildTargets } from './target.js';
+import { getBuildTargets } from './target.js';
 
 const listField = field => ['passEnv', 'compileFlags', 'linkFlags'].includes(field);
 
@@ -10,10 +10,9 @@ function getRecursiveData(obj, config, dependency, field, target) {
     // An app may list a port's wasm, Android and iOS packages together. One with no prebuilt for the target
     // drops out of the link, and its data stays out with it.
     const skipsTarget = ['data', 'passEnv'].includes(field) && dependency !== config && dependency.functions?.isEnabled && !dependency.functions.isEnabled(target);
-    const entryArray = skipsTarget ? [] : getFilteredTargetSpec(dependency?.targetSpecs, target).map(s => s[field]);
-    if (listField(field)) obj.push(...entryArray.filter(Boolean).flat());
-    const entries = listField(field) ? {} : Object.assign({}, ...entryArray);
-    Object.entries(entries).forEach(([dKey, value]) => {
+    const values = skipsTarget ? undefined : dependency.forTarget?.(target)[field];
+    if (listField(field)) obj.push(...values ?? []);
+    else Object.entries(values ?? {}).forEach(([dKey, value]) => {
         if (field === 'data') {
             let key;
             if (dependency === config && !config.library && projectOf(config)) {

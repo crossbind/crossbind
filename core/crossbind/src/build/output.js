@@ -18,7 +18,6 @@ import getCmakeParameters from '../actions/getCmakeParameters.js';
 import getLinkInputs from '../actions/getLinkInputs.js';
 import { EMBIND_ABI_DIR } from '../utils/embindAbi.js';
 import getData from '../actions/getData.js';
-import getEnv from '../actions/getEnv.js';
 import { createBridges, createNativeBridges } from '../actions/nativeBridges.js';
 import { createImportedBridges, findAppNativeImports } from '../actions/createImportedBridges.js';
 import writeRuntimeEntry, { removeImportHooks, writeImportHooks, writeImportManifest } from '../actions/writeRuntimeEntry.js';
@@ -173,7 +172,7 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
             return item;
         }));
         const available = spec.packaged && state.targets.filter(target => outputFor(outputs, targetOf(target, config)) === spec)
-            .map(target => ({ ...targetOf(target, config), package: spec.packaged({ ...base, ...targetOf(target, config) }), env: getEnv(target) }));
+            .map(target => ({ ...targetOf(target, config), package: spec.packaged({ ...base, ...targetOf(target, config) }), env: getData('env', target) }));
         const packaged = available && available.some(item => item.package);
         config.outputRoots = [...new Set([...(config.outputRoots ?? []), ...extensions.map(item => item.root), platformFor(config, targets[0]).extension.root,
             ...contexts.flatMap(item => item.inputs)].filter(Boolean))];
@@ -209,7 +208,7 @@ export async function buildOutput(pending, params, { rebuildOption, bindImports,
         const data = {};
         for (const [index, target] of targets.entries()) {
             const item = contexts[index];
-            Object.assign(item, { data: getData('data', target), env: getEnv(target), passEnv: getData('passEnv', target) });
+            Object.assign(item, { data: getData('data', target), env: getData('env', target), passEnv: getData('passEnv', target) });
             Object.assign(data, item.data);
             const work = item.work;
             if (!packaged && !programsOnly) {

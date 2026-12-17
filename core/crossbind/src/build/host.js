@@ -1,6 +1,5 @@
 import createLib from '../actions/createLib.js';
 import getData from '../actions/getData.js';
-import getEnv from '../actions/getEnv.js';
 import copyNativeNotices from '../actions/nativeNotices.js';
 import run from '../actions/run.js';
 import { runnerName, runnerOfProject } from '../run/runner.js';
@@ -20,7 +19,7 @@ export function nativeHost(config) {
     return {
         logger, run, linkInputs,
         data: target => getData('data', target),
-        environment: getEnv,
+        environment: target => getData('env', target),
         skip: (target, step) => packageStepSkip(config, target, step),
         notices: target => copyNativeNotices(target, config),
         stamp: name => writeNativeSourceStamp(`${build}/${name}`, nativeSourceDirs(config)),

@@ -1,5 +1,5 @@
 import { isWebTarget } from '../config/targets.js';
-import getEnv from '../actions/getEnv.js';
+import getData from '../actions/getData.js';
 import loadJson from '../utils/loadJson.js';
 import state from '../state/index.js';
 import { languageOfFile } from '../utils/languages.js';
@@ -58,7 +58,7 @@ function buildScript(target, symbols, base, atBase = false) {
     if (!target) {
         throw new Error('The target is not available!');
     }
-    const env = JSON.stringify(getEnv(target));
+    const env = JSON.stringify(getData('env', target));
     let getPlatformScript = getReactNativeScript;
     if (target.hostPage) getPlatformScript = getAppScript;
     else if (isWebTarget(target)) getPlatformScript = getWebScript;

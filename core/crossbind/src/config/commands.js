@@ -6,7 +6,6 @@ import loadConfig, { platformSupportOf, projectOf } from '../state/loadConfig.js
 import { libraryPackages } from '../utils/extensionGraph.js';
 import { assertPlatforms } from '../utils/projectGraph.js';
 import { platformFor, publicPlatform } from './platforms.js';
-import { filterTargetSpecs } from '../utils/targets.js';
 import { selectJobs } from './jobs.js';
 import { buildPlatform } from './targets.js';
 
@@ -28,7 +27,7 @@ function checkBuild(config, { platform, target }) {
         }
     }
     if (config.library) return;
-    const [specs] = filterTargetSpecs(config.targetSpecs, target);
+    const specs = config.forTarget(target);
     for (const file of Object.keys(specs?.data ?? {})) {
         if (!fs.existsSync(upath.resolve(config.paths.project, file))) throw new Error(`crossbind: data file ${file} is missing from ${config.paths.project}.`);
     }

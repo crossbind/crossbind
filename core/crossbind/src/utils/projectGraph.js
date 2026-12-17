@@ -1,6 +1,5 @@
 import { outputsOf } from '../config/outputs.js';
 import { libraryConfig, programTools } from '../config/library.js';
-import { targetSpecs } from '../config/settings.js';
 import { defaultsOf } from '../config/extension.js';
 import { buildPlatform, publicPlatform } from '../config/targets.js';
 import fs from 'node:fs';
@@ -93,7 +92,6 @@ function libraryDependencies(libraries, nodes, projectDir, selected, switches) {
             config.extensions = brought.filter(isLanguagePackage);
             config.library.links = brought.filter(d => d.library).map(d => d.name);
             config.library.packageLinks = brought.flatMap(d => Object.keys(d.packages ?? {}).map(pkg => `${d.name}:${pkg}`));
-            config.targetSpecs = targetSpecs(config.library, { library: true, platform });
             dependencies.push(config);
         }
     }

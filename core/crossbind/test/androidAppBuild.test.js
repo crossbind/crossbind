@@ -32,7 +32,6 @@ beforeEach(() => {
         },
         system: { RUNNER: 'docker' },
         dependencies: [],
-        targetSpecs: [],
         dependencyParameters: {
             headerPathWithDepends: [],
             getCmakeDependsPathAndName: () => ({ pathsOfCmakeDepends: [], nameOfCmakeDepends: [] }),
@@ -81,7 +80,7 @@ describe('an Android app build', () => {
             fs.writeFileSync(upath.join(work, 'dep', 'prebuilt', dir, 'lib', file), '');
             return upath.join(work, 'dep', 'prebuilt', dir, 'lib', file);
         };
-        const dependency = { export: { libName: ['dep'] }, paths: { output: upath.join(work, 'dep'), project: upath.normalize(work) }, targetSpecs: [] };
+        const dependency = { export: { libName: ['dep'] }, paths: { output: upath.join(work, 'dep'), project: upath.normalize(work) } };
         holder.config.dependencyParameters.getCmakeDepends = () => [dependency];
         const shared = lib('android-x86_64-mt-release', 'libdep.so');
         lib('linux-x64-mt-release', 'libdep.so');

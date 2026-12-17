@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { checkLibraries } from '../config/library.js';
 import { buildPlatform, isWebTarget } from '../config/targets.js';
-import { targetSpecs } from '../config/settings.js';
+import { settingsReader } from '../config/settings.js';
 import state, { setAllDependecyPaths } from '../state/index.js';
 import loadConfig from '../state/loadConfig.js';
 import logger from '../utils/logger.js';
@@ -67,7 +67,7 @@ async function buildLibrary(dep, app, dir, params) {
         library: { ...dep.library, links: undefined }, dependencies: dep.allDependencies,
         declaredOptions: app.declaredOptions, allDependencyPaths: app.allDependencyPaths,
     };
-    scoped.targetSpecs = targetSpecs(scoped.library, { library: true, platform: params.platform[0], owner: scoped });
+    scoped.forTarget = settingsReader(scoped.library, { library: true, platform: params.platform[0], owner: scoped });
     scoped.dependencyParameters = calculateDependencyParameters(scoped, app);
     state.config = scoped;
     try {

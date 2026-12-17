@@ -9,7 +9,7 @@ const TARGET = { path: 'wasm-wasm32-st-release', releasePath: 'wasm-wasm32-st-re
 const holder = { config: null };
 vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; } } }));
 vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn() }));
-vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => [TARGET], getFilteredTargetSpec: () => [] }));
+vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => [TARGET] }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn(), cachedStep: vi.fn() } }));
 vi.mock('../../../extensions/rust/src/embindRsFingerprint.js', async (importOriginal) => ({
     ...(await importOriginal()),
@@ -36,7 +36,6 @@ function configOf(type) {
         export: { type, ...(type === 'rust' ? { options: { crate: 'crate' } } : {}), libName: ['demo'] },
         paths: { project: work, output: `${work}/dist`, build: `${work}/build`, native: [], cli },
         dependencies: [],
-        targetSpecs: [],
     };
 }
 

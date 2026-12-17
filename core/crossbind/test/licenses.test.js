@@ -734,12 +734,12 @@ describe('collectLicenseRows across variants and for a published module', () => 
                 general: { name: 'proj' },
                 paths: { project },
                 package: { name: '@crossbind/extension-proj-wasm', version: '1.0.0', license: 'MIT' },
-                targetSpecs: [{ specs: { data: { 'share/proj': 'proj' } } }],
+                library: { data: { 'share/proj': 'proj' } },
             }, {
                 general: { name: 'geos' },
                 paths: { project },
                 package: { name: '@crossbind/extension-geos-wasm', version: '1.0.0', license: 'LGPL-2.1-only' },
-                targetSpecs: [{ specs: { env: { A: '1' } } }],
+                library: { env: { A: '1' } },
             }],
         };
 

@@ -2,7 +2,6 @@ import { platformSpec } from '../config/platforms.js';
 import { archiveOf } from '../config/library.js';
 import findFiles from '../kit/findFiles.js';
 import state from '../state/index.js';
-import { getFilteredTargetSpec } from './target.js';
 
 export default function getDependLibs(target) {
     let dependLibs = [
@@ -12,9 +11,7 @@ export default function getDependLibs(target) {
         if (d.library) {
             dependLibs.push(...Object.values(archiveOf(d, target).libs));
         } else if (d.export.libName) {
-            const ignoreLibNames = getFilteredTargetSpec(d?.targetSpecs, target).map(s => s.ignoreLibName).flat();
             d.export.libName.forEach((fileName) => {
-                if (ignoreLibNames?.includes(fileName)) return;
                 // On Android a package ships the shared library React Native packages, which an app carries beside
                 // its host.
                 const extensions = platformSpec(state.config, target).spec.libTypes?.includes('shared') ? ['a', 'so'] : ['a'];

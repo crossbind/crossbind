@@ -41,7 +41,7 @@ describe('getSourceFingerprint', () => {
 
     test('tracks the resolved compile flags, including a change back to none', () => {
         let flags = [];
-        const config = { general: { name: 'notes' }, targetSpecs: [{ specs: () => ({ compileFlags: flags }) }] };
+        const config = { general: { name: 'notes' }, forTarget: () => ({ compileFlags: flags }) };
         const target = { platform: 'linux' };
         const empty = getSourceFingerprint(config, target);
         flags = ['-DVALUE=1'];

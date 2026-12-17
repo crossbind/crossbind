@@ -32,7 +32,7 @@ const file = (at) => {
 
 beforeEach(() => {
     work = upath.normalize(fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-ios-app-')));
-    const dependency = { export: { libName: ['dep'] }, paths: { output: upath.join(work, 'dep', 'dist'), project: upath.join(work, 'dep') }, targetSpecs: [] };
+    const dependency = { export: { libName: ['dep'] }, paths: { output: upath.join(work, 'dep', 'dist'), project: upath.join(work, 'dep') } };
     slice = upath.join(work, 'dep', 'dep.xcframework', 'ios-arm64-simulator');
     holder.config = {
         paths: { build: upath.join(work, 'build'), project: work },

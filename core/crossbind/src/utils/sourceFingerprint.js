@@ -1,5 +1,4 @@
 import { compilerKey, platformSpec } from '../config/platforms.js';
-import { filterTargetSpecs } from './targets.js';
 import fs from 'node:fs';
 import { getContentHash } from './hash.js';
 
@@ -11,8 +10,8 @@ export const SOURCE_FINGERPRINT_FILE = 'crossbind-source.fingerprint';
 export function getSourceFingerprint(config, target) {
     const nativeVersion = config?.package?.nativeVersion || null;
     const sha256 = config?.build?.sha256 || null;
-    const flags = target && config?.targetSpecs && [config, ...(config.allDependencies ?? [])]
-        .flatMap(dep => filterTargetSpecs(dep.targetSpecs, target))
+    const flags = target && config && [config, ...(config.allDependencies ?? [])]
+        .map(dep => dep.forTarget?.(target) ?? {})
         .flatMap(spec => [...spec.compileFlags ?? [], ...(spec.linkFlags?.length ? platformSpec(config, target).spec.binding?.(spec.linkFlags)?.flags ?? [] : [])]);
     const compiler = target && config?.system && compilerKey(config, target);
     if (!compiler && !nativeVersion && !sha256 && !flags?.length && !config?.library) return null;

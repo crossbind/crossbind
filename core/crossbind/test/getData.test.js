@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 const holder = { config: null };
 vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; } } }));
 vi.mock('../src/actions/target.js', () => ({
-    getFilteredTargetSpec: (specs) => (specs ?? []).map((spec) => spec.specs),
     getBuildTargets: () => [],
 }));
 
@@ -24,7 +23,7 @@ function projPackage(name, { servesTarget }) {
     if (servesTarget) fs.mkdirSync(path.join(output, 'prebuilt', target.path, 'share', 'proj'), { recursive: true });
     return {
         paths: { output },
-        targetSpecs: [{ specs: { data: { 'share/proj': 'proj' } } }],
+        forTarget: () => ({ data: { 'share/proj': 'proj' } }),
         functions: { isEnabled: () => servesTarget },
         dependencies: [],
     };
@@ -51,16 +50,16 @@ describe('getData', () => {
 
     // @crossbind/extension-openssl points CURL_CA_BUNDLE at its own bundle; an app that sets another has to keep it.
     test('keeps the app\'s env value over a dependency\'s, and a package\'s over its own dependency\'s', () => {
-        const openssl = { targetSpecs: [{ specs: { env: { CURL_CA_BUNDLE: 'openssl', SSL_DIR: 'openssl' } } }], dependencies: [] };
-        const curl = { targetSpecs: [{ specs: { env: { SSL_DIR: 'curl' } } }], dependencies: [openssl] };
-        holder.config = { targetSpecs: [{ specs: { env: { CURL_CA_BUNDLE: 'app' } } }], dependencies: [curl] };
+        const openssl = { forTarget: () => ({ env: { CURL_CA_BUNDLE: 'openssl', SSL_DIR: 'openssl' } }), dependencies: [] };
+        const curl = { forTarget: () => ({ env: { SSL_DIR: 'curl' } }), dependencies: [openssl] };
+        holder.config = { forTarget: () => ({ env: { CURL_CA_BUNDLE: 'app' } }), dependencies: [curl] };
 
         expect(getData('env', target)).toEqual({ CURL_CA_BUNDLE: 'app', SSL_DIR: 'curl' });
     });
 
     test('adds up flags, the app\'s first', () => {
-        const port = { targetSpecs: [{ specs: { linkFlags: ['-sPORT=1'] } }], dependencies: [] };
-        holder.config = { targetSpecs: [{ specs: { linkFlags: ['-sAPP=1'] } }], dependencies: [port] };
+        const port = { forTarget: () => ({ linkFlags: ['-sPORT=1'] }), dependencies: [] };
+        holder.config = { forTarget: () => ({ linkFlags: ['-sAPP=1'] }), dependencies: [port] };
 
         expect(getData('linkFlags', target)).toEqual(['-sAPP=1', '-sPORT=1']);
     });

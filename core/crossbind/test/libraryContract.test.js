@@ -6,7 +6,6 @@ import { makeRoot, writeFiles } from './libraryTree.js';
 import loadConfig from '../src/state/loadConfig.js';
 import { prepare } from '../src/config/commands.js';
 import addExtension from '../src/actions/addExtension.js';
-import { filterTargetSpecs } from '../src/utils/targets.js';
 import { prepareRecipe } from '../src/actions/recipe.js';
 import attachPackageSources from '../src/state/attachPackageSources.js';
 import { dependenciesKey } from '../src/utils/packageSources.js';
@@ -87,7 +86,7 @@ test('library functions see resolved features, the version and the target', asyn
         compileFlags: ({ machine, features, version }) => [machine.name, String(features.big), version]`,
     { extra: 'features: { big: false },', options: "{ features: ['big'] }" });
     const [job] = await prepare(config, {}, { building: true });
-    expect(filterTargetSpecs(config.dependencies[0].targetSpecs, job.target)[0].compileFlags).toEqual(['wasm-wasm32', 'true', '2']);
+    expect(config.dependencies[0].forTarget(job.target).compileFlags).toEqual(['wasm-wasm32', 'true', '2']);
 });
 
 test('replacing an argument or version rebuilds the library with its own arguments available', async () => {
@@ -104,7 +103,7 @@ test('use-only overrides keep the ready package', async () => {
     const [paper] = config.dependencies;
     const [job] = await prepare(config, {});
     expect(paper.rebuild).toBeFalsy();
-    expect(filterTargetSpecs(paper.targetSpecs, job.target)[0].env).toEqual({ LIB: 'off', SIZE: '1' });
+    expect(paper.forTarget(job.target).env).toEqual({ LIB: 'off', SIZE: '1' });
 });
 
 test('a recipe can build without the sibling binary, and an override keeps its own path base', async () => {

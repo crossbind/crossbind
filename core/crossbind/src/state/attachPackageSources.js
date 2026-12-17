@@ -3,29 +3,19 @@ import calculateDependencyParameters from './calculateDependencyParameters.js';
 import { sourceStageDir, sourcePackageDir } from '../utils/packageSourceImport.js';
 import { declaredSources, dependenciesKey, dependenciesOf } from '../utils/packageSources.js';
 import { readSourceManifest, sourceTargetName } from '../utils/packageSourceStage.js';
-import { TARGETS, targetPathOf } from '../utils/targets.js';
+import { targetPathOf } from '../utils/targets.js';
 
-// What a recipe declares for its consumers, per staged target since it declares other things on another
-// platform: the defines your code compiles with, and the system libraries and frameworks a Node.js addon
-// or a native executable links. A framework goes as one linker argument: CMake collapses a repeated
-// -framework. A debug build takes the release packages, so the build type is left out, and a target's
-// specs stay one object, as getData takes them.
-function targetSpecsOf(name, targets) {
-    return Object.entries(targets).flatMap(([targetPath, packages]) => {
-        const target = TARGETS.find((t) => targetPathOf(t) === targetPath);
-        const pkg = packages.find((entry) => entry.name === name);
-        if (!target || !pkg) return [];
-        const compileFlags = pkg.defines.map((define) => `-D${define}`);
-        const linkFlags = [...pkg.frameworks.map((framework) => `-Wl,-framework,${framework}`), ...pkg.systemLibs.map((lib) => `-l${lib}`)];
-        const specs = {
-            ...(compileFlags.length > 0 ? { compileFlags } : {}),
-            ...(linkFlags.length > 0 ? { linkFlags } : {}),
-        };
-        if (Object.keys(specs).length === 0) return [];
-        return [{
-            platform: target.platform, arch: target.arch, runtime: target.runtime, specs,
-        }];
-    });
+// Staged packages supply their release flags to debug builds as well.
+function packageSettings(targets, target) {
+    const pkg = targets[targetPathOf(target)] ?? targets[targetPathOf({ ...target, buildType: 'release' })];
+    if (!pkg) return {};
+    const compileFlags = pkg.defines.map(define => `-D${define}`);
+    // CMake would collapse a repeated -framework.
+    const linkFlags = [...pkg.frameworks.map(name => `-Wl,-framework,${name}`), ...pkg.systemLibs.map(name => `-l${name}`)];
+    return {
+        ...(compileFlags.length && { compileFlags }),
+        ...(linkFlags.length && { linkFlags }),
+    };
 }
 
 // Every library a recipe names on some target (libpng is png16 on Windows): a target links the archives
@@ -43,7 +33,7 @@ export function sourceDependencyConfigs(source, manifest, stageDir) {
         },
         export: { type: 'cmake', libName: libsOf(pkg.name, manifest.targets) },
         paths: { project: sourcePackageDir(stageDir, pkg.name), output: `${sourcePackageDir(stageDir, pkg.name)}/dist` },
-        targetSpecs: targetSpecsOf(pkg.name, manifest.targets),
+        forTarget(target) { return packageSettings(this.general.packageSource.targets, target); },
     }));
 }
 

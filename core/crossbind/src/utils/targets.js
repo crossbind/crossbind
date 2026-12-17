@@ -12,13 +12,3 @@ export function targetPathOf(target) {
 
 // The release build of a target, whose prebuilts a debug build of it falls back to.
 export const releaseTargetOf = (target) => ({ ...target, buildType: 'release', path: target.releasePath });
-
-export function filterTargetSpecs(targetSpecs, target) {
-    return targetSpecs?.filter(t => (
-        (!t.platform || t.platform === target.platform)
-        && (!t.arch || t.arch === target.arch)
-        && (!t.runtime || t.runtime === target.runtime)
-        && (!t.buildType || t.buildType === target.buildType)
-        && (!t.output || t.output === target.output)
-    ))?.map(t => (typeof t?.specs === 'function' ? t.specs(target) : t?.specs))?.filter(t => t) || [];
-}

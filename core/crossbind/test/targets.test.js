@@ -1,8 +1,9 @@
+import { combinedSettings, settingsReader } from '../src/config/settings.js';
 import appOutput from '../../../extensions/app/index.js';
 import { jobsFor } from '../src/config/targets.js';
 import { describe, test, expect } from 'vitest';
 import {
-    TARGETS, targetPathOf, filterTargetSpecs,
+    TARGETS, targetPathOf,
 } from '../src/utils/targets.js';
 
 describe('TARGETS', () => {
@@ -88,37 +89,28 @@ describe('targetPathOf', () => {
     });
 });
 
-describe('filterTargetSpecs', () => {
-    const target = {
-        platform: 'wasm', arch: 'wasm32', runtime: 'mt', buildType: 'release', output: 'browser',
-    };
+describe('settings of a target', () => {
+    const target = { platform: 'wasm', arch: 'wasm32', runtime: 'mt', buildType: 'release', output: 'browser' };
 
-    test('keeps specs whose declared fields all match', () => {
-        const specs = filterTargetSpecs([
-            { platform: 'wasm', specs: 'a' },
-            { platform: 'wasm', runtime: 'mt', specs: 'b' },
-            { output: 'browser', specs: 'c' },
-        ], target);
-        expect(specs).toEqual(['a', 'b', 'c']);
+    test('an unrelated platform does not evaluate the library settings', () => {
+        const read = settingsReader({ env: () => { throw Error('unreachable'); } }, { platform: 'linux' });
+        expect(read(target)).toEqual({});
     });
 
-    test('drops specs that disagree on any declared field', () => {
-        const specs = filterTargetSpecs([
-            { platform: 'wasi', specs: 'a' },
-            { runtime: 'st', specs: 'b' },
-            { output: 'node', specs: 'c' },
-            { buildType: 'debug', specs: 'd' },
-            { arch: 'wasm64', specs: 'e' },
-        ], target);
-        expect(specs).toEqual([]);
+    test('reuses a resolved setting for the same target but distinguishes outputs and build types', () => {
+        let calls = 0;
+        const read = settingsReader({ linkFlags: ({ output, buildType }) => [output, buildType, String(++calls)] }, {});
+        expect(read(target).linkFlags).toEqual(['browser', 'release', '1']);
+        expect(read({ ...target })).toBe(read(target));
+        expect(read({ ...target, output: 'node' }).linkFlags).toEqual(['node', 'release', '2']);
+        expect(read({ ...target, buildType: 'debug' }).linkFlags).toEqual(['browser', 'debug', '3']);
     });
 
-    test('an undeclared field matches everything, and entries without specs are dropped', () => {
-        expect(filterTargetSpecs([{ specs: 'always' }, { platform: 'wasm' }], target)).toEqual(['always']);
-    });
-
-    test('returns an empty list when nothing is declared', () => {
-        expect(filterTargetSpecs(undefined, target)).toEqual([]);
-        expect(filterTargetSpecs([], target)).toEqual([]);
+    test('a project adds flags and overrides individual library values without mutating the library', () => {
+        const library = () => ({ env: { A: 'a', B: 'b' }, compileFlags: ['-DA'] });
+        const project = () => ({ env: { B: 'c' }, compileFlags: ['-DB'] });
+        const read = combinedSettings(library, project);
+        expect(read(target)).toEqual({ env: { A: 'a', B: 'c' }, compileFlags: ['-DA', '-DB'] });
+        expect(read(target)).toEqual(read(target));
     });
 });
