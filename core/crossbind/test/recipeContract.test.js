@@ -173,3 +173,11 @@ test('separate target groups reuse their trees and retire only the last referenc
     expect(fs.existsSync(linux)).toBe(false);
     expect(fs.readdirSync(root + '/build/sources')).toHaveLength(1);
 });
+
+test('TurboJPEG prefixes its private error table alongside its other bundled zlib symbols', async () => {
+    const { default: turbo } = await import('../../../extensions/jpegturbo/base/index.js');
+    const file = 'src/spng/zlib/zconf.h';
+    writeFiles(root, { ['input/' + file]: '#ifdef Z_PREFIX\n#  define Z_PREFIX_SET\n#endif\n' });
+    const { source } = await prepare({ edits: turbo().library.recipe.edits });
+    expect(fs.readFileSync(source + '/' + file, 'utf8')).toContain('#  define z_errmsg tj_z_errmsg\n#endif');
+});

@@ -52,6 +52,27 @@ test('the compiler keeps port archives and headers without importing the old CMa
     }
 });
 
+test('only the pinned beta.88 TurboJPEG port needs a fresh build for its private zlib', t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'playground-jpeg-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const [jpeg] = packagesFor(['port:jpegturbo']);
+    const manifest = { name: jpeg.package, nativeVersion: '3.2.1' };
+    fs.mkdirSync(path.join(dir, 'package/dist'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'package/package.json'), JSON.stringify(manifest));
+    fs.writeFileSync(path.join(dir, 'package/dist/libturbojpeg.a'), 'old');
+    fs.writeFileSync(path.join(dir, 'package/crossbind.config.js'), 'old');
+    const archive = path.join(dir, 'jpeg.tgz');
+    execFileSync('tar', ['-czf', archive, '-C', dir, 'package']);
+    for (const version of ['2.0.0-beta.88', 'next']) {
+        const modules = path.join(dir, version);
+        unpackModule(archive, modules, jpeg.package, [{ ...jpeg, version }]);
+        const packed = path.join(modules, jpeg.package);
+        assert.deepEqual(JSON.parse(fs.readFileSync(path.join(packed, 'package.json'), 'utf8')), manifest);
+        assert.equal(fs.existsSync(path.join(packed, 'dist/libturbojpeg.a')), version === 'next');
+        assert.equal(fs.existsSync(path.join(packed, 'crossbind.config.js')), version === 'next');
+    }
+});
+
 test('looks packages up by id and refuses one the image does not carry', () => {
     const [sqlite] = packagesFor(['port:sqlite3']);
     assert.deepEqual(JSON.parse(projectManifest(['crate:uuid', 'port:sqlite3'])).devDependencies, {

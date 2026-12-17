@@ -161,8 +161,13 @@ export function unpackModule(file, target, name, packages) {
     // For every port version, use the descriptor's archives and includes directly. The packaged
     // CMake file duplicates those paths under a target name which can differ (z in beta.88, zlib now).
     // Revisit this if ports start shipping additional link or compile settings in that file.
-    const port = packages.some(pkg => pkg.source === 'port' && pkg.package === name);
+    const port = packages.find(pkg => pkg.source === 'port' && pkg.package === name);
     const exclude = port ? ['--exclude=package/dist/prebuilt/CMakeLists.txt'] : [];
+    // beta.88's TurboJPEG embeds an unprefixed z_errmsg. Keep the manifest and license.
+    // The image builds this package once with the fixed descriptor before warming the template.
+    if (port?.name === 'jpegturbo' && port.version === '2.0.0-beta.88') {
+        exclude.push('--exclude=package/dist', '--exclude=package/crossbind.config.js');
+    }
     execFileSync('tar', ['-xzf', file, '-C', dir, '--strip-components=1', ...exclude]);
 }
 

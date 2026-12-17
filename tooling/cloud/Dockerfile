@@ -42,6 +42,11 @@ RUN runuser -u crossbind -- sh -ec ' \
         mkdir -p /tmp/home/.crossbind; \
         cp /opt/playground/home/.crossbind/config.json /tmp/home/.crossbind/; \
         cd /srv/playground/work; \
+        jpeg=node_modules/@crossbind/extension-jpegturbo-wasm; \
+        if [ ! -d "$jpeg/dist" ]; then \
+            (cd "$jpeg" && HOME=/tmp/home node /opt/playground/cli/crossbind build -p wasm -a wasm32 -t st); \
+            rm -rf "$jpeg/.crossbind"; \
+        fi; \
         HOME=/tmp/home node /opt/playground/cli/crossbind build -p wasm -a wasm32 -t st -o browser -b debug --bind-imports; \
         diff -u /opt/playground/compiler/template/conan.lock conan.lock; \
         diff -u /opt/playground/compiler/template/crossbind.cargo.lock crossbind.cargo.lock; \

@@ -31,6 +31,11 @@ export default (options) => ({
         recipe: {
             source: ({ version }) => `https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/${version}/libjpeg-turbo-${version}.tar.gz`,
             sha256: 'c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f',
+            // TurboJPEG embeds zlib for PNG. Its Z_PREFIX list misses the error table, which collides with a project's zlib.
+            edits: [{
+                files: ['src/spng/zlib/zconf.h'], find: '#  define Z_PREFIX_SET',
+                replace: '#  define Z_PREFIX_SET\n#  define z_errmsg tj_z_errmsg',
+            }],
             copyToPackage: { 'include/jpeglib_crossbind.h': 'include/jpeglib_crossbind.h' },
             args: ({ platform, libType, features }) => [
                 `-DENABLE_SHARED=${libType === 'shared' ? 'ON' : 'OFF'}`, `-DENABLE_STATIC=${libType === 'static' ? 'ON' : 'OFF'}`,
