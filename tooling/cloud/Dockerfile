@@ -31,7 +31,7 @@ COPY compiler /opt/playground/compiler
 RUN ln -s /opt/playground/cli/node_modules/crossbind /opt/playground/compiler/template/node_modules/crossbind
 
 # Built once at the path every compile reuses, so cmake's cache and emscripten's library cache start warm. warm.js
-# has the build use every package a compile may (compiler/packages.js); the crates and Conan builds it leaves under
+# imports the template bindings and warms all crates and Conan packages. The builds it leaves under
 # HOME become the store each compile works from offline (compiler/compile.js). The template's conan.lock and
 # crossbind.cargo.lock pin the Conan recipes and the crates: a build that resolved others stops at the diff, which
 # shows the lock to commit. The build runs as the server's user, and root copies what it leaves into a new template,

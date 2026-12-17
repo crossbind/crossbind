@@ -308,7 +308,7 @@ async function cliSignInOnPage(page, given) {
 function previewProject() {
     const project = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-cloud-local-project-'));
     const vite = path.join(project, 'node_modules', 'vite');
-    fs.mkdirSync(path.join(vite, 'bin'), { recursive: true });
+    fs.mkdirSync(vite, { recursive: true });
     fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({
         name: 'made-up-app', version: '1.0.0', type: 'module', devDependencies: { '@crossbind/extension-app': '*' },
     }));
@@ -317,8 +317,10 @@ function previewProject() {
     fs.symlinkSync(path.join(repository, 'extensions/app'), path.join(project, 'node_modules', '@crossbind', 'extension-app'), 'dir');
     fs.writeFileSync(path.join(project, 'crossbind.config.mjs'), `import app from '@crossbind/extension-app';\n\nexport default { output: 'app', platforms: ['host'], outDir: 'release', extensions: [app()] };\n`);
     fs.writeFileSync(path.join(project, 'vite.config.mjs'), 'export default {};\n');
-    fs.writeFileSync(path.join(vite, 'package.json'), JSON.stringify({ name: 'vite', version: '8.3.8', bin: { vite: 'bin/vite.js' } }));
-    fs.writeFileSync(path.join(vite, 'bin', 'vite.js'), `const fs = require('node:fs');
+    // The Vite integration runs cli.js beside the project's resolved Vite entry.
+    fs.writeFileSync(path.join(vite, 'package.json'), JSON.stringify({ name: 'vite', version: '8.3.8', main: 'index.js' }));
+    fs.writeFileSync(path.join(vite, 'index.js'), '');
+    fs.writeFileSync(path.join(vite, 'cli.js'), `const fs = require('node:fs');
 const args = process.argv.slice(2);
 if (args[0] === 'build') {
     const { dir: out, record } = JSON.parse(process.env.CROSSBIND_PAGE);
@@ -442,7 +444,7 @@ async function runSnapshots(owner) {
                 const passes = said.text.match(/(?:PASS|FAIL) [^\n]*/g) ?? [];
                 return { ok: status === 0 && passes.length === 10 && passes.every((line) => line.startsWith('PASS')), detail: passes.join('; ') };
             } catch (error) {
-                throw new Error(`${error.message}; the check's last words: ${said.text.trim().split('\n').at(-1)}`);
+                throw new Error(`${error.message}; the check's last words: ${said.text.trim().split('\n').at(-1)}`, { cause: error });
             } finally {
                 checker.kill();
             }
