@@ -51,6 +51,7 @@ on:
             - tooling/cloud/compiler/**
             - extensions/app/**
             - core/account/**
+            - core/app-page/**
             - core/crossbind/src/**
             - scripts/site/build-example-demos.mjs
             - e2e/app-preview/**
@@ -106,6 +107,7 @@ on:
             - tooling/cloud/compiler/**
             - extensions/app/**
             - core/account/**
+            - core/app-page/**
             - core/crossbind/src/**
             - scripts/site/build-example-demos.mjs
             - e2e/app-preview/**

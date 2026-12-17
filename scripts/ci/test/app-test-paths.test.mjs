@@ -42,3 +42,11 @@ test("the app's test runs where an extension the app is built with changes", () 
         assert.deepEqual(missing, [], `test-crossbind-app.yml does not run where these extensions change: ${missing.join(', ')}`);
     }
 });
+
+for (const workflow of ['test-core.yml', 'test-pack-install.yml', 'test-crossbind-app.yml']) {
+    test(`${workflow} runs for a change to the shared app page alone`, () => {
+        const lists = pathLists(workflow);
+        assert.equal(lists.length, 2, 'both pull requests and pushes to main have paths');
+        for (const list of lists) assert.ok(list.includes('core/app-page/**'), 'missing core/app-page/**');
+    });
+}
