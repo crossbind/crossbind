@@ -1,4 +1,9 @@
-#include "options.h"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "desktop-tree.h"
+#include "desktop-list.h"
+#include <cstdio>
 #include <windows.h>
 #include <commctrl.h>
 #include "WebView2.h"
@@ -50,6 +55,8 @@ std::wstring label(const Value &value, bool button) {
     return text;
 }
 
+void placeSlots(HWND parent);
+
 bool layout(const Bar &bar) {
     RECT area{};
     if (!GetClientRect(bar.parent, &area)) return false;
@@ -66,7 +73,9 @@ bool layout(const Bar &bar) {
         left += buttonWidth;
     }
     area.top = (std::min)(area.bottom, LONG(height));
-    return SUCCEEDED(bar.controller->put_Bounds(area));
+    if (FAILED(bar.controller->put_Bounds(area))) return false;
+    placeSlots(bar.parent);
+    return true;
 }
 
 LRESULT CALLBACK toolbar(HWND window, UINT msg, WPARAM w, LPARAM l, UINT_PTR, DWORD_PTR) {
@@ -100,6 +109,7 @@ void closeBar(const std::shared_ptr<Bar> &bar) {
     for (const auto &item : bar->buttons) DestroyWindow(item.handle);
     RECT bounds{};
     if (GetClientRect(bar->parent, &bounds)) bar->controller->put_Bounds(bounds);
+    placeSlots(bar->parent);
 }
 
 void mount(Call call) {
@@ -141,11 +151,14 @@ void mount(Call call) {
     });
     call.send(nullptr);
 }
+#include "win-anchors.h"
 }  // namespace
 
 void crossbind_extension_native_ui(crossbind::Registry &registry) {
     nativeui::install(registry, [](const std::string &method, Call call) {
-        if (method != "controls") return call.reject("native-ui: unsupported Windows control");
-        crossbind::onMainThread([call] { mount(call); });
+        if (method == "controls") crossbind::onMainThread([call] { mount(call); });
+        else if (method == "mount" || method == "resize" || method == "update" || method == "dismiss")
+            crossbind::onMainThread([method, call] { pageCommand(method, call); });
+        else call.reject("native-ui: unsupported Windows control");
     });
 }

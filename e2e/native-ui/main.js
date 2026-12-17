@@ -209,7 +209,7 @@ async function openDirectory(inbox) {
     let order = inbox ? Array.from({ length: 10000 }, (_, i) => i) : null;
     let serial = 10000;
     let undo;
-    const desktop = device.platform === 'macos' || device.platform === 'linux';
+    const desktop = ['macos', 'linux', 'windows'].includes(device.platform);
     let editor, selected;
     const records = renamed => ({
         length: 10000,
@@ -311,11 +311,11 @@ async function run() {
     if (standalone) return;
     const desktop = ['macos', 'linux', 'windows'].includes(device.platform);
     if (desktop) {
-        $('#inline').hidden = device.platform === 'windows';
+        $('#inline').hidden = false;
         $('#accessibility').parentElement.hidden = true;
         for (const item of document.querySelectorAll('#open-tasks, #actions-row, #sheet, #sheets, #list, #tools, #examples, input, #hide')) item.hidden = true;
-        if (device.platform === 'macos' || device.platform === 'linux') $('#open-tasks').hidden = false;
-        if (device.platform !== 'windows') $('#list').hidden = false;
+        $('#open-tasks').hidden = false;
+        $('#list').hidden = false;
         if (device.platform === 'macos') {
             $('#sheet').hidden = false;
             $('#sheets').hidden = false;
@@ -342,7 +342,11 @@ async function run() {
         return;
     }
     const bar = { title: 'Native UI', tabs: choices, actions: [{ id: 'edit', title: 'Edit' }] };
-    const stop = [await controls.mount(bar, ({ kind, id }) => status(`${kind} ${id}`))];
+    let edit;
+    const stop = [await controls.mount(bar, ({ kind, id }) => {
+        status(`${kind} ${id}`);
+        if (kind === 'action' && id === 'edit') edit?.();
+    })];
     if (!desktop) stop.push(...await Promise.all([
         keyboard.onChange(({ visible, height }) => {
             $('#keyboard').textContent = visible ? `Keyboard: ${height}` : 'Keyboard hidden';
@@ -389,11 +393,26 @@ async function run() {
     status('Ready');
     $('#timing').textContent = `Page start ${Math.round(start)} ms · connected ${Math.round(connectionTime)} ms · ready ${Math.round(performance.now())} ms`;
     const args = desktop ? (await app.launchArgs()).args : [];
-    if (args.includes('--test-toolbar')) {
+    if (args.includes('--test-uia')) {
+        await new Promise(resolve => {
+            edit = () => { status('UIA passed'); resolve(); };
+            setTimeout(resolve, 30000);
+        });
+        await app.quit();
+    } else if (args.includes('--test-toolbar')) {
         try {
             const { checkToolbar } = await import('./probes/accessibility/toolbar.js');
             await checkToolbar(stop[0], bar);
             status('Toolbar passed');
+        } catch (reason) {
+            error(reason);
+        }
+        await app.quit();
+    } else if (args.includes('--test-windows')) {
+        try {
+            const { checkWindows } = await import('./probes/accessibility/windows.js');
+            await checkWindows();
+            status('Windows passed');
         } catch (reason) {
             error(reason);
         }

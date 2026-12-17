@@ -17,18 +17,32 @@ const save = (name, data) => writeFile(resolve(output, name + '.json'), JSON.str
 
 async function run(dir, name, args) {
     const cwd = resolve(import.meta.dirname, dir, name + '-win32-' + arch);
-    const { stdout, stderr } = await promisify(execFile)(resolve(cwd, name + '.exe'), args, {
+    const result = promisify(execFile)(resolve(cwd, name + '.exe'), args, {
         cwd, env: { ...process.env, CROSSBIND_APP_CONSOLE: '1' }, timeout: 120000, maxBuffer: 4 * 1024 * 1024,
     });
+    if (args.includes('--test-uia')) {
+        const automation = promisify(execFile)('powershell.exe', ['-NoProfile', '-NonInteractive', '-File',
+            resolve(import.meta.dirname, 'windows-uia.ps1'), String(result.child.pid)], { timeout: 32000 });
+        const [, check] = await Promise.allSettled([result, automation]);
+        if (check.status === 'rejected') throw check.reason;
+        console.log(check.value.stdout);
+    }
+    const { stdout, stderr } = await result;
     if (stderr) console.error(stderr.slice(-2000));
     assert.doesNotMatch(stdout, /NATIVE_UI Failed|BINDING_FAILURE/);
     return stdout;
 }
 
-for (const test of ['Toolbar', 'Jobs']) {
-    const result = await run('dist', 'crossbind-e2e-native-ui', ['--test-' + test.toLowerCase()]);
-    console.log(result.slice(-800));
-    assert.ok(result.split(/\r?\n/).includes('NATIVE_UI ' + test + ' passed'));
+for (const [flag, name] of [['toolbar', 'Toolbar'], ['jobs', 'Jobs'], ['windows', 'Windows'],
+    ['tasks', 'Tasks'], ['tasks-restore', 'Tasks'], ['uia', 'UIA']]) {
+    try {
+        const result = await run('dist', 'crossbind-e2e-native-ui', ['--test-' + flag]);
+        console.log(flag, result.slice(-800));
+        assert.ok(result.split(/\r?\n/).includes('NATIVE_UI ' + name + ' passed'));
+    } catch (error) {
+        console.error(flag, error.message.slice(-1000), error.stdout?.slice(-800));
+        process.exitCode = 1;
+    }
 }
 
 function counter() {
