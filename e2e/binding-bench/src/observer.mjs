@@ -2,7 +2,8 @@ import { recorder } from './spans.mjs';
 
 // Process snapshots bracket a complete phase. Polling inside the loop would
 // introduce a separate trip to the host on every measured operation.
-export async function hostUsage(invoke, phase) {
+export async function hostUsage(invoke, phase, sampleHost) {
+    const start = sampleHost && JSON.parse(await sampleHost());
     const before = await invoke('benchprobe.usage', {});
     const result = await phase();
     const after = await invoke('benchprobe.usage', {});
@@ -16,7 +17,19 @@ export async function hostUsage(invoke, phase) {
     const userUs = after.userUs - before.userUs;
     const systemUs = after.systemUs - before.systemUs;
     if (userUs < 0 || systemUs < 0 || after.peakBytes < before.peakBytes) throw Error('Host counter reset');
-    return { ...result, host: { before, after, userUs, systemUs } };
+    const host = { before, after, userUs, systemUs };
+    if (sampleHost) {
+        const end = JSON.parse(await sampleHost());
+        for (const key of ['hermes_numCollections', 'hermes_totalAllocatedBytes', 'hermes_allocatedBytes']) {
+            if (![start[key], end[key]].every(n => Number.isSafeInteger(n) && n >= 0))
+                throw Error('Invalid Hermes counter ' + key);
+        }
+        const gcCount = end.hermes_numCollections - start.hermes_numCollections;
+        const allocated = end.hermes_totalAllocatedBytes - start.hermes_totalAllocatedBytes;
+        if (gcCount < 0 || allocated < 0) throw Error('Hermes counter reset');
+        host.hermes = { start, end, gcCount, allocated };
+    }
+    return { ...result, host };
 }
 
 // Only the outer clock is common to the two arms. In particular, a sync

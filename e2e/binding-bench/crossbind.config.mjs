@@ -19,6 +19,7 @@ const pcm = () => [
 ];
 const media = !desktop && process.env.BENCH_MEDIA === '1';
 const reuse = media || (!desktop && process.env.BENCH_REUSE === '1');
+const hostHeap = desktop && process.env.VITE_BENCH_HOST_HEAP === '1';
 const pairs = desktop && process.env.BENCH_PAIRS === '1';
 export default {
     general: { name: 'crossbind-binding-bench' },
@@ -47,6 +48,14 @@ export default {
                     '#include <emscripten/heap.h>',
                     'EMSCRIPTEN_BINDINGS(BenchGrowth) { emscripten::function("benchHeapBytes", &emscripten_get_heap_size); }',
                     '#endif',
+                    '%}',
+                ],
+            },
+        } : hostHeap ? {
+            swigPreamble: {
+                'bench.h': [
+                    '%insert("wrapper") %{',
+                    readFileSync(new URL('./test/host-heap.hpp', import.meta.url), 'utf8'),
                     '%}',
                 ],
             },

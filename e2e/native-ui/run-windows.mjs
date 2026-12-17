@@ -44,25 +44,6 @@ async function run(dir, name, args, devUrl, debug = false) {
     return stdout;
 }
 
-await promisify(execFile)('powershell.exe', ['-NoProfile', '-NonInteractive', '-File',
-    resolve(import.meta.dirname, 'windows-uia.ps1')], { timeout: 90000 });
-
-assert.ok((await stat(automationExe)).isFile());
-const packaged = resolve(import.meta.dirname, 'dist/crossbind-e2e-native-ui-win32-' + arch);
-await save('package', { arch, exeBytes: (await stat(resolve(packaged, 'crossbind-e2e-native-ui.exe'))).size });
-
-for (const [flag, name] of [['toolbar', 'Toolbar'], ['jobs', 'Jobs'], ['windows', 'Windows'],
-    ['tasks', 'Tasks'], ['tasks-restore', 'Tasks'], ['uia', 'UIA']]) {
-    try {
-        const result = await run('dist', 'crossbind-e2e-native-ui', ['--test-' + flag]);
-        console.log(flag, result.slice(-800));
-        assert.ok(result.split(/\r?\n/).includes('NATIVE_UI ' + name + ' passed'));
-    } catch (error) {
-        console.error(flag, error.message.slice(-1000), error.stdout?.slice(-800));
-        process.exitCode = 1;
-    }
-}
-
 function counter() {
     const values = cpus().map(cpu => cpu.times);
     assert.ok(values.length);
@@ -74,43 +55,65 @@ function load(start, end) {
     return 1 - (end.idle - start.idle) / (end.total - start.total);
 }
 
-if (process.argv.includes('--debug-host')) {
-    const root = resolve(packaged, 'resources/page');
-    let pages = 0;
-    const server = createServer(async (req, res) => {
-        const path = req.url.split('?')[0];
-        const file = path === '/' ? 'index.html' : path.slice(1);
-        if (!/^[a-zA-Z0-9_/.-]+$/.test(file) || file.split('/').some(part => !part || part.startsWith('.'))) {
-            res.writeHead(400).end();
-            return;
-        }
+async function desktop() {
+    await promisify(execFile)('powershell.exe', ['-NoProfile', '-NonInteractive', '-File',
+        resolve(import.meta.dirname, 'windows-uia.ps1')], { timeout: 90000 });
+
+    assert.ok((await stat(automationExe)).isFile());
+    const packaged = resolve(import.meta.dirname, 'dist/crossbind-e2e-native-ui-win32-' + arch);
+    await save('package', { arch, exeBytes: (await stat(resolve(packaged, 'crossbind-e2e-native-ui.exe'))).size });
+
+    for (const [flag, name] of [['toolbar', 'Toolbar'], ['jobs', 'Jobs'], ['windows', 'Windows'],
+        ['tasks', 'Tasks'], ['tasks-restore', 'Tasks'], ['uia', 'UIA']]) {
         try {
-            const data = await readFile(resolve(root, file));
-            if (file === 'index.html') pages++;
-            const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png' };
-            res.writeHead(200, { 'Content-Type': types[file.split('.').pop()] ?? 'application/octet-stream',
-                'Cache-Control': 'no-store' }).end(data);
-        } catch {
-            res.writeHead(404).end();
+            const result = await run('dist', 'crossbind-e2e-native-ui', ['--test-' + flag]);
+            console.log(flag, result.slice(-800));
+            assert.ok(result.split(/\r?\n/).includes('NATIVE_UI ' + name + ' passed'));
+        } catch (error) {
+            console.error(flag, error.message.slice(-1000), error.stdout?.slice(-800));
+            process.exitCode = 1;
         }
-    });
-    server.listen(0, '127.0.0.1');
-    await once(server, 'listening');
-    try {
-        const url = 'http://127.0.0.1:' + server.address().port + '/';
-        const production = await run('dist', 'crossbind-e2e-native-ui', ['--test-toolbar'], url);
-        assert.match(production, /NATIVE_UI Toolbar passed/);
-        assert.equal(pages, 0);
-        const debug = await run('dist', 'crossbind-e2e-native-ui', ['--test-reload'], url, true);
-        console.log(debug.slice(-500));
-        assert.match(debug, /NATIVE_UI Reload passed/);
-        assert.equal(pages, 2);
-        console.log('Local-only Release and Debug reload passed');
-    } finally {
-        server.close();
+    }
+
+    if (process.argv.includes('--debug-host')) {
+        const root = resolve(packaged, 'resources/page');
+        let pages = 0;
+        const server = createServer(async (req, res) => {
+            const path = req.url.split('?')[0];
+            const file = path === '/' ? 'index.html' : path.slice(1);
+            if (!/^[a-zA-Z0-9_/.-]+$/.test(file) || file.split('/').some(part => !part || part.startsWith('.'))) {
+                res.writeHead(400).end();
+                return;
+            }
+            try {
+                const data = await readFile(resolve(root, file));
+                if (file === 'index.html') pages++;
+                const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png' };
+                res.writeHead(200, { 'Content-Type': types[file.split('.').pop()] ?? 'application/octet-stream',
+                    'Cache-Control': 'no-store' }).end(data);
+            } catch {
+                res.writeHead(404).end();
+            }
+        });
+        server.listen(0, '127.0.0.1');
+        await once(server, 'listening');
+        try {
+            const url = 'http://127.0.0.1:' + server.address().port + '/';
+            const production = await run('dist', 'crossbind-e2e-native-ui', ['--test-toolbar'], url);
+            assert.match(production, /NATIVE_UI Toolbar passed/);
+            assert.equal(pages, 0);
+            const debug = await run('dist', 'crossbind-e2e-native-ui', ['--test-reload'], url, true);
+            console.log(debug.slice(-500));
+            assert.match(debug, /NATIVE_UI Reload passed/);
+            assert.equal(pages, 2);
+            console.log('Local-only Release and Debug reload passed');
+        } finally {
+            server.close();
+        }
     }
 }
 
+if (!process.argv.includes('--heap-only')) await desktop();
 if (!process.argv.includes('--desktop-only')) await benchmark();
 
 async function benchmark() {
@@ -138,6 +141,11 @@ async function benchmark() {
         assert.equal(spans.rows.filter(row => row.native).length, 8);
         assert.deepEqual(spans.bufferBytes, { allocated: 1024, copiedIn: 1024, copiedOut: 1024, scanned: 1024 });
         assert.ok(spans.host.after.residentBytes > 0 && observer.host.after.peakBytes > 0);
+        if (process.argv.includes('--heap-only')) {
+            for (const { host } of [spans, observer]) {
+                assert.ok(host.hermes.allocated > 0 && host.hermes.gcCount >= 0);
+            }
+        }
         assert.equal(observer.rounds.length, 48);
         for (const arm of ['raw', 'recorded']) {
             assert.equal(observer.singles[arm].length, 128);

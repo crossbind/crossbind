@@ -85,8 +85,12 @@ async function experiment(args, initMs) {
     if (args.includes('--spans') || (!inApp && new URLSearchParams(location.search).has('spans'))) {
         const { requestSpans } = await import('./spans.mjs');
         const { observerCost, hostUsage } = await import('./observer.mjs');
+        const sampleHost = inApp && import.meta.env.VITE_BENCH_HOST_HEAP === '1'
+            ? (await initNative({ useWorker: false })).benchHostHeap : null;
+        if (inApp && import.meta.env.VITE_BENCH_HOST_HEAP === '1' && !sampleHost)
+            throw Error('Missing Hermes instrumentation');
         const profile = phase => inApp && ['ios', 'macos', 'linux', 'android', 'windows'].includes(platform)
-            ? hostUsage(core.invoke, phase) : phase();
+            ? hostUsage(core.invoke, phase, sampleHost) : phase();
         if (initMs === undefined) await initNative({ useWorker: worker });
         const device = import.meta.env.VITE_BENCH_DEVICE;
         const deviceKind = ['simulator', 'emulator', 'physical', 'container'].includes(device)
