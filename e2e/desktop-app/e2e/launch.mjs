@@ -1,3 +1,6 @@
+// The app's id, which an MSIX package, the setup program and an update need given: one every platform takes, as Android
+// refuses a hyphen, and Apple and Windows an underscore.
+export const APP_ID = 'dev.crossbind.e2e.desktopapp';
 // The file e2e/run.mjs leaves in a desktop app's data folder, which src/main.js moves to the trash.
 export const TRASHED_FILE = 'crossbind-trash-me';
 // The link e2e/run.mjs launches a desktop app with, which src/main.js asks the app for.

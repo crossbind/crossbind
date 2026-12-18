@@ -23,7 +23,7 @@ import {
     checkPageApi, checkServedReports, goWithinTheAppFirst, isServedPage, runPageApiTrip, runProjectPage, runServedRoundTrip,
 } from './served-origins.js';
 import {
-    ACTIVITIES, AGAIN_FILE, FIRST_ARGS, FIRST_FILES, LAUNCH_ARGS, LAUNCH_URL, NOTIFICATION, OPENED_FILE, PHONE_FILE_TEXT, PHONE_FILES, PHONE_LINKS,
+    ACTIVITIES, AGAIN_FILE, APP_ID, FIRST_ARGS, FIRST_FILES, LAUNCH_ARGS, LAUNCH_URL, NOTIFICATION, OPENED_FILE, PHONE_FILE_TEXT, PHONE_FILES, PHONE_LINKS,
     PHONE_URL, PROBE_URLS, SHORTCUTS, TRASHED_FILE, TRAY,
 } from '../e2e/launch.mjs';
 // Direct crate imports: bridged from the crates' own sources, no surface file.
@@ -722,8 +722,7 @@ async function checkContract(isDesktop, isAndroid) {
     // Its onStart ran once, before the window it saw open, which is the app's, of the app's id; Android's app has no
     // window an extension reaches.
     const lifecycle = await invoke('probe.lifecycle');
-    const appId = isAndroid ? 'dev.crossbind.crossbind_e2e_desktop_app' : 'dev.crossbind.crossbind-e2e-desktop-app';
-    if (lifecycle.starts !== 1 || !lifecycle.isStartFirst || lifecycle.windows !== (isAndroid ? 0 : 1) || lifecycle.isAppWindow === isAndroid || lifecycle.appId !== appId) {
+    if (lifecycle.starts !== 1 || !lifecycle.isStartFirst || lifecycle.windows !== (isAndroid ? 0 : 1) || lifecycle.isAppWindow === isAndroid || lifecycle.appId !== APP_ID) {
         throw new Error(`the probe started and saw the app's window as ${JSON.stringify(lifecycle)}`);
     }
     const started = await events.held('probe.started');
@@ -850,7 +849,7 @@ async function checkAppGroup(isIos) {
         return;
     }
     const written = await invoke('probe.writeGroup');
-    if (written?.id !== 'group.dev.crossbind.crossbind-e2e-desktop-app' || !written.folder.startsWith('/') || group !== written.folder) {
+    if (written?.id !== `group.${APP_ID}` || !written.folder.startsWith('/') || group !== written.folder) {
         throw new Error(`the iOS app's App Group is ${JSON.stringify(written)}, and app.paths() names ${JSON.stringify(group)}`);
     }
 }

@@ -722,7 +722,7 @@ jobs:
               run: node e2e/app-page-requests/e2e/run.mjs
             - name: Check that the profile moved to the app's own local folder
               run: |
-                  if (-not (Test-Path "$env:LOCALAPPDATA\dev.crossbind.crossbind-e2e-desktop-app\WebView2\crossbind-profile")) { throw 'the profile of a release before did not move' }
+                  if (-not (Test-Path "$env:LOCALAPPDATA\dev.crossbind.e2e.desktopapp\WebView2\crossbind-profile")) { throw 'the profile of a release before did not move' }
                   if (Test-Path "$env:APPDATA\crossbind-e2e-desktop-app.exe") { throw 'the profile of a release before stayed in the roaming folder' }
             - name: Check what the setup program asks of the WebView2 bootstrapper before running it
               # The command installer.nsi runs, with the system's own PowerShell, which its 32-bit setup program finds
@@ -746,7 +746,7 @@ jobs:
               run: |
                   $setup = Start-Process -Wait -PassThru -FilePath e2e\desktop-app\release\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}-setup.exe -ArgumentList /S
                   if ($setup.ExitCode -ne 0) { throw "the setup program exited with $($setup.ExitCode)" }
-                  $entry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\dev.crossbind.crossbind-e2e-desktop-app'
+                  $entry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\dev.crossbind.e2e.desktopapp'
                   $publisher = (Get-ItemProperty -LiteralPath $entry).Publisher
                   if ($publisher -ne 'crossbind e2e') { throw "the Settings entry names '$publisher' as the publisher, not package.json's author by name" }
             - name: Check that the app, its setup program and its uninstaller carry the build's signature
@@ -800,7 +800,7 @@ jobs:
               run: |
                   $app = "$env:LOCALAPPDATA\Programs\crossbind-e2e-desktop-app"
                   $shortcut = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\crossbind-e2e-desktop-app.lnk"
-                  $entry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\dev.crossbind.crossbind-e2e-desktop-app'
+                  $entry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\dev.crossbind.e2e.desktopapp'
                   $scheme = 'HKCU:\Software\Classes\crossbind-e2e'
                   # The probe extension's scheme, which the setup program registers beside the app's.
                   $probe = 'HKCU:\Software\Classes\crossbind-probe'
@@ -862,7 +862,7 @@ jobs:
             - name: Install the package, which names the build's key as its publisher
               run: |
                   Add-AppxPackage -Path e2e\desktop-app\release\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}.msix
-                  $package = Get-AppxPackage dev.crossbind.crossbind-e2e-desktop-app
+                  $package = Get-AppxPackage dev.crossbind.e2e.desktopapp
                   if ($package.Status -ne 'Ok') { throw "the package is $($package.Status)" }
                   if ($package.Publisher -ne 'CN=crossbind e2e') { throw "the package names $($package.Publisher) as its publisher, not the build's key" }
                   if ($package.Architecture -ne '${{ matrix.arch }}') { throw "the package is for $($package.Architecture)" }

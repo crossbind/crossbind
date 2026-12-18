@@ -9,7 +9,7 @@ import pageDialogs from './extensions/page-dialogs/crossbind.extension.js';
 import pageDownloads from './extensions/page-downloads/crossbind.extension.js';
 import pageNavigation from './extensions/page-navigation/crossbind.extension.js';
 import pagePermissions from './extensions/page-permissions/crossbind.extension.js';
-import { ACTIVITIES, SHORTCUTS } from './e2e/launch.mjs';
+import { ACTIVITIES, APP_ID, SHORTCUTS } from './e2e/launch.mjs';
 import { UPDATER } from './e2e/updates.mjs';
 import cargo from '@crossbind/extension-cargo';
 import activities from '@crossbind/extension-activities';
@@ -36,6 +36,8 @@ export default {
         // The window is smaller than every runner's display, which would hold the window to less; src/main.js checks
         // the page has it. The page has no background of its own, for backgroundColor to show behind it.
         app({
+            // e2e/run.mjs and src/main.js check the app is known by it.
+            id: APP_ID,
             window: { width: 800, height: 600, maxWidth: 1000, maxHeight: 700, backgroundColor: '#d4e6f6' },
             // src/main.js checks the app carries it, as the probe reads it.
             files: ['e2e/carried.txt'],

@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import config from '../crossbind.config.mjs';
 import {
-    AGAIN_FILE, FIRST_ARGS, FIRST_FILES, LAUNCH_ARGS, LAUNCH_URL, NOTIFICATION, OPENED_FILE, PHONE_FILES, PHONE_LINKS, PHONE_URL, PROBE_SCHEME,
+    AGAIN_FILE, APP_ID, FIRST_ARGS, FIRST_FILES, LAUNCH_ARGS, LAUNCH_URL, NOTIFICATION, OPENED_FILE, PHONE_FILES, PHONE_LINKS, PHONE_URL, PROBE_SCHEME,
     PROBE_URLS, REACH_PORT, TRASHED_FILE, TRAY,
 } from './launch.mjs';
 import { UPDATE_PORT, signUpdate } from './updates.mjs';
@@ -274,8 +274,7 @@ public static class Probe {
 
 const root = resolve(import.meta.dirname, '..');
 const { name } = config;
-// The app's id: app({ id })'s default, which the e2e app keeps.
-const id = `dev.crossbind.${name}`;
+const id = APP_ID;
 const platform = process.env.CROSSBIND_APP_PLATFORM;
 const env = { CROSSBIND_APP_CONSOLE: '1' };
 if (process.platform === 'win32' && !platform) env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = `--remote-debugging-port=${DEVTOOLS_PORT}`;
@@ -765,14 +764,13 @@ let isLinkOpened = false;
 function openLink() {
     if (isLinkOpened || platform !== 'android' || !OPEN_LINK.test(out)) return;
     isLinkOpened = true;
-    const appPackage = `dev.crossbind.${name.replace(/[^A-Za-z0-9.]/g, '_')}`;
-    const pkg = `-p ${appPackage}`;
+    const pkg = `-p ${id}`;
     const file = (named, type, provider = 'files') => `-t ${type} -d 'content://dev.crossbind.e2e.probe.${provider}/${named}'`;
     const opens = [
         `-d '${PHONE_URL}'`, `${pkg} -d '${PHONE_LINKS.page}'`,
         // Neither reaches the page: a file: address, which the activity is started with by its name, as its filters take
         // none, and a file of a provider of the app's own that no other app may read.
-        `-n ${appPackage}/dev.crossbind.app.CrossbindActivity -t application/x-crossbind-e2e -d 'file:///proc/self/cmdline'`,
+        `-n ${id}/dev.crossbind.app.CrossbindActivity -t application/x-crossbind-e2e -d 'file:///proc/self/cmdline'`,
         file(PHONE_FILES.refused, 'application/x-crossbind-e2e', 'private'),
         file(PHONE_FILES.page, 'application/x-crossbind-e2e'),
         `${pkg} -d '${PHONE_LINKS.probe}'`, file(PHONE_FILES.probe, 'application/x-crossbind-probe'), file(PHONE_FILES.bare, 'application/x-crossbind-probe'),
