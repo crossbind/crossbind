@@ -159,22 +159,70 @@ describe("a desktop app's page", () => {
 });
 
 describe('a desktop app published again', () => {
-    test('takes the place of the app before it, and deletes what an earlier publish set aside', () => {
+    // The mark a publish leaves in the folder it set aside.
+    const SET_ASIDE = '.crossbind-set-aside';
+    function published() {
         const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-again-')));
         const x64 = { platform: 'linux', arch: 'x64', output: 'app', appName: 'demo.linux-x64' };
         const to = `${root}/work/${x64.appName}`;
         state.config.paths = { base: root, build: `${root}/build` };
         fs.mkdirSync(`${root}/build/${x64.appName}`, { recursive: true });
         fs.writeFileSync(`${root}/build/${x64.appName}/demo`, 'next');
-        fs.mkdirSync(`${to}.old-1`, { recursive: true });
-        fs.writeFileSync(`${to}.old-1/demo`, 'closed');
         fs.mkdirSync(to, { recursive: true });
         fs.writeFileSync(`${to}/demo`, 'before');
+        return { root, x64, to };
+    }
+
+    test('takes the place of the app before it, and deletes what an earlier publish set aside', () => {
+        const { root, x64, to } = published();
+        fs.mkdirSync(`${to}.old-1`);
+        fs.writeFileSync(`${to}.old-1/demo`, 'closed');
+        fs.writeFileSync(`${to}.old-1/${SET_ASIDE}`, '');
         try {
             publishApp(x64, { to });
             expect(fs.readFileSync(`${to}/demo`, 'utf8')).toBe('next');
             expect(fs.readdirSync(`${root}/work`)).toEqual([x64.appName]);
         } finally {
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+
+    test('leaves a folder it did not set aside, and a link, whatever their names', () => {
+        const { root, x64, to } = published();
+        fs.mkdirSync(`${to}.old-1`);
+        fs.writeFileSync(`${to}.old-1/keep.txt`, 'kept');
+        fs.mkdirSync(`${root}/elsewhere`);
+        fs.writeFileSync(`${root}/elsewhere/demo`, 'other');
+        fs.writeFileSync(`${root}/elsewhere/${SET_ASIDE}`, '');
+        fs.symlinkSync(`${root}/elsewhere`, `${to}.old-2`, 'junction');
+        try {
+            publishApp(x64, { to });
+            expect(fs.readFileSync(`${to}/demo`, 'utf8')).toBe('next');
+            expect(fs.readdirSync(`${root}/work`).sort()).toEqual([x64.appName, `${x64.appName}.old-1`, `${x64.appName}.old-2`]);
+            expect(fs.readFileSync(`${to}.old-1/keep.txt`, 'utf8')).toBe('kept');
+            expect(fs.readdirSync(`${root}/elsewhere`).sort()).toEqual([SET_ASIDE, 'demo']);
+        } finally {
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+
+    test('keeps the app before it in its place when the next one cannot take it', () => {
+        const { root, x64, to } = published();
+        const rename = fs.renameSync;
+        const busy = vi.spyOn(fs, 'renameSync').mockImplementation((from, into) => {
+            if (String(from).includes('.next-')) throw Object.assign(new Error('busy'), { code: 'EBUSY' });
+            return rename(from, into);
+        });
+        try {
+            expect(() => publishApp(x64, { to })).toThrow('busy');
+            busy.mockRestore();
+            fs.rmSync(`${root}/build/${x64.appName}`, { recursive: true });
+            expect(() => publishApp(x64, { to })).toThrow(/ENOENT/);
+            expect(fs.readdirSync(`${root}/work`)).toEqual([x64.appName]);
+            expect(fs.readdirSync(to)).toEqual(['demo']);
+            expect(fs.readFileSync(`${to}/demo`, 'utf8')).toBe('before');
+        } finally {
+            busy.mockRestore();
             fs.rmSync(root, { recursive: true, force: true });
         }
     });

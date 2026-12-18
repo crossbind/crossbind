@@ -326,19 +326,43 @@ export function appOutputPath(target) {
 }
 
 // The app that runs, as in `app dev`, may be where the next one goes. Windows does not delete a program that runs but
-// moves its folder, so that folder goes aside, and is deleted once its executable can be: at once elsewhere, on Windows
-// once its app has closed.
+// moves its folder. So the next app is copied beside the one before, which then moves aside, marked, for the next to
+// take its place; if it cannot, the one before goes back. A marked folder is deleted once its executable can be: at
+// once elsewhere, on Windows once its app has closed.
+const SET_ASIDE = '.crossbind-set-aside';
+
 function replaceApp(to, built, executable) {
-    const aside = `${path.basename(to)}.old-`;
-    let n = 1;
-    while (fs.existsSync(`${to}.old-${n}`)) n += 1;
-    if (fs.existsSync(to)) fs.renameSync(to, `${to}.old-${n}`);
-    fs.cpSync(built, to, { recursive: true, verbatimSymlinks: true });
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    const next = fs.mkdtempSync(`${to}.next-`);
+    let aside = null;
+    try {
+        fs.cpSync(built, next, { recursive: true, verbatimSymlinks: true });
+        if (fs.existsSync(to)) {
+            let n = 1;
+            while (fs.lstatSync(`${to}.old-${n}`, { throwIfNoEntry: false })) n += 1;
+            aside = `${to}.old-${n}`;
+            fs.renameSync(to, aside);
+        }
+        fs.renameSync(next, to);
+    } catch (error) {
+        if (aside && !fs.existsSync(to)) fs.renameSync(aside, to);
+        fs.rmSync(next, { recursive: true, force: true });
+        throw error;
+    }
+    if (aside) fs.writeFileSync(path.join(aside, SET_ASIDE), '');
+    removeSetAside(to, executable);
+}
+
+// Only a folder a publish marked, and never a link, whatever its name.
+function removeSetAside(to, executable) {
+    const prefix = `${path.basename(to)}.old-`;
     for (const entry of fs.readdirSync(path.dirname(to))) {
-        if (!entry.startsWith(aside) || !/^\d+$/.test(entry.slice(aside.length))) continue;
+        const folder = path.join(path.dirname(to), entry);
+        if (!entry.startsWith(prefix) || !/^\d+$/.test(entry.slice(prefix.length))) continue;
+        if (!fs.lstatSync(folder).isDirectory() || !fs.existsSync(path.join(folder, SET_ASIDE))) continue;
         try {
-            fs.rmSync(path.join(path.dirname(to), entry, executable), { force: true });
-            fs.rmSync(path.join(path.dirname(to), entry), { recursive: true, force: true });
+            fs.rmSync(path.join(folder, executable), { force: true });
+            fs.rmSync(folder, { recursive: true, force: true });
         } catch (error) {
             if (!['EPERM', 'EBUSY'].includes(error.code)) throw error;
         }
