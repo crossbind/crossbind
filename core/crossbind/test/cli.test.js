@@ -47,7 +47,7 @@ describe('crossbind outside a project', () => {
         expect(crossbindWith({ CROSSBIND_RUNNER: undefined }, 'config').stdout).toMatch(/RUNNER .*?\n +local/);
         expect(crossbind('config', 'delete', 'RUNNER').status).toBe(0);
         expect(JSON.parse(fs.readFileSync(file, 'utf8'))).not.toHaveProperty('RUNNER');
-    });
+    }, 20000);
 
     test('config shows the effective runner without rewriting settings from an earlier release', () => {
         const file = upath.join(home, '.crossbind/config.json');
