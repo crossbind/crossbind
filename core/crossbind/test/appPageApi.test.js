@@ -27,6 +27,17 @@ describe("@crossbind/extension-app/page as an app's page imports it", () => {
         expect(packages.filter((name) => has(name, 'page.js') && !has(name, 'page.d.ts'))).toEqual([]);
     });
 
+    // Each tool's integration puts the platform into the page under one name, which the page's types declare.
+    test("declares the platform variable the tools' integrations give the page", () => {
+        const types = fs.readFileSync(upath.join(HOST, 'app.d.ts'), 'utf8');
+        const declared = [...types.matchAll(/readonly (CROSSBIND_[A-Z_]+)\?:/g)].map(([, name]) => name);
+        const given = new Set(fs.readdirSync(EXTENSIONS)
+            .map((name) => upath.join(EXTENSIONS, name, 'src', 'pagePlugin.js'))
+            .filter((file) => fs.existsSync(file))
+            .flatMap((file) => [...fs.readFileSync(file, 'utf8').matchAll(/process\\?\.env\\?\.(CROSSBIND_[A-Z_]+)/g)].map(([, name]) => name)));
+        expect(declared).toEqual([...given]);
+    });
+
     test("holds @crossbind/core-app-page's, with each extension's", () => {
         expect(Object.keys(pageApi).sort()).toEqual([
             ...new Set([...Object.keys(coreApi), 'back', 'dialog', 'menu', 'notification', 'shell', 'tray']),

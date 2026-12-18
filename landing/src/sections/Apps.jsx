@@ -38,7 +38,7 @@ const STEPS = Object.freeze([
     { comment: 'Build the Android app', commands: ['npx crossbind build -p android'], output: ['dist/catalog-android.apk'] },
 ]);
 
-// menu.set rejects on iOS and Android, and CROSSBIND_APP_PLATFORM is undefined in the web build, where @crossbind/extension-app/page's
+// menu.set rejects on iOS and Android, and CROSSBIND_PLATFORM is undefined in the web build, where @crossbind/extension-app/page's
 // calls reject too: the menu goes on the desktop alone, and a phone takes the page's own button. events.on returns what
 // stops it (the reference's @crossbind/extension-app/page), the effect's cleanup. The labels are the app's, in the reader's language, as its screens
 // show them: the File menu by the Mac's own name for it.
@@ -48,7 +48,7 @@ import { dialog, events, menu } from '@crossbind/extension-app/page';
 import { readDatabase } from './database.js';
 import CatalogTable from './CatalogTable.jsx';
 
-const platform = process.env.CROSSBIND_APP_PLATFORM;
+const platform = process.env.CROSSBIND_PLATFORM;
 const isPhone = platform === 'ios' || platform === 'android';
 
 async function openDatabase() {

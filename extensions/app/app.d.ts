@@ -26,7 +26,7 @@ declare module '@crossbind/extension-app/page' {
 // the others' code. Each declaration is as @types/node's, which it merges with where the page has them.
 declare namespace NodeJS {
     interface ProcessEnv {
-        readonly CROSSBIND_APP_PLATFORM?: 'macos' | 'windows' | 'linux' | 'ios' | 'android';
+        readonly CROSSBIND_PLATFORM?: 'macos' | 'windows' | 'linux' | 'ios' | 'android';
     }
     interface Process {
         env: ProcessEnv;
