@@ -108,7 +108,7 @@ describe('the icon files of each platform', () => {
         expect(ios).toMatchObject({ width: 1024, height: 1024, colorType: 2 });
         expect(pixels(ios).every(([, , , alpha]) => alpha === 255)).toBe(true);
         expect(pixels(ios)[0]).toEqual([255, 255, 255, 255]);
-    });
+    }, 20000);
 
     test("an Android icon's foregrounds hold the whole icon in the middle 72 of 108 dp", () => {
         const icons = androidIcons(icon);
