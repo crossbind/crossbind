@@ -59,6 +59,19 @@ jobs:
               with:
                   name: windows-fixtures
                   path: ${{ inputs.heap && 'e2e/binding-bench/dist/app' || 'e2e/native-ui/dist' }}
+            - name: Enable IME profiles on the disposable runner
+              if: ${{ !inputs.heap }}
+              shell: pwsh
+              run: |
+                  $languages = Get-WinUserLanguageList
+                  foreach ($tag in 'ja-JP','ko-KR','zh-CN') {
+                      if ($languages.LanguageTag -notcontains $tag) {
+                          $languages.Add((New-WinUserLanguageList $tag)[0])
+                      }
+                  }
+                  Set-WinUserLanguageList -LanguageList $languages -Force
+                  Get-WinUserLanguageList | Select-Object LanguageTag,InputMethodTips
+                  Get-WindowsCapability -Online -Name 'Language.Basic*' | Where-Object State -eq Installed | Select-Object Name
             - run: node e2e/native-ui/run-windows.mjs ${{ matrix.arch }} ${{ inputs.heap && '--heap-only' || '--desktop-only --debug-host' }}
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
               if: always()
