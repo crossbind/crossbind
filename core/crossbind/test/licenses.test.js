@@ -298,6 +298,29 @@ describe('collectLicenseRows', () => {
         fs.rmSync(dir, { recursive: true, force: true });
     });
 
+    test('lists a private library that names its upstream or builds one from a recipe, with what it vendors', async () => {
+        const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-private-upstream-')));
+        const zlib = upath.join(root, 'node_modules/@example/zlib');
+        const gdal = upath.join(root, 'gdal');
+        fs.mkdirSync(zlib, { recursive: true });
+        fs.mkdirSync(gdal);
+        const upstream = { name: 'zlib', license: { declared: 'Zlib', files: ['LICENSE'] } };
+        fs.writeFileSync(upath.join(zlib, 'package.json'), JSON.stringify({ name: '@example/zlib', version: '0.0.0', nativeVersion: '1.4.0', private: true, crossbind: { upstream } }));
+        fs.writeFileSync(upath.join(gdal, 'package.json'), JSON.stringify({ name: '@example/gdal', version: '0.0.0', nativeVersion: '3.12.0', private: true, license: 'MIT' }));
+        const recipe = { source: 'https://example.org/gdal-3.12.0.tar.gz', sha256: 'a'.repeat(64), build: () => [] };
+        const bundled = [{ name: 'giflib', version: '5.2.2', license: 'MIT', files: ['COPYING'] }];
+        const library = (name, dir, fields) => getFilledConfig(libraryConfig({ name, root: dir, library: fields }, {}, 'linux', dir, {}), { isDepend: true });
+        state.config = { general: { name: 'app' }, paths: { project: os.tmpdir() },
+            allDependencies: [library('zlib', zlib, {}), library('gdal', gdal, { recipe, bundled })] };
+
+        const rows = await collectLicenseRows(state.config, 'linux');
+
+        expect(rows.find((row) => row.name === 'zlib')).toMatchObject({ license: 'Zlib', nativeVersion: '1.4.0', isPort: true });
+        expect(rows.find((row) => row.name === 'gdal')).toMatchObject({ license: 'MIT', nativeVersion: '3.12.0' });
+        expect(rows.find((row) => row.name === 'giflib')).toMatchObject({ license: 'MIT', nativeVersion: '5.2.2' });
+        fs.rmSync(root, { recursive: true, force: true });
+    });
+
     test('reads the license a package ships when the extracted source names no license file', async () => {
         const project = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-unnamed-license-'));
         const familyDir = upath.join(project, 'node_modules', '@crossbind', 'extension-demo');
