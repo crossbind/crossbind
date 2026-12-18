@@ -187,6 +187,17 @@ describe('a desktop app published again', () => {
         }
     });
 
+    test.skipIf(process.platform === 'win32')('opens to the users the built app opens to, as a package installs it for them all', () => {
+        const { root, x64, to } = published();
+        fs.chmodSync(`${root}/build/${x64.appName}`, 0o755);
+        try {
+            publishApp(x64, { to });
+            expect((fs.statSync(to).mode & 0o777).toString(8)).toBe('755');
+        } finally {
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+
     test('leaves a folder it did not set aside, and a link, whatever their names', () => {
         const { root, x64, to } = published();
         fs.mkdirSync(`${to}.old-1`);

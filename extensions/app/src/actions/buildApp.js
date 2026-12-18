@@ -336,6 +336,8 @@ function replaceApp(to, built, executable) {
     const next = fs.mkdtempSync(`${to}.next-`);
     let aside = null;
     try {
+        // mkdtemp's folder opens to its owner alone, which a package would install for every user.
+        fs.chmodSync(next, fs.statSync(built).mode);
         fs.cpSync(built, next, { recursive: true, verbatimSymlinks: true });
         if (fs.existsSync(to)) {
             let n = 1;
