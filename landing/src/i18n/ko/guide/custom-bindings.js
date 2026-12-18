@@ -29,8 +29,8 @@ export default {
     'In another folder': '다른 폴더',
     'Point cpp at the folder that holds the `.i` files, in `crossbind.config.js`:':
         '`crossbind.config.js`에서 cpp가 `.i` 파일이 있는 폴더를 가리키게 하세요.',
-    "cpp reads `paths.module`, which defaults to `paths.native`, for `.i` files, and `ext.module` names the endings it takes, `['i']` by default.":
-        "cpp는 `.i` 파일을 `paths.module`(기본값 `paths.native`)에서 읽으며, `ext.module`은 받는 확장자를 지정합니다(기본값 `['i']`).",
+    "cpp reads `moduleDir`, which defaults to `nativeDir`, for `.i` files, and `ext.module` names the endings it takes, `['i']` by default.":
+        "cpp는 `.i` 파일을 `moduleDir`(기본값 `nativeDir`)에서 읽으며, `ext.module`은 받는 확장자를 지정합니다(기본값 `['i']`).",
     'A minimal interface': '최소 인터페이스',
     'Name the module after the file in upper case, as generated files do, and save the file beside the header it includes.':
         '생성된 파일처럼 모듈 이름은 파일 이름을 대문자로 쓰고, 파일은 포함하는 헤더 파일 옆에 저장하세요.',

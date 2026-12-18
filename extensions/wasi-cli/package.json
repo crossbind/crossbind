@@ -1,0 +1,24 @@
+{
+    "name": "@crossbind/extension-wasi-cli",
+    "version": "2.0.0-beta.88",
+    "description": "The wasi-cli output for crossbind.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/wasi-cli#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js",
+        "./component": "./component.js"
+    },
+    "files": [
+        "index.js",
+        "component.js",
+        "start.mjs"
+    ],
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "output",
+        "wasi-cli"
+    ]
+}

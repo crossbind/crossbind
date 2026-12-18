@@ -34,11 +34,11 @@ export default {
         },
         {
             type: 'p',
-            text: 'Open `dist/<name>-ios/<name>.xcodeproj` in Xcode to run the app on a device or to archive it for TestFlight and the App Store, or let `crossbind app upload -p ios` archive and upload it (see [Stores](/reference/app/stores/)); Xcode signs it for the team. The version is the project\'s `package.json` version without its prerelease part, as Apple takes numbers alone, and so is the build number, unless `CROSSBIND_APP_BUILD_NUMBER` gives one, a whole number, as CI does. A build for the Simulator needs no team: `xcodebuild -project dist/<name>-ios/<name>.xcodeproj -sdk iphonesimulator build`. The host and the project\'s own code keep their debug information, from which an archive\'s dSYM gives crash reports their files and lines; the app ships without it.',
+            text: 'Open `dist/<name>-ios/<name>.xcodeproj` in Xcode to run the app on a device or to archive it for TestFlight and the App Store, or let `crossbind upload -p ios` archive and upload it (see [Stores](/reference/app/stores/)); Xcode signs it for the team. The version is the project\'s `package.json` version without its prerelease part, as Apple takes numbers alone, and so is the build number, unless `CROSSBIND_APP_BUILD_NUMBER` gives one, a whole number, as CI does. A build for the Simulator needs no team: `xcodebuild -project dist/<name>-ios/<name>.xcodeproj -sdk iphonesimulator build`. The host and the project\'s own code keep their debug information, from which an archive\'s dSYM gives crash reports their files and lines; the app ships without it.',
         },
         {
             type: 'p',
-            text: '`crossbind app dev -p ios --device` opens the app on an iPhone or iPad as it develops, on iOS 17 or later. The first time on a device:',
+            text: '`crossbind app dev -p ios -a device` opens the app on an iPhone or iPad as it develops, on iOS 17 or later. The first time on a device:',
         },
         {
             type: 'ul',
@@ -67,7 +67,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'App Store Connect refuses an app that calls Apple\'s required reason API without its reasons (ITMS-91053). The host and Hermes call none, but six of crossbind\'s libraries do, through `stat` and its kin: curl, GDAL, OpenSSL, PROJ, SQLite and libtiff. `app({ privacy })` gives the reasons, each category with Apple\'s codes from [Describing use of required reason API](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api), and the build writes them as the app\'s privacy manifest, `PrivacyInfo.xcprivacy`. The categories are `fileTimestamp`, `systemBootTime`, `diskSpace`, `activeKeyboards` and `userDefaults`. A release build reads what the archives the app links reference, and names each library that references a category `app({ privacy })` gives no reason for. The linker may leave some of it out of the app: the conformance app\'s Rust references `stat`, `lstat`, `fstat` and `fstatat`, and the app calls `fstat` alone. `crossbind app upload -p ios` reads what the archived app calls instead, and stops on a category without its reason. The scan finds C functions, as `stat` and `mach_absolute_time`, but not Objective-C selectors, as `systemUptime`.',
+            text: 'App Store Connect refuses an app that calls Apple\'s required reason API without its reasons (ITMS-91053). The host and Hermes call none, but six of crossbind\'s libraries do, through `stat` and its kin: curl, GDAL, OpenSSL, PROJ, SQLite and libtiff. `app({ privacy })` gives the reasons, each category with Apple\'s codes from [Describing use of required reason API](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api), and the build writes them as the app\'s privacy manifest, `PrivacyInfo.xcprivacy`. The categories are `fileTimestamp`, `systemBootTime`, `diskSpace`, `activeKeyboards` and `userDefaults`. A release build reads what the archives the app links reference, and names each library that references a category `app({ privacy })` gives no reason for. The linker may leave some of it out of the app: the conformance app\'s Rust references `stat`, `lstat`, `fstat` and `fstatat`, and the app calls `fstat` alone. `crossbind upload -p ios` reads what the archived app calls instead, and stops on a category without its reason. The scan finds C functions, as `stat` and `mach_absolute_time`, but not Objective-C selectors, as `systemUptime`.',
         },
 
         { type: 'h2', id: 'android', text: 'Android' },
@@ -84,11 +84,11 @@ export default {
         },
         {
             type: 'p',
-            text: '`crossbind app build -p android` packages it in crossbind\'s android-app image, with no network: the release APK, `dist/<name>-android.apk`, and with an upload key also the bundle Google Play takes, `dist/<name>-android.aab`. Without one, the APK is signed with this machine\'s debug key, which installs it for testing (`adb install`), and the build says so. The Gradle project stays in `dist/<name>-android/`, which Android Studio opens too. The version name is the project\'s `package.json` version; the version code is made from its numbers, major × 1,000,000 + minor × 1,000 + patch, so the prereleases of one version share it, unless `CROSSBIND_APP_BUILD_NUMBER` gives one, a whole number up to 2,100,000,000, as CI does.',
+            text: '`crossbind build -p android` packages it in crossbind\'s android-app image, with no network: the release APK, `dist/<name>-android.apk`, and with an upload key also the bundle Google Play takes, `dist/<name>-android.aab`. Without one, the APK is signed with this machine\'s debug key, which installs it for testing (`adb install`), and the build says so. The Gradle project stays in `dist/<name>-android/`, which Android Studio opens too. The version name is the project\'s `package.json` version; the version code is made from its numbers, major × 1,000,000 + minor × 1,000 + patch, so the prereleases of one version share it, unless `CROSSBIND_APP_BUILD_NUMBER` gives one, a whole number up to 2,100,000,000, as CI does.',
         },
         {
             type: 'p',
-            text: 'A release ships its libraries stripped, the packages\' shared libraries too, so no debug information reaches a phone. It keeps them as linked in `dist/<name>-android/symbols/<abi>/`, and zipped as `dist/<name>-android-symbols.zip`, the native debug symbols Google Play takes. `crossbind app upload` uploads the zip with the bundle, so a crash in Play Console shows function names. Hermes and fbjni come stripped from their releases, so their frames stay addresses.',
+            text: 'A release ships its libraries stripped, the packages\' shared libraries too, so no debug information reaches a phone. It keeps them as linked in `dist/<name>-android/symbols/<abi>/`, and zipped as `dist/<name>-android-symbols.zip`, the native debug symbols Google Play takes. `crossbind upload` uploads the zip with the bundle, so a crash in Play Console shows function names. Hermes and fbjni come stripped from their releases, so their frames stay addresses.',
         },
         {
             type: 'p',

@@ -15,11 +15,13 @@ npx crossbind add @crossbind/extension-msix
 ```
 
 ```js
-import app from '@crossbind/extension-app/crossbind.extension.js';
-import msix from '@crossbind/extension-msix/crossbind.extension.js';
+import app from '@crossbind/extension-app';
+import msix from '@crossbind/extension-msix';
 
 export default {
-    target: { runtimeEnv: 'app' },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [
         app({ icon: 'icon.png' }),
         msix({ name: '12345Example.Demo', publisher: 'CN=1A2B3C4D-…', publisherDisplayName: 'Example' }),
@@ -28,7 +30,7 @@ export default {
 ```
 
 ```sh
-npx crossbind app build -p windows
+npx crossbind build -p windows
 ```
 
 A Windows build then writes an `.msix` named after the app and its architecture beside the app's folder, unsigned,

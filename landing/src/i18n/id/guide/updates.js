@@ -6,17 +6,17 @@ export default {
     'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
         'Aplikasi desktop dapat memperbarui dirinya sendiri dari alamat di `updater({ url })`, dengan pembaruan yang ditandatangani oleh kunci yang hanya Anda pegang. Build menghasilkan setiap pembaruan di samping aplikasi, dan halaman Anda memutuskan kapan menginstalnya. Aplikasi iOS dan Android diperbarui melalui tokonya masing-masing, dan aplikasi Windows yang diinstal dari paket (package) MSIX diperbarui melalui Windows: di sana, `updater.check()` ditolak.',
     'The key': 'Kunci',
-    "`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind app key updater` makes the key pair. The public key goes in its call, beside the address of the update's manifest:":
-        '`crossbind add @crossbind/extension-updater` menginstal pembaru dan mencantumkannya, dan `crossbind app key updater` membuat pasangan kunci. Kunci publik ditulis di pemanggilannya, di samping alamat manifes pembaruan:',
+    "`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind key create updater` makes the key pair. The public key goes in its call, beside the address of the update's manifest:":
+        '`crossbind add @crossbind/extension-updater` menginstal pembaru dan mencantumkannya, dan `crossbind key create updater` membuat pasangan kunci. Kunci publik ditulis di pemanggilannya, di samping alamat manifes pembaruan:',
     'The private key goes in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else: whoever has it can sign an update the app installs.':
         'Kunci privat dimasukkan ke `CROSSBIND_UPDATER_PRIVATE_KEY` di tempat aplikasi dibangun, dan tidak di tempat lain: siapa pun yang memilikinya dapat menandatangani pembaruan yang akan diinstal aplikasi.',
     'What the build writes': 'Yang dihasilkan build',
-    "With the private key, `crossbind app build` writes each desktop app's update beside the app, signed with Ed25519:":
-        'Dengan kunci privat, `crossbind app build` menghasilkan pembaruan setiap aplikasi desktop di samping aplikasi, yang ditandatangani dengan Ed25519:',
-    "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
-        '`dist/<name>-<platform>-<arch>.update.json`, manifesnya: versi dari `package.json`, file pembaruan, dan tanda tangannya.',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
-        'File pembaruan: di macOS `dist/<name>-darwin-<arch>.app.zip`, aplikasi yang sudah ditandatangani dan dinotarisasi; di Linux file `.tar.gz` dari penginstal `tar-gz`; di Windows program penyiapan dari penginstal `nsis`. Jadi, `app({ installers })` harus mempertahankan kedua penginstal tersebut.',
+    "With the private key, `crossbind build` writes each desktop app's update beside the app, signed with Ed25519:":
+        'Dengan kunci privat, `crossbind build` menghasilkan pembaruan setiap aplikasi desktop di samping aplikasi, yang ditandatangani dengan Ed25519:',
+    "`release/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
+        '`release/<name>-<platform>-<arch>.update.json`, manifesnya: versi dari `package.json`, file pembaruan, dan tanda tangannya.',
+    'The update file: on macOS `release/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. Keep those packagers out of `without`.':
+        'File pembaruan: di macOS `release/<name>-darwin-<arch>.app.zip`, aplikasi yang sudah ditandatangani dan dinotarisasi; di Linux `.tar.gz` dari penginstal `tar-gz`; di Windows program penyiapan dari penginstal `nsis`. Jangan cantumkan pengemas tersebut di `without`.',
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         'Unggah keduanya ke tempat yang ditunjuk `url`, file pembaruan di samping manifes; `{platform}` adalah `darwin`, `linux`, atau `win32`, dan `{arch}` adalah `x64` atau `arm64`. GitHub Release dapat langsung dipakai: [GitHub Releases](/guide/github-releases/#updates) mengunggah keduanya dan memberikan alamatnya.',
     'Checking from the page': 'Memeriksa dari halaman',
@@ -51,8 +51,8 @@ export default {
     'A renewed certificate keeps the team and the common name, so its updates install. An app signed ad hoc or not at all, and a Linux app, accept any update the key signed. A Windows app signed with a certificate Windows does not trust, such as a self-signed one, installs no update and says why.':
         'Sertifikat yang diperpanjang mempertahankan tim dan common name, sehingga pembaruannya tetap terinstal. Aplikasi yang ditandatangani secara ad hoc atau tidak ditandatangani sama sekali, serta aplikasi Linux, menerima pembaruan apa pun yang ditandatangani kunci tersebut. Aplikasi Windows yang ditandatangani dengan sertifikat yang tidak dipercaya Windows, seperti sertifikat yang ditandatangani sendiri, tidak menginstal pembaruan apa pun dan menyebutkan alasannya.',
     'What the build checks': 'Yang diperiksa build',
-    "`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
-        '`crossbind app build` berhenti sebelum mengompilasi kecuali `url` berupa https (atau http di localhost) dan menunjuk ke manifes, kunci umum valid, versi di `package.json` berformat semver, dan kunci privat merupakan pasangan dari kunci umum.',
+    "`crossbind build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
+        '`crossbind build` berhenti sebelum mengompilasi kecuali `url` berupa https (atau http di localhost) dan menunjuk ke manifes, kunci umum valid, versi di `package.json` berformat semver, dan kunci privat merupakan pasangan dari kunci umum.',
     'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
         'Ekstensi [updater](/extensions/updater/) melakukan semua ini; aplikasi desktop hanya memilikinya jika konfigurasinya mencantumkannya. Referensi lengkap: [Pembaruan](/reference/app/updates/).',
 };

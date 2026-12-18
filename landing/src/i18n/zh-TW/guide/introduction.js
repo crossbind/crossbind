@@ -53,10 +53,10 @@ export default {
         '`crossbind.config.js`，在建置時由 `crossbind build` 和打包工具的外掛讀取：建置什麼、適用於哪些平台、使用哪些擴充功能。每個專案都有一個：[crossbind.config.js](/reference/config/crossbind-config/)。',
     '`initNative(opts)`, called when your app runs: the worker, the files and the environment the module starts with. Every app calls it: [initNative()](/reference/js/init-native/).':
         '`initNative(opts)`，在應用程式執行時呼叫：模組啟動時使用的 worker、檔案和環境。每個應用程式都會呼叫它：[initNative()](/reference/js/init-native/)。',
-    '`crossbind.build.js`, read when you build, only in a package that wraps a C or C++ library: [crossbind.build.js](/reference/config/crossbind-build/).':
-        '`crossbind.build.js`，在建置時讀取，只存在於包裝 C 或 C++ 函式庫的套件中：[crossbind.build.js](/reference/config/crossbind-build/)。',
-    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `runtime: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
-        "選項要寫在讀取它的地方：在 `crossbind.config.js` 中寫 `useWorker: true` 不會有任何作用，因為它是 `initNative()` 的選項。另外，`useWorker` 和 `runtime: 'mt'` 是彼此獨立的選擇：可以有 worker 而沒有執行緒，也可以有執行緒而沒有 worker。",
+    '`library.recipe`, read when you build, only in a package that wraps a C or C++ library: [Library recipes](/reference/extension-api/libraries/).':
+        '`library.recipe`，在建置時讀取，只存在於包裝 C 或 C++ 函式庫的套件中：[函式庫配方](/reference/extension-api/libraries/)。',
+    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `threading: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
+        "選項要寫在讀取它的地方：在 `crossbind.config.js` 中寫 `useWorker: true` 不會有任何作用，因為它是 `initNative()` 的選項。另外，`useWorker` 和 `threading: 'mt'` 是彼此獨立的選擇：可以有 worker 而沒有執行緒，也可以有執行緒而沒有 worker。",
     'Why crossbind': '為什麼選擇 crossbind',
     'Beneath the header import, crossbind distributes native libraries for JavaScript runtimes: versioned packages, binaries per target, their dependencies, build recipes and runtime adapters.':
         '在標頭檔匯入的背後，crossbind 為 JavaScript 執行環境發布原生函式庫：附版本的套件、依目標建置的二進位檔、它們的依賴、建置配方和執行階段轉接器。',

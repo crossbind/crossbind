@@ -23,26 +23,25 @@ Three apps on **[crossbind.dev/extensions/webp](https://crossbind.dev/extensions
 Their C++ wrappers are in [`landing/demos/lib-webp`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-webp).
 
 ## Integration
-`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
+`crossbind add` installs the library and the packages for the platforms listed in `crossbind.config.js`. Use `-p` to select platforms explicitly. This example adds the library to a browser project.
 
 ```sh
-npx crossbind add @crossbind/extension-webp@beta
+npx crossbind add @crossbind/extension-webp@beta -p wasm
 ```
 
 ```diff
-+import webp from '@crossbind/extension-webp/crossbind.extension.js';
++import webp from '@crossbind/extension-webp';
 
 export default {
 +    extensions: [webp()],
-    paths: {
-        config: import.meta.url,
-    }
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-webp-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-webp@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -p host -o node-addon`) links the desktop build of its platform instead: `@crossbind/extension-webp-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-webp@beta -p macos,linux,linuxmusl,windows` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one exposes libwebp's simple API: encode RGBA pixels at a quality or losslessly, read the size from a file's header, and decode it back. Put it in your project's native folder (`src/native/` by default):
@@ -166,7 +165,7 @@ Each one runs in your browser on [crossbind.dev/extensions/webp](https://crossbi
 - [Keep transparency, and decide what happens under it](https://crossbind.dev/extensions/webp/#03-transparency): `alpha_quality` for lossy files and `exact` for lossless ones.
 - [Inspect a WebP, then decode only what you need](https://crossbind.dev/extensions/webp/#04-read): `WebPGetFeatures`, and `WebPDecode` scaling to a thumbnail or cropping a region.
 
-Setup for every platform: [crossbind.dev/extensions/webp](https://crossbind.dev/extensions/webp/#install). The same page has [a command-line program](https://crossbind.dev/extensions/webp/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/webp](https://crossbind.dev/extensions/webp/#install). The same page has [a command-line program](https://crossbind.dev/extensions/webp/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
 - libwebp 1.6.0: static libraries for WebAssembly, iOS, macOS, Linux, Windows and WASI, shared libraries for Android.

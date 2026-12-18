@@ -11,28 +11,20 @@ import path from 'node:path';
 // check entirely, and the module then died at init (measured: BUILD=0, 22 of 43 conformance
 // features dead). These pin both halves - the build, and the guard behind it.
 
-const holder = { config: null, targets: [], onBuild: null };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() { return holder.config; },
-        set config(v) { holder.config = v; },
-        get targets() { return holder.targets; },
-    },
-    setAllDependecyPaths: vi.fn(),
-}));
+const holder = { config: null, onBuild: null };
+vi.mock('../src/config/dependencyPaths.js', () => ({ setDependencyPaths: vi.fn() }));
 
 const built = [];
 // The real buildLib is what puts the prebuilt on disk, which is what flips isEnabled.
 vi.mock('../src/actions/buildLib.js', () => ({
-    default: (params) => { built.push(params); holder.onBuild?.(params); },
+    default: (_config, params) => { built.push(params); holder.onBuild?.(params); },
 }));
-vi.mock('../src/state/loadConfig.js', () => ({ default: async () => ({ scoped: true }) }));
-vi.mock('../src/state/calculateDependencyParameters.js', () => ({ default: () => ({ recalculated: true }) }));
-vi.mock('../src/utils/dirLock.js', () => ({ default: async (_lock, fn) => fn() }));
+vi.mock('../src/config/loadConfig.js', () => ({ default: async () => ({ scoped: true }) }));
+vi.mock('../src/config/calculateDependencyParameters.js', () => ({ default: () => ({ recalculated: true }) }));
+vi.mock('../src/kit/lock.js', () => ({ default: async (_lock, fn) => fn() }));
 vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => holder.buildTargets }));
 vi.mock('../../../extensions/rust/src/rustSysroot.js', () => ({ prepareRustSysroot: async () => null }));
 vi.mock('../src/actions/buildExternal.js', () => ({ default: vi.fn() }));
-vi.mock('../src/actions/createXCFramework.js', () => ({ default: vi.fn() }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn(), doneStep: vi.fn() } }));
 vi.mock('../../../extensions/rust/src/embindRsFingerprint.js', async (importOriginal) => ({
     ...(await importOriginal()),
@@ -66,11 +58,10 @@ function cargoDep(name, { enabled = false, fingerprint = 'current' } = {}) {
 async function run(deps, { targets = [TARGET], buildTargets = targets } = {}) {
     vi.resetModules();
     built.length = 0;
-    holder.targets = targets;
     holder.buildTargets = buildTargets;
-    holder.config = { paths: { base: '/app', cache: '/app/.crossbind' }, allDependencies: deps, system: {} };
+    holder.config = { targets, paths: { base: '/app', cache: '/app/.crossbind' }, allDependencies: deps, system: {} };
     const { default: buildDependencies } = await import('../src/actions/buildDependencies.js');
-    return buildDependencies({ targetParams: {} });
+    return buildDependencies(holder.config, { targetParams: {} });
 }
 
 beforeEach(() => {
@@ -142,7 +133,7 @@ describe('cargo dependencies build themselves', () => {
     // build; a cargo dependency built for the app's runtime alone then fails them as half built.
     test('builds a cargo dependency for the target bridges read, too', async () => {
         const st = {
-            path: 'wasm-wasm32-st-release', platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', runtimeEnv: 'browser',
+            path: 'wasm-wasm32-st-release', platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', output: 'browser',
         };
         const mt = { ...st, path: 'wasm-wasm32-mt-release', runtime: 'mt' };
         const output = `${work}/demo/dist`;
@@ -163,7 +154,7 @@ describe('cargo dependencies build themselves', () => {
         await expect(run([dep], { targets: [st, mt], buildTargets: [mt] })).resolves.toBeUndefined();
 
         expect(built).toContainEqual({
-            platform: ['wasm'], arch: ['wasm32'], runtime: ['st'], buildType: ['release'], runtimeEnv: ['browser'],
+            platform: ['wasm'], arch: ['wasm32'], runtime: ['st'], buildType: ['release'], output: ['browser'],
         });
         expect(isBuiltFor(st)).toBe(true);
     });

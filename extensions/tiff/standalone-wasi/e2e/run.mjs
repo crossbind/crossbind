@@ -3,10 +3,9 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const P = 'wasi-wasm32-st-release';
 const pkgDir = resolve(import.meta.dirname, '..');
-const own = join(pkgDir, 'dist/prebuilt', P);
-const binJson = join(own, 'crossbind-bin.json');
+const own = join(pkgDir, 'dist');
+const commands = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8')).bin;
 
 try {
     execFileSync('wasmtime', ['--version'], { stdio: 'ignore' });
@@ -14,22 +13,19 @@ try {
     console.log('SKIP: wasmtime not installed (brew install wasmtime).');
     process.exit(0);
 }
-if (!existsSync(binJson)) {
+if (!existsSync(join(own, 'bin'))) {
     console.log('SKIP: prebuilt missing - run `pnpm build` first.');
     process.exit(0);
 }
-const { tools } = JSON.parse(readFileSync(binJson, 'utf8'));
-const hostTool = Object.keys(tools).find((name) => tools[name].kind === 'binary');
 
 const work = mkdtempSync(join(tmpdir(), 'crossbind-bin-e2e-'));
 const runWasm = (name, args, { input } = {}) => {
-    const entry = tools[name];
-    const file = join(own, 'bin', entry?.kind === 'multicall-entry' ? hostTool : name);
-    const prefix = entry?.kind === 'multicall-entry' ? [name] : [];
+    if (!commands[name + '-wasi']) throw new Error('Not a published command: ' + name);
+    const file = join(own, name + '.wasm');
     return execFileSync('wasmtime', [
         'run',
         `--dir=${work}::/work`,
-        file, ...prefix, ...args,
+        '--argv0', name, file, ...args,
     ], { encoding: 'utf8', timeout: 120000, input });
 };
 const tool = (name, args) => runWasm(name, args);
@@ -76,7 +72,7 @@ try {
     // stdin mode needs tmpfile(), which the core stub declines on WASI; file arguments work.
     const faxErr = toolFail('fax2ps', [], '');
     expect(faxErr.includes('Could not obtain temporary file'), 'fax2ps stdin degrades cleanly', faxErr);
-    const stub = execFileSync('node', [join(pkgDir, 'bin/tiffinfo-wasi.mjs'), 'a.tif'], { cwd: work, encoding: 'utf8', timeout: 120000 });
+    const stub = execFileSync('node', [join(pkgDir, 'dist/bin/tiffinfo.mjs'), 'a.tif'], { cwd: work, encoding: 'utf8', timeout: 120000 });
     expect(stub.includes('Image Width: 16'), 'tiffinfo-wasi command stub', stub);
     console.log('tiff-standalone-wasi: PASS (ppm -> tiff, tiffinfo/tiffcp/tiffcmp/tiffdump; ZSTD, LERC and JPEG; fax2ps stdin contract; command stub)');
 } finally {

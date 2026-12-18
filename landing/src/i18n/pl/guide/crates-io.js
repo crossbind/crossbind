@@ -14,8 +14,8 @@ export default {
     'Import it': 'Importowanie',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         "Prefiks odróżnia crate od pakietu npm o tej samej nazwie, tak jak robi to `node:`. Jedno `initNative()` udostępnia wszystkie moduły. Import crate'a, którego nie deklaruje `cargo({ … })`, kończy budowanie błędem.",
-    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        'W przeglądarce moduł domyślnie działa w workerze, więc każde wywołanie zwraca Promise ([Przeglądarka](/guide/browser/#runtime)). Node.js bez bundlera rozwiązuje importy `cargo:` przez hooki zapisywane przez `crossbind build -e node` ([Node.js](/guide/node/)).',
+    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        'W przeglądarce moduł domyślnie działa w workerze, więc każde wywołanie zwraca Promise ([Przeglądarka](/guide/browser/#runtime)). Node.js bez bundlera rozwiązuje importy `cargo:` przez hooki zapisywane przez `crossbind build -o node` ([Node.js](/guide/node/)).',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
         "Dwa crate'y mogą eksportować tę samą nazwę, jak `semver::Version` i `uuid::Version`. Zaimportuj każdą z jej modułu `cargo:` i zmień nazwę przez `as`; w obiekcie modułu zwracanym przez `initNative()` mają nazwy z prefiksem.",
     'One module at a time': 'Po jednym module',

@@ -36,7 +36,7 @@ jobs:
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/androidpublisher
           create_credentials_file: false
-      - run: npx crossbind app upload -p android
+      - run: npx crossbind upload -p android
         env:
           CROSSBIND_GOOGLE_PLAY_TOKEN: \${{ steps.google.outputs.access_token }}
           CROSSBIND_ANDROID_KEYSTORE: \${{ secrets.ANDROID_UPLOAD_KEY }}
@@ -47,7 +47,7 @@ export default {
     slug: 'google-play',
     title: 'Google Play',
     description: 'Release an Android app on a Google Play track with one command, signed in with your Google account or a service account, with its listing kept in files.',
-    lede: '`crossbind app upload google-play` (or `crossbind app upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release\'s notes; `crossbind app release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.',
+    lede: '`crossbind upload google-play` (or `crossbind upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release\'s notes; `crossbind release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.',
     blocks: [
         { type: 'h2', id: 'needs', text: 'What it needs' },
         { type: 'p', text: 'Before the build, which takes minutes, the upload checks that it has:' },
@@ -69,7 +69,7 @@ export default {
         { type: 'h2', id: 'upload-key', text: 'The upload key' },
         {
             type: 'p',
-            text: '`crossbind app key upload` makes one, with no JDK needed: an RSA 2048 key valid for 10,000 days, in `~/.crossbind/keys/android-upload.p12`. Its password is 24 random characters, shown once, or one you type of 15 characters or more. The system keychain keeps the password, so builds sign without asking; `--show-password` prints it again, for another machine or CI.',
+            text: '`crossbind key create android` makes one, with no JDK needed: an RSA 2048 key valid for 10,000 days, in `~/.crossbind/keys/android-upload.p12`. Its password is 24 random characters, shown once, or one you type of 15 characters or more. The system keychain keeps the password, so builds sign without asking. Keep a separate copy for CI.',
         },
         {
             type: 'p',
@@ -77,7 +77,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'A key you already have, from Android Studio or `keytool`, works too: `crossbind app key upload --use <keystore> [--alias <alias>]` checks it and keeps it the same way. Or name it in the environment, which wins over the machine\'s, as in CI:',
+            text: 'A key you already have, from Android Studio or `keytool`, works too: `crossbind key import android <keystore>` checks it and keeps it the same way. Or name it in the environment, which wins over the machine\'s, as in CI:',
         },
         {
             type: 'entries',
@@ -141,7 +141,7 @@ export default {
         },
         {
             type: 'p',
-            text: "`crossbind app release google-play` puts on the production track the newest release the testing tracks have out to testers, with no build, with its name and release notes, after the [listing](#listing). `--rollout 10` (or `10%`) makes it a staged rollout, which gives it to that share of the users first; raise it later in Play Console, under Test and release. `100` releases to every user, as no `--rollout` does. Play stages only updates, so an app's first release reaches all of its users.",
+            text: "`crossbind release google-play` puts on the production track the newest release the testing tracks have out to testers, with no build, with its name and release notes, after the [listing](#listing). `--rollout 10` (or `10%`) makes it a staged rollout, which gives it to that share of the users first; raise it later in Play Console, under Test and release. `100` releases to every user, as no `--rollout` does. Play stages only updates, so an app's first release reaches all of its users.",
         },
 
         { type: 'h2', id: 'listing', text: 'The listing' },
@@ -152,7 +152,7 @@ export default {
         { type: 'code', file: 'store/google-play', code: LISTING },
         {
             type: 'p',
-            text: "`crossbind app store google-play --send` sends what differs from Play's listing, its texts and images, with no build. The listing is the app's, not the track's, so it goes alone or with a release, and an upload sends only the release's notes from `changelogs/`. What the folder leaves out stays as Play has it. A language Play has no listing in yet needs `title` and `shortDescription` in `listing.json` and a `full_description.txt` file.",
+            text: "`crossbind store google-play --send` sends what differs from Play's listing, its texts and images, with no build. The listing is the app's, not the track's, so it goes alone or with a release, and an upload sends only the release's notes from `changelogs/`. What the folder leaves out stays as Play has it. A language Play has no listing in yet needs `title` and `shortDescription` in `listing.json` and a `full_description.txt` file.",
         },
         {
             type: 'p',
@@ -166,7 +166,7 @@ export default {
         { type: 'h2', id: 'ci', text: 'From CI' },
         {
             type: 'p',
-            text: "CI asks nothing, so upload once on your own machine first: it writes the app's settings into `crossbind.config.js`, which you commit. CI then needs the upload key as a base64 secret (`base64 < <keystore>`), its alias and its password (`crossbind app key upload --show-password`), and a service account invited in Play Console, through Workload Identity Federation with no key, or its JSON key:",
+            text: "CI asks nothing, so upload once on your own machine first: it writes the app's settings into `crossbind.config.js`, which you commit. CI then needs the upload key as a base64 secret (`base64 < <keystore>`), its alias and its password, and a service account invited in Play Console, through Workload Identity Federation with no key, or its JSON key:",
         },
         { type: 'code', file: '.github/workflows/google-play.yml', code: WORKFLOW },
         {

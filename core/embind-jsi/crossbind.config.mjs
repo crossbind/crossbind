@@ -1,5 +1,4 @@
 export default {
-    paths: {
-        config: import.meta.url,
-    },
+    output: 'browser',
+    platforms: ['wasm'],
 };

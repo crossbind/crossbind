@@ -97,6 +97,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | caret (a version range's) | キャレット |
 | Changelog | 変更履歴 |
 | certificate, certificate signing request (CSR) | 証明書、証明書署名要求（CSR） |
+| channel (an extension's: `app:part`, opened by the app) | チャンネル：「`app:part` チャンネル」, as the site writes a module's channel and a release channel |
 | check (one `crossbind doctor` runs); it passes | チェック；成功：「成功すれば」（VS Code、GitHub Docs） |
 | checksum | チェックサム |
 | chroma subsampling | クロマサブサンプリング |
@@ -108,9 +109,11 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | conformance (the repository's kit, its app, its runs) | 適合性テスト：適合性テストキット、適合性テスト用アプリ |
 | console | コンソール |
 | constructor | コンストラクター |
+| consumer (a project that uses a library) | ライブラリを使うプロジェクト |
 | container | コンテナー |
 | contour lines | 等高線 |
 | contract (an extension's) | 契約：「拡張機能の契約は 7 です」 |
+| contribution (to a channel) | 提供内容：「チャンネルへの提供内容」 |
 | convey (the LGPL's) | 伝達；（convey） on first use |
 | copyright notice, permission notice | 著作権表示、許諾表示 |
 | coverage (GEOS, polygons that share borders) | カバレッジ；（coverage） on first use |
@@ -186,6 +189,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | issue (GitHub) | Issue：「Issue を作成する」 |
 | JSON merge patch | JSON Merge Patch |
 | keychain | キーチェーン |
+| launcher (a program that starts another) | ランチャー |
 | layer (GIS) | レイヤー |
 | legacy provider (OpenSSL) | legacy プロバイダー, as OpenSSL names it |
 | lesson, step (the tutorial's) | レッスン、ステップ |
@@ -197,6 +201,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | loader (JavaScript) | ローダー：JavaScript ローダー |
 | log (what a program writes) | ログ；a log callback: ログコールバック |
 | macro | マクロ |
+| main export (a package's) | メインエクスポート |
 | menu bar, tray, notification area, status tray | メニューバー、トレイ、通知領域、システムトレイ |
 | metadata | メタデータ |
 | mount | マウント |
@@ -216,8 +221,10 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | owner (an account's, a repository's) | 所有者 |
 | package | パッケージ |
 | package source | パッケージソース |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | パッケージャー |
 | page thread | ページスレッド |
 | parse, parser | 解析する、パーサー |
+| part (an app's, `app:part`) | パーツ：「アプリのネイティブパーツ」 |
 | peer dependency | ピア依存関係 |
 | placement (a store image's) | 表示位置 |
 | plain Rust | 通常の Rust |
@@ -324,6 +331,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | worker, worker mode | ワーカー、ワーカーモード; `useWorker` and Web Worker as written |
 | workflow, job (GitHub Actions) | ワークフロー、ジョブ |
 | workspace (npm, pnpm) | ワークスペース |
+| workspace root | ワークスペースのルート |
 
 ## Release notes
 

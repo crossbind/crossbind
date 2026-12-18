@@ -25,7 +25,7 @@ export default {
                 ['`@cpp.js/core-embind-jsi`', '`@crossbind/core-embind-jsi`'],
                 ['`@cpp.js/package-<name>`, every platform in one package', '`@crossbind/extension-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`'],
                 ['`cppjs.config.js`', '`crossbind.config.js`'],
-                ['`cppjs.build.js`, package authors only', '`crossbind.build.js`'],
+                ['`cppjs.build.js`, package authors only', '`library.recipe`'],
                 ['`.cppjs/` cache directory', '`.crossbind/`'],
                 ['`~/.cppjs.json` system config', '`~/.crossbind/config.json`'],
                 ['`initCppJs()`', '`initNative()`'],
@@ -78,13 +78,13 @@ npx crossbind add @crossbind/extension-gdal${suffix}`,
         { type: 'h2', id: 'config', text: '3. Rename and update the config' },
         {
             type: 'p',
-            text: 'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.',
+            text: 'Rename `cppjs.config.js` to `crossbind.config.js`. Move project settings to the top level and list the extensions the project uses.',
         },
         {
             type: 'ul',
             items: [
-                '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.',
-                "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.",
+                '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.',
+                "**Per-platform settings move.** Select platforms and outputs in the project. Write data, environment and flags as functions when they vary by target.",
             ],
         },
         {
@@ -106,26 +106,19 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js (2.x)',
-            code: `import proj from '@crossbind/extension-proj/crossbind.extension.js';
+            code: `import proj from '@crossbind/extension-proj';
 
 export default {
     extensions: [proj()],
-    targetSpecs: [
-        {
-            platform: 'android',
-            arch: 'arm64-v8a',
-            specs: {
-                data: { 'share/proj': 'proj' },
-                env: { PROJ_LIB: '_CROSSBIND_DATA_PATH_/proj' },
-            },
-        },
-    ],
-    paths: { config: import.meta.url },
+    output: 'browser',
+    platforms: ['wasm'],
+    data: { 'share/proj': '/usr/share/proj' },
+    env: { PROJ_LIB: '/usr/share/proj' },
 };`,
         },
         {
             type: 'p',
-            text: 'Everything else in the file is new and optional; see [Configuration](/reference/config/crossbind-config/).',
+            text: 'For the settings available in the new format, see [Configuration](/reference/config/crossbind-config/).',
         },
 
         { type: 'h2', id: 'bundler', text: '4. Swap the bundler plugin' },
@@ -168,6 +161,7 @@ console.log(MyClass.sample());`,
             items: [
                 '`generateVirtualPath()` is now `getRandomPath()`.',
                 'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.',
+                '`process.env.CROSSBIND_APP_PLATFORM`, from earlier 2.0 betas, is now `process.env.CROSSBIND_PLATFORM` ([Page and device](/reference/app/page/#the-device)): the build replaces only the new name.',
             ],
         },
 
@@ -177,10 +171,14 @@ console.log(MyClass.sample());`,
             items: [
                 {
                     name: '`cppjs build -p WebAssembly|Android|iOS|All`',
-                    text: '`crossbind build -p wasm|android|ios|wasi`, with `-a` arch, `-r` runtime (`st`, `mt`), `-e` runtime env (`browser`, `node`, `edge`, `wasi`: the binary to make) and `-b` build type.',
+                    text: 'Run `crossbind build`. Use `-p` for platforms, `-a` for architectures, `-t` for threading (`st` or `mt`), `-o` for outputs and `-b` for the build type. For example, `crossbind build -p wasm -o node -t st` builds the single-threaded Node module.',
                 },
-                { name: '`cppjs config get|set|delete|list|keys`', text: '`crossbind config ...`, the same subcommands.' },
-                { name: '`cppjs docker run|create|start|stop|delete`', text: '`crossbind docker ...`, the same subcommands.' },
+                { name: '`cppjs config get|set|delete|list|keys`', text: 'Run `crossbind config` to inspect the settings, `crossbind config set NAME value` to change one or `crossbind config delete NAME` to remove it.' },
+                { name: '`cppjs docker run|create|start|stop|delete`', text: 'With `CROSSBIND_RUNNER=docker-exec crossbind build` the container starts automatically. `crossbind docker-exec delete` removes the containers for the workspace and interrupts any builds still using them.' },
+                {
+                    name: 'Runner names from earlier releases',
+                    text: 'Earlier versions could save a default runner when you changed another setting. Crossbind reads `DOCKER_RUN`, `DOCKER_EXEC` and `LOCAL` in `~/.crossbind/config.json` as `docker`, `docker-exec` and `local` without rewriting the file. To save the new name, run `crossbind config set RUNNER docker`, for example. For `REMOTE`, choose `remote` for your own server or `cloud` for crossbind cloud. `CROSSBIND_RUNNER` takes precedence over the file and requires the new names.',
+                },
                 { name: '`crossbind licenses`, `crossbind clean-deps`', text: 'New in 2.x.' },
                 {
                     name: '`dist/mylib.browser.js`, `mylib.node.js`, `mylib.wasm`',
@@ -188,7 +186,7 @@ console.log(MyClass.sample());`,
                 },
                 {
                     name: '`dist/prebuilt/Emscripten-x86_64/`, `Android-arm64-v8a/`, `iOS-iphoneos/`',
-                    text: '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`.',
+                    text: '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`. Only a library writes it: an app keeps its own archive in `.crossbind/prebuilt/`, and a `dist/prebuilt/` an earlier version left in an app is no longer used, so delete it.',
                 },
             ],
         },
@@ -209,7 +207,7 @@ console.log(MyClass.sample());`,
             items: [
                 '[Rust](/guide/rust/): `.rs` imports, `cargo({ … })` and `rust({ crate })` packages.',
                 "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.",
-                "[Threads and workers](/guide/threads/): `target.runtime: 'mt'` and worker mode.",
+                "[Threads and workers](/guide/threads/): `threading: 'mt'` and worker mode.",
                 '[Files](/guide/files/): persistent OPFS storage in the browser.',
                 'Generated TypeScript types through `dts`, see [Configuration](/reference/config/crossbind-config/).',
             ],
@@ -221,7 +219,7 @@ console.log(MyClass.sample());`,
             items: [
                 'Node.js 24.20 or newer.',
                 'Packages swapped; one library variant per platform.',
-                '`crossbind.config.js` renamed, dependency imports and `targetSpecs` updated.',
+                '`crossbind.config.js` renamed, dependency imports and target settings updated.',
                 'Bundler plugin import renamed.',
                 '`initCppJs` is `initNative`; no hard-coded `/virtual/` paths.',
                 'Build scripts use the new CLI flags and output names.',

@@ -12,15 +12,17 @@ That installs it with the app's package manager and lists it in the app's `cross
 manifest an update is listed in and the Ed25519 public key that checks it:
 
 ```js
-import updater from '@crossbind/extension-updater/crossbind.extension.js';
+import updater from '@crossbind/extension-updater';
 
 export default {
-    target: { runtimeEnv: 'app' },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [updater({ url: 'https://example.com/updates/notes-{platform}-{arch}.update.json', publicKey: '…' })],
 };
 ```
 
-`npx crossbind app key updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY`
+`npx crossbind key updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY`
 writes each platform's update and its signed manifest beside the app.
 
 ## Use

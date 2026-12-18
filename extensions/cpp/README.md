@@ -12,14 +12,14 @@ That installs it with the project's package manager and lists it in `crossbind.c
 project's headers are and what it binds:
 
 ```js
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    extensions: [cpp({ paths: { header: ['include'] } })],
+    extensions: [cpp({ headerDir: ['include'] })],
 };
 ```
 
-A library that ships headers brings it from its own `crossbind.extension.js`, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.
+A library that ships headers brings it through its main export, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.
 
 ## Use
 

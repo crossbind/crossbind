@@ -11,25 +11,23 @@ import upath from 'upath';
 // api with the builds under it stood in for: a page that imports a header bundles the header's module, and the glue lands
 // beside the page. A header the plugin left alone would stop any of them, which cannot parse C.
 const holder = { config: {} };
+vi.mock('../src/config/project.js', () => ({ loadProject: async () => holder.config }));
 const HEADER_MODULE = "export const one = () => 'one from the header';";
 const EXTENSIONS = upath.normalize(fileURLToPath(new URL('../../../extensions', import.meta.url)));
 function target(buildType) {
     return {
-        platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType, runtimeEnv: 'browser', jsName: `${buildType}.js`, wasmName: `${buildType}.wasm`, dataTxtName: `${buildType}.data.txt`,
+        platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType, output: 'browser', jsName: `${buildType}.js`, wasmName: `${buildType}.wasm`, dataTxtName: `${buildType}.data.txt`,
     };
 }
-vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; }, targets: [] } }));
+
 vi.mock('../src/utils/appBuild.js', () => ({ default: () => false }));
 vi.mock('../src/utils/appSources.js', () => ({ default: vi.fn(() => []), isAppSource: () => false }));
 vi.mock('../src/actions/target.js', () => ({
-    getTargetParams: (params) => params,
-    getFilteredBuildTargets: (params, { buildType }) => [target(buildType)],
+    getFilteredBuildTargets: (_config, params, { buildType }) => [target(buildType)],
 }));
 vi.mock('../src/actions/buildDependencies.js', () => ({ default: vi.fn(async () => {}) }));
 vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: vi.fn((header) => `${header}.i.cpp`) }));
-vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn(() => false) }));
-vi.mock('../src/actions/buildWasm.js', () => ({ default: vi.fn(async () => {}) }));
-vi.mock('../src/actions/isSourceNewer.js', () => ({ default: () => false }));
+vi.mock('../src/build/output.js', () => ({ buildOutput: vi.fn(async () => true) }));
 vi.mock('../src/actions/pageLicenses.js', () => ({ default: async () => null }));
 vi.mock('../src/integration/getCrossbindScript.js', () => ({ default: () => HEADER_MODULE, getLanguageScript: vi.fn() }));
 vi.mock('../src/integration/getDependFilePath.js', () => ({ default: () => undefined }));
@@ -37,7 +35,7 @@ vi.mock('../src/integration/getDependFilePath.js', () => ({ default: () => undef
 const { default: crossbind } = await import('../src/index.js');
 const { default: buildDependencies } = await import('../src/actions/buildDependencies.js');
 const { default: createBridgeFile } = await import('../../../extensions/cpp/src/createInterface.js');
-const { default: buildWasm } = await import('../src/actions/buildWasm.js');
+const { buildOutput } = await import('../src/build/output.js');
 let work;
 
 beforeEach(() => {
@@ -48,13 +46,13 @@ beforeEach(() => {
     fs.writeFileSync(`${work}/src/native.h`, 'int one();\n');
     fs.writeFileSync(`${work}/build/release.js`, 'glue release');
     fs.writeFileSync(`${work}/build/release.wasm`, 'wasm release');
-    holder.config = {
+    Object.assign(holder.config, {
         ext: { header: ['h'], module: ['i'], source: ['cpp'] },
         paths: {
             project: work, build: `${work}/build`, cache: `${work}/cache`, output: `${work}/build`, native: [], cli: '/cli',
         },
         allDependencies: [],
-    };
+    });
     vi.clearAllMocks();
 });
 
@@ -82,7 +80,7 @@ describe('crossbind() on the tools it speaks to', { timeout: BUNDLER_TIMEOUT_MS 
         const [[header, target]] = createBridgeFile.mock.calls;
         expect(upath.normalize(header)).toBe(`${work}/src/native.h`);
         expect(target).toMatchObject({ buildType: 'release' });
-        expect(buildWasm).toHaveBeenCalledTimes(1);
+        expect(buildOutput).toHaveBeenCalledTimes(1);
     });
 
     test("plain Rolldown bundles the header's module and emits the glue beside the page", async () => {
@@ -95,7 +93,7 @@ describe('crossbind() on the tools it speaks to', { timeout: BUNDLER_TIMEOUT_MS 
         expect(read('dist/crossbind.js')).toBe('glue release');
         expect(read('dist/crossbind.wasm')).toBe('wasm release');
         expect(upath.normalize(createBridgeFile.mock.calls[0][0])).toBe(`${work}/src/native.h`);
-        expect(buildWasm).toHaveBeenCalledTimes(1);
+        expect(buildOutput).toHaveBeenCalledTimes(1);
     });
 
     test("webpack bundles the header's module through the loader and copies the glue beside the page", async () => {
@@ -118,8 +116,8 @@ describe('crossbind() on the tools it speaks to', { timeout: BUNDLER_TIMEOUT_MS 
         expect(read('dist/main.js')).toContain('one from the header');
         expect(read('dist/crossbind.js')).toBe('glue release');
         expect(read('dist/crossbind.wasm')).toBe('wasm release');
-        expect(buildDependencies).toHaveBeenCalledWith({ targetParams: expect.objectContaining({ buildType: ['release'] }) });
-        expect(buildWasm).toHaveBeenCalledTimes(1);
+        expect(buildDependencies).toHaveBeenCalledWith(holder.config, { targetParams: expect.objectContaining({ buildType: ['release'] }) });
+        expect(buildOutput).toHaveBeenCalledTimes(1);
     });
 
     test("esbuild bundles the header's module and writes the glue beside the page", async () => {
@@ -137,8 +135,8 @@ describe('crossbind() on the tools it speaks to', { timeout: BUNDLER_TIMEOUT_MS 
         expect(read('dist/main.js')).toContain('one from the header');
         expect(read('dist/crossbind.js')).toBe('glue release');
         expect(read('dist/crossbind.wasm')).toBe('wasm release');
-        expect(buildDependencies).toHaveBeenCalledWith({ targetParams: expect.objectContaining({ buildType: ['release'] }) });
-        expect(buildWasm).toHaveBeenCalledTimes(1);
+        expect(buildDependencies).toHaveBeenCalledWith(holder.config, { targetParams: expect.objectContaining({ buildType: ['release'] }) });
+        expect(buildOutput).toHaveBeenCalledTimes(1);
     });
 
     test("Rsbuild bundles the header's module through Rspack and copies the glue beside the page", async () => {
@@ -159,7 +157,7 @@ describe('crossbind() on the tools it speaks to', { timeout: BUNDLER_TIMEOUT_MS 
         expect(read('dist/main.js')).toContain('one from the header');
         expect(read('dist/crossbind.js')).toBe('glue release');
         expect(read('dist/crossbind.wasm')).toBe('wasm release');
-        expect(buildDependencies).toHaveBeenCalledWith({ targetParams: expect.objectContaining({ buildType: ['release'] }) });
-        expect(buildWasm).toHaveBeenCalledTimes(1);
+        expect(buildDependencies).toHaveBeenCalledWith(holder.config, { targetParams: expect.objectContaining({ buildType: ['release'] }) });
+        expect(buildOutput).toHaveBeenCalledTimes(1);
     });
 });

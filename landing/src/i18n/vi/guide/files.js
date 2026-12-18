@@ -9,8 +9,8 @@ export default {
         'Origin Private File System: file vẫn còn sau khi tải lại trang. Nó cần bật `fs.opfs` (mặc định trong bản build `mt`), module chạy trong worker và một trình duyệt hỗ trợ nó.',
     "Memory: files last for the tab's session. Always there.":
         'Bộ nhớ: file tồn tại trong suốt phiên của tab. Luôn có sẵn.',
-    '`<app>` is `general.name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
-        '`<app>` là `general.name` từ `crossbind.config.js`. Trình duyệt chỉ cho OPFS truy cập file đồng bộ trong worker, nên:',
+    '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
+        '`<app>` là `name` từ `crossbind.config.js`. Trình duyệt chỉ cho OPFS truy cập file đồng bộ trong worker, nên:',
     'OPFS requires useWorker: true': 'OPFS yêu cầu useWorker: true',
     'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
         'Mount `/opfs/...` trên thread của trang sẽ throw lỗi. Ở nơi trình duyệt không có OPFS, hoặc chặn nó, đường dẫn chuyển về `/memfs/` và lý do được ghi log: việc ghi vẫn hoạt động nhưng không còn được lưu bền vững.',

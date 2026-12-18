@@ -1,12 +1,6 @@
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    export: {
-        type: 'cmake',
-    },
+    platforms: ['wasm', 'wasi', 'android', 'ios', 'macos', 'linux', 'linuxmusl', 'windows'],
     extensions: [cpp()],
-    paths: {
-        config: import.meta.url,
-        output: '.',
-    },
 };

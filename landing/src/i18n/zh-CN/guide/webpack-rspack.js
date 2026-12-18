@@ -5,6 +5,8 @@ export default {
         '把 crossbind 加入 Webpack 或 Rspack 项目：把 crossbind() 放进 plugins，它会添加加载器规则以及开发服务器的标头和中间件。',
     "Webpack and Rspack take the same `crossbind()` in their plugins: each calls a plugin's `apply(compiler)` first, and crossbind's webpack integration answers either. It makes headers and `.rs` files modules, serves the compiled module from the dev server with the isolation headers, and writes it beside the build.":
         'Webpack 和 Rspack 在 plugins 中使用同样的 `crossbind()`：两者都会先调用插件的 `apply(compiler)`，crossbind 的 webpack 集成对两者都适用。它把头文件和 `.rs` 文件变成模块，从开发服务器连同隔离标头一起提供编译好的模块，并把它写在构建产物旁。',
+    'If both webpack and Rspack have configs, set `page` to the desired tool. Include the Rspack config when selecting `rspack`.':
+        '如果 webpack 和 Rspack 都有配置，请把 `page` 设为想用的工具。选择 `rspack` 时要包含 Rspack 配置。',
     'Set up': '设置',
     'Add `crossbind()` to the plugins. In Rspack:': '把 `crossbind()` 加入 plugins。在 Rspack 中：',
     'In Webpack, the same:': '在 Webpack 中也一样：',
@@ -14,8 +16,8 @@ export default {
     'As the compiler applies it, `crossbind()` adds:': '编译器应用它时，`crossbind()` 会添加：',
     'the rule whose loader makes headers and `.rs` files modules, and resolves `cargo:` crate imports, `conan:` header imports and bare Rust package imports;':
         '一条规则，其加载器把头文件和 `.rs` 文件变成模块，并解析 `cargo:` crate 导入、`conan:` 头文件导入和裸 Rust 包导入；',
-    "the dev server's isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `paths.native`.":
-        '开发服务器的隔离标头，以及位于你自己的中间件之前、负责链接和提供 `/crossbind.js`、`/crossbind.wasm` 和 `/crossbind.data.txt` 的中间件，它会在 `paths.native` 下发生变化后重新加载页面。',
+    "the dev server's isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `nativeDir`.":
+        '开发服务器的隔离标头，以及位于你自己的中间件之前、负责链接和提供 `/crossbind.js`、`/crossbind.wasm` 和 `/crossbind.data.txt` 的中间件，它会在 `nativeDir` 下发生变化后重新加载页面。',
     "The runtime loads from `output.publicPath` as webpack resolves it, `auto` included, so an app served from `/app/` finds it there. A production build writes `crossbind.js`, `crossbind.wasm` and, with [data files](/guide/data-files/), `crossbind.data.txt` beside webpack's output.":
         '运行时会从 webpack 解析出的 `output.publicPath`（包括 `auto`）加载，因此从 `/app/` 提供服务的应用会在那里找到它。生产构建会在 webpack 的输出旁写出 `crossbind.js`、`crossbind.wasm`，有[数据文件](/guide/data-files/)时还会写出 `crossbind.data.txt`。',
     'Your own devServer': '你自己的 devServer',

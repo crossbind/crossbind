@@ -7,8 +7,8 @@ export default {
     Source: 'Codice sorgente',
     "That installs it with the project's package manager and lists it in `crossbind.config.js`, where it takes where the project's headers are and what it binds:":
         'Questo la installa con il gestore di pacchetti del progetto e la elenca in `crossbind.config.js`, dove riceve dove sono i file di intestazione del progetto e cosa espone:',
-    "A library that ships headers brings it from its own `crossbind.extension.js`, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
-        'Una libreria che distribuisce file di intestazione la porta dal proprio `crossbind.extension.js`, con ciò di cui SWIG ha bisogno per leggerli, che vale solo per i file di intestazione di quella libreria: un progetto che importa solo i file di intestazione delle sue librerie non installa nulla.',
+    "A library that ships headers brings it through its main export, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
+        'Una libreria che distribuisce file di intestazione la porta tramite la sua esportazione principale, con ciò di cui SWIG ha bisogno per leggerli, che vale solo per i file di intestazione di quella libreria: un progetto che importa solo i file di intestazione delle sue librerie non installa nulla.',
     Use: 'Utilizzo',
     "The project's own headers bind every function and class, a library's header what the app imports of it, and a SWIG module (`.i`) beside a header what it says. [The reference](/reference/extension-options/cpp/) lists every setting, and [C++ types](/reference/bindings/cpp/) what binds.":
         'I file di intestazione del progetto espongono ogni funzione e classe, quello di una libreria ciò che l’app ne importa, e un modulo SWIG (`.i`) accanto a un file di intestazione ciò che indica. [Il riferimento](/reference/extension-options/cpp/) elenca ogni impostazione, e [Tipi C++](/reference/bindings/cpp/) cosa viene esposto a JavaScript.',

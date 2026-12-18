@@ -71,8 +71,8 @@ export default {
     'Strings crossing the boundary need it in Firefox and WebKit.':
         'تحتاج إليه السلاسل النصية التي تعبر الحد في Firefox و WebKit.',
     'Safe overrides': 'تجاوزات آمنة',
-    'Emscripten flags go in `binary.emccFlags` of a `targetSpecs` entry. Filter the entry by `platform`, `arch`, `runtime`, `buildType` or `runtimeEnv` so a flag reaches only the builds that need it.':
-        'توضع علامات Emscripten في `binary.emccFlags` ضمن إدخال `targetSpecs`. ويُصفّى الإدخال حسب `platform` أو `arch` أو `runtime` أو `buildType` أو `runtimeEnv` لكي لا تصل العلامة إلا إلى عمليات البناء التي تحتاج إليها.',
+    'Set `linkFlags` for Emscripten. Use a function to restrict the flags to your WebAssembly targets.':
+        'يُعيَّن `linkFlags` لأداة Emscripten. ويمكن استخدام دالة لقصر العلامات على أهداف WebAssembly.',
     'Flags worth changing, and when:': 'علامات يجدر تغييرها، ومتى:',
     'Startup allocates a lot, such as a model or a large dataset, and you see pauses while the heap grows.':
         'يخصص بدء التشغيل الكثير من الذاكرة، كنموذج أو مجموعة بيانات كبيرة، وتظهر توقفات أثناء نمو الكومة.',
@@ -81,11 +81,11 @@ export default {
     'An `mt` build measurably scales past two threads. Strict mode 1 warns and grows the pool instead of aborting.':
         'يتوسع بناء `mt` بشكل قابل للقياس فوق سلسلتي تنفيذ. والوضع الصارم 1 ينبّه ويوسّع المجمع بدلًا من إجهاض التشغيل.',
     'A run fails with `Cannot enlarge function table`.': 'يفشل التشغيل بالخطأ `Cannot enlarge function table`.',
-    "A wasm32 heap cannot pass 4 GB. For more, build `wasm64`: `crossbind build -a wasm64` (a plain build skips it), or `target: { arch: 'wasm64' }` with a bundler plugin. Every flag crossbind sets is in [Override points](/reference/config/overrides/#defaults-reference).":
-        "لا يمكن لكومة wasm32 أن تتجاوز 4\u00a0GB. وللمزيد، يُبنى `wasm64`: باستخدام `crossbind build -a wasm64` (يتخطاه البناء العادي)، أو `target: { arch: 'wasm64' }` مع مكوّن إضافي لأداة التجميع. وكل علامة يعيّنها crossbind موجودة في [نقاط التجاوز](/reference/config/overrides/#defaults-reference).",
+    "A wasm32 heap cannot pass 4 GB. For more, build `wasm64`: `crossbind build -a wasm64` (a plain build skips it), or `arch: 'wasm64'` with a bundler plugin. See [how to choose flags per target](/reference/config/overrides/#flags).":
+        "لا يمكن أن تتجاوز كومة wasm32 حجم 4\u00a0GB. ولأكثر من ذلك، يُبنى `wasm64`: `crossbind build -a wasm64` (إذ يتخطاه البناء دون خيارات)، أو `arch: 'wasm64'` مع المكوّن الإضافي لأداة التجميع. وللتفاصيل: [كيفية اختيار العلامات لكل هدف](/reference/config/overrides/#flags).",
     'What to leave alone': 'ما يُترك كما هو',
-    '`-Os` or `-Oz` for a smaller file: an `-O` flag in `emccFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.':
-        '`-Os` أو `-Oz` لملف أصغر: علامة `-O` في `emccFlags` تأتي بعد `-O3` الافتراضية وتحل محلها، فتقايض السرعة بالحجم. ويُقاس الاثنان على ملفك الثنائي قبل الإبقاء على أحدهما: ففي العرض التوضيحي لمكتبة GDAL، خفّض `-Oz` حجم ملف wasm بنسبة 1.5% وما يرسله brotli بنسبة 0.1%، لأن المكتبات تأتي محوّلة برمجيًا مسبقًا ولا تصل العلامة إلا إلى خطوة الربط.',
+    '`-Os` or `-Oz` for a smaller file: an `-O` flag in `linkFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.':
+        '`-Os` أو `-Oz` لملف أصغر: علامة `-O` في `linkFlags` تأتي بعد `-O3` الافتراضية وتحل محلها، فتقايض السرعة بالحجم. ويُقاس الاثنان على ملفك الثنائي قبل الإبقاء على أحدهما: ففي العرض التوضيحي لمكتبة GDAL، خفّض `-Oz` حجم ملف wasm بنسبة 1.5% وما يرسله brotli بنسبة 0.1%، لأن المكتبات تأتي محوّلة برمجيًا مسبقًا ولا تصل العلامة إلا إلى خطوة الربط.',
     'Turning off `ALLOW_MEMORY_GROWTH` for predictable allocation: the first allocation past the initial heap then fails with out of memory instead of growing.':
         'تعطيل `ALLOW_MEMORY_GROWTH` من أجل تخصيص يمكن التنبؤ به: فعندها يفشل أول تخصيص يتجاوز الكومة الأولية بنفاد الذاكرة بدلًا من النمو.',
     'A pool of 32 pthreads for parallelism: each pthread is a Web Worker with its own startup, runtime and stack (only the heap is shared), so raise the pool only as far as a measurement shows the work scales.':

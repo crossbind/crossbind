@@ -2,42 +2,56 @@
 export default {
     'crossbind config': 'crossbind config',
     config: 'config',
-    'Reads and writes the machine settings in ~/.crossbind/config.json, and lists every key.':
-        '~/.crossbind/config.json의 컴퓨터 설정을 읽고 쓰며, 모든 키를 나열합니다.',
-    "`crossbind config` reads and writes this machine's settings, in `~/.crossbind/config.json`.":
-        '`crossbind config`는 `~/.crossbind/config.json`에 있는 이 컴퓨터의 설정을 읽고 씁니다.',
-    'Prints the value and default of `<key>` and of every key whose name contains it.':
-        '`<key>`와, 이름에 그것이 포함된 모든 키의 값과 기본값을 출력합니다.',
-    'Sets a key in `~/.crossbind/config.json`. An unknown key is refused.':
-        '`~/.crossbind/config.json`에 키를 설정합니다. 알 수 없는 키는 거부됩니다.',
-    'Removes a key, so its default applies again.': '키를 제거해 기본값이 다시 적용되게 합니다.',
-    "Prints the machine settings (`system`, the default). `all` adds the project's resolved configuration and `project` prints only that, so both need a project.":
-        '컴퓨터 설정(`system`, 기본값)을 출력합니다. `all`은 프로젝트의 해석된 설정을 더하고 `project`는 그것만 출력하므로, 둘 다 프로젝트가 필요합니다.',
-    'Lists every key with its description and default.': '모든 키를 설명 및 기본값과 함께 나열합니다.',
-    'The keys:': '키:',
-    'Where toolchain steps run: `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL` or `REMOTE`. Environment: `CROSSBIND_RUNNER`.':
-        '툴체인 단계가 실행되는 곳: `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL`, `REMOTE`. 환경 변수: `CROSSBIND_RUNNER`.',
-    'Runner addresses for `RUNNER=REMOTE`. Environment: the same names with a `CROSSBIND_` prefix.':
-        '`RUNNER=REMOTE`용 러너 주소. 환경 변수: 같은 이름에 `CROSSBIND_` 접두사.',
-    'The crossbind cloud of the account commands and cloud builds. Environment: `CROSSBIND_CLOUD_URL`.':
-        '계정 명령과 클라우드 빌드가 쓰는 crossbind cloud. 환경 변수: `CROSSBIND_CLOUD_URL`.',
-    'The Xcode development team iOS builds sign with.': 'iOS 빌드가 서명에 쓰는 Xcode 개발 팀.',
-    "This machine's upload key, which signs an Android app's release and its bundle for Google Play, and its alias in the keystore; `crossbind app key upload` sets both. Environment: `CROSSBIND_ANDROID_KEYSTORE` and `CROSSBIND_ANDROID_KEY_ALIAS`.":
-        'Android 앱의 릴리스와 Google Play용 번들에 서명하는 이 컴퓨터의 업로드 키와, 키 저장소 안의 그 별칭. `crossbind app key upload`가 둘 다 설정합니다. 환경 변수: `CROSSBIND_ANDROID_KEYSTORE`, `CROSSBIND_ANDROID_KEY_ALIAS`.',
-    "The e-mail of the service account `crossbind app upload` uploads to Google Play as, through this machine's `gcloud` login, so no key of it exists. Environment: `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`.":
-        '`crossbind app upload`가 이 컴퓨터의 `gcloud` 로그인을 통해 Google Play에 업로드할 때 쓰는 서비스 계정의 이메일. 따라서 그 계정의 키는 존재하지 않습니다. 환경 변수: `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`.',
-    'The JSON key of that service account, where `gcloud` is not, as in CI. Environment: `CROSSBIND_GOOGLE_PLAY_KEY`.':
-        'CI처럼 `gcloud`가 없는 곳에서 쓰는 그 서비스 계정의 JSON 키. 환경 변수: `CROSSBIND_GOOGLE_PLAY_KEY`.',
-    "The path of the `.p8` file of the App Store Connect API key with which `crossbind app store --send` and `crossbind app release` reach App Store Connect, uploads go to it in place of Xcode's account, and Apple notarizes a macOS app. `crossbind config set` keeps the path whole, and never the key's own text. Environment: `CROSSBIND_APPLE_API_KEY`.":
-        '`crossbind app store --send`와 `crossbind app release`가 App Store Connect에 접근하고, 업로드가 Xcode 계정 대신 App Store Connect로 가며, Apple이 macOS 앱을 공증할 때 쓰는 App Store Connect API 키의 `.p8` 파일 경로. `crossbind config set`은 경로를 그대로 보관하며, 키 자체의 텍스트는 절대 보관하지 않습니다. 환경 변수: `CROSSBIND_APPLE_API_KEY`.',
-    "The key's ID, which the file's name gives where it is App Store Connect's `AuthKey_<key id>.p8`, and the issuer ID App Store Connect shows above its keys. Environment: `CROSSBIND_APPLE_API_KEY_ID` and `CROSSBIND_APPLE_API_ISSUER`.":
-        '키의 ID(파일 이름이 App Store Connect의 `AuthKey_<key id>.p8`이면 파일 이름에서 알 수 있음)와, App Store Connect가 키 목록 위에 표시하는 발급자 ID. 환경 변수: `CROSSBIND_APPLE_API_KEY_ID`, `CROSSBIND_APPLE_API_ISSUER`.',
-    'A local wasi-sdk, 34 or later, for WASI builds under `RUNNER=LOCAL`. Environment: `CROSSBIND_WASI_SDK_PATH`.':
-        '`RUNNER=LOCAL`에서 WASI 빌드에 쓰는 로컬 wasi-sdk(34 이상). 환경 변수: `CROSSBIND_WASI_SDK_PATH`.',
-    'A registry prefix to pull the pinned images from; the release digest stays. Environment: `CROSSBIND_REGISTRY_MIRROR`.':
-        '고정된 이미지를 가져올 레지스트리 접두사. 릴리스 다이제스트는 유지됩니다. 환경 변수: `CROSSBIND_REGISTRY_MIRROR`.',
-    'An image to use instead of the pinned one. Without the release digest, builds are no longer reproducible. Environment: `CROSSBIND_IMAGE_WEB` and the like.':
-        '고정된 이미지 대신 쓸 이미지. 릴리스 다이제스트가 없으면 빌드를 더 이상 재현할 수 없습니다. 환경 변수: `CROSSBIND_IMAGE_WEB` 등.',
-    'Runner tokens are not keys: `CROSSBIND_TOKEN` and `CROSSBIND_TOKEN_<IMAGE>` come only from the environment.':
-        '러너 토큰은 키가 아닙니다. `CROSSBIND_TOKEN`과 `CROSSBIND_TOKEN_<IMAGE>`는 환경 변수에서만 옵니다.',
+    'Inspect the machine settings declared by the extensions in this project.': '이 프로젝트의 확장이 선언한 컴퓨터 설정을 확인합니다.',
+    'Inspect the machine settings declared by the extensions in this project. Outside a project only the built-in settings are available.':
+        '이 프로젝트의 확장이 선언한 컴퓨터 설정을 확인합니다. 프로젝트 밖에서는 기본 제공 설정만 쓸 수 있습니다.',
+    'Use `crossbind config set NAME value` for ordinary values. For a secret, omit the value and enter it at the prompt. The command shows where a secret is stored and keeps its value out of the listing. File settings take paths.':
+        '일반 값에는 `crossbind config set NAME value`를 쓰세요. 시크릿은 값을 생략하고 프롬프트에서 입력하세요. 명령은 시크릿이 저장된 곳을 보여 주며, 목록에는 그 값을 표시하지 않습니다. 파일 설정은 경로를 받습니다.',
+    'Set `CROSSBIND_` followed by the name to override a setting for this process. For example, `CROSSBIND_RUNNER=cloud crossbind build` uses the cloud runner. Ordinary settings live in `~/.crossbind/config.json`. Secrets use the system keychain.':
+        '이 프로세스에서 설정을 재정의하려면 `CROSSBIND_` 뒤에 이름을 붙인 변수를 설정하세요. 예를 들어 `CROSSBIND_RUNNER=cloud crossbind build`는 클라우드 러너를 씁니다. 일반 설정은 `~/.crossbind/config.json`에 저장됩니다. 시크릿은 시스템 키체인을 씁니다.',
+    'Settings in an app with the store extensions': '스토어 확장이 있는 앱의 설정',
+    'Where commands run (crossbind).': '명령이 실행되는 곳(crossbind).',
+    'The origin of the cloud service (cloud).': '클라우드 서비스의 출처(cloud).',
+    'The cloud token for a CI build (cloud).': 'CI 빌드용 클라우드 토큰(cloud).',
+    'The App Store Connect API key, a .p8 file (macos, app-store).':
+        'App Store Connect API 키인 .p8 파일(macos, app-store).',
+    'Its ID, where its file is not named AuthKey_<key id>.p8 (macos, app-store).':
+        '파일 이름이 AuthKey_<key id>.p8이 아닐 때 그 키의 ID(macos, app-store).',
+    "Its issuer's ID (macos, app-store).": '그 발급자 ID(macos, app-store).',
+    'The Apple team that signs an app whose config names none (macos).': '설정에 팀이 지정되지 않은 앱에 서명하는 Apple 팀(macos).',
+    'The Developer ID a macOS app is signed with outside the App Store (macos).':
+        'App Store 밖에서 macOS 앱에 서명하는 Developer ID(macos).',
+    'The addresses of your build servers, separated by commas (remote).': '쉼표로 구분한 빌드 서버 주소(remote).',
+    'One token per address, in the same order (remote).': '주소마다 하나씩, 같은 순서로 나열한 토큰(remote).',
+    'The local WASI SDK folder (wasi).': '로컬 WASI SDK 폴더(wasi).',
+    'The kind of key that signs a Windows app, as jsign names it (windows, msix, nsis).':
+        'jsign이 부르는 이름으로 나타낸, Windows 앱에 서명하는 키의 종류(windows, msix, nsis).',
+    "Its file, or its name at the cloud's key service (windows, msix, nsis).":
+        '그 파일, 또는 클라우드 키 서비스에서의 이름(windows, msix, nsis).',
+    "The key's name in it (windows, msix, nsis).": '그 안에서의 키 이름(windows, msix, nsis).',
+    'Its password (windows, msix, nsis).': '그 비밀번호(windows, msix, nsis).',
+    "The key's own password (windows, msix, nsis).": '키 자체의 비밀번호(windows, msix, nsis).',
+    'Its certificates, where the key comes without them (windows, msix, nsis).':
+        '키에 인증서가 없을 때의 인증서(windows, msix, nsis).',
+    'The server that says when a program was signed (windows, msix, nsis).':
+        '프로그램이 언제 서명되었는지 증명하는 서버(windows, msix, nsis).',
+    "The repository releases go to, as owner/name, where it is not package.json's (github).":
+        '릴리스를 보낼 저장소로, package.json의 저장소가 아닐 때 owner/name 형식으로 지정합니다(github).',
+    "What writes to the repository's contents (github).": '저장소의 콘텐츠에 쓰는 것(github).',
+    'The service account that uploads, by its e-mail, whose token your own gcloud sign-in gets (google-play).':
+        '업로드하는 서비스 계정의 이메일. 그 토큰은 내 gcloud 로그인으로 받습니다(google-play).',
+    'Its JSON key, where no gcloud is signed in (google-play).': 'gcloud에 로그인하지 않았을 때 쓰는 그 JSON 키(google-play).',
+    'An access token of it, as a CI makes one (google-play).': 'CI가 만드는 것과 같은, 그 계정의 액세스 토큰(google-play).',
+    "Your Google account's sign-in, which an upload on a terminal makes (google-play).":
+        '터미널에서 업로드할 때 만들어지는 Google 계정 로그인(google-play).',
+    'The tenant of the Entra ID application Partner Center knows (microsoft-store).':
+        'Partner Center가 아는 Entra ID 애플리케이션의 테넌트(microsoft-store).',
+    'Its client id (microsoft-store).': '그 클라이언트 ID(microsoft-store).',
+    'Its key (microsoft-store).': '그 키(microsoft-store).',
+    "The key that signs a desktop app's updates (updater).": '데스크톱 앱의 업데이트에 서명하는 키(updater).',
+    'The keystore of the key that signs an Android app for a store (android-key).':
+        '스토어용 Android 앱에 서명하는 키의 키 저장소(android-key).',
+    "The key's name in it (android-key).": '그 안에서의 키 이름(android-key).',
+    'Its password (android-key).': '그 비밀번호(android-key).',
+    "The key's own password, where it has one (android-key).": '키 자체의 비밀번호가 있을 때 그 비밀번호(android-key).',
 };

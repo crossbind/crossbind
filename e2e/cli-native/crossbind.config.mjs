@@ -1,13 +1,8 @@
-import zlib from '@crossbind/extension-zlib/crossbind.extension.js';
+import zlib from '@crossbind/extension-zlib';
 
 export default {
-    general: {
-        name: 'crossbind-e2e-cli-native',
-    },
+    name: 'crossbind-e2e-cli-native',
+    output: 'executable',
+    platforms: ['host'],
     extensions: [zlib()],
-    paths: {
-        config: import.meta.url,
-        base: '../..',
-        output: 'dist',
-    },
 };

@@ -19,7 +19,7 @@ function colorTime(rawMs) {
 
 function fmtLabel(target, fileType) {
     const path = pc.dim(target?.path || '');
-    const env = target?.runtimeEnv ? pc.dim('/') + pc.cyan(target.runtimeEnv) : '';
+    const env = target?.output ? pc.dim('/') + pc.cyan(target.output) : '';
     const ft = fileType ? ` ${pc.magenta(fileType)}` : '';
     return `${path}${env}${ft}`;
 }
@@ -100,10 +100,17 @@ export function error(text) {
     process.stderr.write(`${pc.red(text)}\n`);
 }
 
-process.on('SIGINT', () => {
+function onInterrupt() {
     if (active && isTTY) logUpdate.done();
     process.exit(130);
-});
+}
+process.on('SIGINT', onInterrupt);
+
+// A CLI session waits for its children before exiting.
+export function manageInterrupts() {
+    process.off('SIGINT', onInterrupt);
+    process.once('SIGINT', () => { if (active && isTTY) logUpdate.done(); });
+}
 
 export default {
     startStep, doneStep, cachedStep, startTask, doneTask, cachedTask, info, error,

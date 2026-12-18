@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { downloadFile, verifyIntegrity } from '../crossbind.js';
+import { download } from '../crossbind.js';
 
 // The Ubuntu 22.04 packages a Linux extension lists beside crossbind's sysroot: each downloaded once into the build's
 // folder from Launchpad, as the sysroot's own are, checked against its SHA-256 and unpacked into a sysroot of the
@@ -38,8 +38,7 @@ export async function unpackPackages(target, compiled, { cache, workDir, unpack 
         fs.mkdirSync(root, { recursive: true });
         for (const { file, sha256 } of own) {
             const url = packageUrl(file);
-            const deb = await downloadFile(url, cache);
-            verifyIntegrity(deb, url, sha256);
+            const { path: deb } = await download(url, { to: cache, sha256 });
             unpack(deb, root);
         }
         sysroots.push({ name, ...sysrootDirs(target, root) });

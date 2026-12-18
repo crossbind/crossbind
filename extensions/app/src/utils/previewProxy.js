@@ -14,11 +14,13 @@ const SCRIPT_TAG = `<script src="${PREVIEW_SCRIPT_PATH}"></script>`;
 // event stream the page opens to the tool's server, which the device's proxy does not carry, goes to this server at the
 // address a device reaches, under the path of the sockets' token. A tool's client opens it to the page's origin, which
 // the device's proxy serves, or to the loopback's port the tool listens on (`inner`), which on a device is the device's.
-export function previewScript(reach, token, inner) {
+export function previewScript(reach, token, inner, pathname = '/') {
     const at = `//${reach}${SOCKETS_PATH}/${token}`;
     const toolHosts = ['127.0.0.1', 'localhost', '[::1]', '0.0.0.0'].map((host) => `${host}:${inner}`);
     return [
         '(() => {',
+        // A device opens / and rejects redirects. Give the page its own base before its scripts run.
+        ...(pathname === '/' ? [] : [`    if (location.pathname === '/') history.replaceState(history.state, '', ${JSON.stringify(pathname)} + location.search + location.hash);`]),
         `    const at = ${JSON.stringify(at)};`,
         `    const toolHosts = ${JSON.stringify(toolHosts)};`,
         consoleScript(at),
@@ -138,10 +140,10 @@ function forwardSocket(req, socket, head, { inner, path, ready }) {
 // which no other request passes with. `reach` is the host and port a device reaches it at; `logger` takes info, warn
 // and error.
 export default async function startPreviewProxy({
-    preview, listen, port, reach, inner, logger,
+    preview, listen, port, reach, inner, pathname = '/', logger,
 }) {
     const token = socketToken(preview.key);
-    const script = previewScript(reach, token, inner);
+    const script = previewScript(reach, token, inner, pathname);
     const gate = previewGate(preview, logger);
     const print = ({ level, line }) => (['warn', 'error'].includes(level) ? logger[level] : logger.info)(line);
     const ready = untilAccepts(inner);
@@ -157,12 +159,14 @@ export default async function startPreviewProxy({
             return;
         }
         gate(req, res, () => {
-            if (URL.parse(req.url, 'http://preview').pathname === PREVIEW_SCRIPT_PATH) {
+            const url = URL.parse(req.url, 'http://preview');
+            if (url.pathname === PREVIEW_SCRIPT_PATH) {
                 res.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' });
                 res.end(script);
                 return;
             }
-            forward(req, res, { inner, path: req.url, ready });
+            const page = url.pathname === '/' ? pathname + url.search : req.url;
+            forward(req, res, { inner, path: page, ready });
         });
     });
     // The sockets a page opened, which no longer count as the server's connections, end with it.

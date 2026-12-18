@@ -7,48 +7,50 @@ export default {
     slug: 'installers',
     title: 'Installers and signing',
     description: 'The disk image, Debian package, setup program and archives a desktop app build writes, and the keys that sign a macOS or Windows app.',
-    lede: "`crossbind app build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package and a tar.gz on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.",
+    lede: "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package and a tar.gz on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.",
     blocks: [
         { type: 'h2', id: 'formats', text: 'What each platform gets' },
         {
             type: 'entries',
             items: [
-                { name: '`dmg`', text: '`dist/<name>.dmg`: a disk image with the app beside a link to Applications, for its user to drag it there.' },
-                { name: '`deb`', text: '`dist/<name>-linux-<arch>.deb`: a Debian package that puts the app in `/usr/lib/<package>`, its command in `/usr/bin`, and its entry and icon in the menu.' },
-                { name: '`tar-gz`', text: "`dist/<name>-linux-<arch>.tar.gz`: the app's folder, which unpacks anywhere its user can write." },
-                { name: '`nsis`', text: "`dist/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`." },
-                { name: '`zip`', text: "`dist/<name>-win32-<arch>.zip`: the app's folder, signed." },
+                { name: '`dmg`', text: '`release/<name>.dmg`: a disk image with the app beside a link to Applications, for its user to drag it there.' },
+                { name: '`deb`', text: '`release/<name>-linux-<arch>.deb`: a Debian package that puts the app in `/usr/lib/<package>`, its command in `/usr/bin`, and its entry and icon in the menu.' },
+                { name: '`tar-gz`', text: "`release/<name>-linux-<arch>.tar.gz`: the app's folder, which unpacks anywhere its user can write." },
+                { name: '`nsis`', text: "`release/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`." },
+                { name: '`zip`', text: "`release/<name>-win32-<arch>.zip`: the app's folder, signed." },
                 {
                     name: '`msix`',
-                    text: "`dist/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix` in `app({ installers })` it is for handing out, signed with the app's key.",
+                    text: "`release/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix()` in `extensions` it is for handing out, signed with the app's key.",
                 },
             ],
         },
         {
             type: 'ul',
             items: [
-                "**The Debian package** depends on WebKitGTK 4.1 (2.40 or later), GTK 3 and the packages its extensions name in `linux.depends`; `apt install ./<name>-linux-<arch>.deb` installs them with it. Its name is `general.name` in lower case, with hyphens for underscores, and its maintainer and description come from `package.json`'s `author` and `description`. It is not signed: apt checks repositories, not packages.",
+                "**The Debian package** depends on WebKitGTK 4.1 (2.40 or later), GTK 3 and the packages its extensions name in `linux.depends`; `apt install ./<name>-linux-<arch>.deb` installs them with it. Its name is `name` in lower case, with hyphens for underscores, and its maintainer and description come from `package.json`'s `author` and `description`. It is not signed: apt checks repositories, not packages.",
                 "**The setup program** adds the app to the Start menu and to the apps list in Settings, whose Uninstall removes the app and keeps its data. Where the WebView2 Runtime is missing, it downloads Microsoft's installer and runs it after checking Microsoft's signature. While the app runs, an update or an uninstall asks to close it first. `/S` installs without a window.",
                 "**The tar.gz and the zip** register neither the app's link schemes nor a menu entry.",
             ],
         },
         {
             type: 'p',
-            text: "The package, the shortcut and the folder take the app's name, so `crossbind app build` stops before compiling on a `general.name` that makes no Debian name, or on an app name with any of `< > : / | ? *` or a space or dot at its end.",
+            text: "The package, the shortcut and the folder take the app's name, so `crossbind build` stops before compiling on a `name` that makes no Debian name, or on an app name with any of `< > : / | ? *` or a space or dot at its end.",
         },
 
         { type: 'h2', id: 'choose', text: 'Choosing installers' },
-        { type: 'p', text: "A build runs every installer of its platform, unless `app({ installers })` names the ones to run:" },
+        { type: 'p', text: "A build runs every installer of its platform, with `without` listing any to skip." },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import app from '@crossbind/extension-app/crossbind.extension.js';
+            code: `import app from '@crossbind/extension-app';
 
 export default {
-    general: { name: 'my-app' },
-    target: { runtimeEnv: 'app' },
-    extensions: [app({ installers: ['dmg', 'deb'] })],
-    paths: { config: import.meta.url },
+    name: 'my-app',
+    extensions: [app()],
+    without: ['zip', 'tar-gz'],
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
 };`,
         },
         {

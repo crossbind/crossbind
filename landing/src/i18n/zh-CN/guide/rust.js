@@ -6,13 +6,13 @@ export default {
     'Rust binds the way a C++ header does: `struct`s, `impl` blocks and `pub fn`s become classes and functions, with no macros or glue to write. Write the file next to your other native sources and import it.':
         'Rust 的绑定方式与 C++ 头文件相同：`struct`、`impl` 块和 `pub fn` 会变成类和函数，无需编写任何宏或胶水代码。把文件放在其他原生源码旁边，然后导入它。',
     Setup: '设置',
-    'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=LOCAL`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.':
-        '使用默认的 Docker 运行器时，为 Web、Android、Linux 和 Windows 构建无需在你的机器上安装 Rust：cargo 在工具链镜像中运行。iOS 和 macOS 构建会在你的 Mac 上运行 cargo（在 `RUNNER=LOCAL` 下，所有构建都是如此），因此需要 `cargo` 和对应平台的 target。未修改的代码不会重新构建。',
+    'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=local`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.':
+        '使用默认的 Docker 运行器时，为 Web、Android、Linux 和 Windows 构建无需在你的机器上安装 Rust：cargo 在工具链镜像中运行。iOS 和 macOS 构建会在你的 Mac 上运行 cargo（在 `RUNNER=local` 下，所有构建都是如此），因此需要 `cargo` 和对应平台的 target。未修改的代码不会重新构建。',
     "Rust's extension is one package, which `crossbind add` installs and lists in your config:":
         'Rust 扩展是一个包，由 `crossbind add` 安装并列在你的配置中：',
     'Two limits': '两个限制',
-    "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=LOCAL`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.":
-        "`platform: 'wasi'` 会跳过 Rust：目前还没有 `wasm32-wasip3` 的 Rust target。另外，在 `RUNNER=LOCAL` 下，wasm 的 `mt` 运行时需要一个启用 atomics 构建的 std：使用固定版本的 `rustc` 时，crossbind 会下载一个；使用其他版本时，它会在 nightly 上重新构建 std，这需要先执行一次 `rustup toolchain install nightly --component rust-src`。",
+    "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=local`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.":
+        "`platform: 'wasi'` 会跳过 Rust：目前还没有 `wasm32-wasip3` 的 Rust target。另外，在 `RUNNER=local` 下，wasm 的 `mt` 运行时需要一个启用 atomics 构建的 std：使用固定版本的 `rustc` 时，crossbind 会下载一个；使用其他版本时，它会在 nightly 上重新构建 std，这需要先执行一次 `rustup toolchain install nightly --component rust-src`。",
     'Import a .rs file': '导入 .rs 文件',
     'Write Rust next to your C++ in `src/native` and import the file like a header:':
         '在 `src/native` 中把 Rust 写在你的 C++ 旁边，然后像导入头文件一样导入该文件：',
@@ -44,8 +44,8 @@ export default {
     'JsValue and JsFunction need a synchronous runtime': 'JsValue 和 JsFunction 需要同步运行时',
     'They work on React Native, in a Node.js addon, and in wasm `st` on the page thread (`useWorker: false` in a browser). Behind a worker, the browser default, use `serde_json::Value`: functions cannot cross and identity is lost.':
         '它们可在 React Native、Node.js 插件以及页面线程上的 wasm `st`（浏览器中的 `useWorker: false`）中使用。在 worker 之后（浏览器的默认方式），请使用 `serde_json::Value`：函数无法跨越边界，对象的同一性也会丢失。',
-    "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `targetSpecs` `binary.emccFlags`.":
-        'panic 会以带有 panic 消息的 `Error` 到达 JavaScript。请把它当作崩溃处理：在 wasm 上，实例此后将无法使用，因此请启动一个新模块。链接了 Rust 的 wasm 构建会获得 1 MiB 的栈，而不是 Emscripten 的 64 KiB；如需更大，请在 `targetSpecs` 的 `binary.emccFlags` 中设置 `-sSTACK_SIZE`。',
+    "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `linkFlags`.":
+        'panic 会以带有 panic 消息的 `Error` 到达 JavaScript。请把它当作崩溃处理：在 wasm 上，实例此后将无法使用，因此请启动一个新模块。链接了 Rust 的 wasm 构建会获得 1 MiB 的栈，而不是 Emscripten 的 64 KiB；如需更大，请在 `linkFlags` 中设置 `-sSTACK_SIZE`。',
     'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing-a-library/#rust).':
         '要发布 Rust 供其他项目安装，请把 crate 作为包发布：参见[发布包](/guide/publishing-a-library/#rust)。',
     TypeScript: 'TypeScript',

@@ -18,12 +18,12 @@
         "wasmtime"
     ],
     "scripts": {
-        "build": "crossbind build -p wasi -b release",
+        "build": "crossbind build -p wasi -b release && crossbind licenses --package",
         "e2e": "node e2e/run.mjs",
         "clear": "rm -rf .crossbind dist",
-        "prepublishOnly": "crossbind build -p wasi -b release"
+        "prepublishOnly": "crossbind build -p wasi -b release && crossbind licenses --package"
     },
-    "dependencies": {
+    "devDependencies": {
         "@crossbind/extension-tiff": "workspace:^",
         "@crossbind/extension-zlib-wasi": "workspace:^",
         "@crossbind/extension-jpegturbo-wasi": "workspace:^",
@@ -32,24 +32,24 @@
         "crossbind": "workspace:^"
     },
     "bin": {
-        "fax2ps-wasi": "bin/fax2ps-wasi.mjs",
-        "fax2tiff-wasi": "bin/fax2tiff-wasi.mjs",
-        "pal2rgb-wasi": "bin/pal2rgb-wasi.mjs",
-        "ppm2tiff-wasi": "bin/ppm2tiff-wasi.mjs",
-        "raw2tiff-wasi": "bin/raw2tiff-wasi.mjs",
-        "tiff2bw-wasi": "bin/tiff2bw-wasi.mjs",
-        "tiff2pdf-wasi": "bin/tiff2pdf-wasi.mjs",
-        "tiff2ps-wasi": "bin/tiff2ps-wasi.mjs",
-        "tiff2rgba-wasi": "bin/tiff2rgba-wasi.mjs",
-        "tiffcmp-wasi": "bin/tiffcmp-wasi.mjs",
-        "tiffcp-wasi": "bin/tiffcp-wasi.mjs",
-        "tiffcrop-wasi": "bin/tiffcrop-wasi.mjs",
-        "tiffdither-wasi": "bin/tiffdither-wasi.mjs",
-        "tiffdump-wasi": "bin/tiffdump-wasi.mjs",
-        "tiffinfo-wasi": "bin/tiffinfo-wasi.mjs",
-        "tiffmedian-wasi": "bin/tiffmedian-wasi.mjs",
-        "tiffset-wasi": "bin/tiffset-wasi.mjs",
-        "tiffsplit-wasi": "bin/tiffsplit-wasi.mjs"
+        "fax2ps-wasi": "dist/bin/fax2ps.mjs",
+        "fax2tiff-wasi": "dist/bin/fax2tiff.mjs",
+        "pal2rgb-wasi": "dist/bin/pal2rgb.mjs",
+        "ppm2tiff-wasi": "dist/bin/ppm2tiff.mjs",
+        "raw2tiff-wasi": "dist/bin/raw2tiff.mjs",
+        "tiff2bw-wasi": "dist/bin/tiff2bw.mjs",
+        "tiff2pdf-wasi": "dist/bin/tiff2pdf.mjs",
+        "tiff2ps-wasi": "dist/bin/tiff2ps.mjs",
+        "tiff2rgba-wasi": "dist/bin/tiff2rgba.mjs",
+        "tiffcmp-wasi": "dist/bin/tiffcmp.mjs",
+        "tiffcp-wasi": "dist/bin/tiffcp.mjs",
+        "tiffcrop-wasi": "dist/bin/tiffcrop.mjs",
+        "tiffdither-wasi": "dist/bin/tiffdither.mjs",
+        "tiffdump-wasi": "dist/bin/tiffdump.mjs",
+        "tiffinfo-wasi": "dist/bin/tiffinfo.mjs",
+        "tiffmedian-wasi": "dist/bin/tiffmedian.mjs",
+        "tiffset-wasi": "dist/bin/tiffset.mjs",
+        "tiffsplit-wasi": "dist/bin/tiffsplit.mjs"
     },
     "crossbind": {
         "provenance": {
@@ -66,7 +66,14 @@
                 "builder": "docker",
                 "dockerImage": "ghcr.io/crossbind/web@sha256:a6e874b23aa0d2097285544d4d0b611c1ce3185aabecde73414de8df9e010d38"
             },
-            "sbom": "dist/prebuilt/wasi-wasm32-st-release/sbom.cdx.json"
+            "sbom": "dist/sbom.cdx.json"
         }
-    }
+    },
+    "files": [
+        "dist/*.wasm",
+        "dist/bin",
+        "dist/data",
+        "dist/sbom.cdx.json",
+        "dist/THIRD-PARTY-LICENSES.md"
+    ]
 }

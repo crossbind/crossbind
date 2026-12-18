@@ -37,7 +37,6 @@ geotiffw $B/applygeo /work/geo.txt /work/image.tif
 
 The three binaries exactly as libgeotiff's build produces them, statically linked against the family's `-wasi` prebuilt dependencies (the shipped `sbom.cdx.json` lists the exact set). Single-threaded. crossbind's wasi runtime stubs (the dlopen family, `tmpfile`, plus `getsockname`/`getpeername` shadows) ride along in every executable link.
 
-The machine-readable tool map ships as `dist/prebuilt/<target>/crossbind-bin.json`.
 
 ## License
 

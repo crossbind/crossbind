@@ -12,7 +12,7 @@ export default {
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import instance from '@crossbind/extension-instance/crossbind.extension.js';
+            code: `import instance from '@crossbind/extension-instance';
 
 export default {
     extensions: [instance({ single: true })],
@@ -25,7 +25,7 @@ export default {
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import { events } from 'crossbind/app';
+            code: `import { events } from '@crossbind/extension-app/page';
 
 events.on('second-instance', ({ args, cwd }) => {
     if (args.length > 0) runCommandLine(args, cwd);
@@ -75,7 +75,7 @@ events.on('second-instance', ({ args, cwd }) => {
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import { app, events } from 'crossbind/app';
+            code: `import { app, events } from '@crossbind/extension-app/page';
 
 events.on('open-url', ({ url }) => show(new URL(url)));
 for (const url of await app.launchUrls()) show(new URL(url));`,
@@ -86,7 +86,7 @@ for (const url of await app.launchUrls()) show(new URL(url));`,
         },
         {
             type: 'p',
-            text: 'An extension declares schemes of its own in its `app.urlSchemes`, whose links reach its native code alone, as [Launches and links](/reference/extension-api/links/#launches-and-links) tells: neither `app.launchUrls()` nor `open-url` carries them. One scheme has one owner, the app or one extension; two stop the build.',
+            text: 'An extension declares schemes of its own in its `app:part.urlSchemes`, whose links reach its native code alone, as [Launches and links](/reference/extension-api/links/#launches-and-links) tells: neither `app.launchUrls()` nor `open-url` carries them. One scheme has one owner, the app or one extension; two stop the build.',
         },
         { type: 'p', text: 'The app as built tells each system its schemes, its extensions\' as well:' },
         {
@@ -117,7 +117,7 @@ for (const url of await app.launchUrls()) show(new URL(url));`,
         },
         {
             type: 'p',
-            text: 'They reach the page as the links of `app({ urlSchemes })` do, through `app.launchUrls()` and the event `open-url`, and an extension\'s own, in its `app.links`, reach its `onOpenUrl` alone: a link reaches the owner of the entry whose domain is the link\'s and whose path the link\'s decoded path starts with, as Android\'s `pathPrefix` does: of those, the one of the longest path, then a domain before a `*.` of it, then the longest domain. One entry has one owner, and two stop the build. An entry\'s path holds no `%` escape. Each site names the app, which the system checks before a link of it opens the app:',
+            text: 'They reach the page as the links of `app({ urlSchemes })` do, through `app.launchUrls()` and the event `open-url`, and an extension\'s own, in its `app:part.links`, reach its `onOpenUrl` alone: a link reaches the owner of the entry whose domain is the link\'s and whose path the link\'s decoded path starts with, as Android\'s `pathPrefix` does: of those, the one of the longest path, then a domain before a `*.` of it, then the longest domain. One entry has one owner, and two stop the build. An entry\'s path holds no `%` escape. Each site names the app, which the system checks before a link of it opens the app:',
         },
         {
             type: 'ul',
@@ -136,7 +136,7 @@ for (const url of await app.launchUrls()) show(new URL(url));`,
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import activities from '@crossbind/extension-activities/crossbind.extension.js';
+            code: `import activities from '@crossbind/extension-activities';
 
 export default {
     extensions: [activities({ types: ['com.example.notes.edit'] })],
@@ -149,7 +149,7 @@ export default {
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import { events } from 'crossbind/app';
+            code: `import { events } from '@crossbind/extension-app/page';
 import { app } from '@crossbind/extension-activities/page';
 
 await app.setUserActivity({
@@ -168,7 +168,7 @@ for (const activity of await events.held('user-activity')) open(activity);`,
         },
         {
             type: 'p',
-            text: 'Its `userInfo` holds what the app that made it kept, a property list\'s values: a date as its ISO 8601 text, a URL and a UUID as theirs, and a set as an array. JSON has no bytes, so one that holds bytes reaches no page, and the app\'s output says why. An extension declares types of its own in its `app.activityTypes`, whose activities reach its native code alone, as [Launches and links](/reference/extension-api/links/#launches-and-links) tells. One type has one owner, `activities` or another extension; two stop the build. The app\'s Info.plist lists them all as `NSUserActivityTypes`, in the order the config lists their extensions, which a macOS development session\'s leaves out, as it does the schemes.',
+            text: 'Its `userInfo` holds what the app that made it kept, a property list\'s values: a date as its ISO 8601 text, a URL and a UUID as theirs, and a set as an array. JSON has no bytes, so one that holds bytes reaches no page, and the app\'s output says why. An extension declares types of its own in its `app:part.activityTypes`, whose activities reach its native code alone, as [Launches and links](/reference/extension-api/links/#launches-and-links) tells. One type has one owner, `activities` or another extension; two stop the build. The app\'s Info.plist lists them all as `NSUserActivityTypes`, in the order the config lists their extensions, which a macOS development session\'s leaves out, as it does the schemes.',
         },
 
         { type: 'h2', id: 'quick-actions', text: 'Quick actions' },
@@ -179,7 +179,7 @@ for (const activity of await events.held('user-activity')) open(activity);`,
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import shortcuts from '@crossbind/extension-shortcuts/crossbind.extension.js';
+            code: `import shortcuts from '@crossbind/extension-shortcuts';
 
 export default {
     extensions: [shortcuts({ items: [{ type: 'new-note', title: 'New note', icon: 'compose' }] })],
@@ -192,14 +192,14 @@ export default {
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import { events } from 'crossbind/app';
+            code: `import { events } from '@crossbind/extension-app/page';
 
 events.on('shortcut-item', ({ type }) => run(type));
 for (const { type } of await events.held('shortcut-item')) run(type);`,
         },
         {
             type: 'p',
-            text: 'The app as built lists them in an iOS app\'s Info.plist as `UIApplicationShortcutItems`, and as an Android app\'s static shortcuts, whose labels are its resources. Android starts a static shortcut\'s tap in a task it empties first, which would end the page; the host\'s trampoline activity hands the tap to the activity that runs instead, which keeps it. An extension declares quick actions of its own in its `app.shortcutItems`, whose taps reach its native code alone, as [Launches and links](/reference/extension-api/links/#launches-and-links) tells. One type has one owner, `shortcuts` or another extension; two stop the build. The list, in the order the config lists their extensions, is fixed as the app is built, and a desktop has none.',
+            text: 'The app as built lists them in an iOS app\'s Info.plist as `UIApplicationShortcutItems`, and as an Android app\'s static shortcuts, whose labels are its resources. Android starts a static shortcut\'s tap in a task it empties first, which would end the page; the host\'s trampoline activity hands the tap to the activity that runs instead, which keeps it. An extension declares quick actions of its own in its `app:part.shortcutItems`, whose taps reach its native code alone, as [Launches and links](/reference/extension-api/links/#launches-and-links) tells. One type has one owner, `shortcuts` or another extension; two stop the build. The list, in the order the config lists their extensions, is fixed as the app is built, and a desktop has none.',
         },
 
         { type: 'h2', id: 'files', text: 'Files' },
@@ -221,14 +221,14 @@ for (const { type } of await events.held('shortcut-item')) run(type);`,
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import { app, events } from 'crossbind/app';
+            code: `import { app, events } from '@crossbind/extension-app/page';
 
 events.on('open-files', ({ paths }) => paths.forEach(open));
 for (const path of await app.launchFiles()) open(path);`,
         },
         {
             type: 'p',
-            text: 'Each path is absolute. The host\'s `files` extension holds them for the page as it holds links, so listening first, then asking, misses none, and hands the page as well the files of a type no extension owns. An extension declares types of its own in its `app.fileTypes`, whose files reach its native code alone, through `onOpenFiles`, as [The native side](/reference/extension-api/native/) tells. One extension of a file has one owner, the app or an extension, and two stop the build.',
+            text: 'Each path is absolute. The host\'s `files` extension holds them for the page as it holds links, so listening first, then asking, misses none, and hands the page as well the files of a type no extension owns. An extension declares types of its own in its `app:part.fileTypes`, whose files reach its native code alone, through `onOpenFiles`, as [The native side](/reference/extension-api/native/) tells. One extension of a file has one owner, the app or an extension, and two stop the build.',
         },
         {
             type: 'p',

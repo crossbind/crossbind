@@ -12,7 +12,12 @@ on:
             - main
         paths:
             - core/crossbind/src/assets/toolchain-digests.json
-            - core/crossbind/src/actions/buildWasm.js
+            - core/crossbind/src/build/**
+            - core/crossbind/src/config/library.js
+            - core/crossbind/src/run/**
+            - extensions/wasm/**
+            - extensions/docker/**
+            - extensions/docker-exec/**
             - core/crossbind/src/actions/run.js
             - extensions/libraries.json
             - extensions/*/base/**

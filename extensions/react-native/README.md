@@ -26,7 +26,7 @@ An Expo app lists the extension, and names crossbind among its config's plugins:
 
 ```js
 // crossbind.config.js
-import reactNative from '@crossbind/extension-react-native/crossbind.extension.js';
+import reactNative from '@crossbind/extension-react-native';
 
 export default {
     extensions: [reactNative()],

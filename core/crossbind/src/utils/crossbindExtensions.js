@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { broughtExtension, ownPackages } from './appExtensions.js';
+import { ownPackages } from './extensions.js';
 
 // crossbind's own folder, whose dependencies name the extensions it brings.
 const CORE_ROOT = path.join(import.meta.dirname, '..', '..');
@@ -15,7 +15,17 @@ let own = null;
 export function crossbindExtensions() {
     if (!own) {
         const load = createRequire(path.join(CORE_ROOT, 'package.json'));
-        own = packagesOfCrossbind().map((name) => broughtExtension(load, name, `update ${name} to match crossbind`));
+        own = packagesOfCrossbind().map((name) => {
+            const descriptor = load(name).default();
+            if (descriptor.contract !== 13 || name !== '@crossbind/extension-' + descriptor.name) {
+                throw new Error(`crossbind: update ${name} to match crossbind.`);
+            }
+            return descriptor;
+        });
     }
     return own;
+}
+
+export function extensionsBy(channel) {
+    return new Map(crossbindExtensions().filter(extension => extension[channel]).map(extension => [extension.name, extension]));
 }

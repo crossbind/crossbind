@@ -37,27 +37,24 @@ describe("crossbind doctor's machine", () => {
         expect(texts(linesOf({ exec: machine({}), platforms: ['ios', 'wasm'] }), 'fail')[0]).toMatch(/^docker is not on the PATH/);
     });
 
-    test('checks nothing of the tools RUNNER=LOCAL runs, and names a runner that is none', () => {
-        expect(linesOf({ env: { CROSSBIND_RUNNER: 'LOCAL' }, exec: machine({}) })).toEqual([
+    test('checks nothing of the tools RUNNER=local runs, and names a runner that is none', () => {
+        expect(linesOf({ env: { CROSSBIND_RUNNER: 'local' }, exec: machine({}) })).toEqual([
             { level: 'ok', text: 'Node 26.14.0' },
-            { level: 'ok', text: "toolchain steps run with this machine's own tools (RUNNER=LOCAL), which doctor does not check" },
+            { level: 'ok', text: "toolchain steps run with this machine's own tools (RUNNER=local), which doctor does not check" },
         ]);
-        expect(texts(linesOf({ system: { RUNNER: 'FAST' } }), 'fail')).toEqual(['crossbind: the runner FAST is invalid; RUNNER in ~/.crossbind/config.json is one of DOCKER_RUN, DOCKER_EXEC, LOCAL, REMOTE.']);
+        expect(texts(linesOf({ system: { RUNNER: 'FAST' } }), 'fail')).toEqual([expect.stringMatching(/the runner FAST is invalid.*config\.json.*docker-exec/)]);
     });
 
-    test("under RUNNER=REMOTE, names each image's runner, a web runner a build cannot do without", () => {
-        const env = {
-            CROSSBIND_RUNNER: 'REMOTE', CROSSBIND_REMOTE_URL_WEB: 'https://user:secret@runner.example', CROSSBIND_TOKEN_WEB: 'token', CROSSBIND_REMOTE_URL_LINUX: 'https://linux.example',
-        };
-        const lines = linesOf({ env, exec: machine({}) });
-        expect(lines.slice(1)).toEqual([
-            { level: 'ok', text: 'web steps run on https://runner.example ($CROSSBIND_REMOTE_URL_WEB)' },
-            { level: 'warn', text: 'android steps have no runner (RUNNER=REMOTE): set REMOTE_URL_ANDROID or REMOTE_URL, or sign in to crossbind cloud with crossbind login.' },
-            { level: 'warn', text: 'the linux runner at https://linux.example needs a token: set CROSSBIND_TOKEN_LINUX.' },
-            { level: 'warn', text: 'windows steps have no runner (RUNNER=REMOTE): set REMOTE_URL_WINDOWS or REMOTE_URL, or sign in to crossbind cloud with crossbind login.' },
-        ]);
-        expect(texts(linesOf({ env: { CROSSBIND_RUNNER: 'REMOTE', CROSSBIND_REMOTE_URL_ANDROID: 'https://android.example' } }), 'fail'))
-            .toEqual(['web steps have no runner (RUNNER=REMOTE): set REMOTE_URL_WEB or REMOTE_URL, or sign in to crossbind cloud with crossbind login.']);
+    test('remote and cloud have separate settings, with no token in the report', () => {
+        const env = { CROSSBIND_RUNNER: 'remote', CROSSBIND_REMOTE_TOKEN: 'alpha,beta', CROSSBIND_REMOTE_URL: 'https://one.example,https://two.example' };
+        expect(texts(linesOf({ env }), 'ok').join(' ')).toContain('build server at https://one.example build server at https://two.example');
+        expect(texts(linesOf({ env: { ...env, CROSSBIND_REMOTE_URL: '' } }), 'fail').join(' ')).toMatch(/needs REMOTE_URL/);
+        expect(texts(linesOf({ env: { CROSSBIND_RUNNER: 'cloud', CROSSBIND_CLOUD_TOKEN: 'secret' } }), 'ok').join(' ')).toContain('steps run on https://');
+    });
+
+    test("the project's own runner can replace a built-in without asking for its settings", () => {
+        const extensions = [{ name: 'remote', runner: () => [] }];
+        expect(texts(linesOf({ extensions, env: { CROSSBIND_RUNNER: 'remote' } }), 'ok')).toContain('steps run with remote');
     });
 
     test('on a Mac, names the Xcode that builds iOS and macOS', () => {

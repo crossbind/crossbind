@@ -1,22 +1,14 @@
 // The reference's "crossbind docker" page (src/reference/pages/cli/docker.js) in Polish, keyed by its English.
 export default {
-    'crossbind docker': 'crossbind docker',
-    docker: 'docker',
-    'Manages the long-lived toolchain containers RUNNER=DOCKER_EXEC runs steps in.':
-        'Zarządza długo działającymi kontenerami łańcucha narzędzi, w których RUNNER=DOCKER_EXEC wykonuje kroki.',
-    '`crossbind docker` manages the toolchain containers `RUNNER=DOCKER_EXEC` runs build steps in.':
-        '`crossbind docker` zarządza kontenerami łańcucha narzędzi, w których `RUNNER=DOCKER_EXEC` wykonuje kroki budowania.',
-    'One container per toolchain image and project. `[image]` is `web` (the default), `android`, `android-app`, `linux` or `windows`.':
-        'Jeden kontener na obraz łańcucha narzędzi i projekt. `[image]` to `web` (domyślnie), `android`, `android-app`, `linux` lub `windows`.',
-    Command: 'Polecenie',
-    Does: 'Działanie',
-    'creates the long-lived container that `RUNNER=DOCKER_EXEC` runs steps in':
-        'tworzy długo działający kontener, w którym `RUNNER=DOCKER_EXEC` uruchamia kroki',
-    'starts it': 'uruchamia go',
-    'stops it': 'zatrzymuje go',
-    'removes it': 'usuwa go',
-    'runs one program in the web image as a build step would, in `.crossbind/build`':
-        'uruchamia jeden program w obrazie web tak, jak zrobiłby to krok budowania, w `.crossbind/build`',
-    'The default, `RUNNER=DOCKER_RUN`, needs none of these: it starts a fresh container of the pinned image for every step.':
-        'Domyślny `RUNNER=DOCKER_RUN` nie wymaga żadnego z nich: dla każdego kroku uruchamia nowy kontener przypiętego obrazu.',
+    'crossbind docker-exec': 'crossbind docker-exec',
+    'docker-exec': 'docker-exec',
+    'Reuse a Docker container across builds in a workspace.':
+        'Używaj ponownie kontenera Docker w kolejnych budowaniach w obszarze roboczym.',
+    'Reuse a Docker container across builds in a workspace. Select the runner with `CROSSBIND_RUNNER=docker-exec`.':
+        'Używaj ponownie kontenera Docker w kolejnych budowaniach w obszarze roboczym. Wybierz runnera za pomocą `CROSSBIND_RUNNER=docker-exec`.',
+    'The first build starts the container and leaves it available. A stopped container with the same name can block a later build. Remove it when no builds are running.':
+        'Pierwsze budowanie uruchamia kontener i zostawia go dostępnym. Zatrzymany kontener o tej samej nazwie może zablokować późniejsze budowanie. Usuń go, gdy nie trwa żadne budowanie.',
+    'Show the commands for reusable containers.': 'Pokazuje polecenia dla kontenerów wielokrotnego użytku.',
+    'Remove the containers owned by this workspace. This can interrupt a running build in another project in the same workspace.':
+        'Usuwa kontenery tego obszaru roboczego. Może to przerwać trwające budowanie innego projektu w tym samym obszarze roboczym.',
 };

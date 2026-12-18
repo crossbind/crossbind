@@ -4,8 +4,6 @@ import path from 'node:path';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const state = { config: { general: { name: 'demo' }, paths: {} }, targets: [] };
-vi.mock('../src/state/index.js', () => ({ default: state }));
 vi.mock('../src/actions/run.js', () => ({ EXEC_MAX_BUFFER: 1024 * 1024 }));
 // xcodebuild writes its output where its stdio points, and an archive's app with Hermes in it; codesign signs as
 // `xcode.signFailure` says; plutil reads a plist as the JSON it is here, and Xcode's settings hold `xcode.teams`.
@@ -33,12 +31,10 @@ const spawnSync = vi.fn((program, args, options) => {
 });
 vi.mock('node:child_process', async (importOriginal) => ({ ...await importOriginal(), spawnSync }));
 
-const { xcodebuild, xcodeTeams } = await import('../../../extensions/app/src/actions/xcodebuild.js');
-const { PRIVACY_CATEGORIES } = await import('../src/utils/appOptions.js');
+const { xcodeTeams } = await import('../../../extensions/app/src/actions/xcodebuild.js');
 const { APP_STORE_CONNECT } = await import('../../store-kit/index.js');
-const {
-    addDsyms, archiveIosApp, archivedBinary, archivedPrivacy, archivedTargets, uploadIosArchive,
-} = await import('../../../extensions/app-store/src/appStoreConnect.js');
+const { archiveIosApp } = await import('../../../extensions/app/src/product/iosArchive.js');
+const { addDsyms, archivedBinary, archivedPrivacy, archivedTargets, uploadArchive } = await import('../../../extensions/app-store/src/archive.js');
 
 const KEY = { key: '/keys/AuthKey_ABC123.p8', keyId: 'ABC123', issuer: 'issuer-uuid' };
 function failureOf(step) {
@@ -62,11 +58,9 @@ beforeEach(() => {
     project = upath.join(base, 'dist', 'demo-ios');
     fs.mkdirSync(`${project}/demo.xcodeproj`, { recursive: true });
     fs.writeFileSync(`${project}/demo.xcodeproj/project.pbxproj`, '{ "DEVELOPMENT_TEAM" = "ABCDE12345"; }');
-    state.config.paths = { build: upath.join(base, 'build') };
     api = {
         workDir: store,
         project: { name: 'demo' },
-        apple: { xcodebuild, privacyCategories: PRIVACY_CATEGORIES },
         log: (line) => console.log(line),
         warn: (line) => console.warn(line),
     };
@@ -79,7 +73,7 @@ describe("an iOS app's archive", () => {
     test('is the app of the Xcode project crossbind wrote, archived unsigned and then signed ad hoc, frameworks first', () => {
         const archive = archiveIosApp(api, project, { facts });
         expect(archive).toBe(`${store}/demo.xcarchive`);
-        expect(archivedBinary(api, archive)).toBe(`${store}/demo.xcarchive/Products/Applications/demo.app/demo`);
+        expect(archivedBinary(archive)).toBe(`${store}/demo.xcarchive/Products/Applications/demo.app/demo`);
         expect(xcode.runs[0]).toEqual(['archive', '-project', `${project}/demo.xcodeproj`, '-scheme', 'demo', '-configuration', 'Release',
             '-destination', 'generic/platform=iOS', '-archivePath', archive, 'CODE_SIGNING_ALLOWED=NO']);
         const app = `${archive}/Products/Applications/demo.app`;
@@ -138,29 +132,28 @@ describe("an iOS app's archive", () => {
     });
 
     test("gives the reasons of the archived app's privacy manifest, by category", () => {
-        const archive = `${store}/demo.xcarchive`;
-        expect(archivedPrivacy(api, archive)).toEqual({});
+        const archive = archiveIosApp(api, project, { facts });
+        expect(archivedPrivacy(archive)).toEqual({});
         const app = `${archive}/Products/Applications/demo.app`;
-        fs.mkdirSync(app, { recursive: true });
         fs.writeFileSync(`${app}/PrivacyInfo.xcprivacy`, JSON.stringify({
             NSPrivacyAccessedAPITypes: [
                 { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryFileTimestamp', NSPrivacyAccessedAPITypeReasons: ['C617.1'] },
                 { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategorySystemBootTime', NSPrivacyAccessedAPITypeReasons: ['35F9.1'] },
             ],
         }));
-        expect(archivedPrivacy(api, archive)).toEqual({ fileTimestamp: ['C617.1'], systemBootTime: ['35F9.1'] });
+        expect(archivedPrivacy(archive)).toEqual({ fileTimestamp: ['C617.1'], systemBootTime: ['35F9.1'] });
     });
 
     test('gives each app extension of its PlugIns with its binary and the reasons of its own privacy manifest', () => {
-        const archive = `${store}/demo.xcarchive`;
+        const archive = archiveIosApp(api, project, { facts });
         const plugIns = `${archive}/Products/Applications/demo.app/PlugIns`;
-        expect(archivedTargets(api, archive)).toEqual([]);
+        expect(archivedTargets(archive)).toEqual([]);
         fs.mkdirSync(`${plugIns}/clock.appex`, { recursive: true });
         fs.mkdirSync(`${plugIns}/notify.appex`, { recursive: true });
         fs.writeFileSync(`${plugIns}/clock.appex/PrivacyInfo.xcprivacy`, JSON.stringify({
             NSPrivacyAccessedAPITypes: [{ NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults', NSPrivacyAccessedAPITypeReasons: ['1C8F.1'] }],
         }));
-        expect(archivedTargets(api, archive)).toEqual([
+        expect(archivedTargets(archive)).toEqual([
             { name: 'clock', binary: `${plugIns}/clock.appex/clock`, privacy: { userDefaults: ['1C8F.1'] } },
             { name: 'notify', binary: `${plugIns}/notify.appex/notify`, privacy: {} },
         ]);
@@ -171,7 +164,7 @@ describe("an iOS app's upload", () => {
     test('exports the archive for App Store Connect and uploads it with its dSYMs', () => {
         const archive = `${store}/demo.xcarchive`;
         fs.mkdirSync(store, { recursive: true });
-        uploadIosArchive(api, archive, { team: 'ABCDE12345', key: KEY, isBuildManaged: true, facts });
+        uploadArchive(api, archive, { platform: 'iOS', team: 'ABCDE12345', key: KEY, isBuildManaged: true, facts });
         expect(xcode.runs[0]).toEqual(['-exportArchive', '-archivePath', archive, '-exportOptionsPlist', `${store}/ExportOptions.plist`,
             '-exportPath', `${store}/export`, '-allowProvisioningUpdates', '-authenticationKeyPath', KEY.key, '-authenticationKeyID', 'ABC123',
             '-authenticationKeyIssuerID', 'issuer-uuid']);
@@ -188,7 +181,7 @@ describe("an iOS app's upload", () => {
             status: 70,
             output: 'error: exportArchive No Account for Team "ABCDE12345". Add a new account in Accounts settings.\nerror: exportArchive No profiles for \'dev.example.demo\' were found\n** EXPORT FAILED **\n',
         });
-        const failure = failureOf(() => uploadIosArchive(api, `${store}/demo.xcarchive`, { team: 'ABCDE12345', key: null, isBuildManaged: true, facts }));
+        const failure = failureOf(() => uploadArchive(api, `${store}/demo.xcarchive`, { platform: 'iOS', team: 'ABCDE12345', key: null, isBuildManaged: true, facts }));
         expect(failure.message.split('\n')).toEqual([
             `crossbind: the upload failed; xcodebuild's log is ${store}/upload.log.`,
             '  error: exportArchive No Account for Team "ABCDE12345". Add a new account in Accounts settings.',
@@ -204,7 +197,7 @@ describe("an iOS app's upload", () => {
             status: 70,
             output: 'error: Failed Registering Bundle Identifier: The app identifier "dev.example.demo" cannot be registered to your development team because it is not available.\n',
         });
-        const failure = failureOf(() => uploadIosArchive(api, `${store}/demo.xcarchive`, { team: 'ABCDE12345', key: null, isBuildManaged: true, facts }));
+        const failure = failureOf(() => uploadArchive(api, `${store}/demo.xcarchive`, { platform: 'iOS', team: 'ABCDE12345', key: null, isBuildManaged: true, facts }));
 
         expect(failure.message).toContain('set app({ id }) in crossbind.config.js to an id of your own');
         expect(failure).toMatchObject({ isMendable: false });
@@ -214,14 +207,14 @@ describe("an iOS app's upload", () => {
         fs.mkdirSync(store, { recursive: true });
         const warned = vi.spyOn(console, 'warn').mockImplementation(() => {});
         xcode.answers.push({ output: 'Upload succeeded.\nwarning: exportArchive Upload Symbols Failed. The archive did not include a dSYM\n** EXPORT SUCCEEDED **\n' });
-        uploadIosArchive(api, `${store}/demo.xcarchive`, { team: 'ABCDE12345', key: null, isBuildManaged: true, facts });
+        uploadArchive(api, `${store}/demo.xcarchive`, { platform: 'iOS', team: 'ABCDE12345', key: null, isBuildManaged: true, facts });
         expect(warned.mock.calls).toEqual([['crossbind: warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM']]);
         warned.mockRestore();
     });
 
     test('keeps the build number CROSSBIND_APP_BUILD_NUMBER gave', () => {
         fs.mkdirSync(store, { recursive: true });
-        uploadIosArchive(api, `${store}/demo.xcarchive`, { team: 'ABCDE12345', key: null, isBuildManaged: false, facts });
+        uploadArchive(api, `${store}/demo.xcarchive`, { platform: 'iOS', team: 'ABCDE12345', key: null, isBuildManaged: false, facts });
         expect(fs.readFileSync(`${store}/ExportOptions.plist`, 'utf8')).toContain('<key>manageAppVersionAndBuildNumber</key>\n    <false/>');
     });
 
@@ -238,7 +231,7 @@ describe("an iOS app's upload", () => {
             {},
         );
         for (let run = 0; run < 2; run += 1) {
-            expect(() => uploadIosArchive(api, `${store}/demo.xcarchive`, { team: 'ABCDE12345', key: null, isBuildManaged: true, facts }))
+            expect(() => uploadArchive(api, `${store}/demo.xcarchive`, { platform: 'iOS', team: 'ABCDE12345', key: null, isBuildManaged: true, facts }))
                 .toThrow(expect.objectContaining({
                     message: expect.stringContaining(`App Store Connect has no app dev.example.demo: create it at ${APP_STORE_CONNECT}, a new iOS app with dev.example.demo as its bundle ID, which this upload registered with Apple.`),
                     isMendable: true,
@@ -252,7 +245,7 @@ describe("an iOS app's upload", () => {
         xcode.answers.push({ status: 70, output: 'error: exportArchive Error Downloading App Information\n  App record with bundle identifier "dev.example.demo" not found on App Store Connect.\n' });
         const archive = `${store}/demo.xcarchive`;
         const said = vi.spyOn(console, 'log').mockImplementation(() => {});
-        failureOf(() => uploadIosArchive(api, archive, { team: 'ABCDE12345', key: KEY, isBuildManaged: true, facts }));
+        failureOf(() => uploadArchive(api, archive, { platform: 'iOS', team: 'ABCDE12345', key: KEY, isBuildManaged: true, facts }));
         expect(said.mock.calls).toEqual([['crossbind: App Store Connect has no app dev.example.demo yet, so this upload registers its bundle id with Apple first.']]);
         said.mockRestore();
         expect(xcode.runs[1]).toEqual(['-exportArchive', '-archivePath', archive, '-exportOptionsPlist', `${store}/RegisterOptions.plist`,
@@ -271,7 +264,7 @@ describe("an iOS app's upload", () => {
             status: 70,
             output: 'error: exportArchive No Account for Team "ABCDE12345".\nerror: exportArchive No suitable application records were found.\n',
         });
-        const failure = failureOf(() => uploadIosArchive(api, `${store}/demo.xcarchive`, { team: 'ABCDE12345', key: null, isBuildManaged: true, facts }));
+        const failure = failureOf(() => uploadArchive(api, `${store}/demo.xcarchive`, { platform: 'iOS', team: 'ABCDE12345', key: null, isBuildManaged: true, facts }));
         expect(failure.message).toContain('crossbind: Xcode is signed in to no account of team ABCDE12345');
         expect(failure).toMatchObject({ isMendable: true, page: null });
         expect(xcode.runs).toHaveLength(1);
@@ -290,7 +283,7 @@ describe("an iOS app's upload", () => {
                 '',
             ].join('\n'),
         });
-        const failure = failureOf(() => uploadIosArchive(api, `${store}/demo.xcarchive`, { team: 'ABCDE12345', key: null, isBuildManaged: true, facts }));
+        const failure = failureOf(() => uploadArchive(api, `${store}/demo.xcarchive`, { platform: 'iOS', team: 'ABCDE12345', key: null, isBuildManaged: true, facts }));
         expect(failure.message.split('\n').at(-1)).toBe('crossbind: Xcode is signed in to no account of team ABCDE12345, or its sign-in has lapsed: sign in again in Xcode, under Settings › Accounts.');
         expect(failure).toMatchObject({ isMendable: true, page: null });
         expect(xcode.runs).toHaveLength(1);
@@ -302,7 +295,7 @@ describe("an iOS app's upload", () => {
             { status: 70, output: 'error: exportArchive App record with bundle identifier "dev.example.demo" not found on App Store Connect.\n' },
             { status: 70, output: 'error: exportArchive No Account for Team "ABCDE12345".\n' },
         );
-        const failure = failureOf(() => uploadIosArchive(api, `${store}/demo.xcarchive`, { team: 'ABCDE12345', key: null, isBuildManaged: true, facts }));
+        const failure = failureOf(() => uploadArchive(api, `${store}/demo.xcarchive`, { platform: 'iOS', team: 'ABCDE12345', key: null, isBuildManaged: true, facts }));
         expect(failure.message).toContain(`crossbind: the registration of the bundle id failed; xcodebuild's log is ${store}/register.log.`);
         expect(failure).toMatchObject({ isMendable: true, page: null });
     });

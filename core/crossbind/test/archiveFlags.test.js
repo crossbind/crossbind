@@ -1,5 +1,7 @@
 import { describe, test, expect } from 'vitest';
-import { targetArchiveFlags } from '../src/utils/archiveFlags.js';
+import { toolchainFor } from '../src/config/platforms.js';
+
+const targetArchiveFlags = target => toolchainFor({}, target).linkFlags;
 
 describe('archive flags', () => {
     test('a single-threaded wasm archive is built with SIMD only', () => {

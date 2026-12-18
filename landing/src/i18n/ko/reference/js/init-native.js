@@ -13,8 +13,8 @@ export default {
     'Where it comes from': '어디서 오는가',
     'With a bundler plugin, import it from any header, `.rs` file, `cargo:` crate or `conan:` header you already import: they all export the same function. The first call starts the runtime and binds every imported module. Later calls resolve to the same module and ignore their options.':
         '번들러 플러그인을 쓰면 이미 가져오는 헤더 파일, `.rs` 파일, `cargo:` 크레이트, `conan:` 헤더 파일 어디서든 가져오세요. 모두 같은 함수를 내보냅니다. 첫 호출이 런타임을 시작하고 가져온 모든 모듈을 바인딩합니다. 이후의 호출은 같은 모듈로 이행되며 옵션을 무시합니다.',
-    'Without a bundler, import the built loader from the output folder (`paths.output`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
-        '번들러가 없으면 출력 폴더(`paths.output`, 여기서는 `dist`)에서 빌드된 로더를 가져와 기본 내보내기를 호출하세요. Node.js와 에지 빌드는 런타임마다 `initNative`와 바인딩된 모든 이름을 내보내는 ES 모듈도 작성합니다: `node/wasm.mjs`, `node/napi.mjs`, `edge/wasm.mjs`. 일반 페이지에서는 브라우저 로더를 불러오는 `<script>` 태그가 전역 `initNative`를 정의합니다.',
+    'Without a bundler, import the built loader from the output folder (`outDir`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
+        '번들러가 없으면 출력 폴더(`outDir`, 여기서는 `dist`)에서 빌드된 로더를 가져와 기본 내보내기를 호출하세요. Node.js와 에지 빌드는 런타임마다 `initNative`와 바인딩된 모든 이름을 내보내는 ES 모듈도 작성합니다: `node/wasm.mjs`, `node/napi.mjs`, `edge/wasm.mjs`. 일반 페이지에서는 브라우저 로더를 불러오는 `<script>` 태그가 전역 `initNative`를 정의합니다.',
     'A package publishes them under paths of its own, and a standalone package as its root:':
         '패키지는 이를 자체 경로 아래에 게시하며, standalone 패키지는 루트로 게시합니다.',
     Options: '옵션',
@@ -48,8 +48,8 @@ export default {
     'Function options do not cross into a worker': '함수 옵션은 워커로 넘어가지 않습니다',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         '`useWorker: true`에서는 `logHandler`, `errorHandler`, `onRuntimeInitialized`, `getWasmFunction`이 무시됩니다. 함수는 워커로 보낼 수 없으므로 워커는 기본 접두사로 로그를 남깁니다. 이 옵션이 필요하면 `useWorker: false`를 넘기세요.',
-    'A Node-API addon (`-e node` on a desktop platform) takes three options:':
-        'Node-API 애드온(데스크톱 플랫폼의 `-e node`)은 옵션 세 개를 받습니다.',
+    'A Node-API addon (`-o node-addon` on a desktop platform) takes three options:':
+        'Node-API 애드온(데스크톱 플랫폼의 `-o node-addon`)은 옵션 세 개를 받습니다.',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         '환경 변수. 여기서 넘긴 값은 프로세스 자체의 값을 대체하지만, 빌드에서 온 값은 대체하지 않습니다.',
     'Where the addon is.': '애드온이 있는 곳.',
@@ -100,8 +100,8 @@ export default {
     'Logging and environment': '로깅과 환경 변수',
     'By default, stdout lines go to `console.debug` and stderr lines to `console.error`, prefixed `wasm stdout:` and `wasm stderr:`. To send them to your own logger, keep the module on the page thread:':
         '기본적으로 stdout 줄은 `console.debug`로, stderr 줄은 `console.error`로 가며 `wasm stdout:`과 `wasm stderr:` 접두사가 붙습니다. 직접 만든 로거로 보내려면 모듈을 페이지 스레드에 두세요.',
-    'Runtime `env` values are strings, merged over the `env` the build declares in `targetSpecs` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
-        '런타임 `env` 값은 문자열이며, 빌드가 `targetSpecs`에 선언한 `env` 위에 병합됩니다([데이터 파일](/guide/data-files/#env)). 값 안의 `_CROSSBIND_DATA_PATH_`는 데이터 폴더가 됩니다. 브라우저와 에지에서는 `/crossbind`, Node.js에서는 로더 옆의 `data/`입니다.',
+    'Runtime `env` values are strings, merged over the `env` the build declares in `data` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
+        '런타임 `env` 값은 문자열이며, 빌드가 `data`에 선언한 `env` 위에 병합됩니다([데이터 파일](/guide/data-files/#env)). 값 안의 `_CROSSBIND_DATA_PATH_`는 데이터 폴더가 됩니다. 브라우저와 에지에서는 `/crossbind`, Node.js에서는 로더 옆의 `data/`입니다.',
     'Object lifetime': '객체 수명',
     'When the objects a module hands out are freed, and when to call `.delete()`: see [Object lifetime](/guide/object-lifetime/).':
         '모듈이 넘겨주는 객체가 해제되는 시점과 `.delete()`를 호출할 때: [객체 수명](/guide/object-lifetime/)을 참고하세요.',
@@ -117,8 +117,8 @@ export default {
         '`m.GDALVersionInfo is not a function`(워커에서는 `crossbind: GDALVersionInfo is not bound in the native module`): 모듈을 통해서만 닿는 의존성 헤더 파일의 함수에도 이름 있는 import가 필요합니다. [라이브러리 헤더 파일이 바인딩하는 것](/guide/cpp/#imports)을 참고하세요.',
     'Mounting `/opfs/...` from the page thread throws, and so does any `/opfs` path while `fs.opfs` is off.':
         '페이지 스레드에서 `/opfs/...`를 마운트하면 예외가 발생하며, `fs.opfs`가 꺼져 있는 동안 `/opfs` 경로도 마찬가지입니다.',
-    "`runtime: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
-        "`runtime: 'mt'`는 개발 서버에서는 동작하지만, 호스트가 COOP/COEP 헤더를 보내지 않으면 프로덕션에서 실패합니다. [스레드와 워커](/guide/threads/)를 참고하세요.",
+    "`threading: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
+        "`threading: 'mt'`는 개발 서버에서는 동작하지만, 호스트가 COOP/COEP 헤더를 보내지 않으면 프로덕션에서 실패합니다. [스레드와 워커](/guide/threads/)를 참고하세요.",
     'Edge runtimes have no Web Workers: no `useWorker`, no OPFS and no `mt`.':
         '에지 런타임에는 Web Worker가 없습니다. `useWorker`도, OPFS도, `mt`도 없습니다.',
 };

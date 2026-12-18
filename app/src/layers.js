@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { back } from 'crossbind/app';
+import { back } from '@crossbind/extension-app/page';
 
 // A layer over an area's root, a page under the area or a sheet, takes Android's Back while it shows, so that Back
 // closes what is on top: the newest layer hears it. It lets go as it closes, however it closes.

@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import * as Comlink from 'comlink';
-import '../src/assets/js-runtime/adapters/worker-comlink.js';
+import '../src/runtime/adapters/worker-comlink.js';
 
 const handler = () => Comlink.transferHandlers.get('throw');
 

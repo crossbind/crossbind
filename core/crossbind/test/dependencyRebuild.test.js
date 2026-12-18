@@ -1,11 +1,10 @@
 import { describe, test, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
-import path from 'node:path';
+import upath from 'upath';
 import {
-    orderByDependencies, getRebuildDeps, isCached, computeDependenciesStamp, cleanDepsCache,
+    orderByDependencies, getRebuildDeps, computeDependenciesStamp, cleanDepsCache,
 } from '../src/utils/dependencyRebuild.js';
-import { getOverrideKey } from '../src/utils/overrideDependency.js';
 
 const dep = (name, extra = {}) => ({
     general: { name },
@@ -55,14 +54,13 @@ describe('getRebuildDeps', () => {
         else process.env.CROSSBIND_REBUILD_DEPS = savedEnv;
     });
 
-    test('returns deps flagged via rebuild or overrideBuild without a selector', () => {
+    test('returns deps flagged via rebuild without a selector', () => {
         const flagged = dep('gdal', { rebuild: true });
-        const overridden = dep('proj', { overrideBuild: { nativeVersion: '2.0.0' } });
         const plain = dep('zlib');
 
-        const result = getRebuildDeps([flagged, overridden, plain], undefined);
+        const result = getRebuildDeps([flagged, plain], undefined);
 
-        expect(result.map((d) => d.general.name).sort()).toEqual(['gdal', 'proj']);
+        expect(result.map((d) => d.general.name).sort()).toEqual(['gdal']);
     });
 
     test('selector "all" selects every dependency', () => {
@@ -104,146 +102,57 @@ describe('getRebuildDeps', () => {
     });
 });
 
-describe('isCached / computeDependenciesStamp (fs-backed)', () => {
+describe('cleanDepsCache / computeDependenciesStamp (fs-backed)', () => {
     let tmpDir;
 
     beforeEach(() => {
-        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-rebuild-'));
+        tmpDir = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-rebuild-')));
     });
 
     afterEach(() => {
         fs.rmSync(tmpDir, { recursive: true, force: true });
     });
-
-    const writeMarker = (depsDir, key) => {
-        fs.mkdirSync(depsDir, { recursive: true });
-        fs.writeFileSync(`${depsDir}/.crossbind-rebuild.json`, JSON.stringify({ key }));
-    };
-
-    const writeDist = (depsDir, targetPath) => {
-        fs.mkdirSync(`${depsDir}/dist/prebuilt/${targetPath}/lib`, { recursive: true });
-        fs.writeFileSync(`${depsDir}/dist/prebuilt/CMakeLists.txt`, '');
-    };
-
-    describe('isCached', () => {
-        const target = { path: 'android-arm64-v8a-mt-release', platform: 'android' };
-
-        test('true when marker key matches and the dist is complete', () => {
-            const d = dep('gdal');
-            const depsDir = path.join(tmpDir, 'gdal');
-            writeMarker(depsDir, 'k1');
-            writeDist(depsDir, target.path);
-
-            expect(isCached(depsDir, [target], 'k1', d, false)).toBe(true);
-        });
-
-        test('false when the marker key differs', () => {
-            const d = dep('gdal');
-            const depsDir = path.join(tmpDir, 'gdal');
-            writeMarker(depsDir, 'other');
-            writeDist(depsDir, target.path);
-
-            expect(isCached(depsDir, [target], 'k1', d, false)).toBe(false);
-        });
-
-        test('false when a target lib dir is missing', () => {
-            const d = dep('gdal');
-            const depsDir = path.join(tmpDir, 'gdal');
-            writeMarker(depsDir, 'k1');
-            fs.mkdirSync(`${depsDir}/dist/prebuilt`, { recursive: true });
-            fs.writeFileSync(`${depsDir}/dist/prebuilt/CMakeLists.txt`, '');
-
-            expect(isCached(depsDir, [target], 'k1', d, false)).toBe(false);
-        });
-
-        test('false when dist CMakeLists.txt is missing even if libs exist', () => {
-            const d = dep('gdal');
-            const depsDir = path.join(tmpDir, 'gdal');
-            writeMarker(depsDir, 'k1');
-            fs.mkdirSync(`${depsDir}/dist/prebuilt/${target.path}/lib`, { recursive: true });
-
-            expect(isCached(depsDir, [target], 'k1', d, false)).toBe(false);
-        });
-
-        test('iOS additionally requires the xcframework per libName', () => {
-            const d = dep('gdal');
-            const depsDir = path.join(tmpDir, 'gdal');
-            writeMarker(depsDir, 'k1');
-            writeDist(depsDir, target.path);
-
-            expect(isCached(depsDir, [target], 'k1', d, true)).toBe(false);
-
-            fs.mkdirSync(`${depsDir}/gdal.xcframework`, { recursive: true });
-            expect(isCached(depsDir, [target], 'k1', d, true)).toBe(true);
-        });
-    });
-
     describe('cleanDepsCache', () => {
         test('removes the whole deps cache and returns removed names', () => {
-            fs.mkdirSync(path.join(tmpDir, 'deps/z/dist'), { recursive: true });
-            fs.mkdirSync(path.join(tmpDir, 'deps/gdal'), { recursive: true });
-            fs.writeFileSync(path.join(tmpDir, 'deps/z.lock'), '1');
+            fs.mkdirSync(upath.join(tmpDir, 'deps/z/dist'), { recursive: true });
+            fs.mkdirSync(upath.join(tmpDir, 'deps/gdal'), { recursive: true });
+            fs.writeFileSync(upath.join(tmpDir, 'deps/z.lock'), '1');
 
             const removed = cleanDepsCache(tmpDir);
 
             expect(removed.sort()).toEqual(['gdal', 'z']);
-            expect(fs.existsSync(path.join(tmpDir, 'deps'))).toBe(false);
+            expect(fs.existsSync(upath.join(tmpDir, 'deps'))).toBe(false);
         });
 
         test('removes only the named deps with their locks, keeps the rest', () => {
-            fs.mkdirSync(path.join(tmpDir, 'deps/z'), { recursive: true });
-            fs.mkdirSync(path.join(tmpDir, 'deps/gdal'), { recursive: true });
-            fs.writeFileSync(path.join(tmpDir, 'deps/z.lock'), '1');
+            fs.mkdirSync(upath.join(tmpDir, 'deps/z'), { recursive: true });
+            fs.mkdirSync(upath.join(tmpDir, 'deps/gdal'), { recursive: true });
+            fs.writeFileSync(upath.join(tmpDir, 'deps/z.lock'), '1');
 
             const removed = cleanDepsCache(tmpDir, ['z']);
 
             expect(removed).toEqual(['z']);
-            expect(fs.existsSync(path.join(tmpDir, 'deps/z'))).toBe(false);
-            expect(fs.existsSync(path.join(tmpDir, 'deps/z.lock'))).toBe(false);
-            expect(fs.existsSync(path.join(tmpDir, 'deps/gdal'))).toBe(true);
+            expect(fs.existsSync(upath.join(tmpDir, 'deps/z'))).toBe(false);
+            expect(fs.existsSync(upath.join(tmpDir, 'deps/z.lock'))).toBe(false);
+            expect(fs.existsSync(upath.join(tmpDir, 'deps/gdal'))).toBe(true);
         });
 
         test('returns empty when there is no deps cache', () => {
-            expect(cleanDepsCache(path.join(tmpDir, 'missing'))).toEqual([]);
+            expect(cleanDepsCache(upath.join(tmpDir, 'missing'))).toEqual([]);
         });
     });
 
     describe('computeDependenciesStamp', () => {
-        test('returns "none" without any marker', () => {
-            expect(computeDependenciesStamp([dep('gdal')], tmpDir)).toBe('none');
-        });
-
-        test('returns "none" when the marker no longer matches the current override key', () => {
-            const d = dep('gdal', { overrideBuild: { nativeVersion: '2.0.0' } });
-            writeMarker(path.join(tmpDir, 'deps/gdal'), 'stale-key');
-
-            expect(computeDependenciesStamp([d], tmpDir)).toBe('none');
-        });
-
-        test('hashes consumed markers and is independent of dependency order', () => {
-            const a = dep('gdal', { rebuild: true });
-            const b = dep('proj', { overrideBuild: { nativeVersion: '9.0.0' } });
-            writeMarker(path.join(tmpDir, 'deps/gdal'), getOverrideKey(a));
-            writeMarker(path.join(tmpDir, 'deps/proj'), getOverrideKey(b));
-
-            const stamp = computeDependenciesStamp([a, b], tmpDir);
-
+        test('tracks the linked directories and their targets independently of graph order', () => {
+            const item = name => dep(name, { paths: { cmakeDir: upath.join(tmpDir, name) } });
+            const a = item('z'), b = item('png');
+            expect(computeDependenciesStamp([a, b])).toBe('none');
+            for (const d of [a, b]) fs.mkdirSync(upath.join(d.paths.cmakeDir, 'one'), { recursive: true });
+            const stamp = computeDependenciesStamp([a, b]);
             expect(stamp).not.toBe('none');
-            expect(computeDependenciesStamp([b, a], tmpDir)).toBe(stamp);
-        });
-
-        test('changes when a consumed dependency override changes', () => {
-            const before = dep('gdal', { overrideBuild: { nativeVersion: '1.0.0' } });
-            writeMarker(path.join(tmpDir, 'deps/gdal'), getOverrideKey(before));
-            const stampBefore = computeDependenciesStamp([before], tmpDir);
-
-            const after = { ...before, overrideBuild: { nativeVersion: '2.0.0' } };
-            writeMarker(path.join(tmpDir, 'deps/gdal'), getOverrideKey(after));
-            const stampAfter = computeDependenciesStamp([after], tmpDir);
-
-            expect(stampBefore).not.toBe('none');
-            expect(stampAfter).not.toBe('none');
-            expect(stampAfter).not.toBe(stampBefore);
+            expect(computeDependenciesStamp([b, a])).toBe(stamp);
+            fs.mkdirSync(upath.join(a.paths.cmakeDir, 'two'));
+            expect(computeDependenciesStamp([a, b])).not.toBe(stamp);
         });
     });
 });

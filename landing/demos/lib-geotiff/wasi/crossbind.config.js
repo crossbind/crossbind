@@ -1,8 +1,9 @@
-import geotiff from '@crossbind/extension-geotiff/crossbind.extension.js';
+import geotiff from '@crossbind/extension-geotiff';
 
 export default {
-    general: { name: 'geotiff-tool' },
+    name: 'geotiff-tool',
+    output: 'wasi-cli',
+    platforms: ['wasi'],
     extensions: [geotiff()],
     // PROJ's data folder is copied from the build directory to dist/data, so the two must differ.
-    paths: { config: import.meta.url, output: 'dist' },
 };

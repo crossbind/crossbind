@@ -6,6 +6,7 @@ export default {
     description: 'Add crossbind to a Webpack or Rspack project: crossbind() in the plugins, with the loader\'s rule and the dev server\'s headers and middleware.',
     lede: 'Webpack and Rspack take the same `crossbind()` in their plugins: each calls a plugin\'s `apply(compiler)` first, and crossbind\'s webpack integration answers either. It makes headers and `.rs` files modules, serves the compiled module from the dev server with the isolation headers, and writes it beside the build.',
     blocks: [
+        { type: 'p', text: 'If both webpack and Rspack have configs, set `page` to the desired tool. Include the Rspack config when selecting `rspack`.' },
         { type: 'h2', id: 'setup', text: 'Set up' },
         { type: 'code', file: 'shell', code: installCommand('crossbind') },
         { type: 'p', text: 'Add `crossbind()` to the plugins. In Rspack:' },
@@ -53,7 +54,7 @@ npx rspack build      # or: npx webpack build`,
             type: 'ul',
             items: [
                 'the rule whose loader makes headers and `.rs` files modules, and resolves `cargo:` crate imports, `conan:` header imports and bare Rust package imports;',
-                'the dev server\'s isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `paths.native`.',
+                'the dev server\'s isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `nativeDir`.',
             ],
         },
         {

@@ -5,6 +5,8 @@ export default {
         'Gọi C++ từ ứng dụng React Native và Expo qua JSI: cài đặt, Metro, iOS, Android và Expo.',
     "On Android and iOS your C++ compiles to native libraries inside the app's Gradle and Xcode builds, and JavaScript calls them over JSI, with no WebAssembly. You import a header from a component, as on the web, and call it after `initNative()`.":
         'Trên Android và iOS, code C++ của bạn được biên dịch thành thư viện native bên trong các bản build Gradle và Xcode của ứng dụng, và JavaScript gọi chúng qua JSI, không có WebAssembly. Bạn import một file header từ một component, như trên web, và gọi nó sau `initNative()`.',
+    'Run `crossbind build -o react-native -p ios` for the Xcode archive or `crossbind build -o react-native -p android` for the Android application. Gradle and the crossbind pod request `react-native-module` for the selected machine. The pod writes one link list for that SDK, so libraries need no individual podspecs. Keep `dist/` and `.crossbind/` out of version control.':
+        'Chạy `crossbind build -o react-native -p ios` để có archive cho Xcode hoặc `crossbind build -o react-native -p android` để có ứng dụng Android. Gradle và pod crossbind yêu cầu `react-native-module` cho máy đã chọn. Pod ghi một danh sách link cho SDK đó, nên các thư viện không cần podspec riêng. Không đưa `dist/` và `.crossbind/` vào hệ thống quản lý phiên bản.',
     'Set up': 'Thiết lập',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         'Cài các package runtime dưới dạng dependency, để React Native tự động link chúng, và `crossbind` dưới dạng dev dependency.',
@@ -20,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'Thư viện iOS được build ngay trên máy Mac, với Xcode tại `/Applications/Xcode.app`, cho iOS 15.1 trở lên. Cài các pod, rồi chạy ứng dụng:',
-    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
-        '`pod install` biên dịch code C++ của bạn vào pod `react-native-crossbind`, và một build phase `crossbind` build lại những gì đã thay đổi trước mỗi lần build Xcode. Chạy lại `pod install` khi `conan({ … })` thay đổi.',
+    'Run `pod install` to add the crossbind build phases. When Xcode builds the app, they build the native module for the selected SDK and copy its data files into the app.':
+        'Chạy `pod install` để thêm các build phase của crossbind. Khi Xcode build ứng dụng, các phase này build module native cho SDK đã chọn và sao chép các file dữ liệu của nó vào ứng dụng.',
     'An app on Swift Package Manager': 'Ứng dụng dùng Swift Package Manager',
     "crossbind's iOS side installs with CocoaPods. On a Mac, `npx @react-native-community/cli init` sets a new React Native 0.87 or newer app up with Swift Package Manager instead: create the app with `--skip-spm`, or bring one created that way back to CocoaPods with `npx react-native spm deinit`, then `pod install`.":
         'Phần iOS của crossbind được cài bằng CocoaPods. Trên Mac, `npx @react-native-community/cli init` thiết lập ứng dụng mới dùng React Native 0.87 trở lên bằng Swift Package Manager thay vì CocoaPods: hãy tạo ứng dụng với `--skip-spm`, hoặc đưa ứng dụng đã tạo như vậy về lại CocoaPods bằng `npx react-native spm deinit`, rồi chạy `pod install`.',
@@ -49,8 +51,8 @@ export default {
     "Expo's web build compiles the same imports to WebAssembly with Expo's own commands, once `react-native-web` is installed: [Expo's web build](/guide/metro/#web) has what each does.":
         'Bản build web của Expo biên dịch cùng các import sang WebAssembly bằng các lệnh của chính Expo, sau khi `react-native-web` được cài: [Bản build web của Expo](/guide/metro/#web) cho biết mỗi lệnh làm gì.',
     'Threads and files': 'Thread và file',
-    "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `target.runtime` changes only the Expo web build.":
-        'Bản build Android và iOS luôn đa luồng với các thread riêng của thiết bị: không cần header nào, và `useWorker` không áp dụng. `target.runtime` chỉ thay đổi bản build web của Expo.',
+    "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `threading` changes only the Expo web build.":
+        'Bản build Android và iOS luôn đa luồng với các thread riêng của thiết bị: không cần header nào, và `useWorker` không áp dụng. `threading` chỉ thay đổi bản build web của Expo.',
     "C++ opens real files in the app's sandbox; there are no `/opfs` or `/memfs` mounts.":
         'C++ mở file thật trong sandbox của ứng dụng; không có mount `/opfs` hay `/memfs`.',
     'Release builds': 'Bản build release',

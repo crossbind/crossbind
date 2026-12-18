@@ -1,0 +1,27 @@
+{
+    "name": "@crossbind/extension-wasi-http",
+    "version": "2.0.0-beta.88",
+    "description": "The wasi-http output for crossbind.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/wasi-http#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js",
+        "./http": "./http.js"
+    },
+    "files": [
+        "index.js",
+        "http.js",
+        "http"
+    ],
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "output",
+        "wasi-http"
+    ],
+    "dependencies": {
+        "@crossbind/extension-wasi-cli": "workspace:*"
+    }
+}

@@ -1,8 +1,9 @@
+import msix from '@crossbind/extension-msix';
 import { conformanceCpp } from '@crossbind/conformance/config.mjs';
-import embindRustDemo from '@crossbind/embind-rust-demo/crossbind.extension.js';
-import conformanceRust from '@crossbind/conformance-rust/crossbind.extension.js';
-import app from '@crossbind/extension-app/crossbind.extension.js';
-import clipboard from '@crossbind/extension-clipboard/crossbind.extension.js';
+import embindRustDemo from '@crossbind/embind-rust-demo';
+import conformanceRust from '@crossbind/conformance-rust';
+import app from '@crossbind/extension-app';
+import clipboard from '@crossbind/extension-clipboard';
 import probe, { probeMirror } from './extensions/probe/crossbind.extension.js';
 import pageDialogs from './extensions/page-dialogs/crossbind.extension.js';
 import pageDownloads from './extensions/page-downloads/crossbind.extension.js';
@@ -10,29 +11,28 @@ import pageNavigation from './extensions/page-navigation/crossbind.extension.js'
 import pagePermissions from './extensions/page-permissions/crossbind.extension.js';
 import { ACTIVITIES, SHORTCUTS } from './e2e/launch.mjs';
 import { UPDATER } from './e2e/updates.mjs';
-import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
-import activities from '@crossbind/extension-activities/crossbind.extension.js';
-import instance from '@crossbind/extension-instance/crossbind.extension.js';
-import shell from '@crossbind/extension-shell/crossbind.extension.js';
-import shortcuts from '@crossbind/extension-shortcuts/crossbind.extension.js';
-import updater from '@crossbind/extension-updater/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import cargo from '@crossbind/extension-cargo';
+import activities from '@crossbind/extension-activities';
+import instance from '@crossbind/extension-instance';
+import shell from '@crossbind/extension-shell';
+import shortcuts from '@crossbind/extension-shortcuts';
+import updater from '@crossbind/extension-updater';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: {
-        name: 'crossbind-e2e-desktop-app',
-    },
-    target: {
-        runtimeEnv: 'app',
-    },
+    name: 'crossbind-e2e-desktop-app',
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     // src/main.js checks the page reads back what it writes to the clipboard, and through the probe what the shell
     // reaches for the page and for the app's own code, and that the links of the probe's scheme reach the probe alone.
-    // e2e/publish.mjs publishes through the probe's store and the mirror after it, and e2e/run.mjs reads what the
+    // e2e/publish.mjs publishes through the probe's store and its mirror, and e2e/run.mjs reads what the
     // probe's installer writes beside a desktop app. The page's dialogs, what it asks to use and its downloads reach the
     // app's own page-dialogs, page-permissions and page-downloads, which answer at once, where the host's would ask the
     // run's machine's user, and its navigations beyond the app's origins the app's own page-navigation, which refuses
     // them. Its page-permissions comes before the probe, whose Java hears each resume page-permissions' fails on.
     extensions: [
+        msix(),
         // The window is smaller than every runner's display, which would hold the window to less; src/main.js checks
         // the page has it. The page has no background of its own, for backgroundColor to show behind it.
         app({
@@ -44,9 +44,6 @@ export default {
             // e2e/run.mjs checks the app carries them where the system shows them.
             copyright: '© 2026 crossbind e2e',
             category: 'developer-tools',
-            // Every installer, the probe's too, and a Windows app's MSIX package handed out, signed with the build's
-            // key, which e2e/run.mjs --msix opens.
-            installers: ['dmg', 'deb', 'tar-gz', 'nsis', 'zip', 'msix', 'probe'],
             // e2e/run.mjs launches a desktop app with a link of it, and again with another, which src/main.js gets.
             urlSchemes: ['crossbind-e2e'],
             // src/main.js opens a second window of an iPad's, a scene of the app's.
@@ -63,7 +60,7 @@ export default {
             },
         }),
         // The conformance kit's headers need a prelude and an ignored declaration on every leg.
-        cpp({ ...conformanceCpp, paths: { header: ['../conformance/native'] } }),
+        cpp({ ...conformanceCpp, headerDir: ['../conformance/native'] }),
         embindRustDemo(),
         conformanceRust(),
         clipboard(),
@@ -93,8 +90,4 @@ export default {
         // e2e/run.mjs launches a desktop app again, which hands src/main.js the launch.
         instance({ single: true }),
     ],
-    paths: {
-        config: import.meta.url,
-        base: '../..',
-    },
 };

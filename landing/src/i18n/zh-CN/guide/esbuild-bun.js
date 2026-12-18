@@ -12,8 +12,8 @@ export default {
     "The page loads the glue from the build's `publicPath`, or from the site root: set `publicPath` when `outdir` is served from a subfolder. The rest of the project is the same for every bundler: [Browser](/guide/browser/#setup).":
         '页面从构建的 `publicPath` 或网站根目录加载胶水代码：当 `outdir` 由子文件夹提供服务时，请设置 `publicPath`。项目的其余部分对每个打包工具都一样：[浏览器](/guide/browser/#setup)。',
     "As an app's page": '作为应用的页面',
-    "No config file shows crossbind which script builds the page, so `crossbind.config.js` names it, as `app({ build: ['node', 'build.mjs'] })` or `['bun', 'build.bun.mjs']` ([Apps](/guide/apps/)). The script runs with the app's platform in `CROSSBIND_APP_PLATFORM`, and `crossbind()` builds the app's host and puts the page into the app once the build has written it, beside the build's `outdir`. `crossbind app dev` runs the script anew at each edit and serves the page itself: [The tool](/reference/cli/app/#tool).":
-        "没有配置文件能告诉 crossbind 哪个脚本构建页面，因此要在 `crossbind.config.js` 中指定它，例如 `app({ build: ['node', 'build.mjs'] })` 或 `['bun', 'build.bun.mjs']`（[应用](/guide/apps/)）。脚本运行时，`CROSSBIND_APP_PLATFORM` 中是应用的平台；`crossbind()` 会构建应用的宿主，并在构建写出页面后把页面放进应用（位于构建的 `outdir` 旁）。`crossbind app dev` 会在每次编辑后重新运行脚本，并自己提供页面服务：[工具](/reference/cli/app/#tool)。",
+    "Set `page: ['node', 'build.mjs']` or `page: ['bun', 'build.ts']` in crossbind.config.js. The app includes the whole page folder. Start with a clean folder dedicated to the page, as stale files can otherwise ship with it.":
+        "在 crossbind.config.js 中设置 `page: ['node', 'build.mjs']` 或 `page: ['bun', 'build.ts']`。应用会包含整个页面文件夹。请从一个专用于页面的干净文件夹开始，否则过时的文件可能会随应用一起发布。",
     Threads: '线程',
     "esbuild's `serve` sends no headers of yours, so a multithreaded page needs another server in development, any static server that sends the two, as `serve` with a `serve.json`, and the host's headers in production: [Threads and workers](/guide/threads/#coop-coep).":
         'esbuild 的 `serve` 不会发送你设置的标头，因此多线程页面在开发时需要另一个服务器（任何能发送这两个标头的静态服务器，例如带 `serve.json` 的 `serve`），在生产环境中则由服务器发送这两个标头：[线程与 worker](/guide/threads/#coop-coep)。',

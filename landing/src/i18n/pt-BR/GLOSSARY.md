@@ -106,6 +106,7 @@ log, string, wrapper.
 | callback | callback (m) |
 | Changelog | Notas de versão |
 | certificate, certificate signing request (CSR) | certificado, solicitação de assinatura de certificado (CSR) |
+| channel (an extension's: `app:part`, opened by the app) | canal (m): "o canal `app:part`" |
 | check (one `crossbind doctor` runs); it passes | verificação; aprovada: "quando é aprovada" (VS Code, GitHub Docs) |
 | checksum | soma de verificação |
 | chroma subsampling | subamostragem de croma; (chroma subsampling) on first use |
@@ -118,8 +119,10 @@ log, string, wrapper.
 | conformal, equal-area (projections) | conforme, equivalente |
 | console | console (m) |
 | constructor | construtor |
+| consumer (a project that uses a library) | projeto que a usa: "um projeto que usa a biblioteca" |
 | container | contêiner, as pt-br.react.dev writes it |
 | contour lines | curvas de nível |
+| contribution (to a channel) | contribuição |
 | coordinate pair | {x}; {y}: a semicolon between the two, as each number takes a decimal comma |
 | copyright notice, permission notice | aviso de copyright, aviso de permissão |
 | coverage (GEOS, polygons that share borders) | cobertura; (coverage) on first use |
@@ -208,6 +211,7 @@ log, string, wrapper.
 | JavaScript-only (a demo's) | Só JavaScript |
 | keychain | chaveiro, as macOS names it in Brazil |
 | launch (an app's), launch screen | inicialização, tela de inicialização: "as inicializações seguintes" |
+| launcher (a program that starts another) | launcher (m) |
 | layer (GIS) | camada |
 | legacy provider (OpenSSL) | legacy provider, as OpenSSL names it |
 | lesson, step (the tutorial's) | lição, passo |
@@ -222,6 +226,7 @@ log, string, wrapper.
 | machine (a computer), VM | máquina: "esta máquina"; máquina virtual |
 | Machine settings (~/.crossbind/config.json) | configurações locais |
 | macro | macro (f) |
+| main export (a package's) | exportação principal |
 | menu bar (macOS) | barra de menus |
 | metadata | metadados |
 | Module (the reference page) | Module, the API's own name, as the page's title and its links' text |
@@ -243,9 +248,11 @@ log, string, wrapper.
 | overview (a raster's) | visão geral; (overview) on first use |
 | Owner, Lens (EXIF) | Proprietário, Lente |
 | package | pacote |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | empacotador (m); the bundler stays bundler |
 | page thread | thread da página |
 | parent (a window's) | pai: "com um pai, a torna uma folha (sheet) do pai" |
 | parse, parser | analisar, parser (m) |
+| part (an app's, `app:part`) | parte (f): "uma parte nativa do app" |
 | peer dependency | dependência peer |
 | Personal Team (Apple) | Personal Team, as Apple names it |
 | picker (a system's) | seletor: "o seletor de documentos do sistema" |
@@ -375,6 +382,7 @@ log, string, wrapper.
 | worker, worker mode | worker (m), modo worker |
 | workflow, job (GitHub Actions) | workflow (m), job (m) |
 | workspace (npm, pnpm) | workspace (m) |
+| workspace root | raiz do workspace |
 | wrapper | wrapper (m): "um pequeno wrapper" |
 
 ## Release notes

@@ -18,7 +18,7 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+            code: `import cargo from '@crossbind/extension-cargo';
 
 export default {
     extensions: [
@@ -27,7 +27,8 @@ export default {
             semver: '1',
         }),
     ],
-    paths: { config: import.meta.url },
+    output: 'browser',
+    platforms: ['wasm'],
 };`,
         },
 
@@ -49,7 +50,7 @@ const matches = VersionReq.parse('^1.2').matches(Version.parse('1.4.0'));`,
         },
         {
             type: 'p',
-            text: 'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).',
+            text: 'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).',
         },
         {
             type: 'p',

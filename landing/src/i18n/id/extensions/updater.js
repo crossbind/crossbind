@@ -10,8 +10,8 @@ export default {
     Use: 'Penggunaan',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` mengunduh versi yang ditemukan `updater.check`, menginstalnya setelah tanda tangannya valid, lalu menutup aplikasi dan membuka versi yang baru.',
-    "`npx crossbind app key updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
-        '`npx crossbind app key updater` membuat pasangan kunci; build dengan kunci privat di `CROSSBIND_UPDATER_PRIVATE_KEY` menulis pembaruan setiap platform dan manifesnya yang ditandatangani di samping aplikasi.',
+    "`npx crossbind key updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
+        '`npx crossbind key updater` membuat pasangan kunci; build dengan kunci privat di `CROSSBIND_UPDATER_PRIVATE_KEY` menulis pembaruan setiap platform dan manifesnya yang ditandatangani di samping aplikasi.',
     Platforms: 'Platform',
     'macOS, Linux and Windows. A Linux app updates itself from what `tar-gz` makes, and a Windows app from what `nsis` makes. An iOS or Android app updates through its store, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
         'macOS, Linux, dan Windows. Aplikasi Linux memperbarui dirinya dari hasil `tar-gz`, dan aplikasi Windows dari hasil `nsis`. Aplikasi iOS atau Android diperbarui melalui tokonya, dan aplikasi Windows yang diinstal dari paket (package) MSIX melalui Windows: di sana, `updater.check()` ditolak.',

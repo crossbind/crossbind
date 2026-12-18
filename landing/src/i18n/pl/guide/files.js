@@ -9,8 +9,8 @@ export default {
         'Origin Private File System: pliki przetrwają przeładowanie strony. Wymaga włączonej opcji `fs.opfs` (domyślnie w kompilacjach `mt`), modułu w workerze i przeglądarki, która go obsługuje.',
     "Memory: files last for the tab's session. Always there.":
         'Pamięć: pliki istnieją do końca sesji karty. Dostępna zawsze.',
-    '`<app>` is `general.name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
-        '`<app>` to `general.name` z `crossbind.config.js`. Przeglądarki dają OPFS synchroniczny dostęp do plików tylko w workerach, dlatego:',
+    '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
+        '`<app>` to `name` z `crossbind.config.js`. Przeglądarki dają OPFS synchroniczny dostęp do plików tylko w workerach, dlatego:',
     'OPFS requires useWorker: true': 'OPFS wymaga useWorker: true',
     'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
         'Montowanie `/opfs/...` w wątku strony rzuca błąd. Gdy przeglądarka nie ma OPFS albo go blokuje, ścieżka przechodzi na `/memfs/`, a przyczyna trafia do logów: zapisy nadal działają, ale nie są już trwałe.',

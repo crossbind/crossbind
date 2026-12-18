@@ -16,9 +16,17 @@
     "dependencies": {
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
+        "@crossbind/conformance": "workspace:^"
+    },
+    "devDependencies": {
+        "@crossbind/extension-cargo": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^",
+        "@playwright/test": "^1.63.0",
+        "@rsbuild/core": "^2.3.4",
+        "@rsbuild/plugin-react": "^2.1.1",
+        "crossbind": "workspace:^",
         "@crossbind/embind-rust-demo": "workspace:^",
         "@crossbind/conformance-rust": "workspace:^",
-        "@crossbind/conformance": "workspace:^",
         "@crossbind/example-lib-prebuilt-matrix": "workspace:^",
         "@crossbind/extension-curl-wasm": "workspace:^",
         "@crossbind/extension-expat-wasm": "workspace:^",
@@ -46,14 +54,6 @@
         "@crossbind/extension-tiff": "workspace:^",
         "@crossbind/extension-webp": "workspace:^",
         "@crossbind/extension-zlib": "workspace:^"
-    },
-    "devDependencies": {
-        "@crossbind/extension-cargo": "workspace:^",
-        "@crossbind/extension-cpp": "workspace:^",
-        "@playwright/test": "^1.63.0",
-        "@rsbuild/core": "^2.3.4",
-        "@rsbuild/plugin-react": "^2.1.1",
-        "crossbind": "workspace:^"
     },
     "keywords": [
         "crossbind-sample",

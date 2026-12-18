@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { deriveLicenseExpression, formatCycloneDxSbom, formatNoticeSections } from '../../../core/crossbind/src/utils/licenseReport.js';
+import { packageNotices } from '../../../core/crossbind/scripts/workspace.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(ROOT, '..', '..');
@@ -189,7 +189,7 @@ async function main() {
     fs.copyFileSync(path.join(REPO, 'LICENSE'), path.join(DIST, 'licenses', 'crossbind-LICENSE'));
     const licenseText = (...files) => files.map((file) => read(path.join(DIST, 'licenses', file))).join('\n\n');
     const rows = componentRows({ swig, pcre2, versions, licenseText });
-    const license = deriveLicenseExpression(rows);
+    const { license, notices, sbom } = packageNotices(rows, pkg);
     if (license !== pkg.license) throw new Error(`crossbind: bridge-tools carries ${license}, but its package.json says ${pkg.license}.`);
     fs.writeFileSync(
         path.join(ROOT, 'LICENSE'),
@@ -200,11 +200,11 @@ async function main() {
             '',
             `The package's license is ${license}, of these components:`,
             '',
-            formatNoticeSections(rows).join('\n\n'),
+            notices,
             '',
         ].join('\n'),
     );
-    fs.writeFileSync(path.join(ROOT, 'sbom.cdx.json'), formatCycloneDxSbom(rows, { name: pkg.name, version: pkg.version }));
+    fs.writeFileSync(path.join(ROOT, 'sbom.cdx.json'), sbom);
     console.log(`crossbind: built ${pkg.name} with SWIG ${swigVersion} (${swig.rev.slice(0, 9)}) and emscripten ${versions.emscripten}.`);
 }
 

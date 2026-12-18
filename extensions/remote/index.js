@@ -1,0 +1,126 @@
+import { createHash } from 'node:crypto';
+import { homedir } from 'node:os';
+import path from 'node:path';
+import { operations, RUNNER_PLATFORMS, runnerHostPort } from './src/commands.js';
+import { execFileSync } from 'node:child_process';
+
+const client = import.meta.dirname + '/src/remoteClient.js';
+const split = value => value?.split(',').map(part => part.trim()) ?? [];
+
+export function addresses(urls, tokens) {
+    const servers = split(urls);
+    const secrets = split(tokens);
+    if (!servers.length || servers.some(url => !url)) throw new Error('crossbind: RUNNER=remote needs REMOTE_URL.');
+    if (secrets.length !== servers.length || secrets.some(token => !token)) throw new Error('crossbind: give one REMOTE_TOKEN per REMOTE_URL in the same order.');
+    return servers.map((value, index) => {
+        const parsed = URL.parse(value);
+        if (!['http:', 'https:'].includes(parsed?.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) {
+            throw new Error('crossbind: REMOTE_URL needs an http or https address without credentials, queries or fragments.');
+        }
+        return { url: parsed.href.replace(/\/+$/, ''), token: secrets[index] };
+    });
+}
+
+const images = new Map();
+function service({ url, token }) {
+    if (!images.has(url)) {
+        if (url.startsWith('http:') && !['127.0.0.1', '[::1]', 'localhost'].includes(new URL(url).hostname)) {
+            console.warn('crossbind: plain http to another machine sends your token and sources unencrypted. Use https.');
+        }
+        const result = execFileSync(process.execPath, [import.meta.dirname + '/src/health.js', url], {
+            env: { CROSSBIND_REMOTE_TOKEN: token }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'],
+        });
+        images.set(url, JSON.parse(result));
+    }
+    return images.get(url);
+}
+
+export function clientCommand(step, destination, program = client) {
+    if (step.secrets?.length) throw new Error('crossbind: a remote build cannot take local cache credentials. Unset CROSSBIND_SCCACHE.');
+    const { image, role, mounts, cwd, argv, env, rules } = step;
+    const tools = step.tools?.length ? Object.fromEntries(step.tools.map(tool => [tool.name, tool.image])) : undefined;
+    return [process.execPath, program, JSON.stringify({ image, role, mounts, cwd, argv, env, tools, rules, ...destination })];
+}
+
+export const remoteService = { service: 'crossbind remote' };
+// A change of address or a change of order cannot give a token to another machine.
+export const remoteKey = urls => path.join(homedir(), '.crossbind', 'remote-' + createHash('sha256').update(urls).digest('hex'));
+
+export async function keepToken(url, token, { store, terminal, ask } = {}) {
+    if (store(remoteKey(url), token, remoteService)) return;
+    if (!terminal()) throw new Error('crossbind: no keychain or terminal to keep the token. Set CROSSBIND_REMOTE_TOKEN.');
+    await ask('crossbind: save CROSSBIND_REMOTE_TOKEN=' + token + ' now. Press Enter to continue. ');
+}
+
+const without = { isList: true, help: 'omit these tools from the image' };
+const digest = ref => ref?.split('@').at(-1);
+
+export default (options = {}) => ({
+    name: 'remote', contract: 13, root: import.meta.dirname, options,
+    settings: {
+        REMOTE_URL: { help: 'The addresses of your build servers, separated by commas.' },
+        REMOTE_TOKEN: { isSecret: true, help: 'One token per address, in the same order.' },
+    },
+    commands: {
+        start: {
+            platform: true, help: 'start the selected image in Docker',
+            options: { port: { help: 'local port' }, host: { help: 'address to listen on', default: '127.0.0.1' }, without },
+            async run({ role, options, services, log, secrets }) {
+                const { host, without } = options;
+                const port = options.port == null ? runnerHostPort(role) : Number(options.port);
+                if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('crossbind: --port needs a number from 1 to 65535.');
+                const token = process.env.CROSSBIND_REMOTE_TOKEN;
+                if (!token && !secrets.available() && !secrets.terminal()) throw new Error('crossbind: set CROSSBIND_REMOTE_TOKEN or start with a terminal.');
+                if (token?.includes(',')) throw new Error('crossbind: remote start needs one token for this server.');
+                const server = services.startRunner({ role, port, host, without, token });
+                log('crossbind: ' + server.name + ' is running at ' + server.url + services.toolsNote(role, server.tools) + '.');
+                if (!token) {
+                    try {
+                        await keepToken(server.url, server.token, secrets);
+                    } catch (error) {
+                        services.deleteRunner({ role, includeLegacy: false });
+                        throw error;
+                    }
+                }
+                log('  crossbind config set RUNNER remote');
+                log('  crossbind config set REMOTE_URL ' + server.url);
+            },
+        },
+        delete: {
+            platform: true, help: 'stop and delete the selected local server',
+            run: ({ role, services }) => services.deleteRunner({ role }),
+        },
+        init: {
+            platform: true, help: 'write the files to deploy a server',
+            args: { platform: { help: 'hosting service (' + RUNNER_PLATFORMS.join(', ') + ')' } },
+            options: { dir: { help: 'new deployment folder' }, vcpu: { help: 'Cloudflare CPU count' }, without },
+            async run({ role, options, args, services, log }) {
+                const { platform } = args;
+                const plan = { role, platform, dir: options.dir ?? 'crossbind-runner-' + platform + '-' + role, vcpu: options.vcpu === undefined ? undefined : Number(options.vcpu) };
+                services.assertRunnerInit(plan);
+                const tools = await services.chooseRunnerTools({ role, platform, without: options.without });
+                const { dir, url } = services.initRunner({ ...plan, tools });
+                log('crossbind: wrote ' + dir + services.toolsNote(role, tools) + '. Set CROSSBIND_REMOTE_TOKEN to a fresh secret before deploying.');
+                for (const line of services.deploySteps(platform, dir, '$CROSSBIND_REMOTE_TOKEN', role, url, tools)) log('  ' + line);
+            },
+        },
+    },
+    runner: Object.assign(function run(step) {
+        const list = addresses(step.settings.REMOTE_URL, step.settings.REMOTE_TOKEN);
+        const servers = list.map(service);
+        const tokenIndex = servers.findIndex(server => server.role === step.role && digest(server.image) === digest(step.image));
+        if (tokenIndex < 0) throw new Error('crossbind: none of the servers in REMOTE_URL serves ' + step.image + '.');
+        return clientCommand(step, { url: list[tokenIndex].url, tokenIndex });
+    }, {
+        transfersFiles: true,
+        commandPlatform: 'wasm',
+        services: operations,
+        describe: settings => addresses(settings.REMOTE_URL, settings.REMOTE_TOKEN).map(({ url }) => 'build server at ' + url),
+        accounts: {
+            REMOTE_TOKEN(read) {
+                const urls = read('REMOTE_URL');
+                return urls && [remoteKey(urls), remoteService];
+            },
+        },
+    }),
+});

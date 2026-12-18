@@ -6,11 +6,11 @@
     "license": "MIT",
     "type": "module",
     "exports": {
-        ".": {
+        ".": "./crossbind.extension.js",
+        "./page": {
             "types": "./index.d.ts",
             "default": "./index.js"
-        },
-        "./crossbind.extension.js": "./crossbind.extension.js"
+        }
     },
     "files": [
         "crossbind.extension.js",
@@ -18,14 +18,11 @@
         "index.js",
         "native"
     ],
-    "crossbind": {
-        "extension": "./crossbind.extension.js"
-    },
     "peerDependencies": {
-        "crossbind": "workspace:^"
+        "@crossbind/extension-app": "workspace:^"
     },
     "devDependencies": {
-        "crossbind": "workspace:^"
+        "@crossbind/extension-app": "workspace:^"
     },
     "keywords": [
         "crossbind-extension",

@@ -44,20 +44,28 @@ function pin(table, t) {
     fs.writeFileSync(path.join(root, 'tooling', 'docker', 'VERSION'), '1.0.26\n');
     fs.mkdirSync(path.join(root, 'core', 'crossbind', 'src', 'assets'), { recursive: true });
     fs.mkdirSync(path.join(root, 'extensions', 'rust', 'src'), { recursive: true });
+    for (const name of ['wasm', 'android', 'linux', 'windows']) fs.mkdirSync(path.join(root, 'extensions', name));
     fs.writeFileSync(path.join(root, 'digests.json'), JSON.stringify(table));
     const run = spawnSync(process.execPath, [path.join(root, 'scripts', 'pin-docker-image.js'), path.join(root, 'digests.json')], {
         encoding: 'utf8',
     });
     const read = (...parts) => JSON.parse(fs.readFileSync(path.join(root, ...parts, 'toolchain-digests.json'), 'utf8'));
-    return { run, core: () => read('core', 'crossbind', 'src', 'assets'), rust: () => read('extensions', 'rust', 'src') };
+    const image = (name) => JSON.parse(fs.readFileSync(path.join(root, 'extensions', name, 'image.json'), 'utf8'));
+    return { run, image, core: () => read('core', 'crossbind', 'src', 'assets'), rust: () => read('extensions', 'rust', 'src') };
 }
 
 test("crossbind's table names the toolchains its platform images hold, Rust's the ones its tool images were built for", (t) => {
-    const { run, core, rust } = pin(digests(), t);
+    const { run, image, core, rust } = pin(digests(), t);
 
     assert.equal(run.status, 0, run.stderr);
     assert.deepEqual(Object.keys(core()), ['version', 'registry', 'toolchains', 'images']);
     assert.deepEqual(core().toolchains, PLATFORM);
+    for (const name of ['wasm', 'android', 'linux', 'windows']) {
+        const role = name === 'wasm' ? 'web' : name;
+        const pin = core().images[role];
+        const digest = name === 'android' ? pin.platforms['linux/amd64'] : pin.index;
+        assert.equal(image(name), core().registry + '/' + role + '@' + digest);
+    }
     assert.deepEqual(Object.keys(rust()), ['version', 'registry', 'toolchains', 'builtFor', 'images']);
     assert.deepEqual(rust().toolchains, { rust: '1.99.1' });
     assert.deepEqual(rust().builtFor, { emscripten: '6.0.13' });

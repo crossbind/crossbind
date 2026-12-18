@@ -7,7 +7,7 @@ const PLAY_CONSOLE = 'https://play.google.com/console';
 const TEXTS = {
     title: 'title', shortDescription: 'short description', fullDescription: 'full description', video: 'video',
 };
-// The images Play takes one of, and the screenshots it takes several of, as crossbind app store names them.
+// The images Play takes one of, and the screenshots it takes several of, as crossbind store names them.
 const IMAGES = { icon: 'icon', featureGraphic: 'feature graphic', tvBanner: 'TV banner' };
 const SCREENSHOTS = {
     phoneScreenshots: 'phone screenshots',
@@ -19,7 +19,7 @@ const SCREENSHOTS = {
 const DETAILS = { contactEmail: 'e-mail', contactWebsite: 'website', contactPhone: 'phone' };
 const file = (name) => path.join(PLAY_LISTING, name);
 
-// What crossbind app store --send sends of a language: its texts and its images.
+// What crossbind store --send sends of a language: its texts and its images.
 function languageLine({ language, texts, images }) {
     const parts = [
         Object.keys(texts).map((field) => TEXTS[field]).join(', '),
@@ -47,7 +47,7 @@ function readAll(root) {
     return { listings, settings, problems };
 }
 
-// What crossbind app store says of Google Play: what an upload sends, which is the bundle and its release notes, what
+// What crossbind store says of Google Play: what an upload sends, which is the bundle and its release notes, what
 // a release puts out, what --send sends, which is the rest of the page, what Play would refuse of it, and the steps Play
 // Console alone takes, once for the app.
 export function playGuide(api) {
@@ -75,11 +75,11 @@ export function playGuide(api) {
         { text: `Policy and programs › App content › Privacy policy: ${settings.privacyUrl ?? `the policy's URL, which ${file('store.json.privacyUrl')} would name here`}.` },
         { text: 'Policy and programs › App content: answer App access, Ads, Content rating (the IARC questionnaire), Target audience and content, and each other declaration Play lists for the app.' },
         ...(settings.dataSafety === undefined
-            ? [{ text: `Policy and programs › App content › Data safety: answer it; to keep it in the project, export it to CSV as ${file('data_safety.csv')}, which crossbind app store google-play --send then sends.` }]
+            ? [{ text: `Policy and programs › App content › Data safety: answer it; to keep it in the project, export it to CSV as ${file('data_safety.csv')}, which crossbind store google-play --send then sends.` }]
             : []),
         { text: `Grow users › Store presence › Store settings › App category: ${settings.category ?? `pick one, which ${file('store.json.category')} would name here`}.` },
         ...(settings.details.contactEmail === undefined
-            ? [{ text: `Grow users › Store presence › Store settings › Contact details: an e-mail at least, which ${file('store.json.contactEmail')} would send with crossbind app store google-play --send.` }]
+            ? [{ text: `Grow users › Store presence › Store settings › Contact details: an e-mail at least, which ${file('store.json.contactEmail')} would send with crossbind store google-play --send.` }]
             : []),
         { text: 'Test and release › Production › Countries / regions: pick where the app goes. A personal account opened after 13 November 2023 first runs a closed test with 12 testers for 14 days.' },
         { text: 'Test and release: roll out the first release once, which the first upload leaves a draft; later uploads go out to their testers by themselves, as releases do on production.' },

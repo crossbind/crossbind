@@ -1,4 +1,4 @@
-// The one module a package publishes per runtime binary, dist/<runtimeEnv>/<format>.mjs. It exports every
+// The one module a package publishes per runtime binary, dist/<output>/<format>.mjs. It exports every
 // bound name as an ESM live binding that initNative() fills, the way a bundler's module for a header does,
 // so `import { initNative, X } from '<package>/node/napi'` works with or without init options.
 
@@ -16,21 +16,6 @@ export function uniqueBindings(names) {
             return true;
         });
 }
-
-// Each runtime's loader, imported as `boot`, and the config it boots with; the binaries sit in dist, one
-// directory above the entry.
-export const ENTRY_RUNTIMES = {
-    // The Node-API loader and the Node wasm build are both CommonJS.
-    node: (loader) => ({
-        imports: ["import { createRequire } from 'node:module';", `const boot = createRequire(import.meta.url)('../${loader}');`],
-        config: 'config',
-    }),
-    // Edge runtimes cannot compile WebAssembly from bytes, so the binary is a module import their bundler resolves.
-    edge: (loader, wasm) => ({
-        imports: [`import boot from '../${loader}';`, `import wasm from '../${wasm}';`],
-        config: '{ getWasmFunction: () => wasm, ...config }',
-    }),
-};
 
 // A bound name may be a JavaScript reserved word, which an export list accepts but a declaration does not.
 export function runtimeEntryModule(names, { imports, config }) {

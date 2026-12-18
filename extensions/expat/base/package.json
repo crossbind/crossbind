@@ -36,7 +36,16 @@
                 "copyright": null
             }
         },
-        "extension": "./crossbind.extension.js",
         "category": "text"
+    },
+    "exports": {
+        ".": "./index.js",
+        "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
     }
 }

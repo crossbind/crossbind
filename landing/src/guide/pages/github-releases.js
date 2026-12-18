@@ -4,20 +4,20 @@ export default {
     slug: 'github-releases',
     title: 'GitHub Releases',
     description: "Put a desktop app's installers and its update into the GitHub release of its version, from your machine or a workflow.",
-    lede: "`crossbind app upload github` builds a desktop app and uploads its installers to the GitHub release of its version, tagged `v` and `package.json`'s version. `crossbind add @crossbind/extension-github` installs it and lists it. With the updater listed, the release also carries the update, so apps can update from the newest release.",
+    lede: "`crossbind upload github` builds a desktop app and uploads its installers to the GitHub release of its version, tagged `v` and `package.json`'s version. `crossbind add @crossbind/extension-github` installs it and lists it. With the updater listed, the release also carries the update, so apps can update from the newest release.",
     blocks: [
         { type: 'h2', id: 'publish', text: 'Publish' },
         {
             type: 'p',
-            text: "`-p` names the platform: `macos`, `linux` or `windows`; without it, `CROSSBIND_APP_PLATFORM`, else this machine's. A Mac builds all three, Linux and Windows in Docker:",
+            text: "`-p` names the platform: `macos`, `linux` or `windows`; without it, `CROSSBIND_PLATFORM`, then `platforms` in the config. A Mac builds all three, Linux and Windows in Docker:",
         },
         {
             type: 'code',
             file: 'shell',
-            code: `crossbind app upload github -p macos
-crossbind app upload github -p linux
-crossbind app upload github -p windows
-crossbind app release github`,
+            code: `crossbind upload github -p macos
+crossbind upload github -p linux
+crossbind upload github -p windows
+crossbind release github`,
         },
         {
             type: 'p',
@@ -25,7 +25,7 @@ crossbind app release github`,
         },
         {
             type: 'p',
-            text: "Without a release for the tag, the upload makes one, a draft, which the repository's collaborators see and `crossbind app release github` puts out with no build. The tag points at `GITHUB_SHA` in a workflow of the repository, else at the project's commit when its git origin is the repository, else at the default branch. GitHub writes the notes from the changes since the last release, and a version such as 1.2.3-beta.1 makes a prerelease.",
+            text: "Without a release for the tag, the upload makes one, a draft, which the repository's collaborators see and `crossbind release github` puts out with no build. The tag points at `GITHUB_SHA` in a workflow of the repository, else at the project's commit when its git origin is the repository, else at the default branch. GitHub writes the notes from the changes since the last release, and a version such as 1.2.3-beta.1 makes a prerelease.",
         },
         {
             type: 'p',
@@ -40,25 +40,26 @@ crossbind app release github`,
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import github from '@crossbind/extension-github/crossbind.extension.js';
-import updater from '@crossbind/extension-updater/crossbind.extension.js';
+            code: `import github from '@crossbind/extension-github';
+import updater from '@crossbind/extension-updater';
 
 export default {
-    general: { name: 'my-app' },
-    target: { runtimeEnv: 'app' },
+    name: 'my-app',
     extensions: [
         github(),
         updater({
             url: 'https://github.com/<owner>/<repo>/releases/latest/download/my-app-{platform}-{arch}.update.json',
-            publicKey: '<what crossbind app key updater prints>',
+            publicKey: '<what crossbind key create updater prints>',
         }),
     ],
-    paths: { config: import.meta.url },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
 };`,
         },
         {
             type: 'p',
-            text: 'Apps update from the newest published release, so upload each platform first, as above, and then put the release out with `crossbind app release github`. An upload to a release that is out already stops before its build, as it would change what every user has. (`gh release edit --draft=false` and GitHub\'s page make a release the latest whatever its version.)',
+            text: 'Apps update from the newest published release, so upload each platform first, as above, and then put the release out with `crossbind release github`. An upload to a release that is out already stops before its build, as it would change what every user has. (`gh release edit --draft=false` and GitHub\'s page make a release the latest whatever its version.)',
         },
         {
             type: 'p',

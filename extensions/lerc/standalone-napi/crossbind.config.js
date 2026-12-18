@@ -1,15 +1,12 @@
-import lerc from '@crossbind/extension-lerc/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import lerc from '@crossbind/extension-lerc';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: { name: 'lerc-standalone-napi' },
+    name: 'lerc-standalone-napi',
+    output: 'node-addon',
+    platforms: ['macos', 'linux', 'linuxmusl', 'windows'],
     extensions: [
         lerc(),
         cpp({ bindings: { headers: ['@crossbind/extension-lerc'] } }),
     ],
-    paths: {
-        config: import.meta.url,
-        base: '../../..',
-        output: 'dist',
-    },
 };

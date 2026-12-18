@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { EXEC_MAX_BUFFER, logger, state } from '../crossbind.js';
+import { EXEC_MAX_BUFFER, appConfig, host } from '../crossbind.js';
 
 let hasToldNoWindow = false;
 // A Simulator that has just booted may refuse an app's first launch though bootstatus says it booted: simctl answers
@@ -51,8 +51,8 @@ function launchOnceReady(device, bundleId, env) {
 
 // Builds an iOS app's Xcode project for the Simulator, and returns the app.
 export function buildForSimulator(project, configuration = 'Release') {
-    const { name } = state.config.general;
-    const products = `${state.config.paths.build}/xcode`;
+    const { name } = appConfig().general;
+    const products = `${appConfig().paths.build}/xcode`;
     tool('xcodebuild', ['-project', `${project}/${name}.xcodeproj`, '-configuration', configuration, '-sdk', 'iphonesimulator',
         `SYMROOT=${products}`, '-quiet', 'build']);
     return `${products}/${configuration}-iphonesimulator/${name}.app`;
@@ -65,7 +65,7 @@ export default function openInSimulator(app, { env = {}, show = false, stdio = '
     // Simulator.app only shows the device, which runs the app without it as well.
     if (show && spawnSync('open', ['-b', 'com.apple.iphonesimulator']).status !== 0 && !hasToldNoWindow) {
         hasToldNoWindow = true;
-        logger.info('crossbind: Simulator.app is not installed, so the Simulator shows no window; the app runs in it all the same.');
+        host().logger.info('crossbind: Simulator.app is not installed, so the Simulator shows no window; the app runs in it all the same.');
     }
     tool('xcrun', ['simctl', 'install', device, app]);
     const bundleId = tool('plutil', ['-extract', 'CFBundleIdentifier', 'raw', '-o', '-', `${app}/Info.plist`]).trim();

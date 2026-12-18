@@ -27,10 +27,23 @@ const BRIDGE_TOOLS_DIR = path.join(REPO_DIR, 'tooling', 'bridge-tools');
 const OWN_EXTENSION = /^@crossbind\/extension-(.+)$/;
 const CLI_IMPORTER = '\n  core/crossbind:\n';
 
-// What the listed extensions depend on from npm, at the version and integrity the workspace lockfile resolves for
-// each: cpp's upath. One of the workspace among them is a listed extension itself.
+// A language in the template can import another extension without the project's config listing it.
+export function templateExtensions() {
+    const names = new Set(LISTED_EXTENSIONS);
+    for (const name of names) {
+        const file = path.join(REPO_DIR, 'extensions', name, 'package.json');
+        const { dependencies } = JSON.parse(fs.readFileSync(file, 'utf8'));
+        for (const dependency of Object.keys(dependencies ?? {})) {
+            const match = OWN_EXTENSION.exec(dependency);
+            if (match) names.add(match[1]);
+        }
+    }
+    return [...names];
+}
+
+// Resolve npm dependencies of the entire template against the workspace lockfile.
 function lockedDependencies(lock) {
-    return LISTED_EXTENSIONS.flatMap((name) => {
+    return templateExtensions().flatMap((name) => {
         const { dependencies = {} } = JSON.parse(fs.readFileSync(path.join(REPO_DIR, 'extensions', name, 'package.json'), 'utf8'));
         const start = lock.indexOf(`\n  extensions/${name}:\n`);
         const importer = lock.slice(start, lock.indexOf('\n\n', start));
@@ -43,20 +56,36 @@ function lockedDependencies(lock) {
     });
 }
 
-// Each with its folder, and what the lockfile says of it for crossbind.
-function ownExtensions() {
-    const { dependencies = {} } = JSON.parse(fs.readFileSync(path.join(CLI_DIR, 'package.json'), 'utf8'));
-    return Object.entries(dependencies).filter(([, range]) => String(range).startsWith('workspace:')).map(([name, range]) => {
-        const extension = OWN_EXTENSION.exec(name);
-        if (!extension) throw new Error(`crossbind: crossbind depends on ${name} of the workspace, whose folder node-modules.mjs does not know.`);
-        const folder = `extensions/${extension[1]}`;
-        return { name, folder, lock: `      '${name}':\n        specifier: ${range}\n        version: link:../../${folder}\n` };
-    });
+// Follow production edges only. The CLI owns both extensions and core packages,
+// and a provider can bring another workspace package that the CLI never names.
+export function compilerPackages() {
+    const packages = new Map();
+    function visit(dir) {
+        const { dependencies = {} } = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+        for (const [name, range] of Object.entries(dependencies)) {
+            if (!range.startsWith('workspace:')) continue;
+            let pkg = packages.get(name);
+            if (!pkg) {
+                const match = /^@crossbind\/(extension|core)-([a-z0-9-]+)$/.exec(name);
+                if (!match) throw new Error(`crossbind: unknown workspace dependency ${name} in ${dir}.`);
+                const folder = (match[1] === 'extension' ? 'extensions/' : 'core/') + match[2];
+                pkg = { name, folder };
+                packages.set(name, pkg);
+                visit(path.join(REPO_DIR, folder));
+            }
+            if (dir === CLI_DIR) {
+                const link = path.posix.relative('core/crossbind', pkg.folder);
+                pkg.lock = `      '${name}':\n        specifier: ${range}\n        version: link:${link}\n`;
+            }
+        }
+    }
+    visit(CLI_DIR);
+    return [...packages.values()];
 }
 
-// Nor its own extensions: a deploy takes a workspace package injected, and then records the folder it came from, which
+// Remove local links: a deploy takes a workspace package injected, and then records the folder it came from, which
 // is another for every deploy.
-function withoutOwnExtensions(workspace, cli, extensions) {
+function withoutLocalLinks(workspace, cli, extensions) {
     const lockfile = path.join(workspace, 'pnpm-lock.yaml');
     const lock = extensions.reduce((text, { name, lock: entry }) => {
         const at = text.indexOf(entry, text.indexOf(CLI_IMPORTER));
@@ -73,12 +102,12 @@ function withoutOwnExtensions(workspace, cli, extensions) {
 
 // One of them in the deployed crossbind, as npm would lay out what its package publishes, with its version. What it
 // depends on is another of them, which comes the same way.
-function addOwnExtension(target, { name, folder }, own) {
+export function addWorkspacePackage(target, { name, folder }, own) {
     const source = path.join(REPO_DIR, folder);
     const manifest = JSON.parse(fs.readFileSync(path.join(source, 'package.json'), 'utf8'));
     const others = Object.keys(manifest.dependencies ?? {}).filter((dependency) => !own.includes(dependency));
     if (others.length) throw new Error(`crossbind: ${name} depends on ${others.join(', ')}, which node-modules.mjs installs none of.`);
-    ['package.json', 'LICENSE', 'README.md', ...(manifest.files ?? [])].filter((entry) => fs.existsSync(path.join(source, entry)))
+    fs.globSync(['package.json', 'LICENSE', 'README.md', ...(manifest.files ?? ['cpp', 'js'])], { cwd: source })
         .forEach((entry) => fs.cpSync(path.join(source, entry), path.join(target, 'node_modules', name, entry), { recursive: true }));
     return [name, manifest.version];
 }
@@ -91,11 +120,12 @@ function addOwnExtension(target, { name, folder }, own) {
 export function deployCli(target, platforms = []) {
     const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-cli-'));
     const cli = path.join(workspace, path.relative(REPO_DIR, CLI_DIR));
-    const extensions = ownExtensions();
+    const packages = compilerPackages();
+    const direct = packages.filter(pkg => pkg.lock);
     try {
         WORKSPACE_FILES.forEach((file) => fs.copyFileSync(path.join(REPO_DIR, file), path.join(workspace, file)));
         fs.cpSync(CLI_DIR, cli, { recursive: true, filter: (source) => path.basename(source) !== 'node_modules' });
-        withoutOwnExtensions(workspace, cli, extensions);
+        withoutLocalLinks(workspace, cli, direct);
         execCommandSync('pnpm', [
             '--silent', '--filter', 'crossbind', 'deploy', '--prod', '--frozen-lockfile', '--ignore-scripts',
             '--config.inject-workspace-packages=true', '--config.node-linker=hoisted', ...platforms, target,
@@ -105,12 +135,40 @@ export function deployCli(target, platforms = []) {
     }
     PNPM_STATE.forEach((file) => fs.rmSync(path.join(target, 'node_modules', file), { force: true }));
     // crossbind finds its own extensions by its manifest's dependencies, so each is named there again, by its version.
-    const own = extensions.map(({ name }) => name);
-    const added = extensions.map((extension) => addOwnExtension(target, extension, own));
+    const deployed = JSON.parse(fs.readFileSync(path.join(target, 'package.json'), 'utf8'));
+    const own = [...packages.map(pkg => pkg.name), ...Object.keys(deployed.dependencies ?? {})];
+    const added = packages.map(pkg => addWorkspacePackage(target, pkg, own)).filter(([name]) => direct.some(pkg => pkg.name === name));
     const manifestFile = path.join(target, 'package.json');
     const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
     const dependencies = Object.fromEntries(Object.entries({ ...manifest.dependencies, ...Object.fromEntries(added) }).sort(([a], [b]) => (a < b ? -1 : 1)));
     fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, dependencies }, null, 4));
+}
+
+// The pinned beta.88 ports supply the archives and their license and version metadata.
+// They predate the root descriptor. Use the build interface of this CLI alongside those files.
+export function installPortDescriptor(target, port) {
+    const dir = path.join(target, port.extension);
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+    if (manifest.exports?.['.'] || manifest.main) return;
+    const base = path.join(REPO_DIR, 'extensions', port.name, 'base');
+    fs.copyFileSync(path.join(base, 'index.js'), path.join(dir, 'index.js'), fs.constants.COPYFILE_EXCL);
+    fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ ...manifest, main: './index.js' }, null, 4));
+}
+
+export function unpackModule(file, target, name, packages) {
+    const dir = path.join(target, name);
+    fs.mkdirSync(dir, { recursive: true });
+    // For every port version, use the descriptor's archives and includes directly. The packaged
+    // CMake file duplicates those paths under a target name which can differ (z in beta.88, zlib now).
+    // Revisit this if ports start shipping additional link or compile settings in that file.
+    const port = packages.find(pkg => pkg.source === 'port' && pkg.package === name);
+    const exclude = port ? ['--exclude=package/dist/prebuilt/CMakeLists.txt'] : [];
+    // beta.88's TurboJPEG embeds an unprefixed z_errmsg. Keep the manifest and license.
+    // The image builds this package once with the fixed descriptor before warming the template.
+    if (port?.name === 'jpegturbo' && port.version === '2.0.0-beta.88') {
+        exclude.push('--exclude=package/dist', '--exclude=package/crossbind.config.js');
+    }
+    execFileSync('tar', ['-xzf', file, '-C', dir, '--strip-components=1', ...exclude]);
 }
 
 // The ports among `packages` (compiler/packages.js), packed from npm at their pinned version and refused unless npm's
@@ -119,11 +177,7 @@ export function deployCli(target, platforms = []) {
 export function packModules(target, { packages = PACKAGES, platforms = [] } = {}) {
     const packs = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-packs-'));
     const pack = (args, cwd) => JSON.parse(execCommandSync('npm', ['pack', ...args, '--json', '--ignore-scripts', '--pack-destination', packs], { cwd, encoding: 'utf8' }))[0];
-    const unpack = (tarball, name) => {
-        const dir = path.join(target, name);
-        fs.mkdirSync(dir, { recursive: true });
-        execFileSync('tar', ['-xzf', path.join(packs, tarball), '-C', dir, '--strip-components=1']);
-    };
+    const unpack = (tarball, name) => unpackModule(path.join(packs, tarball), target, name, packages);
     const packPinned = ({ name, version, integrity }, pinner) => {
         const packed = pack([`${name}@${version}`]);
         if (packed.integrity !== integrity) throw new Error(`${name}@${version} is ${packed.integrity}; ${pinner} pins ${integrity}.`);
@@ -132,14 +186,15 @@ export function packModules(target, { packages = PACKAGES, platforms = [] } = {}
     try {
         const tarballs = packages.flatMap(({ version, tarballs: own = [] }) => own.map((tarball) => ({ ...tarball, version })));
         tarballs.forEach((tarball) => packPinned(tarball, 'compiler/packages.js'));
+        for (const port of packages.filter(pkg => pkg.source === 'port')) installPortDescriptor(target, port);
         // A port's config imports the configs of the ports it depends on; cpp, which every port depends on, is listed.
         const packed = new Set(tarballs.map(({ name }) => name));
-        const listed = new Set(LISTED_EXTENSIONS.map((name) => `@crossbind/extension-${name}`));
+        const listed = new Set(templateExtensions().map((name) => `@crossbind/extension-${name}`));
         const missing = [...packed]
             .flatMap((name) => Object.keys(JSON.parse(fs.readFileSync(path.join(target, name, 'package.json'), 'utf8')).dependencies ?? {}))
             .filter((dependency) => dependency.startsWith('@crossbind/extension-') && !packed.has(dependency) && !listed.has(dependency));
         if (missing.length) throw new Error(`compiler/packages.js lacks ${[...new Set(missing)].join(', ')}, which a port it lists depends on.`);
-        LISTED_EXTENSIONS.forEach((name) => unpack(pack([], path.join(REPO_DIR, 'extensions', name)).filename, `@crossbind/extension-${name}`));
+        for (const name of listed) unpack(pack([], path.join(REPO_DIR, 'extensions', OWN_EXTENSION.exec(name)[1])).filename, name);
         lockedDependencies(fs.readFileSync(path.join(REPO_DIR, 'pnpm-lock.yaml'), 'utf8')).forEach((dependency) => {
             packPinned(dependency, 'pnpm-lock.yaml');
             const others = Object.keys(JSON.parse(fs.readFileSync(path.join(target, dependency.name, 'package.json'), 'utf8')).dependencies ?? {});

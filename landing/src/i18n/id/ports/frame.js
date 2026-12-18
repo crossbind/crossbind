@@ -59,8 +59,8 @@ export default {
     '{count} upstream commands ship as npm executables built for `wasm32-wasip3`. They need `wasmtime` on `PATH` and no compiler - see [Executables]({href}#tools).':
         '{count} perintah upstream dirilis sebagai program npm yang dibangun untuk `wasm32-wasip3`. Program tersebut memerlukan `wasmtime` di `PATH` dan tidak memerlukan kompiler; lihat [Program native]({href}#tools).',
     'All {count} commands': 'Semua {count} perintah',
-    "`-p host` builds this machine's platform, `-p linux,linuxmusl,darwin,win32` all four; the musl executable is fully static.":
-        '`-p host` membangun untuk platform mesin ini, `-p linux,linuxmusl,darwin,win32` untuk keempatnya; program musl sepenuhnya statis.',
+    "`-p host` builds this machine's platform, `-p linux,linuxmusl,macos,windows` all four; the musl executable is fully static.":
+        '`-p host` membangun untuk platform mesin ini, `-p linux,linuxmusl,macos,windows` untuk keempatnya; program musl sepenuhnya statis.',
     '[The command-line tool under Examples](#{id}) is a whole program built this way.':
         '[Alat baris perintah di bagian Contoh](#{id}) adalah program utuh yang dibangun dengan cara ini.',
     'With your own build system': 'Dengan sistem build Anda sendiri',

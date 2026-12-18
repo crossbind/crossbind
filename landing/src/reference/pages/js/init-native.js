@@ -38,7 +38,7 @@ await initNative();`,
         },
         {
             type: 'p',
-            text: 'Without a bundler, import the built loader from the output folder (`paths.output`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.',
+            text: 'Without a bundler, import the built loader from the output folder (`outDir`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.',
         },
         {
             type: 'code',
@@ -141,7 +141,7 @@ initNative.terminate(): void`,
             title: 'Function options do not cross into a worker',
             text: 'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.',
         },
-        { type: 'p', text: 'A Node-API addon (`-e node` on a desktop platform) takes three options:' },
+        { type: 'p', text: 'A Node-API addon (`-o node-addon` on a desktop platform) takes three options:' },
         {
             type: 'entries',
             items: [
@@ -257,7 +257,7 @@ try {
         },
         {
             type: 'p',
-            text: 'Runtime `env` values are strings, merged over the `env` the build declares in `targetSpecs` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.',
+            text: 'Runtime `env` values are strings, merged over the `env` the build declares in `data` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.',
         },
         {
             type: 'code',
@@ -287,7 +287,7 @@ try {
                 '`x.method is not a function` in a browser usually means a `new X()` whose promise was never awaited.',
                 '`m.GDALVersionInfo is not a function` (or `crossbind: GDALVersionInfo is not bound in the native module` in a worker): a function of a dependency\'s header you reach only through the module needs a named import too; see [What a library header binds](/guide/cpp/#imports).',
                 'Mounting `/opfs/...` from the page thread throws, and so does any `/opfs` path while `fs.opfs` is off.',
-                '`runtime: \'mt\'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).',
+                '`threading: \'mt\'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).',
                 'Edge runtimes have no Web Workers: no `useWorker`, no OPFS and no `mt`.',
             ],
         },

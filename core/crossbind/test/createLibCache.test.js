@@ -1,3 +1,4 @@
+import appOutput from '../../../extensions/app/index.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,14 +10,14 @@ const { run, state, getData, getCmakeParameters } = vi.hoisted(() => ({
     run: vi.fn(), state: { config: {} }, getData: vi.fn(), getCmakeParameters: vi.fn(() => []),
 }));
 
-vi.mock('../src/actions/run.js', () => ({ default: run }));
+vi.mock('../src/actions/run.js', () => ({ default: (_config, ...args) => run(...args) }));
 vi.mock('../../../extensions/rust/src/buildCargo.js', () => ({ default: vi.fn() }));
-vi.mock('../src/actions/getCmakeParameters.js', () => ({ default: getCmakeParameters }));
-vi.mock('../src/actions/getData.js', () => ({ default: getData }));
+vi.mock('../src/actions/getCmakeParameters.js', () => ({ default: (_config, ...args) => getCmakeParameters(...args) }));
+vi.mock('../src/actions/getData.js', () => ({ default: (_config, ...args) => getData(...args) }));
 vi.mock('../src/utils/logger.js', () => ({
     default: { info() {}, error() {}, startStep() {}, doneStep() {}, cachedStep() {} },
 }));
-vi.mock('../src/state/index.js', () => ({ default: state }));
+
 
 const { default: createLib } = await import('../src/actions/createLib.js');
 const { default: buildCargo } = await import('../../../extensions/rust/src/buildCargo.js');
@@ -32,7 +33,7 @@ describe('createLib cache', () => {
 
     const build = (options = {}) => {
         run.mockClear();
-        createLib(target, 'Bridge', { buildSource: false, nativeGlob: [bridge], ...options });
+        createLib(state.config, target, 'Bridge', { buildSource: false, nativeGlob: [bridge], ...options });
         // run is mocked, so stand in for `make install` creating the library directory.
         fs.mkdirSync(`${work}/build/Bridge-Release/prebuilt/${target.path}/lib`, { recursive: true });
         return run.mock.calls.length > 0;
@@ -45,7 +46,7 @@ describe('createLib cache', () => {
         fs.writeFileSync(bridge, '// bridge');
         fs.writeFileSync(header, '// runtime v1');
         getData.mockReset();
-        getData.mockReturnValue({});
+        getData.mockReturnValue([]);
         buildCargo.mockReset();
         state.config = {
             paths: { build: `${work}/build`, cmakeDir: `${work}/cmake` },
@@ -57,6 +58,20 @@ describe('createLib cache', () => {
 
     afterEach(() => {
         fs.rmSync(work, { recursive: true, force: true });
+    });
+
+    test('only a link flag that changes bridge compilation invalidates the archive', () => {
+        const link = [];
+        getData.mockImplementation(kind => kind === 'linkFlags' ? link : []);
+        expect(build()).toBe(true);
+        link.push('-sSTACK_SIZE=1MB');
+        expect(build()).toBe(false);
+        link.push('-sJSPI');
+        expect(build()).toBe(true);
+        expect(run.mock.calls[0][4].params).toContain('CXXFLAGS=-DCROSSBIND_JSPI');
+        expect(build()).toBe(false);
+        link.pop();
+        expect(build()).toBe(true);
     });
 
     test('serves the built library while its sources are unchanged', () => {
@@ -75,7 +90,7 @@ describe('createLib cache', () => {
         });
         run.mockClear();
 
-        expect(createLib(target, 'Source', { buildSource: true })).toBe(true);
+        expect(createLib(state.config, target, 'Source', { buildSource: true })).toBe(true);
         expect(buildCargo).toHaveBeenCalledOnce();
         expect(run).not.toHaveBeenCalled();
     });
@@ -86,11 +101,12 @@ describe('createLib cache', () => {
         const android = {
             platform: 'android', arch: 'arm64-v8a', runtime: 'mt', buildType: 'release', path: 'android-arm64-v8a-mt-release',
         };
+        state.config.system = {};
         state.config.allDependencyPaths = { [android.path]: {} };
         const libdir = upath.join(work, 'build', 'Bridge-Release', 'prebuilt', android.path);
         const buildAndroid = () => {
             run.mockClear();
-            createLib(android, 'Bridge', { buildSource: false, nativeGlob: [bridge] });
+            createLib(state.config, android, 'Bridge', { buildSource: false, nativeGlob: [bridge] });
             fs.mkdirSync(upath.join(libdir, 'lib'), { recursive: true });
             return run.mock.calls.length > 0;
         };
@@ -116,7 +132,7 @@ describe('createLib cache', () => {
     // A dependency's compile options (Lerc's LERC_STATIC on Windows) change how the same sources compile.
     test('rebuilds when the compile options the dependencies declare change', () => {
         build();
-        getData.mockImplementation((kind) => (kind === 'cmake' ? { compileOptions: ['-DLERC_STATIC'] } : {}));
+        getData.mockImplementation((kind) => (kind === 'compileFlags' ? ['-DLERC_STATIC'] : []));
 
         expect(build()).toBe(true);
     });
@@ -158,23 +174,6 @@ describe('createLib cache', () => {
 
         expect(build()).toBe(true);
     });
-
-    test('CMake source patches stay in the target copy and a changed patch rebuilds', () => {
-        fs.mkdirSync(state.config.paths.cmakeDir);
-        const original = `${state.config.paths.cmakeDir}/codec.cpp`;
-        fs.writeFileSync(original, 'allocate();');
-        state.config.build.sourceReplaceList = () => [{ regex: 'allocate', replacement: 'zeroAllocate', paths: ['codec.cpp'] }];
-        expect(build()).toBe(true);
-        const copy = `${work}/build/Bridge-Release/${target.path}/crossbind-source`;
-        expect(fs.readFileSync(`${copy}/codec.cpp`, 'utf8')).toBe('zeroAllocate();');
-        expect(fs.readFileSync(original, 'utf8')).toBe('allocate();');
-        expect(run.mock.calls[0][1].slice(0, 2)).toEqual(['cmake', copy]);
-        expect(build()).toBe(false);
-
-        state.config.build.sourceReplaceList = () => [{ regex: 'allocate', replacement: 'safeAllocate', paths: ['codec.cpp'] }];
-        expect(build()).toBe(true);
-        expect(fs.readFileSync(`${copy}/codec.cpp`, 'utf8')).toBe('safeAllocate();');
-    });
 });
 
 describe('createLib wasi source', () => {
@@ -186,20 +185,21 @@ describe('createLib wasi source', () => {
 
     const build = () => {
         run.mockClear();
-        createLib(wasi, 'Source', { buildSource: true });
+        createLib(state.config, wasi, 'Source', { buildSource: true });
         fs.mkdirSync(`${work}/build/Source-Release/prebuilt/${wasi.path}/lib`, { recursive: true });
         return run.mock.calls.length > 0;
     };
 
     beforeEach(() => {
         work = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-createlib-wasi-'));
-        const runtime = `${work}/cli/assets/wasi-runtime`;
-        header = `${runtime}/http/include/crossbind/http.h`;
+        const runtime = `${work}/cli`;
+        header = `${runtime}/http.h`;
+        wasi.compileInputs = [header];
         fs.mkdirSync(path.dirname(header), { recursive: true });
         fs.writeFileSync(header, '// api v1');
         fs.writeFileSync(`${runtime}/stubs.c`, '');
         getData.mockReset();
-        getData.mockReturnValue({});
+        getData.mockReturnValue([]);
         state.config = {
             paths: {
                 build: `${work}/build`, cmakeDir: `${work}/cmake`, cli: `${work}/cli`, native: [],
@@ -214,11 +214,25 @@ describe('createLib wasi source', () => {
         fs.rmSync(work, { recursive: true, force: true });
     });
 
-    test('compiles the app against a staged <crossbind/http.h>', () => {
-        build();
-        const { headerDirs } = getCmakeParameters.mock.calls.at(-1)[1];
-        expect(headerDirs).toEqual([`${work}/build/Source-Release/${wasi.path}/crossbind-wasi-http/include`]);
-        expect(fs.readFileSync(`${headerDirs[0]}/crossbind/http.h`, 'utf8')).toBe('// api v1');
+    test('an HTTP output supplies its public include directory and tracks the header', async () => {
+        const extension = (await import('@crossbind/extension-wasi-http')).default();
+        const spec = extension.outputs['wasi-http'];
+        const [include] = spec.compileFlags({ root: extension.root });
+        expect(include.startsWith('-I')).toBe(true);
+        expect(spec.inputs()).toContain(include.slice(2) + '/crossbind/http.h');
+    });
+
+    test('a compile input directory tracks edits but ignores its output tree', () => {
+        const input = upath.dirname(header);
+        const output = input + '/release';
+        state.config.paths.output = output;
+        wasi.compileInputs = [input];
+        expect(build()).toBe(true);
+        fs.mkdirSync(output);
+        fs.writeFileSync(output + '/app.wasm', 'built');
+        expect(build()).toBe(false);
+        fs.writeFileSync(header, '// api v2');
+        expect(build()).toBe(true);
     });
 
     test('rebuilds when crossbind brings a new <crossbind/http.h>', () => {
@@ -240,7 +254,7 @@ describe('createLib app source', () => {
     const build = (target) => {
         run.mockClear();
         getCmakeParameters.mockClear();
-        createLib(target, 'Source', { buildSource: true });
+        createLib(state.config, target, 'Source', { buildSource: true });
         fs.mkdirSync(`${work}/build/Source-Release/prebuilt/${target.path}/lib`, { recursive: true });
         return run.mock.calls.length > 0;
     };
@@ -252,15 +266,15 @@ describe('createLib app source', () => {
         fs.mkdirSync(path.dirname(header), { recursive: true });
         fs.writeFileSync(header, '// api v1');
         getData.mockReset();
-        getData.mockReturnValue({});
+        getData.mockReturnValue([]);
         state.config = {
             paths: {
                 build: `${work}/build`, cmakeDir: `${work}/cmake`, cli: `${work}/cli`, native: [],
             },
             build: {},
             export: {},
-            target: { runtimeEnv: 'app' },
-            extensions: [{ name: 'app', root: `${work}/app-host`, host: async () => ({}) }],
+            target: { output: 'app' },
+            extensions: [{ ...appOutput(), root: `${work}/app-host`, host: async () => ({}) }],
             allDependencyPaths: { [linux.path]: {}, 'wasm-wasm32-st-release': {} },
         };
     });
@@ -270,32 +284,32 @@ describe('createLib app source', () => {
     });
 
     test("a library's app-flavoured archives need no app host", () => {
-        state.config.target = { runtimeEnv: 'browser' };
+        state.config.target = { output: 'browser' };
         state.config.extensions = [];
 
-        expect(build({ ...linux, runtimeEnv: 'app' })).toBe(true);
+        expect(build({ ...linux, output: 'app' })).toBe(true);
         expect(headerDirs()).toEqual([]);
     });
 
     test("an app's code compiles against a staged <crossbind/app.h> in every flavour of an app platform", () => {
-        expect(build({ ...linux, runtimeEnv: 'node' })).toBe(true);
+        expect(build({ ...linux, output: 'node' })).toBe(true);
         expect(headerDirs()).toEqual([`${work}/build/Source-Release/${linux.path}/crossbind-app/include`]);
         expect(fs.readFileSync(`${headerDirs()[0]}/crossbind/app.h`, 'utf8')).toBe('// api v1');
 
         // The flavours share one build, so the next one finds it built.
-        expect(build({ ...linux, runtimeEnv: 'app' })).toBe(false);
+        expect(build({ ...linux, output: 'app' })).toBe(false);
     });
 
     test("an app's web build gets no <crossbind/app.h>", () => {
         build({
-            platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', path: 'wasm-wasm32-st-release', runtimeEnv: 'browser',
+            platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', path: 'wasm-wasm32-st-release', output: 'browser',
         });
 
         expect(headerDirs()).toEqual([]);
     });
 
     test('rebuilds when the app host brings a new <crossbind/app.h>', () => {
-        const app = { ...linux, runtimeEnv: 'app' };
+        const app = { ...linux, output: 'app' };
         expect(build(app)).toBe(true);
         expect(build(app)).toBe(false);
         fs.writeFileSync(header, '// api v2');

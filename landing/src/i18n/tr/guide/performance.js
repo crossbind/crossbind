@@ -74,8 +74,8 @@ export default {
     'Strings crossing the boundary need it in Firefox and WebKit.':
         "Sınırı geçen dizeler Firefox ve WebKit'te buna ihtiyaç duyar.",
     'Safe overrides': 'Güvenli geçersiz kılmalar',
-    'Emscripten flags go in `binary.emccFlags` of a `targetSpecs` entry. Filter the entry by `platform`, `arch`, `runtime`, `buildType` or `runtimeEnv` so a flag reaches only the builds that need it.':
-        'Emscripten bayrakları bir `targetSpecs` girdisinin `binary.emccFlags` alanına yazılır. Bir bayrak yalnızca ona ihtiyaç duyan derlemelere ulaşsın diye girdiyi `platform`, `arch`, `runtime`, `buildType` ya da `runtimeEnv` ile süzün.',
+    'Set `linkFlags` for Emscripten. Use a function to restrict the flags to your WebAssembly targets.':
+        'Emscripten için `linkFlags` belirleyin. Bayrakları WebAssembly hedeflerinizle sınırlamak için bir fonksiyon kullanın.',
     'Flags worth changing, and when:': 'Değiştirmeye değer bayraklar ve ne zaman:',
     'Startup allocates a lot, such as a model or a large dataset, and you see pauses while the heap grows.':
         'Başlangıçta bir model ya da büyük bir veri kümesi gibi çok bellek ayrılıyor ve heap büyürken duraksamalar görüyorsunuz.',
@@ -85,11 +85,11 @@ export default {
         'Bir `mt` derlemesi ölçülebilir şekilde iki iş parçacığının ötesine ölçekleniyor. Katı mod 1, durdurmak yerine uyarır ve havuzu büyütür.',
     'A run fails with `Cannot enlarge function table`.':
         'Bir çalıştırma `Cannot enlarge function table` ile başarısız oluyor.',
-    "A wasm32 heap cannot pass 4 GB. For more, build `wasm64`: `crossbind build -a wasm64` (a plain build skips it), or `target: { arch: 'wasm64' }` with a bundler plugin. Every flag crossbind sets is in [Override points](/reference/config/overrides/#defaults-reference).":
-        "Bir wasm32 yığını 4 GB'ı aşamaz. Daha fazlası için `wasm64` derleyin: `crossbind build -a wasm64` (düz bir derleme onu atlar) ya da bir paketleyici eklentisiyle `target: { arch: 'wasm64' }`. crossbind'ın ayarladığı her bayrak [Geçersiz kılma noktaları](/reference/config/overrides/#defaults-reference) sayfasında.",
+    "A wasm32 heap cannot pass 4 GB. For more, build `wasm64`: `crossbind build -a wasm64` (a plain build skips it), or `arch: 'wasm64'` with a bundler plugin. See [how to choose flags per target](/reference/config/overrides/#flags).":
+        "Bir wasm32 heap'i 4 GB'ı geçemez. Daha fazlası için `wasm64` derleyin: `crossbind build -a wasm64` (yalın bir derleme onu atlar) ya da bir paketleyici eklentisiyle `arch: 'wasm64'`. [Hedefe göre bayrakları nasıl seçeceğinizi](/reference/config/overrides/#flags) okuyun.",
     'What to leave alone': 'Dokunulmaması gerekenler',
-    '`-Os` or `-Oz` for a smaller file: an `-O` flag in `emccFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.':
-        "Daha küçük bir dosya için `-Os` ya da `-Oz`: `emccFlags` içindeki bir `-O` bayrağı varsayılan `-O3` bayrağından sonra gelir ve onun yerini alarak hızı boyutla takas eder. Kalıcı yapmadan önce ikisini de kendi ikili dosyanızda ölçün: GDAL demosunda `-Oz` wasm'dan %1,5, brotli'nin gönderdiğinden %0,1 kırptı, çünkü kütüphaneler derlenmiş gelir ve bayrak yalnızca bağlamaya ulaşır.",
+    '`-Os` or `-Oz` for a smaller file: an `-O` flag in `linkFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.':
+        "Daha küçük bir dosya için `-Os` ya da `-Oz`: `linkFlags` içindeki bir `-O` bayrağı varsayılan `-O3` bayrağından sonra gelir ve onun yerini alarak hızı boyutla takas eder. Kalıcı yapmadan önce ikisini de kendi ikili dosyanızda ölçün: GDAL demosunda `-Oz` wasm'dan %1,5, brotli'nin gönderdiğinden %0,1 kırptı, çünkü kütüphaneler derlenmiş gelir ve bayrak yalnızca bağlamaya ulaşır.",
     'Turning off `ALLOW_MEMORY_GROWTH` for predictable allocation: the first allocation past the initial heap then fails with out of memory instead of growing.':
         "Öngörülebilir bellek ayırma için `ALLOW_MEMORY_GROWTH` bayrağını kapatmak: o zaman başlangıç heap'ini aşan ilk ayırma, büyümek yerine bellek yetersizliğiyle başarısız olur.",
     'A pool of 32 pthreads for parallelism: each pthread is a Web Worker with its own startup, runtime and stack (only the heap is shared), so raise the pool only as far as a measurement shows the work scales.':

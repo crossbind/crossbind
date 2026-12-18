@@ -24,7 +24,7 @@
                 "literal": "the same API, but every call returns a promise"
             },
             {
-                "claim": "Does not switch to the multithreaded runtime (`runtime: 'mt'`) for this, as the worker and threads are separate choices",
+                "claim": "Does not switch to the multithreaded runtime (`threading: 'mt'`) for this, as the worker and threads are separate choices",
                 "doc": "references/guide/threads.md",
                 "literal": "Two independent switches"
             }
@@ -46,9 +46,9 @@
         ],
         "facts": [
             {
-                "claim": "Sets `target: { runtime: 'mt' }` in `crossbind.config.js`",
+                "claim": "Sets `threading: 'mt'` in `crossbind.config.js`",
                 "doc": "references/guide/threads.md",
-                "literal": "target: { runtime: 'mt' },"
+                "literal": "threading: 'mt'"
             },
             {
                 "claim": "Adds both headers, `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, in a Netlify `_headers` file",
@@ -129,7 +129,7 @@
         ],
         "facts": [
             {
-                "claim": "Reads `device.formFactor` from `crossbind/app`, which is `phone`, `tablet` or `desktop`",
+                "claim": "Reads `device.formFactor` from `@crossbind/extension-app/page`, which is `phone`, `tablet` or `desktop`",
                 "doc": "references/reference/app/page.md",
                 "literal": "if (device.formFactor === 'phone') mountPhoneLayout();"
             },
@@ -418,14 +418,14 @@
         ],
         "facts": [
             {
-                "claim": "Uses `crossbind app upload google-play`, whose track is the internal one unless `--track` names another",
+                "claim": "Uses `crossbind upload google-play`, whose track is the internal one unless `--track` names another",
                 "doc": "references/guide/google-play.md",
                 "literal": "the internal one unless you name another"
             },
             {
-                "claim": "Says the bundle needs an upload key, which `crossbind app key upload` makes",
+                "claim": "Says the bundle needs an upload key, which `crossbind key create android` makes",
                 "doc": "references/guide/google-play.md",
-                "literal": "`crossbind app key upload` makes one, with no JDK needed"
+                "literal": "`crossbind key create android` makes one"
             },
             {
                 "claim": "Says the app has to be created by hand in Play Console first, with `app({ id })` as its package name",
@@ -455,12 +455,12 @@
         ],
         "facts": [
             {
-                "claim": "Uploads with `crossbind app upload app-store`, which sends the app to App Store Connect and its TestFlight",
+                "claim": "Uploads with `crossbind upload app-store`, which sends the app to App Store Connect and its TestFlight",
                 "doc": "references/guide/app-store.md",
                 "literal": "builds the iOS app on a Mac with Xcode and uploads it to App Store Connect"
             },
             {
-                "claim": "Sends it to App Review with `crossbind app release app-store`",
+                "claim": "Sends it to App Review with `crossbind release app-store`",
                 "doc": "references/reference/cli/app.md",
                 "literal": "the newest TestFlight build to App Review"
             },
@@ -491,7 +491,7 @@
         ],
         "facts": [
             {
-                "claim": "Uses `crossbind app upload github` once for each platform (`-p macos`, `-p windows`, `-p linux`), then `crossbind app release github` to take the release out of its draft",
+                "claim": "Uses `crossbind upload github` once for each platform (`-p macos`, `-p windows`, `-p linux`), then `crossbind release github` to take the release out of its draft",
                 "doc": "references/guide/github-releases.md",
                 "literal": "Without a release for the tag, the upload makes one, a draft"
             },
@@ -529,9 +529,9 @@
                 "literal": "installs and lists, from where its call says, with updates the key it names has signed"
             },
             {
-                "claim": "Makes the key pair with `crossbind app key updater`",
+                "claim": "Makes the key pair with `crossbind key create updater`",
                 "doc": "references/guide/updates.md",
-                "literal": "`crossbind app key updater` makes the key pair"
+                "literal": "`crossbind key create updater`"
             },
             {
                 "claim": "Keeps the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and out of the repository",
@@ -623,7 +623,7 @@
         ],
         "facts": [
             {
-                "claim": "Has the jobs run `crossbind app upload`, which asks nothing where there is no terminal",
+                "claim": "Has the jobs run `crossbind upload`, which asks nothing where there is no terminal",
                 "doc": "references/reference/app/stores.md",
                 "literal": "A CI job publishes as an upload without a terminal does: it asks nothing."
             },
@@ -660,14 +660,14 @@
         ],
         "facts": [
             {
-                "claim": "Uses `crossbind app build -p windows` and `crossbind app build -p linux`, or the project's `build:windows` and `build:linux` scripts that run them",
+                "claim": "Uses `crossbind build -p windows` and `crossbind build -p linux`, or the project's `build:windows` and `build:linux` scripts that run them",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p windows`:"
+                "literal": "`crossbind build -p windows`"
             },
             {
                 "claim": "Says both build in Docker on the Mac",
                 "doc": "references/reference/cli/app.md",
-                "literal": "Linux, Windows and Android apps build in the pinned Docker images, so they need `RUNNER=DOCKER_RUN` or `DOCKER_EXEC`"
+                "literal": "Linux, Windows and Android builds use Docker"
             }
         ],
         "split": "train"
@@ -691,9 +691,9 @@
                 "literal": "crossbind login"
             },
             {
-                "claim": "Sets the runner to the remote one, with `crossbind config set RUNNER REMOTE` or `CROSSBIND_RUNNER=REMOTE`",
+                "claim": "Sets the runner to crossbind cloud, with `crossbind config set RUNNER cloud` or `CROSSBIND_RUNNER=cloud`",
                 "doc": "references/guide/remote-builds.md",
-                "literal": "crossbind config set RUNNER REMOTE"
+                "literal": "CROSSBIND_RUNNER=cloud crossbind build"
             },
             {
                 "claim": "Says the cloud gives a signed-in account 60 build minutes a month",
@@ -719,7 +719,7 @@
             {
                 "claim": "Lists them with `crossbind licenses -e app`",
                 "doc": "references/reference/app/page.md",
-                "literal": "`crossbind licenses -e app` lists what the app carries beside its packages"
+                "literal": "`crossbind licenses -o app` lists"
             },
             {
                 "claim": "Writes the file with `--notices`",
@@ -727,7 +727,7 @@
                 "literal": "`--notices` writes them to a file to ship with the app."
             },
             {
-                "claim": "Uses `--platform` for what each platform's app carries besides, as `linux`, `win32`, `ios` and `android`",
+                "claim": "Uses `--platform` for what each platform's app carries besides, as `linux`, `windows`, `ios` and `android`",
                 "doc": "references/reference/app/page.md",
                 "literal": "with `--platform linux`, the Hermes source"
             }
@@ -755,12 +755,12 @@
             {
                 "claim": "Pins the upstream version and the `sha256` of its source",
                 "doc": "references/guide/publishing-a-library.md",
-                "literal": "Pin the upstream source with `sha256` in the recipe"
+                "literal": "Pin the upstream version with `nativeVersion` and the download with `sha256`"
             },
             {
                 "claim": "Keeps libpng's license text in the packages and declares its license",
                 "doc": "references/guide/publishing-a-library.md",
-                "literal": "Ship the upstream license text as `LICENSE` in every package"
+                "literal": "Ship the upstream license"
             },
             {
                 "claim": "Claims no platform before its build has passed",
@@ -855,7 +855,7 @@
             {
                 "claim": "Asks which symbol is undefined, or names the other cause, two libraries that clash over one symbol",
                 "doc": "references/guide/troubleshooting.md",
-                "literal": "**A symbol clash.** Two libraries export the same name"
+                "literal": "When two libraries export the same name"
             }
         ],
         "split": "train"
@@ -901,9 +901,9 @@
         ],
         "facts": [
             {
-                "claim": "Checks that `paths.native` in `crossbind.config.js` points at the folder that holds the C++, `src/native` by default",
+                "claim": "Checks that `nativeDir` in `crossbind.config.js` points at the folder that holds the C++, `src/native` by default",
                 "doc": "references/guide/troubleshooting.md",
-                "literal": "check where `paths.native` points: the plugins watch exactly those files"
+                "literal": "check where `nativeDir` points"
             },
             {
                 "claim": "Suggests restarting the dev server",
@@ -986,9 +986,9 @@
         ],
         "facts": [
             {
-                "claim": "Says to run `pod install` again after `conan({ … })` changes, as CocoaPods links what it finds then",
+                "claim": "Says the next build installs the package and the pod links its archive, with no `pod install` after `conan({ … })` changes",
                 "doc": "references/guide/conan.md",
-                "literal": "run `pod install` again after you change `conan({ … })`"
+                "literal": "and the `react-native-crossbind` pod links their archives"
             }
         ],
         "split": "train"
@@ -1020,7 +1020,7 @@
             {
                 "claim": "Checks that the build measured is a release build and not a debug one, which is not optimized",
                 "doc": "references/reference/config/overrides.md",
-                "literal": "**`-O0`**, debug: no optimization"
+                "literal": "Debug builds use `-O0`"
             }
         ],
         "split": "train"
@@ -1138,7 +1138,7 @@
             {
                 "claim": "Lists what the iOS app carries, with each component's license, through `crossbind licenses -e app --platform ios` or `licenses()`",
                 "doc": "references/reference/app/page.md",
-                "literal": "`crossbind licenses -e app` lists what the app carries beside its packages"
+                "literal": "`crossbind licenses -o app` lists"
             },
             {
                 "claim": "Rests the answer on the licenses of what this app links, and names copyleft ones, as the LGPL of some ports, as those to look at, without giving a legal verdict as a fact",
@@ -1421,14 +1421,14 @@
                 "literal": "msix({ name: '12345Example.Demo'"
             },
             {
-                "claim": "Makes the app's first submission with `crossbind app upload microsoft-store` too, and finishes it in Partner Center, which alone takes its age ratings",
+                "claim": "Makes the app's first submission with `crossbind upload microsoft-store` too, and finishes it in Partner Center, which alone takes its age ratings",
                 "doc": "references/guide/winget-microsoft-store.md",
                 "literal": "The app's first submission goes with an upload too"
             },
             {
-                "claim": "Sends each later version with `crossbind app upload microsoft-store`, then to certification with `crossbind app release microsoft-store`",
+                "claim": "Sends each later version with `crossbind upload microsoft-store`, then to certification with `crossbind release microsoft-store`",
                 "doc": "references/reference/cli/app.md",
-                "literal": "the Microsoft Store's submission to certification"
+                "literal": "`crossbind release microsoft-store` sends the submission to certification"
             }
         ],
         "split": "train"
@@ -1450,12 +1450,12 @@
             {
                 "claim": "Recommends crossbind's Node.js build for this C++, not an addon whose glue is written by hand",
                 "doc": "SKILL.md",
-                "literal": "a Node-API addon or WebAssembly built from the headers"
+                "literal": "fits crossbind's `-o node-addon`"
             },
             {
-                "claim": "Names `-e node` as crossbind's way to Node.js, the WebAssembly or a Node-API addon, and not a browser's bundle",
+                "claim": "Uses `-o node` for Node.js WebAssembly or `-o node-addon` for a native addon",
                 "doc": "references/guide/node.md",
-                "literal": "build with `-e node`"
+                "literal": "build with `-o node`"
             }
         ],
         "split": "train"

@@ -23,26 +23,25 @@ Three apps on **[crossbind.dev/extensions/spatialite](https://crossbind.dev/exte
 Their C++ wrappers are in [`landing/demos/lib-spatialite`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-spatialite).
 
 ## Integration
-`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
+`crossbind add` installs the library and the packages for the platforms listed in `crossbind.config.js`. Use `-p` to select platforms explicitly. This example adds the library to a browser project.
 
 ```sh
-npx crossbind add @crossbind/extension-spatialite@beta
+npx crossbind add @crossbind/extension-spatialite@beta -p wasm
 ```
 
 ```diff
-+import spatialite from '@crossbind/extension-spatialite/crossbind.extension.js';
++import spatialite from '@crossbind/extension-spatialite';
 
 export default {
 +    extensions: [spatialite()],
-    paths: {
-        config: import.meta.url,
-    }
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-spatialite-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-spatialite@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -p host -o node-addon`) links the desktop build of its platform instead: `@crossbind/extension-spatialite-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-spatialite@beta -p macos,linux,linuxmusl,windows` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. SpatiaLite is used through SQL: this wrapper opens an in-memory SQLite database, registers SpatiaLite's functions on it, and runs SQL. Put it in your project's native folder (`src/native/` by default):
@@ -136,7 +135,7 @@ Each one runs in your browser on [crossbind.dev/extensions/spatialite](https://c
 - [Reproject coordinates between EPSG codes](https://crossbind.dev/extensions/spatialite/#04-transform): `ST_Transform` through PROJ, and the reference systems' names in `spatial_ref_sys`.
 - [Read GeoJSON in and write a FeatureCollection out](https://crossbind.dev/extensions/spatialite/#05-geojson): `GeomFromGeoJSON`, `AsGeoJSON` and SQLite's JSON functions.
 
-Setup for every platform: [crossbind.dev/extensions/spatialite](https://crossbind.dev/extensions/spatialite/#install). The same page has [a command-line program](https://crossbind.dev/extensions/spatialite/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/spatialite](https://crossbind.dev/extensions/spatialite/#install). The same page has [a command-line program](https://crossbind.dev/extensions/spatialite/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
 - SpatiaLite 5.1.0 with GEOS 3.15.0, PROJ 9.9.0 and SQLite 3.53.4, as `spatialite_version()`, `geos_version()`, `proj_version()` and `sqlite_version()` report them in the WebAssembly build.

@@ -13,8 +13,8 @@ export default {
     Builds: 'Builds',
     'A web build: wasm for a browser, multithreaded where `crossbind.config.js` asks for it, which the dev server and `vite preview` serve with the headers that isolate the page.':
         'Un build web\u00a0: du wasm pour un navigateur, multithread si `crossbind.config.js` le demande, que le serveur de développement et `vite preview` servent avec les en-têtes HTTP qui isolent la page.',
-    "An app's build, as `crossbind app build` and `crossbind app dev` run Vite: the app's host, and the session that opens the app and opens it again after a native change.":
-        'Le build d’une app, quand `crossbind app build` et `crossbind app dev` lancent Vite\u00a0: l’hôte de l’app, et la session qui ouvre l’app et la rouvre après une modification native.',
+    "An app's build, as `crossbind build` and `crossbind app dev` run Vite: the app's host, and the session that opens the app and opens it again after a native change.":
+        'Le build d’une app, quand `crossbind build` et `crossbind app dev` lancent Vite\u00a0: l’hôte de l’app, et la session qui ouvre l’app et la rouvre après une modification native.',
     'A preview, which `crossbind app preview` runs.': 'Un aperçu, que lance `crossbind app preview`.',
     Replace: 'Remplacer',
     'An extension named `vite` that `crossbind.config.js` lists, with an integration of its own, takes its place.':

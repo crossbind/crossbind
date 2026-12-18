@@ -1,88 +1,98 @@
 import fs from 'node:fs';
-import state, { setAllDependecyPaths } from '../state/index.js';
-import loadConfig from '../state/loadConfig.js';
-import loadJson from '../utils/loadJson.js';
-import writeJson from '../utils/writeJson.js';
+import { checkLibraries } from '../config/library.js';
+import { buildPlatform, isWebTarget } from '../config/targets.js';
+import { settingsReader } from '../config/settings.js';
+import { setDependencyPaths } from '../config/dependencyPaths.js';
+import loadConfig from '../config/loadConfig.js';
 import logger from '../utils/logger.js';
 import { getBuildTargets } from './target.js';
 import buildExternal from './buildExternal.js';
 import buildLib from './buildLib.js';
-import createXCFramework from './createXCFramework.js';
-import { mergeBuildOverride, getOverrideKey } from '../utils/overrideDependency.js';
 import {
-    isCached, getRebuildDeps, orderByDependencies, computeDependenciesStamp,
+    getRebuildDeps, orderByDependencies, computeDependenciesStamp,
 } from '../utils/dependencyRebuild.js';
-import withDirLock from '../utils/dirLock.js';
+import withLock from '../kit/lock.js';
 import preparePackageSources from './preparePackageSources.js';
 import getAbsolutePath from '../utils/getAbsolutePath.js';
 import getCMakeListsFilePath from '../utils/getCMakeListsFilePath.js';
 import getParentPath from '../utils/getParentPath.js';
-import calculateDependencyParameters from '../state/calculateDependencyParameters.js';
+import calculateDependencyParameters from '../config/calculateDependencyParameters.js';
 import { languageOfPackage, languages } from '../utils/languages.js';
 import { roleOf } from '../utils/languageRoles.js';
 
-export default async function buildDependencies({ targetParams, rebuildOption }) {
+export default async function buildDependencies(config, { targetParams, rebuildOption }) {
     // Before the early returns below: this is the one async step every build path awaits, and the
     // languages' sync work downstream, as cargo's, reads what it resolves. A project with nothing to rebuild still
     // needs it, as Rust's sysroot.
-    for (const language of languages()) await roleOf(language).prepare(getBuildTargets(targetParams));
-    await preparePackageSources(getBuildTargets(targetParams));
-    await buildMissingLanguagePackages(getBuildTargets(targetParams), targetParams);
+    const targets = getBuildTargets(config, targetParams);
+    for (const language of languages()) await roleOf(language).prepare(targets);
+    await preparePackageSources(config, targets);
+    const rebuildDeps = getRebuildDeps(config.allDependencies, rebuildOption);
+    // The bridge reads the first web target's headers, even when building a different runtime.
+    const bridge = targets.some(isWebTarget) ? config.targets.find(isWebTarget) : undefined;
+    const extra = bridge && !targets.some(target => target.path === bridge.path) ? bridge : undefined;
+    await buildMissingLanguagePackages(config, targets, targetParams, rebuildDeps, extra);
+    if (config.allDependencies.some(dep => dep.library)) {
+        for (const target of targets) checkLibraries(config, target, rebuildDeps);
+    }
+    if (!rebuildDeps.length || !targets.length) return;
 
-    const rebuildDeps = getRebuildDeps(state.config.allDependencies, rebuildOption);
-    if (rebuildDeps.length === 0) return;
-
-    const targets = getBuildTargets(targetParams);
-    if (targets.length === 0) return;
-    const hasIos = targets.some((t) => t.platform === 'ios');
-
-    const appConfig = state.config;
     const ordered = orderByDependencies(rebuildDeps);
 
     for (const dep of ordered) {
         const name = dep.general.name;
-        const depsDir = `${appConfig.paths.cache}/deps/${name}`;
-        const key = getOverrideKey(dep);
-
-        const isUsable = await withDirLock(`${depsDir}.lock`, async () => {
-            if (isCached(depsDir, targets, key, dep, hasIos)) {
-                logger.info(`crossbind: dependency "${name}" rebuild up to date (cached).`);
-                return true;
-            }
-            return rebuildDependency({
-                dep, name, depsDir, key, targetParams, hasIos, appConfig,
-            });
-        });
-        if (!isUsable) continue;
-
-        dep.paths.output = `${depsDir}/dist`;
-        if (hasIos) dep.paths.project = depsDir;
-        setAllDependecyPaths();
+        const depsDir = `${config.paths.cache}/deps/${name}`;
+        if (!dep.library) continue;
+        const platform = buildPlatform(dep.library.platform);
+        if (!targets.some(t => t.platform === platform)) continue;
+        await withLock(`${depsDir}.lock`, () => buildLibrary(dep, config, depsDir, { ...targetParams, platform: [platform] }, extra));
+        dep.paths.output = depsDir + '/dist';
+        dep.paths.cmakeDir = dep.paths.output + '/prebuilt';
+        dep.paths.cmake = dep.paths.cmakeDir + '/CMakeLists.txt';
+        config.dependencyParameters = calculateDependencyParameters(config);
+        setDependencyPaths(config);
     }
 }
 
-const isWasm = (target) => target.platform === 'wasm';
+// The graph has already settled features and overrides. Reloading the installed package would lose both.
+async function buildLibrary(dep, app, dir, params, extra) {
+    const paths = {
+        ...dep.paths, base: app.paths.base, output: dir + '/dist', build: dir + '/build', cache: dir,
+        cmake: getCMakeListsFilePath(dep.library.root, { rootOnly: true }),
+    };
+    paths.cmakeDir = getParentPath(paths.cmake);
+    const declaredOptions = Object.fromEntries(Object.entries(app.declaredOptions ?? {}).map(([name, calls]) => [
+        name, calls.filter(call => !call.isRoot).map(call => ({ ...call, isRoot: call.via === dep.general.extension })),
+    ]));
+    const scoped = {
+        ...dep, paths, targets: app.targets, system: app.system, extensions: app.extensions,
+        library: { ...dep.library, links: undefined }, dependencies: dep.allDependencies,
+        declaredOptions, allDependencyPaths: app.allDependencyPaths,
+    };
+    scoped.forTarget = settingsReader(scoped.library, { library: true, platform: params.platform[0], owner: scoped });
+    scoped.dependencyParameters = calculateDependencyParameters(scoped, app);
+    if (scoped.library.recipe) await buildExternal(scoped, params);
+    else {
+        buildLib(scoped, params);
+        if (extra && languageOfPackage(dep)) buildLib(scoped, paramsOf(extra));
+    }
+}
+
 const paramsOf = (target) => ({
-    platform: [target.platform], arch: [target.arch], runtime: [target.runtime], buildType: [target.buildType], runtimeEnv: [target.runtimeEnv],
+    platform: [target.platform], arch: [target.arch], runtime: [target.runtime], buildType: [target.buildType], output: [target.output],
 });
 
 // A language's package, as a cargo package, carries every target in ONE package, so unlike a platform-split port there
 // is no "this sibling isn't for this target" case: a missing prebuilt means it was never built.
-// Nothing else builds these packages - buildDependencies only rebuilds deps that carry a source
-// recipe, and such a package carries none - so an app with a plugin used to need a manual
-// pre-build step nobody had written down. Worse, only the cmake link asserts the dependency is
-// there: on wasm a missing one silently drops out and the module builds clean, then dies at init.
-// Build it here instead, in the dependency's own package, where its prebuilt belongs.
-async function buildMissingLanguagePackages(buildTargets, targetParams) {
+// Only fill in a missing prebuilt in the installed package when using that package's own
+// archives. An explicit rebuild writes directly into the consumer's cache under its own lock.
+async function buildMissingLanguagePackages(config, buildTargets, targetParams, rebuilding, extraTarget) {
     if (buildTargets.length === 0) return;
-    const appConfig = state.config;
-    const packages = (appConfig.allDependencies ?? []).filter((dep) => dep !== appConfig && languageOfPackage(dep));
+    const packages = (config.allDependencies ?? []).filter((dep) =>
+        dep !== config && !(dep.library && rebuilding.includes(dep)) && languageOfPackage(dep)
+    );
     if (packages.length === 0) return;
     const roleOfPackage = (dep) => roleOf(languageOfPackage(dep));
-    // Bridges read every header for the first wasm target (see preparePackageSources), which an app configured for
-    // another wasm runtime does not build: there a dependency built for the app's runtime alone counts as half built.
-    const bridgeTarget = buildTargets.some(isWasm) ? state.targets.find(isWasm) : undefined;
-    const extraTarget = bridgeTarget && !buildTargets.some((target) => target.path === bridgeTarget.path) ? bridgeTarget : undefined;
     const targets = extraTarget ? [...buildTargets, extraTarget] : buildTargets;
     // A prebuilt from another runtime of its language counts as missing (rust/index.js's isPrebuiltStale): linked, it
     // carries stale glue or clashes with the others.
@@ -97,24 +107,19 @@ async function buildMissingLanguagePackages(buildTargets, targetParams) {
         const name = dep.general.name;
         // isEnabled reads the filesystem on every call, so a build that lands while this one waits
         // for the lock is picked up without any state to refresh.
-        await withDirLock(`${dep.paths.output}.autobuild.lock`, async () => {
+        await withLock(`${dep.paths.output}.autobuild.lock`, async () => {
             if (targets.every((target) => isBuilt(dep, target))) return;
             logger.info(`crossbind: building ${dep.export.type} dependency "${name}" - it has no prebuilt from this ${roleOfPackage(dep).runtime} for this target yet…`);
             const scoped = await loadConfig(dep.paths.project);
-            const prev = state.config;
-            state.config = scoped;
-            try {
-                buildLib(targetParams);
-                if (extraTarget) buildLib(paramsOf(extraTarget));
-            } finally {
-                state.config = prev;
-            }
+            scoped.targets = config.targets;
+            buildLib(scoped, targetParams);
+            if (extraTarget) buildLib(scoped, paramsOf(extraTarget));
         });
         // loadConfig resolved a never-built package's CMakeLists to the CLI's own, and isEnabled and the link read it.
         dep.paths.cmake = getAbsolutePath(dep.paths.project, getCMakeListsFilePath(dep.paths.output));
         dep.paths.cmakeDir = getParentPath(dep.paths.cmake);
     }
-    if (missing.length > 0) appConfig.dependencyParameters = calculateDependencyParameters(appConfig);
+    if (missing.length > 0) config.dependencyParameters = calculateDependencyParameters(config);
 
     // The build above is the fix; this is the guard behind it. assertDependsBuilt only runs while
     // the cmake link is being configured, so a cached native build skips the check and a missing
@@ -130,59 +135,6 @@ async function buildMissingLanguagePackages(buildTargets, targetParams) {
     }
 }
 
-async function rebuildDependency({
-    dep, name, depsDir, key, targetParams, hasIos, appConfig,
-}) {
-    const scoped = await loadConfig(dep.paths.project);
-    if (!scoped.build?.withBuildConfig) {
-        logger.info(`crossbind: dependency "${name}" has no source build recipe (crossbind.build); using prebuilt.`);
-        return false;
-    }
-
-    const override = dep.overrideBuild;
-    if (override) {
-        scoped.build = mergeBuildOverride(scoped.build, override);
-        if (override.nativeVersion) {
-            scoped.package = { ...scoped.package, nativeVersion: override.nativeVersion };
-        }
-        if (override.targetSpecs) scoped.targetSpecs = [...(scoped.targetSpecs || []), ...override.targetSpecs];
-        if (override.export) scoped.export = { ...scoped.export, ...override.export };
-    }
-
-    // All build I/O must stay under the app base (Docker mount) — never the dep's own node_modules.
-    // output = depsDir/dist (libs) and project = depsDir (xcframework) mirror a normal package layout
-    // so createXCFramework's project->output relative path resolves; paths.project stays the dep pkg
-    // dir for the recipe's copyToSource asset reads.
-    scoped.paths.base = appConfig.paths.base;
-    scoped.paths.output = `${depsDir}/dist`;
-    scoped.paths.build = `${depsDir}/build`;
-    scoped.paths.cache = depsDir;
-    scoped.allDependencyPaths = appConfig.allDependencyPaths;
-
-    const stale = loadJson(`${depsDir}/.crossbind-rebuild.json`)?.key !== key;
-    if (stale) fs.rmSync(depsDir, { recursive: true, force: true });
-    fs.mkdirSync(depsDir, { recursive: true });
-
-    logger.info(`crossbind: rebuilding dependency "${name}" from source (v${scoped.package.nativeVersion})…`);
-    const prev = state.config;
-    state.config = scoped;
-    try {
-        await buildExternal(targetParams, { skipXcframework: hasIos });
-        if (hasIos) {
-            createXCFramework({
-                paths: { project: depsDir, output: `${depsDir}/dist` },
-                export: { libName: dep.export.libName },
-                targetParams,
-            });
-        }
-    } finally {
-        state.config = prev;
-    }
-
-    writeJson(`${depsDir}/.crossbind-rebuild.json`, { key });
-    return true;
-}
-
-export function getDependenciesStamp() {
-    return computeDependenciesStamp(state.config.allDependencies, state.config.paths.cache);
+export function getDependenciesStamp(config) {
+    return computeDependenciesStamp(config.allDependencies);
 }

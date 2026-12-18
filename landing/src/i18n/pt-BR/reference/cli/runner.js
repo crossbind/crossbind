@@ -1,33 +1,25 @@
 // The reference's "crossbind runner" page (src/reference/pages/cli/runner.js) in Brazilian Portuguese, keyed by its English.
 export default {
-    'crossbind runner': 'crossbind runner',
-    runner: 'runner',
+    'crossbind remote': 'crossbind remote',
+    remote: 'remote',
     'Starts, removes or scaffolds a build runner; its versions, limits and protocol.':
         'Inicia, remove ou gera um executor de compilação; as versões, os limites e o protocolo dele.',
-    '`crossbind runner` starts a build runner in the local Docker, removes it, or writes a folder that deploys one. `RUNNER=REMOTE` sends builds to it.':
-        '`crossbind runner` inicia um executor de compilação no Docker local, o remove ou escreve uma pasta que implanta um. `RUNNER=REMOTE` envia compilações para ele.',
+    'Run your own build service with Docker or prepare a deployment for a hosting provider. Select it with `CROSSBIND_RUNNER=remote`.':
+        'Execute o seu próprio serviço de compilação com o Docker ou prepare uma implantação para um provedor de hospedagem. Selecione-o com `CROSSBIND_RUNNER=remote`.',
     Commands: 'Comandos',
-    'Starts `crossbind-local-runner-<role>` in the local Docker and prints the commands that point builds at it.':
-        'Inicia `crossbind-local-runner-<role>` no Docker local e imprime os comandos que apontam as compilações para ele.',
-    'Stops and removes that container.': 'Para e remove esse contêiner.',
-    'Writes a deploy folder for `fly`, `cloudflare`, `cloudrun` or `azure` and prints its steps with a new token. It starts nothing.':
-        'Escreve uma pasta de implantação para `fly`, `cloudflare`, `cloudrun` ou `azure` e imprime os passos dela com um novo token. Não inicia nada.',
+    'Show the build server commands.': 'Mostra os comandos do servidor de compilação.',
+    'Start the build server in local Docker. Keep the token crossbind generates for it.':
+        'Inicia o servidor de compilação no Docker local. Guarde o token que o crossbind gera para ele.',
+    'Stop and remove the local server for this platform.': 'Para e remove o servidor local desta plataforma.',
+    'Write deployment files for azure, cloudflare, cloudrun or fly.':
+        'Escreve os arquivos de implantação para azure, cloudflare, cloudrun ou fly.',
     Options: 'Opções',
-    'The toolchain the runner has: `web`, `android`, `linux` or `windows`. Every runner command takes it.':
-        'A toolchain que o executor tem: `web`, `android`, `linux` ou `windows`. Todos os comandos de executor a aceitam.',
-    '`start`: the port it listens on.': '`start`: a porta em que ele escuta.',
-    '8787 to 8790, by role': '8787 a 8790, por função',
-    '`start`: the address it listens on.': '`start`: o endereço em que ele escuta.',
-    '`start`: the token builds send to it.': '`start`: o token que as compilações enviam a ele.',
-    '`$CROSSBIND_RUNNER_TOKEN`, else a new one': '`$CROSSBIND_RUNNER_TOKEN`, senão um novo',
-    '`init`: the folder to write.': '`init`: a pasta a escrever.',
-    "`init` for `cloudflare` only: the container's vCPUs, 1 to 4, with the least memory Cloudflare allows them.":
-        '`init` só para `cloudflare`: as vCPUs do contêiner, de 1 a 4, com a menor memória que a Cloudflare permite para elas.',
-    "Cloudflare's `standard-4` instance": 'a instância `standard-4` da Cloudflare',
-    '`start` and `init`: a tool image the builds pin to leave out of the runner, as `rust`. The runner holds every other one, and both commands name the ones it holds.':
-        '`start` e `init`: uma imagem de ferramenta fixada pelas compilações a deixar de fora do executor, como `rust`. O executor contém todas as outras, e os dois comandos indicam as que ele contém.',
-    'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
-        'Como as compilações usam um executor: [Compilações remotas](/guide/remote-builds/#own-runner).',
+    'Choose a platform image. Defaults to wasm.': 'Escolha uma imagem de plataforma. O padrão é wasm.',
+    'Address to listen on. Defaults to 127.0.0.1.': 'Endereço em que escutar. O padrão é 127.0.0.1.',
+    'Local port.': 'Porta local.',
+    'Omit the named tools.': 'Omita as ferramentas indicadas.',
+    'Directory to create for deployment.': 'Diretório a criar para a implantação.',
+    'CPU count on Cloudflare.': 'Quantidade de CPUs na Cloudflare.',
     'A runner serves the image digest pinned by the crossbind that started or generated it. A build whose crossbind pins another digest stops with `toolchain mismatch: runner has <image>, build pins <image>`: after upgrading crossbind, `runner delete` and `runner start` again, or rerun `runner init` and redeploy. Images are compared by digest, so a runner pulled through a registry mirror serves builds that pin the release digest.':
         'Um executor serve o digest de imagem fixado pelo crossbind que o iniciou ou o gerou. Uma compilação cujo crossbind fixa outro digest para com `toolchain mismatch: runner has <image>, build pins <image>`: depois de atualizar o crossbind, rode `runner delete` e `runner start` de novo, ou rode `runner init` de novo e reimplante. As imagens são comparadas por digest, então um executor baixado por um espelho de registro serve compilações que fixam o digest da versão publicada.',
     Limits: 'Limites',

@@ -5,11 +5,11 @@ export default {
         'App host: trang của một dự án trong webview của hệ thống và các binding của nó chạy native trong Hermes, thành ứng dụng cho macOS, Linux, Windows, iOS và Android.',
     npm: 'npm',
     Source: 'Mã nguồn',
-    "That installs it with the app's package manager and lists `app()` in the app's `crossbind.config.js`, whose options are the app's settings; `target: { runtimeEnv: 'app' }` makes the project an app:":
-        "Lệnh đó cài nó bằng trình quản lý gói của ứng dụng và liệt kê `app()` trong `crossbind.config.js` của ứng dụng, với các tùy chọn là thiết lập của ứng dụng; `target: { runtimeEnv: 'app' }` biến dự án thành một ứng dụng:",
+    "That installs it with the app's package manager and lists `app()` in the app's `crossbind.config.js`, whose options are the app's settings; `output: 'app'` makes the project an app:":
+        "Lệnh đó cài nó bằng trình quản lý gói của ứng dụng và liệt kê `app()` trong `crossbind.config.js` của ứng dụng, với các tùy chọn là thiết lập của ứng dụng; `output: 'app'` biến dự án thành một ứng dụng:",
     Use: 'Cách dùng',
-    "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
-        '`crossbind app dev` mở ứng dụng trên dev server của công cụ, còn `crossbind app build` build nó cho máy này hoặc cho nền tảng mà `-p` chỉ định: một ứng dụng macOS, Linux hoặc Windows, một dự án Xcode cho iOS, hoặc một APK Android. Trang import `crossbind/app` để dùng các hàm và sự kiện riêng của ứng dụng.',
+    "`crossbind app dev` opens the app on the tool's dev server, and `crossbind build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `@crossbind/extension-app/page` for the app's own functions and events.":
+        '`crossbind app dev` mở ứng dụng trên dev server của công cụ, còn `crossbind build` build nó cho máy này hoặc cho nền tảng mà `-p` chỉ định: một ứng dụng macOS, Linux hoặc Windows, một dự án Xcode cho iOS, hoặc một APK Android. Trang import `@crossbind/extension-app/page` để dùng các hàm và sự kiện riêng của ứng dụng.',
     Options: 'Tùy chọn',
     "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
         '`app({ … })` nhận các thiết lập của ứng dụng, cái nào cũng không bắt buộc: tên, id, biểu tượng và cửa sổ, các liên kết và file mở nó, lý do nó đưa ra cho các thiết bị, các trình cài đặt và các store của nó. [Tài liệu tham khảo](/reference/app/window/) mô tả từng cái.',

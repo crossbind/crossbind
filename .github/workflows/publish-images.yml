@@ -820,7 +820,7 @@ jobs:
 
     # Release gate (rev 6.6): the OTHER consumption channel. The image build probes the sysroots it
     # embeds; this proves a HOST build can read the very same layer straight out of the registry -
-    # relocatable, offline, matching the compiler on PATH - across the OSes RUNNER=LOCAL supports.
+    # relocatable, offline, matching the compiler on PATH - across the OSes RUNNER=local supports.
     # There is no second artifact to publish, so the two channels cannot drift.
     gate-local-sysroot:
         needs: [setup, sysroot]

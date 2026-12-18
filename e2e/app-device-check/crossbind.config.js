@@ -1,5 +1,5 @@
-import app from '@crossbind/extension-app/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import app from '@crossbind/extension-app';
+import cpp from '@crossbind/extension-cpp';
 
 // A project a hand opens as a preview in the crossbind app (app/e2e/device-check.md, "A preview, with the device-check
 // project"): a control for each check of a preview on a phone, and one function of native code the page prints. With
@@ -10,12 +10,9 @@ if (![undefined, '', '2'].includes(project)) {
 }
 
 export default {
-    general: {
-        name: project === '2' ? 'device-check-2' : 'device-check',
-    },
+    name: project === '2' ? 'device-check-2' : 'device-check',
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [app(), cpp()],
-    paths: {
-        config: import.meta.url,
-        base: '../..',
-    },
 };

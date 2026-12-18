@@ -19,7 +19,7 @@ export default {
                 ['Output', 'one `.wasm` and a loader, for every OS and CPU', 'a `.node` file per platform, and a loader that picks one'],
                 ['Built on', 'any machine with Docker', 'Linux and Windows addons in Docker on any host, macOS addons on a Mac'],
                 ['Files', '`m.FS` reads and writes the host disk', 'C++ uses the OS directly; there is no `m.FS`'],
-                ['Threads', '`-r mt` runs pthreads, with no setup', 'one Node environment per process, so no `worker_threads`'],
+                ['Threads', '`-t mt` runs pthreads, with no setup', 'one Node environment per process, so no `worker_threads`'],
             ],
         },
         {
@@ -28,23 +28,21 @@ export default {
         },
 
         { type: 'h2', id: 'wasm', text: 'WebAssembly' },
-        { type: 'p', text: 'Install `crossbind`, point `paths.output` at `dist` and build with `-e node`:' },
+        { type: 'p', text: 'Install `crossbind`, point `outDir` at `dist` and build with `-o node`:' },
         {
             type: 'code',
             file: 'crossbind.config.js',
             code: `export default {
-    general: { name: 'my-app' },
-    paths: {
-        config: import.meta.url,
-        output: 'dist',
-    },
+    name: 'my-app',
+    output: 'node',
+    platforms: ['wasm'],
 };`,
         },
         {
             type: 'code',
             file: 'shell',
             code: `npm install -D crossbind${suffix}
-npx crossbind build -p wasm -a wasm32 -r st -e node -b release`,
+npx crossbind build -p wasm -a wasm32 -t st -o node -b release`,
         },
         {
             type: 'p',
@@ -87,7 +85,7 @@ node --watch --watch-path=src/native --import crossbind/node/dev src/index.mjs`,
         },
         {
             type: 'p',
-            text: '`crossbind build -e node` finds these imports in your sources, binds them and writes the hooks that serve them, `dist/node/wasm.register.mjs`. A deployed app starts with those and needs no crossbind:',
+            text: '`crossbind build -o node` finds these imports in your sources, binds them and writes the hooks that serve them, `dist/node/wasm.register.mjs`. A deployed app starts with those and needs no crossbind:',
         },
         { type: 'code', file: 'shell', code: 'node --import ./dist/node/wasm.register.mjs src/index.mjs' },
         {
@@ -115,7 +113,7 @@ node --watch --watch-path=src/native --import crossbind/node/dev src/index.mjs`,
         { type: 'h3', text: 'Files and threads' },
         {
             type: 'p',
-            text: '`m.FS` is the host filesystem: C++ opens real paths, relative to `process.cwd()`, and `/memfs/` is in memory. Data files a library reads land in `dist/data`; ship them with the loader. Build with `-r mt` for a multithreaded module, which Node runs with no setup, though its first `initNative()` takes longer while the worker threads start; `dist/node/wasm.mjs` covers the single-threaded build only.',
+            text: '`m.FS` is the host filesystem: C++ opens real paths, relative to `process.cwd()`, and `/memfs/` is in memory. Data files a library reads land in `dist/data`; ship them with the loader. Build with `-t mt` for a multithreaded module, which Node runs with no setup, though its first `initNative()` takes longer while the worker threads start; `dist/node/wasm.mjs` covers the single-threaded build only.',
         },
 
         { type: 'h2', id: 'addon', text: 'Node-API addon' },
@@ -140,13 +138,13 @@ console.log(zlibVersion());`,
         { type: 'h3', text: 'Your own addon' },
         {
             type: 'p',
-            text: 'Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: \'dist\'` in the config, and build this machine\'s platform with `-p host`:',
+            text: 'Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `outDir: \'dist\'` in the config, and build this machine\'s platform with `-p host`:',
         },
         {
             type: 'code',
             file: 'shell',
             code: `npm install -D crossbind${suffix} @crossbind/core-embind-napi${suffix}
-npx crossbind build -p host -e node -b release`,
+npx crossbind build -p host -o node-addon -b release`,
         },
         {
             type: 'p',
@@ -168,19 +166,19 @@ console.log(Native.sample());`,
             type: 'table',
             head: ['Platform', 'Built on', 'Runs on'],
             rows: [
-                ['`darwin`', 'a Mac with Xcode\'s command line tools', 'macOS 11 or later'],
+                ['`macos`', 'a Mac with Xcode\'s command line tools', 'macOS 11 or later'],
                 ['`linux`', 'any host, in Docker', 'glibc 2.28 or later'],
                 ['`linuxmusl`', 'any host, in Docker', 'musl 1.2.5 or later (Alpine 3.21 and newer)'],
-                ['`win32`', 'any host, in Docker', 'Windows 10 or later'],
+                ['`windows`', 'any host, in Docker', 'Windows 10 or later'],
             ],
         },
         {
             type: 'p',
-            text: '`-p host` picks this machine\'s platform (on Linux, `linux` or `linuxmusl` by its C library); `-p darwin,linux,linuxmusl,win32` builds all four, each for arm64 and x64. A Mac builds its own addons without Docker.',
+            text: '`-p host` picks this machine\'s platform (on Linux, `linux` or `linuxmusl` by its C library); `-p macos,linux,linuxmusl,windows` builds all four, each for arm64 and x64. A Mac builds its own addons without Docker.',
         },
         {
             type: 'p',
-            text: 'A Linux or Windows addon carries its C++ runtime; a macOS addon uses the system\'s. A Windows addon also carries parts of the mingw-w64 runtime and winpthreads, whose licenses ask for their notices when you distribute it: `crossbind licenses --platform win32 --notices` lists them.',
+            text: 'A Linux or Windows addon carries its C++ runtime; a macOS addon uses the system\'s. A Windows addon also carries parts of the mingw-w64 runtime and winpthreads, whose licenses ask for their notices when you distribute it: `crossbind licenses --platform windows --notices` lists them.',
         },
         {
             type: 'p',
@@ -194,13 +192,13 @@ console.log(Native.sample());`,
         {
             type: 'ul',
             items: [
-                'One package per platform you publish for, named `<package>-<platform>-<arch>`, as `my-lib-linux-x64`. It sets `os`, `cpu` and, on Linux, `libc`, points `main` at its addon in `dist`, and builds it itself: `crossbind build -p linux -a x64 -e node -b release`. Its `crossbind.config.js` binds what the package users install binds.',
-                'The package users install lists those in `optionalDependencies`. Its build, `crossbind build -p <platforms> -e node -b release`, links no addon: it writes the loader, `dist/node/napi.mjs` with its types, and the data.',
+                'One package per platform you publish for, named `<package>-<platform>-<arch>`, as `my-lib-linux-x64`. It sets `os`, `cpu` and, on Linux, `libc`, points `main` at its addon in `dist`, and builds it itself: `crossbind build -p linux -a x64 -o node-addon -b release`. Its `crossbind.config.js` binds what the package users install binds.',
+                'The package users install lists those in `optionalDependencies`. Its build, `crossbind build -p <platforms> -o node-addon -b release`, links no addon: it writes the loader, `dist/node/napi.mjs` with its types, and the data.',
             ],
         },
         {
             type: 'p',
-            text: 'List as many platforms as you publish for. On a machine none of them covers, `initNative()` rejects, naming the platforms the package has addons for. `crossbind licenses -e node --package`, with `--platform <platform>` for one platform, writes each package\'s `LICENSE`, `sbom.cdx.json` and `license` field.',
+            text: 'List as many platforms as you publish for. On a machine none of them covers, `initNative()` rejects, naming the platforms the package has addons for. `crossbind licenses -o node --package`, with `--platform <platform>` for one platform, writes each package\'s `LICENSE`, `sbom.cdx.json` and `license` field.',
         },
 
         { type: 'h2', id: 'limits', text: 'Limits' },
@@ -209,7 +207,7 @@ console.log(Native.sample());`,
             items: [
                 '**One Node environment per process.** The addon cannot load again in a `worker_threads` worker; `initNative()` there rejects with an error.',
                 '**A Linux addon loads only on the C library it was built for.** Ship both `linux` and `linuxmusl` when the app may run on Alpine; the loader picks between them, while a glibc addon loaded by hand under musl crashes the process.',
-                '**The browser build does not run in Node.** A `-e browser` loader is built for the web only; build with `-e node`.',
+                '**The browser build does not run in Node.** A `-o browser` loader is built for the web only; build with `-o node`.',
             ],
         },
         {

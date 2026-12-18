@@ -57,7 +57,7 @@ function bodyOf(asked) {
 const json = (answer, status, body, headers = {}) => answer.writeHead(status, { 'content-type': 'application/json', ...headers })
     .end(body === undefined ? undefined : JSON.stringify(body));
 
-// The regular files of a ustar archive, as crossbind app preview --cloud writes one (utils/snapshotArchive.js).
+// The regular files of a ustar archive, as crossbind app preview --cloud writes one (core/account/snapshotArchive.js).
 function filesOfArchive(archive) {
     const files = new Map();
     for (let at = 0; at + BLOCK <= archive.length;) {

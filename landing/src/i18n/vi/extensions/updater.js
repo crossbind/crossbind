@@ -10,8 +10,8 @@ export default {
     Use: 'Cách dùng',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` tải về phiên bản mà `updater.check` tìm thấy, cài đặt nó khi chữ ký hợp lệ, rồi thoát ứng dụng và mở phiên bản mới.',
-    "`npx crossbind app key updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
-        '`npx crossbind app key updater` tạo cặp khóa; một bản build có khóa riêng trong `CROSSBIND_UPDATER_PRIVATE_KEY` ghi bản cập nhật của từng nền tảng và manifest đã ký của nó bên cạnh ứng dụng.',
+    "`npx crossbind key updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
+        '`npx crossbind key updater` tạo cặp khóa; một bản build có khóa riêng trong `CROSSBIND_UPDATER_PRIVATE_KEY` ghi bản cập nhật của từng nền tảng và manifest đã ký của nó bên cạnh ứng dụng.',
     Platforms: 'Nền tảng',
     'macOS, Linux and Windows. A Linux app updates itself from what `tar-gz` makes, and a Windows app from what `nsis` makes. An iOS or Android app updates through its store, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
         'macOS, Linux và Windows. Ứng dụng Linux tự cập nhật từ những gì `tar-gz` tạo ra, và ứng dụng Windows từ những gì `nsis` tạo ra. Ứng dụng iOS hoặc Android cập nhật qua cửa hàng của nó, và ứng dụng Windows cài từ package MSIX cập nhật qua Windows: `updater.check()` reject ở đó.',

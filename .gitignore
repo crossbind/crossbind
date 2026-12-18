@@ -2,6 +2,11 @@
 
 # compiled output
 dist
+/app/release/
+/examples/desktop-app/release/
+/e2e/app-*/release/
+/e2e/app-tools/*/release/
+/e2e/desktop-app/release/
 tmp
 .crossbind
 /out-tsc

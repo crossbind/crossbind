@@ -6,7 +6,7 @@ import upath from 'upath';
 import { connectCppToState } from './connectCpp.js';
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
+vi.mock('./projectFixture.js', () => ({
     default: { get config() { return holder.config; } },
 }));
 vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: vi.fn((header) => `${header}.bridge`) }));
@@ -49,11 +49,11 @@ describe('bindHeaderImports', () => {
         const prebuilt = `${work}/node_modules/@crossbind/extension-zlib-android/dist/prebuilt/android/include/zlib.h`;
         fs.mkdirSync(upath.dirname(prebuilt), { recursive: true });
         fs.writeFileSync(prebuilt, 'unsigned long compressBound(unsigned long);\n');
-        getDependFilePath.mockImplementation((specifier) => (specifier === '@crossbind/extension-zlib/zlib.h' ? prebuilt : null));
+        getDependFilePath.mockImplementation((_config, specifier) => (specifier === '@crossbind/extension-zlib/zlib.h' ? prebuilt : null));
 
         bindHeaderImports("import { compressBound } from '@crossbind/extension-zlib/zlib.h';\n", app, target);
 
-        expect(getDependFilePath).toHaveBeenCalledWith('@crossbind/extension-zlib/zlib.h', target);
+        expect(getDependFilePath).toHaveBeenCalledWith(holder.config, '@crossbind/extension-zlib/zlib.h', target);
         expect(boundHeaders()).toEqual([prebuilt]);
     });
 

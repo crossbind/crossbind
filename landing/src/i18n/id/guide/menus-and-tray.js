@@ -3,8 +3,8 @@ export default {
     'Menus and tray': 'Menu dan baki',
     "Give a desktop app its menus, a context menu, a Dock menu, an icon in the tray and the system's notifications, from its page.":
         'Beri aplikasi desktop menu, menu konteks, menu Dock, ikon di baki, dan pemberitahuan sistem, dari halamannya.',
-    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `crossbind/app`. Their clicks reach the page as events.":
-        'Halaman aplikasi desktop mengatur menu jendelanya, membuka menu di tempat pengguna mengeklik kanan, dan menempatkan ikon aplikasi di bilah menu atau area notifikasi, semuanya melalui `crossbind/app`. Klik pada elemen-elemen tersebut sampai ke halaman sebagai kejadian.',
+    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `@crossbind/extension-app/page`. Their clicks reach the page as events.":
+        'Halaman aplikasi desktop mengatur menu jendelanya, membuka menu di tempat pengguna mengeklik kanan, dan menempatkan ikon aplikasi di bilah menu atau area notifikasi, semuanya melalui `@crossbind/extension-app/page`. Klik pada elemen-elemen tersebut sampai ke halaman sebagai kejadian.',
     "The window's menus": 'Menu jendela',
     'Set the menus with `menu.set`, the standard ones by their role, and listen for the clicks of your items as the event `menu`:':
         'Atur menu dengan `menu.set`, menu standar berdasarkan perannya, dan dengarkan klik pada item Anda sebagai kejadian `menu`:',

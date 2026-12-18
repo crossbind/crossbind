@@ -6,8 +6,8 @@ export default {
     'crossbind generates a SWIG `.i` interface file for every header. This page says how, and what a hand-written one must keep.':
         'crossbind는 모든 헤더 파일에 대해 SWIG `.i` 인터페이스 파일을 생성합니다. 이 페이지는 그 방법과, 직접 작성한 파일이 유지해야 하는 것을 설명합니다.',
     'How auto-generation works': '자동 생성 방식',
-    "For each header in cpp's `paths.header` (defaults to `paths.native`, defaults to `src/native`), crossbind generates an `.i` file with:":
-        'cpp의 `paths.header`(기본값 `paths.native`, 그 기본값 `src/native`)에 있는 각 헤더 파일에 대해 crossbind는 다음 내용의 `.i` 파일을 생성합니다.',
+    "For each header in cpp's `headerDir` (defaults to `nativeDir`, defaults to `src/native`), crossbind generates an `.i` file with:":
+        'cpp의 `headerDir`(기본값 `nativeDir`, 그 기본값 `src/native`)에 있는 각 헤더 파일에 대해 crossbind는 다음 내용의 `.i` 파일을 생성합니다.',
     'The header is included as it is, `shared_ptr` support is on, and the module is named after the file. That is right for almost every header.':
         '헤더 파일은 그대로 포함되고, `shared_ptr` 지원이 켜지며, 모듈 이름은 파일 이름을 따릅니다. 거의 모든 헤더 파일에 이것이 맞습니다.',
     Caveats: '주의 사항',

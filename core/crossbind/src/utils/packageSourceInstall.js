@@ -1,18 +1,18 @@
+import { compilerKey } from '../config/platforms.js';
 import fs from 'node:fs';
 import upath from 'upath';
-import withDirLock from './dirLock.js';
+import withLock from '../kit/lock.js';
 import logger from './logger.js';
 import loadJson from './loadJson.js';
-import writeIfChanged from './writeIfChanged.js';
+import writeIfChanged from '../kit/writeIfChanged.js';
 import { getContentHash } from './hash.js';
-import { getDockerImage, imageRoleFor } from './pullDockerImage.js';
-import { extensionStep, isJsonValue, stepFailure } from './appExtensions.js';
+import { extensionStep, isJsonValue, stepFailure } from './extensions.js';
 import {
-    assertRunsOnHost, assertRunsRemotely, clearSourceWork, createSourceProbe, createSourceWork, localCompilerIdentity,
+    assertRunsOnHost, assertRunsRemotely, clearSourceWork, createSourceProbe, createSourceWork,
     removeSourceWork, sourceRoot, sourceRunner, toHostPath,
 } from './runPackageSource.js';
 import packageSourceApi from './packageSourceApi.js';
-import { TOOLCHAIN_PLATFORMS, targetToolchain } from './targetToolchain.js';
+import { targetToolchain } from './targetToolchain.js';
 import {
     declaredSources, dependenciesKey, declarationOf, dependenciesOf,
 } from './packageSources.js';
@@ -33,11 +33,10 @@ const lockOf = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : 
 const copyOf = (value) => JSON.parse(JSON.stringify(value));
 
 // What crossbind builds the target with, which a source builds its packages to match.
-function toolchainOf(name, target) {
-    const toolchain = targetToolchain(target);
+function toolchainOf(name, target, config) {
+    const toolchain = targetToolchain(target, config);
     if (toolchain) return toolchain;
-    const names = TOOLCHAIN_PLATFORMS;
-    throw new Error(`crossbind: ${name}: imports build for ${names.slice(0, -1).join(', ')} and ${names.at(-1)} so far; ${target.platform} is not supported yet, so its build cannot use ${declarationOf(name)}.`);
+    throw new Error(`crossbind: ${name}: ${target.platform} is not supported yet, so its build cannot use ${declarationOf(name)}.`);
 }
 
 // What a source says its packages are made from beside what crossbind knows of.
@@ -58,16 +57,16 @@ function inputsOf(source, config, target, toolchain) {
 }
 
 // What a staged target was made from. The identity is the image, or the host's compiler where the tool runs on
-// the host (RUNNER=LOCAL, and iOS and macOS always): packages build with that compiler, so a new one must restage.
+// the host (RUNNER=local, and iOS and macOS always): packages build with that compiler, so a new one must restage.
 function stampKey(source, config, target) {
     const { name } = source;
-    const toolchain = toolchainOf(name, target);
+    const toolchain = toolchainOf(name, target, config);
     return getContentHash(JSON.stringify({
         format: STAGE_FORMAT,
         source: name,
         dependencies: dependenciesOf(config, name),
         toolchain,
-        identity: sourceRunner(config, target) === 'LOCAL' ? localCompilerIdentity(target) : getDockerImage(imageRoleFor(target)),
+        identity: compilerKey(config, target),
         lock: lockOf(lockFileOf(config, name)),
         inputs: inputsOf(source, config, target, toolchain),
     }));
@@ -94,9 +93,9 @@ async function installTarget(source, config, stageDir, target) {
     const stampFile = stampFileOf(stageDir, target);
     const logFile = logFileOf(stageDir, target);
     const runner = sourceRunner(config, target);
-    const toolchain = toolchainOf(name, target);
-    if (runner === 'LOCAL') assertRunsOnHost(name, target);
-    if (runner === 'REMOTE') assertRunsRemotely(source);
+    const toolchain = toolchainOf(name, target, config);
+    if (runner === 'LOCAL') assertRunsOnHost(name, target, config);
+    if (runner.transfersFiles) assertRunsRemotely(source);
     // A restage that stops halfway must not pass for a finished one.
     fs.rmSync(stampFile, { force: true });
     const work = createSourceWork(name, runner);
@@ -140,7 +139,7 @@ async function installSource(source, config, targets) {
     if (pending.length === 0) return false;
     for (const runner of new Set(pending.map((target) => sourceRunner(config, target)))) {
         // A store takes one writer at a time, and every project on the machine shares it.
-        await withDirLock(`${sourceRoot(name, runner)}-install.lock`, async () => {
+        await withLock(`${sourceRoot(name, runner)}-install.lock`, async () => {
             clearSourceWork(name, runner);
             for (const target of pending.filter((candidate) => sourceRunner(config, candidate) === runner)) {
                 // Another build may have staged it while this one waited for the store.

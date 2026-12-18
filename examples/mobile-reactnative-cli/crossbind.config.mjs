@@ -1,10 +1,9 @@
-import matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import reactNative from '@crossbind/extension-react-native';
+import matrix from '@crossbind/example-lib-prebuilt-matrix';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    extensions: [cpp(), matrix()],
-    paths: {
-        config: import.meta.url,
-        base: '../..', /* Delete this line for create-crossbind */
-    }
-}
+    output: 'react-native',
+    platforms: ['ios', 'android'],
+    extensions: [reactNative(), cpp(), matrix()],
+};

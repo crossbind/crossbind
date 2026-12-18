@@ -1,32 +1,23 @@
 // The reference's "crossbind runner" page (src/reference/pages/cli/runner.js) in Chinese (Taiwan), keyed by its English.
 export default {
-    'crossbind runner': 'crossbind runner',
-    runner: 'runner',
+    'crossbind remote': 'crossbind remote',
+    remote: 'remote',
     'Starts, removes or scaffolds a build runner; its versions, limits and protocol.': '啟動、移除或產生建置執行器；以及它的版本、限制和協定。',
-    '`crossbind runner` starts a build runner in the local Docker, removes it, or writes a folder that deploys one. `RUNNER=REMOTE` sends builds to it.':
-        '`crossbind runner` 會在本機 Docker 中啟動建置執行器、移除它，或寫出一個用來部署執行器的資料夾。`RUNNER=REMOTE` 會把建置送到它那裡。',
+    'Run your own build service with Docker or prepare a deployment for a hosting provider. Select it with `CROSSBIND_RUNNER=remote`.':
+        '用 Docker 執行你自己的建置服務，或為託管服務供應商準備部署。用 `CROSSBIND_RUNNER=remote` 選擇它。',
     Commands: '指令',
-    'Starts `crossbind-local-runner-<role>` in the local Docker and prints the commands that point builds at it.':
-        '在本機的 Docker 中啟動 `crossbind-local-runner-<role>`，並印出讓建置指向它的指令。',
-    'Stops and removes that container.': '停止並移除該容器。',
-    'Writes a deploy folder for `fly`, `cloudflare`, `cloudrun` or `azure` and prints its steps with a new token. It starts nothing.':
-        '為 `fly`、`cloudflare`、`cloudrun` 或 `azure` 寫出部署資料夾，並印出部署步驟和一個新的權杖。它不會啟動任何東西。',
+    'Show the build server commands.': '顯示建置伺服器的指令。',
+    'Start the build server in local Docker. Keep the token crossbind generates for it.':
+        '在本機 Docker 中啟動建置伺服器。請保留 crossbind 為它產生的權杖。',
+    'Stop and remove the local server for this platform.': '停止並刪除該平台的本機伺服器。',
+    'Write deployment files for azure, cloudflare, cloudrun or fly.': '為 azure、cloudflare、cloudrun 或 fly 寫出部署檔案。',
     Options: '選項',
-    'The toolchain the runner has: `web`, `android`, `linux` or `windows`. Every runner command takes it.':
-        '執行器所帶的工具鏈：`web`、`android`、`linux` 或 `windows`。每個 runner 指令都接受它。',
-    '`start`: the port it listens on.': '`start`：它監聽的連接埠。',
-    '8787 to 8790, by role': '8787 到 8790，依角色而定',
-    '`start`: the address it listens on.': '`start`：它監聽的位址。',
-    '`start`: the token builds send to it.': '`start`：建置傳送給它的權杖。',
-    '`$CROSSBIND_RUNNER_TOKEN`, else a new one': '`$CROSSBIND_RUNNER_TOKEN`，否則為新產生的權杖',
-    '`init`: the folder to write.': '`init`：要寫出的資料夾。',
-    "`init` for `cloudflare` only: the container's vCPUs, 1 to 4, with the least memory Cloudflare allows them.":
-        '僅限 `cloudflare` 的 `init`：容器的 vCPU 數（1 到 4），並使用 Cloudflare 為其允許的最少記憶體。',
-    "Cloudflare's `standard-4` instance": 'Cloudflare 的 `standard-4` 執行個體',
-    '`start` and `init`: a tool image the builds pin to leave out of the runner, as `rust`. The runner holds every other one, and both commands name the ones it holds.':
-        '`start` 和 `init`：建置所固定、要從執行器中排除的工具映像檔，例如 `rust`。執行器包含其他所有映像檔，兩個指令都會列出它所包含的映像檔。',
-    'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
-        '建置如何使用執行器：[遠端建置](/guide/remote-builds/#own-runner)。',
+    'Choose a platform image. Defaults to wasm.': '選擇平台映像檔，預設為 wasm。',
+    'Address to listen on. Defaults to 127.0.0.1.': '要監聽的位址，預設為 127.0.0.1。',
+    'Local port.': '本機連接埠。',
+    'Omit the named tools.': '省略指定的工具。',
+    'Directory to create for deployment.': '為部署建立的目錄。',
+    'CPU count on Cloudflare.': 'Cloudflare 上的 CPU 數量。',
     'A runner serves the image digest pinned by the crossbind that started or generated it. A build whose crossbind pins another digest stops with `toolchain mismatch: runner has <image>, build pins <image>`: after upgrading crossbind, `runner delete` and `runner start` again, or rerun `runner init` and redeploy. Images are compared by digest, so a runner pulled through a registry mirror serves builds that pin the release digest.':
         '執行器提供的是啟動或產生它的 crossbind 所固定的映像檔摘要。如果建置所用的 crossbind 固定了另一個摘要，建置會停止並回報 `toolchain mismatch: runner has <image>, build pins <image>`：升級 crossbind 之後，請再次執行 `runner delete` 和 `runner start`，或重新執行 `runner init` 並重新部署。映像檔依摘要比較，因此透過映像檔 registry 的鏡像拉取的執行器，也能為固定了發行版摘要的建置提供服務。',
     Limits: '限制',

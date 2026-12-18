@@ -1,3 +1,4 @@
+import { findFiles } from 'crossbind/kit';
 import services from './services.js';
 
 // A cargo target dir holds build-script output, which changes on every build.
@@ -8,7 +9,7 @@ const skippedDirs = () => [...services().EXCLUDED_DIRS, 'target'];
 export function collectRustSources(roots) {
     const files = new Set();
     [...new Set(roots)].forEach((root) => {
-        services().findFiles('**/*.rs', {
+        findFiles('**/*.rs', {
             cwd: root,
             ignore: skippedDirs().map((dir) => `**/${dir}/**`),
         }).forEach((file) => files.add(file));
@@ -18,7 +19,7 @@ export function collectRustSources(roots) {
 
 export function collectRustBridgeFiles(cacheDir) {
     return [
-        ...services().findFiles('rust-bridges/*/{Cargo.toml,src/lib.rs}', { cwd: cacheDir }),
-        ...services().findFiles('rust-crates/*.rs', { cwd: cacheDir }),
+        ...findFiles('rust-bridges/*/{Cargo.toml,src/lib.rs}', { cwd: cacheDir }),
+        ...findFiles('rust-crates/*.rs', { cwd: cacheDir }),
     ].sort();
 }

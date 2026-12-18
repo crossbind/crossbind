@@ -29,8 +29,8 @@ export default {
     'In another folder': '別のフォルダー',
     'Point cpp at the folder that holds the `.i` files, in `crossbind.config.js`:':
         '`crossbind.config.js` で、`.i` ファイルを置いたフォルダーを cpp に指定します：',
-    "cpp reads `paths.module`, which defaults to `paths.native`, for `.i` files, and `ext.module` names the endings it takes, `['i']` by default.":
-        "cpp は `.i` ファイルを `paths.module`（既定値は `paths.native`）から読み、受け付ける拡張子は `ext.module`（既定値は `['i']`）で指定します。",
+    "cpp reads `moduleDir`, which defaults to `nativeDir`, for `.i` files, and `ext.module` names the endings it takes, `['i']` by default.":
+        "cpp は `.i` ファイルを `moduleDir`（既定値は `nativeDir`）から読み、受け付ける拡張子は `ext.module`（既定値は `['i']`）で指定します。",
     'A minimal interface': '最小限のインターフェイス',
     'Name the module after the file in upper case, as generated files do, and save the file beside the header it includes.':
         '生成されるファイルと同じように、モジュールにはファイル名を大文字にした名前を付け、インクルードするヘッダーファイルの隣に保存します。',

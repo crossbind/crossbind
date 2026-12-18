@@ -7,16 +7,16 @@ export default {
     "An extension's `package.json`:": '扩展的 `package.json`：',
     'names it `@<scope>/extension-<name>`, or `crossbind-extension-<name>` without a scope;':
         '把它命名为 `@<scope>/extension-<name>`，没有作用域时为 `crossbind-extension-<name>`；',
-    'points `crossbind.extension` at `./crossbind.extension.js`, which `exports` gives as well;':
-        '让 `crossbind.extension` 指向 `./crossbind.extension.js`，`exports` 中也要给出它；',
+    'exports the descriptor at the package root and the page functions through `./page`;':
+        '在包的根导出描述符，并通过 `./page` 导出页面函数；',
     'lists the native sources in `files`;': '在 `files` 中列出原生源文件；',
     'names the crossbind versions it works with as a peer dependency of `crossbind`;':
         '以 `crossbind` 的对等依赖写明它适用的 crossbind 版本；',
     'has the keyword `crossbind-extension`, by which npm finds extensions;': '带有关键词 `crossbind-extension`，npm 靠它找到扩展；',
     'has the license of the code it carries, its own and any it wraps, as an SPDX expression.':
         '以 SPDX 表达式写明它所附带代码的许可证，包括它自己的代码和它封装的任何代码。',
-    "crossbind's own have the keyword too, though an app has them already and `crossbind add` refuses them, with the one of the group [the site](/extensions/) lists them under: `publishing`, `installer`, `system`, `launch`, `page` or `package-source`. Those whose page code imports `crossbind/app/core` name `crossbind` as a peer dependency; the others name none, as the host brings the versions it works with.":
-        'crossbind 自带的扩展也有这个关键词（尽管应用已经拥有它们，`crossbind add` 也会拒绝它们），同时还带有[网站](/extensions/)列出它们时所用分组的关键词：`publishing`、`installer`、`system`、`launch`、`page` 或 `package-source`。页面代码导入了 `crossbind/app/core` 的扩展把 `crossbind` 写为对等依赖；其他扩展不写，因为宿主会带来它们适用的版本。',
+    'Install a packed copy in a clean project to check that the package root exposes the descriptor and the page entry has its types.':
+        '把打包后的副本安装到一个干净的项目中，检查包的根是否提供描述符，以及页面入口是否带有类型。',
     "Its `crossbind.extension.js` gives the extension's `contract`, as [Versions](/reference/extension-api/descriptor/#versions) says. The native code an extension builds from is in the package, pinned with it; a build downloads none.":
         '它的 `crossbind.extension.js` 给出扩展的 `contract`，参见[版本](/reference/extension-api/descriptor/#versions)。扩展构建所用的原生代码都在包中，随包一起固定版本；构建不会下载任何原生代码。',
     '`{create} -- <name> Extension` scaffolds one, `crossbind-extension-<name>`, from `examples/app-extension`.':

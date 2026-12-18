@@ -4,12 +4,12 @@ export default {
     'What a crossbind app cannot do today.': 'crossbind 앱이 현재 할 수 없는 것.',
     'What an app cannot do today, on each system.': '시스템별로 앱이 현재 할 수 없는 것입니다.',
     'macOS 11 or later, built on macOS.': 'macOS 11 이상, macOS에서 빌드.',
-    "Linux: a glibc system with WebKitGTK 4.1, release 2.40 or later (`libwebkit2gtk-4.1-0` on Debian and Ubuntu). A Linux app builds in crossbind's linux image, so it needs Docker (`RUNNER=DOCKER_RUN` or `DOCKER_EXEC`), on a Mac as well.":
-        'Linux: WebKitGTK 4.1(릴리스 2.40 이상)이 있는 glibc 시스템(Debian과 Ubuntu에서는 `libwebkit2gtk-4.1-0`). Linux 앱은 crossbind의 linux 이미지에서 빌드되므로 Mac에서도 Docker(`RUNNER=DOCKER_RUN` 또는 `DOCKER_EXEC`)가 필요합니다.',
-    "Windows, x64 and arm64, with the WebView2 Runtime, which Windows 11 includes. A Windows app builds in crossbind's windows image, so it needs Docker (`RUNNER=DOCKER_RUN` or `DOCKER_EXEC`), on a Mac or a Linux machine as well.":
-        'Windows(x64와 arm64)와 Windows 11에 포함된 WebView2 런타임. Windows 앱은 crossbind의 windows 이미지에서 빌드되므로 Mac이나 Linux 컴퓨터에서도 Docker(`RUNNER=DOCKER_RUN` 또는 `DOCKER_EXEC`)가 필요합니다.',
-    'iOS 15.1 or later, arm64 only: devices, and the Simulator of an Apple silicon Mac. It builds on macOS with Xcode. During development an iOS app runs in the Simulator, or with `--device` on an iPhone or iPad on iOS 17 or later.':
-        'iOS 15.1 이상, arm64 전용: 기기와 Apple 실리콘 Mac의 시뮬레이터. macOS에서 Xcode로 빌드합니다. 개발 중에 iOS 앱은 시뮬레이터에서 실행되거나, `--device`로 iOS 17 이상의 iPhone이나 iPad에서 실행됩니다.',
+    "Linux: a glibc system with WebKitGTK 4.1, release 2.40 or later (`libwebkit2gtk-4.1-0` on Debian and Ubuntu). A Linux app builds in crossbind's linux image, so it needs Docker (`RUNNER=docker` or `docker-exec`), on a Mac as well.":
+        'Linux: WebKitGTK 4.1(릴리스 2.40 이상)이 있는 glibc 시스템(Debian과 Ubuntu에서는 `libwebkit2gtk-4.1-0`). Linux 앱은 crossbind의 linux 이미지에서 빌드되므로 Mac에서도 Docker(`RUNNER=docker` 또는 `docker-exec`)가 필요합니다.',
+    "Windows, x64 and arm64, with the WebView2 Runtime, which Windows 11 includes. A Windows app builds in crossbind's windows image, so it needs Docker (`RUNNER=docker` or `docker-exec`), on a Mac or a Linux machine as well.":
+        'Windows(x64와 arm64)와 Windows 11에 포함된 WebView2 런타임. Windows 앱은 crossbind의 windows 이미지에서 빌드되므로 Mac이나 Linux 컴퓨터에서도 Docker(`RUNNER=docker` 또는 `docker-exec`)가 필요합니다.',
+    'iOS 15.1 or later, arm64 only: devices, and the Simulator of an Apple silicon Mac. It builds on macOS with Xcode. During development an iOS app runs in the Simulator, or with `-a device` on an iPhone or iPad on iOS 17 or later.':
+        'iOS 15.1 이상, arm64 전용: 기기와 Apple 실리콘 Mac의 시뮬레이터. macOS에서 Xcode로 빌드합니다. 개발 중에 iOS 앱은 시뮬레이터에서 실행되거나, `-a device`로 iOS 17 이상의 iPhone이나 iPad에서 실행됩니다.',
     "Android 13 (API 33) or later, the level crossbind's Android libraries build against, with Android System WebView 116 or later, the first that passes byte arrays as ArrayBuffer messages; an older WebView gets a message that names the version it needs. arm64-v8a and x86_64. An Android app builds on macOS and Linux. Its one activity shows the page under the system bars' insets.":
         'Android 13(API 33) 이상(crossbind의 Android 라이브러리가 빌드 대상으로 삼는 레벨)과 Android System WebView 116 이상(바이트 배열을 ArrayBuffer 메시지로 전달하는 첫 버전). 더 오래된 WebView에서는 필요한 버전을 알리는 메시지가 표시됩니다. arm64-v8a와 x86_64. Android 앱은 macOS와 Linux에서 빌드됩니다. 하나뿐인 액티비티가 시스템 바 인셋 안쪽에 페이지를 보여 줍니다.',
     "Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, Rolldown, esbuild and Bun only.":

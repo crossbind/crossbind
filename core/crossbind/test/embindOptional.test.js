@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { emptyOptionalAsNull } from '../src/utils/embindOptional.js';
+import { emptyOptionalAsNull } from '@crossbind/extension-wasm/glue/embindOptional.js';
 
 // The val converter, the optional type built on it and its registration, as emscripten 6.0.13 writes them into a
 // release glue: the registration sits in the import object under a short key.

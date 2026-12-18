@@ -1,4 +1,4 @@
-import { app, windows } from 'crossbind/app';
+import { app, windows } from '@crossbind/extension-app/page';
 // A bound header would bring it, whose SWIG runs in Docker, which a macOS runner has not.
 import '/crossbind.js';
 

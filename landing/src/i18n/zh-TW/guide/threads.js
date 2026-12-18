@@ -2,11 +2,11 @@
 export default {
     'Threads and workers': '執行緒與 worker',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.': 'st 與 mt、useWorker，以及正式環境需要的 COOP/COEP 標頭。',
-    "Two independent switches: `runtime: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
-        "兩個互相獨立的開關：`runtime: 'st' | 'mt'` 是建置時的選擇，決定 wasm 模組內部是否使用執行緒；`useWorker` 是執行時的選擇，決定模組在哪個 JavaScript 執行緒上執行。你可以只用其中一個、兩個都用，或都不用。",
+    "Two independent switches: `threading: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
+        "兩個互相獨立的開關：`threading: 'st' | 'mt'` 是建置時的選擇，決定 wasm 模組內部是否使用執行緒；`useWorker` 是執行時的選擇，決定模組在哪個 JavaScript 執行緒上執行。你可以只用其中一個、兩個都用，或都不用。",
     'The two axes': '兩個維度',
-    "runtime: 'st'": "runtime: 'st'",
-    "runtime: 'mt'": "runtime: 'mt'",
+    "threading: 'st'": "threading: 'st'",
+    "threading: 'mt'": "threading: 'mt'",
     '`useWorker: true`, the browser default': '`useWorker: true`，瀏覽器的預設',
     'wasm in one Web Worker, main thread stays free': 'wasm 在一個 Web Worker 中執行，主執行緒保持空閒',
     'wasm in a worker, pthreads started from there: needs COOP/COEP; OPFS on by default':

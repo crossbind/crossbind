@@ -19,8 +19,8 @@ export default {
         'Biblioteki wasm32, `st` i `mt`, dla przeglądarki, środowiska Node.js i edge.',
     'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
         'Biblioteki arm64-v8a i x86_64 dla [aplikacji](/guide/apps/) i frameworka [React Native](/guide/react-native/).',
-    'Device and simulator libraries as an xcframework, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
-        'Biblioteki dla urządzeń i symulatora jako xcframework, dla [aplikacji](/guide/apps/) i frameworka [React Native](/guide/react-native/).',
+    'Device and simulator libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'Biblioteki dla urządzeń i symulatora, dla [aplikacji](/guide/apps/) i frameworka [React Native](/guide/react-native/).',
     'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
         'Biblioteki arm64 i x64 dla [aplikacji](/guide/apps/) (oprócz `-linuxmusl`), [addonów Node.js](/guide/node/#addon), frameworka [Electron](/guide/electron/) i [natywnych plików wykonywalnych](/guide/executables/#native).',
     '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':

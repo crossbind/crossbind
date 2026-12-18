@@ -9,8 +9,8 @@ export default {
     Use: '用法',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` 会下载 `updater.check` 找到的版本，签名校验通过后安装它，然后退出应用并打开新版本。',
-    "`npx crossbind app key updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
-        '`npx crossbind app key updater` 会生成密钥对；在 `CROSSBIND_UPDATER_PRIVATE_KEY` 中提供私钥进行构建时，会在应用旁写出各平台的更新及其已签名的清单。',
+    "`npx crossbind key updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
+        '`npx crossbind key updater` 会生成密钥对；在 `CROSSBIND_UPDATER_PRIVATE_KEY` 中提供私钥进行构建时，会在应用旁写出各平台的更新及其已签名的清单。',
     Platforms: '平台',
     'macOS, Linux and Windows. A Linux app updates itself from what `tar-gz` makes, and a Windows app from what `nsis` makes. An iOS or Android app updates through its store, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
         'macOS、Linux 和 Windows。Linux 应用通过 `tar-gz` 生成的文件自行更新，Windows 应用通过 `nsis` 生成的文件自行更新。iOS 或 Android 应用通过其应用商店更新，从 MSIX 包安装的 Windows 应用则通过 Windows 更新：在这些情况下 `updater.check()` 会拒绝。',

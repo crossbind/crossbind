@@ -7,8 +7,8 @@ export default {
     Source: 'Kode sumber',
     "That installs it with the project's package manager and lists it in `crossbind.config.js`, where it takes where the project's headers are and what it binds:":
         'Perintah itu menginstalnya dengan pengelola paket proyek dan mencantumkannya di `crossbind.config.js`, tempat ekstensi ini menerima letak file header proyek dan apa yang dibuka proyek:',
-    "A library that ships headers brings it from its own `crossbind.extension.js`, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
-        'Pustaka yang menyertakan file header membawanya dari `crossbind.extension.js` miliknya sendiri, beserta yang dibutuhkan SWIG untuk membacanya, yang hanya berlaku untuk file header pustaka itu: proyek yang hanya mengimpor file header pustakanya tidak menginstal apa pun.',
+    "A library that ships headers brings it through its main export, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
+        'Pustaka yang menyertakan file header membawanya melalui ekspor utamanya, beserta yang dibutuhkan SWIG untuk membacanya, yang hanya berlaku untuk file header pustaka itu: proyek yang hanya mengimpor file header pustakanya tidak menginstal apa pun.',
     Use: 'Penggunaan',
     "The project's own headers bind every function and class, a library's header what the app imports of it, and a SWIG module (`.i`) beside a header what it says. [The reference](/reference/extension-options/cpp/) lists every setting, and [C++ types](/reference/bindings/cpp/) what binds.":
         'File header milik proyek menyediakan setiap fungsi dan kelas di JavaScript, file header pustaka menyediakan apa yang diimpor aplikasi darinya, dan modul SWIG (`.i`) di samping file header menyediakan apa yang dinyatakannya. [Referensi](/reference/extension-options/cpp/) mencantumkan setiap pengaturan, dan [Tipe C++](/reference/bindings/cpp/) menjelaskan apa yang tersedia di JavaScript.',

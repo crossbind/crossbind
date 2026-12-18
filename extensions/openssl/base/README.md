@@ -23,26 +23,25 @@ Three apps on **[crossbind.dev/extensions/openssl](https://crossbind.dev/extensi
 Their C++ wrappers are in [`landing/demos/lib-openssl`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-openssl).
 
 ## Integration
-`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
+`crossbind add` installs the library and the packages for the platforms listed in `crossbind.config.js`. Use `-p` to select platforms explicitly. This example adds the library to a browser project.
 
 ```sh
-npx crossbind add @crossbind/extension-openssl@beta
+npx crossbind add @crossbind/extension-openssl@beta -p wasm
 ```
 
 ```diff
-+import openssl from '@crossbind/extension-openssl/crossbind.extension.js';
++import openssl from '@crossbind/extension-openssl';
 
 export default {
 +    extensions: [openssl()],
-    paths: {
-        config: import.meta.url,
-    }
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-openssl-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-openssl@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -p host -o node-addon`) links the desktop build of its platform instead: `@crossbind/extension-openssl-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-openssl@beta -p macos,linux,linuxmusl,windows` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one reads a certificate from PEM text and answers what people open certificates for: whom it is for, who issued it, when it expires, which host names it covers and its fingerprint. Put it in your project's native folder (`src/native/` by default):
@@ -214,7 +213,7 @@ Each one runs in your browser on [crossbind.dev/extensions/openssl](https://cros
 - [Generate a key, sign and verify](https://crossbind.dev/extensions/openssl/#04-signing): `EVP_PKEY_Q_keygen`, `EVP_DigestSign` and `EVP_DigestVerify` with ECDSA P-256, Ed25519 and the post-quantum ML-DSA-65 of FIPS 204.
 - [Make a self-signed certificate for localhost](https://crossbind.dev/extensions/openssl/#05-self-signed): `X509_sign` with a random serial and the `subjectAltName` browsers match, read back with the certificate example.
 
-Setup for every platform: [crossbind.dev/extensions/openssl](https://crossbind.dev/extensions/openssl/#install). The same page has [a command-line program](https://crossbind.dev/extensions/openssl/#wasi-program) built with `crossbind build -p wasi -e wasi`: file digests in `sha256sum`'s format, a `sha256sum -c` style check and webhook HMACs.
+Setup for every platform: [crossbind.dev/extensions/openssl](https://crossbind.dev/extensions/openssl/#install). The same page has [a command-line program](https://crossbind.dev/extensions/openssl/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`: file digests in `sha256sum`'s format, a `sha256sum -c` style check and webhook HMACs.
 
 ## What this build includes
 - OpenSSL 4.0.2 as two static libraries, `libssl` and `libcrypto`, built with OpenSSL's own `Configure` and `no-apps no-docs no-tests no-shared`.

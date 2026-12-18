@@ -1,10 +1,11 @@
+import { prebuiltDir } from '../config/library.js';
+import { isWebTarget } from '../config/targets.js';
 import fs from 'node:fs';
-import state from '../state/index.js';
 import { languageOfFile, languageOfPackage, languageOfScheme } from '../utils/languages.js';
 import { schemeOf, unlistedScheme } from '../utils/nativeImports.js';
 import { roleOf } from '../utils/languageRoles.js';
 import { sourceOfImport, resolveSourceHeader } from '../utils/packageSourceImport.js';
-import refreshPackageSources from '../state/refreshPackageSources.js';
+import refreshPackageSources from '../config/refreshPackageSources.js';
 import isSourceCmakePackage from '../utils/isSourceCmakePackage.js';
 
 const existsCache = new Map();
@@ -29,9 +30,9 @@ function getAlias(pkg) {
     };
 }
 
-function getMatchingPackages(source) {
+function getMatchingPackages(config, source) {
     const matches = [];
-    for (const pkg of state.config.allDependencies) {
+    for (const pkg of config.allDependencies) {
         const alias = getAlias(pkg);
         const prefixes = [pkg.package.name];
         if (alias) prefixes.push(alias.package);
@@ -62,23 +63,23 @@ function getFolderCandidates(pkg, alias) {
     return [...new Set(candidates)];
 }
 
-export default function getDependFilePath(source, target) {
+export default function getDependFilePath(config, source, target) {
     // A language's scheme, as cargo:<crate>[/<module>...] (the node:/npm: convention for a non-npm store), resolves to
     // what the language makes of it, a file the transformer turns into the JS proxy module, and never falls through to
     // npm.
     const language = languageOfScheme(source);
     if (language) {
-        const file = roleOf(language).resolve(source, { config: state.config });
+        const file = roleOf(language).resolve(source, { config: config });
         existsCache.set(file, true);
         return file;
     }
 
     // `<source>:<package>/<header>`, as conan:zlib/zlib.h, names a header of a declared package of a package
     // source, staged per target like a port's prebuilt; from there the header takes the same path as any other.
-    const packageSource = sourceOfImport(state.config, source);
+    const packageSource = sourceOfImport(config, source);
     if (packageSource) {
-        refreshPackageSources(state.config);
-        return resolveSourceHeader(state.config, packageSource.name, source, target ?? state.targets.find((t) => t.platform === 'wasm'));
+        refreshPackageSources(config);
+        return resolveSourceHeader(config, packageSource.name, source, target ?? config.targets.find(isWebTarget));
     }
 
     // A native file by a scheme no extension takes, as conan: where conan is not listed, stops; a JS module's, as
@@ -86,7 +87,7 @@ export default function getDependFilePath(source, target) {
     const scheme = schemeOf(source);
     if (scheme && isNativeFile(source)) throw unlistedScheme(source, scheme);
 
-    const matches = getMatchingPackages(source);
+    const matches = getMatchingPackages(config, source);
     if (matches.length === 0) return null;
 
     const subdir = getLayoutSubdir(source);
@@ -99,7 +100,7 @@ export default function getDependFilePath(source, target) {
             const entry = languageOfPackage(pkg).entry(pkg);
             if (existsCached(entry)) return entry;
         }
-        const prebuiltRoot = `${pkg.paths.output}/prebuilt/${target.path}`;
+        const prebuiltRoot = prebuiltDir(pkg, target);
         // Skip packages that don't produce artifacts for this target — multiple
         // packages may share the same alias (one per platform), so this filters
         // out the wrong-platform matches without needing explicit metadata.

@@ -1,33 +1,26 @@
 // The reference's "crossbind runner" page (src/reference/pages/cli/runner.js) in Indonesian, keyed by its English.
 export default {
-    'crossbind runner': 'crossbind runner',
-    runner: 'runner',
+    'crossbind remote': 'crossbind remote',
+    remote: 'remote',
     'Starts, removes or scaffolds a build runner; its versions, limits and protocol.':
         'Memulai, menghapus, atau membuat kerangka runner build; versi, batasan, dan protokolnya.',
-    '`crossbind runner` starts a build runner in the local Docker, removes it, or writes a folder that deploys one. `RUNNER=REMOTE` sends builds to it.':
-        '`crossbind runner` memulai runner build di Docker lokal, menghapusnya, atau menulis folder untuk menyebarkan runner. `RUNNER=REMOTE` mengirim build ke runner tersebut.',
+    'Run your own build service with Docker or prepare a deployment for a hosting provider. Select it with `CROSSBIND_RUNNER=remote`.':
+        'Jalankan layanan build Anda sendiri dengan Docker atau siapkan penyebaran untuk penyedia hosting. Pilih dengan `CROSSBIND_RUNNER=remote`.',
     Commands: 'Perintah',
-    'Starts `crossbind-local-runner-<role>` in the local Docker and prints the commands that point builds at it.':
-        'Memulai `crossbind-local-runner-<role>` di Docker lokal dan mencetak perintah yang mengarahkan build ke runner tersebut.',
-    'Stops and removes that container.': 'Menghentikan dan menghapus kontainer tersebut.',
-    'Writes a deploy folder for `fly`, `cloudflare`, `cloudrun` or `azure` and prints its steps with a new token. It starts nothing.':
-        'Menulis folder penyebaran untuk `fly`, `cloudflare`, `cloudrun`, atau `azure` dan mencetak langkah-langkahnya beserta token baru. Perintah ini tidak memulai apa pun.',
+    'Show the build server commands.': 'Menampilkan perintah server build.',
+    'Start the build server in local Docker. Keep the token crossbind generates for it.':
+        'Memulai server build di Docker lokal. Simpan token yang dibuat crossbind untuknya.',
+    'Stop and remove the local server for this platform.':
+        'Menghentikan dan menghapus server lokal untuk platform ini.',
+    'Write deployment files for azure, cloudflare, cloudrun or fly.':
+        'Menulis file penyebaran untuk azure, cloudflare, cloudrun, atau fly.',
     Options: 'Opsi',
-    'The toolchain the runner has: `web`, `android`, `linux` or `windows`. Every runner command takes it.':
-        'Toolchain yang dimiliki runner: `web`, `android`, `linux`, atau `windows`. Setiap perintah runner menerima opsi ini.',
-    '`start`: the port it listens on.': '`start`: port tempat runner mendengarkan.',
-    '8787 to 8790, by role': '8787 sampai 8790, menurut peran',
-    '`start`: the address it listens on.': '`start`: alamat tempat runner mendengarkan.',
-    '`start`: the token builds send to it.': '`start`: token yang dikirim build ke runner.',
-    '`$CROSSBIND_RUNNER_TOKEN`, else a new one': '`$CROSSBIND_RUNNER_TOKEN`, atau token baru jika tidak ada',
-    '`init`: the folder to write.': '`init`: folder yang ditulis.',
-    "`init` for `cloudflare` only: the container's vCPUs, 1 to 4, with the least memory Cloudflare allows them.":
-        '`init` khusus untuk `cloudflare`: jumlah vCPU kontainer, 1 hingga 4, dengan memori paling kecil yang diizinkan Cloudflare untuk jumlah tersebut.',
-    "Cloudflare's `standard-4` instance": 'instans `standard-4` milik Cloudflare',
-    '`start` and `init`: a tool image the builds pin to leave out of the runner, as `rust`. The runner holds every other one, and both commands name the ones it holds.':
-        '`start` dan `init`: image alat yang dikunci build, yang tidak disertakan di runner, seperti `rust`. Runner menyimpan semua image lainnya, dan kedua perintah tersebut menyebutkan image yang disimpannya.',
-    'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
-        'Cara build memakai runner: [Build jarak jauh](/guide/remote-builds/#own-runner).',
+    'Choose a platform image. Defaults to wasm.': 'Pilih image platform. Default-nya wasm.',
+    'Address to listen on. Defaults to 127.0.0.1.': 'Alamat yang didengarkan. Default-nya 127.0.0.1.',
+    'Local port.': 'Port lokal.',
+    'Omit the named tools.': 'Hilangkan alat yang disebutkan.',
+    'Directory to create for deployment.': 'Direktori yang akan dibuat untuk penyebaran.',
+    'CPU count on Cloudflare.': 'Jumlah CPU di Cloudflare.',
     'A runner serves the image digest pinned by the crossbind that started or generated it. A build whose crossbind pins another digest stops with `toolchain mismatch: runner has <image>, build pins <image>`: after upgrading crossbind, `runner delete` and `runner start` again, or rerun `runner init` and redeploy. Images are compared by digest, so a runner pulled through a registry mirror serves builds that pin the release digest.':
         'Runner menyajikan digest image yang dikunci oleh crossbind yang memulai atau menghasilkannya. Build dengan crossbind yang mengunci digest lain berhenti dengan `toolchain mismatch: runner has <image>, build pins <image>`: setelah memperbarui crossbind, jalankan `runner delete` dan `runner start` lagi, atau jalankan ulang `runner init` lalu sebarkan ulang. Image dibandingkan berdasarkan digest, sehingga runner yang ditarik melalui mirror registry tetap melayani build yang mengunci digest rilis.',
     Limits: 'Batasan',

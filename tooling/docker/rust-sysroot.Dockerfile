@@ -2,7 +2,7 @@
 # Builds the Rust sysroots crossbind ships: the stock ST target std plus an MT std rebuilt with
 # the shared-memory target features. One builder output, two consumption channels - the web
 # image COPY --from's it, and the release packages the same tree as a sha256-pinned artifact
-# for RUNNER=LOCAL. Bootstrap lives only in this stage; nothing here reaches a final image.
+# for RUNNER=local. Bootstrap lives only in this stage; nothing here reaches a final image.
 #
 # The official point-release Docker tag can lag Rust itself. Bootstrap from the last digest-pinned
 # image and let its rustup install the exact stable toolchain without self-updating rustup.

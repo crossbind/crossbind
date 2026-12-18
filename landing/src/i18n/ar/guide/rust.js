@@ -6,13 +6,13 @@ export default {
     'Rust binds the way a C++ header does: `struct`s, `impl` blocks and `pub fn`s become classes and functions, with no macros or glue to write. Write the file next to your other native sources and import it.':
         'يُتاح Rust في JavaScript كما يُتاح ملف رأس C++\u200e: تصبح `struct` وكتل `impl` و `pub fn` فئاتٍ ودوالّ، دون ماكروهات ولا كود لاصق يُكتب. ويُكتب الملف بجوار مصادرك الأصلية الأخرى ويُستورد.',
     Setup: 'الإعداد',
-    'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=LOCAL`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.':
-        'مع مشغّل Docker الافتراضي، لا تحتاج عمليات البناء للويب و Android و Linux و Windows إلى Rust على جهازك: إذ يعمل cargo داخل صورة سلسلة الأدوات. أما عمليات بناء iOS و macOS فتشغّل cargo على جهاز Mac لديك، كما يفعل كل بناء مع `RUNNER=LOCAL`، لذا تحتاج إلى `cargo` وأهداف المنصات. ولا يُعاد بناء الكود الذي لم يتغير.',
+    'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=local`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.':
+        'مع مشغّل Docker الافتراضي، لا تحتاج عمليات البناء للويب و Android و Linux و Windows إلى Rust على جهازك: إذ يعمل cargo داخل صورة سلسلة الأدوات. أما عمليات بناء iOS و macOS فتشغّل cargo على جهاز Mac لديك، كما يفعل كل بناء مع `RUNNER=local`، لذا تحتاج إلى `cargo` وأهداف المنصات. ولا يُعاد بناء الكود الذي لم يتغير.',
     "Rust's extension is one package, which `crossbind add` installs and lists in your config:":
         'ملحق Rust حزمة واحدة، يثبّتها `crossbind add` ويدرجها في إعدادك:',
     'Two limits': 'قيدان',
-    "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=LOCAL`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.":
-        "يتخطى `platform: 'wasi'` لغة Rust: إذ لا يوجد هدف Rust باسم `wasm32-wasip3` بعد. ومع `RUNNER=LOCAL`، يحتاج وقت تشغيل wasm من نوع `mt` إلى مكتبة std مبنية مع العمليات الذرية (atomics): ومع `rustc` المثبَّت الإصدار، ينزّل crossbind واحدة؛ ومع أي إصدار آخر، يعيد بناء std على nightly، وهو ما يتطلب تشغيل `rustup toolchain install nightly --component rust-src` مرة واحدة.",
+    "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=local`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.":
+        "يتخطى `platform: 'wasi'` لغة Rust: إذ لا يوجد هدف Rust باسم `wasm32-wasip3` بعد. ومع `RUNNER=local`، يحتاج وقت تشغيل wasm من نوع `mt` إلى مكتبة std مبنية مع العمليات الذرية (atomics): ومع `rustc` المثبَّت الإصدار، ينزّل crossbind واحدة؛ ومع أي إصدار آخر، يعيد بناء std على nightly، وهو ما يتطلب تشغيل `rustup toolchain install nightly --component rust-src` مرة واحدة.",
     'Import a .rs file': 'استيراد ملف \u200e.rs',
     'Write Rust next to your C++ in `src/native` and import the file like a header:':
         'يُكتب Rust بجوار كود C++\u200e في `src/native`، ويُستورد الملف كما يُستورد ملف الرأس:',
@@ -44,8 +44,8 @@ export default {
     'JsValue and JsFunction need a synchronous runtime': 'يحتاج JsValue و JsFunction إلى وقت تشغيل متزامن',
     'They work on React Native, in a Node.js addon, and in wasm `st` on the page thread (`useWorker: false` in a browser). Behind a worker, the browser default, use `serde_json::Value`: functions cannot cross and identity is lost.':
         'يعملان على React Native، وفي إضافة Node.js، وفي wasm من نوع `st` على سلسلة تنفيذ الصفحة (`useWorker: false` في المتصفح). وخلف عامل، وهو الافتراضي في المتصفح، يُستخدم `serde_json::Value`: إذ لا تستطيع الدوال العبور، وتضيع الهوية.',
-    "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `targetSpecs` `binary.emccFlags`.":
-        'يصل الذعر (panic) إلى JavaScript كخطأ `Error` يحمل رسالة الذعر. ويُعامَل كتعطل: فعلى wasm يصبح المثيل غير قابل للاستخدام بعده، لذا تُبدأ وحدة جديدة. ويحصل بناء wasm الذي يربط Rust على مكدّس بحجم 1\u00a0MiB بدلًا من 64\u00a0KiB في Emscripten؛ ولحجم أكبر، يُعيَّن `-sSTACK_SIZE` في `binary.emccFlags` ضمن `targetSpecs`.',
+    "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `linkFlags`.":
+        'يصل الذعر (panic) إلى JavaScript كخطأ `Error` يحمل رسالة الذعر. ويُعامَل كتعطل: فعلى wasm يصبح المثيل غير قابل للاستخدام بعده، لذا تُبدأ وحدة جديدة. ويحصل بناء wasm الذي يربط Rust على مكدّس بحجم 1\u00a0MiB بدلًا من 64\u00a0KiB في Emscripten؛ ولحجم أكبر، يُعيَّن `-sSTACK_SIZE` في `linkFlags`.',
     'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing-a-library/#rust).':
         'ولتوفير Rust لمشروعات أخرى تثبّته، تُنشر حزمة crate كحزمة: والتفاصيل في [نشر الحزم](/guide/publishing-a-library/#rust).',
     TypeScript: 'TypeScript',

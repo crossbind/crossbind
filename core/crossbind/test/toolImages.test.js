@@ -5,7 +5,7 @@ import upath from 'upath';
 // A tool image is pinned beside the platform images and mounted into a step's container. These pin what a build asks
 // of Docker, never Docker itself.
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn(), spawnSync: vi.fn() }));
-vi.mock('../src/utils/pullDockerImage.js', () => ({ pullImage: vi.fn() }));
+vi.mock('../../../extensions/docker/pull.js', () => ({ pullImage: vi.fn() }));
 // The toolchains crossbind's own digest table names for its platform images, as each test sets them.
 const core = vi.hoisted(() => ({ toolchains: undefined }));
 vi.mock('node:module', async (original) => {
@@ -32,7 +32,7 @@ let tools;
 async function importFresh({ engine = '29.9.3', arch = 'arm64' } = {}) {
     vi.resetModules();
     ({ execFileSync, spawnSync } = await import('node:child_process'));
-    ({ pullImage } = await import('../src/utils/pullDockerImage.js'));
+    ({ pullImage } = await import('../../../extensions/docker/pull.js'));
     execFileSync.mockReset();
     spawnSync.mockReset();
     pullImage.mockReset();
@@ -46,7 +46,7 @@ async function importFresh({ engine = '29.9.3', arch = 'arm64' } = {}) {
         }
         throw new Error(`unexpected ${file} ${args.join(' ')}`);
     });
-    tools = await import('../src/utils/toolImages.js');
+    tools = { ...await import('../src/utils/toolImages.js'), ...await import('@crossbind/extension-docker') };
 }
 
 afterEach(() => {

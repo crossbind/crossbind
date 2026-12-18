@@ -8,7 +8,7 @@ export declare const app: {
     launchFiles(): Promise<string[]>;
 };
 
-declare module 'crossbind/app/core' {
+declare module '@crossbind/core-app-page' {
     interface AppEvents {
         /** Calls listener with each set of files the system opens the app with once the page has called app.launchFiles(), or events.held('open-files'), until the function it returns is called. */
         'open-files': OpenFiles;

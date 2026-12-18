@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { carriedFilesOf, copyCarriedFiles } from '../src/utils/appFiles.js';
-import { appFiles } from '../src/utils/appOptions.js';
+import { carriedFilesOf, copyCarriedFiles } from '../../../extensions/app/src/utils/appFiles.js';
+import { appFiles } from '../../../extensions/app/src/utils/appOptions.js';
 
 const roots = [];
 

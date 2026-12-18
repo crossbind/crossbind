@@ -1,13 +1,13 @@
 export default {
     slug: 'js/app',
-    title: 'crossbind/app',
+    title: '@crossbind/extension-app/page',
     description: 'The functions, events, menus, tray and notifications an app\'s page calls through crossbind/app.',
-    lede: 'What an app\'s page imports from `crossbind/app`: the app\'s functions, its events and callbacks, its menus, its tray and notifications.',
+    lede: 'What an app\'s page imports from `@crossbind/extension-app/page`: the app\'s functions, its events and callbacks, its menus, its tray and notifications.',
     blocks: [
         { type: 'h2', id: 'the-app-s-functions', text: 'The app\'s functions' },
         {
             type: 'p',
-            text: 'The page imports what the app\'s host and crossbind\'s own extensions do for it from `crossbind/app`, which an app\'s bundler plugin takes from `@crossbind/extension-app`; a TypeScript page reads its types with `/// <reference types="@crossbind/extension-app/app" />`. `without` leaves out those of the extensions an app does not want, as [The host\'s own extensions](/reference/extension-api/host/#the-host-s-own-extensions) says, and the functions of an extension an app adds, as the updater\'s, come from its package\'s `page`. The app\'s C++ reaches the app\'s folders and quitting through `<crossbind/app.h>`, which an app\'s own code finds as it builds, with `CROSSBIND_APP` defined, and an extension\'s functions by their names, with `<crossbind/extension.h>`\'s `invoke()`, where they reach any path ([Native functions and events](/guide/native-functions/#call) calls both). The host\'s functions:',
+            text: 'The page imports what the app\'s host and crossbind\'s own extensions do for it from `@crossbind/extension-app/page`, which an app\'s bundler plugin takes from `@crossbind/extension-app`; a TypeScript page reads its types with `/// <reference types="@crossbind/extension-app/app" />`. `without` leaves out those of the extensions an app does not want, as [The host\'s own extensions](/reference/extension-api/host/#the-host-s-own-extensions) says, and the functions of an extension an app adds, as the updater\'s, come from its package\'s `page`. The app\'s C++ reaches the app\'s folders and quitting through `<crossbind/app.h>`, which an app\'s own code finds as it builds, with `CROSSBIND_APP` defined, and an extension\'s functions by their names, with `<crossbind/extension.h>`\'s `invoke()`, where they reach any path ([Native functions and events](/guide/native-functions/#call) calls both). The host\'s functions:',
         },
         {
             type: 'ul',

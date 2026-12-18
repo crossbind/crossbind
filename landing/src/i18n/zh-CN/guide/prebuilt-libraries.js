@@ -18,8 +18,8 @@ export default {
         'wasm32 库（`st` 和 `mt`），用于浏览器、Node.js 和边缘运行环境。',
     'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
         'arm64-v8a 和 x86_64 库，用于[应用](/guide/apps/)和 [React Native](/guide/react-native/)。',
-    'Device and simulator libraries as an xcframework, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
-        '以 xcframework 形式提供的真机和模拟器库，用于[应用](/guide/apps/)和 [React Native](/guide/react-native/)。',
+    'Device and simulator libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        '真机和模拟器库，用于[应用](/guide/apps/)和 [React Native](/guide/react-native/)。',
     'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
         'arm64 和 x64 库，用于[应用](/guide/apps/)（`-linuxmusl` 除外）、[Node.js 插件](/guide/node/#addon)、[Electron](/guide/electron/) 和[原生可执行文件](/guide/executables/#native)。',
     '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':

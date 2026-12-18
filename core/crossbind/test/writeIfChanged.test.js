@@ -4,7 +4,7 @@ import {
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import writeIfChanged from '../src/utils/writeIfChanged.js';
+import { writeIfChanged } from 'crossbind/kit';
 
 let work;
 

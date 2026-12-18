@@ -52,7 +52,7 @@ npx next build && npx next start`,
             items: [
                 '`next build` puts `crossbind.js` and `crossbind.wasm` under `/_next/static/crossbind/`, which `next start` serves.',
                 '`next dev` serves the debug glue under `/_crossbind/`, linked again after a C++ change as the page asks for it: reload the page.',
-                'A multithreaded page, with `target.runtime: \'mt\'`, gets the isolation headers on every route, from `next dev` and `next start`. A static export (`output: \'export\'`) has no server, so its host sends them: [Threads and workers](/guide/threads/#coop-coep).',
+                'A multithreaded page, with `threading: \'mt\'`, gets the isolation headers on every route, from `next dev` and `next start`. A static export (`output: \'export\'`) has no server, so its host sends them: [Threads and workers](/guide/threads/#coop-coep).',
             ],
         },
         {
@@ -63,7 +63,7 @@ npx next build && npx next start`,
         { type: 'h2', id: 'server', text: 'C++ on the server, and apps' },
         {
             type: 'p',
-            text: 'The wrapper builds the browser\'s wasm. A route handler or a server component that needs C++ on the server uses a Node build: see [Node.js](/guide/node/). `crossbind app build` makes a desktop or mobile app of the site\'s static export, its C++ running natively in the app: see [Apps](/guide/apps/), and [The tool](/reference/cli/app/#tool) for how it runs Next.',
+            text: 'The wrapper builds the browser\'s wasm. A route handler or a server component that needs C++ on the server uses a Node build: see [Node.js](/guide/node/). `crossbind build` makes a desktop or mobile app of the site\'s static export, its C++ running natively in the app: see [Apps](/guide/apps/), and [The tool](/reference/cli/app/#tool) for how it runs Next.',
         },
 
         { type: 'h2', id: 'check', text: 'Check it' },

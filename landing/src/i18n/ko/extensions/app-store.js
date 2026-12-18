@@ -8,8 +8,8 @@ export default {
     "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:":
         '이 명령은 앱의 패키지 관리자로 확장을 설치하고 앱의 `crossbind.config.js`에 나열합니다.',
     Use: '사용',
-    "An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind app upload -p ios` with no store name comes here. `crossbind app store` lists what only Apple's sites take, and `crossbind app store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number, through the App Store Connect API key.":
-        '업로드는 iOS 앱을 보낸 다음 macOS 앱을 보냅니다. `-p`는 하나만 보내며, 스토어 이름 없이 실행한 `crossbind app upload -p ios`도 이 확장으로 옵니다. `crossbind app store`는 Apple 사이트에서만 받는 것을 나열하고, `crossbind app store app-store --send`는 App Store Connect API 키로, 빌드 없이, `store/app-store`의 스토어 등록정보만 `package.json`의 번호에 해당하는 버전으로 보냅니다.',
+    "An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind upload -p ios` with no store name comes here. `crossbind store` lists what only Apple's sites take, and `crossbind store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number, through the App Store Connect API key.":
+        '업로드는 iOS 앱을 보낸 다음 macOS 앱을 보냅니다. `-p`는 하나만 보내며, 스토어 이름 없이 실행한 `crossbind upload -p ios`도 이 확장으로 옵니다. `crossbind store`는 Apple 사이트에서만 받는 것을 나열하고, `crossbind store app-store --send`는 App Store Connect API 키로, 빌드 없이, `store/app-store`의 스토어 등록정보만 `package.json`의 번호에 해당하는 버전으로 보냅니다.',
     '**iOS:** the upload builds the app with the next build number, archives it and uploads it to App Store Connect, whose TestFlight hands it to testers.':
         '**iOS:** 업로드는 다음 빌드 번호로 앱을 빌드하고, 아카이브한 다음 App Store Connect에 업로드하며, App Store Connect의 TestFlight가 테스터에게 앱을 전달합니다.',
     "**macOS:** the upload builds the app in the App Sandbox, without its updater and for macOS 13 or later, and Xcode exports it into the iOS app's record, as a universal purchase. Xcode's account or an Admin key signs the app and its installer package in the cloud, so you make no certificate by hand.":

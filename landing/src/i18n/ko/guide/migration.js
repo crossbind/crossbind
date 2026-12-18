@@ -37,14 +37,14 @@ export default {
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
         '1.x 라이브러리 11개(expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP, zlib)가 모두 게시되어 있고, 새 라이브러리도 함께 있습니다. [라이브러리](/extensions/#libraries)에 나와 있습니다.',
     '3. Rename and update the config': '3. 설정 이름 바꾸고 업데이트하기',
-    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
-        '`cppjs.config.js`의 이름을 `crossbind.config.js`로 바꿉니다. `general`, `paths`, `ext`, `export`는 형태가 그대로이고, 안에서 두 가지가 바뀝니다.',
-    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.':
-        '**라이브러리가 확장이 됩니다.** `dependencies: [proj]`는 `@crossbind/extension-proj/crossbind.extension.js`에서 가져온 `extensions: [proj()]`가 됩니다. `crossbind add @crossbind/extension-proj`는 빌드하는 플랫폼용 패키지와 함께 이를 설치합니다.',
-    "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
-        "**플랫폼별 설정이 옮겨집니다.** `platform`은 `targetSpecs`가 됩니다. 1.x의 키 `Emscripten-x86_64`, `Android-arm64-v8a`, `iOS-iphoneos`는 필터(`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, 선택 사항으로 `arch`, `runtime`, `buildType`, `runtimeEnv`)가 되고, `data`, `env`, `ignoreLibName`은 `specs` 아래로 옮겨집니다.",
-    'Everything else in the file is new and optional; see [Configuration](/reference/config/crossbind-config/).':
-        '파일의 나머지는 모두 새로운 선택 사항입니다. [설정](/reference/config/crossbind-config/)을 참고하세요.',
+    'Rename `cppjs.config.js` to `crossbind.config.js`. Move project settings to the top level and list the extensions the project uses.':
+        '`cppjs.config.js`의 이름을 `crossbind.config.js`로 바꾸세요. 프로젝트 설정을 최상위로 옮기고, 프로젝트가 쓰는 확장을 나열하세요.',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.':
+        '**라이브러리가 확장이 됩니다.** `dependencies: [proj]`는 `@crossbind/extension-proj`에서 가져온 `extensions: [proj()]`가 됩니다. `crossbind add @crossbind/extension-proj`는 빌드하는 플랫폼용 패키지와 함께 이를 설치합니다.',
+    '**Per-platform settings move.** Select platforms and outputs in the project. Write data, environment and flags as functions when they vary by target.':
+        '**플랫폼별 설정의 위치가 바뀝니다.** 플랫폼과 출력은 프로젝트에서 선택하세요. 타깃에 따라 달라지는 데이터, 환경 변수, 플래그는 함수로 작성하세요.',
+    'For the settings available in the new format, see [Configuration](/reference/config/crossbind-config/).':
+        '새 형식에서 쓸 수 있는 설정은 [설정](/reference/config/crossbind-config/)을 참고하세요.',
     '4. Swap the bundler plugin': '4. 번들러 플러그인 바꾸기',
     "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/reference/extension-options/tools/) and [React Native](/guide/react-native/#metro).":
         'Rollup, Webpack, Rspack은 cpp.js 플러그인이 있던 자리에 같은 `crossbind()`를 받습니다. Webpack과 Rspack에서는 플러그인의 `getRule()`과 `getDevServerConfig()` 줄도 지우세요. `crossbind()`가 둘 다 추가합니다. Metro의 설정은 `crossbind(...)` 안에 들어가고, React Native 앱은 `@cpp.js/plugin-react-native` 대신 `@crossbind/extension-react-native`와 `@crossbind/extension-react-native-ios`를 설치합니다. [번들러 플러그인](/reference/extension-options/tools/)과 [React Native](/guide/react-native/#metro)를 참고하세요.',
@@ -56,16 +56,22 @@ export default {
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()`는 이제 `getRandomPath()`입니다.',
     'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
         '브라우저 파일은 더 이상 `/virtual/` 아래에 있지 않습니다. `/memfs/<app>/`, 영구 저장소를 쓰면 `/opfs/<app>/` 아래에 마운트됩니다([파일](/guide/files/)). `autoMountFiles`는 새 경로를 반환하므로 반환값만 쓰는 코드는 계속 동작하지만, 하드코딩된 `/virtual/...` 경로는 동작하지 않습니다.',
+    '`process.env.CROSSBIND_APP_PLATFORM`, from earlier 2.0 betas, is now `process.env.CROSSBIND_PLATFORM` ([Page and device](/reference/app/page/#the-device)): the build replaces only the new name.':
+        '이전 2.0 베타의 `process.env.CROSSBIND_APP_PLATFORM`은 이제 `process.env.CROSSBIND_PLATFORM`입니다([페이지와 기기](/reference/app/page/#the-device)). 빌드는 새 이름만 바꿉니다.',
     '6. CLI and output names': '6. CLI와 출력 이름',
-    '`crossbind build -p wasm|android|ios|wasi`, with `-a` arch, `-r` runtime (`st`, `mt`), `-e` runtime env (`browser`, `node`, `edge`, `wasi`: the binary to make) and `-b` build type.':
-        '`crossbind build -p wasm|android|ios|wasi`, `-a` 아키텍처, `-r` 런타임(`st`, `mt`), `-e` 실행 환경(`browser`, `node`, `edge`, `wasi`: 만들 바이너리), `-b` 빌드 유형.',
-    '`crossbind config ...`, the same subcommands.': '`crossbind config ...`, 같은 하위 명령.',
-    '`crossbind docker ...`, the same subcommands.': '`crossbind docker ...`, 같은 하위 명령.',
+    'Run `crossbind build`. Use `-p` for platforms, `-a` for architectures, `-t` for threading (`st` or `mt`), `-o` for outputs and `-b` for the build type. For example, `crossbind build -p wasm -o node -t st` builds the single-threaded Node module.':
+        '`crossbind build`를 실행하세요. 플랫폼에는 `-p`, 아키텍처에는 `-a`, 스레딩(`st` 또는 `mt`)에는 `-t`, 출력에는 `-o`, 빌드 유형에는 `-b`를 쓰세요. 예를 들어 `crossbind build -p wasm -o node -t st`는 싱글 스레드 Node 모듈을 빌드합니다.',
+    'Run `crossbind config` to inspect the settings, `crossbind config set NAME value` to change one or `crossbind config delete NAME` to remove it.':
+        '설정을 확인하려면 `crossbind config`를, 하나를 바꾸려면 `crossbind config set NAME value`를, 삭제하려면 `crossbind config delete NAME`을 실행하세요.',
+    'With `CROSSBIND_RUNNER=docker-exec crossbind build` the container starts automatically. `crossbind docker-exec delete` removes the containers for the workspace and interrupts any builds still using them.':
+        '`CROSSBIND_RUNNER=docker-exec crossbind build`를 실행하면 컨테이너가 자동으로 시작됩니다. `crossbind docker-exec delete`는 워크스페이스의 컨테이너를 삭제하고, 아직 그 컨테이너를 쓰는 빌드를 중단합니다.',
+    'Earlier versions could save a default runner when you changed another setting. Crossbind reads `DOCKER_RUN`, `DOCKER_EXEC` and `LOCAL` in `~/.crossbind/config.json` as `docker`, `docker-exec` and `local` without rewriting the file. To save the new name, run `crossbind config set RUNNER docker`, for example. For `REMOTE`, choose `remote` for your own server or `cloud` for crossbind cloud. `CROSSBIND_RUNNER` takes precedence over the file and requires the new names.':
+        '이전 버전은 다른 설정을 바꿀 때 기본 러너를 저장할 수 있었습니다. crossbind는 `~/.crossbind/config.json`의 `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL`을 파일을 다시 쓰지 않고 `docker`, `docker-exec`, `local`로 읽습니다. 새 이름을 저장하려면 예를 들어 `crossbind config set RUNNER docker`를 실행하세요. `REMOTE`라면 내 서버에는 `remote`를, crossbind cloud에는 `cloud`를 선택하세요. `CROSSBIND_RUNNER`는 파일보다 우선하며 새 이름이 필요합니다.',
     'New in 2.x.': '2.x에서 새로 추가됨.',
     '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: the target is part of the file name.':
         '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: 타깃이 파일 이름의 일부입니다.',
-    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`.':
-        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, 예를 들어 `wasm-wasm32-mt-release` 또는 `android-arm64-v8a-mt-release`.',
+    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`. Only a library writes it: an app keeps its own archive in `.crossbind/prebuilt/`, and a `dist/prebuilt/` an earlier version left in an app is no longer used, so delete it.':
+        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, 예를 들어 `wasm-wasm32-mt-release` 또는 `android-arm64-v8a-mt-release`. 이 폴더는 라이브러리만 씁니다. 앱은 자체 아카이브를 `.crossbind/prebuilt/`에 두며, 이전 버전이 앱에 남긴 `dist/prebuilt/`는 더 이상 쓰이지 않으므로 삭제하세요.',
     'A script or a Cloudflare Worker that imports the built module by file name needs the new path; [Node.js](/guide/node/) and [Edge](/guide/edge/) show the current names.':
         '빌드된 모듈을 파일 이름으로 가져오는 스크립트나 Cloudflare Worker는 새 경로가 필요합니다. 현재 이름은 [Node.js](/guide/node/)와 [에지](/guide/edge/)에 나와 있습니다.',
     '7. Rebuild native apps': '7. 네이티브 앱 다시 빌드하기',
@@ -76,16 +82,16 @@ export default {
         '[Rust](/guide/rust/): `.rs` 가져오기, `cargo({ … })`, `rust({ crate })` 패키지.',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[실행 파일](/guide/executables/): `platform: 'wasi'` 빌드와 `-standalone-wasi` 명령 도구.",
-    "[Threads and workers](/guide/threads/): `target.runtime: 'mt'` and worker mode.":
-        "[스레드와 워커](/guide/threads/): `target.runtime: 'mt'`와 워커 모드.",
+    "[Threads and workers](/guide/threads/): `threading: 'mt'` and worker mode.":
+        "[스레드와 워커](/guide/threads/): `threading: 'mt'`와 워커 모드.",
     '[Files](/guide/files/): persistent OPFS storage in the browser.': '[파일](/guide/files/): 브라우저의 영구 OPFS 저장소.',
     'Generated TypeScript types through `dts`, see [Configuration](/reference/config/crossbind-config/).':
         '`dts`로 생성하는 TypeScript 타입. [설정](/reference/config/crossbind-config/)을 참고하세요.',
     Checklist: '체크리스트',
     'Node.js 24.20 or newer.': 'Node.js 24.20 이상.',
     'Packages swapped; one library variant per platform.': '패키지를 교체했고, 플랫폼마다 라이브러리 변형이 하나씩 있습니다.',
-    '`crossbind.config.js` renamed, dependency imports and `targetSpecs` updated.':
-        '`crossbind.config.js`로 이름을 바꾸고 의존성 import와 `targetSpecs`를 업데이트했습니다.',
+    '`crossbind.config.js` renamed, dependency imports and target settings updated.':
+        '`crossbind.config.js`로 이름을 바꾸고 의존성 import와 타깃 설정을 업데이트했습니다.',
     'Bundler plugin import renamed.': '번들러 플러그인 import의 이름을 바꿨습니다.',
     '`initCppJs` is `initNative`; no hard-coded `/virtual/` paths.':
         '`initCppJs`는 `initNative`가 되었고, 하드코딩된 `/virtual/` 경로가 없습니다.',

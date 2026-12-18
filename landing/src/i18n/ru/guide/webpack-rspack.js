@@ -5,6 +5,8 @@ export default {
         'Добавьте crossbind в проект Webpack или Rspack: crossbind() в плагинах, с правилом загрузчика, заголовками и middleware dev-сервера.',
     "Webpack and Rspack take the same `crossbind()` in their plugins: each calls a plugin's `apply(compiler)` first, and crossbind's webpack integration answers either. It makes headers and `.rs` files modules, serves the compiled module from the dev server with the isolation headers, and writes it beside the build.":
         'Webpack и Rspack принимают один и тот же `crossbind()` в своих плагинах: каждый сначала вызывает `apply(compiler)` плагина, и интеграция crossbind с webpack отвечает обоим. Она превращает заголовочные файлы и файлы `.rs` в модули, раздаёт скомпилированный модуль из dev-сервера с заголовками изоляции и записывает его рядом со сборкой.',
+    'If both webpack and Rspack have configs, set `page` to the desired tool. Include the Rspack config when selecting `rspack`.':
+        'Если конфигурации есть и у webpack, и у Rspack, задайте в `page` нужный инструмент. При выборе `rspack` добавьте конфигурацию Rspack.',
     'Set up': 'Настройка',
     'Add `crossbind()` to the plugins. In Rspack:': 'Добавьте `crossbind()` в плагины. В Rspack:',
     'In Webpack, the same:': 'В Webpack так же:',
@@ -14,8 +16,8 @@ export default {
     'As the compiler applies it, `crossbind()` adds:': 'Когда компилятор применяет его, `crossbind()` добавляет:',
     'the rule whose loader makes headers and `.rs` files modules, and resolves `cargo:` crate imports, `conan:` header imports and bare Rust package imports;':
         'правило, загрузчик которого превращает заголовочные файлы и файлы `.rs` в модули и разрешает импорты крейтов `cargo:`, импорты заголовочных файлов `conan:` и голые импорты пакетов Rust;',
-    "the dev server's isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `paths.native`.":
-        'заголовки изоляции dev-сервера и, перед вашими собственными middleware, тот, который линкует и раздаёт `/crossbind.js`, `/crossbind.wasm` и `/crossbind.data.txt` и перезагружает страницу после изменения в `paths.native`.',
+    "the dev server's isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `nativeDir`.":
+        'заголовки изоляции dev-сервера и, перед вашими собственными middleware, тот, который линкует и раздаёт `/crossbind.js`, `/crossbind.wasm` и `/crossbind.data.txt` и перезагружает страницу после изменения в `nativeDir`.',
     "The runtime loads from `output.publicPath` as webpack resolves it, `auto` included, so an app served from `/app/` finds it there. A production build writes `crossbind.js`, `crossbind.wasm` and, with [data files](/guide/data-files/), `crossbind.data.txt` beside webpack's output.":
         'Рантайм загружается из `output.publicPath` так, как его разрешает webpack, включая `auto`, поэтому приложение, раздаваемое из `/app/`, находит его там. Сборка для продакшена записывает `crossbind.js`, `crossbind.wasm` и, при наличии [файлов данных](/guide/data-files/), `crossbind.data.txt` рядом с выводом webpack.',
     'Your own devServer': 'Собственный devServer',

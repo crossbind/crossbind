@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import * as Comlink from 'comlink';
 import {
     adoptModule, moduleOnMainThread, moduleRoot, setCoercionModule,
-} from '../src/assets/js-runtime/adapters/worker-comlink.js';
+} from '../src/runtime/adapters/worker-comlink.js';
 
 // Exercise the console formatter's actual function-name and constructor inspection, as Expo does.
 const require = createRequire(import.meta.url);

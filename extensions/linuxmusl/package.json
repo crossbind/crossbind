@@ -1,0 +1,24 @@
+{
+    "name": "@crossbind/extension-linuxmusl",
+    "version": "2.0.0-beta.88",
+    "description": "The linuxmusl platform for crossbind.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/linuxmusl#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js"
+    ],
+    "dependencies": {
+        "@crossbind/extension-linux": "workspace:*"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "platform",
+        "linuxmusl"
+    ]
+}

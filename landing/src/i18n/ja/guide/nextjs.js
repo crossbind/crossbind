@@ -15,13 +15,13 @@ export default {
         '`next build` は `crossbind.js` と `crossbind.wasm` を `/_next/static/crossbind/` の下に置き、`next start` がそれを配信します。',
     '`next dev` serves the debug glue under `/_crossbind/`, linked again after a C++ change as the page asks for it: reload the page.':
         '`next dev` はデバッグ用のグルーコードを `/_crossbind/` の下で配信し、C++ を変更した後は、ページが要求したときに再リンクします：ページを再読み込みしてください。',
-    "A multithreaded page, with `target.runtime: 'mt'`, gets the isolation headers on every route, from `next dev` and `next start`. A static export (`output: 'export'`) has no server, so its host sends them: [Threads and workers](/guide/threads/#coop-coep).":
-        "`target.runtime: 'mt'` のマルチスレッドのページは、`next dev` と `next start` からすべてのルートで分離用のヘッダーを受け取ります。静的エクスポート（`output: 'export'`）にはサーバーがないので、ホスティングするサーバーがそれを送ります：[スレッドとワーカー](/guide/threads/#coop-coep)。",
+    "A multithreaded page, with `threading: 'mt'`, gets the isolation headers on every route, from `next dev` and `next start`. A static export (`output: 'export'`) has no server, so its host sends them: [Threads and workers](/guide/threads/#coop-coep).":
+        "`threading: 'mt'` のマルチスレッドのページは、`next dev` と `next start` からすべてのルートで分離用のヘッダーを受け取ります。静的エクスポート（`output: 'export'`）にはサーバーがないので、ホスティングするサーバーがそれを送ります：[スレッドとワーカー](/guide/threads/#coop-coep)。",
     "Beside your own keys, the wrapper adds Turbopack's `rules` and `resolveAlias`, the `webpack` hook, under `next dev` a `rewrites` entry for `/_crossbind/:file`, the isolation `headers` for an `mt` build, and `compiler.runAfterProductionCompile`, which runs after yours.":
         'ラッパーは、独自のキーに加えて、Turbopack の `rules` と `resolveAlias`、`webpack` フック、`next dev` での `/_crossbind/:file` の `rewrites` エントリ、`mt` ビルド用の分離の `headers`、そして独自のものの後に実行される `compiler.runAfterProductionCompile` を追加します。',
     'C++ on the server, and apps': 'サーバーでの C++ とアプリ',
-    "The wrapper builds the browser's wasm. A route handler or a server component that needs C++ on the server uses a Node build: see [Node.js](/guide/node/). `crossbind app build` makes a desktop or mobile app of the site's static export, its C++ running natively in the app: see [Apps](/guide/apps/), and [The tool](/reference/cli/app/#tool) for how it runs Next.":
-        'ラッパーはブラウザー向けの wasm をビルドします。サーバーで C++ が必要なルートハンドラーやサーバーコンポーネントは、Node 向けのビルドを使います：[Node.js](/guide/node/) を参照してください。`crossbind app build` は、サイトの静的エクスポートからデスクトップアプリやモバイルアプリを作り、その C++ はアプリの中でネイティブに動きます：[アプリ](/guide/apps/)を参照し、Next の実行方法については[ツール](/reference/cli/app/#tool)を参照してください。',
+    "The wrapper builds the browser's wasm. A route handler or a server component that needs C++ on the server uses a Node build: see [Node.js](/guide/node/). `crossbind build` makes a desktop or mobile app of the site's static export, its C++ running natively in the app: see [Apps](/guide/apps/), and [The tool](/reference/cli/app/#tool) for how it runs Next.":
+        'ラッパーはブラウザー向けの wasm をビルドします。サーバーで C++ が必要なルートハンドラーやサーバーコンポーネントは、Node 向けのビルドを使います：[Node.js](/guide/node/) を参照してください。`crossbind build` は、サイトの静的エクスポートからデスクトップアプリやモバイルアプリを作り、その C++ はアプリの中でネイティブに動きます：[アプリ](/guide/apps/)を参照し、Next の実行方法については[ツール](/reference/cli/app/#tool)を参照してください。',
     'Check it': '確認する',
     '`npx next dev`: the C++ call returns, and the glue answers 200 at `/_crossbind/crossbind.js`.':
         '`npx next dev`：C++ の呼び出しが値を返し、グルーコードは `/_crossbind/crossbind.js` で 200 を返します。',

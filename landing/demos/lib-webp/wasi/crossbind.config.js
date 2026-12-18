@@ -1,7 +1,8 @@
-import webp from '@crossbind/extension-webp/crossbind.extension.js';
+import webp from '@crossbind/extension-webp';
 
 export default {
-    general: { name: 'webp-tool' },
+    name: 'webp-tool',
+    output: 'wasi-cli',
+    platforms: ['wasi'],
     extensions: [webp()],
-    paths: { config: import.meta.url },
 };

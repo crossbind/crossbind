@@ -7,21 +7,24 @@
     "license": "MIT",
     "type": "module",
     "files": [
+        "index.js",
         "android",
         "android-verification-metadata.xml",
         "app.d.ts",
         "cpp",
-        "crossbind.extension.js",
         "js",
         "src",
-        "third_party",
-        "windows"
+        "third_party"
     ],
     "dependencies": {
+        "@crossbind/core-app-page": "workspace:^",
+        "@crossbind/core-account": "workspace:*",
         "@crossbind/core-embind-jsi": "workspace:^",
+        "@crossbind/extension-android-key": "workspace:^",
         "@crossbind/extension-back": "workspace:^",
         "@crossbind/extension-deb": "workspace:^",
         "@crossbind/extension-dialog": "workspace:^",
+        "@crossbind/extension-docker": "workspace:*",
         "@crossbind/extension-dmg": "workspace:^",
         "@crossbind/extension-files": "workspace:^",
         "@crossbind/extension-instance": "workspace:^",
@@ -40,6 +43,7 @@
         "@crossbind/extension-power": "workspace:^",
         "@crossbind/extension-shell": "workspace:^",
         "@crossbind/extension-tar-gz": "workspace:^",
+        "@crossbind/extension-windows": "workspace:^",
         "@crossbind/extension-zip": "workspace:^",
         "@rollup/plugin-commonjs": "^29.0.3",
         "@rollup/plugin-node-resolve": "^16.0.3",
@@ -68,7 +72,18 @@
         "macos"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "system"
+    },
+    "exports": {
+        ".": "./index.js",
+        "./page": {
+            "types": "./app.d.ts",
+            "default": "./js/app.js"
+        },
+        "./app": {
+            "types": "./app.d.ts"
+        },
+        "./store": "./src/store.js",
+        "./*": "./*"
     }
 }

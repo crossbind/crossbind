@@ -1,5 +1,4 @@
 import { createImportedBridges, findAppNativeImports } from './createImportedBridges.js';
-import state from '../state/index.js';
 import { bridgeLanguages } from '../utils/languages.js';
 import { bridgeTargets, nodeBridgeTarget } from '../utils/bridgeTargets.js';
 
@@ -9,8 +8,8 @@ export function createBridges(target) {
 }
 
 // The dependency files the config binds whole, each read where one of the targets' packages ships it.
-export function createBoundBridges(targets) {
-    const candidates = bridgeTargets(targets, state.targets);
+export function createBoundBridges(config, targets) {
+    const candidates = bridgeTargets(targets, config.targets);
     return bridgeLanguages().flatMap((language) => {
         const files = language.boundFiles(candidates);
         const wholeHeaders = files.map(({ file }) => file);
@@ -20,9 +19,9 @@ export function createBoundBridges(targets) {
 
 // What a native binary binds, an addon or an app host: the project's own files, the dependency files the config binds
 // whole, and the ones the app's sources import.
-export function createNativeBridges(targets) {
-    const boundHeaders = createBoundBridges(targets);
+export function createNativeBridges(config, targets) {
+    const boundHeaders = createBoundBridges(config, targets);
     const ownHeaders = [...createBridges(nodeBridgeTarget(targets)), ...boundHeaders];
-    const imports = findAppNativeImports(bridgeTargets(targets, state.targets));
-    return { headers: [...ownHeaders, ...createImportedBridges(ownHeaders, imports)], imports };
+    const imports = findAppNativeImports(config, bridgeTargets(targets, config.targets));
+    return { headers: [...ownHeaders, ...createImportedBridges(config, ownHeaders, imports)], imports };
 }

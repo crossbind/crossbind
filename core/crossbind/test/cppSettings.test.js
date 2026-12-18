@@ -1,6 +1,6 @@
 import upath from 'upath';
 import { describe, expect, test } from 'vitest';
-import cpp from '../../../extensions/cpp/crossbind.extension.js';
+import cpp from '../../../extensions/cpp/index.js';
 import { librarySettings, projectSettings, settingsOf } from '../../../extensions/cpp/src/settings.js';
 
 const project = (cppDeclarations) => ({
@@ -17,8 +17,10 @@ const fromZlib = (options) => ({ via: 'zlib', isRoot: false, dir: ZLIB, options 
 describe('cpp({ … })', () => {
     test("takes today's names, and types as true or false", () => {
         expect(cpp().options).toBeUndefined();
-        expect(cpp({ types: true, paths: { header: ['include'] } }).options).toEqual({ types: true, paths: { header: ['include'] } });
-        expect(() => cpp({ header: ['include'] })).toThrow("crossbind: cpp takes paths, ext, types, bindings, publicHeaders, headerPrelude, ignoredDeclarations, swigPreamble, swigInlineIncludes, not 'header'.");
+        expect(cpp({ types: true, headerDir: 'include' }).options).toEqual({ types: true, paths: { header: ['include'] } });
+        expect(() => cpp({ header: ['include'] })).toThrow("crossbind: cpp takes headerDir, moduleDir, paths, ext, types, bindings, publicHeaders, headerPrelude, ignoredDeclarations, swigPreamble, swigInlineIncludes, not 'header'.");
+        expect(() => cpp({ paths: { header: ['include'] } })).toThrow(/headerDir/);
+        expect(() => cpp({ paths: { cmake: '' } })).toThrow(/cmake/);
         expect(() => cpp({ types: 'yes' })).toThrow("crossbind: cpp's types must be true or false (got 'yes').");
     });
 

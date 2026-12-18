@@ -3,9 +3,13 @@
 export default function pageDownloads() {
     return {
         name: 'e2e-page-downloads',
-        contract: 11,
-        replaces: 'page-downloads',
+        contract: 13,
         root: import.meta.dirname,
-        app: { sources: ['downloads.cpp'] },
+        gives: {
+            'app:part': {
+                roles: ['page-downloads'],
+                sources: ['downloads.cpp'],
+            },
+        },
     };
 }

@@ -12,10 +12,12 @@ That installs it with the app's package manager and lists it in the app's `cross
 user activities the app sets and continues:
 
 ```js
-import activities from '@crossbind/extension-activities/crossbind.extension.js';
+import activities from '@crossbind/extension-activities';
 
 export default {
-    target: { runtimeEnv: 'app' },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [activities({ types: ['com.example.notes.edit'] })],
 };
 ```
@@ -23,7 +25,7 @@ export default {
 ## Use
 
 ```js
-import { events } from 'crossbind/app';
+import { events } from '@crossbind/extension-app/page';
 import { app } from '@crossbind/extension-activities/page';
 
 await app.setUserActivity({ type: 'com.example.notes.edit', userInfo: { id: 7 } });

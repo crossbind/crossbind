@@ -5,20 +5,20 @@
     "description": "crossbind - conformance leg for native Node.js addons",
     "license": "MIT",
     "scripts": {
-        "build": "crossbind build -p linux,linuxmusl,win32 -e node -b release",
-        "build:darwin": "crossbind build -p darwin -a arm64 -e node -b release",
+        "build": "crossbind build -p linux,linuxmusl,windows",
+        "build:darwin": "crossbind build -p macos -a arm64",
         "start": "node --import ./dist/node/napi.register.mjs src/index.mjs",
         "e2e:prod": "node e2e/run.mjs"
     },
     "dependencies": {
-        "@crossbind/conformance": "workspace:^",
-        "@crossbind/conformance-rust": "workspace:^",
-        "@crossbind/embind-rust-demo": "workspace:^"
+        "@crossbind/conformance": "workspace:^"
     },
     "devDependencies": {
         "@crossbind/core-embind-napi": "workspace:^",
         "@crossbind/extension-cargo": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^",
-        "crossbind": "workspace:^"
+        "crossbind": "workspace:^",
+        "@crossbind/conformance-rust": "workspace:^",
+        "@crossbind/embind-rust-demo": "workspace:^"
     }
 }

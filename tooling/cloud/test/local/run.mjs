@@ -22,7 +22,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
-import { login as cliLogin } from '../../../../core/crossbind/src/actions/cloudCommands.js';
+import { login as cliLogin } from '../../../../core/account/index.js';
 import { halfBlocks, qrMatrix } from '../../../../extensions/app/src/utils/qrMatrix.js';
 import { execCommandSync, spawnCommand } from '../../../../scripts/lib/command.mjs';
 
@@ -308,24 +308,27 @@ async function cliSignInOnPage(page, given) {
 function previewProject() {
     const project = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-cloud-local-project-'));
     const vite = path.join(project, 'node_modules', 'vite');
-    fs.mkdirSync(path.join(vite, 'bin'), { recursive: true });
+    fs.mkdirSync(vite, { recursive: true });
     fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({
         name: 'made-up-app', version: '1.0.0', type: 'module', devDependencies: { '@crossbind/extension-app': '*' },
     }));
     const repository = path.resolve(PACKAGE_DIR, '../..');
     fs.mkdirSync(path.join(project, 'node_modules', '@crossbind'));
     fs.symlinkSync(path.join(repository, 'extensions/app'), path.join(project, 'node_modules', '@crossbind', 'extension-app'), 'dir');
-    fs.writeFileSync(path.join(project, 'crossbind.config.mjs'), `import app from '@crossbind/extension-app/crossbind.extension.js';\n\nexport default { paths: { base: ${JSON.stringify(repository)} }, extensions: [app()] };\n`);
+    fs.writeFileSync(path.join(project, 'crossbind.config.mjs'), `import app from '@crossbind/extension-app';\n\nexport default { output: 'app', platforms: ['host'], outDir: 'release', extensions: [app()] };\n`);
     fs.writeFileSync(path.join(project, 'vite.config.mjs'), 'export default {};\n');
-    fs.writeFileSync(path.join(vite, 'package.json'), JSON.stringify({ name: 'vite', version: '8.3.8', bin: { vite: 'bin/vite.js' } }));
-    fs.writeFileSync(path.join(vite, 'bin', 'vite.js'), `const fs = require('node:fs');
+    // The Vite integration runs cli.js beside the project's resolved Vite entry.
+    fs.writeFileSync(path.join(vite, 'package.json'), JSON.stringify({ name: 'vite', version: '8.3.8', main: 'index.js' }));
+    fs.writeFileSync(path.join(vite, 'index.js'), '');
+    fs.writeFileSync(path.join(vite, 'cli.js'), `const fs = require('node:fs');
 const args = process.argv.slice(2);
 if (args[0] === 'build') {
-    const out = args[args.indexOf('--outDir') + 1];
+    const { dir: out, record } = JSON.parse(process.env.CROSSBIND_PAGE);
     fs.mkdirSync(out + '/assets', { recursive: true });
     fs.writeFileSync(out + '/index.html', '<!doctype html><title>made-up snapshot</title><script type="module" src="/assets/app.js"></script>');
     fs.writeFileSync(out + '/assets/app.js', 'console.log("made up");');
     fs.writeFileSync(out + '/empty.txt', '');
+    fs.writeFileSync(record, JSON.stringify({ dir: out }));
 } else {
     console.log('VITE running');
     setInterval(() => {}, 1000);
@@ -441,7 +444,7 @@ async function runSnapshots(owner) {
                 const passes = said.text.match(/(?:PASS|FAIL) [^\n]*/g) ?? [];
                 return { ok: status === 0 && passes.length === 10 && passes.every((line) => line.startsWith('PASS')), detail: passes.join('; ') };
             } catch (error) {
-                throw new Error(`${error.message}; the check's last words: ${said.text.trim().split('\n').at(-1)}`);
+                throw new Error(`${error.message}; the check's last words: ${said.text.trim().split('\n').at(-1)}`, { cause: error });
             } finally {
                 checker.kill();
             }

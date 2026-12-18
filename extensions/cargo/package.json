@@ -10,14 +10,13 @@
     },
     "type": "module",
     "exports": {
-        "./crossbind.extension.js": "./crossbind.extension.js"
+        ".": "./index.js"
     },
     "files": [
-        "crossbind.extension.js",
+        "index.js",
         "src"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "sources"
     },
     "keywords": [

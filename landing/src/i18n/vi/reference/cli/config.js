@@ -2,42 +2,60 @@
 export default {
     'crossbind config': 'crossbind config',
     config: 'config',
-    'Reads and writes the machine settings in ~/.crossbind/config.json, and lists every key.':
-        'Đọc và ghi thiết lập của máy trong ~/.crossbind/config.json, và liệt kê mọi key.',
-    "`crossbind config` reads and writes this machine's settings, in `~/.crossbind/config.json`.":
-        '`crossbind config` đọc và ghi thiết lập của máy này, trong `~/.crossbind/config.json`.',
-    'Prints the value and default of `<key>` and of every key whose name contains it.':
-        'In ra giá trị và giá trị mặc định của `<key>` và của mọi key có tên chứa nó.',
-    'Sets a key in `~/.crossbind/config.json`. An unknown key is refused.':
-        'Đặt một key trong `~/.crossbind/config.json`. Key không xác định sẽ bị từ chối.',
-    'Removes a key, so its default applies again.': 'Xóa một key, để giá trị mặc định của nó có hiệu lực trở lại.',
-    "Prints the machine settings (`system`, the default). `all` adds the project's resolved configuration and `project` prints only that, so both need a project.":
-        'In ra thiết lập của máy (`system`, mặc định). `all` thêm cấu hình đã resolve của dự án và `project` chỉ in phần đó, nên cả hai đều cần một dự án.',
-    'Lists every key with its description and default.': 'Liệt kê mọi key cùng mô tả và giá trị mặc định của nó.',
-    'The keys:': 'Các key:',
-    'Where toolchain steps run: `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL` or `REMOTE`. Environment: `CROSSBIND_RUNNER`.':
-        'Nơi các bước toolchain chạy: `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL` hoặc `REMOTE`. Biến môi trường: `CROSSBIND_RUNNER`.',
-    'Runner addresses for `RUNNER=REMOTE`. Environment: the same names with a `CROSSBIND_` prefix.':
-        'Địa chỉ runner cho `RUNNER=REMOTE`. Biến môi trường: cùng các tên đó với tiền tố `CROSSBIND_`.',
-    'The crossbind cloud of the account commands and cloud builds. Environment: `CROSSBIND_CLOUD_URL`.':
-        'crossbind cloud của các lệnh tài khoản và các bản build trên cloud. Biến môi trường: `CROSSBIND_CLOUD_URL`.',
-    'The Xcode development team iOS builds sign with.': 'Team phát triển Xcode mà các bản build iOS dùng để ký.',
-    "This machine's upload key, which signs an Android app's release and its bundle for Google Play, and its alias in the keystore; `crossbind app key upload` sets both. Environment: `CROSSBIND_ANDROID_KEYSTORE` and `CROSSBIND_ANDROID_KEY_ALIAS`.":
-        'Khóa tải lên của máy này, khóa ký bản release của ứng dụng Android và bundle của nó cho Google Play, cùng alias của nó trong keystore; `crossbind app key upload` đặt cả hai. Biến môi trường: `CROSSBIND_ANDROID_KEYSTORE` và `CROSSBIND_ANDROID_KEY_ALIAS`.',
-    "The e-mail of the service account `crossbind app upload` uploads to Google Play as, through this machine's `gcloud` login, so no key of it exists. Environment: `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`.":
-        'Email của tài khoản dịch vụ mà `crossbind app upload` dùng để tải lên Google Play, qua phiên đăng nhập `gcloud` của máy này, nên không có khóa nào của tài khoản đó tồn tại. Biến môi trường: `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`.',
-    'The JSON key of that service account, where `gcloud` is not, as in CI. Environment: `CROSSBIND_GOOGLE_PLAY_KEY`.':
-        'Khóa JSON của tài khoản dịch vụ đó, ở nơi không có `gcloud`, như trong CI. Biến môi trường: `CROSSBIND_GOOGLE_PLAY_KEY`.',
-    "The path of the `.p8` file of the App Store Connect API key with which `crossbind app store --send` and `crossbind app release` reach App Store Connect, uploads go to it in place of Xcode's account, and Apple notarizes a macOS app. `crossbind config set` keeps the path whole, and never the key's own text. Environment: `CROSSBIND_APPLE_API_KEY`.":
-        'Đường dẫn của file `.p8` của khóa API App Store Connect mà `crossbind app store --send` và `crossbind app release` dùng để truy cập App Store Connect, các lần tải lên dùng để gửi tới đó thay cho tài khoản Xcode, và Apple dùng để notarize ứng dụng macOS. `crossbind config set` giữ nguyên toàn bộ đường dẫn, và không bao giờ giữ nội dung văn bản của khóa. Biến môi trường: `CROSSBIND_APPLE_API_KEY`.',
-    "The key's ID, which the file's name gives where it is App Store Connect's `AuthKey_<key id>.p8`, and the issuer ID App Store Connect shows above its keys. Environment: `CROSSBIND_APPLE_API_KEY_ID` and `CROSSBIND_APPLE_API_ISSUER`.":
-        'ID của khóa, thứ tên file cho biết khi file vẫn mang tên mà App Store Connect đặt, `AuthKey_<key id>.p8`, và Issuer ID mà App Store Connect hiển thị phía trên các khóa của nó. Biến môi trường: `CROSSBIND_APPLE_API_KEY_ID` và `CROSSBIND_APPLE_API_ISSUER`.',
-    'A local wasi-sdk, 34 or later, for WASI builds under `RUNNER=LOCAL`. Environment: `CROSSBIND_WASI_SDK_PATH`.':
-        'Một wasi-sdk cục bộ, 34 trở lên, cho các bản build WASI dưới `RUNNER=LOCAL`. Biến môi trường: `CROSSBIND_WASI_SDK_PATH`.',
-    'A registry prefix to pull the pinned images from; the release digest stays. Environment: `CROSSBIND_REGISTRY_MIRROR`.':
-        'Một tiền tố registry để kéo các image được ghim về; digest của bản phát hành vẫn giữ nguyên. Biến môi trường: `CROSSBIND_REGISTRY_MIRROR`.',
-    'An image to use instead of the pinned one. Without the release digest, builds are no longer reproducible. Environment: `CROSSBIND_IMAGE_WEB` and the like.':
-        'Một image dùng thay cho image được ghim. Không có digest của bản phát hành, các bản build không còn tái lập được. Biến môi trường: `CROSSBIND_IMAGE_WEB` và tương tự.',
-    'Runner tokens are not keys: `CROSSBIND_TOKEN` and `CROSSBIND_TOKEN_<IMAGE>` come only from the environment.':
-        'Token của runner không phải là key: `CROSSBIND_TOKEN` và `CROSSBIND_TOKEN_<IMAGE>` chỉ đến từ biến môi trường.',
+    'Inspect the machine settings declared by the extensions in this project.':
+        'Xem các cài đặt của máy mà extension trong dự án này khai báo.',
+    'Inspect the machine settings declared by the extensions in this project. Outside a project only the built-in settings are available.':
+        'Xem các cài đặt của máy mà extension trong dự án này khai báo. Bên ngoài một dự án, chỉ có các cài đặt có sẵn.',
+    'Use `crossbind config set NAME value` for ordinary values. For a secret, omit the value and enter it at the prompt. The command shows where a secret is stored and keeps its value out of the listing. File settings take paths.':
+        'Dùng `crossbind config set NAME value` cho giá trị thông thường. Với một bí mật, hãy bỏ giá trị và nhập nó khi được hỏi. Lệnh cho biết bí mật được lưu ở đâu và không hiển thị giá trị của nó trong danh sách. Cài đặt dạng file nhận đường dẫn.',
+    'Set `CROSSBIND_` followed by the name to override a setting for this process. For example, `CROSSBIND_RUNNER=cloud crossbind build` uses the cloud runner. Ordinary settings live in `~/.crossbind/config.json`. Secrets use the system keychain.':
+        'Đặt `CROSSBIND_` theo sau là tên để ghi đè một cài đặt cho tiến trình này. Ví dụ, `CROSSBIND_RUNNER=cloud crossbind build` dùng runner trên cloud. Cài đặt thông thường nằm trong `~/.crossbind/config.json`. Bí mật dùng chuỗi khóa của hệ thống.',
+    'Settings in an app with the store extensions': 'Cài đặt trong ứng dụng có extension của cửa hàng',
+    'Where commands run (crossbind).': 'Nơi các lệnh chạy (crossbind).',
+    'The origin of the cloud service (cloud).': 'Origin của dịch vụ cloud (cloud).',
+    'The cloud token for a CI build (cloud).': 'Token cloud cho bản build trên CI (cloud).',
+    'The App Store Connect API key, a .p8 file (macos, app-store).':
+        'Khóa API App Store Connect, một file .p8 (macos, app-store).',
+    'Its ID, where its file is not named AuthKey_<key id>.p8 (macos, app-store).':
+        'ID của nó, khi file của nó không có tên AuthKey_<key id>.p8 (macos, app-store).',
+    "Its issuer's ID (macos, app-store).": 'ID của bên phát hành khóa (macos, app-store).',
+    'The Apple team that signs an app whose config names none (macos).':
+        'Nhóm Apple ký ứng dụng khi cấu hình của ứng dụng không nêu nhóm nào (macos).',
+    'The Developer ID a macOS app is signed with outside the App Store (macos).':
+        'Developer ID dùng để ký ứng dụng macOS bên ngoài App Store (macos).',
+    'The addresses of your build servers, separated by commas (remote).':
+        'Địa chỉ các máy chủ build của bạn, phân tách bằng dấu phẩy (remote).',
+    'One token per address, in the same order (remote).': 'Một token cho mỗi địa chỉ, theo cùng thứ tự (remote).',
+    'The local WASI SDK folder (wasi).': 'Thư mục WASI SDK cục bộ (wasi).',
+    'The kind of key that signs a Windows app, as jsign names it (windows, msix, nsis).':
+        'Loại khóa ký ứng dụng Windows, theo cách jsign gọi tên (windows, msix, nsis).',
+    "Its file, or its name at the cloud's key service (windows, msix, nsis).":
+        'File của nó, hoặc tên của nó trong dịch vụ khóa trên cloud (windows, msix, nsis).',
+    "The key's name in it (windows, msix, nsis).": 'Tên khóa bên trong nó (windows, msix, nsis).',
+    'Its password (windows, msix, nsis).': 'Mật khẩu của nó (windows, msix, nsis).',
+    "The key's own password (windows, msix, nsis).": 'Mật khẩu riêng của khóa (windows, msix, nsis).',
+    'Its certificates, where the key comes without them (windows, msix, nsis).':
+        'Các chứng chỉ của nó, khi khóa không đi kèm chứng chỉ (windows, msix, nsis).',
+    'The server that says when a program was signed (windows, msix, nsis).':
+        'Máy chủ xác nhận thời điểm một chương trình được ký (windows, msix, nsis).',
+    "The repository releases go to, as owner/name, where it is not package.json's (github).":
+        'Kho mã mà các bản phát hành được đưa vào, dạng owner/name, khi không phải kho mã trong package.json (github).',
+    "What writes to the repository's contents (github).": 'Thứ ghi vào nội dung của kho mã (github).',
+    'The service account that uploads, by its e-mail, whose token your own gcloud sign-in gets (google-play).':
+        'Tài khoản dịch vụ thực hiện tải lên, theo email của nó, có token do phiên đăng nhập gcloud của chính bạn lấy (google-play).',
+    'Its JSON key, where no gcloud is signed in (google-play).':
+        'Khóa JSON của nó, khi không có gcloud nào đã đăng nhập (google-play).',
+    'An access token of it, as a CI makes one (google-play).': 'Một access token của nó, như CI tạo ra (google-play).',
+    "Your Google account's sign-in, which an upload on a terminal makes (google-play).":
+        'Phiên đăng nhập tài khoản Google của bạn, do một lần tải lên trong terminal tạo ra (google-play).',
+    'The tenant of the Entra ID application Partner Center knows (microsoft-store).':
+        'Tenant của ứng dụng Entra ID mà Partner Center biết (microsoft-store).',
+    'Its client id (microsoft-store).': 'Client ID của nó (microsoft-store).',
+    'Its key (microsoft-store).': 'Khóa của nó (microsoft-store).',
+    "The key that signs a desktop app's updates (updater).": 'Khóa ký các bản cập nhật của ứng dụng desktop (updater).',
+    'The keystore of the key that signs an Android app for a store (android-key).':
+        'Keystore của khóa ký ứng dụng Android cho cửa hàng (android-key).',
+    "The key's name in it (android-key).": 'Tên khóa bên trong nó (android-key).',
+    'Its password (android-key).': 'Mật khẩu của nó (android-key).',
+    "The key's own password, where it has one (android-key).": 'Mật khẩu riêng của khóa, nếu có (android-key).',
 };

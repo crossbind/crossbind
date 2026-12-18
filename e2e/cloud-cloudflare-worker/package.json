@@ -7,7 +7,7 @@
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "MIT",
     "scripts": {
-        "build": "crossbind build -p wasm -e edge -r st",
+        "build": "crossbind build",
         "dev": "wrangler dev",
         "deploy": "wrangler deploy",
         "e2e:dev": "playwright test --config playwright.dev.config.cjs"
@@ -21,6 +21,13 @@
         "src"
     ],
     "dependencies": {
+        "@crossbind/conformance": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^",
+        "wrangler": "^4.136.3",
+        "@playwright/test": "^1.63.0",
+        "@crossbind/extension-cpp": "workspace:^",
         "@crossbind/extension-expat-wasm": "workspace:^",
         "@crossbind/extension-gdal-wasm": "workspace:^",
         "@crossbind/extension-geos-wasm": "workspace:^",
@@ -35,7 +42,6 @@
         "@crossbind/extension-zlib-wasm": "workspace:^",
         "@crossbind/embind-rust-demo": "workspace:^",
         "@crossbind/conformance-rust": "workspace:^",
-        "@crossbind/conformance": "workspace:^",
         "@crossbind/extension-expat": "workspace:^",
         "@crossbind/extension-iconv": "workspace:^",
         "@crossbind/extension-sqlite3": "workspace:^",
@@ -48,12 +54,6 @@
         "@crossbind/extension-openssl": "workspace:^",
         "@crossbind/extension-proj": "workspace:^",
         "@crossbind/extension-spatialite": "workspace:^"
-    },
-    "devDependencies": {
-        "crossbind": "workspace:^",
-        "wrangler": "^4.136.3",
-        "@playwright/test": "^1.63.0",
-        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "crossbind-sample",

@@ -3,11 +3,11 @@ export default {
     'Threads and workers': 'Hilos y workers',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
         'st frente a mt, useWorker y los encabezados COOP/COEP que necesita producción.',
-    "Two independent switches: `runtime: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
-        "Dos interruptores independientes: `runtime: 'st' | 'mt'` es una decisión de compilación sobre los hilos dentro del módulo wasm, y `useWorker`, una decisión de tiempo de ejecución sobre el hilo de JavaScript en el que se ejecuta el módulo. Usa uno, los dos o ninguno.",
+    "Two independent switches: `threading: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
+        "Dos interruptores independientes: `threading: 'st' | 'mt'` es una decisión de compilación sobre los hilos dentro del módulo wasm, y `useWorker`, una decisión de tiempo de ejecución sobre el hilo de JavaScript en el que se ejecuta el módulo. Usa uno, los dos o ninguno.",
     'The two axes': 'Los dos ejes',
-    "runtime: 'st'": "runtime: 'st'",
-    "runtime: 'mt'": "runtime: 'mt'",
+    "threading: 'st'": "threading: 'st'",
+    "threading: 'mt'": "threading: 'mt'",
     '`useWorker: true`, the browser default': '`useWorker: true`, el predeterminado del navegador',
     'wasm in one Web Worker, main thread stays free': 'wasm en un Web Worker; el hilo principal queda libre',
     'wasm in a worker, pthreads started from there: needs COOP/COEP; OPFS on by default':

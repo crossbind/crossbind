@@ -18,7 +18,7 @@
         "sbom.cdx.json"
     ],
     "scripts": {
-        "build": "crossbind build -p darwin -a arm64 -e node -b release && crossbind licenses --platform darwin -e node --package",
+        "build": "crossbind build && crossbind licenses --package",
         "clear": "rm -rf .crossbind dist",
         "prepack": "node ../../../scripts/check-node-package.mjs"
     },

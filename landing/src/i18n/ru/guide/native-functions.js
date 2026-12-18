@@ -1,24 +1,24 @@
 // The guide's "Native functions and events" page (src/guide/pages/native-functions.js) in Russian, keyed by its English.
 export default {
     'Native functions and events': 'Нативные функции и события',
-    "Call what an app's host does from its page through crossbind/app, add functions with extensions, and send progress and events from C++ back to the page.":
-        'Вызывайте со страницы то, что делает хост приложения, через crossbind/app, добавляйте функции с помощью расширений и отправляйте прогресс и события из C++ обратно на страницу.',
-    "An app's page calls what its host does for it, as its dialogs, its folders and its shell, through `crossbind/app`, and your C++ through the headers it imports, as a web page does. Native code answers through callbacks and events.":
-        'Страница приложения вызывает то, что делает для неё хост, например диалоги, папки и оболочку, через `crossbind/app`, а ваш C++\u00a0— через импортируемые заголовочные файлы, как веб-страница. Нативный код отвечает через колбэки и события.',
+    "Call what an app's host does from its page through @crossbind/extension-app/page, add functions with extensions, and send progress and events from C++ back to the page.":
+        'Вызывайте со страницы то, что делает хост приложения, через @crossbind/extension-app/page, добавляйте функции с помощью расширений и отправляйте прогресс и события из C++ обратно на страницу.',
+    "An app's page calls what its host does for it, as its dialogs, its folders and its shell, through `@crossbind/extension-app/page`, and your C++ through the headers it imports, as a web page does. Native code answers through callbacks and events.":
+        'Страница приложения вызывает то, что делает для неё хост, например диалоги, папки и оболочку, через `@crossbind/extension-app/page`, а ваш C++\u00a0— через импортируемые заголовочные файлы, как веб-страница. Нативный код отвечает через колбэки и события.',
     'Call the host': 'Вызов хоста',
-    "Import the host's functions from `crossbind/app`. Each returns a promise once `initNative()` has run, and rejects on a platform that has not got it. A save dialog that hands its path to your C++, and the app's own folders:":
-        'Импортируйте функции хоста из `crossbind/app`. Каждая возвращает промис после того, как выполнился `initNative()`, и отклоняется на платформе, где её нет. Диалог сохранения, который передаёт путь вашему C++, и собственные папки приложения:',
+    "Import the host's functions from `@crossbind/extension-app/page`. Each returns a promise once `initNative()` has run, and rejects on a platform that has not got it. A save dialog that hands its path to your C++, and the app's own folders:":
+        'Импортируйте функции хоста из `@crossbind/extension-app/page`. Каждая возвращает промис после того, как выполнился `initNative()`, и отклоняется на платформе, где её нет. Диалог сохранения, который передаёт путь вашему C++, и собственные папки приложения:',
     "Your C++ reaches the same folders, and quitting, through `<crossbind/app.h>`, which an app's build finds, with `CROSSBIND_APP` defined:":
         'Ваш C++ получает доступ к тем же папкам и к выходу из приложения через `<crossbind/app.h>`, который находит сборка приложения, с определённым `CROSSBIND_APP`:',
     'A message dialog answers the index of the button its user clicks. Put the choice that changes nothing last, where each platform puts Cancel:':
         'Диалог сообщения возвращает индекс кнопки, которую нажал пользователь. Ставьте вариант, который ничего не меняет, последним\u00a0— там, где каждая платформа размещает «Отмена»:',
-    'Every function, its options and what each platform does: [crossbind/app](/reference/js/app/#the-app-s-functions).':
-        'Все функции, их параметры и то, что делает каждая платформа: [crossbind/app](/reference/js/app/#the-app-s-functions).',
+    'Every function, its options and what each platform does: [@crossbind/extension-app/page](/reference/js/app/#the-app-s-functions).':
+        'Каждая функция, её параметры и то, что делает каждая платформа: [@crossbind/extension-app/page](/reference/js/app/#the-app-s-functions).',
     'More functions from extensions': 'Больше функций из расширений',
     "An app takes more functions from extensions: `extensions` in `crossbind.config.js` lists them, and the app's host builds their native code in. `crossbind add <package>` installs one and lists it:":
         'Приложение получает дополнительные функции из расширений: их перечисляет `extensions` в `crossbind.config.js`, а хост приложения встраивает их нативный код. `crossbind add <package>` устанавливает расширение и добавляет его в список:',
-    "[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md), for one, reads and writes the clipboard's text on every platform. An extension's package calls its functions by name with `invoke` from `crossbind/app`, as `invoke('clipboard.readText')`, and the page imports the package's own functions:":
-        "Например, [`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md) читает и записывает текст буфера обмена на всех платформах. Пакет расширения вызывает свои функции по имени через `invoke` из `crossbind/app`, например `invoke('clipboard.readText')`, а страница импортирует собственные функции пакета:",
+    "[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md), for one, reads and writes the clipboard's text on every platform. An extension's package calls its functions by name with `invoke` from `@crossbind/extension-app/page`, as `invoke('clipboard.readText')`, and the page imports the package's own functions:":
+        "Например, [`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md) читает и записывает текст буфера обмена на всех платформах. Пакет расширения вызывает свои функции по имени через `invoke` из `@crossbind/extension-app/page`, например `invoke('clipboard.readText')`, а страница импортирует собственные функции пакета:",
     'Writing one: [Writing an extension](/guide/writing-an-extension/).':
         'Как написать своё: [Написание расширения](/guide/writing-an-extension/).',
     'Progress through a callback': 'Прогресс через колбэк',

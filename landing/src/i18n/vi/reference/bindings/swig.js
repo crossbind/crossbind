@@ -6,8 +6,8 @@ export default {
     'crossbind generates a SWIG `.i` interface file for every header. This page says how, and what a hand-written one must keep.':
         'crossbind tạo một file interface SWIG `.i` cho mỗi file header. Trang này nói cách nó làm, và những gì một file viết tay phải giữ lại.',
     'How auto-generation works': 'Cách tạo tự động hoạt động',
-    "For each header in cpp's `paths.header` (defaults to `paths.native`, defaults to `src/native`), crossbind generates an `.i` file with:":
-        'Với mỗi file header trong `paths.header` của cpp (mặc định là `paths.native`, mặc định là `src/native`), crossbind tạo một file `.i` với:',
+    "For each header in cpp's `headerDir` (defaults to `nativeDir`, defaults to `src/native`), crossbind generates an `.i` file with:":
+        'Với mỗi file header trong `headerDir` của cpp (mặc định là `nativeDir`, mặc định là `src/native`), crossbind tạo một file `.i` với:',
     'The header is included as it is, `shared_ptr` support is on, and the module is named after the file. That is right for almost every header.':
         'File header được include nguyên trạng, hỗ trợ `shared_ptr` được bật, và module được đặt tên theo file. Điều đó đúng cho gần như mọi file header.',
     Caveats: 'Lưu ý',

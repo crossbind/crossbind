@@ -17,17 +17,17 @@
         "wasmtime"
     ],
     "scripts": {
-        "build": "crossbind build -p wasi -b release",
+        "build": "crossbind build -p wasi -b release && crossbind licenses --package",
         "e2e": "node e2e/run.mjs",
         "clear": "rm -rf .crossbind dist",
-        "prepublishOnly": "crossbind build -p wasi -b release"
+        "prepublishOnly": "crossbind build -p wasi -b release && crossbind licenses --package"
     },
-    "dependencies": {
+    "devDependencies": {
         "@crossbind/extension-openssl": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {
-        "openssl-wasi": "bin/openssl-wasi.mjs"
+        "openssl-wasi": "dist/bin/openssl.mjs"
     },
     "crossbind": {
         "provenance": {
@@ -54,7 +54,14 @@
                     "clangSha256": "82a4a3fa013d14978f98452bb76213a3212ee4f5d7937e493ab40724061be570"
                 }
             },
-            "sbom": "dist/prebuilt/wasi-wasm32-st-release/sbom.cdx.json"
+            "sbom": "dist/sbom.cdx.json"
         }
-    }
+    },
+    "files": [
+        "dist/*.wasm",
+        "dist/bin",
+        "dist/data",
+        "dist/sbom.cdx.json",
+        "dist/THIRD-PARTY-LICENSES.md"
+    ]
 }

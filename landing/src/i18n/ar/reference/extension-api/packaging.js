@@ -7,8 +7,8 @@ export default {
     "An extension's `package.json`:": 'ملف `package.json` في الملحق:',
     'names it `@<scope>/extension-<name>`, or `crossbind-extension-<name>` without a scope;':
         'يسمّيه `@<scope>/extension-<name>`، أو `crossbind-extension-<name>` دون نطاق؛',
-    'points `crossbind.extension` at `./crossbind.extension.js`, which `exports` gives as well;':
-        'يوجّه `crossbind.extension` إلى `./crossbind.extension.js`، الذي يعطيه `exports` أيضًا؛',
+    'exports the descriptor at the package root and the page functions through `./page`;':
+        'يصدّر الواصف من جذر الحزمة ودوال الصفحة عبر `./page`؛',
     'lists the native sources in `files`;': 'يسرد المصادر الأصلية في `files`؛',
     'names the crossbind versions it works with as a peer dependency of `crossbind`;':
         'يسمّي إصدارات crossbind التي يعمل معها كتبعية نظيرة (peer dependency) على `crossbind`؛',
@@ -16,8 +16,8 @@ export default {
         'يحمل الكلمة المفتاحية `crossbind-extension`، التي يجد بها npm الملحقات؛',
     'has the license of the code it carries, its own and any it wraps, as an SPDX expression.':
         'يذكر ترخيص الكود الذي يحمله، كوده الخاص وأي كود يغلّفه، كتعبير SPDX.',
-    "crossbind's own have the keyword too, though an app has them already and `crossbind add` refuses them, with the one of the group [the site](/extensions/) lists them under: `publishing`, `installer`, `system`, `launch`, `page` or `package-source`. Those whose page code imports `crossbind/app/core` name `crossbind` as a peer dependency; the others name none, as the host brings the versions it works with.":
-        'وملحقات crossbind نفسه تحمل الكلمة المفتاحية أيضًا، مع أن التطبيق يملكها مسبقًا ويرفضها `crossbind add`، ومعها الكلمة المفتاحية للمجموعة التي يسردها [الموقع](/extensions/) تحتها: `publishing` أو `installer` أو `system` أو `launch` أو `page` أو `package-source`. والملحقات التي يستورد كود صفحتها `crossbind/app/core` تسمّي `crossbind` تبعيةً نظيرة؛ أما البقية فلا تسمّي شيئًا، لأن المضيف يجلب الإصدارات التي يعمل معها.',
+    'Install a packed copy in a clean project to check that the package root exposes the descriptor and the page entry has its types.':
+        'تُثبَّت نسخة محزّمة في مشروع نظيف للتحقق من أن جذر الحزمة يعرض الواصف، وأن لنقطة دخول الصفحة أنواعها.',
     "Its `crossbind.extension.js` gives the extension's `contract`, as [Versions](/reference/extension-api/descriptor/#versions) says. The native code an extension builds from is in the package, pinned with it; a build downloads none.":
         'ويعطي ملف `crossbind.extension.js` فيها `contract` الخاص بالملحق، كما يبيّن قسم [الإصدارات](/reference/extension-api/descriptor/#versions). والكود الأصلي الذي يُبنى منه الملحق موجود في الحزمة، مثبَّت الإصدار معها؛ ولا ينزّل البناء أي كود.',
     '`{create} -- <name> Extension` scaffolds one, `crossbind-extension-<name>`, from `examples/app-extension`.':

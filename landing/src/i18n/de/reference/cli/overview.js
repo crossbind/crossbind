@@ -2,39 +2,35 @@
 export default {
     CLI: 'CLI',
     Overview: 'Überblick',
-    'Every crossbind command and its options.': 'Jeder crossbind-Befehl und seine Optionen.',
-    'The `crossbind` command builds native code, builds and opens apps, and manages extensions, licenses, build containers and settings. Bundler plugins and React Native run `crossbind build` for you.':
-        'Der Befehl `crossbind` baut nativen Code, baut und öffnet Apps und verwaltet Erweiterungen, Lizenzen, Build-Container und Einstellungen. Bundler-Plugins und React Native führen `crossbind build` für dich aus.',
+    'Run crossbind from the project containing crossbind.config.js.':
+        'Führe crossbind in dem Projekt aus, das crossbind.config.js enthält.',
+    'Run crossbind from the project containing `crossbind.config.js`. Extensions add commands and options to the project. Run `crossbind <command> --help` to see the ones available here.':
+        'Führe crossbind in dem Projekt aus, das `crossbind.config.js` enthält. Erweiterungen fügen dem Projekt Befehle und Optionen hinzu. Führe `crossbind <command> --help` aus, um die hier verfügbaren zu sehen.',
     'Commands at a glance': 'Befehle im Überblick',
-    Command: 'Befehl',
-    Does: 'Funktion',
-    '[`build`](/reference/cli/build/)': '[`build`](/reference/cli/build/)',
-    'compiles the project': 'kompiliert das Projekt',
-    '[`app`](/reference/cli/app/)': '[`app`](/reference/cli/app/)',
-    'builds an app, opens it on the dev server, or makes the key pair for its updates':
-        'baut eine App, öffnet sie auf dem Entwicklungsserver oder erzeugt das Schlüsselpaar für ihre Updates',
-    '[`add`](/reference/cli/add/)': '[`add`](/reference/cli/add/)',
-    'installs an extension and adds it to `crossbind.config.js`':
-        'installiert eine Erweiterung und trägt sie in `crossbind.config.js` ein',
-    '[`licenses`](/reference/cli/licenses/)': '[`licenses`](/reference/cli/licenses/)',
-    'lists the licenses of the native dependencies': 'listet die Lizenzen der nativen Abhängigkeiten auf',
-    '[`clean-deps`](/reference/cli/clean-deps/)': '[`clean-deps`](/reference/cli/clean-deps/)',
-    'deletes the dependencies built from source': 'löscht die aus dem Quellcode gebauten Abhängigkeiten',
-    '[`docker`](/reference/cli/docker/)': '[`docker`](/reference/cli/docker/)',
-    'manages the toolchain containers': 'verwaltet die Toolchain-Container',
-    '[`runner`](/reference/cli/runner/)': '[`runner`](/reference/cli/runner/)',
-    'starts, removes or scaffolds build runners': 'startet, entfernt oder legt Build-Runner an',
-    '[`doctor`](/reference/cli/doctor/)': '[`doctor`](/reference/cli/doctor/)',
-    'checks this machine and the project for what a build needs':
-        'prüft diesen Rechner und das Projekt auf das, was ein Build braucht',
-    '[`login`, `logout`, `usage`, `account delete`](/reference/cli/account/)':
-        '[`login`, `logout`, `usage`, `account delete`](/reference/cli/account/)',
-    'your crossbind cloud account': 'dein Konto bei crossbind cloud',
-    '[`config`](/reference/cli/config/)': '[`config`](/reference/cli/config/)',
-    'the machine settings in `~/.crossbind/config.json`': 'die lokalen Einstellungen in `~/.crossbind/config.json`',
-    '[`npm create crossbind`](/reference/cli/create-crossbind/)':
-        '[`npm create crossbind`](/reference/cli/create-crossbind/)',
-    'scaffolds a project from a template': 'legt ein Projekt aus einer Vorlage an',
-    'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
-        'Führe ihn aus einem Paketskript oder mit `npx crossbind` aus. `doctor`, `login`, `logout`, `usage`, `account`, `config` und `--version` (`-V`) funktionieren überall; die anderen Befehle brauchen ein Projekt im aktuellen Ordner. `--help` nach einem Befehl listet seine Optionen auf. Setze `DEBUG=1`, um bei einem Fehlschlag den vollständigen Fehler zu sehen.',
+    '[Build](/reference/cli/build/) the selected outputs.': '[Baut](/reference/cli/build/) die gewählten Ausgaben.',
+    '[Install and register](/reference/cli/add/) a library or extension.':
+        '[Installiert und registriert](/reference/cli/add/) eine Bibliothek oder Erweiterung.',
+    '[List licenses](/reference/cli/licenses/) for the selected build.':
+        '[Listet die Lizenzen](/reference/cli/licenses/) des gewählten Builds auf.',
+    '[Clear local dependency builds](/reference/cli/clean-deps/).':
+        '[Löscht lokale Builds von Abhängigkeiten](/reference/cli/clean-deps/).',
+    '[Develop or preview an app](/reference/cli/app/).':
+        '[Entwickelt eine App oder zeigt eine Vorschau](/reference/cli/app/).',
+    '[Build and upload](/reference/cli/app/#commands) to one or more stores.':
+        '[Baut und lädt](/reference/cli/app/#commands) in einen oder mehrere Stores hoch.',
+    'Publish a pending upload.': 'Veröffentlicht einen ausstehenden Upload.',
+    'Prepare store listings or submit them.': 'Bereitet Store-Einträge vor oder reicht sie ein.',
+    'List or create keys supplied by extensions.':
+        'Listet von Erweiterungen bereitgestellte Schlüssel auf oder erstellt sie.',
+    'Inspect or set [machine settings](/reference/cli/config/).':
+        'Zeigt oder setzt [lokale Einstellungen](/reference/cli/config/).',
+    '[Run a build server](/reference/cli/runner/).': '[Betreibt einen Build-Server](/reference/cli/runner/).',
+    '[Manage reusable containers](/reference/cli/docker/).':
+        '[Verwaltet wiederverwendbare Container](/reference/cli/docker/).',
+    '[Check the project](/reference/cli/doctor/).': '[Prüft das Projekt](/reference/cli/doctor/).',
+    '[Sign in](/reference/cli/account/) to crossbind cloud.':
+        '[Meldet dich](/reference/cli/account/) bei der crossbind cloud an.',
+    'Sign out of crossbind cloud.': 'Meldet dich von der crossbind cloud ab.',
+    'See cloud usage.': 'Zeigt die Cloud-Nutzung.',
+    'Manage the cloud account.': 'Verwaltet das Cloud-Konto.',
 };

@@ -14,13 +14,13 @@ export default {
         '`next build` 會把 `crossbind.js` 和 `crossbind.wasm` 放在 `/_next/static/crossbind/` 下，由 `next start` 提供。',
     '`next dev` serves the debug glue under `/_crossbind/`, linked again after a C++ change as the page asks for it: reload the page.':
         '`next dev` 會在 `/_crossbind/` 下提供除錯版膠水程式碼，C++ 修改後，頁面請求它時會重新連結：請重新整理頁面。',
-    "A multithreaded page, with `target.runtime: 'mt'`, gets the isolation headers on every route, from `next dev` and `next start`. A static export (`output: 'export'`) has no server, so its host sends them: [Threads and workers](/guide/threads/#coop-coep).":
-        "設定了 `target.runtime: 'mt'` 的多執行緒頁面會在每個路由上從 `next dev` 和 `next start` 取得隔離標頭。靜態匯出（`output: 'export'`）沒有伺服器，因此由託管它的主機送出這些標頭：[執行緒與 worker](/guide/threads/#coop-coep)。",
+    "A multithreaded page, with `threading: 'mt'`, gets the isolation headers on every route, from `next dev` and `next start`. A static export (`output: 'export'`) has no server, so its host sends them: [Threads and workers](/guide/threads/#coop-coep).":
+        "設定了 `threading: 'mt'` 的多執行緒頁面會在每個路由上從 `next dev` 和 `next start` 取得隔離標頭。靜態匯出（`output: 'export'`）沒有伺服器，因此由託管它的主機送出這些標頭：[執行緒與 worker](/guide/threads/#coop-coep)。",
     "Beside your own keys, the wrapper adds Turbopack's `rules` and `resolveAlias`, the `webpack` hook, under `next dev` a `rewrites` entry for `/_crossbind/:file`, the isolation `headers` for an `mt` build, and `compiler.runAfterProductionCompile`, which runs after yours.":
         '除了你自己的鍵之外，包裝函式還會加入 Turbopack 的 `rules` 和 `resolveAlias`、`webpack` hook、`next dev` 下針對 `/_crossbind/:file` 的 `rewrites` 項目、`mt` 建置的隔離 `headers`，以及在你的之後執行的 `compiler.runAfterProductionCompile`。',
     'C++ on the server, and apps': '伺服器上的 C++ 與應用程式',
-    "The wrapper builds the browser's wasm. A route handler or a server component that needs C++ on the server uses a Node build: see [Node.js](/guide/node/). `crossbind app build` makes a desktop or mobile app of the site's static export, its C++ running natively in the app: see [Apps](/guide/apps/), and [The tool](/reference/cli/app/#tool) for how it runs Next.":
-        '包裝函式建置的是瀏覽器的 wasm。需要在伺服器上執行 C++ 的路由處理器或伺服器元件要使用 Node 建置：請參閱 [Node.js](/guide/node/)。`crossbind app build` 會用網站的靜態匯出製作桌面或行動應用程式，其中的 C++ 在應用程式中以原生方式執行：請參閱[應用程式](/guide/apps/)，以及說明它如何執行 Next 的[工具](/reference/cli/app/#tool)。',
+    "The wrapper builds the browser's wasm. A route handler or a server component that needs C++ on the server uses a Node build: see [Node.js](/guide/node/). `crossbind build` makes a desktop or mobile app of the site's static export, its C++ running natively in the app: see [Apps](/guide/apps/), and [The tool](/reference/cli/app/#tool) for how it runs Next.":
+        '包裝函式建置的是瀏覽器的 wasm。需要在伺服器上執行 C++ 的路由處理器或伺服器元件要使用 Node 建置：請參閱 [Node.js](/guide/node/)。`crossbind build` 會用網站的靜態匯出製作桌面或行動應用程式，其中的 C++ 在應用程式中以原生方式執行：請參閱[應用程式](/guide/apps/)，以及說明它如何執行 Next 的[工具](/reference/cli/app/#tool)。',
     'Check it': '驗證',
     '`npx next dev`: the C++ call returns, and the glue answers 200 at `/_crossbind/crossbind.js`.':
         '`npx next dev`：C++ 呼叫會回傳結果，膠水程式碼在 `/_crossbind/crossbind.js` 回應 200。',

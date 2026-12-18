@@ -269,6 +269,7 @@ export default {
     Search: '검색',
     'Search packages': '패키지 검색',
     'Where packages come from': '패키지 출처',
+    'Choose one source for zlib. Remove {id} first.': 'zlib의 출처를 하나만 고르세요. 먼저 {id} 패키지를 삭제하세요.',
     'Add {name}': '{name} 추가',
     'No {source} package matches.': '일치하는 {source} 패키지가 없습니다.',
     'A project uses {count} packages at most.': '프로젝트에는 패키지를 최대 {count}개까지 쓸 수 있습니다.',

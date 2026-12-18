@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
-import { appId, EXEC_MAX_BUFFER, state } from '../crossbind.js';
+import { appId, EXEC_MAX_BUFFER, appConfig } from '../crossbind.js';
 import { appTeam } from './buildApp.js';
 import { xcodebuild, xcodeTeams } from './xcodebuild.js';
 
@@ -170,19 +170,24 @@ function noTeam() {
     return `crossbind: an app on an iPhone or iPad is signed for an Apple team: set app({ team }) in crossbind.config.js, or XCODE_DEVELOPMENT_TEAM in ~/.crossbind/config.json, to ${which}.`;
 }
 
+export function teamOfPhone() {
+    const team = appTeam();
+    if (!team) throw new Error(noTeam());
+    return team;
+}
+
 // Builds an iOS app's Xcode project for the device, signed for the app's team by Xcode, which registers the device and
 // the bundle id with the team and makes the profile as it needs, and returns the app. xcodebuild takes a destination
 // only with a scheme, which Xcode makes of the project's target.
 export function buildForIosDevice(project, device) {
-    const { name } = state.config.general;
-    const team = appTeam();
-    if (!team) throw new Error(noTeam());
-    const products = `${state.config.paths.build}/xcode`;
+    const { name } = appConfig().general;
+    const team = teamOfPhone();
+    const products = `${appConfig().paths.build}/xcode`;
     fs.mkdirSync(products, { recursive: true });
     xcodebuild(`the build for ${device.name}`, [
         '-project', `${project}/${name}.xcodeproj`, '-scheme', name, '-configuration', 'Debug', '-sdk', 'iphoneos', '-destination', `id=${device.udid}`,
         '-allowProvisioningUpdates', '-allowProvisioningDeviceRegistration', `SYMROOT=${products}`, 'build',
-    ], { log: `${products}/device.log`, facts: { team, id: appId(state.config) } });
+    ], { log: `${products}/device.log`, facts: { team, id: appId(appConfig()) } });
     return `${products}/Debug-iphoneos/${name}.app`;
 }
 

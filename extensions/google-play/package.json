@@ -7,15 +7,14 @@
     "license": "MIT",
     "type": "module",
     "exports": {
-        "./crossbind.extension.js": "./crossbind.extension.js",
+        ".": "./index.js",
         "./listing": "./src/playListing.js"
     },
     "files": [
-        "crossbind.extension.js",
+        "index.js",
         "src"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "publishing"
     },
     "dependencies": {

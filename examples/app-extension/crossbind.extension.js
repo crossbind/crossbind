@@ -2,10 +2,12 @@
 export default function starter() {
     return {
         name: 'starter',
-        contract: 11,
+        contract: 13,
         root: import.meta.dirname,
-        app: {
-            sources: ['native/starter.cpp'],
+        gives: {
+            'app:part': {
+                sources: ['native/starter.cpp'],
+            },
         },
     };
 }

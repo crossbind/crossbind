@@ -7,14 +7,14 @@
     "license": "MIT",
     "type": "module",
     "exports": {
-        "./crossbind.extension.js": "./crossbind.extension.js"
+        ".": "./index.js",
+        "./package": "./src/package.js"
     },
     "files": [
-        "crossbind.extension.js",
+        "index.js",
         "src/"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "installers"
     },
     "keywords": [
@@ -24,5 +24,14 @@
         "microsoft-store",
         "installer",
         "app"
-    ]
+    ],
+    "dependencies": {
+        "@crossbind/extension-windows": "workspace:^"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    }
 }

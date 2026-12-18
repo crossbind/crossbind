@@ -14,8 +14,8 @@ export default {
     'Import it': '匯入',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         '和 `node:` 一樣，這個前綴把 crate 與同名的 npm 套件區分開來。一次 `initNative()` 就能綁定所有模組。匯入 `cargo({ … })` 中未宣告的 crate 會讓建置失敗。',
-    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        '在瀏覽器中，模組預設在 worker 中執行，因此每次呼叫都會回傳 Promise（[瀏覽器](/guide/browser/#runtime)）。不使用打包工具時，Node.js 會透過 `crossbind build -e node` 寫出的 hook 解析 `cargo:` 匯入（[Node.js](/guide/node/)）。',
+    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        '在瀏覽器中，模組預設在 worker 中執行，因此每次呼叫都會回傳 Promise（[瀏覽器](/guide/browser/#runtime)）。不使用打包工具時，Node.js 會透過 `crossbind build -o node` 寫出的 hook 解析 `cargo:` 匯入（[Node.js](/guide/node/)）。',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
         '兩個 crate 可能匯出相同的名稱，例如 `semver::Version` 和 `uuid::Version`。請從各自的 `cargo:` 模組分別匯入，並用 `as` 重新命名；在 `initNative()` 解析得到的模組物件上，它們會帶有前綴名稱。',
     'One module at a time': '一次一個模組',

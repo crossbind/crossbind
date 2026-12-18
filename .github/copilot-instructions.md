@@ -12,7 +12,7 @@ crossbind compiles C++ and Rust libraries to WebAssembly, native iOS/Android bin
 
 - `core/crossbind/` — CLI, build orchestration, runtime adapters and shared build utilities.
 - `core/embind-jsi/`, `core/embind-rust/` — native binding layers.
-- `extensions/<name>/base` — the `@crossbind/extension-<name>` family recipe and shared metadata; sibling `wasm/`, `android/`, `ios/`, `darwin/`, `linux/`, `linuxmusl/`, `win32/` and `wasi/` directories are platform variants, with optional `standalone-wasi/` CLI packages.
+- `extensions/<name>/base` — the `@crossbind/extension-<name>` family descriptor with its `library.recipe` and shared metadata; sibling `wasm/`, `android/`, `ios/`, `darwin/`, `linux/`, `linuxmusl/`, `win32/` and `wasi/` directories are platform variants, with optional `standalone-wasi/` CLI packages.
 - `extensions/` — `@crossbind/extension-*` extensions: an app's, crossbind's own of which `@crossbind/extension-app` has as dependencies and the rest an app's `crossbind.config.js` lists, the package source `conan` and the integrations `vite`, `rollup`, `webpack`, `rsbuild`, `esbuild`, `metro` and `next`, which `crossbind` itself has and which teach `crossbind()` each tool, and the React Native extension with its iOS pod, which a React Native app installs.
 - `examples/` — published `@crossbind/example-*` reference integrations and create-crossbind template sources.
 - `e2e/` — isolated `@crossbind/e2e-*` conformance and regression fixtures.
@@ -69,7 +69,7 @@ Do not run the full native matrix when a narrow test proves the changed surface.
 - `useWorker` and `runtime: 'mt'` are independent choices.
 - Edge runtimes use single-threaded memory-backed execution; no OPFS or nested worker mode.
 - `crossbind.config.js` is build-time configuration; `initNative(opts)` is runtime configuration.
-- `paths.native` may contain multiple paths; never treat it as a scalar.
+- `nativeDir` may contain multiple paths; never treat it as a scalar.
 - Cross-package native dependencies must be declared in package manifests so pnpm order matches link order.
 - Published native sources and binaries require pinned versions, integrity and upstream license metadata.
 - Do not assume Wasm/native code is faster than JavaScript without a representative measurement.

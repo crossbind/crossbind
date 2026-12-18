@@ -4,7 +4,7 @@ import net from 'node:net';
 import os from 'node:os';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import startServedPage from '../../../extensions/app/src/utils/servedPageServer.js';
+import startServedPage from '../src/page/server.js';
 
 // Whether this machine lets a test make a link, as Windows may not.
 const canLink = (() => {
@@ -22,7 +22,7 @@ const canLink = (() => {
 let work;
 let server;
 const freePort = () => new Promise((resolve) => {
-    const probe = net.createServer().listen(0, 'localhost', () => {
+    const probe = net.createServer().listen(0, '127.0.0.1', () => {
         const { port } = probe.address();
         probe.close(() => resolve(port));
     });
@@ -34,9 +34,9 @@ function pair(name, { html = '<!doctype html><html><head><title>t</title></head>
     fs.mkdirSync(upath.join(dir, 'assets'), { recursive: true });
     fs.writeFileSync(upath.join(dir, 'index.html'), html);
     fs.writeFileSync(upath.join(dir, 'assets', 'main.js'), `console.log('${name}');`);
-    const glue = upath.join(work, `${name}-glue.js`);
+    const glue = upath.join(dir, 'crossbind.js');
     fs.writeFileSync(glue, `// glue of ${name}`);
-    return { dir, glue };
+    return dir;
 }
 
 beforeEach(async () => {
@@ -51,7 +51,7 @@ afterEach(async () => {
 });
 
 const get = async (path) => {
-    const response = await fetch(`http://localhost:${server.port}${path}`);
+    const response = await fetch(`http://127.0.0.1:${server.port}${path}`);
     return { status: response.status, type: response.headers.get('content-type'), text: await response.text() };
 };
 
@@ -67,7 +67,7 @@ describe("crossbind's own dev server", () => {
     });
 
     test("serves the pair it is told: the page's files, its HTML with crossbind's reload script, and the runtime", async () => {
-        server.serve(pair('one'));
+        await server.serve(pair('one'));
 
         const page = await get('/');
         expect(page.type).toMatch(/^text\/html/);
@@ -89,8 +89,8 @@ describe("crossbind's own dev server", () => {
 
     test.runIf(canLink)('serves no file outside the page through a link inside it, and one inside it through a link', async () => {
         const one = pair('one');
-        fs.symlinkSync(upath.join(work, 'secret.txt'), upath.join(one.dir, 'linked.txt'));
-        fs.symlinkSync(upath.join(one.dir, 'assets', 'main.js'), upath.join(one.dir, 'alias.js'));
+        fs.symlinkSync(upath.join(work, 'secret.txt'), upath.join(one, 'linked.txt'));
+        fs.symlinkSync(upath.join(one, 'assets', 'main.js'), upath.join(one, 'alias.js'));
 
         await server.serve(one);
 
@@ -101,7 +101,7 @@ describe("crossbind's own dev server", () => {
     // Windows reads a file whose mode is 000, and so does root, as in a container.
     test.skipIf(process.platform === 'win32' || process.getuid() === 0)('answers a file it cannot read with 404, and goes on serving', async () => {
         const one = pair('one');
-        fs.chmodSync(upath.join(one.dir, 'assets', 'main.js'), 0o000);
+        fs.chmodSync(upath.join(one, 'assets', 'main.js'), 0o000);
         await server.serve(one);
 
         expect((await get('/assets/main.js')).status).toBe(404);
@@ -109,8 +109,8 @@ describe("crossbind's own dev server", () => {
     });
 
     test('tells the pages it serves to reload', async () => {
-        server.serve(pair('one'));
-        const events = await fetch(`http://localhost:${server.port}/_crossbind/events?pair=1`);
+        await server.serve(pair('one'));
+        const events = await fetch(`http://127.0.0.1:${server.port}/_crossbind/events?pair=1`);
         const reader = events.body.getReader();
         expect(new TextDecoder().decode((await reader.read()).value)).not.toContain('event: reload');
 
@@ -121,21 +121,21 @@ describe("crossbind's own dev server", () => {
     });
 
     test('tells a page of an earlier pair to reload as it connects, as one that loaded just before the next pair missed it', async () => {
-        server.serve(pair('one'));
+        await server.serve(pair('one'));
         const [, loaded] = (await get('/')).text.match(/reload\.js\?pair=(\d+)/);
-        server.serve(pair('two'));
+        await server.serve(pair('two'));
         server.reload();
 
-        const late = await fetch(`http://localhost:${server.port}/_crossbind/events?pair=${loaded}`);
+        const late = await fetch(`http://127.0.0.1:${server.port}/_crossbind/events?pair=${loaded}`);
         const reader = late.body.getReader();
 
         expect(new TextDecoder().decode((await reader.read()).value)).toContain('event: reload');
         await reader.cancel();
     });
 
-    test("answers while the session's thread waits on a build that runs synchronously", () => {
-        server.serve(pair('one'));
-        const fetchScript = `fetch('http://localhost:${server.port}/crossbind.js').then((r) => r.text()).then((t) => process.stdout.write(t))`;
+    test("answers while the session's thread waits on a build that runs synchronously", async () => {
+        await server.serve(pair('one'));
+        const fetchScript = `fetch('http://127.0.0.1:${server.port}/crossbind.js').then((r) => r.text()).then((t) => process.stdout.write(t))`;
 
         expect(execFileSync(process.execPath, ['-e', fetchScript], { encoding: 'utf8', timeout: 20000 })).toBe('// glue of one');
     });

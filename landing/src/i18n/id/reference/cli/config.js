@@ -2,45 +2,61 @@
 export default {
     'crossbind config': 'crossbind config',
     config: 'config',
-    'Reads and writes the machine settings in ~/.crossbind/config.json, and lists every key.':
-        'Membaca dan menulis pengaturan mesin di ~/.crossbind/config.json, dan mencantumkan setiap kunci.',
-    "`crossbind config` reads and writes this machine's settings, in `~/.crossbind/config.json`.":
-        '`crossbind config` membaca dan menulis pengaturan mesin ini, di `~/.crossbind/config.json`.',
-    'Prints the value and default of `<key>` and of every key whose name contains it.':
-        'Mencetak nilai dan nilai default `<key>` serta setiap kunci yang namanya mengandung teks tersebut.',
-    'Sets a key in `~/.crossbind/config.json`. An unknown key is refused.':
-        'Mengatur kunci di `~/.crossbind/config.json`. Kunci yang tidak dikenal akan ditolak.',
-    'Removes a key, so its default applies again.':
-        'Menghapus kunci, sehingga nilai default kunci tersebut berlaku lagi.',
-    "Prints the machine settings (`system`, the default). `all` adds the project's resolved configuration and `project` prints only that, so both need a project.":
-        'Mencetak pengaturan mesin (`system`, default). `all` menambahkan konfigurasi proyek hasil resolusi dan `project` hanya mencetak konfigurasi itu, sehingga keduanya memerlukan proyek.',
-    'Lists every key with its description and default.':
-        'Mencantumkan setiap kunci beserta deskripsi dan nilai default masing-masing.',
-    'The keys:': 'Daftar kunci:',
-    'Where toolchain steps run: `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL` or `REMOTE`. Environment: `CROSSBIND_RUNNER`.':
-        'Tempat langkah toolchain dijalankan: `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL`, atau `REMOTE`. Variabel lingkungan: `CROSSBIND_RUNNER`.',
-    'Runner addresses for `RUNNER=REMOTE`. Environment: the same names with a `CROSSBIND_` prefix.':
-        'Alamat runner untuk `RUNNER=REMOTE`. Variabel lingkungan: nama yang sama dengan awalan `CROSSBIND_`.',
-    'The crossbind cloud of the account commands and cloud builds. Environment: `CROSSBIND_CLOUD_URL`.':
-        'crossbind cloud untuk perintah akun dan build cloud. Variabel lingkungan: `CROSSBIND_CLOUD_URL`.',
-    'The Xcode development team iOS builds sign with.':
-        'Tim pengembangan Xcode yang dipakai build iOS untuk menandatangani.',
-    "This machine's upload key, which signs an Android app's release and its bundle for Google Play, and its alias in the keystore; `crossbind app key upload` sets both. Environment: `CROSSBIND_ANDROID_KEYSTORE` and `CROSSBIND_ANDROID_KEY_ALIAS`.":
-        'Kunci unggahan mesin ini, yang menandatangani rilis aplikasi Android beserta bundelnya untuk Google Play, dan aliasnya di keystore; `crossbind app key upload` mengatur keduanya. Variabel lingkungan: `CROSSBIND_ANDROID_KEYSTORE` dan `CROSSBIND_ANDROID_KEY_ALIAS`.',
-    "The e-mail of the service account `crossbind app upload` uploads to Google Play as, through this machine's `gcloud` login, so no key of it exists. Environment: `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`.":
-        'Email akun layanan yang dipakai `crossbind app upload` untuk mengunggah ke Google Play, melalui sesi masuk `gcloud` di mesin ini, sehingga tidak ada kunci untuk akun tersebut. Variabel lingkungan: `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`.',
-    'The JSON key of that service account, where `gcloud` is not, as in CI. Environment: `CROSSBIND_GOOGLE_PLAY_KEY`.':
-        'Kunci JSON akun layanan tersebut, di tempat yang tidak memiliki `gcloud`, seperti di CI. Variabel lingkungan: `CROSSBIND_GOOGLE_PLAY_KEY`.',
-    "The path of the `.p8` file of the App Store Connect API key with which `crossbind app store --send` and `crossbind app release` reach App Store Connect, uploads go to it in place of Xcode's account, and Apple notarizes a macOS app. `crossbind config set` keeps the path whole, and never the key's own text. Environment: `CROSSBIND_APPLE_API_KEY`.":
-        'Jalur file `.p8` milik kunci API App Store Connect yang dipakai `crossbind app store --send` dan `crossbind app release` untuk menjangkau App Store Connect, yang dipakai unggahan untuk mengirim ke sana sebagai pengganti akun Xcode, dan yang dipakai Apple untuk menotarisasi aplikasi macOS. `crossbind config set` menyimpan jalur tersebut secara utuh, dan tidak pernah menyimpan teks kunci itu sendiri. Variabel lingkungan: `CROSSBIND_APPLE_API_KEY`.',
-    "The key's ID, which the file's name gives where it is App Store Connect's `AuthKey_<key id>.p8`, and the issuer ID App Store Connect shows above its keys. Environment: `CROSSBIND_APPLE_API_KEY_ID` and `CROSSBIND_APPLE_API_ISSUER`.":
-        'ID kunci, yang tersirat dari nama file jika file tersebut masih bernama `AuthKey_<key id>.p8` dari App Store Connect, dan “Issuer ID” yang ditampilkan App Store Connect di atas daftar kuncinya. Variabel lingkungan: `CROSSBIND_APPLE_API_KEY_ID` dan `CROSSBIND_APPLE_API_ISSUER`.',
-    'A local wasi-sdk, 34 or later, for WASI builds under `RUNNER=LOCAL`. Environment: `CROSSBIND_WASI_SDK_PATH`.':
-        'wasi-sdk lokal, versi 34 atau yang lebih baru, untuk build WASI dengan `RUNNER=LOCAL`. Variabel lingkungan: `CROSSBIND_WASI_SDK_PATH`.',
-    'A registry prefix to pull the pinned images from; the release digest stays. Environment: `CROSSBIND_REGISTRY_MIRROR`.':
-        'Awalan registri untuk menarik image dengan versi terkunci; digest rilis tetap dipakai. Variabel lingkungan: `CROSSBIND_REGISTRY_MIRROR`.',
-    'An image to use instead of the pinned one. Without the release digest, builds are no longer reproducible. Environment: `CROSSBIND_IMAGE_WEB` and the like.':
-        'Image yang dipakai sebagai pengganti image dengan versi terkunci. Tanpa digest rilis, build tidak lagi dapat direproduksi. Variabel lingkungan: `CROSSBIND_IMAGE_WEB` dan sejenisnya.',
-    'Runner tokens are not keys: `CROSSBIND_TOKEN` and `CROSSBIND_TOKEN_<IMAGE>` come only from the environment.':
-        'Token runner bukan kunci konfigurasi: `CROSSBIND_TOKEN` dan `CROSSBIND_TOKEN_<IMAGE>` hanya diambil dari variabel lingkungan.',
+    'Inspect the machine settings declared by the extensions in this project.':
+        'Periksa pengaturan mesin yang dideklarasikan oleh ekstensi di proyek ini.',
+    'Inspect the machine settings declared by the extensions in this project. Outside a project only the built-in settings are available.':
+        'Periksa pengaturan mesin yang dideklarasikan oleh ekstensi di proyek ini. Di luar proyek, hanya pengaturan bawaan yang tersedia.',
+    'Use `crossbind config set NAME value` for ordinary values. For a secret, omit the value and enter it at the prompt. The command shows where a secret is stored and keeps its value out of the listing. File settings take paths.':
+        'Gunakan `crossbind config set NAME value` untuk nilai biasa. Untuk rahasia, hilangkan nilainya dan masukkan saat diminta. Perintah ini menunjukkan tempat rahasia disimpan dan tidak menampilkan nilainya dalam daftar. Pengaturan file menerima jalur.',
+    'Set `CROSSBIND_` followed by the name to override a setting for this process. For example, `CROSSBIND_RUNNER=cloud crossbind build` uses the cloud runner. Ordinary settings live in `~/.crossbind/config.json`. Secrets use the system keychain.':
+        'Atur `CROSSBIND_` diikuti nama pengaturan untuk menimpa pengaturan tersebut pada proses ini. Misalnya, `CROSSBIND_RUNNER=cloud crossbind build` menggunakan runner cloud. Pengaturan biasa disimpan di `~/.crossbind/config.json`. Rahasia menggunakan keychain sistem.',
+    'Settings in an app with the store extensions': 'Pengaturan dalam aplikasi dengan ekstensi toko aplikasi',
+    'Where commands run (crossbind).': 'Tempat perintah berjalan (crossbind).',
+    'The origin of the cloud service (cloud).': 'Origin layanan cloud (cloud).',
+    'The cloud token for a CI build (cloud).': 'Token cloud untuk build CI (cloud).',
+    'The App Store Connect API key, a .p8 file (macos, app-store).':
+        'Kunci API App Store Connect, file .p8 (macos, app-store).',
+    'Its ID, where its file is not named AuthKey_<key id>.p8 (macos, app-store).':
+        'ID-nya, jika filenya tidak bernama AuthKey_<key id>.p8 (macos, app-store).',
+    "Its issuer's ID (macos, app-store).": 'ID penerbitnya (macos, app-store).',
+    'The Apple team that signs an app whose config names none (macos).':
+        'Tim Apple yang menandatangani aplikasi yang konfigurasinya tidak menyebutkan tim (macos).',
+    'The Developer ID a macOS app is signed with outside the App Store (macos).':
+        'Developer ID yang digunakan untuk menandatangani aplikasi macOS di luar App Store (macos).',
+    'The addresses of your build servers, separated by commas (remote).':
+        'Alamat server build Anda, dipisahkan koma (remote).',
+    'One token per address, in the same order (remote).': 'Satu token per alamat, dalam urutan yang sama (remote).',
+    'The local WASI SDK folder (wasi).': 'Folder WASI SDK lokal (wasi).',
+    'The kind of key that signs a Windows app, as jsign names it (windows, msix, nsis).':
+        'Jenis kunci yang menandatangani aplikasi Windows, sebagaimana jsign menamainya (windows, msix, nsis).',
+    "Its file, or its name at the cloud's key service (windows, msix, nsis).":
+        'File-nya, atau namanya di layanan kunci cloud (windows, msix, nsis).',
+    "The key's name in it (windows, msix, nsis).": 'Nama kunci di dalamnya (windows, msix, nsis).',
+    'Its password (windows, msix, nsis).': 'Kata sandinya (windows, msix, nsis).',
+    "The key's own password (windows, msix, nsis).": 'Kata sandi kunci itu sendiri (windows, msix, nsis).',
+    'Its certificates, where the key comes without them (windows, msix, nsis).':
+        'Sertifikatnya, jika kunci tidak disertai sertifikat (windows, msix, nsis).',
+    'The server that says when a program was signed (windows, msix, nsis).':
+        'Server yang menyatakan kapan program ditandatangani (windows, msix, nsis).',
+    "The repository releases go to, as owner/name, where it is not package.json's (github).":
+        'Repositori tujuan rilis, sebagai owner/name, jika bukan repositori dari package.json (github).',
+    "What writes to the repository's contents (github).": 'Yang menulis ke konten repositori (github).',
+    'The service account that uploads, by its e-mail, whose token your own gcloud sign-in gets (google-play).':
+        'Akun layanan yang mengunggah, berdasarkan emailnya, yang tokennya diperoleh dari sesi masuk gcloud Anda sendiri (google-play).',
+    'Its JSON key, where no gcloud is signed in (google-play).':
+        'Kunci JSON-nya, jika tidak ada gcloud yang masuk (google-play).',
+    'An access token of it, as a CI makes one (google-play).': 'Token aksesnya, seperti yang dibuat CI (google-play).',
+    "Your Google account's sign-in, which an upload on a terminal makes (google-play).":
+        'Sesi masuk akun Google Anda, yang dibuat oleh unggahan di terminal (google-play).',
+    'The tenant of the Entra ID application Partner Center knows (microsoft-store).':
+        'Penyewa (tenant) aplikasi Entra ID yang dikenal Partner Center (microsoft-store).',
+    'Its client id (microsoft-store).': 'ID klien-nya (microsoft-store).',
+    'Its key (microsoft-store).': 'Kuncinya (microsoft-store).',
+    "The key that signs a desktop app's updates (updater).":
+        'Kunci yang menandatangani pembaruan aplikasi desktop (updater).',
+    'The keystore of the key that signs an Android app for a store (android-key).':
+        'Keystore dari kunci yang menandatangani aplikasi Android untuk toko aplikasi (android-key).',
+    "The key's name in it (android-key).": 'Nama kunci di dalamnya (android-key).',
+    'Its password (android-key).': 'Kata sandinya (android-key).',
+    "The key's own password, where it has one (android-key).": 'Kata sandi kunci itu sendiri, jika ada (android-key).',
 };

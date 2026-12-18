@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import watchEdits from '../../../extensions/app/src/utils/watchEdits.js';
+import watchEdits from '../src/page/watchEdits.js';
 
 const SETTLE_MS = 60;
 const wait = (ms) => new Promise((resolve) => {
@@ -19,7 +19,7 @@ beforeEach(async () => {
     for (const dir of ['src', 'www', 'node_modules/pkg', '.cache']) fs.mkdirSync(upath.join(project, dir), { recursive: true });
     fs.writeFileSync(upath.join(project, 'src', 'style.css'), 'p { color: red; }');
     batches = [];
-    watching = watchEdits({ project, native: [native], settleMs: SETTLE_MS, onEdits: (files) => batches.push(files.map((file) => upath.toUnix(file)).sort()) });
+    watching = watchEdits({ project, ignored: [upath.join(project, 'www')], native: [native], settleMs: SETTLE_MS, onEdits: (files) => batches.push(files.map((file) => upath.toUnix(file)).sort()) });
     await wait(100);
 });
 
@@ -50,7 +50,6 @@ describe("the edits of a page's sources, for crossbind's own session", () => {
     });
 
     test("takes nothing of the page's own folder, of what the project installs, or of its hidden folders", async () => {
-        watching.ignore(upath.join(project, 'www'));
         fs.writeFileSync(upath.join(project, 'www', 'style.css'), 'copied');
         fs.writeFileSync(upath.join(project, 'node_modules', 'pkg', 'index.js'), 'x');
         fs.writeFileSync(upath.join(project, '.cache', 'state'), 'x');
@@ -59,14 +58,11 @@ describe("the edits of a page's sources, for crossbind's own session", () => {
         expect(batches).toEqual([]);
     });
 
-    test('takes nothing of a folder ignored once its files were written, before their edits settled', async () => {
-        fs.writeFileSync(upath.join(project, 'www', 'index.html'), 'written by the first build');
-
-        watching.ignore(upath.join(project, 'www'));
+    test('an ignored output does not hide a simultaneous source edit', async () => {
+        fs.writeFileSync(upath.join(project, 'www', 'index.html'), 'generated');
+        const source = upath.join(project, 'src', 'style.css');
+        fs.writeFileSync(source, 'edit');
         await wait(SETTLE_MS * 6);
-
-        expect(batches).toEqual([]);
-        expect(watching.isIgnored(upath.join(project, 'www', 'index.html'))).toBe(true);
-        expect(watching.isIgnored(upath.join(project, 'src', 'style.css'))).toBe(false);
+        expect(batches).toEqual([[source]]);
     });
 });

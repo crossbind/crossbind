@@ -11,7 +11,7 @@ export default {
     slug: 'edge',
     title: 'Edge',
     description: 'Run C++ in Cloudflare Workers, or as a WASI HTTP component under wasmtime serve, Spin or wasmCloud.',
-    lede: 'Two builds reach the edge. `-e edge` makes a single-threaded WebAssembly module and loader for a Cloudflare Worker. `-e http` makes a WASI HTTP component, a C++ request handler with no JavaScript, for `wasmtime serve`, Spin and wasmCloud.',
+    lede: 'Two builds reach the edge. `-o edge` makes a single-threaded WebAssembly module and loader for a Cloudflare Worker. `-o wasi-http` makes a WASI HTTP component, a C++ request handler with no JavaScript, for `wasmtime serve`, Spin and wasmCloud.',
     blocks: [
         { type: 'h2', id: 'cloudflare-workers', text: 'Cloudflare Workers' },
         {
@@ -23,15 +23,16 @@ export default {
             type: 'code',
             file: 'crossbind.config.mjs',
             code: `export default {
-    general: { name: '${WORKER}' },
-    paths: { config: import.meta.url, output: 'dist' },
+    name: '${WORKER}',
+    output: 'edge',
+    platforms: ['wasm'],
 };`,
         },
         {
             type: 'p',
             text: 'Without a bundler, the build binds every `.h` file in `src/native`, so a library is reached through a header of your own. Build; the loader and its wasm land in `dist`:',
         },
-        { type: 'code', file: 'shell', code: 'npx crossbind build -p wasm -a wasm32 -r st -e edge -b release' },
+        { type: 'code', file: 'shell', code: 'npx crossbind build -p wasm -a wasm32 -t st -o edge -b release' },
         {
             type: 'code',
             file: 'index.js',
@@ -75,7 +76,7 @@ npx wrangler deploy`,
         {
             type: 'ul',
             items: [
-                '**Single-threaded only.** `-r mt` and `useWorker` need Web Workers, which an isolate does not have.',
+                '**Single-threaded only.** `-t mt` and `useWorker` need Web Workers, which an isolate does not have.',
                 '**Files live in memory.** `m.FS` keeps them only as long as the isolate, and there is no OPFS. Keep durable data in a store such as R2 or KV and pass it in from JavaScript.',
                 '**No header constants.** `#define` and `const` values bind only for names an app imports, and a Worker imports no header.',
                 '**Platform caps.** A free Worker gets 10 ms of CPU per request, and every plan caps a Worker\'s size; check your `.wasm` against yours.',
@@ -85,21 +86,22 @@ npx wrangler deploy`,
         { type: 'h2', id: 'http', text: 'WASI HTTP components' },
         {
             type: 'p',
-            text: '`-e http` links your C++ into a component that exports `wasi:http/handler@0.3.0` (the `wasi:http/service` world). There is no `main()` and no JavaScript: `src/native` defines the one function `<crossbind/http.h>` declares, and the host calls it for each request.',
+            text: '`-o wasi-http` links your C++ into a component that exports `wasi:http/handler@0.3.0` (the `wasi:http/service` world). There is no `main()` and no JavaScript: `src/native` defines the one function `<crossbind/http.h>` declares, and the host calls it for each request.',
         },
         { type: 'code', file: 'src/native/handler.cpp', code: httpHandlerCode('Called once per request, after its whole body has arrived.') },
         {
             type: 'code',
             file: 'crossbind.config.mjs',
             code: `export default {
-    general: { name: '${SERVICE}' },
-    paths: { config: import.meta.url, output: 'dist' },
+    name: '${SERVICE}',
+    output: 'edge',
+    platforms: ['wasm'],
 };`,
         },
         {
             type: 'code',
             file: 'shell',
-            code: `npx crossbind build -p wasi -e http -b release
+            code: `npx crossbind build -p wasi -o wasi-http -b release
 wasmtime serve dist/${httpComponentName(SERVICE)}`,
         },
         { type: 'p', text: 'Spin 4 serves the same file from a manifest, with `spin up`:' },
@@ -115,7 +117,7 @@ wasmtime serve dist/${httpComponentName(SERVICE)}`,
                 'An exception out of `handle` answers 500 and logs `crossbind: <method> <path> threw: <what>` to stderr, and so does a status outside 100 to 999. A response header the host rejects is logged and left out.',
                 'A body that does not fit in memory, or does not arrive whole, never reaches `handle`: the host gets `HTTP-request-body-size` or its own error instead (`wasmtime serve` answers 500).',
                 'A host can reuse one instance for many requests, as `wasmtime serve` and Spin do (`wash dev` starts one per request), so static state outlives a request. Calls of `handle` never overlap, but one can run while an earlier response body is still being written. While a request\'s body is still arriving, its instance starts no other request, so a slow upload delays the others that instance was given.',
-                'Each request runs on a 1 MiB stack of its own, with no guard page below it; `-Wl,-z,stack-size=<bytes>` in `binary.wasiFlags` changes it.',
+                'Each request runs on a 1 MiB stack of its own, with no guard page below it; `-Wl,-z,stack-size=<bytes>` in `linkFlags` changes it.',
             ],
         },
         {

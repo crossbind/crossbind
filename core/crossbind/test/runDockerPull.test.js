@@ -1,3 +1,4 @@
+import mockRunners from './mockRunners.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -10,18 +11,13 @@ import path from 'node:path';
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() {
-            return holder.config;
-        },
-    },
-}));
+
 
 let work;
 
 async function importFresh() {
     vi.resetModules();
+    await mockRunners();
     const { execFileSync } = await import('node:child_process');
     execFileSync.mockReset();
     // pullDockerImage only shells out to `docker pull` when `docker image inspect` reports the ref
@@ -41,7 +37,7 @@ const pulledRefs = (execFileSync) =>
 // run() carries on into the container once the image is there; only the pull is under test.
 function runIgnoringContainer(run, target) {
     try {
-        run(null, [], null, target);
+        run(holder.config, null, ['make'], null, target);
     } catch {
         // The mocked docker cannot produce a usable container, and does not need to.
     }
@@ -51,7 +47,7 @@ beforeEach(() => {
     work = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-rundocker-'));
     holder.config = {
         paths: { base: work, build: path.join(work, 'build') },
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
     };
 });
 
@@ -65,7 +61,7 @@ describe('run: which image ref reaches docker pull', () => {
         const { run, execFileSync } = await importFresh();
 
         try {
-            run('true', [], null, { platform: 'wasm' });
+            run(holder.config, 'true', [], null, { platform: 'wasm', arch: 'wasm32' });
         } catch {
             // The mock does not emulate a full Docker process; argv construction is the contract.
         }
@@ -74,19 +70,19 @@ describe('run: which image ref reaches docker pull', () => {
         expect(invocation?.[1]).toEqual(expect.arrayContaining(['--cap-drop', 'ALL', '--security-opt', 'no-new-privileges=true']));
     });
 
-    test('wasm wraps case-sensitive Configure entrypoints with emconfigure', async () => {
+    test('wasm runs Configure with the platform compiler', async () => {
         const { run, execFileSync } = await importFresh();
 
-        run(null, ['./Configure', '--prefix=/tmp/install'], null, { platform: 'wasm' });
+        run(holder.config, null, ['./Configure', '--prefix=/tmp/install'], null, { platform: 'wasm', arch: 'wasm32' });
 
         const invocation = execFileSync.mock.calls.find(([cmd, args]) => cmd === 'docker' && args?.[0] === 'run');
-        expect(invocation?.[1]).toEqual(expect.arrayContaining(['emconfigure', './Configure']));
+        expect(invocation?.[1]).toEqual(expect.arrayContaining(['CC=emcc', './Configure']));
     });
 
     test('android asks for the amd64 leaf, never the index that has no arm64', async () => {
         const { run, images, execFileSync } = await importFresh();
 
-        runIgnoringContainer(run, { platform: 'android' });
+        runIgnoringContainer(run, { platform: 'android', arch: 'arm64' });
 
         const pulled = pulledRefs(execFileSync);
         expect(pulled).toContain(images.getDockerImage('android', 'linux/amd64'));
@@ -95,11 +91,11 @@ describe('run: which image ref reaches docker pull', () => {
 
     // Under LOCAL every step runs on the host, so a pulled image would only be downloaded, never run.
     test('makes no docker call when the runner is LOCAL', async () => {
-        holder.config.system.RUNNER = 'LOCAL';
+        holder.config.system.RUNNER = 'local';
         const { run, execFileSync } = await importFresh();
 
-        run(null, ['make', '-j4', 'install'], null, { platform: 'wasm' });
-        run('swig', ['-version'], null, { platform: 'android' });
+        run(holder.config, null, ['make', '-j4', 'install'], null, { platform: 'linux', arch: 'x64' });
+        run(holder.config, 'swig', ['-version'], null, { platform: 'android', arch: 'arm64' });
 
         expect(execFileSync.mock.calls.filter(([cmd]) => cmd === 'docker')).toEqual([]);
     });
@@ -107,7 +103,7 @@ describe('run: which image ref reaches docker pull', () => {
     test('wasm keeps asking for the index so each host resolves its own leaf', async () => {
         const { run, images, execFileSync } = await importFresh();
 
-        runIgnoringContainer(run, { platform: 'wasm' });
+        runIgnoringContainer(run, { platform: 'wasm', arch: 'wasm32' });
 
         const pulled = pulledRefs(execFileSync);
         expect(pulled).toContain(images.getDockerImage('web'));
@@ -118,13 +114,13 @@ describe('run: which image ref reaches docker pull', () => {
 describe('cxxPreprocessorFor: the compiler whose macro table SWIG reads', () => {
     test('android dumps with the NDK clang of the target architecture', async () => {
         const { cxxPreprocessorFor } = await import('../src/actions/run.js');
-        expect(cxxPreprocessorFor({ platform: 'android', arch: 'arm64-v8a' })).toMatch(/\/aarch64-linux-android\d+-clang\+\+$/);
-        expect(cxxPreprocessorFor({ platform: 'android', arch: 'x86_64' })).toMatch(/\/x86_64-linux-android\d+-clang\+\+$/);
+        expect(cxxPreprocessorFor(holder.config, { platform: 'android', arch: 'arm64-v8a' })).toMatch(/\/aarch64-linux-android\d+-clang\+\+$/);
+        expect(cxxPreprocessorFor(holder.config, { platform: 'android', arch: 'x86_64' })).toMatch(/\/x86_64-linux-android\d+-clang\+\+$/);
     });
 
-    test('wasm and ios dump with em++, since their SWIG runs in the web image', async () => {
+    test('the compiler follows the selected tool target', async () => {
         const { cxxPreprocessorFor } = await import('../src/actions/run.js');
-        expect(cxxPreprocessorFor({ platform: 'wasm', arch: 'wasm32' })).toBe('em++');
-        expect(cxxPreprocessorFor({ platform: 'ios', arch: 'iphoneos' })).toBe('em++');
+        expect(cxxPreprocessorFor(holder.config, { platform: 'wasm', arch: 'wasm32' })).toBe('em++');
+        expect(cxxPreprocessorFor(holder.config, { platform: 'ios', arch: 'iphoneos' })).toBe('/usr/bin/clang++');
     });
 });

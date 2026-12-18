@@ -17,8 +17,8 @@ export default {
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28+**, nur für Mobilgeräte.',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** und **CocoaPods**, nur für iOS, auf einem Mac. Xcode muss Node.js finden; siehe [React Native](/guide/react-native/#ios).',
-    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=LOCAL`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
-        '**Eine Rust-Toolchain** (`cargo` und die Plattformziele), nur für Rust auf iOS oder macOS oder mit `RUNNER=LOCAL`. Andere Builds führen cargo im Image aus. Siehe [Rust](/guide/rust/).',
+    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=local`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
+        '**Eine Rust-Toolchain** (`cargo` und die Plattformziele), nur für Rust auf iOS oder macOS oder mit `RUNNER=local`. Andere Builds führen cargo im Image aus. Siehe [Rust](/guide/rust/).',
     '**wasmtime**, only to run WASI output and the prebuilt `-standalone-wasi` tools.':
         '**wasmtime**, nur um WASI-Ausgaben und die vorkompilierten `-standalone-wasi`-Tools auszuführen.',
     'Set it up with a coding agent': 'Mit einem Coding-Agenten einrichten',
@@ -38,8 +38,8 @@ export default {
     'Versions on this page': 'Versionen auf dieser Seite',
     'Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':
         'Die Installationsbefehle hier folgen dem npm-Tag `{tag}`. Als diese Seite gebaut wurde, bedeutete das `{brand}@{release}` ([Änderungsprotokoll]({changelog})) und `create-crossbind@{creator}`. Um später dieselben Versionen einzurichten, lege sie fest:',
-    '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:':
-        '`crossbind()` liest die Datei `crossbind.config.js` aus dem Stammverzeichnis deines Projekts. Die minimale Konfiguration setzt `paths.config`, von dem aus jeder andere Pfad aufgelöst wird:',
+    'The config sits at the root of your project. Relative paths start there. Choose the platform and output for a plain `crossbind build`.':
+        'Die Konfiguration liegt im Stammordner deines Projekts. Relative Pfade beginnen dort. Wähle die Plattform und die Ausgabe für ein einfaches `crossbind build`.',
     'Everything else it takes: [Configuration](/reference/config/crossbind-config/).':
         'Alles Weitere, was sie annimmt: [Konfiguration](/reference/config/crossbind-config/).',
     'Your first call': 'Dein erster Aufruf',

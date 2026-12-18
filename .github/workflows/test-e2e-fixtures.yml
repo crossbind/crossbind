@@ -7,7 +7,7 @@ on:
 
 permissions: {}
 env:
-    CROSSBIND_RUNNER: DOCKER_RUN
+    CROSSBIND_RUNNER: docker
 
 jobs:
     wasm-ports:
@@ -97,6 +97,11 @@ jobs:
             - name: Run production conformance
               if: matrix.fixture != 'cloud-cloudflare-worker'
               run: pnpm --filter=@crossbind/e2e-${{ matrix.fixture }} run e2e:prod
+            - name: Check the native import hooks and their rebuilds
+              if: matrix.fixture == 'backend-nodejs-import-hooks'
+              run: |
+                  pnpm --filter=@crossbind/example-lib-prebuilt-matrix exec crossbind build -p host
+                  pnpm --filter=@crossbind/e2e-backend-nodejs-import-hooks run e2e:dev
             - name: Run the edge runtime conformance
               if: matrix.fixture == 'cloud-cloudflare-worker'
               run: pnpm --filter=@crossbind/e2e-cloud-cloudflare-worker run e2e:dev

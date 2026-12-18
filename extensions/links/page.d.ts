@@ -8,7 +8,7 @@ export declare const app: {
     launchUrls(): Promise<string[]>;
 };
 
-declare module 'crossbind/app/core' {
+declare module '@crossbind/core-app-page' {
     interface AppEvents {
         /** Calls listener with each link of app({ urlSchemes }) the system opens the app with once the page has called app.launchUrls(), or events.held('open-url'), until the function it returns is called. */
         'open-url': OpenUrl;

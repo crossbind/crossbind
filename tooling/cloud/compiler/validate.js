@@ -1,4 +1,4 @@
-import { PACKAGES } from './packages.js';
+import { PACKAGES, conflictingPackage } from './packages.js';
 
 export const MAX_SOURCE_BYTES = 64 * 1024;
 export const MAX_FILES = 16;
@@ -59,6 +59,10 @@ function validatePackages(given) {
     if (unknown !== undefined) throw new InvalidRequest(`The playground has no package ${shown(unknown)}.`);
     const twice = given.find((id, i) => given.indexOf(id) !== i);
     if (twice !== undefined) throw new InvalidRequest(`${twice} is there twice.`);
+    for (const id of given) {
+        const other = conflictingPackage(given, id);
+        if (other) throw new InvalidRequest(`Choose one source for zlib. Remove either ${id} or ${other}.`);
+    }
     return given;
 }
 

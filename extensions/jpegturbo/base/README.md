@@ -23,26 +23,25 @@ Three apps on **[crossbind.dev/extensions/jpegturbo](https://crossbind.dev/exten
 Their C++ wrappers are in [`landing/demos/lib-jpegturbo`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-jpegturbo).
 
 ## Integration
-`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
+`crossbind add` installs the library and the packages for the platforms listed in `crossbind.config.js`. Use `-p` to select platforms explicitly. This example adds the library to a browser project.
 
 ```sh
-npx crossbind add @crossbind/extension-jpegturbo@beta
+npx crossbind add @crossbind/extension-jpegturbo@beta -p wasm
 ```
 
 ```diff
-+import jpegturbo from '@crossbind/extension-jpegturbo/crossbind.extension.js';
++import jpegturbo from '@crossbind/extension-jpegturbo';
 
 export default {
 +    extensions: [jpegturbo()],
-    paths: {
-        config: import.meta.url,
-    }
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-jpegturbo-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-jpegturbo@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -p host -o node-addon`) links the desktop build of its platform instead: `@crossbind/extension-jpegturbo-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-jpegturbo@beta -p macos,linux,linuxmusl,windows` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one encodes RGBA pixels to a JPEG in memory with a chosen quality and chroma subsampling. Put it in your project's native folder (`src/native/` by default):
@@ -163,7 +162,7 @@ Each one runs in your browser on [crossbind.dev/extensions/jpegturbo](https://cr
 - [Make a JPEG smaller without re-encoding it](https://crossbind.dev/extensions/jpegturbo/#04-transcode): `jpeg_read_coefficients` and `jpeg_write_coefficients` with optimised or progressive Huffman coding, byte for byte what `jpegtran -copy all` writes.
 - [Read and write EXIF and comments](https://crossbind.dev/extensions/jpegturbo/#05-markers): `jpeg_save_markers` and `jpeg_write_marker`.
 
-Setup for every platform: [crossbind.dev/extensions/jpegturbo](https://crossbind.dev/extensions/jpegturbo/#install). The same page has [a command-line program](https://crossbind.dev/extensions/jpegturbo/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/jpegturbo](https://crossbind.dev/extensions/jpegturbo/#install). The same page has [a command-line program](https://crossbind.dev/extensions/jpegturbo/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
 - libjpeg-turbo 3.2.1's libjpeg API (`jpeglib.h`) and TurboJPEG API (`turbojpeg.h`): static `libjpeg.a` and `libturbojpeg.a` for WebAssembly, WASI, iOS, macOS, Linux and Windows, and shared `libjpeg.so` and `libturbojpeg.so` for Android.

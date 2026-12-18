@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-vi.mock('../src/state/index.js', () => ({ default: { config: {} } }));
+
 // The uploads of screenshots' bytes where App Store Connect reserved them.
 const parts = [];
 vi.mock('../../store-kit/app-store/appStoreApi.js', () => ({
@@ -258,10 +258,10 @@ describe("a version's submission to App Review", () => {
             .toThrow('crossbind: App Store Connect is still processing build 42 of 1.2.3, usually for 5 to 30 minutes: release it once Apple mails that it has.');
         builds = [build('B2', 'INVALID')];
         await expect(release()).rejects
-            .toThrow('crossbind: App Store Connect could not process build 42 of 1.2.3, which it marked INVALID; Apple mails why. crossbind app upload app-store puts another on TestFlight.');
+            .toThrow('crossbind: App Store Connect could not process build 42 of 1.2.3, which it marked INVALID; Apple mails why. crossbind upload app-store puts another on TestFlight.');
         answers[BUILDS] = { data: [] };
         await expect(release()).rejects
-            .toThrow('crossbind: App Store Connect has no iOS build of 1.2.3: crossbind app upload app-store puts one on TestFlight, and once Apple has processed it, crossbind app release app-store hands it to App Review.');
+            .toThrow('crossbind: App Store Connect has no iOS build of 1.2.3: crossbind upload app-store puts one on TestFlight, and once Apple has processed it, crossbind release app-store hands it to App Review.');
         expect(keys().filter((key) => !key.startsWith('GET'))).toEqual([]);
     });
 

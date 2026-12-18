@@ -41,20 +41,19 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+            code: `import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: { name: 'myapp' },
-    extensions: [cpp({ paths: { module: ['src/swig'] } })],   // .i files live here
-    paths: {
-        config: import.meta.url,
-        native: ['src/native'],
-    },
+    name: 'myapp',
+    extensions: [cpp({ moduleDir: ['src/swig'] })],   // .i files live here
+    nativeDir: ['src/native'],
+    platforms: ['wasm'],
+    output: 'browser',
 }`,
         },
         {
             type: 'p',
-            text: 'cpp reads `paths.module`, which defaults to `paths.native`, for `.i` files, and `ext.module` names the endings it takes, `[\'i\']` by default.',
+            text: 'cpp reads `moduleDir`, which defaults to `nativeDir`, for `.i` files, and `ext.module` names the endings it takes, `[\'i\']` by default.',
         },
 
         { type: 'h2', id: 'template', text: 'A minimal interface' },

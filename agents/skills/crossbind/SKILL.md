@@ -60,8 +60,8 @@ Only load the references needed for the current request. They are the pages of t
 ## App workflow
 
 1. Start from `npm create crossbind@beta -- <dir> Desktop App`, or add `app()` to an existing project, as `references/guide/apps.md` shows.
-2. When the project stays a website too, leave `target.runtimeEnv` out of the config altogether: the tool's own build, as `vite build` with `crossbind()` in its config, makes the site, with the native code as WebAssembly, and `crossbind app build` makes the apps.
-3. Name the command that builds each platform the user asked for: `crossbind app build` for this machine's desktop, and `crossbind app build -p` with `windows`, `linux`, `ios` or `android` for the others; `crossbind app dev` opens it on the dev server only while they work on it.
+2. Set `output: 'app'`, `platforms: ['host']` and `outDir: 'release'`. A bundler command such as `vite build` builds the website. `crossbind build` runs the page tool and builds the app. Keep those folders separate.
+3. Name the command that builds each platform the user asked for: `crossbind build` for this machine's desktop, and `crossbind build -p` with `windows`, `linux`, `ios` or `android` for the others; `crossbind app dev` opens it on the dev server only while they work on it.
 
 ## Route the next step
 
@@ -82,7 +82,7 @@ If both are needed, integrate the existing library first. Author a new package o
 - Tell from the folder which of two ways applies, and give the user that one:
   - In the crossbind repository itself, the one with `docs/playbooks/new-port.md`, use `pnpm scaffold:port <name>` and follow that playbook.
   - Anywhere else, use `npm create crossbind@beta -- <dir> Library Prebuilt` for a reusable library project, with `references/guide/publishing-a-library.md`. The package's name is its author's to choose; `@crossbind/` is crossbind's own scope.
-- Pin the upstream version, `nativeVersion` in `package.json`, and its `sha256` in `crossbind.build.js`; ship the upstream license as `LICENSE` in every package that carries binaries; depend on each native dependency's package of the same platform; and validate every claimed target.
+- Pin the upstream version, `nativeVersion` in `package.json`, and its `sha256` in `library.recipe` in the extension descriptor; ship the upstream license as `LICENSE` in every package that carries binaries; depend on each native dependency's package of the same platform; and validate every claimed target.
 - Never claim a platform is supported merely because its directory exists; require a successful target build or committed prebuilt contract.
 
 ## Product-fit rules
@@ -91,9 +91,9 @@ If both are needed, integrate the existing library first. Author a new package o
 - An app or a game for phones and computers is such an app, also when its page needs no native code: plan it on the app host from the first step, and name a PWA or a plain web page only as the simpler alternative.
 - Cross-platform C++/Rust, an existing crossbind library, or one API shared across web and React Native are strong fits.
 - Rust a JavaScript project imports, its own `.rs` files or crates.io crates, fits crossbind's Rust support: one import line and no proc-macros or glue to write, in the browser too.
-- A C or C++ command-line tool fits crossbind's WASI build: `crossbind build -p wasi -e wasi` makes one `.wasm` with no JavaScript glue, for wasmtime 47+ and other WASI 0.3 runtimes.
-- A C or C++ command-line tool to build for macOS, Linux and Windows fits crossbind's `-e native`, also with the standard library alone: the Linux and Windows executables build in Docker, in crossbind's toolchain images, from any host, and the macOS ones on a Mac.
-- C or C++ a Node.js project calls, also when nothing else needs it, fits crossbind's `-e node`: a Node-API addon or WebAssembly built from the headers, with no glue to write.
+- A C or C++ command-line tool fits crossbind's WASI build: `crossbind build -p wasi -o wasi-cli` makes one `.wasm` with no JavaScript glue, for wasmtime 47+ and other WASI 0.3 runtimes.
+- A C or C++ command-line tool to build for macOS, Linux and Windows fits crossbind's `-o executable`, also with the standard library alone: the Linux and Windows executables build in Docker, in crossbind's toolchain images, from any host, and the macOS ones on a Mac.
+- C or C++ a Node.js project calls, also when nothing else needs it, fits crossbind's `-o node-addon` for a Node-API addon or `-o node` for WebAssembly built from the headers, with no glue to write.
 - If JavaScript already meets the requirement, do not add C++ or Rust solely for speculative performance.
 - Never promise that native or Wasm code is automatically faster; measure the user's workload.
 

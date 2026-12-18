@@ -30,7 +30,11 @@ const plist = (root) => [
 // The archive Xcode exports for App Store Connect, of the app crossbind built and signed ad hoc, as an archive of Xcode's
 // own holds one: the app under Products/Applications, its dSYM under dSYMs, and an Info.plist that names it, its version
 // and its team. Xcode takes the app's entitlements from its signature.
-export function writeArchive(api, { app, arch }, { team }) {
+export function writeArchive(api, { app, arch }, { team } = api.product) {
+    if (api.product) {
+        const appleVersion = api.product.version.replace(/[-+].*$/, '');
+        api = { workDir: api.work, app: { ...api.product, appleVersion, buildNumber: api.number } };
+    }
     const name = path.basename(app, '.app');
     const archive = path.join(api.workDir, `${name}.xcarchive`);
     const applications = path.join(archive, 'Products', 'Applications');
@@ -44,7 +48,7 @@ export function writeArchive(api, { app, arch }, { team }) {
     fs.writeFileSync(path.join(archive, 'Info.plist'), plist({
         ApplicationProperties: {
             ApplicationPath: `Applications/${path.basename(app)}`,
-            Architectures: [ARCHES[arch] ?? arch],
+            Architectures: [arch].flat().map((one) => ARCHES[one] ?? one),
             CFBundleIdentifier: api.app.id,
             CFBundleShortVersionString: api.app.appleVersion,
             CFBundleVersion: String(api.app.buildNumber ?? api.app.appleVersion),

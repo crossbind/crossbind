@@ -1,33 +1,25 @@
 // The reference's "crossbind runner" page (src/reference/pages/cli/runner.js) in Turkish, keyed by its English.
 export default {
-    'crossbind runner': 'crossbind runner',
-    runner: 'runner',
+    'crossbind remote': 'crossbind remote',
+    remote: 'remote',
     'Starts, removes or scaffolds a build runner; its versions, limits and protocol.':
         'Bir derleme çalıştırıcısını başlatır, kaldırır ya da iskeletini oluşturur; sürümleri, sınırları ve protokolü.',
-    '`crossbind runner` starts a build runner in the local Docker, removes it, or writes a folder that deploys one. `RUNNER=REMOTE` sends builds to it.':
-        "`crossbind runner` yerel Docker'da bir derleme çalıştırıcısı başlatır, onu kaldırır ya da bir çalıştırıcıyı dağıtan bir klasör yazar. `RUNNER=REMOTE` derlemeleri ona gönderir.",
+    'Run your own build service with Docker or prepare a deployment for a hosting provider. Select it with `CROSSBIND_RUNNER=remote`.':
+        'Kendi derleme hizmetinizi Docker ile çalıştırın ya da bir barındırma sağlayıcısı için dağıtım hazırlayın. Onu `CROSSBIND_RUNNER=remote` ile seçin.',
     Commands: 'Komutlar',
-    'Starts `crossbind-local-runner-<role>` in the local Docker and prints the commands that point builds at it.':
-        "Yerel Docker'da `crossbind-local-runner-<role>` başlatır ve derlemeleri ona yönlendiren komutları yazdırır.",
-    'Stops and removes that container.': "O container'ı durdurur ve kaldırır.",
-    'Writes a deploy folder for `fly`, `cloudflare`, `cloudrun` or `azure` and prints its steps with a new token. It starts nothing.':
-        '`fly`, `cloudflare`, `cloudrun` ya da `azure` için bir dağıtım klasörü yazar ve adımlarını yeni bir belirteçle birlikte yazdırır. Hiçbir şey başlatmaz.',
+    'Show the build server commands.': 'Derleme sunucusu komutlarını gösterir.',
+    'Start the build server in local Docker. Keep the token crossbind generates for it.':
+        "Derleme sunucusunu yerel Docker'da başlatır. crossbind'ın onun için ürettiği belirteci saklayın.",
+    'Stop and remove the local server for this platform.': 'Bu platformun yerel sunucusunu durdurur ve kaldırır.',
+    'Write deployment files for azure, cloudflare, cloudrun or fly.':
+        'azure, cloudflare, cloudrun ya da fly için dağıtım dosyalarını yazar.',
     Options: 'Seçenekler',
-    'The toolchain the runner has: `web`, `android`, `linux` or `windows`. Every runner command takes it.':
-        'Çalıştırıcının (runner) sahip olduğu araç zinciri: `web`, `android`, `linux` ya da `windows`. Her runner komutu bunu alır.',
-    '`start`: the port it listens on.': '`start`: dinlediği port.',
-    '8787 to 8790, by role': 'role göre 8787 ile 8790 arası',
-    '`start`: the address it listens on.': '`start`: dinlediği adres.',
-    '`start`: the token builds send to it.': '`start`: derlemelerin ona gönderdiği belirteç.',
-    '`$CROSSBIND_RUNNER_TOKEN`, else a new one': '`$CROSSBIND_RUNNER_TOKEN`, o yoksa yeni bir belirteç',
-    '`init`: the folder to write.': '`init`: yazılacak klasör.',
-    "`init` for `cloudflare` only: the container's vCPUs, 1 to 4, with the least memory Cloudflare allows them.":
-        "Yalnızca `cloudflare` için `init`: container'ın vCPU sayısı, 1 ile 4 arası; Cloudflare'in onlara izin verdiği en az bellekle.",
-    "Cloudflare's `standard-4` instance": "Cloudflare'in `standard-4` örneği",
-    '`start` and `init`: a tool image the builds pin to leave out of the runner, as `rust`. The runner holds every other one, and both commands name the ones it holds.':
-        '`start` ve `init`: derlemelerin sabitlediği ve çalıştırıcının dışında bırakılacak bir araç imajı, örneğin `rust`. Çalıştırıcı diğer hepsini tutar ve iki komut da tuttuklarını adlandırır.',
-    'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
-        'Derlemelerin bir çalıştırıcıyı nasıl kullandığı: [Uzak derlemeler](/guide/remote-builds/#own-runner).',
+    'Choose a platform image. Defaults to wasm.': 'Bir platform imajı seçin. Varsayılanı wasm.',
+    'Address to listen on. Defaults to 127.0.0.1.': 'Dinlenecek adres. Varsayılanı 127.0.0.1.',
+    'Local port.': 'Yerel port.',
+    'Omit the named tools.': 'Adı verilen araçları dışarıda bırakın.',
+    'Directory to create for deployment.': 'Dağıtım için oluşturulacak dizin.',
+    'CPU count on Cloudflare.': "Cloudflare'daki CPU sayısı.",
     'A runner serves the image digest pinned by the crossbind that started or generated it. A build whose crossbind pins another digest stops with `toolchain mismatch: runner has <image>, build pins <image>`: after upgrading crossbind, `runner delete` and `runner start` again, or rerun `runner init` and redeploy. Images are compared by digest, so a runner pulled through a registry mirror serves builds that pin the release digest.':
         "Bir çalıştırıcı, onu başlatan ya da üreten crossbind'ın sabitlediği imaj digest'ini sunar. crossbind'ı başka bir digest sabitleyen bir derleme `toolchain mismatch: runner has <image>, build pins <image>` ile durur: crossbind'ı yükselttikten sonra `runner delete` ve `runner start` komutlarını yeniden çalıştırın ya da `runner init` komutunu yeniden çalıştırıp yeniden dağıtın. İmajlar digest ile karşılaştırılır, bu yüzden bir registry aynası üzerinden çekilen bir çalıştırıcı, sürüm digest'ini sabitleyen derlemelere hizmet eder.",
     Limits: 'Sınırlar',

@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { TOOLCHAIN_PLATFORMS, targetToolchain } from '../src/utils/targetToolchain.js';
+import { targetToolchain } from '../src/utils/targetToolchain.js';
 
 const target = (platform, arch, runtime = 'st') => ({
     platform, arch, runtime, buildType: 'release',
@@ -109,11 +109,10 @@ describe("a target's toolchain, as a package source takes it", () => {
 
     test('a platform package sources build nothing for yet has none', () => {
         expect(targetToolchain(target('wasi', 'wasm32'))).toBeNull();
-        expect(TOOLCHAIN_PLATFORMS).toEqual(['wasm', 'android', 'ios', 'linux', 'linuxmusl', 'darwin', 'win32']);
     });
 
     test('is plain data of its own: what a source does to one changes no other', () => {
-        TOOLCHAIN_PLATFORMS.forEach((platform) => {
+        ['wasm', 'android', 'ios', 'linux', 'linuxmusl', 'darwin', 'win32'].forEach((platform) => {
             const arch = { wasm: 'wasm32', android: 'x86_64', ios: 'iphoneos' }[platform] ?? 'x64';
             const toolchain = targetToolchain(target(platform, arch));
             expect(JSON.parse(JSON.stringify(toolchain))).toEqual(toolchain);

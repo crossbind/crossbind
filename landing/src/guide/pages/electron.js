@@ -17,22 +17,20 @@ export default {
             type: 'code',
             file: 'crossbind.config.js',
             code: `export default {
-    general: { name: 'my-app' },
-    paths: {
-        config: import.meta.url,
-        output: 'dist',
-    },
+    name: 'my-app',
+    output: 'node-addon',
+    platforms: ['host'],
 };`,
         },
         {
             type: 'code',
             file: 'shell',
             code: `npm install -D crossbind${suffix} @crossbind/core-embind-napi${suffix}
-npx crossbind build -p host -e node -b release`,
+npx crossbind build -p host -o node-addon -b release`,
         },
         {
             type: 'p',
-            text: 'C++ goes in `src/native`. The build writes this machine\'s addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p darwin,linux,win32` builds all three desktop platforms.',
+            text: 'C++ goes in `src/native`. The build writes this machine\'s addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,windows` builds all three desktop platforms.',
         },
 
         { type: 'h2', id: 'addon', text: 'The addon in the main process' },
@@ -87,13 +85,12 @@ contextBridge.exposeInMainWorld('native', {
 files:
   - src/**
   - dist/**
-  - '!dist/prebuilt'
 asarUnpack:
   - dist/**`,
         },
         {
             type: 'p',
-            text: '`directories.output` moves electron-builder\'s output out of `dist`, where crossbind writes, and `dist/prebuilt` (the static archives the addon was linked from) stays out of the app. Package each platform with its addons in `dist`; the loader picks the one for the machine.',
+            text: '`directories.output` moves electron-builder\'s output out of `dist`, where crossbind writes. Package each platform with its addons in `dist`; the loader picks the one for the machine.',
         },
         {
             type: 'p',

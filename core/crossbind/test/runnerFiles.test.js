@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
     isExcluded, matchesPattern, walk, snapshot, hashIndex, expandRoots, presentUnits, planSync, diffSnapshots, hostPathOf, isDeclaredOutput,
-} from '../src/runner/files.js';
+} from '@crossbind/extension-remote/server/files.js';
 import { REMOTE_EXCLUDE_RULES } from '../src/utils/remoteRunner.js';
 
 describe('runner file sync', () => {

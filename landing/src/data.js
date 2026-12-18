@@ -81,7 +81,7 @@ export const CREATE_COMMANDS = ['npm', 'pnpm', 'yarn', 'bun'].map((manager) => (
 // The hero's terminal: one command for each kind of project, as typed in it. The guide and the reference document both.
 export const HERO_TERMINAL = Object.freeze([
     { comment: 'For library projects', command: 'npx crossbind build' },
-    { comment: 'For app projects', command: 'npx crossbind app upload app-store' },
+    { comment: 'For app projects', command: 'npx crossbind upload app-store' },
 ]);
 export const installCommand = (packageName) => `npm install -D ${packageName}${RELEASE.distTagSuffix}`;
 

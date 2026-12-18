@@ -9,8 +9,8 @@ export default {
     "An extension's `package.json`:": 'Le `package.json` d’une extension\u00a0:',
     'names it `@<scope>/extension-<name>`, or `crossbind-extension-<name>` without a scope;':
         'la nomme `@<scope>/extension-<name>`, ou `crossbind-extension-<name>` sans scope\u202f;',
-    'points `crossbind.extension` at `./crossbind.extension.js`, which `exports` gives as well;':
-        'fait pointer `crossbind.extension` vers `./crossbind.extension.js`, que fournit aussi `exports`\u202f;',
+    'exports the descriptor at the package root and the page functions through `./page`;':
+        'exporte le descripteur à la racine du paquet et les fonctions de la page via `./page`;',
     'lists the native sources in `files`;': 'liste les sources natives dans `files`\u202f;',
     'names the crossbind versions it works with as a peer dependency of `crossbind`;':
         'nomme les versions de crossbind avec lesquelles elle fonctionne, sous la forme d’une peer dependency de `crossbind`\u202f;',
@@ -18,8 +18,8 @@ export default {
         'a le mot-clé `crossbind-extension`, par lequel npm trouve les extensions\u202f;',
     'has the license of the code it carries, its own and any it wraps, as an SPDX expression.':
         'a la licence du code qu’elle embarque, le sien et celui qu’elle enveloppe, sous forme d’expression SPDX.',
-    "crossbind's own have the keyword too, though an app has them already and `crossbind add` refuses them, with the one of the group [the site](/extensions/) lists them under: `publishing`, `installer`, `system`, `launch`, `page` or `package-source`. Those whose page code imports `crossbind/app/core` name `crossbind` as a peer dependency; the others name none, as the host brings the versions it works with.":
-        'Celles de crossbind ont aussi ce mot-clé, bien qu’une app les possède déjà et que `crossbind add` les refuse, ainsi que celui du groupe sous lequel [le site](/extensions/) les liste\u00a0: `publishing`, `installer`, `system`, `launch`, `page` ou `package-source`. Celles dont le code de page importe `crossbind/app/core` nomment `crossbind` en peer dependency\u202f; les autres n’en nomment aucune, car l’hôte apporte les versions avec lesquelles il fonctionne.',
+    'Install a packed copy in a clean project to check that the package root exposes the descriptor and the page entry has its types.':
+        'Installez une copie empaquetée dans un projet propre pour vérifier que la racine du paquet expose le descripteur et que le point d’entrée de la page a ses types.',
     "Its `crossbind.extension.js` gives the extension's `contract`, as [Versions](/reference/extension-api/descriptor/#versions) says. The native code an extension builds from is in the package, pinned with it; a build downloads none.":
         'Son `crossbind.extension.js` fournit le `contract` de l’extension, comme l’explique [Versions](/reference/extension-api/descriptor/#versions). Le code natif à partir duquel se compile une extension se trouve dans le paquet, épinglé avec lui\u202f; un build n’en télécharge aucun.',
     '`{create} -- <name> Extension` scaffolds one, `crossbind-extension-<name>`, from `examples/app-extension`.':

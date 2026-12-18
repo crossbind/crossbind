@@ -5,6 +5,8 @@ export default {
         'Tambahkan crossbind ke proyek Webpack atau Rspack: crossbind() di daftar plugin, beserta aturan pemuat serta header dan middleware server pengembangan.',
     "Webpack and Rspack take the same `crossbind()` in their plugins: each calls a plugin's `apply(compiler)` first, and crossbind's webpack integration answers either. It makes headers and `.rs` files modules, serves the compiled module from the dev server with the isolation headers, and writes it beside the build.":
         'Webpack dan Rspack menerima `crossbind()` yang sama di daftar plugin keduanya: masing-masing memanggil `apply(compiler)` milik plugin terlebih dahulu, dan integrasi webpack crossbind melayani keduanya. Integrasi ini menjadikan file header dan file `.rs` sebagai modul, menyajikan modul yang dikompilasi dari server pengembangan dengan header isolasi, dan menulisnya di samping hasil build.',
+    'If both webpack and Rspack have configs, set `page` to the desired tool. Include the Rspack config when selecting `rspack`.':
+        'Jika webpack dan Rspack sama-sama memiliki konfigurasi, atur `page` ke alat yang diinginkan. Sertakan konfigurasi Rspack saat memilih `rspack`.',
     'Set up': 'Penyiapan',
     'Add `crossbind()` to the plugins. In Rspack:': 'Tambahkan `crossbind()` ke daftar plugin. Di Rspack:',
     'In Webpack, the same:': 'Di Webpack, sama saja:',
@@ -14,8 +16,8 @@ export default {
     'As the compiler applies it, `crossbind()` adds:': 'Saat kompiler menerapkannya, `crossbind()` menambahkan:',
     'the rule whose loader makes headers and `.rs` files modules, and resolves `cargo:` crate imports, `conan:` header imports and bare Rust package imports;':
         'aturan yang pemuatnya menjadikan file header dan file `.rs` sebagai modul, serta melakukan resolusi impor crate `cargo:`, impor file header `conan:`, dan impor paket Rust tanpa awalan;',
-    "the dev server's isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `paths.native`.":
-        'header isolasi server pengembangan dan, di depan middleware Anda sendiri, middleware yang menautkan dan menyajikan `/crossbind.js`, `/crossbind.wasm`, dan `/crossbind.data.txt`, serta memuat ulang halaman setelah ada perubahan di bawah `paths.native`.',
+    "the dev server's isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `nativeDir`.":
+        'header isolasi server pengembangan dan, di depan middleware Anda sendiri, middleware yang menautkan dan menyajikan `/crossbind.js`, `/crossbind.wasm`, dan `/crossbind.data.txt`, serta memuat ulang halaman setelah ada perubahan di bawah `nativeDir`.',
     "The runtime loads from `output.publicPath` as webpack resolves it, `auto` included, so an app served from `/app/` finds it there. A production build writes `crossbind.js`, `crossbind.wasm` and, with [data files](/guide/data-files/), `crossbind.data.txt` beside webpack's output.":
         'Runtime dimuat dari `output.publicPath` sesuai hasil resolusi webpack, termasuk `auto`, sehingga aplikasi yang disajikan dari `/app/` menemukannya di sana. Build produksi menulis `crossbind.js`, `crossbind.wasm`, dan, dengan [file data](/guide/data-files/), `crossbind.data.txt` di samping keluaran webpack.',
     'Your own devServer': 'devServer milik Anda sendiri',

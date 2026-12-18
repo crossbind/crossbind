@@ -34,7 +34,6 @@ zstdw -d /work/file.zst -o /work/file.out
 
 `bin/zstd` exactly as zstd's build produces it (`ZSTD_BUILD_PROGRAMS=ON`; the only WASI touch is a one-line patch stubbing `chown`, which wasi-libc lacks - ownership copying is meaningless there). Single-threaded. crossbind's wasi runtime stubs (the dlopen family, `tmpfile`, plus `getsockname`/`getpeername` shadows) ride along in every executable link.
 
-The machine-readable tool map ships as `dist/prebuilt/<target>/crossbind-bin.json`.
 
 ## License
 

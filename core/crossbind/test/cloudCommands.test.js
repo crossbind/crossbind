@@ -1,12 +1,15 @@
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
+import { execFile } from 'node:child_process';
+import { createServer } from 'node:http';
+import { promisify } from 'node:util';
+import { runnerCommand } from '../src/run/runner.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
 import {
-    deleteAccount, listSession, login, logout, fetchUsage, previewAccount, removeSnapshot, uploadSnapshot, usageLines, RENEW_MS,
-} from '../src/actions/cloudCommands.js';
-import { DEFAULT_CLOUD_URL, cloudUrl, cloudCredentials } from '../src/utils/cloudAccount.js';
+    DEFAULT_CLOUD_URL, cloudUrl, cloudCredentials, deleteAccount, listSession, login, logout, fetchUsage, previewAccount, removeSnapshot, uploadSnapshot, usageLines, RENEW_MS,
+} from '@crossbind/core-account';
 
 const URL_ = 'https://api.crossbind.dev';
 const TOKEN = `cbt_${'a'.repeat(43)}`;
@@ -78,6 +81,46 @@ describe('crossbind login', () => {
     };
     const at = (fetcher, more = {}) => ({
         url: URL_, version: VERSION, file, fetcher, sleep: async () => {}, print: () => {}, isTerminal: () => true, ...typing('47'), ...more,
+    });
+
+    test('one login serves preview and the cloud child for that origin until logout', async () => {
+        const requests = [];
+        const runner = createServer((request, response) => {
+            requests.push([request.url, request.headers.authorization]);
+            request.resume();
+            response.end(request.url.endsWith('/missing') ? '{"missing":[]}' : '{"exit":0,"outputs":{},"removed":[]}\n');
+        });
+        await new Promise((resolve, reject) => runner.once('error', reject).listen(0, '127.0.0.1', resolve));
+        try {
+            const url = 'http://127.0.0.1:' + runner.address().port;
+            const device = { ...DEVICE, verification_uri: url + '/device' };
+            const { fetcher } = server([[200, device], refusal('matching_required'), [200, SIGNED_IN], [200, SIGNED_IN.account], [204]]);
+            await login(at(fetcher, { url }));
+            expect(await previewAccount({ url, file, fetcher })).toMatchObject({ token: TOKEN });
+            const run = (origin, extra = {}) => {
+                const { command: [program, ...args], env } = runnerCommand(
+                    { system: { RUNNER: 'cloud', CLOUD_URL: origin } },
+                    { role: 'web', mounts: [], argv: ['make'] },
+                    { HOME: dir, USERPROFILE: dir, CROSSBIND_OTHER_SECRET: 'unrelated', ...extra },
+                );
+                expect(env.CROSSBIND_OTHER_SECRET).toBeUndefined();
+                expect(JSON.stringify({ args, env })).not.toContain(TOKEN);
+                expect(args.join(' ')).not.toContain('ci-token');
+                return promisify(execFile)(program, args, { env, timeout: 5000 });
+            };
+            await run(url);
+            await run(url, { CROSSBIND_CLOUD_TOKEN: 'ci-token' });
+            await expect(run(url.replace('127.0.0.1', 'localhost'))).rejects.toThrow(/crossbind login/);
+            await logout({ url, file, fetcher });
+            await expect(run(url)).rejects.toThrow(/crossbind login/);
+            await expect(previewAccount({ url, file, fetcher })).rejects.toThrow(/crossbind login/);
+            expect(requests).toEqual([TOKEN, 'ci-token'].flatMap(token => [
+                ['/runner/web/v1/missing', 'Bearer ' + token],
+                ['/runner/web/v1/exec', 'Bearer ' + token],
+            ]));
+        } finally {
+            runner.close();
+        }
     });
 
     test('shows the code and the cloud\'s own page, asks for the number once the code is approved, and keeps the token for this address only', async () => {

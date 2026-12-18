@@ -25,25 +25,25 @@ export default {
     Requirement: '前提条件',
     'With the default Docker runner, web, Android, Linux addon and Windows addon builds need nothing installed: the toolchain images carry Conan (2.33, from image family 1.0.11). iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH` (`brew install conan`, or `pipx install conan`); a Conan release older than your Xcode still takes its clang. `crossbind doctor` says whether the `conan` on the `PATH` does. The first build of a package needs the network, for ConanCenter and the sources its recipe downloads.':
         '使用默认的 Docker 运行器时，Web、Android、Linux 插件和 Windows 插件的构建无需安装任何东西：工具链镜像中已带有 Conan（2.33，自镜像系列 1.0.11 起）。无论使用哪种运行器，iOS 和 macOS 的包都在你的 Mac 上用 Xcode 构建，因此需要 `PATH` 中有 Conan 2.19 或更高版本以及 CMake（`brew install conan` 或 `pipx install conan`）；比你的 Xcode 更旧的 Conan 版本仍然接受它的 clang。`crossbind doctor` 会说明 `PATH` 中的 `conan` 是否接受。首次构建某个包时需要联网，用于访问 ConanCenter 以及下载其配方所需的源码。',
-    "Under `RUNNER=LOCAL`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`. Android, Linux and Windows packages are refused there: they need the images' NDK, sysroots and llvm-mingw.":
-        '在 `RUNNER=LOCAL` 下，Web 构建需要 `PATH` 中有 Conan 2.19 或更高版本、Emscripten 和 CMake。Android、Linux 和 Windows 的包在这种模式下会被拒绝：它们需要镜像中的 NDK、sysroot 和 llvm-mingw。',
+    "Under `RUNNER=local`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`. Android, Linux and Windows packages are refused there: they need the images' NDK, sysroots and llvm-mingw.":
+        '在 `RUNNER=local` 下，Web 构建需要 `PATH` 中有 Conan 2.19 或更高版本、Emscripten 和 CMake。Android、Linux 和 Windows 的包在这种模式下会被拒绝：它们需要镜像中的 NDK、sysroot 和 llvm-mingw。',
     'What a recipe can reach': '配方能访问什么',
     "A recipe is Python, and it runs the package's own build system. crossbind keeps that away from everything else:":
         '配方是 Python 代码，它会运行包自身的构建系统。crossbind 会把它与其他一切隔离开来：',
     "Every `conan install` gets a work directory and a Conan home of its own, both deleted when it ends. Plugins, hooks, remotes or settings a recipe writes there never reach the next install, and no remote login carries over: packages come from ConanCenter, Conan's default remote.":
         '每次 `conan install` 都有自己的工作目录和 Conan 主目录，两者在结束时都会被删除。配方写入那里的插件、钩子、远程仓库或设置都不会影响下一次安装，也不会沿用任何远程仓库的登录：包来自 ConanCenter，即 Conan 的默认远程仓库。',
-    "With the default `RUNNER=DOCKER_RUN`, the container sees the package store and that work directory, not your project. What it reports back is checked before anything is copied: names and library names must be plain names, and every path, links followed, must stay inside the package's own folder in the store.":
-        '在默认的 `RUNNER=DOCKER_RUN` 下，容器只能看到包存储和该工作目录，看不到你的项目。它报告回来的内容会在复制任何东西之前接受检查：名称和库名必须是普通名称，每个路径（跟随链接之后）都必须位于存储中该包自己的文件夹之内。',
+    "With the default `RUNNER=docker`, the container sees the package store and that work directory, not your project. What it reports back is checked before anything is copied: names and library names must be plain names, and every path, links followed, must stay inside the package's own folder in the store.":
+        '在默认的 `RUNNER=docker` 下，容器只能看到包存储和该工作目录，看不到你的项目。它报告回来的内容会在复制任何东西之前接受检查：名称和库名必须是普通名称，每个路径（跟随链接之后）都必须位于存储中该包自己的文件夹之内。',
     'A define a recipe declares for the code that uses it reaches your compile as one argument, and only as a plain name with a plain value (letters, digits and `_`, and `. + - / , :` in the value); any other is left out, with a notice.':
         '配方为使用它的代码声明的宏定义会作为一个参数传给你的编译，而且只能是带有普通值的普通名称（字母、数字和 `_`，值中还可以有 `. + - / , :`）；其他任何宏定义都会被省略，并给出提示。',
     "The store itself is shared and writable: a recipe built for one project can change what another project later takes from it, as a crate's build script can change cargo's registry cache. Delete `~/.crossbind/cache/conan/store` to build every package again.":
         '存储本身是共享且可写的：为一个项目构建的配方可能会改变另一个项目之后从中取用的内容，就像 crate 的构建脚本可以改变 cargo 的注册表缓存一样。删除 `~/.crossbind/cache/conan/store` 即可重新构建所有包。',
-    'With `RUNNER=DOCKER_EXEC`, conan runs in the long-lived container `crossbind docker create` made, which mounts your project for the other build steps.':
-        '在 `RUNNER=DOCKER_EXEC` 下，conan 在 `crossbind docker create` 创建的长期运行的容器中运行，该容器会为其他构建步骤挂载你的项目。',
-    "With `RUNNER=REMOTE`, conan runs on the runner of the package's image: the work directory travels, sources and build folders stay on the runner, and the built packages come back into the local store ([Remote builds](/guide/remote-builds/)).":
-        '在 `RUNNER=REMOTE` 下，conan 在该包所用镜像的运行器上运行：工作目录会被传送过去，源码和构建文件夹留在运行器上，构建好的包会传回本地存储（[远程构建](/guide/remote-builds/)）。',
-    'With `RUNNER=LOCAL`, and for iOS and macOS whatever the runner, recipes run on your machine with your permissions, like any other host build.':
-        '在 `RUNNER=LOCAL` 下，以及在任何运行器上为 iOS 和 macOS 构建时，配方都以你的权限在你的机器上运行，与其他任何主机构建一样。',
+    'With `CROSSBIND_RUNNER=docker-exec`, conan runs in the long-lived container the runner starts for the workspace.':
+        '使用 `CROSSBIND_RUNNER=docker-exec` 时，conan 在该运行器为工作空间启动的长期运行的容器中运行。',
+    "With `RUNNER=remote`, conan runs on the runner of the package's image: the work directory travels, sources and build folders stay on the runner, and the built packages come back into the local store ([Remote builds](/guide/remote-builds/)).":
+        '在 `RUNNER=remote` 下，conan 在该包所用镜像的运行器上运行：工作目录会被传送过去，源码和构建文件夹留在运行器上，构建好的包会传回本地存储（[远程构建](/guide/remote-builds/)）。',
+    'With `RUNNER=local`, and for iOS and macOS whatever the runner, recipes run on your machine with your permissions, like any other host build.':
+        '在 `RUNNER=local` 下，以及在任何运行器上为 iOS 和 macOS 构建时，配方都以你的权限在你的机器上运行，与其他任何主机构建一样。',
     'conan.lock': 'conan.lock',
     'The first install writes `conan.lock` next to `crossbind.config.js`. It pins the version and recipe revision of every package: commit it. Later installs follow it and add requirements it does not list yet; delete it to resolve every version again.':
         '首次安装会在 `crossbind.config.js` 旁写入 `conan.lock`。它固定了每个包的版本和配方修订版：请提交它。之后的安装会遵循它，并添加其中尚未列出的依赖项；删除它即可重新解析所有版本。',

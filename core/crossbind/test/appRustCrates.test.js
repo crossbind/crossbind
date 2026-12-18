@@ -7,9 +7,9 @@ import path from 'node:path';
 
 // cargo runs on the host; the test asserts what the engine hands it, not the compile itself.
 vi.mock('node:child_process', () => ({ spawnSync: vi.fn(), execFileSync: vi.fn() }));
-// These cases are about staging and pruning, not about where cargo runs: under RUNNER=LOCAL
+// These cases are about staging and pruning, not about where cargo runs: under RUNNER=local
 // runCargo stays on the host, so the assertions can read the argv directly.
-vi.mock('../src/state/index.js', () => ({ default: { config: { paths: {}, system: { RUNNER: 'LOCAL' } } } }));
+vi.mock('./projectFixture.js', () => ({ default: { config: { paths: {}, system: { RUNNER: 'local' } } } }));
 
 const WASM = { platform: 'wasm', arch: 'wasm32' };
 const TRIPLE = 'wasm32-unknown-emscripten';
@@ -24,7 +24,7 @@ let cacheDir;
 async function importFresh() {
     vi.resetModules();
     const { spawnSync } = await import('node:child_process');
-    const { default: state } = await import('../src/state/index.js');
+    const { default: state } = await import('./projectFixture.js');
     state.config.paths.project = work;
     (await import('./connectRust.js')).default(() => state.config);
     const { default: buildAppRustCrates } = await import('../../../extensions/rust/src/appRustCrates.js');

@@ -3,10 +3,9 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const P = 'wasi-wasm32-st-release';
 const pkgDir = resolve(import.meta.dirname, '..');
-const own = join(pkgDir, 'dist/prebuilt', P);
-const binJson = join(own, 'crossbind-bin.json');
+const own = join(pkgDir, 'dist');
+const commands = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8')).bin;
 
 try {
     execFileSync('wasmtime', ['--version'], { stdio: 'ignore' });
@@ -14,23 +13,20 @@ try {
     console.log('SKIP: wasmtime not installed (brew install wasmtime).');
     process.exit(0);
 }
-if (!existsSync(binJson)) {
+if (!existsSync(join(own, 'bin'))) {
     console.log('SKIP: prebuilt missing - run `pnpm build` first.');
     process.exit(0);
 }
-const { tools } = JSON.parse(readFileSync(binJson, 'utf8'));
-const hostTool = Object.keys(tools).find((name) => tools[name].kind === 'binary');
 
 const work = mkdtempSync(join(tmpdir(), 'crossbind-bin-e2e-'));
 const runWasm = (name, args, { input } = {}) => {
-    const entry = tools[name];
-    const file = join(own, 'bin', entry?.kind === 'multicall-entry' ? hostTool : name);
-    const prefix = entry?.kind === 'multicall-entry' ? [name] : [];
+    if (!commands[name + '-wasi']) throw new Error('Not a published command: ' + name);
+    const file = join(own, 'proj.wasm');
     return execFileSync('wasmtime', [
         'run',
         `--dir=${work}::/work`,
-        ...(existsSync(join(own, 'share/proj')) ? [`--dir=${join(own, 'share/proj')}::/proj`, '--env', 'PROJ_DATA=/proj'] : []),
-        file, ...prefix, ...args,
+        ...(existsSync(join(own, 'data/proj')) ? [`--dir=${join(own, 'data/proj')}::/proj`, '--env', 'PROJ_DATA=/proj'] : []),
+        '--argv0', name, file, ...args,
     ], { encoding: 'utf8', timeout: 120000, input });
 };
 const tool = (name, args) => runWasm(name, args);
@@ -65,7 +61,7 @@ try {
     expect(merc.includes('123169'), 'proj merc x', merc);
     const inv = toolIn('cs2cs', ['+proj=latlong', '+to', '+proj=merc', '+lat_ts=56.5'], '2 49\n');
     expect(inv.includes('123169'), 'cs2cs via multicall dispatch', inv);
-    const stub = execFileSync('node', [join(pkgDir, 'bin/cs2cs-wasi.mjs'), '+proj=latlong', '+to', '+proj=merc', '+lat_ts=56.5'], {
+    const stub = execFileSync('node', [join(pkgDir, 'dist/bin/cs2cs.mjs'), '+proj=latlong', '+to', '+proj=merc', '+lat_ts=56.5'], {
         cwd: work, encoding: 'utf8', input: '2 49\n', timeout: 120000,
     });
     expect(stub.includes('123169'), 'cs2cs-wasi command stub', stub);

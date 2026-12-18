@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from 'vitest';
-import { isObject, mergeDeep, createInitCrossbind } from '../src/assets/js-runtime/core.js';
-import pathUrl from '../src/assets/js-runtime/adapters/path-url.js';
+import { isObject, mergeDeep, createInitCrossbind } from '../src/runtime/core.js';
+import pathUrl from '../src/runtime/adapters/path-url.js';
 
 const workerStub = (overrides = {}) => ({
     isWorkerScope: false,

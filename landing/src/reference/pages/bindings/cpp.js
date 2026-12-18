@@ -364,15 +364,12 @@ std::string describe(int value, const std::string &unit);  // describe(7, 'km')`
         },
         {
             type: 'p',
-            text: 'You\'d opt in via `targetSpecs[].specs.binary.emccFlags` in `crossbind.config.js`:',
+            text: 'You\'d opt in via `linkFlags` in `crossbind.config.js`:',
         },
         {
             type: 'code',
             file: 'JavaScript',
-            code: `targetSpecs: [{
-    platform: 'wasm',
-    specs: { binary: { emccFlags: ['-sJSPI'] } },
-}]`,
+            code: `linkFlags: ({ platform }) => platform === 'wasm' ? ['-sJSPI'] : []`,
         },
         { type: 'h3', id: 'naming-rule-jspi-suffix', text: 'Naming rule: _JSPI suffix' },
         {
@@ -404,7 +401,7 @@ public:
         },
         {
             type: 'p',
-            text: 'Every async registration is guarded behind `CROSSBIND_JSPI`, which crossbind defines only for targets whose `emccFlags` include `-sJSPI`. One bridge file serves every target of a package, so on a target **without** the flag a `_JSPI` binding is simply absent on the JS side, and the build logs `_JSPI bindings skipped: this target links without -sJSPI`, instead of aborting emsdk DEBUG builds at embind registration time ("Async bindings are only supported with JSPI").',
+            text: 'Every async registration is guarded behind `CROSSBIND_JSPI`, which crossbind defines only for targets whose `linkFlags` include `-sJSPI`. One bridge file serves every target of a package, so on a target **without** the flag a `_JSPI` binding is simply absent on the JS side, and the build logs `_JSPI bindings skipped: this target links without -sJSPI`, instead of aborting emsdk DEBUG builds at embind registration time ("Async bindings are only supported with JSPI").',
         },
         { type: 'p', text: 'On the JS side, call the function with the suffix preserved and `await` it:' },
         {

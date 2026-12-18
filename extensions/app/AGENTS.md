@@ -1,7 +1,7 @@
 # AGENTS.md — @crossbind/extension-app
 
 > The app host's package, for contributors: what each folder holds. Its README is what an app's developer reads,
-> and the reference's [App settings](https://crossbind.dev/reference/app/window/) and [`crossbind/app`](https://crossbind.dev/reference/js/app/) the contract.
+> and the reference's [App settings](https://crossbind.dev/reference/app/window/) and [`@crossbind/extension-app/page`](https://crossbind.dev/reference/js/app/) the contract.
 
 ## Contents
 
@@ -16,16 +16,16 @@
   writes it; `gradle-wrapper.jar` matches the sha256 Gradle publishes for the release.
 - `js/host.js` — what runs in Hermes: the embind runtime and the side of the protocol that answers the page.
 - `js/page.js` — what the page loads as `crossbind.js`: `initNative()` over the page's channel, `js/channel.js`: the
-  webview's messages, or on Android its message port, the calls of `crossbind/app`, and a request left waiting for what
+  webview's messages, or on Android its message port, the calls of `@crossbind/extension-app/page`, and a request left waiting for what
   the host pushes: the events of the app's C++ and the calls of the functions the page passed.
-- `js/served-page.js` — `crossbind/app` for the page of an origin an extension serves, over the same channel, which an
+- `js/served-page.js` — `@crossbind/extension-app/page` for the page of an origin an extension serves, over the same channel, which an
   app's build puts beside the host's bytecode and the host answers at `/__crossbind/app.js`.
-- `js/app.js`, `app.d.ts` — `crossbind/app` as a page imports it and its types: `crossbind/app/core`'s functions, with what
+- `js/app.js`, `app.d.ts` — `@crossbind/extension-app/page` as a page imports it and its types: `@crossbind/core-app-page`'s functions, with what
   each of crossbind's own extensions gives the page in its `page.js`. Beside `package.json`'s dependencies, they alone name
-  those extensions; an app's bundler plugin routes `crossbind/app` here.
+  those extensions; an app's bundler plugin routes `@crossbind/extension-app/page` here.
 - `cpp/include/crossbind/app.h` — the host's functions for an app's own code: the app's folders, quitting and opening
   anew, and events for the page.
-  `src/app_api.cpp` answers them and adds the page's `crossbind/app` functions to the registry of
+  `src/app_api.cpp` answers them and adds the page's `@crossbind/extension-app/page` functions to the registry of
   `cpp/include/crossbind/extension.h` (`src/extension.cpp`), which answers the page's calls with JSON values; each
   platform's `app_api` does the work, and a macOS app's `menu` the menus it starts with;
   `src/reopen.cpp` opens the app anew after `app.relaunch()` and an update; `src/launch.cpp` reads a desktop app's

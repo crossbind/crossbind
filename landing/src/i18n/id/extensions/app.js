@@ -5,11 +5,11 @@ export default {
         'Host aplikasi: halaman sebuah proyek di webview sistem dan binding-nya berjalan native di Hermes, sebagai aplikasi untuk macOS, Linux, Windows, iOS, dan Android.',
     npm: 'npm',
     Source: 'Kode sumber',
-    "That installs it with the app's package manager and lists `app()` in the app's `crossbind.config.js`, whose options are the app's settings; `target: { runtimeEnv: 'app' }` makes the project an app:":
-        "Itu memasangnya dengan manajer paket aplikasi dan mencantumkan `app()` di `crossbind.config.js` aplikasi, yang opsinya adalah pengaturan aplikasi; `target: { runtimeEnv: 'app' }` menjadikan proyek sebuah aplikasi:",
+    "That installs it with the app's package manager and lists `app()` in the app's `crossbind.config.js`, whose options are the app's settings; `output: 'app'` makes the project an app:":
+        "Itu memasangnya dengan manajer paket aplikasi dan mencantumkan `app()` di `crossbind.config.js` aplikasi, yang opsinya adalah pengaturan aplikasi; `output: 'app'` menjadikan proyek sebuah aplikasi:",
     Use: 'Penggunaan',
-    "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
-        '`crossbind app dev` membuka aplikasi di dev server milik tool, dan `crossbind app build` membangunnya untuk mesin ini atau platform yang disebut `-p`: aplikasi macOS, Linux, atau Windows, proyek Xcode untuk iOS, atau APK Android. Halaman mengimpor `crossbind/app` untuk fungsi dan kejadian milik aplikasi sendiri.',
+    "`crossbind app dev` opens the app on the tool's dev server, and `crossbind build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `@crossbind/extension-app/page` for the app's own functions and events.":
+        '`crossbind app dev` membuka aplikasi di dev server milik tool, dan `crossbind build` membangunnya untuk mesin ini atau platform yang disebut `-p`: aplikasi macOS, Linux, atau Windows, proyek Xcode untuk iOS, atau APK Android. Halaman mengimpor `@crossbind/extension-app/page` untuk fungsi dan kejadian milik aplikasi sendiri.',
     Options: 'Opsi',
     "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
         '`app({ … })` menerima pengaturan aplikasi, semuanya opsional: nama, ID, ikon, dan jendelanya, tautan dan file yang membukanya, alasan yang diberikannya untuk perangkat, penginstal, dan toko aplikasinya. [Referensi](/reference/app/window/) menjelaskan masing-masing.',

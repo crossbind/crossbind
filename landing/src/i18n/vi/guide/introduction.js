@@ -60,10 +60,10 @@ export default {
         '`crossbind.config.js`, được đọc khi bạn build, bởi `crossbind build` và plugin của bundler: build cái gì, cho nền tảng nào, với extension nào. Mọi dự án đều có file này: [crossbind.config.js](/reference/config/crossbind-config/).',
     '`initNative(opts)`, called when your app runs: the worker, the files and the environment the module starts with. Every app calls it: [initNative()](/reference/js/init-native/).':
         '`initNative(opts)`, được gọi khi ứng dụng của bạn chạy: worker, các file và môi trường mà module khởi động cùng. Mọi ứng dụng đều gọi hàm này: [initNative()](/reference/js/init-native/).',
-    '`crossbind.build.js`, read when you build, only in a package that wraps a C or C++ library: [crossbind.build.js](/reference/config/crossbind-build/).':
-        '`crossbind.build.js`, được đọc khi bạn build, chỉ có trong một package bọc thư viện C hoặc C++: [crossbind.build.js](/reference/config/crossbind-build/).',
-    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `runtime: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
-        "Một tùy chọn được đặt ở nơi nó được đọc: `useWorker: true` trong `crossbind.config.js` không có tác dụng gì, vì đó là tùy chọn của `initNative()`. Ngoài ra, `useWorker` và `runtime: 'mt'` là hai lựa chọn riêng biệt: một worker không có thread, hoặc thread không có worker.",
+    '`library.recipe`, read when you build, only in a package that wraps a C or C++ library: [Library recipes](/reference/extension-api/libraries/).':
+        '`library.recipe`, được đọc khi bạn build, chỉ có trong package bọc một thư viện C hoặc C++: [Recipe của thư viện](/reference/extension-api/libraries/).',
+    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `threading: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
+        "Một tùy chọn được đặt ở nơi nó được đọc: `useWorker: true` trong `crossbind.config.js` không có tác dụng gì, vì đó là tùy chọn của `initNative()`. Ngoài ra, `useWorker` và `threading: 'mt'` là hai lựa chọn riêng biệt: một worker không có thread, hoặc thread không có worker.",
     'Why crossbind': 'Vì sao chọn crossbind',
     'Beneath the header import, crossbind distributes native libraries for JavaScript runtimes: versioned packages, binaries per target, their dependencies, build recipes and runtime adapters.':
         'Bên dưới việc import file header, crossbind phân phối thư viện native cho các runtime JavaScript: package có phiên bản, binary cho từng target, các dependency của chúng, công thức build và adapter runtime.',

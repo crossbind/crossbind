@@ -13,8 +13,8 @@ export default {
     'Where it comes from': 'どこから来るのか',
     'With a bundler plugin, import it from any header, `.rs` file, `cargo:` crate or `conan:` header you already import: they all export the same function. The first call starts the runtime and binds every imported module. Later calls resolve to the same module and ignore their options.':
         'バンドラープラグインを使う場合は、すでにインポートしているヘッダーファイル、`.rs` ファイル、`cargo:` のクレート、`conan:` のヘッダーファイルのどれからでもインポートします：どれも同じ関数をエクスポートしています。最初の呼び出しがランタイムを起動し、インポートしたすべてのモジュールをバインドします。以降の呼び出しは同じモジュールに解決され、オプションは無視されます。',
-    'Without a bundler, import the built loader from the output folder (`paths.output`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
-        'バンドラーを使わない場合は、出力フォルダー（`paths.output`、ここでは `dist`）からビルドしたローダーをインポートし、そのデフォルトエクスポートを呼び出します。Node.js とエッジのビルドは、`initNative` とバインドされたすべての名前をエクスポートする ES モジュールもランタイムごとに書き出します：`node/wasm.mjs`、`node/napi.mjs`、`edge/wasm.mjs`。素のページでは、ブラウザーのローダーを読み込む `<script>` タグが、グローバルの `initNative` を定義します。',
+    'Without a bundler, import the built loader from the output folder (`outDir`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
+        'バンドラーを使わない場合は、出力フォルダー（`outDir`、ここでは `dist`）からビルドしたローダーをインポートし、そのデフォルトエクスポートを呼び出します。Node.js とエッジのビルドは、`initNative` とバインドされたすべての名前をエクスポートする ES モジュールもランタイムごとに書き出します：`node/wasm.mjs`、`node/napi.mjs`、`edge/wasm.mjs`。素のページでは、ブラウザーのローダーを読み込む `<script>` タグが、グローバルの `initNative` を定義します。',
     'A package publishes them under paths of its own, and a standalone package as its root:':
         'パッケージはそれらを独自のパスで公開し、スタンドアロンのパッケージはルートとして公開します：',
     Options: 'オプション',
@@ -48,8 +48,8 @@ export default {
     'Function options do not cross into a worker': '関数のオプションはワーカーに渡らない',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         '`useWorker: true` では、`logHandler`、`errorHandler`、`onRuntimeInitialized`、`getWasmFunction` は無視されます：関数はワーカーに送れないので、ワーカーは既定のプレフィックスでログを出力します。これらが必要な場合は `useWorker: false` を渡します。',
-    'A Node-API addon (`-e node` on a desktop platform) takes three options:':
-        'Node-API のアドオン（デスクトップのプラットフォームでの `-e node`）は 3 つのオプションを受け取ります：',
+    'A Node-API addon (`-o node-addon` on a desktop platform) takes three options:':
+        'Node-API のアドオン（デスクトップのプラットフォームでの `-o node-addon`）は 3 つのオプションを受け取ります：',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         '環境変数。ここで渡した値はプロセス自身の値を置き換えますが、ビルドからの値は置き換えません。',
     'Where the addon is.': 'アドオンの場所。',
@@ -100,8 +100,8 @@ export default {
     'Logging and environment': 'ログと環境変数',
     'By default, stdout lines go to `console.debug` and stderr lines to `console.error`, prefixed `wasm stdout:` and `wasm stderr:`. To send them to your own logger, keep the module on the page thread:':
         '既定では、stdout の行は `wasm stdout:` を前に付けて `console.debug` に、stderr の行は `wasm stderr:` を前に付けて `console.error` に送られます。独自のロガーに送るには、モジュールをページのスレッドに置きます：',
-    'Runtime `env` values are strings, merged over the `env` the build declares in `targetSpecs` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
-        '実行時の `env` の値は文字列で、ビルドが `targetSpecs` で宣言する `env` に上書きでマージされます（[データファイル](/guide/data-files/#env)）。値の中の `_CROSSBIND_DATA_PATH_` はデータフォルダーになります：ブラウザーとエッジでは `/crossbind`、Node.js ではローダーの隣の `data/` です。',
+    'Runtime `env` values are strings, merged over the `env` the build declares in `data` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
+        '実行時の `env` の値は文字列で、ビルドが `data` で宣言する `env` に上書きでマージされます（[データファイル](/guide/data-files/#env)）。値の中の `_CROSSBIND_DATA_PATH_` はデータフォルダーになります：ブラウザーとエッジでは `/crossbind`、Node.js ではローダーの隣の `data/` です。',
     'Object lifetime': 'オブジェクトのライフタイム',
     'When the objects a module hands out are freed, and when to call `.delete()`: see [Object lifetime](/guide/object-lifetime/).':
         'モジュールが渡すオブジェクトがいつ解放され、いつ `.delete()` を呼ぶべきか：[オブジェクトのライフタイム](/guide/object-lifetime/)を参照してください。',
@@ -117,8 +117,8 @@ export default {
         '`m.GDALVersionInfo is not a function`（ワーカーでは `crossbind: GDALVersionInfo is not bound in the native module`）：モジュールを通してしか使わない依存関係のヘッダーファイルの関数にも、名前付きインポートが必要です。[ライブラリのヘッダーファイルがバインドするもの](/guide/cpp/#imports)を参照してください。',
     'Mounting `/opfs/...` from the page thread throws, and so does any `/opfs` path while `fs.opfs` is off.':
         'ページのスレッドから `/opfs/...` をマウントすると例外が投げられ、`fs.opfs` が無効な間は、どの `/opfs` のパスでも同じです。',
-    "`runtime: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
-        "`runtime: 'mt'` は、開発サーバーでは動きますが、ホストが COOP/COEP ヘッダーを送らない本番環境では失敗します。[スレッドとワーカー](/guide/threads/)を参照してください。",
+    "`threading: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
+        "`threading: 'mt'` は、開発サーバーでは動きますが、ホストが COOP/COEP ヘッダーを送らない本番環境では失敗します。[スレッドとワーカー](/guide/threads/)を参照してください。",
     'Edge runtimes have no Web Workers: no `useWorker`, no OPFS and no `mt`.':
         'エッジランタイムには Web Worker がありません：`useWorker` も OPFS も `mt` もありません。',
 };

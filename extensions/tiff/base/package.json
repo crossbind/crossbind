@@ -8,7 +8,11 @@
     "type": "module",
     "license": "libtiff",
     "dependencies": {
-        "@crossbind/extension-cpp": "workspace:^"
+        "@crossbind/extension-cpp": "workspace:^",
+        "@crossbind/extension-jpegturbo": "workspace:^",
+        "@crossbind/extension-lerc": "workspace:^",
+        "@crossbind/extension-zlib": "workspace:^",
+        "@crossbind/extension-zstd": "workspace:^"
     },
     "keywords": [
         "tiff",
@@ -36,7 +40,16 @@
                 "copyright": null
             }
         },
-        "extension": "./crossbind.extension.js",
         "category": "image"
+    },
+    "exports": {
+        ".": "./index.js",
+        "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
     }
 }

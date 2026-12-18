@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { DARWIN_DEPLOYMENT_TARGET, IOS_DEPLOYMENT_TARGET } from '../crossbind.js';
+import { host } from '../crossbind.js';
 
 // An Apple app's extensions' Swift, which CMake's Makefiles generator compiles none of: swiftc makes each extension's a
 // static library first, with the Objective-C header its own sources import, before the host builds.
@@ -11,9 +11,9 @@ export const swiftModule = (name) => name.replace(/-/g, '_');
 
 // What swiftc compiles an Apple target's Swift for: the target's triple, at the app's deployment target, and its SDK.
 export function swiftTarget(target) {
-    if (target.platform === 'darwin') return { triple: `${target.arch === 'x64' ? 'x86_64' : 'arm64'}-apple-macos${DARWIN_DEPLOYMENT_TARGET}`, sdk: 'macosx' };
+    if (target.platform === 'darwin') return { triple: `${target.arch === 'x64' ? 'x86_64' : 'arm64'}-apple-macos${host().minimum('macos')}`, sdk: 'macosx' };
     const isDevice = target.arch === 'iphoneos';
-    return { triple: `arm64-apple-ios${IOS_DEPLOYMENT_TARGET}${isDevice ? '' : '-simulator'}`, sdk: isDevice ? 'iphoneos' : 'iphonesimulator' };
+    return { triple: `arm64-apple-ios${host().minimum('ios')}${isDevice ? '' : '-simulator'}`, sdk: isDevice ? 'iphoneos' : 'iphonesimulator' };
 }
 
 // The swiftc arguments that make one extension's Swift a static library and the Objective-C header of its @objc classes

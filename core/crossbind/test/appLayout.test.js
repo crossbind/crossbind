@@ -1,3 +1,5 @@
+import './hostFixture.js';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -7,10 +9,7 @@ import {
 } from 'vitest';
 
 const state = { config: { general: { name: 'demo' }, app: {}, target: {}, extensions: [] }, targets: [] };
-vi.mock('../src/utils/appExtensions.js', async (importOriginal) => (await import('./ownTools.js')).default(importOriginal));
-vi.mock('../src/state/index.js', () => ({ default: state }));
-// The emulator a dev session runs an Android app on.
-vi.mock('../../../extensions/app/src/actions/androidDevice.js', () => ({ attachedDevice: () => ({ serial: 'emulator-5554', abi: 'x86_64' }) }));
+vi.mock('./projectFixture.js', () => ({ default: state }));
 // What the tools that package an app make, as they would: the last argument of dpkg-deb and hdiutil, the zip in the
 // folder zip runs in, makensis's OUTFILE and tar's archive.
 function writeMade(command, cwd) {
@@ -31,24 +30,13 @@ vi.mock('node:child_process', async (importOriginal) => ({ ...await importOrigin
 // and runs the makensis that writes its setup program.
 const runTools = (program, command, prefix, target, options) => writeMade(command, options?.workdir);
 const run = vi.fn(runTools);
-vi.mock('../src/actions/run.js', () => ({ default: run }));
-const inWindowsImage = vi.fn((command, cwd) => writeMade(command, cwd));
-const signWindows = vi.fn();
-vi.mock('../../../extensions/app/src/actions/windowsSigning.js', async (importOriginal) => ({ ...await importOriginal(), inWindowsImage, signWindows }));
+vi.mock('../src/actions/run.js', () => ({ default: (_config, ...args) => run(...args) }));
 
 const {
-    appLayout, appOutputName, appOutputOf, appPlatform, appTargetParams, clearAppOutputs, emptyAppOutDir, publishApp, writeAppSourceStamp,
+    appLayout, appNamesOf, appOutputName, assertAppRunner, publishApp, writeAppSourceStamp,
 } = await import('../../../extensions/app/src/actions/buildApp.js');
-const { shipApp } = await import('../../../extensions/app/src/actions/appInstaller.js');
-const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
-const { listedOwn } = await import('./ownTools.js');
-
-// An app as the bundler's plugin publishes it: with its page, then with what installs it.
-async function ship(target, options) {
-    const app = publishApp(target, options);
-    await shipApp(target, app);
-    return app;
-}
+const { withAppParts } = await import('./appParts.js');
+const { default: dmg } = await import('../../../extensions/dmg/index.js');
 
 describe('an app on disk', () => {
     test('keeps its executable and its files in a bundle on macOS, and in a directory on Linux and Windows', () => {
@@ -76,7 +64,7 @@ describe('an app on disk', () => {
     });
 });
 
-describe('the app a bundler builds', () => {
+describe('the native app', () => {
     test('reuses the app until a header outside the native directory changes', async () => {
         const { connectCppToState } = await import('./connectCpp.js');
         await connectCppToState();
@@ -97,80 +85,28 @@ describe('the app a bundler builds', () => {
             fs.mkdirSync(app, { recursive: true });
             fs.writeFileSync(`${app}/demo`, 'executable');
             writeAppSourceStamp(target);
-            expect(isNativeSourceNewerThan(app)).toBe(false);
+            expect(isNativeSourceNewerThan(state.config, app)).toBe(false);
 
             fs.writeFileSync(header, 'struct Point { int id, x, y; };');
             fs.utimesSync(header, 1, 1);
-            expect(isNativeSourceNewerThan(app)).toBe(true);
+            expect(isNativeSourceNewerThan(state.config, app)).toBe(true);
             writeAppSourceStamp(target);
-            expect(isNativeSourceNewerThan(app)).toBe(false);
+            expect(isNativeSourceNewerThan(state.config, app)).toBe(false);
         } finally {
             state.config = previous;
             fs.rmSync(root, { recursive: true, force: true });
         }
     });
 
-    test('is this machine\'s desktop app without CROSSBIND_APP_PLATFORM', () => {
-        expect(appTargetParams({}, {})).toMatchObject({ platform: [process.platform], arch: [process.arch], runtimeEnv: ['app'] });
-    });
-
-    test('refuses a platform no app builds for', () => {
-        expect(() => appTargetParams({}, { CROSSBIND_APP_PLATFORM: 'tvos' })).toThrow('CROSSBIND_APP_PLATFORM=tvos');
-    });
-
-    test("tells its page the platform it is for: CROSSBIND_APP_PLATFORM's, else this machine's desktop", () => {
-        expect(appPlatform({ CROSSBIND_APP_PLATFORM: 'ios' })).toBe('ios');
-        expect(appPlatform({})).toBe({ darwin: 'macos', linux: 'linux', win32: 'windows' }[process.platform]);
-    });
-
-    test.runIf(process.platform === 'darwin')('is an iOS app for both SDKs, or during development for the Simulator, or for devices where CROSSBIND_APP_DEVICE names one', () => {
-        expect(appTargetParams({}, { CROSSBIND_APP_PLATFORM: 'ios' })).toMatchObject({ platform: ['ios'], arch: ['iphoneos', 'iphonesimulator'] });
-        expect(appTargetParams({ dev: true }, { CROSSBIND_APP_PLATFORM: 'ios' })).toMatchObject({ arch: ['iphonesimulator'] });
-        expect(appTargetParams({ dev: true }, { CROSSBIND_APP_PLATFORM: 'ios', CROSSBIND_APP_DEVICE: "Ada's iPhone" })).toMatchObject({ arch: ['iphoneos'] });
-    });
-
-    test('is an Android app for both ABIs, or for the attached device\'s alone during development', () => {
-        expect(appTargetParams({}, { CROSSBIND_APP_PLATFORM: 'android' })).toMatchObject({ platform: ['android'], arch: ['arm64-v8a', 'x86_64'] });
-        expect(appTargetParams({ dev: true }, { CROSSBIND_APP_PLATFORM: 'android' })).toMatchObject({ arch: ['x86_64'] });
-    });
-
-    test.runIf(process.platform !== 'darwin')('is no iOS app off macOS', () => {
-        expect(() => appTargetParams({}, { CROSSBIND_APP_PLATFORM: 'ios' })).toThrow('iOS apps build on macOS');
-    });
-
-    test('is a Linux app for both arches, which builds in Docker on any machine', () => {
-        expect(appTargetParams({}, { CROSSBIND_APP_PLATFORM: 'linux' })).toMatchObject({ platform: ['linux'], arch: ['x64', 'arm64'] });
-    });
-
-    test.runIf(process.platform !== 'linux')('opens no Linux app for development off Linux', () => {
-        expect(() => appTargetParams({ dev: true }, { CROSSBIND_APP_PLATFORM: 'linux' })).toThrow('a Linux app runs on Linux');
-    });
-
-    test('is a Windows app for both arches, which builds in Docker on any machine', () => {
-        expect(appTargetParams({}, { CROSSBIND_APP_PLATFORM: 'windows' })).toMatchObject({ platform: ['win32'], arch: ['x64', 'arm64'] });
-    });
-
-    test.runIf(process.platform !== 'win32')('opens no Windows app for development off Windows', () => {
-        expect(() => appTargetParams({ dev: true }, { CROSSBIND_APP_PLATFORM: 'windows' })).toThrow('a Windows app runs on Windows');
-    });
-
-    test.runIf(process.platform === 'darwin')("is this Mac's app for macOS", () => {
-        expect(appTargetParams({}, { CROSSBIND_APP_PLATFORM: 'macos' })).toMatchObject({ platform: ['darwin'], arch: [process.arch] });
-    });
-
-    test.runIf(process.platform !== 'darwin')('is no macOS app off macOS', () => {
-        expect(() => appTargetParams({}, { CROSSBIND_APP_PLATFORM: 'macos' })).toThrow('macOS apps build on macOS');
-    });
-
     test("is no Android, Linux or Windows app under a runner without crossbind's images, before any step runs", () => {
-        state.config.system = { RUNNER: 'LOCAL' };
+        state.config.system = { RUNNER: 'local' };
         try {
-            expect(() => appTargetParams({}, { CROSSBIND_APP_PLATFORM: 'android' }))
-                .toThrow("an Android app builds in crossbind's android-app image, which RUNNER=LOCAL does not use");
-            expect(() => appTargetParams({}, { CROSSBIND_APP_PLATFORM: 'linux' }))
-                .toThrow("a Linux app builds in crossbind's linux image, which RUNNER=LOCAL does not use");
-            expect(() => appTargetParams({}, { CROSSBIND_APP_PLATFORM: 'windows' }))
-                .toThrow("a Windows app builds in crossbind's windows image, which RUNNER=LOCAL does not use");
+            expect(() => assertAppRunner({ platform: 'android', output: 'app' }))
+                .toThrow("an Android app builds in crossbind's android-app image, which RUNNER=local does not use");
+            expect(() => assertAppRunner({ platform: 'linux', output: 'app' }))
+                .toThrow("a Linux app builds in crossbind's linux image, which RUNNER=local does not use");
+            expect(() => assertAppRunner({ platform: 'win32', output: 'app' }))
+                .toThrow("a Windows app builds in crossbind's windows image, which RUNNER=local does not use");
         } finally {
             delete state.config.system;
         }
@@ -178,165 +114,26 @@ describe('the app a bundler builds', () => {
 });
 
 describe("a desktop app's page", () => {
-    test('is the bundle beside the app, without the apps built there and the files that package them', async () => {
-        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-page-'));
-        const dist = path.join(root, 'dist');
-        const arm64 = { platform: 'linux', arch: 'arm64', runtimeEnv: 'app', appName: 'demo.linux-arm64' };
-        state.config.paths = { base: root, build: path.join(root, 'build') };
-        state.targets = [
-            arm64, { platform: 'linux', arch: 'x64', runtimeEnv: 'app' }, { platform: 'android', arch: 'x86_64', runtimeEnv: 'app' },
-            { platform: 'win32', arch: 'x64', runtimeEnv: 'app' }, { platform: 'darwin', arch: 'arm64', runtimeEnv: 'app' },
-        ];
-        fs.mkdirSync(path.join(root, 'build', arm64.appName, 'resources'), { recursive: true });
-        ['index.html', 'crossbind.js', 'assets/index.js', 'demo-linux-x64/demo', 'demo-linux-x64.tar.gz', 'demo-linux-x64.deb', 'demo-android.apk',
-            'demo-android.aab', 'demo-win32-x64.zip', 'demo-win32-x64-setup.exe'].forEach((file) => {
-            fs.mkdirSync(path.dirname(path.join(dist, file)), { recursive: true });
-            fs.writeFileSync(path.join(dist, file), file);
-        });
-        fs.writeFileSync(path.join(root, 'build', 'app-outputs.json'), JSON.stringify({ android: '/demo/dist/demo-android' }));
-        try {
-            await ship(arm64, { to: path.join(dist, 'demo-linux-arm64'), page: dist });
-            await ship(arm64, { to: path.join(dist, 'demo-linux-arm64'), page: dist });
-            // An app given a name of its own leaves itself out too.
-            await ship(arm64, { to: path.join(dist, 'renamed'), page: dist });
-
-            ['demo-linux-arm64', 'renamed'].forEach((app) => {
-                expect(fs.readdirSync(path.join(dist, app, 'resources', 'page')).sort()).toEqual(['assets', 'crossbind.js', 'index.html']);
-            });
-            // A publish finds each desktop app by its platform's name on the command line, the last of a place once, with its
-            // installers, among which no update, as no key signed one here.
-            const entry = (app) => ({
-                app, arch: 'arm64', installers: [{ name: 'deb', files: [`${app}.deb`] }, { name: 'tar-gz', files: [`${app}.tar.gz`] }],
-            });
-            expect(JSON.parse(fs.readFileSync(path.join(root, 'build', 'app-outputs.json'), 'utf8'))).toEqual({
-                android: '/demo/dist/demo-android',
-                linux: [entry(path.join(dist, 'demo-linux-arm64')), entry(path.join(dist, 'renamed'))],
-            });
-            expect(spawnSync).toHaveBeenCalledWith('tar', expect.arrayContaining([`${path.join(dist, 'demo-linux-arm64')}.tar.gz`]), expect.anything());
-            expect(run).toHaveBeenCalledWith(null, expect.arrayContaining(['dpkg-deb', `${path.join(dist, 'demo-linux-arm64')}.deb`]), null, arm64, { workdir: dist });
-        } finally {
-            state.targets = [];
-            fs.rmSync(root, { recursive: true, force: true });
-        }
-    });
-
-    test('is in a Windows app, which ships as a zip made beside it in the windows image', async () => {
-        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-page-'));
-        const dist = path.join(root, 'dist');
-        const x64 = { platform: 'win32', arch: 'x64', runtimeEnv: 'app', appName: 'demo.win32-x64' };
-        state.config.paths = { base: root, build: path.join(root, 'build') };
-        state.targets = [x64];
-        fs.mkdirSync(path.join(root, 'build', x64.appName, 'resources'), { recursive: true });
-        fs.mkdirSync(dist, { recursive: true });
-        fs.writeFileSync(path.join(dist, 'index.html'), 'index.html');
-        try {
-            await ship(x64, { to: path.join(dist, 'demo-win32-x64'), page: dist });
-
-            expect(fs.readdirSync(path.join(dist, 'demo-win32-x64', 'resources', 'page'))).toEqual(['index.html']);
-            expect(inWindowsImage).toHaveBeenCalledWith(['zip', '-q', '-r', '-X', 'demo-win32-x64.zip', 'demo-win32-x64'], dist, null);
-            expect(inWindowsImage).toHaveBeenCalledWith(expect.arrayContaining(['makensis', `-DOUTFILE=${path.join(dist, 'demo-win32-x64')}-setup.exe`]), dist, null);
-        } finally {
-            state.targets = [];
-            fs.rmSync(root, { recursive: true, force: true });
-        }
-    });
-
-    test('is in a Windows app signed before its zip and its signed setup program are made, with a key in the environment', async () => {
-        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-page-'));
-        const dist = path.join(root, 'dist');
-        const x64 = { platform: 'win32', arch: 'x64', runtimeEnv: 'app', appName: 'demo.win32-x64' };
-        state.config.paths = { base: root, build: path.join(root, 'build') };
-        state.targets = [x64];
-        fs.mkdirSync(path.join(root, 'build', x64.appName), { recursive: true });
-        fs.mkdirSync(dist, { recursive: true });
-        fs.writeFileSync(path.join(root, 'key.p12'), 'key');
-        vi.stubEnv('CROSSBIND_WINDOWS_SIGNING_STORETYPE', 'PKCS12');
-        vi.stubEnv('CROSSBIND_WINDOWS_SIGNING_KEYSTORE', path.join(root, 'key.p12'));
-        try {
-            await ship(x64, { to: path.join(dist, 'demo-win32-x64'), page: dist });
-
-            const app = path.join(dist, 'demo-win32-x64');
-            const signedAt = signWindows.mock.calls.findLastIndex(([files]) => files.join() === `${app}/demo.exe`);
-            const setupAt = inWindowsImage.mock.calls.findLastIndex(([command]) => command[0] === 'makensis');
-            const zippedAt = inWindowsImage.mock.calls.findLastIndex(([command]) => command[0] === 'zip');
-            const [signed, setup, zipped] = [signWindows.mock.invocationCallOrder[signedAt], ...[setupAt, zippedAt].map((at) => inWindowsImage.mock.invocationCallOrder[at])];
-            expect([signed, setup, zipped].every(Number.isInteger)).toBe(true);
-            expect(Math.min(setup, zipped)).toBeGreaterThan(signed);
-            expect(inWindowsImage.mock.calls[setupAt][0].some((param) => /^-DSIGNER=.*jsign\.sh$/.test(param))).toBe(true);
-            // The setup program's build signs with the key, which the zip, of the app as signed, takes none of.
-            expect(inWindowsImage.mock.calls[setupAt][2]).toMatchObject({ files: { keystore: path.join(root, 'key.p12') } });
-            expect(inWindowsImage.mock.calls[zippedAt][2]).toBeNull();
-        } finally {
-            vi.unstubAllEnvs();
-            state.targets = [];
-            fs.rmSync(root, { recursive: true, force: true });
-        }
-    });
-
-    test("leaves out what an earlier build's installers wrote beside the apps, which a folder the bundler kept holds still", () => {
-        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-page-'));
-        const dist = path.join(root, 'dist');
-        const x64 = { platform: 'linux', arch: 'x64', runtimeEnv: 'app', appName: 'demo.linux-x64' };
-        state.config.paths = { base: root, build: path.join(root, 'build') };
-        state.targets = [x64];
-        fs.mkdirSync(path.join(root, 'build', x64.appName, 'resources'), { recursive: true });
-        fs.mkdirSync(dist, { recursive: true });
-        ['index.html', 'Demo.AppImage', 'notes.txt'].forEach((file) => fs.writeFileSync(path.join(dist, file), file));
-        const app = path.join(dist, 'demo-linux-x64');
-        fs.writeFileSync(path.join(root, 'build', 'app-outputs.json'), JSON.stringify({
-            linux: [{ app, arch: 'x64', installers: [{ name: 'appimage', files: [path.join(dist, 'Demo.AppImage')] }] }],
-        }));
-        try {
-            publishApp(x64, { to: app, page: dist });
-            expect(fs.readdirSync(path.join(app, 'resources', 'page')).sort()).toEqual(['index.html', 'notes.txt']);
-            // A publish's build forgets the apps but not those files.
-            clearAppOutputs();
-            expect(() => appOutputOf('linux')).toThrow('the build wrote no linux app');
-            publishApp(x64, { to: app, page: dist });
-            expect(fs.readdirSync(path.join(app, 'resources', 'page')).sort()).toEqual(['index.html', 'notes.txt']);
-        } finally {
-            state.targets = [];
-            fs.rmSync(root, { recursive: true, force: true });
-        }
-    });
-
-    test('is in a Linux app shipped with app.updater and its key with its update, the archive of its tar-gz installer', async () => {
-        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-page-'));
-        const dist = path.join(root, 'dist');
-        const x64 = { platform: 'linux', arch: 'x64', runtimeEnv: 'app', appName: 'demo.linux-x64' };
-        const { publicKey, privateKey } = newUpdaterKey();
-        state.config.paths = { base: root, build: path.join(root, 'build') };
-        state.config.extensions = [await listedOwn('updater', { url: 'https://example.com/updates/demo-{platform}-{arch}.update.json', publicKey })];
-        state.targets = [x64];
-        vi.stubEnv('CROSSBIND_UPDATER_PRIVATE_KEY', privateKey);
-        fs.mkdirSync(path.join(root, 'build', x64.appName, 'resources'), { recursive: true });
-        fs.mkdirSync(dist, { recursive: true });
-        try {
-            const app = await ship(x64, { to: path.join(dist, 'demo-linux-x64'), page: dist });
-
-            const [entry] = JSON.parse(fs.readFileSync(path.join(root, 'build', 'app-outputs.json'), 'utf8')).linux;
-            const manifest = path.join(dist, 'demo-linux-x64.update.json');
-            expect(entry.installers.at(-1)).toEqual({ name: 'updater', files: [`${app}.tar.gz`, manifest] });
-            expect(JSON.parse(fs.readFileSync(manifest, 'utf8')).file).toBe('demo-linux-x64.tar.gz');
-        } finally {
-            vi.unstubAllEnvs();
-            state.config.extensions = [];
-            state.targets = [];
-            fs.rmSync(root, { recursive: true, force: true });
-        }
-    });
-
     test('is in a Windows app the build says SmartScreen warns of, without a key', () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-page-'));
         const dist = path.join(root, 'dist');
-        const x64 = { platform: 'win32', arch: 'x64', runtimeEnv: 'app', appName: 'demo.win32-x64' };
+        const x64 = { platform: 'win32', arch: 'x64', output: 'app', appName: 'demo.win32-x64' };
         state.config.paths = { base: root, build: path.join(root, 'build') };
         state.targets = [x64];
         fs.mkdirSync(path.join(root, 'build', x64.appName), { recursive: true });
         fs.mkdirSync(dist, { recursive: true });
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         try {
-            publishApp(x64, { to: path.join(dist, 'demo-win32-x64'), page: dist });
+            publishApp(x64, { to: upath.join(root, 'release/demo-win32-x64'), page: dist });
+
+            const execute = vi.fn();
+            const settings = { WINDOWS_SIGNING_STORETYPE: 'TRUSTEDSIGNING', WINDOWS_SIGNING_STOREPASS: 'fake pass' };
+            publishApp(x64, { to: upath.join(root, 'signed'), page: dist, run: execute, settings });
+            const [[argv, options]] = execute.mock.calls;
+            expect(argv[0]).toBe('sh');
+            expect(upath.basename(argv[2])).toBe('demo.exe');
+            expect(options.secrets.CROSSBIND_WINDOWS_SIGNING_STOREPASS).toBe('fake pass');
+            expect(JSON.stringify([argv, options.env])).not.toContain('fake pass');
 
             expect(warn).toHaveBeenCalledWith(expect.stringContaining('demo-win32-x64 is not signed, so SmartScreen warns of it and of its setup program'));
         } finally {
@@ -350,7 +147,7 @@ describe("a desktop app's page", () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-page-'));
         const base = path.join(root, 'project');
         const elsewhere = path.join(root, 'elsewhere', 'demo-win32-x64');
-        const x64 = { platform: 'win32', arch: 'x64', runtimeEnv: 'app', appName: 'demo.win32-x64' };
+        const x64 = { platform: 'win32', arch: 'x64', output: 'app', appName: 'demo.win32-x64' };
         state.config.paths = { base, build: path.join(base, 'build') };
         fs.mkdirSync(path.join(base, 'build', x64.appName), { recursive: true });
         try {
@@ -361,11 +158,108 @@ describe("a desktop app's page", () => {
     });
 });
 
+describe('a desktop app published again', () => {
+    // The mark a publish leaves in the folder it set aside.
+    const SET_ASIDE = '.crossbind-set-aside';
+    function published() {
+        const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-again-')));
+        const x64 = { platform: 'linux', arch: 'x64', output: 'app', appName: 'demo.linux-x64' };
+        const to = `${root}/work/${x64.appName}`;
+        state.config.paths = { base: root, build: `${root}/build` };
+        fs.mkdirSync(`${root}/build/${x64.appName}`, { recursive: true });
+        fs.writeFileSync(`${root}/build/${x64.appName}/demo`, 'next');
+        fs.mkdirSync(to, { recursive: true });
+        fs.writeFileSync(`${to}/demo`, 'before');
+        return { root, x64, to };
+    }
+
+    test('takes the place of the app before it, and deletes what an earlier publish set aside', () => {
+        const { root, x64, to } = published();
+        fs.mkdirSync(`${to}.old-1`);
+        fs.writeFileSync(`${to}.old-1/demo`, 'closed');
+        fs.writeFileSync(`${to}.old-1/${SET_ASIDE}`, '');
+        try {
+            publishApp(x64, { to });
+            expect(fs.readFileSync(`${to}/demo`, 'utf8')).toBe('next');
+            expect(fs.readdirSync(`${root}/work`)).toEqual([x64.appName]);
+        } finally {
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+
+    test('leaves a folder it did not set aside, and a link, whatever their names', () => {
+        const { root, x64, to } = published();
+        fs.mkdirSync(`${to}.old-1`);
+        fs.writeFileSync(`${to}.old-1/keep.txt`, 'kept');
+        fs.mkdirSync(`${root}/elsewhere`);
+        fs.writeFileSync(`${root}/elsewhere/demo`, 'other');
+        fs.writeFileSync(`${root}/elsewhere/${SET_ASIDE}`, '');
+        fs.symlinkSync(`${root}/elsewhere`, `${to}.old-2`, 'junction');
+        try {
+            publishApp(x64, { to });
+            expect(fs.readFileSync(`${to}/demo`, 'utf8')).toBe('next');
+            expect(fs.readdirSync(`${root}/work`).sort()).toEqual([x64.appName, `${x64.appName}.old-1`, `${x64.appName}.old-2`]);
+            expect(fs.readFileSync(`${to}.old-1/keep.txt`, 'utf8')).toBe('kept');
+            expect(fs.readdirSync(`${root}/elsewhere`).sort()).toEqual([SET_ASIDE, 'demo']);
+        } finally {
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+
+    test('keeps the app before it in its place when the next one cannot take it', () => {
+        const { root, x64, to } = published();
+        const rename = fs.renameSync;
+        const busy = vi.spyOn(fs, 'renameSync').mockImplementation((from, into) => {
+            if (String(from).includes('.next-')) throw Object.assign(new Error('busy'), { code: 'EBUSY' });
+            return rename(from, into);
+        });
+        try {
+            expect(() => publishApp(x64, { to })).toThrow('busy');
+            busy.mockRestore();
+            fs.rmSync(`${root}/build/${x64.appName}`, { recursive: true });
+            expect(() => publishApp(x64, { to })).toThrow(/ENOENT/);
+            expect(fs.readdirSync(`${root}/work`)).toEqual([x64.appName]);
+            expect(fs.readdirSync(to)).toEqual(['demo']);
+            expect(fs.readFileSync(`${to}/demo`, 'utf8')).toBe('before');
+        } finally {
+            busy.mockRestore();
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    });
+
+    // Windows does not delete a program that runs, but it moves its folder: `app dev` publishes the next app where the one
+    // that runs came from, in a folder it names with backslashes.
+    test.runIf(process.platform === 'win32')('takes the place of a Windows app that runs, whose folder stays aside', async () => {
+        const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-running-')));
+        const x64 = { platform: 'win32', arch: 'x64', output: 'app', appName: 'demo.win32-x64' };
+        const to = `${root}/work/${x64.appName}`;
+        state.config.paths = { base: root, build: `${root}/build` };
+        fs.mkdirSync(`${root}/build/${x64.appName}`, { recursive: true });
+        fs.writeFileSync(`${root}/build/${x64.appName}/demo.exe`, 'next');
+        fs.mkdirSync(to, { recursive: true });
+        fs.copyFileSync(process.execPath, `${to}/demo.exe`);
+        const { spawn } = await import('node:child_process');
+        const app = spawn(`${to}/demo.exe`, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });
+        const ended = once(app, 'exit');
+        try {
+            await once(app, 'spawn');
+            publishApp(x64, { to: to.replaceAll('/', '\\'), needs: { isSigned: false } });
+            expect(fs.readFileSync(`${to}/demo.exe`, 'utf8')).toBe('next');
+            expect(fs.readdirSync(`${root}/work`).sort()).toEqual([x64.appName, `${x64.appName}.old-1`]);
+        } finally {
+            app.kill();
+            await ended;
+            // Windows may hold a program's file a moment after it ends.
+            fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 });
+        }
+    }, 20000);
+});
+
 // A macOS app builds on a Mac alone, and its disk image links to /Applications, which Windows writes its own way.
 describe.skipIf(process.platform === 'win32')("a macOS app's signature", () => {
     const DEVELOPER_ID = 'Developer ID Application: Ada Lovelace (ABCDE12345)';
     const HASH = '89ABCDEF0123456789ABCDEF0123456789ABCDEF';
-    const arm64 = { platform: 'darwin', arch: 'arm64', runtimeEnv: 'app', appName: 'demo.darwin-arm64' };
+    const arm64 = { platform: 'darwin', arch: 'arm64', output: 'app', appName: 'demo.darwin-arm64' };
     // When the last call of a mock that matches came, among the calls of every mock.
     const when = (mock, match) => mock.mock.invocationCallOrder[mock.mock.calls.findLastIndex(match)];
 
@@ -379,13 +273,15 @@ describe.skipIf(process.platform === 'win32')("a macOS app's signature", () => {
         fs.mkdirSync(dist, { recursive: true });
         fs.writeFileSync(path.join(dist, 'index.html'), 'index.html');
         try {
-            if (isShipped) await ship(arm64, { to: path.join(dist, 'demo.app'), page: dist });
-            else publishApp(arm64, { to: path.join(dist, 'demo.app'), page: dist });
+            const file = publishApp(arm64, { to: upath.join(root, 'release/demo.app'), page: dist });
+            expect(fs.readFileSync(upath.join(file, 'Contents/Resources/page/index.html'), 'utf8')).toBe('index.html');
+            if (isShipped) await dmg().packager.make({ file, name: 'demo', product: { name: 'demo' },
+                work: upath.join(root, 'release'), run: command => run(null, command) });
         } finally {
             state.targets = [];
             fs.rmSync(root, { recursive: true, force: true });
         }
-        return path.join(dist, 'demo.app');
+        return upath.join(root, 'release/demo.app');
     }
 
     // The keychain holds the Developer ID, and Apple accepts what it is sent.
@@ -430,6 +326,8 @@ describe.skipIf(process.platform === 'win32')("a macOS app's signature", () => {
 
     test('claims the devices of app({ permissions }), which the hardened runtime keeps the app from otherwise', async () => {
         developerId({});
+        const previous = state.config;
+        state.config = withAppParts(previous);
         state.config.app = { permissions: { camera: 'To scan barcodes', location: 'To find the nearest store' } };
         let entitlements = '';
         run.mockImplementation((_, args) => {
@@ -446,7 +344,7 @@ describe.skipIf(process.platform === 'win32')("a macOS app's signature", () => {
             expect(entitlements).toContain('<key>com.apple.security.personal-information.location</key>\n    <true/>');
             expect(entitlements).not.toContain('audio-input');
         } finally {
-            state.config.app = {};
+            state.config = previous;
             run.mockImplementation(runTools);
         }
     });
@@ -474,89 +372,24 @@ describe.skipIf(process.platform === 'win32')("a macOS app's signature", () => {
     });
 });
 
-describe('the folder the bundler builds an app into', () => {
-    const targets = [
-        { platform: 'darwin', arch: 'arm64' }, { platform: 'linux', arch: 'x64' }, { platform: 'linux', arch: 'arm64' },
-        { platform: 'win32', arch: 'x64' }, { platform: 'win32', arch: 'arm64' }, { platform: 'ios', arch: 'iphoneos' },
-        { platform: 'android', arch: 'arm64-v8a' },
-    ].map((target) => ({ ...target, runtimeEnv: 'app' }));
-    const linuxOutputs = (dist) => [
-        { app: path.join(dist, 'demo-linux-x64'), arch: 'x64', installers: [{ name: 'appimage', files: [path.join(dist, 'Demo.AppImage')] }] },
-    ];
-
-    // What builds for every platform of the app wrote there, beside an earlier page and a folder of git's.
-    function builtFolder(outputs) {
-        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-outdir-'));
-        const dist = path.join(root, 'dist');
-        ['assets', '.git', 'demo.app', 'demo-linux-x64', 'demo-win32-x64', 'demo-ios', 'demo-android']
-            .forEach((dir) => fs.mkdirSync(path.join(dist, dir), { recursive: true }));
-        ['index.html', 'demo-linux-x64.deb', 'Demo.AppImage', 'demo-win32-x64-setup.exe', 'demo-android.apk']
-            .forEach((file) => fs.writeFileSync(path.join(dist, file), file));
-        state.config.paths = { base: root, build: path.join(root, 'build') };
-        state.targets = targets;
-        fs.mkdirSync(state.config.paths.build);
-        fs.writeFileSync(path.join(root, 'build', 'app-outputs.json'), JSON.stringify(outputs(dist)));
-        return { root, dist };
-    }
-
-    afterEach(() => {
-        state.targets = [];
+describe('appNamesOf', () => {
+    const app = (arch, buildType, platform = 'darwin') => ({
+        platform, arch, runtime: 'mt', buildType, output: 'app',
     });
 
-    test("keeps what builds for the app's other platforms wrote, and empties the rest as the bundler would", () => {
-        const { root, dist } = builtFolder((dir) => ({ linux: linuxOutputs(dir) }));
-        try {
-            emptyAppOutDir(dist, 'windows');
-            expect(fs.readdirSync(dist).sort()).toEqual([
-                '.git', 'Demo.AppImage', 'demo-android', 'demo-android.apk', 'demo-ios', 'demo-linux-x64', 'demo-linux-x64.deb', 'demo.app',
-            ]);
-        } finally {
-            fs.rmSync(root, { recursive: true, force: true });
-        }
+    test('names the app after the project, platform and arch, and the page runtime after the build type alone', () => {
+        expect(appNamesOf(app('arm64', 'release'), 'demo')).toEqual({ appName: 'demo.darwin-arm64.app', appJsName: 'demo.app.js' });
+        expect(appNamesOf(app('x64', 'debug'), 'demo')).toEqual({ appName: 'demo.darwin-x64.debug.app', appJsName: 'demo.app.debug.js' });
     });
 
-    test('empties what an earlier build for the same platform wrote, with what installs its apps', () => {
-        const { root, dist } = builtFolder((dir) => ({ linux: linuxOutputs(dir) }));
-        try {
-            emptyAppOutDir(dist, 'linux');
-            expect(fs.readdirSync(dist).sort()).toEqual([
-                '.git', 'demo-android', 'demo-android.apk', 'demo-ios', 'demo-win32-x64', 'demo-win32-x64-setup.exe', 'demo.app',
-            ]);
-        } finally {
-            fs.rmSync(root, { recursive: true, force: true });
-        }
+    test('names a Linux app as a directory, without the bundle suffix', () => {
+        expect(appNamesOf(app('x64', 'release', 'linux'), 'demo')).toEqual({ appName: 'demo.linux-x64', appJsName: 'demo.app.js' });
+        expect(appNamesOf(app('arm64', 'debug', 'linux'), 'demo')).toEqual({ appName: 'demo.linux-arm64.debug', appJsName: 'demo.app.debug.js' });
     });
 
-    test("keeps what installs the apps of a publish's build, which forgot them", () => {
-        const { root, dist } = builtFolder((dir) => ({ earlier: [{ installers: [{ files: [path.join(dir, 'Demo.AppImage')] }] }] }));
-        try {
-            emptyAppOutDir(dist, 'windows');
-            expect(fs.readdirSync(dist)).toContain('Demo.AppImage');
-        } finally {
-            fs.rmSync(root, { recursive: true, force: true });
-        }
-    });
-
-    test('is left alone before the first build makes it', () => {
-        const { root } = builtFolder(() => ({}));
-        try {
-            expect(() => emptyAppOutDir(path.join(root, 'none'), 'linux')).not.toThrow();
-        } finally {
-            fs.rmSync(root, { recursive: true, force: true });
-        }
-    });
-
-    test("holds every platform's apps, which an app's page leaves out", () => {
-        const { root, dist } = builtFolder((dir) => ({ linux: linuxOutputs(dir) }));
-        const x64 = targets.find(({ platform, arch }) => platform === 'win32' && arch === 'x64');
-        const target = { ...x64, appName: 'demo.win32-x64' };
-        fs.mkdirSync(path.join(root, 'build', target.appName, 'resources'), { recursive: true });
-        fs.rmSync(path.join(dist, '.git'), { recursive: true });
-        try {
-            publishApp(target, { to: path.join(dist, 'demo-win32-x64'), page: dist });
-            expect(fs.readdirSync(path.join(dist, 'demo-win32-x64', 'resources', 'page')).sort()).toEqual(['assets', 'index.html']);
-        } finally {
-            fs.rmSync(root, { recursive: true, force: true });
-        }
+    test('names what an iOS SDK brings to the app after the SDK', () => {
+        expect(appNamesOf(app('iphonesimulator', 'debug', 'ios'), 'demo')).toEqual({
+            appName: 'demo.ios-iphonesimulator.debug', appJsName: 'demo.app.debug.js',
+        });
     });
 });

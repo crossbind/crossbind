@@ -6,23 +6,26 @@ export default {
     blocks: [
         {
             type: 'p',
-            text: '`crossbind app upload <store>` builds the app and sends it to the testers of the store it names first, before any option of Vite\'s: `google-play` puts its bundle out to the testers of a Google Play testing track, `app-store` the iOS and the macOS app to App Store Connect, whose TestFlight hands them to testers, `microsoft-store` a Windows app\'s MSIX packages into a submission it leaves for the release, and `github` a desktop app\'s installers and update into a draft GitHub release. An upload changes nothing the store shows its users: `crossbind app release` puts out what the testers have, with no build (see [Releasing to everyone](/reference/app/stores/#releasing-to-everyone)). `-p android` and `-p ios` name the first two stores, as `CROSSBIND_APP_PLATFORM` does without either. For a store of more than one platform, `-p` names the platform: `app-store` sends the iOS app, then the macOS one, without it, and `github` takes a desktop one, else this machine\'s. An upload of more than one platform checks what each needs before its first build, and where one fails after another went to the store, its error says which went and the `-p` that publishes the rest.',
+            text: '`crossbind upload <store>` builds the app and sends it to the testers of the store it names first, before any option of Vite\'s: `google-play` puts its bundle out to the testers of a Google Play testing track, `app-store` the iOS and the macOS app to App Store Connect, whose TestFlight hands them to testers, `microsoft-store` a Windows app\'s MSIX packages into a submission it leaves for the release, and `github` a desktop app\'s installers and update into a draft GitHub release. An upload changes nothing the store shows its users: `crossbind release` puts out what the testers have, with no build (see [Releasing to everyone](/reference/app/stores/#releasing-to-everyone)). `-p android` and `-p ios` name the first two stores, as `CROSSBIND_PLATFORM` does without either. For a store of more than one platform, `-p` names the platform: `app-store` sends the iOS app, then the macOS one, without it, and `github` takes a desktop one, else this machine\'s. An upload of more than one platform checks what each needs before its first build, and where one fails after another went to the store, its error says which went and the `-p` that publishes the rest.',
         },
         {
             type: 'p',
-            text: 'Each store\'s section below says what its own site takes once, by hand, before the first upload, as `crossbind app store <store>` does: App Store Connect and Play Console make no app through their APIs, so the app is created there first, with `app({ id })` as its bundle ID or package name. An `app-store` upload runs on a Mac with Xcode, for the team of `app({ team })`.',
+            text: 'Each store\'s section below says what its own site takes once, by hand, before the first upload, as `crossbind store <store>` does: App Store Connect and Play Console make no app through their APIs, so the app is created there first, with `app({ id })` as its bundle ID or package name. An `app-store` upload runs on a Mac with Xcode, for the team of `app({ team })`.',
         },
         {
             type: 'p',
-            text: 'Without a store, `crossbind app upload`, `crossbind app release` and `crossbind app store` go to each store `app({ stores })` names in `crossbind.config.js`, in its order, or to those of them that take the platform `-p` names; without `app({ stores })`, an upload and a release go to the store that goes first for the platform.',
+            text: 'Without a store, `crossbind upload`, `crossbind release` and `crossbind store` go to each store `stores` names in `crossbind.config.js`, in its order, or to those of them that take the platform `-p` names; without `stores`, an upload and a release go to the store that goes first for the platform.',
         },
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import app from '@crossbind/extension-app/crossbind.extension.js';
+            code: `import app from '@crossbind/extension-app';
+import googlePlay from '@crossbind/extension-google-play';
+import appStore from '@crossbind/extension-app-store';
 
 export default {
-    extensions: [app({ stores: ['google-play', 'app-store'] })],
+    stores: ['google-play', 'app-store'],
+    extensions: [app(), googlePlay(), appStore()],
 };`,
         },
         {
@@ -31,13 +34,13 @@ export default {
         },
         {
             type: 'p',
-            text: 'A store\'s page, the listing, screenshots and settings `store/` holds, goes with a release, or alone with `crossbind app store --send`, with no build (see [What each store takes](/reference/app/stores/#what-each-store-takes)), so a build for testers changes no page the store shows. An upload to Google Play sends the bundle and its release notes alone.',
+            text: 'A store\'s page, the listing, screenshots and settings `store/` holds, goes with a release, or alone with `crossbind store --send`, with no build (see [What each store takes](/reference/app/stores/#what-each-store-takes)), so a build for testers changes no page the store shows. An upload to Google Play sends the bundle and its release notes alone.',
         },
 
         { type: 'h2', id: 'releasing-to-everyone', text: 'Releasing to everyone' },
         {
             type: 'p',
-            text: '`crossbind app release [store]` puts out to everyone what the store\'s testers have, with no build, and sends the page `store/<store>` holds with it, as `--send` would. Each store does it its own way:',
+            text: '`crossbind release [store]` puts out to everyone what the store\'s testers have, with no build, and sends the page `store/<store>` holds with it, as `--send` would. Each store does it its own way:',
         },
         {
             type: 'ul',
@@ -55,33 +58,33 @@ export default {
         {
             type: 'code',
             file: 'shell',
-            code: `crossbind app upload                 # each store app({ stores }) names, to its testers
-crossbind app release --rollout 10   # then to everyone, starting with a tenth of the users`,
+            code: `crossbind upload                 # each store stores names, to its testers
+crossbind release --rollout 10   # then to everyone, starting with a tenth of the users`,
         },
 
         { type: 'h2', id: 'what-each-store-takes', text: 'What each store takes' },
         {
             type: 'p',
-            text: 'A project\'s `store/` folder holds what the stores show of the app, a folder per store: `store/google-play`, `store/app-store`, for the iOS app and the macOS one alike, and `store/microsoft-store`. In each, a folder per language holds the listing\'s texts and images, by the names the sections below give, and the files beside them the app\'s settings, in that store\'s own terms. `crossbind app store --send`, and a release, send what the store\'s API takes, and stop before anything goes at what the store would refuse: a text longer than it takes, an image of another size, or a PNG with transparency where it takes none.',
+            text: 'A project\'s `store/` folder holds what the stores show of the app, a folder per store: `store/google-play`, `store/app-store`, for the iOS app and the macOS one alike, and `store/microsoft-store`. In each, a folder per language holds the listing\'s texts and images, by the names the sections below give, and the files beside them the app\'s settings, in that store\'s own terms. `crossbind store --send`, and a release, send what the store\'s API takes, and stop before anything goes at what the store would refuse: a text longer than it takes, an image of another size, or a PNG with transparency where it takes none.',
         },
         {
             type: 'p',
-            text: '`crossbind app store` says, of each store or the one it names, what an upload sends, what a release puts out, what `--send` sends, what to fix first, the steps only the store\'s own site takes, once for the app, each with the page, the value and the file to enter there, and what the store has now:',
+            text: '`crossbind store` says, of each store or the one it names, what an upload sends, what a release puts out, what `--send` sends, what to fix first, the steps only the store\'s own site takes, once for the app, each with the page, the value and the file to enter there, and what the store has now:',
         },
         {
             type: 'code',
             file: 'text',
-            code: `$ crossbind app store google-play
+            code: `$ crossbind store google-play
 Google Play · Geosmith 1.0.0
 
-crossbind app upload google-play sends:
+crossbind upload google-play sends:
   ✓ the bundle, signed with the upload key, with its native debug symbols, on a testing track: internal, or the one --track names
 
-crossbind app release google-play puts out:
+crossbind release google-play puts out:
   ✓ the newest release the testing tracks have out to testers, on production, to the share of users --rollout gives at first
   ✓ with it, the page --send sends
 
-crossbind app store google-play --send sends:
+crossbind store google-play --send sends:
   ✓ store/google-play/en-US: full description, short description, title; icon, feature graphic, 5 phone screenshots
 
 By hand in Play Console, once for the app:
@@ -94,7 +97,7 @@ Google Play has now:
         },
         {
             type: 'p',
-            text: 'It builds nothing and asks for nothing, so it runs on any machine, and it exits with 1 at a problem, as a check of the listing in CI would. What a store has it tells with the credentials an upload takes where they are at hand, as the Google sign-in the keychain keeps, and else how to see it. `crossbind app store --send`, or `crossbind app store <store> --send`, sends the page with no build: on a terminal it asks for what is missing, as an upload does, and without one it names every missing piece at once. `-p` sends one platform\'s page, as `-p ios` App Store Connect\'s iOS one.',
+            text: 'It builds nothing and asks for nothing, so it runs on any machine, and it exits with 1 at a problem, as a check of the listing in CI would. What a store has it tells with the credentials an upload takes where they are at hand, as the Google sign-in the keychain keeps, and else how to see it. `crossbind store --send`, or `crossbind store <store> --send`, sends the page with no build: on a terminal it asks for what is missing, as an upload does, and without one it names every missing piece at once. `-p` sends one platform\'s page, as `-p ios` App Store Connect\'s iOS one.',
         },
 
         { type: 'h2', id: 'store-metadata-files', text: 'Store metadata files' },
@@ -183,7 +186,7 @@ Google Play has now:
         {
             type: 'ul',
             items: [
-                '**Google Play**: The upload key as a base64 secret, which `base64 < <keystore>` prints, with its alias and its password, which `crossbind app key upload --show-password` prints. A service account invited in Play Console (see [Google Play](/guide/google-play/)), through Workload Identity Federation with no key, or its JSON key.',
+                '**Google Play**: The upload key as a base64 secret, which `base64 < <keystore>` prints, with its alias and its password, which `crossbind key create android --show-password` prints. A service account invited in Play Console (see [Google Play](/guide/google-play/)), through Workload Identity Federation with no key, or its JSON key.',
                 '**App Store Connect**: `app({ team })` in `crossbind.config.js`, as this machine\'s `XCODE_DEVELOPMENT_TEAM` stays behind. An App Store Connect API key, its `.p8` as a secret: an Admin key, whose uploads Apple signs in the cloud and whose secret can do all an Admin can, or a key of another role with an Apple Distribution certificate imported into the runner\'s keychain before the upload. The archive is unsigned, so the runner needs no development certificate or device.',
                 '**Mac App Store**: A macOS runner, `app({ team })` and an Admin App Store Connect API key, as for App Store Connect, whose uploads Apple signs in the cloud: the app and its installer package alike, so the runner\'s keychain needs no certificate.',
                 '**GitHub Releases**: The workflow\'s own token, given as `GITHUB_TOKEN: ${{ github.token }}` with `permissions: contents: write`, and with `updater()` its private key as a secret in `CROSSBIND_UPDATER_PRIVATE_KEY`.',
@@ -221,7 +224,7 @@ jobs:
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/androidpublisher
           create_credentials_file: false
-      - run: npx crossbind app upload -p android
+      - run: npx crossbind upload -p android
         env:
           CROSSBIND_GOOGLE_PLAY_TOKEN: \${{ steps.google.outputs.access_token }}
           CROSSBIND_ANDROID_KEYSTORE: \${{ secrets.ANDROID_UPLOAD_KEY }}
@@ -245,7 +248,7 @@ jobs:
   publish:
     runs-on: macos-latest
     env:
-      CROSSBIND_RUNNER: LOCAL
+      CROSSBIND_RUNNER: local
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -257,7 +260,7 @@ jobs:
         with:
           path: ~/.crossbind/cache/hermes
           key: hermes-\${{ hashFiles('package-lock.json') }}
-      - run: npx crossbind app upload -p ios
+      - run: npx crossbind upload -p ios
         env:
           CROSSBIND_APPLE_API_KEY: \${{ secrets.APPLE_API_KEY }}
           CROSSBIND_APPLE_API_KEY_ID: \${{ vars.APPLE_API_KEY_ID }}
@@ -265,11 +268,11 @@ jobs:
         },
         {
             type: 'p',
-            text: '`CROSSBIND_RUNNER: LOCAL` keeps the build\'s other steps, such as a Rust crate\'s, on the runner and its Xcode. The cache keeps Hermes and its dSYM, which every upload carries, from downloading again at each run.',
+            text: '`CROSSBIND_RUNNER: local` keeps the build\'s other steps, such as a Rust crate\'s, on the runner and its Xcode. The cache keeps Hermes and its dSYM, which every upload carries, from downloading again at each run.',
         },
         {
             type: 'p',
-            text: 'A release is a job of its own, run once the testers have had the build, as `npx crossbind app release google-play` or `npx crossbind app release app-store -p ios --rollout 10` with the upload\'s credentials. It builds nothing, so it runs on any runner, with no upload key, Xcode or Docker.',
+            text: 'A release is a job of its own, run once the testers have had the build, as `npx crossbind release google-play` or `npx crossbind release app-store -p ios --rollout 10` with the upload\'s credentials. It builds nothing, so it runs on any runner, with no upload key, Xcode or Docker.',
         },
     ],
 };

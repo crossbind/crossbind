@@ -1,4 +1,4 @@
-import { events, invoke } from 'crossbind/app/core';
+import { events, invoke } from '@crossbind/core-app-page';
 
 // The crossbind app's previews of the account it is signed in to, for the app's own page: a page of a project reaches
 // none of these. The token stays in the extension, which makes every call that carries it.

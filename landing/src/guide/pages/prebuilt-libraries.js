@@ -20,12 +20,13 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
+            code: `import gdal from '@crossbind/extension-gdal';
 
 export default {
-    general: { name: 'my-geo-app' },
+    name: 'my-geo-app',
     extensions: [gdal()],
-    paths: { config: import.meta.url },
+    output: 'browser',
+    platforms: ['wasm'],
 };`,
         },
         {
@@ -49,7 +50,7 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
         {
             type: 'code',
             file: 'shell',
-            code: `npx crossbind add @crossbind/extension-gdal${DIST_TAG_SUFFIX} -p darwin,linux,win32`,
+            code: `npx crossbind add @crossbind/extension-gdal${DIST_TAG_SUFFIX} -p macos,linux,windows`,
         },
         {
             type: 'entries',
@@ -57,7 +58,7 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
                 { name: '`@crossbind/extension-gdal`', text: 'The recipe, the license metadata, the header name and what your config lists. Installed with every variant.' },
                 { name: '`-wasm`', text: 'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.' },
                 { name: '`-android`', text: 'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).' },
-                { name: '`-ios`', text: 'Device and simulator libraries as an xcframework, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).' },
+                { name: '`-ios`', text: 'Device and simulator libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).' },
                 {
                     name: '`-darwin`, `-linux`, `-linuxmusl`, `-win32`',
                     text: 'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).',
@@ -98,7 +99,7 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
+            code: `import gdal from '@crossbind/extension-gdal';
 
 export default {
     extensions: [gdal({ features: ['jpeg2000'] })],

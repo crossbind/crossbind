@@ -3,12 +3,12 @@ import {
     afterEach, beforeEach, describe, expect, test, vi,
 } from 'vitest';
 import logger from '../src/utils/logger.js';
-import { listedExtension } from '../src/utils/appExtensions.js';
+import { listedExtension } from '../src/utils/extensions.js';
 import {
     connectLanguages, languageOfFile, languages, languagesOf, useLanguages,
 } from '../src/utils/languages.js';
 import { makeRoot } from './libraryTree.js';
-import cpp from '../../../extensions/cpp/crossbind.extension.js';
+import cpp from '../../../extensions/cpp/index.js';
 
 let root;
 beforeEach(() => {
@@ -26,11 +26,11 @@ const toy = (name = 'toy', files = ['toy'], schemes = []) => ({
     name, files, schemes, surface: () => 'export default {};', link: () => ({}),
 });
 // cpp as a project lists it, in the test's project.
-const cppOf = (options) => ({ name: 'cpp', contract: 12, language: cpp(options).language });
+const cppOf = (options) => ({ name: 'cpp', contract: 13, language: cpp(options).language });
 // A project's config as loadConfig gives it, its extensions each as listedExtension checks it.
 const configOf = (...extensions) => ({
     ext: EXT,
-    extensions: extensions.map((extension, i) => listedExtension({ contract: 11, root, ...extension }, `extensions[${i}]`, root)),
+    extensions: extensions.map((extension, i) => listedExtension({ contract: 13, root, ...extension }, `extensions[${i}]`, root)),
     packageSources: [],
 });
 
@@ -95,7 +95,7 @@ describe('the languages of a project', () => {
 });
 
 describe("a listed extension's language", () => {
-    const listed = (language, contract = 11) => listedExtension({ name: 'toy', contract, root, language }, 'extensions[0]', root);
+    const listed = (language, contract = 13) => listedExtension({ name: 'toy', contract, root, language }, 'extensions[0]', root);
 
     test('is checked, what it does not give doing nothing', async () => {
         const { language } = listed(toy());

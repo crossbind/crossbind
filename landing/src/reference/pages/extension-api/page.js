@@ -12,7 +12,7 @@ export default {
         {
             type: 'code',
             file: 'C++',
-            code: `// An app's acme-dialogs, whose crossbind.extension.js gives replaces: 'page-dialogs' and this source to each platform
+            code: `// An app's acme-dialogs, whose crossbind.extension.js gives the role 'page-dialogs' and this source to each platform
 // but Android, whose Java takes the dialogs: every dialog answers OK, and a prompt() with its text unchanged.
 void crossbind_extension_acme_dialogs(crossbind::Registry &registry) {
     registry.onPageDialog([](const crossbind::PageDialog &dialog) { dialog.accept(dialog.defaultText()); });
@@ -124,7 +124,7 @@ void crossbind_extension_acme_dialogs(crossbind::Registry &registry) {
         {
             type: 'code',
             file: 'C++',
-            code: `// An app's acme-navigation, whose crossbind.extension.js gives replaces: 'page-navigation': its docs load in the app,
+            code: `// An app's acme-navigation, whose crossbind.extension.js gives the role 'page-navigation': its docs load in the app,
 // and any other link its user follows opens in the browser.
 void crossbind_extension_acme_navigation(crossbind::Registry &registry) {
     registry.onNavigation([](const crossbind::Navigation &navigation) {
@@ -174,7 +174,7 @@ void crossbind_extension_acme_navigation(crossbind::Registry &registry) {
             code: `#include "crossbind/app.h"
 #include "crossbind/extension.h"
 
-// An app's acme-downloads, whose crossbind.extension.js gives replaces: 'page-downloads': each download goes to the
+// An app's acme-downloads, whose crossbind.extension.js gives the role 'page-downloads': each download goes to the
 // app's data folder, and the page hears of it as the event acme-downloads.saved or acme-downloads.failed.
 void crossbind_extension_acme_downloads(crossbind::Registry &registry) {
     registry.onDownload([events = registry.events()](const crossbind::Download &download) {
@@ -229,7 +229,7 @@ void crossbind_extension_acme_downloads(crossbind::Registry &registry) {
             file: 'C++',
             code: `#include "crossbind/extension.h"
 
-// An app's acme-drops, whose crossbind.extension.js gives replaces: 'page-drops': the page reaches the PNG images
+// An app's acme-drops, whose crossbind.extension.js gives the role 'page-drops': the page reaches the PNG images
 // dropped on it alone, and hears of them as the event acme-drops.images.
 void crossbind_extension_acme_drops(crossbind::Registry &registry) {
     registry.onDrop([events = registry.events()](const crossbind::Drop &drop) {
@@ -245,7 +245,7 @@ void crossbind_extension_acme_drops(crossbind::Registry &registry) {
         },
         {
             type: 'p',
-            text: 'The host\'s own tells the page, as the event `drop` of `{ paths, x, y }`, and lets it reach each path through `crossbind/app`\'s shell functions, as one its user picked. The page\'s own `drop` event goes on as in a browser, with its `File`s. On Windows the host\'s script in the page lets it take files dragged over it, as WebView2 tells the files\' paths to the page alone, and a drop the page takes none of opens nothing, as `page-navigation` refuses the file. iOS and Android take no drops of files.',
+            text: 'The host\'s own tells the page, as the event `drop` of `{ paths, x, y }`, and lets it reach each path through `@crossbind/extension-app/page`\'s shell functions, as one its user picked. The page\'s own `drop` event goes on as in a browser, with its `File`s. On Windows the host\'s script in the page lets it take files dragged over it, as WebView2 tells the files\' paths to the page alone, and a drop the page takes none of opens nothing, as `page-navigation` refuses the file. iOS and Android take no drops of files.',
         },
     ],
 };

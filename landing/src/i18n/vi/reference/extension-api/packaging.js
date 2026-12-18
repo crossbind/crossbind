@@ -8,8 +8,8 @@ export default {
     "An extension's `package.json`:": '`package.json` của một extension:',
     'names it `@<scope>/extension-<name>`, or `crossbind-extension-<name>` without a scope;':
         'đặt tên cho nó là `@<scope>/extension-<name>`, hoặc `crossbind-extension-<name>` khi không có scope;',
-    'points `crossbind.extension` at `./crossbind.extension.js`, which `exports` gives as well;':
-        'trỏ `crossbind.extension` tới `./crossbind.extension.js`, file mà `exports` cũng đưa ra;',
+    'exports the descriptor at the package root and the page functions through `./page`;':
+        'export descriptor ở thư mục gốc của package và các hàm của trang qua `./page`;',
     'lists the native sources in `files`;': 'liệt kê mã nguồn native trong `files`;',
     'names the crossbind versions it works with as a peer dependency of `crossbind`;':
         'nêu các phiên bản crossbind mà nó hoạt động cùng dưới dạng peer dependency `crossbind`;',
@@ -17,8 +17,8 @@ export default {
         'có từ khóa `crossbind-extension`, nhờ đó npm tìm thấy các extension;',
     'has the license of the code it carries, its own and any it wraps, as an SPDX expression.':
         'có giấy phép của code mà nó mang theo, của chính nó và của mọi thứ nó bọc, dưới dạng một biểu thức SPDX.',
-    "crossbind's own have the keyword too, though an app has them already and `crossbind add` refuses them, with the one of the group [the site](/extensions/) lists them under: `publishing`, `installer`, `system`, `launch`, `page` or `package-source`. Those whose page code imports `crossbind/app/core` name `crossbind` as a peer dependency; the others name none, as the host brings the versions it works with.":
-        'Các extension riêng của crossbind cũng có từ khóa này, dù ứng dụng đã có chúng và `crossbind add` từ chối chúng, cùng với từ khóa của nhóm mà [trang web](/extensions/) liệt kê chúng: `publishing`, `installer`, `system`, `launch`, `page` hoặc `package-source`. Những extension có code trang import `crossbind/app/core` nêu `crossbind` làm peer dependency; các extension còn lại không nêu gì, vì host mang theo các phiên bản mà nó hoạt động cùng.',
+    'Install a packed copy in a clean project to check that the package root exposes the descriptor and the page entry has its types.':
+        'Cài một bản sao đã đóng gói vào một dự án sạch để kiểm tra rằng thư mục gốc của package cung cấp descriptor và entry point của trang có kiểu của nó.',
     "Its `crossbind.extension.js` gives the extension's `contract`, as [Versions](/reference/extension-api/descriptor/#versions) says. The native code an extension builds from is in the package, pinned with it; a build downloads none.":
         '`crossbind.extension.js` của nó đưa ra `contract` của extension, như [Phiên bản](/reference/extension-api/descriptor/#versions) mô tả. Code native mà một extension dùng để build nằm trong package, được ghim cùng package; bản build không tải về code nào.',
     '`{create} -- <name> Extension` scaffolds one, `crossbind-extension-<name>`, from `examples/app-extension`.':

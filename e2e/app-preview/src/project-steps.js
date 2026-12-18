@@ -1,6 +1,6 @@
 // What a project's page does for e2e/app-projects/e2e/run.mjs, as the fixture opens it as a preview: it says it loaded,
 // then takes each step from the run through the fixture's hooks, as the app's page does, and reports what each
-// answered: every function the app may register, called past its crossbind/app, and some through it; the events it
+// answered: every function the app may register, called past its @crossbind/extension-app/page, and some through it; the events it
 // hears; its origin's storage; reads of its source; what it asks to use, and the question that asks its user; a reload;
 // the preview's end, with a message dialog of its own up or none; and what the preview's indicator and its menu do with
 // the page: a press of the menu with the page's own dialog up, its history, its whole viewport painted, its full
@@ -157,7 +157,7 @@ function script({ path }) {
     });
 }
 
-// What each of these functions answers the page that calls it itself, past its crossbind/app, with options none of them
+// What each of these functions answers the page that calls it itself, past its @crossbind/extension-app/page, with options none of them
 // takes, so that one that runs fails as it reads them; on a phone after the page put a text of its own on the clipboard,
 // which a read of it gives back without the system asking its user.
 async function sweep({ names, text }, invoke) {
@@ -191,7 +191,7 @@ function picked({ path }, invoke) {
     return Promise.all(names.map(async (name) => [name, (await outcome(invoke(name, { path }))).error ?? 'answered'])).then(Object.fromEntries);
 }
 
-// What each of these functions of crossbind/app answers through the page's own import of it, as "dialog.open".
+// What each of these functions of @crossbind/extension-app/page answers through the page's own import of it, as "dialog.open".
 function throughModule({ names }, api) {
     return Promise.all(names.map(async (name) => {
         const [space, member] = name.split('.');
@@ -388,7 +388,7 @@ export async function runSteps(invoke, api) {
         heard: (step) => heard(step, api, invoke),
         picked: (step) => picked(step, invoke),
         throughModule: (step) => throughModule(step, api),
-        // Android's Back taken through the page's crossbind/app, as the app's own page takes it.
+        // Android's Back taken through the page's @crossbind/extension-app/page, as the app's own page takes it.
         takeBack: async () => typeof (await api.back.take(() => {})),
         storage,
         fill,

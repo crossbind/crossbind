@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import upath from 'upath';
 import loadJson from '../utils/loadJson.js';
-import writeIfChanged from '../utils/writeIfChanged.js';
+import writeIfChanged from '../kit/writeIfChanged.js';
 import emitModuleDts from '../utils/moduleDts.js';
 import { languageOfFile } from '../utils/languages.js';
 import { runtimeEntryModule, uniqueBindings } from '../utils/runtimeEntries.js';

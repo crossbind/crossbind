@@ -39,14 +39,14 @@ export default {
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
         'Kesebelas pustaka 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP, dan zlib) sudah diterbitkan, bersama pustaka-pustaka baru; [Pustaka](/extensions/#libraries) mencantumkan semuanya.',
     '3. Rename and update the config': '3. Ganti nama dan perbarui konfigurasi',
-    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
-        'Ganti nama `cppjs.config.js` menjadi `crossbind.config.js`. `general`, `paths`, `ext`, dan `export` tetap dalam bentuknya; dua hal berubah di dalamnya.',
-    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.':
-        '**Pustaka menjadi ekstensi.** `dependencies: [proj]` menjadi `extensions: [proj()]`, diimpor dari `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` menginstalnya beserta paketnya untuk platform yang Anda build.',
-    "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
-        "**Pengaturan per platform berpindah.** `platform` menjadi `targetSpecs`: kunci 1.x miliknya, yaitu `Emscripten-x86_64`, `Android-arm64-v8a`, dan `iOS-iphoneos`, menjadi filter (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, dengan `arch`, `runtime`, `buildType`, dan `runtimeEnv` yang opsional), serta `data`, `env`, dan `ignoreLibName` berpindah ke bawah `specs`.",
-    'Everything else in the file is new and optional; see [Configuration](/reference/config/crossbind-config/).':
-        'Semua hal lain di file tersebut baru dan opsional; lihat [Konfigurasi](/reference/config/crossbind-config/).',
+    'Rename `cppjs.config.js` to `crossbind.config.js`. Move project settings to the top level and list the extensions the project uses.':
+        'Ganti nama `cppjs.config.js` menjadi `crossbind.config.js`. Pindahkan pengaturan proyek ke tingkat teratas dan cantumkan ekstensi yang digunakan proyek.',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.':
+        '**Pustaka menjadi ekstensi.** `dependencies: [proj]` menjadi `extensions: [proj()]`, diimpor dari `@crossbind/extension-proj`; `crossbind add @crossbind/extension-proj` menginstalnya beserta paketnya untuk platform yang Anda build.',
+    '**Per-platform settings move.** Select platforms and outputs in the project. Write data, environment and flags as functions when they vary by target.':
+        '**Pengaturan per platform berpindah.** Pilih platform dan keluaran di proyek. Tulis data, lingkungan, dan flag sebagai fungsi jika bergantung pada target.',
+    'For the settings available in the new format, see [Configuration](/reference/config/crossbind-config/).':
+        'Untuk pengaturan yang tersedia dalam format baru, lihat [Konfigurasi](/reference/config/crossbind-config/).',
     '4. Swap the bundler plugin': '4. Ganti plugin bundler',
     "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/reference/extension-options/tools/) and [React Native](/guide/react-native/#metro).":
         'Rollup, Webpack, dan Rspack memakai `crossbind()` yang sama di tempat plugin cpp.js sebelumnya; di Webpack dan Rspack, hapus juga baris `getRule()` dan `getDevServerConfig()` milik plugin tersebut, karena `crossbind()` sudah menambahkan keduanya. Konfigurasi Metro ditempatkan di dalam `crossbind(...)`, dan aplikasi React Native menginstal `@crossbind/extension-react-native` dan `@crossbind/extension-react-native-ios` sebagai pengganti `@cpp.js/plugin-react-native`. Lihat [Plugin bundler](/reference/extension-options/tools/) dan [React Native](/guide/react-native/#metro).',
@@ -58,16 +58,22 @@ export default {
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` sekarang menjadi `getRandomPath()`.',
     'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
         'File browser tidak lagi berada di bawah `/virtual/`. File tersebut dipasang di bawah `/memfs/<app>/`, atau `/opfs/<app>/` dengan penyimpanan permanen ([File](/guide/files/)). `autoMountFiles` mengembalikan jalur baru, sehingga kode yang hanya memakai nilai kembaliannya tetap berfungsi; jalur `/virtual/...` yang ditulis langsung di kode tidak.',
+    '`process.env.CROSSBIND_APP_PLATFORM`, from earlier 2.0 betas, is now `process.env.CROSSBIND_PLATFORM` ([Page and device](/reference/app/page/#the-device)): the build replaces only the new name.':
+        '`process.env.CROSSBIND_APP_PLATFORM` dari beta 2.0 sebelumnya sekarang menjadi `process.env.CROSSBIND_PLATFORM` ([Halaman dan perangkat](/reference/app/page/#the-device)): build hanya mengganti nama yang baru.',
     '6. CLI and output names': '6. CLI dan nama keluaran',
-    '`crossbind build -p wasm|android|ios|wasi`, with `-a` arch, `-r` runtime (`st`, `mt`), `-e` runtime env (`browser`, `node`, `edge`, `wasi`: the binary to make) and `-b` build type.':
-        '`crossbind build -p wasm|android|ios|wasi`, dengan `-a` untuk arsitektur, `-r` untuk runtime (`st`, `mt`), `-e` untuk lingkungan runtime (`browser`, `node`, `edge`, `wasi`: biner yang dibuat), dan `-b` untuk tipe build.',
-    '`crossbind config ...`, the same subcommands.': '`crossbind config ...`, dengan subperintah yang sama.',
-    '`crossbind docker ...`, the same subcommands.': '`crossbind docker ...`, dengan subperintah yang sama.',
+    'Run `crossbind build`. Use `-p` for platforms, `-a` for architectures, `-t` for threading (`st` or `mt`), `-o` for outputs and `-b` for the build type. For example, `crossbind build -p wasm -o node -t st` builds the single-threaded Node module.':
+        'Jalankan `crossbind build`. Gunakan `-p` untuk platform, `-a` untuk arsitektur, `-t` untuk threading (`st` atau `mt`), `-o` untuk keluaran, dan `-b` untuk jenis build. Misalnya, `crossbind build -p wasm -o node -t st` membangun modul Node single-thread.',
+    'Run `crossbind config` to inspect the settings, `crossbind config set NAME value` to change one or `crossbind config delete NAME` to remove it.':
+        'Jalankan `crossbind config` untuk memeriksa pengaturan, `crossbind config set NAME value` untuk mengubah salah satunya, atau `crossbind config delete NAME` untuk menghapusnya.',
+    'With `CROSSBIND_RUNNER=docker-exec crossbind build` the container starts automatically. `crossbind docker-exec delete` removes the containers for the workspace and interrupts any builds still using them.':
+        'Dengan `CROSSBIND_RUNNER=docker-exec crossbind build`, kontainer dimulai secara otomatis. `crossbind docker-exec delete` menghapus kontainer untuk workspace dan menghentikan build yang masih menggunakannya.',
+    'Earlier versions could save a default runner when you changed another setting. Crossbind reads `DOCKER_RUN`, `DOCKER_EXEC` and `LOCAL` in `~/.crossbind/config.json` as `docker`, `docker-exec` and `local` without rewriting the file. To save the new name, run `crossbind config set RUNNER docker`, for example. For `REMOTE`, choose `remote` for your own server or `cloud` for crossbind cloud. `CROSSBIND_RUNNER` takes precedence over the file and requires the new names.':
+        'Versi sebelumnya dapat menyimpan runner default saat Anda mengubah pengaturan lain. crossbind membaca `DOCKER_RUN`, `DOCKER_EXEC`, dan `LOCAL` di `~/.crossbind/config.json` sebagai `docker`, `docker-exec`, dan `local` tanpa menulis ulang file tersebut. Untuk menyimpan nama baru, jalankan misalnya `crossbind config set RUNNER docker`. Untuk `REMOTE`, pilih `remote` untuk server Anda sendiri atau `cloud` untuk crossbind cloud. `CROSSBIND_RUNNER` lebih diutamakan daripada file tersebut dan memerlukan nama baru.',
     'New in 2.x.': 'Baru di 2.x.',
     '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: the target is part of the file name.':
         '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: target menjadi bagian dari nama file.',
-    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`.':
-        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, misalnya `wasm-wasm32-mt-release` atau `android-arm64-v8a-mt-release`.',
+    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`. Only a library writes it: an app keeps its own archive in `.crossbind/prebuilt/`, and a `dist/prebuilt/` an earlier version left in an app is no longer used, so delete it.':
+        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, misalnya `wasm-wasm32-mt-release` atau `android-arm64-v8a-mt-release`. Hanya pustaka yang menulis folder ini: aplikasi menyimpan arsipnya sendiri di `.crossbind/prebuilt/`, dan `dist/prebuilt/` yang ditinggalkan versi sebelumnya di dalam aplikasi tidak lagi dipakai, jadi hapus folder itu.',
     'A script or a Cloudflare Worker that imports the built module by file name needs the new path; [Node.js](/guide/node/) and [Edge](/guide/edge/) show the current names.':
         'Skrip atau Cloudflare Worker yang mengimpor modul hasil build berdasarkan nama file memerlukan jalur baru; [Node.js](/guide/node/) dan [Edge](/guide/edge/) menunjukkan nama yang berlaku saat ini.',
     '7. Rebuild native apps': '7. Bangun ulang aplikasi native',
@@ -78,8 +84,8 @@ export default {
         '[Rust](/guide/rust/): impor `.rs`, `cargo({ … })`, dan paket `rust({ crate })`.',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[Program native](/guide/executables/): build `platform: 'wasi'` dan alat perintah `-standalone-wasi`.",
-    "[Threads and workers](/guide/threads/): `target.runtime: 'mt'` and worker mode.":
-        "[Thread dan worker](/guide/threads/): `target.runtime: 'mt'` dan mode worker.",
+    "[Threads and workers](/guide/threads/): `threading: 'mt'` and worker mode.":
+        "[Thread dan worker](/guide/threads/): `threading: 'mt'` dan mode worker.",
     '[Files](/guide/files/): persistent OPFS storage in the browser.':
         '[File](/guide/files/): penyimpanan OPFS permanen di browser.',
     'Generated TypeScript types through `dts`, see [Configuration](/reference/config/crossbind-config/).':
@@ -88,8 +94,8 @@ export default {
     'Node.js 24.20 or newer.': 'Node.js 24.20 atau yang lebih baru.',
     'Packages swapped; one library variant per platform.':
         'Paket sudah diganti; satu varian pustaka untuk setiap platform.',
-    '`crossbind.config.js` renamed, dependency imports and `targetSpecs` updated.':
-        'Nama file sudah diganti menjadi `crossbind.config.js`, impor dependensi dan `targetSpecs` sudah diperbarui.',
+    '`crossbind.config.js` renamed, dependency imports and target settings updated.':
+        'Nama file sudah diganti menjadi `crossbind.config.js`, impor dependensi dan pengaturan target sudah diperbarui.',
     'Bundler plugin import renamed.': 'Nama impor plugin bundler sudah diganti.',
     '`initCppJs` is `initNative`; no hard-coded `/virtual/` paths.':
         '`initCppJs` sudah menjadi `initNative`; tidak ada jalur `/virtual/` yang ditulis langsung di kode.',

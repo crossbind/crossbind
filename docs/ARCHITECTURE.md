@@ -8,26 +8,24 @@
 flowchart TD
     User["User: pnpm crossbind build"]
     Bin["cli.js → bin.js<br/>(CLI entry)"]
-    State["state/loadConfig.js<br/>(merge crossbind.config.* + targets)"]
+    Project["config/project.js<br/>(load config and select targets)"]
     BuildLib["actions/createLib.js<br/>(per-target static lib)"]
-    XCFwk["actions/createXCFramework.js<br/>(combine iOS slices, darwin only)"]
-    BuildWasm["actions/buildWasm.js<br/>(emcc link → .wasm + .js)"]
-    BuildWasi["actions/buildWasiCommand.js<br/>(wasi-sdk link → single .wasm component)"]
-    BuildNode["actions/buildNode.js<br/>(Node-API link → .node addon + .native.cjs loader)"]
+    BuildWasm["build/output.js<br/>(emcc link → .wasm + .js)"]
+    BuildWasi["extensions/wasi-cli/component.js<br/>(wasi-sdk link → single .wasm component)"]
+    BuildNode["extensions/node-addon/index.js<br/>(Node-API link → .node addon + .native.cjs loader)"]
     BuildCargo["extension-rust: buildCargo.js<br/>(cargo build → staged .a, export.type 'cargo')"]
-    BuildApp["actions/buildApp.js<br/>(app host link → .app, runtimeEnv 'app')"]
-    BuildJs["actions/buildJs.js<br/>(rollup, runtime adapter selection)"]
+    BuildApp["actions/buildApp.js<br/>(app host link → .app, output 'app')"]
+    BuildJs["extensions/wasm/link.js<br/>(rollup, runtime adapter selection)"]
     Run["actions/run.js<br/>(Docker or host shell-out per target)"]
     Cmake["cmake / configure"]
     Emcc["emcc (Emscripten)"]
     Xcode["xcodebuild"]
-    Dist["dist/<br/>prebuilt/<target>/{lib,include}<br/>+ <name>.<runtimeEnv>.{js,wasm}"]
+    Dist["dist/<br/>prebuilt/<target>/{lib,include}<br/>+ <name>.<output>.{js,wasm}"]
 
     User --> Bin
-    Bin --> State
-    State --> BuildLib
+    Bin --> Project
+    Project --> BuildLib
     BuildLib --> Run
-    BuildLib --> XCFwk
     BuildLib --> BuildWasm
     BuildLib --> BuildWasi
     BuildLib --> BuildNode
@@ -40,7 +38,6 @@ flowchart TD
     Cmake --> Dist
     Emcc --> Dist
     Xcode --> Dist
-    XCFwk --> Dist
     BuildJs --> Dist
     BuildWasi --> Dist
     BuildNode --> Dist
@@ -52,14 +49,14 @@ flowchart TD
 
 ### Targets (the unit of build work)
 
-A **target** is a `{platform, arch, runtime, runtimeEnv, buildType}` tuple — e.g. `wasm-wasm32-mt-release-browser`, `wasi-wasm32-st-release` or `ios-iphoneos-mt-release`. The inventory's single source is `core/crossbind/src/utils/targets.js` (state and the wasi command runner both read it). CLI flags (`-p`, `-a`, `-r`, `-e`, `-b`) filter which targets actually build; defaults try the full matrix that the host can support, except opt-in platforms (`darwin`, `linux` and `win32`, the Node-API addons of ADR-0011), which build only when named with `-p`.
+A **target** combines platform, architecture, threading and build type with an optional output. `core/crossbind/src/config/targets.js` builds the available combinations from the platform and output extensions. The CLI passes the project configuration and the selected targets to each build step. `config/settings.js` resolves settings such as `compileFlags` for each target.
 
 ### Runtime adapters (JS layer)
 
-The user-facing JavaScript loader is composed from a shared `core.js` plus thin per-environment shims under `core/crossbind/src/assets/js-runtime/`:
+The user-facing JavaScript loader is composed from a shared `core.js` plus thin per-environment shims under `core/crossbind/src/runtime/`:
 
 ```
-js-runtime/
+runtime/
 ├── core.js                 ← createInitCrossbind, mergeDeep, locateFile, preRun, …
 ├── browser.js              ← thin shim: pick adapters
 ├── node.js                 ← same shape
@@ -76,13 +73,13 @@ Adding a new runtime (e.g. Deno) ≈ writing one `<runtime>.js` shim that compos
 
 ### C++ runtime (native bridge)
 
-`core/crossbind/src/assets/cpp-runtime/` holds the C++ side: `browser.cpp`, `node.cpp`, `commonBridges.cpp`, `crossbindEmptySource.cpp`. These get linked by `buildWasm` along with the user's library and any package's `bridge` outputs.
+Each output contributes its own sources, such as `extensions/browser/browser.cpp` and `extensions/node/node.cpp`. The core supplies `commonBridges.cpp` from `core/crossbind/src/assets/cpp-runtime/`. The output links these with the project archive and its dependencies.
 
 ### Plugins (bundler integrations)
 
 Each `plugins/*` adapts crossbind's outputs to one bundler, through one api, `integrationApi()` from `crossbind` (`core/crossbind/src/integration/api.js`): the page's targets, a header or `.rs` turned into a module, the glue linked and served or emitted, and an app's build and dev session. Each plugin maps its bundler's hooks onto it. They share a small contract:
 
-- Watch native source dirs (`paths.native`) so bundler HMR triggers `createLib`/`buildWasm` rebuilds.
+- Watch native source dirs (`paths.native`) so bundler HMR triggers `createLib` and `buildOutput` rebuilds.
 - Pipe `/crossbind.js`, `/crossbind.wasm`, `/crossbind.data.txt` requests to dev-server middleware.
 - Set COOP/COEP headers when multithread is in use.
 
@@ -90,9 +87,9 @@ Each `plugins/*` adapts crossbind's outputs to one bundler, through one api, `in
 
 ### Apps
 
-The app host is an extension, `@crossbind/extension-app` in `extensions/app` (ADR-0020): an app lists `app({ … })`, whose options are its settings, and crossbind loads the host's role (`src/utils/appProject.js`) once its state has, for `crossbind app`'s commands, an app's build and page, its licenses and the preview. crossbind keeps `app` as a runtime environment alone; the host's modules below are under `extensions/app/src/`, and take crossbind's internals from one module, `src/crossbind.js`.
+The project lists `@crossbind/extension-app`. For `crossbind build`, the core asks the selected integration to build the page and passes the completed directory to the output. Standalone bundler commands build or serve the web page. The app extension selects `app:part` contributions, builds the native host and assembles the platform project or executable.
 
-`crossbind app` builds an app (ADR-0017, [`api/app.md`](./api/app.md)), and so does any bundler run of a project whose `target.runtimeEnv` is `app`; a project that leaves it out builds for the browser under plain Vite. `crossbind app dev|build -p <platform>` runs the project's tool, the one integration's whose `tool.owns` finds it (`actions/appTool.js`; Vite's, Rsbuild's and webpack's), with `CROSSBIND_APP_BUILD=1` and `CROSSBIND_APP_PLATFORM` set to it. In `crossbind app dev` Vite's dev server holds the app's session; for a tool whose integration gives `tool.devArgs`, Rsbuild's and webpack's, crossbind's own process holds it, around the tool's dev server on the port it picks; and for one with no dev server of its own, Rollup's, whose `tool.watch` rebuilds the page, and the command of `app({ build })`, which runs anew at each edit, crossbind serves the page itself (`actions/appServedSession.js`), from a thread of its own (`utils/servedPageServer.js`), as its builds of the host block its main thread. `actions/buildApp.js` links the project's archives, its bridges compiled against Hermes' JSI and `extensions/app` into one host executable, and the tool's plugin puts the page beside it: in `<name>.app` on macOS, in `<name>-linux-<arch>/` on Linux, whose host builds in the linux image against the WebKitGTK and the Hermes it carries, and in `<name>-win32-<arch>/` on Windows, whose host builds in the windows image against the WebView2 SDK's headers and the Hermes it carries. With `CROSSBIND_APP_PLATFORM=ios` the host is a static library per SDK instead, and `actions/xcodeProject.js` writes an Xcode project, `<name>-ios/`, that links it with the archives from a stub `main`; `actions/iosSimulator.js` builds and opens it in the Simulator, and `actions/iosDevice.js` on an iPhone or iPad, which reaches the dev server through its cable or on the local network. With `CROSSBIND_APP_PLATFORM=android` the host is a shared library per ABI, built in the android-app image beside the packages' shared libraries it links, and `actions/gradleProject.js` writes a Gradle project, `<name>-android/`, with `extensions/app/android`'s activity; `actions/androidGradle.js` packages it in that image with no network, as the release APK or a development session's debug APK, and `actions/androidDevice.js` opens it on the attached device. The page reaches the module through the host's lean protocol, with the contract `worker-comlink.js` gives a worker-backed web build.
+`crossbind app dev` uses the session in `core/crossbind/src/page/`. The app opens the dev URL. Native changes rebuild the application while the previous build stays open. The app extension owns device installation and launch. Its page entry is `@crossbind/extension-app/page`.
 
 ### Packages (prebuilt C++ libs)
 
@@ -100,8 +97,8 @@ An `extensions/<X>` library family is a base package + per-arch sub-packages:
 
 ```
 extensions/zlib/
-├── base/       ← brand package: recipe body (build.mjs) + upstream license truth
-├── wasm/       ← per-platform prebuilt + crossbind.config.js + crossbind.build.js
+├── base/       ← brand package: recipe (index.js) + upstream license truth
+├── wasm/       ← prebuilt, index.js and crossbind.config.js
 ├── android/
 ├── ios/
 ├── darwin/     ← macOS arm64 + x64 archives for native Node.js addons
@@ -111,7 +108,7 @@ extensions/zlib/
 └── wasi/       ← wasi (wasm32-wasip3) prebuilt
 ```
 
-Sub-packages declare workspace deps to other `@crossbind/extension-<name>-<arch>` they need (e.g. `gdal-wasm` lists `proj-wasm`, `tiff-wasm`, …); pnpm derives topological build order from this. Where the upstream ships CLI tools, a `standalone-wasi/` sibling publishes them as npm commands; everything those packages ship (tool map, NOTICE/SBOM, provenance, license field) is derived under the Bin & License Contract — `extensions/README.md`.
+Sub-packages declare workspace deps to other `@crossbind/extension-<name>-<arch>` they need (e.g. `gdal-wasm` lists `proj-wasm`, `tiff-wasm`, …); pnpm derives topological build order from this. Where the upstream ships CLI tools, a `standalone-wasi/` sibling publishes them as npm commands; everything those packages ship (launchers, NOTICE/SBOM, provenance, license field) is derived under the Bin & License Contract — `extensions/README.md`.
 
 ### Samples (canonical integrations)
 
@@ -123,73 +120,24 @@ Sub-packages declare workspace deps to other `@crossbind/extension-<name>-<arch>
 ## Persistence + caching
 
 - **`<project>/.crossbind/`** — per-project build cache (cmake outputs, bridge files). Safe to delete; rebuilt on next `crossbind build`.
-- **`<project>/dist/prebuilt/<target>/`** — package output (consumed by other packages). Treated as authoritative once written; `createLib` / `buildWasm` short-circuit when artifacts exist unless `force` is set.
+- **`<project>/dist/prebuilt/<target>/`** — package output (consumed by other packages).
 - **`<project>/dist/<name>.*.{js,wasm,data.txt}`** — final consumer artifacts.
 
-Force semantics: `actions/isSourceNewer.js` compares native source mtimes against the artifact mtime. Plugins and the CLI use this to decide when to bypass the "already built" cache. Manually overriding requires `{ force: true }` on `createLib` / `buildWasm` calls.
+Both the CLI and bundler use `build/output.js`. A page links only its imported bridges and publishes to a private build folder. `build/files.js` checks inputs and the digests of the previously published files before reusing a link.
 
 ## Execution boundaries (Docker, Xcode, Emscripten)
 
-`actions/run.js` shells out to host tools. WASM, Android, Linux and Windows targets run inside digest-pinned Docker images (`getDockerImage()` with the `web`, `android`, `android-app`, `linux` and `windows` roles); iOS and darwin (macOS Node.js addon) targets need a darwin host with Xcode installed. The `linux` image compiles with clang against glibc 2.28 and musl 1.2.5 sysroots and a static libc++, the `windows` image with llvm-mingw against the Universal C Runtime, so Linux and Windows addons build on any Docker host. A darwin build runs with a PATH of Apple's tools only and ignores the Homebrew and MacPorts prefixes, so no package of the build machine ends up in the archives. WASI builds with the sdk the web image carries at `/opt/wasi-sdk`, or under `RUNNER=LOCAL` with a host wasi-sdk (`WASI_SDK_PATH` in `~/.crossbind/config.json` or `CROSSBIND_WASI_SDK_PATH`). Rust builds (`rust({ crate })` packages and an app's `.rs`) mount Rust's tool image beside the platform's image, and run on the host's Rust for iOS, macOS and under `RUNNER=LOCAL`. `RUNNER` in `~/.crossbind/config.json`, overridden by `CROSSBIND_RUNNER`, decides where steps run, and `utils/selectRunner.js` resolves it for `run.js`, cargo and conan alike; under `RUNNER=REMOTE` an image's steps run on the runner at its address (`REMOTE_URL_<IMAGE>`, or `REMOTE_URL` for every image), the same image plus the server in `src/runner/` ([`remote-runner.md`](./api/remote-runner.md)). The wasm/android/wasi/linux/linuxmusl/win32 branches are CI-friendly on Linux runners; iOS branches early-return on non-darwin (`createLib.js:18`, `createXCFramework.js:13`).
+`actions/run.js` runs host tools directly. For image steps, `run/step.js` maps project paths and passes a step to the selected runner. The Docker extensions pull images, mount tools and serialize heavy compiles. WASM, Android, Linux and Windows targets run inside digest-pinned Docker images (`getDockerImage()` with the `web`, `android`, `android-app`, `linux` and `windows` roles); iOS and darwin (macOS Node.js addon) targets need a darwin host with Xcode installed. The `linux` image compiles with clang against glibc 2.28 and musl 1.2.5 sysroots and a static libc++, the `windows` image with llvm-mingw against the Universal C Runtime, so Linux and Windows addons build on any Docker host. A darwin build runs with a PATH of Apple's tools only and ignores the Homebrew and MacPorts prefixes, so no package of the build machine ends up in the archives. WASI builds with the sdk the web image carries at `/opt/wasi-sdk`, or under `RUNNER=local` with a host wasi-sdk (`WASI_SDK_PATH` in `~/.crossbind/config.json` or `CROSSBIND_WASI_SDK_PATH`). Rust builds (`rust({ crate })` packages and an app's `.rs`) mount Rust's tool image beside the platform's image, and run on the host's Rust for iOS, macOS and under `RUNNER=local`. `RUNNER` in `~/.crossbind/config.json`, overridden by `CROSSBIND_RUNNER`, decides where steps run. `run/runner.js` resolves the runner for the compiler, Cargo and Conan. With `RUNNER=remote`, `REMOTE_URL` lists the servers and each has its own token. `RUNNER=cloud` uses the signed-in account. The wasm/android/wasi/linux/linuxmusl/win32 branches are CI-friendly on Linux runners; iOS branches early-return on non-darwin (`createLib.js`).
 
 ## Logger + diagnostics
 
-Build output is funneled through `core/crossbind/src/utils/logger.js` (`log-update` + `picocolors`). Step lines update in place when the terminal is a TTY; non-TTY (CI, pipe) falls back to plain newline output. Errors and rollup warnings unrelated to host code (Node builtins) are suppressed in `actions/buildJs.js`.
+Build output is funneled through `core/crossbind/src/utils/logger.js` (`log-update` + `picocolors`). Step lines update in place when the terminal is a TTY; non-TTY (CI, pipe) falls back to plain newline output. The wasm extension configures Rollup in `extensions/wasm/link.js`.
 
-## Override hierarchy (where do I tweak X?)
+## Configuration and package builds
 
-```mermaid
-flowchart TD
-    Q["Want to change a build behavior"] --> Filter{"Targets only?"}
-    Filter -->|"Just narrow which targets build"| L1["Layer 1: target.{platform,arch,runtime,buildType}"]
-    Filter -->|"Change defaults too"| Spec{"Per-target tweak?"}
-    Spec -->|"Yes, declarative"| L2["Layer 2: targetSpecs[].specs.{cmake,binary.emccFlags,env,data,ignoreLibName}"]
-    Spec -->|"Project-wide"| L3a["Layer 3: crossbind.config.js functions.isEnabled / dependencies / paths.cmake"]
-    Spec -->|"Authoring a package?"| L4["Layer 4: crossbind.build.js hooks (getURL, getBuildParams, patches, replaceList, env, copyToSource, copyToDist, beforeRun, getExtraLibs, setState)"]
-    Spec -->|"Machine-wide"| L5["Layer 5: ~/.crossbind/config.json (RUNNER, XCODE_DEVELOPMENT_TEAM)"]
-    L1 --> Done[Use this]
-    L2 --> Done
-    L3a --> Done
-    L4 --> Done
-    L5 --> Done
-```
+The CLI selects outputs, platforms, architectures, threading and build types. Project defaults live in `crossbind.config.js`. Extensions declare their machine settings and the CLI reads those from `~/.crossbind/config.json` or the corresponding environment variable.
 
-Reach for the **highest** layer that solves the problem (least invasive). See [Override points](https://crossbind.dev/reference/config/overrides/) for the full catalog.
-
-## `crossbind.build.js` lifecycle (package authors)
-
-```mermaid
-sequenceDiagram
-    participant CLI as crossbind build
-    participant State as state (loadConfig)
-    participant Hook as crossbind.build.js
-    participant Build as Toolchain (cmake / configure / emcc / ndk / xcode)
-
-    CLI->>State: loadConfig(configDir)
-    State->>State: merge crossbind.config.js + crossbind.build.js + system
-    State->>Hook: setState(state)?
-    loop For each target in state.targets
-        CLI->>Hook: getURL(version)
-        Hook-->>Build: download source → state.config.paths.build
-        CLI->>Hook: patches?
-        Hook-->>Build: git apply upstream fixes
-        CLI->>Hook: replaceList / sourceReplaceList(target, depPaths)?
-        Hook-->>Build: regex-patch upstream sources
-        CLI->>Hook: copyToSource?
-        Hook-->>Build: inject extra files into source dir
-        CLI->>Hook: beforeRun(cmakeDir)?
-        Hook-->>Build: run pre-cmake commands (autoreconf, etc.)
-        CLI->>Hook: getBuildParams(target, depPaths, ext, buildPath)
-        Hook-->>Build: extra cmake -D / configure flags
-        CLI->>Build: cmake configure + build (or ./configure && make)
-        CLI->>Hook: getExtraLibs(target)?
-        Build-->>CLI: artifacts (.a, headers) → state.config.paths.output
-        CLI->>Hook: copyToDist?
-        Hook-->>Build: copy extra files (CA bundle, data) into dist
-    end
-```
-
-See [crossbind.build.js](https://crossbind.dev/reference/config/crossbind-build/) for hook signatures.
+A library author supplies an extension with a `library` descriptor. The core resolves the dependency graph, selects a prebuilt archive or prepares the recipe source, and asks the library how to build for the selected machine. See [Library extensions](https://crossbind.dev/reference/extension-api/libraries/), `core/crossbind/src/config/library.js` and `core/crossbind/src/actions/recipe.js`.
 
 ## Where to look next
 

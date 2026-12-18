@@ -16,9 +16,9 @@ export const NOT_PUBLISHED = msg('Not published yet');
 
 // The folders each group's packages come from, in the order its rows take; a star stands for any part of one folder's name.
 const GROUPS = [
-    { id: 'cli', label: msg('CLI'), folders: ['core/crossbind', 'tooling/create-app', 'tooling/bridge-tools'] },
+    { id: 'cli', label: msg('CLI'), folders: ['core/crossbind', 'tooling/create-app', 'tooling/bridge-tools', 'core/account'] },
     { id: 'libraries', label: msg('Libraries'), folders: ['extensions/*/*'] },
-    { id: 'apps', label: msg('Apps'), folders: ['extensions/app', 'core/store-kit'] },
+    { id: 'apps', label: msg('Apps'), folders: ['extensions/app', 'core/app-page', 'core/store-kit'] },
     { id: 'extensions', label: msg('Extensions'), folders: ['extensions/*'] },
     { id: 'bindings', label: msg('Bindings'), folders: ['core/embind-*'] },
     { id: 'examples', label: msg('Examples and tooling'), folders: ['examples/*', 'tooling/typescript-config'] },

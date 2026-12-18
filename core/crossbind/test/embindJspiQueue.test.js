@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { queueJspiCalls } from '../src/utils/embindJspiQueue.js';
+import { queueJspiCalls } from '@crossbind/extension-wasm/glue/embindJspiQueue.js';
 
 // embind__requireFunction as emscripten 6.0.9 writes it into a release glue linked with -sJSPI.
 const RELEASE = 'var embind__requireFunction=(signature,rawFunction,isAsync=false)=>{signature=AsciiToString(signature);'

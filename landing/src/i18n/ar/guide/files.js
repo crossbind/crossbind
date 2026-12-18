@@ -9,8 +9,8 @@ export default {
         'نظام الملفات الخاص بالأصل (Origin Private File System): تبقى الملفات بعد إعادة التحميل. ويحتاج إلى تفعيل `fs.opfs` (الافتراضي في عمليات بناء `mt`)، وإلى أن تعمل الوحدة في عامل، وإلى متصفح يدعمه.',
     "Memory: files last for the tab's session. Always there.":
         'الذاكرة: تدوم الملفات طوال جلسة علامة التبويب. وهو متاح دائمًا.',
-    '`<app>` is `general.name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
-        'يمثّل `<app>` قيمة `general.name` من `crossbind.config.js`. ولا تمنح المتصفحات OPFS وصوله المتزامن إلى الملفات إلا داخل العاملين (workers)، لذا:',
+    '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
+        'يمثّل `<app>` قيمة `name` من `crossbind.config.js`. ولا تمنح المتصفحات OPFS وصوله المتزامن إلى الملفات إلا داخل العاملين (workers)، لذا:',
     'OPFS requires useWorker: true': 'يتطلب OPFS الإعداد useWorker: true',
     'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
         'تركيب `/opfs/...` على سلسلة تنفيذ الصفحة يرمي خطأً. وحيث لا يتوفر OPFS في المتصفح، أو يحظره، يعود المسار إلى `/memfs/` ويُسجَّل السبب: فتستمر الكتابة في العمل لكنها لا تبقى.',

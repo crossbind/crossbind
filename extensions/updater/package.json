@@ -7,22 +7,24 @@
     "license": "MIT AND (BSD-2-Clause OR CC0-1.0)",
     "type": "module",
     "exports": {
+        ".": "./index.js",
         "./page": {
             "types": "./page.d.ts",
             "default": "./page.js"
-        },
-        "./crossbind.extension.js": "./crossbind.extension.js"
+        }
     },
     "files": [
-        "crossbind.extension.js",
+        "index.js",
         "native",
         "page.d.ts",
         "page.js",
         "src"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "installers"
+    },
+    "dependencies": {
+        "@crossbind/core-app-page": "workspace:^"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"

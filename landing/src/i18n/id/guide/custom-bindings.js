@@ -30,8 +30,8 @@ export default {
     'In another folder': 'Di folder lain',
     'Point cpp at the folder that holds the `.i` files, in `crossbind.config.js`:':
         'Arahkan cpp ke folder yang berisi file `.i`, di `crossbind.config.js`:',
-    "cpp reads `paths.module`, which defaults to `paths.native`, for `.i` files, and `ext.module` names the endings it takes, `['i']` by default.":
-        "cpp membaca `paths.module`, yang secara default bernilai `paths.native`, untuk file `.i`, dan `ext.module` menyebutkan ekstensi file yang diterimanya, `['i']` secara default.",
+    "cpp reads `moduleDir`, which defaults to `nativeDir`, for `.i` files, and `ext.module` names the endings it takes, `['i']` by default.":
+        "cpp membaca `moduleDir`, yang secara default bernilai `nativeDir`, untuk file `.i`, dan `ext.module` menyebutkan ekstensi file yang diterimanya, `['i']` secara default.",
     'A minimal interface': 'Antarmuka minimal',
     'Name the module after the file in upper case, as generated files do, and save the file beside the header it includes.':
         'Beri nama modul sesuai nama file dalam huruf besar, seperti pada file yang dihasilkan, dan simpan file di samping file header yang disertakannya.',

@@ -4,7 +4,8 @@ import os from 'node:os';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import upath from 'upath';
-import { ENTRY_RUNTIMES, runtimeEntryModule, uniqueBindings } from '../src/utils/runtimeEntries.js';
+import { ENTRY_RUNTIMES } from './runtimeLoaders.js';
+import { runtimeEntryModule, uniqueBindings } from '../src/utils/runtimeEntries.js';
 import writeRuntimeEntry from '../src/actions/writeRuntimeEntry.js';
 
 let work;

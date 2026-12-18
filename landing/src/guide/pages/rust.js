@@ -7,7 +7,7 @@ export default {
         { type: 'h2', id: 'setup', text: 'Setup' },
         {
             type: 'p',
-            text: 'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=LOCAL`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.',
+            text: 'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=local`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.',
         },
         {
             type: 'p',
@@ -18,7 +18,7 @@ export default {
             type: 'callout',
             tone: 'warn',
             title: 'Two limits',
-            text: "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=LOCAL`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.",
+            text: "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=local`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.",
         },
 
         { type: 'h2', id: 'local-rs', text: 'Import a .rs file' },
@@ -63,11 +63,12 @@ console.log(await counter.add(2));`,
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+            code: `import cargo from '@crossbind/extension-cargo';
 
 export default {
     extensions: [cargo({ geo: '0.29', wkt: '0.11' })],
-    paths: { config: import.meta.url },
+    output: 'browser',
+    platforms: ['wasm'],
 };`,
         },
 
@@ -102,7 +103,7 @@ export default {
         },
         {
             type: 'p',
-            text: "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `targetSpecs` `binary.emccFlags`.",
+            text: "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `linkFlags`.",
         },
         {
             type: 'p',

@@ -18,25 +18,18 @@
             "types": "./src/index.d.ts",
             "default": "./src/index.js"
         },
+        "./package.json": "./package.json",
         "./node/dev": "./src/node/dev.mjs",
-        "./app": {
-            "types": "./src/app/index.d.ts",
-            "default": "./src/app/index.js"
-        },
-        "./app/core": {
-            "types": "./src/app/index.d.ts",
-            "default": "./src/app/index.js"
-        },
         "./licenses": {
             "types": "./src/licenses/index.d.ts",
             "default": "./src/licenses/index.js"
         },
-        "./licenses/core": {
+        "./runtime/licenses.js": {
             "types": "./src/licenses/core.d.ts",
             "default": "./src/licenses/core.js"
         },
-        "./wasi-run": "./src/runtime/wasiRun.mjs",
-        "./*": "./*"
+        "./kit": "./src/kit/index.js",
+        "./runtime/*": "./src/runtime/*"
     },
     "scripts": {
         "test": "vitest run",
@@ -45,28 +38,48 @@
     },
     "devDependencies": {
         "@vitest/coverage-v8": "^5.0.1",
-        "pngjs": "^7.0.0",
         "rolldown": "^1.3.4",
         "vitest": "^5.0.1"
     },
     "dependencies": {
+        "@crossbind/core-account": "workspace:*",
+        "@crossbind/extension-android": "workspace:*",
+        "@crossbind/extension-browser": "workspace:*",
+        "@crossbind/extension-cloud": "workspace:*",
+        "@crossbind/extension-docker": "workspace:*",
+        "@crossbind/extension-docker-exec": "workspace:*",
+        "@crossbind/extension-edge": "workspace:*",
         "@crossbind/extension-esbuild": "workspace:*",
+        "@crossbind/extension-executable": "workspace:*",
+        "@crossbind/extension-ios": "workspace:*",
+        "@crossbind/extension-linux": "workspace:*",
+        "@crossbind/extension-linuxmusl": "workspace:*",
+        "@crossbind/extension-macos": "workspace:*",
         "@crossbind/extension-metro": "workspace:*",
         "@crossbind/extension-next": "workspace:*",
+        "@crossbind/extension-node": "workspace:*",
+        "@crossbind/extension-node-addon": "workspace:*",
+        "@crossbind/extension-remote": "workspace:*",
         "@crossbind/extension-rollup": "workspace:*",
         "@crossbind/extension-rsbuild": "workspace:*",
         "@crossbind/extension-vite": "workspace:*",
+        "@crossbind/extension-wasi": "workspace:*",
+        "@crossbind/extension-wasi-cli": "workspace:*",
+        "@crossbind/extension-wasi-http": "workspace:*",
+        "@crossbind/extension-wasm": "workspace:*",
         "@crossbind/extension-webpack": "workspace:*",
+        "@crossbind/extension-windows": "workspace:*",
         "@rollup/plugin-commonjs": "^29.0.3",
         "@rollup/plugin-json": "^6.1.0",
         "@rollup/plugin-node-resolve": "^16.0.3",
         "@rollup/plugin-virtual": "^3.0.2",
         "comlink": "^4.4.2",
         "commander": "^15.0.0",
+        "cross-spawn": "^8.0.0",
         "glob": "^15.0.0",
         "log-update": "^8.0.0",
         "picocolors": "^1.1.1",
-        "replace": "^1.2.2",
+        "pngjs": "^7.0.0",
         "rollup": "^4.63.4",
         "semver": "^7.8.5",
         "spdx-expression-parse": "^5.0.0",
@@ -83,13 +96,5 @@
         "android",
         "ios",
         "mobile"
-    ],
-    "crossbind": {
-        "companions": {
-            "@crossbind/extension-app": "^2.0.0-beta.88",
-            "@crossbind/core-embind-jsi": "^2.0.0-beta.88",
-            "@crossbind/core-embind-napi": "^2.0.0-beta.88",
-            "@crossbind/extension-react-native": "^2.0.0-beta.88"
-        }
-    }
+    ]
 }

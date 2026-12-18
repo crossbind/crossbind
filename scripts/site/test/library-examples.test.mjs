@@ -400,13 +400,13 @@ test('an init option is shared by the module and booted the same way by its self
 
 test('a JavaScript-only build that needs more than its library publishes its config for the page', async () => {
     const plain =
-        "import demo from '@crossbind/extension-demo/crossbind.extension.js';\n\nexport default { general: { name: 'demodirect' }, extensions: [demo()], paths: { config: import.meta.url } };\n";
+        "import demo from '@crossbind/extension-demo';\n\nexport default { name: 'demodirect', output: 'browser', platforms: ['wasm'], extensions: [demo()] };\n";
     await withLibrary({ config: plain }, async (demos) => {
         const { demo } = await buildLibraryExamples({ demosDir: demos });
         assert.deepEqual(demo.direct.config, []);
     });
     const workaround =
-        "import demoWasm from '@crossbind/extension-demo-wasm/crossbind.config.js';\n\n// demo.h declares a function this build leaves out.\nexport default {\n    dependencies: [{ ...demoWasm, export: { ...demoWasm.export, ignoredDeclarations: ['demo_missing'] } }],\n};\n";
+        "import demo from '@crossbind/extension-demo';\n\nexport default {\n    output: 'browser', platforms: ['wasm'], extensions: [demo()],\n    overrides: { demo: { linkFlags: ['-lm'] } },\n};\n";
     await withLibrary({ config: workaround }, async (demos) => {
         const { demo } = await buildLibraryExamples({ demosDir: demos });
         assert.deepEqual(demo.direct.config, [{ file: 'crossbind.config.js', code: workaround.trimEnd() }]);
@@ -415,7 +415,7 @@ test('a JavaScript-only build that needs more than its library publishes its con
 
 test('a JavaScript-only build that leaves libraries out publishes its config for the page', async () => {
     const leaner =
-        "import demo from '@crossbind/extension-demo/crossbind.extension.js';\n\nexport default {\n    extensions: [demo()],\n    // No example calls zlib.\n    without: ['zlib'],\n};\n";
+        "import demo from '@crossbind/extension-demo';\n\nexport default {\n    extensions: [demo()],\n    // No example calls zlib.\n    without: ['zlib'],\n};\n";
     await withLibrary({ config: leaner }, async (demos) => {
         const { demo } = await buildLibraryExamples({ demosDir: demos });
         assert.deepEqual(demo.direct.config, [{ file: 'crossbind.config.js', code: leaner.trimEnd() }]);

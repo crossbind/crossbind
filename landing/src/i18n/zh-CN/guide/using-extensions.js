@@ -9,8 +9,8 @@ export default {
         '一个由三部分组成的包：构建时读取的描述符、应用宿主编译进去的原生代码，以及你的页面导入的函数。下面是一个完整的扩展，来自 `examples/app-extension`。',
     'The build reads the descriptor with your config and compiles the sources into the app. A call from the page goes by name, `starter.greet`, to the function the extension registered, with JSON values and bytes either way.':
         '构建会连同你的配置一起读取描述符，并把源码编译进应用。页面发出的调用按名称（`starter.greet`）到达扩展注册的函数，双向都可以传递 JSON 值和字节。',
-    'Code that is the same everywhere goes in `app.sources`. What one platform needs goes under `app.macos`, `app.ios`, `app.linux`, `app.windows` or `app.android`, in Objective-C, Swift, Java or Kotlin where that is what the platform speaks.':
-        '各平台通用的代码放在 `app.sources` 中。某个平台特有的代码放在 `app.macos`、`app.ios`、`app.linux`、`app.windows` 或 `app.android` 下，可以用该平台使用的语言编写，例如 Objective-C、Swift、Java 或 Kotlin。',
+    'Code that is the same everywhere goes in `app:part.sources`. What one platform needs goes under `app:part.macos`, `app:part.ios`, `app:part.linux`, `app:part.windows` or `app:part.android`, in Objective-C, Swift, Java or Kotlin where that is what the platform speaks.':
+        '各平台通用的代码放在 `app:part.sources` 中。某个平台特有的代码放在 `app:part.macos`、`app:part.ios`、`app:part.linux`、`app:part.windows` 或 `app:part.android` 下，可以用该平台使用的语言编写，例如 Objective-C、Swift、Java 或 Kotlin。',
     Descriptor: '描述符',
     'Native code': '原生代码',
     'Page functions': '页面函数',
@@ -21,16 +21,16 @@ export default {
         '`crossbind add` 会用你的包管理器安装该包，并在你的配置中列出它。下一次构建会把它编译进去。',
     "Only the extensions `extensions` lists are built in, with those they bring and the host's own; nothing loads at run time. An extension's options are its call's, as `shell({ openPath: ['logs'] })` gives the host's `shell` one.":
         "只有 `extensions` 中列出的扩展（连同它们带来的扩展和宿主自带的扩展）会被构建进去；运行时不会加载任何扩展。扩展的选项就是调用它时传入的参数，例如 `shell({ openPath: ['logs'] })` 为宿主的 `shell` 设置了一个选项。",
-    "A build checks each extension as the config loads, before anything compiles, and what they give together, as their Info.plist keys and Android manifests, as it writes each platform's project. It sees only the project's `paths.base`: a package linked in from beside the project, as a workspace's, needs `paths.base` set above both.":
-        '构建会在加载配置时（在编译任何内容之前）检查每个扩展，并在写出各平台的项目时检查它们共同提供的内容，例如它们的 Info.plist 键和 Android 清单。它只能看到项目的 `paths.base`：从项目旁链接进来的包（例如工作空间中的包）需要把 `paths.base` 设置为两者的上级目录。',
+    "A build checks each extension as the config loads, before anything compiles, and what they give together, as their Info.plist keys and Android manifests, as it writes each platform's project. In Docker it sees the project's workspace root, and a package linked in from outside it, as a sibling folder's, read-only.":
+        '构建会在加载配置时（在编译任何内容之前）检查每个扩展，并在写出各平台的项目时检查它们共同提供的内容，例如它们的 Info.plist 键和 Android 清单。在 Docker 中，它以只读方式看到项目的工作空间根目录，以及从它外部链接进来的包（例如同级文件夹中的包）。',
     'Replace one': '替换扩展',
-    "Each default holds roles. Take a role with `replaces` and the default gives up that role alone: here `menu` keeps the menus and notifications while this extension answers `tray.set` and `tray.remove`, and the page's code stays as it is. The `page-*` extensions are roles too: a browser-like app takes `page-navigation` to decide where its pages go.":
-        '每个默认扩展都承担若干角色。用 `replaces` 接管某个角色后，默认扩展只会让出这一个角色：在这里，`menu` 仍然负责菜单和通知，而这个扩展负责响应 `tray.set` 和 `tray.remove`，页面的代码保持不变。`page-*` 扩展也是角色：类似浏览器的应用可以接管 `page-navigation`，自行决定页面跳转到哪里。',
+    "Each default holds roles. Take a role with `roles` and the default gives up that role alone: here `menu` keeps the menus and notifications while this extension answers `tray.set` and `tray.remove`, and the page's code stays as it is. The `page-*` extensions are roles too: a browser-like app takes `page-navigation` to decide where its pages go.":
+        '每个默认扩展都承担若干角色。用 `roles` 接管某个角色后，默认扩展只会让出这一个角色：在这里，`menu` 仍然负责菜单和通知，而这个扩展负责响应 `tray.set` 和 `tray.remove`，页面的代码保持不变。`page-*` 扩展也是角色：类似浏览器的应用可以接管 `page-navigation`，自行决定页面跳转到哪里。',
     "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
         '或者，给扩展起一个与某个默认扩展（`page-*` 除外）相同的名称：它会完全取代该默认扩展，并给出警告。替换商店或安装程序就是用这种方式，例如使用名为 `google-play`、`dmg` 等的扩展。',
     'Leave one out': '去掉扩展',
-    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app({ urlSchemes })` is an error. To run only some installers, list them in `app({ installers })`.":
-        "它的原生代码、命令、商店和安装程序会随之一起去掉。没有任何扩展能够执行的设置会使构建停止：在设置了 `app({ urlSchemes })` 的同时使用 `without: ['links']` 会报错。若只想运行部分安装程序，请在 `app({ installers })` 中列出它们。",
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app({ urlSchemes })` is an error. Name unwanted packagers in `without` as well.":
+        "它的原生代码、命令、商店和安装程序会随之一起去掉。没有任何扩展能够执行的设置会使构建停止：在设置了 `app({ urlSchemes })` 的同时使用 `without: ['links']` 会报错。不需要的打包器也请在 `without` 中列出。",
     'Write one': '编写扩展',
     'The template is the extension above, ready to rename; [Writing an extension](/guide/writing-an-extension/) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
         '模板就是上面的扩展，改个名字即可使用；[编写扩展](/guide/writing-an-extension/)会带你从命名一直走到发布。发布时请带上 npm 关键字 `crossbind-extension`，以便其他人[找到它](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)。',
@@ -48,29 +48,29 @@ export default {
     'What it reaches': '它能访问什么',
     'An extension reaches what the defaults do, through the same calls. The [Extension API](/reference/extension-api/descriptor/) describes each in full.':
         '扩展能通过同样的调用访问默认扩展所能访问的一切。[扩展 API](/reference/extension-api/descriptor/) 详细描述了每一项。',
-    '`onOpenUrl`, `onOpenFiles`, `onUserActivity`, `onShortcutItem`, each with what it declares, as `app.urlSchemes`':
-        '`onOpenUrl`、`onOpenFiles`、`onUserActivity`、`onShortcutItem`，各自需要声明相应的内容，例如 `app.urlSchemes`',
-    '`onNavigation`, `onHttpAuthentication`, `onDownload`, `onDrop`, `onPageDialog`, `onPagePermission`, `onFileInput`, each with `replaces`':
-        '`onNavigation`、`onHttpAuthentication`、`onDownload`、`onDrop`、`onPageDialog`、`onPagePermission`、`onFileInput`，各自需要 `replaces`',
-    "`installer`, `publisher`, `commands`, each with an `api` in place of crossbind's own modules":
-        '`installer`、`publisher`、`commands`，各自获得一个 `api`，用来代替 crossbind 自己的模块',
+    '`onOpenUrl`, `onOpenFiles`, `onUserActivity`, `onShortcutItem`, each with what it declares, as `app:part.urlSchemes`':
+        '`onOpenUrl`、`onOpenFiles`、`onUserActivity`、`onShortcutItem`，各自需要声明相应的内容，例如 `app:part.urlSchemes`',
+    '`onNavigation`, `onHttpAuthentication`, `onDownload`, `onDrop`, `onPageDialog`, `onPagePermission`, `onFileInput`, each with `roles` under `app:part`':
+        '`onNavigation`、`onHttpAuthentication`、`onDownload`、`onDrop`、`onPageDialog`、`onPagePermission`、`onFileInput`，各自需要 `app:part` 下的 `roles`',
+    "`packager`, `publisher`, `commands`, each with an `api` in place of crossbind's own modules":
+        '`packager`、`publisher`、`commands`，各自获得一个 `api`，用来代替 crossbind 自己的模块',
     'The contract': '约定',
-    "An extension names the contract version it is written for, `contract: 11`, and a build stops on one it does not take: [Versions](/reference/extension-api/descriptor/#versions) lists what each one added. The contract is the [Extension API](/reference/extension-api/descriptor/), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
-        '扩展会写明它所针对的约定版本（`contract: 11`），遇到不支持的版本时构建会停止：[版本](/reference/extension-api/descriptor/#versions)列出了每个版本新增的内容。约定包括[扩展 API](/reference/extension-api/descriptor/)、`<crossbind/extension.h>`、`<crossbind/app.h>`，以及 Android 的 `dev.crossbind.app.Extension` 和 `ExtensionHost`；crossbind 的其他任何部分都不属于约定。',
+    "An extension names the contract version it is written for, `contract: 13`, and a build stops on one it does not take: [Versions](/reference/extension-api/descriptor/#versions) lists what each one added. The contract is the [Extension API](/reference/extension-api/descriptor/), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
+        '扩展会写明它所针对的约定版本（`contract: 13`），遇到不支持的版本时构建会停止：[版本](/reference/extension-api/descriptor/#versions)列出了每个版本新增的内容。约定包括[扩展 API](/reference/extension-api/descriptor/)、`<crossbind/extension.h>`、`<crossbind/app.h>`，以及 Android 的 `dev.crossbind.app.Extension` 和 `ExtensionHost`；crossbind 的其他任何部分都不属于约定。',
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
         '新增内容会提高最新版本号，为旧版本编写的扩展仍能继续构建。破坏性变更还会提高最旧版本号：在 crossbind 2.0.0 之前，它可能出现在任何版本中，并在发布说明中标为破坏性变更；从 2.0.0 起，只会出现在主版本中。',
     'Good to know': '值得了解',
     '**Some enter only where asked.** Those that open the app, as `links` and `files`, stay out of a build unless the config asks for them, and the updater, the stores, quick actions and Handoff only once you add them.':
         '**有些只在需要时才加入。** 会打开应用的扩展，例如 `links` 和 `files`，除非配置要求，否则不会进入构建；更新程序、商店、快捷操作和 Handoff 只有在你添加后才会加入。',
-    "**What stays in the host.** The windows, the app's folders, quitting, events, calls by name and handing links and files to their owners: `crossbind/app/core` is what a page gets of it, and every extension builds on it.":
-        '**留在宿主中的部分。**窗口、应用的文件夹、退出、事件、按名称调用，以及把链接和文件交给它们的处理者：页面通过 `crossbind/app/core` 使用这些功能，所有扩展都建立在它之上。',
+    "**What stays in the host.** The windows, the app's folders, quitting, events, calls by name and handing links and files to their owners: a page imports these from `@crossbind/extension-app/page`. Extensions can use the underlying functions from `@crossbind/core-app-page`.":
+        '**留在宿主中的部分。**窗口、应用的文件夹、退出、事件、按名称调用，以及把链接和文件交给它们的处理者：页面从 `@crossbind/extension-app/page` 导入这些功能。扩展可以使用 `@crossbind/core-app-page` 中的底层函数。',
     '**Compiled in, not loaded.** Adding or removing one takes a rebuild, and nothing loads at run time, so what an app ships is what its config listed.':
         '**编译进应用，而非运行时加载。**添加或去掉扩展都需要重新构建，运行时不会加载任何东西，因此应用发布的内容就是其配置中列出的内容。',
     "**Yours to vet.** An extension's native code runs in your app's process with your app's rights. crossbind has not reviewed the ones others publish under [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension): read one as you would any native dependency.":
         '**需要你自己审查。**扩展的原生代码以你的应用的权限在应用的进程中运行。crossbind 没有审查他人以 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) 发布的扩展：请像对待任何原生依赖一样阅读它的代码。',
     '**Leave one out for what an app exposes, not for size:** the defaults add little ([measured](/guide/performance/#size)).':
         '**去掉扩展是为了控制应用暴露的功能，而不是为了减小体积：**默认扩展增加的体积很小（[实测数据](/guide/performance/#size)）。',
-    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
-        '**TypeScript 页面**通过 `/// <reference types="@crossbind/extension-app/app" />` 读取默认扩展的类型，就像读取 `vite/client` 的类型一样，因为 `crossbind/app` 是由打包工具插件组装起来的。',
+    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `@crossbind/extension-app/page` together.':
+        '**TypeScript 页面**通过 `/// <reference types="@crossbind/extension-app/app" />` 读取默认扩展的类型，就像读取 `vite/client` 的类型一样，因为 `@crossbind/extension-app/page` 是由打包工具插件组装起来的。',
     Extensions: '扩展',
 };

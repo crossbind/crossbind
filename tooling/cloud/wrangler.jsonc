@@ -1,5 +1,5 @@
 // The crossbind cloud API on api.crossbind.dev: the playground with its compiler container, the accounts
-// `crossbind login` signs in to, a runner per user and toolchain image for builds under RUNNER=REMOTE, and the snapshots
+// `crossbind login` signs in to, a runner per user and toolchain image for builds under RUNNER=cloud, and the snapshots
 // crossbind app preview --cloud uploads, kept in R2 and served to the account's devices from snapshots.crossbind.dev.
 // `pnpm run deploy` (or `deploy:staging`) assembles the image contexts first and migrates the accounts database (D1)
 // after. Secrets, set with `wrangler secret put [--env staging]`: SESSION_SECRET and RUNNER_SECRET (32+ random

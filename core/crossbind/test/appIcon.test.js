@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
+import { resize } from '../src/kit/icon.js';
 import { PNG } from 'pngjs';
-import { androidIcons, iosIcon, linuxIcon, macIcon, readAppIcon, resize, windowsIcon } from '../../../extensions/app/src/utils/appIcon.js';
+import { androidIcons, iosIcon, linuxIcon, macIcon, readAppIcon, windowsIcon } from '../../../extensions/app/src/utils/appIcon.js';
 
 // A square image whose pixel at (x, y) is pixel(x, y), as RGBA.
 function image(size, pixel) {
@@ -76,7 +77,8 @@ describe('resizing an icon', () => {
 });
 
 describe('the icon files of each platform', () => {
-    const icon = { image: image(64, (x, y) => [x * 4, y * 4, 128, x < 8 ? 0 : 255]) };
+    const bytes = PNG.sync.write(image(64, (x, y) => [x * 4, y * 4, 128, x < 8 ? 0 : 255]));
+    const icon = readAppIcon(config(project({ 'icon.png': bytes }), { icon: 'icon.png' }));
 
     test('a macOS .icns holds each of its sizes as a PNG', () => {
         const icns = macIcon(icon);

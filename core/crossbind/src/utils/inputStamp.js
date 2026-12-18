@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import upath from 'upath';
-import findFiles from './findFiles.js';
+import findFiles from '../kit/findFiles.js';
 import { getContentHash, getFileHash } from './hash.js';
 
 export const EXCLUDED_DIRS = ['node_modules', '.crossbind', 'android', 'ios', 'build', 'dist', '.git'];
@@ -21,8 +21,9 @@ export function collectInputFiles(roots, exts, extraFiles = []) {
     return [...files].filter((file) => fs.existsSync(file)).sort();
 }
 
-export function computeInputStamp(roots, exts, extraFiles, salt) {
-    const lines = collectInputFiles(roots, exts, extraFiles).map((file) => `${file}:${getFileHash(file)}`);
+export function computeInputStamp(roots, exts, extraFiles, salt, output) {
+    const files = collectInputFiles(roots, exts, extraFiles);
+    const lines = files.filter(file => !output || !file.startsWith(output + '/')).map((file) => `${file}:${getFileHash(file)}`);
     lines.push(salt);
     return getContentHash(lines.join('\n'));
 }

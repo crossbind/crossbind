@@ -14,8 +14,8 @@ export default {
     'Import it': 'Import nó',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         'Tiền tố giữ cho một crate tách biệt với một package npm cùng tên, như `node:` làm. Một lời gọi `initNative()` tạo binding cho mọi module. Import một crate mà `cargo({ … })` không khai báo sẽ làm bản build lỗi.',
-    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        'Trong trình duyệt, theo mặc định module chạy trong một worker, nên mỗi lời gọi trả về một promise ([Trình duyệt](/guide/browser/#runtime)). Node.js không có bundler resolve các import `cargo:` qua các hook mà `crossbind build -e node` ghi ra ([Node.js](/guide/node/)).',
+    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        'Trong trình duyệt, theo mặc định module chạy trong một worker, nên mỗi lời gọi trả về một promise ([Trình duyệt](/guide/browser/#runtime)). Node.js không có bundler resolve các import `cargo:` qua các hook mà `crossbind build -o node` ghi ra ([Node.js](/guide/node/)).',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
         'Hai crate có thể export cùng một tên, như `semver::Version` và `uuid::Version`. Hãy import từng cái từ module `cargo:` của nó và đổi tên bằng `as`; trên object module mà `initNative()` resolve thành, chúng có tên kèm tiền tố.',
     'One module at a time': 'Mỗi lần một module',

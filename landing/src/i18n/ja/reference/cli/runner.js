@@ -1,33 +1,25 @@
 // The reference's "crossbind runner" page (src/reference/pages/cli/runner.js) in Japanese, keyed by its English.
 export default {
-    'crossbind runner': 'crossbind runner',
-    runner: 'runner',
+    'crossbind remote': 'crossbind remote',
+    remote: 'remote',
     'Starts, removes or scaffolds a build runner; its versions, limits and protocol.':
         'ビルドランナーを起動、削除、またはひな形を作成します。そのバージョン、制限、プロトコル。',
-    '`crossbind runner` starts a build runner in the local Docker, removes it, or writes a folder that deploys one. `RUNNER=REMOTE` sends builds to it.':
-        '`crossbind runner` は、ローカルの Docker でビルドランナーを起動し、削除し、またはランナーをデプロイするフォルダーを書き出します。`RUNNER=REMOTE` はビルドをランナーに送ります。',
+    'Run your own build service with Docker or prepare a deployment for a hosting provider. Select it with `CROSSBIND_RUNNER=remote`.':
+        'Docker で自分のビルドサービスを実行するか、ホスティングプロバイダー向けのデプロイを準備します。`CROSSBIND_RUNNER=remote` で選択します。',
     Commands: 'コマンド',
-    'Starts `crossbind-local-runner-<role>` in the local Docker and prints the commands that point builds at it.':
-        'ローカルの Docker で `crossbind-local-runner-<role>` を起動し、ビルドをそこに向けるコマンドを表示します。',
-    'Stops and removes that container.': 'そのコンテナーを停止して削除します。',
-    'Writes a deploy folder for `fly`, `cloudflare`, `cloudrun` or `azure` and prints its steps with a new token. It starts nothing.':
-        '`fly`、`cloudflare`、`cloudrun`、`azure` のいずれか向けのデプロイ用フォルダーを書き出し、新しいトークンとともにその手順を表示します。何も起動しません。',
+    'Show the build server commands.': 'ビルドサーバーのコマンドを表示します。',
+    'Start the build server in local Docker. Keep the token crossbind generates for it.':
+        'ローカルの Docker でビルドサーバーを起動します。crossbind が生成するトークンを保管してください。',
+    'Stop and remove the local server for this platform.': 'このプラットフォームのローカルサーバーを停止して削除します。',
+    'Write deployment files for azure, cloudflare, cloudrun or fly.':
+        'azure、cloudflare、cloudrun、fly 向けのデプロイ用ファイルを書き出します。',
     Options: 'オプション',
-    'The toolchain the runner has: `web`, `android`, `linux` or `windows`. Every runner command takes it.':
-        'ランナーが持つツールチェーン：`web`、`android`、`linux`、`windows` のいずれか。すべてのランナーのコマンドが受け付けます。',
-    '`start`: the port it listens on.': '`start`：待ち受けるポート。',
-    '8787 to 8790, by role': '役割に応じて 8787～8790',
-    '`start`: the address it listens on.': '`start`：待ち受けるアドレス。',
-    '`start`: the token builds send to it.': '`start`：ビルドが送るトークン。',
-    '`$CROSSBIND_RUNNER_TOKEN`, else a new one': '`$CROSSBIND_RUNNER_TOKEN`、なければ新しいトークン',
-    '`init`: the folder to write.': '`init`：書き出すフォルダー。',
-    "`init` for `cloudflare` only: the container's vCPUs, 1 to 4, with the least memory Cloudflare allows them.":
-        '`cloudflare` の `init` のみ：コンテナーの vCPU 数（1～4）。Cloudflare がその数に許可する最小のメモリが割り当てられます。',
-    "Cloudflare's `standard-4` instance": 'Cloudflare の `standard-4` インスタンス',
-    '`start` and `init`: a tool image the builds pin to leave out of the runner, as `rust`. The runner holds every other one, and both commands name the ones it holds.':
-        '`start` と `init`：`rust` のように、ビルドが固定するツールイメージのうちランナーから除外するもの。ランナーはそれ以外のすべてを保持し、どちらのコマンドも保持するイメージを表示します。',
-    'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
-        'ビルドがランナーを使う方法：[リモートビルド](/guide/remote-builds/#own-runner)。',
+    'Choose a platform image. Defaults to wasm.': 'プラットフォームのイメージを選択します。デフォルトは wasm です。',
+    'Address to listen on. Defaults to 127.0.0.1.': '待ち受けるアドレス。デフォルトは 127.0.0.1 です。',
+    'Local port.': 'ローカルのポート。',
+    'Omit the named tools.': '指定したツールを省きます。',
+    'Directory to create for deployment.': 'デプロイ用に作成するディレクトリ。',
+    'CPU count on Cloudflare.': 'Cloudflare での CPU 数。',
     'A runner serves the image digest pinned by the crossbind that started or generated it. A build whose crossbind pins another digest stops with `toolchain mismatch: runner has <image>, build pins <image>`: after upgrading crossbind, `runner delete` and `runner start` again, or rerun `runner init` and redeploy. Images are compared by digest, so a runner pulled through a registry mirror serves builds that pin the release digest.':
         'ランナーは、それを起動または生成した crossbind が固定するイメージのダイジェストを提供します。crossbind が別のダイジェストを固定しているビルドは `toolchain mismatch: runner has <image>, build pins <image>` で停止します：crossbind を更新した後は、`runner delete` と `runner start` をやり直すか、`runner init` を再実行して再デプロイしてください。イメージはダイジェストで比較されるので、レジストリのミラーを通じて取得したランナーも、リリースのダイジェストを固定するビルドに対応します。',
     Limits: '制限',

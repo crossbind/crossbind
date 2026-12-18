@@ -9,6 +9,10 @@ describe('replaceBasePathForDocker', () => {
             .toBe('/tmp/crossbind/live/a:/tmp/crossbind/live/b');
     });
 
+    test('does not rewrite a path if no base was supplied', () => {
+        expect(replaceBasePathForDocker('/tmp/undefined/dir')).toBe('/tmp/undefined/dir');
+    });
+
     test('maps arrays recursively', () => {
         expect(replaceBasePathForDocker(['-v', `${BASE}/x`, 7], BASE))
             .toEqual(['-v', '/tmp/crossbind/live/x', 7]);
@@ -38,6 +42,11 @@ describe('replaceBasePathForDocker', () => {
             .toBe('-DROOT=/tmp/crossbind/live/core/embind-jsi/cpp/src');
         expect(replaceBasePathForDocker('C:\\Users\\dev\\project\\a;c:/Users/dev/project/b', base))
             .toBe('/tmp/crossbind/live/a;/tmp/crossbind/live/b');
+    });
+
+    test('keeps separate Windows include flags separate even when a directory has spaces', () => {
+        expect(replaceBasePathForDocker('-IC:\\src\\my folder\\lib -Ic:/src/include', 'C:\\src'))
+            .toBe('-I/tmp/crossbind/live/my folder/lib -I/tmp/crossbind/live/include');
     });
 
     test('leaves a backslash in a POSIX path as it is', () => {

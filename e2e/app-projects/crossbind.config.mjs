@@ -1,6 +1,6 @@
-import app from '@crossbind/extension-app/crossbind.extension.js';
-import clipboard from '@crossbind/extension-clipboard/crossbind.extension.js';
-import preview from '@crossbind/extension-preview/crossbind.extension.js';
+import app from '@crossbind/extension-app';
+import clipboard from '@crossbind/extension-clipboard';
+import preview from '@crossbind/extension-preview';
 import hooks from './extensions/hooks/crossbind.extension.js';
 import { CLOUD, ENDPOINT } from './e2e/steps.mjs';
 
@@ -9,17 +9,15 @@ import { CLOUD, ENDPOINT } from './e2e/steps.mjs';
 // devices its projects are asked for, as the crossbind app does: its page takes each step from the run through its
 // hooks. Its window has the crossbind app's background in each theme, behind a page with none of its own.
 export default {
-    general: {
-        name: 'crossbind-e2e-app-projects',
-    },
-    target: {
-        runtimeEnv: 'app',
-    },
+    name: 'crossbind-e2e-app-projects',
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
+    without: ['dmg', 'deb', 'tar-gz', 'nsis', 'zip'],
     extensions: [
         app({
             name: 'crossbind e2e projects',
             // e2e/run.mjs opens the app from its folder, which an installer would only add to.
-            installers: [],
             window: { backgroundColor: { light: '#ffffff', dark: '#22262e' } },
             permissions: {
                 camera: 'A project this app opens may use the camera. It asks you again for each project.',
@@ -33,8 +31,4 @@ export default {
         preview(CLOUD),
         clipboard(),
     ],
-    paths: {
-        config: import.meta.url,
-        base: '../..',
-    },
 };

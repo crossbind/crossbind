@@ -16,7 +16,7 @@ vi.mock('node:child_process', async (importOriginal) => ({ ...await importOrigin
 
 const {
     reasonCategories, unreasonedApis, unreasonedImports, unreasonedWarning,
-} = await import('../src/utils/requiredReasonApis.js');
+} = await import('../../../extensions/app/src/utils/requiredReasonApis.js');
 
 describe("an iOS app's required reason API", () => {
     test("is what the symbols an archive imports call, by Apple's categories; getattrlist is in two", () => {

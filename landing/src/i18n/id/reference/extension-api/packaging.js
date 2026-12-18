@@ -7,8 +7,8 @@ export default {
     "An extension's `package.json`:": '`package.json` milik ekstensi:',
     'names it `@<scope>/extension-<name>`, or `crossbind-extension-<name>` without a scope;':
         'menamainya `@<scope>/extension-<name>`, atau `crossbind-extension-<name>` tanpa scope;',
-    'points `crossbind.extension` at `./crossbind.extension.js`, which `exports` gives as well;':
-        'mengarahkan `crossbind.extension` ke `./crossbind.extension.js`, yang juga diberikan `exports`;',
+    'exports the descriptor at the package root and the page functions through `./page`;':
+        'mengekspor deskriptor di akar paket dan fungsi halaman melalui `./page`;',
     'lists the native sources in `files`;': 'mencantumkan kode sumber native di `files`;',
     'names the crossbind versions it works with as a peer dependency of `crossbind`;':
         'menyebutkan versi crossbind yang didukungnya sebagai peer dependency `crossbind`;',
@@ -16,8 +16,8 @@ export default {
         'memiliki kata kunci `crossbind-extension`, yang dipakai npm untuk menemukan ekstensi;',
     'has the license of the code it carries, its own and any it wraps, as an SPDX expression.':
         'memiliki lisensi kode yang dibawanya, miliknya sendiri dan apa pun yang dibungkusnya, sebagai ekspresi SPDX.',
-    "crossbind's own have the keyword too, though an app has them already and `crossbind add` refuses them, with the one of the group [the site](/extensions/) lists them under: `publishing`, `installer`, `system`, `launch`, `page` or `package-source`. Those whose page code imports `crossbind/app/core` name `crossbind` as a peer dependency; the others name none, as the host brings the versions it works with.":
-        'Ekstensi milik crossbind sendiri juga memiliki kata kunci tersebut, meskipun aplikasi sudah memilikinya dan `crossbind add` menolaknya, beserta kata kunci grup tempat [situs](/extensions/) mencantumkannya: `publishing`, `installer`, `system`, `launch`, `page`, atau `package-source`. Ekstensi yang kode halamannya mengimpor `crossbind/app/core` menyebutkan `crossbind` sebagai peer dependency; yang lainnya tidak menyebutkan apa pun, karena host membawa versi yang didukungnya.',
+    'Install a packed copy in a clean project to check that the package root exposes the descriptor and the page entry has its types.':
+        'Instal salinan yang sudah dikemas di proyek bersih untuk memeriksa bahwa akar paket menyediakan deskriptor dan titik masuk halaman memiliki tipenya.',
     "Its `crossbind.extension.js` gives the extension's `contract`, as [Versions](/reference/extension-api/descriptor/#versions) says. The native code an extension builds from is in the package, pinned with it; a build downloads none.":
         '`crossbind.extension.js` miliknya memberikan `contract` milik ekstensi, seperti dijelaskan di [Versi](/reference/extension-api/descriptor/#versions). Kode native yang menjadi bahan build ekstensi ada di dalam paket, dikunci bersamanya; build tidak mengunduh apa pun.',
     '`{create} -- <name> Extension` scaffolds one, `crossbind-extension-<name>`, from `examples/app-extension`.':

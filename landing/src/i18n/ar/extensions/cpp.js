@@ -7,8 +7,8 @@ export default {
     Source: 'المصدر',
     "That installs it with the project's package manager and lists it in `crossbind.config.js`, where it takes where the project's headers are and what it binds:":
         'يثبّته ذلك بمدير حزم المشروع ويدرجه في `crossbind.config.js`، حيث يأخذ مكان ملفات رأس المشروع وما يتيحه:',
-    "A library that ships headers brings it from its own `crossbind.extension.js`, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
-        'المكتبة التي تضم ملفات رأس تجلبه من `crossbind.extension.js` الخاص بها، مع ما يحتاجه SWIG لقراءتها، ولا يسري ذلك إلا على ملفات رأس تلك المكتبة: فالمشروع الذي يستورد ملفات رأس مكتباته وحدها لا يثبّت شيئًا.',
+    "A library that ships headers brings it through its main export, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
+        'المكتبة التي تضم ملفات رأس تجلبه عبر تصديرها الرئيسي، مع ما يحتاجه SWIG لقراءتها، ولا يسري ذلك إلا على ملفات رأس تلك المكتبة: فالمشروع الذي يستورد ملفات رأس مكتباته وحدها لا يثبّت شيئًا.',
     Use: 'الاستخدام',
     "The project's own headers bind every function and class, a library's header what the app imports of it, and a SWIG module (`.i`) beside a header what it says. [The reference](/reference/extension-options/cpp/) lists every setting, and [C++ types](/reference/bindings/cpp/) what binds.":
         'تتيح ملفات رأس المشروع الخاصة كل دالة وفئة، ويتيح ملف رأس المكتبة ما يستورده التطبيق منه، وتتيح وحدة SWIG (`.i`) بجانب ملف رأس ما تنص عليه. ويسرد [المرجع](/reference/extension-options/cpp/) كل إعداد، وتبيّن صفحة [أنواع C++\u200e](/reference/bindings/cpp/) ما يُتاح.',

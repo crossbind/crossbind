@@ -1,13 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getContentHash } from './hash.js';
-import { languageHeaders } from './languages.js';
+import findFiles from '../kit/findFiles.js';
+import { languageFileEndings, languageHeaders } from './languages.js';
 
 // An archive depends on the headers it includes, even outside its source folders.
 export function nativeSourceDirs(config) {
     if (!config.paths.native) return [];
     return [...new Set([...config.paths.native, ...languageHeaders(config).dirs])];
 }
+
+export const nativeFiles = config => {
+    const endings = [...config.ext.source, ...languageFileEndings()];
+    const pattern = endings.length === 1 ? `**/*.${endings[0]}` : `**/*.{${endings.join(',')}}`;
+    return nativeSourceDirs(config).filter(dir => fs.existsSync(dir)).flatMap(cwd => findFiles(pattern, { cwd }));
+};
 
 // Names matter as well as dates: removing or renaming a source must invalidate its archive.
 export function nativeSourceStamp(directories = []) {

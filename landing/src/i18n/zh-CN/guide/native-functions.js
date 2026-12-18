@@ -1,24 +1,24 @@
 // The guide's "Native functions and events" page (src/guide/pages/native-functions.js) in Chinese (China), keyed by its English.
 export default {
     'Native functions and events': '原生函数与事件',
-    "Call what an app's host does from its page through crossbind/app, add functions with extensions, and send progress and events from C++ back to the page.":
-        '通过 crossbind/app 从页面调用应用宿主的功能，用扩展添加函数，并从 C++ 把进度和事件发回页面。',
-    "An app's page calls what its host does for it, as its dialogs, its folders and its shell, through `crossbind/app`, and your C++ through the headers it imports, as a web page does. Native code answers through callbacks and events.":
-        '应用的页面通过 `crossbind/app` 调用宿主为它提供的功能（例如对话框、文件夹和 shell），并像网页一样通过导入的头文件调用你的 C++。原生代码通过回调和事件作出响应。',
+    "Call what an app's host does from its page through @crossbind/extension-app/page, add functions with extensions, and send progress and events from C++ back to the page.":
+        '通过 @crossbind/extension-app/page 从页面调用应用宿主的功能，用扩展添加函数，并从 C++ 把进度和事件发回页面。',
+    "An app's page calls what its host does for it, as its dialogs, its folders and its shell, through `@crossbind/extension-app/page`, and your C++ through the headers it imports, as a web page does. Native code answers through callbacks and events.":
+        '应用的页面通过 `@crossbind/extension-app/page` 调用宿主为它提供的功能（例如对话框、文件夹和 shell），并像网页一样通过导入的头文件调用你的 C++。原生代码通过回调和事件作出响应。',
     'Call the host': '调用宿主',
-    "Import the host's functions from `crossbind/app`. Each returns a promise once `initNative()` has run, and rejects on a platform that has not got it. A save dialog that hands its path to your C++, and the app's own folders:":
-        '从 `crossbind/app` 导入宿主的函数。`initNative()` 运行之后，每个函数都会返回一个 Promise，在不支持该函数的平台上则会被拒绝。下面是一个把路径交给你的 C++ 的保存对话框，以及应用自己的文件夹：',
+    "Import the host's functions from `@crossbind/extension-app/page`. Each returns a promise once `initNative()` has run, and rejects on a platform that has not got it. A save dialog that hands its path to your C++, and the app's own folders:":
+        '从 `@crossbind/extension-app/page` 导入宿主的函数。`initNative()` 运行之后，每个函数都会返回一个 Promise，在不支持该函数的平台上则会被拒绝。下面是一个把路径交给你的 C++ 的保存对话框，以及应用自己的文件夹：',
     "Your C++ reaches the same folders, and quitting, through `<crossbind/app.h>`, which an app's build finds, with `CROSSBIND_APP` defined:":
         '你的 C++ 可以通过 `<crossbind/app.h>` 访问同样的文件夹以及退出功能，应用的构建能找到这个头文件，并定义了 `CROSSBIND_APP`：',
     'A message dialog answers the index of the button its user clicks. Put the choice that changes nothing last, where each platform puts Cancel:':
         '消息对话框会返回用户点击的按钮的索引。请把不做任何更改的选项放在最后，也就是各平台放置取消按钮的位置：',
-    'Every function, its options and what each platform does: [crossbind/app](/reference/js/app/#the-app-s-functions).':
-        '每个函数、它的选项以及各平台的行为：[crossbind/app](/reference/js/app/#the-app-s-functions)。',
+    'Every function, its options and what each platform does: [@crossbind/extension-app/page](/reference/js/app/#the-app-s-functions).':
+        '每个函数、它的选项以及各平台的行为：[@crossbind/extension-app/page](/reference/js/app/#the-app-s-functions)。',
     'More functions from extensions': '来自扩展的更多函数',
     "An app takes more functions from extensions: `extensions` in `crossbind.config.js` lists them, and the app's host builds their native code in. `crossbind add <package>` installs one and lists it:":
         '应用可以从扩展获得更多函数：`crossbind.config.js` 中的 `extensions` 列出这些扩展，应用的宿主会把它们的原生代码构建进去。`crossbind add <package>` 会安装一个扩展并把它列进去：',
-    "[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md), for one, reads and writes the clipboard's text on every platform. An extension's package calls its functions by name with `invoke` from `crossbind/app`, as `invoke('clipboard.readText')`, and the page imports the package's own functions:":
-        "例如，[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md) 可以在每个平台上读写剪贴板中的文本。扩展的包通过 `crossbind/app` 的 `invoke` 按名称调用它的函数，例如 `invoke('clipboard.readText')`，而页面导入的是包自己的函数：",
+    "[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md), for one, reads and writes the clipboard's text on every platform. An extension's package calls its functions by name with `invoke` from `@crossbind/extension-app/page`, as `invoke('clipboard.readText')`, and the page imports the package's own functions:":
+        "例如，[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md) 可以在每个平台上读写剪贴板中的文本。扩展的包通过 `@crossbind/extension-app/page` 的 `invoke` 按名称调用它的函数，例如 `invoke('clipboard.readText')`，而页面导入的是包自己的函数：",
     'Writing one: [Writing an extension](/guide/writing-an-extension/).':
         '自己编写一个：[编写扩展](/guide/writing-an-extension/)。',
     'Progress through a callback': '通过回调报告进度',

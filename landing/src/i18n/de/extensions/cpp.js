@@ -7,8 +7,8 @@ export default {
     Source: 'Quelle',
     "That installs it with the project's package manager and lists it in `crossbind.config.js`, where it takes where the project's headers are and what it binds:":
         'Das installiert sie mit dem Paketmanager des Projekts und listet sie in `crossbind.config.js`, wo sie aufnimmt, wo die Header-Dateien des Projekts liegen und was es bindet:',
-    "A library that ships headers brings it from its own `crossbind.extension.js`, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
-        'Eine Bibliothek, die Header-Dateien ausliefert, bringt sie aus ihrer eigenen `crossbind.extension.js` mit, zusammen mit dem, was SWIG zum Lesen dieser Dateien braucht, und das gilt nur für die Header-Dateien dieser Bibliothek: Ein Projekt, das nur die Header-Dateien seiner Bibliotheken importiert, installiert nichts.',
+    "A library that ships headers brings it through its main export, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
+        'Eine Bibliothek, die Header-Dateien ausliefert, bringt sie über ihren Hauptexport mit, zusammen mit dem, was SWIG zum Lesen dieser Dateien braucht, und das gilt nur für die Header-Dateien dieser Bibliothek: Ein Projekt, das nur die Header-Dateien seiner Bibliotheken importiert, installiert nichts.',
     Use: 'Verwendung',
     "The project's own headers bind every function and class, a library's header what the app imports of it, and a SWIG module (`.i`) beside a header what it says. [The reference](/reference/extension-options/cpp/) lists every setting, and [C++ types](/reference/bindings/cpp/) what binds.":
         'Die eigenen Header-Dateien des Projekts binden jede Funktion und Klasse, die Header-Datei einer Bibliothek das, was die App aus ihr importiert, und ein SWIG-Modul (`.i`) neben einer Header-Datei das, was es vorgibt. [Die Referenz](/reference/extension-options/cpp/) listet jede Einstellung auf und [C++-Typen](/reference/bindings/cpp/) das, was gebunden wird.',

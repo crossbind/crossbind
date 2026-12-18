@@ -265,6 +265,7 @@ export default {
     Search: '搜尋',
     'Search packages': '搜尋套件',
     'Where packages come from': '套件來源',
+    'Choose one source for zlib. Remove {id} first.': 'zlib 只能選擇一個來源。請先移除 {id}。',
     'Add {name}': '加入 {name}',
     'No {source} package matches.': '沒有符合的 {source} 套件。',
     'A project uses {count} packages at most.': '一個專案最多使用 {count} 個套件。',

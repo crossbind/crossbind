@@ -1,3 +1,4 @@
+import { FILE_STORES as LOCAL_STORES } from '@crossbind/extension-windows/signing';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,4 +68,14 @@ function certificateOf(bytes, where) {
     } catch (error) {
         throw new Error(`crossbind: ${where} holds no certificate crossbind reads, in PEM or DER: ${error.message}`, { cause: error });
     }
+}
+
+const LIST = 'keytool -list -rfc ${CROSSBIND_WINDOWS_SIGNING_ALIAS:+-alias "$CROSSBIND_WINDOWS_SIGNING_ALIAS"} -keystore "$CROSSBIND_WINDOWS_SIGNING_KEYSTORE" -storetype "$CROSSBIND_WINDOWS_SIGNING_STORETYPE" ${CROSSBIND_WINDOWS_SIGNING_STOREPASS:+-storepass:env CROSSBIND_WINDOWS_SIGNING_STOREPASS}';
+export function certificateFor({ settings, run }, signer) {
+    const certfile = settings.WINDOWS_SIGNING_CERTFILE;
+    if (certfile) return certificateOf(fs.readFileSync(certfile), certfile);
+    if (!LOCAL_STORES.includes(settings.WINDOWS_SIGNING_STORETYPE.toUpperCase())) {
+        throw new Error('crossbind: an MSIX package names its publisher as the certificate that signs it does, which crossbind reads from CROSSBIND_WINDOWS_SIGNING_CERTFILE or a keystore file. Set CROSSBIND_WINDOWS_SIGNING_CERTFILE to the certificate of the cloud\'s key.');
+    }
+    return certificateOf(run(['sh', '-c', LIST], { ...signer.options, isRead: true }).match(CERTIFICATE)?.[0] ?? '', 'the keystore');
 }

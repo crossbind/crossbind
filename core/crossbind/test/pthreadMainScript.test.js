@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { spawnPthreadsFromMainScript } from '../src/utils/pthreadMainScript.js';
+import { spawnPthreadsFromMainScript } from '@crossbind/extension-wasm/glue/pthreadMainScript.js';
 
 // allocateUnusedWorker as emscripten 6.0.9 writes it into a release glue and, spaced over lines, into the debug glue
 // the dev servers load.

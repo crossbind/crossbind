@@ -59,8 +59,8 @@ export default {
     '{count} upstream commands ship as npm executables built for `wasm32-wasip3`. They need `wasmtime` on `PATH` and no compiler - see [Executables]({href}#tools).':
         '{count} upstream komutu, `wasm32-wasip3` için derlenmiş npm programları olarak gelir. `PATH` üzerinde `wasmtime` ister, derleyici istemez; bkz. [Programlar]({href}#tools).',
     'All {count} commands': 'Tüm {count} komut',
-    "`-p host` builds this machine's platform, `-p linux,linuxmusl,darwin,win32` all four; the musl executable is fully static.":
-        '`-p host` bu makinenin platformunu, `-p linux,linuxmusl,darwin,win32` dördünü birden derler; musl programı tamamen statiktir.',
+    "`-p host` builds this machine's platform, `-p linux,linuxmusl,macos,windows` all four; the musl executable is fully static.":
+        '`-p host` bu makinenin platformunu, `-p linux,linuxmusl,macos,windows` dördünü birden derler; musl programı tamamen statiktir.',
     '[The command-line tool under Examples](#{id}) is a whole program built this way.':
         '[Örnekler altındaki komut satırı aracı](#{id}) bu yolla derlenmiş eksiksiz bir programdır.',
     'With your own build system': 'Kendi derleme sisteminizle',

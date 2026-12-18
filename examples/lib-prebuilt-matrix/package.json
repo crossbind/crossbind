@@ -1,9 +1,6 @@
 {
     "name": "@crossbind/example-lib-prebuilt-matrix",
     "version": "2.0.0-beta.88",
-    "crossbind": {
-        "extension": "./crossbind.extension.js"
-    },
     "description": "crossbind sample prebuilt library: matrix multiplier",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix#readme",
     "repository": "https://github.com/crossbind/crossbind.git",
@@ -11,12 +8,12 @@
     "type": "module",
     "scripts": {
         "build": "crossbind build -p wasm,wasi,android,ios",
-        "build:wasm": "crossbind build -p wasm -e browser,edge,node",
+        "build:wasm": "crossbind build -p wasm -o browser,edge,node",
         "build:android": "crossbind build -p android",
         "build:ios": "crossbind build -p ios",
-        "build:darwin": "crossbind build -p darwin",
-        "build:desktop": "crossbind build -p darwin,linux,linuxmusl,win32 -e node",
-        "clear": "rm -rf .crossbind dist *.xcframework",
+        "build:darwin": "crossbind build -p macos",
+        "build:desktop": "crossbind build -p macos,linux,linuxmusl,windows -o node-addon",
+        "clear": "rm -rf .crossbind dist",
         "prepublishOnly": "crossbind build"
     },
     "devDependencies": {
@@ -26,9 +23,9 @@
         "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
+        "crossbind-extension",
         "crossbind-sample",
         "matrix",
-        "crossbind-sample",
         "webassembly",
         "react-native",
         "node",
@@ -50,5 +47,6 @@
                 "./dist/types/index.d.ts"
             ]
         }
-    }
+    },
+    "main": "./index.js"
 }

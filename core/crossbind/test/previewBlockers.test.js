@@ -1,34 +1,36 @@
+import { unavailable } from '../src/page/native.js';
 import { describe, expect, test } from 'vitest';
 import { identityLine, previewBlockers } from '../../../extensions/app/src/utils/previewBlockers.js';
 
-const web = { platform: 'wasm', arch: 'wasm32', runtime: 'st', runtimeEnv: 'browser' };
-const project = (more = {}) => ({ target: {}, extensions: [], app: {}, ...more });
+const web = { platform: 'wasm', arch: 'wasm32', runtime: 'st', output: 'browser' };
+const project = (more = {}) => ({ unavailable: unavailable(more, web), extensions: [], app: {}, ...more });
 // A package of a dependency, as loadConfig gives it, that serves the targets isEnabled takes.
 const packageOf = (name, isEnabled, type = 'cmake') => ({
     general: { name: 'acme-x' }, package: { name }, export: { type }, functions: { isEnabled },
 });
 
 describe('what a preview cannot run', () => {
-    test('stops a project of no web build, which target.runtimeEnv app leaves out, by that alone', () => {
-        expect(previewBlockers(project({ target: { runtimeEnv: 'app', runtime: 'mt' } }), undefined)).toEqual([
-            "crossbind: crossbind app preview runs the project's web build, which target.runtimeEnv 'app' in crossbind.config.js leaves out: leave target.runtimeEnv out, so each command builds what it runs, or run crossbind app dev.",
+    test('requires a web build and checks the threading of the selected page', () => {
+        expect(previewBlockers(project(), undefined)).toEqual([expect.stringContaining('needs a browser build')]);
+        expect(previewBlockers(project(), { ...web, runtime: 'mt' })).toEqual([
+            "crossbind: a preview runs single-threaded WebAssembly. Use threading: 'st' or run crossbind app dev.",
         ]);
     });
 
-    test("stops threads, which a preview's WebAssembly runs without", () => {
-        expect(previewBlockers(project({ target: { runtime: 'mt' } }), web)).toEqual([
-            "crossbind: a preview runs single-threaded WebAssembly, and target.runtime is 'mt': leave it out, or run crossbind app dev.",
-        ]);
+    test('accepts built-in parts brought by the app, but checks replacements even with the same name', () => {
+        const dialog = { name: 'dialog', gives: { 'app:part': { sources: ['dialog.cpp'] } } };
+        expect(previewBlockers(project({ extensions: [{ ...dialog, by: 'app' }] }), web)).toEqual([]);
+        expect(previewBlockers(project({ extensions: [dialog] }), web)).toEqual([expect.stringContaining('the extension dialog')]);
     });
 
     test('stops each extension with native code the crossbind app does not carry, by its name', () => {
         const extensions = [
-            { name: 'acme-camera', app: { sources: ['camera.cpp'] } },
-            { name: 'acme-plist', app: { ios: { plist: { NSCameraUsageDescription: 'x' } } } },
-            { name: 'acme-java', app: { android: { java: 'native/android', class: 'dev.acme.Camera' } } },
-            { name: 'acme-page', app: {} },
-            { name: 'acme-files', app: { files: ['data.txt'] } },
-            { name: 'clipboard', app: { sources: ['native/clipboard.cpp'] } },
+            { name: 'acme-camera', gives: { 'app:part': { sources: ['camera.cpp'] } } },
+            { name: 'acme-plist', gives: { 'app:part': { ios: { plist: { NSCameraUsageDescription: 'x' } } } } },
+            { name: 'acme-java', gives: { 'app:part': { android: { java: 'native/android', class: 'dev.acme.Camera' } } } },
+            { name: 'acme-page', gives: { 'app:part': {} } },
+            { name: 'acme-files', gives: { 'app:part': { files: ['data.txt'] } } },
+            { name: 'clipboard', gives: { 'app:part': { sources: ['native/clipboard.cpp'] } } },
         ];
         expect(previewBlockers(project({ extensions }), web)).toEqual(['acme-camera', 'acme-plist', 'acme-java'].map((name) => `crossbind: the extension ${name} has native code, which the crossbind app does not carry: crossbind app dev runs it.`));
     });

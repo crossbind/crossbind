@@ -9,10 +9,12 @@ the app's window, after its source proved it is that preview. It is the crossbin
 In the crossbind app's `crossbind.config.js`:
 
 ```js
-import preview from '@crossbind/extension-preview/crossbind.extension.js';
+import preview from '@crossbind/extension-preview';
 
 export default {
-    target: { runtimeEnv: 'app' },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [preview()],
 };
 ```
@@ -32,7 +34,7 @@ stops the build. Its native code reads it once, as the build compiled it in.
 The app's own page calls it; a page of a project reaches none of its functions:
 
 ```js
-import { preview } from '@crossbind/extension-preview';
+import { preview } from '@crossbind/extension-preview/page';
 
 const { account } = await preview.account();
 const signedIn = await preview.signIn({ onMessage: () => preview.openSignInPage() });

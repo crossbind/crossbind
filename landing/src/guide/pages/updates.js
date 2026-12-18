@@ -9,23 +9,24 @@ export default {
         { type: 'h2', id: 'key', text: 'The key' },
         {
             type: 'p',
-            text: '`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind app key updater` makes the key pair. The public key goes in its call, beside the address of the update\'s manifest:',
+            text: '`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind key create updater` makes the key pair. The public key goes in its call, beside the address of the update\'s manifest:',
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import updater from '@crossbind/extension-updater/crossbind.extension.js';
+            code: `import updater from '@crossbind/extension-updater';
 
 export default {
-    general: { name: 'my-app' },
-    target: { runtimeEnv: 'app' },
+    name: 'my-app',
     extensions: [
         updater({
             url: 'https://example.com/updates/my-app-{platform}-{arch}.update.json',
-            publicKey: '<what crossbind app key updater prints>',
+            publicKey: '<what crossbind key create updater prints>',
         }),
     ],
-    paths: { config: import.meta.url },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
 };`,
         },
         {
@@ -36,13 +37,13 @@ export default {
         { type: 'h2', id: 'build', text: 'What the build writes' },
         {
             type: 'p',
-            text: "With the private key, `crossbind app build` writes each desktop app's update beside the app, signed with Ed25519:",
+            text: "With the private key, `crossbind build` writes each desktop app's update beside the app, signed with Ed25519:",
         },
         {
             type: 'ul',
             items: [
-                "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.",
-                "The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.",
+                "`release/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.",
+                "The update file: on macOS `release/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. Keep those packagers out of `without`.",
             ],
         },
         {
@@ -111,7 +112,7 @@ if (update && confirm(\`Install \${update.version}?\`)) await updater.install();
         { type: 'h2', id: 'checks', text: 'What the build checks' },
         {
             type: 'p',
-            text: '`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key\'s pair.',
+            text: '`crossbind build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key\'s pair.',
         },
         {
             type: 'p',

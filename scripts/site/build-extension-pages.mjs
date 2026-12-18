@@ -8,8 +8,8 @@ import { REPOSITORY_ROOT } from './build-ports-catalog.mjs';
 // The site's page of each app extension, from its README, as the release notes are made: the line under its title is
 // the page's lede and the rest its blocks, so that the site says what the package says. A link to the site itself
 // becomes one of the site's own. A private package, which npm has not, has no page, as it is in no catalog, and neither
-// has a package with no crossbind.extension.js, which is no extension. Each names its heading on /extensions/ as its
-// crossbind.category. /extensions/ says what each is and where it works, as crossbind.extension.js gives it.
+// has an internal tool without a catalog category. Each names its heading on /extensions/ as its
+// crossbind.category. /extensions/ says what each is and where it works, as its descriptor gives it.
 
 const SITE_LINK = /\]\(https:\/\/crossbind\.dev\//g;
 // A code block's language, as the site's blocks name what a block holds.
@@ -26,14 +26,18 @@ const shipsTo = (platform) => inOrder([platform].flat().flatMap((one) => (one ==
 // What an extension is to the reader and the app platforms it works on, or null for one that works at build time: an
 // app's on those its native code names, every one for code they share; a sender's and an installer's on those it names.
 function roleOf(extension, file) {
+    const takes = extension.publisher?.takes;
+    if (takes) return { role: 'publisher', platforms: takes.any ? DESKTOP_PLATFORMS : inOrder(Object.keys(takes)) };
     if (extension.publisher) return { role: 'publisher', platforms: shipsTo(extension.publisher.platform) };
     if (extension.host) return { role: 'app', platforms: APP_PLATFORMS };
-    if (extension.app) {
-        const own = inOrder(Object.keys(extension.app));
+    const part = extension.gives?.['app:part'] ?? extension.app;
+    if (part) {
+        const own = inOrder(Object.keys(part));
         return { role: 'app', platforms: own.length ? own : APP_PLATFORMS };
     }
+    if (extension.packager) return { role: 'installer', platforms: inOrder(Object.keys(extension.packager.from)) };
     if (extension.installer) return { role: 'installer', platforms: shipsTo(extension.installer.platform) };
-    if (extension.integration) return { role: 'integration', platforms: null };
+    if (extension.integration || extension.outputs) return { role: 'integration', platforms: null };
     if (extension.language) return { role: 'language', platforms: null };
     if (extension.packageSource || extension.combine) return { role: 'source', platforms: null };
     throw new Error(`${file} gives none of ${ROLE_KEYS.join(', ')}, by which /extensions/ says what it is.`);
@@ -49,10 +53,16 @@ function bringersIn(root) {
         .map((manifest) => ({ name: manifest.name, dependencies: Object.keys(manifest.dependencies ?? {}) }));
 }
 
+// These extensions only supply a part when the app names at least one activity or shortcut.
+const examples = { activities: { types: ['com.example.edit'] }, shortcuts: { items: [{ type: 'new', title: 'New' }] } };
+
 async function extensionIn(root, name) {
-    const file = `extensions/${name}/crossbind.extension.js`;
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'extensions', name, 'package.json'), 'utf8'));
+    const entry = manifest.exports?.['.'];
+    const main = typeof entry === 'string' ? entry : (entry?.node ?? entry?.default);
+    const file = path.join('extensions', name, main);
     const { default: extension } = await import(pathToFileURL(path.join(root, file)).href);
-    return roleOf(typeof extension === 'function' ? extension() : extension, file);
+    return roleOf(typeof extension === 'function' ? extension(examples[name]) : extension, file);
 }
 
 export async function readExtensionPages(root = REPOSITORY_ROOT) {
@@ -60,9 +70,8 @@ export async function readExtensionPages(root = REPOSITORY_ROOT) {
     const pages = fs
         .readdirSync(folder, { withFileTypes: true })
         .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(folder, entry.name, 'package.json')))
-        .filter((entry) => fs.existsSync(path.join(folder, entry.name, 'crossbind.extension.js')))
         .map((entry) => ({ entry, manifest: JSON.parse(fs.readFileSync(path.join(folder, entry.name, 'package.json'), 'utf8')) }))
-        .filter(({ manifest }) => manifest.private !== true)
+        .filter(({ manifest }) => manifest.private !== true && manifest.exports?.['.'] && manifest.crossbind)
         .map(({ entry, manifest }) => {
             const category = manifest.crossbind?.category;
             if (!CATEGORY_IDS.includes(category)) {

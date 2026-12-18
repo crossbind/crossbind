@@ -63,7 +63,7 @@ const SOURCE = /\.(c|cc|cpp|h|hpp|m|mm)$/;
 const NAMED = /"([a-z][a-z0-9-]*\.[a-z][A-Za-z0-9]*)"/g;
 const REGISTERED = /(?:\.|->)function\(\s*([^,]+?)\s*,/g;
 const HOOKS = 'e2e-hooks.';
-// What a preview refuses through the project's crossbind/app, one of each kind: a function that belongs to the built
+// What a preview refuses through the project's @crossbind/extension-app/page, one of each kind: a function that belongs to the built
 // app, one that would end the preview, one of a name refused whole, a file dialog, and a notification.
 const MODULE_REFUSED = ['app.paths', 'app.quit', 'shell.openPath', 'windows.set', 'dialog.open', 'notification.show'];
 // The runtime permissions the fixture's app({ permissions }) gives an Android app, which a run before left given.
@@ -84,7 +84,7 @@ const WORDS = {
 const root = resolve(import.meta.dirname, '..');
 const repository = resolve(root, '..', '..');
 const fixture = join(repository, 'e2e', 'app-preview');
-const { name } = config.general;
+const { name } = config;
 const platform = process.env.CROSSBIND_APP_PLATFORM;
 const devicePlatform = platform ?? PLATFORMS[process.platform];
 const isPhone = platform === 'ios' || platform === 'android';
@@ -251,7 +251,7 @@ async function launch(args = []) {
     const env = { CROSSBIND_APP_CONSOLE: '1', ...(isWindows ? { WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${DEVTOOLS_PORT}` } : {}) };
     const loaded = endpoint.waitForNote((note) => note.role === 'app' && note.loaded, LOAD_MS, "the app's page");
     if (platform) {
-        const built = `${root}/dist/${name}-${platform}`;
+        const built = `${root}/release/${name}-${platform}`;
         if (!existsSync(built)) missing(built);
         const { default: openInSimulator, buildForSimulator } = await import('@crossbind/extension-app/src/actions/iosSimulator.js');
         const { buildApk } = await import('@crossbind/extension-app/src/actions/androidGradle.js');
@@ -271,8 +271,8 @@ async function launch(args = []) {
         }
     } else {
         const executable = process.platform === 'darwin'
-            ? `${root}/dist/${name}.app/Contents/MacOS/${name}`
-            : `${root}/dist/${name}-${process.platform}-${process.arch}/${name}${process.platform === 'win32' ? '.exe' : ''}`;
+            ? `${root}/release/${name}.app/Contents/MacOS/${name}`
+            : `${root}/release/${name}-${process.platform}-${process.arch}/${name}${process.platform === 'win32' ? '.exe' : ''}`;
         if (!existsSync(executable)) missing(executable);
         const child = spawn(executable, args, { env: { ...process.env, ...env } });
         opened = { child, close: () => endTree(child) };
@@ -499,7 +499,7 @@ async function snapshotOf(dev) {
         writeFileSync(join(dir, 'index.html'), STEPS_PAGE);
         writeFileSync(join(dir, 'project-steps.js'), stepsModule());
         writeFileSync(join(dir, 'range.bin'), readFileSync(join(fixture, 'public', 'range.bin')));
-        const { uploadSnapshot: upload } = await import('crossbind/src/actions/cloudCommands.js');
+        const { uploadSnapshot: upload } = await import('../../../core/account/index.js');
         await upload({
             url: CLOUD.cloud, token: CLI_TOKEN, project: dev.project, protocol: 1, dir,
         });
@@ -683,7 +683,7 @@ async function checkOtherMachine(source, token) {
     };
 }
 
-// The fixture's dependency, as Vite's optimizer bundled it, takes crossbind/app from the module of the project's side,
+// The fixture's dependency, as Vite's optimizer bundled it, takes @crossbind/extension-app/page from the module of the project's side,
 // with no copy of its own.
 async function checkOptimizedDependency(source, token) {
     const asked = (path) => fetch(`${source}${path}`, { headers: { 'x-crossbind-preview': token } }).then((answer) => answer.text());
@@ -691,7 +691,7 @@ async function checkOptimizedDependency(source, token) {
     const dependency = main.match(/"(\/node_modules\/\.vite\/deps\/@crossbind_extension-clipboard\.js[^"]*)"/)?.[1];
     expect(dependency, `the page's main.js imports no optimized @crossbind/extension-clipboard: ${main.slice(0, 400)}`);
     const code = await asked(dependency);
-    expect(code.includes('/@id/__x00__crossbind-preview:app') && !/hostOf|deviceOf|globalThis\.Crossbind/.test(code), `the optimized dependency holds its own crossbind/app: ${code.slice(0, 400)}`);
+    expect(code.includes('/@id/__x00__crossbind-preview:app') && !/hostOf|deviceOf|globalThis\.Crossbind/.test(code), `the optimized dependency holds its own @crossbind/extension-app/page: ${code.slice(0, 400)}`);
     return dependency;
 }
 
@@ -767,7 +767,7 @@ function functionNames() {
     const fromHost = createRequire(join(host, 'package.json'));
     const own = Object.keys(JSON.parse(readFileSync(join(host, 'package.json'), 'utf8')).dependencies ?? {})
         .filter((name) => name.startsWith('@crossbind/extension-'))
-        .map((name) => dirname(fromHost.resolve(`${name}/crossbind.extension.js`)));
+        .map((name) => dirname(fromHost.resolve(name)));
     const names = new Set();
     for (const folder of [join(host, 'cpp'), ...own, ...config.extensions.map((extension) => extension.root)]) {
         for (const file of filesBelow(folder)) {
@@ -782,7 +782,7 @@ function functionNames() {
     return [...names].filter((name) => !name.startsWith(HOOKS)).sort();
 }
 
-// Rule 1 of the roles: the project's page calls every function the app may register itself, past its crossbind/app;
+// Rule 1 of the roles: the project's page calls every function the app may register itself, past its @crossbind/extension-app/page;
 // each it reaches answers as the design's 6.1 says, every other one refuses it with the host's words, and a name the
 // app has no function of on this platform says so.
 async function checkFunctions() {
@@ -921,9 +921,9 @@ async function checkProject(terminalFrom) {
     const picked = await checkPicked();
     const clipboard = isWindows ? await clickedRead() : 'no request a run makes';
     expect(!isWindows || clipboard === 'NotAllowedError', `a project's page read the clipboard on its user's click: ${clipboard}`);
-    // 6.1's words, which the project's own import of crossbind/app gives: one of each kind it refuses.
+    // 6.1's words, which the project's own import of @crossbind/extension-app/page gives: one of each kind it refuses.
     const { value: words } = await project({ do: 'throughModule', names: MODULE_REFUSED });
-    for (const name of MODULE_REFUSED) expect(words[name] === `Error: ${previewRefusal(name)}`, `the project's ${name}() through its crossbind/app got ${words[name]}`);
+    for (const name of MODULE_REFUSED) expect(words[name] === `Error: ${previewRefusal(name)}`, `the project's ${name}() through its @crossbind/extension-app/page got ${words[name]}`);
     const first = await storageOf('project', 'first');
     expect(holdsNone(first, 'first') && holdsNone(first, 'second'), `the first project's storage held marks at its first open: ${JSON.stringify(first)}`);
     return {

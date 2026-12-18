@@ -13,7 +13,7 @@ export default {
             type: 'ul',
             items: [
                 'names it `@<scope>/extension-<name>`, or `crossbind-extension-<name>` without a scope;',
-                'points `crossbind.extension` at `./crossbind.extension.js`, which `exports` gives as well;',
+                'exports the descriptor at the package root and the page functions through `./page`;',
                 'lists the native sources in `files`;',
                 'names the crossbind versions it works with as a peer dependency of `crossbind`;',
                 'has the keyword `crossbind-extension`, by which npm finds extensions;',
@@ -22,7 +22,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'crossbind\'s own have the keyword too, though an app has them already and `crossbind add` refuses them, with the one of the group [the site](/extensions/) lists them under: `publishing`, `installer`, `system`, `launch`, `page` or `package-source`. Those whose page code imports `crossbind/app/core` name `crossbind` as a peer dependency; the others name none, as the host brings the versions it works with.',
+            text: 'Install a packed copy in a clean project to check that the package root exposes the descriptor and the page entry has its types.',
         },
         {
             type: 'p',

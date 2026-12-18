@@ -1,4 +1,4 @@
-// crossbind app build and crossbind app dev of a macOS app whose page each tool builds, one tool after another. The built
+// crossbind build and crossbind app dev of a macOS app whose page each tool builds, one tool after another. The built
 // app tells its sum, its platform and how many licenses it lists, and quits, and its page holds no other platform's code;
 // the list is Vite's, which runs first, and what the tool itself puts in the page. On the tool's dev server the app
 // tells them too, opens anew with the sum an edit of its native code makes and quits, which ends the tool's dev server
@@ -13,13 +13,9 @@ import {
 } from './helpers.mjs';
 import checkServed from './served.mjs';
 
-// Whether the tool empties the folder of the apps for a build, which crossbind does in Vite's and Rsbuild's place, keeping
-// the apps of the other platforms, the rest emptying nothing there, as Next's apps are in dist/, beside the export in
-// out/ which every next build empties; whether crossbind serves the page itself, as for a tool with no dev server of its
-// own; the folder the page goes to, which esbuild's script names apart, as crossbind's session must leave it out; what
-// the build is given; and the packages the page's licenses list beside Vite's, which the tool puts in the page.
+// Tools without a development server use crossbind's server. Each tool adds its own runtime licenses.
 // webpack keeps in its chunks a module it cannot tell is free of side effects, though the page uses none of its exports:
-// crossbind/app re-exports back, which Rollup renders nothing of. Next adds its runtime, the copies it ships of React,
+// @crossbind/extension-app/page re-exports back, which Rollup renders nothing of. Next adds its runtime, the copies it ships of React,
 // path-to-regexp and process among it.
 const WEBPACK_KEPT = ['@crossbind/extension-back'];
 const NEXT_RUNTIME = [
@@ -27,22 +23,22 @@ const NEXT_RUNTIME = [
     'react-server-dom-webpack-builtin', 'scheduler', 'scheduler-builtin',
 ];
 const TOOL_RUNS = {
-    vite: { empties: true },
-    rsbuild: { empties: true, extras: WEBPACK_KEPT },
-    rspack: { empties: false, extras: WEBPACK_KEPT },
-    webpack: { empties: false, extras: WEBPACK_KEPT },
-    next: { empties: false, buildArgs: ['--webpack'], extras: [...WEBPACK_KEPT, ...NEXT_RUNTIME] },
-    rollup: { empties: false, isServed: true },
-    rolldown: { empties: false, isServed: true },
-    esbuild: { empties: false, isServed: true, out: 'www' },
-    bun: { empties: false, isServed: true },
+    vite: { },
+    rsbuild: { extras: WEBPACK_KEPT },
+    rspack: { extras: WEBPACK_KEPT },
+    webpack: { extras: WEBPACK_KEPT },
+    next: { buildArgs: ['--', '--webpack'], extras: [...WEBPACK_KEPT, ...NEXT_RUNTIME] },
+    rollup: { isServed: true },
+    rolldown: { isServed: true },
+    esbuild: { isServed: true },
+    bun: { isServed: true },
 };
 const TOOLS = Object.keys(TOOL_RUNS);
 const SERVED = TOOLS.filter((tool) => TOOL_RUNS[tool].isServed);
 const PLATFORMS = ['macos', 'ios', 'android'];
 const REFERENCE = 'vite';
 // Turbopack, Next's default, says nothing of the modules a build holds, whose licenses the page lists.
-const TURBOPACK_STOP = 'build the page with webpack, with next build --webpack or crossbind app build --webpack';
+const TURBOPACK_STOP = 'build the page with webpack, with next build --webpack or crossbind build -- --webpack';
 const LIST = 'crossbind-licenses.json';
 // The licenses Vite's build of the page lists, once it ran.
 let reference = null;
@@ -55,8 +51,8 @@ const toldLicenses = (told) => told.match(/ licenses=(\S+)/)?.[1];
 async function checkTurbopackStops(project) {
     fs.rmSync(path.join(project, '.next'), { recursive: true, force: true });
     for (const run of ['cold', 'cached']) {
-        const build = started(CROSSBIND, ['app', 'build', '-p', 'macos'], { cwd: project, env: ENV });
-        const code = await timedOut(build.exited, BUILD_TIMEOUT_MS, `crossbind app build under Turbopack, ${run},`);
+        const build = started(CROSSBIND, ['build', '-p', 'macos'], { cwd: project, env: ENV });
+        const code = await timedOut(build.exited, BUILD_TIMEOUT_MS, `crossbind build under Turbopack, ${run},`);
         assert(code !== 0 && build.output().includes(TURBOPACK_STOP), `a ${run} build under Turbopack ended with ${code}, without saying to build with webpack`);
     }
 }
@@ -82,7 +78,7 @@ function checkLicenses(tool, app, told) {
 async function checkBuild(tool) {
     const project = path.join(import.meta.dirname, tool);
     const name = `crossbind-e2e-app-${tool}`;
-    const dist = path.join(project, TOOL_RUNS[tool].out ?? 'dist');
+    const dist = path.join(project, 'release');
     // What a build for another platform left, and a file of no build's.
     const kept = path.join(dist, `${name}-linux-x64`, 'kept.txt');
     const stale = path.join(dist, 'stale.txt');
@@ -90,17 +86,16 @@ async function checkBuild(tool) {
     fs.writeFileSync(kept, '');
     fs.writeFileSync(stale, '');
     if (tool === 'next') await checkTurbopackStops(project);
-    const build = started(CROSSBIND, ['app', 'build', '-p', 'macos', ...(TOOL_RUNS[tool].buildArgs ?? [])], { cwd: project, env: ENV });
-    const code = await timedOut(build.exited, BUILD_TIMEOUT_MS, 'crossbind app build');
-    assert(code === 0, `crossbind app build ended with ${code}`);
+    const build = started(CROSSBIND, ['build', '-p', 'macos', ...(TOOL_RUNS[tool].buildArgs ?? [])], { cwd: project, env: ENV });
+    const code = await timedOut(build.exited, BUILD_TIMEOUT_MS, 'crossbind build');
+    assert(code === 0, `crossbind build ended with ${code}`);
     assert(fs.existsSync(kept), "the build took the Linux app's folder away");
-    const { empties } = TOOL_RUNS[tool];
-    assert(fs.existsSync(stale) !== empties, empties ? 'the build left the folder unemptied' : 'the build emptied the folder, which the tool does not');
+    assert(fs.existsSync(stale), 'the build removed an unrelated file from release');
     const app = path.join(dist, `${name}.app`);
     const page = filesUnder(path.join(app, 'Contents', 'Resources', 'page')).filter((file) => /\.(m?js|html)$/.test(file))
         .map((file) => fs.readFileSync(file, 'utf8')).join('\n');
     assert(page.includes('APP_TOOLS'), "the app holds no page the tool built");
-    assert(!page.includes('APP_TOOLS_IOS_ONLY') && !page.includes('CROSSBIND_APP_PLATFORM'), "the page keeps the code of another platform's app");
+    assert(!page.includes('APP_TOOLS_IOS_ONLY') && !page.includes('CROSSBIND_PLATFORM'), "the page keeps the code of another platform's app");
     const run = started(path.join(app, 'Contents', 'MacOS', name), [], { env: ENV });
     const told = await run.line(new RegExp(`APP_TOOLS ${tool} sum=5 platform=macos url=crossbind://[^\\n]* licenses=\\S+`), APP_TIMEOUT_MS);
     const appCode = await timedOut(run.exited, APP_TIMEOUT_MS, 'the app');

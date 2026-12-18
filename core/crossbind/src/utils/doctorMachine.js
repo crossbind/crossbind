@@ -1,9 +1,8 @@
+import { readSettings, runnerName, runnerOfProject } from '../run/runner.js';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { chosenRunner, remoteOf, remoteVariables } from './selectRunner.js';
 import { HOST_BUILT_PLATFORMS } from './targets.js';
-import { MIN_ENGINE } from './toolImages.js';
 
 // What crossbind doctor says of this machine: the Node it runs on, where the toolchain's steps run and, on a Mac, what
 // builds there. Each line is ok, warn or fail; a fail stops a build, a warn stops some.
@@ -15,7 +14,6 @@ const NEEDED_CMAKE = fs.readFileSync(new URL('../assets/cmake/CMakeLists.txt', i
     .match(/cmake_minimum_required\(VERSION (\d+)\.(\d+)/).slice(1).map(Number);
 // How long a tool has to say its version: a Docker that does not answer takes its own time to say so.
 const TIMEOUT_MS = 20000;
-const REMOTE_ROLES = ['web', 'android', 'linux', 'windows'];
 
 export const ok = (text) => ({ level: 'ok', text });
 export const warn = (text) => ({ level: 'warn', text });
@@ -39,50 +37,19 @@ const nodeLine = (node) => (isOlder(node, NEEDED_NODE)
     ? fail(`Node ${node}: crossbind needs Node ${NEEDED_NODE} or later`)
     : ok(`Node ${node}`));
 
-function dockerLine(exec) {
-    const result = exec('docker', ['version', '--format', '{{.Server.Version}}']);
-    if (result.error?.code === 'ENOENT') {
-        return fail('docker is not on the PATH: wasm, WASI, Android, Linux and Windows builds run in Docker. Install Docker Desktop, or Docker Engine on Linux.');
-    }
-    if (result.error || result.status !== 0) return fail('Docker does not answer: start Docker Desktop, or the Docker service.');
-    const version = result.stdout.trim();
-    if (!(Number.parseInt(version, 10) >= MIN_ENGINE)) {
-        return fail(`Docker Engine ${version}: a build mounts its tool images, which takes Engine ${MIN_ENGINE} or later. Update Docker.`);
-    }
-    return ok(`Docker Engine ${version}`);
-}
-
-// Where an image's steps run under RUNNER=REMOTE. The web image's run every wasm build and every bridge but Android's,
-// so a project cannot build without it; the others' only for their platforms.
-function remoteLine(role, system, env) {
-    let remote;
+function runnerLines({ exec, system, env, platforms, extensions }) {
+    const config = { system, extensions };
+    const name = runnerName(config, env);
+    if (name === 'local') return [ok("toolchain steps run with this machine's own tools (RUNNER=local), which doctor does not check")];
     try {
-        remote = remoteOf(role, system, env);
-    } catch (error) {
-        return fail(error.message);
-    }
-    const missing = role === 'web' ? fail : warn;
-    if (!remote) {
-        return missing(`${role} steps have no runner (RUNNER=REMOTE): set ${remoteVariables(role).key} or REMOTE_URL, or sign in to crossbind cloud with crossbind login.`);
-    }
-    const shown = remote.url.replace(/\/\/[^/]*@/, '//');
-    if (!remote.token) return missing(`the ${role} runner at ${shown} needs a token: set ${remote.tokenVariable}.`);
-    return ok(`${role} steps run on ${shown} (${remote.from})`);
-}
-
-function runnerLines({
-    exec, system, env, platforms,
-}) {
-    let runner;
-    try {
-        runner = chosenRunner(system, env);
+        const extension = runnerOfProject(config, env);
+        const { describe } = extension.runner;
+        const hasImage = !platforms?.every(platform => HOST_BUILT_PLATFORMS.includes(platform));
+        if (describe) return describe(readSettings(extension, system, env), { exec, hasImage }).map(text => ok(text));
+        return [ok('steps run with ' + name)];
     } catch (error) {
         return [fail(error.message)];
     }
-    if (runner === 'LOCAL') return [ok("toolchain steps run with this machine's own tools (RUNNER=LOCAL), which doctor does not check")];
-    if (runner === 'REMOTE') return REMOTE_ROLES.map((role) => remoteLine(role, system, env));
-    if (platforms?.every((platform) => HOST_BUILT_PLATFORMS.includes(platform))) return [];
-    return [dockerLine(exec)];
 }
 
 function cmakeLine(exec, isNeeded) {
@@ -118,12 +85,12 @@ function appleLines({ exec, platforms }) {
 // ~/.crossbind/config.json's settings.
 export default function machineLines({
     host = process.platform, node = process.versions.node, env = process.env, system = {}, platforms = null,
-    exec = runProgram,
+    exec = runProgram, extensions,
 } = {}) {
     return [
         nodeLine(node),
         ...runnerLines({
-            exec, system, env, platforms,
+            exec, system, env, platforms, extensions,
         }),
         ...(host === 'darwin' ? appleLines({ exec, platforms }) : []),
     ];

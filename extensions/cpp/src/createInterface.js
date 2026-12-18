@@ -1,5 +1,7 @@
+import { hash as digest } from 'node:crypto';
 import fs from 'node:fs';
 import upath from 'upath';
+import { withLockSync, writeIfChanged } from 'crossbind/kit';
 import guardAsyncBindings from './bridgeAsyncGuard.js';
 import fixBridgeRuntime from './bridgeRuntimeFixes.js';
 import {
@@ -39,12 +41,10 @@ const refreshBuiltDependencies = (config) => services().refreshBuiltDependencies
 const packageSourceInputsOf = (config) => services().packageSourceInputsOf(config);
 const sourceNamesOf = (config) => services().sourceNamesOf(config);
 const sourceImportOfHeader = (...args) => services().sourceImportOfHeader(...args);
-const getContentHash = (text) => services().getContentHash(text);
-const getFileHash = (file) => services().getFileHash(file);
+const getContentHash = text => digest('sha256', text);
+const getFileHash = file => getContentHash(fs.readFileSync(file));
 const resolveNativeImport = (...args) => services().resolveNativeImport(...args);
 const getDependFilePath = (...args) => services().getDependFilePath(...args);
-const writeIfChanged = (...args) => services().writeIfChanged(...args);
-const withDirLockSync = (...args) => services().withDirLockSync(...args);
 const run = (...args) => services().run(...args);
 const cxxPreprocessorFor = (target) => services().cxxPreprocessorFor(target);
 const isSourceCmakePackage = (config) => services().isSourceCmakePackage(config);
@@ -73,7 +73,7 @@ const isMadeFrom = (file, hash) => !fs.existsSync(keyOf(file)) || fs.readFileSyn
 // come from are bound in its turn.
 export default function createBridgeFile(headerOrModuleFilePath, target = state.targets.find((t) => t.platform === 'wasm'), options = {}) {
     if (options.withDependencies === false) return bindHeader(headerOrModuleFilePath, target, options);
-    return withDirLockSync(`${state.config.paths.build}/bridge.lock`, () => bindHeader(headerOrModuleFilePath, target, options), {
+    return withLockSync(`${state.config.paths.build}/bridge.lock`, () => bindHeader(headerOrModuleFilePath, target, options), {
         pollMs: 50,
         heldBy: 'another process is binding a header',
     });
@@ -604,7 +604,7 @@ const RELEASE_DEFINE = '-DNDEBUG';
 // which defines no operating system; an android bridge is read with the NDK it compiles with. The headers
 // still come from the target's own packages. On a Mac, bridge-tools makes the same bridge, in the build directory the
 // image's tools run in.
-const toolTargetFor = (target) => (target?.platform === 'android' ? target : { ...target, platform: 'wasm' });
+const toolTargetFor = (target) => (target?.platform === 'android' ? target : { ...target, platform: 'wasm', arch: 'wasm32' });
 
 function dumpMacros(outputFile, includes, includePath, target, defines = []) {
     const args = [
@@ -623,9 +623,10 @@ const runSwigFor = (args, target) => (usesBridgeTools(target) ? runSwig(args, st
 
 function swigIncludePath(target, sourceDir) {
     const allHeaders = state.config.dependencyParameters.headerPathWithDepends.split(';');
+    const roots = state.config.allDependencies.map(d => services().prebuiltDir(d, target));
     const includePath = [
-        ...state.config.allDependencies.map((d) => `${d.paths.output}/prebuilt/${target.path}/include`),
-        ...state.config.allDependencies.map((d) => `${d.paths.output}/prebuilt/${target.path}/swig`),
+        ...roots.map(dir => dir + '/include'),
+        ...roots.map(dir => dir + '/swig'),
         ...projectSettings().header,
         ...allHeaders,
         // A package that ships its sources has no prebuilt include directory: the app reaches its headers through

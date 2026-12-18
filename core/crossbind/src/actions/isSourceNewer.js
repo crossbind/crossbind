@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import p from 'node:path';
-import state from '../state/index.js';
 import { nativeSourceDirs, nativeSourceStampChanged } from '../utils/nativeSourceStamp.js';
 
 function newestMtimeInDir(dir) {
@@ -21,9 +20,9 @@ function newestMtimeInDir(dir) {
 
 // "Did any native source change after this artifact was produced?" - artifact is a file
 // (bundler plugins: the built js) or a directory (CLI lib cache: the staged prebuilt dir).
-export function isNativeSourceNewerThan(artifactPath) {
+export function isNativeSourceNewerThan(config, artifactPath) {
     if (!fs.existsSync(artifactPath)) return false;
-    const sourceDirs = nativeSourceDirs(state.config);
+    const sourceDirs = nativeSourceDirs(config);
     if (nativeSourceStampChanged(artifactPath, sourceDirs)) return true;
     const stat = fs.statSync(artifactPath);
     const artifactMtime = stat.isDirectory() ? newestMtimeInDir(artifactPath) : stat.mtimeMs;
@@ -31,8 +30,4 @@ export function isNativeSourceNewerThan(artifactPath) {
         if (newestMtimeInDir(dir) > artifactMtime) return true;
     }
     return false;
-}
-
-export default function isSourceNewer(target) {
-    return isNativeSourceNewerThan(`${state.config.paths.build}/${target.jsName}`);
 }

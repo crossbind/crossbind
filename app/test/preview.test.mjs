@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import preview from '@crossbind/extension-preview/crossbind.extension.js';
+import preview from '@crossbind/extension-preview';
 import { ACCOUNT_FUNCTIONS, PROJECTS_FUNCTIONS } from '../e2e/functions.js';
 
-const ROOT = dirname(fileURLToPath(import.meta.resolve('@crossbind/extension-preview/crossbind.extension.js')));
+const ROOT = dirname(fileURLToPath(import.meta.resolve('@crossbind/extension-preview')));
 const PRODUCTION = { api: 'https://api.crossbind.dev', snapshots: 'https://snapshots.crossbind.dev' };
 const STAGING = { api: 'https://api-staging.crossbind.dev', snapshots: 'https://snapshots-staging.crossbind.dev' };
 const LOOPBACK = { cloud: 'http://127.0.0.1:8686', snapshots: 'http://127.0.0.1:8687' };
@@ -15,7 +15,12 @@ const ON_THIS_MACHINE = { api: LOOPBACK.cloud, snapshots: LOOPBACK.snapshots };
 // The extension as a build takes it, with what its fromApp gives an app of version 1.0.0 in the function's place.
 function declared(options) {
     const extension = preview(options);
-    return { ...extension, fromApp: extension.fromApp({ app: { version: '1.0.0' } }) };
+    const { options: values, roles, ...app } = extension.gives['app:part'];
+    return {
+        name: extension.name, contract: extension.contract, root: extension.root, app,
+        ...(roles ? { replaces: roles } : {}),
+        fromApp: values({ app: { version: '1.0.0' } }),
+    };
 }
 const without = (object, ...keys) => Object.fromEntries(Object.entries(object).filter(([key]) => !keys.includes(key)));
 
@@ -30,7 +35,7 @@ const APPLE = {
 };
 const withProjects = (cloud) => ({
     name: 'preview',
-    contract: 11,
+    contract: 13,
     root: ROOT,
     replaces: ['page-permissions', 'page-drops'],
     fromApp: { ...cloud, version: '1.0.0' },

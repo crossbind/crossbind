@@ -27,11 +27,12 @@ const PLAYGROUND_SAMPLE = `${PLAYGROUND_URL}?sample=sqlite`;
 const SAMPLE_MODULE = Object.freeze({ useWorker: false, paths: { js: 'sample.js', wasm: 'sample.wasm' } });
 const RESULT_HEIGHT = 400;
 
-const PORT_CONFIG = `import sqlite3 from '@crossbind/extension-sqlite3/crossbind.extension.js';
+const PORT_CONFIG = `import sqlite3 from '@crossbind/extension-sqlite3';
 
 export default {
-    general: { name: 'catalog' },
-    paths: { config: import.meta.url },
+    name: 'catalog',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [sqlite3()],
 };`;
 
@@ -81,11 +82,12 @@ export default function App() {
     );
 }`;
 
-const CRATE_CONFIG = `import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+const CRATE_CONFIG = `import cargo from '@crossbind/extension-cargo';
 
 export default {
-    general: { name: 'versions' },
-    paths: { config: import.meta.url },
+    name: 'versions',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [
         cargo({ semver: '1' }),
     ],
@@ -133,11 +135,12 @@ const SIZE = 1000;
 const BOUND = 1013;
 const CONAN_TEXT = Object.freeze({ bound: msg('{size} bytes compress to at most {bound} bytes.') });
 
-const CONAN_CONFIG = `import conan from '@crossbind/extension-conan/crossbind.extension.js';
+const CONAN_CONFIG = `import conan from '@crossbind/extension-conan';
 
 export default {
-    general: { name: 'packing' },
-    paths: { config: import.meta.url },
+    name: 'packing',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [
         conan({ zlib: '${ZLIB_VERSION}' }),
     ],

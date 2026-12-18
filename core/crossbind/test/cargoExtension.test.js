@@ -1,11 +1,11 @@
 import { describe, test, expect } from 'vitest';
-import cargo from '../../../extensions/cargo/crossbind.extension.js';
+import cargo from '../../../extensions/cargo/index.js';
 
 describe('cargo({ … })', () => {
     test('declares the crates its call names to cargo, each a version or one with its features', () => {
         const crates = { uuid: { version: '1', features: ['v4'] }, geo: { version: '0.29', defaultFeatures: false }, wkt: '0.11' };
 
-        expect(cargo(crates)).toMatchObject({ name: 'cargo', contract: 11, packages: crates });
+        expect(cargo(crates)).toMatchObject({ name: 'cargo', contract: 13, packages: crates });
         expect(cargo().packages).toBeUndefined();
     });
 

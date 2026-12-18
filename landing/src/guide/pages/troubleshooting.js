@@ -15,7 +15,7 @@ export default {
             type: 'ul',
             items: [
                 '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.',
-                '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.',
+                '**A symbol clash.** When two libraries export the same name, use an `edits` entry in the recipe to rename one set, or change the libraries selected for that platform.',
             ],
         },
         { type: 'h3', text: 'cannot find -l<libname>' },
@@ -26,15 +26,15 @@ export default {
         { type: 'h3', text: 'CPU intrinsics that will not compile' },
         {
             type: 'p',
-            text: 'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `replaceList` entry:',
+            text: 'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `edits` entry:',
         },
         {
             type: 'code',
-            file: 'crossbind.build.js',
-            code: `replaceList: [{
-    regex: /CPL_CPUID\\(1, cpuinfo\\);/g,
-    replacement: '#ifdef __wasm__\\ncpuinfo[0]=0;\\n#else\\nCPL_CPUID(1, cpuinfo);\\n#endif',
-    paths: ['port/cpl_cpu_features.cpp'],
+            file: 'index.js',
+            code: `edits: [{
+    find: /CPL_CPUID\\(1, cpuinfo\\);/g,
+    replace: '#ifdef __wasm__\\ncpuinfo[0]=0;\\n#else\\nCPL_CPUID(1, cpuinfo);\\n#endif',
+    files: ['port/cpl_cpu_features.cpp'],
 }]`,
         },
         { type: 'h3', text: 'shared-memory is disallowed … not compiled with atomics' },
@@ -45,7 +45,7 @@ export default {
         { type: 'h3', text: 'RuntimeError: index out of bounds during the build' },
         {
             type: 'p',
-            text: 'Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: [\'-sINITIAL_MEMORY=512MB\']`.',
+            text: 'Emscripten itself ran out of memory while linking. Raise it with `linkFlags: [\'-sINITIAL_MEMORY=512MB\']`.',
         },
         { type: 'h3', text: 'configure: error: cannot find … (an autotools library)' },
         {
@@ -141,8 +141,8 @@ export default {
             type: 'ul',
             items: [
                 '**The streaming compile fails.** `wasm streaming compile failed` means either the host serves `.wasm` as `application/octet-stream` instead of `application/wasm`, or `mt` and `st` builds got mixed: clean and rebuild after switching.',
-                '**The build succeeds but produces nothing.** Look for `Skipping target: ...` in the log: a `functions.isEnabled` override or a `target.platform` filter is excluding everything.',
-                '**Hot reload ignores a C++ change.** Restart the dev server, then check where `paths.native` points: the plugins watch exactly those files.',
+                '**The build succeeds but produces nothing.** Check that `platforms` and `output` select a compatible target and that the command line selects it too.',
+                '**Hot reload ignores a C++ change.** Restart the dev server, then check where `nativeDir` points: the plugins watch exactly those files.',
             ],
         },
 

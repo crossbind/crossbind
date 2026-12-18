@@ -2,8 +2,7 @@
 // K1 gate: library packages must not publish executables - fail if any npm tarball
 // would carry dist/prebuilt/**/bin/ files beyond *-config scripts. -bin packages are
 // exempt for entries their bin map declares publish:true (package.json "crossbind.bin").
-// K2 gate: a package shipping bin commands must depend on crossbind - the shims import
-// the runner from it, and a devDependency passes in the workspace but not from npm.
+// K2 gate: a standalone command ships its starter. Legacy commands need the crossbind runtime.
 // K4 gate: packages that publish bin tools must carry a derived crossbind.provenance
 // block (recipe, source hash, build environment) and ship the SBOM it points to.
 // K4 needs a built dist; where there is none (fresh checkout, CI) it is reported as
@@ -20,12 +19,12 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execCommand } from './lib/command.mjs';
 import { familiesRoot, listFamilies } from './lib/ports.js';
-import { DOCKER_BASE } from '../core/crossbind/src/utils/replaceBasePathForDocker.js';
+import { buildLayout } from '../core/crossbind/scripts/workspace.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PACKAGES_DIR = familiesRoot(ROOT);
 const BUILD_METADATA = /^dist\/prebuilt\/.+(\.pc|\.cmake|\.la|\/bin\/[^/]+-config)$/;
-const BUILD_PATHS = [DOCKER_BASE, ROOT];
+const BUILD_PATHS = [buildLayout.containerPath, ROOT];
 
 const packageDirs = [];
 for (const family of listFamilies(ROOT)) {
@@ -61,8 +60,8 @@ await Promise.all(
 let failures = 0;
 let notEvaluated = 0;
 for (const { pkgDir, manifest } of packages) {
-    // The bin map lives in the recipe (crossbind.build.js), contract C.
-    let allowed = new Set();
+    // A command package names its published programs in its manifest.
+    let allowed = new Set(Object.keys(manifest.bin ?? {}).map(name => name.replace(/-wasi$/, '')));
     const recipeFile = path.join(pkgDir, 'crossbind.build.js');
     if (fs.existsSync(recipeFile)) {
         const recipe = (await import(pathToFileURL(recipeFile).href)).default;
@@ -80,9 +79,9 @@ for (const { pkgDir, manifest } of packages) {
         continue;
     }
 
-    // K2: a bin shim imports the runner from crossbind at runtime, so the engine must be a real
-    // dependency - a devDependency builds fine in the workspace and breaks every npm install.
-    if (manifest.bin && !manifest.dependencies?.['crossbind']) {
+    const starters = Object.values(manifest.bin ?? {});
+    const standalone = starters.length > 0 && starters.every(file => file.startsWith('dist/bin/'));
+    if (!standalone && manifest.bin && !manifest.dependencies?.['crossbind']) {
         failures += 1;
         console.error(`K2 violation in ${manifest.name}: ships bin commands but does not depend on crossbind (the shims import its runner)`);
     }
@@ -125,13 +124,19 @@ for (const { pkgDir, manifest } of packages) {
 
     // Provenance and the SBOM are build outputs: a fresh checkout has no dist to judge, so
     // K4 reports as not evaluated instead of failing (the real gate is the pre-publish build).
-    const hasDist = files.some((f) => f.startsWith('dist/prebuilt/'));
+    const hasDist = files.some((f) => f.startsWith(standalone ? 'dist/' : 'dist/prebuilt/'));
     if (allowed.size > 0 && !hasDist) {
         console.log(`check-publish-hygiene: ${manifest.name}: K4 not evaluated (no dist in tarball - not built here)`);
         notEvaluated += 1;
     } else if (allowed.size > 0) {
         const provenance = manifest.crossbind?.provenance;
         const problems = [];
+        if (standalone) {
+            for (const name of [...starters, 'dist/bin/crossbind-start.mjs']) {
+                if (!files.includes(name)) problems.push('missing command file ' + name);
+            }
+            if (!files.some(file => file.endsWith('.wasm'))) problems.push('missing WASI program');
+        }
         if (!provenance) problems.push('missing crossbind.provenance block (run the package build)');
         else {
             if (!provenance.recipe?.name || !provenance.recipe?.version) problems.push('recipe.name/version missing');

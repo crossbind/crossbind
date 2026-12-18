@@ -59,8 +59,8 @@ export default {
     '{count} upstream commands ship as npm executables built for `wasm32-wasip3`. They need `wasmtime` on `PATH` and no compiler - see [Executables]({href}#tools).':
         '{count} lệnh gốc được phát hành dưới dạng file thực thi npm build cho `wasm32-wasip3`. Chúng cần `wasmtime` trong `PATH` và không cần trình biên dịch, xem [File thực thi]({href}#tools).',
     'All {count} commands': 'Tất cả {count} lệnh',
-    "`-p host` builds this machine's platform, `-p linux,linuxmusl,darwin,win32` all four; the musl executable is fully static.":
-        '`-p host` build cho nền tảng của máy này, `-p linux,linuxmusl,darwin,win32` cho cả bốn; file thực thi musl được link tĩnh hoàn toàn.',
+    "`-p host` builds this machine's platform, `-p linux,linuxmusl,macos,windows` all four; the musl executable is fully static.":
+        '`-p host` build cho nền tảng của máy này, `-p linux,linuxmusl,macos,windows` cho cả bốn; file thực thi musl được link tĩnh hoàn toàn.',
     '[The command-line tool under Examples](#{id}) is a whole program built this way.':
         '[Công cụ dòng lệnh trong phần Ví dụ](#{id}) là một chương trình hoàn chỉnh được build theo cách này.',
     'With your own build system': 'Với hệ thống build của riêng bạn',

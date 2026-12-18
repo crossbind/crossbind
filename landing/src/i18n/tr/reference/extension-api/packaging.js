@@ -9,8 +9,8 @@ export default {
     "An extension's `package.json`:": 'Bir uzantının `package.json` dosyası:',
     'names it `@<scope>/extension-<name>`, or `crossbind-extension-<name>` without a scope;':
         'onu `@<scope>/extension-<name>` ya da kapsam olmadan `crossbind-extension-<name>` olarak adlandırır;',
-    'points `crossbind.extension` at `./crossbind.extension.js`, which `exports` gives as well;':
-        '`crossbind.extension` alanını, `exports` alanının da verdiği `./crossbind.extension.js` dosyasına yönlendirir;',
+    'exports the descriptor at the package root and the page functions through `./page`;':
+        'tanımlayıcıyı paketin kökünden, sayfa fonksiyonlarını da `./page` üzerinden dışa aktarır;',
     'lists the native sources in `files`;': 'native kaynakları `files` içinde listeler;',
     'names the crossbind versions it works with as a peer dependency of `crossbind`;':
         'birlikte çalıştığı crossbind sürümlerini `crossbind` paketine bir peer dependency olarak adlandırır;',
@@ -18,8 +18,8 @@ export default {
         "npm'in uzantıları bulduğu `crossbind-extension` anahtar sözcüğünü taşır;",
     'has the license of the code it carries, its own and any it wraps, as an SPDX expression.':
         'taşıdığı kodun, kendisininkinin ve sarmaladığı her kodun lisansını bir SPDX ifadesi olarak taşır.',
-    "crossbind's own have the keyword too, though an app has them already and `crossbind add` refuses them, with the one of the group [the site](/extensions/) lists them under: `publishing`, `installer`, `system`, `launch`, `page` or `package-source`. Those whose page code imports `crossbind/app/core` name `crossbind` as a peer dependency; the others name none, as the host brings the versions it works with.":
-        "Bir uygulamada zaten bulunmalarına ve `crossbind add` onları reddetmesine rağmen crossbind'ın kendi uzantıları da bu anahtar sözcüğü, [sitenin](/extensions/) onları altında listelediği grubun anahtar sözcüğüyle birlikte taşır: `publishing`, `installer`, `system`, `launch`, `page` ya da `package-source`. Sayfa kodu `crossbind/app/core` paketini içe aktaranlar `crossbind` paketini bir peer dependency olarak adlandırır; diğerleri hiçbirini adlandırmaz, çünkü birlikte çalıştıkları sürümleri host getirir.",
+    'Install a packed copy in a clean project to check that the package root exposes the descriptor and the page entry has its types.':
+        'Paketin kökünün tanımlayıcıyı sunduğunu ve sayfa girişinin türlerinin olduğunu denetlemek için paketlenmiş bir kopyayı temiz bir projeye kurun.',
     "Its `crossbind.extension.js` gives the extension's `contract`, as [Versions](/reference/extension-api/descriptor/#versions) says. The native code an extension builds from is in the package, pinned with it; a build downloads none.":
         '`crossbind.extension.js` dosyası, [Sürümler](/reference/extension-api/descriptor/#versions) bölümünün anlattığı gibi uzantının `contract` değerini verir. Bir uzantının derlendiği native kod paketin içindedir ve onunla sabitlenmiştir; bir derleme hiçbir şey indirmez.',
     '`{create} -- <name> Extension` scaffolds one, `crossbind-extension-<name>`, from `examples/app-extension`.':

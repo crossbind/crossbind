@@ -6,8 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import crypto from 'node:crypto';
-import { createRunnerServer } from '../src/runner/server.js';
-import { request, uploadMissing } from '../src/utils/remoteUpload.js';
+import { createRunnerServer } from '@crossbind/extension-remote/server/server.js';
+import { request, uploadMissing } from '@crossbind/extension-remote/src/remoteUpload.js';
 
 const TOKEN = 'secret-token-for-tests';
 const FORWARDED_HEADERS = ['authorization', 'content-type', 'content-range', 'x-crossbind-upload'];

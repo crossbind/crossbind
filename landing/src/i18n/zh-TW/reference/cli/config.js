@@ -2,42 +2,53 @@
 export default {
     'crossbind config': 'crossbind config',
     config: 'config',
-    'Reads and writes the machine settings in ~/.crossbind/config.json, and lists every key.':
-        '讀寫 ~/.crossbind/config.json 中的本機設定，並列出所有鍵。',
-    "`crossbind config` reads and writes this machine's settings, in `~/.crossbind/config.json`.":
-        '`crossbind config` 會讀寫這台機器的設定，它們保存在 `~/.crossbind/config.json` 中。',
-    'Prints the value and default of `<key>` and of every key whose name contains it.':
-        '印出 `<key>` 以及名稱中包含它的每個鍵的值和預設值。',
-    'Sets a key in `~/.crossbind/config.json`. An unknown key is refused.':
-        '在 `~/.crossbind/config.json` 中設定一個鍵。不明的鍵會被拒絕。',
-    'Removes a key, so its default applies again.': '移除一個鍵，讓它的預設值重新生效。',
-    "Prints the machine settings (`system`, the default). `all` adds the project's resolved configuration and `project` prints only that, so both need a project.":
-        '印出本機設定（`system`，預設）。`all` 會加上專案解析後的設定，`project` 則只印出專案設定，所以這兩者都需要一個專案。',
-    'Lists every key with its description and default.': '列出每個鍵及其說明和預設值。',
-    'The keys:': '可用的鍵：',
-    'Where toolchain steps run: `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL` or `REMOTE`. Environment: `CROSSBIND_RUNNER`.':
-        '工具鏈步驟的執行位置：`DOCKER_RUN`、`DOCKER_EXEC`、`LOCAL` 或 `REMOTE`。環境變數：`CROSSBIND_RUNNER`。',
-    'Runner addresses for `RUNNER=REMOTE`. Environment: the same names with a `CROSSBIND_` prefix.':
-        '`RUNNER=REMOTE` 使用的執行器位址。環境變數：加上 `CROSSBIND_` 前綴的同名變數。',
-    'The crossbind cloud of the account commands and cloud builds. Environment: `CROSSBIND_CLOUD_URL`.':
-        '帳號指令和雲端建置所使用的 crossbind cloud。環境變數：`CROSSBIND_CLOUD_URL`。',
-    'The Xcode development team iOS builds sign with.': 'iOS 建置簽署時使用的 Xcode 開發團隊。',
-    "This machine's upload key, which signs an Android app's release and its bundle for Google Play, and its alias in the keystore; `crossbind app key upload` sets both. Environment: `CROSSBIND_ANDROID_KEYSTORE` and `CROSSBIND_ANDROID_KEY_ALIAS`.":
-        '這台機器的上傳金鑰（用來簽署 Android 應用程式的發行版及其 Google Play bundle），以及它在金鑰庫中的別名；`crossbind app key upload` 會同時設定兩者。環境變數：`CROSSBIND_ANDROID_KEYSTORE` 和 `CROSSBIND_ANDROID_KEY_ALIAS`。',
-    "The e-mail of the service account `crossbind app upload` uploads to Google Play as, through this machine's `gcloud` login, so no key of it exists. Environment: `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`.":
-        '`crossbind app upload` 透過這台機器的 `gcloud` 登入、以其身分上傳到 Google Play 的服務帳戶的電子郵件地址，因此不存在該帳戶的任何金鑰。環境變數：`CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`。',
-    'The JSON key of that service account, where `gcloud` is not, as in CI. Environment: `CROSSBIND_GOOGLE_PLAY_KEY`.':
-        '在沒有 `gcloud` 的地方（例如 CI 中）使用的該服務帳戶的 JSON 金鑰。環境變數：`CROSSBIND_GOOGLE_PLAY_KEY`。',
-    "The path of the `.p8` file of the App Store Connect API key with which `crossbind app store --send` and `crossbind app release` reach App Store Connect, uploads go to it in place of Xcode's account, and Apple notarizes a macOS app. `crossbind config set` keeps the path whole, and never the key's own text. Environment: `CROSSBIND_APPLE_API_KEY`.":
-        'App Store Connect API 金鑰的 `.p8` 檔案路徑：`crossbind app store --send` 和 `crossbind app release` 用它存取 App Store Connect，上傳用它取代 Xcode 的帳號，Apple 也用它為 macOS 應用程式公證。`crossbind config set` 會保存完整路徑，絕不保存金鑰本身的文字。環境變數：`CROSSBIND_APPLE_API_KEY`。',
-    "The key's ID, which the file's name gives where it is App Store Connect's `AuthKey_<key id>.p8`, and the issuer ID App Store Connect shows above its keys. Environment: `CROSSBIND_APPLE_API_KEY_ID` and `CROSSBIND_APPLE_API_ISSUER`.":
-        '金鑰的 ID（如果檔名是 App Store Connect 給的 `AuthKey_<key id>.p8`，檔名本身就會給出 ID），以及 App Store Connect 在金鑰清單上方顯示的 issuer ID。環境變數：`CROSSBIND_APPLE_API_KEY_ID` 和 `CROSSBIND_APPLE_API_ISSUER`。',
-    'A local wasi-sdk, 34 or later, for WASI builds under `RUNNER=LOCAL`. Environment: `CROSSBIND_WASI_SDK_PATH`.':
-        '本機的 wasi-sdk（34 或更新版本），用於 `RUNNER=LOCAL` 下的 WASI 建置。環境變數：`CROSSBIND_WASI_SDK_PATH`。',
-    'A registry prefix to pull the pinned images from; the release digest stays. Environment: `CROSSBIND_REGISTRY_MIRROR`.':
-        '拉取固定版本映像檔時使用的 registry 前綴；版本固定的摘要值保持不變。環境變數：`CROSSBIND_REGISTRY_MIRROR`。',
-    'An image to use instead of the pinned one. Without the release digest, builds are no longer reproducible. Environment: `CROSSBIND_IMAGE_WEB` and the like.':
-        '用來取代固定版本映像檔的映像檔。沒有版本固定的摘要值，建置就不再能重現。環境變數：`CROSSBIND_IMAGE_WEB` 等。',
-    'Runner tokens are not keys: `CROSSBIND_TOKEN` and `CROSSBIND_TOKEN_<IMAGE>` come only from the environment.':
-        '執行器權杖不是設定鍵：`CROSSBIND_TOKEN` 和 `CROSSBIND_TOKEN_<IMAGE>` 只來自環境變數。',
+    'Inspect the machine settings declared by the extensions in this project.': '檢視這個專案中的擴充功能所宣告的本機設定。',
+    'Inspect the machine settings declared by the extensions in this project. Outside a project only the built-in settings are available.':
+        '檢視這個專案中的擴充功能所宣告的本機設定。在專案之外，只有內建設定可用。',
+    'Use `crossbind config set NAME value` for ordinary values. For a secret, omit the value and enter it at the prompt. The command shows where a secret is stored and keeps its value out of the listing. File settings take paths.':
+        '一般的值用 `crossbind config set NAME value` 設定。對於機密資訊，省略值並在提示時輸入。該指令會顯示機密資訊的儲存位置，而且不會在清單中顯示它的值。檔案類設定接受路徑。',
+    'Set `CROSSBIND_` followed by the name to override a setting for this process. For example, `CROSSBIND_RUNNER=cloud crossbind build` uses the cloud runner. Ordinary settings live in `~/.crossbind/config.json`. Secrets use the system keychain.':
+        '設定名為 `CROSSBIND_` 加上設定名稱的環境變數，即可只在這次執行中覆寫該設定。例如，`CROSSBIND_RUNNER=cloud crossbind build` 會使用雲端執行器。一般設定儲存在 `~/.crossbind/config.json` 中，機密資訊使用系統鑰匙圈。',
+    'Settings in an app with the store extensions': '帶有商店擴充功能的應用程式中的設定',
+    'Where commands run (crossbind).': '指令在哪裡執行（crossbind）。',
+    'The origin of the cloud service (cloud).': '雲端服務的來源（cloud）。',
+    'The cloud token for a CI build (cloud).': 'CI 建置使用的雲端權杖（cloud）。',
+    'The App Store Connect API key, a .p8 file (macos, app-store).':
+        'App Store Connect API 金鑰，一個 .p8 檔案（macos、app-store）。',
+    'Its ID, where its file is not named AuthKey_<key id>.p8 (macos, app-store).':
+        '它的 ID，用於檔名不是 AuthKey_<key id>.p8 的情況（macos、app-store）。',
+    "Its issuer's ID (macos, app-store).": '它的發行者 ID（macos、app-store）。',
+    'The Apple team that signs an app whose config names none (macos).': '為設定中未指定團隊的應用程式簽署的 Apple 團隊（macos）。',
+    'The Developer ID a macOS app is signed with outside the App Store (macos).':
+        '在 App Store 之外為 macOS 應用程式簽署所用的 Developer ID（macos）。',
+    'The addresses of your build servers, separated by commas (remote).': '你的建置伺服器的位址，以逗號分隔（remote）。',
+    'One token per address, in the same order (remote).': '每個位址一個權杖，順序相同（remote）。',
+    'The local WASI SDK folder (wasi).': '本機 WASI SDK 資料夾（wasi）。',
+    'The kind of key that signs a Windows app, as jsign names it (windows, msix, nsis).':
+        '為 Windows 應用程式簽署的金鑰類型，依 jsign 的命名（windows、msix、nsis）。',
+    "Its file, or its name at the cloud's key service (windows, msix, nsis).": '它的檔案，或它在雲端金鑰服務中的名稱（windows、msix、nsis）。',
+    "The key's name in it (windows, msix, nsis).": '金鑰在其中的名稱（windows、msix、nsis）。',
+    'Its password (windows, msix, nsis).': '它的密碼（windows、msix、nsis）。',
+    "The key's own password (windows, msix, nsis).": '金鑰本身的密碼（windows、msix、nsis）。',
+    'Its certificates, where the key comes without them (windows, msix, nsis).': '它的憑證，用於金鑰不帶憑證的情況（windows、msix、nsis）。',
+    'The server that says when a program was signed (windows, msix, nsis).': '證明程式簽署時間的伺服器（windows、msix、nsis）。',
+    "The repository releases go to, as owner/name, where it is not package.json's (github).":
+        '發布所在的儲存庫，寫作 owner/name，用於它不是 package.json 中的儲存庫的情況（github）。',
+    "What writes to the repository's contents (github).": '用於寫入儲存庫內容的權杖（github）。',
+    'The service account that uploads, by its e-mail, whose token your own gcloud sign-in gets (google-play).':
+        '負責上傳的服務帳戶，以其電子郵件地址表示，由你自己的 gcloud 登入取得它的權杖（google-play）。',
+    'Its JSON key, where no gcloud is signed in (google-play).': '它的 JSON 金鑰，用於沒有登入 gcloud 的情況（google-play）。',
+    'An access token of it, as a CI makes one (google-play).': '它的存取權杖，例如 CI 產生的權杖（google-play）。',
+    "Your Google account's sign-in, which an upload on a terminal makes (google-play).":
+        '你的 Google 帳戶登入資訊，在終端機中上傳時產生（google-play）。',
+    'The tenant of the Entra ID application Partner Center knows (microsoft-store).':
+        'Partner Center 已知的 Entra ID 應用程式所屬的租用戶（microsoft-store）。',
+    'Its client id (microsoft-store).': '它的用戶端 ID（microsoft-store）。',
+    'Its key (microsoft-store).': '它的金鑰（microsoft-store）。',
+    "The key that signs a desktop app's updates (updater).": '為桌面應用程式的更新簽署的金鑰（updater）。',
+    'The keystore of the key that signs an Android app for a store (android-key).':
+        '為商店的 Android 應用程式簽署的金鑰所在的金鑰存放區（android-key）。',
+    "The key's name in it (android-key).": '金鑰在其中的名稱（android-key）。',
+    'Its password (android-key).': '它的密碼（android-key）。',
+    "The key's own password, where it has one (android-key).": '金鑰本身的密碼，如果有的話（android-key）。',
 };

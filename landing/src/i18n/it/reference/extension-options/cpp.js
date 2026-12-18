@@ -13,6 +13,10 @@ export default {
         'Le cartelle dei file di intestazione del progetto, relative a `crossbind.config.js`. Una libreria fornisce le proprie, relative al pacchetto del suo descrittore.',
     'The folders of its SWIG modules, the `.i` files of [Custom bindings](/guide/custom-bindings/).':
         'Le cartelle dei suoi moduli SWIG, i file `.i` di [Binding personalizzati](/guide/custom-bindings/).',
+    "The path to the project's `CMakeLists.txt`, relative to `crossbind.config.js`. For example, `cpp({ paths: { cmake: 'code/CMakeLists.txt' } })` selects the file in `code`. By default crossbind checks only the root of the project.":
+        "Il percorso del `CMakeLists.txt` del progetto, relativo a `crossbind.config.js`. Per esempio, `cpp({ paths: { cmake: 'code/CMakeLists.txt' } })` seleziona il file in `code`. Per impostazione predefinita, crossbind controlla solo la radice del progetto.",
+    '`CMakeLists.txt` if present': '`CMakeLists.txt`, se presente',
+    'The endings of C and C++ source files.': 'Le estensioni dei file sorgente C e C++.',
     'The endings of header files.': 'Le estensioni dei file di intestazione.',
     'The endings of SWIG modules.': 'Le estensioni dei moduli SWIG.',
     "Publishes the package's types: one `.d.ts` over every public header, in `<output>/types/index.d.ts`, with `types` and a `typesVersions` map of `*.h` in `package.json`, so an app that imports `<package>/<any>.h` gets full types. A package meant for worker mode adds `dts: 'promise'`.":

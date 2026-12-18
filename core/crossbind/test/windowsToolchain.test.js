@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { windowsBuildEnv, windowsToolchainFile } from '../src/utils/windowsToolchain.js';
+import { toolchainFor } from '../src/config/platforms.js';
 
 test.each([
     ['x64', 'x86_64-w64-mingw32'],
@@ -7,7 +7,8 @@ test.each([
 ])("win32 %s builds with the windows image's %s tools and none of its pkg-config files", (arch, triple) => {
     const bin = `/opt/llvm-mingw/bin/${triple}`;
 
-    expect(windowsBuildEnv({ platform: 'win32', arch })).toEqual({
+    const tools = toolchainFor({}, { platform: 'win32', arch });
+    expect(tools.buildEnv).toEqual({
         CC: `${bin}-clang`,
         CXX: `${bin}-clang++`,
         AR: `${bin}-ar`,
@@ -18,5 +19,5 @@ test.each([
         WINDRES: `${bin}-windres`,
         PKG_CONFIG_LIBDIR: '',
     });
-    expect(windowsToolchainFile({ platform: 'win32', arch })).toBe(`/opt/crossbind/windows/${triple}.cmake`);
+    expect(tools.cmake.CMAKE_TOOLCHAIN_FILE).toBe(`/opt/crossbind/windows/${triple}.cmake`);
 });

@@ -71,33 +71,37 @@ function npmCacheEnvironment() {
 // has none of that version for the smoke test to install.
 export function packCrossbind({ root, artifactDirectory, workspace, run = execCommandSync }) {
     const packagePath = path.join('core', 'crossbind');
-    const { version, dependencies = {}, crossbind } = JSON.parse(fs.readFileSync(path.join(root, packagePath, 'package.json'), 'utf8'));
-    for (const name of Object.keys(dependencies).filter((dependency) => String(dependencies[dependency]).startsWith('workspace:'))) {
-        const own = workspace.find((candidate) => candidate.name === name);
-        if (!own) throw new Error(`crossbind depends on ${name} of the workspace, which is no publishable package of it.`);
-        packWorkspacePackage({ root, packagePath: own.path, expectedName: name, expectedVersion: own.version, artifactDirectory, run });
+    const { version, dependencies = {} } = JSON.parse(fs.readFileSync(path.join(root, packagePath, 'package.json'), 'utf8'));
+    const byName = new Map(workspace.map((candidate) => [candidate.name, candidate]));
+    const visited = new Set(['crossbind']);
+    function packDependencies(owner, required = {}) {
+        for (const [name, range] of Object.entries(required)) {
+            if (!range.startsWith('workspace:') || visited.has(name)) continue;
+            const own = byName.get(name);
+            if (!own) throw new Error(`${owner} depends on ${name} of the workspace, which is no publishable package of it.`);
+            visited.add(name);
+            packDependencies(name, own.manifest?.dependencies);
+            packWorkspacePackage({ root, packagePath: own.path, expectedName: name, expectedVersion: own.version, artifactDirectory, run });
+        }
     }
-    const packed = packWorkspacePackage({ root, packagePath, expectedName: 'crossbind', expectedVersion: version, artifactDirectory, run });
-    assertCompanionRanges(packed, Object.keys(crossbind?.companions ?? {}));
-    return packed;
+    packDependencies('crossbind', dependencies);
+    return packWorkspacePackage({ root, packagePath, expectedName: 'crossbind', expectedVersion: version, artifactDirectory, run });
 }
 
-// crossbind names the oldest release of each companion it goes with in a field of its own, which pnpm pack leaves as it
-// is and a build checks each companion against (core/crossbind/src/utils/companions.js): the release command writes
-// them as caret ranges of exact versions.
-const CARET_OF_VERSION = /^\^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
-function assertCompanionRanges({ tarball, manifest }, names) {
-    const companions = manifest.crossbind?.companions ?? {};
-    const unranged = names.filter((name) => !CARET_OF_VERSION.test(String(companions[name] ?? '')));
-    if (unranged.length) throw new Error(`${tarball}: crossbind.companions names no caret range of ${unranged.join(', ')}.`);
-}
-
-// The tarballs beside crossbind's of the packages it depends on, as pnpm pack names them.
-function companionTarballs(tarball, run) {
-    const { dependencies = {} } = JSON.parse(run('tar', ['-xOf', tarball, 'package/package.json'], { encoding: 'utf8' }));
-    return Object.entries(dependencies)
-        .map(([name, version]) => path.join(path.dirname(tarball), `${name.replace('@', '').replace('/', '-')}-${version}.tgz`))
-        .filter((file) => fs.existsSync(file));
+// Install the same dependency tree the train packed, even before those versions reach npm.
+// Leave optional packages to npm, which checks the host OS before installing them.
+function dependencyTarballs(tarball, run) {
+    const files = new Set([tarball]);
+    for (const file of files) {
+        const { dependencies = {} } = JSON.parse(run('tar', ['-xOf', file, 'package/package.json'], { encoding: 'utf8' }));
+        for (const [name, range] of Object.entries(dependencies)) {
+            if (!/^@crossbind\/[\w.-]+$/.test(name) || !/^[~^]?\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(range)) continue;
+            const version = range.replace(/^[~^]/, '');
+            const sibling = path.join(path.dirname(file), `${name.slice(1).replace('/', '-')}-${version}.tgz`);
+            if (fs.existsSync(sibling)) files.add(sibling);
+        }
+    }
+    return [...files];
 }
 
 function publicInstallEnvironment(directory) {
@@ -123,7 +127,7 @@ export function smokeTestCrossbindTarball({ tarball, expectedVersion, temporaryR
     const options = { cwd: directory, encoding: 'utf8', env: environment, maxBuffer: 16 * 1024 * 1024 };
 
     try {
-        const tarballs = [artifact.tarball, ...companionTarballs(artifact.tarball, run)];
+        const tarballs = dependencyTarballs(artifact.tarball, run);
         run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', ...tarballs], options);
         const installedRoot = path.join(directory, 'node_modules', 'crossbind');
         const installedManifest = JSON.parse(fs.readFileSync(path.join(installedRoot, 'package.json'), 'utf8'));
@@ -142,9 +146,11 @@ export function smokeTestCrossbindTarball({ tarball, expectedVersion, temporaryR
             "const { default: crossbind } = await import('crossbind');",
             "if (typeof crossbind !== 'function') throw new Error('top-level ESM API did not load');",
             "if (typeof crossbind().apply !== 'function') throw new Error('crossbind() found none of its own integrations');",
-            "const images = await import('crossbind/src/utils/pullDockerImage.js');",
-            "const web = images.getDockerImage('web');",
-            "const android = images.getDockerImage('android', 'linux/amd64');",
+            "const { createRequire } = await import('node:module');",
+            "const load = createRequire(import.meta.resolve('crossbind'));",
+            "const web = load('@crossbind/extension-wasm').default().platform.image;",
+            "const android = load('@crossbind/extension-android').default().platform.image;",
+            "for (const entry of ['crossbind/kit', 'crossbind/runtime/licenses.js']) await import(entry);",
             'if (!/^ghcr\\.io\\/crossbind\\/web@sha256:[0-9a-f]{64}$/.test(web)) throw new Error(`bad web digest ref: ${web}`);',
             'if (!/^ghcr\\.io\\/crossbind\\/android@sha256:[0-9a-f]{64}$/.test(android)) throw new Error(`bad android digest ref: ${android}`);',
         ].join('\n');

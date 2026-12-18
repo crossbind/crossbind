@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
 import {
-    devFormatOf, ensureDevBuild, nativeInputsFingerprint, projectDirOf,
+    devBinding, ensureDevBuild, nativeInputsFingerprint, projectDirOf,
 } from '../src/utils/nodeDevBuild.js';
+import loadConfig from '../src/config/loadConfig.js';
 import { connectLanguages, languages, useLanguages } from '../src/utils/languages.js';
 import languageApi from '../src/utils/languageApi.js';
 
@@ -98,12 +99,12 @@ describe('nativeInputsFingerprint', () => {
     });
 });
 
-describe('devFormatOf', () => {
-    test('runs the addon where the project installs the Node-API runtime, the wasm build elsewhere', () => {
-        expect(devFormatOf(work)).toBe('wasm');
+describe('devBinding', () => {
+    test('chooses the default output without inspecting the installed runtime', () => {
+        expect(devBinding().format).toBe('wasm');
         write('node_modules/@crossbind/core-embind-napi/package.json', '{ "name": "@crossbind/core-embind-napi" }\n');
 
-        expect(devFormatOf(work)).toBe('napi');
+        expect(devBinding().format).toBe('wasm');
     });
 });
 
@@ -123,7 +124,24 @@ describe('ensureDevBuild', () => {
         ensureDevBuild(configOf(), { run });
 
         expect(run).toHaveBeenCalledTimes(2);
-        expect(run).toHaveBeenCalledWith(work, ['-p', 'wasm', '-a', 'wasm32', '-r', 'st', '-e', 'node', '-b', 'release']);
+        expect(run).toHaveBeenCalledWith(work, ['-p', 'wasm', '-o', 'node', '-b', 'release']);
+    });
+
+    test('a new project asks for the Node output in the new CLI form', async () => {
+        write('node_modules/@crossbind/core-embind-napi/package.json', '{ "name": "@crossbind/core-embind-napi" }');
+        write('crossbind.config.mjs', "export default { output: 'node', platforms: ['wasm'], threading: 'mt' };");
+        const config = await loadConfig(work);
+        const run = buildWith(true);
+        ensureDevBuild(config, { run });
+        expect(run).toHaveBeenCalledWith(work, ['-p', 'wasm', '-o', 'node', '-b', 'release']);
+    });
+
+    test('chooses a requested addon without checking for a separately installed runtime', async () => {
+        write('crossbind.config.mjs', "export default { output: ['node', 'node-addon'] };");
+        const config = await loadConfig(work);
+        const run = buildWith(false);
+        ensureDevBuild(config, { run });
+        expect(run).toHaveBeenCalledWith(work, ['-p', 'host', '-a', process.arch, '-o', 'node-addon', '-b', 'release']);
     });
 
     test('builds again when the output is gone, though nothing native changed', () => {

@@ -1,11 +1,9 @@
+import { security, pullImage } from '@crossbind/extension-docker';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import {
-    cacheDir, DOCKER_BASE, DOCKER_RUN_SECURITY_ARGS, getContentHash, getDockerImage, getOsUserAndGroupId, isUnderBase,
-    pullDockerImage, readSecret, state,
-} from '../crossbind.js';
+import { cacheDir, getContentHash, appConfig, host } from '../crossbind.js';
 import { secretFile } from '../utils/secretFile.js';
 
 const ROLE = 'android-app';
@@ -47,25 +45,6 @@ export function releaseSigning(env = process.env) {
     return { file, names: [SIGNING.alias, SIGNING.password, SIGNING.keyPassword].filter((name) => env[name]) };
 }
 
-// This machine's upload key, which ~/.crossbind/config.json names, for a build whose environment names none: its file
-// and alias, and its password from the environment, else the keychain, else none yet.
-export function machineUploadKey(env = process.env, system = state.config.system ?? {}) {
-    if (env[SIGNING.keystore] || !system.ANDROID_KEYSTORE) return null;
-    return {
-        keystore: system.ANDROID_KEYSTORE,
-        alias: env[SIGNING.alias] || system.ANDROID_KEY_ALIAS || 'upload',
-        password: env[SIGNING.password] || readSecret(path.resolve(system.ANDROID_KEYSTORE)),
-    };
-}
-
-// The environment a build signs with this machine's upload key in.
-export function uploadKeyEnv({ keystore, alias, password }) {
-    if (!password) {
-        throw new Error(`crossbind: this machine's upload key, ${keystore}, needs its password: set ${SIGNING.password}, or build on a terminal, which asks for it.`);
-    }
-    return { [SIGNING.keystore]: keystore, [SIGNING.alias]: alias, [SIGNING.password]: password };
-}
-
 // Gradle's caches and the Android tools' home outlive a container. The home keeps the debug key, which a new one would
 // replace, so that a later build still installs over the last: it stays out of the cache.
 function homes() {
@@ -84,8 +63,8 @@ const gradleOf = (project) => (isOnline(project) ? GRADLE.filter((arg) => arg !=
 // build's base, the homes, and the keystore read-only, its passwords passed by name from this environment.
 function containerArgs(signing, isNetworked = false) {
     return [
-        ...DOCKER_RUN_SECURITY_ARGS, ...(isNetworked ? [] : ['--network', 'none']), '--platform', PLATFORM, '--user', getOsUserAndGroupId(),
-        '-v', `${state.config.paths.base}:${DOCKER_BASE}`,
+        ...security, ...(isNetworked ? [] : ['--network', 'none']), '--platform', PLATFORM, '--user', host().container.user(),
+        '-v', `${appConfig().paths.base}:${host().container.base}`,
         ...homes().flatMap(([host, container]) => {
             fs.mkdirSync(host, { recursive: true });
             return ['-v', `${host}:${container}`];
@@ -106,23 +85,23 @@ function docker(args, what, env = process.env) {
 // The container sees the project's base alone, under its own POSIX path whatever the host's separators.
 function inContainer(project) {
     const dir = path.resolve(project);
-    if (!isUnderBase(dir, state.config.paths.base)) {
-        throw new Error(`crossbind: the Android project ${dir} is outside ${state.config.paths.base}, the project's base and all the android-app container sees. Build the app into a directory under it.`);
+    if (!host().container.sees(dir)) {
+        throw new Error(`crossbind: the Android project ${dir} is outside ${appConfig().paths.base}, the project's base and all the android-app container sees. Build the app into a directory under it.`);
     }
-    return path.posix.join(DOCKER_BASE, ...path.relative(state.config.paths.base, dir).split(path.sep));
+    return path.posix.join(host().container.base, ...path.relative(appConfig().paths.base, dir).split(path.sep));
 }
 
 // An Android app as the files it ships: its release APK, and with an upload key, the environment's or this machine's,
 // also the bundle Google Play takes, beside the Gradle project as <project>.apk and <project>.aab.
-export function packageAndroidRelease(project) {
-    const key = machineUploadKey();
-    const env = key ? { ...process.env, ...uploadKeyEnv(key) } : process.env;
+export function packageAndroidRelease(project, settings) {
+    const given = settings && settings.ANDROID_KEYSTORE ? Object.fromEntries(Object.values(SIGNING).map(name => [name, settings[name.slice('CROSSBIND_'.length)]])) : {};
+    const env = { ...process.env, ...given };
     const signing = releaseSigning(env);
     const workdir = inContainer(project);
-    pullDockerImage(ROLE, PLATFORM);
+    pullImage(host().container.image(ROLE, PLATFORM));
     removeOrphanedDevContainers();
     try {
-        docker(['run', '--rm', ...containerArgs(signing, isOnline(project)), '-w', workdir, getDockerImage(ROLE, PLATFORM),
+        docker(['run', '--rm', ...containerArgs(signing, isOnline(project)), '-w', workdir, host().container.image(ROLE, PLATFORM),
             ...gradleOf(project), '--no-daemon', 'assembleRelease', ...(signing ? ['bundleRelease'] : [])], `packaging ${path.basename(project)}`, env);
     } catch (error) {
         throw withCacheHolders(error);
@@ -133,13 +112,13 @@ export function packageAndroidRelease(project) {
     // The zip of native debug symbols Google Play takes, each ABI's libraries at its root, which the image's JDK makes.
     fs.rmSync(`${project}-symbols.zip`, { force: true });
     if (fs.existsSync(`${project}/symbols`)) {
-        docker(['run', '--rm', ...containerArgs(null), '-w', inContainer(project), getDockerImage(ROLE, PLATFORM),
+        docker(['run', '--rm', ...containerArgs(null), '-w', inContainer(project), host().container.image(ROLE, PLATFORM),
             'jar', '--create', '--no-manifest', '--file', `../${path.basename(project)}-symbols.zip`, '-C', 'symbols', '.'], `zipping the symbols of ${path.basename(project)}`);
     }
     if (signing) {
         fs.copyFileSync(`${outputs}/bundle/release/app-release.aab`, `${project}.aab`);
     } else {
-        console.warn(`crossbind: ${path.basename(project)}.apk is signed with this machine's debug key: it installs for testing, and Google Play takes no app signed so. crossbind app key upload makes an upload key, which signs it and makes the bundle too; or set ${SIGNING.keystore}, ${SIGNING.alias} and ${SIGNING.password} to sign it with yours.`);
+        console.warn(`crossbind: ${path.basename(project)}.apk is signed with this machine's debug key: it installs for testing, and Google Play takes no app signed so. crossbind key create android makes an upload key, which signs it and makes the bundle too; or set ${SIGNING.keystore}, ${SIGNING.alias} and ${SIGNING.password} to sign it with yours.`);
     }
 }
 
@@ -184,13 +163,13 @@ function withCacheHolders(error) {
 let devContainer = null;
 
 function startDevContainer(isNetworked) {
-    const name = `crossbind-android-app-${getContentHash(state.config.paths.project).slice(0, 12)}`;
-    pullDockerImage(ROLE, PLATFORM);
+    const name = `crossbind-android-app-${getContentHash(appConfig().paths.project).slice(0, 12)}`;
+    pullImage(host().container.image(ROLE, PLATFORM));
     removeOrphanedDevContainers();
     // One a crashed session, or the project's need of the network before, left behind holds the name.
     spawnSync('docker', ['rm', '--force', name], { stdio: 'ignore' });
     docker(['run', '--detach', '--rm', '--init', '--name', name, '--label', `${SESSION_LABEL}=${process.pid}`, ...containerArgs(null, isNetworked),
-        getDockerImage(ROLE, PLATFORM), 'sleep', 'infinity'], 'starting the development container');
+        host().container.image(ROLE, PLATFORM), 'sleep', 'infinity'], 'starting the development container');
     if (!devContainer) {
         process.once('exit', () => spawnSync('docker', ['rm', '--force', name], { stdio: 'ignore' }));
         // A closed terminal ends the session through its exit hooks, as Ctrl-C does.

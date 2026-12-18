@@ -14,8 +14,8 @@ export default {
     'What they keep about you, and for how long, is on the [privacy page](/privacy/).':
         '保存される情報とその期間は、[プライバシーのページ](/privacy/)にあります。',
     'Publishing to the app stores': 'アプリストアでの公開',
-    '`crossbind app upload` and `crossbind app release` act for you, with your own accounts, on Google Play, App Store Connect and GitHub, whose own terms cover what you publish there. What you publish, and under which developer account, is yours to decide and answer for.':
-        '`crossbind app upload` と `crossbind app release` は、利用者自身のアカウントで、利用者に代わって Google Play、App Store Connect、GitHub を操作します。そこで公開するものには、それぞれのサービスの規約が適用されます。何を、どの開発者アカウントで公開するかは、利用者が決め、その責任を負います。',
+    '`crossbind upload` and `crossbind release` act for you, with your own accounts, on Google Play, App Store Connect and GitHub, whose own terms cover what you publish there. What you publish, and under which developer account, is yours to decide and answer for.':
+        '`crossbind upload` と `crossbind release` は、利用者自身のアカウントで、利用者に代わって Google Play、App Store Connect、GitHub を操作します。そこで公開するものには、それぞれのサービスの規約が適用されます。何を、どの開発者アカウントで公開するかは、利用者が決め、その責任を負います。',
     'No warranty': '無保証',
     'crossbind.dev, the playground and crossbind cloud are provided as they are, without warranty of any kind, and may change, pause or stop at any time without notice. To the extent the law allows, the crossbind project is not liable for any loss that comes from using them. You are responsible for the code you send and for what you do with what comes back: keep your own copies, and do not rely on these services where an outage or a wrong result would cause harm.':
         'crossbind.dev、プレイグラウンド、crossbind cloud は「現状のまま」で提供され、いかなる保証もありません。また、予告なくいつでも変更、一時停止、終了することがあります。法律で認められる範囲で、crossbind プロジェクトは、これらの利用から生じるいかなる損失についても責任を負いません。送信するコードと、返ってきたものの扱いについては、利用者が責任を負います。自分でコピーを保管し、停止や誤った結果が損害につながる場面では、これらのサービスに頼らないでください。',

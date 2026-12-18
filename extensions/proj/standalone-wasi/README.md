@@ -38,7 +38,6 @@ projw projinfo EPSG:4326
 
 One binary, six tools: `bin/proj` carries `proj` itself plus `cct`, `cs2cs`, `geod`, `gie` and `projinfo` as multicall entries. The first argument picks the tool; an unrecognized first argument falls through to plain `proj`, so it stays a drop-in replacement. Costs ~0.5 MB over the single-tool binary instead of shipping six ~10 MB statically linked apps. Single-threaded. crossbind's wasi runtime stubs (the dlopen family, `tmpfile`, plus `getsockname`/`getpeername` shadows) ride along in every executable link.
 
-The machine-readable tool map ships as `dist/prebuilt/<target>/crossbind-bin.json` (`kind: "multicall-entry"` marks the tools dispatched through `bin/proj`).
 
 ## License
 

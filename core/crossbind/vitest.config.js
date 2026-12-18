@@ -1,16 +1,11 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-test-home-'));
 
 export default defineConfig({
-    // The app host package's scripts import crossbind's runtime modules the way buildApp bundles them.
-    resolve: {
-        alias: [{ find: /^crossbind\/runtime\//, replacement: fileURLToPath(new URL('./src/assets/js-runtime/', import.meta.url)) }],
-    },
     // loadJs/loadConfig dynamically import config files written to os.tmpdir()
     // during tests. Vite 6 tightened server.fs.allow and rejects those out-of-root
     // paths ("Does the file exist?"); relax the fs check for the test runner.
@@ -64,8 +59,9 @@ export default defineConfig({
             // behaviour, so the layer is measured.
             // crossbind's own extensions' build-side code, which left src/ as packages of their own, is measured with it.
             include: [
-                'src/utils/**/*.js', 'src/state/**/*.js', 'src/assets/**/*.js', 'src/actions/**/*.js',
-                '../../extensions/*/crossbind.extension.js', '../../extensions/*/src/**/*.js', '../../core/store-kit/*.js',
+                'src/config/**/*.js', 'src/kit/**/*.js', 'src/utils/**/*.js', 'src/assets/**/*.js', 'src/actions/**/*.js',
+                '../../extensions/*/index.js', '../../extensions/*/extension.js', '../../core/account/*.js',
+                '../../extensions/*/index.js', '../../extensions/*/extension.js', '../../extensions/*/src/**/*.js', '../../core/store-kit/*.js',
             ],
             allowExternal: true,
             all: true,

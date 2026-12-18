@@ -1,32 +1,23 @@
 // The reference's "crossbind runner" page (src/reference/pages/cli/runner.js) in Chinese (China), keyed by its English.
 export default {
-    'crossbind runner': 'crossbind runner',
-    runner: 'runner',
+    'crossbind remote': 'crossbind remote',
+    remote: 'remote',
     'Starts, removes or scaffolds a build runner; its versions, limits and protocol.': '启动、移除或生成构建运行器；以及它的版本、限制和协议。',
-    '`crossbind runner` starts a build runner in the local Docker, removes it, or writes a folder that deploys one. `RUNNER=REMOTE` sends builds to it.':
-        '`crossbind runner` 在本地 Docker 中启动构建运行器、移除它，或写出一个用于部署运行器的文件夹。`RUNNER=REMOTE` 会把构建发送给它。',
+    'Run your own build service with Docker or prepare a deployment for a hosting provider. Select it with `CROSSBIND_RUNNER=remote`.':
+        '用 Docker 运行你自己的构建服务，或为托管服务商准备部署。用 `CROSSBIND_RUNNER=remote` 选择它。',
     Commands: '命令',
-    'Starts `crossbind-local-runner-<role>` in the local Docker and prints the commands that point builds at it.':
-        '在本地 Docker 中启动 `crossbind-local-runner-<role>`，并输出让构建指向它的命令。',
-    'Stops and removes that container.': '停止并删除该容器。',
-    'Writes a deploy folder for `fly`, `cloudflare`, `cloudrun` or `azure` and prints its steps with a new token. It starts nothing.':
-        '为 `fly`、`cloudflare`、`cloudrun` 或 `azure` 生成部署文件夹，并输出部署步骤和一个新令牌。它不会启动任何东西。',
+    'Show the build server commands.': '显示构建服务器的命令。',
+    'Start the build server in local Docker. Keep the token crossbind generates for it.':
+        '在本地 Docker 中启动构建服务器。请保存 crossbind 为它生成的令牌。',
+    'Stop and remove the local server for this platform.': '停止并删除该平台的本地服务器。',
+    'Write deployment files for azure, cloudflare, cloudrun or fly.': '为 azure、cloudflare、cloudrun 或 fly 写出部署文件。',
     Options: '选项',
-    'The toolchain the runner has: `web`, `android`, `linux` or `windows`. Every runner command takes it.':
-        '运行器所带的工具链：`web`、`android`、`linux` 或 `windows`。每个 runner 命令都接受它。',
-    '`start`: the port it listens on.': '`start`：它监听的端口。',
-    '8787 to 8790, by role': '8787 到 8790，取决于角色',
-    '`start`: the address it listens on.': '`start`：它监听的地址。',
-    '`start`: the token builds send to it.': '`start`：构建发送给它的令牌。',
-    '`$CROSSBIND_RUNNER_TOKEN`, else a new one': '`$CROSSBIND_RUNNER_TOKEN`，否则为新生成的令牌',
-    '`init`: the folder to write.': '`init`：要生成的文件夹。',
-    "`init` for `cloudflare` only: the container's vCPUs, 1 to 4, with the least memory Cloudflare allows them.":
-        '仅限 `cloudflare` 的 `init`：容器的 vCPU 数（1 到 4），并使用 Cloudflare 为其允许的最少内存。',
-    "Cloudflare's `standard-4` instance": 'Cloudflare 的 `standard-4` 实例',
-    '`start` and `init`: a tool image the builds pin to leave out of the runner, as `rust`. The runner holds every other one, and both commands name the ones it holds.':
-        '`start` 和 `init`：构建所固定的、要从运行器中排除的工具镜像，例如 `rust`。运行器包含其他所有镜像，两个命令都会列出它所包含的镜像。',
-    'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
-        '构建如何使用运行器：[远程构建](/guide/remote-builds/#own-runner)。',
+    'Choose a platform image. Defaults to wasm.': '选择平台镜像，默认为 wasm。',
+    'Address to listen on. Defaults to 127.0.0.1.': '要监听的地址，默认为 127.0.0.1。',
+    'Local port.': '本地端口。',
+    'Omit the named tools.': '省略指定的工具。',
+    'Directory to create for deployment.': '为部署创建的目录。',
+    'CPU count on Cloudflare.': 'Cloudflare 上的 CPU 数量。',
     'A runner serves the image digest pinned by the crossbind that started or generated it. A build whose crossbind pins another digest stops with `toolchain mismatch: runner has <image>, build pins <image>`: after upgrading crossbind, `runner delete` and `runner start` again, or rerun `runner init` and redeploy. Images are compared by digest, so a runner pulled through a registry mirror serves builds that pin the release digest.':
         '运行器提供的是启动或生成它的 crossbind 所固定的镜像摘要。如果构建所用的 crossbind 固定了另一个摘要，构建会停止并报 `toolchain mismatch: runner has <image>, build pins <image>`：升级 crossbind 之后，请再次运行 `runner delete` 和 `runner start`，或者重新运行 `runner init` 并重新部署。镜像按摘要比较，因此通过镜像仓库的镜像站拉取的运行器，也能为固定了发布版摘要的构建服务。',
     Limits: '限制',

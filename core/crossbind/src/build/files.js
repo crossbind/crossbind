@@ -1,0 +1,100 @@
+import fs from 'node:fs';
+import replaceFile from '../utils/replaceFile.js';
+import upath from 'upath';
+import { getFileHash, getContentHash } from '../utils/hash.js';
+import writeIfChanged from '../kit/writeIfChanged.js';
+
+export const hash = value => getContentHash(JSON.stringify(value, (_, item) => typeof item === 'function' ? String(item) : item));
+
+// Skip only the configured output tree when walking an input that contains it.
+// A file or a folder explicitly named as an input still counts on its own.
+export function fingerprint(file, outDir) {
+    const stat = fs.statSync(file, { throwIfNoEntry: false });
+    if (!stat) return null;
+    if (stat.isFile()) return getFileHash(file);
+    if (!stat.isDirectory()) throw new Error(`crossbind: invalid input ${file}.`);
+    return hash(fs.readdirSync(file).sort().filter(name => !['node_modules', '.git', '.crossbind'].includes(name))
+        .filter(name => !outDir || upath.join(file, name) !== outDir)
+        .map(name => [name, fingerprint(upath.join(file, name), outDir)]));
+}
+
+export function destination(root, name) {
+    if (typeof name !== 'string' || !name || /^[A-Za-z]:|^[/\\]/.test(name) || name.split(/[/\\]/).some(item => !item || item === '.' || item === '..')) {
+        throw new Error(`crossbind: expected a relative output file, got ${name}.`);
+    }
+    let path = root;
+    for (const piece of upath.toUnix(name).split('/')) {
+        path = upath.join(path, piece);
+        if (fs.lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error(`crossbind: cannot publish through ${path}.`);
+    }
+    return path;
+}
+
+function expand(file, to) {
+    const stat = fs.lstatSync(file);
+    if (stat.isDirectory()) return fs.readdirSync(file).flatMap(child => expand(upath.join(file, child), to + '/' + child));
+    if (!stat.isFile()) throw new Error(`crossbind: invalid output file ${file}.`);
+    return [{ file, to, digest: getFileHash(file) }];
+}
+
+function whole(work, from) {
+    const file = upath.isAbsolute(from) ? from : destination(work, from);
+    const digest = fingerprint(file);
+    if (!digest) throw new Error('crossbind: no file ' + file);
+    return { file, digest };
+}
+
+// Track leaves, so publishing a directory never replaces other outputs in it.
+export async function publish({ work, outDir, inputs, stageOnly = false }, make) {
+    fs.mkdirSync(work, { recursive: true });
+    const stamp = work + '/.crossbind-output.json';
+    let previous;
+    try {
+        previous = JSON.parse(fs.readFileSync(stamp, 'utf8'));
+    } catch (error) {
+        if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error;
+    }
+    // A product that is already assembled needs only the previous list of owned files.
+    const key = inputs === undefined ? null : hash(inputs);
+    const valid = ({ file, digest, meta }) => (stageOnly || meta) ? fingerprint(file) === digest : fs.statSync(file, { throwIfNoEntry: false })?.isFile() && getFileHash(file) === digest;
+    let files = previous?.files;
+    const cached = key !== null && previous?.key === key && Array.isArray(files) && files.every(valid);
+    // A product's build feeds assemble and the selected store. Preserve its
+    // original mapping on cache hits, including unnamed files and whole bundles.
+    if (stageOnly) {
+        if (cached && previous.made) return previous.made;
+        const made = await make() ?? [];
+        files = (Array.isArray(made) ? made : Object.keys(made)).map(from => whole(work, from));
+        writeIfChanged(stamp, JSON.stringify({ key, files, made }));
+        return made;
+    }
+    if (!cached) {
+        const made = await make();
+        const entries = Array.isArray(made) ? made.map(file => [file, file]) : Object.entries(made ?? {});
+        files = entries.flatMap(([from, to]) => {
+            if (to && typeof to === 'object') return [{ ...whole(work, from), meta: to, to: to.name }];
+            destination(outDir, to);
+            return expand(upath.isAbsolute(from) ? from : destination(work, from), to);
+        });
+    }
+    const kept = new Set();
+    for (const { file, to, digest, meta } of files) {
+        if (meta) continue;
+        const target = destination(outDir, to);
+        if (kept.has(target)) throw new Error(`crossbind: duplicate output ${to}.`);
+        kept.add(target);
+        if (!valid({ file: target, digest })) {
+            fs.mkdirSync(upath.dirname(target), { recursive: true });
+            replaceFile(file, target);
+        }
+    }
+    if (!cached) {
+        for (const { to, digest, meta } of previous?.files ?? []) {
+            if (meta) continue;
+            const file = destination(outDir, to);
+            if (!kept.has(file) && valid({ file, digest })) fs.unlinkSync(file);
+        }
+        writeIfChanged(stamp, JSON.stringify({ key, files }));
+    }
+    return files;
+}

@@ -5,7 +5,7 @@ import {
     LIMITS, SANDBOX_SECCOMP_FD, runSandboxed, sandboxArgv,
 } from './sandbox.js';
 import { seccompProgram } from './seccomp.js';
-import { configSource } from './packages.js';
+import { configSource, projectManifest } from './packages.js';
 
 const MiB = 1024 * 1024;
 
@@ -79,7 +79,7 @@ export function compileSandboxArgv(paths, command, limits = LIMITS) {
 export const runSandboxedCompile = (argv, limits = LIMITS, run = runSandboxed) => run(argv, { ...limits, seccomp: SECCOMP });
 
 // --bind-imports: the page maps main.js's imports itself, from the list the build writes beside the module.
-const buildCommand = (paths) => ['node', `${paths.cli}/node_modules/crossbind/src/bin.js`, 'build', '-p', 'wasm', '-a', 'wasm32', '-r', 'st', '-e', 'browser', '-b', 'debug', '--bind-imports'];
+const buildCommand = (paths) => ['node', `${paths.cli}/crossbind`, 'build', '-b', 'debug', '--bind-imports'];
 
 // A build can leave folders without permissions and trees deeper than a path can name. chmod -R and rm -rf walk
 // them by descriptor, and the build ran as this server's user, so every mode can be reset.
@@ -107,6 +107,7 @@ function writeProject(workDir, { files, packages }) {
         fs.rmSync(path.join(src, 'main.js'), { force: true });
         fs.mkdirSync(path.join(src, 'native'), { recursive: true });
         Object.entries(files).forEach(([name, text]) => fs.writeFileSync(path.join(src, name), text));
+        fs.writeFileSync(path.join(workDir, 'package.json'), projectManifest(packages));
         fs.writeFileSync(path.join(workDir, 'crossbind.config.js'), configSource(packages, Object.keys(files)));
     } catch (error) {
         throw new WorkspaceError(`the project could not be written: ${error.message}`);
@@ -164,9 +165,9 @@ function parseImports(bytes) {
 // The build ran as the sandbox, so any folder or file on these paths may be a link pointing the server at its
 // own files; only regular files reached through real folders are read, and the sandbox is gone by now.
 function readOutputs(workDir, limits) {
-    const buildDir = path.join(workDir, '.crossbind', 'build');
+    const buildDir = path.join(workDir, 'dist');
     try {
-        const realBuildDir = path.join(fs.realpathSync(workDir), '.crossbind', 'build');
+        const realBuildDir = path.join(fs.realpathSync(workDir), 'dist');
         if (fs.realpathSync(buildDir) !== realBuildDir) return null;
         if (fs.realpathSync(path.join(buildDir, 'browser')) !== path.join(realBuildDir, 'browser')) return null;
         return {

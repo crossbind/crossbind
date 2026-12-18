@@ -1,17 +1,18 @@
+import page from './page.js';
 import { ISOLATION_HEADERS } from './isolationHeaders.js';
 
 // The module a tool's worker process imports to make an api of its own, as its default export does: a worker shares no
 // memory with the process whose config chose the integration.
 const WORKER_MODULE = new URL('./readyApi.js', import.meta.url).href;
-// What the api gives before crossbind's state has loaded, as a tool's config may ask for it as it loads.
-const CONSTANTS = { workerModule: WORKER_MODULE, isolationHeaders: ISOLATION_HEADERS };
+// What the api gives before the project has loaded, as a tool's config may ask for it as it loads.
+const CONSTANTS = { page, workerModule: WORKER_MODULE, isolationHeaders: ISOLATION_HEADERS };
 
 const refuse = (name) => () => {
     throw new TypeError(`crossbind: the api crossbind() gives the ${name} integration does not change.`);
 };
 
-// The api an integration gets, before crossbind's state has loaded: a tool loads its config without waiting, and the
-// state waits for crossbind.config.js and its dependencies. ready() loads it once and resolves to this api, whose
+// The api an integration gets, before the project has loaded: a tool loads its config without waiting, and the
+// project loader waits for crossbind.config.js and its dependencies. ready() loads it once and resolves to this api, whose
 // members are integrationApi()'s from then on; reading one earlier throws, naming the integration.
 export default function apiHandle(name) {
     let api = null;

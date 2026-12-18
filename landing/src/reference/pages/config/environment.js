@@ -13,7 +13,7 @@ export default {
                 },
                 {
                     name: '`CROSSBIND_APP_DEV_SERVER`',
-                    text: 'In a debug build on an iPhone or iPad, the dev server\'s address and port, as `192.168.1.6:5173` or `[2001:db8::5]:5173`: the app listens on the device\'s `localhost` at the port of `CROSSBIND_APP_URL` and carries every connection there to it. `crossbind app dev -p ios --device` sets it, and `CROSSBIND_APP_URL` to `http://localhost:<port>/`.',
+                    text: 'In a debug build on an iPhone or iPad, the dev server\'s address and port, as `192.168.1.6:5173` or `[2001:db8::5]:5173`: the app listens on the device\'s `localhost` at the port of `CROSSBIND_APP_URL` and carries every connection there to it. `crossbind app dev -p ios -a device` sets it, and `CROSSBIND_APP_URL` to `http://localhost:<port>/`.',
                 },
                 {
                     name: '`CROSSBIND_APP_CONSOLE`',

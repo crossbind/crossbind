@@ -116,6 +116,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | callback | колбэк (ru.react.dev, MDN) |
 | Changelog | Список изменений |
 | certificate, certificate signing request (CSR) | сертификат, запрос на подпись сертификата (CSR) |
+| channel (an extension's: `app:part`, opened by the app) | канал (м.): "канал `app:part`" |
 | check (one `crossbind doctor` runs); it passes | проверка; пройдена (VS Code, GitHub Docs) |
 | checksum | контрольная сумма |
 | chroma subsampling | субдискретизация цветности |
@@ -126,8 +127,10 @@ Every term Turkish decided, and the ones the Russian pages added.
 | conformance suite | набор проверки соответствия |
 | console | консоль |
 | constructor | конструктор |
+| consumer (a project that uses a library) | проект, использующий библиотеку |
 | container | контейнер |
 | contour lines | изолинии |
+| contribution (to a channel) | вклад (м.), вклады |
 | copyright notice, permission notice | уведомление об авторских правах, уведомление о разрешении |
 | coverage (GEOS, polygons that share borders) | покрытие |
 | crate | крейт (м.), крейты |
@@ -198,6 +201,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | issue (GitHub) | issue (ср.), as GitHub names it: "откройте issue" |
 | keychain | связка ключей, as macOS names it in Russian |
 | launch (an app's) | запуск |
+| launcher (a program that starts another) | средство запуска (Microsoft) |
 | layer (GIS) | слой |
 | legacy provider (OpenSSL) | провайдер legacy |
 | lesson, step (the tutorial's) | урок, шаг |
@@ -208,6 +212,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | loader (JavaScript) | загрузчик |
 | log (what a program writes) | лог |
 | macro | макрос |
+| main export (a package's) | основной экспорт |
 | menu bar (macOS) | строка меню |
 | metadata | метаданные |
 | mixed content | смешанное содержимое |
@@ -228,9 +233,11 @@ Every term Turkish decided, and the ones the Russian pages added.
 | override (`overrides`) | переопределение: "не требуют переопределения" |
 | overview (a raster's) | обзорный уровень |
 | package | пакет |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | упаковщик (м.) |
 | page thread | поток страницы |
 | panic (Rust) | паника |
 | parse, parser | разбирать, разбор; парсер |
+| part (an app's, `app:part`) | часть (ж.): "нативная часть приложения" |
 | passcode (iOS) | код-пароль, as iOS names it in Russian |
 | plain Rust | обычный Rust |
 | platform tags (a function's) | (все платформы), (десктоп) |
@@ -340,6 +347,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | worker, worker mode | worker (м.), in Latin and with no ending, as MDN's Web Workers guide writes it: "в потоке worker", "режим worker" |
 | workflow, job, action (GitHub Actions) | рабочий процесс, задание, действие, as GitHub Docs write them in Russian; a CI workflow: рабочий процесс CI |
 | workspace (npm, pnpm) | рабочее пространство |
+| workspace root | корень рабочего пространства |
 
 ## Release notes
 

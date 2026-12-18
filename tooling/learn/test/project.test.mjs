@@ -124,3 +124,16 @@ test('an import list naming something other than an identifier never reaches the
 test('the import scan finds what crossbind\'s own scan finds', () => {
     assert.deepEqual(importSpecifiers("import a from 'a';\nexport { b } from \"b\";\nimport 'c';\nconst d = await import('d');\nconst e = 'e';"), ['a', 'b', 'c', 'd']);
 });
+
+test('the picker rejects competing zlib sources in either order and permits reselection after removal', () => {
+    for (const port of ['port:zlib', 'port:tiff']) {
+        for (const [first, other] of [[port, 'conan:zlib'], ['conan:zlib', port]]) {
+            const project = addPackage(EMPTY, first);
+            assert.equal(addPackage(project, other), project);
+            assert.deepEqual(addPackage(removePackage(project, first), other).packages, [other]);
+        }
+    }
+    for (const ids of [['port:zlib', 'port:tiff'], ['port:sqlite3', 'conan:zlib'], ['port:jpegturbo', 'port:zlib']]) {
+        assert.deepEqual(ids.reduce(addPackage, EMPTY).packages, ids);
+    }
+});

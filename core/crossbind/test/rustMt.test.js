@@ -105,7 +105,7 @@ describe('rustMt', () => {
     });
 
     test('cargoBuildInvocation takes a downloaded sysroot as a path', async () => {
-        // RUNNER=LOCAL gets the same trees as an artifact on this machine rather than as an image
+        // RUNNER=local gets the same trees as an artifact on this machine rather than as an image
         // layer, so the flag has to accept a host path, not just the container's fixed location.
         const { cargoBuildInvocation } = await importFresh();
         const { args, rustflags, allowUnstable } = cargoBuildInvocation({
@@ -126,7 +126,7 @@ describe('rustMt', () => {
     });
 
     test('cargoBuildInvocation keeps the nightly rebuild when no sysroot answers', async () => {
-        // RUNNER=LOCAL has no image to take a sysroot from until the artifact channel is live.
+        // RUNNER=local has no image to take a sysroot from until the artifact channel is live.
         const { cargoBuildInvocation } = await importFresh();
         const { args, rustflags, allowUnstable } = cargoBuildInvocation({
             target: MT, triple: TRIPLE, targetDir: '/x/target-mt', manifestPath: '/x/Cargo.toml',

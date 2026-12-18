@@ -14,8 +14,8 @@ export default {
     'Import it': 'İçe aktarın',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         "Önek, `node:` gibi, bir crate'i aynı adlı bir npm paketinden ayırır. Tek bir `initNative()` her modülü JavaScript'e açar. `cargo({ … })` içinde bildirilmemiş bir crate'i içe aktarmak derlemeyi başarısız kılar.",
-    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        "Tarayıcıda modül varsayılan olarak bir worker'da çalışır, bu yüzden her çağrı bir promise döndürür ([Tarayıcı](/guide/browser/#runtime)). Paketleyici olmadan Node.js, `cargo:` içe aktarmalarını `crossbind build -e node` komutunun yazdığı hook'lar üzerinden çözer ([Node.js](/guide/node/)).",
+    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        "Tarayıcıda modül varsayılan olarak bir worker'da çalışır, bu yüzden her çağrı bir promise döndürür ([Tarayıcı](/guide/browser/#runtime)). Paketleyici olmadan Node.js, `cargo:` içe aktarmalarını `crossbind build -o node` komutunun yazdığı hook'lar üzerinden çözer ([Node.js](/guide/node/)).",
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
         'İki crate aynı adı dışa aktarabilir; `semver::Version` ve `uuid::Version` gibi. Her birini kendi `cargo:` modülünden içe aktarın ve `as` ile yeniden adlandırın; `initNative()` fonksiyonunun döndürdüğü modül nesnesinde önekli adlarla yer alırlar.',
     'One module at a time': 'Her seferinde bir modül',

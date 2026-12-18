@@ -3,31 +3,31 @@ export default {
     'Installers and signing': '설치 프로그램과 서명',
     'The disk image, Debian package, setup program and archives a desktop app build writes, and the keys that sign a macOS or Windows app.':
         '데스크톱 앱 빌드가 작성하는 디스크 이미지, Debian 패키지, 설치 프로그램, 아카이브, 그리고 macOS 또는 Windows 앱에 서명하는 키.',
-    "`crossbind app build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package and a tar.gz on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
-        '`crossbind app build`는 데스크톱 앱 옆에 설치 파일을 작성합니다. macOS에서는 디스크 이미지, Linux에서는 Debian 패키지와 tar.gz, Windows에서는 설치 프로그램, zip, 그리고 요청하면 MSIX 패키지입니다. 환경 변수의 키가 macOS와 Windows 앱에 서명합니다. 키가 없어도 앱은 빌드되며, 빌드는 사용자가 무엇을 보게 될지 경고합니다.',
+    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package and a tar.gz on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
+        '`crossbind build`는 데스크톱 앱 옆에 설치 파일을 작성합니다. macOS에서는 디스크 이미지, Linux에서는 Debian 패키지와 tar.gz, Windows에서는 설치 프로그램, zip, 그리고 요청하면 MSIX 패키지입니다. 환경 변수의 키가 macOS와 Windows 앱에 서명합니다. 키가 없어도 앱은 빌드되며, 빌드는 사용자가 무엇을 보게 될지 경고합니다.',
     'What each platform gets': '플랫폼별로 받는 것',
-    '`dist/<name>.dmg`: a disk image with the app beside a link to Applications, for its user to drag it there.':
-        '`dist/<name>.dmg`: 앱과 Applications 링크가 나란히 있는 디스크 이미지. 사용자가 앱을 그곳으로 끌어다 놓습니다.',
-    '`dist/<name>-linux-<arch>.deb`: a Debian package that puts the app in `/usr/lib/<package>`, its command in `/usr/bin`, and its entry and icon in the menu.':
-        '`dist/<name>-linux-<arch>.deb`: 앱을 `/usr/lib/<package>`에, 명령을 `/usr/bin`에, 항목과 아이콘을 메뉴에 넣는 Debian 패키지.',
-    "`dist/<name>-linux-<arch>.tar.gz`: the app's folder, which unpacks anywhere its user can write.":
-        '`dist/<name>-linux-<arch>.tar.gz`: 앱의 폴더. 사용자가 쓸 수 있는 곳이면 어디든 압축을 풀 수 있습니다.',
-    '`dist/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`.':
-        '`dist/<name>-win32-<arch>-setup.exe`: 관리자 권한 없이 현재 사용자용으로 `%LOCALAPPDATA%\\Programs\\<app name>`에 앱을 설치하는 설치 프로그램.',
-    "`dist/<name>-win32-<arch>.zip`: the app's folder, signed.": '`dist/<name>-win32-<arch>.zip`: 서명된 앱의 폴더.',
-    "`dist/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix` in `app({ installers })` it is for handing out, signed with the app's key.":
-        '`dist/<name>-win32-<arch>.msix`: 요청할 때만 만드는 MSIX 패키지. `app.windows.msix`가 있으면 [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store)가 앱에 부여하는 ID를 담고, Store가 서명하므로 서명하지 않은 채로 둡니다. `app({ installers })`에 `msix`가 있으면 배포용으로 앱의 키로 서명합니다.',
-    "**The Debian package** depends on WebKitGTK 4.1 (2.40 or later), GTK 3 and the packages its extensions name in `linux.depends`; `apt install ./<name>-linux-<arch>.deb` installs them with it. Its name is `general.name` in lower case, with hyphens for underscores, and its maintainer and description come from `package.json`'s `author` and `description`. It is not signed: apt checks repositories, not packages.":
-        '**Debian 패키지**는 WebKitGTK 4.1(2.40 이상), GTK 3, 그리고 확장이 `linux.depends`에 지정하는 패키지에 의존하며, `apt install ./<name>-linux-<arch>.deb`가 이를 함께 설치합니다. 패키지 이름은 `general.name`을 소문자로 바꾸고 밑줄을 하이픈으로 바꾼 것이며, 관리자와 설명은 `package.json`의 `author`와 `description`에서 옵니다. 서명되지 않습니다. apt는 패키지가 아니라 저장소를 확인합니다.',
+    '`release/<name>.dmg`: a disk image with the app beside a link to Applications, for its user to drag it there.':
+        '`release/<name>.dmg`: 앱과 Applications 링크가 나란히 있는 디스크 이미지. 사용자가 앱을 그곳으로 끌어다 놓습니다.',
+    '`release/<name>-linux-<arch>.deb`: a Debian package that puts the app in `/usr/lib/<package>`, its command in `/usr/bin`, and its entry and icon in the menu.':
+        '`release/<name>-linux-<arch>.deb`: 앱을 `/usr/lib/<package>`에, 명령을 `/usr/bin`에, 항목과 아이콘을 메뉴에 넣는 Debian 패키지.',
+    "`release/<name>-linux-<arch>.tar.gz`: the app's folder, which unpacks anywhere its user can write.":
+        '`release/<name>-linux-<arch>.tar.gz`: 앱의 폴더. 사용자가 쓸 수 있는 곳이면 어디든 압축을 풀 수 있습니다.',
+    '`release/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`.':
+        '`release/<name>-win32-<arch>-setup.exe`: 관리자 권한 없이 현재 사용자용으로 `%LOCALAPPDATA%\\Programs\\<app name>`에 앱을 설치하는 설치 프로그램.',
+    "`release/<name>-win32-<arch>.zip`: the app's folder, signed.": '`release/<name>-win32-<arch>.zip`: 서명된 앱의 폴더.',
+    "`release/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix()` in `extensions` it is for handing out, signed with the app's key.":
+        '`release/<name>-win32-<arch>.msix`: 요청할 때만 만드는 MSIX 패키지. `app.windows.msix`가 있으면 [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store)가 앱에 부여하는 ID를 담고, Store가 서명하므로 서명하지 않은 채로 둡니다. `extensions`에 `msix()`가 있으면 배포용으로 앱의 키로 서명합니다.',
+    "**The Debian package** depends on WebKitGTK 4.1 (2.40 or later), GTK 3 and the packages its extensions name in `linux.depends`; `apt install ./<name>-linux-<arch>.deb` installs them with it. Its name is `name` in lower case, with hyphens for underscores, and its maintainer and description come from `package.json`'s `author` and `description`. It is not signed: apt checks repositories, not packages.":
+        '**Debian 패키지**는 WebKitGTK 4.1(2.40 이상), GTK 3, 그리고 확장이 `linux.depends`에 지정하는 패키지에 의존하며, `apt install ./<name>-linux-<arch>.deb`가 이를 함께 설치합니다. 패키지 이름은 `name`을 소문자로 바꾸고 밑줄을 하이픈으로 바꾼 것이며, 관리자와 설명은 `package.json`의 `author`와 `description`에서 옵니다. 서명되지 않습니다. apt는 패키지가 아니라 저장소를 확인합니다.',
     "**The setup program** adds the app to the Start menu and to the apps list in Settings, whose Uninstall removes the app and keeps its data. Where the WebView2 Runtime is missing, it downloads Microsoft's installer and runs it after checking Microsoft's signature. While the app runs, an update or an uninstall asks to close it first. `/S` installs without a window.":
         '**설치 프로그램**은 앱을 시작 메뉴와 설정의 앱 목록에 추가하며, 그곳의 제거는 앱을 지우고 데이터는 남깁니다. WebView2 Runtime이 없으면 Microsoft의 설치 프로그램을 다운로드해 Microsoft의 서명을 확인한 후 실행합니다. 앱이 실행 중이면 업데이트나 제거가 먼저 앱을 닫으라고 요청합니다. `/S`는 창 없이 설치합니다.',
     "**The tar.gz and the zip** register neither the app's link schemes nor a menu entry.":
         '**tar.gz와 zip**은 앱의 링크 스킴도 메뉴 항목도 등록하지 않습니다.',
-    "The package, the shortcut and the folder take the app's name, so `crossbind app build` stops before compiling on a `general.name` that makes no Debian name, or on an app name with any of `< > : / | ? *` or a space or dot at its end.":
-        '패키지, 바로 가기, 폴더는 앱의 이름을 따르므로, Debian 이름을 만들 수 없는 `general.name`이나 `< > : / | ? *` 중 하나가 들어 있거나 끝이 공백 또는 마침표인 앱 이름이면 `crossbind app build`가 컴파일하기 전에 멈춥니다.',
+    "The package, the shortcut and the folder take the app's name, so `crossbind build` stops before compiling on a `name` that makes no Debian name, or on an app name with any of `< > : / | ? *` or a space or dot at its end.":
+        '패키지, 바로 가기, 폴더는 앱의 이름을 따르므로, Debian 이름을 만들 수 없는 `name`이나 `< > : / | ? *` 중 하나가 들어 있거나 끝이 공백 또는 마침표인 앱 이름이면 `crossbind build`가 컴파일하기 전에 멈춥니다.',
     'Choosing installers': '설치 프로그램 고르기',
-    'A build runs every installer of its platform, unless `app({ installers })` names the ones to run:':
-        '`app({ installers })`가 실행할 것을 지정하지 않으면 빌드는 해당 플랫폼의 모든 설치 프로그램을 실행합니다.',
+    'A build runs every installer of its platform, with `without` listing any to skip.':
+        '빌드는 해당 플랫폼의 모든 설치 프로그램을 실행하며, 건너뛸 것은 `without`에 나열합니다.',
     "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/using-extensions/), so one of your own can add a format such as AppImage.":
         '이렇게 하면 디스크 이미지와 Debian 패키지만 배포됩니다. 업데이터가 나열되어 있으면 Linux용 `tar-gz`와 Windows용 `nsis`를 남겨 두세요. 앱의 [업데이트](/guide/updates/)를 실어 나르는 것이 이 둘입니다. 각 설치 프로그램은 [확장](/guide/using-extensions/)이므로, 직접 만든 확장으로 AppImage 같은 형식을 추가할 수 있습니다.',
     'Signing a macOS app': 'macOS 앱 서명하기',

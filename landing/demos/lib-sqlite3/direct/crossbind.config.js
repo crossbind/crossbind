@@ -1,8 +1,9 @@
-import sqlite3 from '@crossbind/extension-sqlite3/crossbind.extension.js';
+import sqlite3 from '@crossbind/extension-sqlite3';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
-    general: { name: 'sqlite3direct' },
+    name: 'sqlite3direct',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [sqlite3()],
-    paths: { config: import.meta.url },
 };

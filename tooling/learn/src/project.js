@@ -1,4 +1,4 @@
-import { PACKAGES } from '../../cloud/compiler/packages.js';
+import { PACKAGES, conflictingPackage } from '../../cloud/compiler/packages.js';
 import { FILE_NAME, MAX_FILES, MAX_PACKAGES } from '../../cloud/compiler/validate.js';
 import { importSpecifiers } from './modules.js';
 import { ENGLISH } from './text.js';
@@ -44,7 +44,7 @@ export const canAddPackage = (project) => project.packages.length < MAX_PACKAGES
 // A package main.js imports gets its import line at the top of main.js, unless main.js imports it already.
 export function addPackage(project, id) {
     const pkg = packageOf(id);
-    if (!pkg || project.packages.includes(id) || !canAddPackage(project)) return project;
+    if (!pkg || project.packages.includes(id) || !canAddPackage(project) || conflictingPackage(project.packages, id)) return project;
     const packages = [...project.packages, id];
     const main = project.files[MAIN] ?? '';
     if (!pkg.use.import || importSpecifiers(main).includes(pkg.use.import)) return { ...project, packages };

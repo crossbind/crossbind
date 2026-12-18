@@ -42,7 +42,7 @@ for (const { name, version, license, source, text } of await licenses()) {
             type: 'ul',
             items: [
                 'the libraries the module links, with the copies they vendor, by the names their projects give them;',
-                'what the app\'s host carries, as `crossbind licenses -e app --platform <platform>` lists it: crossbind\'s runtime, Hermes, JSI\'s `jsi.cpp`, webview/webview and what the platform adds;',
+                'what the app\'s host carries, as `crossbind licenses -o app --platform <platform>` lists it: crossbind\'s runtime, Hermes, JSI\'s `jsi.cpp`, webview/webview and what the platform adds;',
                 'every npm package whose modules or files the page\'s bundle holds, the fonts a stylesheet takes from a package among them, with the license files the package carries (`LICENSE`, `COPYING`, `NOTICE`, `OFL`), but for the project\'s own package and private ones.',
             ],
         },
@@ -52,7 +52,7 @@ for (const { name, version, license, source, text } of await licenses()) {
         },
         {
             type: 'p',
-            text: 'Turbopack, Next\'s default, says nothing of the modules a build holds: `next build` under Turbopack stops at a page that imports `crossbind/licenses`, naming the fix, `next build --webpack` or `crossbind app build --webpack`; `next dev` runs. A React Native app\'s bundle is no page, and Metro stops at the import.',
+            text: 'Turbopack, Next\'s default, says nothing of the modules a build holds: `next build` under Turbopack stops at a page that imports `crossbind/licenses`, naming the fix, `next build --webpack` or `crossbind build -- --webpack`; `next dev` runs. A React Native app\'s bundle is no page, and Metro stops at the import.',
         },
 
         { type: 'h2', id: 'lgpl', text: 'A closed app with LGPL libraries' },
@@ -73,7 +73,7 @@ for (const { name, version, license, source, text } of await licenses()) {
         { type: 'h3', text: 'Why the pattern works' },
         {
             type: 'p',
-            text: 'The native artifact you ship, a wasm file, a `.so` or an xcframework, holds only open code: the LGPL libraries, the crossbind runtime and bridges (MIT), and openly published wrapper packages. Your closed part is JavaScript that calls the artifact\'s interface at run time, as a closed app that links an LGPL `.so` dynamically does (LGPL-3.0 §4(d)(1)). A user can take the public package sources, change the LGPL library, as `overrides` in `crossbind.config.js` does ([Build a dependency your way](/guide/customizing-a-build/#dependencies)), rebuild the artifact and swap the file, without touching your JavaScript.',
+            text: 'The native artifact you ship, a wasm file, a `.so` or a static archive, holds only open code: the LGPL libraries, the crossbind runtime and bridges (MIT), and openly published wrapper packages. Your closed part is JavaScript that calls the artifact\'s interface at run time, as a closed app that links an LGPL `.so` dynamically does (LGPL-3.0 §4(d)(1)). A user can take the public package sources, change the LGPL library, as `overrides` in `crossbind.config.js` does ([Build a dependency your way](/guide/customizing-a-build/#dependencies)), rebuild the artifact and swap the file, without touching your JavaScript.',
         },
         {
             type: 'p',
@@ -83,7 +83,7 @@ for (const { name, version, license, source, text } of await licenses()) {
         {
             type: 'ol',
             items: [
-                '**No closed native code in the same artifact.** Keep `paths.native` empty in the closed app, and put any C++ you write, as the calls into the LGPL library, in an openly published crossbind package. Closed native code leaves this pattern: see the relink kit below.',
+                '**No closed native code in the same artifact.** Keep `nativeDir` empty in the closed app, and put any C++ you write, as the calls into the LGPL library, in an openly published crossbind package. Closed native code leaves this pattern: see the relink kit below.',
                 '**Keep the artifact a separate file a user can replace.** Do not inline the wasm into the JavaScript bundle. On Android the `.so` already ships as a separate entry of the APK; on iOS, prefer a dynamic framework.',
                 '**Pin and point.** Ship the notices `--notices` writes, which name the exact package versions, and keep the npm packages and their recipes public for those versions.',
                 '**Keep the interface stable.** A user\'s modified library with the same interface has to work: document the API you call, and do not break it without need.',
@@ -103,7 +103,7 @@ for (const { name, version, license, source, text } of await licenses()) {
                 },
                 {
                     name: 'iOS',
-                    text: 'An xcframework or a dynamic framework. Code signing makes running a modified version contested even under the LGPL, as for every other way of shipping LGPL code on iOS: get legal review.',
+                    text: 'A static archive or a dynamic framework. Code signing makes running a modified version contested even under the LGPL, as for every other way of shipping LGPL code on iOS: get legal review.',
                 },
             ],
         },
@@ -114,7 +114,7 @@ for (const { name, version, license, source, text } of await licenses()) {
                 '**Headers and templates.** LGPL §3 allows only small inline or template material, 10 lines or fewer, from a library\'s headers inside object code under another license. C APIs, as zlib\'s and iconv\'s, are safe; template-heavy C++ LGPL libraries are not. Keep closed native code free of LGPL headers: another reason to put the wrapper in an open package, and to license the wrapper\'s own headers permissively.',
                 '**The wrapper\'s license.** Your wrapper package may be MIT, friendlier to its users while the LGPL stays on the library, or LGPL, the simplest single license. Both comply.',
                 '**A relink kit, only for closed native code.** The LGPL then asks for your application\'s linkable objects and link commands, so users can relink with a modified library. crossbind already makes a static archive of your sources per target (`.crossbind/build/Source-*/…`); packaging them with the link command is by hand. On Android, the cleaner way is to build the LGPL dependency as its own `.so`, linked dynamically and replaceable in the APK, so your library never embeds it.',
-                '**Android and iOS differ.** With no closed native code, Android needs nothing more: the whole `libreact-native-crossbind.so` builds from open code, and the system loads it at run time. iOS is the constrained platform: static xcframeworks link into the closed app\'s executable, so prefer dynamic frameworks there.',
+                '**Android and iOS differ.** With no closed native code, Android needs nothing more: the whole `libreact-native-crossbind.so` builds from open code, and the system loads it at run time. iOS is the constrained platform: static archives link into the closed app\'s executable, so prefer dynamic frameworks there.',
             ],
         },
         { type: 'h3', text: 'Packages that link everything' },

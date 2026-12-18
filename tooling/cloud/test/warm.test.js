@@ -9,7 +9,7 @@ import { PACKAGES } from '../compiler/packages.js';
 
 const WARM = fileURLToPath(new URL('../compiler/warm.js', import.meta.url));
 
-test('readies the template to build every package once: all declared, each imported as a compile would', () => {
+test('warms the offline stores and declares imported ports without mixing two sources of zlib', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'playground-warm-'));
     try {
         fs.mkdirSync(path.join(dir, 'src'));
@@ -17,7 +17,17 @@ test('readies the template to build every package once: all declared, each impor
         const read = (file) => fs.readFileSync(path.join(dir, file), 'utf8');
 
         const declared = read('crossbind.config.js').split('\n').map((line) => line.trim());
-        PACKAGES.forEach((pkg) => assert.ok(declared.some((line) => (pkg.source === 'port' ? line.includes(pkg.extension) : line.startsWith(`${pkg.name}: `))), pkg.id));
+        assert.doesNotMatch(read('crossbind.config.js'), /@crossbind\/extension-(?:zlib|tiff)'/);
+        const { devDependencies } = JSON.parse(read('package.json'));
+        for (const pkg of PACKAGES) {
+            if (pkg.source !== 'port') {
+                assert.ok(declared.some((line) => line.startsWith(`${pkg.name}: `)), pkg.id);
+            } else if (pkg.use.import) {
+                assert.ok(declared.some((line) => line.includes(pkg.extension)), pkg.id);
+                assert.equal(devDependencies[pkg.package], pkg.version);
+                assert.equal(devDependencies[pkg.extension], pkg.version);
+            }
+        }
         PACKAGES.filter(({ use }) => use.import)
             .forEach(({ use }) => assert.ok(read('src/main.js').includes(`import { ${use.names.join(', ')} } from '${use.import}';`), use.import));
     } finally {

@@ -14,9 +14,17 @@
         "e2e:prod": "playwright test --config playwright.prod.config.cjs"
     },
     "dependencies": {
+        "@crossbind/conformance": "workspace:^"
+    },
+    "devDependencies": {
+        "@crossbind/extension-cargo": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^",
+        "@playwright/test": "^1.63.0",
+        "crossbind": "workspace:^",
+        "esbuild": "^0.28.2",
+        "serve": "^14.2.6",
         "@crossbind/embind-rust-demo": "workspace:^",
         "@crossbind/conformance-rust": "workspace:^",
-        "@crossbind/conformance": "workspace:^",
         "@crossbind/example-lib-prebuilt-matrix": "workspace:^",
         "@crossbind/extension-curl-wasm": "workspace:^",
         "@crossbind/extension-expat-wasm": "workspace:^",
@@ -44,14 +52,6 @@
         "@crossbind/extension-tiff": "workspace:^",
         "@crossbind/extension-webp": "workspace:^",
         "@crossbind/extension-zlib": "workspace:^"
-    },
-    "devDependencies": {
-        "@crossbind/extension-cargo": "workspace:^",
-        "@crossbind/extension-cpp": "workspace:^",
-        "@playwright/test": "^1.63.0",
-        "crossbind": "workspace:^",
-        "esbuild": "^0.28.2",
-        "serve": "^14.2.6"
     },
     "keywords": [
         "crossbind-sample",

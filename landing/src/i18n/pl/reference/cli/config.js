@@ -2,43 +2,62 @@
 export default {
     'crossbind config': 'crossbind config',
     config: 'config',
-    'Reads and writes the machine settings in ~/.crossbind/config.json, and lists every key.':
-        'Odczytuje i zapisuje ustawienia maszyny w ~/.crossbind/config.json oraz wymienia każdy klucz.',
-    "`crossbind config` reads and writes this machine's settings, in `~/.crossbind/config.json`.":
-        '`crossbind config` odczytuje i zapisuje ustawienia tej maszyny w `~/.crossbind/config.json`.',
-    'Prints the value and default of `<key>` and of every key whose name contains it.':
-        'Wypisuje wartość i wartość domyślną klucza `<key>` oraz każdego klucza, którego nazwa go zawiera.',
-    'Sets a key in `~/.crossbind/config.json`. An unknown key is refused.':
-        'Ustawia klucz w `~/.crossbind/config.json`. Nieznany klucz jest odrzucany.',
-    'Removes a key, so its default applies again.': 'Usuwa klucz, aby znów obowiązywała jego wartość domyślna.',
-    "Prints the machine settings (`system`, the default). `all` adds the project's resolved configuration and `project` prints only that, so both need a project.":
-        'Wypisuje ustawienia maszyny (`system`, domyślnie). `all` dodaje rozwiązaną konfigurację projektu, a `project` wypisuje tylko ją, więc obie opcje wymagają projektu.',
-    'Lists every key with its description and default.': 'Wymienia każdy klucz z jego opisem i wartością domyślną.',
-    'The keys:': 'Klucze:',
-    'Where toolchain steps run: `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL` or `REMOTE`. Environment: `CROSSBIND_RUNNER`.':
-        'Gdzie działają kroki łańcucha narzędzi: `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL` lub `REMOTE`. Zmienna środowiskowa: `CROSSBIND_RUNNER`.',
-    'Runner addresses for `RUNNER=REMOTE`. Environment: the same names with a `CROSSBIND_` prefix.':
-        'Adresy runnerów dla `RUNNER=REMOTE`. Zmienne środowiskowe: te same nazwy z prefiksem `CROSSBIND_`.',
-    'The crossbind cloud of the account commands and cloud builds. Environment: `CROSSBIND_CLOUD_URL`.':
-        'Usługa crossbind cloud dla poleceń konta i budowania w chmurze. Zmienna środowiskowa: `CROSSBIND_CLOUD_URL`.',
-    'The Xcode development team iOS builds sign with.':
-        'Zespół deweloperski Xcode, z którym podpisywane są kompilacje iOS.',
-    "This machine's upload key, which signs an Android app's release and its bundle for Google Play, and its alias in the keystore; `crossbind app key upload` sets both. Environment: `CROSSBIND_ANDROID_KEYSTORE` and `CROSSBIND_ANDROID_KEY_ALIAS`.":
-        'Klucz przesyłania tej maszyny, który podpisuje wydanie aplikacji Android i jej pakiet dla Google Play, oraz jego alias w magazynie kluczy; `crossbind app key upload` ustawia oba. Środowisko: `CROSSBIND_ANDROID_KEYSTORE` i `CROSSBIND_ANDROID_KEY_ALIAS`.',
-    "The e-mail of the service account `crossbind app upload` uploads to Google Play as, through this machine's `gcloud` login, so no key of it exists. Environment: `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`.":
-        'Adres e-mail konta usługi, jako które `crossbind app upload` przesyła do Google Play przez logowanie `gcloud` tej maszyny, więc nie istnieje żaden jego klucz. Środowisko: `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`.',
-    'The JSON key of that service account, where `gcloud` is not, as in CI. Environment: `CROSSBIND_GOOGLE_PLAY_KEY`.':
-        'Klucz JSON tego konta usługi tam, gdzie nie ma `gcloud`, na przykład w CI. Środowisko: `CROSSBIND_GOOGLE_PLAY_KEY`.',
-    "The path of the `.p8` file of the App Store Connect API key with which `crossbind app store --send` and `crossbind app release` reach App Store Connect, uploads go to it in place of Xcode's account, and Apple notarizes a macOS app. `crossbind config set` keeps the path whole, and never the key's own text. Environment: `CROSSBIND_APPLE_API_KEY`.":
-        'Ścieżka pliku `.p8` klucza API App Store Connect, z którym `crossbind app store --send` i `crossbind app release` łączą się z App Store Connect, przesyłania trafiają tam zamiast przez konto w środowisku Xcode, a Apple poświadcza aplikację dla systemu macOS. `crossbind config set` zachowuje całą ścieżkę, a nigdy sam tekst klucza. Środowisko: `CROSSBIND_APPLE_API_KEY`.',
-    "The key's ID, which the file's name gives where it is App Store Connect's `AuthKey_<key id>.p8`, and the issuer ID App Store Connect shows above its keys. Environment: `CROSSBIND_APPLE_API_KEY_ID` and `CROSSBIND_APPLE_API_ISSUER`.":
-        'Identyfikator klucza, który wynika z nazwy pliku, gdy jest to nazwa nadana przez App Store Connect, `AuthKey_<key id>.p8`, oraz identyfikator wystawcy, który App Store Connect pokazuje nad swoimi kluczami. Środowisko: `CROSSBIND_APPLE_API_KEY_ID` i `CROSSBIND_APPLE_API_ISSUER`.',
-    'A local wasi-sdk, 34 or later, for WASI builds under `RUNNER=LOCAL`. Environment: `CROSSBIND_WASI_SDK_PATH`.':
-        'Lokalny wasi-sdk w wersji 34 lub nowszej, do kompilacji WASI z `RUNNER=LOCAL`. Zmienna środowiskowa: `CROSSBIND_WASI_SDK_PATH`.',
-    'A registry prefix to pull the pinned images from; the release digest stays. Environment: `CROSSBIND_REGISTRY_MIRROR`.':
-        'Prefiks rejestru, z którego pobierane są przypięte obrazy; skrót (digest) wydania pozostaje. Zmienna środowiskowa: `CROSSBIND_REGISTRY_MIRROR`.',
-    'An image to use instead of the pinned one. Without the release digest, builds are no longer reproducible. Environment: `CROSSBIND_IMAGE_WEB` and the like.':
-        'Obraz używany zamiast przypiętego. Bez skrótu wydania budowania przestają być odtwarzalne. Zmienne środowiskowe: `CROSSBIND_IMAGE_WEB` i podobne.',
-    'Runner tokens are not keys: `CROSSBIND_TOKEN` and `CROSSBIND_TOKEN_<IMAGE>` come only from the environment.':
-        'Tokeny runnerów nie są kluczami: `CROSSBIND_TOKEN` i `CROSSBIND_TOKEN_<IMAGE>` pochodzą tylko ze środowiska.',
+    'Inspect the machine settings declared by the extensions in this project.':
+        'Sprawdź ustawienia maszyny zadeklarowane przez rozszerzenia w tym projekcie.',
+    'Inspect the machine settings declared by the extensions in this project. Outside a project only the built-in settings are available.':
+        'Sprawdź ustawienia maszyny zadeklarowane przez rozszerzenia w tym projekcie. Poza projektem dostępne są tylko ustawienia wbudowane.',
+    'Use `crossbind config set NAME value` for ordinary values. For a secret, omit the value and enter it at the prompt. The command shows where a secret is stored and keeps its value out of the listing. File settings take paths.':
+        'Użyj `crossbind config set NAME value` dla zwykłych wartości. Dla sekretu pomiń wartość i wpisz ją po wyświetleniu monitu. Polecenie pokazuje, gdzie jest przechowywany sekret, i nie pokazuje jego wartości na liście. Ustawienia plików przyjmują ścieżki.',
+    'Set `CROSSBIND_` followed by the name to override a setting for this process. For example, `CROSSBIND_RUNNER=cloud crossbind build` uses the cloud runner. Ordinary settings live in `~/.crossbind/config.json`. Secrets use the system keychain.':
+        'Ustaw `CROSSBIND_` z nazwą ustawienia, aby nadpisać je dla tego procesu. Na przykład `CROSSBIND_RUNNER=cloud crossbind build` używa runnera w chmurze. Zwykłe ustawienia znajdują się w `~/.crossbind/config.json`. Sekrety trafiają do systemowego magazynu poświadczeń.',
+    'Settings in an app with the store extensions': 'Ustawienia w aplikacji z rozszerzeniami sklepów',
+    'Where commands run (crossbind).': 'Gdzie działają polecenia (crossbind).',
+    'The origin of the cloud service (cloud).': 'Źródło usługi w chmurze (cloud).',
+    'The cloud token for a CI build (cloud).': 'Token chmury dla budowania w CI (cloud).',
+    'The App Store Connect API key, a .p8 file (macos, app-store).':
+        'Klucz API serwisu App Store Connect, plik .p8 (macos, app-store).',
+    'Its ID, where its file is not named AuthKey_<key id>.p8 (macos, app-store).':
+        'Jego identyfikator, gdy jego plik nie nazywa się AuthKey_<key id>.p8 (macos, app-store).',
+    "Its issuer's ID (macos, app-store).": 'Identyfikator jego wystawcy (macos, app-store).',
+    'The Apple team that signs an app whose config names none (macos).':
+        'Zespół Apple, który podpisuje aplikację, której konfiguracja żadnego nie wskazuje (macos).',
+    'The Developer ID a macOS app is signed with outside the App Store (macos).':
+        'Developer ID, którym podpisywana jest aplikacja dla systemu macOS poza sklepem App Store (macos).',
+    'The addresses of your build servers, separated by commas (remote).':
+        'Adresy Twoich serwerów budowania, rozdzielone przecinkami (remote).',
+    'One token per address, in the same order (remote).': 'Jeden token na adres, w tej samej kolejności (remote).',
+    'The local WASI SDK folder (wasi).': 'Lokalny folder WASI SDK (wasi).',
+    'The kind of key that signs a Windows app, as jsign names it (windows, msix, nsis).':
+        'Rodzaj klucza, który podpisuje aplikację dla systemu Windows, tak jak nazywa go narzędzie jsign (windows, msix, nsis).',
+    "Its file, or its name at the cloud's key service (windows, msix, nsis).":
+        'Jego plik lub jego nazwa w usłudze kluczy chmury (windows, msix, nsis).',
+    "The key's name in it (windows, msix, nsis).": 'Nazwa klucza w nim (windows, msix, nsis).',
+    'Its password (windows, msix, nsis).': 'Jego hasło (windows, msix, nsis).',
+    "The key's own password (windows, msix, nsis).": 'Własne hasło klucza (windows, msix, nsis).',
+    'Its certificates, where the key comes without them (windows, msix, nsis).':
+        'Jego certyfikaty, gdy klucz ich nie zawiera (windows, msix, nsis).',
+    'The server that says when a program was signed (windows, msix, nsis).':
+        'Serwer, który poświadcza, kiedy program został podpisany (windows, msix, nsis).',
+    "The repository releases go to, as owner/name, where it is not package.json's (github).":
+        'Repozytorium, do którego trafiają wydania, w postaci owner/name, gdy nie jest to repozytorium z package.json (github).',
+    "What writes to the repository's contents (github).": 'To, co zapisuje zawartość repozytorium (github).',
+    'The service account that uploads, by its e-mail, whose token your own gcloud sign-in gets (google-play).':
+        'Konto usługi, które przesyła, wskazane adresem e-mail, którego token uzyskuje Twoje własne logowanie gcloud (google-play).',
+    'Its JSON key, where no gcloud is signed in (google-play).':
+        'Jego klucz JSON, gdy nie jest zalogowane żadne gcloud (google-play).',
+    'An access token of it, as a CI makes one (google-play).':
+        'Jego token dostępu, taki, jaki tworzy CI (google-play).',
+    "Your Google account's sign-in, which an upload on a terminal makes (google-play).":
+        'Logowanie Twojego konta Google, które tworzy przesyłanie w terminalu (google-play).',
+    'The tenant of the Entra ID application Partner Center knows (microsoft-store).':
+        'Dzierżawa aplikacji Entra ID, którą zna Centrum partnerskie (microsoft-store).',
+    'Its client id (microsoft-store).': 'Jej identyfikator klienta (microsoft-store).',
+    'Its key (microsoft-store).': 'Jej klucz (microsoft-store).',
+    "The key that signs a desktop app's updates (updater).":
+        'Klucz, który podpisuje aktualizacje aplikacji komputerowej (updater).',
+    'The keystore of the key that signs an Android app for a store (android-key).':
+        'Magazyn kluczy z kluczem, który podpisuje aplikację dla systemu Android na potrzeby sklepu (android-key).',
+    "The key's name in it (android-key).": 'Nazwa klucza w nim (android-key).',
+    'Its password (android-key).': 'Jego hasło (android-key).',
+    "The key's own password, where it has one (android-key).": 'Własne hasło klucza, jeśli je ma (android-key).',
 };

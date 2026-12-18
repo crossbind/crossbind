@@ -11,10 +11,12 @@ npx crossbind add @crossbind/extension-github
 That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:
 
 ```js
-import github from '@crossbind/extension-github/crossbind.extension.js';
+import github from '@crossbind/extension-github';
 
 export default {
-    target: { runtimeEnv: 'app' },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [github()],
 };
 ```
@@ -22,8 +24,8 @@ export default {
 ## Use
 
 ```sh
-npx crossbind app upload github -p macos
-npx crossbind app release github
+npx crossbind upload github -p macos
+npx crossbind release github
 ```
 
 An upload builds the desktop app and puts its installers, and with `updater()` its update and the update's manifest, on

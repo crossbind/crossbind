@@ -1,9 +1,6 @@
 {
     "name": "@crossbind/conformance-rust",
     "version": "0.0.0",
-    "crossbind": {
-        "extension": "./crossbind.extension.js"
-    },
     "nativeVersion": "0.1.0",
     "private": true,
     "description": "Conformance kit, Rust half: every Rust construct the bindings should carry, as one plain crate the legs link like any cargo package.",
@@ -17,5 +14,9 @@
     },
     "devDependencies": {
         "crossbind": "workspace:^"
-    }
+    },
+    "main": "./index.js",
+    "keywords": [
+        "crossbind-extension"
+    ]
 }

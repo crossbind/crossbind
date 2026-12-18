@@ -19,8 +19,8 @@ export default {
         'مكتبات wasm32، بنوعي `st` و `mt`، للمتصفح و Node.js والحافة.',
     'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
         'مكتبات arm64-v8a و x86_64، من أجل [التطبيقات](/guide/apps/) وتطبيقات [React Native](/guide/react-native/).',
-    'Device and simulator libraries as an xcframework, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
-        'مكتبات الجهاز والمحاكي في xcframework، من أجل [التطبيقات](/guide/apps/) وتطبيقات [React Native](/guide/react-native/).',
+    'Device and simulator libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'مكتبات الجهاز والمحاكي، من أجل [التطبيقات](/guide/apps/) وتطبيقات [React Native](/guide/react-native/).',
     'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
         'مكتبات arm64 و x64، من أجل [التطبيقات](/guide/apps/) (عدا `-linuxmusl`) و [إضافات Node.js](/guide/node/#addon) و [Electron](/guide/electron/) و [الملفات التنفيذية الأصلية](/guide/executables/#native).',
     '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':

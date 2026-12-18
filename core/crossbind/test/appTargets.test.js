@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { targetFrameworks, targetPlist, widgetsWithoutBackground } from '../src/utils/appTargets.js';
+import { targetFrameworks, targetPlist, widgetsWithoutBackground } from '../../../extensions/app/src/utils/appTargets.js';
 
 describe("an iOS app extension's Info.plist", () => {
     test("names its kind's extension point and its principal class, in its module where no Objective-C is beside it", () => {

@@ -5,6 +5,8 @@ export default {
         'JSI로 React Native와 Expo 앱에서 C++를 호출하세요: 설치, Metro, iOS, Android, Expo.',
     "On Android and iOS your C++ compiles to native libraries inside the app's Gradle and Xcode builds, and JavaScript calls them over JSI, with no WebAssembly. You import a header from a component, as on the web, and call it after `initNative()`.":
         'Android와 iOS에서 C++는 앱의 Gradle 및 Xcode 빌드 안에서 네이티브 라이브러리로 컴파일되고, JavaScript는 WebAssembly 없이 JSI로 이를 호출합니다. 웹에서처럼 컴포넌트에서 헤더 파일을 가져오고 `initNative()` 후에 호출하세요.',
+    'Run `crossbind build -o react-native -p ios` for the Xcode archive or `crossbind build -o react-native -p android` for the Android application. Gradle and the crossbind pod request `react-native-module` for the selected machine. The pod writes one link list for that SDK, so libraries need no individual podspecs. Keep `dist/` and `.crossbind/` out of version control.':
+        'Xcode 아카이브에는 `crossbind build -o react-native -p ios`를, Android 애플리케이션에는 `crossbind build -o react-native -p android`를 실행하세요. Gradle과 crossbind pod는 선택한 머신용 `react-native-module`을 요청합니다. pod가 그 SDK용 링크 목록을 하나 작성하므로 라이브러리마다 podspec을 둘 필요가 없습니다. `dist/`와 `.crossbind/`는 버전 관리에서 제외하세요.',
     'Set up': '설정',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         'React Native가 자동으로 링크하도록 런타임 패키지는 의존성으로, `crossbind`는 개발 의존성으로 설치하세요.',
@@ -20,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'iOS 라이브러리는 `/Applications/Xcode.app`의 Xcode로 Mac에서 직접 iOS 15.1 이상용으로 빌드됩니다. pod를 설치한 다음 앱을 실행하세요.',
-    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
-        '`pod install`은 C++ 코드를 `react-native-crossbind` pod로 컴파일하고, `crossbind` 빌드 단계가 Xcode 빌드 전마다 바뀐 것을 다시 빌드합니다. `conan({ … })`이 바뀌면 `pod install`을 다시 실행하세요.',
+    'Run `pod install` to add the crossbind build phases. When Xcode builds the app, they build the native module for the selected SDK and copy its data files into the app.':
+        '`pod install`을 실행해 crossbind 빌드 단계들을 추가하세요. Xcode가 앱을 빌드할 때 이 단계들이 선택한 SDK용 네이티브 모듈을 빌드하고, 그 데이터 파일을 앱에 복사합니다.',
     'An app on Swift Package Manager': 'Swift Package Manager를 쓰는 앱',
     "crossbind's iOS side installs with CocoaPods. On a Mac, `npx @react-native-community/cli init` sets a new React Native 0.87 or newer app up with Swift Package Manager instead: create the app with `--skip-spm`, or bring one created that way back to CocoaPods with `npx react-native spm deinit`, then `pod install`.":
         'crossbind의 iOS 쪽은 CocoaPods로 설치됩니다. Mac에서 `npx @react-native-community/cli init`은 React Native 0.87 이상의 새 앱을 CocoaPods 대신 Swift Package Manager로 구성합니다. 앱을 `--skip-spm`으로 만들거나, 그렇게 만든 앱을 `npx react-native spm deinit`으로 CocoaPods로 되돌린 다음 `pod install`을 실행하세요.',
@@ -48,8 +50,8 @@ export default {
     "Expo's web build compiles the same imports to WebAssembly with Expo's own commands, once `react-native-web` is installed: [Expo's web build](/guide/metro/#web) has what each does.":
         '`react-native-web`을 설치하면 Expo 웹 빌드는 Expo 자체 명령으로 같은 import를 WebAssembly로 컴파일합니다. 각 명령이 하는 일은 [Expo 웹 빌드](/guide/metro/#web)에 있습니다.',
     'Threads and files': '스레드와 파일',
-    "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `target.runtime` changes only the Expo web build.":
-        'Android와 iOS 빌드는 항상 기기 자체의 스레드를 쓰는 멀티스레드입니다. 헤더가 필요 없고 `useWorker`는 적용되지 않습니다. `target.runtime`은 Expo 웹 빌드만 바꿉니다.',
+    "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `threading` changes only the Expo web build.":
+        'Android와 iOS 빌드는 항상 기기 자체의 스레드를 쓰는 멀티스레드입니다. 헤더가 필요 없고 `useWorker`는 적용되지 않습니다. `threading`은 Expo 웹 빌드만 바꿉니다.',
     "C++ opens real files in the app's sandbox; there are no `/opfs` or `/memfs` mounts.":
         'C++는 앱의 샌드박스에서 실제 파일을 엽니다. `/opfs`나 `/memfs` 마운트는 없습니다.',
     'Release builds': '릴리스 빌드',

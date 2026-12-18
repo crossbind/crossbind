@@ -1,3 +1,4 @@
+import mockRunners from './mockRunners.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -6,13 +7,7 @@ import path from 'node:path';
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() {
-            return holder.config;
-        },
-    },
-}));
+
 
 let work;
 
@@ -21,7 +16,7 @@ beforeEach(() => {
     holder.config = {
         general: { name: 'sample' },
         paths: { base: work, build: path.join(work, 'build'), cli: '/cli' },
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
     };
     vi.stubEnv('CROSSBIND_SCCACHE', '1');
     vi.stubEnv('SCCACHE_BUCKET', 'bucket');
@@ -36,11 +31,12 @@ afterEach(() => {
 
 async function runTarget(target, params) {
     vi.resetModules();
+    await mockRunners();
     const { execFileSync } = await import('node:child_process');
     execFileSync.mockReset();
     execFileSync.mockReturnValue('');
     const run = (await import('../src/actions/run.js')).default;
-    run(null, params, null, target);
+    run(holder.config, null, params, null, target);
     const [program, args, options] = execFileSync.mock.calls.at(-1);
     return { program, args, env: options.env };
 }
@@ -67,10 +63,10 @@ describe('run: CROSSBIND_SCCACHE', () => {
     });
 
     test("a wasm build compiles without it, as sccache neither recognizes emscripten's compilers nor caches the flags emcc passes", async () => {
-        const { args } = await runTarget({ platform: 'wasm', arch: 'wasm32' }, ['emcmake', 'cmake', '/src']);
+        const { args } = await runTarget({ platform: 'wasm', arch: 'wasm32' }, ['cmake', '/src']);
 
         expect(args).not.toContain('sh');
-        expect(args.some((arg) => /COMPILER_LAUNCHER|EM_COMPILER_WRAPPER|SCCACHE|AWS_/.test(arg))).toBe(false);
+        expect(args.some((arg) => /sccache|EM_COMPILER_WRAPPER|SCCACHE|AWS_/.test(arg))).toBe(false);
     });
 
     test("each target keys its compiles apart: llvm-mingw's compilers take their target from their own names, which sccache's keys leave out", async () => {
@@ -100,15 +96,24 @@ describe('run: CROSSBIND_SCCACHE', () => {
         expect(fs.existsSync(dir)).toBe(true);
     });
 
+    test('docker-exec uses the mounted project path for a cache inside it', async () => {
+        holder.config.system = { RUNNER: 'docker-exec' };
+        vi.stubEnv('SCCACHE_DIR', work + '/cache');
+        const { args } = await runTarget({ platform: 'linux', arch: 'x64' }, ['cmake', '/src']);
+
+        expect(args).toContain('SCCACHE_DIR=/tmp/crossbind/live/cache');
+        expect(args.join(' ')).not.toContain(work);
+    });
+
     test('under DOCKER_EXEC a SCCACHE_DIR outside the project stops the build, as the container cannot reach it', async () => {
-        holder.config.system = { RUNNER: 'DOCKER_EXEC' };
+        holder.config.system = { RUNNER: 'docker-exec' };
         vi.stubEnv('SCCACHE_DIR', '/elsewhere/cache');
 
         await expect(runTarget({ platform: 'linux', arch: 'x64' }, ['cmake', '/src'])).rejects.toThrow(/SCCACHE_DIR/);
     });
 
     test('a long-lived DOCKER_EXEC container keeps its server, which other commands in it share', async () => {
-        holder.config.system = { RUNNER: 'DOCKER_EXEC' };
+        holder.config.system = { RUNNER: 'docker-exec' };
         const { args } = await runTarget({ platform: 'linux', arch: 'x64' }, ['cmake', '/src']);
 
         const shell = args.indexOf('sh');
@@ -153,7 +158,7 @@ describe('run: CROSSBIND_SCCACHE', () => {
     });
 
     test("a remote build refuses it, as the runner would need the cache's keys", async () => {
-        holder.config.system = { RUNNER: 'REMOTE', REMOTE_URL_LINUX: 'https://linux.example' };
+        holder.config.system = { RUNNER: 'remote', REMOTE_URL_LINUX: 'https://linux.example' };
 
         await expect(runTarget({ platform: 'linux', arch: 'x64' }, ['cmake', '/src'])).rejects.toThrow(/CROSSBIND_SCCACHE/);
     });

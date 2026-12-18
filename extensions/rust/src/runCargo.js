@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { cacheDir } from 'crossbind/kit';
 import services from './services.js';
 import { copyHostRustNotice, copyToolRustNotice, linkedCrates, writeRustLicenses } from './rustLicenses.js';
 import { rustBuildTool, rustTool, rustToolNotices } from './rustTool.js';
@@ -83,7 +84,7 @@ function crateFolders(args) {
 // also the directory bind-mounted into the container, which is why it must not sit inside a
 // project - `pnpm run clear` would otherwise throw away every downloaded crate.
 export function cargoHome() {
-    return services().cacheDir('cargo');
+    return cacheDir('cargo');
 }
 
 // The inverse of the two bind mounts. cargo reports paths as the container sees them, and the
@@ -123,7 +124,7 @@ export function assertCleanConfigChain(home, cwd) {
 }
 
 // Apple targets link with Xcode, which is in no image, so their Rust stays on the host - as does
-// every build under RUNNER=LOCAL.
+// every build under RUNNER=local.
 export const cargoRunner = (target) => services().runnerOf(target);
 
 function allowedEnv() {
@@ -170,7 +171,7 @@ export function recordRustBuild(target, {
     if (runner === 'LOCAL') copyHostRustNotice(build, target.platform, (args) => rustcOnHost([...toolchain, ...args]));
     // A remote runner's link copies the notice of the tool it has (rustNoticeScript); this machine keeps the one its
     // containers' cargo ran with.
-    else if (runner !== 'REMOTE' && rustTool(services().imageRoleFor(target))) {
+    else if (!runner.transfersFiles && rustTool(services().imageRoleFor(target))) {
         copyToolRustNotice(build, target.platform, rustToolNotices(services().imageRoleFor(target), services().imageOf(target)));
     }
 }
@@ -202,9 +203,8 @@ export default function runCargo(args, {
         }),
         local: { cwd: workdir, env: { ...allowedEnv(), ...cargoEnv({ home, rustflags, panic, allowUnstable }) } },
         cwd: CONTAINER_CWD,
-        // A DOCKER_EXEC container without this mount keeps cargo's registry inside it, so bridge generation would read
-        // crate sources from a host path never written and bind nothing, silently: runTool stops on a missing mount.
-        mounts: [{ host: home, container: CONTAINER_CARGO_HOME, outputs: REMOTE_CARGO_HOME_OUTPUTS }],
+        // Only downloaded crate sources travel back. The remote runner maintains its own registry.
+        mounts: [{ host: home, container: CONTAINER_CARGO_HOME, inputs: [], outputs: REMOTE_CARGO_HOME_OUTPUTS }],
         outputs: () => crateFolders(args),
         tools: (role) => [rustBuildTool(role)].filter(Boolean),
         spawn: options,

@@ -34,7 +34,6 @@ xmlwfw -v
 
 `bin/xmlwf` exactly as Expat's build produces it, statically linked. Single-threaded. crossbind's wasi runtime stubs (the dlopen family, `tmpfile`, plus `getsockname`/`getpeername` shadows) ride along in every executable link.
 
-The machine-readable tool map ships as `dist/prebuilt/<target>/crossbind-bin.json`.
 
 ## License
 

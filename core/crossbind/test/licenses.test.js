@@ -8,15 +8,16 @@ import connectRust from './connectRust.js';
 
 connectRust(() => state.config);
 
-const { state, host } = vi.hoisted(() => ({ state: { config: {}, targets: [] }, host: { role: null } }));
-vi.mock('../src/state/index.js', () => ({ default: state }));
+const { state, host } = vi.hoisted(() => ({ state: { config: {} }, host: { role: null } }));
+
 // The project lists the app host, whose role lists what an app carries.
 vi.mock('../src/utils/appProject.js', async (importOriginal) => ({ ...await importOriginal(), loadAppHost: async () => host.role }));
 
 const { default: collectLicenseRows, missingNotices, missingTexts } = await import('../src/actions/licenses.js');
 const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
-const { listedOwn } = await import('./ownTools.js');
+const { listedOwn, withAppParts } = await import('./appParts.js');
 const { getDockerImage } = await import('../src/utils/pullDockerImage.js');
+const { hostProject } = await import('../src/utils/appProject.js');
 const { default: hostRole } = await import('../../../extensions/app/src/host.js');
 
 describe('collectLicenseRows', () => {
@@ -25,18 +26,18 @@ describe('collectLicenseRows', () => {
     });
 
     test('lists nothing beyond the package graph without a platform', async () => {
-        expect(await collectLicenseRows()).toEqual([]);
+        expect(await collectLicenseRows(state.config)).toEqual([]);
     });
 
     test.each(['linux', 'linuxmusl'])('lists the C++ runtime a %s addon links statically', async (platform) => {
-        const rows = await collectLicenseRows(platform);
+        const rows = await collectLicenseRows(state.config, platform);
 
         expect(rows.map((row) => row.name)).toEqual(['llvm-runtimes']);
         expect(rows[0].license).toBe('Apache-2.0 WITH LLVM-exception');
     });
 
     test('lists the mingw-w64 runtime a Windows addon links statically, with where its notices are', async () => {
-        const rows = await collectLicenseRows('win32');
+        const rows = await collectLicenseRows(state.config, 'win32');
 
         expect(rows.map((row) => row.name)).toEqual(['llvm-runtimes', 'mingw-w64-runtime']);
         const mingw = rows[1];
@@ -52,7 +53,7 @@ describe('collectLicenseRows', () => {
         fs.writeFileSync(path.join(build, 'toolchain-licenses', 'win32', 'COPYING.MinGW-w64-runtime.txt'), 'runtime notice');
         state.config = { allDependencies: [], paths: { build } };
 
-        const mingw = (await collectLicenseRows('win32')).find((row) => row.name === 'mingw-w64-runtime');
+        const mingw = (await collectLicenseRows(state.config, 'win32')).find((row) => row.name === 'mingw-w64-runtime');
 
         expect(mingw.licenseText).toContain('=== COPYING.MinGW-w64-runtime.txt ===');
         expect(mingw.licenseText).toContain('runtime notice');
@@ -67,7 +68,7 @@ describe('collectLicenseRows', () => {
         fs.writeFileSync(upath.join(notices, 'libcxx-version.txt'), '#  define _LIBCPP_VERSION 190107\n');
         state.config = { allDependencies: [], paths: { build } };
 
-        const [llvm] = await collectLicenseRows(platform);
+        const [llvm] = await collectLicenseRows(state.config, platform);
 
         expect(llvm).toMatchObject({
             name: 'llvm-runtimes',
@@ -92,7 +93,7 @@ describe('collectLicenseRows', () => {
         ].join('\n'));
         state.config = { allDependencies: [], paths: { build } };
 
-        const [llvm, mingw] = await collectLicenseRows('win32');
+        const [llvm, mingw] = await collectLicenseRows(state.config, 'win32');
 
         expect(llvm).toMatchObject({
             name: 'llvm-runtimes', nativeVersion: '23.1.2', licenseText: '=== llvm-LICENSE.TXT ===\n\nApache License v2.0 with LLVM Exceptions',
@@ -113,7 +114,7 @@ describe('collectLicenseRows', () => {
         fs.writeFileSync(upath.join(notices, 'musl-version.txt'), '1.2.5\n');
         state.config = { allDependencies: [], paths: { build } };
 
-        const rows = await collectLicenseRows('linuxmusl', { runtimeEnv: 'native' });
+        const rows = await collectLicenseRows(state.config, 'linuxmusl', { output: 'executable' });
 
         expect(rows.map((row) => row.name)).toEqual(['llvm-runtimes', 'musl']);
         expect(validateSpdx(rows[1].license).isValid).toBe(true);
@@ -128,14 +129,14 @@ describe('collectLicenseRows', () => {
     });
 
     // An addon loads into a Node.js that brings the C library, and a library's list leaves the C library to the binary.
-    test.each([null, 'node'])('lists no musl for a linuxmusl list of runtimeEnv %s', async (runtimeEnv) => {
-        const rows = await collectLicenseRows('linuxmusl', { runtimeEnv });
+    test.each([null, 'node-addon'])('lists no musl for a linuxmusl list of output %s', async (output) => {
+        const rows = await collectLicenseRows(state.config, 'linuxmusl', { output });
 
         expect(rows.map((row) => row.name)).not.toContain('musl');
     });
 
     test("marks the runtimes whose licenses ask a binary's distribution for their notices, and not LLVM's, whose exception waives that", async () => {
-        const rows = await collectLicenseRows('win32', { runtimeEnv: 'native' });
+        const rows = await collectLicenseRows(state.config, 'win32', { output: 'executable' });
 
         expect(Object.fromEntries(rows.map((row) => [row.name, row.isNoticeRequired === true]))).toEqual({
             'llvm-runtimes': false,
@@ -144,13 +145,13 @@ describe('collectLicenseRows', () => {
     });
 
     test('lists no runtime for a macOS addon, which uses the C++ runtime of the system', async () => {
-        expect(await collectLicenseRows('darwin')).toEqual([]);
+        expect(await collectLicenseRows(state.config, 'darwin')).toEqual([]);
     });
 
     test("names the image whose wasi-sdk a command built in docker links, as an app's package has no crossbind.provenance", async () => {
-        vi.stubEnv('CROSSBIND_RUNNER', 'DOCKER_RUN');
+        vi.stubEnv('CROSSBIND_RUNNER', 'docker');
         try {
-            const rows = await collectLicenseRows('wasi');
+            const rows = await collectLicenseRows(state.config, 'wasi');
 
             expect(rows.map((row) => row.name)).toEqual(['llvm-runtimes', 'wasi-libc']);
             for (const row of rows) {
@@ -191,7 +192,7 @@ describe('collectLicenseRows', () => {
         fs.writeFileSync(path.join(project, 'licenses', 'COPYING'), 'copying text');
         state.config = stagedZlib(project);
 
-        const [row] = await collectLicenseRows();
+        const [row] = await collectLicenseRows(state.config);
 
         expect(row).toMatchObject({
             name: 'zlib',
@@ -218,7 +219,7 @@ describe('collectLicenseRows', () => {
         ].join('\n'));
         state.config = stagedZlib(project);
 
-        const rows = await collectLicenseRows('wasm');
+        const rows = await collectLicenseRows(state.config, 'wasm');
 
         expect(rows.map((row) => row.name)).toEqual(['crossbind', 'emscripten', 'llvm-runtimes', 'zlib']);
         expect(fs.existsSync(marker)).toBe(false);
@@ -228,7 +229,7 @@ describe('collectLicenseRows', () => {
     test('a declared Conan package that is not staged stops the listing instead of going missing from it', async () => {
         state.config = { packageSources: [{ name: 'conan' }], packages: { conan: { zlib: { version: '1.3.2', options: {} } } }, allDependencies: [] };
 
-        await expect(collectLicenseRows()).rejects.toThrow(/the conan packages zlib are not installed for what conan\(\{ … \}\) declares now[\s\S]*Build the project first/);
+        await expect(collectLicenseRows(state.config)).rejects.toThrow(/the conan packages zlib are not installed for what conan\(\{ … \}\) declares now[\s\S]*Build the project first/);
     });
 
     test('reads the license a package ships when no upstream source was extracted', async () => {
@@ -248,7 +249,7 @@ describe('collectLicenseRows', () => {
             }],
         };
 
-        const [row] = await collectLicenseRows();
+        const [row] = await collectLicenseRows(state.config);
 
         expect(row.license).toBe('MIT');
         expect(row.licenseText).toContain('demo license text');
@@ -274,7 +275,7 @@ describe('collectLicenseRows', () => {
             }],
         };
 
-        const rows = await collectLicenseRows();
+        const rows = await collectLicenseRows(state.config);
 
         expect(rows.map((row) => row.name)).toEqual(['crossbind-example-lib-prebuilt-matrix']);
         expect(rows[0]).toMatchObject({ npmName: '@crossbind/example-lib-prebuilt-matrix', license: 'MIT' });
@@ -299,7 +300,7 @@ describe('collectLicenseRows', () => {
             }],
         };
 
-        const [row] = await collectLicenseRows();
+        const [row] = await collectLicenseRows(state.config);
 
         expect(row.licenseText).toContain('blessing text');
         fs.rmSync(project, { recursive: true, force: true });
@@ -328,7 +329,7 @@ describe('collectLicenseRows', () => {
             allDependencies: [],
         };
 
-        const [row] = await collectLicenseRows();
+        const [row] = await collectLicenseRows(state.config);
 
         expect(row.licenseText).toContain('blessing text');
         expect(row.licenseText).not.toContain('GENERATED by');
@@ -348,7 +349,7 @@ describe('collectLicenseRows', () => {
             allDependencies: [],
         };
 
-        const [row] = await collectLicenseRows();
+        const [row] = await collectLicenseRows(state.config);
 
         expect(row.licenseText).toBeNull();
         fs.rmSync(project, { recursive: true, force: true });
@@ -375,7 +376,7 @@ describe('collectLicenseRows', () => {
         fs.writeFileSync(path.join(linux.paths.project, 'dist', 'licenses', 'libpng', 'frmts', 'png', 'libpng', 'LICENSE'), 'png license text');
         state.config = { allDependencies: [darwin, linux] };
 
-        const rows = await collectLicenseRows('linux');
+        const rows = await collectLicenseRows(state.config, 'linux');
 
         expect(rows.find((row) => row.name === 'libpng').licenseText).toContain('png license text');
         fs.rmSync(root, { recursive: true, force: true });
@@ -386,7 +387,7 @@ describe('collectLicenseRows', () => {
         fs.writeFileSync(upath.join(project, 'crossbind.build.mjs'), "export default { getURL: (version) => `https://example.org/demo-${version}.tar.gz`, bundled: { linux: [{ name: 'giflib', version: '5.2.2', license: 'MIT', files: ['COPYING'] }] } };");
         state.config = { allDependencies: [{ general: { name: 'demo' }, paths: { project }, package: { name: '@crossbind/extension-demo-linux', nativeVersion: '1.2.3' } }] };
 
-        const rows = await collectLicenseRows('linux');
+        const rows = await collectLicenseRows(state.config, 'linux');
 
         expect(rows.find((row) => row.name === 'demo').sourceUrl).toBe('https://example.org/demo-1.2.3.tar.gz');
         expect(rows.find((row) => row.name === 'giflib')).toMatchObject({ nativeVersion: '5.2.2', sourceUrl: 'https://example.org/demo-1.2.3.tar.gz' });
@@ -399,16 +400,26 @@ describe('collectLicenseRows for an app', () => {
 
     beforeEach(() => {
         state.config = { allDependencies: [], app: APP, paths: { base: os.tmpdir() } };
-        host.role = hostRole;
+        host.role = {
+            licenseRows(platform, api) {
+                const previous = state.config;
+                state.config = withAppParts(previous);
+                try {
+                    return hostRole(state.config.app).licenseRows(platform, { ...api, host: hostProject(state.config) });
+                } finally {
+                    state.config = previous;
+                }
+            },
+        };
     });
 
     test('stops where the project lists no app host, naming the package that is one', async () => {
         host.role = null;
-        await expect(collectLicenseRows(null, { runtimeEnv: 'app' })).rejects.toThrow("crossbind: an app's licenses list what its host carries, which the extension that hosts apps does, and crossbind.config.js lists none: crossbind add @crossbind/extension-app adds crossbind's own.");
+        await expect(collectLicenseRows(state.config, null, { hasHost: true })).rejects.toThrow("crossbind: an app's licenses list what its host carries, which the extension that hosts apps does, and crossbind.config.js lists none: crossbind add @crossbind/extension-app adds crossbind's own.");
     });
 
     test("lists crossbind's runtime and what the host carries, each upstream piece with its pin and its text", async () => {
-        const rows = await collectLicenseRows(null, { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows(state.config, null, { hasHost: true });
 
         expect(rows.map((row) => row.name)).toEqual(['crossbind', 'emscripten-embind', 'hermes', 'jsi', 'webview']);
         const byName = Object.fromEntries(rows.map((row) => [row.name, row]));
@@ -423,7 +434,7 @@ describe('collectLicenseRows for an app', () => {
     });
 
     test('names, for a Linux app, the Hermes source it builds and the libc++ it links', async () => {
-        const rows = await collectLicenseRows('linux', { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows(state.config, 'linux', { hasHost: true });
         const byName = Object.fromEntries(rows.map((row) => [row.name, row]));
 
         expect(byName.hermes.sourceUrl).toMatch(/^https:\/\/github\.com\/facebook\/hermes\/archive\/refs\/tags\/hermes-v.+\.tar\.gz$/);
@@ -432,7 +443,7 @@ describe('collectLicenseRows for an app', () => {
     });
 
     test('names, for a Windows app, the Hermes source it builds, the WebView2 SDK it compiles against, the runtimes it links and the NSIS its setup program carries', async () => {
-        const rows = await collectLicenseRows('win32', { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows(state.config, 'win32', { hasHost: true });
         const byName = Object.fromEntries(rows.map((row) => [row.name, row]));
 
         expect(rows.map((row) => row.name)).toEqual([
@@ -454,25 +465,25 @@ describe('collectLicenseRows for an app', () => {
             allDependencies: [], app: APP, extensions: [updater], paths: { base: os.tmpdir() }, package: { version: '1.0.0' }, general: { name: 'demo' },
         };
 
-        const rows = await collectLicenseRows('darwin', { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows(state.config, 'darwin', { hasHost: true });
         const monocypher = rows.find((row) => row.name === 'monocypher');
 
         expect(monocypher.license).toBe('BSD-2-Clause OR CC0-1.0');
         expect(validateSpdx(monocypher.license).isValid).toBe(true);
         expect(monocypher.sha256).toMatch(/^[0-9a-f]{64}$/);
         expect(monocypher.licenseText).toContain('Copyright (c) 2017-2023, Loup Vaillant');
-        expect((await collectLicenseRows('ios', { runtimeEnv: 'app' })).map((row) => row.name)).not.toContain('monocypher');
-        expect((await collectLicenseRows(null, { runtimeEnv: 'app' })).map((row) => row.name)).toContain('monocypher');
+        expect((await collectLicenseRows(state.config, 'ios', { hasHost: true })).map((row) => row.name)).not.toContain('monocypher');
+        expect((await collectLicenseRows(state.config, null, { hasHost: true })).map((row) => row.name)).toContain('monocypher');
         state.config = { allDependencies: [], app: APP, paths: { base: os.tmpdir() } };
-        expect((await collectLicenseRows('linux', { runtimeEnv: 'app' })).map((row) => row.name)).not.toContain('monocypher');
+        expect((await collectLicenseRows(state.config, 'linux', { hasHost: true })).map((row) => row.name)).not.toContain('monocypher');
     });
 
     test("names crossbind's own extensions the app has on its platform, each package with its text, and none another takes the place of", async () => {
         const base = path.join(import.meta.dirname, '..', '..', '..');
         state.config = { allDependencies: [], app: APP, paths: { base } };
 
-        const names = async (platform) => (await collectLicenseRows(platform, { runtimeEnv: 'app' })).map((row) => row.name);
-        const linux = await collectLicenseRows('linux', { runtimeEnv: 'app' });
+        const names = async (platform) => (await collectLicenseRows(state.config, platform, { hasHost: true })).map((row) => row.name);
+        const linux = await collectLicenseRows(state.config, 'linux', { hasHost: true });
 
         expect(linux.find((row) => row.name === '@crossbind/extension-dialog')).toMatchObject({
             npmName: '@crossbind/extension-dialog', license: 'MIT', licenseText: expect.stringContaining('MIT License'), licenseNotes: expect.stringContaining('the app extension dialog'),
@@ -485,7 +496,7 @@ describe('collectLicenseRows for an app', () => {
         const everywhere = await names(null);
         expect(everywhere).toContain('@crossbind/extension-power');
         expect(everywhere.filter((name) => name === '@crossbind/extension-dialog')).toHaveLength(1);
-        state.config.extensions = [{ name: 'acme-dialog', root: path.join(base, 'e2e'), replaces: ['dialog'], app: {} }];
+        state.config.extensions = [{ name: 'acme-dialog', root: upath.join(base, 'extensions/clipboard'), gives: { 'app:part': { roles: ['dialog'], sources: ['native/clipboard.cpp'] } } }];
         expect(await names('linux')).not.toContain('@crossbind/extension-dialog');
     });
 
@@ -494,22 +505,24 @@ describe('collectLicenseRows for an app', () => {
         const root = path.join(base, 'node_modules', '@acme', 'extension-expr');
         fs.mkdirSync(path.join(root, 'third_party'), { recursive: true });
         fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
-            name: '@acme/extension-expr', version: '2.1.0', license: 'MIT', homepage: 'https://acme.example/expr', crossbind: { extension: './crossbind.extension.js' },
+            name: '@acme/extension-expr', version: '2.1.0', license: 'MIT', homepage: 'https://acme.example/expr', keywords: ['crossbind-extension'],
         }));
         fs.writeFileSync(path.join(root, 'LICENSE'), 'MIT License\n\nCopyright (c) 2026 Acme');
         fs.writeFileSync(path.join(root, 'third_party', 'LICENSE'), 'zlib License\n\nCopyright (c) 2016 Lewis Van Winkle');
         fs.writeFileSync(path.join(base, 'package.json'), JSON.stringify({ name: 'my-app', version: '1.0.0', license: 'MIT' }));
         const own = path.join(base, 'extensions', 'probe');
         fs.mkdirSync(own, { recursive: true });
+        fs.writeFileSync(upath.join(root, 'expr.cpp'), '');
+        fs.writeFileSync(upath.join(own, 'probe.cpp'), '');
         const tinyexpr = { name: 'tinyexpr', version: '1.0.0', license: 'Zlib', file: 'third_party/LICENSE', source: 'https://github.com/codeplea/tinyexpr' };
         state.config = {
             allDependencies: [],
             app: APP,
             paths: { base },
-            extensions: [{ name: 'expr', root, app: { sources: ['expr.cpp'], licenses: [tinyexpr] } }, { name: 'probe', root: own, app: { sources: ['probe.cpp'] } }],
+            extensions: [{ name: 'expr', root, gives: { 'app:part': { sources: ['expr.cpp'], bundled: [tinyexpr] } } }, { name: 'probe', root: own, gives: { 'app:part': { sources: ['probe.cpp'] } } }],
         };
 
-        const rows = await collectLicenseRows('linux', { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows(state.config, 'linux', { hasHost: true });
         const byName = Object.fromEntries(rows.map((row) => [row.name, row]));
 
         expect(byName['@acme/extension-expr']).toMatchObject({
@@ -533,20 +546,21 @@ describe('collectLicenseRows for an app', () => {
     test('lists a library once for each version the app ships, whichever extensions carry it, and no private extension package', async () => {
         const base = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-extension-licenses-'));
         state.config = { allDependencies: [], app: APP, paths: { base }, extensions: [] };
-        const { nativeVersion: webview } = (await collectLicenseRows('linux', { runtimeEnv: 'app' })).find((row) => row.name === 'webview');
+        const { nativeVersion: webview } = (await collectLicenseRows(state.config, 'linux', { hasHost: true })).find((row) => row.name === 'webview');
         const extensionAt = (name, manifest, licenses) => {
             const root = path.join(base, 'packages', name);
             fs.mkdirSync(root, { recursive: true });
-            fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ ...manifest, crossbind: { extension: './crossbind.extension.js' } }));
+            fs.writeFileSync(upath.join(root, 'package.json'), JSON.stringify({ ...manifest, keywords: ['crossbind-extension'] }));
             fs.writeFileSync(path.join(root, 'LICENSE'), `zlib License\n\nCopyright (c) 2026 ${name}`);
-            return { name, root, app: { sources: [`${name}.cpp`], licenses: licenses.map(([library, version]) => ({ name: library, version, license: 'Zlib', file: 'LICENSE' })) } };
+            fs.writeFileSync(upath.join(root, `${name}.cpp`), '');
+            return { name, root, gives: { 'app:part': { sources: [`${name}.cpp`], bundled: licenses.map(([library, version]) => ({ name: library, version, license: 'Zlib', file: 'LICENSE' })) } } };
         };
         state.config.extensions = [
             extensionAt('first', { name: '@acme/first', version: '1.0.0', license: 'MIT', private: true }, [['zlib', '1.3.1'], ['tinyexpr', '1.0.0']]),
             extensionAt('second', { name: '@acme/second', version: '2.0.0', license: 'MIT' }, [['zlib', '1.2.13'], ['tinyexpr', '1.0.0'], ['webview', webview]]),
         ];
 
-        const rows = await collectLicenseRows('linux', { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows(state.config, 'linux', { hasHost: true });
         const named = (name) => rows.filter((row) => row.name === name);
 
         expect(named('zlib').map((row) => row.nativeVersion)).toEqual(expect.arrayContaining(['1.3.1', '1.2.13']));
@@ -561,13 +575,13 @@ describe('collectLicenseRows for an app', () => {
     });
 
     test('leaves webview/webview out of an iOS app, whose window UIKit makes', async () => {
-        const rows = await collectLicenseRows('ios', { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows(state.config, 'ios', { hasHost: true });
 
         expect(rows.map((row) => row.name)).toEqual(['crossbind', 'emscripten-embind', 'hermes', 'jsi']);
     });
 
     test("names, for an Android app, Hermes' AAR, what its Gradle build adds, and the NDK's libc++ it carries", async () => {
-        const rows = await collectLicenseRows('android', { runtimeEnv: 'app' });
+        const rows = await collectLicenseRows(state.config, 'android', { hasHost: true });
         const byName = Object.fromEntries(rows.map((row) => [row.name, row]));
 
         expect(rows.map((row) => row.name)).toEqual(['androidx-webkit', 'crossbind', 'emscripten-embind', 'fbjni', 'hermes', 'jsi', 'llvm-runtimes']);
@@ -589,7 +603,7 @@ describe('collectLicenseRows for an app', () => {
         );
         state.config = { ...state.config, paths: { ...state.config.paths, build } };
 
-        const byName = Object.fromEntries((await collectLicenseRows('android', { runtimeEnv: 'app' })).map((row) => [row.name, row]));
+        const byName = Object.fromEntries((await collectLicenseRows(state.config, 'android', { hasHost: true })).map((row) => [row.name, row]));
 
         expect(byName.fbjni.licenseText).toMatch(/^\s*Apache License\s+Version 2\.0, January 2004/);
         expect(byName.fbjni.licenseText).toContain('Copyright Facebook, Inc. and its affiliates');
@@ -601,12 +615,16 @@ describe('collectLicenseRows for an app', () => {
 });
 
 describe('collectLicenseRows for a Node-API addon', () => {
+    const addonRows = async platform => {
+        const spec = (await import('../../../extensions/node-addon/index.js')).default().outputs['node-addon'];
+        return collectLicenseRows(state.config, platform, { outputs: [{ spec, request: { platform } }] });
+    };
     beforeEach(() => {
         state.config = { allDependencies: [] };
     });
 
     test('lists the crossbind runtime, the embind it adapts from Emscripten and node-api-jsi, with their texts', async () => {
-        const rows = await collectLicenseRows('darwin', { runtimeEnv: 'node' });
+        const rows = await addonRows('darwin');
 
         expect(rows.map((row) => row.name)).toEqual(['crossbind', 'emscripten-embind', 'node-api-jsi']);
         const byName = Object.fromEntries(rows.map((row) => [row.name, row]));
@@ -620,13 +638,13 @@ describe('collectLicenseRows for a Node-API addon', () => {
     });
 
     test('adds the runtime to the C++ runtime a Linux addon links statically', async () => {
-        const rows = await collectLicenseRows('linux', { runtimeEnv: 'node' });
+        const rows = await addonRows('linux');
 
         expect(rows.map((row) => row.name)).toEqual(['crossbind', 'emscripten-embind', 'llvm-runtimes', 'node-api-jsi']);
     });
 
     test('lists only the JavaScript runtime for the loader, which carries no native code', async () => {
-        const rows = await collectLicenseRows(null, { runtimeEnv: 'node' });
+        const rows = await addonRows(null);
 
         expect(rows.map((row) => row.name)).toEqual(['crossbind', 'emscripten-embind']);
     });
@@ -635,7 +653,7 @@ describe('collectLicenseRows for a Node-API addon', () => {
 describe('collectLicenseRows across variants and for a published module', () => {
     beforeEach(() => {
         state.config = { allDependencies: [] };
-        state.targets = [];
+        state.config.targets = [];
     });
 
     const variant = (platform, project) => ({
@@ -648,16 +666,16 @@ describe('collectLicenseRows across variants and for a published module', () => 
     test('names the package of the platform it reports, whichever variant comes first', async () => {
         const project = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-variant-license-'));
         state.config = { allDependencies: [variant('darwin', project), variant('linux', project)] };
-        state.targets = [{ platform: 'linux', path: 'linux-x64-mt-release' }];
+        state.config.targets = [{ platform: 'linux', path: 'linux-x64-mt-release' }];
 
-        const [row] = (await collectLicenseRows('linux')).filter((entry) => entry.name === 'demo');
+        const [row] = (await collectLicenseRows(state.config, 'linux')).filter((entry) => entry.name === 'demo');
 
         expect(row.npmName).toBe('@crossbind/extension-demo-linux');
         fs.rmSync(project, { recursive: true, force: true });
     });
 
     test("lists what a wasm module links and its glue bundles: Emscripten's libraries, LLVM's C++ runtime and crossbind's runtime", async () => {
-        const rows = await collectLicenseRows('wasm');
+        const rows = await collectLicenseRows(state.config, 'wasm');
 
         expect(rows.map((row) => row.name)).toEqual(['crossbind', 'emscripten', 'llvm-runtimes']);
         expect(rows.map((row) => row.license)).toEqual(['MIT', 'MIT OR NCSA', 'Apache-2.0 WITH LLVM-exception']);
@@ -675,7 +693,7 @@ describe('collectLicenseRows across variants and for a published module', () => 
         fs.writeFileSync(upath.join(notices, 'clang-version.txt'), 'clang version 24.0.0git (https://github.com/llvm/llvm-project 83ee07799c34)\nTarget: wasm32-unknown-emscripten\n');
         state.config = { allDependencies: [], paths: { build } };
 
-        const rows = await collectLicenseRows('wasm');
+        const rows = await collectLicenseRows(state.config, 'wasm');
 
         expect(rows.find((row) => row.name === 'emscripten')).toMatchObject({
             nativeVersion: '6.0.13',
@@ -702,7 +720,7 @@ describe('collectLicenseRows across variants and for a published module', () => 
             allDependencies: [],
         };
 
-        const [row] = await collectLicenseRows();
+        const [row] = await collectLicenseRows(state.config);
 
         expect(row).toMatchObject({ name: 'demo', license: 'MIT', isPort: false });
         expect(row.licenseText).toContain('MIT License of the core');
@@ -716,16 +734,16 @@ describe('collectLicenseRows across variants and for a published module', () => 
                 general: { name: 'proj' },
                 paths: { project },
                 package: { name: '@crossbind/extension-proj-wasm', version: '1.0.0', license: 'MIT' },
-                targetSpecs: [{ specs: { data: { 'share/proj': 'proj' } } }],
+                library: { data: { 'share/proj': 'proj' } },
             }, {
                 general: { name: 'geos' },
                 paths: { project },
                 package: { name: '@crossbind/extension-geos-wasm', version: '1.0.0', license: 'LGPL-2.1-only' },
-                targetSpecs: [{ specs: { env: { A: '1' } } }],
+                library: { env: { A: '1' } },
             }],
         };
 
-        const rows = await collectLicenseRows();
+        const rows = await collectLicenseRows(state.config);
 
         expect(Object.fromEntries(rows.map((row) => [row.name, row.shipsData]))).toEqual({ geos: false, proj: true });
         fs.rmSync(project, { recursive: true, force: true });
@@ -735,7 +753,7 @@ describe('collectLicenseRows across variants and for a published module', () => 
 describe('collectLicenseRows upstream identity', () => {
     beforeEach(() => {
         state.config = { allDependencies: [] };
-        state.targets = [];
+        state.config.targets = [];
     });
 
     test("names a port by its upstream project, with the CPE its family declares, and a project's own code by its repository", async () => {
@@ -762,7 +780,7 @@ describe('collectLicenseRows upstream identity', () => {
             }],
         };
 
-        const rows = Object.fromEntries((await collectLicenseRows()).map((row) => [row.name, row]));
+        const rows = Object.fromEntries((await collectLicenseRows(state.config)).map((row) => [row.name, row]));
 
         expect(rows.zlib).toMatchObject({ cpe: 'cpe:2.3:a:zlib:zlib:1.4:*:*:*:*:*:*:*', nativeVersion: '1.4' });
         expect(rows['demo-lib'].sourceUrl).toBe('https://github.com/demo/lib');
@@ -778,7 +796,7 @@ describe('missingNotices', () => {
     ];
 
     test("names, for a binary, each runtime it carries without the notice its license asks for, and how to get it", () => {
-        const problems = missingNotices(rows, { platform: 'win32', runtimeEnv: 'native' });
+        const problems = missingNotices(rows, { platform: 'win32', kind: 'executable' });
 
         expect(problems).toHaveLength(1);
         expect(problems[0]).toContain('mingw-w64-runtime');
@@ -786,13 +804,13 @@ describe('missingNotices', () => {
         expect(problems[0]).toContain('build the win32 executable');
     });
 
-    test.each([['node', 'addon'], ['app', 'app']])('names the binary %s builds as an %s', (runtimeEnv, kind) => {
-        expect(missingNotices(rows, { platform: 'win32', runtimeEnv })[0]).toContain(`win32 ${kind}`);
+    test.each(['addon', 'app'])('names the binary as an %s', (kind) => {
+        expect(missingNotices(rows, { platform: 'win32', kind })[0]).toContain(`win32 ${kind}`);
     });
 
     // A library's list names the runtime a binary of it links; that binary's own list carries the notices.
     test('asks nothing of a list that is no binary', () => {
-        expect(missingNotices(rows, { platform: 'win32', runtimeEnv: null })).toEqual([]);
+        expect(missingNotices(rows, { platform: 'win32', kind: null })).toEqual([]);
     });
 });
 
@@ -803,7 +821,7 @@ describe('collectLicenseRows for a build with Rust', () => {
     beforeEach(() => {
         work = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-rust-rows-')));
         state.config = { allDependencies: [], paths: { build: upath.join(work, 'build'), cache: upath.join(work, 'cache') } };
-        state.targets = [];
+        state.config.targets = [];
     });
 
     afterEach(() => {
@@ -836,7 +854,7 @@ describe('collectLicenseRows for a build with Rust', () => {
         appArchive([SEMVER]);
         rustNoticeOf('wasm');
 
-        const rows = await collectLicenseRows('wasm');
+        const rows = await collectLicenseRows(state.config, 'wasm');
 
         expect(rows.map((row) => row.name)).toEqual(['crossbind', 'emscripten', 'llvm-runtimes', 'rust-std', 'semver']);
         expect(rows.find((row) => row.name === 'semver')).toMatchObject({
@@ -865,7 +883,7 @@ describe('collectLicenseRows for a build with Rust', () => {
         appArchive([SEMVER], 'aarch64-apple-darwin');
         rustNoticeOf('darwin');
 
-        const rows = await collectLicenseRows('darwin');
+        const rows = await collectLicenseRows(state.config, 'darwin');
 
         expect(rows.map((row) => row.name)).toEqual(['memchr', 'rust-std', 'semver']);
     });
@@ -883,7 +901,7 @@ describe('collectLicenseRows for a build with Rust', () => {
         ]);
         rustNoticeOf('wasm');
 
-        const rows = await collectLicenseRows('wasm');
+        const rows = await collectLicenseRows(state.config, 'wasm');
         const urls = Object.fromEntries(rows.filter((row) => row.isCrate).map((row) => [row.name, row.sourceUrl]));
 
         expect(urls).toEqual({
@@ -900,13 +918,13 @@ describe('collectLicenseRows for a build with Rust', () => {
     test('lists no Rust for a build with none', async () => {
         rustNoticeOf('wasm');
 
-        expect((await collectLicenseRows('wasm')).map((row) => row.name)).toEqual(['crossbind', 'emscripten', 'llvm-runtimes']);
+        expect((await collectLicenseRows(state.config, 'wasm')).map((row) => row.name)).toEqual(['crossbind', 'emscripten', 'llvm-runtimes']);
     });
 
     test('stops at Rust built before its build recorded what it links, instead of leaving its crates out', async () => {
         appArchive(null);
 
-        await expect(collectLicenseRows('wasm')).rejects.toThrow(/Rust built before crossbind recorded the crates it links, which the list would leave out:\n {2}this project's Rust for wasm \(.+\): build it again$/);
+        await expect(collectLicenseRows(state.config, 'wasm')).rejects.toThrow(/Rust built before crossbind recorded the crates it links, which the list would leave out:\n {2}this project's Rust for wasm \(.+\): build it again$/);
     });
 
     test('names the Rust package whose prebuilt was built before its build recorded what it links', async () => {
@@ -916,7 +934,7 @@ describe('collectLicenseRows for a build with Rust', () => {
         }];
         archive(upath.join(conformance, 'dist', 'prebuilt', 'darwin-arm64-mt-release', 'lib'), 'libconfrust.a', null);
 
-        await expect(collectLicenseRows('darwin')).rejects.toThrow(
+        await expect(collectLicenseRows(state.config, 'darwin')).rejects.toThrow(
             /@crossbind\/conformance-rust's prebuilt for darwin \(.+darwin-arm64-mt-release\): build @crossbind\/conformance-rust again in .+conformance-rust$/,
         );
     });
@@ -928,7 +946,7 @@ describe('collectLicenseRows for a build with Rust', () => {
         }];
         archive(upath.join(installed, 'dist', 'prebuilt', 'darwin-arm64-mt-release', 'lib'), 'librusty.a', null);
 
-        await expect(collectLicenseRows('darwin')).rejects.toThrow(
+        await expect(collectLicenseRows(state.config, 'darwin')).rejects.toThrow(
             /@someone\/rusty's prebuilt for darwin \(.+\): take a release of @someone\/rusty that crossbind \d\S* or a later one built$/,
         );
     });
@@ -937,7 +955,7 @@ describe('collectLicenseRows for a build with Rust', () => {
         appArchive([{ ...SEMVER, licenseFileUnread: { file: '../../../../.ssh/id_ed25519', isOutside: true } }]);
         rustNoticeOf('wasm');
 
-        const rows = await collectLicenseRows('wasm');
+        const rows = await collectLicenseRows(state.config, 'wasm');
 
         expect(rows.find((row) => row.name === 'semver').licenseNotes)
             .toBe('a crate the module links, as cargo fetched it; its manifest names "../../../../.ssh/id_ed25519" as its license file, outside its source, and it was not read');
@@ -949,7 +967,7 @@ describe('collectLicenseRows for a build with Rust', () => {
     test("fails a check on a crate whose source holds no license text, and on Rust's own library with no notice", async () => {
         appArchive([{ ...SEMVER, licenseText: null }]);
 
-        const rows = await collectLicenseRows('wasm');
+        const rows = await collectLicenseRows(state.config, 'wasm');
 
         expect(rows.find((row) => row.name === 'semver').licenseNotes).toContain('its source holds no license text');
         expect(missingTexts(rows)).toEqual([

@@ -10,10 +10,12 @@ npx crossbind add @crossbind/extension-instance
 ```
 
 ```js
-import instance from '@crossbind/extension-instance/crossbind.extension.js';
+import instance from '@crossbind/extension-instance';
 
 export default {
-    target: { runtimeEnv: 'app' },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [instance({ single: true })],
 };
 ```
@@ -21,7 +23,7 @@ export default {
 ## Use
 
 ```js
-import { events } from 'crossbind/app';
+import { events } from '@crossbind/extension-app/page';
 
 events.on('second-instance', ({ args, cwd }) => openFrom(args, cwd));
 ```

@@ -135,6 +135,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | caret (a version requirement) | 캐럿 |
 | Changelog | 변경 로그 |
 | certificate, certificate signing request (CSR) | 인증서, 인증서 서명 요청(CSR) |
+| channel (an extension's: `app:part`, opened by the app) | 채널: 「`app:part` 채널」 |
 | check (one `crossbind doctor` runs); it passes | 검사; 통과: 「통과하면」 (VS Code, GitHub Docs) |
 | checksum | 체크섬 |
 | chroma subsampling | 크로마 서브샘플링 |
@@ -149,10 +150,12 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | conformance | 적합성 |
 | console | 콘솔 |
 | constructor | 생성자 |
+| consumer (a project that uses a library) | 라이브러리를 사용하는 프로젝트 |
 | container | 컨테이너 |
 | context menu | 상황에 맞는 메뉴 |
 | contour lines | 등고선 |
 | contract (an extension's) | 계약: 「확장 계약은 7입니다」 |
+| contribution (to a channel) | 기여, as VS Code's Korean pages name an extension's: 「채널에 대한 기여」 |
 | copyright notice, permission notice | 저작권 표시, 허가 표시 |
 | coverage (GEOS, polygons that share borders) | 커버리지; (coverage) on first use |
 | crash, crash report | 충돌, 충돌 보고서, as Apple and Microsoft write them |
@@ -248,6 +251,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | keystore | 키 저장소 |
 | known issues | 알려진 문제 |
 | launch screen | 실행 화면 |
+| launcher (a program that starts another) | 런처 |
 | layer (GIS) | 레이어 |
 | legacy provider (OpenSSL) | legacy 프로바이더, as OpenSSL names it |
 | lesson (the tutorial's) | 단계: 「crossbind 자습서 {number}단계」 |
@@ -260,6 +264,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | log (what a program writes) | 로그; a log callback: 로그 콜백 |
 | machine (where a developer works) | 컴퓨터: 「Docker가 있는 모든 컴퓨터」 |
 | macro | 매크로 |
+| main export (a package's) | 메인 내보내기 (기본 내보내기 is the default export) |
 | menu bar | 메뉴 막대 |
 | menus of macOS: App, Edit, View, Window | 앱, 편집, 보기, 윈도우 |
 | message box | 메시지 상자 |
@@ -281,9 +286,11 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | override point | 재정의 지점 |
 | overview (a raster's) | 오버뷰 |
 | package | 패키지 |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | 패키저 |
 | page thread | 페이지 스레드 |
 | parameter | 매개변수 (ko.react.dev) |
 | parse, parser | 파싱하다, 파서 |
+| part (an app's, `app:part`) | 부분, as the mobile page names an extension's `ios` part: 「앱의 네이티브 부분」 |
 | peer dependency | 피어 의존성 |
 | plain Rust | 일반 Rust |
 | playground | 플레이그라운드, the page's name too, as Microsoft's terminology and TypeScript's Korean site name one; its address stays /ko/playground/ |
@@ -414,6 +421,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | workflow (CI's) | 워크플로 |
 | workflow, job (GitHub Actions) | 워크플로, 작업 |
 | workspace (npm, pnpm) | 워크스페이스 |
+| workspace root | 워크스페이스 루트 |
 | zoom (a page's) | 확대/축소 |
 
 ## Release notes

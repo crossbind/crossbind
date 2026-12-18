@@ -14,8 +14,8 @@ export default {
     'Import it': 'Importe o crate',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         'O prefixo separa um crate de um pacote do npm com o mesmo nome, como `node:` faz. Um único `initNative()` expõe todos os módulos. Importar um crate que `cargo({ … })` não declara faz a compilação falhar.',
-    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        'No navegador, o módulo roda em um worker por padrão, então cada chamada retorna uma promise ([Navegador](/guide/browser/#runtime)). O Node.js sem bundler resolve as importações `cargo:` pelos hooks que o `crossbind build -e node` escreve ([Node.js](/guide/node/)).',
+    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        'No navegador, o módulo roda em um worker por padrão, então cada chamada retorna uma promise ([Navegador](/guide/browser/#runtime)). O Node.js sem bundler resolve as importações `cargo:` pelos hooks que o `crossbind build -o node` escreve ([Node.js](/guide/node/)).',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
         'Dois crates podem exportar o mesmo nome, como `semver::Version` e `uuid::Version` fazem. Importe cada um do módulo `cargo:` dele e renomeie com `as`; no objeto do módulo para o qual `initNative()` resolve, eles têm nomes com prefixo.',
     'One module at a time': 'Um módulo por vez',

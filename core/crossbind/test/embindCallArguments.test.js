@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { separateCallArguments } from '../src/utils/embindCallArguments.js';
+import { separateCallArguments } from '@crossbind/extension-wasm/glue/embindCallArguments.js';
 
 // craftInvokerFunction as emscripten 6.0.9 writes it into a release glue linked with -sDYNAMIC_EXECUTION=0.
 const RELEASE = 'function craftInvokerFunction(humanName,argTypes,classType,cppInvokerFunc,cppTargetFunc,isAsync){var argCount=argTypes.length;'

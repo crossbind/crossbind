@@ -1,3 +1,4 @@
+import './hostFixture.js';
 import { describe, expect, test } from 'vitest';
 import { swiftArgs, swiftLinkArgs, swiftModule, swiftTarget } from '../../../extensions/app/src/actions/appSwift.js';
 

@@ -3,8 +3,8 @@ export default {
     'App windows': 'Jendela aplikasi',
     "Size an app's first window, open more windows of its pages, and draw a window without a frame, from crossbind.config.js and the page.":
         'Atur ukuran jendela pertama aplikasi, buka lebih banyak jendela untuk halamannya, dan gambar jendela tanpa bingkai, dari crossbind.config.js dan halaman.',
-    "An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app's own pages, through `windows` in `crossbind/app`, and a window without a frame draws its own title bar.":
-        'Aplikasi terbuka dengan satu jendela, yang ukurannya diatur `app({ window })`. Halaman desktop membuka lebih banyak jendela, masing-masing dengan salah satu halaman milik aplikasi, melalui `windows` di `crossbind/app`, dan jendela tanpa bingkai menggambar bilah judulnya sendiri.',
+    "An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app's own pages, through `windows` in `@crossbind/extension-app/page`, and a window without a frame draws its own title bar.":
+        'Aplikasi terbuka dengan satu jendela, yang ukurannya diatur `app({ window })`. Halaman desktop membuka lebih banyak jendela, masing-masing dengan salah satu halaman milik aplikasi, melalui `windows` di `@crossbind/extension-app/page`, dan jendela tanpa bingkai menggambar bilah judulnya sendiri.',
     'The first window': 'Jendela pertama',
     "`app({ name })` is the window's title, and `app({ window })` sizes it and colors what shows before the page paints:":
         '`app({ name })` adalah judul jendela, dan `app({ window })` mengatur ukurannya serta mewarnai apa yang tampil sebelum halaman dirender:',

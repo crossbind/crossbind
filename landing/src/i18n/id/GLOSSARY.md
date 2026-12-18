@@ -154,6 +154,7 @@ sentence that uses the term.
 | certificate chain | rantai sertifikat |
 | certificate, certificate signing request (CSR) | sertifikat (Microsoft), permintaan penandatanganan sertifikat (CSR) |
 | Changelog | Log perubahan (Microsoft), the page's name too |
+| channel (an extension's: `app:part`, opened by the app) | saluran (Microsoft): "saluran `app:part`" |
 | channel, pipe | saluran, pipa (pipe) |
 | character set | tataan karakter (Microsoft) |
 | chart | bagan |
@@ -180,10 +181,12 @@ sentence that uses the term.
 | conformance kit | perangkat uji kesesuaian |
 | console | konsol |
 | constructor | konstruktor (Microsoft) |
+| consumer (a project that uses a library) | proyek yang menggunakan pustaka |
 | container | kontainer (Microsoft) |
 | content-addressed | dengan alamat berbasis konten |
 | contour lines | garis kontur |
 | contract (an extension's) | kontrak |
+| contribution (to a channel) | kontribusi |
 | contributor | kontributor (Microsoft): "dan kontributor crossbind" |
 | convex hull, concave hull | selubung cembung, selubung cekung |
 | coordinate sequence, offset curve | urutan koordinat, garis sejajar |
@@ -329,6 +332,7 @@ sentence that uses the term.
 | keychain | keychain; Apple's app by its English name, “Keychain Access” |
 | keyword | kata kunci (Microsoft) |
 | launch, launch screen | peluncuran, layar peluncuran |
+| launcher (a program that starts another) | peluncur |
 | layer (GIS) | lapisan (Microsoft) |
 | layout | tata letak (Microsoft) |
 | leave out (an extension) | mengecualikan |
@@ -347,6 +351,7 @@ sentence that uses the term.
 | longitude, latitude | bujur, lintang |
 | loop | perulangan |
 | macro | makro (Microsoft) |
+| main export (a package's) | ekspor utama |
 | maintainer (a Debian package's) | pengelola |
 | major version | versi utama |
 | manifest | manifes; a multi-arch index: indeks multi-arsitektur |
@@ -388,9 +393,11 @@ sentence that uses the term.
 | overview (a raster's) | overview: "overview raster" |
 | package | paket (Microsoft); (package) on first use |
 | package manager | pengelola paket; (package manager) on first use |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | pengemas (Microsoft) |
 | page thread | thread halaman |
 | panic | panic |
 | parse, parser | mengurai (Microsoft's urai), parser (Microsoft) |
+| part (an app's, `app:part`) | bagian: "bagian native aplikasi" |
 | password manager | pengelola kata sandi |
 | password, permission, notification, shortcut | kata sandi, izin, pemberitahuan, pintasan (Microsoft) |
 | patch (security) | patch keamanan, ditambal |
@@ -589,6 +596,7 @@ sentence that uses the term.
 | workflow, job (GitHub Actions) | workflow, job, as GitHub names them |
 | workload | beban kerja |
 | workspace (npm, pnpm) | workspace (Microsoft) |
+| workspace root | akar workspace |
 | wrapper | pembungkus |
 | write access | akses tulis |
 

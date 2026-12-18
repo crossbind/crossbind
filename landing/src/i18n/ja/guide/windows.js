@@ -3,8 +3,8 @@ export default {
     'App windows': 'アプリのウィンドウ',
     "Size an app's first window, open more windows of its pages, and draw a window without a frame, from crossbind.config.js and the page.":
         'crossbind.config.js とページから、アプリの最初のウィンドウのサイズを決め、ページのウィンドウをさらに開き、フレームのないウィンドウを描画します。',
-    "An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app's own pages, through `windows` in `crossbind/app`, and a window without a frame draws its own title bar.":
-        'アプリは 1 つのウィンドウで開き、そのサイズは `app({ window })` で決めます。デスクトップのページは `crossbind/app` の `windows` を通じて、それぞれアプリ自身のページを 1 つ持つウィンドウをさらに開くことができ、フレームのないウィンドウは独自のタイトルバーを描画します。',
+    "An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app's own pages, through `windows` in `@crossbind/extension-app/page`, and a window without a frame draws its own title bar.":
+        'アプリは 1 つのウィンドウで開き、そのサイズは `app({ window })` で決めます。デスクトップのページは `@crossbind/extension-app/page` の `windows` を通じて、それぞれアプリ自身のページを 1 つ持つウィンドウをさらに開くことができ、フレームのないウィンドウは独自のタイトルバーを描画します。',
     'The first window': '最初のウィンドウ',
     "`app({ name })` is the window's title, and `app({ window })` sizes it and colors what shows before the page paints:":
         '`app({ name })` がウィンドウのタイトルになり、`app({ window })` はウィンドウのサイズと、ページが描画される前に表示される部分の色を決めます：',

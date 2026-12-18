@@ -13,6 +13,10 @@ export default {
         'Folder file header proyek, relatif terhadap `crossbind.config.js`. Pustaka memberikan miliknya sendiri, relatif terhadap paket deskriptornya.',
     'The folders of its SWIG modules, the `.i` files of [Custom bindings](/guide/custom-bindings/).':
         'Folder modul SWIG miliknya, yaitu file `.i` dari [Binding kustom](/guide/custom-bindings/).',
+    "The path to the project's `CMakeLists.txt`, relative to `crossbind.config.js`. For example, `cpp({ paths: { cmake: 'code/CMakeLists.txt' } })` selects the file in `code`. By default crossbind checks only the root of the project.":
+        "Jalur ke `CMakeLists.txt` proyek, relatif terhadap `crossbind.config.js`. Misalnya, `cpp({ paths: { cmake: 'code/CMakeLists.txt' } })` memilih file di `code`. Secara default, crossbind hanya memeriksa akar proyek.",
+    '`CMakeLists.txt` if present': '`CMakeLists.txt` jika ada',
+    'The endings of C and C++ source files.': 'Akhiran file kode sumber C dan C++.',
     'The endings of header files.': 'Akhiran nama file header.',
     'The endings of SWIG modules.': 'Akhiran nama modul SWIG.',
     "Publishes the package's types: one `.d.ts` over every public header, in `<output>/types/index.d.ts`, with `types` and a `typesVersions` map of `*.h` in `package.json`, so an app that imports `<package>/<any>.h` gets full types. A package meant for worker mode adds `dts: 'promise'`.":

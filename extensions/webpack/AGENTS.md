@@ -4,32 +4,9 @@
 
 ## What lives here
 
-- `crossbind.extension.js` — the descriptor: contract 11, an `integration` with `calls: ['apply']`, which claims an `apply` whose argument has `hooks` and `options`, a compiler.
-- `src/plugin.js` — `webpackPlugin(api)`, the plugin itself. `apply(compiler)` adds all of crossbind's part: the loader's rule, the request rewrites and the dev server's options.
-- `src/loader.cjs` — the loader for headers and `.rs` files, which gets the api in the rule's options.
-- `src/tool.js` — what `crossbind app` runs: `rspack serve` and `rspack build` of `@rspack/cli` for an
-  `rspack.config.*`, else `webpack serve` and `webpack build` of `webpack-cli` for a `webpack.config.*`; the dev server
-  goes on the port of crossbind's own app session (`devArgs`: `--port`, `--host` for an iPhone or iPad), with
-  `--mode development` before the command line's own options, as `webpack serve` builds for production where the
-  config names no mode, and the plugin takes the mode for whether the app's session or the build makes the app.
-  `previews` names Rspack or webpack by the version of `@rspack/core` or `webpack` the project has, and gives
-  `--output-path <dir>` for `crossbind app preview --cloud`'s build.
-
-## What `apply` adds
-
-| Where | What it does |
-|-------|--------------|
-| `module.rules` | A rule whose `test` asks `api.kindOf` (a header or a Rust file), once the api is ready, with the loader |
-| `NormalModuleReplacementPlugin(/./)` | A `cargo:` import and a dependency's header become their files (`api.resolve`), a Rust package's name its crate root (`api.packageEntries()`), and `crossbind/app` the app host's page api (`api.pageApi()`); in a preview `crossbind/app` and `crossbind/app/core` the preview's module (`api.preview.moduleFile()`); `crossbind/licenses` the module that reads the list at the public path (`api.licensesModule()`) |
-| `beforeRun`, `watchRun` | `api.ready()`, a `DefinePlugin` of `process.env.CROSSBIND_APP_PLATFORM` on the first run (an app's platform, `undefined` in the web build of a project with the app host, or in a preview the device's as the page runs, `api.preview.platform`), `app.check()` in an app build, then `api.prepare` for the mode's target |
-| `thisCompilation` → `processAssets` (`SUMMARIZE`) | `collectPageFiles`: the files of the chunks' modules, each of a concatenated module, which the Next extension uses too |
-| `afterCompile` | Adds `api.nativeDirs()` to `compilation.contextDependencies`, so watch mode picks up `.cpp`/`.h` edits |
-| `done` | `api.link` (mtime-aware via `isSourceNewer`); in production `api.writeOutputs` copies the files beside webpack's output and `api.licenses(files, { dir })` writes `crossbind-licenses.json` there when the page imports `crossbind/licenses`. In an app build, unless the compilation failed, `app.build()`, `api.writeOutputs`, the list and `app.publish(dir)` in place of the link; in an app's development nothing, as crossbind's session builds the host |
-| `devServer` | COOP/COEP `headers` under the project's own, `hot` and `liveReload` unless the project sets them, and `setupMiddlewares` with crossbind's middleware in front; once ready, the server's `watchFiles(api.nativeDirs())` reloads the page after a native change, but in an app's session, which opens the app anew instead |
-
-The middleware, `api.serve(debug, { isolate: true })`, answers `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt` under webpack's public path from the build directory, waiting for a link in flight.
-
-webpack-dev-server 6 is a plugin webpack-cli 7 makes from the raw `devServer` before any plugin runs, so the plugin finds it in `compiler.options.plugins` by its `getFreePort` static and edits its `options` too.
+- `index.js` claims `apply(compiler)`. `src/pageTool.js` lists every webpack and Rspack config it finds. Use the selected name for both build and serve. Pass development mode explicitly when serving.
+- `src/pagePlugin.js` registers the loader and replacement, definition and compilation hooks. Pass the output path through `api.page.into` before the compiler writes. The dev server reports its public path with `api.page.served` unless Rsbuild has already reported its base.
+- The plugin collects license inputs from the compiled chunks. In production it writes the glue and licenses before reporting the completed folder through `api.page.written`. Next also uses the exported `collectPageFiles`.
 
 ## The api's timing
 
@@ -63,7 +40,7 @@ pnpm --filter=@crossbind/example-web-react-rspack exec rspack serve
 # verify in browser: COOP/COEP headers present, /crossbind.wasm 200
 ```
 
-A plain webpack 5 build through `crossbind()` runs in `core/crossbind/test/bundlerRuns.test.js`; the app steps in
+A plain webpack 5 build through `crossbind()` runs in `core/crossbind/test/bundlerRuns.test.js`; the page hooks in
 `core/crossbind/test/webpackApps.test.js`, and an Rspack app's and a webpack app's build and dev session on macOS in
 `node e2e/app-tools/run.mjs rspack webpack`.
 

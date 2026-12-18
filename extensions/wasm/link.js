@@ -1,0 +1,110 @@
+// The link of a module with Emscripten, which `browser`, `edge` and `node` share: each says what is its own.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import commonjs from '@rollup/plugin-commonjs';
+import { nodeResolve } from '@rollup/plugin-node-resolve';
+import virtual from '@rollup/plugin-virtual';
+import { rollup } from 'rollup';
+import { guardBigIntArguments, guardEmbindArguments } from './glue/embindArgumentGuards.js';
+import { separateCallArguments } from './glue/embindCallArguments.js';
+import { queueJspiCalls } from './glue/embindJspiQueue.js';
+import { releaseOwnedHandles } from './glue/embindObjectLifetime.js';
+import { emptyOptionalAsNull } from './glue/embindOptional.js';
+import { keepPointerOwners } from './glue/embindPointerOwners.js';
+
+export { spawnPthreadsFromMainScript } from './glue/pthreadMainScript.js';
+
+export const runtimeFile = (file) => fileURLToPath(import.meta.resolve(`crossbind/runtime/${file}`)).replaceAll('\\', '/');
+const glueSteps = [guardBigIntArguments, guardEmbindArguments, separateCallArguments, queueJspiCalls, releaseOwnedHandles, keepPointerOwners, emptyOptionalAsNull];
+const NODE_MODULES = ['fs', 'path', 'crypto', 'buffer', 'stream', 'string_decoder', 'util', 'os'];
+const emptyModules = Object.fromEntries([...NODE_MODULES.flatMap((name) => [name, `node:${name}`]), 'node:module', 'node:worker_threads', 'ws']
+    .map((name) => [name, 'export default {};']));
+const SETTINGS = ['WASM=1', 'MODULARIZE=1', 'DYNAMIC_EXECUTION=0', 'RESERVED_FUNCTION_POINTERS=200', 'ALLOW_MEMORY_GROWTH=1', 'GROWABLE_ARRAYBUFFERS=0', 'FORCE_FILESYSTEM=1',
+    'EXPORTED_RUNTIME_METHODS=["FS", "ENV", "getExceptionMessage"]', 'EXPORT_EXCEPTION_HANDLING_HELPERS'];
+const WITH_THREADS = ['PTHREAD_POOL_SIZE=Math.min(navigator.hardwareConcurrency || 1, 2)', 'PTHREAD_POOL_SIZE_STRICT=2'];
+
+async function bundle(input, file, plugins, output) {
+    const made = await rollup({ input, plugins, onwarn: () => {} });
+    try {
+        await made.write({ file, ...output });
+    } finally {
+        await made.close();
+    }
+}
+
+// The JavaScript around a module: how the output finds its files and runs it in a worker, its own business, then the
+// adapters for where it runs, ours and an outsider's alike.
+const runtimeOf = ({ paths, worker }, adapters) => {
+    const parts = adapters.map((file, i) => ({ as: `part${i}`, file }));
+    return [
+        "import Module from 'crossbind/module';", "import systemConfig from 'crossbind/systemConfig';",
+        `import { createInitCrossbind, composeAdapters } from ${JSON.stringify(runtimeFile('core.js'))};`,
+        ...[{ as: paths.as, file: paths.file }, ...parts, ...(worker ? [worker] : [])].map(({ as, file }) => `import ${as} from ${JSON.stringify(file)};`),
+        `const adapter = composeAdapters([${[paths.made ?? paths.as, ...parts.map(({ as }) => as)].join(', ')}]);`,
+        '', `export default createInitCrossbind({\n    Module,\n    systemConfig,\n    adapter,\n${worker ? `    worker: ${worker.as},\n` : ''}});`,
+    ].join('\n');
+};
+export const pathFs = (prefix, data) => ({ as: 'pathFs', file: runtimeFile('adapters/path-fs.js'), made: `pathFs({ defaultPathPrefix: ${prefix}, dataPath: ${data} })` });
+const configOf = ({ project, threading, env }, name) => `export default {
+        env: ${JSON.stringify(env)},
+        useWorker: !!globalThis.Worker,
+        general: {
+            name: ${JSON.stringify(project.name)},
+        },
+        fs: {
+            opfs: ${threading === 'mt'},
+        },
+        paths: {
+            wasm: ${JSON.stringify(name + '.wasm')},
+            data: ${JSON.stringify(name + '.data.txt')},
+            worker: ${JSON.stringify(name + '.js')},
+            js: ${JSON.stringify(name + '.js')},
+        }
+    }`;
+const moduleOf = ({ project, machine, threading, buildType }, output) => `${project.name}-${machine.name}-${threading}-${buildType}.${output}`;
+
+export const wasmModule = ({
+    output, hasThreads = false, settings, start, steps = [], inNode = false, entry,
+}) => ({
+    runsOn: ({ machine, threading }) => machine.os === 'emscripten' && (hasThreads || threading === 'st'),
+    binding: {},
+    async build(context) {
+        const {
+            threading, buildType, toolchain, link, data, adapters, work, run,
+        } = context;
+        const name = moduleOf(context, output);
+        const isRelease = buildType === 'release';
+        run([toolchain.buildEnv.CXX, '-lembind', ...toolchain.compileFlags, ...(isRelease ? ['-O3'] : []), ...link,
+            ...toolchain.linkFlags.filter(flag => !toolchain.compileFlags.includes(flag)),
+            ...[...SETTINGS, ...(threading === 'mt' ? WITH_THREADS : []), ...settings].map((setting) => `-s${setting}`), '-o', `${name}.js`,
+            ...(inNode ? [] : Object.entries(data).flatMap(([from, to]) => ['--preload-file', `${from.replaceAll('@', '@@')}@/crossbind/${to}`])),
+        ]);
+        const glue = `${work}/${name}.js`;
+        fs.writeFileSync(glue, [...steps, ...glueSteps].reduce((text, step) => step(text).text, fs.readFileSync(glue, 'utf8')));
+        await bundle('runtime', glue, [
+            virtual({ runtime: runtimeOf(start, adapters), 'crossbind/systemConfig': configOf(context, name), 'crossbind/module': `export { default } from ${JSON.stringify(glue)};` }),
+            ...(inNode ? [nodeResolve(), commonjs()] : [virtual(emptyModules), nodeResolve(), commonjs({ transformMixedEsModules: true, ignoreTryCatch: 'remove' })]),
+        ], { format: 'umd', name: 'initNative' });
+        // Emscripten fetch expects the browser's XMLHttpRequest. Resolve the polyfill from the Node consumer.
+        if (inNode && link.some(flag => /^(?:-s)?FETCH(?:=1)?$/.test(flag))) {
+            fs.appendFileSync(glue, "\nvar XMLHttpRequest = require('xhr2');\n");
+        }
+        if (inNode || !Object.keys(data).length) return [`${name}.js`, `${name}.wasm`];
+        fs.renameSync(`${work}/${name}.data`, `${work}/${name}.data.txt`);
+        return [`${name}.js`, `${name}.wasm`, `${name}.data.txt`];
+    },
+    // The .js files are CommonJS, which a "type": "module" package would load as ESM.
+    assemble({ data, work, outDir }) {
+        const isScoped = output === 'browser' || (fs.existsSync(`${outDir}/package.json`) && !fs.existsSync(`${work}/package.json`));
+        if (!isScoped) fs.writeFileSync(`${work}/package.json`, '{\n    "type": "commonjs"\n}\n');
+        return { ...(isScoped ? {} : { 'package.json': 'package.json' }), ...(inNode ? Object.fromEntries(Object.entries(data).map(([from, to]) => [from, `data/${to}`])) : {}) };
+    },
+    entry,
+});
+// A runtime's entry loads its single-thread wasm32 release build.
+export const entryFrom = (form, output, { hooks = false } = {}) => (context) => {
+    const target = context.targets.find(({ arch, threading, buildType }) => arch === 'wasm32' && threading === 'st' && buildType === 'release');
+    // The binary can still bind imports without replacing a published entry.
+    return target ? { hooks, ...form(`../${moduleOf({ ...context, ...target }, output)}`) } : { hooks };
+};

@@ -8,7 +8,8 @@ export default {
         '`crossbind add` menginstal paket ekstensi dan mencantumkannya di `crossbind.config.js`.',
     "Installs an extension package (a name, `name@version` or a path) with your project's package manager and adds it to `extensions` in `crossbind.config.js`. A library comes with its packages for the platforms the project builds, or those `-p` names. Running it again for the same package changes nothing. On Windows, the name or path cannot hold spaces, quotes or other characters the shell reads.":
         'Menginstal paket ekstensi (nama, `name@version`, atau path) dengan pengelola paket proyek Anda dan menambahkannya ke `extensions` di `crossbind.config.js`. Pustaka datang bersama paketnya untuk platform yang dibangun proyek, atau yang disebutkan `-p`. Menjalankannya lagi untuk paket yang sama tidak mengubah apa pun. Di Windows, nama atau path tidak boleh berisi spasi, tanda kutip, atau karakter lain yang dibaca shell.',
-    "The platforms to install a library's packages for, as `-p wasm,darwin`.":
-        'Platform yang paket pustakanya akan diinstal, seperti `-p wasm,darwin`.',
-    'the platforms the project builds': 'platform yang dibangun proyek',
+    "The platforms to install a library's packages for, as `-p wasm,macos`.":
+        'Platform yang paket pustakanya akan diinstal, seperti `-p wasm,macos`.',
+    'the platforms in `crossbind.config.js`. If you omit `platforms`, pass `-p` to `crossbind add`.':
+        'platform di `crossbind.config.js`. Jika Anda menghilangkan `platforms`, teruskan `-p` ke `crossbind add`.',
 };

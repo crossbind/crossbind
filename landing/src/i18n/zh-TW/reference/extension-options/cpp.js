@@ -12,6 +12,10 @@ export default {
         '專案標頭檔所在的資料夾，相對於 `crossbind.config.js`。函式庫給出它自己的資料夾，相對於其描述元所在的套件。',
     'The folders of its SWIG modules, the `.i` files of [Custom bindings](/guide/custom-bindings/).':
         '它的 SWIG 模組所在的資料夾，即[自訂綁定](/guide/custom-bindings/)中的 `.i` 檔案。',
+    "The path to the project's `CMakeLists.txt`, relative to `crossbind.config.js`. For example, `cpp({ paths: { cmake: 'code/CMakeLists.txt' } })` selects the file in `code`. By default crossbind checks only the root of the project.":
+        "專案的 `CMakeLists.txt` 的路徑，相對於 `crossbind.config.js`。例如，`cpp({ paths: { cmake: 'code/CMakeLists.txt' } })` 選擇 `code` 中的檔案。預設情況下，crossbind 只檢查專案的根目錄。",
+    '`CMakeLists.txt` if present': '`CMakeLists.txt`（如果存在）',
+    'The endings of C and C++ source files.': 'C 和 C++ 原始檔的副檔名。',
     'The endings of header files.': '標頭檔的副檔名。',
     'The endings of SWIG modules.': 'SWIG 模組的副檔名。',
     "Publishes the package's types: one `.d.ts` over every public header, in `<output>/types/index.d.ts`, with `types` and a `typesVersions` map of `*.h` in `package.json`, so an app that imports `<package>/<any>.h` gets full types. A package meant for worker mode adds `dts: 'promise'`.":

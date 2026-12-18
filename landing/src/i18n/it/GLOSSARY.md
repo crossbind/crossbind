@@ -116,6 +116,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | certification (a store’s) | certificazione (f) |
 | Changelog | Note di rilascio (f, pl): the page, the navbar's item and the links to it |
 | certificate, certificate signing request (CSR) | certificato (m), richiesta di firma del certificato (f) (CSR) |
+| channel (an extension's: `app:part`, opened by the app) | canale (m): "il canale `app:part`"; a Google Play track is a canale too, on its own pages |
 | check (one `crossbind doctor` runs); it passes | controllo (m); superato: "se è superato" (VS Code) |
 | checkout (git) | checkout (m), invariable: "su un checkout appena creato" |
 | checksum | checksum (m), invariable, as Microsoft Terminology keeps it |
@@ -128,9 +129,11 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | conformal, equal-area (projections) | conforme, equivalente |
 | console | console (f), invariable |
 | constructor | costruttore (m) |
+| consumer (a project that uses a library) | progetto che la usa: "un progetto che usa la libreria" |
 | container | container (m), invariable, as Docker's users say it |
 | contour lines | curve di livello (f) |
 | contract (an extension's) | contratto (m) |
+| contribution (to a channel) | contributo (m) |
 | copyright notice, permission notice | avviso di copyright (m), avviso di autorizzazione (m) |
 | coverage (GEOS, polygons that share borders) | copertura (f); (coverage) on first use |
 | crate | crate (m), invariable: "il crate", "i crate" |
@@ -203,6 +206,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | keystore | keystore (m), invariable |
 | Latest (GitHub’s release label) | «Latest», GitHub’s own label |
 | launch screen | schermata di avvio (f) |
+| launcher (a program that starts another) | launcher (m), invariable |
 | layer (GIS) | layer (m), invariable, as QGIS's Italian keeps it |
 | legacy provider (OpenSSL) | legacy provider (m), as OpenSSL names it |
 | lesson, step (the tutorial's) | lezione (f), passaggio (m) |
@@ -215,6 +219,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | lockfile | lockfile (m), invariable |
 | log (what a program writes) | log (m), invariable, as Microsoft Terminology keeps it |
 | macro | macro (f), invariable |
+| main export (a package's) | esportazione principale (f) |
 | matrix (GitHub Actions) | matrice (f) |
 | metadata | metadati (m, pl) |
 | modal | modale: "è modale rispetto alla finestra" |
@@ -238,10 +243,12 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | package manager | gestore di pacchetti (m) |
 | package source (an extension's role) | sorgente di pacchetti (f) |
 | package store (Conan's) | cartella dei pacchetti compilati (f) |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | packager (m), invariable |
 | page thread | thread della pagina (m) |
 | panic (Rust) | panic (m), invariable |
 | parent window | finestra padre (f) |
 | parse, parser | analizzare; parser (m), as Microsoft Terminology keeps it |
+| part (an app's, `app:part`) | parte (f): "una parte nativa dell’app" |
 | picker (a system's) | selettore (m): "il selettore di file" |
 | plain Rust | Rust puro |
 | playground | Playground (m): the page's name and the navbar's label; il Playground in a sentence; "Prova nel Playground"; its address stays /it/playground/. Microsoft Terminology keeps playground |
@@ -360,6 +367,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | worker, worker mode | worker (m), invariable; modalità worker (f) |
 | workflow, job (GitHub Actions) | workflow (m), job (m), invariable |
 | workspace (npm, pnpm) | workspace (m), invariable |
+| workspace root | radice del workspace (f) |
 | world (WIT) | world (m), invariable: "il world `wasi:http/service`" |
 | wrap, wrapper | incapsulare; wrapper (m), invariable |
 

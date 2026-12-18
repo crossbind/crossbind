@@ -7,21 +7,23 @@
     "license": "MIT",
     "type": "module",
     "exports": {
+        ".": "./index.js",
         "./page": {
             "types": "./page.d.ts",
             "default": "./page.js"
-        },
-        "./crossbind.extension.js": "./crossbind.extension.js"
+        }
     },
     "files": [
-        "crossbind.extension.js",
+        "index.js",
         "native",
         "page.d.ts",
         "page.js"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "system"
+    },
+    "dependencies": {
+        "@crossbind/core-app-page": "workspace:^"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"

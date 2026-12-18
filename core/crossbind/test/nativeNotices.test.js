@@ -9,7 +9,7 @@ const { default: copyNativeNotices } = await import('../src/actions/nativeNotice
 function scriptFor(target) {
     copyNativeNotices(target);
     expect(run).toHaveBeenCalledTimes(1);
-    const [program, [flag, script], prefix, calledTarget] = run.mock.calls[0];
+    const [, program, [flag, script], prefix, calledTarget] = run.mock.calls[0];
     expect([program, flag, prefix, calledTarget]).toEqual(['sh', '-c', null, target]);
     return script;
 }
@@ -59,7 +59,7 @@ describe("a native build's toolchain notices", () => {
     });
 
     test("are, for an Android app, the version of the NDK's clang, whose libc++ the app carries", () => {
-        const script = scriptFor({ platform: 'android', arch: 'arm64-v8a', runtimeEnv: 'app' });
+        const script = scriptFor({ platform: 'android', arch: 'arm64-v8a', output: 'app' });
         const clang = '/opt/android-sdk/ndk/current/toolchains/llvm/prebuilt/linux-x86_64/bin/clang';
 
         expect(script).toContain('mkdir -p toolchain-licenses/android');

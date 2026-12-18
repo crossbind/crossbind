@@ -106,7 +106,7 @@ builds only rebuild what changed.
 Put `crossbind()` in your bundler's plugins. For Vite:
 
 ```bash
-npm install -D crossbind@beta
+npm install -D crossbind@beta @crossbind/extension-cpp@beta
 ```
 
 ```js
@@ -121,10 +121,12 @@ export default defineConfig({
 
 ```js
 // crossbind.config.js
+import cpp from '@crossbind/extension-cpp';
+
 export default {
-    paths: {
-        config: import.meta.url,
-    },
+    output: 'browser',
+    platforms: ['wasm'],
+    extensions: [cpp()],
 };
 ```
 
@@ -150,16 +152,17 @@ its packages for your project's platforms and lists it in `crossbind.config.js`;
 then import its headers:
 
 ```bash
-npx crossbind add @crossbind/extension-gdal@beta
+npx crossbind add @crossbind/extension-gdal@beta -p wasm
 ```
 
 ```js
 // crossbind.config.js
-import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
+import gdal from '@crossbind/extension-gdal';
 
 export default {
     extensions: [gdal()],
-    paths: { config: import.meta.url },
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 

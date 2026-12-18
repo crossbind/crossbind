@@ -15,15 +15,15 @@
         "e2e:prod": "playwright test --config playwright.prod.config.cjs"
     },
     "dependencies": {
-        "vue": "^3.5.43",
-        "@crossbind/example-lib-prebuilt-matrix": "workspace:^"
+        "vue": "^3.5.43"
     },
     "devDependencies": {
         "@crossbind/extension-cpp": "workspace:^",
         "@vitejs/plugin-vue": "^6.0.9",
         "vite": "^8.2.1",
         "@playwright/test": "^1.63.0",
-        "crossbind": "workspace:^"
+        "crossbind": "workspace:^",
+        "@crossbind/example-lib-prebuilt-matrix": "workspace:^"
     },
     "keywords": [
         "crossbind-sample",

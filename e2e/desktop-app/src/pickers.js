@@ -3,7 +3,7 @@
 // panel is on a window, on the screen or modal to the app, and a file input clicked on the page that came shows one
 // again. A window of the check goes to the served page of its own name, never to one a URL gives, and does nothing once
 // the origin's end gives it the app's first page.
-import { invoke, windows } from 'crossbind/app';
+import { invoke, windows } from '@crossbind/extension-app/page';
 
 const PICKER = 'e2e-picker';
 const PICKER_PAGE = 'page-picker.html';

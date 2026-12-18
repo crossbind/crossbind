@@ -1,41 +1,18 @@
 export default {
     slug: 'cli/docker',
-    title: 'crossbind docker',
-    label: 'docker',
-    description: 'Manages the long-lived toolchain containers RUNNER=DOCKER_EXEC runs steps in.',
-    lede: '`crossbind docker` manages the toolchain containers `RUNNER=DOCKER_EXEC` runs build steps in.',
+    title: 'crossbind docker-exec',
+    label: 'docker-exec',
+    description: 'Reuse a Docker container across builds in a workspace.',
+    lede: 'Reuse a Docker container across builds in a workspace. Select the runner with `CROSSBIND_RUNNER=docker-exec`.',
     blocks: [
+        { type: 'code', file: 'shell', code: 'CROSSBIND_RUNNER=docker-exec crossbind build\ncrossbind docker-exec delete' },
+        { type: 'p', text: 'The first build starts the container and leaves it available. A stopped container with the same name can block a later build. Remove it when no builds are running.' },
         {
-            type: 'p',
-            text: 'One container per toolchain image and project. `[image]` is `web` (the default), `android`, `android-app`, `linux` or `windows`.',
-        },
-        {
-            type: 'table',
-            head: ['Command', 'Does'],
-            rows: [
-                [
-                    '`docker create [image]`',
-                    'creates the long-lived container that `RUNNER=DOCKER_EXEC` runs steps in',
-                ],
-                ['`docker start [image]`', 'starts it'],
-                ['`docker stop [image]`', 'stops it'],
-                ['`docker delete [image]`', 'removes it'],
-                [
-                    '`docker run <program> [params...]`',
-                    'runs one program in the web image as a build step would, in `.crossbind/build`',
-                ],
+            type: 'entries',
+            items: [
+                { name: '`docker-exec`', text: 'Show the commands for reusable containers.' },
+                { name: '`docker-exec delete`', text: 'Remove the containers owned by this workspace. This can interrupt a running build in another project in the same workspace.' },
             ],
-        },
-        {
-            type: 'code',
-            file: 'shell',
-            code: `crossbind docker create
-crossbind config set RUNNER DOCKER_EXEC
-crossbind build -p wasm`,
-        },
-        {
-            type: 'p',
-            text: 'The default, `RUNNER=DOCKER_RUN`, needs none of these: it starts a fresh container of the pinned image for every step.',
         },
     ],
 };

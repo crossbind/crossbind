@@ -1,64 +1,32 @@
 export default {
     slug: 'cli/runner',
-    title: 'crossbind runner',
-    label: 'runner',
+    title: 'crossbind remote',
+    label: 'remote',
     description: 'Starts, removes or scaffolds a build runner; its versions, limits and protocol.',
-    lede: '`crossbind runner` starts a build runner in the local Docker, removes it, or writes a folder that deploys one. `RUNNER=REMOTE` sends builds to it.',
+    lede: 'Run your own build service with Docker or prepare a deployment for a hosting provider. Select it with `CROSSBIND_RUNNER=remote`.',
     blocks: [
         { type: 'h2', id: 'commands', text: 'Commands' },
         {
             type: 'entries',
             items: [
-                {
-                    name: '`runner start`',
-                    text: 'Starts `crossbind-local-runner-<role>` in the local Docker and prints the commands that point builds at it.',
-                },
-                { name: '`runner delete`', text: 'Stops and removes that container.' },
-                {
-                    name: '`runner init <platform>`',
-                    text: 'Writes a deploy folder for `fly`, `cloudflare`, `cloudrun` or `azure` and prints its steps with a new token. It starts nothing.',
-                },
+                { name: '`remote`', text: 'Show the build server commands.' },
+                { name: '`remote start`', text: 'Start the build server in local Docker. Keep the token crossbind generates for it.' },
+                { name: '`remote delete`', text: 'Stop and remove the local server for this platform.' },
+                { name: '`remote init <host>`', text: 'Write deployment files for azure, cloudflare, cloudrun or fly.' },
             ],
         },
-
         { type: 'h2', id: 'options', text: 'Options' },
         {
             type: 'entries',
             items: [
-                {
-                    name: '`--role`',
-                    text: 'The toolchain the runner has: `web`, `android`, `linux` or `windows`. Every runner command takes it.',
-                    default: '`web`',
-                },
-                {
-                    name: '`--port`',
-                    text: '`start`: the port it listens on.',
-                    default: '8787 to 8790, by role',
-                },
-                { name: '`--host`', text: '`start`: the address it listens on.', default: '`127.0.0.1`' },
-                {
-                    name: '`--token`',
-                    text: '`start`: the token builds send to it.',
-                    default: '`$CROSSBIND_RUNNER_TOKEN`, else a new one',
-                },
-                {
-                    name: '`--dir`',
-                    text: '`init`: the folder to write.',
-                    default: '`crossbind-runner-<platform>-<role>`',
-                },
-                {
-                    name: '`--vcpu`',
-                    text: '`init` for `cloudflare` only: the container\'s vCPUs, 1 to 4, with the least memory Cloudflare allows them.',
-                    default: 'Cloudflare\'s `standard-4` instance',
-                },
-                {
-                    name: '`--without`',
-                    text: '`start` and `init`: a tool image the builds pin to leave out of the runner, as `rust`. The runner holds every other one, and both commands name the ones it holds.',
-                },
+                { name: '`-p, --platform`', text: 'Choose a platform image. Defaults to wasm.' },
+                { name: '`--host`', text: 'Address to listen on. Defaults to 127.0.0.1.' },
+                { name: '`--port`', text: 'Local port.' },
+                { name: '`--without`', text: 'Omit the named tools.' },
+                { name: '`--dir`', text: 'Directory to create for deployment.' },
+                { name: '`--vcpu`', text: 'CPU count on Cloudflare.' },
             ],
         },
-        { type: 'p', text: 'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).' },
-
         { type: 'h2', id: 'versions', text: 'Versions' },
         {
             type: 'p',

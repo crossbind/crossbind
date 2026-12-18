@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 const { state } = vi.hoisted(() => ({ state: { config: {} } }));
 
 vi.mock('../src/actions/getDependLibs.js', () => ({ default: () => [] }));
-vi.mock('../src/state/index.js', () => ({ default: state }));
+
 
 const { default: getLinkInputs } = await import('../src/actions/getLinkInputs.js');
 const { languageLink } = await import('../src/utils/languageInputs.js');
@@ -40,18 +40,18 @@ describe('the flat embind ABI', () => {
             export: {}, general: { name: 'demo' }, paths: { build: '/b', output: '/o' },
             dependencyParameters: { getCmakeDepends: () => [] },
         };
-        return getLinkInputs(target, { keepFlag: (name) => name }).languageLink;
+        return getLinkInputs(state.config, target, { keepFlag: (name) => name }).languageLink;
     }
 
     test("adds its adapter once to a link whose languages speak it, from crossbind's runtime, for the module's host", () => {
         const link = linkOf(toy('toy', 1), toy('ink', 1));
 
-        expect(link.sources('wasm')).toEqual([upath.join(EMBIND_ABI_DIR, 'adapters', 'web.cpp')]);
+        expect(link.sources('web')).toEqual([upath.join(EMBIND_ABI_DIR, 'adapters', 'web.cpp')]);
         expect(link.sources('native')).toEqual([upath.join(EMBIND_ABI_DIR, 'adapters', 'jsi.cpp')]);
     });
 
     test('adds no adapter to a link no language of which speaks it', () => {
-        expect(linkOf(toy('toy')).sources('wasm')).toEqual([]);
+        expect(linkOf(toy('toy')).sources('web')).toEqual([]);
     });
 
     // React Native's Gradle and Xcode builds link outside crossbind's steps, each target with its own depends.

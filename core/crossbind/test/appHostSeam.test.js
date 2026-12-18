@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import upath from 'upath';
 import { describe, expect, test } from 'vitest';
 
-// The app host's code takes crossbind's internals through one module, src/crossbind.js, which names each it takes.
+// The host shares a single set of local helpers and the public kit.
 const SOURCE = upath.join(import.meta.dirname, '..', '..', '..', 'extensions', 'app', 'src');
 const SEAM = upath.join(SOURCE, 'crossbind.js');
 const filesIn = (dir) => fs.readdirSync(dir, { withFileTypes: true })
@@ -16,6 +16,11 @@ const importedNames = (source) => [...source.matchAll(/import\s*\{([^}]*)\}\s*fr
     .flatMap(([, names]) => names.split(',').map((name) => name.trim().split(/\s+as\s+/)[0]).filter(Boolean));
 
 describe("the app host's seam to crossbind", () => {
+    test('the public kit is available and internal modules are private', () => {
+        expect(import.meta.resolve('crossbind/kit')).toMatch(/kit\/index\.js$/);
+        expect(() => import.meta.resolve('crossbind/src/config/project.js')).toThrow(/not defined by "exports"/);
+    });
+
     // Node links a module's exports as it loads, which a bundler's test runner does not: a name crossbind no longer
     // exports stops the load, as it would stop the host in a project.
     test('names only what crossbind exports, as Node links it in a project', () => {
@@ -28,6 +33,22 @@ describe("the app host's seam to crossbind", () => {
         } finally {
             fs.rmSync(project, { recursive: true, force: true });
         }
+    });
+
+    test("keeps each concurrent callback's project and build number with that callback", async () => {
+        const { during, appConfig } = await import('../../../extensions/app/src/utils/session.js');
+        const check = number => during({ host: { name: 'project' + number }, number }, { team: 'team' + number }, async () => {
+            await Promise.resolve();
+            return [appConfig().general.name, appConfig().number, appConfig().app.team];
+        });
+        expect(await Promise.all([check(1), check(2)])).toEqual([['project1', 1, 'team1'], ['project2', 2, 'team2']]);
+    });
+
+    test("the store entry links the app's binary inspection and privacy categories", async () => {
+        const store = await import('../../../extensions/app/src/store.js');
+        const checks = await import('../../../extensions/app/src/utils/requiredReasonApis.js');
+        expect(store.unreasonedApis).toBe(checks.unreasonedImports);
+        expect(store.privacyCategories.fileTimestamp).toBeDefined();
     });
 
     test("names what the host's code takes, and its code takes crossbind's through it alone", () => {

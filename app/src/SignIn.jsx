@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { preview } from '@crossbind/extension-preview';
+import { preview } from '@crossbind/extension-preview/page';
 import Sheet from './Sheet.jsx';
 
 const WAITING = 'Finish signing in on the page that opened.';

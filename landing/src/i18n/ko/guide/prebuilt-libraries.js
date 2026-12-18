@@ -19,8 +19,8 @@ export default {
         '브라우저, Node.js, 에지용 wasm32 라이브러리(`st`와 `mt`).',
     'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
         '[앱](/guide/apps/) 및 [React Native](/guide/react-native/)용 arm64-v8a 및 x86_64 라이브러리.',
-    'Device and simulator libraries as an xcframework, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
-        '[앱](/guide/apps/) 및 [React Native](/guide/react-native/)용 xcframework 형태의 기기 및 시뮬레이터 라이브러리.',
+    'Device and simulator libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        '[앱](/guide/apps/) 및 [React Native](/guide/react-native/)용 기기 및 시뮬레이터 라이브러리.',
     'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
         '[앱](/guide/apps/)(`-linuxmusl` 제외), [Node.js 애드온](/guide/node/#addon), [Electron](/guide/electron/), [네이티브 실행 파일](/guide/executables/#native)용 arm64 및 x64 라이브러리.',
     '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':

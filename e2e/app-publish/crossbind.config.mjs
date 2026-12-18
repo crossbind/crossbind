@@ -1,15 +1,14 @@
-import app from '@crossbind/extension-app/crossbind.extension.js';
-import appStore from '@crossbind/extension-app-store/crossbind.extension.js';
-import googlePlay from '@crossbind/extension-google-play/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import app from '@crossbind/extension-app';
+import appStore from '@crossbind/extension-app-store';
+import googlePlay from '@crossbind/extension-google-play';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: {
-        name: 'crossbind-e2e-app-publish',
-    },
-    target: {
-        runtimeEnv: 'app',
-    },
+    name: 'crossbind-e2e-app-publish',
+    output: 'app',
+    platforms: ['ios', 'android'],
+    outDir: 'release',
+    stores: ['app-store', 'google-play'],
     extensions: [
         // The test app both stores have, which test-app-publish.yml publishes to Google Play's internal track and to
         // TestFlight. Its package.json version is the one the stores have.
@@ -24,8 +23,4 @@ export default {
         appStore(),
         googlePlay(),
     ],
-    paths: {
-        config: import.meta.url,
-        base: '../..',
-    },
 };

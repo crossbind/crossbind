@@ -12,7 +12,7 @@ vi.mock('../../../extensions/rust/src/appRustCrates.js', () => ({
         return appRustLibs.current;
     },
 }));
-vi.mock('../src/state/index.js', () => ({ default: state }));
+
 
 const { default: getLinkInputs } = await import('../src/actions/getLinkInputs.js');
 
@@ -50,7 +50,7 @@ describe('getLinkInputs', () => {
     });
 
     test('ends with the project archive and its bridge, and wraps nothing else by default', () => {
-        const inputs = getLinkInputs(target, { keepFlag });
+        const inputs = getLinkInputs(state.config, target, { keepFlag });
 
         expect(inputs.libs).toEqual([
             '/deps/libz.a',
@@ -71,7 +71,7 @@ describe('getLinkInputs', () => {
             },
         };
 
-        getLinkInputs(target, { keepFlag });
+        getLinkInputs(state.config, target, { keepFlag });
 
         expect(appRustLibs.asked.at(-1)).toEqual([target, `${work}/cache`, {
             uuid: '{ version = "1", features = ["v4"] }', geo: '{ version = "0.29", default-features = false }', wkt: '0.11', semver: '1',
@@ -80,14 +80,14 @@ describe('getLinkInputs', () => {
 
     // An app host's bridges compile against another JSI than an addon's, into an archive of their own.
     test('ends with the bridge archive it is given', () => {
-        const inputs = getLinkInputs(target, { keepFlag, bridge: 'AppBridge' });
+        const inputs = getLinkInputs(state.config, target, { keepFlag, bridge: 'AppBridge' });
 
         expect(inputs.libs.at(-1)).toBe(`${work}/AppBridge-Release/darwin-arm64-mt-release/libdemo.a`);
     });
 
     // A native executable binds nothing, so there is no bridge archive to link.
     test('can end with the project archive alone', () => {
-        const inputs = getLinkInputs(target, { keepFlag, withBridge: false });
+        const inputs = getLinkInputs(state.config, target, { keepFlag, withBridge: false });
 
         expect(inputs.libs).toEqual([
             '/deps/libz.a',
@@ -95,19 +95,19 @@ describe('getLinkInputs', () => {
         ]);
     });
 
-    test('links the installed project archive when the build tree was cleaned', () => {
-        const installed = `${work}/out/prebuilt/darwin-arm64-mt-release/lib/libdemo.a`;
+    test('links the project archive kept in its cache when the build tree was cleaned', () => {
+        const installed = `${work}/cache/prebuilt/darwin-arm64-mt-release/lib/libdemo.a`;
         fs.mkdirSync(path.dirname(installed), { recursive: true });
         fs.writeFileSync(installed, '');
 
-        expect(getLinkInputs(target, { keepFlag }).libs[1]).toBe(installed);
+        expect(getLinkInputs(state.config, target, { keepFlag }).libs[1]).toBe(installed);
     });
 
     test('keeps what the project and its dependencies ask to keep whole', () => {
         state.config.export.wholeArchive = true;
         withDepends([{ export: { wholeArchive: true, libName: ['gdal', 'proj'] }, paths: {} }]);
 
-        const inputs = getLinkInputs(target, { keepFlag });
+        const inputs = getLinkInputs(state.config, target, { keepFlag });
 
         expect(inputs.wholeArchiveAll).toBe(true);
         expect([...inputs.wholeArchiveNames]).toEqual(['gdal', 'proj']);
@@ -119,7 +119,7 @@ describe('getLinkInputs', () => {
             cargoDep('manual', 'embind_rs::bindings! {}\n'),
         ]);
 
-        const inputs = getLinkInputs(target, { keepFlag });
+        const inputs = getLinkInputs(state.config, target, { keepFlag });
 
         expect(inputs.keepFlags).toEqual(['KEEP:crossbind_keep_generated']);
         expect([...inputs.wholeArchiveNames]).toEqual(['manual']);
@@ -129,7 +129,7 @@ describe('getLinkInputs', () => {
     test('loads the app super-crate whole, ahead of the project archive', () => {
         appRustLibs.current = [`${work}/cache/libcrossbind_app_super.a`];
 
-        const inputs = getLinkInputs(target, { keepFlag });
+        const inputs = getLinkInputs(state.config, target, { keepFlag });
 
         expect(inputs.libs[1]).toBe(`${work}/cache/libcrossbind_app_super.a`);
         expect(inputs.languageLink.archives).toEqual([`${work}/cache/libcrossbind_app_super.a`]);
@@ -140,7 +140,7 @@ describe('getLinkInputs', () => {
     test('pins the app super-crate by symbol on Windows, where lld cannot load it whole', () => {
         appRustLibs.current = [`${work}/cache/libcrossbind_app_super.a`];
 
-        const inputs = getLinkInputs({ ...target, platform: 'win32', path: 'win32-x64-mt-release' }, { keepFlag });
+        const inputs = getLinkInputs(state.config, { ...target, platform: 'win32', path: 'win32-x64-mt-release' }, { keepFlag });
 
         expect(inputs.keepFlags).toEqual(['KEEP:crossbind_keep_crossbind_app_super']);
         expect([...inputs.wholeArchiveNames]).toEqual([]);

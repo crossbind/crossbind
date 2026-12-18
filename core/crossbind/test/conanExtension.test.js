@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
-import conan, { conanDoctor } from '../../../extensions/conan/crossbind.extension.js';
+import conan, { conanDoctor } from '../../../extensions/conan/index.js';
 import { hostProfile, BUILD_PROFILE } from '../../../extensions/conan/src/profile.js';
 import { targetToolchain } from '../src/utils/targetToolchain.js';
 import { PLATFORMS } from '../src/utils/targets.js';
@@ -124,7 +124,7 @@ describe('the conan package source', () => {
     test('is a package source named conan, of the contract that has the role', () => {
         const extension = conan();
 
-        expect(extension).toMatchObject({ name: 'conan', contract: 11 });
+        expect(extension).toMatchObject({ name: 'conan', contract: 13 });
         expect(upath.normalize(extension.root)).toBe(upath.resolve(import.meta.dirname, '../../../extensions/conan'));
         // Downloaded binaries sit in p/<ref>/p of the store, ones conan built in b/<ref>/p.
         expect(extension.packageSource.storeUnits).toEqual(['p/*/p', 'b/*/p']);
@@ -136,16 +136,16 @@ describe('the conan package source', () => {
         const extension = conan({ zlib: '1.3.2' });
         const profiled = PLATFORMS.filter((platform) => {
             try {
-                return Boolean(hostProfile(toolchainOf(platform, platform === 'wasm' ? 'wasm32' : 'x64')));
+                return Boolean(hostProfile(toolchainOf(platform, { wasm: 'wasm32', wasi: 'wasm32', ios: 'iphoneos' }[platform] ?? 'x64')));
             } catch {
                 return false;
             }
         });
 
-        expect([...extension.platforms].sort()).toEqual([...profiled].sort());
+        expect([...extension.platforms].sort()).toEqual(profiled.map(name => ({ darwin: 'macos', win32: 'windows' })[name] ?? name).sort());
         expect(profiled).not.toContain('wasi');
         expect(() => assertPlatforms(['wasi'], [{ descriptor: extension, via: 'crossbind.config.js', platforms: extension.platforms, isLibrary: false }]))
-            .toThrow('crossbind: -p wasi: conan builds no WASI (from crossbind.config.js). Leave out -p wasi, or conan.');
+            .toThrow('crossbind: -p wasi: conan builds no wasi (from crossbind.config.js). Leave out -p wasi, or conan.');
     });
 
     test('runs conan install for the declared packages, with profiles and a home of the run', () => {
@@ -233,7 +233,7 @@ describe('the conan package source', () => {
     test('a conan older than the graph needs is refused, with how to upgrade it where crossbind uses no image', () => {
         version = 'Conan version 2.18.1';
 
-        expect(() => install(onThisMachine())).toThrow('crossbind: RUNNER=LOCAL runs conan from the PATH and needs Conan 2.19 or later; found Conan version 2.18.1.');
+        expect(() => install(onThisMachine())).toThrow('crossbind: RUNNER=local runs conan from the PATH and needs Conan 2.19 or later; found Conan version 2.18.1.');
         expect(() => install(onThisMachine(), { toolchain: toolchainOf('ios', 'iphoneos') })).toThrow(
             'crossbind: Conan packages for iOS build on this Mac, with the conan on the PATH, which must be Conan 2.19 or later; found Conan version 2.18.1. Install or upgrade it with `brew install conan` (`brew upgrade conan`) or `pipx install conan`.',
         );
@@ -246,8 +246,8 @@ describe('the conan package source', () => {
         expect(() => install(onThisMachine(), { toolchain: toolchainOf('darwin', 'arm64') })).toThrow(/Conan packages for macOS build on this Mac.*found none\. Install or upgrade it/);
     });
 
-    test('under RUNNER=LOCAL too, whether conan cannot be run or says nothing of its version', () => {
-        const none = 'crossbind: RUNNER=LOCAL runs conan from the PATH and needs Conan 2.19 or later; found none.';
+    test('under RUNNER=local too, whether conan cannot be run or says nothing of its version', () => {
+        const none = 'crossbind: RUNNER=local runs conan from the PATH and needs Conan 2.19 or later; found none.';
 
         version = null;
         expect(() => install(onThisMachine())).toThrow(none);
@@ -352,8 +352,8 @@ describe("conan's doctor", () => {
         expect(Object.keys(linesOf(null, { platforms: ['wasm'] }).lines[0])).toEqual(['warn']);
     });
 
-    test('under RUNNER=LOCAL, which runs conan for every platform, on any machine', () => {
-        expect(linesOf('Conan version 2.21.0', { runner: 'LOCAL' }, 'linux').lines).toEqual([{ ok: 'Conan version 2.21.0 builds the packages of every platform (RUNNER=LOCAL)' }]);
-        expect(linesOf(null, { runner: 'LOCAL' }, 'linux').lines).toEqual([{ fail: 'crossbind: RUNNER=LOCAL runs conan from the PATH and needs Conan 2.19 or later; found none.' }]);
+    test('under RUNNER=local, which runs conan for every platform, on any machine', () => {
+        expect(linesOf('Conan version 2.21.0', { runner: 'LOCAL' }, 'linux').lines).toEqual([{ ok: 'Conan version 2.21.0 builds the packages of every platform (RUNNER=local)' }]);
+        expect(linesOf(null, { runner: 'LOCAL' }, 'linux').lines).toEqual([{ fail: 'crossbind: RUNNER=local runs conan from the PATH and needs Conan 2.19 or later; found none.' }]);
     });
 });

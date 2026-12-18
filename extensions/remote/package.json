@@ -1,0 +1,28 @@
+{
+    "name": "@crossbind/extension-remote",
+    "version": "2.0.0-beta.88",
+    "description": "The remote runner for crossbind.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/remote#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js",
+        "./src/*": "./src/*",
+        "./server/*": "./server/*"
+    },
+    "files": [
+        "index.js",
+        "src",
+        "server"
+    ],
+    "dependencies": {
+        "@crossbind/extension-docker": "workspace:*"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "runner",
+        "remote"
+    ]
+}

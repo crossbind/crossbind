@@ -7,17 +7,23 @@
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "MIT",
     "scripts": {
-        "build": "crossbind build -p wasm -e node -r st",
+        "build": "crossbind build",
         "start": "node src/index.mjs",
         "e2e:prod": "node e2e/run.mjs"
     },
     "dependencies": {
+        "@crossbind/conformance": "workspace:^",
+        "ws": "8.23.2",
+        "xhr2": "^0.2.1"
+    },
+    "devDependencies": {
+        "@crossbind/extension-cpp": "workspace:^",
+        "crossbind": "workspace:^",
         "@crossbind/example-lib-prebuilt-matrix": "workspace:^",
         "@crossbind/example-lib-cmake": "workspace:^",
         "@crossbind/example-lib-source": "workspace:^",
         "@crossbind/embind-rust-demo": "workspace:^",
         "@crossbind/conformance-rust": "workspace:^",
-        "@crossbind/conformance": "workspace:^",
         "@crossbind/extension-curl-wasm": "workspace:^",
         "@crossbind/extension-expat-wasm": "workspace:^",
         "@crossbind/extension-gdal-wasm": "workspace:^",
@@ -31,8 +37,6 @@
         "@crossbind/extension-tiff-wasm": "workspace:^",
         "@crossbind/extension-webp-wasm": "workspace:^",
         "@crossbind/extension-zlib-wasm": "workspace:^",
-        "ws": "8.23.2",
-        "xhr2": "^0.2.1",
         "@crossbind/extension-curl": "workspace:^",
         "@crossbind/extension-expat": "workspace:^",
         "@crossbind/extension-gdal": "workspace:^",
@@ -46,10 +50,6 @@
         "@crossbind/extension-tiff": "workspace:^",
         "@crossbind/extension-webp": "workspace:^",
         "@crossbind/extension-zlib": "workspace:^"
-    },
-    "devDependencies": {
-        "@crossbind/extension-cpp": "workspace:^",
-        "crossbind": "workspace:^"
     },
     "keywords": [
         "crossbind-sample",

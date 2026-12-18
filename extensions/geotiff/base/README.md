@@ -23,26 +23,25 @@ Three apps on **[crossbind.dev/extensions/geotiff](https://crossbind.dev/extensi
 Their C++ wrappers are in [`landing/demos/lib-geotiff`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-geotiff).
 
 ## Integration
-`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
+`crossbind add` installs the library and the packages for the platforms listed in `crossbind.config.js`. Use `-p` to select platforms explicitly. This example adds the library to a browser project.
 
 ```sh
-npx crossbind add @crossbind/extension-geotiff@beta
+npx crossbind add @crossbind/extension-geotiff@beta -p wasm
 ```
 
 ```diff
-+import geotiff from '@crossbind/extension-geotiff/crossbind.extension.js';
++import geotiff from '@crossbind/extension-geotiff';
 
 export default {
 +    extensions: [geotiff()],
-    paths: {
-        config: import.meta.url,
-    }
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-geotiff-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-geotiff@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -p host -o node-addon`) links the desktop build of its platform instead: `@crossbind/extension-geotiff-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-geotiff@beta -p macos,linux,linuxmusl,windows` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one writes a GeoTIFF in memory and reads back where it is: the coordinate system its GeoKeys name, and two corners in map units and in degrees. Put it in your project's native folder (`src/native/` by default):
@@ -177,7 +176,7 @@ Each one runs in your browser on [crossbind.dev/extensions/geotiff](https://cros
 - [Expand an EPSG code into a full definition](https://crossbind.dev/extensions/geotiff/#04-definition): `GTIFGetDefn`, the EPSG name functions and `GTIFGetProj4Defn`.
 - [Convert between pixels and longitude, latitude](https://crossbind.dev/extensions/geotiff/#05-pixels): `GTIFProj4FromLatLong` and `GTIFPCSToImage` one way, `GTIFImageToPCS` and `GTIFProj4ToLatLong` the other.
 
-Setup for every platform: [crossbind.dev/extensions/geotiff](https://crossbind.dev/extensions/geotiff/#install). The same page has [a command-line program](https://crossbind.dev/extensions/geotiff/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/geotiff](https://crossbind.dev/extensions/geotiff/#install). The same page has [a command-line program](https://crossbind.dev/extensions/geotiff/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
 - libgeotiff 1.7.4 as the static library `libgeotiff`, linked against libtiff 4.7.2 and PROJ 9.9.0 from their own crossbind packages. libtiff's C++ stream API, which the examples use, ships as `libtiffxx`.

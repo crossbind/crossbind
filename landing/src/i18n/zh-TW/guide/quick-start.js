@@ -16,8 +16,8 @@ export default {
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28+**，僅用於行動裝置。',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** 和 **CocoaPods**，僅用於 iOS，需安裝在 Mac 上。Xcode 必須能找到 Node.js；請參閱 [React Native](/guide/react-native/#ios)。',
-    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=LOCAL`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
-        '**Rust 工具鏈**（`cargo` 和對應平台的 target），只有為 iOS 或 macOS 建置 Rust，或使用 `RUNNER=LOCAL` 時才需要。其他建置會在映像檔中執行 cargo。請參閱 [Rust](/guide/rust/)。',
+    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=local`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
+        '**Rust 工具鏈**（`cargo` 和對應平台的 target），只有為 iOS 或 macOS 建置 Rust，或使用 `RUNNER=local` 時才需要。其他建置會在映像檔中執行 cargo。請參閱 [Rust](/guide/rust/)。',
     '**wasmtime**, only to run WASI output and the prebuilt `-standalone-wasi` tools.':
         '**wasmtime**，僅用於執行 WASI 產物和預編譯的 `-standalone-wasi` 工具。',
     'Set it up with a coding agent': '用 AI 程式代理設定',
@@ -36,8 +36,8 @@ export default {
     'Versions on this page': '本頁中的版本',
     'Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':
         '這裡的安裝指令跟隨 npm 的 `{tag}` 標籤。建置本頁時，它對應的是 `{brand}@{release}`（[更新紀錄]({changelog})）和 `create-crossbind@{creator}`。日後要安裝相同的版本，請固定版本號：',
-    '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:':
-        '`crossbind()` 會從專案根目錄讀取 `crossbind.config.js`。最精簡的設定只需設定 `paths.config`，其他所有路徑都以它為基準解析：',
+    'The config sits at the root of your project. Relative paths start there. Choose the platform and output for a plain `crossbind build`.':
+        '設定檔位於專案的根目錄，相對路徑從那裡開始。為不帶參數的 `crossbind build` 選擇平台和輸出。',
     'Everything else it takes: [Configuration](/reference/config/crossbind-config/).':
         '其餘所有選項：[設定](/reference/config/crossbind-config/)。',
     'Your first call': '第一次呼叫',

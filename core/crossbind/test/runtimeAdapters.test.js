@@ -1,7 +1,7 @@
 import { describe, test, expect, vi, afterEach } from 'vitest';
-import pathUrl from '../src/assets/js-runtime/adapters/path-url.js';
-import pathFs from '../src/assets/js-runtime/adapters/path-fs.js';
-import fsNode from '../src/assets/js-runtime/adapters/fs-node.js';
+import pathUrl from '../src/runtime/adapters/path-url.js';
+import pathFs from '../src/runtime/adapters/path-fs.js';
+import fsNode from '../src/runtime/adapters/fs-node.js';
 
 describe('path-url', () => {
     afterEach(() => {

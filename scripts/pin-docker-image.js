@@ -99,6 +99,18 @@ const written = TABLES.map(({ file, roles, toolchains, builtFor }) => {
     return true;
 });
 
+// A platform also ships its own pin so its descriptor works on its own.
+for (const role of ['web', 'android', 'linux', 'windows']) {
+    const folder = role === 'web' ? 'wasm' : role;
+    const file = path.join(ROOT, 'extensions', folder, 'image.json');
+    const image = table.images[role];
+    const digest = role === 'android' ? image.platforms['linux/amd64'] : image.index;
+    const next = JSON.stringify(table.registry + '/' + role + '@' + digest) + '\n';
+    if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === next) continue;
+    fs.writeFileSync(file, next);
+    written.push(true);
+}
+
 if (!written.includes(true)) {
     console.log(`pin-docker-image: already pinned to ${table.registry} ${table.version}`);
     process.exit(0);

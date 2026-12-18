@@ -5,7 +5,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import upath from 'upath';
-import { ENTRY_RUNTIMES } from '../src/utils/runtimeEntries.js';
+import { ENTRY_RUNTIMES } from './runtimeLoaders.js';
 import writeRuntimeEntry, { removeImportHooks, writeImportHooks, writeImportManifest } from '../src/actions/writeRuntimeEntry.js';
 
 const EXTENSIONS = ['h', 'hpp', 'hxx', 'hh', 'i', 'rs'];
@@ -174,8 +174,7 @@ describe('writeImportHooks', () => {
         expect(stderr).not.toContain('crossbind:');
     });
 
-    // A build's two formats share hooks.mjs, and building one leaves the other's register file as an older build wrote it.
-    test('a register file that names no scheme, as an older build wrote it, still serves its imports', () => {
+    test('a register file with no schemes handles headers but leaves package URLs to Node', () => {
         write('src/native/native.h');
         writeBuild([bound('src/native/native.h', ['Native'])]);
         const register = upath.join(work, 'dist/node/wasm.register.mjs');
@@ -185,7 +184,7 @@ describe('writeImportHooks', () => {
 
         expect(fs.readFileSync(register, 'utf8')).not.toContain('schemes');
         expect(runApp('src/app.mjs')).toMatchObject({ stdout: 'J3', status: 0 });
-        expect(runApp('src/conan.mjs').stderr).toContain('crossbind: conan:zlib/zlib.h, imported from');
+        expect(runApp('src/conan.mjs').stderr).not.toContain('crossbind: conan:zlib/zlib.h, imported from');
     });
 
     test('fails to link an import of a name the header does not export', () => {

@@ -32,8 +32,9 @@ RCT_EXPORT_MODULE(RNJsiLib)
 - (void)installJSIBindingsWithRuntime:(jsi::Runtime &)runtime
                           callInvoker:(const std::shared_ptr<react::CallInvoker> &)callInvoker
 {
-    NSString *bundlePath = [[NSBundle mainBundle] bundlePath];
-    emscripten::internal::_embind_initialize_bindings(runtime, std::string([bundlePath UTF8String]));
+    // The app target's "crossbind data" phase copies the data there.
+    NSString *dataPath = [[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:@"crossbind"];
+    emscripten::internal::_embind_initialize_bindings(runtime, std::string([dataPath UTF8String]));
 }
 
 - (void)start:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject

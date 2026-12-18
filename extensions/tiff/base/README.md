@@ -23,26 +23,25 @@ Three apps on **[crossbind.dev/extensions/tiff](https://crossbind.dev/extensions
 Their C++ wrappers are in [`landing/demos/lib-tiff`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-tiff).
 
 ## Integration
-`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
+`crossbind add` installs the library and the packages for the platforms listed in `crossbind.config.js`. Use `-p` to select platforms explicitly. This example adds the library to a browser project.
 
 ```sh
-npx crossbind add @crossbind/extension-tiff@beta
+npx crossbind add @crossbind/extension-tiff@beta -p wasm
 ```
 
 ```diff
-+import tiff from '@crossbind/extension-tiff/crossbind.extension.js';
++import tiff from '@crossbind/extension-tiff';
 
 export default {
 +    extensions: [tiff()],
-    paths: {
-        config: import.meta.url,
-    }
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-tiff-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-tiff@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -p host -o node-addon`) links the desktop build of its platform instead: `@crossbind/extension-tiff-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-tiff@beta -p macos,linux,linuxmusl,windows` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one writes pixels as a TIFF and reads them back, in memory. Put it in your project's native folder (`src/native/` by default):
@@ -200,7 +199,7 @@ Each one runs in your browser on [crossbind.dev/extensions/tiff](https://crossbi
 - [Read one tile of a big image](https://crossbind.dev/extensions/tiff/#04-tiles): `TIFFWriteTile`, `TIFFComputeTile` and `TIFFReadTile`.
 - [Open a TIFF file and print its tags](https://crossbind.dev/extensions/tiff/#05-open-file): `m.autoMountFiles`, `TIFFOpen` and `TIFFPrintDirectory`, on WebAssembly.
 
-Setup for every platform: [crossbind.dev/extensions/tiff](https://crossbind.dev/extensions/tiff/#install). The same page has [a command-line program](https://crossbind.dev/extensions/tiff/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/tiff](https://crossbind.dev/extensions/tiff/#install). The same page has [a command-line program](https://crossbind.dev/extensions/tiff/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
 - libtiff 4.7.2 with libtiffxx, the C++ stream API (`TIFFStreamOpen`): static libraries on WebAssembly, iOS, macOS, Linux, Windows and WASI, shared ones (`libtiff.so`, `libtiffxx.so`) on Android.

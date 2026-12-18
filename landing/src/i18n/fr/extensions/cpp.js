@@ -7,8 +7,8 @@ export default {
     Source: 'Code source',
     "That installs it with the project's package manager and lists it in `crossbind.config.js`, where it takes where the project's headers are and what it binds:":
         'Cela l’installe avec le gestionnaire de paquets du projet et la liste dans `crossbind.config.js`, où elle reçoit l’emplacement des fichiers d’en-tête du projet et ce qu’il expose :',
-    "A library that ships headers brings it from its own `crossbind.extension.js`, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
-        'Une bibliothèque qui fournit des fichiers d’en-tête l’apporte depuis son propre `crossbind.extension.js`, avec ce dont SWIG a besoin pour les lire, qui ne s’applique qu’aux fichiers d’en-tête de cette bibliothèque : un projet qui n’importe que les fichiers d’en-tête de ses bibliothèques n’installe rien.',
+    "A library that ships headers brings it through its main export, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
+        'Une bibliothèque qui fournit des fichiers d’en-tête l’apporte via son export principal, avec ce dont SWIG a besoin pour les lire, qui ne s’applique qu’aux fichiers d’en-tête de cette bibliothèque\u00a0: un projet qui n’importe que les fichiers d’en-tête de ses bibliothèques n’installe rien.',
     Use: 'Utilisation',
     "The project's own headers bind every function and class, a library's header what the app imports of it, and a SWIG module (`.i`) beside a header what it says. [The reference](/reference/extension-options/cpp/) lists every setting, and [C++ types](/reference/bindings/cpp/) what binds.":
         'Les fichiers d’en-tête propres au projet exposent chaque fonction et chaque classe, celui d’une bibliothèque ce que l’app en importe, et un module SWIG (`.i`) à côté d’un fichier d’en-tête ce qu’il indique. [La référence](/reference/extension-options/cpp/) liste chaque réglage, et [Types C++](/reference/bindings/cpp/) ce qui est exposé.',

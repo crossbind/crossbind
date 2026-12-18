@@ -71,7 +71,7 @@ export function makeFilter(entry) {
     // Files a sample needs only inside this repository, such as a config that keeps the monorepo's own out
     const workspaceOnly = new Set((entry.workspaceOnly ?? []).map((file) => path.join(REPO_ROOT, entry.source, file)));
     const skipDirs = new Set([
-        'node_modules', '.crossbind', 'dist', '.gradle', '.cxx', 'Pods', 'build',
+        'node_modules', '.crossbind', 'dist', 'release', '.gradle', '.cxx', 'Pods', 'build',
         '.expo', '.wrangler', '.next', '.svelte-kit', 'playwright-report', 'test-results', 'coverage',
         'xcuserdata', 'out',
     ]);

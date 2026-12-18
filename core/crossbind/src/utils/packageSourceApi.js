@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import writeIfChanged from './writeIfChanged.js';
+import writeIfChanged from '../kit/writeIfChanged.js';
 import logger from './logger.js';
 import runPackageSource, { runProbe } from './runPackageSource.js';
 import { printable } from './printableText.js';

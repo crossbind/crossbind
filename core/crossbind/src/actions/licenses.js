@@ -1,23 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import state from '../state/index.js';
 import loadJs from '../utils/loadJs.js';
+import { extensionPackage } from '../utils/extensions.js';
 import { isCopyleft } from '../utils/licenseReport.js';
 import familyManifestOf from '../utils/familyManifest.js';
-import { wasiToolchainIdentity } from '../utils/provenance.js';
+import { platformContext, platformSpec } from '../config/platforms.js';
 import { getDockerImage, imageRoleFor } from '../utils/pullDockerImage.js';
-import { resolveWasiSdkPath } from '../utils/wasiToolchain.js';
-import resolveEmbindNapiRoot, { resolveEmbindJsiRoot } from '../utils/resolveEmbindNapi.js';
-import { loadAppHost, noHost } from '../utils/appProject.js';
+import { hostProject, loadAppHost, noHost } from '../utils/appProject.js';
 import { declaredSources, declarationOf, dependenciesOf } from '../utils/packageSources.js';
 import { shippedBundledLicense } from '../utils/bundledLicenses.js';
-import toolchainNoticesDir, { MINGW_NOTICE, NATIVE_NOTICES, WASM_NOTICES } from '../utils/toolchainNotices.js';
+import toolchainNoticesDir from '../utils/toolchainNotices.js';
 import { languages } from '../utils/languages.js';
 import { roleOf } from '../utils/languageRoles.js';
 
 const LEGACY_LICENSE_FILES = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'COPYING'];
-const WASI_LIBC_LICENSE = 'Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT';
 const CROSSBIND_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const MISSING_TEXT = '(missing: build the package once to extract the upstream source)';
 
@@ -59,7 +56,7 @@ function readLicenseTexts(files, locate) {
 // become first-class notice/SBOM rows with texts from the family source tree, or from the dist
 // of whichever package of the family shipped them, and the source of the package they come in.
 async function bundledRowsOf(node, platform, familyProjects, sourceUrl) {
-    const recipe = await loadJs(node.paths.project, 'crossbind.build');
+    const recipe = node.library ? node.build : await loadJs(node.paths.project, 'crossbind.build');
     const entries = recipe?.bundled?.[platform];
     if (!entries || entries.length === 0) return [];
     const family = familyManifestOf(node);
@@ -82,101 +79,24 @@ async function bundledRowsOf(node, platform, familyProjects, sourceUrl) {
     }));
 }
 
-// The wasi toolchain statically links its C/C++ runtime into every artifact; the
-// notice rows pin the identities from the actual sdk (or point at the docker digest).
-function wasiToolchainRows(target) {
-    const sdkPath = resolveWasiSdkPath(state.config.system);
-    const identity = sdkPath && fs.existsSync(`${sdkPath}/bin/clang`) ? wasiToolchainIdentity(sdkPath) : null;
-    // The image by its digest: an app's package carries no crossbind.provenance that would name it.
-    const sdkLabel = identity?.version
-        ? `wasi-sdk ${identity.version}`
-        : `the wasi-sdk of ${getDockerImage(imageRoleFor(target))}`;
-    const libcRef = identity?.['wasi-libc'] || 'main';
-    const llvmRef = identity?.llvm || 'main';
-    const shared = {
-        npmName: null, version: null, sha256: null, licenseSelected: null, licenseText: null, isCopyleft: false,
-    };
-    return [
-        {
-            ...shared,
-            name: 'wasi-libc',
-            nativeVersion: identity?.['wasi-libc'] || null,
-            license: WASI_LIBC_LICENSE,
-            licenseDeclared: WASI_LIBC_LICENSE,
-            sourceUrl: `https://github.com/WebAssembly/wasi-libc/tree/${libcRef}`,
-            licenseNotes: `C runtime statically linked by ${sdkLabel}; license texts: https://github.com/WebAssembly/wasi-libc/blob/${libcRef}/LICENSE-APACHE-LLVM , .../LICENSE-APACHE , .../LICENSE-MIT (musl and cloudlibc portions are documented there)`,
-        },
-        {
-            ...shared,
-            name: 'llvm-runtimes',
-            nativeVersion: identity?.['llvm-version'] || null,
-            license: 'Apache-2.0 WITH LLVM-exception',
-            licenseDeclared: 'Apache-2.0 WITH LLVM-exception',
-            sourceUrl: `https://github.com/llvm/llvm-project/tree/${llvmRef}`,
-            licenseNotes: `libc++, libc++abi, compiler-rt and libunwind statically linked by ${sdkLabel}; license text: https://github.com/llvm/llvm-project/blob/${llvmRef}/LICENSE.TXT`,
-        },
-    ];
-}
-
-// What a build copied out of its toolchain image (actions/wasmNotices.js, actions/nativeNotices.js): a file's text, or a
+// What a build copied out of its toolchain image (actions/imageNotices.js, actions/nativeNotices.js): a file's text, or a
 // license file's under its name.
-export function toolchainNotice(platform, file) {
-    const build = state.config?.paths?.build;
+export function toolchainNotice(config, platform, file) {
+    const build = config?.paths?.build;
     const notice = build ? path.join(build, toolchainNoticesDir(platform), file) : null;
     return notice && fs.existsSync(notice) ? fs.readFileSync(notice, 'utf8').trim() : null;
 }
 
-function toolchainNoticeText(platform, file) {
-    const text = toolchainNotice(platform, file);
+function toolchainNoticeText(config, platform, file) {
+    const text = toolchainNotice(config, platform, file);
     return text ? `=== ${file} ===\n\n${text}` : null;
 }
 
 export const clangVersionOf = (text) => text?.match(/clang version (\S+)/)?.[1] ?? null;
 
-// libc++ spells 19.1.7 as 190107.
-function libcxxVersionOf(text) {
-    const number = Number(text?.match(/_LIBCPP_VERSION\s+(\d+)/)?.[1]);
-    return number ? `${Math.floor(number / 10000)}.${Math.floor(number / 100) % 100}.${number % 100}` : null;
-}
-
-function mingwVersionOf(text) {
-    const part = (name) => text?.match(new RegExp(`__MINGW64_VERSION_${name}\\s+(\\d+)`))?.[1];
-    return part('MAJOR') ? [part('MAJOR'), part('MINOR') ?? 0, part('BUGFIX') ?? 0].join('.') : null;
-}
-
-// A wasm module statically links Emscripten's runtime and system libraries (its musl-based libc among them) and LLVM's
-// C++ runtime from the same toolchain image, whose texts and versions the build copied out of it.
-function wasmToolchainRows() {
-    const shared = {
-        npmName: null, version: null, nativeVersion: null, sha256: null, licenseSelected: null, licenseText: null, isCopyleft: false,
-    };
-    return [
-        {
-            ...shared,
-            name: 'emscripten',
-            nativeVersion: toolchainNotice('wasm', WASM_NOTICES.emscriptenVersion)?.replaceAll('"', '') || null,
-            license: 'MIT OR NCSA',
-            licenseDeclared: 'MIT OR NCSA',
-            sourceUrl: 'https://github.com/emscripten-core/emscripten',
-            licenseNotes: "Emscripten's runtime and system libraries, its musl-based libc among them, statically linked into the module; license text: https://github.com/emscripten-core/emscripten/blob/main/LICENSE",
-            licenseText: toolchainNoticeText('wasm', WASM_NOTICES.emscriptenText),
-        },
-        {
-            ...shared,
-            name: 'llvm-runtimes',
-            license: 'Apache-2.0 WITH LLVM-exception',
-            licenseDeclared: 'Apache-2.0 WITH LLVM-exception',
-            nativeVersion: clangVersionOf(toolchainNotice('wasm', WASM_NOTICES.llvmVersion)),
-            sourceUrl: 'https://github.com/llvm/llvm-project',
-            licenseNotes: "libc++, libc++abi and compiler-rt of Emscripten's LLVM, statically linked into the module; license text: https://github.com/llvm/llvm-project/blob/main/LICENSE.TXT",
-            licenseText: toolchainNoticeText('wasm', WASM_NOTICES.llvmText),
-        },
-    ];
-}
-
 // The notices of one runtime a build copied out of its toolchain image, each under its file's name.
-function toolchainNoticeTexts(platform, pattern) {
-    const build = state.config?.paths?.build;
+function toolchainNoticeTexts(config, platform, pattern) {
+    const build = config?.paths?.build;
     const dir = build ? path.join(build, toolchainNoticesDir(platform)) : null;
     if (!dir || !fs.existsSync(dir)) return null;
     const texts = fs.readdirSync(dir).filter((file) => pattern.test(file)).sort()
@@ -184,77 +104,9 @@ function toolchainNoticeTexts(platform, pattern) {
     return texts.length > 0 ? texts.join('\n\n') : null;
 }
 
-// A Linux or Windows addon, app or executable carries its C++ runtime; a Windows one also carries parts of the
-// mingw-w64 runtime and winpthreads, whose licenses ask for their notices in binary distributions.
-// A macOS binary uses the system's C++ runtime. Their texts and versions are what the link copied out of its image.
-function addonToolchainRows(platform) {
-    const shared = {
-        npmName: null, version: null, nativeVersion: null, sha256: null, licenseSelected: null, licenseText: null, isCopyleft: false,
-    };
-    const llvmLicense = 'Apache-2.0 WITH LLVM-exception';
-    const llvmRuntimes = {
-        ...shared,
-        name: 'llvm-runtimes',
-        license: llvmLicense,
-        licenseDeclared: llvmLicense,
-        sourceUrl: 'https://github.com/llvm/llvm-project',
-        licenseText: toolchainNoticeText(platform, NATIVE_NOTICES.llvmText),
-    };
-    const llvmText = 'license text: https://github.com/llvm/llvm-project/blob/main/LICENSE.TXT';
-    if (platform === 'linux' || platform === 'linuxmusl') {
-        return [{
-            ...llvmRuntimes,
-            nativeVersion: libcxxVersionOf(toolchainNotice(platform, NATIVE_NOTICES.libcxxVersion)),
-            licenseNotes: `libc++ and libc++abi of the linux toolchain image, statically linked into the binary; ${llvmText}`,
-        }];
-    }
-    const mingwLicense = 'LicenseRef-MinGW-w64-runtime';
-    return [
-        {
-            ...llvmRuntimes,
-            nativeVersion: clangVersionOf(toolchainNotice('win32', NATIVE_NOTICES.clangVersion)),
-            licenseNotes: `libc++, libc++abi, libunwind and compiler-rt of the windows toolchain image (llvm-mingw), statically linked into the binary; ${llvmText}`,
-        },
-        {
-            ...shared,
-            name: 'mingw-w64-runtime',
-            nativeVersion: mingwVersionOf(toolchainNotice('win32', NATIVE_NOTICES.mingwVersion)),
-            license: mingwLicense,
-            licenseDeclared: mingwLicense,
-            sourceUrl: 'https://github.com/mingw-w64/mingw-w64',
-            licenseNotes: 'the mingw-w64 startup code and winpthreads, statically linked into the binary; a binary distribution includes their notices: https://github.com/mingw-w64/mingw-w64/blob/master/COPYING.MinGW-w64-runtime/COPYING.MinGW-w64-runtime.txt and https://github.com/mingw-w64/mingw-w64/blob/master/mingw-w64-libraries/winpthreads/COPYING (the windows image carries both in /opt/licenses/llvm-mingw)',
-            licenseText: toolchainNoticeTexts('win32', MINGW_NOTICE),
-            isNoticeRequired: true,
-        },
-    ];
-}
-
-// A static musl executable carries musl's libc, whose MIT license asks every copy for its notice. Its text and version
-// are what the link copied out of its image; an addon and a library leave the C library to what runs them.
-function muslRow() {
-    return {
-        npmName: null,
-        version: null,
-        sha256: null,
-        licenseSelected: null,
-        isCopyleft: false,
-        name: 'musl',
-        license: 'MIT',
-        licenseDeclared: 'MIT',
-        sourceUrl: 'https://git.musl-libc.org/cgit/musl',
-        nativeVersion: toolchainNotice('linuxmusl', NATIVE_NOTICES.muslVersion),
-        licenseText: toolchainNoticeText('linuxmusl', NATIVE_NOTICES.muslText),
-        licenseNotes: 'the musl libc of the linux toolchain image, statically linked into the executable',
-        isNoticeRequired: true,
-    };
-}
-
-const BINARY_KINDS = { node: 'addon', app: 'app', native: 'executable' };
-
 // The runtimes a binary carries without the notice their licenses ask its distribution for, which its link copies out of
-// the image. A list of no binary (no runtimeEnv), such as a static library's, leaves those notices to the binary's own.
-export function missingNotices(rows, { platform, runtimeEnv }) {
-    const kind = BINARY_KINDS[runtimeEnv];
+// the image. A list of no binary (no output), such as a static library's, leaves those notices to the binary's own.
+export function missingNotices(rows, { platform, kind }) {
     if (!kind) return [];
     return rows
         .filter((row) => row.isNoticeRequired && !row.licenseText)
@@ -301,32 +153,25 @@ export function runtimeRows(jsiRoot, notes) {
     ];
 }
 
-// A Node-API addon compiles in crossbind's runtime and node-api-jsi. The loader bundles the JavaScript half of the
-// same runtime.
-function nodeRuntimeRows({ isAddon }) {
-    const rows = runtimeRows(resolveEmbindJsiRoot(), 'the embind-jsi and embind-napi runtime and the bindings crossbind generates');
-    if (!isAddon) return rows;
-    const napiRoot = resolveEmbindNapiRoot();
-    return [...rows, {
-        nativeVersion: null,
-        sha256: null,
-        licenseSelected: null,
-        isCopyleft: false,
-        name: 'node-api-jsi',
-        npmName: '@crossbind/core-embind-napi',
-        version: versionOf(napiRoot),
-        license: 'MIT',
-        licenseDeclared: 'MIT',
-        sourceUrl: 'https://github.com/microsoft/node-api-jsi',
-        licenseNotes: 'JSI over Node-API, with the local patches @crossbind/core-embind-napi lists',
-        licenseText: textOf(path.join(napiRoot, 'third_party', 'node-api-jsi', 'LICENSE')),
-    }];
+// Different machines can select different outputs. A shared runtime still appears once.
+function outputRows(outputs) {
+    const rows = new Map();
+    for (const { spec: { bundled, given }, request } of outputs) {
+        const entries = typeof bundled === 'function' ? bundled({ ...request, given, crossbind: crossbindRow() }) : bundled;
+        for (const row of entries ?? []) {
+            const key = JSON.stringify([row.npmName, row.name, row.version, row.nativeVersion]);
+            rows.set(key, {
+                nativeVersion: null, sha256: null, licenseSelected: null, isCopyleft: false, licenseDeclared: row.license, ...row,
+            });
+        }
+    }
+    return [...rows.values()];
 }
 
-async function buildRow(node) {
+async function buildRow(node, target) {
     const recipe = await loadJs(node.paths.project, 'crossbind.build');
     const manifest = node.package || null;
-    const nativeVersion = manifest?.nativeVersion || null;
+    const nativeVersion = node.library?.version ?? manifest?.nativeVersion ?? null;
     let sourceUrl = null;
     if (recipe?.getURL && nativeVersion) {
         try {
@@ -382,7 +227,7 @@ async function buildRow(node) {
         licenseText,
         isCopyleft: isCopyleft(license),
         isPort: Boolean(upstream),
-        shipsData: shipsData(node),
+        shipsData: shipsData(node, target),
     };
 }
 
@@ -392,8 +237,9 @@ export function repositoryUrl(manifest) {
 }
 
 // The data a dependency declares (GDAL's and PROJ's) travels with the package that ships the module or its loader.
-function shipsData(node) {
-    return (node.targetSpecs ?? []).some((entry) => entry?.specs?.data && Object.keys(entry.specs.data).length > 0);
+function shipsData(node, target) {
+    const data = target ? node.forTarget?.(target).data : node.library?.data;
+    return typeof data === 'function' || Object.keys(data ?? {}).length > 0;
 }
 
 // The facts of a package source's package come from its recipe, and its texts from the licenses/ its package ships.
@@ -423,11 +269,11 @@ function sourcePackageRow(node) {
 }
 
 // The packages of package sources join the graph from the stage a build makes; without it they would be left out unseen.
-function assertSourcesStaged() {
-    declaredSources(state.config).forEach(({ name }) => {
-        const attached = new Set(state.config.allDependencies.filter((d) => d.general.packageSource?.name === name)
+function assertSourcesStaged(config) {
+    declaredSources(config).forEach(({ name }) => {
+        const attached = new Set(config.allDependencies.filter((d) => d.general.packageSource?.name === name)
             .map((d) => d.general.packageSource.package.name));
-        const missing = Object.keys(dependenciesOf(state.config, name)).filter((pkg) => !attached.has(pkg));
+        const missing = Object.keys(dependenciesOf(config, name)).filter((pkg) => !attached.has(pkg));
         if (missing.length > 0) {
             throw new Error(`crossbind: the ${name} packages ${missing.join(', ')} are not installed for what ${declarationOf(name)} declares now, so their rows would be missing. Build the project first.`);
         }
@@ -435,9 +281,9 @@ function assertSourcesStaged() {
 }
 
 // The libraries whose recipes vendor copies for some platform, which only a listing for that platform includes.
-export async function vendoringLibraries() {
+export async function vendoringLibraries(config) {
     const names = [];
-    for (const node of [state.config, ...state.config.allDependencies]) {
+    for (const node of [config, ...config.allDependencies]) {
         if (!node?.paths?.project || node.general?.packageSource) continue;
         const recipe = await loadJs(node.paths.project, 'crossbind.build');
         const isVendoring = Object.values(recipe?.bundled ?? {}).some((entries) => entries?.length > 0);
@@ -450,26 +296,20 @@ export async function vendoringLibraries() {
 // crate whose source holds none (rust/licenses.js's missingTexts).
 export const missingTexts = (rows) => languages().flatMap((language) => roleOf(language).missingTexts(rows));
 
-// platform (optional, e.g. 'wasi') additionally includes what that platform's
-// artifact statically links beyond the package graph: recipe-declared vendored
-// copies and the toolchain runtime, and for wasm crossbind's runtime, which the
-// module's glue bundles. runtimeEnv 'node' adds the crossbind runtime an
-// addon of that platform compiles in, or without a platform the one its loader bundles;
-// runtimeEnv 'app' adds what an app's host carries; runtimeEnv 'native' adds the C library
-// a static musl executable links.
-export default async function collectLicenseRows(platform = null, { runtimeEnv = null } = {}) {
-    assertSourcesStaged();
+// Platform providers supply their linked toolchains. Each selected output supplies its own runtime.
+export default async function collectLicenseRows(config, platform = null, { output = null, outputs = [], hasHost = false } = {}) {
+    assertSourcesStaged(config);
     // The root package is a component too when it is a port: leaf -wasi packages have no deps but ship
     // their own upstream. A dependency that is no port, such as a library a project publishes, is one by
     // its package name; a private package is the project's own code, like the app.
     const keyOf = ({ general, package: manifest }) => (general.packageSource
         ? `${general.packageSource.name}:${general.packageSource.package.name}`
         : general.alias?.package ?? manifest?.name);
-    const nodes = [state.config, ...state.config.allDependencies]
+    const nodes = [config, ...config.allDependencies]
         .filter((node, index) => node?.paths?.project
             && (node.general?.alias?.package || node.general?.packageSource || (index > 0 && node.package?.name && !node.package.private)));
     // A project can depend on a library's packages for several platforms; the report names the one its platform links.
-    const target = platform ? state.targets?.find((t) => t.platform === platform) : null;
+    const target = platform ? config.targets?.find((t) => t.platform === platform) : null;
     const serves = (node) => !target || node.functions?.isEnabled?.(target) !== false;
     const rows = [];
     const seen = new Set();
@@ -478,7 +318,7 @@ export default async function collectLicenseRows(platform = null, { runtimeEnv =
         if (seen.has(key)) continue;
         seen.add(key);
         const node = nodes.find((other) => keyOf(other) === key && serves(other)) ?? listed;
-        const row = node.general.packageSource ? sourcePackageRow(node) : await buildRow(node);
+        const row = node.general.packageSource ? sourcePackageRow(node) : await buildRow(node, target);
         rows.push(row);
         // A package source's package folder is written from what its recipe produced: nothing there is run.
         if (platform && !node.general.packageSource) {
@@ -487,18 +327,33 @@ export default async function collectLicenseRows(platform = null, { runtimeEnv =
         }
     }
     if (platform) {
-        const api = { config: state.config, runtimeRow: RUNTIME_ROW, crossbindVersion: () => versionOf(CROSSBIND_ROOT) };
+        const api = { config, runtimeRow: RUNTIME_ROW, crossbindVersion: () => versionOf(CROSSBIND_ROOT) };
         rows.push(...languages().flatMap((language) => roleOf(language).licenses(platform, api)));
+        const provider = platformSpec(config, { platform });
+        const { bundled } = provider.spec;
+        const context = {
+            ...platformContext(config, provider), output, crossbindRow, clangVersionOf,
+            image: () => getDockerImage(imageRoleFor(target)),
+            notice: file => toolchainNotice(config, platform, file),
+            noticeText: file => toolchainNoticeText(config, platform, file),
+            noticeTexts: pattern => toolchainNoticeTexts(config, platform, pattern),
+        };
+        if (bundled) rows.push(...(typeof bundled === 'function' ? bundled(context) : bundled));
     }
-    if (platform === 'wasi') rows.push(...wasiToolchainRows(target));
-    if (platform === 'wasm') rows.push(...wasmToolchainRows(), crossbindRow("crossbind's JavaScript runtime, which the module's glue bundles"));
-    if (['linux', 'linuxmusl', 'win32'].includes(platform)) rows.push(...addonToolchainRows(platform));
-    if (platform === 'linuxmusl' && runtimeEnv === 'native') rows.push(muslRow());
-    if (runtimeEnv === 'node') rows.push(...nodeRuntimeRows({ isAddon: platform !== null }));
-    if (runtimeEnv === 'app') {
-        const host = await loadAppHost(state.config.extensions);
+    rows.push(...outputRows(outputs));
+    if (hasHost) {
+        const host = await loadAppHost(config.extensions);
         if (!host) throw noHost("an app's licenses list what its host carries");
-        const { runtime, carried } = host.licenseRows(platform);
+        const { runtime, carried } = host.licenseRows(platform, {
+            host: hostProject(config), runtimeRows, isCopyleft, textOf,
+            clangVersion: () => clangVersionOf(toolchainNotice(config, platform, 'clang-version.txt')),
+            packageInfo(root) {
+                const own = extensionPackage(root, config.paths.base);
+                if (!own) return null;
+                const file = packageLicenseFile(own.dir);
+                return { manifest: own.manifest, licenseText: file ? textOf(file) : null };
+            },
+        });
         rows.push(...runtime);
         // A library two extensions carry, or one the app has already, is listed once for each version the app ships.
         const versionOf = (row) => `${row.name}@${row.nativeVersion ?? row.version}`;

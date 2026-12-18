@@ -3,8 +3,8 @@ export default {
     Edge: 'Edge',
     'Run C++ in Cloudflare Workers, or as a WASI HTTP component under wasmtime serve, Spin or wasmCloud.':
         'Запускайте C++ в Cloudflare Workers или как HTTP-компонент WASI под wasmtime serve, Spin или wasmCloud.',
-    'Two builds reach the edge. `-e edge` makes a single-threaded WebAssembly module and loader for a Cloudflare Worker. `-e http` makes a WASI HTTP component, a C++ request handler with no JavaScript, for `wasmtime serve`, Spin and wasmCloud.':
-        'До edge доходят две сборки. `-e edge` создаёт однопоточный модуль WebAssembly и загрузчик для Cloudflare Worker. `-e http` создаёт HTTP-компонент WASI\u00a0— обработчик запросов на C++ без JavaScript\u00a0— для `wasmtime serve`, Spin и wasmCloud.',
+    'Two builds reach the edge. `-o edge` makes a single-threaded WebAssembly module and loader for a Cloudflare Worker. `-o wasi-http` makes a WASI HTTP component, a C++ request handler with no JavaScript, for `wasmtime serve`, Spin and wasmCloud.':
+        'До edge доходят две сборки. `-o edge` создаёт однопоточный модуль WebAssembly и загрузчик для Cloudflare Worker. `-o wasi-http` создаёт HTTP-компонент WASI\u00a0— обработчик запросов на C++ без JavaScript\u00a0— для `wasmtime serve`, Spin и wasmCloud.',
     'Cloudflare Workers': 'Cloudflare Workers',
     'Workers run JavaScript in V8 isolates, with no Web Workers and no `SharedArrayBuffer`, and there is no bundler plugin: the Worker imports the build output itself. Install the CLI and name the project, which names the output files:':
         'Workers выполняют JavaScript в изолятах V8, без Web Workers и без `SharedArrayBuffer`, и плагина бандлера там нет: Worker сам импортирует результат сборки. Установите CLI и задайте имя проекта, которое даёт имена файлам результата:',
@@ -19,8 +19,8 @@ export default {
     'To start from a working Worker instead, `{create} -- {worker} Cloud "Cloudflare Worker"` scaffolds one.':
         'Чтобы начать с работающего Worker, `{create} -- {worker} Cloud "Cloudflare Worker"` создаст его.',
     Limits: 'Ограничения',
-    '**Single-threaded only.** `-r mt` and `useWorker` need Web Workers, which an isolate does not have.':
-        '**Только однопоточно.** `-r mt` и `useWorker` требуют Web Workers, которых у изолята нет.',
+    '**Single-threaded only.** `-t mt` and `useWorker` need Web Workers, which an isolate does not have.':
+        '**Только однопоточно.** `-t mt` и `useWorker` требуют Web Workers, которых у изолята нет.',
     '**Files live in memory.** `m.FS` keeps them only as long as the isolate, and there is no OPFS. Keep durable data in a store such as R2 or KV and pass it in from JavaScript.':
         '**Файлы живут в памяти.** `m.FS` хранит их только пока жив изолят, и OPFS нет. Храните долговременные данные в хранилище вроде R2 или KV и передавайте их из JavaScript.',
     '**No header constants.** `#define` and `const` values bind only for names an app imports, and a Worker imports no header.':
@@ -28,8 +28,8 @@ export default {
     "**Platform caps.** A free Worker gets 10 ms of CPU per request, and every plan caps a Worker's size; check your `.wasm` against yours.":
         '**Ограничения платформы.** Бесплатный Worker получает 10 ms процессорного времени на запрос, а каждый тариф ограничивает размер Worker; сверьте с этим свой `.wasm`.',
     'WASI HTTP components': 'HTTP-компоненты WASI',
-    '`-e http` links your C++ into a component that exports `wasi:http/handler@0.3.0` (the `wasi:http/service` world). There is no `main()` and no JavaScript: `src/native` defines the one function `<crossbind/http.h>` declares, and the host calls it for each request.':
-        '`-e http` линкует ваш C++ в компонент, который экспортирует `wasi:http/handler@0.3.0` (мир `wasi:http/service`). Здесь нет ни `main()`, ни JavaScript: `src/native` определяет единственную функцию, которую объявляет `<crossbind/http.h>`, а хост вызывает её для каждого запроса.',
+    '`-o wasi-http` links your C++ into a component that exports `wasi:http/handler@0.3.0` (the `wasi:http/service` world). There is no `main()` and no JavaScript: `src/native` defines the one function `<crossbind/http.h>` declares, and the host calls it for each request.':
+        '`-o wasi-http` линкует ваш C++ в компонент, который экспортирует `wasi:http/handler@0.3.0` (мир `wasi:http/service`). Здесь нет ни `main()`, ни JavaScript: `src/native` определяет единственную функцию, которую объявляет `<crossbind/http.h>`, а хост вызывает её для каждого запроса.',
     'Spin 4 serves the same file from a manifest, with `spin up`:':
         'Spin 4 обслуживает тот же файл по манифесту командой `spin up`:',
     "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and libraries link from their `-wasi` packages.":
@@ -42,8 +42,8 @@ export default {
         'Тело, которое не помещается в память или приходит не целиком, никогда не доходит до `handle`: вместо этого хост получает `HTTP-request-body-size` или собственную ошибку (`wasmtime serve` отвечает кодом 500).',
     "A host can reuse one instance for many requests, as `wasmtime serve` and Spin do (`wash dev` starts one per request), so static state outlives a request. Calls of `handle` never overlap, but one can run while an earlier response body is still being written. While a request's body is still arriving, its instance starts no other request, so a slow upload delays the others that instance was given.":
         'Хост может переиспользовать один экземпляр для многих запросов, как это делают `wasmtime serve` и Spin (`wash dev` запускает по экземпляру на запрос), поэтому статическое состояние переживает запрос. Вызовы `handle` никогда не пересекаются, но один может выполняться, пока ещё записывается тело предыдущего ответа. Пока тело запроса ещё поступает, его экземпляр не начинает другой запрос, поэтому медленная загрузка задерживает остальные запросы, отданные этому экземпляру.',
-    'Each request runs on a 1 MiB stack of its own, with no guard page below it; `-Wl,-z,stack-size=<bytes>` in `binary.wasiFlags` changes it.':
-        'Каждый запрос выполняется на собственном стеке в 1 MiB без защитной страницы под ним; `-Wl,-z,stack-size=<bytes>` в `binary.wasiFlags` его меняет.',
+    'Each request runs on a 1 MiB stack of its own, with no guard page below it; `-Wl,-z,stack-size=<bytes>` in `linkFlags` changes it.':
+        'Каждый запрос выполняется на собственном стеке в 1 MiB без защитной страницы под ним; `-Wl,-z,stack-size=<bytes>` в `linkFlags` его меняет.',
     'Not there yet: outgoing requests (`wasi:http/client`), streamed request and response bodies, trailers, threads, Rust, and the data files and environment of dependencies such as PROJ, GDAL and OpenSSL, which no host passes to a component. The component also imports the `wasi:cli` environment, exit and terminal interfaces, so a host that offers only the `wasi:http/service` imports rejects it. Tested with `wasmtime serve` 47 and Spin 4.2, and with `wash dev` 2.10 by hand.':
         'Пока нет: исходящих запросов (`wasi:http/client`), потоковых тел запросов и ответов, трейлеров, потоков, Rust, а также файлов данных и окружения таких зависимостей, как PROJ, GDAL и OpenSSL, которые ни один хост не передаёт компоненту. Компонент также импортирует интерфейсы окружения, выхода и терминала `wasi:cli`, поэтому хост, который предлагает только импорты `wasi:http/service`, его отклоняет. Проверено с `wasmtime serve` 47 и Spin 4.2, а с `wash dev` 2.10\u00a0— вручную.',
     '[examples/cloud-cloudflare-worker](https://github.com/crossbind/crossbind/tree/main/examples/cloud-cloudflare-worker) is a complete Worker; [e2e/cloud-wasi-http](https://github.com/crossbind/crossbind/tree/main/e2e/cloud-wasi-http) builds a component and tests it under `wasmtime serve` and Spin.':

@@ -1,7 +1,8 @@
-import zstd from '@crossbind/extension-zstd/crossbind.extension.js';
+import zstd from '@crossbind/extension-zstd';
 
 export default {
-    general: { name: 'zstd-tool' },
+    name: 'zstd-tool',
+    output: 'wasi-cli',
+    platforms: ['wasi'],
     extensions: [zstd()],
-    paths: { config: import.meta.url },
 };

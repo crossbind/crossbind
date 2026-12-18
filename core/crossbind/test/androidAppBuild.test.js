@@ -8,17 +8,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() {
-            return holder.config;
-        },
-        targets: [],
-    },
-}));
 
-const target = (runtimeEnv) => ({
-    platform: 'android', arch: 'x86_64', runtime: 'mt', buildType: 'release', path: 'android-x86_64-mt-release', releasePath: 'android-x86_64-mt-release', runtimeEnv,
+
+const target = (output) => ({
+    platform: 'android', arch: 'x86_64', runtime: 'mt', buildType: 'release', path: 'android-x86_64-mt-release', releasePath: 'android-x86_64-mt-release', output,
 });
 
 let work;
@@ -30,9 +23,8 @@ beforeEach(() => {
         paths: {
             base: work, build: path.join(work, 'build'), project: work, cli: work,
         },
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
         dependencies: [],
-        targetSpecs: [],
         dependencyParameters: {
             headerPathWithDepends: [],
             getCmakeDependsPathAndName: () => ({ pathsOfCmakeDepends: [], nameOfCmakeDepends: [] }),
@@ -54,9 +46,9 @@ describe('an Android app build', () => {
         execFileSync.mockReturnValue('');
         const run = (await import('../src/actions/run.js')).default;
 
-        run(null, ['cmake', '/src'], null, target('app'));
+        run(holder.config, null, ['cmake', '/src'], null, target('app'));
         const configure = execFileSync.mock.calls.at(-1)[1];
-        run(null, ['cmake', '--build', '.', '-j', '4'], null, target('app'));
+        run(holder.config, null, ['cmake', '--build', '.', '-j', '4'], null, target('app'));
         const build = execFileSync.mock.calls.at(-1)[1];
 
         expect(configure).toContain('-DANDROID_ABI=x86_64');
@@ -66,8 +58,11 @@ describe('an Android app build', () => {
     test("builds the project's own code as archives an app links, where React Native takes a shared library", async () => {
         const { default: getCmakeParameters } = await import('../src/actions/getCmakeParameters.js');
 
-        expect(getCmakeParameters(target('app'))).toContain('-DBUILD_TYPE=STATIC');
-        expect(getCmakeParameters(target(undefined))).toContain('-DBUILD_TYPE=SHARED');
+        const { jobsFor } = await import('../src/config/targets.js');
+        const { default: app } = await import('../../../extensions/app/index.js');
+        const job = jobsFor([app()]).find(item => item.platform === 'android' && item.output === 'app');
+        expect(getCmakeParameters(holder.config, job.target)).toContain('-DBUILD_TYPE=STATIC');
+        expect(getCmakeParameters(holder.config, target(undefined))).toContain('-DBUILD_TYPE=SHARED');
     });
 
     test("links a package's shared library on Android, its archive where it has one, and archives alone elsewhere", async () => {
@@ -78,14 +73,14 @@ describe('an Android app build', () => {
             fs.writeFileSync(upath.join(work, 'dep', 'prebuilt', dir, 'lib', file), '');
             return upath.join(work, 'dep', 'prebuilt', dir, 'lib', file);
         };
-        const dependency = { export: { libName: ['dep'] }, paths: { output: upath.join(work, 'dep'), project: upath.normalize(work) }, targetSpecs: [] };
+        const dependency = { export: { libName: ['dep'] }, paths: { output: upath.join(work, 'dep'), project: upath.normalize(work) } };
         holder.config.dependencyParameters.getCmakeDepends = () => [dependency];
         const shared = lib('android-x86_64-mt-release', 'libdep.so');
         lib('linux-x64-mt-release', 'libdep.so');
 
-        expect(getDependLibs(target('app'))).toEqual([shared]);
-        expect(getDependLibs({ ...target('app'), platform: 'linux', path: 'linux-x64-mt-release', releasePath: 'linux-x64-mt-release' })).toEqual([]);
+        expect(getDependLibs(holder.config, target('app'))).toEqual([shared]);
+        expect(getDependLibs(holder.config, { ...target('app'), platform: 'linux', path: 'linux-x64-mt-release', releasePath: 'linux-x64-mt-release' })).toEqual([]);
         const archive = lib('android-x86_64-mt-release', 'libdep.a');
-        expect(getDependLibs(target('app'))).toEqual([archive]);
+        expect(getDependLibs(holder.config, target('app'))).toEqual([archive]);
     });
 });

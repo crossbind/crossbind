@@ -1,0 +1,248 @@
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import upath from 'upath';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { makeRoot, writeFiles } from './libraryTree.js';
+import { outputFor, outputsOf } from '../src/config/outputs.js';
+import { selectJobs } from '../src/config/jobs.js';
+import { settingsFor } from '../src/config/settings.js';
+import { destination, fingerprint, publish } from '../src/build/files.js';
+import { environment } from '../../../extensions/wasi-cli/start.mjs';
+import node from '../../../extensions/node/index.js';
+
+let root;
+beforeEach(() => { root = makeRoot(); });
+afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
+
+const output = { runsOn: ({ machine }) => machine.os === 'macos', build: () => [] };
+
+test('an outside output selects by machine and gets only its channel and adapters', () => {
+    writeFiles(root, { 'adapter.js': 'export default {}', 'part.cpp': '' });
+    const extensions = [
+        { name: 'outside', root, opens: ['x:part'], outputs: { shared: output } },
+        { name: 'contributor', root, gives: { 'x:part': { word: 'hi' } },
+            adapters: [{ output: ['shared', 'browser'], module: 'adapter.js', sources: ['part.cpp'], linkFlags: ['-lm'] }] },
+    ];
+    const jobs = selectJobs({ output: 'shared', platforms: ['macos'], extensions });
+    expect(jobs.map(job => job.arch).sort()).toEqual(['arm64', 'x64']);
+    expect(outputFor(outputsOf(extensions), jobs[0])).toMatchObject({
+        given: { 'x:part': [{ name: 'contributor', root, by: null, value: { word: 'hi' } }] },
+        adapters: [{ module: root + '/adapter.js', sources: [root + '/part.cpp'], linkFlags: ['-lm'] }],
+    });
+    expect(() => selectJobs({ output: 'shared', platforms: ['linux'], extensions })).toThrow(/shared|linux/);
+});
+
+test('a project can replace one built-in implementation and keep its siblings', () => {
+    const extensions = [{ name: 'browser', outputs: { browser: output } }];
+    expect(selectJobs({ platforms: ['macos'], output: 'browser', extensions })).toHaveLength(2);
+    expect(() => selectJobs({ platforms: ['wasm'], output: 'browser', extensions })).toThrow(/browser|wasm/);
+    expect(selectJobs({ platforms: ['wasm'], output: 'edge', extensions })).toHaveLength(1);
+});
+
+test('two ways to make a file must not overlap and an adapter must have a consumer and files', () => {
+    expect(() => selectJobs({ platforms: ['macos'], output: 'shared', extensions: [{ outputs: { shared: [output, output] } }] })).toThrow(/more than one/);
+    expect(() => outputsOf([{ adapters: [{ output: 'nobody' }] }])).toThrow(/unknown output/);
+    expect(() => outputsOf([{ root, adapters: [{ output: 'edge', module: 'absent' }] }])).toThrow(/absent/);
+    expect(() => outputsOf([{ outputs: { broken: { runsOn: () => true } } }])).toThrow(/assemble/);
+});
+
+test('a cache hit restores a missing file and leaves the other output alone', async () => {
+    const work = root + '/build';
+    const outDir = root + '/dist';
+    writeFiles(work, { 'file.txt': 'hello', 'private.txt': 'keep this private' });
+    writeFiles(outDir, { 'data/shared.txt': 'a sibling' });
+    const make = vi.fn(() => ({ 'file.txt': 'data/mine.txt' }));
+    const step = { work, outDir, inputs: ['v1'] };
+    await publish(step, make);
+    fs.unlinkSync(outDir + '/data/mine.txt');
+    await publish(step, make);
+    expect(make).toHaveBeenCalledOnce();
+    expect(fs.readFileSync(outDir + '/data/mine.txt', 'utf8')).toBe('hello');
+    expect(fs.existsSync(outDir + '/private.txt')).toBe(false);
+    await publish({ ...step, inputs: ['v2'] }, () => []);
+    expect(fs.readdirSync(outDir + '/data')).toEqual(['shared.txt']);
+});
+
+test('only the configured output directory is excluded from a containing input', () => {
+    const output = root + '/release';
+    writeFiles(root, { 'game/release/assets': 'one', 'release/binary': 'old' });
+    const project = fingerprint(root, output);
+    const direct = fingerprint(output, output);
+    writeFiles(root, { 'release/binary': 'new' });
+    expect(fingerprint(root, output)).toBe(project);
+    expect(fingerprint(output, output)).not.toBe(direct);
+    writeFiles(root, { 'game/release/assets': 'two' });
+    expect(fingerprint(root, output)).not.toBe(project);
+});
+
+test('an invalid destination or a symlink cannot redirect an output', () => {
+    for (const file of ['.', '..', 'x/../name', 'C:\\dir', '/outside', '..\\outside']) expect(() => destination(root, file)).toThrow();
+    const out = upath.join(root, 'out');
+    fs.mkdirSync(out);
+    fs.symlinkSync(root, out + '/away', 'junction');
+    expect(() => destination(out, 'away/file')).toThrow(/publish/);
+});
+
+test('the WASI guest sees selected values, under data paths and over defaults', () => {
+    const host = { LANG: 'tr', DEMO_SIZE: '5', DEMO_DATA: '/host', SECRET: 'hidden', TMPDIR: '/host/tmp' };
+    const defaults = { DEMO_SIZE: '3', DEMO_DATA: '_CROSSBIND_DATA_PATH_/demo', THIRD: 'keep' };
+    expect(environment(defaults, ['LANG', 'DEMO_*'], host)).toEqual({ DEMO_SIZE: '5', DEMO_DATA: '/data/demo', THIRD: 'keep', LANG: 'tr' });
+    expect(environment({}, ['*'], host)).toEqual(host);
+    expect(() => settingsFor({ passEnv: () => ['*'] }, {}, { library: true })).toThrow(/passEnv/);
+    expect(() => settingsFor({ passEnv: ['X*Y'] }, {})).toThrow(/passEnv/);
+});
+
+test('an assemble-only output gets every selected machine, restores its files and reuses the result', () => {
+    writeFiles(root, {
+        'package.json': { name: 'example', type: 'module' },
+        'crossbind.config.mjs': `import fs from 'node:fs';
+            export default {
+                platforms: ['wasm'], output: 'inventory', arch: ['wasm32', 'wasm64'], threading: 'st',
+                extensions: [{ name: 'outside', contract: 13, root: import.meta.dirname, outputs: { inventory: {
+                    runsOn: ({machine}) => machine.os === 'emscripten',
+                    assemble({ work, targets }) {
+                        fs.appendFileSync(work + '/inventory.txt', targets.map(item => item.arch).sort().join(','));
+                        return ['inventory.txt'];
+                    }
+                } } }]
+            };`,
+    });
+    const build = () => execFileSync(process.execPath, [upath.resolve(import.meta.dirname, '../src/cli.js'), 'build'], { cwd: root });
+    const file = root + '/dist/inventory.txt';
+    build();
+    expect(fs.readFileSync(file, 'utf8')).toBe('wasm32,wasm64');
+    fs.unlinkSync(file);
+    build();
+    expect(fs.readFileSync(file, 'utf8')).toBe('wasm32,wasm64');
+});
+
+test.each(['node', 'edge'])('%s only writes an entry for the single-thread wasm32 release', name => {
+    const [output] = outputsOf().get(name);
+    const release = { arch: 'wasm32', machine: { name: 'wasm-wasm32' }, threading: 'st', buildType: 'release' };
+    const entry = targets => output.entry({ project: { name: 'demo' }, targets });
+    const debug = { ...release, buildType: 'debug' };
+    for (const other of [debug, { ...release, threading: 'mt' }, { ...release, arch: 'wasm64' }]) {
+        expect(entry([other])?.file).toBeUndefined();
+        expect(entry([other, release]).file).toBe(name + '/wasm.mjs');
+        expect(entry([other, release]).imports.join(' ')).toContain('wasm32-st-release');
+    }
+    // A debug binary still needs the imported code even though it publishes no entry.
+    if (name === 'node') expect(entry([debug]).hooks).toBe(true);
+});
+
+test('the Node module provides XMLHttpRequest only for Emscripten fetch', async () => {
+    const { build } = node().outputs.node;
+    for (const link of [[], ['-s', 'FETCH', '-sFETCH_SUPPORT_INDEXEDDB=0']]) {
+        const [entry] = await build({
+            project: { name: 'demo' }, machine: { name: 'wasm' }, buildType: 'release', threading: 'st',
+            work: root, adapters: [], link, data: {}, toolchain: { buildEnv: { CXX: 'em++' }, compileFlags: [], linkFlags: [] },
+            run(args) {
+                fs.writeFileSync(upath.join(root, args[args.indexOf('-o') + 1]), 'export default () => new XMLHttpRequest();');
+            },
+        });
+        expect(fs.readFileSync(upath.join(root, entry), 'utf8').includes("require('xhr2')")).toBe(link.includes('FETCH'));
+    }
+});
+
+test.each(['release', 'debug'])('WASI commands and HTTP reactors link separately in %s', buildType => {
+    const outputs = outputsOf();
+    const project = { name: 'demo' };
+    const machine = { os: 'wasi', name: 'wasi-wasm32' };
+    for (const output of ['wasi-cli', 'wasi-http']) {
+        const run = vi.fn();
+        const spec = outputFor(outputs, { machine, output });
+        const toolchain = { buildEnv: { CXX: 'clang++' }, compileFlags: ['--target=wasm32-wasip3'], linkFlags: ['-lm'] };
+        const files = spec.build({ project, machine, threading: 'st', buildType, toolchain, link: ['source.a'], work: root, run });
+        const reactor = output === 'wasi-http';
+        expect(files).toEqual([`demo-wasi-wasm32-st-${buildType}${reactor ? '.http' : ''}.wasm`]);
+        const [command] = run.mock.calls[0];
+        expect(command.slice(0, 3)).toEqual(['clang++', '--target=wasm32-wasip3', buildType === 'debug' ? '-O0' : '-O3']);
+        expect(command.slice(-4)).toEqual(['source.a', '-lm', '-o', files[0]]);
+        expect(command.includes('-mexec-model=reactor')).toBe(reactor);
+        expect(command.some(arg => arg.endsWith('/crossbind_http.c'))).toBe(reactor);
+    }
+});
+
+test.each([
+    ['linuxmusl', 'linux', 'musl', 'demo.linuxmusl-x64'],
+    ['windows', 'windows', 'gnu', 'demo.win32-x64.exe'],
+    ['macos', 'macos', undefined, 'demo.darwin-x64'],
+])('the executable on %s passes the ordered link and uses static linking only for musl', (platform, os, variant, file) => {
+    const [job] = selectJobs({ platforms: [platform], arch: 'x64', output: 'executable' });
+    expect(job.machine).toMatchObject({ os });
+    const spec = outputFor(outputsOf(), job);
+    const run = vi.fn();
+    const files = spec.build({ ...job, project: { name: 'demo' }, link: ['project.a', 'dependency.a'], toolchain: {}, work: root, run });
+    expect(files).toEqual([file]);
+    expect(run.mock.calls[0][0]).toEqual(expect.arrayContaining([
+        '-DCROSSBIND_LINK_ARGS=project.a;dependency.a', '-DCROSSBIND_COMMAND_FILE=' + file,
+        '-DCROSSBIND_STATIC=' + (variant === 'musl' ? 'ON' : 'OFF'),
+    ]));
+});
+
+test('several commands share a standalone WASI starter and ship data beside the component', () => {
+    const spec = outputsOf().get('wasi-cli')[0];
+    const programs = [{ name: 'suite', commands: ['one', 'two'], file: 'build/suite' }];
+    expect(spec.programs({ programs })).toEqual({ 'build/suite': 'suite.wasm' });
+    const data = { 'source/proj': 'proj' };
+    const options = { env: { PROJ_DATA: '_CROSSBIND_DATA_PATH_/proj' }, passEnv: ['PROJ_DEBUG'] };
+    const files = spec.assemble({ work: root, targets: [{ files: ['suite.wasm'], ...options }], programs, data });
+    expect(Object.values(files).sort()).toEqual(['bin/crossbind-start.mjs', 'bin/one.mjs', 'bin/two.mjs', 'data/proj']);
+    for (const command of programs[0].commands) {
+        const text = fs.readFileSync(upath.join(root, command + '.mjs'), 'utf8');
+        expect(text).toContain("from './crossbind-start.mjs'");
+        expect(JSON.parse(text.match(/start\((.*)\);/)[1])).toEqual({ name: 'suite', command, ...options, data: ['proj'] });
+    }
+});
+
+test('licenses asks the chosen output for every machine and lists a shared component once', () => {
+    writeFiles(root, {
+        'package.json': { name: 'example', type: 'module', private: true },
+        'crossbind.config.mjs': `export default {
+            platforms: ['linux'], output: 'outside',
+            extensions: [{ name: 'custom', contract: 13, root: import.meta.dirname, outputs: { outside: {
+                runsOn: ({machine}) => machine.os === 'linux',
+                build() { throw new Error('licenses must not build'); },
+                bundled: ({arch}) => ['shared', arch].map(name => ({ name, version: '1', license: 'MIT' })),
+            } } }],
+        };`,
+    });
+    execFileSync(process.execPath, [upath.resolve(import.meta.dirname, '../src/cli.js'), 'licenses', '--json'], { cwd: root });
+    const rows = JSON.parse(fs.readFileSync(root + '/licenses.json', 'utf8'));
+    expect(rows.map(row => row.name).filter(name => ['shared', 'x64', 'arm64'].includes(name)).sort()).toEqual(['arm64', 'shared', 'x64']);
+});
+
+test.each([false, true])('the native loader keeps target environments separate and resolves optional packages (%s)', async installed => {
+    const spec = (await import('../../../extensions/node-addon/index.js')).default().outputs['node-addon'];
+    const optionalDependencies = installed ? { 'demo-linux-x64': '1' } : {};
+    writeFiles(root, { 'package.json': { name: 'demo', optionalDependencies } });
+    const project = { name: 'demo', packageName: 'demo', root };
+    const machines = ['linux-arm64', 'linux-x64'];
+    const targets = machines.map(name => {
+        const machine = { name };
+        return { machine, buildType: 'release', package: spec.packaged({ project, machine }), files: [], env: { FROM: 'from-' + name } };
+    });
+    expect(targets.map(target => target.package)).toEqual([undefined, installed ? 'demo-linux-x64' : undefined]);
+    const files = await spec.assemble({ project, targets, work: root, data: { 'a/file': 'demo/file' } });
+    expect(files).toEqual({ 'demo.native.cjs': 'demo.native.cjs', 'a/file': 'data/demo/file' });
+    const loader = fs.readFileSync(root + '/demo.native.cjs', 'utf8');
+    expect(loader).toContain('from-linux-x64');
+    expect(loader.includes('from-linux-arm64')).toBe(!installed);
+    expect(loader.includes('demo-{platform}-{arch}')).toBe(installed);
+    expect(loader).toContain('demo.{platform}-{arch}.node');
+});
+
+test('staging preserves unnamed files on cache hits and checks their contents before assembly', async () => {
+    const step = { work: root + '/work', outDir: root + '/release', inputs: ['v1'], stageOnly: true };
+    const make = vi.fn(() => {
+        writeFiles(step.work, { 'one.bin': 'payload', extra: 'bits' });
+        return { 'one.bin': 'public.bin', extra: { form: 'symbols' } };
+    });
+    const made = await publish(step, make);
+    expect(await publish(step, make)).toEqual(made);
+    expect(make).toHaveBeenCalledTimes(1);
+    expect(fs.existsSync(step.outDir)).toBe(false);
+    fs.writeFileSync(step.work + '/extra', 'changed');
+    expect(await publish(step, make)).toEqual(made);
+    expect(make).toHaveBeenCalledTimes(2);
+});

@@ -8,9 +8,9 @@ on:
             - tooling/bridge-tools/**
             - tooling/docker/base.Dockerfile
             - core/crossbind/src/assets/toolchain-digests.json
-            - core/crossbind/src/utils/headerImports.js
+            - extensions/cpp/src/headerImports.js
             - core/crossbind/src/utils/licenseReport.js
-            - core/crossbind/src/utils/swigInterface.js
+            - extensions/cpp/src/swigInterface.js
             - e2e/conformance/**
             - .nvmrc
             - .github/workflows/test-bridge-tools.yml
@@ -22,9 +22,9 @@ on:
             - tooling/bridge-tools/**
             - tooling/docker/base.Dockerfile
             - core/crossbind/src/assets/toolchain-digests.json
-            - core/crossbind/src/utils/headerImports.js
+            - extensions/cpp/src/headerImports.js
             - core/crossbind/src/utils/licenseReport.js
-            - core/crossbind/src/utils/swigInterface.js
+            - extensions/cpp/src/swigInterface.js
             - e2e/conformance/**
             - .nvmrc
             - .github/workflows/test-bridge-tools.yml

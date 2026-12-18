@@ -3,11 +3,11 @@ export default {
     'Threads and workers': 'スレッドとワーカー',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
         'st と mt、useWorker、そして本番環境で必要な COOP/COEP ヘッダー。',
-    "Two independent switches: `runtime: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
-        "2 つの独立したスイッチがあります：`runtime: 'st' | 'mt'` は wasm モジュール内のスレッドについてのビルド時の選択で、`useWorker` はモジュールが動く JavaScript のスレッドについての実行時の選択です。どちらか一方だけ、両方、どちらも使わない、のいずれも選べます。",
+    "Two independent switches: `threading: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
+        "2 つの独立したスイッチがあります：`threading: 'st' | 'mt'` は wasm モジュール内のスレッドについてのビルド時の選択で、`useWorker` はモジュールが動く JavaScript のスレッドについての実行時の選択です。どちらか一方だけ、両方、どちらも使わない、のいずれも選べます。",
     'The two axes': '2 つの軸',
-    "runtime: 'st'": "runtime: 'st'",
-    "runtime: 'mt'": "runtime: 'mt'",
+    "threading: 'st'": "threading: 'st'",
+    "threading: 'mt'": "threading: 'mt'",
     '`useWorker: true`, the browser default': '`useWorker: true`（ブラウザーでの既定）',
     'wasm in one Web Worker, main thread stays free': 'wasm は 1 つの Web Worker で動き、メインスレッドは空いたまま',
     'wasm in a worker, pthreads started from there: needs COOP/COEP; OPFS on by default':
