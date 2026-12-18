@@ -4,7 +4,7 @@ import os from 'node:os';
 import upath from 'upath';
 import { afterEach, expect, test, vi } from 'vitest';
 import { checkExtensions, planFor, planStores, versionsOf } from '../src/publish/plan.js';
-import { apart, common, filesOf, pack as packFiles, publishProducts } from '../src/publish/distribution.js';
+import { apart, common, filesOf, forBuild, pack as packFiles, publishProducts } from '../src/publish/distribution.js';
 import { machine } from '../src/publish/settings.js';
 import { inTurn, percentage } from '../src/publish/commands.js';
 
@@ -97,6 +97,23 @@ function folder() {
     vi.spyOn(os, 'homedir').mockReturnValue(dir);
     return dir;
 }
+
+// A packager that names its file after the app's id; one an extension brought says which in by.
+const needing = (name, by) => ({ name, ...(by && { by }), packager: { from: { any: 'app' }, makes: name, needs: { id: { why: `${name} names its file after the app's id` } }, make() {} } });
+const building = (dir, extensions) => {
+    const one = group('windows', 'shell', extensions);
+    return { ...one, config: { ...one.config, paths: { project: dir, build: dir } }, output: { ...one.output, product: { facts: () => ({}) } } };
+};
+
+test('a build stops at a packager the project lists without what it needs, and leaves out one an extension brought', async () => {
+    const dir = folder();
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await expect(forBuild([building(dir, [needing('msix'), needing('nsis', 'app')])], { settings: {} }, () => {}))
+        .rejects.toThrow(new Error("crossbind: msix names its file after the app's id: set its id."));
+    const [plan] = await forBuild([building(dir, [needing('nsis', 'app')])], { settings: {} }, () => {});
+    expect(plan.packagers).toEqual([]);
+    expect(warned).toHaveBeenLastCalledWith('crossbind: skipping nsis for windows.');
+});
 
 afterEach(() => {
     vi.restoreAllMocks();

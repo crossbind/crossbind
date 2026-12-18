@@ -5,6 +5,8 @@ export default {
     'The settings of `app()` for updates, and the keys that sign them.': '업데이트에 관한 `app()`의 설정과 업데이트에 서명하는 키입니다.',
     'A desktop app updates itself with `@crossbind/extension-updater`, which `crossbind add @crossbind/extension-updater` installs and lists, from where its call says, with updates the key it names has signed:':
         '데스크톱 앱은 `crossbind add @crossbind/extension-updater`로 설치하고 나열하는 `@crossbind/extension-updater`로 스스로 업데이트하며, 호출이 지정한 곳에서 지정한 키로 서명된 업데이트를 받습니다.',
+    "An update's signature covers the app's id, which `app({ id })` sets, as above: a project that lists `updater()` without it stops `crossbind build` before anything compiles, naming it.":
+        '업데이트의 서명은 앱의 ID를 포함하며, ID는 위처럼 `app({ id })`로 설정합니다. ID 없이 `updater()`를 나열한 프로젝트에서는 `crossbind build`가 무엇이든 컴파일하기 전에 멈추고 빠진 ID를 알려 줍니다.',
     "`crossbind key create updater` makes the key pair. The public key goes in `publicKey`; the private one goes in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else, as whoever has it can sign an update the app installs. With it, `crossbind build` writes each desktop app's update beside the app, signed with Ed25519:":
         '`crossbind key create updater`가 키 쌍을 만듭니다. 공개 키는 `publicKey`에 넣고, 개인 키는 앱을 빌드하는 곳의 `CROSSBIND_UPDATER_PRIVATE_KEY`에만 두세요. 개인 키를 가진 사람은 누구든 앱이 설치하는 업데이트에 서명할 수 있습니다. 개인 키가 있으면 `crossbind build`가 각 데스크톱 앱의 업데이트를 Ed25519로 서명해 앱 옆에 작성합니다.',
     "`release/<name>-<platform>-<arch>.update.json`, the manifest: package.json's version, the update's file and its signature.":

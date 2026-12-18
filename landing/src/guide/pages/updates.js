@@ -14,11 +14,13 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import updater from '@crossbind/extension-updater';
+            code: `import app from '@crossbind/extension-app';
+import updater from '@crossbind/extension-updater';
 
 export default {
     name: 'my-app',
     extensions: [
+        app({ id: 'com.example.myapp' }),
         updater({
             url: 'https://example.com/updates/my-app-{platform}-{arch}.update.json',
             publicKey: '<what crossbind key create updater prints>',

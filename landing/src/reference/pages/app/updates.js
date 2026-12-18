@@ -11,16 +11,22 @@ export default {
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import updater from '@crossbind/extension-updater';
+            code: `import app from '@crossbind/extension-app';
+import updater from '@crossbind/extension-updater';
 
 export default {
     extensions: [
+        app({ id: 'com.example.myapp' }),
         updater({
             url: 'https://example.com/updates/<name>-{platform}-{arch}.update.json',
             publicKey: '<what crossbind key create updater prints>',
         }),
     ],
 };`,
+        },
+        {
+            type: 'p',
+            text: "An update's signature covers the app's id, which `app({ id })` sets, as above: a project that lists `updater()` without it stops `crossbind build` before anything compiles, naming it.",
         },
         {
             type: 'p',

@@ -104,6 +104,10 @@ export async function forBuild(groups, machine, useConfig) {
             }
             const failed = plan.packagers.filter(one => lacks.some(item => item.by === one.name));
             if (!failed.length) stop(lacks[0].line);
+            // A packager the project lists is its choice, so a fact of the app it needs stops the build; one an extension
+            // brought is left out.
+            const chosen = plan.unmet.find(need => failed.some(one => one.name === need.by && !one.by));
+            if (chosen) throw new Error(told(plan, chosen));
             without.push(...failed);
             for (const { line } of lacks) console.warn(line);
             console.warn('crossbind: skipping ' + failed.map(one => one.name).join(', ') + ' for ' + group.platform + '.');

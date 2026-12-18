@@ -53,10 +53,11 @@ test('the scaffolded desktop app shows its project\'s name and takes its id from
     const config = await configOf(project);
     assert.equal(config.name, 'my-app');
     assert.equal(appDisplayName(config), 'my-app');
-    assert.equal(appId(config), 'dev.crossbind.my-app');
-    assert.equal(androidAppId(config), 'dev.crossbind.my_app');
+    assert.equal(appId(config), 'dev.crossbind.myapp');
+    assert.equal(androidAppId(config), 'dev.crossbind.myapp');
     assert.match(read(project, 'README.md'), /`release\/my-app\.app`/);
     assert.deepEqual(filesHolding(project, 'crossbind-example-desktop-app'), []);
+    assert.deepEqual(filesHolding(project, 'dev.crossbind.example.desktopapp'), []);
 });
 
 test('a desktop app name with a quotation mark of its own stays a string of the config', async (t) => {

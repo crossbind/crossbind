@@ -26,6 +26,10 @@ export default {
         },
         {
             type: 'p',
+            text: "The setup program and the MSIX package need the app's id, by which Windows knows the installed app, as `app({ id: 'com.example.myapp' })` sets it; a new app from the template has one. Without it, `crossbind build` leaves the setup program out and says so, and an installer the project lists, as `msix()`, stops it before anything compiles, naming what the app lacks.",
+        },
+        {
+            type: 'p',
             text: 'The Debian package and the shortcut and folder take their names from the app\'s, so a `name` that makes no Debian name, or an app name with any of `< > : / | ? *` or a space or dot at its end, stops `crossbind build` before anything compiles.',
         },
         {

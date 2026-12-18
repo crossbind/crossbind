@@ -5,6 +5,8 @@ export default {
     'The settings of `app()` for updates, and the keys that sign them.': 'アップデートに関する `app()` の設定と、アップデートに署名する鍵。',
     'A desktop app updates itself with `@crossbind/extension-updater`, which `crossbind add @crossbind/extension-updater` installs and lists, from where its call says, with updates the key it names has signed:':
         'デスクトップアプリは、`crossbind add @crossbind/extension-updater` でインストールして登録する `@crossbind/extension-updater` を使って、その呼び出しで指定した場所から、指定した鍵で署名されたアップデートで自らを更新します：',
+    "An update's signature covers the app's id, which `app({ id })` sets, as above: a project that lists `updater()` without it stops `crossbind build` before anything compiles, naming it.":
+        'アップデートの署名はアプリの ID を対象に含みます。ID は上の例のように `app({ id })` で設定します。ID なしで `updater()` を挙げているプロジェクトでは、`crossbind build` は何かをコンパイルする前に停止し、足りない ID を示します。',
     "`crossbind key create updater` makes the key pair. The public key goes in `publicKey`; the private one goes in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else, as whoever has it can sign an update the app installs. With it, `crossbind build` writes each desktop app's update beside the app, signed with Ed25519:":
         '`crossbind key create updater` が鍵ペアを作ります。公開鍵は `publicKey` に入れます。秘密鍵は、アプリをビルドする場所の `CROSSBIND_UPDATER_PRIVATE_KEY` に入れ、それ以外の場所には置きません。それを持つ人は誰でも、アプリがインストールするアップデートに署名できてしまうからです。秘密鍵があると、`crossbind build` は各デスクトップアプリのアップデートを Ed25519 で署名して、アプリの横に書き出します：',
     "`release/<name>-<platform>-<arch>.update.json`, the manifest: package.json's version, the update's file and its signature.":

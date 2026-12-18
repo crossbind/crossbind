@@ -7,5 +7,5 @@ export default {
     output: 'app',
     platforms: ['host'],
     outDir: 'release',
-    extensions: [app(), cpp(), matrix()],
+    extensions: [app({ id: 'dev.crossbind.example.desktopapp' }), cpp(), matrix()],
 };

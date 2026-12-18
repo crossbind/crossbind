@@ -7,6 +7,8 @@ export default {
         'إعدادات `app()` الخاصة بالتحديثات، والمفاتيح التي توقّعها.',
     'A desktop app updates itself with `@crossbind/extension-updater`, which `crossbind add @crossbind/extension-updater` installs and lists, from where its call says, with updates the key it names has signed:':
         'يحدّث تطبيق سطح المكتب نفسه عبر `@crossbind/extension-updater`، الذي يثبّته `crossbind add @crossbind/extension-updater` ويدرجه، من المكان الذي يذكره استدعاؤه، بتحديثات وقّعها المفتاح الذي يسمّيه:',
+    "An update's signature covers the app's id, which `app({ id })` sets, as above: a project that lists `updater()` without it stops `crossbind build` before anything compiles, naming it.":
+        'يغطّي توقيع التحديث معرّف التطبيق، الذي يعيّنه `app({ id })` كما في المثال أعلاه: فالمشروع الذي يُدرج `updater()` من دونه يوقف `crossbind build` قبل تحويل أي شيء برمجيًا، ذاكرًا المعرّف.',
     "`crossbind key create updater` makes the key pair. The public key goes in `publicKey`; the private one goes in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else, as whoever has it can sign an update the app installs. With it, `crossbind build` writes each desktop app's update beside the app, signed with Ed25519:":
         'يصنع `crossbind key create updater` زوج المفاتيح. ويوضع المفتاح العام في `publicKey`؛ ويوضع المفتاح الخاص في `CROSSBIND_UPDATER_PRIVATE_KEY` حيث يُبنى التطبيق، ولا يوضع في أي مكان آخر، لأن من يملكه يستطيع توقيع تحديث يثبّته التطبيق. ومعه، يكتب `crossbind build` تحديث كل تطبيق سطح مكتب بجوار التطبيق، موقّعًا بخوارزمية Ed25519:',
     "`release/<name>-<platform>-<arch>.update.json`, the manifest: package.json's version, the update's file and its signature.":

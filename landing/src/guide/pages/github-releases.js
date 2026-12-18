@@ -40,12 +40,14 @@ crossbind release github`,
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import github from '@crossbind/extension-github';
+            code: `import app from '@crossbind/extension-app';
+import github from '@crossbind/extension-github';
 import updater from '@crossbind/extension-updater';
 
 export default {
     name: 'my-app',
     extensions: [
+        app({ id: 'com.example.myapp' }),
         github(),
         updater({
             url: 'https://github.com/<owner>/<repo>/releases/latest/download/my-app-{platform}-{arch}.update.json',

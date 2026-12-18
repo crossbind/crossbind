@@ -20,7 +20,7 @@ export default {
                 { name: '`zip`', text: "`release/<name>-win32-<arch>.zip`: the app's folder, signed." },
                 {
                     name: '`msix`',
-                    text: "`release/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix()` in `extensions` it is for handing out, signed with the app's key.",
+                    text: "`release/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `msix({ name, publisher, publisherDisplayName })` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix()` in `extensions` it is for handing out, signed with the app's key.",
                 },
             ],
         },
@@ -46,7 +46,7 @@ export default {
 
 export default {
     name: 'my-app',
-    extensions: [app()],
+    extensions: [app({ id: 'com.example.myapp' })],
     without: ['zip', 'tar-gz'],
     output: 'app',
     platforms: ['host'],
@@ -56,6 +56,10 @@ export default {
         {
             type: 'p',
             text: "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/using-extensions/), so one of your own can add a format such as AppImage.",
+        },
+        {
+            type: 'p',
+            text: "The setup program and the MSIX package need the app's id, which `app({ id })` sets, as above; a new app from the template has one. Without it, the build leaves the setup program out and says so, and stops where `extensions` lists `msix()`.",
         },
 
         { type: 'h2', id: 'macos', text: 'Signing a macOS app' },

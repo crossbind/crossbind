@@ -5,6 +5,8 @@ export default {
     'The settings of `app()` for updates, and the keys that sign them.': '`app()` 中有关更新的设置，以及为更新签名的密钥。',
     'A desktop app updates itself with `@crossbind/extension-updater`, which `crossbind add @crossbind/extension-updater` installs and lists, from where its call says, with updates the key it names has signed:':
         '桌面应用通过 `@crossbind/extension-updater`（由 `crossbind add @crossbind/extension-updater` 安装并列出）自行更新：更新来自其调用所指定的位置，并且必须由其指定的密钥签名：',
+    "An update's signature covers the app's id, which `app({ id })` sets, as above: a project that lists `updater()` without it stops `crossbind build` before anything compiles, naming it.":
+        '更新的签名涵盖应用的 id，即上例中由 `app({ id })` 设置的值：项目列出 `updater()` 却没有 id 时，`crossbind build` 会在编译任何内容之前停止，并指出缺少 id。',
     "`crossbind key create updater` makes the key pair. The public key goes in `publicKey`; the private one goes in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else, as whoever has it can sign an update the app installs. With it, `crossbind build` writes each desktop app's update beside the app, signed with Ed25519:":
         '`crossbind key create updater` 会生成密钥对。公钥放在 `publicKey` 中；私钥放在构建应用的环境中的 `CROSSBIND_UPDATER_PRIVATE_KEY` 里，不要放在其他任何地方，因为任何持有它的人都可以签名应用会安装的更新。有了私钥，`crossbind build` 会在每个桌面应用旁写出用 Ed25519 签名的更新：',
     "`release/<name>-<platform>-<arch>.update.json`, the manifest: package.json's version, the update's file and its signature.":
