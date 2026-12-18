@@ -8,7 +8,7 @@
     "license": "MIT",
     "scripts": {
         "build": "crossbind build",
-        "build:desktop": "crossbind build -p macos,linux,linuxmusl,windows",
+        "build:desktop": "crossbind build -p host,linux,linuxmusl,windows",
         "e2e:prod": "node e2e/run.mjs"
     },
     "devDependencies": {

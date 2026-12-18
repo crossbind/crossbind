@@ -9,7 +9,7 @@
     "main": "src/main.js",
     "scripts": {
         "build": "crossbind build",
-        "build:desktop": "crossbind build -p macos,linux,windows",
+        "build:desktop": "crossbind build -p host,linux,windows",
         "start": "electron .",
         "package": "electron-builder --dir",
         "e2e:dev": "playwright test --project=dev",

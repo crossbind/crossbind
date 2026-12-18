@@ -7,12 +7,12 @@
     "license": "MIT",
     "type": "module",
     "scripts": {
-        "build": "crossbind build -p wasm,wasi,android,ios",
+        "build": "crossbind build -p wasm,wasi,android",
         "build:wasm": "crossbind build -p wasm -o browser,edge,node",
         "build:android": "crossbind build -p android",
         "build:ios": "crossbind build -p ios",
         "build:darwin": "crossbind build -p macos",
-        "build:desktop": "crossbind build -p macos,linux,linuxmusl,windows -o node-addon",
+        "build:desktop": "crossbind build -p host,linux,linuxmusl,windows -o node-addon",
         "clear": "rm -rf .crossbind dist",
         "prepublishOnly": "crossbind build"
     },
