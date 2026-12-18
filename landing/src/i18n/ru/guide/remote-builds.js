@@ -18,8 +18,8 @@ export default {
     '[docker-exec](/reference/cli/docker/) reuses a container in the workspace. Deleting it also interrupts any other projects currently using it.':
         '[docker-exec](/reference/cli/docker/) повторно использует контейнер в рабочем пространстве. Его удаление прерывает и все другие проекты, которые сейчас его используют.',
     'What travels': 'Что передаётся',
-    'A remote build sends the files needed by the step, including the packages it uses. Keep private keys outside the project and use a runner you trust.':
-        'Удалённая сборка отправляет файлы, нужные шагу, включая пакеты, которые он использует. Храните закрытые ключи вне проекта и используйте раннер, которому доверяете.',
+    'A remote build sends what its steps read: from the workspace, the source, header, build and output folders of the project and its dependencies, and the package that holds each file a command names; from outside the workspace, each package linked in, whole. JavaScript and TypeScript files, `node_modules`, `.git` and credential files such as `.env`, `.npmrc` and `.netrc` stay on the machine. Keep other private files out of those folders, and use a runner you trust.':
+        'Удалённая сборка отправляет то, что читают её шаги: из рабочего пространства\u00a0— папки исходников, заголовочных файлов, сборки и результатов проекта и его зависимостей, а также пакет, содержащий каждый файл, который называет команда; извне рабочего пространства\u00a0— каждый подключённый пакет целиком. Файлы JavaScript и TypeScript, `node_modules`, `.git` и файлы с учётными данными, такие как `.env`, `.npmrc` и `.netrc`, остаются на машине. Храните другие закрытые файлы вне этих папок и используйте раннер, которому доверяете.',
     'See [runner limits](/reference/cli/runner/#limits) for image versions, concurrency and file transfers.':
         'Версии образов, параллельность и передача файлов описаны в разделе [ограничения раннера](/reference/cli/runner/#limits).',
 };

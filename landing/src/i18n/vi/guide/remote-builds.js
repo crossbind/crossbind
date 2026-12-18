@@ -18,8 +18,8 @@ export default {
     '[docker-exec](/reference/cli/docker/) reuses a container in the workspace. Deleting it also interrupts any other projects currently using it.':
         '[docker-exec](/reference/cli/docker/) dùng lại một container trong workspace. Xóa nó cũng làm gián đoạn mọi dự án khác đang dùng nó.',
     'What travels': 'Những gì được truyền đi',
-    'A remote build sends the files needed by the step, including the packages it uses. Keep private keys outside the project and use a runner you trust.':
-        'Bản build từ xa gửi các file mà bước đó cần, bao gồm các package nó dùng. Giữ khóa riêng tư bên ngoài dự án và dùng runner mà bạn tin tưởng.',
+    'A remote build sends what its steps read: from the workspace, the source, header, build and output folders of the project and its dependencies, and the package that holds each file a command names; from outside the workspace, each package linked in, whole. JavaScript and TypeScript files, `node_modules`, `.git` and credential files such as `.env`, `.npmrc` and `.netrc` stay on the machine. Keep other private files out of those folders, and use a runner you trust.':
+        'Bản build từ xa gửi những gì các bước của nó đọc: từ workspace, các thư mục mã nguồn, header, build và đầu ra của dự án và các dependency của nó, cùng package chứa từng file mà một lệnh nêu tên; từ bên ngoài workspace, toàn bộ từng package được liên kết. Các file JavaScript và TypeScript, `node_modules`, `.git` và các file thông tin xác thực như `.env`, `.npmrc` và `.netrc` ở lại trên máy. Giữ các file riêng tư khác bên ngoài những thư mục đó, và dùng runner mà bạn tin tưởng.',
     'See [runner limits](/reference/cli/runner/#limits) for image versions, concurrency and file transfers.':
         'Xem [giới hạn của runner](/reference/cli/runner/#limits) về phiên bản image, mức đồng thời và việc truyền file.',
 };

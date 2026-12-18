@@ -51,8 +51,8 @@ export default {
     'Function options do not cross into a worker': 'Tùy chọn dạng hàm không đi vào worker được',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         'Với `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` và `getWasmFunction` bị bỏ qua: một hàm không gửi được tới worker, nên worker ghi log với các tiền tố mặc định. Hãy truyền `useWorker: false` khi bạn cần chúng.',
-    'A Node-API addon (`-o node` on a desktop platform) takes three options:':
-        'Một addon Node-API (`-o node` trên nền tảng desktop) nhận ba tùy chọn:',
+    'A Node-API addon (`-o node-addon` on a desktop platform) takes three options:':
+        'Một addon Node-API (`-o node-addon` trên nền tảng desktop) nhận ba tùy chọn:',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         'Biến môi trường. Một giá trị truyền ở đây thay thế giá trị của chính process; một giá trị từ bản build thì không bao giờ thay thế.',
     'Where the addon is.': 'Addon nằm ở đâu.',

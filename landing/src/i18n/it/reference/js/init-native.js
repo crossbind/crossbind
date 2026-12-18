@@ -51,8 +51,8 @@ export default {
     'Function options do not cross into a worker': 'Le opzioni funzione non passano nel worker',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         'Con `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` e `getWasmFunction` vengono ignorate: una funzione non può essere inviata a un worker, quindi il worker scrive i log con i prefissi predefiniti. Passa `useWorker: false` quando ti servono.',
-    'A Node-API addon (`-o node` on a desktop platform) takes three options:':
-        'Un addon Node-API (`-o node` su una piattaforma desktop) accetta tre opzioni:',
+    'A Node-API addon (`-o node-addon` on a desktop platform) takes three options:':
+        'Un addon Node-API (`-o node-addon` su una piattaforma desktop) accetta tre opzioni:',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         'Variabili d’ambiente. Un valore passato qui sostituisce quello del processo; un valore della build non lo fa mai.',
     'Where the addon is.': 'Dove si trova l’addon.',

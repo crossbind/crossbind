@@ -21,8 +21,8 @@ export default {
         'Kendi arşiviniz bütünüyle bağlanır; bir kütüphanenin arşivinden yalnızca `main` fonksiyonunun ulaştıkları kalır.',
     "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         'Bir kütüphanenin verileri, örneğin `GDAL_DATA` ve `proj.db`, `dist/data` içine kopyalanır, ama programı oraya yönlendiren bir şey yoktur: çalıştırmadan önce `GDAL_DATA` ve `PROJ_DATA` değişkenlerini belirleyin.',
-    '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
-        '`-o node,native`, eklentiyi ve programı aynı arşivlerden üretir. Bir Rust paketi (`rust({ crate })`) program üretmez.',
+    '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-o node-addon,executable`, eklentiyi ve programı aynı arşivlerden üretir. Bir Rust paketi (`rust({ crate })`) program üretmez.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages'.":
         "Bir program araç zinciri kodu da taşır: Linux ve Windows'ta LLVM'in C++ çalışma zamanı, Windows'ta mingw-w64 çalışma zamanının parçaları ve musl derlemesinde musl'ın C kütüphanesi. `npx crossbind licenses --platform <platform> -o executable --notices` bunların bildirimlerini paketlerinkilerle birlikte yazar.",
     'WASI commands': 'WASI komutları',

@@ -18,8 +18,8 @@ export default {
     '[docker-exec](/reference/cli/docker/) reuses a container in the workspace. Deleting it also interrupts any other projects currently using it.':
         '[docker-exec](/reference/cli/docker/) ponownie używa kontenera w obszarze roboczym. Usunięcie go przerywa też wszystkie inne projekty, które akurat z niego korzystają.',
     'What travels': 'Co jest przesyłane',
-    'A remote build sends the files needed by the step, including the packages it uses. Keep private keys outside the project and use a runner you trust.':
-        'Zdalne budowanie wysyła pliki potrzebne krokowi, w tym pakiety, których używa. Trzymaj klucze prywatne poza projektem i używaj runnera, któremu ufasz.',
+    'A remote build sends what its steps read: from the workspace, the source, header, build and output folders of the project and its dependencies, and the package that holds each file a command names; from outside the workspace, each package linked in, whole. JavaScript and TypeScript files, `node_modules`, `.git` and credential files such as `.env`, `.npmrc` and `.netrc` stay on the machine. Keep other private files out of those folders, and use a runner you trust.':
+        'Zdalne budowanie wysyła to, co czytają jego kroki: z obszaru roboczego foldery źródeł, plików nagłówkowych, budowania i wyników projektu oraz jego zależności, a także pakiet zawierający każdy plik wskazany w poleceniu; spoza obszaru roboczego każdy podlinkowany pakiet w całości. Pliki JavaScript i TypeScript, `node_modules`, `.git` oraz pliki z danymi uwierzytelniającymi, takie jak `.env`, `.npmrc` i `.netrc`, zostają na maszynie. Trzymaj inne prywatne pliki poza tymi folderami i używaj runnera, któremu ufasz.',
     'See [runner limits](/reference/cli/runner/#limits) for image versions, concurrency and file transfers.':
         'Wersje obrazów, współbieżność i przesyłanie plików opisują [limity runnera](/reference/cli/runner/#limits).',
 };

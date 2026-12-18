@@ -21,8 +21,8 @@ export default {
         '你自己的归档会被整体链接；库的归档只保留 `main` 所涉及的部分。',
     "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         '库的数据（例如 `GDAL_DATA` 和 `proj.db`）会被复制到 `dist/data`，但不会有任何东西把可执行文件指向它：运行前请设置 `GDAL_DATA` 和 `PROJ_DATA`。',
-    '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
-        '`-o node,native` 会用同一批归档生成插件和可执行文件。Rust 包（`rust({ crate })`）不生成可执行文件。',
+    '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-o node-addon,executable` 会用同一批归档生成插件和可执行文件。Rust 包（`rust({ crate })`）不生成可执行文件。',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages'.":
         '可执行文件中还包含工具链代码：Linux 和 Windows 上的 LLVM C++ 运行时、Windows 上 mingw-w64 运行时的一部分，以及 musl 构建中的 musl C 库。`npx crossbind licenses --platform <platform> -o executable --notices` 会把它们的许可声明与各个包的许可声明一起写出。',
     'WASI commands': 'WASI 命令',

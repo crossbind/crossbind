@@ -21,8 +21,8 @@ export default {
         'Tu propia biblioteca estática se enlaza completa; la de una biblioteca solo conserva lo que alcanza `main`.',
     "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         'Los datos de una biblioteca, como `GDAL_DATA` y `proj.db`, se copian en `dist/data`, pero nada apunta el ejecutable hacia ellos: define `GDAL_DATA` y `PROJ_DATA` antes de ejecutarlo.',
-    '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
-        '`-o node,native` genera el complemento y el ejecutable a partir de las mismas bibliotecas estáticas. Un paquete de Rust (`rust({ crate })`) no genera ejecutable.',
+    '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-o node-addon,executable` genera el complemento y el ejecutable a partir de las mismas bibliotecas estáticas. Un paquete de Rust (`rust({ crate })`) no genera ejecutable.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages'.":
         'Un ejecutable también lleva código de la cadena de herramientas: el tiempo de ejecución de C++ de LLVM en Linux y Windows, partes del tiempo de ejecución de mingw-w64 en Windows y la biblioteca de C de musl en la compilación musl. `npx crossbind licenses --platform <platform> -o executable --notices` escribe sus avisos junto con los de los paquetes.',
     'WASI commands': 'Comandos WASI',

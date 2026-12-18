@@ -14,7 +14,7 @@ export default {
                 '**Targets.** CLI options narrow the target matrix to the `{platform, arch, threading, output, buildType}` combinations this machine can build.',
                 '**Library.** Per target, your C++ compiles to a static library with CMake or configure: in Docker for wasm, Android and WASI, through Xcode for iOS.',
                 '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.',
-                "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and the iOS slices become an xcframework.",
+                "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and for iOS, Xcode links the archives the build lists.",
                 '**Loader.** The JavaScript loader for the runtime environment is written next to the binary.',
             ],
         },
@@ -23,11 +23,7 @@ export default {
             file: 'dist/ (after a wasm build)',
             code: `dist/
 ├── myapp-wasm-wasm32-st-release.browser.js     # loader
-├── myapp-wasm-wasm32-st-release.browser.wasm   # module
-└── prebuilt/
-    └── wasm-wasm32-st-release/
-        ├── include/                            # headers for dependent packages
-        └── lib/libmyapp.a`,
+└── myapp-wasm-wasm32-st-release.browser.wasm   # module`,
         },
 
         { type: 'h2', id: 'targets', text: 'Targets are the unit of work' },

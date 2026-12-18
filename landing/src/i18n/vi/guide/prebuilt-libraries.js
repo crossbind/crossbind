@@ -19,8 +19,8 @@ export default {
         'Thư viện wasm32, `st` và `mt`, cho trình duyệt, Node.js và edge.',
     'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
         'Thư viện arm64-v8a và x86_64, cho [Ứng dụng](/guide/apps/) và [React Native](/guide/react-native/).',
-    'Device and simulator libraries as an xcframework, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
-        'Thư viện cho thiết bị và simulator dưới dạng xcframework, cho [Ứng dụng](/guide/apps/) và [React Native](/guide/react-native/).',
+    'Device and simulator libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'Thư viện cho thiết bị và simulator, cho [Ứng dụng](/guide/apps/) và [React Native](/guide/react-native/).',
     'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
         'Thư viện arm64 và x64, cho [Ứng dụng](/guide/apps/) (trừ `-linuxmusl`), [addon Node.js](/guide/node/#addon), [Electron](/guide/electron/) và [file thực thi native](/guide/executables/#native).',
     '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':

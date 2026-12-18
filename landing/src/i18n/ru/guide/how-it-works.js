@@ -14,8 +14,8 @@ export default {
         '**Библиотека.** Для каждой цели ваш C++ компилируется в статическую библиотеку с помощью CMake или configure: в Docker для wasm, Android и WASI, через Xcode для iOS.',
     '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.':
         '**Мосты.** Каждый импортированный заголовочный файл становится исходником моста, который регистрирует свои биндинги; именно это делает классы и функции видимыми в JavaScript.',
-    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and the iOS slices become an xcframework.":
-        '**Линковка.** Архивы линкуются в wasm-модуль или команду WASI, архив крейта Rust подготавливается, а срезы iOS собираются в xcframework.',
+    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and for iOS, Xcode links the archives the build lists.":
+        '**Линковка.** Архивы линкуются в wasm-модуль или команду WASI, архив крейта Rust подготавливается, а для iOS Xcode линкует архивы, которые перечисляет сборка.',
     '**Loader.** The JavaScript loader for the runtime environment is written next to the binary.':
         '**Загрузчик.** Загрузчик JavaScript для среды выполнения записывается рядом с бинарником.',
     'Targets are the unit of work': 'Единица работы\u00a0— целевая платформа',

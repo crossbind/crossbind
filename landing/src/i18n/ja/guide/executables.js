@@ -21,8 +21,8 @@ export default {
         '独自のアーカイブは全体がリンクされ、ライブラリのアーカイブは `main` が到達するものだけが残ります。',
     "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         '`GDAL_DATA` や `proj.db` のようなライブラリのデータは `dist/data` にコピーされますが、実行可能ファイルにその場所を伝えるものはありません。実行する前に `GDAL_DATA` と `PROJ_DATA` を設定してください。',
-    '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
-        '`-o node,native` は、同じアーカイブからアドオンと実行可能ファイルを作ります。Rust のパッケージ（`rust({ crate })`）は実行可能ファイルを作りません。',
+    '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-o node-addon,executable` は、同じアーカイブからアドオンと実行可能ファイルを作ります。Rust のパッケージ（`rust({ crate })`）は実行可能ファイルを作りません。',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages'.":
         '実行可能ファイルにはツールチェーンのコードも含まれます：Linux と Windows では LLVM の C++ ランタイム、Windows では mingw-w64 ランタイムの一部、musl のビルドでは musl の C ライブラリ。`npx crossbind licenses --platform <platform> -o executable --notices` は、パッケージのものと一緒にそれらの通知を書き出します。',
     'WASI commands': 'WASI コマンド',

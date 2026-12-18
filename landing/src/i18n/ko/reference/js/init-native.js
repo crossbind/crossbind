@@ -48,8 +48,8 @@ export default {
     'Function options do not cross into a worker': '함수 옵션은 워커로 넘어가지 않습니다',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         '`useWorker: true`에서는 `logHandler`, `errorHandler`, `onRuntimeInitialized`, `getWasmFunction`이 무시됩니다. 함수는 워커로 보낼 수 없으므로 워커는 기본 접두사로 로그를 남깁니다. 이 옵션이 필요하면 `useWorker: false`를 넘기세요.',
-    'A Node-API addon (`-o node` on a desktop platform) takes three options:':
-        'Node-API 애드온(데스크톱 플랫폼의 `-o node`)은 옵션 세 개를 받습니다.',
+    'A Node-API addon (`-o node-addon` on a desktop platform) takes three options:':
+        'Node-API 애드온(데스크톱 플랫폼의 `-o node-addon`)은 옵션 세 개를 받습니다.',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         '환경 변수. 여기서 넘긴 값은 프로세스 자체의 값을 대체하지만, 빌드에서 온 값은 대체하지 않습니다.',
     'Where the addon is.': '애드온이 있는 곳.',

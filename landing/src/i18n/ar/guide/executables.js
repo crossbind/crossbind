@@ -21,8 +21,8 @@ export default {
         'يُربط أرشيفك الخاص كاملًا؛ أما أرشيف المكتبة فلا يُبقى منه إلا ما تصل إليه `main`.',
     "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         'تُنسخ بيانات المكتبة، مثل `GDAL_DATA` و `proj.db`، إلى `dist/data`، لكن لا شيء يوجّه الملف التنفيذي إليها: لذا يُعيَّن `GDAL_DATA` و `PROJ_DATA` قبل تشغيله.',
-    '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
-        'يصنع `-o node,native` الإضافة والملف التنفيذي من الأرشيفات نفسها. ولا تصنع حزمة Rust (`rust({ crate })`) ملفًا تنفيذيًا.',
+    '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        'يصنع `-o node-addon,executable` الإضافة والملف التنفيذي من الأرشيفات نفسها. ولا تصنع حزمة Rust (`rust({ crate })`) ملفًا تنفيذيًا.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages'.":
         'ويحمل الملف التنفيذي أيضًا كودًا من سلسلة الأدوات: وقت تشغيل C++\u200e من LLVM على Linux و Windows، وأجزاء من وقت تشغيل mingw-w64 على Windows، ومكتبة C من musl في بناء musl. ويكتب `npx crossbind licenses --platform <platform> -o executable --notices` إشعاراتها مع إشعارات الحزم.',
     'WASI commands': 'أوامر WASI',

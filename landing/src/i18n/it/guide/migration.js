@@ -58,6 +58,8 @@ export default {
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` ora è `getRandomPath()`.',
     'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
         'I file del browser non stanno più in `/virtual/`. Vengono montati in `/memfs/<app>/`, o in `/opfs/<app>/` con l’archiviazione persistente ([File](/guide/files/)). `autoMountFiles` restituisce i nuovi percorsi, quindi il codice che usa solo ciò che restituisce continua a funzionare; i percorsi `/virtual/...` scritti a mano no.',
+    '`process.env.CROSSBIND_APP_PLATFORM`, from earlier 2.0 betas, is now `process.env.CROSSBIND_PLATFORM` ([Page and device](/reference/app/page/#the-device)): the build replaces only the new name.':
+        '`process.env.CROSSBIND_APP_PLATFORM`, delle beta 2.0 precedenti, ora è `process.env.CROSSBIND_PLATFORM` ([Pagina e dispositivo](/reference/app/page/#the-device)): la build sostituisce solo il nuovo nome.',
     '6. CLI and output names': '6. CLI e nomi dell’output',
     'Run `crossbind build`. Use `-p` for platforms, `-a` for architectures, `-t` for threading (`st` or `mt`), `-o` for outputs and `-b` for the build type. For example, `crossbind build -p wasm -o node -t st` builds the single-threaded Node module.':
         'Esegui `crossbind build`. Usa `-p` per le piattaforme, `-a` per le architetture, `-t` per il threading (`st` o `mt`), `-o` per gli output e `-b` per il tipo di build. Per esempio, `crossbind build -p wasm -o node -t st` compila il modulo Node a thread singolo.',
@@ -70,8 +72,8 @@ export default {
     'New in 2.x.': 'Novità della 2.x.',
     '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: the target is part of the file name.':
         '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: il target fa parte del nome del file.',
-    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`.':
-        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, per esempio `wasm-wasm32-mt-release` o `android-arm64-v8a-mt-release`.',
+    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`. Only a library writes it: an app keeps its own archive in `.crossbind/prebuilt/`, and a `dist/prebuilt/` an earlier version left in an app is no longer used, so delete it.':
+        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, per esempio `wasm-wasm32-mt-release` o `android-arm64-v8a-mt-release`. Solo una libreria scrive questa cartella: un’app tiene il proprio archivio in `.crossbind/prebuilt/`, e una `dist/prebuilt/` lasciata in un’app da una versione precedente non serve più, quindi eliminala.',
     'A script or a Cloudflare Worker that imports the built module by file name needs the new path; [Node.js](/guide/node/) and [Edge](/guide/edge/) show the current names.':
         'Uno script o un Cloudflare Worker che importa il modulo compilato per nome di file ha bisogno del nuovo percorso; [Node.js](/guide/node/) ed [Edge](/guide/edge/) mostrano i nomi attuali.',
     '7. Rebuild native apps': '7. Ricompilare le app native',

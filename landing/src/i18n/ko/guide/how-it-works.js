@@ -14,8 +14,8 @@ export default {
         '**라이브러리.** 타깃마다 C++ 코드가 CMake 또는 configure로 정적 라이브러리로 컴파일됩니다. wasm, Android, WASI는 Docker 안에서, iOS는 Xcode를 통해 컴파일됩니다.',
     '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.':
         '**브리지.** 가져온 각 헤더 파일은 바인딩을 등록하는 브리지 소스가 됩니다. 이것이 클래스와 함수를 JavaScript에 나타나게 합니다.',
-    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and the iOS slices become an xcframework.":
-        '**링크.** 아카이브가 wasm 모듈이나 WASI 명령으로 링크되고, Rust 크레이트의 아카이브가 준비되며, iOS 슬라이스는 xcframework가 됩니다.',
+    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and for iOS, Xcode links the archives the build lists.":
+        '**링크.** 아카이브가 wasm 모듈이나 WASI 명령으로 링크되고, Rust 크레이트의 아카이브가 준비되며, iOS에서는 빌드가 나열한 아카이브를 Xcode가 링크합니다.',
     '**Loader.** The JavaScript loader for the runtime environment is written next to the binary.':
         '**로더.** 실행 환경용 JavaScript 로더가 바이너리 옆에 작성됩니다.',
     'Targets are the unit of work': '타깃이 작업 단위입니다',

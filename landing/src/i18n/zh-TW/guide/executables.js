@@ -21,8 +21,8 @@ export default {
         '你自己的封存檔會整個連結進來；函式庫的封存檔只保留 `main` 用到的部分。',
     "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         '函式庫的資料（例如 `GDAL_DATA` 和 `proj.db`）會複製到 `dist/data`，但沒有任何東西會讓執行檔指向它：執行之前請設定 `GDAL_DATA` 和 `PROJ_DATA`。',
-    '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
-        '`-o node,native` 會用同一批封存檔產生附加元件和執行檔。Rust 套件（`rust({ crate })`）不會產生執行檔。',
+    '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-o node-addon,executable` 會用同一批封存檔產生附加元件和執行檔。Rust 套件（`rust({ crate })`）不會產生執行檔。',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages'.":
         '執行檔中還包含工具鏈的程式碼：Linux 和 Windows 上的 LLVM C++ 執行階段、Windows 上 mingw-w64 執行階段的一部分，以及 musl 建置中的 musl C 函式庫。`npx crossbind licenses --platform <platform> -o executable --notices` 會把它們的聲明和各套件的聲明一起寫出。',
     'WASI commands': 'WASI 指令',

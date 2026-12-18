@@ -14,8 +14,8 @@ export default {
         '**Pustaka.** Untuk setiap target, C++ Anda dikompilasi menjadi pustaka statis (static library) dengan CMake atau configure: di Docker untuk wasm, Android, dan WASI, serta melalui Xcode untuk iOS.',
     '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.':
         '**Bridge.** Setiap file header yang diimpor menjadi sumber bridge yang mendaftarkan binding untuk file header tersebut; itulah yang membuat kelas dan fungsi muncul di JavaScript.',
-    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and the iOS slices become an xcframework.":
-        '**Penautan.** Arsip ditautkan ke dalam modul wasm atau perintah WASI, arsip crate Rust disiapkan, dan slice iOS menjadi xcframework.',
+    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and for iOS, Xcode links the archives the build lists.":
+        '**Penautan.** Arsip ditautkan ke dalam modul wasm atau perintah WASI, arsip crate Rust disiapkan, dan untuk iOS, Xcode menautkan arsip yang dicantumkan build.',
     '**Loader.** The JavaScript loader for the runtime environment is written next to the binary.':
         '**Pemuat.** Pemuat (loader) JavaScript untuk lingkungan runtime ditulis di samping biner.',
     'Targets are the unit of work': 'Target adalah unit kerja',

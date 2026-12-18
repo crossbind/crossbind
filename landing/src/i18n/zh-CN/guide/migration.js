@@ -56,6 +56,8 @@ export default {
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` 现在是 `getRandomPath()`。',
     'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
         '浏览器中的文件不再位于 `/virtual/` 下。它们挂载在 `/memfs/<app>/` 下，使用持久化存储时则挂载在 `/opfs/<app>/` 下（[文件](/guide/files/)）。`autoMountFiles` 返回的是新路径，因此只使用其返回值的代码可以继续工作；硬编码的 `/virtual/...` 路径则不行。',
+    '`process.env.CROSSBIND_APP_PLATFORM`, from earlier 2.0 betas, is now `process.env.CROSSBIND_PLATFORM` ([Page and device](/reference/app/page/#the-device)): the build replaces only the new name.':
+        '早期 2.0 beta 版中的 `process.env.CROSSBIND_APP_PLATFORM` 现在是 `process.env.CROSSBIND_PLATFORM`（[页面与设备](/reference/app/page/#the-device)）：构建只替换新名称。',
     '6. CLI and output names': '6. CLI 和输出文件名',
     'Run `crossbind build`. Use `-p` for platforms, `-a` for architectures, `-t` for threading (`st` or `mt`), `-o` for outputs and `-b` for the build type. For example, `crossbind build -p wasm -o node -t st` builds the single-threaded Node module.':
         '运行 `crossbind build`。用 `-p` 指定平台，`-a` 指定架构，`-t` 指定线程模式（`st` 或 `mt`），`-o` 指定输出，`-b` 指定构建类型。例如，`crossbind build -p wasm -o node -t st` 会构建单线程的 Node 模块。',
@@ -68,8 +70,8 @@ export default {
     'New in 2.x.': '2.x 新增。',
     '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: the target is part of the file name.':
         '`dist/<name>-wasm-wasm32-st-release.browser.js`、`.node.js`、`.edge.js`：目标是文件名的一部分。',
-    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`.':
-        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`，例如 `wasm-wasm32-mt-release` 或 `android-arm64-v8a-mt-release`。',
+    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`. Only a library writes it: an app keeps its own archive in `.crossbind/prebuilt/`, and a `dist/prebuilt/` an earlier version left in an app is no longer used, so delete it.':
+        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`，例如 `wasm-wasm32-mt-release` 或 `android-arm64-v8a-mt-release`。只有库会写入这个文件夹：应用把自己的归档放在 `.crossbind/prebuilt/` 中，早期版本留在应用中的 `dist/prebuilt/` 已不再使用，请删除它。',
     'A script or a Cloudflare Worker that imports the built module by file name needs the new path; [Node.js](/guide/node/) and [Edge](/guide/edge/) show the current names.':
         '按文件名导入构建好的模块的脚本或 Cloudflare Worker 需要使用新路径；[Node.js](/guide/node/) 和[边缘](/guide/edge/)页面列出了当前的名称。',
     '7. Rebuild native apps': '7. 重新构建原生应用',

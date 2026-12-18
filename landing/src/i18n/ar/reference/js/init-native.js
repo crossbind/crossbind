@@ -49,8 +49,8 @@ export default {
     'Function options do not cross into a worker': 'خيارات الدوال لا تعبر إلى العامل',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         'مع `useWorker: true`، يُتجاهل `logHandler` و `errorHandler` و `onRuntimeInitialized` و `getWasmFunction`: فلا يمكن إرسال دالة إلى عامل، لذا يسجّل العامل بالبادئات الافتراضية. ويُمرَّر `useWorker: false` عند الحاجة إليها.',
-    'A Node-API addon (`-o node` on a desktop platform) takes three options:':
-        'تقبل إضافة Node-API (`-o node` على منصة سطح مكتب) ثلاثة خيارات:',
+    'A Node-API addon (`-o node-addon` on a desktop platform) takes three options:':
+        'تقبل إضافة Node-API (`-o node-addon` على منصة سطح مكتب) ثلاثة خيارات:',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         'متغيرات البيئة. القيمة الممرَّرة هنا تحل محل قيمة العملية نفسها؛ أما القيمة القادمة من البناء فلا تفعل ذلك أبدًا.',
     'Where the addon is.': 'مكان الإضافة.',

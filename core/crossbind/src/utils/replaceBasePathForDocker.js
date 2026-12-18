@@ -2,7 +2,7 @@ import path from 'node:path';
 
 export const DOCKER_BASE = '/tmp/crossbind/live';
 
-// Whether a container, which sees the project's base alone, sees dir.
+// Whether dir is below the project's base, which a container sees at DOCKER_BASE; a package outside it is mounted apart.
 export function isUnderBase(dir, basePath) {
     const relative = path.relative(basePath, path.resolve(dir));
     return !/^\.\.(?:[\\/]|$)/.test(relative) && !path.isAbsolute(relative);

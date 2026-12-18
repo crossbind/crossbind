@@ -14,8 +14,8 @@ export default {
         "**Kütüphane.** Her hedef için C++ kodunuz CMake ya da configure ile statik bir kütüphaneye derlenir: wasm, Android ve WASI için Docker'da, iOS için Xcode üzerinden.",
     '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.':
         "**Köprüler.** İçe aktarılan her başlık dosyası (header), binding'lerini kaydeden bir köprü kaynağına dönüşür; sınıfların ve fonksiyonların JavaScript'te görünmesini sağlayan budur.",
-    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and the iOS slices become an xcframework.":
-        "**Bağlama.** Arşivler wasm modülüne ya da WASI komutuna bağlanır, bir Rust crate'inin arşivi hazırlanır ve iOS dilimleri bir xcframework olur.",
+    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and for iOS, Xcode links the archives the build lists.":
+        "**Bağlama.** Arşivler wasm modülüne ya da WASI komutuna bağlanır, bir Rust crate'inin arşivi hazırlanır, iOS'ta ise Xcode derlemenin listelediği arşivleri bağlar.",
     '**Loader.** The JavaScript loader for the runtime environment is written next to the binary.':
         '**Yükleyici.** Çalışma ortamının JavaScript yükleyicisi ikili dosyanın yanına yazılır.',
     'Targets are the unit of work': 'İş birimi hedeftir',

@@ -14,8 +14,8 @@ export default {
         '**Thư viện.** Với mỗi target, code C++ của bạn được biên dịch thành thư viện tĩnh bằng CMake hoặc configure: trong Docker cho wasm, Android và WASI, qua Xcode cho iOS.',
     '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.':
         '**Bridge.** Mỗi file header được import trở thành một file nguồn cầu nối đăng ký các binding của nó; đó là thứ làm class và hàm xuất hiện trong JavaScript.',
-    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and the iOS slices become an xcframework.":
-        '**Link.** Các archive được link vào module wasm hoặc lệnh WASI, archive của một crate Rust được chuẩn bị sẵn, và các slice iOS trở thành một xcframework.',
+    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and for iOS, Xcode links the archives the build lists.":
+        '**Link.** Các archive được link vào module wasm hoặc lệnh WASI, archive của một crate Rust được chuẩn bị sẵn, và với iOS, Xcode link các archive mà bản build liệt kê.',
     '**Loader.** The JavaScript loader for the runtime environment is written next to the binary.':
         '**Trình tải.** Trình tải JavaScript cho môi trường runtime được ghi bên cạnh binary.',
     'Targets are the unit of work': 'Target là đơn vị công việc',

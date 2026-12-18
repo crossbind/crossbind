@@ -48,8 +48,8 @@ export default {
     'Function options do not cross into a worker': '函式類型的選項無法傳進 worker',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         '使用 `useWorker: true` 時，`logHandler`、`errorHandler`、`onRuntimeInitialized` 和 `getWasmFunction` 都會被忽略：函式無法傳送給 worker，所以 worker 會使用預設的前綴寫入日誌。需要它們時，請傳入 `useWorker: false`。',
-    'A Node-API addon (`-o node` on a desktop platform) takes three options:':
-        'Node-API 附加元件（在桌面平台上使用 `-o node`）接受三個選項：',
+    'A Node-API addon (`-o node-addon` on a desktop platform) takes three options:':
+        'Node-API 附加元件（在桌面平台上使用 `-o node-addon`）接受三個選項：',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         '環境變數。在這裡傳入的值會取代行程本身的值；來自建置的值則永遠不會取代。',
     'Where the addon is.': '附加元件所在的位置。',

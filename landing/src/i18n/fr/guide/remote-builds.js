@@ -18,8 +18,8 @@ export default {
     '[docker-exec](/reference/cli/docker/) reuses a container in the workspace. Deleting it also interrupts any other projects currently using it.':
         '[docker-exec](/reference/cli/docker/) réutilise un conteneur dans l’espace de travail. Le supprimer interrompt aussi tout autre projet qui l’utilise à ce moment-là.',
     'What travels': 'Ce qui transite',
-    'A remote build sends the files needed by the step, including the packages it uses. Keep private keys outside the project and use a runner you trust.':
-        'Un build distant envoie les fichiers dont l’étape a besoin, y compris les paquets qu’elle utilise. Gardez les clés privées hors du projet et utilisez un runner de confiance.',
+    'A remote build sends what its steps read: from the workspace, the source, header, build and output folders of the project and its dependencies, and the package that holds each file a command names; from outside the workspace, each package linked in, whole. JavaScript and TypeScript files, `node_modules`, `.git` and credential files such as `.env`, `.npmrc` and `.netrc` stay on the machine. Keep other private files out of those folders, and use a runner you trust.':
+        'Un build distant envoie ce que lisent ses étapes\u00a0: depuis l’espace de travail, les dossiers de sources, d’en-têtes, de build et de sortie du projet et de ses dépendances, et le paquet qui contient chaque fichier qu’une commande nomme\u202f; depuis l’extérieur de l’espace de travail, chaque paquet lié, en entier. Les fichiers JavaScript et TypeScript, `node_modules`, `.git` et les fichiers d’identifiants comme `.env`, `.npmrc` et `.netrc` restent sur la machine. Gardez les autres fichiers privés hors de ces dossiers, et utilisez un runner de confiance.',
     'See [runner limits](/reference/cli/runner/#limits) for image versions, concurrency and file transfers.':
         'Voir les [limites des runners](/reference/cli/runner/#limits) pour les versions d’image, la concurrence et les transferts de fichiers.',
 };

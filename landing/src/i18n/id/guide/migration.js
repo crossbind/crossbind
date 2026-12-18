@@ -58,6 +58,8 @@ export default {
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` sekarang menjadi `getRandomPath()`.',
     'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
         'File browser tidak lagi berada di bawah `/virtual/`. File tersebut dipasang di bawah `/memfs/<app>/`, atau `/opfs/<app>/` dengan penyimpanan permanen ([File](/guide/files/)). `autoMountFiles` mengembalikan jalur baru, sehingga kode yang hanya memakai nilai kembaliannya tetap berfungsi; jalur `/virtual/...` yang ditulis langsung di kode tidak.',
+    '`process.env.CROSSBIND_APP_PLATFORM`, from earlier 2.0 betas, is now `process.env.CROSSBIND_PLATFORM` ([Page and device](/reference/app/page/#the-device)): the build replaces only the new name.':
+        '`process.env.CROSSBIND_APP_PLATFORM` dari beta 2.0 sebelumnya sekarang menjadi `process.env.CROSSBIND_PLATFORM` ([Halaman dan perangkat](/reference/app/page/#the-device)): build hanya mengganti nama yang baru.',
     '6. CLI and output names': '6. CLI dan nama keluaran',
     'Run `crossbind build`. Use `-p` for platforms, `-a` for architectures, `-t` for threading (`st` or `mt`), `-o` for outputs and `-b` for the build type. For example, `crossbind build -p wasm -o node -t st` builds the single-threaded Node module.':
         'Jalankan `crossbind build`. Gunakan `-p` untuk platform, `-a` untuk arsitektur, `-t` untuk threading (`st` atau `mt`), `-o` untuk keluaran, dan `-b` untuk jenis build. Misalnya, `crossbind build -p wasm -o node -t st` membangun modul Node single-thread.',
@@ -70,8 +72,8 @@ export default {
     'New in 2.x.': 'Baru di 2.x.',
     '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: the target is part of the file name.':
         '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: target menjadi bagian dari nama file.',
-    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`.':
-        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, misalnya `wasm-wasm32-mt-release` atau `android-arm64-v8a-mt-release`.',
+    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`. Only a library writes it: an app keeps its own archive in `.crossbind/prebuilt/`, and a `dist/prebuilt/` an earlier version left in an app is no longer used, so delete it.':
+        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, misalnya `wasm-wasm32-mt-release` atau `android-arm64-v8a-mt-release`. Hanya pustaka yang menulis folder ini: aplikasi menyimpan arsipnya sendiri di `.crossbind/prebuilt/`, dan `dist/prebuilt/` yang ditinggalkan versi sebelumnya di dalam aplikasi tidak lagi dipakai, jadi hapus folder itu.',
     'A script or a Cloudflare Worker that imports the built module by file name needs the new path; [Node.js](/guide/node/) and [Edge](/guide/edge/) show the current names.':
         'Skrip atau Cloudflare Worker yang mengimpor modul hasil build berdasarkan nama file memerlukan jalur baru; [Node.js](/guide/node/) dan [Edge](/guide/edge/) menunjukkan nama yang berlaku saat ini.',
     '7. Rebuild native apps': '7. Bangun ulang aplikasi native',

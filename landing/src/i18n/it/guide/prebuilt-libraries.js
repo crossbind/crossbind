@@ -19,8 +19,8 @@ export default {
         'Librerie wasm32, `st` e `mt`, per il browser, Node.js e l’edge.',
     'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
         'Librerie arm64-v8a e x86_64, per [App](/guide/apps/) e [React Native](/guide/react-native/).',
-    'Device and simulator libraries as an xcframework, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
-        'Librerie per dispositivo e simulatore in un xcframework, per [App](/guide/apps/) e [React Native](/guide/react-native/).',
+    'Device and simulator libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'Librerie per dispositivo e simulatore, per [App](/guide/apps/) e [React Native](/guide/react-native/).',
     'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
         'Librerie arm64 e x64, per [App](/guide/apps/) (tranne `-linuxmusl`), [addon Node.js](/guide/node/#addon), [Electron](/guide/electron/) ed [eseguibili nativi](/guide/executables/#native).',
     '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':

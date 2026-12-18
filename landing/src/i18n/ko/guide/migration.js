@@ -56,6 +56,8 @@ export default {
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()`는 이제 `getRandomPath()`입니다.',
     'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
         '브라우저 파일은 더 이상 `/virtual/` 아래에 있지 않습니다. `/memfs/<app>/`, 영구 저장소를 쓰면 `/opfs/<app>/` 아래에 마운트됩니다([파일](/guide/files/)). `autoMountFiles`는 새 경로를 반환하므로 반환값만 쓰는 코드는 계속 동작하지만, 하드코딩된 `/virtual/...` 경로는 동작하지 않습니다.',
+    '`process.env.CROSSBIND_APP_PLATFORM`, from earlier 2.0 betas, is now `process.env.CROSSBIND_PLATFORM` ([Page and device](/reference/app/page/#the-device)): the build replaces only the new name.':
+        '이전 2.0 베타의 `process.env.CROSSBIND_APP_PLATFORM`은 이제 `process.env.CROSSBIND_PLATFORM`입니다([페이지와 기기](/reference/app/page/#the-device)). 빌드는 새 이름만 바꿉니다.',
     '6. CLI and output names': '6. CLI와 출력 이름',
     'Run `crossbind build`. Use `-p` for platforms, `-a` for architectures, `-t` for threading (`st` or `mt`), `-o` for outputs and `-b` for the build type. For example, `crossbind build -p wasm -o node -t st` builds the single-threaded Node module.':
         '`crossbind build`를 실행하세요. 플랫폼에는 `-p`, 아키텍처에는 `-a`, 스레딩(`st` 또는 `mt`)에는 `-t`, 출력에는 `-o`, 빌드 유형에는 `-b`를 쓰세요. 예를 들어 `crossbind build -p wasm -o node -t st`는 싱글 스레드 Node 모듈을 빌드합니다.',
@@ -68,8 +70,8 @@ export default {
     'New in 2.x.': '2.x에서 새로 추가됨.',
     '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: the target is part of the file name.':
         '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: 타깃이 파일 이름의 일부입니다.',
-    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`.':
-        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, 예를 들어 `wasm-wasm32-mt-release` 또는 `android-arm64-v8a-mt-release`.',
+    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`. Only a library writes it: an app keeps its own archive in `.crossbind/prebuilt/`, and a `dist/prebuilt/` an earlier version left in an app is no longer used, so delete it.':
+        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, 예를 들어 `wasm-wasm32-mt-release` 또는 `android-arm64-v8a-mt-release`. 이 폴더는 라이브러리만 씁니다. 앱은 자체 아카이브를 `.crossbind/prebuilt/`에 두며, 이전 버전이 앱에 남긴 `dist/prebuilt/`는 더 이상 쓰이지 않으므로 삭제하세요.',
     'A script or a Cloudflare Worker that imports the built module by file name needs the new path; [Node.js](/guide/node/) and [Edge](/guide/edge/) show the current names.':
         '빌드된 모듈을 파일 이름으로 가져오는 스크립트나 Cloudflare Worker는 새 경로가 필요합니다. 현재 이름은 [Node.js](/guide/node/)와 [에지](/guide/edge/)에 나와 있습니다.',
     '7. Rebuild native apps': '7. 네이티브 앱 다시 빌드하기',

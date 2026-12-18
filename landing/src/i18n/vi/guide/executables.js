@@ -21,8 +21,8 @@ export default {
         'Archive của bạn được link nguyên vẹn; archive của một thư viện chỉ giữ những gì `main` chạm tới.',
     "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         'Dữ liệu của một thư viện, như `GDAL_DATA` và `proj.db`, được sao chép vào `dist/data`, nhưng không có gì trỏ file thực thi tới đó: hãy đặt `GDAL_DATA` và `PROJ_DATA` trước khi chạy nó.',
-    '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
-        '`-o node,native` tạo addon và file thực thi từ cùng các archive. Một package Rust (`rust({ crate })`) không tạo file thực thi.',
+    '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-o node-addon,executable` tạo addon và file thực thi từ cùng các archive. Một package Rust (`rust({ crate })`) không tạo file thực thi.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages'.":
         'Một file thực thi cũng mang theo code của toolchain: runtime C++ của LLVM trên Linux và Windows, một phần runtime mingw-w64 trên Windows và thư viện C của musl trong bản build musl. `npx crossbind licenses --platform <platform> -o executable --notices` ghi các thông báo giấy phép của chúng cùng của các package.',
     'WASI commands': 'Lệnh WASI',

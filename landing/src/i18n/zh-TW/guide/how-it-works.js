@@ -13,8 +13,8 @@ export default {
         '**函式庫。**針對每個目標，你的 C++ 會用 CMake 或 configure 編譯成靜態函式庫：wasm、Android 和 WASI 在 Docker 中編譯，iOS 則透過 Xcode 編譯。',
     '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.':
         '**橋接層。**每個匯入的標頭檔都會變成一個註冊其綁定的橋接原始檔；正是它讓類別和函式出現在 JavaScript 中。',
-    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and the iOS slices become an xcframework.":
-        '**連結。**封存檔會連結成 wasm 模組或 WASI 指令，Rust crate 的封存檔會放到暫存位置，iOS 的各個切片則組成一個 xcframework。',
+    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and for iOS, Xcode links the archives the build lists.":
+        '**連結。**封存檔會連結成 wasm 模組或 WASI 指令，Rust crate 的封存檔會放到暫存位置，iOS 上則由 Xcode 連結建置列出的封存檔。',
     '**Loader.** The JavaScript loader for the runtime environment is written next to the binary.':
         '**載入器。**適用於該執行環境的 JavaScript 載入器會寫在二進位檔旁邊。',
     'Targets are the unit of work': '目標是工作的單位',

@@ -57,6 +57,8 @@ export default {
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` artık `getRandomPath()` oldu.',
     'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
         'Tarayıcı dosyaları artık `/virtual/` altında durmaz. `/memfs/<app>/` altına ya da kalıcı depolamayla `/opfs/<app>/` altına bağlanır ([Dosyalar](/guide/files/)). `autoMountFiles` yeni yolları döndürür; bu yüzden yalnızca onun döndürdüğünü kullanan kod çalışmaya devam eder, koda gömülü `/virtual/...` yolları ise çalışmaz.',
+    '`process.env.CROSSBIND_APP_PLATFORM`, from earlier 2.0 betas, is now `process.env.CROSSBIND_PLATFORM` ([Page and device](/reference/app/page/#the-device)): the build replaces only the new name.':
+        'Önceki 2.0 betalarındaki `process.env.CROSSBIND_APP_PLATFORM` artık `process.env.CROSSBIND_PLATFORM` oldu ([Sayfa ve cihaz](/reference/app/page/#the-device)): derleme yalnızca yeni adı değiştirir.',
     '6. CLI and output names': '6. CLI ve çıktı adları',
     'Run `crossbind build`. Use `-p` for platforms, `-a` for architectures, `-t` for threading (`st` or `mt`), `-o` for outputs and `-b` for the build type. For example, `crossbind build -p wasm -o node -t st` builds the single-threaded Node module.':
         '`crossbind build` çalıştırın. Platformlar için `-p`, mimariler için `-a`, iş parçacığı modeli için `-t` (`st` ya da `mt`), çıktılar için `-o`, derleme türü için `-b` kullanın. Örneğin `crossbind build -p wasm -o node -t st` tek iş parçacıklı Node modülünü derler.',
@@ -69,8 +71,8 @@ export default {
     'New in 2.x.': "2.x'te yeni.",
     '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: the target is part of the file name.':
         '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: hedef dosya adının bir parçasıdır.',
-    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`.':
-        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`; örneğin `wasm-wasm32-mt-release` ya da `android-arm64-v8a-mt-release`.',
+    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`. Only a library writes it: an app keeps its own archive in `.crossbind/prebuilt/`, and a `dist/prebuilt/` an earlier version left in an app is no longer used, so delete it.':
+        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`; örneğin `wasm-wasm32-mt-release` ya da `android-arm64-v8a-mt-release`. Onu yalnızca bir kütüphane yazar: bir uygulama kendi arşivini `.crossbind/prebuilt/` içinde tutar ve önceki bir sürümün bir uygulamada bıraktığı `dist/prebuilt/` artık kullanılmaz, bu yüzden onu silin.',
     'A script or a Cloudflare Worker that imports the built module by file name needs the new path; [Node.js](/guide/node/) and [Edge](/guide/edge/) show the current names.':
         'Derlenmiş modülü dosya adıyla içe aktaran bir betik ya da Cloudflare Worker yeni yola ihtiyaç duyar; güncel adları [Node.js](/guide/node/) ve [Edge](/guide/edge/) gösterir.',
     '7. Rebuild native apps': '7. Native uygulamaları yeniden derleyin',

@@ -21,8 +21,8 @@ export default {
         'Arsip Anda sendiri ditautkan seluruhnya; dari arsip pustaka, hanya bagian yang dijangkau `main` yang disertakan.',
     "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         'Data pustaka, seperti `GDAL_DATA` dan `proj.db`, disalin ke `dist/data`, tetapi tidak ada yang mengarahkan program ke data tersebut: atur `GDAL_DATA` dan `PROJ_DATA` sebelum menjalankannya.',
-    '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
-        '`-o node,native` membuat addon dan program native dari arsip yang sama. Paket Rust (`rust({ crate })`) tidak menghasilkan program native.',
+    '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-o node-addon,executable` membuat addon dan program native dari arsip yang sama. Paket Rust (`rust({ crate })`) tidak menghasilkan program native.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages'.":
         'Program juga membawa kode toolchain: runtime C++ milik LLVM di Linux dan Windows, sebagian runtime mingw-w64 di Windows, dan pustaka (library) C milik musl di build musl. `npx crossbind licenses --platform <platform> -o executable --notices` menulis pemberitahuan untuk kode tersebut bersama pemberitahuan milik paket.',
     'WASI commands': 'Perintah WASI',

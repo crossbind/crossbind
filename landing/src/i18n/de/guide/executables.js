@@ -21,8 +21,8 @@ export default {
         'Dein eigenes Archiv wird vollständig gelinkt; vom Archiv einer Bibliothek bleibt nur, was `main` erreicht.',
     "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         'Die Daten einer Bibliothek, etwa `GDAL_DATA` und `proj.db`, werden nach `dist/data` kopiert, aber nichts verweist die ausführbare Datei darauf: Setze `GDAL_DATA` und `PROJ_DATA`, bevor du sie ausführst.',
-    '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
-        '`-o node,native` erzeugt das Add-on und die ausführbare Datei aus denselben Archiven. Ein Rust-Paket (`rust({ crate })`) erzeugt keine ausführbare Datei.',
+    '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-o node-addon,executable` erzeugt das Add-on und die ausführbare Datei aus denselben Archiven. Ein Rust-Paket (`rust({ crate })`) erzeugt keine ausführbare Datei.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages'.":
         'Eine ausführbare Datei enthält auch Code der Toolchain: die C++-Laufzeit von LLVM unter Linux und Windows, Teile der mingw-w64-Laufzeit unter Windows und die C-Bibliothek von musl im musl-Build. `npx crossbind licenses --platform <platform> -o executable --notices` schreibt ihre Lizenzhinweise zusammen mit denen der Pakete.',
     'WASI commands': 'WASI-Befehle',

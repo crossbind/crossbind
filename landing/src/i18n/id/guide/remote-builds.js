@@ -18,8 +18,8 @@ export default {
     '[docker-exec](/reference/cli/docker/) reuses a container in the workspace. Deleting it also interrupts any other projects currently using it.':
         '[docker-exec](/reference/cli/docker/) menggunakan kembali kontainer di workspace. Menghapusnya juga menghentikan proyek lain yang sedang menggunakannya.',
     'What travels': 'Apa yang dikirim',
-    'A remote build sends the files needed by the step, including the packages it uses. Keep private keys outside the project and use a runner you trust.':
-        'Build jarak jauh mengirim file yang diperlukan langkah tersebut, termasuk paket yang digunakannya. Simpan kunci privat di luar proyek dan gunakan runner yang Anda percayai.',
+    'A remote build sends what its steps read: from the workspace, the source, header, build and output folders of the project and its dependencies, and the package that holds each file a command names; from outside the workspace, each package linked in, whole. JavaScript and TypeScript files, `node_modules`, `.git` and credential files such as `.env`, `.npmrc` and `.netrc` stay on the machine. Keep other private files out of those folders, and use a runner you trust.':
+        'Build jarak jauh mengirim apa yang dibaca langkah-langkahnya: dari workspace, folder sumber, header, build, dan keluaran milik proyek dan dependensinya, serta paket yang berisi setiap file yang disebut sebuah perintah; dari luar workspace, setiap paket yang ditautkan, secara utuh. File JavaScript dan TypeScript, `node_modules`, `.git`, dan file kredensial seperti `.env`, `.npmrc`, dan `.netrc` tetap berada di mesin. Simpan file privat lain di luar folder-folder tersebut, dan gunakan runner yang Anda percayai.',
     'See [runner limits](/reference/cli/runner/#limits) for image versions, concurrency and file transfers.':
         'Lihat [batasan runner](/reference/cli/runner/#limits) untuk versi image, konkurensi, dan transfer file.',
 };

@@ -21,8 +21,8 @@ export default {
         'Ваш собственный архив линкуется целиком; из архива библиотеки остаётся только то, до чего доходит `main`.',
     "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         'Данные библиотеки, такие как `GDAL_DATA` и `proj.db`, копируются в `dist/data`, но исполняемому файлу на них ничто не указывает: задайте `GDAL_DATA` и `PROJ_DATA` перед запуском.',
-    '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
-        '`-o node,native` создаёт аддон и исполняемый файл из одних и тех же архивов. Пакет Rust (`rust({ crate })`) исполняемого файла не создаёт.',
+    '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-o node-addon,executable` создаёт аддон и исполняемый файл из одних и тех же архивов. Пакет Rust (`rust({ crate })`) исполняемого файла не создаёт.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages'.":
         'Исполняемый файл также содержит код тулчейна: рантайм C++ из LLVM в Linux и Windows, части рантайма mingw-w64 в Windows и библиотеку C из musl в сборке musl. `npx crossbind licenses --platform <platform> -o executable --notices` записывает их уведомления вместе с уведомлениями пакетов.',
     'WASI commands': 'Команды WASI',

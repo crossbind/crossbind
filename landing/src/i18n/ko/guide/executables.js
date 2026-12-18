@@ -21,8 +21,8 @@ export default {
         '내 아카이브는 전체가 링크되고, 라이브러리의 아카이브는 `main`이 닿는 부분만 남습니다.',
     "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         '`GDAL_DATA`나 `proj.db` 같은 라이브러리의 데이터는 `dist/data`에 복사되지만, 실행 파일이 그곳을 가리키도록 해 주는 것은 없습니다. 실행하기 전에 `GDAL_DATA`와 `PROJ_DATA`를 설정하세요.',
-    '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
-        '`-o node,native`는 같은 아카이브로 애드온과 실행 파일을 만듭니다. Rust 패키지(`rust({ crate })`)는 실행 파일을 만들지 않습니다.',
+    '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-o node-addon,executable`는 같은 아카이브로 애드온과 실행 파일을 만듭니다. Rust 패키지(`rust({ crate })`)는 실행 파일을 만들지 않습니다.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages'.":
         '실행 파일에는 툴체인 코드도 들어갑니다. Linux와 Windows에서는 LLVM의 C++ 런타임, Windows에서는 mingw-w64 런타임의 일부, musl 빌드에서는 musl의 C 라이브러리입니다. `npx crossbind licenses --platform <platform> -o executable --notices`는 이들의 고지를 패키지의 고지와 함께 작성합니다.',
     'WASI commands': 'WASI 명령',

@@ -9,8 +9,8 @@ export default {
     'Start from the template:': 'Mulai dari templat:',
     'Or, in an existing app, add this config and build the addon:':
         'Atau, di aplikasi yang sudah ada, tambahkan konfigurasi ini lalu bangun addon:',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,win32` builds all three desktop platforms.":
-        'C++ ditempatkan di `src/native`. Build menulis addon untuk mesin ini, satu per arsitektur, sebagai `dist/my-app.<platform>-<arch>.node`, serta pemuat (loader) `dist/my-app.native.cjs`, yang memilih salah satunya saat runtime. `-p macos,linux,win32` membangun ketiga platform desktop.',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,windows` builds all three desktop platforms.":
+        'C++ ditempatkan di `src/native`. Build menulis addon untuk mesin ini, satu per arsitektur, sebagai `dist/my-app.<platform>-<arch>.node`, serta pemuat (loader) `dist/my-app.native.cjs`, yang memilih salah satunya saat runtime. `-p macos,linux,windows` membangun ketiga platform desktop.',
     'The addon in the main process': 'Addon di proses utama',
     'Load the addon in the main process and answer the window over IPC:':
         'Muat addon di proses utama dan jawab jendela melalui IPC:',
@@ -21,8 +21,8 @@ export default {
     Packaging: 'Pengemasan',
     "Keep crossbind's output outside the asar archive: a library's native code reads its data, such as `proj.db`, with file APIs that cannot open a file inside the archive. With electron-builder:":
         'Simpan hasil build crossbind di luar arsip asar: kode native pustaka (library) membaca datanya, seperti `proj.db`, dengan API file yang tidak dapat membuka file di dalam arsip. Dengan electron-builder:',
-    "`directories.output` moves electron-builder's output out of `dist`, where crossbind writes, and `dist/prebuilt` (the static archives the addon was linked from) stays out of the app. Package each platform with its addons in `dist`; the loader picks the one for the machine.":
-        '`directories.output` memindahkan keluaran electron-builder ke luar `dist`, tempat crossbind menulis, dan `dist/prebuilt` (arsip statis yang ditautkan ke dalam addon) tetap berada di luar aplikasi. Kemas setiap platform beserta addon miliknya di `dist`; pemuat memilih addon untuk mesin tersebut.',
+    "`directories.output` moves electron-builder's output out of `dist`, where crossbind writes. Package each platform with its addons in `dist`; the loader picks the one for the machine.":
+        '`directories.output` memindahkan keluaran electron-builder ke luar `dist`, tempat crossbind menulis. Kemas setiap platform beserta addon miliknya di `dist`; pemuat memilih addon untuk mesin tersebut.',
     "A library's `-standalone-napi` package keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: 'dist'`, and under pnpm it also wants `node-linker=hoisted`.":
         "Paket `-standalone-napi` milik sebuah pustaka menyimpan datanya di `dist/data` miliknya sendiri, jadi keluarkan juga `node_modules/@crossbind/**` dari arsip. Electron Forge menerima `packagerConfig.asar.unpackDir: 'dist'`, dan dengan pnpm juga memerlukan `node-linker=hoisted`.",
     Limits: 'Batasan',

@@ -14,8 +14,8 @@ export default {
         '**ライブラリ。** ターゲットごとに、C++ が CMake か configure で静的ライブラリにコンパイルされます：wasm、Android、WASI では Docker の中で、iOS では Xcode を通して。',
     '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.':
         '**ブリッジ。** インポートした各ヘッダーファイルが、そのバインディングを登録するブリッジのソースになります。これによって、クラスや関数が JavaScript に現れます。',
-    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and the iOS slices become an xcframework.":
-        '**リンク。** アーカイブは wasm モジュールや WASI コマンドにリンクされ、Rust クレートのアーカイブは所定の場所に置かれ、iOS のスライスは xcframework になります。',
+    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and for iOS, Xcode links the archives the build lists.":
+        '**リンク。** アーカイブは wasm モジュールや WASI コマンドにリンクされ、Rust クレートのアーカイブは所定の場所に置かれ、iOS では、ビルドが列挙するアーカイブを Xcode がリンクします。',
     '**Loader.** The JavaScript loader for the runtime environment is written next to the binary.':
         '**ローダー。** 実行環境向けの JavaScript のローダーが、バイナリの隣に書き出されます。',
     'Targets are the unit of work': 'ターゲットが作業の単位',

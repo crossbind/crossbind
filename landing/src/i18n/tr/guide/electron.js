@@ -9,8 +9,8 @@ export default {
     'Start from the template:': 'Şablondan başlayın:',
     'Or, in an existing app, add this config and build the addon:':
         'Ya da mevcut bir uygulamada şu yapılandırmayı ekleyip eklentiyi derleyin:',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,win32` builds all three desktop platforms.":
-        'C++ kodu `src/native` içine yazılır. Derleme bu makinenin eklentilerini, mimari başına bir tane olmak üzere `dist/my-app.<platform>-<arch>.node` olarak ve çalışma anında bunlardan birini seçen `dist/my-app.native.cjs` yükleyicisini yazar. `-p macos,linux,win32` üç masaüstü platformunu da derler.',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,windows` builds all three desktop platforms.":
+        'C++ kodu `src/native` içine yazılır. Derleme bu makinenin eklentilerini, mimari başına bir tane olmak üzere `dist/my-app.<platform>-<arch>.node` olarak ve çalışma anında bunlardan birini seçen `dist/my-app.native.cjs` yükleyicisini yazar. `-p macos,linux,windows` üç masaüstü platformunu da derler.',
     'The addon in the main process': 'Ana süreçteki eklenti',
     'Load the addon in the main process and answer the window over IPC:':
         'Eklentiyi ana süreçte yükleyin ve pencereye IPC üzerinden yanıt verin:',
@@ -21,8 +21,8 @@ export default {
     Packaging: 'Paketleme',
     "Keep crossbind's output outside the asar archive: a library's native code reads its data, such as `proj.db`, with file APIs that cannot open a file inside the archive. With electron-builder:":
         "crossbind'ın çıktısını asar arşivinin dışında tutun: bir kütüphanenin native kodu, `proj.db` gibi verilerini arşivin içindeki bir dosyayı açamayan dosya API'leriyle okur. electron-builder ile:",
-    "`directories.output` moves electron-builder's output out of `dist`, where crossbind writes, and `dist/prebuilt` (the static archives the addon was linked from) stays out of the app. Package each platform with its addons in `dist`; the loader picks the one for the machine.":
-        "`directories.output`, electron-builder'ın çıktısını crossbind'ın yazdığı `dist` klasörünün dışına taşır; `dist/prebuilt` (eklentinin bağlandığı statik arşivler) uygulamanın dışında kalır. Her platformu `dist` içindeki eklentileriyle paketleyin; yükleyici makineye uyanı seçer.",
+    "`directories.output` moves electron-builder's output out of `dist`, where crossbind writes. Package each platform with its addons in `dist`; the loader picks the one for the machine.":
+        "`directories.output`, electron-builder'ın çıktısını crossbind'ın yazdığı `dist` klasörünün dışına taşır. Her platformu `dist` içindeki eklentileriyle paketleyin; yükleyici makineye uyanı seçer.",
     "A library's `-standalone-napi` package keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: 'dist'`, and under pnpm it also wants `node-linker=hoisted`.":
         "Bir kütüphanenin `-standalone-napi` paketi verilerini kendi `dist/data` klasöründe tutar; bu yüzden `node_modules/@crossbind/**` yolunu da arşivin dışına açın. Electron Forge `packagerConfig.asar.unpackDir: 'dist'` alır ve pnpm altında ayrıca `node-linker=hoisted` ister.",
     Limits: 'Sınırlar',

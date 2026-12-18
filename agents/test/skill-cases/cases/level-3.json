@@ -986,9 +986,9 @@
         ],
         "facts": [
             {
-                "claim": "Says to run `pod install` again after `conan({ … })` changes, as CocoaPods links what it finds then",
+                "claim": "Says the next build installs the package and the pod links its archive, with no `pod install` after `conan({ … })` changes",
                 "doc": "references/guide/conan.md",
-                "literal": "run `pod install` again after you change `conan({ … })`"
+                "literal": "and the `react-native-crossbind` pod links their archives"
             }
         ],
         "split": "train"

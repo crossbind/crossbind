@@ -21,8 +21,8 @@ export default {
         'Twoje własne archiwum jest linkowane w całości; z archiwum biblioteki zostaje tylko to, do czego sięga `main`.',
     "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         'Dane biblioteki, takie jak `GDAL_DATA` i `proj.db`, są kopiowane do `dist/data`, ale nic nie wskazuje ich plikowi wykonywalnemu: przed uruchomieniem ustaw `GDAL_DATA` i `PROJ_DATA`.',
-    '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
-        '`-o node,native` tworzy addon i plik wykonywalny z tych samych archiwów. Pakiet Rust (`rust({ crate })`) nie tworzy pliku wykonywalnego.',
+    '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-o node-addon,executable` tworzy addon i plik wykonywalny z tych samych archiwów. Pakiet Rust (`rust({ crate })`) nie tworzy pliku wykonywalnego.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages'.":
         'Plik wykonywalny zawiera też kod łańcucha narzędzi: środowisko uruchomieniowe C++ z LLVM w systemach Linux i Windows, części środowiska uruchomieniowego mingw-w64 w systemie Windows oraz bibliotekę C musl w kompilacji musl. `npx crossbind licenses --platform <platform> -o executable --notices` zapisuje informacje o ich licencjach razem z informacjami o licencjach pakietów.',
     'WASI commands': 'Polecenia WASI',

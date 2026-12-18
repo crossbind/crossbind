@@ -21,8 +21,8 @@ export default {
         'Votre propre bibliothèque statique est liée en entier\u202f; celle d’une bibliothèque ne garde que ce qu’atteint `main`.',
     "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         'Les données d’une bibliothèque, comme `GDAL_DATA` et `proj.db`, sont copiées dans `dist/data`, mais rien n’indique à l’exécutable où elles se trouvent\u00a0: définissez `GDAL_DATA` et `PROJ_DATA` avant de le lancer.',
-    '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
-        '`-o node,native` produit l’addon et l’exécutable à partir des mêmes bibliothèques statiques. Un paquet Rust (`rust({ crate })`) ne produit pas d’exécutable.',
+    '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-o node-addon,executable` produit l’addon et l’exécutable à partir des mêmes bibliothèques statiques. Un paquet Rust (`rust({ crate })`) ne produit pas d’exécutable.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages'.":
         'Un exécutable embarque aussi du code de la toolchain\u00a0: la bibliothèque d’exécution C++ de LLVM sous Linux et Windows, des parties de la bibliothèque d’exécution mingw-w64 sous Windows et la bibliothèque C de musl dans le build musl. `npx crossbind licenses --platform <platform> -o executable --notices` écrit leurs mentions de licence avec celles des paquets.',
     'WASI commands': 'Commandes WASI',

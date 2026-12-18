@@ -15,7 +15,7 @@ export const REMOTE_EXCLUDE_RULES = Object.freeze({
 
 const isInside = (rel, root) => root === '.' || rel === root || rel.startsWith(`${root}/`);
 
-// Null for a folder outside the base: a local docker run mounts only the base, so it never sees one either.
+// Null for a folder outside the base: a package there travels as a mount of its own (run/step.js), in whole.
 function relativeToBase(base, folder) {
     const rel = path.relative(base, folder);
     if (rel.startsWith('..') || path.isAbsolute(rel)) return null;

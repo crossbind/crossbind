@@ -49,8 +49,8 @@ export default {
     'Function options do not cross into a worker': 'Opsi fungsi tidak dapat melintas ke worker',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         'Dengan `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized`, dan `getWasmFunction` diabaikan: fungsi tidak dapat dikirim ke worker, sehingga worker mencatat log dengan awalan default. Berikan `useWorker: false` jika Anda memerlukannya.',
-    'A Node-API addon (`-o node` on a desktop platform) takes three options:':
-        'Addon Node-API (`-o node` di platform desktop) menerima tiga opsi:',
+    'A Node-API addon (`-o node-addon` on a desktop platform) takes three options:':
+        'Addon Node-API (`-o node-addon` di platform desktop) menerima tiga opsi:',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         'Variabel lingkungan. Nilai yang diberikan di sini menggantikan nilai milik proses; nilai dari build tidak pernah menggantikannya.',
     'Where the addon is.': 'Lokasi addon.',

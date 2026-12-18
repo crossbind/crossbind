@@ -21,8 +21,8 @@ export default {
         'Il tuo archivio viene collegato per intero; l’archivio di una libreria mantiene solo ciò che `main` raggiunge.',
     "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         'I dati di una libreria, come `GDAL_DATA` e `proj.db`, vengono copiati in `dist/data`, ma nulla indica all’eseguibile dove trovarli: imposta `GDAL_DATA` e `PROJ_DATA` prima di eseguirlo.',
-    '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
-        '`-o node,native` crea l’addon e l’eseguibile dagli stessi archivi. Un pacchetto Rust (`rust({ crate })`) non crea eseguibili.',
+    '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-o node-addon,executable` crea l’addon e l’eseguibile dagli stessi archivi. Un pacchetto Rust (`rust({ crate })`) non crea eseguibili.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages'.":
         'Un eseguibile contiene anche codice della toolchain: il runtime C++ di LLVM su Linux e Windows, parti del runtime mingw-w64 su Windows e la libreria C di musl nella build musl. `npx crossbind licenses --platform <platform> -o executable --notices` scrive i loro avvisi insieme a quelli dei pacchetti.',
     'WASI commands': 'Comandi WASI',

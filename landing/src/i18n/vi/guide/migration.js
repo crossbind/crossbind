@@ -57,6 +57,8 @@ export default {
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` giờ là `getRandomPath()`.',
     'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
         'File trên trình duyệt không còn nằm dưới `/virtual/`. Chúng được mount dưới `/memfs/<app>/`, hoặc `/opfs/<app>/` với lưu trữ bền vững ([File](/guide/files/)). `autoMountFiles` trả về các đường dẫn mới, nên code chỉ dùng những gì nó trả về vẫn hoạt động; các đường dẫn `/virtual/...` viết cứng thì không.',
+    '`process.env.CROSSBIND_APP_PLATFORM`, from earlier 2.0 betas, is now `process.env.CROSSBIND_PLATFORM` ([Page and device](/reference/app/page/#the-device)): the build replaces only the new name.':
+        '`process.env.CROSSBIND_APP_PLATFORM`, từ các bản beta 2.0 trước, giờ là `process.env.CROSSBIND_PLATFORM` ([Trang và thiết bị](/reference/app/page/#the-device)): bản build chỉ thay thế tên mới.',
     '6. CLI and output names': '6. Tên CLI và đầu ra',
     'Run `crossbind build`. Use `-p` for platforms, `-a` for architectures, `-t` for threading (`st` or `mt`), `-o` for outputs and `-b` for the build type. For example, `crossbind build -p wasm -o node -t st` builds the single-threaded Node module.':
         'Chạy `crossbind build`. Dùng `-p` cho nền tảng, `-a` cho kiến trúc, `-t` cho threading (`st` hoặc `mt`), `-o` cho đầu ra và `-b` cho kiểu build. Ví dụ, `crossbind build -p wasm -o node -t st` build module Node đơn luồng.',
@@ -69,8 +71,8 @@ export default {
     'New in 2.x.': 'Mới trong 2.x.',
     '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: the target is part of the file name.':
         '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: target là một phần của tên file.',
-    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`.':
-        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, ví dụ `wasm-wasm32-mt-release` hoặc `android-arm64-v8a-mt-release`.',
+    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`. Only a library writes it: an app keeps its own archive in `.crossbind/prebuilt/`, and a `dist/prebuilt/` an earlier version left in an app is no longer used, so delete it.':
+        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, ví dụ `wasm-wasm32-mt-release` hoặc `android-arm64-v8a-mt-release`. Chỉ thư viện mới ghi thư mục này: ứng dụng giữ archive của chính nó trong `.crossbind/prebuilt/`, và một `dist/prebuilt/` mà phiên bản trước để lại trong ứng dụng không còn được dùng, nên hãy xóa nó.',
     'A script or a Cloudflare Worker that imports the built module by file name needs the new path; [Node.js](/guide/node/) and [Edge](/guide/edge/) show the current names.':
         'Một script hoặc một Cloudflare Worker import module đã build theo tên file cần đường dẫn mới; [Node.js](/guide/node/) và [Edge](/guide/edge/) hiển thị các tên hiện tại.',
     '7. Rebuild native apps': '7. Build lại ứng dụng native',

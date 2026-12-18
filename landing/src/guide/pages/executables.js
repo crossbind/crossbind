@@ -82,7 +82,7 @@ int main(int argc, char **argv) {
             items: [
                 'Your own archive links whole; a library\'s archive keeps only what `main` reaches.',
                 'A library\'s data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.',
-                '`-o node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.',
+                '`-o node-addon,executable` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.',
                 'An executable also carries toolchain code: LLVM\'s C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl\'s C library in the musl build. `npx crossbind licenses --platform <platform> -o executable --notices` writes their notices with the packages\'.',
             ],
         },

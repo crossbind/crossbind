@@ -17,8 +17,8 @@ export default {
     '[docker-exec](/reference/cli/docker/) reuses a container in the workspace. Deleting it also interrupts any other projects currently using it.':
         '[docker-exec](/reference/cli/docker/) 会复用工作空间中的容器。删除它也会中断当前正在使用它的其他项目。',
     'What travels': '传输的内容',
-    'A remote build sends the files needed by the step, including the packages it uses. Keep private keys outside the project and use a runner you trust.':
-        '远程构建会发送该步骤需要的文件，包括它使用的包。请把私钥放在项目之外，并使用你信任的运行器。',
+    'A remote build sends what its steps read: from the workspace, the source, header, build and output folders of the project and its dependencies, and the package that holds each file a command names; from outside the workspace, each package linked in, whole. JavaScript and TypeScript files, `node_modules`, `.git` and credential files such as `.env`, `.npmrc` and `.netrc` stay on the machine. Keep other private files out of those folders, and use a runner you trust.':
+        '远程构建会发送其各步骤读取的内容：在工作空间内，是项目及其依赖的源码、头文件、构建和输出文件夹，以及包含命令所指定的每个文件的包；在工作空间外，是链接进来的每个完整的包。JavaScript 和 TypeScript 文件、`node_modules`、`.git`，以及 `.env`、`.npmrc`、`.netrc` 等凭据文件会留在本机。请把其他私密文件放在这些文件夹之外，并使用你信任的运行器。',
     'See [runner limits](/reference/cli/runner/#limits) for image versions, concurrency and file transfers.':
         '镜像版本、并发和文件传输见[运行器的限制](/reference/cli/runner/#limits)。',
 };

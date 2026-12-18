@@ -18,8 +18,8 @@ export default {
     '[docker-exec](/reference/cli/docker/) reuses a container in the workspace. Deleting it also interrupts any other projects currently using it.':
         "[docker-exec](/reference/cli/docker/) workspace'teki bir container'ı yeniden kullanır. Onu silmek, o sırada onu kullanan diğer projeleri de yarıda keser.",
     'What travels': 'Neler gönderilir',
-    'A remote build sends the files needed by the step, including the packages it uses. Keep private keys outside the project and use a runner you trust.':
-        'Uzak bir derleme, adımın ihtiyaç duyduğu dosyaları, kullandığı paketler de dahil olmak üzere gönderir. Özel anahtarları projenin dışında tutun ve güvendiğiniz bir çalıştırıcı kullanın.',
+    'A remote build sends what its steps read: from the workspace, the source, header, build and output folders of the project and its dependencies, and the package that holds each file a command names; from outside the workspace, each package linked in, whole. JavaScript and TypeScript files, `node_modules`, `.git` and credential files such as `.env`, `.npmrc` and `.netrc` stay on the machine. Keep other private files out of those folders, and use a runner you trust.':
+        'Uzak bir derleme, adımlarının okuduğunu gönderir: workspace içinden projenin ve bağımlılıklarının kaynak, başlık dosyası, derleme ve çıktı klasörlerini ve bir komutun adını verdiği her dosyayı içeren paketi; workspace dışından ise bağlanan her paketi, bütünüyle. JavaScript ve TypeScript dosyaları, `node_modules`, `.git` ve `.env`, `.npmrc` ile `.netrc` gibi kimlik bilgisi dosyaları makinede kalır. Diğer özel dosyaları bu klasörlerin dışında tutun ve güvendiğiniz bir çalıştırıcı kullanın.',
     'See [runner limits](/reference/cli/runner/#limits) for image versions, concurrency and file transfers.':
         'İmaj sürümleri, eşzamanlılık ve dosya aktarımları için [çalıştırıcı sınırlarına](/reference/cli/runner/#limits) bakın.',
 };

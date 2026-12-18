@@ -18,8 +18,8 @@ export default {
     '[docker-exec](/reference/cli/docker/) reuses a container in the workspace. Deleting it also interrupts any other projects currently using it.':
         '[docker-exec](/reference/cli/docker/) はワークスペースのコンテナーを再利用します。削除すると、そのコンテナーを使っているほかのプロジェクトも中断されます。',
     'What travels': '送受信されるもの',
-    'A remote build sends the files needed by the step, including the packages it uses. Keep private keys outside the project and use a runner you trust.':
-        'リモートビルドは、ステップに必要なファイルを、使うパッケージも含めて送ります。秘密鍵はプロジェクトの外に置き、信頼できるランナーを使ってください。',
+    'A remote build sends what its steps read: from the workspace, the source, header, build and output folders of the project and its dependencies, and the package that holds each file a command names; from outside the workspace, each package linked in, whole. JavaScript and TypeScript files, `node_modules`, `.git` and credential files such as `.env`, `.npmrc` and `.netrc` stay on the machine. Keep other private files out of those folders, and use a runner you trust.':
+        'リモートビルドは、そのステップが読むものを送ります：ワークスペースからは、プロジェクトとその依存関係のソース、ヘッダー、ビルド、出力の各フォルダーと、コマンドが名前を挙げる各ファイルを含むパッケージ。ワークスペースの外からは、リンクした各パッケージの全体。JavaScript と TypeScript のファイル、`node_modules`、`.git`、そして `.env`、`.npmrc`、`.netrc` のような認証情報ファイルは、マシンに残ります。ほかの非公開ファイルはそれらのフォルダーの外に置き、信頼できるランナーを使ってください。',
     'See [runner limits](/reference/cli/runner/#limits) for image versions, concurrency and file transfers.':
         'イメージのバージョン、同時実行数、ファイル転送については[ランナーの制限](/reference/cli/runner/#limits)を参照してください。',
 };

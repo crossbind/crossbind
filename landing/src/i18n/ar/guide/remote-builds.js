@@ -18,8 +18,8 @@ export default {
     '[docker-exec](/reference/cli/docker/) reuses a container in the workspace. Deleting it also interrupts any other projects currently using it.':
         'يعيد [docker-exec](/reference/cli/docker/) استخدام حاوية في مساحة العمل. وحذفها يقطع أيضًا أي مشاريع أخرى تستخدمها حاليًا.',
     'What travels': 'ما ينتقل',
-    'A remote build sends the files needed by the step, including the packages it uses. Keep private keys outside the project and use a runner you trust.':
-        'يرسل البناء البعيد الملفات التي تحتاجها الخطوة، بما فيها الحزم التي تستخدمها. لذا تُبقى المفاتيح الخاصة خارج المشروع، ويُستخدم مشغّل موثوق.',
+    'A remote build sends what its steps read: from the workspace, the source, header, build and output folders of the project and its dependencies, and the package that holds each file a command names; from outside the workspace, each package linked in, whole. JavaScript and TypeScript files, `node_modules`, `.git` and credential files such as `.env`, `.npmrc` and `.netrc` stay on the machine. Keep other private files out of those folders, and use a runner you trust.':
+        'يرسل البناء البعيد ما تقرؤه خطواته: من مساحة العمل، مجلدات المصدر وملفات الرأس والبناء والناتج الخاصة بالمشروع وتبعياته، والحزمة التي تضم كل ملف يسمّيه أمر ما؛ ومن خارج مساحة العمل، كل حزمة مربوطة بكاملها. وتبقى على الجهاز ملفات JavaScript و TypeScript، و `node_modules` و `.git`، وملفات بيانات الاعتماد مثل `.env` و `.npmrc` و `.netrc`. لذا تُبقى الملفات الخاصة الأخرى خارج تلك المجلدات، ويُستخدم مشغّل موثوق.',
     'See [runner limits](/reference/cli/runner/#limits) for image versions, concurrency and file transfers.':
         'وتوضح [حدود المشغّل](/reference/cli/runner/#limits) إصدارات الصور والتزامن ونقل الملفات.',
 };

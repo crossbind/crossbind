@@ -141,7 +141,7 @@ initNative.terminate(): void`,
             title: 'Function options do not cross into a worker',
             text: 'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.',
         },
-        { type: 'p', text: 'A Node-API addon (`-o node` on a desktop platform) takes three options:' },
+        { type: 'p', text: 'A Node-API addon (`-o node-addon` on a desktop platform) takes three options:' },
         {
             type: 'entries',
             items: [

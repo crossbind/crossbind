@@ -51,8 +51,8 @@ export default {
     'Function options do not cross into a worker': 'Параметры-функции не попадают в worker',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         'С `useWorker: true` параметры `logHandler`, `errorHandler`, `onRuntimeInitialized` и `getWasmFunction` игнорируются: функцию нельзя отправить в worker, поэтому worker пишет логи со стандартными префиксами. Передайте `useWorker: false`, если они вам нужны.',
-    'A Node-API addon (`-o node` on a desktop platform) takes three options:':
-        'Аддон Node-API (`-o node` на десктопной платформе) принимает три параметра:',
+    'A Node-API addon (`-o node-addon` on a desktop platform) takes three options:':
+        'Аддон Node-API (`-o node-addon` на десктопной платформе) принимает три параметра:',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         'Переменные окружения. Значение, переданное здесь, заменяет собственное значение процесса; значение из сборки\u00a0— никогда.',
     'Where the addon is.': 'Где находится аддон.',

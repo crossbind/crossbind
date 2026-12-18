@@ -48,8 +48,8 @@ export default {
     'Function options do not cross into a worker': '関数のオプションはワーカーに渡らない',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         '`useWorker: true` では、`logHandler`、`errorHandler`、`onRuntimeInitialized`、`getWasmFunction` は無視されます：関数はワーカーに送れないので、ワーカーは既定のプレフィックスでログを出力します。これらが必要な場合は `useWorker: false` を渡します。',
-    'A Node-API addon (`-o node` on a desktop platform) takes three options:':
-        'Node-API のアドオン（デスクトップのプラットフォームでの `-o node`）は 3 つのオプションを受け取ります：',
+    'A Node-API addon (`-o node-addon` on a desktop platform) takes three options:':
+        'Node-API のアドオン（デスクトップのプラットフォームでの `-o node-addon`）は 3 つのオプションを受け取ります：',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         '環境変数。ここで渡した値はプロセス自身の値を置き換えますが、ビルドからの値は置き換えません。',
     'Where the addon is.': 'アドオンの場所。',
