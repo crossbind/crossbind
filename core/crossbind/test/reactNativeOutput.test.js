@@ -82,6 +82,12 @@ test('the Gradle asset task refreshes data and refuses paths outside its generat
     expect(fs.existsSync(file)).toBe(false);
 });
 
+// React Native's autolinking hands CocoaPods the phase's position even when it has none, and pod install refuses an empty one.
+test('the iOS data phase names a position CocoaPods takes', () => {
+    const [phase] = autolinking.dependency.platforms.ios.scriptPhases;
+    expect(['before_compile', 'after_compile', 'before_headers', 'after_headers', 'any']).toContain(phase.execution_position);
+});
+
 // Xcode runs the phase on a Mac alone.
 test.skipIf(process.platform === 'win32')("the iOS app gets the SDK's data in crossbind/, as it is now, through its target's phase", () => {
     const [phase] = autolinking.dependency.platforms.ios.scriptPhases;
