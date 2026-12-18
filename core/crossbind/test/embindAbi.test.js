@@ -96,7 +96,8 @@ describe('the flat embind ABI', () => {
         primitives('web').forEach((name) => expect(read('include/crossbind_embind.h')).toContain(`CrossbindTid ${name}(void);`));
     });
 
-    test.skipIf(spawnSync('cc', ['--version']).status !== 0)('its header compiles as C, for a producer that writes C', () => {
+    // cc's first start took over 5 s on GitHub's Windows runner.
+    test.skipIf(spawnSync('cc', ['--version']).status !== 0)('its header compiles as C, for a producer that writes C', { timeout: 60000 }, () => {
         const source = `#include "${upath.join(EMBIND_ABI_DIR, 'include', 'crossbind_embind.h')}"\nint main(void) { crossbind_embind_abi_v1(); return crossbind_tid_int() == 0; }\n`;
 
         const { status, stderr } = spawnSync('cc', ['-fsyntax-only', '-std=c11', '-Werror', '-x', 'c', '-'], { input: source, encoding: 'utf8' });
