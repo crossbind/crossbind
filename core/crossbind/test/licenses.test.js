@@ -14,6 +14,8 @@ const { state, host } = vi.hoisted(() => ({ state: { config: {} }, host: { role:
 vi.mock('../src/utils/appProject.js', async (importOriginal) => ({ ...await importOriginal(), loadAppHost: async () => host.role }));
 
 const { default: collectLicenseRows, missingNotices, missingTexts } = await import('../src/actions/licenses.js');
+const { libraryConfig } = await import('../src/config/library.js');
+const { getFilledConfig } = await import('../src/config/loadConfig.js');
 const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
 const { listedOwn, withAppParts } = await import('./appParts.js');
 const { getDockerImage } = await import('../src/utils/pullDockerImage.js');
@@ -281,6 +283,19 @@ describe('collectLicenseRows', () => {
         expect(rows[0]).toMatchObject({ npmName: '@crossbind/example-lib-prebuilt-matrix', license: 'MIT' });
         expect(rows[0].licenseText).toContain('matrix license text');
         fs.rmSync(project, { recursive: true, force: true });
+    });
+
+    test("leaves out a library whose package is private, as the core makes its node: it is the project's own code", async () => {
+        const dir = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-private-library-')));
+        fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: '@crossbind/conformance-rust', version: '0.0.0', nativeVersion: '0.1.0', private: true }));
+        const library = getFilledConfig(libraryConfig({ name: 'conformance-rust', root: dir, library: {} }, {}, 'wasm', dir, {}), { isDepend: true });
+        state.config = { general: { name: 'app' }, paths: { project: os.tmpdir() }, allDependencies: [library] };
+
+        const rows = await collectLicenseRows(state.config);
+
+        expect(library.package.private).toBe(true);
+        expect(rows).toEqual([]);
+        fs.rmSync(dir, { recursive: true, force: true });
     });
 
     test('reads the license a package ships when the extracted source names no license file', async () => {
