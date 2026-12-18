@@ -184,6 +184,8 @@ describe('collectLicenseRows', () => {
                 },
             },
             paths: { project },
+            // The manifest the stage writes in the package's folder, which the core reads as the node's package.
+            package: { name: 'conan:zlib', version: '1.3.2', license: 'Zlib', private: true },
         }],
     });
 

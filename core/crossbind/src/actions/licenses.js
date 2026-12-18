@@ -303,7 +303,7 @@ export default async function collectLicenseRows(config, platform = null, { outp
     // their own upstream. A dependency that is no port, such as a library a project publishes, is one by
     // its package name. A private package is the project's own code, like the app, though the core names every
     // library's package as a port's, unless it names an upstream or builds one from a recipe; what it vendors is
-    // listed either way.
+    // listed either way. A package source's package is private only so that npm never publishes it.
     const keyOf = ({ general, package: manifest }) => (general.packageSource
         ? `${general.packageSource.name}:${general.packageSource.package.name}`
         : general.alias?.package ?? manifest?.name);
@@ -321,7 +321,7 @@ export default async function collectLicenseRows(config, platform = null, { outp
         seen.add(key);
         const node = nodes.find((other) => keyOf(other) === key && serves(other)) ?? listed;
         const row = node.general.packageSource ? sourcePackageRow(node) : await buildRow(node, target);
-        const isOwnCode = node !== config && node.package?.private && !row.isPort && !node.library?.recipe;
+        const isOwnCode = node !== config && node.package?.private && !node.general.packageSource && !row.isPort && !node.library?.recipe;
         if (!isOwnCode) rows.push(row);
         // A package source's package folder is written from what its recipe produced: nothing there is run.
         if (platform && !node.general.packageSource) {
