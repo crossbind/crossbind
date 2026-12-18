@@ -465,6 +465,9 @@ Every term Turkish decided, and the ones the Polish pages added.
 | chunk (PNG) | fragment (Microsoft: a specified amount of data) |
 | entry (an archive's) | wpis (Microsoft) |
 | access point (a compressed file's index) | punkt dostępu, Microsoft's word for a network's, here a place to start reading |
+| channel (an extension's: `app:part`, opened by the app) | kanał (m): "kanał `app:part`" |
+| consumer (a project that uses a library) | projekt korzystający z biblioteki |
+| contribution (to a channel) | wkład (m), wkłady |
 | interlaced (PNG) | z przeplotem (Microsoft: obraz GIF z przeplotem) |
 | lossless, lossy | bezstratny, stratny (Microsoft: kompresja bezstratna, kompresja stratna; QGIS, Qt) |
 | incremental (a decoder) | przyrostowy (Microsoft: synchronizacja przyrostowa; Qt: wyszukiwanie przyrostowe) |
@@ -473,6 +476,11 @@ Every term Turkish decided, and the ones the Polish pages added.
 | threshold | próg (Microsoft) |
 | sticker (a chat's) | naklejka (Microsoft) |
 | effort (an encoder's) | wysiłek (Microsoft) |
+| launcher (a program that starts another) | program uruchamiający |
+| main export (a package's) | główny eksport |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | moduł pakujący (m), moduły pakujące |
+| part (an app's, `app:part`) | część (f): "natywna część aplikacji" |
+| workspace root | katalog główny obszaru roboczego |
 
 ## Names
 

@@ -6,10 +6,10 @@ export default {
     'You never call the compiler yourself, so it helps to know what a crossbind build does, from `crossbind build` to the files your bundler picks up.':
         'Vous n’appelez jamais le compilateur vous-même\u00a0: mieux vaut donc savoir ce que fait un build crossbind, de `crossbind build` jusqu’aux fichiers que récupère votre bundler.',
     'The pipeline': 'Le pipeline',
-    '**Config.** `crossbind.config.js` is read and merged with `crossbind.build.js` (packages only) and the machine settings in `~/.crossbind/config.json`. Dependencies of dependencies come along; if any is multithreaded, the project builds `mt`.':
-        '**Configuration.** Le fichier `crossbind.config.js` est lu et fusionné avec `crossbind.build.js` (paquets uniquement) et les paramètres locaux de `~/.crossbind/config.json`. Les dépendances des dépendances suivent\u202f; si l’une d’elles est multithread, le projet est compilé en `mt`.',
-    '**Targets.** CLI options narrow the target matrix to the `{platform, arch, runtime, runtimeEnv, buildType}` combinations this machine can build.':
-        '**Cibles.** Les options de la CLI restreignent la matrice des cibles aux combinaisons `{platform, arch, runtime, runtimeEnv, buildType}` que cette machine peut compiler.',
+    '**Config.** `crossbind.config.js` is read and merged with the extensions listed by the project and the machine settings in `~/.crossbind/config.json`. Dependencies of dependencies come along; if any is multithreaded, the project builds `mt`.':
+        '**Configuration.** Le fichier `crossbind.config.js` est lu et fusionné avec les extensions que liste le projet et les paramètres locaux de `~/.crossbind/config.json`. Les dépendances des dépendances suivent\u202f; si l’une d’elles est multithread, le projet est compilé en `mt`.',
+    '**Targets.** CLI options narrow the target matrix to the `{platform, arch, threading, output, buildType}` combinations this machine can build.':
+        '**Cibles.** Les options de la CLI restreignent la matrice des cibles aux combinaisons `{platform, arch, threading, output, buildType}` que cette machine peut compiler.',
     '**Library.** Per target, your C++ compiles to a static library with CMake or configure: in Docker for wasm, Android and WASI, through Xcode for iOS.':
         '**Bibliothèque.** Pour chaque cible, votre C++ est compilé en bibliothèque statique avec CMake ou configure\u00a0: dans Docker pour wasm, Android et WASI, via Xcode pour iOS.',
     '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.':
@@ -41,36 +41,36 @@ export default {
     "Rust's tool image beside the platform's; the host for iOS and macOS":
         'L’image d’outils de Rust à côté de celle de la plateforme\u202f; l’hôte pour iOS et macOS',
     'Docker; on a Mac, the cargo toolchain': 'Docker\u202f; sur un Mac, la toolchain cargo',
-    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).':
-        'Docker ne voit rien au-dessus du dossier du projet\u202f; dans un monorepo, définissez `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).',
+    "Docker sees the project's workspace root, the nearest folder up with a `pnpm-workspace.yaml` or a `package.json` that has `workspaces`, else the project folder, and each package linked in from outside it, read-only.":
+        'Docker voit la racine de l’espace de travail du projet – le dossier le plus proche en remontant qui contient un `pnpm-workspace.yaml` ou un `package.json` doté de `workspaces`, sinon le dossier du projet – et chaque paquet lié depuis l’extérieur de celle-ci, en lecture seule.',
     'Cache and rebuilds': 'Cache et recompilations',
     Path: 'Chemin',
     'What it holds': 'Contenu',
     'Safe to delete': 'Supprimable',
-    'build cache: CMake output, generated bridges, generated types':
-        'cache de build\u00a0: sortie CMake, bridges générés, types générés',
+    "build cache: CMake output, the project's own archive, generated bridges, generated types":
+        'cache de build\u00a0: sortie CMake, l’archive propre au projet, bridges générés, types générés',
     'yes; the next build remakes it': 'oui\u202f; le build suivant le recrée',
-    'the static library and headers other packages link against':
-        'la bibliothèque statique et les fichiers d’en-tête dont dépendent les autres paquets',
+    "a library's static archive and headers, which other packages link against":
+        'l’archive statique et les fichiers d’en-tête d’une bibliothèque, avec lesquels d’autres paquets font l’édition de liens',
     'yes, but dependents must rebuild': 'oui, mais les paquets dépendants doivent être recompilés',
     'what your app loads': 'ce que charge votre app',
     yes: 'oui',
     'A build is skipped when its output is newer than the sources. In dev, the bundler plugins rebuild when a `.h` or `.cpp` changes.':
         'Un build est ignoré quand sa sortie est plus récente que les sources. En développement, les plugins de bundler recompilent dès qu’un `.h` ou un `.cpp` change.',
     'When a change is not picked up': 'Quand une modification n’est pas prise en compte',
-    'Restart the dev server first. A stale artifact almost always means the source is older than the output, or `paths.native` does not point where you think it does.':
-        'Redémarrez d’abord le serveur de développement. Un artefact périmé signifie presque toujours que la source est plus ancienne que la sortie, ou que `paths.native` ne pointe pas là où vous le croyez.',
+    'Restart the dev server first. A stale artifact almost always means the source is older than the output, or `nativeDir` does not point where you think it does.':
+        'Redémarrez d’abord le serveur de développement. Un artefact périmé signifie presque toujours que la source est plus ancienne que la sortie, ou que `nativeDir` ne pointe pas là où vous le croyez.',
     'The override hierarchy': 'La hiérarchie des remplacements',
     'To change what the build does, use the **highest** layer that works: the higher the layer, the less of the build you own.':
         'Pour modifier ce que fait le build, utilisez la couche la **plus haute** qui convient\u00a0: plus la couche est haute, plus la part du build à votre charge est réduite.',
     'Narrow which targets build: `target.{platform, arch, runtime, buildType}`.':
         'Restreindre les cibles compilées\u00a0: `target.{platform, arch, runtime, buildType}`.',
-    'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
-        'Flags et données par cible, de façon déclarative\u00a0: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
-    'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.':
-        'À l’échelle du projet\u00a0: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.',
-    'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
-        'Création de paquets\u00a0: les hooks de `crossbind.build.js` – récupération des sources, correctifs, paramètres de build, bibliothèques supplémentaires.',
+    'Compiler and linker options: `compileFlags` and `linkFlags` take lists or functions of the target.':
+        'Options du compilateur et de l’éditeur de liens\u00a0: `compileFlags` et `linkFlags` acceptent des listes ou des fonctions de la cible.',
+    'Project-wide: `extensions`, `overrides`, `without`, `platforms`, `output`.':
+        'À l’échelle du projet\u00a0: `extensions`, `overrides`, `without`, `platforms`, `output`.',
+    'Package authoring: `library.recipe` hooks - source fetch, patches, build parameters, extra libs.':
+        'Création de paquets\u00a0: les hooks de `library.recipe` – récupération des sources, correctifs, paramètres de build, bibliothèques supplémentaires.',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
         'À l’échelle de la machine\u00a0: `~/.crossbind/config.json` (runner, équipe Xcode, wasi-sdk local).',
     'Layers one to three are in [Configuration](/reference/config/crossbind-config/), the fourth in [Publishing packages](/guide/publishing-a-library/#build-hooks). Every layer in full: [Override points](/reference/config/overrides/).':

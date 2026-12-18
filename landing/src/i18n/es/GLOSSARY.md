@@ -94,6 +94,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | callback | callback (m) |
 | Changelog | Registro de cambios |
 | certificate, certificate signing request (CSR) | certificado, solicitud de firma de certificado (CSR) |
+| channel (an extension's: `app:part`, opened by the app) | canal (m): "el canal `app:part`" |
 | check (one `crossbind doctor` runs); it passes | comprobación; superarse: "si se supera" (VS Code, GitHub Docs) |
 | checksum | suma de comprobación |
 | chroma subsampling | submuestreo de croma; (chroma subsampling) on first use |
@@ -106,8 +107,10 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | conformal, equal-area (projections) | conforme, equivalente |
 | console | consola |
 | constructor | constructor |
+| consumer (a project that uses a library) | proyecto que la usa: "un proyecto que usa la biblioteca" |
 | container | contenedor |
 | contour lines | curvas de nivel |
+| contribution (to a channel) | contribución |
 | coordinate pair | {x}; {y}: a semicolon between the two, as each number takes a decimal comma |
 | copyright notice, permission notice | aviso de copyright, aviso de permiso |
 | coverage (GEOS, polygons that share borders) | cobertura; (coverage) on first use |
@@ -188,6 +191,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | JavaScript-only (a demo's) | Solo JavaScript |
 | keychain | llavero |
 | launch (an app's) | apertura: "una apertura posterior"; to launch: abrir, arrancar |
+| launcher (a program that starts another) | lanzador |
 | layer (GIS) | capa |
 | legacy provider (OpenSSL) | legacy provider, as OpenSSL names it |
 | lesson, step (the tutorial's) | lección, paso |
@@ -203,6 +207,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | machine (a computer), VM | equipo: "este equipo"; máquina virtual |
 | Machine settings (~/.crossbind/config.json) | ajustes locales |
 | macro | macro (f) |
+| main export (a package's) | exportación principal |
 | metadata | metadatos |
 | mount | montar |
 | multithreaded, single-threaded | multihilo, de un solo hilo |
@@ -224,8 +229,10 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | Owner, Lens (EXIF) | Titular, Objetivo |
 | package | paquete |
 | package source | fuente de paquetes |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | generador de paquetes; empaquetador is the bundler |
 | page thread | hilo de la página |
 | parse, parser | analizar, analizador |
+| part (an app's, `app:part`) | parte (f): "una parte nativa de la app" |
 | Personal Team (Apple) | Personal Team, as Apple names it |
 | picker (the system's) | selector: "el selector de archivos" |
 | pitfalls, Limits, Where to next (sections) | Errores comunes, Límites, Siguientes pasos |
@@ -347,6 +354,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | worker, worker mode | worker (m), modo worker |
 | workflow, job (GitHub Actions) | workflow (m), job (m) |
 | workspace (npm, pnpm) | workspace (m) |
+| workspace root | raíz del workspace |
 | wrapper | wrapper (m): "un pequeño wrapper" |
 
 ## Release notes

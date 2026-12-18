@@ -14,17 +14,17 @@ export default {
     'The plugin:': 'Le plugin\u00a0:',
     'sends `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` from the dev server and from `vite preview`, so a multithreaded build runs with no server config of yours;':
         'envoie `Cross-Origin-Opener-Policy` et `Cross-Origin-Embedder-Policy` depuis le serveur de développement et depuis `vite preview`, si bien qu’un build multithread fonctionne sans aucune configuration de serveur de votre part\u202f;',
-    'watches the native sources, `paths.native` (`src/native` unless set): saving a `.cpp`, `.h` or `.rs` file there rebuilds the wasm and reloads the page;':
-        'surveille les sources natives, `paths.native` (`src/native` par défaut)\u00a0: enregistrer un fichier `.cpp`, `.h` ou `.rs` qui s’y trouve recompile le wasm et recharge la page\u202f;',
+    'watches the native sources, `nativeDir` (`src/native` unless set): saving a `.cpp`, `.h` or `.rs` file there rebuilds the wasm and reloads the page;':
+        'surveille les sources natives, `nativeDir` (`src/native` par défaut)\u00a0: enregistrer un fichier `.cpp`, `.h` ou `.rs` qui s’y trouve recompile le wasm et recharge la page\u202f;',
     'serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt` from the newest build;':
         'sert `/crossbind.js`, `/crossbind.wasm` et `/crossbind.data.txt` depuis le build le plus récent\u202f;',
     "loads them from Vite's `base`, so a build with `--base /app/` runs from `/app/`.":
         'les charge depuis le `base` de Vite, si bien qu’un build avec `--base /app/` fonctionne depuis `/app/`.',
-    '`crossbind app dev` and `crossbind app build` run Vite as well, to make an app of the page: see [Apps](/guide/apps/).':
-        '`crossbind app dev` et `crossbind app build` exécutent aussi Vite, pour créer une app à partir de la page\u00a0: voir [Apps](/guide/apps/).',
+    '`crossbind app dev` and `crossbind build` run Vite as well, to make an app of the page: see [Apps](/guide/apps/).':
+        '`crossbind app dev` et `crossbind build` exécutent aussi Vite, pour créer une app à partir de la page\u00a0: voir [Apps](/guide/apps/).',
     'Threads in production': 'Les threads en production',
-    "The plugin sends the isolation headers from the dev server and `vite preview` alone. A multithreaded build (`target.runtime: 'mt'`) runs in `vite preview` and fails on a host that does not send them, with nothing in the build's output to warn you: set them on the host, as [Threads and workers](/guide/threads/#coop-coep) shows for each. A single-threaded build needs none.":
-        "Le plugin n’envoie les en-têtes d’isolation que depuis le serveur de développement et `vite preview`. Un build multithread (`target.runtime: 'mt'`) fonctionne dans `vite preview` et échoue chez un hébergeur qui ne les envoie pas, sans que rien dans la sortie du build ne vous prévienne\u00a0: définissez-les chez l’hébergeur, comme le montre [Threads et workers](/guide/threads/#coop-coep) pour chacun. Un build monothread n’en a pas besoin.",
+    "The plugin sends the isolation headers from the dev server and `vite preview` alone. A multithreaded build (`threading: 'mt'`) runs in `vite preview` and fails on a host that does not send them, with nothing in the build's output to warn you: set them on the host, as [Threads and workers](/guide/threads/#coop-coep) shows for each. A single-threaded build needs none.":
+        "Le plugin n’envoie les en-têtes d’isolation que depuis le serveur de développement et `vite preview`. Un build multithread (`threading: 'mt'`) fonctionne dans `vite preview` et échoue chez un hébergeur qui ne les envoie pas, sans que rien dans la sortie du build ne vous prévienne\u00a0: définissez-les chez l’hébergeur, comme le montre [Threads et workers](/guide/threads/#coop-coep) pour chacun. Un build monothread n’en a pas besoin.",
     'Check it': 'Vérifier',
     '`npx vite` starts, and the Network tab shows no 404 for `/crossbind.js`, `/crossbind.wasm` or `/crossbind.data.txt`.':
         '`npx vite` démarre, et l’onglet «\u00a0Network\u00a0» n’affiche aucune 404 pour `/crossbind.js`, `/crossbind.wasm` ni `/crossbind.data.txt`.',
@@ -39,12 +39,12 @@ export default {
         '**Vos propres en-têtes d’isolation.** Le plugin les envoie déjà en développement et en prévisualisation\u00a0: une couche de plus ne fait que dérouter la prochaine personne qui lira la configuration.',
     "**crossbind's paths in the Vite config.** The plugin reads them from `crossbind.config.js`: change them there.":
         '**Les chemins de crossbind dans la configuration de Vite.** Le plugin les lit dans `crossbind.config.js`\u00a0: modifiez-les là.',
-    "**Another runtime than you meant.** Threads do not run unless `crossbind.config.js` sets `target.runtime: 'mt'`.":
-        "**Un autre runtime que celui que vous vouliez.** Les threads ne s’exécutent que si `crossbind.config.js` définit `target.runtime: 'mt'`.",
+    "**Another runtime than you meant.** Threads do not run unless `crossbind.config.js` sets `threading: 'mt'`.":
+        "**Un autre runtime que celui que vous vouliez.** Les threads ne s’exécutent que si `crossbind.config.js` définit `threading: 'mt'`.",
     '**A build error while the page still loads.** The dev server shows the failure in its overlay, and the page runs the last build that worked: `npx vite build` once shows the error in full.':
         '**Une erreur de build alors que la page se charge encore.** Le serveur de développement affiche l’échec dans sa superposition, et la page exécute le dernier build qui a fonctionné\u00a0: un `npx vite build` affiche l’erreur en entier.',
-    '**No rebuild after a C++ edit.** The dev server watches `paths.native`: if the sources moved out of `src/native`, point it at them.':
-        '**Pas de recompilation après une modification du C++.** Le serveur de développement surveille `paths.native`\u00a0: si les sources ont quitté `src/native`, faites-le pointer vers elles.',
+    '**No rebuild after a C++ edit.** The dev server watches `nativeDir`: if the sources moved out of `src/native`, point it at them.':
+        '**Pas de recompilation après une modification du C++.** Le serveur de développement surveille `nativeDir`\u00a0: si les sources ont quitté `src/native`, faites-le pointer vers elles.',
     'Complete projects: [web-vue-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-vue-vite), [web-react-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-react-vite) and [web-svelte-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-svelte-vite).':
         'Projets complets\u00a0: [web-vue-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-vue-vite), [web-react-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-react-vite) et [web-svelte-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-svelte-vite).',
 };

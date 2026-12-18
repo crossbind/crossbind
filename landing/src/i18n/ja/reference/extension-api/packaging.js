@@ -7,8 +7,8 @@ export default {
     "An extension's `package.json`:": '拡張機能の `package.json` は：',
     'names it `@<scope>/extension-<name>`, or `crossbind-extension-<name>` without a scope;':
         'パッケージに `@<scope>/extension-<name>`、スコープがなければ `crossbind-extension-<name>` という名前を付けます',
-    'points `crossbind.extension` at `./crossbind.extension.js`, which `exports` gives as well;':
-        '`crossbind.extension` を `./crossbind.extension.js` に向け、`exports` でもそれを公開します',
+    'exports the descriptor at the package root and the page functions through `./page`;':
+        'パッケージのルートから記述子を、`./page` からページの関数をエクスポートします',
     'lists the native sources in `files`;': 'ネイティブのソースを `files` に挙げます',
     'names the crossbind versions it works with as a peer dependency of `crossbind`;':
         '動作する crossbind のバージョンを `crossbind` のピア依存関係として指定します',
@@ -16,8 +16,8 @@ export default {
         'npm が拡張機能を見つけるためのキーワード `crossbind-extension` を持ちます',
     'has the license of the code it carries, its own and any it wraps, as an SPDX expression.':
         '同梱するコード（自身のものとラップするもの）のライセンスを SPDX 式で持ちます。',
-    "crossbind's own have the keyword too, though an app has them already and `crossbind add` refuses them, with the one of the group [the site](/extensions/) lists them under: `publishing`, `installer`, `system`, `launch`, `page` or `package-source`. Those whose page code imports `crossbind/app/core` name `crossbind` as a peer dependency; the others name none, as the host brings the versions it works with.":
-        'crossbind 自身の拡張機能もこのキーワードを持ちます。アプリはすでにそれらを持ち、`crossbind add` はそれらを拒否しますが、[サイト](/extensions/)が一覧にするグループのキーワード（`publishing`、`installer`、`system`、`launch`、`page`、`package-source` のいずれか）も持ちます。ページのコードが `crossbind/app/core` をインポートするものは `crossbind` をピア依存関係として指定し、それ以外は何も指定しません。動作するバージョンはホストが持ち込むからです。',
+    'Install a packed copy in a clean project to check that the package root exposes the descriptor and the page entry has its types.':
+        'パックしたコピーをクリーンなプロジェクトにインストールし、パッケージのルートが記述子を公開していることと、ページのエントリに型があることを確認します。',
     "Its `crossbind.extension.js` gives the extension's `contract`, as [Versions](/reference/extension-api/descriptor/#versions) says. The native code an extension builds from is in the package, pinned with it; a build downloads none.":
         'その `crossbind.extension.js` は、拡張機能の `contract` を指定します：[バージョン](/reference/extension-api/descriptor/#versions)を参照してください。拡張機能のビルドの元になるネイティブコードはパッケージに含まれ、パッケージとともに固定されます。ビルドは何もダウンロードしません。',
     '`{create} -- <name> Extension` scaffolds one, `crossbind-extension-<name>`, from `examples/app-extension`.':

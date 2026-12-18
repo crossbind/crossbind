@@ -5,6 +5,8 @@ export default {
         'React Native と Expo のアプリから JSI 経由で C++ を呼び出します：インストール、Metro、iOS、Android、Expo。',
     "On Android and iOS your C++ compiles to native libraries inside the app's Gradle and Xcode builds, and JavaScript calls them over JSI, with no WebAssembly. You import a header from a component, as on the web, and call it after `initNative()`.":
         'Android と iOS では、C++ はアプリの Gradle と Xcode のビルドの中でネイティブライブラリにコンパイルされ、JavaScript は WebAssembly を使わずに JSI 経由でそれを呼び出します。Web と同じようにコンポーネントからヘッダーファイルをインポートし、`initNative()` の後で呼び出します。',
+    'Run `crossbind build -o react-native -p ios` for the Xcode archive or `crossbind build -o react-native -p android` for the Android application. Gradle and the crossbind pod request `react-native-module` for the selected machine. The pod writes one link list for that SDK, so libraries need no individual podspecs. Keep `dist/` and `.crossbind/` out of version control.':
+        'Xcode 用のアーカイブには `crossbind build -o react-native -p ios`、Android アプリには `crossbind build -o react-native -p android` を実行します。Gradle と crossbind の pod は、選択したマシン向けの `react-native-module` を要求します。pod はその SDK 用のリンクリストを 1 つ書き出すので、ライブラリごとの podspec は不要です。`dist/` と `.crossbind/` はバージョン管理に含めないでください。',
     'Set up': 'セットアップ',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         'React Native が自動リンクできるよう、ランタイムのパッケージは dependencies として、`crossbind` は開発依存関係としてインストールします。',
@@ -20,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'iOS のライブラリは、`/Applications/Xcode.app` の Xcode を使って Mac 自身の上で、iOS 15.1 以降向けにビルドされます。pod をインストールしてから、アプリを実行します：',
-    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
-        '`pod install` は C++ を `react-native-crossbind` の pod にコンパイルし、`crossbind` のビルドフェーズが Xcode のビルドのたびに、その前に変更された部分を再ビルドします。`conan({ … })` が変わったら、もう一度 `pod install` を実行してください。',
+    'Run `pod install` to add the crossbind build phase. Xcode runs that phase for the selected SDK when it builds the app.':
+        '`pod install` を実行して crossbind のビルドフェーズを追加します。Xcode はアプリをビルドするとき、選択した SDK に対してそのフェーズを実行します。',
     'An app on Swift Package Manager': 'Swift Package Manager を使うアプリ',
     "crossbind's iOS side installs with CocoaPods. On a Mac, `npx @react-native-community/cli init` sets a new React Native 0.87 or newer app up with Swift Package Manager instead: create the app with `--skip-spm`, or bring one created that way back to CocoaPods with `npx react-native spm deinit`, then `pod install`.":
         'crossbind の iOS 側は CocoaPods でインストールします。Mac では `npx @react-native-community/cli init` が、React Native 0.87 以降の新しいアプリを CocoaPods ではなく Swift Package Manager で構成します。アプリを `--skip-spm` 付きで作成するか、そうして作成したアプリを `npx react-native spm deinit` で CocoaPods に戻してから `pod install` を実行します。',
@@ -48,8 +50,8 @@ export default {
     "Expo's web build compiles the same imports to WebAssembly with Expo's own commands, once `react-native-web` is installed: [Expo's web build](/guide/metro/#web) has what each does.":
         '`react-native-web` をインストールすれば、Expo の Web ビルドは Expo 自身のコマンドで同じインポートを WebAssembly にコンパイルします：各コマンドの動作は [Expo の Web ビルド](/guide/metro/#web)にあります。',
     'Threads and files': 'スレッドとファイル',
-    "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `target.runtime` changes only the Expo web build.":
-        'Android と iOS のビルドは、常にデバイス自身のスレッドを使うマルチスレッドです。ヘッダーは不要で、`useWorker` は適用されません。`target.runtime` が変えるのは Expo の Web ビルドだけです。',
+    "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `threading` changes only the Expo web build.":
+        'Android と iOS のビルドは、常にデバイス自身のスレッドを使うマルチスレッドです。ヘッダーは不要で、`useWorker` は適用されません。`threading` が変えるのは Expo の Web ビルドだけです。',
     "C++ opens real files in the app's sandbox; there are no `/opfs` or `/memfs` mounts.":
         'C++ はアプリのサンドボックス内の実際のファイルを開きます。`/opfs` や `/memfs` のマウントはありません。',
     'Release builds': 'リリースビルド',

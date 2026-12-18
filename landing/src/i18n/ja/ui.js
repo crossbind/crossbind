@@ -269,6 +269,7 @@ export default {
     Search: '検索',
     'Search packages': 'パッケージを検索',
     'Where packages come from': 'パッケージソース',
+    'Choose one source for zlib. Remove {id} first.': 'zlib の取得元を 1 つ選んでください。先に {id} を削除してください。',
     'Add {name}': '{name} を追加',
     'No {source} package matches.': '一致する {source} のパッケージはありません。',
     'A project uses {count} packages at most.': '1 つのプロジェクトで使えるパッケージは最大 {count} 個です。',

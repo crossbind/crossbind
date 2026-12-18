@@ -17,8 +17,8 @@ export default {
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28 以上**：モバイルの場合のみ。',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** と **CocoaPods**：iOS の場合のみ、Mac 上で必要です。Xcode が Node.js を見つけられる必要があります。[React Native](/guide/react-native/#ios) を参照してください。',
-    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=LOCAL`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
-        '**Rust のツールチェーン**（`cargo` とプラットフォームのターゲット）：iOS や macOS で Rust を使う場合、または `RUNNER=LOCAL` の場合のみ。それ以外のビルドはイメージの中で cargo を実行します。[Rust](/guide/rust/) を参照してください。',
+    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=local`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
+        '**Rust のツールチェーン**（`cargo` とプラットフォームのターゲット）：iOS や macOS で Rust を使う場合、または `RUNNER=local` の場合のみ。それ以外のビルドはイメージの中で cargo を実行します。[Rust](/guide/rust/) を参照してください。',
     '**wasmtime**, only to run WASI output and the prebuilt `-standalone-wasi` tools.':
         '**wasmtime**：WASI の出力と、ビルド済みの `-standalone-wasi` ツールを実行する場合のみ。',
     'Set it up with a coding agent': 'コーディングエージェントでセットアップする',
@@ -37,8 +37,8 @@ export default {
     'Versions on this page': 'このページのバージョン',
     'Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':
         'ここのインストールコマンドは npm の `{tag}` タグに従います。このページのビルド時点では、`{brand}@{release}`（[変更履歴]({changelog})）と `create-crossbind@{creator}` でした。後で同じバージョンをセットアップするには、バージョンを固定します：',
-    '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:':
-        '`crossbind()` はプロジェクトのルートから `crossbind.config.js` を読みます。最小限の設定は `paths.config` を設定するもので、ほかのすべてのパスはそこから解決されます：',
+    'The config sits at the root of your project. Relative paths start there. Choose the platform and output for a plain `crossbind build`.':
+        '設定ファイルはプロジェクトのルートに置きます。相対パスはそこから始まります。通常の `crossbind build` で使うプラットフォームと出力を選んでください。',
     'Everything else it takes: [Configuration](/reference/config/crossbind-config/).':
         'そのほかに指定できるもの：[設定](/reference/config/crossbind-config/)。',
     'Your first call': '最初の呼び出し',

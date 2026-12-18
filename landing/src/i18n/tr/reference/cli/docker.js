@@ -1,22 +1,14 @@
 // The reference's "crossbind docker" page (src/reference/pages/cli/docker.js) in Turkish, keyed by its English.
 export default {
-    'crossbind docker': 'crossbind docker',
-    docker: 'docker',
-    'Manages the long-lived toolchain containers RUNNER=DOCKER_EXEC runs steps in.':
-        "RUNNER=DOCKER_EXEC'in adımları içinde çalıştırdığı uzun ömürlü araç zinciri container'larını yönetir.",
-    '`crossbind docker` manages the toolchain containers `RUNNER=DOCKER_EXEC` runs build steps in.':
-        "`crossbind docker`, `RUNNER=DOCKER_EXEC` ayarının derleme adımlarını içinde çalıştırdığı araç zinciri container'larını yönetir.",
-    'One container per toolchain image and project. `[image]` is `web` (the default), `android`, `android-app`, `linux` or `windows`.':
-        'Her araç zinciri imajı ve proje için bir container. `[image]` değeri `web` (varsayılan), `android`, `android-app`, `linux` ya da `windows` olur.',
-    Command: 'Komut',
-    Does: 'Ne yapar',
-    'creates the long-lived container that `RUNNER=DOCKER_EXEC` runs steps in':
-        "`RUNNER=DOCKER_EXEC` ayarının adımları içinde çalıştırdığı uzun ömürlü container'ı oluşturur",
-    'starts it': 'onu başlatır',
-    'stops it': 'onu durdurur',
-    'removes it': 'onu kaldırır',
-    'runs one program in the web image as a build step would, in `.crossbind/build`':
-        'web imajında bir programı, bir derleme adımının yapacağı gibi `.crossbind/build` içinde çalıştırır',
-    'The default, `RUNNER=DOCKER_RUN`, needs none of these: it starts a fresh container of the pinned image for every step.':
-        'Varsayılan olan `RUNNER=DOCKER_RUN` bunların hiçbirine ihtiyaç duymaz: her adım için sabitlenmiş imajdan yeni bir container başlatır.',
+    'crossbind docker-exec': 'crossbind docker-exec',
+    'docker-exec': 'docker-exec',
+    'Reuse a Docker container across builds in a workspace.':
+        "Bir workspace'teki derlemelerde aynı Docker container'ını yeniden kullanın.",
+    'Reuse a Docker container across builds in a workspace. Select the runner with `CROSSBIND_RUNNER=docker-exec`.':
+        "Bir workspace'teki derlemelerde aynı Docker container'ını yeniden kullanın. Çalıştırıcıyı (runner) `CROSSBIND_RUNNER=docker-exec` ile seçin.",
+    'The first build starts the container and leaves it available. A stopped container with the same name can block a later build. Remove it when no builds are running.':
+        "İlk derleme container'ı başlatır ve açık bırakır. Aynı adı taşıyan durdurulmuş bir container sonraki bir derlemeyi engelleyebilir. Hiçbir derleme çalışmıyorken onu kaldırın.",
+    'Show the commands for reusable containers.': "Yeniden kullanılabilen container'ların komutlarını gösterir.",
+    'Remove the containers owned by this workspace. This can interrupt a running build in another project in the same workspace.':
+        "Bu workspace'e ait container'ları kaldırır. Bu, aynı workspace'teki başka bir projede çalışan bir derlemeyi yarıda kesebilir.",
 };

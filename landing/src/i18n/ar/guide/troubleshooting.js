@@ -12,21 +12,21 @@ export default {
     'undefined symbol: <name>': 'undefined symbol: <name>',
     '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
         '**مكتبة مفقودة.** لا توفّر أي مكتبة في `extensions` الرمز، أو حزمتها لهذه المنصة غير مثبّتة: فتُضاف عبر `crossbind add`، مع `-p` لمنصة لا يبنيها المشروع افتراضيًا.',
-    '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
-        '**تعارض في الرموز.** تصدّر مكتبتان الاسم نفسه (والمثال المعتاد `iconv`). تُعاد تسمية إحدى المجموعتين بإدخال `replaceList` في `crossbind.build.js`، أو يُستبعد الأرشيف المكرر باستخدام `targetSpecs[].specs.ignoreLibName`.',
+    '**A symbol clash.** When two libraries export the same name, use an `edits` entry in the recipe to rename one set, or change the libraries selected for that platform.':
+        '**تعارض الرموز.** حين تصدّر مكتبتان الاسم نفسه، يُستخدم إدخال `edits` في الوصفة لإعادة تسمية إحدى المجموعتين، أو تُغيَّر المكتبات المختارة لتلك المنصة.',
     'cannot find -l<libname>': 'cannot find \u200e-l<libname>',
     'The dependency built, but produced a different `.a` name than expected. Check `export.libName` in that package and confirm the file exists under its `dist/.../lib/`.':
         'بُنيت التبعية، لكنها أنتجت ملف `.a` باسم غير المتوقع. يُراجع `export.libName` في تلك الحزمة، ويُتأكد من وجود الملف تحت `dist/.../lib/` الخاص بها.',
     'CPU intrinsics that will not compile': 'تعليمات المعالج الخاصة (intrinsics) التي لا تُحوَّل برمجيًا',
-    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `replaceList` entry:':
-        'كود المشروع الأصلي الذي يستخدم `__asm__` أو `CPL_CPUID` أو `<immintrin.h>` لا مقابل له في wasm. ويُحصر خلف `#ifdef __wasm__` عبر إدخال `replaceList`:',
+    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `edits` entry:':
+        'كود المشروع الأصلي الذي يستخدم `__asm__` أو `CPL_CPUID` أو `<immintrin.h>` لا مقابل له في wasm. ويُحصر خلف `#ifdef __wasm__` عبر إدخال `edits`:',
     'shared-memory is disallowed … not compiled with atomics':
         'shared-memory is disallowed … not compiled with atomics',
     "A multithreaded link pulled in a Rust archive built without atomics, almost always an old prebuilt of a Rust package. Rebuild that package's wasm output (after `rustup toolchain install nightly --component rust-src`), or update to a version whose `mt` prebuilt has them.":
         'جلب ربط متعدد سلاسل التنفيذ أرشيف Rust مبنيًا دون العمليات الذرية (atomics)، وهو في أغلب الأحيان نسخة قديمة مبنية مسبقًا من حزمة Rust. يُعاد بناء ناتج wasm لتلك الحزمة (بعد `rustup toolchain install nightly --component rust-src`)، أو يُحدَّث إلى إصدار تتضمنها نسخته المبنية مسبقًا من نوع `mt`.',
     'RuntimeError: index out of bounds during the build': 'RuntimeError: index out of bounds أثناء البناء',
-    "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
-        "نفدت ذاكرة Emscripten نفسها أثناء الربط. وتُرفع باستخدام `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.",
+    "Emscripten itself ran out of memory while linking. Raise it with `linkFlags: ['-sINITIAL_MEMORY=512MB']`.":
+        "نفدت ذاكرة Emscripten نفسها أثناء الربط. وتُرفع باستخدام `linkFlags: ['-sINITIAL_MEMORY=512MB']`.",
     'configure: error: cannot find … (an autotools library)': 'configure: error: cannot find … (مكتبة autotools)',
     "A `configure` build of a package cannot find a dependency's header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency's short name: with a wrong one CMake and configure fall back to the system's headers without a word.":
         'لا يجد بناء `configure` لحزمة ما ملفَ رأس تبعية أو مكتبتها. تُدرج التبعية، وتُمرَّر مجلداتها من `getBuildParams`، مثل `--with-x=${depPaths.x.header}`. ويُتحقق من أن المفتاح هو الاسم المختصر للتبعية: فمع مفتاح خاطئ يعود CMake و configure إلى ملفات رأس النظام دون أي تنبيه.',
@@ -84,10 +84,10 @@ export default {
     'Cross-cutting symptoms': 'أعراض مشتركة',
     '**The streaming compile fails.** `wasm streaming compile failed` means either the host serves `.wasm` as `application/octet-stream` instead of `application/wasm`, or `mt` and `st` builds got mixed: clean and rebuild after switching.':
         '**يفشل التحويل البرمجي المتدفق.** يعني `wasm streaming compile failed` إما أن الخادم يقدّم `.wasm` بالنوع `application/octet-stream` بدلًا من `application/wasm`، أو أن عمليات بناء `mt` و `st` اختلطت: يُنظَّف المشروع ويُعاد بناؤه بعد التبديل.',
-    '**The build succeeds but produces nothing.** Look for `Skipping target: ...` in the log: a `functions.isEnabled` override or a `target.platform` filter is excluding everything.':
-        '**ينجح البناء لكنه لا ينتج شيئًا.** يُبحث عن `Skipping target: ...` في السجل: فتجاوز `functions.isEnabled` أو مرشّح `target.platform` يستبعد كل شيء.',
-    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `paths.native` points: the plugins watch exactly those files.':
-        '**إعادة التحميل الفوري (hot reload) تتجاهل تغييرًا في C++\u200e.** يُعاد تشغيل خادم التطوير، ثم يُتحقق من المكان الذي يشير إليه `paths.native`: فالمكوّنات الإضافية تراقب تلك الملفات تحديدًا.',
+    '**The build succeeds but produces nothing.** Check that `platforms` and `output` select a compatible target and that the command line selects it too.':
+        '**ينجح البناء لكنه لا ينتج شيئًا.** يُتحقق من أن `platforms` و `output` يختاران هدفًا متوافقًا، وأن سطر الأوامر يختاره أيضًا.',
+    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `nativeDir` points: the plugins watch exactly those files.':
+        '**إعادة التحميل الفوري (hot reload) تتجاهل تغييرًا في C++\u200e.** يُعاد تشغيل خادم التطوير، ثم يُتحقق من المكان الذي يشير إليه `nativeDir`: فالمكوّنات الإضافية تراقب تلك الملفات تحديدًا.',
     'When nothing above matches': 'حين لا يطابق شيء مما سبق',
     'Check the [prerequisites](/guide/quick-start/#prerequisites): most odd build failures are a missing tool.':
         'تُراجع [المتطلبات المسبقة](/guide/quick-start/#prerequisites): فمعظم حالات فشل البناء الغريبة سببها أداة مفقودة.',

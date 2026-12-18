@@ -72,8 +72,8 @@ export default {
     'Strings crossing the boundary need it in Firefox and WebKit.':
         'Chuỗi đi qua ranh giới cần nó trong Firefox và WebKit.',
     'Safe overrides': 'Các ghi đè an toàn',
-    'Emscripten flags go in `binary.emccFlags` of a `targetSpecs` entry. Filter the entry by `platform`, `arch`, `runtime`, `buildType` or `runtimeEnv` so a flag reaches only the builds that need it.':
-        'Flag Emscripten được đặt trong `binary.emccFlags` của một mục `targetSpecs`. Hãy lọc mục theo `platform`, `arch`, `runtime`, `buildType` hoặc `runtimeEnv` để một flag chỉ đến các bản build cần nó.',
+    'Set `linkFlags` for Emscripten. Use a function to restrict the flags to your WebAssembly targets.':
+        'Đặt `linkFlags` cho Emscripten. Dùng một hàm để giới hạn flag cho các target WebAssembly.',
     'Flags worth changing, and when:': 'Các flag đáng thay đổi, và khi nào:',
     'Startup allocates a lot, such as a model or a large dataset, and you see pauses while the heap grows.':
         'Lúc khởi động cấp phát nhiều, như một mô hình hoặc một bộ dữ liệu lớn, và bạn thấy các khoảng dừng trong khi heap tăng.',
@@ -82,11 +82,11 @@ export default {
     'An `mt` build measurably scales past two threads. Strict mode 1 warns and grows the pool instead of aborting.':
         'Một bản build `mt` mở rộng được quá hai thread theo phép đo. Chế độ strict 1 cảnh báo và tăng pool thay vì hủy.',
     'A run fails with `Cannot enlarge function table`.': 'Một lần chạy lỗi với `Cannot enlarge function table`.',
-    "A wasm32 heap cannot pass 4 GB. For more, build `wasm64`: `crossbind build -a wasm64` (a plain build skips it), or `target: { arch: 'wasm64' }` with a bundler plugin. Every flag crossbind sets is in [Override points](/reference/config/overrides/#defaults-reference).":
-        "Heap wasm32 không vượt quá được 4 GB. Để có nhiều hơn, hãy build `wasm64`: `crossbind build -a wasm64` (một bản build thông thường bỏ qua nó), hoặc `target: { arch: 'wasm64' }` với plugin bundler. Mọi flag mà crossbind đặt đều có trong [Điểm override](/reference/config/overrides/#defaults-reference).",
+    "A wasm32 heap cannot pass 4 GB. For more, build `wasm64`: `crossbind build -a wasm64` (a plain build skips it), or `arch: 'wasm64'` with a bundler plugin. See [how to choose flags per target](/reference/config/overrides/#flags).":
+        "Heap wasm32 không thể vượt quá 4 GB. Để có nhiều hơn, hãy build `wasm64`: `crossbind build -a wasm64` (bản build thông thường bỏ qua nó), hoặc `arch: 'wasm64'` với plugin bundler. Xem [cách chọn flag theo target](/reference/config/overrides/#flags).",
     'What to leave alone': 'Những gì nên để nguyên',
-    '`-Os` or `-Oz` for a smaller file: an `-O` flag in `emccFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.':
-        '`-Os` hoặc `-Oz` để file nhỏ hơn: một flag `-O` trong `emccFlags` đứng sau `-O3` mặc định và thay thế nó, đổi tốc độ lấy kích thước. Hãy đo cả hai trên binary của bạn trước khi giữ: với demo GDAL, `-Oz` giảm 1,5% kích thước wasm và 0,1% dữ liệu brotli gửi đi, vì các thư viện đã được biên dịch sẵn và flag chỉ ảnh hưởng đến bước link.',
+    '`-Os` or `-Oz` for a smaller file: an `-O` flag in `linkFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.':
+        '`-Os` hoặc `-Oz` để file nhỏ hơn: một flag `-O` trong `linkFlags` đứng sau `-O3` mặc định và thay thế nó, đổi tốc độ lấy kích thước. Hãy đo cả hai trên binary của bạn trước khi giữ: với demo GDAL, `-Oz` giảm 1,5% kích thước wasm và 0,1% dữ liệu brotli gửi đi, vì các thư viện đã được biên dịch sẵn và flag chỉ ảnh hưởng đến bước link.',
     'Turning off `ALLOW_MEMORY_GROWTH` for predictable allocation: the first allocation past the initial heap then fails with out of memory instead of growing.':
         'Tắt `ALLOW_MEMORY_GROWTH` để cấp phát có thể dự đoán: khi đó lần cấp phát đầu tiên vượt quá heap ban đầu sẽ lỗi hết bộ nhớ thay vì tăng heap.',
     'A pool of 32 pthreads for parallelism: each pthread is a Web Worker with its own startup, runtime and stack (only the heap is shared), so raise the pool only as far as a measurement shows the work scales.':

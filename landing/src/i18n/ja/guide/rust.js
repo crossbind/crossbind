@@ -6,13 +6,13 @@ export default {
     'Rust binds the way a C++ header does: `struct`s, `impl` blocks and `pub fn`s become classes and functions, with no macros or glue to write. Write the file next to your other native sources and import it.':
         'Rust は C++ のヘッダーファイルと同じようにバインドされます。`struct`、`impl` ブロック、`pub fn` はクラスと関数になり、書くべきマクロやグルーコードはありません。ほかのネイティブのソースの隣にファイルを書いてインポートしてください。',
     Setup: 'セットアップ',
-    'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=LOCAL`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.':
-        '既定の Docker ランナーでは、Web、Android、Linux、Windows 向けのビルドにマシン上の Rust は不要です。cargo はツールチェーンイメージの中で動きます。iOS と macOS のビルドは、`RUNNER=LOCAL` でのすべてのビルドと同じように Mac 上で cargo を実行するので、`cargo` とプラットフォームのターゲットが必要です。変更されていないコードは再ビルドされません。',
+    'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=local`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.':
+        '既定の Docker ランナーでは、Web、Android、Linux、Windows 向けのビルドにマシン上の Rust は不要です。cargo はツールチェーンイメージの中で動きます。iOS と macOS のビルドは、`RUNNER=local` でのすべてのビルドと同じように Mac 上で cargo を実行するので、`cargo` とプラットフォームのターゲットが必要です。変更されていないコードは再ビルドされません。',
     "Rust's extension is one package, which `crossbind add` installs and lists in your config:":
         'Rust の拡張機能は 1 つのパッケージで、`crossbind add` がインストールして設定に登録します：',
     'Two limits': '2 つの制限',
-    "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=LOCAL`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.":
-        "`platform: 'wasi'` は Rust を扱いません。`wasm32-wasip3` の Rust ターゲットがまだないからです。また `RUNNER=LOCAL` では、wasm の `mt` ランタイムに atomics 付きでビルドされた std が必要です。固定された `rustc` なら crossbind がそれをダウンロードし、それ以外では nightly で std を再ビルドします。そのためには一度 `rustup toolchain install nightly --component rust-src` を実行する必要があります。",
+    "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=local`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.":
+        "`platform: 'wasi'` は Rust を扱いません。`wasm32-wasip3` の Rust ターゲットがまだないからです。また `RUNNER=local` では、wasm の `mt` ランタイムに atomics 付きでビルドされた std が必要です。固定された `rustc` なら crossbind がそれをダウンロードし、それ以外では nightly で std を再ビルドします。そのためには一度 `rustup toolchain install nightly --component rust-src` を実行する必要があります。",
     'Import a .rs file': '.rs ファイルをインポートする',
     'Write Rust next to your C++ in `src/native` and import the file like a header:':
         '`src/native` で C++ の隣に Rust を書き、ヘッダーファイルと同じようにファイルをインポートします：',
@@ -44,8 +44,8 @@ export default {
     'JsValue and JsFunction need a synchronous runtime': 'JsValue と JsFunction には同期的なランタイムが必要',
     'They work on React Native, in a Node.js addon, and in wasm `st` on the page thread (`useWorker: false` in a browser). Behind a worker, the browser default, use `serde_json::Value`: functions cannot cross and identity is lost.':
         'React Native、Node.js のアドオン、ページスレッドの wasm `st`（ブラウザーでは `useWorker: false`）で動きます。ブラウザーの既定であるワーカーの背後では、`serde_json::Value` を使ってください。関数は渡せず、同一性も失われます。',
-    "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `targetSpecs` `binary.emccFlags`.":
-        'panic は、panic のメッセージを持つ `Error` として JavaScript に届きます。クラッシュとして扱ってください。wasm ではその後インスタンスが使えなくなるので、新しいモジュールを開始します。Rust をリンクする wasm のビルドには、Emscripten の 64 KiB ではなく 1 MiB のスタックが与えられます。さらに必要なら、`targetSpecs` の `binary.emccFlags` で `-sSTACK_SIZE` を設定してください。',
+    "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `linkFlags`.":
+        'panic は、panic のメッセージを持つ `Error` として JavaScript に届きます。クラッシュとして扱ってください。wasm ではその後インスタンスが使えなくなるので、新しいモジュールを開始します。Rust をリンクする wasm のビルドには、Emscripten の 64 KiB ではなく 1 MiB のスタックが与えられます。さらに必要なら、`linkFlags` で `-sSTACK_SIZE` を設定してください。',
     'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing-a-library/#rust).':
         'Rust をほかのプロジェクトにインストールしてもらうためにリリースするには、クレートをパッケージとして公開します。[パッケージの公開](/guide/publishing-a-library/#rust)を参照してください。',
     TypeScript: 'TypeScript',

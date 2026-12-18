@@ -8,8 +8,8 @@ export default {
     Setup: 'セットアップ',
     'Start from the template:': 'テンプレートから始めます：',
     'Or, in an existing app, add this config and build the addon:': 'または、既存のアプリに次の設定を加えて、アドオンをビルドします：',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p darwin,linux,win32` builds all three desktop platforms.":
-        'C++ は `src/native` に置きます。ビルドは、このマシン向けのアドオンをアーキテクチャごとに 1 つずつ `dist/my-app.<platform>-<arch>.node` として書き出し、実行時にその中から 1 つを選ぶローダー `dist/my-app.native.cjs` も書き出します。`-p darwin,linux,win32` は 3 つのデスクトッププラットフォームすべてをビルドします。',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,win32` builds all three desktop platforms.":
+        'C++ は `src/native` に置きます。ビルドは、このマシン向けのアドオンをアーキテクチャごとに 1 つずつ `dist/my-app.<platform>-<arch>.node` として書き出し、実行時にその中から 1 つを選ぶローダー `dist/my-app.native.cjs` も書き出します。`-p macos,linux,win32` は 3 つのデスクトッププラットフォームすべてをビルドします。',
     'The addon in the main process': 'メインプロセスのアドオン',
     'Load the addon in the main process and answer the window over IPC:': 'メインプロセスでアドオンを読み込み、IPC でウィンドウに応えます：',
     "The page calls `await window.native.sample()` and keeps Electron's sandbox. A prebuilt library works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).":

@@ -13,8 +13,8 @@ export default {
     'Where it comes from': 'Dari mana asalnya',
     'With a bundler plugin, import it from any header, `.rs` file, `cargo:` crate or `conan:` header you already import: they all export the same function. The first call starts the runtime and binds every imported module. Later calls resolve to the same module and ignore their options.':
         'Dengan plugin bundler, impor fungsi ini dari file header, file `.rs`, crate `cargo:`, atau file header `conan:` mana pun yang sudah Anda impor: semuanya mengekspor fungsi yang sama. Panggilan pertama memulai runtime dan menyediakan setiap modul yang diimpor di JavaScript. Panggilan berikutnya menghasilkan modul yang sama dan mengabaikan opsinya.',
-    'Without a bundler, import the built loader from the output folder (`paths.output`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
-        'Tanpa bundler, impor pemuat (loader) hasil build dari folder keluaran (`paths.output`, di sini `dist`) dan panggil ekspor default pemuat tersebut. Build Node.js dan edge juga menulis modul ES per runtime yang mengekspor `initNative` dan setiap nama yang tersedia di JavaScript: `node/wasm.mjs`, `node/napi.mjs`, dan `edge/wasm.mjs`. Di halaman biasa, tag `<script>` dengan pemuat browser mendefinisikan `initNative` global.',
+    'Without a bundler, import the built loader from the output folder (`outDir`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
+        'Tanpa bundler, impor pemuat (loader) hasil build dari folder keluaran (`outDir`, di sini `dist`) dan panggil ekspor default pemuat tersebut. Build Node.js dan edge juga menulis modul ES per runtime yang mengekspor `initNative` dan setiap nama yang tersedia di JavaScript: `node/wasm.mjs`, `node/napi.mjs`, dan `edge/wasm.mjs`. Di halaman biasa, tag `<script>` dengan pemuat browser mendefinisikan `initNative` global.',
     'A package publishes them under paths of its own, and a standalone package as its root:':
         'Paket menerbitkannya di bawah jalur miliknya sendiri, dan paket mandiri sebagai root miliknya:',
     Options: 'Opsi',
@@ -49,8 +49,8 @@ export default {
     'Function options do not cross into a worker': 'Opsi fungsi tidak dapat melintas ke worker',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         'Dengan `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized`, dan `getWasmFunction` diabaikan: fungsi tidak dapat dikirim ke worker, sehingga worker mencatat log dengan awalan default. Berikan `useWorker: false` jika Anda memerlukannya.',
-    'A Node-API addon (`-e node` on a desktop platform) takes three options:':
-        'Addon Node-API (`-e node` di platform desktop) menerima tiga opsi:',
+    'A Node-API addon (`-o node` on a desktop platform) takes three options:':
+        'Addon Node-API (`-o node` di platform desktop) menerima tiga opsi:',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         'Variabel lingkungan. Nilai yang diberikan di sini menggantikan nilai milik proses; nilai dari build tidak pernah menggantikannya.',
     'Where the addon is.': 'Lokasi addon.',
@@ -103,8 +103,8 @@ export default {
     'Logging and environment': 'Pencatatan log dan lingkungan',
     'By default, stdout lines go to `console.debug` and stderr lines to `console.error`, prefixed `wasm stdout:` and `wasm stderr:`. To send them to your own logger, keep the module on the page thread:':
         'Secara default, baris stdout dikirim ke `console.debug` dan baris stderr ke `console.error`, dengan awalan `wasm stdout:` dan `wasm stderr:`. Untuk mengirimnya ke logger Anda sendiri, pertahankan modul di thread halaman:',
-    'Runtime `env` values are strings, merged over the `env` the build declares in `targetSpecs` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
-        'Nilai `env` runtime berupa string, digabungkan di atas `env` yang dideklarasikan build di `targetSpecs` ([File data](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` di dalam sebuah nilai menjadi folder data: `/crossbind` di browser dan di edge, `data/` di samping pemuat di Node.js.',
+    'Runtime `env` values are strings, merged over the `env` the build declares in `data` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
+        'Nilai `env` runtime berupa string, digabungkan di atas `env` yang dideklarasikan build di `data` ([File data](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` di dalam sebuah nilai menjadi folder data: `/crossbind` di browser dan di edge, `data/` di samping pemuat di Node.js.',
     'Object lifetime': 'Masa hidup objek',
     'When the objects a module hands out are freed, and when to call `.delete()`: see [Object lifetime](/guide/object-lifetime/).':
         'Kapan objek yang diberikan modul dibebaskan, dan kapan harus memanggil `.delete()`: lihat [Masa hidup objek](/guide/object-lifetime/).',
@@ -120,8 +120,8 @@ export default {
         '`m.GDALVersionInfo is not a function` (atau `crossbind: GDALVersionInfo is not bound in the native module` di worker): fungsi dari file header dependensi yang hanya Anda jangkau melalui modul juga memerlukan impor bernama; lihat [Apa yang disediakan file header pustaka](/guide/cpp/#imports).',
     'Mounting `/opfs/...` from the page thread throws, and so does any `/opfs` path while `fs.opfs` is off.':
         'Memasang `/opfs/...` dari thread halaman akan melempar kesalahan, begitu pula jalur `/opfs` apa pun selama `fs.opfs` nonaktif.',
-    "`runtime: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
-        "`runtime: 'mt'` berjalan di server pengembangan tetapi gagal di produksi jika server tidak mengirim header COOP/COEP; lihat [Thread dan worker](/guide/threads/).",
+    "`threading: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
+        "`threading: 'mt'` berjalan di server pengembangan tetapi gagal di produksi jika server tidak mengirim header COOP/COEP; lihat [Thread dan worker](/guide/threads/).",
     'Edge runtimes have no Web Workers: no `useWorker`, no OPFS and no `mt`.':
         'Runtime edge tidak memiliki Web Worker: tanpa `useWorker`, tanpa OPFS, dan tanpa `mt`.',
 };

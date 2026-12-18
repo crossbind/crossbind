@@ -55,7 +55,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Docker sees nothing above the project folder; in a monorepo, set the workspace root ([Configuration](/reference/config/crossbind-config/#paths)).',
+            text: 'Docker sees the project\'s workspace root, the nearest folder up with a `pnpm-workspace.yaml` or a `package.json` that has `workspaces`, else the project folder, and each package linked in from outside it, read-only.',
         },
 
         { type: 'h2', id: 'cache', text: 'Cache and rebuilds' },

@@ -3,8 +3,8 @@ export default {
     'Menus and tray': '菜单与托盘',
     "Give a desktop app its menus, a context menu, a Dock menu, an icon in the tray and the system's notifications, from its page.":
         '从页面为桌面应用设置菜单、上下文菜单、程序坞菜单、托盘图标和系统通知。',
-    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `crossbind/app`. Their clicks reach the page as events.":
-        '桌面应用的页面可以通过 `crossbind/app` 设置窗口的菜单、在用户右键点击的位置打开菜单，以及把应用图标放到菜单栏或通知区域中。对它们的点击会以事件的形式传给页面。',
+    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `@crossbind/extension-app/page`. Their clicks reach the page as events.":
+        '桌面应用的页面可以通过 `@crossbind/extension-app/page` 设置窗口的菜单、在用户右键点击的位置打开菜单，以及把应用图标放到菜单栏或通知区域中。对它们的点击会以事件的形式传给页面。',
     "The window's menus": '窗口的菜单',
     'Set the menus with `menu.set`, the standard ones by their role, and listen for the clicks of your items as the event `menu`:':
         '用 `menu.set` 设置菜单，标准菜单按其角色（role）指定，并通过 `menu` 事件监听你的菜单项的点击：',

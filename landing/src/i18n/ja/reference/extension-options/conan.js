@@ -25,25 +25,25 @@ export default {
     Requirement: '要件',
     'With the default Docker runner, web, Android, Linux addon and Windows addon builds need nothing installed: the toolchain images carry Conan (2.33, from image family 1.0.11). iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH` (`brew install conan`, or `pipx install conan`); a Conan release older than your Xcode still takes its clang. `crossbind doctor` says whether the `conan` on the `PATH` does. The first build of a package needs the network, for ConanCenter and the sources its recipe downloads.':
         '既定の Docker ランナーでは、Web、Android、Linux アドオン、Windows アドオンのビルドに何もインストールする必要はありません：ツールチェーンのイメージに Conan（イメージファミリ 1.0.11 からは 2.33）が入っているからです。iOS と macOS のパッケージは、どのランナーでも Mac 上の Xcode でビルドされるので、`PATH` 上に Conan 2.19 以降と CMake が必要です（`brew install conan` または `pipx install conan`）。Xcode より古い Conan のリリースでも、Xcode の clang を受け付けます。`PATH` 上の `conan` が受け付けるかどうかは、`crossbind doctor` が示します。パッケージの最初のビルドには、ConanCenter と、レシピがダウンロードするソースのためにネットワークが必要です。',
-    "Under `RUNNER=LOCAL`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`. Android, Linux and Windows packages are refused there: they need the images' NDK, sysroots and llvm-mingw.":
-        '`RUNNER=LOCAL` では、Web のビルドに `PATH` 上の Conan 2.19 以降、Emscripten、CMake が必要です。Android、Linux、Windows のパッケージはそこでは拒否されます：イメージの NDK、sysroot、llvm-mingw が必要だからです。',
+    "Under `RUNNER=local`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`. Android, Linux and Windows packages are refused there: they need the images' NDK, sysroots and llvm-mingw.":
+        '`RUNNER=local` では、Web のビルドに `PATH` 上の Conan 2.19 以降、Emscripten、CMake が必要です。Android、Linux、Windows のパッケージはそこでは拒否されます：イメージの NDK、sysroot、llvm-mingw が必要だからです。',
     'What a recipe can reach': 'レシピが到達できるもの',
     "A recipe is Python, and it runs the package's own build system. crossbind keeps that away from everything else:":
         'レシピは Python で、パッケージ自身のビルドシステムを実行します。crossbind はそれをほかのすべてから切り離します：',
     "Every `conan install` gets a work directory and a Conan home of its own, both deleted when it ends. Plugins, hooks, remotes or settings a recipe writes there never reach the next install, and no remote login carries over: packages come from ConanCenter, Conan's default remote.":
         '各 `conan install` には専用の作業ディレクトリと Conan ホームが与えられ、どちらも終了時に削除されます。レシピがそこに書き込むプラグイン、フック、リモート、設定が次のインストールに及ぶことはなく、リモートへのログインも引き継がれません：パッケージは Conan の既定のリモートである ConanCenter から取得します。',
-    "With the default `RUNNER=DOCKER_RUN`, the container sees the package store and that work directory, not your project. What it reports back is checked before anything is copied: names and library names must be plain names, and every path, links followed, must stay inside the package's own folder in the store.":
-        '既定の `RUNNER=DOCKER_RUN` では、コンテナーに見えるのはパッケージストアとその作業ディレクトリで、プロジェクトは見えません。コンテナーが返すものは、何かをコピーする前に確認されます：名前とライブラリ名は単純な名前でなければならず、すべてのパスは、リンクをたどった後も、ストア内のパッケージ自身のフォルダーの中になければなりません。',
+    "With the default `RUNNER=docker`, the container sees the package store and that work directory, not your project. What it reports back is checked before anything is copied: names and library names must be plain names, and every path, links followed, must stay inside the package's own folder in the store.":
+        '既定の `RUNNER=docker` では、コンテナーに見えるのはパッケージストアとその作業ディレクトリで、プロジェクトは見えません。コンテナーが返すものは、何かをコピーする前に確認されます：名前とライブラリ名は単純な名前でなければならず、すべてのパスは、リンクをたどった後も、ストア内のパッケージ自身のフォルダーの中になければなりません。',
     'A define a recipe declares for the code that uses it reaches your compile as one argument, and only as a plain name with a plain value (letters, digits and `_`, and `. + - / , :` in the value); any other is left out, with a notice.':
         'レシピが、それを使うコードのために宣言する define は、1 つの引数として、単純な名前と単純な値（英字、数字、`_`、値では `. + - / , :` も）の場合にだけコンパイルに届きます。それ以外は通知とともに除かれます。',
     "The store itself is shared and writable: a recipe built for one project can change what another project later takes from it, as a crate's build script can change cargo's registry cache. Delete `~/.crossbind/cache/conan/store` to build every package again.":
         'ストア自体は共有されていて書き込み可能です：クレートのビルドスクリプトが cargo のレジストリキャッシュを変えうるのと同じく、あるプロジェクトのためにビルドしたレシピが、後で別のプロジェクトがそこから取り出すものを変えることがあります。すべてのパッケージをビルドし直すには、`~/.crossbind/cache/conan/store` を削除してください。',
-    'With `RUNNER=DOCKER_EXEC`, conan runs in the long-lived container `crossbind docker create` made, which mounts your project for the other build steps.':
-        '`RUNNER=DOCKER_EXEC` では、conan は `crossbind docker create` が作った長期稼働のコンテナーで実行されます。このコンテナーは、ほかのビルドステップのためにプロジェクトをマウントします。',
-    "With `RUNNER=REMOTE`, conan runs on the runner of the package's image: the work directory travels, sources and build folders stay on the runner, and the built packages come back into the local store ([Remote builds](/guide/remote-builds/)).":
-        '`RUNNER=REMOTE` では、conan はパッケージのイメージのランナーで実行されます：作業ディレクトリが送られ、ソースとビルドフォルダーはランナーに残り、ビルドされたパッケージはローカルのストアに戻ります（[リモートビルド](/guide/remote-builds/)）。',
-    'With `RUNNER=LOCAL`, and for iOS and macOS whatever the runner, recipes run on your machine with your permissions, like any other host build.':
-        '`RUNNER=LOCAL` では、また iOS と macOS ではどのランナーでも、レシピはほかのホストのビルドと同じく、お使いのマシン上で、お使いの権限で実行されます。',
+    'With `CROSSBIND_RUNNER=docker-exec`, conan runs in the long-lived container the runner starts for the workspace.':
+        '`CROSSBIND_RUNNER=docker-exec` では、Conan は、ランナーがワークスペース用に起動する常駐コンテナーで実行されます。',
+    "With `RUNNER=remote`, conan runs on the runner of the package's image: the work directory travels, sources and build folders stay on the runner, and the built packages come back into the local store ([Remote builds](/guide/remote-builds/)).":
+        '`RUNNER=remote` では、conan はパッケージのイメージのランナーで実行されます：作業ディレクトリが送られ、ソースとビルドフォルダーはランナーに残り、ビルドされたパッケージはローカルのストアに戻ります（[リモートビルド](/guide/remote-builds/)）。',
+    'With `RUNNER=local`, and for iOS and macOS whatever the runner, recipes run on your machine with your permissions, like any other host build.':
+        '`RUNNER=local` では、また iOS と macOS ではどのランナーでも、レシピはほかのホストのビルドと同じく、お使いのマシン上で、お使いの権限で実行されます。',
     'conan.lock': 'conan.lock',
     'The first install writes `conan.lock` next to `crossbind.config.js`. It pins the version and recipe revision of every package: commit it. Later installs follow it and add requirements it does not list yet; delete it to resolve every version again.':
         '最初のインストールで、`crossbind.config.js` の隣に `conan.lock` が書き出されます。すべてのパッケージのバージョンとレシピのリビジョンを固定するので、コミットしてください。以降のインストールはそれに従い、まだ挙げられていない依存関係を追加します。削除すると、すべてのバージョンが改めて解決されます。',

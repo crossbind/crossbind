@@ -3,11 +3,11 @@ export default {
     'Threads and workers': 'Thread dan worker',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
         'st versus mt, useWorker, dan header COOP/COEP yang diperlukan di produksi.',
-    "Two independent switches: `runtime: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
-        "Dua sakelar yang saling independen: `runtime: 'st' | 'mt'` adalah pilihan saat build tentang thread di dalam modul wasm, dan `useWorker` adalah pilihan saat runtime tentang thread JavaScript tempat modul berjalan. Gunakan salah satunya, keduanya, atau tidak sama sekali.",
+    "Two independent switches: `threading: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
+        "Dua sakelar yang saling independen: `threading: 'st' | 'mt'` adalah pilihan saat build tentang thread di dalam modul wasm, dan `useWorker` adalah pilihan saat runtime tentang thread JavaScript tempat modul berjalan. Gunakan salah satunya, keduanya, atau tidak sama sekali.",
     'The two axes': 'Dua sumbu',
-    "runtime: 'st'": "runtime: 'st'",
-    "runtime: 'mt'": "runtime: 'mt'",
+    "threading: 'st'": "threading: 'st'",
+    "threading: 'mt'": "threading: 'mt'",
     '`useWorker: true`, the browser default': '`useWorker: true`, default di browser',
     'wasm in one Web Worker, main thread stays free': 'wasm di satu Web Worker, thread utama tetap bebas',
     'wasm in a worker, pthreads started from there: needs COOP/COEP; OPFS on by default':

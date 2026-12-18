@@ -2,43 +2,62 @@
 export default {
     'crossbind config': 'crossbind config',
     config: 'config',
-    'Reads and writes the machine settings in ~/.crossbind/config.json, and lists every key.':
-        'Читает и записывает настройки машины в ~/.crossbind/config.json и перечисляет все ключи.',
-    "`crossbind config` reads and writes this machine's settings, in `~/.crossbind/config.json`.":
-        '`crossbind config` читает и записывает настройки этой машины в `~/.crossbind/config.json`.',
-    'Prints the value and default of `<key>` and of every key whose name contains it.':
-        'Выводит значение и значение по умолчанию `<key>` и всех ключей, в имени которых он содержится.',
-    'Sets a key in `~/.crossbind/config.json`. An unknown key is refused.':
-        'Задаёт ключ в `~/.crossbind/config.json`. Неизвестный ключ отклоняется.',
-    'Removes a key, so its default applies again.': 'Удаляет ключ, чтобы снова действовало его значение по умолчанию.',
-    "Prints the machine settings (`system`, the default). `all` adds the project's resolved configuration and `project` prints only that, so both need a project.":
-        'Выводит настройки машины (`system`, по умолчанию). `all` добавляет разрешённую конфигурацию проекта, а `project` выводит только её, поэтому обоим нужен проект.',
-    'Lists every key with its description and default.': 'Перечисляет все ключи с описанием и значением по умолчанию.',
-    'The keys:': 'Ключи:',
-    'Where toolchain steps run: `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL` or `REMOTE`. Environment: `CROSSBIND_RUNNER`.':
-        'Где выполняются шаги тулчейна: `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL` или `REMOTE`. Переменная окружения: `CROSSBIND_RUNNER`.',
-    'Runner addresses for `RUNNER=REMOTE`. Environment: the same names with a `CROSSBIND_` prefix.':
-        'Адреса раннеров для `RUNNER=REMOTE`. Переменные окружения: те же имена с префиксом `CROSSBIND_`.',
-    'The crossbind cloud of the account commands and cloud builds. Environment: `CROSSBIND_CLOUD_URL`.':
-        'crossbind cloud для команд аккаунта и облачных сборок. Переменная окружения: `CROSSBIND_CLOUD_URL`.',
-    'The Xcode development team iOS builds sign with.':
-        'Команда разработки Xcode, которой подписываются сборки для iOS.',
-    "This machine's upload key, which signs an Android app's release and its bundle for Google Play, and its alias in the keystore; `crossbind app key upload` sets both. Environment: `CROSSBIND_ANDROID_KEYSTORE` and `CROSSBIND_ANDROID_KEY_ALIAS`.":
-        'Ключ загрузки этой машины, который подписывает релиз приложения для Android и его бандл для Google Play, и его псевдоним в хранилище ключей; оба задаёт `crossbind app key upload`. Окружение: `CROSSBIND_ANDROID_KEYSTORE` и `CROSSBIND_ANDROID_KEY_ALIAS`.',
-    "The e-mail of the service account `crossbind app upload` uploads to Google Play as, through this machine's `gcloud` login, so no key of it exists. Environment: `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`.":
-        'Адрес электронной почты сервисного аккаунта, от имени которого `crossbind app upload` загружает в Google Play через вход `gcloud` на этой машине, поэтому ключа этого аккаунта не существует. Окружение: `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`.',
-    'The JSON key of that service account, where `gcloud` is not, as in CI. Environment: `CROSSBIND_GOOGLE_PLAY_KEY`.':
-        'JSON-ключ этого сервисного аккаунта там, где нет `gcloud`, например в CI. Окружение: `CROSSBIND_GOOGLE_PLAY_KEY`.',
-    "The path of the `.p8` file of the App Store Connect API key with which `crossbind app store --send` and `crossbind app release` reach App Store Connect, uploads go to it in place of Xcode's account, and Apple notarizes a macOS app. `crossbind config set` keeps the path whole, and never the key's own text. Environment: `CROSSBIND_APPLE_API_KEY`.":
-        'Путь к файлу `.p8` ключа API App Store Connect, с которым `crossbind app store --send` и `crossbind app release` обращаются к App Store Connect, загрузки идут туда вместо аккаунта Xcode, а Apple нотаризует приложение для macOS. `crossbind config set` хранит путь целиком и никогда\u00a0— сам текст ключа. Окружение: `CROSSBIND_APPLE_API_KEY`.',
-    "The key's ID, which the file's name gives where it is App Store Connect's `AuthKey_<key id>.p8`, and the issuer ID App Store Connect shows above its keys. Environment: `CROSSBIND_APPLE_API_KEY_ID` and `CROSSBIND_APPLE_API_ISSUER`.":
-        'ID ключа, который видно в имени файла, если это имя, выданное App Store Connect,\u00a0— `AuthKey_<key id>.p8`, и Issuer ID, который App Store Connect показывает над своими ключами. Окружение: `CROSSBIND_APPLE_API_KEY_ID` и `CROSSBIND_APPLE_API_ISSUER`.',
-    'A local wasi-sdk, 34 or later, for WASI builds under `RUNNER=LOCAL`. Environment: `CROSSBIND_WASI_SDK_PATH`.':
-        'Локальный wasi-sdk версии 34 или новее для сборок WASI при `RUNNER=LOCAL`. Переменная окружения: `CROSSBIND_WASI_SDK_PATH`.',
-    'A registry prefix to pull the pinned images from; the release digest stays. Environment: `CROSSBIND_REGISTRY_MIRROR`.':
-        'Префикс реестра, из которого скачиваются закреплённые образы; дайджест релиза сохраняется. Переменная окружения: `CROSSBIND_REGISTRY_MIRROR`.',
-    'An image to use instead of the pinned one. Without the release digest, builds are no longer reproducible. Environment: `CROSSBIND_IMAGE_WEB` and the like.':
-        'Образ, который используется вместо закреплённого. Без дайджеста релиза сборки перестают быть воспроизводимыми. Переменные окружения: `CROSSBIND_IMAGE_WEB` и подобные.',
-    'Runner tokens are not keys: `CROSSBIND_TOKEN` and `CROSSBIND_TOKEN_<IMAGE>` come only from the environment.':
-        'Токены раннеров\u00a0— не ключи: `CROSSBIND_TOKEN` и `CROSSBIND_TOKEN_<IMAGE>` берутся только из окружения.',
+    'Inspect the machine settings declared by the extensions in this project.':
+        'Посмотрите настройки машины, которые объявляют расширения в этом проекте.',
+    'Inspect the machine settings declared by the extensions in this project. Outside a project only the built-in settings are available.':
+        'Посмотрите настройки машины, которые объявляют расширения в этом проекте. Вне проекта доступны только встроенные настройки.',
+    'Use `crossbind config set NAME value` for ordinary values. For a secret, omit the value and enter it at the prompt. The command shows where a secret is stored and keeps its value out of the listing. File settings take paths.':
+        'Используйте `crossbind config set NAME value` для обычных значений. Для секрета не указывайте значение и введите его по запросу. Команда показывает, где хранится секрет, и не выводит его значение в списке. Файловые настройки принимают пути.',
+    'Set `CROSSBIND_` followed by the name to override a setting for this process. For example, `CROSSBIND_RUNNER=cloud crossbind build` uses the cloud runner. Ordinary settings live in `~/.crossbind/config.json`. Secrets use the system keychain.':
+        'Задайте `CROSSBIND_` с именем настройки, чтобы переопределить её для этого процесса. Например, `CROSSBIND_RUNNER=cloud crossbind build` использует облачный раннер. Обычные настройки хранятся в `~/.crossbind/config.json`. Секреты хранятся в системной связке ключей.',
+    'Settings in an app with the store extensions': 'Настройки в приложении с расширениями магазинов',
+    'Where commands run (crossbind).': 'Где выполняются команды (crossbind).',
+    'The origin of the cloud service (cloud).': 'Источник облачного сервиса (cloud).',
+    'The cloud token for a CI build (cloud).': 'Облачный токен для сборки в CI (cloud).',
+    'The App Store Connect API key, a .p8 file (macos, app-store).':
+        'Ключ API App Store Connect, файл .p8 (macos, app-store).',
+    'Its ID, where its file is not named AuthKey_<key id>.p8 (macos, app-store).':
+        'Его ID, если его файл называется не AuthKey_<key id>.p8 (macos, app-store).',
+    "Its issuer's ID (macos, app-store).": 'ID его издателя (macos, app-store).',
+    'The Apple team that signs an app whose config names none (macos).':
+        'Команда Apple, которая подписывает приложение, если в его конфигурации команда не указана (macos).',
+    'The Developer ID a macOS app is signed with outside the App Store (macos).':
+        'Developer ID, которым подписывается приложение для macOS вне App Store (macos).',
+    'The addresses of your build servers, separated by commas (remote).':
+        'Адреса ваших серверов сборки через запятую (remote).',
+    'One token per address, in the same order (remote).': 'По одному токену на адрес, в том же порядке (remote).',
+    'The local WASI SDK folder (wasi).': 'Локальная папка WASI SDK (wasi).',
+    'The kind of key that signs a Windows app, as jsign names it (windows, msix, nsis).':
+        'Тип ключа, который подписывает приложение для Windows, как его называет jsign (windows, msix, nsis).',
+    "Its file, or its name at the cloud's key service (windows, msix, nsis).":
+        'Его файл или его имя в облачном сервисе ключей (windows, msix, nsis).',
+    "The key's name in it (windows, msix, nsis).": 'Имя ключа в нём (windows, msix, nsis).',
+    'Its password (windows, msix, nsis).': 'Его пароль (windows, msix, nsis).',
+    "The key's own password (windows, msix, nsis).": 'Собственный пароль ключа (windows, msix, nsis).',
+    'Its certificates, where the key comes without them (windows, msix, nsis).':
+        'Его сертификаты, если ключ поставляется без них (windows, msix, nsis).',
+    'The server that says when a program was signed (windows, msix, nsis).':
+        'Сервер, который удостоверяет время подписания программы (windows, msix, nsis).',
+    "The repository releases go to, as owner/name, where it is not package.json's (github).":
+        'Репозиторий, куда попадают релизы, в виде owner/name, если это не репозиторий из package.json (github).',
+    "What writes to the repository's contents (github).": 'То, что записывает содержимое репозитория (github).',
+    'The service account that uploads, by its e-mail, whose token your own gcloud sign-in gets (google-play).':
+        'Сервисный аккаунт, который выполняет загрузку, по его e-mail; его токен получает ваш собственный вход в gcloud (google-play).',
+    'Its JSON key, where no gcloud is signed in (google-play).':
+        'Его JSON-ключ, если вход в gcloud не выполнен (google-play).',
+    'An access token of it, as a CI makes one (google-play).':
+        'Его токен доступа, такой, какой создаёт CI (google-play).',
+    "Your Google account's sign-in, which an upload on a terminal makes (google-play).":
+        'Вход в ваш аккаунт Google, который создаёт загрузка в терминале (google-play).',
+    'The tenant of the Entra ID application Partner Center knows (microsoft-store).':
+        'Клиент (tenant) приложения Entra ID, которое знает Partner Center (microsoft-store).',
+    'Its client id (microsoft-store).': 'Идентификатор приложения (клиента) (microsoft-store).',
+    'Its key (microsoft-store).': 'Его ключ (microsoft-store).',
+    "The key that signs a desktop app's updates (updater).":
+        'Ключ, который подписывает обновления десктопного приложения (updater).',
+    'The keystore of the key that signs an Android app for a store (android-key).':
+        'Хранилище ключей с ключом, который подписывает приложение для Android для магазина (android-key).',
+    "The key's name in it (android-key).": 'Имя ключа в нём (android-key).',
+    'Its password (android-key).': 'Его пароль (android-key).',
+    "The key's own password, where it has one (android-key).": 'Собственный пароль ключа, если он есть (android-key).',
 };

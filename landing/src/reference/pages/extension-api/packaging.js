@@ -13,7 +13,7 @@ export default {
             type: 'ul',
             items: [
                 'names it `@<scope>/extension-<name>`, or `crossbind-extension-<name>` without a scope;',
-                'exports the descriptor at the package root and the page functions through `./page`,',
+                'exports the descriptor at the package root and the page functions through `./page`;',
                 'lists the native sources in `files`;',
                 'names the crossbind versions it works with as a peer dependency of `crossbind`;',
                 'has the keyword `crossbind-extension`, by which npm finds extensions;',

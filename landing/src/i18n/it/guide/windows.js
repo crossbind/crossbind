@@ -3,8 +3,8 @@ export default {
     'App windows': 'Finestre dell’app',
     "Size an app's first window, open more windows of its pages, and draw a window without a frame, from crossbind.config.js and the page.":
         'Dimensiona la prima finestra di un’app, apri altre finestre delle sue pagine e disegna una finestra senza cornice, da crossbind.config.js e dalla pagina.',
-    "An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app's own pages, through `windows` in `crossbind/app`, and a window without a frame draws its own title bar.":
-        'Un’app si apre con una finestra, dimensionata da `app({ window })`. Una pagina desktop ne apre altre, ognuna con una delle pagine dell’app stessa, tramite `windows` in `crossbind/app`, e una finestra senza cornice disegna la propria barra del titolo.',
+    "An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app's own pages, through `windows` in `@crossbind/extension-app/page`, and a window without a frame draws its own title bar.":
+        'Un’app si apre con una finestra, dimensionata da `app({ window })`. Una pagina desktop ne apre altre, ognuna con una delle pagine dell’app stessa, tramite `windows` in `@crossbind/extension-app/page`, e una finestra senza cornice disegna la propria barra del titolo.',
     'The first window': 'La prima finestra',
     "`app({ name })` is the window's title, and `app({ window })` sizes it and colors what shows before the page paints:":
         '`app({ name })` è il titolo della finestra, e `app({ window })` la dimensiona e colora ciò che si vede prima che la pagina venga disegnata:',

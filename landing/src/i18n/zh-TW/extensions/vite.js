@@ -12,8 +12,8 @@ export default {
     Builds: '建置',
     'A web build: wasm for a browser, multithreaded where `crossbind.config.js` asks for it, which the dev server and `vite preview` serve with the headers that isolate the page.':
         'Web 建置：給瀏覽器的 wasm，在 `crossbind.config.js` 要求時為多執行緒，開發伺服器和 `vite preview` 會連同啟用跨來源隔離的標頭一起提供它。',
-    "An app's build, as `crossbind app build` and `crossbind app dev` run Vite: the app's host, and the session that opens the app and opens it again after a native change.":
-        '應用程式建置，也就是 `crossbind app build` 和 `crossbind app dev` 執行 Vite 的方式：應用程式的宿主，以及開啟應用程式、並在原生程式碼變更後重新開啟它的工作階段。',
+    "An app's build, as `crossbind build` and `crossbind app dev` run Vite: the app's host, and the session that opens the app and opens it again after a native change.":
+        '應用程式建置，也就是 `crossbind build` 和 `crossbind app dev` 執行 Vite 的方式：應用程式的宿主，以及開啟應用程式、並在原生程式碼變更後重新開啟它的工作階段。',
     'A preview, which `crossbind app preview` runs.': '預覽，由 `crossbind app preview` 執行。',
     Replace: '取代',
     'An extension named `vite` that `crossbind.config.js` lists, with an integration of its own, takes its place.':

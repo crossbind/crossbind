@@ -9,8 +9,8 @@ export default {
     'Start from the template:': 'Şablondan başlayın:',
     'Or, in an existing app, add this config and build the addon:':
         'Ya da mevcut bir uygulamada şu yapılandırmayı ekleyip eklentiyi derleyin:',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p darwin,linux,win32` builds all three desktop platforms.":
-        'C++ kodu `src/native` içine yazılır. Derleme bu makinenin eklentilerini, mimari başına bir tane olmak üzere `dist/my-app.<platform>-<arch>.node` olarak ve çalışma anında bunlardan birini seçen `dist/my-app.native.cjs` yükleyicisini yazar. `-p darwin,linux,win32` üç masaüstü platformunu da derler.',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,win32` builds all three desktop platforms.":
+        'C++ kodu `src/native` içine yazılır. Derleme bu makinenin eklentilerini, mimari başına bir tane olmak üzere `dist/my-app.<platform>-<arch>.node` olarak ve çalışma anında bunlardan birini seçen `dist/my-app.native.cjs` yükleyicisini yazar. `-p macos,linux,win32` üç masaüstü platformunu da derler.',
     'The addon in the main process': 'Ana süreçteki eklenti',
     'Load the addon in the main process and answer the window over IPC:':
         'Eklentiyi ana süreçte yükleyin ve pencereye IPC üzerinden yanıt verin:',

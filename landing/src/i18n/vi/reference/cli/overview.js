@@ -2,39 +2,33 @@
 export default {
     CLI: 'CLI',
     Overview: 'Tổng quan',
-    'Every crossbind command and its options.': 'Mọi lệnh crossbind và các tùy chọn của chúng.',
-    'The `crossbind` command builds native code, builds and opens apps, and manages extensions, licenses, build containers and settings. Bundler plugins and React Native run `crossbind build` for you.':
-        'Lệnh `crossbind` build code native, build và mở ứng dụng, và quản lý extension, giấy phép, container build và thiết lập. Plugin bundler và React Native chạy `crossbind build` giúp bạn.',
+    'Run crossbind from the project containing crossbind.config.js.':
+        'Chạy crossbind từ dự án chứa crossbind.config.js.',
+    'Run crossbind from the project containing `crossbind.config.js`. Extensions add commands and options to the project. Run `crossbind <command> --help` to see the ones available here.':
+        'Chạy crossbind từ dự án chứa `crossbind.config.js`. Extension thêm lệnh và tùy chọn vào dự án. Chạy `crossbind <command> --help` để xem những gì có ở đây.',
     'Commands at a glance': 'Tổng quan các lệnh',
-    Command: 'Lệnh',
-    Does: 'Chức năng',
-    '[`build`](/reference/cli/build/)': '[`build`](/reference/cli/build/)',
-    'compiles the project': 'biên dịch dự án',
-    '[`app`](/reference/cli/app/)': '[`app`](/reference/cli/app/)',
-    'builds an app, opens it on the dev server, or makes the key pair for its updates':
-        'build một ứng dụng, mở nó trên dev server, hoặc tạo cặp khóa cho các bản cập nhật của nó',
-    '[`add`](/reference/cli/add/)': '[`add`](/reference/cli/add/)',
-    'installs an extension and adds it to `crossbind.config.js`':
-        'cài một extension và thêm nó vào `crossbind.config.js`',
-    '[`licenses`](/reference/cli/licenses/)': '[`licenses`](/reference/cli/licenses/)',
-    'lists the licenses of the native dependencies': 'liệt kê giấy phép của các dependency native',
-    '[`clean-deps`](/reference/cli/clean-deps/)': '[`clean-deps`](/reference/cli/clean-deps/)',
-    'deletes the dependencies built from source': 'xóa các dependency được build từ mã nguồn',
-    '[`docker`](/reference/cli/docker/)': '[`docker`](/reference/cli/docker/)',
-    'manages the toolchain containers': 'quản lý các container toolchain',
-    '[`runner`](/reference/cli/runner/)': '[`runner`](/reference/cli/runner/)',
-    'starts, removes or scaffolds build runners': 'khởi động, xóa hoặc tạo khung các runner build',
-    '[`doctor`](/reference/cli/doctor/)': '[`doctor`](/reference/cli/doctor/)',
-    'checks this machine and the project for what a build needs':
-        'kiểm tra máy này và dự án xem có đủ những gì một bản build cần',
-    '[`login`, `logout`, `usage`, `account delete`](/reference/cli/account/)':
-        '[`login`, `logout`, `usage`, `account delete`](/reference/cli/account/)',
-    'your crossbind cloud account': 'tài khoản crossbind cloud của bạn',
-    '[`config`](/reference/cli/config/)': '[`config`](/reference/cli/config/)',
-    'the machine settings in `~/.crossbind/config.json`': 'thiết lập của máy trong `~/.crossbind/config.json`',
-    '[`npm create crossbind`](/reference/cli/create-crossbind/)':
-        '[`npm create crossbind`](/reference/cli/create-crossbind/)',
-    'scaffolds a project from a template': 'tạo khung dự án từ một template',
-    'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
-        'Chạy nó từ một script package hoặc bằng `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` và `--version` (`-V`) hoạt động ở bất kỳ đâu; các lệnh khác cần một dự án trong thư mục hiện tại. `--help` sau một lệnh liệt kê các tùy chọn của nó. Đặt `DEBUG=1` để xem toàn bộ lỗi khi thất bại.',
+    '[Build](/reference/cli/build/) the selected outputs.': '[Build](/reference/cli/build/) các đầu ra đã chọn.',
+    '[Install and register](/reference/cli/add/) a library or extension.':
+        '[Cài và đăng ký](/reference/cli/add/) một thư viện hoặc extension.',
+    '[List licenses](/reference/cli/licenses/) for the selected build.':
+        '[Liệt kê giấy phép](/reference/cli/licenses/) cho bản build đã chọn.',
+    '[Clear local dependency builds](/reference/cli/clean-deps/).':
+        '[Xóa các bản build dependency cục bộ](/reference/cli/clean-deps/).',
+    '[Develop or preview an app](/reference/cli/app/).': '[Phát triển hoặc xem trước ứng dụng](/reference/cli/app/).',
+    '[Build and upload](/reference/cli/app/#commands) to one or more stores.':
+        '[Build và tải lên](/reference/cli/app/#commands) một hoặc nhiều cửa hàng.',
+    'Publish a pending upload.': 'Phát hành một bản tải lên đang chờ.',
+    'Prepare store listings or submit them.': 'Chuẩn bị trang ứng dụng trên cửa hàng hoặc gửi chúng.',
+    'List or create keys supplied by extensions.': 'Liệt kê hoặc tạo các khóa do extension cung cấp.',
+    'Inspect or set [machine settings](/reference/cli/config/).':
+        'Xem hoặc đặt [cài đặt của máy](/reference/cli/config/).',
+    '[Run a build server](/reference/cli/runner/).': '[Chạy một máy chủ build](/reference/cli/runner/).',
+    '[Manage reusable containers](/reference/cli/docker/).':
+        '[Quản lý các container dùng lại được](/reference/cli/docker/).',
+    '[Check the project](/reference/cli/doctor/).': '[Kiểm tra dự án](/reference/cli/doctor/).',
+    '[Sign in](/reference/cli/account/) to crossbind cloud.':
+        '[Đăng nhập](/reference/cli/account/) vào crossbind cloud.',
+    'Sign out of crossbind cloud.': 'Đăng xuất khỏi crossbind cloud.',
+    'See cloud usage.': 'Xem mức sử dụng cloud.',
+    'Manage the cloud account.': 'Quản lý tài khoản cloud.',
 };

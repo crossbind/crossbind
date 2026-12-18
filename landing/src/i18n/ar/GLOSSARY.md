@@ -135,6 +135,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | callback | دالة رد النداء (callback) عند أول ذكر |
 | Changelog | سجل التغييرات |
 | certificate, certificate signing request (CSR) | شهادة (Microsoft)، طلب توقيع الشهادة (CSR) |
+| channel (an extension's: `app:part`, opened by the app) | قناة: «القناة `app:part`» |
 | check (one `crossbind doctor` runs); it passes | فحص؛ «عند النجاح» (Android Developers) |
 | checksum | المجموع الاختباري (Microsoft) |
 | chroma subsampling | الاختزال اللوني (chroma subsampling) عند أول ذكر |
@@ -145,8 +146,10 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | conformal, equal-area (projections) | متشابه الزوايا، متساوي المساحات |
 | console | وحدة التحكم (Microsoft) |
 | constructor | الدالة الإنشائية (Microsoft) |
+| consumer (a project that uses a library) | المشروع الذي يستخدم المكتبة |
 | container | حاوية (Microsoft) |
 | contour lines | خطوط الكنتور |
+| contribution (to a channel) | مساهمة: «المساهمات في قناة» |
 | copyright notice, permission notice | إشعار حقوق النشر (Microsoft)، إشعار الإذن |
 | coverage (GEOS, polygons that share borders) | التغطية (coverage) عند أول ذكر |
 | crate | crate كما تُكتب، بعد اسم يصفها: «حزمة crate» |
@@ -197,6 +200,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | installer | مثبِّت (Microsoft)؛ و setup program: برنامج الإعداد |
 | issue (GitHub) | مشكلة (issue)، كما يسميها Microsoft: «فتح مشكلة (issue)» |
 | keychain | سلسلة المفاتيح |
+| launcher (a program that starts another) | برنامج إطلاق (launcher) عند أول ذكر؛ never المشغّل, which is the runner |
 | layer (GIS) | طبقة |
 | legacy provider (OpenSSL) | legacy provider كما يسميه OpenSSL |
 | lesson, step (the tutorial's) | درس، خطوة |
@@ -207,6 +211,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | loader (JavaScript) | أداة التحميل (Microsoft): «أداة تحميل JavaScript» |
 | log (what a program writes) | السجل: «سجل الأخطاء»؛ دالة رد نداء السجل |
 | macro | ماكرو (Microsoft) |
+| main export (a package's) | التصدير الرئيسي؛ التصدير الافتراضي is the default export |
 | metadata | بيانات التعريف (Microsoft) |
 | mount | تركيب: «تركيب نظام الملفات» |
 | multithreaded, single-threaded | متعدد سلاسل التنفيذ، أحادي سلسلة التنفيذ |
@@ -220,8 +225,10 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | overload | التحميل الزائد (Microsoft) |
 | overview (a raster's) | صورة مصغّرة (overview) عند أول ذكر |
 | package | حزمة (Microsoft)، والجمع حزم |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | أداة التحزيم (packager) عند أول ذكر |
 | page thread | سلسلة تنفيذ الصفحة |
 | parse, parser | التحليل، المحلل (Microsoft) |
+| part (an app's, `app:part`) | جزء, as the descriptor page names it: «جزء أصلي من التطبيق» |
 | plain Rust | Rust العادي: «كود Rust عادي» |
 | playground | حقل التجارب (ar.vuejs.org)، واسم الصفحة كذلك؛ عنوانها يبقى /ar/playground/ |
 | playbook (docs/playbooks) | دليل العمل (playbook) |
@@ -309,6 +316,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | worker, worker mode | العامل (worker)، وضع العامل |
 | workflow, job (GitHub Actions) | سير العمل (Microsoft)، المهمة (job) |
 | workspace (npm, pnpm) | مساحة العمل (workspace) |
+| workspace root | جذر مساحة العمل |
 
 ## Terms the Arabic pages add
 

@@ -5,6 +5,8 @@ export default {
         '透過 JSI 在 React Native 和 Expo 應用程式中呼叫 C++：安裝、Metro、iOS、Android 和 Expo。',
     "On Android and iOS your C++ compiles to native libraries inside the app's Gradle and Xcode builds, and JavaScript calls them over JSI, with no WebAssembly. You import a header from a component, as on the web, and call it after `initNative()`.":
         '在 Android 和 iOS 上，你的 C++ 會在應用程式的 Gradle 和 Xcode 建置中編譯成原生函式庫，JavaScript 透過 JSI 呼叫它們，不使用 WebAssembly。和 Web 上一樣，你在元件中匯入標頭檔，並在 `initNative()` 之後呼叫它。',
+    'Run `crossbind build -o react-native -p ios` for the Xcode archive or `crossbind build -o react-native -p android` for the Android application. Gradle and the crossbind pod request `react-native-module` for the selected machine. The pod writes one link list for that SDK, so libraries need no individual podspecs. Keep `dist/` and `.crossbind/` out of version control.':
+        '執行 `crossbind build -o react-native -p ios` 產生 Xcode 封存，或執行 `crossbind build -o react-native -p android` 產生 Android 應用程式。Gradle 和 crossbind pod 會為所選的機器要求 `react-native-module`。pod 會為該 SDK 寫出一份連結清單，因此函式庫不需要各自的 podspec。不要把 `dist/` 和 `.crossbind/` 納入版本控制。',
     'Set up': '設定',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         '把執行階段套件安裝為依賴，讓 React Native 自動連結它們；把 `crossbind` 安裝為開發依賴。',
@@ -20,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'iOS 函式庫直接在 Mac 上用 `/Applications/Xcode.app` 中的 Xcode 建置，支援 iOS 15.1 及更新版本。安裝 pod，然後執行應用程式：',
-    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
-        '`pod install` 會把你的 C++ 編譯進 `react-native-crossbind` pod，而 `crossbind` 建置階段會在每次 Xcode 建置之前重新建置有變更的部分。`conan({ … })` 變更時，請再執行一次 `pod install`。',
+    'Run `pod install` to add the crossbind build phase. Xcode runs that phase for the selected SDK when it builds the app.':
+        '執行 `pod install` 加入 crossbind 建置階段。Xcode 建置應用程式時會為所選的 SDK 執行該階段。',
     'An app on Swift Package Manager': '使用 Swift Package Manager 的應用程式',
     "crossbind's iOS side installs with CocoaPods. On a Mac, `npx @react-native-community/cli init` sets a new React Native 0.87 or newer app up with Swift Package Manager instead: create the app with `--skip-spm`, or bring one created that way back to CocoaPods with `npx react-native spm deinit`, then `pod install`.":
         'crossbind 的 iOS 部分透過 CocoaPods 安裝。在 Mac 上，`npx @react-native-community/cli init` 會用 Swift Package Manager 而不是 CocoaPods 來設定 React Native 0.87 及更新版本的新應用程式：建立應用程式時加上 `--skip-spm`，或用 `npx react-native spm deinit` 把這樣建立的應用程式改回 CocoaPods，再執行 `pod install`。',
@@ -48,8 +50,8 @@ export default {
     "Expo's web build compiles the same imports to WebAssembly with Expo's own commands, once `react-native-web` is installed: [Expo's web build](/guide/metro/#web) has what each does.":
         '安裝 `react-native-web` 後，Expo 的網頁建置會用 Expo 自己的指令把同樣的匯入編譯為 WebAssembly：各指令的作用請見 [Expo 的網頁建置](/guide/metro/#web)。',
     'Threads and files': '執行緒與檔案',
-    "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `target.runtime` changes only the Expo web build.":
-        'Android 和 iOS 建置一律使用裝置自身的執行緒實現多執行緒：不需要任何標頭，`useWorker` 也不適用。`target.runtime` 只會影響 Expo 的 Web 建置。',
+    "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `threading` changes only the Expo web build.":
+        'Android 和 iOS 建置一律使用裝置自身的執行緒實現多執行緒：不需要任何標頭，`useWorker` 也不適用。`threading` 只會影響 Expo 的 Web 建置。',
     "C++ opens real files in the app's sandbox; there are no `/opfs` or `/memfs` mounts.":
         'C++ 開啟的是應用程式沙箱中的真實檔案；沒有 `/opfs` 或 `/memfs` 掛載點。',
     'Release builds': '發行建置',

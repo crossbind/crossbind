@@ -170,14 +170,13 @@ export default {
     'Advanced: JSPI flag (experimental)': '进阶：JSPI 标志（实验性）',
     'The Emscripten `-sJSPI` flag enables JavaScript Promise Integration, which lets C++ code call into JS-promising code synchronously (the C++ stack suspends on `await`). The living demos are `e2e/backend-nodejs` and `e2e/backend-nodejs-multithread` (Node), where `CurlProbe.run_JSPI` runs curl transfers against a local server.':
         'Emscripten 的 `-sJSPI` 标志会启用 JavaScript Promise Integration，它让 C++ 代码可以同步调用返回 Promise 的 JS 代码（C++ 栈会在 `await` 处挂起）。实际可运行的示例是 `e2e/backend-nodejs` 和 `e2e/backend-nodejs-multithread`（Node），其中 `CurlProbe.run_JSPI` 会针对本地服务器运行 curl 传输。',
-    "You'd opt in via `targetSpecs[].specs.binary.emccFlags` in `crossbind.config.js`:":
-        '可以通过 `crossbind.config.js` 中的 `targetSpecs[].specs.binary.emccFlags` 选择启用：',
+    "You'd opt in via `linkFlags` in `crossbind.config.js`:": '可以通过 `crossbind.config.js` 中的 `linkFlags` 选择启用：',
     'Naming rule: _JSPI suffix': '命名规则：_JSPI 后缀',
     'Once `-sJSPI` is enabled, **any C++ method or function that should be JSPI-wrapped must end with `_JSPI`**. The crossbind auto-binder detects the suffix and emits `emscripten::async()` on the binding so the call returns a `Promise` on the JS side and the C++ stack can suspend mid-execution.':
         '启用 `-sJSPI` 后，**任何需要用 JSPI 包装的 C++ 方法或函数，名称都必须以 `_JSPI` 结尾**。crossbind 的自动绑定器会检测这个后缀，并在绑定上生成 `emscripten::async()`，这样调用在 JS 端会返回 `Promise`，C++ 栈也可以在执行中途挂起。',
     'The auto-generated bridge becomes:': '自动生成的桥接层变为：',
-    'Every async registration is guarded behind `CROSSBIND_JSPI`, which crossbind defines only for targets whose `emccFlags` include `-sJSPI`. One bridge file serves every target of a package, so on a target **without** the flag a `_JSPI` binding is simply absent on the JS side, and the build logs `_JSPI bindings skipped: this target links without -sJSPI`, instead of aborting emsdk DEBUG builds at embind registration time ("Async bindings are only supported with JSPI").':
-        '每个异步注册都由 `CROSSBIND_JSPI` 保护，crossbind 只为 `emccFlags` 包含 `-sJSPI` 的目标定义它。一个包的所有目标共用一个桥接层文件，因此在**没有**该标志的目标上，`_JSPI` 绑定在 JS 端根本不存在，构建会记录 `_JSPI bindings skipped: this target links without -sJSPI`，而不是在 embind 注册时中止 emsdk 的 DEBUG 构建（“Async bindings are only supported with JSPI”）。',
+    'Every async registration is guarded behind `CROSSBIND_JSPI`, which crossbind defines only for targets whose `linkFlags` include `-sJSPI`. One bridge file serves every target of a package, so on a target **without** the flag a `_JSPI` binding is simply absent on the JS side, and the build logs `_JSPI bindings skipped: this target links without -sJSPI`, instead of aborting emsdk DEBUG builds at embind registration time ("Async bindings are only supported with JSPI").':
+        '每个异步注册都由 `CROSSBIND_JSPI` 保护，crossbind 只为 `linkFlags` 包含 `-sJSPI` 的目标定义它。一个包的所有目标共用一个桥接层文件，因此在**没有**该标志的目标上，`_JSPI` 绑定在 JS 端根本不存在，构建会记录 `_JSPI bindings skipped: this target links without -sJSPI`，而不是在 embind 注册时中止 emsdk 的 DEBUG 构建（“Async bindings are only supported with JSPI”）。',
     'On the JS side, call the function with the suffix preserved and `await` it:': '在 JS 端，保留后缀调用该函数，并 `await` 它：',
     'If you forget the suffix, the binding stays synchronous; calls into JS promises from inside that C++ function will then crash with `Cannot suspend without JSPI` at runtime.':
         '如果忘了加后缀，绑定会保持同步；之后在该 C++ 函数内部调用 JS Promise 时，会在运行时以 `Cannot suspend without JSPI` 崩溃。',

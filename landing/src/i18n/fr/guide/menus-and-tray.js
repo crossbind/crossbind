@@ -3,8 +3,8 @@ export default {
     'Menus and tray': 'Menus et zone de notification',
     "Give a desktop app its menus, a context menu, a Dock menu, an icon in the tray and the system's notifications, from its page.":
         'Donnez à une app de bureau ses menus, un menu contextuel, un menu du Dock, une icône dans la zone de notification et les notifications du système, depuis sa page.',
-    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `crossbind/app`. Their clicks reach the page as events.":
-        'La page d’une app de bureau définit les menus de sa fenêtre, ouvre un menu là où l’on fait un clic droit, et place l’icône de l’app dans la barre des menus ou la zone de notification, le tout via `crossbind/app`. Les clics sur ces éléments arrivent à la page sous forme d’événements.',
+    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `@crossbind/extension-app/page`. Their clicks reach the page as events.":
+        'La page d’une app de bureau définit les menus de sa fenêtre, ouvre un menu là où l’on fait un clic droit, et place l’icône de l’app dans la barre des menus ou la zone de notification, le tout via `@crossbind/extension-app/page`. Les clics sur ces éléments arrivent à la page sous forme d’événements.',
     "The window's menus": 'Les menus de la fenêtre',
     'Set the menus with `menu.set`, the standard ones by their role, and listen for the clicks of your items as the event `menu`:':
         'Définissez les menus avec `menu.set`, les menus standard par leur rôle, et écoutez les clics sur vos éléments sous la forme de l’événement `menu`\u00a0:',

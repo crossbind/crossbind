@@ -3,32 +3,32 @@ export default {
     'Installers and signing': 'المثبِّتات والتوقيع',
     'The disk image, Debian package, setup program and archives a desktop app build writes, and the keys that sign a macOS or Windows app.':
         'صورة القرص، وحزمة Debian، وبرنامج الإعداد، والأرشيفات التي يكتبها بناء تطبيق سطح المكتب، والمفاتيح التي توقّع تطبيق macOS أو Windows.',
-    "`crossbind app build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package and a tar.gz on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
-        'يكتب `crossbind app build` مثبِّتات تطبيق سطح المكتب بجواره: صورة قرص على macOS، وحزمة Debian وملف tar.gz على Linux، وبرنامج إعداد وملف zip، وعند الطلب حزمة MSIX، على Windows. وتوقّع المفاتيح الموجودة في البيئة تطبيقات macOS و Windows؛ ودونها يُبنى التطبيق مع ذلك، وينبّه البناء إلى ما سيراه مستخدموه.',
+    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package and a tar.gz on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
+        'يكتب `crossbind build` مثبِّتات تطبيق سطح المكتب بجواره: صورة قرص على macOS، وحزمة Debian وملف tar.gz على Linux، وبرنامج إعداد وملف zip، وعند الطلب حزمة MSIX، على Windows. وتوقّع المفاتيح الموجودة في البيئة تطبيقات macOS و Windows؛ ودونها يُبنى التطبيق مع ذلك، وينبّه البناء إلى ما سيراه مستخدموه.',
     'What each platform gets': 'ما تحصل عليه كل منصة',
-    '`dist/<name>.dmg`: a disk image with the app beside a link to Applications, for its user to drag it there.':
-        '`dist/<name>.dmg`: صورة قرص فيها التطبيق بجوار رابط إلى مجلد Applications، ليسحبه مستخدمه إليه.',
-    '`dist/<name>-linux-<arch>.deb`: a Debian package that puts the app in `/usr/lib/<package>`, its command in `/usr/bin`, and its entry and icon in the menu.':
-        '`dist/<name>-linux-<arch>.deb`: حزمة Debian تضع التطبيق في `/usr/lib/<package>`، وأمره في `/usr/bin`، وإدخاله وأيقونته في القائمة.',
-    "`dist/<name>-linux-<arch>.tar.gz`: the app's folder, which unpacks anywhere its user can write.":
-        '`dist/<name>-linux-<arch>.tar.gz`: مجلد التطبيق، الذي يُفك ضغطه في أي مكان يستطيع مستخدمه الكتابة فيه.',
-    '`dist/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`.':
-        '`dist/<name>-win32-<arch>-setup.exe`: برنامج إعداد يثبّت التطبيق للمستخدم الحالي، دون صلاحيات المسؤول، في `%LOCALAPPDATA%\\Programs\\<app name>`.',
-    "`dist/<name>-win32-<arch>.zip`: the app's folder, signed.":
-        '`dist/<name>-win32-<arch>.zip`: مجلد التطبيق، موقَّعًا.',
-    "`dist/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix` in `app({ installers })` it is for handing out, signed with the app's key.":
-        '`dist/<name>-win32-<arch>.msix`: حزمة MSIX، لا تُصنع إلا عند الطلب. ومع `app.windows.msix` تحمل الهوية التي يعطيها [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) للتطبيق وتبقى غير موقّعة، إذ يوقّعها المتجر؛ ومع `msix` في `app({ installers })` تكون للتوزيع، موقّعة بمفتاح التطبيق.',
-    "**The Debian package** depends on WebKitGTK 4.1 (2.40 or later), GTK 3 and the packages its extensions name in `linux.depends`; `apt install ./<name>-linux-<arch>.deb` installs them with it. Its name is `general.name` in lower case, with hyphens for underscores, and its maintainer and description come from `package.json`'s `author` and `description`. It is not signed: apt checks repositories, not packages.":
-        '**حزمة Debian** تعتمد على WebKitGTK 4.1 (الإصدار 2.40 أو أحدث)، و GTK 3، والحزم التي تسمّيها ملحقاتها في `linux.depends`؛ ويثبّتها `apt install ./<name>-linux-<arch>.deb` معها. واسمها هو `general.name` بأحرف صغيرة، مع شرطات بدل الشرطات السفلية، ويأتي المسؤول عن صيانتها ووصفها من `author` و `description` في `package.json`. وهي غير موقّعة: إذ يتحقق apt من المستودعات، لا من الحزم.',
+    '`release/<name>.dmg`: a disk image with the app beside a link to Applications, for its user to drag it there.':
+        '`release/<name>.dmg`: صورة قرص فيها التطبيق بجوار رابط إلى مجلد Applications، ليسحبه مستخدمه إليه.',
+    '`release/<name>-linux-<arch>.deb`: a Debian package that puts the app in `/usr/lib/<package>`, its command in `/usr/bin`, and its entry and icon in the menu.':
+        '`release/<name>-linux-<arch>.deb`: حزمة Debian تضع التطبيق في `/usr/lib/<package>`، وأمره في `/usr/bin`، وإدخاله وأيقونته في القائمة.',
+    "`release/<name>-linux-<arch>.tar.gz`: the app's folder, which unpacks anywhere its user can write.":
+        '`release/<name>-linux-<arch>.tar.gz`: مجلد التطبيق، الذي يُفك ضغطه في أي مكان يستطيع مستخدمه الكتابة فيه.',
+    '`release/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`.':
+        '`release/<name>-win32-<arch>-setup.exe`: برنامج إعداد يثبّت التطبيق للمستخدم الحالي، دون صلاحيات المسؤول، في `%LOCALAPPDATA%\\Programs\\<app name>`.',
+    "`release/<name>-win32-<arch>.zip`: the app's folder, signed.":
+        '`release/<name>-win32-<arch>.zip`: مجلد التطبيق، موقَّعًا.',
+    "`release/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix()` in `extensions` it is for handing out, signed with the app's key.":
+        '`release/<name>-win32-<arch>.msix`: حزمة MSIX، لا تُصنع إلا عند الطلب. ومع `app.windows.msix` تحمل الهوية التي يعطيها [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) للتطبيق وتبقى غير موقّعة، إذ يوقّعها المتجر؛ ومع `msix()` في `extensions` تكون للتوزيع، موقّعة بمفتاح التطبيق.',
+    "**The Debian package** depends on WebKitGTK 4.1 (2.40 or later), GTK 3 and the packages its extensions name in `linux.depends`; `apt install ./<name>-linux-<arch>.deb` installs them with it. Its name is `name` in lower case, with hyphens for underscores, and its maintainer and description come from `package.json`'s `author` and `description`. It is not signed: apt checks repositories, not packages.":
+        '**حزمة Debian** تعتمد على WebKitGTK 4.1 (الإصدار 2.40 أو أحدث)، و GTK 3، والحزم التي تسمّيها ملحقاتها في `linux.depends`؛ ويثبّتها `apt install ./<name>-linux-<arch>.deb` معها. واسمها هو `name` بأحرف صغيرة، مع شرطات بدل الشرطات السفلية، ويأتي المسؤول عن صيانتها ووصفها من `author` و `description` في `package.json`. وهي غير موقّعة: إذ يتحقق apt من المستودعات، لا من الحزم.',
     "**The setup program** adds the app to the Start menu and to the apps list in Settings, whose Uninstall removes the app and keeps its data. Where the WebView2 Runtime is missing, it downloads Microsoft's installer and runs it after checking Microsoft's signature. While the app runs, an update or an uninstall asks to close it first. `/S` installs without a window.":
         '**برنامج الإعداد** يضيف التطبيق إلى قائمة «ابدأ» وإلى قائمة التطبيقات في الإعدادات، حيث يزيل إلغاء التثبيت التطبيق ويُبقي بياناته. وحيث لا يوجد WebView2 Runtime، ينزّل مثبِّت Microsoft ويشغّله بعد التحقق من توقيع Microsoft. وما دام التطبيق يعمل، يطلب التحديث أو إلغاء التثبيت إغلاقه أولًا. ويثبّت `/S` دون نافذة.',
     "**The tar.gz and the zip** register neither the app's link schemes nor a menu entry.":
         '**ملفا tar.gz و zip** لا يسجّلان مخططات روابط التطبيق ولا إدخالًا في القائمة.',
-    "The package, the shortcut and the folder take the app's name, so `crossbind app build` stops before compiling on a `general.name` that makes no Debian name, or on an app name with any of `< > : / | ? *` or a space or dot at its end.":
-        'تأخذ الحزمة والاختصار والمجلد اسم التطبيق، لذا يتوقف `crossbind app build` قبل التحويل البرمجي إذا كان `general.name` لا يصلح اسمًا لحزمة Debian، أو إذا كان اسم التطبيق يحتوي على أي من `< > : / | ? *` أو ينتهي بمسافة أو نقطة.',
+    "The package, the shortcut and the folder take the app's name, so `crossbind build` stops before compiling on a `name` that makes no Debian name, or on an app name with any of `< > : / | ? *` or a space or dot at its end.":
+        'تأخذ الحزمة والاختصار والمجلد اسم التطبيق، لذا يتوقف `crossbind build` قبل التحويل البرمجي إذا كان `name` لا يصلح اسمًا لحزمة Debian، أو إذا كان اسم التطبيق يحتوي على أي من `< > : / | ? *` أو ينتهي بمسافة أو نقطة.',
     'Choosing installers': 'اختيار المثبِّتات',
-    'A build runs every installer of its platform, unless `app({ installers })` names the ones to run:':
-        'يشغّل البناء كل مثبِّتات منصته، ما لم يسمِّ `app({ installers })` المثبِّتات التي تُشغَّل:',
+    'A build runs every installer of its platform, with `without` listing any to skip.':
+        'يشغّل البناء كل مثبِّتات منصته، ويُدرج في `without` ما يُراد تخطيه.',
     "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/using-extensions/), so one of your own can add a format such as AppImage.":
         'لا يشحن ذلك إلا صورة قرص وحزمة Debian. ومع إدراج أداة التحديث، يُبقى `tar-gz` لنظام Linux و `nsis` لنظام Windows: فهما تحملان [تحديثات](/guide/updates/) التطبيق. وكل مثبِّت هو [ملحق](/guide/using-extensions/)، لذا يمكن لملحق من صنعك أن يضيف تنسيقًا مثل AppImage.',
     'Signing a macOS app': 'توقيع تطبيق macOS',

@@ -9,8 +9,8 @@ export default {
     'Start from the template:': 'البدء من القالب:',
     'Or, in an existing app, add this config and build the addon:':
         'أو، في تطبيق قائم، تُضاف هذه الإعدادات وتُبنى الإضافة:',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p darwin,linux,win32` builds all three desktop platforms.":
-        'يوضع كود C++\u200e في `src/native`. ويكتب البناء إضافات هذا الجهاز، واحدة لكل معمارية، باسم `dist/my-app.<platform>-<arch>.node`، وأداة التحميل `dist/my-app.native.cjs`، التي تختار واحدة منها وقت التشغيل. ويبني `-p darwin,linux,win32` منصات سطح المكتب الثلاث.',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,win32` builds all three desktop platforms.":
+        'يوضع كود C++\u200e في `src/native`. ويكتب البناء إضافات هذا الجهاز، واحدة لكل معمارية، باسم `dist/my-app.<platform>-<arch>.node`، وأداة التحميل `dist/my-app.native.cjs`، التي تختار واحدة منها وقت التشغيل. ويبني `-p macos,linux,win32` منصات سطح المكتب الثلاث.',
     'The addon in the main process': 'الإضافة في العملية الرئيسية',
     'Load the addon in the main process and answer the window over IPC:':
         'تُحمَّل الإضافة في العملية الرئيسية، ويُجاب عن النافذة عبر IPC:',

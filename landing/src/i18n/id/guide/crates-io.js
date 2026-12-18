@@ -14,8 +14,8 @@ export default {
     'Import it': 'Impor crate',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         'Awalan ini membedakan crate dari paket (package) npm dengan nama yang sama, seperti yang dilakukan `node:`. Satu `initNative()` menyediakan semua modul di JavaScript. Mengimpor crate yang tidak dideklarasikan di `cargo({ … })` membuat build gagal.',
-    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        'Di browser, modul berjalan di worker secara default, sehingga setiap panggilan mengembalikan promise ([Browser](/guide/browser/#runtime)). Node.js tanpa bundler menangani impor `cargo:` melalui hook yang ditulis `crossbind build -e node` ([Node.js](/guide/node/)).',
+    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        'Di browser, modul berjalan di worker secara default, sehingga setiap panggilan mengembalikan promise ([Browser](/guide/browser/#runtime)). Node.js tanpa bundler menangani impor `cargo:` melalui hook yang ditulis `crossbind build -o node` ([Node.js](/guide/node/)).',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
         'Dua crate dapat mengekspor nama yang sama, seperti `semver::Version` dan `uuid::Version`. Impor masing-masing dari modul `cargo:` miliknya dan ganti namanya dengan `as`; pada objek modul yang dihasilkan `initNative()`, keduanya memiliki nama berawalan.',
     'One module at a time': 'Satu modul pada satu waktu',

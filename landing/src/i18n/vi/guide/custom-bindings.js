@@ -30,8 +30,8 @@ export default {
     'In another folder': 'Trong một thư mục khác',
     'Point cpp at the folder that holds the `.i` files, in `crossbind.config.js`:':
         'Trỏ cpp đến thư mục chứa các file `.i`, trong `crossbind.config.js`:',
-    "cpp reads `paths.module`, which defaults to `paths.native`, for `.i` files, and `ext.module` names the endings it takes, `['i']` by default.":
-        "cpp đọc `paths.module`, mặc định là `paths.native`, để tìm file `.i`, và `ext.module` nêu các đuôi file nó nhận, mặc định là `['i']`.",
+    "cpp reads `moduleDir`, which defaults to `nativeDir`, for `.i` files, and `ext.module` names the endings it takes, `['i']` by default.":
+        "cpp đọc `moduleDir`, mặc định là `nativeDir`, để tìm file `.i`, và `ext.module` nêu các đuôi file nó nhận, mặc định là `['i']`.",
     'A minimal interface': 'Một interface tối giản',
     'Name the module after the file in upper case, as generated files do, and save the file beside the header it includes.':
         'Đặt tên module theo tên file viết hoa, như các file được tạo tự động, và lưu file bên cạnh file header mà nó include.',

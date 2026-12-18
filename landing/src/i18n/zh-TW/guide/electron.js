@@ -8,8 +8,8 @@ export default {
     Setup: '設定',
     'Start from the template:': '從範本開始：',
     'Or, in an existing app, add this config and build the addon:': '或者，在現有的應用程式中加入這份設定並建置附加元件：',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p darwin,linux,win32` builds all three desktop platforms.":
-        'C++ 程式碼放在 `src/native` 中。建置會為這台機器寫出附加元件，每個架構一個，命名為 `dist/my-app.<platform>-<arch>.node`，以及在執行時從中挑選的載入器 `dist/my-app.native.cjs`。`-p darwin,linux,win32` 會建置全部三個桌面平台。',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,win32` builds all three desktop platforms.":
+        'C++ 程式碼放在 `src/native` 中。建置會為這台機器寫出附加元件，每個架構一個，命名為 `dist/my-app.<platform>-<arch>.node`，以及在執行時從中挑選的載入器 `dist/my-app.native.cjs`。`-p macos,linux,win32` 會建置全部三個桌面平台。',
     'The addon in the main process': '主行程中的附加元件',
     'Load the addon in the main process and answer the window over IPC:': '在主行程中載入附加元件，並透過 IPC 回應視窗：',
     "The page calls `await window.native.sample()` and keeps Electron's sandbox. A prebuilt library works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).":

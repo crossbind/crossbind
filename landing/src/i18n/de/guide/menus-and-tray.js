@@ -3,8 +3,8 @@ export default {
     'Menus and tray': 'Menüs und Tray',
     "Give a desktop app its menus, a context menu, a Dock menu, an icon in the tray and the system's notifications, from its page.":
         'Gib einer Desktop-App von ihrer Seite aus ihre Menüs, ein Kontextmenü, ein Dock-Menü, ein Tray-Symbol und die Benachrichtigungen des Systems.',
-    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `crossbind/app`. Their clicks reach the page as events.":
-        'Die Seite einer Desktop-App legt die Menüs ihres Fensters fest, öffnet ein Menü dort, wo mit der rechten Maustaste geklickt wird, und legt das Symbol der App in die Menüleiste oder den Infobereich, alles über `crossbind/app`. Ihre Klicks erreichen die Seite als Ereignisse.',
+    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `@crossbind/extension-app/page`. Their clicks reach the page as events.":
+        'Die Seite einer Desktop-App legt die Menüs ihres Fensters fest, öffnet ein Menü dort, wo mit der rechten Maustaste geklickt wird, und legt das Symbol der App in die Menüleiste oder den Infobereich, alles über `@crossbind/extension-app/page`. Ihre Klicks erreichen die Seite als Ereignisse.',
     "The window's menus": 'Die Menüs des Fensters',
     'Set the menus with `menu.set`, the standard ones by their role, and listen for the clicks of your items as the event `menu`:':
         'Lege die Menüs mit `menu.set` fest, die Standardmenüs über ihre Rolle, und horche auf die Klicks deiner Einträge als Ereignis `menu`:',

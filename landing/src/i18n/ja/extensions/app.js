@@ -5,11 +5,11 @@ export default {
         'アプリのホスト：システムの WebView のプロジェクトのページと、Hermes でネイティブに動くそのバインディングからなる、macOS、Linux、Windows、iOS、Android 向けのアプリ',
     npm: 'npm',
     Source: 'ソース',
-    "That installs it with the app's package manager and lists `app()` in the app's `crossbind.config.js`, whose options are the app's settings; `target: { runtimeEnv: 'app' }` makes the project an app:":
-        "これはアプリのパッケージマネージャーでインストールし、アプリの `crossbind.config.js` に `app()` を並べます。そのオプションがアプリの設定です。`target: { runtimeEnv: 'app' }` でプロジェクトがアプリになります：",
+    "That installs it with the app's package manager and lists `app()` in the app's `crossbind.config.js`, whose options are the app's settings; `output: 'app'` makes the project an app:":
+        "これはアプリのパッケージマネージャーでインストールし、アプリの `crossbind.config.js` に `app()` を並べます。そのオプションがアプリの設定です。`output: 'app'` でプロジェクトがアプリになります：",
     Use: '使い方',
-    "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
-        '`crossbind app dev` はツールの開発サーバーでアプリを開き、`crossbind app build` はこのマシン向け、または `-p` が指定するプラットフォーム向けにビルドします：macOS、Linux、Windows のアプリ、iOS 向けの Xcode プロジェクト、Android の APK です。ページはアプリ独自の関数とイベントのために `crossbind/app` をインポートします。',
+    "`crossbind app dev` opens the app on the tool's dev server, and `crossbind build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `@crossbind/extension-app/page` for the app's own functions and events.":
+        '`crossbind app dev` はツールの開発サーバーでアプリを開き、`crossbind build` はこのマシン向け、または `-p` が指定するプラットフォーム向けにビルドします：macOS、Linux、Windows のアプリ、iOS 向けの Xcode プロジェクト、Android の APK です。ページはアプリ独自の関数とイベントのために `@crossbind/extension-app/page` をインポートします。',
     Options: 'オプション',
     "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
         '`app({ … })` はアプリの設定を受け取り、どれも省略できます：名前、ID、アイコン、ウィンドウ、アプリを開くリンクとファイル、デバイスについて示す理由、インストーラー、ストアです。それぞれは[リファレンス](/reference/app/window/)にあります。',

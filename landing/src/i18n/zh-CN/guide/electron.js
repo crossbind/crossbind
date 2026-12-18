@@ -8,8 +8,8 @@ export default {
     Setup: '设置',
     'Start from the template:': '从模板开始：',
     'Or, in an existing app, add this config and build the addon:': '或者，在已有的应用中添加这份配置并构建插件：',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p darwin,linux,win32` builds all three desktop platforms.":
-        'C++ 代码放在 `src/native` 中。构建会为本机生成插件，每个架构一个，命名为 `dist/my-app.<platform>-<arch>.node`，还会生成在运行时从中挑选的加载器 `dist/my-app.native.cjs`。`-p darwin,linux,win32` 会构建全部三个桌面平台。',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,win32` builds all three desktop platforms.":
+        'C++ 代码放在 `src/native` 中。构建会为本机生成插件，每个架构一个，命名为 `dist/my-app.<platform>-<arch>.node`，还会生成在运行时从中挑选的加载器 `dist/my-app.native.cjs`。`-p macos,linux,win32` 会构建全部三个桌面平台。',
     'The addon in the main process': '主进程中的插件',
     'Load the addon in the main process and answer the window over IPC:': '在主进程中加载插件，并通过 IPC 响应窗口：',
     "The page calls `await window.native.sample()` and keeps Electron's sandbox. A prebuilt library works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).":

@@ -8,8 +8,8 @@ export default {
     'What you need': '需要準備的環境',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
         '使用預設的 Docker 執行器時，Web、Android、Linux 和 Windows 建置不需要安裝任何東西：映像檔中已經有 Conan。不論使用哪種執行器，iOS 和 macOS 的套件都會在你的 Mac 上用 Xcode 建置，因此需要 `PATH` 中有 Conan 2.19 或更新版本以及 CMake。第一次建置某個套件時需要網路連線。',
-    'Under `RUNNER=LOCAL`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`; Android, Linux and Windows packages cannot build there.':
-        '在 `RUNNER=LOCAL` 下，Web 建置需要 `PATH` 中有 Conan 2.19 或更新版本、Emscripten 和 CMake；Android、Linux 和 Windows 的套件無法在這種模式下建置。',
+    'Under `RUNNER=local`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`; Android, Linux and Windows packages cannot build there.':
+        '在 `RUNNER=local` 下，Web 建置需要 `PATH` 中有 Conan 2.19 或更新版本、Emscripten 和 CMake；Android、Linux 和 Windows 的套件無法在這種模式下建置。',
     'Declare the package': '宣告套件',
     "`crossbind add @crossbind/extension-conan` installs conan and lists it; its call holds what `conan:` imports. The key is the Conan package name; the value is a version, a Conan version range, or `{ version, options }` with the recipe's options as strings, numbers or booleans.":
         '`crossbind add @crossbind/extension-conan` 會安裝 conan 並把它列出；它的呼叫中寫的是 `conan:` 匯入的內容。鍵是 Conan 套件名稱；值是一個版本、一個 Conan 版本範圍，或 `{ version, options }`，其中配方的選項為字串、數字或布林值。',
@@ -17,8 +17,8 @@ export default {
     'Import a header': '匯入標頭檔',
     "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `conan({ … })` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too. A library your project lists may declare packages to conan as well: each builds once, as your project declares it, or else at the highest version where the options agree.":
         '`conan:<package>/<header>` 指向套件 include 資料夾（包含子資料夾）中的標頭檔：`conan:libxml2/libxml/parser.h`。匯入 `conan({ … })` 未宣告的套件會導致建置失敗。被其他套件需要的套件（libpng 底下的 zlib）無論如何都會被建置和連結；如果也要匯入它，請宣告它。你的專案列出的函式庫也可以向 conan 宣告套件：每個套件只建置一次，依你的專案的宣告，否則取選項一致的最高版本。',
-    'The header binds like any [library header](/guide/cpp/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        '這個標頭檔的綁定方式和任何[函式庫的標頭檔](/guide/cpp/#imports)相同。不使用打包工具時，Node.js 會透過 `crossbind build -e node` 寫出的 hook 解析 `conan:` 匯入（[Node.js](/guide/node/)）。',
+    'The header binds like any [library header](/guide/cpp/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        '這個標頭檔的綁定方式和任何[函式庫的標頭檔](/guide/cpp/#imports)相同。不使用打包工具時，Node.js 會透過 `crossbind build -o node` 寫出的 hook 解析 `conan:` 匯入（[Node.js](/guide/node/)）。',
     'Through your own header': '透過你自己的標頭檔',
     "Every package's headers are on your native include path, so your own header can use them. That is also how to reach what cannot bind directly, such as templates and header-only libraries:":
         '每個套件的標頭檔都在你的原生 include 路徑中，所以你自己的標頭檔可以使用它們。這也是使用無法直接綁定之內容（例如樣板和只有標頭檔的函式庫）的方法：',
@@ -59,8 +59,8 @@ export default {
     'llvm-mingw clang, with `libc++` and `-pthread`': 'llvm-mingw 的 clang，使用 `libc++` 和 `-pthread`',
     "Each matches the archives of crossbind's own libraries, and every package links in statically. On a Mac, Conan finds Xcode's `ar`, `nm`, `ranlib` and `strip` ahead of any on your `PATH`, such as Homebrew's binutils, whose archives Apple's linker cannot read, and CMake and pkg-config leave out what Homebrew and MacPorts installed.":
         '每一項都與 crossbind 自身函式庫的封存檔相符，所有套件都以靜態方式連結。在 Mac 上，Conan 會優先找到 Xcode 的 `ar`、`nm`、`ranlib` 和 `strip`，而不是你 `PATH` 中的其他版本（例如 Homebrew 的 binutils，Apple 的連結器無法讀取它產生的封存檔），而且 CMake 和 pkg-config 會略過 Homebrew 和 MacPorts 安裝的內容。',
-    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source, slower in the android image, which runs emulated on Apple silicon. crossbind copies each package to `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`, the layout of a prebuilt library, and links it like one. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.':
-        'ConanCenter 不為這些工具鏈發布二進位檔，因此套件的首次建置會從原始碼編譯它，在 android 映像檔中更慢，因為該映像檔在 Apple 晶片上以模擬方式執行。crossbind 會把每個套件複製到 `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`，也就是預編譯函式庫的目錄結構，並像預編譯函式庫一樣連結它。建置好的套件儲存在 `~/.crossbind/cache/conan/store` 中，由所有專案共用（iOS、macOS 和 `RUNNER=LOCAL` 使用 `~/.crossbind/cache/conan-local/store`）。只有當向 conan 宣告的套件、工具鏈或 `conan.lock` 變更時，目標才會重新安裝。除錯建置會連結發行版封存檔。',
+    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source, slower in the android image, which runs emulated on Apple silicon. crossbind copies each package to `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`, the layout of a prebuilt library, and links it like one. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=local`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.':
+        'ConanCenter 不為這些工具鏈發布二進位檔，因此套件的首次建置會從原始碼編譯它，在 android 映像檔中更慢，因為該映像檔在 Apple 晶片上以模擬方式執行。crossbind 會把每個套件複製到 `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`，也就是預編譯函式庫的目錄結構，並像預編譯函式庫一樣連結它。建置好的套件儲存在 `~/.crossbind/cache/conan/store` 中，由所有專案共用（iOS、macOS 和 `RUNNER=local` 使用 `~/.crossbind/cache/conan-local/store`）。只有當向 conan 宣告的套件、工具鏈或 `conan.lock` 變更時，目標才會重新安裝。除錯建置會連結發行版封存檔。',
     "Each install writes Conan's whole log to `.crossbind/conan/logs/<target>.log`; a failed one also prints its end.":
         '每次安裝都會把 Conan 的完整日誌寫入 `.crossbind/conan/logs/<target>.log`；安裝失敗時還會印出日誌的結尾部分。',
     'What a recipe can reach': '配方能存取什麼',
@@ -72,8 +72,8 @@ export default {
         '在預設的 Docker 執行器中，容器只看得到套件存放區和這個工作目錄，看不到你的專案；它回報的每個路徑都會在複製任何內容之前接受檢查。[遠端執行器](/guide/remote-builds/)只會傳回建置好的套件。',
     'The store is shared and writable, so a recipe built for one project can change what another later takes from it. Delete `~/.crossbind/cache/conan/store` to build every package again.':
         '套件存放區是共用且可寫入的，所以為某個專案建置的配方，可能會改變另一個專案之後從中取用的內容。刪除 `~/.crossbind/cache/conan/store` 即可重新建置所有套件。',
-    'Under `RUNNER=LOCAL`, and for iOS and macOS on any runner, recipes run on your machine with your permissions.':
-        '在 `RUNNER=LOCAL` 下，以及在任何執行器上為 iOS 和 macOS 建置時，配方都會以你的權限在你的電腦上執行。',
+    'Under `RUNNER=local`, and for iOS and macOS on any runner, recipes run on your machine with your permissions.':
+        '在 `RUNNER=local` 下，以及在任何執行器上為 iOS 和 macOS 建置時，配方都會以你的權限在你的電腦上執行。',
     'The lockfile': '鎖定檔',
     'The first install writes `conan.lock` next to `crossbind.config.js`. It pins the version and recipe revision of every package: commit it. Later installs follow it; delete it to resolve every version again.':
         '第一次安裝會在 `crossbind.config.js` 旁寫入 `conan.lock`。它固定了每個套件的版本和配方修訂版本：請提交它。之後的安裝都會依照它；刪除它就能重新解析所有版本。',

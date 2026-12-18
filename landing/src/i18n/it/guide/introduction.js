@@ -60,10 +60,10 @@ export default {
         '`crossbind.config.js`, letto durante la build, da `crossbind build` e dal plugin del tuo bundler: cosa compilare, per quali piattaforme, con quali estensioni. Ogni progetto ne ha uno: [crossbind.config.js](/reference/config/crossbind-config/).',
     '`initNative(opts)`, called when your app runs: the worker, the files and the environment the module starts with. Every app calls it: [initNative()](/reference/js/init-native/).':
         '`initNative(opts)`, chiamata quando la tua app è in esecuzione: il worker, i file e l’ambiente con cui si avvia il modulo. Ogni app la chiama: [initNative()](/reference/js/init-native/).',
-    '`crossbind.build.js`, read when you build, only in a package that wraps a C or C++ library: [crossbind.build.js](/reference/config/crossbind-build/).':
-        '`crossbind.build.js`, letto durante la build, solo in un pacchetto che incapsula una libreria C o C++: [crossbind.build.js](/reference/config/crossbind-build/).',
-    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `runtime: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
-        "Un’opzione va dove viene letta: `useWorker: true` in `crossbind.config.js` non fa nulla, perché è un’opzione di `initNative()`. E `useWorker` e `runtime: 'mt'` sono scelte separate: un worker senza thread, o thread senza un worker.",
+    '`library.recipe`, read when you build, only in a package that wraps a C or C++ library: [Library recipes](/reference/extension-api/libraries/).':
+        '`library.recipe`, letto quando compili, solo in un pacchetto che incapsula una libreria C o C++: [Ricette delle librerie](/reference/extension-api/libraries/).',
+    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `threading: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
+        "Un’opzione va dove viene letta: `useWorker: true` in `crossbind.config.js` non fa nulla, perché è un’opzione di `initNative()`. E `useWorker` e `threading: 'mt'` sono scelte separate: un worker senza thread, o thread senza un worker.",
     'Why crossbind': 'Perché crossbind',
     'Beneath the header import, crossbind distributes native libraries for JavaScript runtimes: versioned packages, binaries per target, their dependencies, build recipes and runtime adapters.':
         'Sotto l’import del file di intestazione, crossbind distribuisce librerie native per gli ambienti di esecuzione JavaScript: pacchetti con versione, binari per target, le loro dipendenze, ricette di build e adattatori di runtime.',

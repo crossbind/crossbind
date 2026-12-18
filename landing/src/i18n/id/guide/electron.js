@@ -9,8 +9,8 @@ export default {
     'Start from the template:': 'Mulai dari templat:',
     'Or, in an existing app, add this config and build the addon:':
         'Atau, di aplikasi yang sudah ada, tambahkan konfigurasi ini lalu bangun addon:',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p darwin,linux,win32` builds all three desktop platforms.":
-        'C++ ditempatkan di `src/native`. Build menulis addon untuk mesin ini, satu per arsitektur, sebagai `dist/my-app.<platform>-<arch>.node`, serta pemuat (loader) `dist/my-app.native.cjs`, yang memilih salah satunya saat runtime. `-p darwin,linux,win32` membangun ketiga platform desktop.',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,win32` builds all three desktop platforms.":
+        'C++ ditempatkan di `src/native`. Build menulis addon untuk mesin ini, satu per arsitektur, sebagai `dist/my-app.<platform>-<arch>.node`, serta pemuat (loader) `dist/my-app.native.cjs`, yang memilih salah satunya saat runtime. `-p macos,linux,win32` membangun ketiga platform desktop.',
     'The addon in the main process': 'Addon di proses utama',
     'Load the addon in the main process and answer the window over IPC:':
         'Muat addon di proses utama dan jawab jendela melalui IPC:',

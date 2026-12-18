@@ -3,8 +3,8 @@ export default {
     'Menus and tray': 'Меню и трей',
     "Give a desktop app its menus, a context menu, a Dock menu, an icon in the tray and the system's notifications, from its page.":
         'Дайте десктопному приложению меню, контекстное меню, меню в Dock, значок в трее и системные уведомления прямо из его страницы.',
-    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `crossbind/app`. Their clicks reach the page as events.":
-        'Страница десктопного приложения задаёт меню своего окна, открывает меню там, где пользователь щёлкает правой кнопкой мыши, и помещает значок приложения в строку меню или в область уведомлений, и всё это через `crossbind/app`. Щелчки по ним доходят до страницы как события.',
+    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `@crossbind/extension-app/page`. Their clicks reach the page as events.":
+        'Страница десктопного приложения задаёт меню своего окна, открывает меню там, где пользователь щёлкает правой кнопкой мыши, и помещает значок приложения в строку меню или в область уведомлений, и всё это через `@crossbind/extension-app/page`. Щелчки по ним доходят до страницы как события.',
     "The window's menus": 'Меню окна',
     'Set the menus with `menu.set`, the standard ones by their role, and listen for the clicks of your items as the event `menu`:':
         'Задайте меню с помощью `menu.set`, стандартные\u00a0— по их роли, и слушайте щелчки по своим пунктам как событие `menu`:',

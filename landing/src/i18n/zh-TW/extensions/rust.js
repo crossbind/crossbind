@@ -10,8 +10,8 @@ export default {
     '[The guide](/guide/rust/) has the three ways to import Rust, and the reference [what plain Rust maps to](/reference/bindings/rust/) and [the license rows](/reference/extension-options/rust/#licenses).':
         '[指南](/guide/rust/)說明了匯入 Rust 的三種方式，參考文件則說明了[一般的 Rust 會對應成什麼](/reference/bindings/rust/)以及[授權條款的資料列](/reference/extension-options/rust/#licenses)。',
     Platforms: '平台',
-    "Web, Android and iOS builds, and Node.js addons for Linux, macOS and Windows; `platform: 'wasi'` skips Rust. A build in a toolchain image runs Rust's tool image beside it, and iOS and macOS builds, as every build under `RUNNER=LOCAL`, use the Rust on your machine. [The guide](/guide/rust/#setup) says what that takes.":
-        "Web、Android 和 iOS 建置，以及適用 Linux、macOS 和 Windows 的 Node.js 附加元件；`platform: 'wasi'` 會略過 Rust。在工具鏈映像檔中進行的建置，會在旁邊執行 Rust 的工具映像檔；iOS 和 macOS 建置則和所有 `RUNNER=LOCAL` 下的建置一樣，使用你電腦上的 Rust。[指南](/guide/rust/#setup)說明了這需要什麼。",
+    "Web, Android and iOS builds, and Node.js addons for Linux, macOS and Windows; `platforms: ['wasi']` skips Rust. A build in a toolchain image runs Rust's tool image beside it, and iOS and macOS builds, as every build under `RUNNER=local`, use the Rust on your machine. [The guide](/guide/rust/#setup) says what that takes.":
+        "Web、Android 和 iOS 建置，以及適用 Linux、macOS 和 Windows 的 Node.js 附加元件；`platforms: ['wasi']` 會略過 Rust。在工具鏈映像檔中進行的建置，會在旁邊執行 Rust 的工具映像檔；iOS 和 macOS 建置則和所有 `RUNNER=local` 下的建置一樣，使用你電腦上的 Rust。[指南](/guide/rust/#setup)說明了這需要什麼。",
     "Only crossbind's own extensions give a language, so no extension `crossbind.config.js` lists takes this one's place.":
         '只有 crossbind 自己的擴充功能能提供語言，所以 `crossbind.config.js` 列出的任何擴充功能都無法取代它。',
     'A `.rs` file under `src/native` binds as it is. Crates come from `cargo({ … })`:':

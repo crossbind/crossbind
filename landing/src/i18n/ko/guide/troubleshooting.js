@@ -11,21 +11,21 @@ export default {
     'undefined symbol: <name>': 'undefined symbol: <name>',
     '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
         '**라이브러리 누락.** `extensions`의 어떤 라이브러리도 그 심벌을 제공하지 않거나, 이 플랫폼용 패키지가 설치되어 있지 않습니다. `crossbind add`로 추가하고, 프로젝트가 기본으로 빌드하지 않는 플랫폼에는 `-p`를 붙이세요.',
-    '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
-        '**심벌 충돌.** 두 라이브러리가 같은 이름을 내보냅니다(대표적으로 `iconv`). `crossbind.build.js`의 `replaceList` 항목으로 한쪽 이름들을 바꾸거나, `targetSpecs[].specs.ignoreLibName`으로 중복된 아카이브를 빼세요.',
+    '**A symbol clash.** When two libraries export the same name, use an `edits` entry in the recipe to rename one set, or change the libraries selected for that platform.':
+        '**심벌 충돌.** 두 라이브러리가 같은 이름을 내보내면 레시피의 `edits` 항목으로 한쪽 심벌의 이름을 바꾸거나, 그 플랫폼에서 선택하는 라이브러리를 바꾸세요.',
     'cannot find -l<libname>': 'cannot find -l<libname>',
     'The dependency built, but produced a different `.a` name than expected. Check `export.libName` in that package and confirm the file exists under its `dist/.../lib/`.':
         '의존성은 빌드되었지만 예상과 다른 `.a` 이름을 만들었습니다. 그 패키지의 `export.libName`을 확인하고, 파일이 `dist/.../lib/` 아래에 있는지 확인하세요.',
     'CPU intrinsics that will not compile': '컴파일되지 않는 CPU 인트린식',
-    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `replaceList` entry:':
-        '`__asm__`, `CPL_CPUID`, `<immintrin.h>`를 쓰는 업스트림 코드에는 wasm 대응물이 없습니다. `replaceList` 항목으로 `#ifdef __wasm__` 뒤에 가두세요.',
+    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `edits` entry:':
+        '`__asm__`, `CPL_CPUID`, `<immintrin.h>`를 쓰는 업스트림 코드에는 wasm 대응물이 없습니다. `edits` 항목으로 `#ifdef __wasm__` 뒤에 가두세요.',
     'shared-memory is disallowed … not compiled with atomics':
         'shared-memory is disallowed … not compiled with atomics',
     "A multithreaded link pulled in a Rust archive built without atomics, almost always an old prebuilt of a Rust package. Rebuild that package's wasm output (after `rustup toolchain install nightly --component rust-src`), or update to a version whose `mt` prebuilt has them.":
         '멀티스레드 링크가 atomics 없이 빌드된 Rust 아카이브를 가져왔습니다. 거의 항상 Rust 패키지의 오래된 미리 빌드된 버전입니다. 그 패키지의 wasm 출력을 다시 빌드하거나(`rustup toolchain install nightly --component rust-src` 후에), `mt` 미리 빌드된 버전에 atomics가 있는 릴리스로 업데이트하세요.',
     'RuntimeError: index out of bounds during the build': '빌드 중 RuntimeError: index out of bounds',
-    "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
-        "링크 중에 Emscripten 자체의 메모리가 부족해졌습니다. `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`로 늘리세요.",
+    "Emscripten itself ran out of memory while linking. Raise it with `linkFlags: ['-sINITIAL_MEMORY=512MB']`.":
+        "링크 중에 Emscripten 자체의 메모리가 부족해졌습니다. `linkFlags: ['-sINITIAL_MEMORY=512MB']`로 늘리세요.",
     'configure: error: cannot find … (an autotools library)': 'configure: error: cannot find … (autotools 라이브러리)',
     "A `configure` build of a package cannot find a dependency's header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency's short name: with a wrong one CMake and configure fall back to the system's headers without a word.":
         '패키지의 `configure` 빌드가 의존성의 헤더 파일이나 라이브러리를 찾지 못하는 경우입니다. 의존성을 나열하고, `--with-x=${depPaths.x.header}`처럼 `getBuildParams`에서 그 폴더를 넘기세요. 키가 의존성의 짧은 이름인지 확인하세요. 키가 틀리면 CMake와 configure는 아무 말 없이 시스템의 헤더 파일로 대체합니다.',
@@ -83,10 +83,10 @@ export default {
     'Cross-cutting symptoms': '여러 계층에 걸친 증상',
     '**The streaming compile fails.** `wasm streaming compile failed` means either the host serves `.wasm` as `application/octet-stream` instead of `application/wasm`, or `mt` and `st` builds got mixed: clean and rebuild after switching.':
         '**스트리밍 컴파일이 실패합니다.** `wasm streaming compile failed`는 호스트가 `.wasm`을 `application/wasm` 대신 `application/octet-stream`으로 제공하거나, `mt`와 `st` 빌드가 섞였다는 뜻입니다. 바꾼 후에는 정리하고 다시 빌드하세요.',
-    '**The build succeeds but produces nothing.** Look for `Skipping target: ...` in the log: a `functions.isEnabled` override or a `target.platform` filter is excluding everything.':
-        '**빌드는 성공하지만 아무것도 만들지 않습니다.** 로그에서 `Skipping target: ...`을 찾아보세요. `functions.isEnabled` 재정의나 `target.platform` 필터가 모든 것을 제외하고 있습니다.',
-    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `paths.native` points: the plugins watch exactly those files.':
-        '**핫 리로드가 C++ 변경을 무시합니다.** 개발 서버를 다시 시작한 다음 `paths.native`가 가리키는 곳을 확인하세요. 플러그인은 정확히 그 파일들을 감시합니다.',
+    '**The build succeeds but produces nothing.** Check that `platforms` and `output` select a compatible target and that the command line selects it too.':
+        '**빌드는 성공하지만 아무것도 만들지 않습니다.** `platforms`와 `output`이 호환되는 타깃을 선택하는지, 명령줄도 그 타깃을 선택하는지 확인하세요.',
+    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `nativeDir` points: the plugins watch exactly those files.':
+        '**핫 리로드가 C++ 변경을 무시합니다.** 개발 서버를 다시 시작한 다음 `nativeDir`가 가리키는 곳을 확인하세요. 플러그인은 정확히 그 파일들을 감시합니다.',
     'When nothing above matches': '위에 해당하는 것이 없을 때',
     'Check the [prerequisites](/guide/quick-start/#prerequisites): most odd build failures are a missing tool.':
         '[필요한 도구](/guide/quick-start/#prerequisites)를 확인하세요. 이상한 빌드 실패는 대부분 도구가 없어서 생깁니다.',

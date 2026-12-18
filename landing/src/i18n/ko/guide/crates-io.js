@@ -14,8 +14,8 @@ export default {
     'Import it': '가져오기',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         '접두사는 `node:`처럼 크레이트를 같은 이름의 npm 패키지와 구분합니다. `initNative()` 하나가 모든 모듈을 바인딩합니다. `cargo({ … })`에 선언하지 않은 크레이트를 가져오면 빌드가 실패합니다.',
-    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        '브라우저에서는 기본적으로 모듈이 워커에서 실행되므로 각 호출은 Promise를 반환합니다([브라우저](/guide/browser/#runtime)). 번들러 없는 Node.js는 `crossbind build -e node`가 작성하는 훅으로 `cargo:` import를 해석합니다([Node.js](/guide/node/)).',
+    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        '브라우저에서는 기본적으로 모듈이 워커에서 실행되므로 각 호출은 Promise를 반환합니다([브라우저](/guide/browser/#runtime)). 번들러 없는 Node.js는 `crossbind build -o node`가 작성하는 훅으로 `cargo:` import를 해석합니다([Node.js](/guide/node/)).',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
         '`semver::Version`과 `uuid::Version`처럼 두 크레이트가 같은 이름을 내보낼 수 있습니다. 각각 해당 `cargo:` 모듈에서 가져오고 `as`로 이름을 바꾸세요. `initNative()`가 반환하는 모듈 객체에서는 접두사가 붙은 이름을 가집니다.',
     'One module at a time': '한 번에 모듈 하나씩',

@@ -5,6 +5,8 @@ export default {
         'Rufe C++ aus React-Native- und Expo-Apps über JSI auf: Installation, Metro, iOS, Android und Expo.',
     "On Android and iOS your C++ compiles to native libraries inside the app's Gradle and Xcode builds, and JavaScript calls them over JSI, with no WebAssembly. You import a header from a component, as on the web, and call it after `initNative()`.":
         'Unter Android und iOS wird dein C++ in den Gradle- und Xcode-Builds der App zu nativen Bibliotheken kompiliert, und JavaScript ruft sie über JSI auf, ohne WebAssembly. Du importierst eine Header-Datei aus einer Komponente, wie im Web, und rufst sie nach `initNative()` auf.',
+    'Run `crossbind build -o react-native -p ios` for the Xcode archive or `crossbind build -o react-native -p android` for the Android application. Gradle and the crossbind pod request `react-native-module` for the selected machine. The pod writes one link list for that SDK, so libraries need no individual podspecs. Keep `dist/` and `.crossbind/` out of version control.':
+        'Führe `crossbind build -o react-native -p ios` für das Xcode-Archiv oder `crossbind build -o react-native -p android` für die Android-Anwendung aus. Gradle und der crossbind-Pod fordern `react-native-module` für den gewählten Rechner an. Der Pod schreibt eine Link-Liste für dieses SDK, sodass Bibliotheken keine eigenen Podspecs brauchen. Halte `dist/` und `.crossbind/` aus der Versionsverwaltung heraus.',
     'Set up': 'Einrichtung',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         'Installiere die Laufzeitpakete als Abhängigkeiten, damit React Native sie automatisch verlinkt, und `crossbind` als Entwicklungsabhängigkeit.',
@@ -20,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'iOS-Bibliotheken werden auf dem Mac selbst gebaut, mit dem Xcode unter `/Applications/Xcode.app`, für iOS 15.1 und neuer. Installiere die Pods und führe dann die App aus:',
-    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
-        '`pod install` kompiliert dein C++ in den Pod `react-native-crossbind`, und eine Build-Phase `crossbind` baut vor jedem Xcode-Build neu, was sich geändert hat. Führe `pod install` erneut aus, wenn sich `conan({ … })` ändert.',
+    'Run `pod install` to add the crossbind build phase. Xcode runs that phase for the selected SDK when it builds the app.':
+        'Führe `pod install` aus, um die Build-Phase von crossbind hinzuzufügen. Xcode führt diese Phase für das gewählte SDK aus, wenn es die App baut.',
     'An app on Swift Package Manager': 'Eine App mit Swift Package Manager',
     "crossbind's iOS side installs with CocoaPods. On a Mac, `npx @react-native-community/cli init` sets a new React Native 0.87 or newer app up with Swift Package Manager instead: create the app with `--skip-spm`, or bring one created that way back to CocoaPods with `npx react-native spm deinit`, then `pod install`.":
         'Die iOS-Seite von crossbind wird mit CocoaPods installiert. Auf einem Mac richtet `npx @react-native-community/cli init` eine neue App ab React Native 0.87 statt mit CocoaPods mit Swift Package Manager ein: Erstelle die App mit `--skip-spm`, oder hole eine so erstellte App mit `npx react-native spm deinit` zu CocoaPods zurück und führe dann `pod install` aus.',
@@ -49,8 +51,8 @@ export default {
     "Expo's web build compiles the same imports to WebAssembly with Expo's own commands, once `react-native-web` is installed: [Expo's web build](/guide/metro/#web) has what each does.":
         'Der Web-Build von Expo kompiliert dieselben Importe mit den eigenen Befehlen von Expo zu WebAssembly, sobald `react-native-web` installiert ist: [Der Web-Build von Expo](/guide/metro/#web) beschreibt, was jeder tut.',
     'Threads and files': 'Threads und Dateien',
-    "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `target.runtime` changes only the Expo web build.":
-        'Android- und iOS-Builds nutzen immer mehrere Threads, mit den eigenen Threads des Geräts: Es sind keine Header nötig, und `useWorker` gilt nicht. `target.runtime` ändert nur den Web-Build von Expo.',
+    "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `threading` changes only the Expo web build.":
+        'Android- und iOS-Builds nutzen immer mehrere Threads, mit den eigenen Threads des Geräts: Es sind keine Header nötig, und `useWorker` gilt nicht. `threading` ändert nur den Web-Build von Expo.',
     "C++ opens real files in the app's sandbox; there are no `/opfs` or `/memfs` mounts.":
         'C++ öffnet echte Dateien in der Sandbox der App; es gibt keine Einbindungen unter `/opfs` oder `/memfs`.',
     'Release builds': 'Release-Builds',

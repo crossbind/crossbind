@@ -1,22 +1,13 @@
 // The reference's "crossbind docker" page (src/reference/pages/cli/docker.js) in Korean, keyed by its English.
 export default {
-    'crossbind docker': 'crossbind docker',
-    docker: 'docker',
-    'Manages the long-lived toolchain containers RUNNER=DOCKER_EXEC runs steps in.':
-        'RUNNER=DOCKER_EXEC가 단계를 실행하는, 오래 유지되는 툴체인 컨테이너를 관리합니다.',
-    '`crossbind docker` manages the toolchain containers `RUNNER=DOCKER_EXEC` runs build steps in.':
-        '`crossbind docker`는 `RUNNER=DOCKER_EXEC`가 빌드 단계를 실행하는 툴체인 컨테이너를 관리합니다.',
-    'One container per toolchain image and project. `[image]` is `web` (the default), `android`, `android-app`, `linux` or `windows`.':
-        '툴체인 이미지와 프로젝트마다 컨테이너 하나. `[image]`는 `web`(기본값), `android`, `android-app`, `linux`, `windows` 중 하나입니다.',
-    Command: '명령',
-    Does: '하는 일',
-    'creates the long-lived container that `RUNNER=DOCKER_EXEC` runs steps in':
-        '`RUNNER=DOCKER_EXEC`가 단계를 실행하는 오래 유지되는 컨테이너를 만듭니다',
-    'starts it': '컨테이너를 시작합니다',
-    'stops it': '컨테이너를 멈춥니다',
-    'removes it': '컨테이너를 제거합니다',
-    'runs one program in the web image as a build step would, in `.crossbind/build`':
-        'web 이미지에서 빌드 단계처럼 `.crossbind/build`에서 프로그램 하나를 실행합니다',
-    'The default, `RUNNER=DOCKER_RUN`, needs none of these: it starts a fresh container of the pinned image for every step.':
-        '기본값인 `RUNNER=DOCKER_RUN`에는 이 중 어느 것도 필요 없습니다. 단계마다 고정된 이미지의 새 컨테이너를 시작합니다.',
+    'crossbind docker-exec': 'crossbind docker-exec',
+    'docker-exec': 'docker-exec',
+    'Reuse a Docker container across builds in a workspace.': '워크스페이스의 빌드 사이에서 Docker 컨테이너를 재사용합니다.',
+    'Reuse a Docker container across builds in a workspace. Select the runner with `CROSSBIND_RUNNER=docker-exec`.':
+        '워크스페이스의 빌드 사이에서 Docker 컨테이너를 재사용합니다. 러너는 `CROSSBIND_RUNNER=docker-exec`으로 선택하세요.',
+    'The first build starts the container and leaves it available. A stopped container with the same name can block a later build. Remove it when no builds are running.':
+        '첫 빌드가 컨테이너를 시작하고 쓸 수 있는 상태로 둡니다. 이름이 같은 멈춘 컨테이너가 있으면 이후 빌드가 막힐 수 있습니다. 실행 중인 빌드가 없을 때 삭제하세요.',
+    'Show the commands for reusable containers.': '재사용할 수 있는 컨테이너의 명령을 보여 줍니다.',
+    'Remove the containers owned by this workspace. This can interrupt a running build in another project in the same workspace.':
+        '이 워크스페이스가 소유한 컨테이너를 삭제합니다. 같은 워크스페이스에 있는 다른 프로젝트의 실행 중인 빌드가 중단될 수 있습니다.',
 };

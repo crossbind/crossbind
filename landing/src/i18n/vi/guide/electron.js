@@ -9,8 +9,8 @@ export default {
     'Start from the template:': 'Bắt đầu từ template:',
     'Or, in an existing app, add this config and build the addon:':
         'Hoặc, trong một ứng dụng có sẵn, thêm cấu hình này và build addon:',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p darwin,linux,win32` builds all three desktop platforms.":
-        'Code C++ nằm trong `src/native`. Bản build ghi các addon của máy này, một cho mỗi kiến trúc, dưới dạng `dist/my-app.<platform>-<arch>.node`, và trình tải `dist/my-app.native.cjs`, chọn một addon lúc chạy. `-p darwin,linux,win32` build cả ba nền tảng desktop.',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,win32` builds all three desktop platforms.":
+        'Code C++ nằm trong `src/native`. Bản build ghi các addon của máy này, một cho mỗi kiến trúc, dưới dạng `dist/my-app.<platform>-<arch>.node`, và trình tải `dist/my-app.native.cjs`, chọn một addon lúc chạy. `-p macos,linux,win32` build cả ba nền tảng desktop.',
     'The addon in the main process': 'Addon trong main process',
     'Load the addon in the main process and answer the window over IPC:':
         'Tải addon trong main process và trả lời cửa sổ qua IPC:',

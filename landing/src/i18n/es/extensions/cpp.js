@@ -7,8 +7,8 @@ export default {
     Source: 'Código fuente',
     "That installs it with the project's package manager and lists it in `crossbind.config.js`, where it takes where the project's headers are and what it binds:":
         'Eso la instala con el gestor de paquetes del proyecto y la incluye en `crossbind.config.js`, donde recibe dónde están los archivos de encabezado del proyecto y qué expone:',
-    "A library that ships headers brings it from its own `crossbind.extension.js`, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
-        'Una biblioteca que incluye archivos de encabezado la trae desde su propio `crossbind.extension.js`, con lo que SWIG necesita para leerlos, que solo afecta a los archivos de encabezado de esa biblioteca: un proyecto que solo importa los archivos de encabezado de sus bibliotecas no instala nada.',
+    "A library that ships headers brings it through its main export, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
+        'Una biblioteca que incluye archivos de encabezado la trae mediante su exportación principal, con lo que SWIG necesita para leerlos, que solo afecta a los archivos de encabezado de esa biblioteca: un proyecto que solo importa los archivos de encabezado de sus bibliotecas no instala nada.',
     Use: 'Uso',
     "The project's own headers bind every function and class, a library's header what the app imports of it, and a SWIG module (`.i`) beside a header what it says. [The reference](/reference/extension-options/cpp/) lists every setting, and [C++ types](/reference/bindings/cpp/) what binds.":
         'Los archivos de encabezado propios del proyecto exponen cada función y clase; el de una biblioteca, lo que la app importa de él; y un módulo SWIG (`.i`) junto a un archivo de encabezado, lo que este indica. [La referencia](/reference/extension-options/cpp/) enumera todos los ajustes, y [Tipos de C++](/reference/bindings/cpp/), qué se expone.',

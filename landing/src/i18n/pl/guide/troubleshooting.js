@@ -12,21 +12,21 @@ export default {
     'undefined symbol: <name>': 'undefined symbol: <name>',
     '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
         '**Brakująca biblioteka.** Żadna biblioteka w `extensions` nie dostarcza symbolu albo jej pakiet dla tej platformy nie jest zainstalowany: dodaj ją przez `crossbind add`, z `-p` dla platformy, której projekt domyślnie nie buduje.',
-    '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
-        '**Konflikt symboli.** Dwie biblioteki eksportują tę samą nazwę (klasyczny przypadek to `iconv`). Zmień nazwy jednego zestawu wpisem `replaceList` w `crossbind.build.js` albo usuń zduplikowane archiwum przez `targetSpecs[].specs.ignoreLibName`.',
+    '**A symbol clash.** When two libraries export the same name, use an `edits` entry in the recipe to rename one set, or change the libraries selected for that platform.':
+        '**Konflikt symboli.** Gdy dwie biblioteki eksportują tę samą nazwę, użyj wpisu `edits` w przepisie, aby zmienić nazwy symboli jednej z nich, albo zmień biblioteki wybrane dla tej platformy.',
     'cannot find -l<libname>': 'cannot find -l<libname>',
     'The dependency built, but produced a different `.a` name than expected. Check `export.libName` in that package and confirm the file exists under its `dist/.../lib/`.':
         'Zależność się zbudowała, ale utworzyła plik `.a` o innej nazwie niż oczekiwana. Sprawdź `export.libName` w tym pakiecie i upewnij się, że plik istnieje w jego `dist/.../lib/`.',
     'CPU intrinsics that will not compile': 'Funkcje wewnętrzne procesora, które się nie kompilują',
-    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `replaceList` entry:':
-        'Kod z projektu źródłowego, który używa `__asm__`, `CPL_CPUID` lub `<immintrin.h>`, nie ma odpowiednika w wasm. Otocz go warunkiem `#ifdef __wasm__` przez wpis `replaceList`:',
+    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `edits` entry:':
+        'Kod z projektu źródłowego, który używa `__asm__`, `CPL_CPUID` lub `<immintrin.h>`, nie ma odpowiednika w wasm. Otocz go warunkiem `#ifdef __wasm__` przez wpis `edits`:',
     'shared-memory is disallowed … not compiled with atomics':
         'shared-memory is disallowed … not compiled with atomics',
     "A multithreaded link pulled in a Rust archive built without atomics, almost always an old prebuilt of a Rust package. Rebuild that package's wasm output (after `rustup toolchain install nightly --component rust-src`), or update to a version whose `mt` prebuilt has them.":
         'Linkowanie wielowątkowe dołączyło archiwum Rust zbudowane bez operacji atomowych, prawie zawsze starą gotową kompilację pakietu Rust. Zbuduj ponownie wynik wasm tego pakietu (po `rustup toolchain install nightly --component rust-src`) albo zaktualizuj go do wersji, której gotowa kompilacja `mt` je ma.',
     'RuntimeError: index out of bounds during the build': 'RuntimeError: index out of bounds podczas budowania',
-    "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
-        "Samemu narzędziu Emscripten zabrakło pamięci podczas linkowania. Zwiększ ją przez `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.",
+    "Emscripten itself ran out of memory while linking. Raise it with `linkFlags: ['-sINITIAL_MEMORY=512MB']`.":
+        "Samemu narzędziu Emscripten zabrakło pamięci podczas linkowania. Zwiększ ją przez `linkFlags: ['-sINITIAL_MEMORY=512MB']`.",
     'configure: error: cannot find … (an autotools library)': 'configure: error: cannot find … (biblioteka autotools)',
     "A `configure` build of a package cannot find a dependency's header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency's short name: with a wrong one CMake and configure fall back to the system's headers without a word.":
         'Budowanie `configure` pakietu nie może znaleźć pliku nagłówkowego lub biblioteki zależności. Wpisz zależność na listę i przekaż jej foldery z `getBuildParams`, na przykład `--with-x=${depPaths.x.header}`. Sprawdź, czy klucz to krótka nazwa zależności: przy błędnym kluczu CMake i configure bez słowa przechodzą na systemowe pliki nagłówkowe.',
@@ -84,10 +84,10 @@ export default {
     'Cross-cutting symptoms': 'Objawy dotyczące wielu warstw',
     '**The streaming compile fails.** `wasm streaming compile failed` means either the host serves `.wasm` as `application/octet-stream` instead of `application/wasm`, or `mt` and `st` builds got mixed: clean and rebuild after switching.':
         '**Kompilacja strumieniowa się nie udaje.** `wasm streaming compile failed` oznacza, że serwer serwuje `.wasm` jako `application/octet-stream` zamiast `application/wasm` albo że pomieszano kompilacje `mt` i `st`: po przełączeniu wyczyść i zbuduj ponownie.',
-    '**The build succeeds but produces nothing.** Look for `Skipping target: ...` in the log: a `functions.isEnabled` override or a `target.platform` filter is excluding everything.':
-        '**Budowanie się udaje, ale nic nie tworzy.** Poszukaj w logu `Skipping target: ...`: nadpisanie `functions.isEnabled` albo filtr `target.platform` wyklucza wszystko.',
-    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `paths.native` points: the plugins watch exactly those files.':
-        '**Przeładowywanie na gorąco (hot reload) ignoruje zmianę w kodzie C++.** Uruchom ponownie serwer deweloperski, a potem sprawdź, dokąd wskazuje `paths.native`: wtyczki obserwują dokładnie te pliki.',
+    '**The build succeeds but produces nothing.** Check that `platforms` and `output` select a compatible target and that the command line selects it too.':
+        '**Budowanie się udaje, ale niczego nie tworzy.** Sprawdź, czy `platforms` i `output` wybierają zgodny cel i czy wiersz poleceń też go wybiera.',
+    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `nativeDir` points: the plugins watch exactly those files.':
+        '**Przeładowywanie na gorąco (hot reload) ignoruje zmianę w kodzie C++.** Uruchom ponownie serwer deweloperski, a potem sprawdź, dokąd wskazuje `nativeDir`: wtyczki obserwują dokładnie te pliki.',
     'When nothing above matches': 'Gdy nic z powyższych nie pasuje',
     'Check the [prerequisites](/guide/quick-start/#prerequisites): most odd build failures are a missing tool.':
         'Sprawdź [wymagania wstępne](/guide/quick-start/#prerequisites): większość dziwnych błędów budowania to brakujące narzędzie.',

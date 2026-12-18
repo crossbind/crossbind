@@ -58,8 +58,8 @@ export default {
     '{count} upstream commands ship as npm executables built for `wasm32-wasip3`. They need `wasmtime` on `PATH` and no compiler - see [Executables]({href}#tools).':
         'アップストリームのコマンド {count} 個が、`wasm32-wasip3` 向けにビルドされた npm の実行可能ファイルとしてリリースされています。必要なのは `PATH` 上の `wasmtime` だけで、コンパイラーは要りません（[実行可能ファイル]({href}#tools)を参照）。',
     'All {count} commands': '全 {count} 個のコマンド',
-    "`-p host` builds this machine's platform, `-p linux,linuxmusl,darwin,win32` all four; the musl executable is fully static.":
-        '`-p host` はこのマシンのプラットフォーム向けに、`-p linux,linuxmusl,darwin,win32` は 4 つすべてに向けてビルドします。musl の実行可能ファイルは完全に静的です。',
+    "`-p host` builds this machine's platform, `-p linux,linuxmusl,macos,windows` all four; the musl executable is fully static.":
+        '`-p host` はこのマシンのプラットフォーム向けに、`-p linux,linuxmusl,macos,windows` は 4 つすべてに向けてビルドします。musl の実行可能ファイルは完全に静的です。',
     '[The command-line tool under Examples](#{id}) is a whole program built this way.':
         '[サンプルにあるコマンドラインツール](#{id})は、この方法でビルドした完全なプログラムです。',
     'With your own build system': '独自のビルドシステムを使う場合',

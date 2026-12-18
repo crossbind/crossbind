@@ -3,8 +3,8 @@ export default {
     'App windows': 'Cửa sổ ứng dụng',
     "Size an app's first window, open more windows of its pages, and draw a window without a frame, from crossbind.config.js and the page.":
         'Đặt kích thước cửa sổ đầu tiên của ứng dụng, mở thêm cửa sổ cho các trang của nó, và vẽ một cửa sổ không có khung, từ crossbind.config.js và trang.',
-    "An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app's own pages, through `windows` in `crossbind/app`, and a window without a frame draws its own title bar.":
-        'Một ứng dụng mở với một cửa sổ, có kích thước do `app({ window })` đặt. Một trang desktop mở thêm cửa sổ, mỗi cửa sổ chứa một trang riêng của ứng dụng, qua `windows` trong `crossbind/app`, và một cửa sổ không có khung tự vẽ thanh tiêu đề của nó.',
+    "An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app's own pages, through `windows` in `@crossbind/extension-app/page`, and a window without a frame draws its own title bar.":
+        'Một ứng dụng mở với một cửa sổ, có kích thước do `app({ window })` đặt. Một trang desktop mở thêm cửa sổ, mỗi cửa sổ chứa một trang riêng của ứng dụng, qua `windows` trong `@crossbind/extension-app/page`, và một cửa sổ không có khung tự vẽ thanh tiêu đề của nó.',
     'The first window': 'Cửa sổ đầu tiên',
     "`app({ name })` is the window's title, and `app({ window })` sizes it and colors what shows before the page paints:":
         '`app({ name })` là tiêu đề của cửa sổ, và `app({ window })` đặt kích thước cho nó và tô màu phần hiển thị trước khi trang được vẽ:',

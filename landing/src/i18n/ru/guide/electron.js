@@ -9,8 +9,8 @@ export default {
     'Start from the template:': 'Начните с шаблона:',
     'Or, in an existing app, add this config and build the addon:':
         'Или в существующем приложении добавьте эту конфигурацию и соберите аддон:',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p darwin,linux,win32` builds all three desktop platforms.":
-        'C++ лежит в `src/native`. Сборка записывает аддоны этой машины, по одному на архитектуру, как `dist/my-app.<platform>-<arch>.node`, и загрузчик `dist/my-app.native.cjs`, который выбирает нужный во время выполнения. `-p darwin,linux,win32` собирает все три десктопные платформы.',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,win32` builds all three desktop platforms.":
+        'C++ лежит в `src/native`. Сборка записывает аддоны этой машины, по одному на архитектуру, как `dist/my-app.<platform>-<arch>.node`, и загрузчик `dist/my-app.native.cjs`, который выбирает нужный во время выполнения. `-p macos,linux,win32` собирает все три десктопные платформы.',
     'The addon in the main process': 'Аддон в главном процессе',
     'Load the addon in the main process and answer the window over IPC:':
         'Загрузите аддон в главном процессе и отвечайте окну через IPC:',

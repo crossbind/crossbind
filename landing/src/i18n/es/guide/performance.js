@@ -72,8 +72,8 @@ export default {
     'Strings crossing the boundary need it in Firefox and WebKit.':
         'Los strings que cruzan la frontera lo necesitan en Firefox y WebKit.',
     'Safe overrides': 'Cambios seguros',
-    'Emscripten flags go in `binary.emccFlags` of a `targetSpecs` entry. Filter the entry by `platform`, `arch`, `runtime`, `buildType` or `runtimeEnv` so a flag reaches only the builds that need it.':
-        'Los flags de Emscripten van en `binary.emccFlags` de una entrada de `targetSpecs`. Filtra la entrada por `platform`, `arch`, `runtime`, `buildType` o `runtimeEnv` para que un flag solo llegue a las compilaciones que lo necesitan.',
+    'Set `linkFlags` for Emscripten. Use a function to restrict the flags to your WebAssembly targets.':
+        'Define `linkFlags` para Emscripten. Usa una función para limitar los flags a tus destinos de WebAssembly.',
     'Flags worth changing, and when:': 'Flags que conviene cambiar, y cuándo:',
     'Startup allocates a lot, such as a model or a large dataset, and you see pauses while the heap grows.':
         'El arranque reserva mucha memoria, como un modelo o un conjunto de datos grande, y ves pausas mientras crece el heap.',
@@ -82,11 +82,11 @@ export default {
     'An `mt` build measurably scales past two threads. Strict mode 1 warns and grows the pool instead of aborting.':
         'Una compilación `mt` escala de forma medible más allá de dos hilos. El modo estricto 1 avisa y amplía el grupo en lugar de abortar.',
     'A run fails with `Cannot enlarge function table`.': 'Una ejecución falla con `Cannot enlarge function table`.',
-    "A wasm32 heap cannot pass 4 GB. For more, build `wasm64`: `crossbind build -a wasm64` (a plain build skips it), or `target: { arch: 'wasm64' }` with a bundler plugin. Every flag crossbind sets is in [Override points](/reference/config/overrides/#defaults-reference).":
-        "Un heap wasm32 no puede pasar de 4 GB. Para más, compila `wasm64`: `crossbind build -a wasm64` (una compilación simple lo omite), o `target: { arch: 'wasm64' }` con un plugin de empaquetador. Todos los flags que define crossbind están en [Puntos de sobrescritura](/reference/config/overrides/#defaults-reference).",
+    "A wasm32 heap cannot pass 4 GB. For more, build `wasm64`: `crossbind build -a wasm64` (a plain build skips it), or `arch: 'wasm64'` with a bundler plugin. See [how to choose flags per target](/reference/config/overrides/#flags).":
+        "Un heap de wasm32 no puede superar 4 GB. Para más, compila `wasm64`: `crossbind build -a wasm64` (una compilación sin opciones lo omite), o `arch: 'wasm64'` con un plugin del empaquetador. Consulta [cómo elegir flags por destino](/reference/config/overrides/#flags).",
     'What to leave alone': 'Lo que conviene no tocar',
-    '`-Os` or `-Oz` for a smaller file: an `-O` flag in `emccFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.':
-        '`-Os` o `-Oz` para un archivo más pequeño: un flag `-O` en `emccFlags` va después del `-O3` predeterminado y lo reemplaza, cambiando velocidad por tamaño. Mide ambos en tu propio binario antes de quedártelo: en la demo de GDAL, `-Oz` redujo un 1,5 % el wasm y un 0,1 % lo que envía brotli, ya que las bibliotecas vienen compiladas y el flag solo llega al enlace.',
+    '`-Os` or `-Oz` for a smaller file: an `-O` flag in `linkFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.':
+        '`-Os` o `-Oz` para un archivo más pequeño: un flag `-O` en `linkFlags` va después del `-O3` predeterminado y lo reemplaza, cambiando velocidad por tamaño. Mide ambos en tu propio binario antes de quedártelo: en la demo de GDAL, `-Oz` redujo un 1,5 % el wasm y un 0,1 % lo que envía brotli, ya que las bibliotecas vienen compiladas y el flag solo llega al enlace.',
     'Turning off `ALLOW_MEMORY_GROWTH` for predictable allocation: the first allocation past the initial heap then fails with out of memory instead of growing.':
         'Desactivar `ALLOW_MEMORY_GROWTH` para tener asignaciones predecibles: la primera asignación que supera el heap inicial falla entonces por falta de memoria en lugar de crecer.',
     'A pool of 32 pthreads for parallelism: each pthread is a Web Worker with its own startup, runtime and stack (only the heap is shared), so raise the pool only as far as a measurement shows the work scales.':

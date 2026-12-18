@@ -30,8 +30,8 @@ export default {
     'In another folder': 'В другой папке',
     'Point cpp at the folder that holds the `.i` files, in `crossbind.config.js`:':
         'Укажите cpp папку с файлами `.i` в `crossbind.config.js`:',
-    "cpp reads `paths.module`, which defaults to `paths.native`, for `.i` files, and `ext.module` names the endings it takes, `['i']` by default.":
-        "cpp ищет файлы `.i` в `paths.module`, который по умолчанию равен `paths.native`, а `ext.module` перечисляет расширения файлов, которые он принимает, по умолчанию `['i']`.",
+    "cpp reads `moduleDir`, which defaults to `nativeDir`, for `.i` files, and `ext.module` names the endings it takes, `['i']` by default.":
+        "cpp ищет файлы `.i` в `moduleDir`, который по умолчанию равен `nativeDir`, а `ext.module` перечисляет расширения файлов, которые он принимает, по умолчанию `['i']`.",
     'A minimal interface': 'Минимальный интерфейс',
     'Name the module after the file in upper case, as generated files do, and save the file beside the header it includes.':
         'Назовите модуль по имени файла в верхнем регистре, как это делают сгенерированные файлы, и сохраните файл рядом с заголовочным файлом, который он подключает.',

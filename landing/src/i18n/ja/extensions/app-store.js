@@ -8,8 +8,8 @@ export default {
     "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:":
         'これはアプリのパッケージマネージャーでインストールし、アプリの `crossbind.config.js` に登録します：',
     Use: '使い方',
-    "An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind app upload -p ios` with no store name comes here. `crossbind app store` lists what only Apple's sites take, and `crossbind app store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number, through the App Store Connect API key.":
-        'アップロードは iOS アプリを送り、次に macOS アプリを送ります。`-p` を付けると一方だけを送り、ストア名なしの `crossbind app upload -p ios` もこの拡張機能が担当します。`crossbind app store` は Apple のサイトでしか受け付けない項目を一覧表示し、`crossbind app store app-store --send` は、ビルドなしで `store/app-store` の掲載情報だけを、App Store Connect API キーを使って `package.json` の番号のバージョンに送ります。',
+    "An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind upload -p ios` with no store name comes here. `crossbind store` lists what only Apple's sites take, and `crossbind store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number, through the App Store Connect API key.":
+        'アップロードは iOS アプリを送り、次に macOS アプリを送ります。`-p` を付けると一方だけを送り、ストア名なしの `crossbind upload -p ios` もこの拡張機能が担当します。`crossbind store` は Apple のサイトでしか受け付けない項目を一覧表示し、`crossbind store app-store --send` は、ビルドなしで `store/app-store` の掲載情報だけを、App Store Connect API キーを使って `package.json` の番号のバージョンに送ります。',
     '**iOS:** the upload builds the app with the next build number, archives it and uploads it to App Store Connect, whose TestFlight hands it to testers.':
         '**iOS：**アップロードは次のビルド番号でアプリをビルドし、アーカイブして App Store Connect にアップロードします。App Store Connect の TestFlight がテスターに配布します。',
     "**macOS:** the upload builds the app in the App Sandbox, without its updater and for macOS 13 or later, and Xcode exports it into the iOS app's record, as a universal purchase. Xcode's account or an Admin key signs the app and its installer package in the cloud, so you make no certificate by hand.":

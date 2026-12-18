@@ -5,6 +5,8 @@ export default {
         'Ajoutez crossbind à un projet Webpack ou Rspack\u00a0: crossbind() dans les plugins, avec la règle du loader ainsi que les en-têtes et le middleware du serveur de développement.',
     "Webpack and Rspack take the same `crossbind()` in their plugins: each calls a plugin's `apply(compiler)` first, and crossbind's webpack integration answers either. It makes headers and `.rs` files modules, serves the compiled module from the dev server with the isolation headers, and writes it beside the build.":
         'Webpack et Rspack acceptent le même `crossbind()` dans leurs plugins\u00a0: chacun appelle d’abord le `apply(compiler)` d’un plugin, et l’intégration webpack de crossbind répond à l’un comme à l’autre. Elle fait des fichiers d’en-tête et des fichiers `.rs` des modules, sert le module compilé depuis le serveur de développement avec les en-têtes d’isolation, et l’écrit à côté du build.',
+    'If both webpack and Rspack have configs, set `page` to the desired tool. Include the Rspack config when selecting `rspack`.':
+        'Si webpack et Rspack ont tous deux une configuration, définissez `page` sur l’outil voulu. Incluez la configuration Rspack quand vous choisissez `rspack`.',
     'Set up': 'Mise en place',
     'Add `crossbind()` to the plugins. In Rspack:': 'Ajoutez `crossbind()` aux plugins. Dans Rspack\u00a0:',
     'In Webpack, the same:': 'Dans Webpack, de même\u00a0:',
@@ -14,8 +16,8 @@ export default {
     'As the compiler applies it, `crossbind()` adds:': 'Quand le compilateur l’applique, `crossbind()` ajoute\u00a0:',
     'the rule whose loader makes headers and `.rs` files modules, and resolves `cargo:` crate imports, `conan:` header imports and bare Rust package imports;':
         'la règle dont le loader fait des fichiers d’en-tête et des fichiers `.rs` des modules, et résout les imports de crates `cargo:`, les imports de fichiers d’en-tête `conan:` et les imports nus de paquets Rust\u202f;',
-    "the dev server's isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `paths.native`.":
-        'les en-têtes d’isolation du serveur de développement et, devant votre propre middleware, celui qui lie et sert `/crossbind.js`, `/crossbind.wasm` et `/crossbind.data.txt`, en rechargeant la page après une modification sous `paths.native`.',
+    "the dev server's isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `nativeDir`.":
+        'les en-têtes d’isolation du serveur de développement et, devant votre propre middleware, celui qui lie et sert `/crossbind.js`, `/crossbind.wasm` et `/crossbind.data.txt`, en rechargeant la page après une modification sous `nativeDir`.',
     "The runtime loads from `output.publicPath` as webpack resolves it, `auto` included, so an app served from `/app/` finds it there. A production build writes `crossbind.js`, `crossbind.wasm` and, with [data files](/guide/data-files/), `crossbind.data.txt` beside webpack's output.":
         'La bibliothèque d’exécution se charge depuis `output.publicPath` tel que webpack le résout, `auto` compris\u00a0: une app servie depuis `/app/` l’y trouve donc. Un build de production écrit `crossbind.js`, `crossbind.wasm` et, avec des [fichiers de données](/guide/data-files/), `crossbind.data.txt` à côté de la sortie de webpack.',
     'Your own devServer': 'Votre propre devServer',

@@ -312,6 +312,7 @@ export default {
     Search: 'Ara',
     'Search packages': 'Paketlerde ara',
     'Where packages come from': 'Paketlerin kaynağı',
+    'Choose one source for zlib. Remove {id} first.': 'zlib için tek bir kaynak seçin. Önce {id} paketini kaldırın.',
     'Add {name}': '{name} ekle',
     'No {source} package matches.': '{source}: eşleşen paket yok.',
     'A project uses {count} packages at most.': 'Bir proje en fazla {count} paket kullanır.',

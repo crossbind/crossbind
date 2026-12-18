@@ -6,8 +6,8 @@ export default {
     'crossbind generates a SWIG `.i` interface file for every header. This page says how, and what a hand-written one must keep.':
         'crossbind 會為每個標頭檔產生一個 SWIG `.i` 介面檔。本頁說明它是如何產生的，以及手寫的介面檔必須保留哪些內容。',
     'How auto-generation works': '自動產生的運作方式',
-    "For each header in cpp's `paths.header` (defaults to `paths.native`, defaults to `src/native`), crossbind generates an `.i` file with:":
-        '對於 cpp 的 `paths.header`（預設為 `paths.native`，其預設為 `src/native`）中的每個標頭檔，crossbind 會產生一個 `.i` 檔案，其中：',
+    "For each header in cpp's `headerDir` (defaults to `nativeDir`, defaults to `src/native`), crossbind generates an `.i` file with:":
+        '對於 cpp 的 `headerDir`（預設為 `nativeDir`，其預設為 `src/native`）中的每個標頭檔，crossbind 會產生一個 `.i` 檔案，其中：',
     'The header is included as it is, `shared_ptr` support is on, and the module is named after the file. That is right for almost every header.':
         '標頭檔照原樣引入，`shared_ptr` 支援處於開啟狀態，模組以檔案命名。這對幾乎所有標頭檔都是適當的。',
     Caveats: '注意事項',

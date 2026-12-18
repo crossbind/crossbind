@@ -161,7 +161,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'A build checks each extension as the config loads, before anything compiles, and what they give together, as their Info.plist keys and Android manifests, as it writes each platform\'s project. It sees only the project\'s the workspace root: a package linked in from beside the project, as a workspace\'s, needs the workspace root set above both.',
+            text: 'A build checks each extension as the config loads, before anything compiles, and what they give together, as their Info.plist keys and Android manifests, as it writes each platform\'s project. In Docker it sees the project\'s workspace root, and a package linked in from outside it, as a sibling folder\'s, read-only.',
         },
 
 

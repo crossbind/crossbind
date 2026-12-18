@@ -14,8 +14,8 @@ export default {
     'Import it': 'Es importieren',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         'Das Präfix hält ein Crate von einem gleichnamigen npm-Paket getrennt, wie es `node:` tut. Ein einziges `initNative()` macht jedes Modul verfügbar. Der Import eines Crates, das `cargo({ … })` nicht deklariert, lässt den Build fehlschlagen.',
-    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        'Im Browser läuft das Modul standardmäßig in einem Worker, daher gibt jeder Aufruf ein Promise zurück ([Browser](/guide/browser/#runtime)). Node.js ohne Bundler löst `cargo:`-Importe über die Hooks auf, die `crossbind build -e node` schreibt ([Node.js](/guide/node/)).',
+    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        'Im Browser läuft das Modul standardmäßig in einem Worker, daher gibt jeder Aufruf ein Promise zurück ([Browser](/guide/browser/#runtime)). Node.js ohne Bundler löst `cargo:`-Importe über die Hooks auf, die `crossbind build -o node` schreibt ([Node.js](/guide/node/)).',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
         'Zwei Crates können denselben Namen exportieren, wie es `semver::Version` und `uuid::Version` tun. Importiere jeden aus seinem `cargo:`-Modul und benenne ihn mit `as` um; auf dem Modulobjekt, zu dem `initNative()` aufgelöst wird, haben sie Namen mit Präfix.',
     'One module at a time': 'Ein Modul nach dem anderen',

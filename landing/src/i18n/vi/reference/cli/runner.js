@@ -1,33 +1,25 @@
 // The reference's "crossbind runner" page (src/reference/pages/cli/runner.js) in Vietnamese, keyed by its English.
 export default {
-    'crossbind runner': 'crossbind runner',
-    runner: 'runner',
+    'crossbind remote': 'crossbind remote',
+    remote: 'remote',
     'Starts, removes or scaffolds a build runner; its versions, limits and protocol.':
         'Khởi động, xóa hoặc tạo khung một build runner; các phiên bản, giới hạn và giao thức của nó.',
-    '`crossbind runner` starts a build runner in the local Docker, removes it, or writes a folder that deploys one. `RUNNER=REMOTE` sends builds to it.':
-        '`crossbind runner` khởi động một build runner trong Docker cục bộ, xóa nó, hoặc ghi một thư mục để triển khai runner. `RUNNER=REMOTE` gửi các bản build tới runner đó.',
+    'Run your own build service with Docker or prepare a deployment for a hosting provider. Select it with `CROSSBIND_RUNNER=remote`.':
+        'Chạy dịch vụ build của riêng bạn bằng Docker hoặc chuẩn bị triển khai cho nhà cung cấp hosting. Chọn nó bằng `CROSSBIND_RUNNER=remote`.',
     Commands: 'Lệnh',
-    'Starts `crossbind-local-runner-<role>` in the local Docker and prints the commands that point builds at it.':
-        'Khởi động `crossbind-local-runner-<role>` trong Docker cục bộ và in ra các lệnh để trỏ các bản build tới nó.',
-    'Stops and removes that container.': 'Dừng và xóa container đó.',
-    'Writes a deploy folder for `fly`, `cloudflare`, `cloudrun` or `azure` and prints its steps with a new token. It starts nothing.':
-        'Ghi một thư mục triển khai cho `fly`, `cloudflare`, `cloudrun` hoặc `azure` và in ra các bước của nó cùng một token mới. Nó không khởi động gì.',
+    'Show the build server commands.': 'Hiển thị các lệnh của máy chủ build.',
+    'Start the build server in local Docker. Keep the token crossbind generates for it.':
+        'Khởi động máy chủ build trong Docker cục bộ. Hãy giữ token mà crossbind tạo cho nó.',
+    'Stop and remove the local server for this platform.': 'Dừng và xóa máy chủ cục bộ cho nền tảng này.',
+    'Write deployment files for azure, cloudflare, cloudrun or fly.':
+        'Ghi các file triển khai cho azure, cloudflare, cloudrun hoặc fly.',
     Options: 'Tùy chọn',
-    'The toolchain the runner has: `web`, `android`, `linux` or `windows`. Every runner command takes it.':
-        'Toolchain mà runner có: `web`, `android`, `linux` hoặc `windows`. Mọi lệnh runner đều nhận nó.',
-    '`start`: the port it listens on.': '`start`: cổng mà nó lắng nghe.',
-    '8787 to 8790, by role': '8787 đến 8790, theo vai trò',
-    '`start`: the address it listens on.': '`start`: địa chỉ mà nó lắng nghe.',
-    '`start`: the token builds send to it.': '`start`: token mà các bản build gửi tới nó.',
-    '`$CROSSBIND_RUNNER_TOKEN`, else a new one': '`$CROSSBIND_RUNNER_TOKEN`, hoặc nếu không thì một token mới',
-    '`init`: the folder to write.': '`init`: thư mục cần ghi.',
-    "`init` for `cloudflare` only: the container's vCPUs, 1 to 4, with the least memory Cloudflare allows them.":
-        'Chỉ `init` cho `cloudflare`: số vCPU của container, từ 1 đến 4, với mức bộ nhớ thấp nhất mà Cloudflare cho phép với số vCPU đó.',
-    "Cloudflare's `standard-4` instance": 'instance `standard-4` của Cloudflare',
-    '`start` and `init`: a tool image the builds pin to leave out of the runner, as `rust`. The runner holds every other one, and both commands name the ones it holds.':
-        '`start` và `init`: một image công cụ mà các bản build ghim, cần bỏ ra khỏi runner, như `rust`. Runner chứa mọi image còn lại, và cả hai lệnh đều nêu các image mà runner chứa.',
-    'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
-        'Cách các bản build dùng runner: [Build từ xa](/guide/remote-builds/#own-runner).',
+    'Choose a platform image. Defaults to wasm.': 'Chọn image của nền tảng. Mặc định là wasm.',
+    'Address to listen on. Defaults to 127.0.0.1.': 'Địa chỉ để lắng nghe. Mặc định là 127.0.0.1.',
+    'Local port.': 'Cổng cục bộ.',
+    'Omit the named tools.': 'Bỏ các công cụ được nêu tên.',
+    'Directory to create for deployment.': 'Thư mục cần tạo cho việc triển khai.',
+    'CPU count on Cloudflare.': 'Số CPU trên Cloudflare.',
     'A runner serves the image digest pinned by the crossbind that started or generated it. A build whose crossbind pins another digest stops with `toolchain mismatch: runner has <image>, build pins <image>`: after upgrading crossbind, `runner delete` and `runner start` again, or rerun `runner init` and redeploy. Images are compared by digest, so a runner pulled through a registry mirror serves builds that pin the release digest.':
         'Một runner phục vụ image digest được ghim bởi phiên bản crossbind đã khởi động hoặc tạo ra nó. Một bản build có crossbind ghim digest khác sẽ dừng với `toolchain mismatch: runner has <image>, build pins <image>`: sau khi nâng cấp crossbind, chạy `runner delete` rồi `runner start` lại, hoặc chạy lại `runner init` rồi triển khai lại. Image được so sánh theo digest, nên một runner được pull qua một registry mirror vẫn phục vụ các bản build ghim digest của bản phát hành.',
     Limits: 'Giới hạn',

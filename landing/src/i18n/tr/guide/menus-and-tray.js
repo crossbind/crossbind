@@ -3,8 +3,8 @@ export default {
     'Menus and tray': 'Menüler ve tepsi simgesi',
     "Give a desktop app its menus, a context menu, a Dock menu, an icon in the tray and the system's notifications, from its page.":
         'Bir masaüstü uygulamasına sayfasından menülerini, bir bağlam menüsünü, bir Dock menüsünü, tepside bir simgeyi ve sistemin bildirimlerini verin.',
-    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `crossbind/app`. Their clicks reach the page as events.":
-        'Bir masaüstü uygulamasının sayfası, hepsini `crossbind/app` üzerinden yaparak penceresinin menülerini ayarlar, kullanıcının sağ tıkladığı yerde bir menü açar ve uygulamanın simgesini menü çubuğuna ya da bildirim alanına koyar. Tıklamaları sayfaya olay olarak ulaşır.',
+    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `@crossbind/extension-app/page`. Their clicks reach the page as events.":
+        'Bir masaüstü uygulamasının sayfası, hepsini `@crossbind/extension-app/page` üzerinden yaparak penceresinin menülerini ayarlar, kullanıcının sağ tıkladığı yerde bir menü açar ve uygulamanın simgesini menü çubuğuna ya da bildirim alanına koyar. Tıklamaları sayfaya olay olarak ulaşır.',
     "The window's menus": 'Pencerenin menüleri',
     'Set the menus with `menu.set`, the standard ones by their role, and listen for the clicks of your items as the event `menu`:':
         'Menüleri `menu.set` ile, standart olanları rolleriyle ayarlayın; öğelerinizin tıklamalarını da `menu` olayı olarak dinleyin:',

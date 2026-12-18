@@ -7,8 +7,8 @@ export default {
     Source: 'Kaynak',
     "That installs it with the project's package manager and lists it in `crossbind.config.js`, where it takes where the project's headers are and what it binds:":
         "Bu, onu projenin paket yöneticisiyle kurar ve projenin başlık dosyalarının nerede olduğunu ve neyi JavaScript'e açtığını aldığı `crossbind.config.js` dosyasında listeler:",
-    "A library that ships headers brings it from its own `crossbind.extension.js`, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
-        "Başlık dosyası gönderen bir kütüphane onu kendi `crossbind.extension.js` dosyasından, SWIG'in onları okumak için gerek duyduğu şeylerle birlikte getirir; bunlar yalnızca o kütüphanenin başlık dosyalarına uygulanır: yalnızca kütüphanelerinin başlık dosyalarını içe aktaran bir proje hiçbir şey kurmaz.",
+    "A library that ships headers brings it through its main export, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
+        "Başlık dosyası gönderen bir kütüphane onu ana dışa aktarımı üzerinden, SWIG'in onları okumak için gerek duyduğu şeylerle birlikte getirir; bunlar yalnızca o kütüphanenin başlık dosyalarına uygulanır: yalnızca kütüphanelerinin başlık dosyalarını içe aktaran bir proje hiçbir şey kurmaz.",
     Use: 'Kullanım',
     "The project's own headers bind every function and class, a library's header what the app imports of it, and a SWIG module (`.i`) beside a header what it says. [The reference](/reference/extension-options/cpp/) lists every setting, and [C++ types](/reference/bindings/cpp/) what binds.":
         "Projenin kendi başlık dosyaları her fonksiyonu ve sınıfı JavaScript'e açar; bir kütüphanenin başlık dosyası uygulamanın ondan içe aktardığını, bir başlık dosyasının yanındaki SWIG modülü (`.i`) de kendisinde yazanı. Her ayarı [referans](/reference/extension-options/cpp/), neyin JavaScript'e açıldığını da [C++ türleri](/reference/bindings/cpp/) anlatır.",

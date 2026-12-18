@@ -14,8 +14,8 @@ export default {
     'What they keep about you, and for how long, is on the [privacy page](/privacy/).':
         '它们保存你的哪些信息以及保存多久，见[隐私页面](/privacy/)。',
     'Publishing to the app stores': '上架应用商店',
-    '`crossbind app upload` and `crossbind app release` act for you, with your own accounts, on Google Play, App Store Connect and GitHub, whose own terms cover what you publish there. What you publish, and under which developer account, is yours to decide and answer for.':
-        '`crossbind app upload` 和 `crossbind app release` 会使用你自己的账号，代你在 Google Play、App Store Connect 和 GitHub 上操作，你在这些平台上发布的内容受其各自的条款约束。发布什么内容、使用哪个开发者账号，由你决定并负责。',
+    '`crossbind upload` and `crossbind release` act for you, with your own accounts, on Google Play, App Store Connect and GitHub, whose own terms cover what you publish there. What you publish, and under which developer account, is yours to decide and answer for.':
+        '`crossbind upload` 和 `crossbind release` 会使用你自己的账号，代你在 Google Play、App Store Connect 和 GitHub 上操作，你在这些平台上发布的内容受其各自的条款约束。发布什么内容、使用哪个开发者账号，由你决定并负责。',
     'No warranty': '不提供担保',
     'crossbind.dev, the playground and crossbind cloud are provided as they are, without warranty of any kind, and may change, pause or stop at any time without notice. To the extent the law allows, the crossbind project is not liable for any loss that comes from using them. You are responsible for the code you send and for what you do with what comes back: keep your own copies, and do not rely on these services where an outage or a wrong result would cause harm.':
         'crossbind.dev、演练场和 crossbind cloud 按原样提供，不附带任何形式的担保，并可能随时更改、暂停或停止，恕不另行通知。在法律允许的范围内，crossbind 项目不对因使用它们而造成的任何损失承担责任。你需要对你发送的代码以及如何使用返回的结果负责：请自行保留副本，并且不要在服务中断或结果错误会造成损害的场合依赖这些服务。',

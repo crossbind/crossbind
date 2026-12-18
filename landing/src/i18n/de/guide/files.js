@@ -9,8 +9,8 @@ export default {
         'Das Origin Private File System: Dateien überstehen ein Neuladen. Es braucht `fs.opfs` eingeschaltet (der Standard in `mt`-Builds), das Modul in einem Worker und einen Browser, der es unterstützt.',
     "Memory: files last for the tab's session. Always there.":
         'Arbeitsspeicher: Dateien halten für die Sitzung des Tabs. Immer vorhanden.',
-    '`<app>` is `general.name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
-        '`<app>` ist `general.name` aus `crossbind.config.js`. Browser erlauben den synchronen Dateizugriff von OPFS nur in Workern, daher gilt:',
+    '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
+        '`<app>` ist `name` aus `crossbind.config.js`. Browser erlauben den synchronen Dateizugriff von OPFS nur in Workern, daher gilt:',
     'OPFS requires useWorker: true': 'OPFS erfordert useWorker: true',
     'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
         'Das Einbinden von `/opfs/...` im Thread der Seite wirft einen Fehler. Wo der Browser kein OPFS hat oder es blockiert, weicht der Pfad auf `/memfs/` aus, und der Grund wird protokolliert: Schreibvorgänge funktionieren weiter, bleiben aber nicht mehr erhalten.',

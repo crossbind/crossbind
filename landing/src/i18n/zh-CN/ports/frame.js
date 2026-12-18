@@ -57,8 +57,8 @@ export default {
     '{count} upstream commands ship as npm executables built for `wasm32-wasip3`. They need `wasmtime` on `PATH` and no compiler - see [Executables]({href}#tools).':
         '{count} 个上游命令以面向 `wasm32-wasip3` 构建的 npm 可执行文件形式发布。它们需要 `PATH` 中有 `wasmtime`，不需要编译器——参见[可执行文件]({href}#tools)。',
     'All {count} commands': '全部 {count} 个命令',
-    "`-p host` builds this machine's platform, `-p linux,linuxmusl,darwin,win32` all four; the musl executable is fully static.":
-        '`-p host` 会构建本机的平台，`-p linux,linuxmusl,darwin,win32` 会构建全部四个平台；musl 可执行文件是完全静态的。',
+    "`-p host` builds this machine's platform, `-p linux,linuxmusl,macos,windows` all four; the musl executable is fully static.":
+        '`-p host` 会构建本机的平台，`-p linux,linuxmusl,macos,windows` 会构建全部四个平台；musl 可执行文件是完全静态的。',
     '[The command-line tool under Examples](#{id}) is a whole program built this way.':
         '[示例中的命令行工具](#{id})就是用这种方式构建的完整程序。',
     'With your own build system': '使用你自己的构建系统',

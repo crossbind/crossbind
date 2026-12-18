@@ -276,6 +276,7 @@ export default {
     Search: 'Cerca',
     'Search packages': 'Cerca pacchetti',
     'Where packages come from': 'Da dove vengono i pacchetti',
+    'Choose one source for zlib. Remove {id} first.': 'Scegli un’unica sorgente per zlib. Rimuovi prima {id}.',
     'Add {name}': 'Aggiungi {name}',
     'No {source} package matches.': 'Nessun pacchetto {source} corrisponde.',
     'A project uses {count} packages at most.': 'Un progetto usa al massimo {count} pacchetti.',

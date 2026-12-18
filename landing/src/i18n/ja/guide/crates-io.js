@@ -14,8 +14,8 @@ export default {
     'Import it': 'インポートする',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         'このプレフィックスは、`node:` と同じように、クレートを同じ名前の npm パッケージと区別します。1 回の `initNative()` ですべてのモジュールがバインドされます。`cargo({ … })` が宣言していないクレートをインポートすると、ビルドは失敗します。',
-    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        'ブラウザーではモジュールが既定でワーカーの中で動くので、各呼び出しは Promise を返します（[ブラウザー](/guide/browser/#runtime)）。バンドラーなしの Node.js は、`crossbind build -e node` が書き出すフックを通して `cargo:` のインポートを解決します（[Node.js](/guide/node/)）。',
+    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        'ブラウザーではモジュールが既定でワーカーの中で動くので、各呼び出しは Promise を返します（[ブラウザー](/guide/browser/#runtime)）。バンドラーなしの Node.js は、`crossbind build -o node` が書き出すフックを通して `cargo:` のインポートを解決します（[Node.js](/guide/node/)）。',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
         '`semver::Version` と `uuid::Version` のように、2 つのクレートが同じ名前をエクスポートすることがあります。それぞれを自分の `cargo:` モジュールからインポートし、`as` で名前を変えてください。`initNative()` が解決するモジュールオブジェクトでは、それらはプレフィックス付きの名前になります。',
     'One module at a time': 'モジュールを 1 つずつ',

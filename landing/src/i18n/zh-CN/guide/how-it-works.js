@@ -5,10 +5,10 @@ export default {
     'You never call the compiler yourself, so it helps to know what a crossbind build does, from `crossbind build` to the files your bundler picks up.':
         '你从不需要自己调用编译器，所以了解一次 crossbind 构建做了什么会很有帮助：从 `crossbind build` 一直到你的打包工具取用的文件。',
     'The pipeline': '流水线',
-    '**Config.** `crossbind.config.js` is read and merged with `crossbind.build.js` (packages only) and the machine settings in `~/.crossbind/config.json`. Dependencies of dependencies come along; if any is multithreaded, the project builds `mt`.':
-        '**配置。**读取 `crossbind.config.js`，并与 `crossbind.build.js`（仅限包）以及 `~/.crossbind/config.json` 中的本机设置合并。依赖的依赖也会被一并带入；只要其中任何一个是多线程的，项目就会以 `mt` 构建。',
-    '**Targets.** CLI options narrow the target matrix to the `{platform, arch, runtime, runtimeEnv, buildType}` combinations this machine can build.':
-        '**目标。**CLI 选项会把目标矩阵缩小到本机可以构建的 `{platform, arch, runtime, runtimeEnv, buildType}` 组合。',
+    '**Config.** `crossbind.config.js` is read and merged with the extensions listed by the project and the machine settings in `~/.crossbind/config.json`. Dependencies of dependencies come along; if any is multithreaded, the project builds `mt`.':
+        '**配置。**读取 `crossbind.config.js`，并与项目列出的扩展以及 `~/.crossbind/config.json` 中的本机设置合并。依赖的依赖也会被一并带入；只要其中任何一个是多线程的，项目就会以 `mt` 构建。',
+    '**Targets.** CLI options narrow the target matrix to the `{platform, arch, threading, output, buildType}` combinations this machine can build.':
+        '**目标。**CLI 选项会把目标矩阵缩小到本机可以构建的 `{platform, arch, threading, output, buildType}` 组合。',
     '**Library.** Per target, your C++ compiles to a static library with CMake or configure: in Docker for wasm, Android and WASI, through Xcode for iOS.':
         '**库。**对于每个目标，你的 C++ 会用 CMake 或 configure 编译成静态库：wasm、Android 和 WASI 在 Docker 中编译，iOS 通过 Xcode 编译。',
     '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.':
@@ -39,34 +39,35 @@ export default {
     Rust: 'Rust',
     "Rust's tool image beside the platform's; the host for iOS and macOS": '与平台镜像并列的 Rust 工具镜像；iOS 和 macOS 用主机',
     'Docker; on a Mac, the cargo toolchain': 'Docker；在 Mac 上用 cargo 工具链',
-    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).':
-        'Docker 看不到项目文件夹以上的任何内容；在 monorepo 中，请设置 `paths.base`（[配置](/reference/config/crossbind-config/#paths)）。',
+    "Docker sees the project's workspace root, the nearest folder up with a `pnpm-workspace.yaml` or a `package.json` that has `workspaces`, else the project folder, and each package linked in from outside it, read-only.":
+        'Docker 以只读方式看到项目的工作空间根目录（向上最近的、含有 `pnpm-workspace.yaml` 或含有带 `workspaces` 的 `package.json` 的文件夹，没有则为项目文件夹），以及从它外部链接进来的每个包。',
     'Cache and rebuilds': '缓存与重新构建',
     Path: '路径',
     'What it holds': '内容',
     'Safe to delete': '可否安全删除',
-    'build cache: CMake output, generated bridges, generated types': '构建缓存：CMake 输出、生成的桥接层、生成的类型',
+    "build cache: CMake output, the project's own archive, generated bridges, generated types":
+        '构建缓存：CMake 输出、项目自己的归档、生成的桥接层、生成的类型',
     'yes; the next build remakes it': '可以；下次构建会重新生成',
-    'the static library and headers other packages link against': '供其他包链接的静态库和头文件',
+    "a library's static archive and headers, which other packages link against": '库的静态归档和头文件，供其他包链接',
     'yes, but dependents must rebuild': '可以，但依赖它的包必须重新构建',
     'what your app loads': '你的应用加载的内容',
     yes: '可以',
     'A build is skipped when its output is newer than the sources. In dev, the bundler plugins rebuild when a `.h` or `.cpp` changes.':
         '如果输出比源码更新，构建就会被跳过。在开发模式下，打包工具插件会在 `.h` 或 `.cpp` 发生变化时重新构建。',
     'When a change is not picked up': '当修改没有生效时',
-    'Restart the dev server first. A stale artifact almost always means the source is older than the output, or `paths.native` does not point where you think it does.':
-        '请先重启开发服务器。构建产物过时，几乎总是意味着源码比输出更旧，或者 `paths.native` 并没有指向你以为的位置。',
+    'Restart the dev server first. A stale artifact almost always means the source is older than the output, or `nativeDir` does not point where you think it does.':
+        '请先重启开发服务器。构建产物过时，几乎总是意味着源码比输出更旧，或者 `nativeDir` 并没有指向你以为的位置。',
     'The override hierarchy': '覆盖层级',
     'To change what the build does, use the **highest** layer that works: the higher the layer, the less of the build you own.':
         '要改变构建的行为，请使用能达到目的的**最高**层：层级越高，你需要自己负责的构建部分就越少。',
     'Narrow which targets build: `target.{platform, arch, runtime, buildType}`.':
         '缩小要构建的目标范围：`target.{platform, arch, runtime, buildType}`。',
-    'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
-        '以声明方式设置每个目标的选项和数据：`targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`。',
-    'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.':
-        '整个项目：`extensions`、`overrides`、`without`、`functions.isEnabled`、`paths.cmake`。',
-    'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
-        '包的编写：`crossbind.build.js` 钩子——获取源码、补丁、构建参数、额外的库。',
+    'Compiler and linker options: `compileFlags` and `linkFlags` take lists or functions of the target.':
+        '编译器和链接器选项：`compileFlags` 和 `linkFlags` 接受列表，或以目标为参数的函数。',
+    'Project-wide: `extensions`, `overrides`, `without`, `platforms`, `output`.':
+        '整个项目：`extensions`、`overrides`、`without`、`platforms`、`output`。',
+    'Package authoring: `library.recipe` hooks - source fetch, patches, build parameters, extra libs.':
+        '包的编写：`library.recipe` 钩子——获取源码、补丁、构建参数、额外的库。',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
         '本机范围：`~/.crossbind/config.json`（运行器、Xcode 团队、本地 wasi-sdk）。',
     'Layers one to three are in [Configuration](/reference/config/crossbind-config/), the fourth in [Publishing packages](/guide/publishing-a-library/#build-hooks). Every layer in full: [Override points](/reference/config/overrides/).':

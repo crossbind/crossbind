@@ -13,17 +13,17 @@ export default {
     'The plugin:': 'プラグインは次のことを行います：',
     'sends `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` from the dev server and from `vite preview`, so a multithreaded build runs with no server config of yours;':
         '開発サーバーと `vite preview` から `Cross-Origin-Opener-Policy` と `Cross-Origin-Embedder-Policy` を送るので、マルチスレッドのビルドはサーバーの設定なしで動きます。',
-    'watches the native sources, `paths.native` (`src/native` unless set): saving a `.cpp`, `.h` or `.rs` file there rebuilds the wasm and reloads the page;':
-        'ネイティブのソース（`paths.native`。未設定なら `src/native`）を監視します：そこで `.cpp`、`.h`、`.rs` ファイルを保存すると、wasm を再ビルドしてページを再読み込みします。',
+    'watches the native sources, `nativeDir` (`src/native` unless set): saving a `.cpp`, `.h` or `.rs` file there rebuilds the wasm and reloads the page;':
+        'ネイティブのソース（`nativeDir`。未設定なら `src/native`）を監視します：そこで `.cpp`、`.h`、`.rs` ファイルを保存すると、wasm を再ビルドしてページを再読み込みします。',
     'serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt` from the newest build;':
         '最新のビルドから `/crossbind.js`、`/crossbind.wasm`、`/crossbind.data.txt` を配信します。',
     "loads them from Vite's `base`, so a build with `--base /app/` runs from `/app/`.":
         'それらを Vite の `base` から読み込むので、`--base /app/` を付けたビルドは `/app/` から動きます。',
-    '`crossbind app dev` and `crossbind app build` run Vite as well, to make an app of the page: see [Apps](/guide/apps/).':
-        '`crossbind app dev` と `crossbind app build` も、ページからアプリを作るために Vite を実行します：[アプリ](/guide/apps/)を参照してください。',
+    '`crossbind app dev` and `crossbind build` run Vite as well, to make an app of the page: see [Apps](/guide/apps/).':
+        '`crossbind app dev` と `crossbind build` も、ページからアプリを作るために Vite を実行します：[アプリ](/guide/apps/)を参照してください。',
     'Threads in production': '本番環境でのスレッド',
-    "The plugin sends the isolation headers from the dev server and `vite preview` alone. A multithreaded build (`target.runtime: 'mt'`) runs in `vite preview` and fails on a host that does not send them, with nothing in the build's output to warn you: set them on the host, as [Threads and workers](/guide/threads/#coop-coep) shows for each. A single-threaded build needs none.":
-        "プラグインが分離用のヘッダーを送るのは、開発サーバーと `vite preview` からだけです。マルチスレッドのビルド（`target.runtime: 'mt'`）は `vite preview` では動きますが、ヘッダーを送らないサーバーでは失敗し、ビルドの出力には何の警告も出ません：[スレッドとワーカー](/guide/threads/#coop-coep)に各サーバーでの設定方法があるので、サーバーで設定してください。シングルスレッドのビルドには必要ありません。",
+    "The plugin sends the isolation headers from the dev server and `vite preview` alone. A multithreaded build (`threading: 'mt'`) runs in `vite preview` and fails on a host that does not send them, with nothing in the build's output to warn you: set them on the host, as [Threads and workers](/guide/threads/#coop-coep) shows for each. A single-threaded build needs none.":
+        "プラグインが分離用のヘッダーを送るのは、開発サーバーと `vite preview` からだけです。マルチスレッドのビルド（`threading: 'mt'`）は `vite preview` では動きますが、ヘッダーを送らないサーバーでは失敗し、ビルドの出力には何の警告も出ません：[スレッドとワーカー](/guide/threads/#coop-coep)に各サーバーでの設定方法があるので、サーバーで設定してください。シングルスレッドのビルドには必要ありません。",
     'Check it': '確認する',
     '`npx vite` starts, and the Network tab shows no 404 for `/crossbind.js`, `/crossbind.wasm` or `/crossbind.data.txt`.':
         '`npx vite` が起動し、「Network」タブに `/crossbind.js`、`/crossbind.wasm`、`/crossbind.data.txt` の 404 が表示されません。',
@@ -37,12 +37,12 @@ export default {
         '**独自の分離用ヘッダー。** プラグインは開発時とプレビューですでにヘッダーを送ります：さらに重ねても、次に設定を読む人を混乱させるだけです。',
     "**crossbind's paths in the Vite config.** The plugin reads them from `crossbind.config.js`: change them there.":
         '**Vite の設定にある crossbind のパス。** プラグインはパスを `crossbind.config.js` から読みます：そちらで変更してください。',
-    "**Another runtime than you meant.** Threads do not run unless `crossbind.config.js` sets `target.runtime: 'mt'`.":
-        "**意図と違うランタイム。** `crossbind.config.js` で `target.runtime: 'mt'` を設定しない限り、スレッドは動きません。",
+    "**Another runtime than you meant.** Threads do not run unless `crossbind.config.js` sets `threading: 'mt'`.":
+        "**意図と違うランタイム。** `crossbind.config.js` で `threading: 'mt'` を設定しない限り、スレッドは動きません。",
     '**A build error while the page still loads.** The dev server shows the failure in its overlay, and the page runs the last build that worked: `npx vite build` once shows the error in full.':
         '**ページは読み込まれるのにビルドエラーがある。** 開発サーバーはオーバーレイに失敗を表示し、ページは最後に成功したビルドで動きます：`npx vite build` を一度実行すると、エラーの全体が表示されます。',
-    '**No rebuild after a C++ edit.** The dev server watches `paths.native`: if the sources moved out of `src/native`, point it at them.':
-        '**C++ を編集しても再ビルドされない。** 開発サーバーは `paths.native` を監視します：ソースを `src/native` の外に移した場合は、その場所を指定してください。',
+    '**No rebuild after a C++ edit.** The dev server watches `nativeDir`: if the sources moved out of `src/native`, point it at them.':
+        '**C++ を編集しても再ビルドされない。** 開発サーバーは `nativeDir` を監視します：ソースを `src/native` の外に移した場合は、その場所を指定してください。',
     'Complete projects: [web-vue-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-vue-vite), [web-react-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-react-vite) and [web-svelte-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-svelte-vite).':
         '完全なプロジェクト：[web-vue-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-vue-vite)、[web-react-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-react-vite)、[web-svelte-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-svelte-vite)。',
 };

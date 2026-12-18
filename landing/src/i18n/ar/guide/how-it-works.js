@@ -6,10 +6,10 @@ export default {
     'You never call the compiler yourself, so it helps to know what a crossbind build does, from `crossbind build` to the files your bundler picks up.':
         'لا يُستدعى المحوّل البرمجي يدويًا أبدًا، لذا من المفيد معرفة ما يفعله بناء crossbind، من `crossbind build` حتى الملفات التي تلتقطها أداة التجميع لديك.',
     'The pipeline': 'مسار البناء',
-    '**Config.** `crossbind.config.js` is read and merged with `crossbind.build.js` (packages only) and the machine settings in `~/.crossbind/config.json`. Dependencies of dependencies come along; if any is multithreaded, the project builds `mt`.':
-        '**الإعدادات.** يُقرأ `crossbind.config.js` ويُدمج مع `crossbind.build.js` (للحزم فقط) ومع إعدادات الجهاز في `~/.crossbind/config.json`. وتأتي تبعيات التبعيات معها؛ وإذا كانت أي منها متعددة سلاسل التنفيذ، يُبنى المشروع `mt`.',
-    '**Targets.** CLI options narrow the target matrix to the `{platform, arch, runtime, runtimeEnv, buildType}` combinations this machine can build.':
-        '**الأهداف.** تضيّق خيارات CLI مصفوفة الأهداف إلى تركيبات `{platform, arch, runtime, runtimeEnv, buildType}` التي يستطيع هذا الجهاز بناءها.',
+    '**Config.** `crossbind.config.js` is read and merged with the extensions listed by the project and the machine settings in `~/.crossbind/config.json`. Dependencies of dependencies come along; if any is multithreaded, the project builds `mt`.':
+        '**الإعدادات.** يُقرأ `crossbind.config.js` ويُدمج مع الملحقات التي يدرجها المشروع ومع إعدادات الجهاز في `~/.crossbind/config.json`. وتأتي تبعيات التبعيات معها؛ وإذا كانت أي منها متعددة سلاسل التنفيذ، يُبنى المشروع `mt`.',
+    '**Targets.** CLI options narrow the target matrix to the `{platform, arch, threading, output, buildType}` combinations this machine can build.':
+        '**الأهداف.** تضيّق خيارات CLI مصفوفة الأهداف إلى تركيبات `{platform, arch, threading, output, buildType}` التي يستطيع هذا الجهاز بناءها.',
     '**Library.** Per target, your C++ compiles to a static library with CMake or configure: in Docker for wasm, Android and WASI, through Xcode for iOS.':
         '**المكتبة.** لكل هدف، يُحوَّل كود C++\u200e لديك برمجيًا إلى مكتبة ثابتة باستخدام CMake أو configure: داخل Docker لأهداف wasm و Android و WASI، وعبر Xcode لنظام iOS.',
     '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.':
@@ -41,36 +41,36 @@ export default {
     "Rust's tool image beside the platform's; the host for iOS and macOS":
         'صورة أدوات Rust بجانب صورة المنصة؛ والمضيف لنظامي iOS و macOS',
     'Docker; on a Mac, the cargo toolchain': 'Docker؛ وعلى جهاز Mac، سلسلة أدوات cargo',
-    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).':
-        'لا يرى Docker شيئًا فوق مجلد المشروع؛ وفي المستودع الأحادي، يُعيَّن `paths.base` ([الإعدادات](/reference/config/crossbind-config/#paths)).',
+    "Docker sees the project's workspace root, the nearest folder up with a `pnpm-workspace.yaml` or a `package.json` that has `workspaces`, else the project folder, and each package linked in from outside it, read-only.":
+        'يرى Docker جذر مساحة العمل الخاصة بالمشروع، وهو أقرب مجلد في المستويات الأعلى فيه `pnpm-workspace.yaml` أو `package.json` يحتوي على `workspaces`، وإلا فمجلد المشروع، ويرى كل حزمة مربوطة من خارجه، للقراءة فقط.',
     'Cache and rebuilds': 'ذاكرة التخزين المؤقت وإعادة البناء',
     Path: 'المسار',
     'What it holds': 'ما يحتويه',
     'Safe to delete': 'آمن الحذف',
-    'build cache: CMake output, generated bridges, generated types':
-        'ذاكرة التخزين المؤقت للبناء: ناتج CMake، والجسور المولَّدة، والأنواع المولَّدة',
+    "build cache: CMake output, the project's own archive, generated bridges, generated types":
+        'ذاكرة التخزين المؤقت للبناء: ناتج CMake، وأرشيف المشروع الخاص به، والجسور المولَّدة، والأنواع المولَّدة',
     'yes; the next build remakes it': 'نعم؛ ويعيد البناء التالي إنشاءه',
-    'the static library and headers other packages link against':
-        'المكتبة الثابتة وملفات الرأس التي تُربط بها الحزم الأخرى',
+    "a library's static archive and headers, which other packages link against":
+        'الأرشيف الثابت للمكتبة وملفات الرأس الخاصة بها، التي تُربط بها الحزم الأخرى',
     'yes, but dependents must rebuild': 'نعم، لكن يجب إعادة بناء ما يعتمد عليها',
     'what your app loads': 'ما يحمّله تطبيقك',
     yes: 'نعم',
     'A build is skipped when its output is newer than the sources. In dev, the bundler plugins rebuild when a `.h` or `.cpp` changes.':
         'يُتخطى البناء حين يكون ناتجه أحدث من المصادر. وأثناء التطوير، تعيد المكوّنات الإضافية لأدوات التجميع البناء حين يتغير ملف `.h` أو `.cpp`.',
     'When a change is not picked up': 'حين لا يُلتقط تغيير ما',
-    'Restart the dev server first. A stale artifact almost always means the source is older than the output, or `paths.native` does not point where you think it does.':
-        'يُعاد تشغيل خادم التطوير أولًا. فالناتج القديم يعني في أغلب الأحيان أن المصدر أقدم من الناتج، أو أن `paths.native` لا يشير إلى المكان المقصود.',
+    'Restart the dev server first. A stale artifact almost always means the source is older than the output, or `nativeDir` does not point where you think it does.':
+        'يُعاد تشغيل خادم التطوير أولًا. فالناتج القديم يعني في أغلب الأحيان أن المصدر أقدم من الناتج، أو أن `nativeDir` لا يشير إلى المكان المقصود.',
     'The override hierarchy': 'تسلسل التجاوز',
     'To change what the build does, use the **highest** layer that works: the higher the layer, the less of the build you own.':
         'لتغيير ما يفعله البناء، تُستخدم **أعلى** طبقة تفي بالغرض: فكلما علت الطبقة، قلّ ما تتحمل مسؤوليته من البناء.',
     'Narrow which targets build: `target.{platform, arch, runtime, buildType}`.':
         'تضييق الأهداف التي تُبنى: `target.{platform, arch, runtime, buildType}`.',
-    'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
-        'علامات وبيانات لكل هدف، بأسلوب تصريحي: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
-    'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.':
-        'على مستوى المشروع: `extensions` و `overrides` و `without` و `functions.isEnabled` و `paths.cmake`.',
-    'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
-        'تأليف الحزم: خطافات `crossbind.build.js`، أي جلب المصدر، والتصحيحات، ومُعامِلات البناء، والمكتبات الإضافية.',
+    'Compiler and linker options: `compileFlags` and `linkFlags` take lists or functions of the target.':
+        'خيارات المحوّل البرمجي وبرنامج الربط: يقبل `compileFlags` و `linkFlags` قوائم أو دوالًّا تأخذ الهدف.',
+    'Project-wide: `extensions`, `overrides`, `without`, `platforms`, `output`.':
+        'على مستوى المشروع: `extensions` و `overrides` و `without` و `platforms` و `output`.',
+    'Package authoring: `library.recipe` hooks - source fetch, patches, build parameters, extra libs.':
+        'تأليف الحزم: خطافات `library.recipe`، أي جلب المصدر، والتصحيحات، ومُعامِلات البناء، والمكتبات الإضافية.',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
         'على مستوى الجهاز: `~/.crossbind/config.json` (المشغّل، وفريق Xcode، و wasi-sdk المحلي).',
     'Layers one to three are in [Configuration](/reference/config/crossbind-config/), the fourth in [Publishing packages](/guide/publishing-a-library/#build-hooks). Every layer in full: [Override points](/reference/config/overrides/).':

@@ -3,8 +3,8 @@ export default {
     Edge: 'Edge',
     'Run C++ in Cloudflare Workers, or as a WASI HTTP component under wasmtime serve, Spin or wasmCloud.':
         "C++ kodunu Cloudflare Workers'ta ya da wasmtime serve, Spin veya wasmCloud altında bir WASI HTTP bileşeni olarak çalıştırın.",
-    'Two builds reach the edge. `-e edge` makes a single-threaded WebAssembly module and loader for a Cloudflare Worker. `-e http` makes a WASI HTTP component, a C++ request handler with no JavaScript, for `wasmtime serve`, Spin and wasmCloud.':
-        "Edge'e iki derleme ulaşır. `-e edge`, bir Cloudflare Worker için tek iş parçacıklı bir WebAssembly modülü ve yükleyici üretir. `-e http` ise `wasmtime serve`, Spin ve wasmCloud için bir WASI HTTP bileşeni, yani JavaScript içermeyen bir C++ istek işleyicisi üretir.",
+    'Two builds reach the edge. `-o edge` makes a single-threaded WebAssembly module and loader for a Cloudflare Worker. `-o wasi-http` makes a WASI HTTP component, a C++ request handler with no JavaScript, for `wasmtime serve`, Spin and wasmCloud.':
+        "Edge'e iki derleme ulaşır. `-o edge`, bir Cloudflare Worker için tek iş parçacıklı bir WebAssembly modülü ve yükleyici üretir. `-o wasi-http` ise `wasmtime serve`, Spin ve wasmCloud için bir WASI HTTP bileşeni, yani JavaScript içermeyen bir C++ istek işleyicisi üretir.",
     'Cloudflare Workers': 'Cloudflare Workers',
     'Workers run JavaScript in V8 isolates, with no Web Workers and no `SharedArrayBuffer`, and there is no bundler plugin: the Worker imports the build output itself. Install the CLI and name the project, which names the output files:':
         "Workers, JavaScript'i Web Worker ve `SharedArrayBuffer` olmayan V8 isolate'lerinde çalıştırır ve bir paketleyici eklentisi yoktur: Worker derleme çıktısını kendisi içe aktarır. CLI'ı kurun ve projeye bir ad verin; bu ad çıktı dosyalarına da verilir:",
@@ -19,8 +19,8 @@ export default {
     'To start from a working Worker instead, `{create} -- {worker} Cloud "Cloudflare Worker"` scaffolds one.':
         'Bunun yerine çalışan bir Worker\'dan başlamak isterseniz `{create} -- {worker} Cloud "Cloudflare Worker"` bir tane oluşturur.',
     Limits: 'Sınırlar',
-    '**Single-threaded only.** `-r mt` and `useWorker` need Web Workers, which an isolate does not have.':
-        "**Yalnızca tek iş parçacığı.** `-r mt` ve `useWorker`, bir isolate'te bulunmayan Web Worker'ları gerektirir.",
+    '**Single-threaded only.** `-t mt` and `useWorker` need Web Workers, which an isolate does not have.':
+        "**Yalnızca tek iş parçacığı.** `-t mt` ve `useWorker`, bir isolate'te bulunmayan Web Worker'ları gerektirir.",
     '**Files live in memory.** `m.FS` keeps them only as long as the isolate, and there is no OPFS. Keep durable data in a store such as R2 or KV and pass it in from JavaScript.':
         "**Dosyalar bellekte yaşar.** `m.FS` onları yalnızca isolate yaşadığı sürece tutar ve OPFS yoktur. Kalıcı verileri R2 ya da KV gibi bir depoda tutun ve JavaScript'ten verin.",
     '**No header constants.** `#define` and `const` values bind only for names an app imports, and a Worker imports no header.':
@@ -28,8 +28,8 @@ export default {
     "**Platform caps.** A free Worker gets 10 ms of CPU per request, and every plan caps a Worker's size; check your `.wasm` against yours.":
         "**Platform sınırları.** Ücretsiz bir Worker istek başına 10 ms CPU alır ve her plan bir Worker'ın boyutunu sınırlar; `.wasm` dosyanızı kendi planınızın sınırıyla karşılaştırın.",
     'WASI HTTP components': 'WASI HTTP bileşenleri',
-    '`-e http` links your C++ into a component that exports `wasi:http/handler@0.3.0` (the `wasi:http/service` world). There is no `main()` and no JavaScript: `src/native` defines the one function `<crossbind/http.h>` declares, and the host calls it for each request.':
-        '`-e http`, C++ kodunuzu `wasi:http/handler@0.3.0` dışa aktaran bir bileşene bağlar (`wasi:http/service` dünyası). `main()` de JavaScript de yoktur: `src/native`, `<crossbind/http.h>` dosyasının bildirdiği tek fonksiyonu tanımlar ve ana ortam onu her istek için çağırır.',
+    '`-o wasi-http` links your C++ into a component that exports `wasi:http/handler@0.3.0` (the `wasi:http/service` world). There is no `main()` and no JavaScript: `src/native` defines the one function `<crossbind/http.h>` declares, and the host calls it for each request.':
+        '`-o wasi-http`, C++ kodunuzu `wasi:http/handler@0.3.0` dışa aktaran bir bileşene bağlar (`wasi:http/service` dünyası). `main()` de JavaScript de yoktur: `src/native`, `<crossbind/http.h>` dosyasının bildirdiği tek fonksiyonu tanımlar ve ana ortam onu her istek için çağırır.',
     'Spin 4 serves the same file from a manifest, with `spin up`:':
         'Spin 4 aynı dosyayı bir manifest üzerinden `spin up` ile sunar:',
     "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and libraries link from their `-wasi` packages.":
@@ -42,8 +42,8 @@ export default {
         'Belleğe sığmayan ya da bütünüyle gelmeyen bir gövde `handle` fonksiyonuna hiç ulaşmaz: bunun yerine host `HTTP-request-body-size` ya da kendi hatasını alır (`wasmtime serve` 500 ile yanıtlar).',
     "A host can reuse one instance for many requests, as `wasmtime serve` and Spin do (`wash dev` starts one per request), so static state outlives a request. Calls of `handle` never overlap, but one can run while an earlier response body is still being written. While a request's body is still arriving, its instance starts no other request, so a slow upload delays the others that instance was given.":
         "Bir host, `wasmtime serve` ve Spin'in yaptığı gibi tek bir örneği birçok istek için yeniden kullanabilir (`wash dev` her istek için bir örnek başlatır); bu yüzden statik durum bir istekten uzun yaşar. `handle` çağrıları hiçbir zaman çakışmaz, ama biri önceki bir yanıt gövdesi hâlâ yazılırken çalışabilir. Bir isteğin gövdesi hâlâ gelirken o örnek başka bir istek başlatmaz; bu yüzden yavaş bir yükleme, o örneğe verilen diğer istekleri geciktirir.",
-    'Each request runs on a 1 MiB stack of its own, with no guard page below it; `-Wl,-z,stack-size=<bytes>` in `binary.wasiFlags` changes it.':
-        "Her istek, altında koruma sayfası olmayan, kendine ait 1 MiB'lık bir yığında çalışır; `binary.wasiFlags` içindeki `-Wl,-z,stack-size=<bytes>` bunu değiştirir.",
+    'Each request runs on a 1 MiB stack of its own, with no guard page below it; `-Wl,-z,stack-size=<bytes>` in `linkFlags` changes it.':
+        "Her istek, altında koruma sayfası olmayan, kendine ait 1 MiB'lık bir yığında çalışır; `linkFlags` içindeki `-Wl,-z,stack-size=<bytes>` bunu değiştirir.",
     'Not there yet: outgoing requests (`wasi:http/client`), streamed request and response bodies, trailers, threads, Rust, and the data files and environment of dependencies such as PROJ, GDAL and OpenSSL, which no host passes to a component. The component also imports the `wasi:cli` environment, exit and terminal interfaces, so a host that offers only the `wasi:http/service` imports rejects it. Tested with `wasmtime serve` 47 and Spin 4.2, and with `wash dev` 2.10 by hand.':
         "Henüz olmayanlar: giden istekler (`wasi:http/client`), akış hâlinde istek ve yanıt gövdeleri, trailer'lar, iş parçacıkları, Rust ve hiçbir host'un bir bileşene aktarmadığı PROJ, GDAL ve OpenSSL gibi bağımlılıkların veri dosyaları ile ortamı. Bileşen ayrıca `wasi:cli` ortam, çıkış ve terminal arayüzlerini içe aktarır; bu yüzden yalnızca `wasi:http/service` içe aktarmalarını sunan bir host onu reddeder. `wasmtime serve` 47 ve Spin 4.2 ile, `wash dev` 2.10 ile de elle test edildi.",
     '[examples/cloud-cloudflare-worker](https://github.com/crossbind/crossbind/tree/main/examples/cloud-cloudflare-worker) is a complete Worker; [e2e/cloud-wasi-http](https://github.com/crossbind/crossbind/tree/main/e2e/cloud-wasi-http) builds a component and tests it under `wasmtime serve` and Spin.':

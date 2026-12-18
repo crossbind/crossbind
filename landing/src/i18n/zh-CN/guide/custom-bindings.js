@@ -29,8 +29,8 @@ export default {
     'In another folder': '在其他文件夹中',
     'Point cpp at the folder that holds the `.i` files, in `crossbind.config.js`:':
         '在 `crossbind.config.js` 中让 cpp 指向存放 `.i` 文件的文件夹：',
-    "cpp reads `paths.module`, which defaults to `paths.native`, for `.i` files, and `ext.module` names the endings it takes, `['i']` by default.":
-        "cpp 从 `paths.module`（默认为 `paths.native`）中读取 `.i` 文件，`ext.module` 指定它接受的文件扩展名，默认为 `['i']`。",
+    "cpp reads `moduleDir`, which defaults to `nativeDir`, for `.i` files, and `ext.module` names the endings it takes, `['i']` by default.":
+        "cpp 从 `moduleDir`（默认为 `nativeDir`）中读取 `.i` 文件，`ext.module` 指定它接受的文件扩展名，默认为 `['i']`。",
     'A minimal interface': '最小接口',
     'Name the module after the file in upper case, as generated files do, and save the file beside the header it includes.':
         '与生成的文件一样，用大写的文件名作为模块名，并把文件保存在它所包含的头文件旁边。',

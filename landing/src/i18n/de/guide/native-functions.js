@@ -1,24 +1,24 @@
 // The guide's "Native functions and events" page (src/guide/pages/native-functions.js) in German, keyed by its English.
 export default {
     'Native functions and events': 'Native Funktionen und Ereignisse',
-    "Call what an app's host does from its page through crossbind/app, add functions with extensions, and send progress and events from C++ back to the page.":
-        'Rufe von der Seite einer App über crossbind/app auf, was ihr Host kann, füge mit Erweiterungen Funktionen hinzu und sende Fortschritt und Ereignisse aus C++ zurück an die Seite.',
-    "An app's page calls what its host does for it, as its dialogs, its folders and its shell, through `crossbind/app`, and your C++ through the headers it imports, as a web page does. Native code answers through callbacks and events.":
-        'Die Seite einer App ruft über `crossbind/app` auf, was ihr Host für sie tut, etwa ihre Dialoge, ihre Ordner und ihre Shell, und dein C++ über die Header-Dateien, die sie importiert, wie es eine Webseite tut. Nativer Code antwortet über Callbacks und Ereignisse.',
+    "Call what an app's host does from its page through @crossbind/extension-app/page, add functions with extensions, and send progress and events from C++ back to the page.":
+        'Rufe von der Seite einer App über @crossbind/extension-app/page auf, was ihr Host kann, füge mit Erweiterungen Funktionen hinzu und sende Fortschritt und Ereignisse aus C++ zurück an die Seite.',
+    "An app's page calls what its host does for it, as its dialogs, its folders and its shell, through `@crossbind/extension-app/page`, and your C++ through the headers it imports, as a web page does. Native code answers through callbacks and events.":
+        'Die Seite einer App ruft über `@crossbind/extension-app/page` auf, was ihr Host für sie tut, etwa ihre Dialoge, ihre Ordner und ihre Shell, und dein C++ über die Header-Dateien, die sie importiert, wie es eine Webseite tut. Nativer Code antwortet über Callbacks und Ereignisse.',
     'Call the host': 'Den Host aufrufen',
-    "Import the host's functions from `crossbind/app`. Each returns a promise once `initNative()` has run, and rejects on a platform that has not got it. A save dialog that hands its path to your C++, and the app's own folders:":
-        'Importiere die Funktionen des Hosts aus `crossbind/app`. Jede gibt ein Promise zurück, sobald `initNative()` gelaufen ist, und lehnt auf einer Plattform ab, die sie nicht hat. Ein Speichern-Dialog, der seinen Pfad an dein C++ übergibt, und die eigenen Ordner der App:',
+    "Import the host's functions from `@crossbind/extension-app/page`. Each returns a promise once `initNative()` has run, and rejects on a platform that has not got it. A save dialog that hands its path to your C++, and the app's own folders:":
+        'Importiere die Funktionen des Hosts aus `@crossbind/extension-app/page`. Jede gibt ein Promise zurück, sobald `initNative()` gelaufen ist, und lehnt auf einer Plattform ab, die sie nicht hat. Ein Speichern-Dialog, der seinen Pfad an dein C++ übergibt, und die eigenen Ordner der App:',
     "Your C++ reaches the same folders, and quitting, through `<crossbind/app.h>`, which an app's build finds, with `CROSSBIND_APP` defined:":
         'Dein C++ erreicht dieselben Ordner und das Beenden über `<crossbind/app.h>`, die der Build einer App findet, mit definiertem `CROSSBIND_APP`:',
     'A message dialog answers the index of the button its user clicks. Put the choice that changes nothing last, where each platform puts Cancel:':
         'Ein Meldungsdialog antwortet mit dem Index der angeklickten Schaltfläche. Setze die Wahl, die nichts ändert, an das Ende, wo jede Plattform „Abbrechen“ platziert:',
-    'Every function, its options and what each platform does: [crossbind/app](/reference/js/app/#the-app-s-functions).':
-        'Jede Funktion, ihre Optionen und was jede Plattform tut: [crossbind/app](/reference/js/app/#the-app-s-functions).',
+    'Every function, its options and what each platform does: [@crossbind/extension-app/page](/reference/js/app/#the-app-s-functions).':
+        'Jede Funktion, ihre Optionen und was jede Plattform tut: [@crossbind/extension-app/page](/reference/js/app/#the-app-s-functions).',
     'More functions from extensions': 'Weitere Funktionen aus Erweiterungen',
     "An app takes more functions from extensions: `extensions` in `crossbind.config.js` lists them, and the app's host builds their native code in. `crossbind add <package>` installs one and lists it:":
         'Eine App erhält weitere Funktionen aus Erweiterungen: `extensions` in `crossbind.config.js` listet sie auf, und der Host der App baut ihren nativen Code ein. `crossbind add <package>` installiert eine und trägt sie ein:',
-    "[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md), for one, reads and writes the clipboard's text on every platform. An extension's package calls its functions by name with `invoke` from `crossbind/app`, as `invoke('clipboard.readText')`, and the page imports the package's own functions:":
-        "[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md) zum Beispiel liest und schreibt auf jeder Plattform den Text der Zwischenablage. Das Paket einer Erweiterung ruft seine Funktionen über ihren Namen mit `invoke` aus `crossbind/app` auf, etwa `invoke('clipboard.readText')`, und die Seite importiert die eigenen Funktionen des Pakets:",
+    "[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md), for one, reads and writes the clipboard's text on every platform. An extension's package calls its functions by name with `invoke` from `@crossbind/extension-app/page`, as `invoke('clipboard.readText')`, and the page imports the package's own functions:":
+        "[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md) zum Beispiel liest und schreibt auf jeder Plattform den Text der Zwischenablage. Das Paket einer Erweiterung ruft seine Funktionen über ihren Namen mit `invoke` aus `@crossbind/extension-app/page` auf, etwa `invoke('clipboard.readText')`, und die Seite importiert die eigenen Funktionen des Pakets:",
     'Writing one: [Writing an extension](/guide/writing-an-extension/).':
         'Eine schreiben: [Eine Erweiterung schreiben](/guide/writing-an-extension/).',
     'Progress through a callback': 'Fortschritt über einen Callback',

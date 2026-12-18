@@ -6,8 +6,8 @@ export default {
     'crossbind generates a SWIG `.i` interface file for every header. This page says how, and what a hand-written one must keep.':
         'crossbind genera un file di interfaccia SWIG `.i` per ogni file di intestazione. Questa pagina spiega come, e cosa deve mantenere uno scritto a mano.',
     'How auto-generation works': 'Come funziona la generazione automatica',
-    "For each header in cpp's `paths.header` (defaults to `paths.native`, defaults to `src/native`), crossbind generates an `.i` file with:":
-        'Per ogni file di intestazione in `paths.header` di cpp (che per impostazione predefinita è `paths.native`, a sua volta `src/native` per impostazione predefinita), crossbind genera un file `.i` con:',
+    "For each header in cpp's `headerDir` (defaults to `nativeDir`, defaults to `src/native`), crossbind generates an `.i` file with:":
+        'Per ogni file di intestazione in `headerDir` di cpp (che per impostazione predefinita è `nativeDir`, a sua volta `src/native` per impostazione predefinita), crossbind genera un file `.i` con:',
     'The header is included as it is, `shared_ptr` support is on, and the module is named after the file. That is right for almost every header.':
         'Il file di intestazione viene incluso così com’è, il supporto per `shared_ptr` è attivo e il modulo prende il nome dal file. Va bene per quasi ogni file di intestazione.',
     Caveats: 'Avvertenze',

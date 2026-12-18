@@ -1,61 +1,40 @@
 // The reference's "crossbind.build.js" page (src/reference/pages/config/crossbind-build.js) in Vietnamese, keyed by its English.
 export default {
-    'crossbind.build.js': 'crossbind.build.js',
-    "Every export of a package's build hooks file, and when the CLI calls each.":
-        'Mọi export của file build hook của một package, và thời điểm CLI gọi từng export.',
-    "A package author's file: how to fetch and build the upstream library a package wraps. Apps never write it. The build merges its exports into `config.build` of the `crossbind.config.js` beside it.":
-        'File của tác giả package: cách tải và build thư viện gốc mà package bọc. Ứng dụng không bao giờ viết file này. Bản build gộp các export của nó vào `config.build` của `crossbind.config.js` bên cạnh.',
-    Shape: 'Cấu trúc',
+    'Library recipes': 'Recipe của thư viện',
+    'Describe how to build a library under library.recipe in the extension descriptor.':
+        'Mô tả cách build một thư viện trong library.recipe, trong descriptor của extension.',
+    'Describe how to build a library under `library.recipe` in the extension descriptor. Its paths start at the package root.':
+        'Mô tả cách build một thư viện trong `library.recipe`, trong descriptor của extension. Các đường dẫn của nó bắt đầu từ thư mục gốc của package.',
+    'A local CMake library': 'Một thư viện CMake cục bộ',
+    'Source trees': 'Cây mã nguồn',
+    'A local directory or a download URL. A function can choose a source for a version or platform.':
+        'Một thư mục cục bộ hoặc URL tải xuống. Một hàm có thể chọn nguồn cho từng phiên bản hoặc nền tảng.',
+    'Required for a download. Pin the source version and verify the digest when updating it.':
+        'Bắt buộc với bản tải xuống. Ghim phiên bản mã nguồn và xác minh digest khi cập nhật nó.',
+    'A local copy skips `.git`, `node_modules`, `.crossbind`, a `dist` next to a package.json, build, cache and output folders, the library’s own `outDir` and separate projects inside the package. A nested project has its own package.json and crossbind config. This also applies when the package is a subfolder of the source.':
+        'Bản sao cục bộ bỏ qua `.git`, `node_modules`, `.crossbind`, `dist` nằm cạnh package.json, các thư mục build, cache và đầu ra, `outDir` riêng của thư viện và các dự án riêng bên trong package. Một dự án lồng nhau có package.json và cấu hình crossbind riêng. Điều này cũng áp dụng khi package là thư mục con của mã nguồn.',
+    'Prepare a copy': 'Chuẩn bị bản sao',
+    'Patch files applied to the prepared source.': 'Các file patch được áp dụng cho mã nguồn đã chuẩn bị.',
+    'Text changes, each with `files`, `find` and a string `replace`.':
+        'Các thay đổi văn bản, mỗi thay đổi có `files`, `find` và một chuỗi `replace`.',
+    'Map files from the package to paths inside the prepared source.':
+        'Ánh xạ file từ package sang đường dẫn bên trong mã nguồn đã chuẩn bị.',
+    'Map files to destinations in the package.': 'Ánh xạ file sang đích trong package.',
+    'Build the archive': 'Build archive',
+    'Arguments for the build system. A function can inspect the platform and the paths in `deps`.':
+        'Đối số cho hệ thống build. Một hàm có thể kiểm tra nền tảng và các đường dẫn trong `deps`.',
+    'Environment for the build tools.': 'Môi trường cho các công cụ build.',
+    'Use `cmake`, `configure` or `make` from `crossbind/kit`, or supply your own build function.':
+        'Dùng `cmake`, `configure` hoặc `make` từ `crossbind/kit`, hoặc cung cấp hàm build của riêng bạn.',
+    'The kit also provides `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` and `iconPng`.':
+        'Bộ kit cũng cung cấp `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` và `iconPng`.',
+    'Use `args` for project-specific configuration flags. Resolve dependency paths from `deps`, including packages supplied by package sources.':
+        'Dùng `args` cho các flag cấu hình riêng của dự án. Phân giải đường dẫn dependency từ `deps`, bao gồm các package do nguồn package cung cấp.',
+    Reuse: 'Dùng lại',
+    'Several targets may share one prepared tree. Changes to source or edits create a new tree. Once no target uses the old tree, the build can discard it.':
+        'Nhiều target có thể dùng chung một cây đã chuẩn bị. Thay đổi mã nguồn hoặc thay đổi văn bản sẽ tạo một cây mới. Khi không còn target nào dùng cây cũ, quá trình build có thể bỏ nó.',
+    'Consumer builds': 'Bản build của dự án dùng thư viện',
+    '[Override a recipe](/reference/config/overrides/#dependencies) to try a patch before publishing a new version.':
+        '[Override một recipe](/reference/config/overrides/#dependencies) để thử một bản vá trước khi phát hành phiên bản mới.',
     Source: 'Mã nguồn',
-    'The URL of the upstream tarball, which the CLI downloads and extracts into `state.config.paths.build`. `version` is the `nativeVersion` field of `package.json`.':
-        'URL của tarball của thư viện gốc, thứ CLI tải về và giải nén vào `state.config.paths.build`. `version` là trường `nativeVersion` của `package.json`.',
-    'Other https URLs that serve the same tarball. When the download from `getURL` fails, or its bytes miss `sha256`, the CLI tries these in order. License and SBOM rows still name `getURL`.':
-        'Các URL https khác phục vụ cùng tarball. Khi lần tải từ `getURL` thất bại, hoặc các byte của nó không khớp `sha256`, CLI thử lần lượt các URL này. Các dòng giấy phép và SBOM vẫn nêu `getURL`.',
-    'The checksum of the tarball `getURL` returns, checked on download. License and SBOM rows and the provenance block of a `-bin` package take it from here, and a package that publishes binaries needs it.':
-        'Checksum của tarball mà `getURL` trả về, được kiểm tra khi tải về. Các dòng giấy phép và SBOM cùng khối provenance của một package `-bin` lấy nó từ đây, và một package phát hành binary cần nó.',
-    'Build system': 'Hệ thống build',
-    "`'cmake'` runs CMake's configure and build steps. `'configure'` runs `./configure && make`, for an autotools project, as [extensions/openssl](https://github.com/crossbind/crossbind/tree/main/extensions/openssl) does.":
-        "`'cmake'` chạy các bước configure và build của CMake. `'configure'` chạy `./configure && make`, cho một dự án autotools, như [extensions/openssl](https://github.com/crossbind/crossbind/tree/main/extensions/openssl) làm.",
-    "With `buildType: 'configure'`: the configure script to run. OpenSSL's is `./Configure`, with a capital C.":
-        "Với `buildType: 'configure'`: script configure cần chạy. Script của OpenSSL là `./Configure`, với chữ C viết hoa.",
-    "With `buildType: 'configure'`: the make step split into phases, where one `make` is not enough, as OpenSSL needs `make all` and then `make install`.":
-        "Với `buildType: 'configure'`: bước make được chia thành các giai đoạn, khi một lần `make` là chưa đủ, như OpenSSL cần `make all` rồi `make install`.",
-    'Tools and vendored copies': 'Công cụ và bản sao đi kèm',
-    'In a `-bin` package alone: the map of its tools. From it the build derives the npm command shims, `.npmignore`, `crossbind-bin.json` and the multicall tool, and writes `crossbind.provenance` and the compound license into `package.json`. Its schema is in [extensions/README.md](https://github.com/crossbind/crossbind/blob/main/extensions/README.md#c-bin-map-schema).':
-        'Chỉ trong một package `-bin`: bản đồ các công cụ của nó. Từ đó, bản build suy ra các shim lệnh npm, `.npmignore`, `crossbind-bin.json` và công cụ multicall, rồi ghi `crossbind.provenance` cùng giấy phép kết hợp vào `package.json`. Schema của nó nằm trong [extensions/README.md](https://github.com/crossbind/crossbind/blob/main/extensions/README.md#c-bin-map-schema).',
-    "Third-party code the upstream compiles into the artifact, by platform, as GDAL's built-in codecs. `crossbind licenses` makes notice and SBOM rows of them, with license texts from the source tree, which the build copies to `dist/licenses/<name>/`, so a package installed from npm still has them.":
-        'Code bên thứ ba mà thư viện gốc biên dịch vào artifact, theo nền tảng, như các codec có sẵn của GDAL. `crossbind licenses` tạo các dòng thông báo giấy phép và SBOM cho chúng, với văn bản giấy phép từ cây mã nguồn, được bản build sao chép vào `dist/licenses/<name>/`, nên một package cài từ npm vẫn có chúng.',
-    'Configure step': 'Bước configure',
-    "Extra CMake `-D` flags, or arguments of `configure`. `target` is the build target, `{ platform, arch, runtime, … }`; `depPaths` the paths of this target's dependencies, `depPaths.<libName>.header` and `.lib`; `ext` `'so'` on Android and `'a'` elsewhere; and `buildPath` the target's build folder. Branch on `target.platform`, as `'wasm'`, `'android'` or `'ios'`, and on `target.runtime`, `'st'` or `'mt'`.":
-        "Các flag `-D` bổ sung của CMake, hoặc tham số của `configure`. `target` là target của bản build, `{ platform, arch, runtime, … }`; `depPaths` là đường dẫn của các dependency của target này, `depPaths.<libName>.header` và `.lib`; `ext` là `'so'` trên Android và `'a'` ở nơi khác; còn `buildPath` là thư mục build của target. Rẽ nhánh theo `target.platform`, như `'wasm'`, `'android'` hoặc `'ios'`, và theo `target.runtime`, `'st'` hoặc `'mt'`.",
-    'Environment variables of the build, as `CFLAGS`, `CXXFLAGS` and `LDFLAGS`, each a `NAME=value` string. Not `targetSpecs[].specs.env` of `crossbind.config.js`, which sets the environment the code runs in.':
-        'Biến môi trường của bản build, như `CFLAGS`, `CXXFLAGS` và `LDFLAGS`, mỗi biến là một chuỗi `NAME=value`. Không phải `targetSpecs[].specs.env` của `crossbind.config.js`, thứ đặt môi trường mà code chạy trong đó.',
-    'Libraries added to the link line beyond those `dependencies` link. Rarely needed: most upstream libraries declare their own.':
-        'Các thư viện được thêm vào dòng link ngoài những thư viện mà `dependencies` link. Hiếm khi cần: phần lớn thư viện gốc tự khai báo thư viện của chúng.',
-    'Changing the source': 'Thay đổi mã nguồn',
-    "Changes the extracted source before configure: `regex` is matched against the files `paths` names, globs relative to `state.config.paths.build`, and replaced with `replacement`. GDAL's wasm build gates a CPU intrinsic this way, curl's swaps in Emscripten's Fetch API, and SQLite's Android build fixes its Makefile.":
-        'Thay đổi mã nguồn đã giải nén trước bước configure: `regex` được so khớp với các file mà `paths` nêu, là các glob tương đối với `state.config.paths.build`, và được thay bằng `replacement`. Bản build wasm của GDAL chặn một CPU intrinsic theo cách này, bản build của curl thay bằng Fetch API của Emscripten, và bản build Android của SQLite sửa Makefile của nó.',
-    "`replaceList` as a function, for a regex or a replacement made from the target and its dependencies' paths.":
-        '`replaceList` dưới dạng hàm, cho một regex hoặc một chuỗi thay thế được tạo từ target và đường dẫn của các dependency của nó.',
-    'Unified diffs against the released source, with paths relative to its root, applied once with `git apply` before `replaceList`, so git must be on the `PATH`. A patch that does not apply stops the build, and adding, changing or dropping one extracts the source again and rebuilds every target. `advisories` names what a patch fixes, so the dependency bot stops reporting those advisories against the pinned release. A patch goes once a release includes it. zlib, jpegturbo and expat carry upstream security fixes this way.':
-        'Các unified diff so với mã nguồn đã phát hành, với đường dẫn tương đối với thư mục gốc của nó, được áp dụng một lần bằng `git apply` trước `replaceList`, nên git phải có trong `PATH`. Một bản vá không áp dụng được sẽ làm dừng bản build, và việc thêm, thay đổi hoặc bỏ một bản vá sẽ giải nén lại mã nguồn và build lại mọi target. `advisories` nêu những gì một bản vá sửa, để bot dependency ngừng báo các advisory đó cho bản phát hành được ghim. Một bản vá được bỏ đi khi một bản phát hành đã bao gồm nó. zlib, jpegturbo và expat mang các bản sửa lỗi bảo mật của thư viện gốc theo cách này.',
-    'Files copied into the build folder before configure, each to the paths it lists. GDAL adds an empty `.cpp` this way, which makes the linker include object files it would miss.':
-        'Các file được sao chép vào thư mục build trước bước configure, mỗi file tới các đường dẫn mà nó liệt kê. GDAL thêm một file `.cpp` rỗng theo cách này, khiến linker đưa vào các object file mà nó sẽ bỏ sót.',
-    'Files shipped beside the built artifacts, each to the paths it lists under the output folder. OpenSSL ships its CA bundle this way.':
-        'Các file được phát hành cạnh artifact đã build, mỗi file tới các đường dẫn mà nó liệt kê dưới thư mục đầu ra. OpenSSL phát hành CA bundle của nó theo cách này.',
-    Lifecycle: 'Vòng đời',
-    'Changes `state` once, after the configuration loads and before any target builds. Most packages never need it.':
-        'Thay đổi `state` một lần, sau khi cấu hình được tải và trước khi bất kỳ target nào được build. Phần lớn package không bao giờ cần nó.',
-    "Commands run before CMake's configure step, as an autotools project regenerates its configure script after `replaceList` changes it.":
-        'Các lệnh chạy trước bước configure của CMake, như khi một dự án autotools tạo lại script configure của nó sau khi `replaceList` thay đổi script đó.',
-    'How the CLI uses these hooks': 'Cách CLI dùng các hook này',
-    'For each platform package (`-wasm`, `-android`, `-ios` and the rest), the build:':
-        'Với mỗi package nền tảng (`-wasm`, `-android`, `-ios` và các package còn lại), bản build:',
-    "Reads the package's `nativeVersion` from `package.json`.": 'Đọc `nativeVersion` của package từ `package.json`.',
-    'Calls `getURL(version)` to populate `state.config.paths.build`, then each of `getMirrors(version)` in turn while a download fails or misses the `sha256`.':
-        'Gọi `getURL(version)` để điền `state.config.paths.build`, rồi lần lượt từng URL của `getMirrors(version)` trong khi lần tải về thất bại hoặc không khớp `sha256`.',
-    "Builds it: with `buildType: 'cmake'`, `cmake -S <build> -B <build/build> [getBuildParams flags] && cmake --build`; with `buildType: 'configure'`, `[configureProgram || './configure'] [getBuildParams flags] && make && make install`.":
-        "Build nó: với `buildType: 'cmake'`, `cmake -S <build> -B <build/build> [getBuildParams flags] && cmake --build`; với `buildType: 'configure'`, `[configureProgram || './configure'] [getBuildParams flags] && make && make install`.",
-    'Collects artifacts (`.a`, `include/`, …) into `state.config.paths.output`.':
-        'Thu thập artifact (`.a`, `include/`, …) vào `state.config.paths.output`.',
 };

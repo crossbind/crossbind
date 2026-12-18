@@ -13,8 +13,8 @@ export default {
     'Where it comes from': 'Nó đến từ đâu',
     'With a bundler plugin, import it from any header, `.rs` file, `cargo:` crate or `conan:` header you already import: they all export the same function. The first call starts the runtime and binds every imported module. Later calls resolve to the same module and ignore their options.':
         'Với một plugin bundler, hãy import nó từ bất kỳ file header, file `.rs`, crate `cargo:` hay file header `conan:` nào bạn đã import: tất cả đều export cùng một hàm. Lời gọi đầu tiên khởi động runtime và tạo binding cho mọi module đã import. Các lời gọi sau resolve thành cùng module đó và bỏ qua tùy chọn của chúng.',
-    'Without a bundler, import the built loader from the output folder (`paths.output`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
-        'Không có bundler, hãy import trình tải đã build từ thư mục đầu ra (`paths.output`, ở đây là `dist`) và gọi default export của nó. Bản build Node.js và edge cũng ghi một ES module cho mỗi runtime, export `initNative` và mọi tên có binding: `node/wasm.mjs`, `node/napi.mjs` và `edge/wasm.mjs`. Trên một trang thuần, một thẻ `<script>` với trình tải cho trình duyệt định nghĩa một `initNative` toàn cục.',
+    'Without a bundler, import the built loader from the output folder (`outDir`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
+        'Không có bundler, hãy import trình tải đã build từ thư mục đầu ra (`outDir`, ở đây là `dist`) và gọi default export của nó. Bản build Node.js và edge cũng ghi một ES module cho mỗi runtime, export `initNative` và mọi tên có binding: `node/wasm.mjs`, `node/napi.mjs` và `edge/wasm.mjs`. Trên một trang thuần, một thẻ `<script>` với trình tải cho trình duyệt định nghĩa một `initNative` toàn cục.',
     'A package publishes them under paths of its own, and a standalone package as its root:':
         'Một package phát hành chúng dưới các đường dẫn riêng, còn một package standalone thì ở root của nó:',
     Options: 'Tùy chọn',
@@ -51,8 +51,8 @@ export default {
     'Function options do not cross into a worker': 'Tùy chọn dạng hàm không đi vào worker được',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         'Với `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` và `getWasmFunction` bị bỏ qua: một hàm không gửi được tới worker, nên worker ghi log với các tiền tố mặc định. Hãy truyền `useWorker: false` khi bạn cần chúng.',
-    'A Node-API addon (`-e node` on a desktop platform) takes three options:':
-        'Một addon Node-API (`-e node` trên nền tảng desktop) nhận ba tùy chọn:',
+    'A Node-API addon (`-o node` on a desktop platform) takes three options:':
+        'Một addon Node-API (`-o node` trên nền tảng desktop) nhận ba tùy chọn:',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         'Biến môi trường. Một giá trị truyền ở đây thay thế giá trị của chính process; một giá trị từ bản build thì không bao giờ thay thế.',
     'Where the addon is.': 'Addon nằm ở đâu.',
@@ -105,8 +105,8 @@ export default {
     'Logging and environment': 'Ghi log và môi trường',
     'By default, stdout lines go to `console.debug` and stderr lines to `console.error`, prefixed `wasm stdout:` and `wasm stderr:`. To send them to your own logger, keep the module on the page thread:':
         'Theo mặc định, các dòng stdout đi tới `console.debug` và các dòng stderr tới `console.error`, với tiền tố `wasm stdout:` và `wasm stderr:`. Để gửi chúng tới trình ghi log của riêng bạn, hãy giữ module trên thread của trang:',
-    'Runtime `env` values are strings, merged over the `env` the build declares in `targetSpecs` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
-        'Các giá trị `env` lúc chạy là chuỗi, được gộp đè lên `env` mà bản build khai báo trong `targetSpecs` ([File dữ liệu](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` trong một giá trị trở thành thư mục dữ liệu: `/crossbind` trong trình duyệt và trên edge, `data/` bên cạnh trình tải trong Node.js.',
+    'Runtime `env` values are strings, merged over the `env` the build declares in `data` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
+        'Các giá trị `env` lúc chạy là chuỗi, được gộp đè lên `env` mà bản build khai báo trong `data` ([File dữ liệu](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` trong một giá trị trở thành thư mục dữ liệu: `/crossbind` trong trình duyệt và trên edge, `data/` bên cạnh trình tải trong Node.js.',
     'Object lifetime': 'Vòng đời object',
     'When the objects a module hands out are freed, and when to call `.delete()`: see [Object lifetime](/guide/object-lifetime/).':
         'Khi nào các object mà một module trao ra được giải phóng, và khi nào cần gọi `.delete()`: xem [Vòng đời object](/guide/object-lifetime/).',
@@ -122,8 +122,8 @@ export default {
         '`m.GDALVersionInfo is not a function` (hoặc `crossbind: GDALVersionInfo is not bound in the native module` trong worker): một hàm của file header dependency mà bạn chỉ truy cập qua module cũng cần một import theo tên; xem [File header của thư viện tạo binding cho những gì](/guide/cpp/#imports).',
     'Mounting `/opfs/...` from the page thread throws, and so does any `/opfs` path while `fs.opfs` is off.':
         'Mount `/opfs/...` từ thread của trang sẽ throw lỗi, và mọi đường dẫn `/opfs` khi `fs.opfs` bị tắt cũng vậy.',
-    "`runtime: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
-        "`runtime: 'mt'` hoạt động trên dev server nhưng lỗi trên production khi host không gửi các header COOP/COEP; xem [Thread và worker](/guide/threads/).",
+    "`threading: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
+        "`threading: 'mt'` hoạt động trên dev server nhưng lỗi trên production khi host không gửi các header COOP/COEP; xem [Thread và worker](/guide/threads/).",
     'Edge runtimes have no Web Workers: no `useWorker`, no OPFS and no `mt`.':
         'Runtime edge không có Web Worker: không có `useWorker`, không có OPFS và không có `mt`.',
 };

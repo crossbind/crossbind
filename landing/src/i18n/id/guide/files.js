@@ -9,8 +9,8 @@ export default {
         'Origin Private File System: file tetap ada setelah halaman dimuat ulang. Sistem ini memerlukan `fs.opfs` dalam keadaan aktif (default di build `mt`), modul di dalam worker, dan browser yang mendukungnya.',
     "Memory: files last for the tab's session. Always there.":
         'Memori: file bertahan selama sesi tab berlangsung. Selalu tersedia.',
-    '`<app>` is `general.name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
-        '`<app>` adalah `general.name` dari `crossbind.config.js`. Browser hanya memberikan akses file sinkron OPFS di dalam worker, sehingga:',
+    '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
+        '`<app>` adalah `name` dari `crossbind.config.js`. Browser hanya memberikan akses file sinkron OPFS di dalam worker, sehingga:',
     'OPFS requires useWorker: true': 'OPFS memerlukan useWorker: true',
     'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
         'Memasang `/opfs/...` di thread halaman akan melempar kesalahan. Jika browser tidak memiliki OPFS, atau memblokirnya, jalur tersebut beralih ke `/memfs/` dan alasannya dicatat di log: penulisan tetap berfungsi, tetapi tidak lagi disimpan secara permanen.',

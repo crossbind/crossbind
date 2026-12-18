@@ -38,14 +38,14 @@ export default {
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
         'Cả mười một thư viện 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP và zlib) đều đã được phát hành, cùng các thư viện mới bên cạnh; [Thư viện](/extensions/#libraries) liệt kê chúng.',
     '3. Rename and update the config': '3. Đổi tên và cập nhật cấu hình',
-    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
-        'Đổi tên `cppjs.config.js` thành `crossbind.config.js`. `general`, `paths`, `ext` và `export` giữ nguyên dạng; có hai thay đổi bên trong.',
-    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.':
-        '**Thư viện trở thành extension.** `dependencies: [proj]` trở thành `extensions: [proj()]`, import từ `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` cài nó cùng các package của nó cho những nền tảng bạn build.',
-    "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
-        "**Thiết lập theo nền tảng được chuyển đi.** `platform` trở thành `targetSpecs`: các key 1.x `Emscripten-x86_64`, `Android-arm64-v8a` và `iOS-iphoneos` trở thành bộ lọc (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, với `arch`, `runtime`, `buildType` và `runtimeEnv` tùy chọn), và `data`, `env` và `ignoreLibName` được chuyển vào dưới `specs`.",
-    'Everything else in the file is new and optional; see [Configuration](/reference/config/crossbind-config/).':
-        'Mọi thứ khác trong file đều mới và là tùy chọn; xem [Cấu hình](/reference/config/crossbind-config/).',
+    'Rename `cppjs.config.js` to `crossbind.config.js`. Move project settings to the top level and list the extensions the project uses.':
+        'Đổi tên `cppjs.config.js` thành `crossbind.config.js`. Chuyển cài đặt dự án lên cấp cao nhất và liệt kê các extension mà dự án dùng.',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.':
+        '**Thư viện trở thành extension.** `dependencies: [proj]` trở thành `extensions: [proj()]`, import từ `@crossbind/extension-proj`; `crossbind add @crossbind/extension-proj` cài nó cùng các package của nó cho những nền tảng bạn build.',
+    '**Per-platform settings move.** Select platforms and outputs in the project. Write data, environment and flags as functions when they vary by target.':
+        '**Cài đặt theo nền tảng được chuyển chỗ.** Chọn nền tảng và đầu ra trong dự án. Viết dữ liệu, môi trường và flag dưới dạng hàm khi chúng thay đổi theo target.',
+    'For the settings available in the new format, see [Configuration](/reference/config/crossbind-config/).':
+        'Để biết các cài đặt có trong định dạng mới, xem [Cấu hình](/reference/config/crossbind-config/).',
     '4. Swap the bundler plugin': '4. Thay plugin bundler',
     "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/reference/extension-options/tools/) and [React Native](/guide/react-native/#metro).":
         'Rollup, Webpack và Rspack nhận cùng `crossbind()` ở chỗ plugin cpp.js từng nằm; Webpack và Rspack còn bỏ các dòng `getRule()` và `getDevServerConfig()` của plugin, vì `crossbind()` thêm cả hai. Cấu hình của Metro nằm bên trong `crossbind(...)`, và một ứng dụng React Native cài `@crossbind/extension-react-native` và `@crossbind/extension-react-native-ios` thay cho `@cpp.js/plugin-react-native`. Xem [Plugin bundler](/reference/extension-options/tools/) và [React Native](/guide/react-native/#metro).',
@@ -58,10 +58,14 @@ export default {
     'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
         'File trên trình duyệt không còn nằm dưới `/virtual/`. Chúng được mount dưới `/memfs/<app>/`, hoặc `/opfs/<app>/` với lưu trữ bền vững ([File](/guide/files/)). `autoMountFiles` trả về các đường dẫn mới, nên code chỉ dùng những gì nó trả về vẫn hoạt động; các đường dẫn `/virtual/...` viết cứng thì không.',
     '6. CLI and output names': '6. Tên CLI và đầu ra',
-    '`crossbind build -p wasm|android|ios|wasi`, with `-a` arch, `-r` runtime (`st`, `mt`), `-e` runtime env (`browser`, `node`, `edge`, `wasi`: the binary to make) and `-b` build type.':
-        '`crossbind build -p wasm|android|ios|wasi`, với `-a` là kiến trúc, `-r` là runtime (`st`, `mt`), `-e` là môi trường runtime (`browser`, `node`, `edge`, `wasi`: binary cần tạo) và `-b` là loại build.',
-    '`crossbind config ...`, the same subcommands.': '`crossbind config ...`, cùng các lệnh con.',
-    '`crossbind docker ...`, the same subcommands.': '`crossbind docker ...`, cùng các lệnh con.',
+    'Run `crossbind build`. Use `-p` for platforms, `-a` for architectures, `-t` for threading (`st` or `mt`), `-o` for outputs and `-b` for the build type. For example, `crossbind build -p wasm -o node -t st` builds the single-threaded Node module.':
+        'Chạy `crossbind build`. Dùng `-p` cho nền tảng, `-a` cho kiến trúc, `-t` cho threading (`st` hoặc `mt`), `-o` cho đầu ra và `-b` cho kiểu build. Ví dụ, `crossbind build -p wasm -o node -t st` build module Node đơn luồng.',
+    'Run `crossbind config` to inspect the settings, `crossbind config set NAME value` to change one or `crossbind config delete NAME` to remove it.':
+        'Chạy `crossbind config` để xem các cài đặt, `crossbind config set NAME value` để thay đổi một cài đặt hoặc `crossbind config delete NAME` để xóa nó.',
+    'With `CROSSBIND_RUNNER=docker-exec crossbind build` the container starts automatically. `crossbind docker-exec delete` removes the containers for the workspace and interrupts any builds still using them.':
+        'Với `CROSSBIND_RUNNER=docker-exec crossbind build`, container khởi động tự động. `crossbind docker-exec delete` xóa các container của workspace và làm gián đoạn mọi bản build vẫn đang dùng chúng.',
+    'Earlier versions could save a default runner when you changed another setting. Crossbind reads `DOCKER_RUN`, `DOCKER_EXEC` and `LOCAL` in `~/.crossbind/config.json` as `docker`, `docker-exec` and `local` without rewriting the file. To save the new name, run `crossbind config set RUNNER docker`, for example. For `REMOTE`, choose `remote` for your own server or `cloud` for crossbind cloud. `CROSSBIND_RUNNER` takes precedence over the file and requires the new names.':
+        'Các phiên bản trước có thể lưu runner mặc định khi bạn thay đổi một cài đặt khác. crossbind đọc `DOCKER_RUN`, `DOCKER_EXEC` và `LOCAL` trong `~/.crossbind/config.json` thành `docker`, `docker-exec` và `local` mà không ghi lại file. Để lưu tên mới, hãy chạy, ví dụ, `crossbind config set RUNNER docker`. Với `REMOTE`, chọn `remote` cho máy chủ của riêng bạn hoặc `cloud` cho crossbind cloud. `CROSSBIND_RUNNER` được ưu tiên hơn file và yêu cầu các tên mới.',
     'New in 2.x.': 'Mới trong 2.x.',
     '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: the target is part of the file name.':
         '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: target là một phần của tên file.',
@@ -77,8 +81,8 @@ export default {
         '[Rust](/guide/rust/): import `.rs`, `cargo({ … })` và package `rust({ crate })`.',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[File thực thi](/guide/executables/): bản build `platform: 'wasi'` và các công cụ lệnh `-standalone-wasi`.",
-    "[Threads and workers](/guide/threads/): `target.runtime: 'mt'` and worker mode.":
-        "[Thread và worker](/guide/threads/): `target.runtime: 'mt'` và chế độ worker.",
+    "[Threads and workers](/guide/threads/): `threading: 'mt'` and worker mode.":
+        "[Thread và worker](/guide/threads/): `threading: 'mt'` và chế độ worker.",
     '[Files](/guide/files/): persistent OPFS storage in the browser.':
         '[File](/guide/files/): lưu trữ OPFS bền vững trong trình duyệt.',
     'Generated TypeScript types through `dts`, see [Configuration](/reference/config/crossbind-config/).':
@@ -86,8 +90,8 @@ export default {
     Checklist: 'Danh sách kiểm tra',
     'Node.js 24.20 or newer.': 'Node.js 24.20 trở lên.',
     'Packages swapped; one library variant per platform.': 'Đã thay package; một biến thể thư viện cho mỗi nền tảng.',
-    '`crossbind.config.js` renamed, dependency imports and `targetSpecs` updated.':
-        'Đã đổi tên `crossbind.config.js`, cập nhật import dependency và `targetSpecs`.',
+    '`crossbind.config.js` renamed, dependency imports and target settings updated.':
+        'Đã đổi tên `crossbind.config.js`, cập nhật import của dependency và cài đặt target.',
     'Bundler plugin import renamed.': 'Đã đổi tên import của plugin bundler.',
     '`initCppJs` is `initNative`; no hard-coded `/virtual/` paths.':
         '`initCppJs` là `initNative`; không có đường dẫn `/virtual/` viết cứng.',

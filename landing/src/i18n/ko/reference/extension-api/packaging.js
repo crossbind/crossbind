@@ -7,8 +7,8 @@ export default {
     "An extension's `package.json`:": '확장의 `package.json`은 다음을 갖춥니다.',
     'names it `@<scope>/extension-<name>`, or `crossbind-extension-<name>` without a scope;':
         '이름을 `@<scope>/extension-<name>`으로, 스코프가 없으면 `crossbind-extension-<name>`으로 짓습니다.',
-    'points `crossbind.extension` at `./crossbind.extension.js`, which `exports` gives as well;':
-        '`crossbind.extension`이 `./crossbind.extension.js`를 가리키게 하며, `exports`도 이 파일을 내보냅니다.',
+    'exports the descriptor at the package root and the page functions through `./page`;':
+        '패키지 루트에서 설명자를, `./page`로 페이지 함수를 내보냅니다.',
     'lists the native sources in `files`;': '`files`에 네이티브 소스를 나열합니다.',
     'names the crossbind versions it works with as a peer dependency of `crossbind`;':
         '함께 동작하는 crossbind 버전을 `crossbind`의 피어 의존성으로 지정합니다.',
@@ -16,8 +16,8 @@ export default {
         'npm이 확장을 찾는 키워드 `crossbind-extension`을 넣습니다.',
     'has the license of the code it carries, its own and any it wraps, as an SPDX expression.':
         '자체 코드와 감싸는 코드를 포함해, 담고 있는 코드의 라이선스를 SPDX 표현식으로 지정합니다.',
-    "crossbind's own have the keyword too, though an app has them already and `crossbind add` refuses them, with the one of the group [the site](/extensions/) lists them under: `publishing`, `installer`, `system`, `launch`, `page` or `package-source`. Those whose page code imports `crossbind/app/core` name `crossbind` as a peer dependency; the others name none, as the host brings the versions it works with.":
-        'crossbind 자체 확장도 이 키워드를 가지며, 앱에 이미 있고 `crossbind add`가 거부하더라도 [사이트](/extensions/)가 나열하는 그룹의 키워드 `publishing`, `installer`, `system`, `launch`, `page`, `package-source` 중 하나를 함께 가집니다. 페이지 코드가 `crossbind/app/core`를 가져오는 확장은 `crossbind`를 피어 의존성으로 지정하며, 나머지는 호스트가 함께 동작하는 버전을 가져오므로 지정하지 않습니다.',
+    'Install a packed copy in a clean project to check that the package root exposes the descriptor and the page entry has its types.':
+        '패킹한 사본을 깨끗한 프로젝트에 설치해, 패키지 루트가 설명자를 제공하는지와 페이지 진입점에 타입이 있는지 확인하세요.',
     "Its `crossbind.extension.js` gives the extension's `contract`, as [Versions](/reference/extension-api/descriptor/#versions) says. The native code an extension builds from is in the package, pinned with it; a build downloads none.":
         '`crossbind.extension.js`는 [버전](/reference/extension-api/descriptor/#versions)에서 설명하듯 확장의 `contract`를 줍니다. 확장이 빌드에 쓰는 네이티브 코드는 패키지 안에 있어 패키지와 함께 고정되며, 빌드는 아무것도 내려받지 않습니다.',
     '`{create} -- <name> Extension` scaffolds one, `crossbind-extension-<name>`, from `examples/app-extension`.':

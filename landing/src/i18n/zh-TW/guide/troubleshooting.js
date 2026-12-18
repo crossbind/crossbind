@@ -11,21 +11,21 @@ export default {
     'undefined symbol: <name>': 'undefined symbol: <name>',
     '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
         '**缺少函式庫。** `extensions` 中沒有任何函式庫提供該符號，或者它在這個平台的套件沒有安裝：用 `crossbind add` 加入它，對於專案預設不建置的平台加上 `-p`。',
-    '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
-        '**符號衝突。**兩個函式庫匯出了同一個名稱（典型的例子是 `iconv`）。請用 `crossbind.build.js` 中的 `replaceList` 項目重新命名其中一組，或用 `targetSpecs[].specs.ignoreLibName` 移除重複的封存檔。',
+    '**A symbol clash.** When two libraries export the same name, use an `edits` entry in the recipe to rename one set, or change the libraries selected for that platform.':
+        '**符號衝突。**兩個函式庫匯出同一個名稱時，在配方中用一個 `edits` 項目重新命名其中一組，或改換為該平台選擇的函式庫。',
     'cannot find -l<libname>': 'cannot find -l<libname>',
     'The dependency built, but produced a different `.a` name than expected. Check `export.libName` in that package and confirm the file exists under its `dist/.../lib/`.':
         '依賴套件已經建置，但產生的 `.a` 檔名和預期不同。請檢查該套件中的 `export.libName`，並確認檔案確實存在於它的 `dist/.../lib/` 下。',
     'CPU intrinsics that will not compile': '無法編譯的 CPU 內建函式',
-    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `replaceList` entry:':
-        '使用 `__asm__`、`CPL_CPUID` 或 `<immintrin.h>` 的上游程式碼在 wasm 中沒有對應的實作。請透過 `replaceList` 項目，用 `#ifdef __wasm__` 為它加上條件編譯：',
+    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `edits` entry:':
+        '使用 `__asm__`、`CPL_CPUID` 或 `<immintrin.h>` 的上游程式碼在 wasm 中沒有對應的實作。請透過 `edits` 項目，用 `#ifdef __wasm__` 為它加上條件編譯：',
     'shared-memory is disallowed … not compiled with atomics':
         'shared-memory is disallowed … not compiled with atomics',
     "A multithreaded link pulled in a Rust archive built without atomics, almost always an old prebuilt of a Rust package. Rebuild that package's wasm output (after `rustup toolchain install nightly --component rust-src`), or update to a version whose `mt` prebuilt has them.":
         '多執行緒的連結引入了一個建置時未啟用 atomics 的 Rust 封存檔，這幾乎都是某個 Rust 套件的舊預編譯檔。請重新建置該套件的 wasm 產物（先執行 `rustup toolchain install nightly --component rust-src`），或更新到 `mt` 預編譯檔已啟用 atomics 的版本。',
     'RuntimeError: index out of bounds during the build': '建置時出現 RuntimeError: index out of bounds',
-    "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
-        "Emscripten 本身在連結時耗盡了記憶體。請用 `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']` 調高記憶體。",
+    "Emscripten itself ran out of memory while linking. Raise it with `linkFlags: ['-sINITIAL_MEMORY=512MB']`.":
+        "Emscripten 本身在連結時耗盡了記憶體。請用 `linkFlags: ['-sINITIAL_MEMORY=512MB']` 調高記憶體。",
     'configure: error: cannot find … (an autotools library)': 'configure: error: cannot find …（autotools 函式庫）',
     "A `configure` build of a package cannot find a dependency's header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency's short name: with a wrong one CMake and configure fall back to the system's headers without a word.":
         '套件的 `configure` 建置找不到某個依賴套件的標頭檔或函式庫。請列出該依賴套件，並透過 `getBuildParams` 傳入它的資料夾，例如 `--with-x=${depPaths.x.header}`。請確認鍵是依賴套件的短名稱：鍵不對時，CMake 和 configure 會不發一語地退回使用系統的標頭檔。',
@@ -82,10 +82,10 @@ export default {
     'Cross-cutting symptoms': '跨層級的症狀',
     '**The streaming compile fails.** `wasm streaming compile failed` means either the host serves `.wasm` as `application/octet-stream` instead of `application/wasm`, or `mt` and `st` builds got mixed: clean and rebuild after switching.':
         '**串流編譯失敗。**`wasm streaming compile failed` 表示伺服器以 `application/octet-stream` 而不是 `application/wasm` 提供 `.wasm`，或是混用了 `mt` 和 `st` 建置：切換之後請清除並重新建置。',
-    '**The build succeeds but produces nothing.** Look for `Skipping target: ...` in the log: a `functions.isEnabled` override or a `target.platform` filter is excluding everything.':
-        '**建置成功卻沒有產生任何東西。**請在日誌中尋找 `Skipping target: ...`：某個 `functions.isEnabled` 覆寫或 `target.platform` 篩選條件排除了所有目標。',
-    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `paths.native` points: the plugins watch exactly those files.':
-        '**熱重新載入沒有反映 C++ 的修改。**請重新啟動開發伺服器，然後檢查 `paths.native` 指向哪裡：外掛監看的正是這些檔案。',
+    '**The build succeeds but produces nothing.** Check that `platforms` and `output` select a compatible target and that the command line selects it too.':
+        '**建置成功但沒有產出任何內容。**檢查 `platforms` 和 `output` 是否選擇了相容的目標，以及命令列是否也選擇了它。',
+    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `nativeDir` points: the plugins watch exactly those files.':
+        '**熱重新載入沒有反映 C++ 的修改。**請重新啟動開發伺服器，然後檢查 `nativeDir` 指向哪裡：外掛監看的正是這些檔案。',
     'When nothing above matches': '以上都不符合時',
     'Check the [prerequisites](/guide/quick-start/#prerequisites): most odd build failures are a missing tool.':
         '檢查[必要條件](/guide/quick-start/#prerequisites)：大多數奇怪的建置失敗都是因為缺少某個工具。',

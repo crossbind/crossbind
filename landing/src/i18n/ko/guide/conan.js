@@ -8,8 +8,8 @@ export default {
     'What you need': '필요한 것',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
         '기본 Docker 러너를 쓰면 웹, Android, Linux, Windows 빌드에는 설치할 것이 없습니다. 이미지에 Conan이 들어 있습니다. iOS와 macOS 패키지는 어떤 러너에서든 Mac의 Xcode로 빌드하므로 `PATH`에 Conan 2.19 이상과 CMake가 필요합니다. 패키지의 첫 빌드에는 네트워크가 필요합니다.',
-    'Under `RUNNER=LOCAL`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`; Android, Linux and Windows packages cannot build there.':
-        '`RUNNER=LOCAL`에서 웹 빌드에는 `PATH`에 Conan 2.19 이상, Emscripten, CMake가 필요합니다. Android, Linux, Windows 패키지는 그곳에서 빌드할 수 없습니다.',
+    'Under `RUNNER=local`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`; Android, Linux and Windows packages cannot build there.':
+        '`RUNNER=local`에서 웹 빌드에는 `PATH`에 Conan 2.19 이상, Emscripten, CMake가 필요합니다. Android, Linux, Windows 패키지는 그곳에서 빌드할 수 없습니다.',
     'Declare the package': '패키지 선언하기',
     "`crossbind add @crossbind/extension-conan` installs conan and lists it; its call holds what `conan:` imports. The key is the Conan package name; the value is a version, a Conan version range, or `{ version, options }` with the recipe's options as strings, numbers or booleans.":
         '`crossbind add @crossbind/extension-conan`은 conan을 설치하고 나열합니다. 그 호출에는 `conan:`이 가져오는 것을 씁니다. 키는 Conan 패키지 이름이고, 값은 버전, Conan 버전 범위, 또는 레시피 옵션을 문자열·숫자·불리언으로 지정한 `{ version, options }`입니다.',
@@ -17,8 +17,8 @@ export default {
     'Import a header': '헤더 파일 가져오기',
     "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `conan({ … })` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too. A library your project lists may declare packages to conan as well: each builds once, as your project declares it, or else at the highest version where the options agree.":
         '`conan:<package>/<header>`는 패키지의 include 폴더(하위 폴더 포함)에 있는 헤더 파일을 가리킵니다: `conan:libxml2/libxml/parser.h`. `conan({ … })`이 선언하지 않은 패키지를 가져오면 빌드가 실패합니다. 다른 패키지가 필요로 하는 패키지(libpng 아래의 zlib)는 어쨌든 빌드되고 링크됩니다. 그 패키지도 가져오려면 선언하세요. 프로젝트가 나열한 라이브러리도 conan에 패키지를 선언할 수 있습니다. 각 패키지는 한 번만 빌드되며, 프로젝트가 선언한 대로, 없으면 옵션이 일치하는 가장 높은 버전으로 빌드됩니다.',
-    'The header binds like any [library header](/guide/cpp/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        '헤더 파일은 다른 [라이브러리 헤더 파일](/guide/cpp/#imports)처럼 바인딩됩니다. 번들러가 없으면 Node.js는 `crossbind build -e node`가 작성하는 훅으로 `conan:` import를 해석합니다([Node.js](/guide/node/)).',
+    'The header binds like any [library header](/guide/cpp/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        '헤더 파일은 다른 [라이브러리 헤더 파일](/guide/cpp/#imports)처럼 바인딩됩니다. 번들러가 없으면 Node.js는 `crossbind build -o node`가 작성하는 훅으로 `conan:` import를 해석합니다([Node.js](/guide/node/)).',
     'Through your own header': '내 헤더 파일을 통해',
     "Every package's headers are on your native include path, so your own header can use them. That is also how to reach what cannot bind directly, such as templates and header-only libraries:":
         '모든 패키지의 헤더 파일이 네이티브 include 경로에 있으므로 내 헤더 파일에서 쓸 수 있습니다. 템플릿이나 헤더 전용 라이브러리처럼 바로 바인딩될 수 없는 것에 닿는 방법이기도 합니다.',
@@ -59,8 +59,8 @@ export default {
     'llvm-mingw clang, with `libc++` and `-pthread`': 'llvm-mingw clang, `libc++`, `-pthread`',
     "Each matches the archives of crossbind's own libraries, and every package links in statically. On a Mac, Conan finds Xcode's `ar`, `nm`, `ranlib` and `strip` ahead of any on your `PATH`, such as Homebrew's binutils, whose archives Apple's linker cannot read, and CMake and pkg-config leave out what Homebrew and MacPorts installed.":
         '각 설정은 crossbind 자체 라이브러리의 아카이브와 맞고, 모든 패키지는 정적으로 링크됩니다. Mac에서 Conan은 `PATH`에 있는 다른 도구(Apple의 링커가 아카이브를 읽지 못하는 Homebrew의 binutils 등)보다 Xcode의 `ar`, `nm`, `ranlib`, `strip`을 먼저 찾으며, CMake와 pkg-config는 Homebrew와 MacPorts가 설치한 것을 제외합니다.',
-    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source, slower in the android image, which runs emulated on Apple silicon. crossbind copies each package to `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`, the layout of a prebuilt library, and links it like one. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.':
-        'ConanCenter는 이 툴체인용 바이너리를 게시하지 않으므로 패키지의 첫 빌드는 소스에서 컴파일하며, Apple 실리콘에서 에뮬레이션으로 실행되는 android 이미지에서는 더 느립니다. crossbind는 각 패키지를 미리 빌드된 라이브러리의 구조인 `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`에 복사하고, 미리 빌드된 라이브러리처럼 링크합니다. 빌드된 패키지는 모든 프로젝트가 함께 쓰는 `~/.crossbind/cache/conan/store`에 남습니다(iOS, macOS, `RUNNER=LOCAL`은 `~/.crossbind/cache/conan-local/store`). 타깃은 conan에 선언한 패키지, 툴체인, `conan.lock` 중 하나가 바뀔 때만 다시 설치합니다. 디버그 빌드는 릴리스 아카이브를 링크합니다.',
+    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source, slower in the android image, which runs emulated on Apple silicon. crossbind copies each package to `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`, the layout of a prebuilt library, and links it like one. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=local`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.':
+        'ConanCenter는 이 툴체인용 바이너리를 게시하지 않으므로 패키지의 첫 빌드는 소스에서 컴파일하며, Apple 실리콘에서 에뮬레이션으로 실행되는 android 이미지에서는 더 느립니다. crossbind는 각 패키지를 미리 빌드된 라이브러리의 구조인 `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`에 복사하고, 미리 빌드된 라이브러리처럼 링크합니다. 빌드된 패키지는 모든 프로젝트가 함께 쓰는 `~/.crossbind/cache/conan/store`에 남습니다(iOS, macOS, `RUNNER=local`은 `~/.crossbind/cache/conan-local/store`). 타깃은 conan에 선언한 패키지, 툴체인, `conan.lock` 중 하나가 바뀔 때만 다시 설치합니다. 디버그 빌드는 릴리스 아카이브를 링크합니다.',
     "Each install writes Conan's whole log to `.crossbind/conan/logs/<target>.log`; a failed one also prints its end.":
         '설치할 때마다 Conan의 전체 로그를 `.crossbind/conan/logs/<target>.log`에 작성하며, 실패하면 로그의 끝부분도 출력합니다.',
     'What a recipe can reach': '레시피가 닿을 수 있는 것',
@@ -72,8 +72,8 @@ export default {
         '기본 Docker 러너에서 컨테이너는 프로젝트가 아니라 패키지 저장소와 그 작업 디렉터리만 보며, 컨테이너가 알려 주는 모든 경로는 무엇이든 복사하기 전에 검사됩니다. [원격 러너](/guide/remote-builds/)는 빌드된 패키지만 돌려보냅니다.',
     'The store is shared and writable, so a recipe built for one project can change what another later takes from it. Delete `~/.crossbind/cache/conan/store` to build every package again.':
         '저장소는 공유되고 쓰기가 가능하므로, 한 프로젝트를 위해 빌드한 레시피가 나중에 다른 프로젝트가 가져가는 것을 바꿀 수 있습니다. 모든 패키지를 다시 빌드하려면 `~/.crossbind/cache/conan/store`를 삭제하세요.',
-    'Under `RUNNER=LOCAL`, and for iOS and macOS on any runner, recipes run on your machine with your permissions.':
-        '`RUNNER=LOCAL`에서, 그리고 어떤 러너에서든 iOS와 macOS용으로는 레시피가 사용자의 권한으로 컴퓨터에서 실행됩니다.',
+    'Under `RUNNER=local`, and for iOS and macOS on any runner, recipes run on your machine with your permissions.':
+        '`RUNNER=local`에서, 그리고 어떤 러너에서든 iOS와 macOS용으로는 레시피가 사용자의 권한으로 컴퓨터에서 실행됩니다.',
     'The lockfile': '잠금 파일',
     'The first install writes `conan.lock` next to `crossbind.config.js`. It pins the version and recipe revision of every package: commit it. Later installs follow it; delete it to resolve every version again.':
         '첫 설치는 `crossbind.config.js` 옆에 `conan.lock`을 작성합니다. 이 파일은 모든 패키지의 버전과 레시피 리비전을 고정하므로 커밋하세요. 이후 설치는 이 파일을 따릅니다. 모든 버전을 다시 해석하려면 삭제하세요.',

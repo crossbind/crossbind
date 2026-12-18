@@ -67,8 +67,8 @@ export default {
     'The module runs under a strict Content Security Policy.': '模組可以在嚴格的內容安全政策（CSP）下執行。',
     'Strings crossing the boundary need it in Firefox and WebKit.': '在 Firefox 和 WebKit 中，跨越邊界的字串需要它。',
     'Safe overrides': '可以安全覆寫的設定',
-    'Emscripten flags go in `binary.emccFlags` of a `targetSpecs` entry. Filter the entry by `platform`, `arch`, `runtime`, `buildType` or `runtimeEnv` so a flag reaches only the builds that need it.':
-        'Emscripten 選項寫在 `targetSpecs` 項目的 `binary.emccFlags` 中。請依 `platform`、`arch`、`runtime`、`buildType` 或 `runtimeEnv` 篩選項目，讓選項只作用到需要它的建置。',
+    'Set `linkFlags` for Emscripten. Use a function to restrict the flags to your WebAssembly targets.':
+        '為 Emscripten 設定 `linkFlags`。用函式把這些選項限制在 WebAssembly 目標上。',
     'Flags worth changing, and when:': '值得修改的選項，以及修改的時機：',
     'Startup allocates a lot, such as a model or a large dataset, and you see pauses while the heap grows.':
         '啟動時要配置大量記憶體（例如模型或大型資料集），而且你在堆積成長時看到停頓。',
@@ -77,11 +77,11 @@ export default {
     'An `mt` build measurably scales past two threads. Strict mode 1 warns and grows the pool instead of aborting.':
         '經實測，`mt` 建置在超過兩個執行緒時仍能擴展。嚴格模式 1 會發出警告並擴大集區，而不是中止。',
     'A run fails with `Cannot enlarge function table`.': '執行時以 `Cannot enlarge function table` 失敗。',
-    "A wasm32 heap cannot pass 4 GB. For more, build `wasm64`: `crossbind build -a wasm64` (a plain build skips it), or `target: { arch: 'wasm64' }` with a bundler plugin. Every flag crossbind sets is in [Override points](/reference/config/overrides/#defaults-reference).":
-        "wasm32 的堆積不能超過 4 GB。如需更多，請建置 `wasm64`：使用 `crossbind build -a wasm64`（一般建置會略過它），或在打包工具外掛中使用 `target: { arch: 'wasm64' }`。crossbind 設定的所有選項都列在[覆寫點](/reference/config/overrides/#defaults-reference)中。",
+    "A wasm32 heap cannot pass 4 GB. For more, build `wasm64`: `crossbind build -a wasm64` (a plain build skips it), or `arch: 'wasm64'` with a bundler plugin. See [how to choose flags per target](/reference/config/overrides/#flags).":
+        "wasm32 的堆積不能超過 4 GB。如需更多，請建置 `wasm64`：`crossbind build -a wasm64`（不帶參數的建置會略過它），或在打包工具外掛中使用 `arch: 'wasm64'`。請參閱[如何依目標選擇選項](/reference/config/overrides/#flags)。",
     'What to leave alone': '不要更動的部分',
-    '`-Os` or `-Oz` for a smaller file: an `-O` flag in `emccFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.':
-        '為了縮小檔案而使用 `-Os` 或 `-Oz`：`emccFlags` 中的 `-O` 選項會放在預設的 `-O3` 之後並取代它，以速度換取大小。在決定保留之前，請在你自己的二進位檔上測量兩者：在 GDAL 示範中，`-Oz` 讓 wasm 縮小了 1.5%，讓 brotli 傳送的資料縮小了 0.1%，因為這些函式庫是預先編譯好的，這個選項只作用於連結階段。',
+    '`-Os` or `-Oz` for a smaller file: an `-O` flag in `linkFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.':
+        '為了縮小檔案而使用 `-Os` 或 `-Oz`：`linkFlags` 中的 `-O` 選項會放在預設的 `-O3` 之後並取代它，以速度換取大小。在決定保留之前，請在你自己的二進位檔上測量兩者：在 GDAL 示範中，`-Oz` 讓 wasm 縮小了 1.5%，讓 brotli 傳送的資料縮小了 0.1%，因為這些函式庫是預先編譯好的，這個選項只作用於連結階段。',
     'Turning off `ALLOW_MEMORY_GROWTH` for predictable allocation: the first allocation past the initial heap then fails with out of memory instead of growing.':
         '為了讓記憶體配置可預測而關閉 `ALLOW_MEMORY_GROWTH`：這樣一來，第一次超出初始堆積的配置就會因記憶體不足而失敗，而不是讓堆積成長。',
     'A pool of 32 pthreads for parallelism: each pthread is a Web Worker with its own startup, runtime and stack (only the heap is shared), so raise the pool only as far as a measurement shows the work scales.':

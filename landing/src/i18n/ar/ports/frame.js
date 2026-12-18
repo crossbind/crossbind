@@ -59,8 +59,8 @@ export default {
     '{count} upstream commands ship as npm executables built for `wasm32-wasip3`. They need `wasmtime` on `PATH` and no compiler - see [Executables]({href}#tools).':
         'تُطرح أوامر من المشروع الأصلي عددها {count} كملفات تنفيذية في npm مبنية من أجل `wasm32-wasip3`. وتحتاج إلى `wasmtime` في `PATH` ولا تحتاج إلى محوّل برمجي؛ والتفاصيل في [الملفات التنفيذية]({href}#tools).',
     'All {count} commands': 'كل الأوامر ({count})',
-    "`-p host` builds this machine's platform, `-p linux,linuxmusl,darwin,win32` all four; the musl executable is fully static.":
-        'يبني `-p host` منصة هذا الجهاز، ويبني `-p linux,linuxmusl,darwin,win32` المنصات الأربع كلها؛ والملف التنفيذي المبني مع musl ثابت بالكامل (fully static).',
+    "`-p host` builds this machine's platform, `-p linux,linuxmusl,macos,windows` all four; the musl executable is fully static.":
+        'يبني `-p host` منصة هذا الجهاز، ويبني `-p linux,linuxmusl,macos,windows` المنصات الأربع كلها؛ والملف التنفيذي المبني مع musl ثابت بالكامل (fully static).',
     '[The command-line tool under Examples](#{id}) is a whole program built this way.':
         '[أداة سطر الأوامر ضمن الأمثلة](#{id}) برنامج كامل مبني بهذه الطريقة.',
     'With your own build system': 'مع نظام بناء خاص بك',

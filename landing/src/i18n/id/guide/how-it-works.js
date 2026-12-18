@@ -6,10 +6,10 @@ export default {
     'You never call the compiler yourself, so it helps to know what a crossbind build does, from `crossbind build` to the files your bundler picks up.':
         'Anda tidak pernah memanggil kompiler sendiri, jadi ada baiknya mengetahui apa yang dilakukan build crossbind, dari `crossbind build` sampai file yang diambil bundler Anda.',
     'The pipeline': 'Alur build',
-    '**Config.** `crossbind.config.js` is read and merged with `crossbind.build.js` (packages only) and the machine settings in `~/.crossbind/config.json`. Dependencies of dependencies come along; if any is multithreaded, the project builds `mt`.':
-        '**Konfigurasi.** `crossbind.config.js` dibaca, lalu digabungkan dengan pengaturan mesin di `~/.crossbind/config.json` dan, khusus untuk paket (package), dengan `crossbind.build.js`. Dependensi dari dependensi ikut terbawa; jika salah satunya multithread, proyek dibangun sebagai `mt`.',
-    '**Targets.** CLI options narrow the target matrix to the `{platform, arch, runtime, runtimeEnv, buildType}` combinations this machine can build.':
-        '**Target.** Opsi CLI mempersempit matriks target menjadi kombinasi `{platform, arch, runtime, runtimeEnv, buildType}` yang dapat dibangun mesin ini.',
+    '**Config.** `crossbind.config.js` is read and merged with the extensions listed by the project and the machine settings in `~/.crossbind/config.json`. Dependencies of dependencies come along; if any is multithreaded, the project builds `mt`.':
+        '**Konfigurasi.** `crossbind.config.js` dibaca, lalu digabungkan dengan ekstensi yang dicantumkan proyek dan pengaturan mesin di `~/.crossbind/config.json`. Dependensi dari dependensi ikut terbawa; jika salah satunya multithread, proyek dibangun sebagai `mt`.',
+    '**Targets.** CLI options narrow the target matrix to the `{platform, arch, threading, output, buildType}` combinations this machine can build.':
+        '**Target.** Opsi CLI mempersempit matriks target menjadi kombinasi `{platform, arch, threading, output, buildType}` yang dapat dibangun mesin ini.',
     '**Library.** Per target, your C++ compiles to a static library with CMake or configure: in Docker for wasm, Android and WASI, through Xcode for iOS.':
         '**Pustaka.** Untuk setiap target, C++ Anda dikompilasi menjadi pustaka statis (static library) dengan CMake atau configure: di Docker untuk wasm, Android, dan WASI, serta melalui Xcode untuk iOS.',
     '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.':
@@ -41,36 +41,36 @@ export default {
     "Rust's tool image beside the platform's; the host for iOS and macOS":
         'Image alat Rust di samping image platform; host untuk iOS dan macOS',
     'Docker; on a Mac, the cargo toolchain': 'Docker; di Mac, toolchain cargo',
-    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).':
-        'Docker tidak melihat apa pun di atas folder proyek; di monorepo, atur `paths.base` ([Konfigurasi](/reference/config/crossbind-config/#paths)).',
+    "Docker sees the project's workspace root, the nearest folder up with a `pnpm-workspace.yaml` or a `package.json` that has `workspaces`, else the project folder, and each package linked in from outside it, read-only.":
+        'Docker melihat akar workspace proyek, yaitu folder terdekat di atasnya yang berisi `pnpm-workspace.yaml` atau `package.json` dengan `workspaces`, atau folder proyek jika tidak ada, serta setiap paket yang ditautkan dari luarnya, hanya-baca.',
     'Cache and rebuilds': 'Cache dan build ulang',
     Path: 'Jalur',
     'What it holds': 'Isi',
     'Safe to delete': 'Aman dihapus',
-    'build cache: CMake output, generated bridges, generated types':
-        'cache build: keluaran CMake, bridge yang dihasilkan, tipe yang dihasilkan',
+    "build cache: CMake output, the project's own archive, generated bridges, generated types":
+        'cache build: keluaran CMake, arsip milik proyek sendiri, bridge yang dihasilkan, tipe yang dihasilkan',
     'yes; the next build remakes it': 'ya; build berikutnya membuatnya ulang',
-    'the static library and headers other packages link against':
-        'pustaka statis dan file header yang ditautkan oleh paket lain',
+    "a library's static archive and headers, which other packages link against":
+        'arsip statis dan file header pustaka, yang ditautkan oleh paket lain',
     'yes, but dependents must rebuild': 'ya, tetapi paket yang bergantung padanya harus dibangun ulang',
     'what your app loads': 'yang dimuat aplikasi Anda',
     yes: 'ya',
     'A build is skipped when its output is newer than the sources. In dev, the bundler plugins rebuild when a `.h` or `.cpp` changes.':
         'Build dilewati jika keluarannya lebih baru daripada sumbernya. Saat pengembangan, plugin bundler membangun ulang ketika file `.h` atau `.cpp` berubah.',
     'When a change is not picked up': 'Jika perubahan tidak terdeteksi',
-    'Restart the dev server first. A stale artifact almost always means the source is older than the output, or `paths.native` does not point where you think it does.':
-        'Mulai ulang server pengembangan terlebih dahulu. Artefak yang usang hampir selalu berarti sumbernya lebih lama daripada keluarannya, atau `paths.native` tidak mengarah ke tempat yang Anda kira.',
+    'Restart the dev server first. A stale artifact almost always means the source is older than the output, or `nativeDir` does not point where you think it does.':
+        'Mulai ulang server pengembangan terlebih dahulu. Artefak yang usang hampir selalu berarti sumbernya lebih lama daripada keluarannya, atau `nativeDir` tidak mengarah ke tempat yang Anda kira.',
     'The override hierarchy': 'Hierarki override',
     'To change what the build does, use the **highest** layer that works: the higher the layer, the less of the build you own.':
         'Untuk mengubah apa yang dilakukan build, gunakan lapisan **tertinggi** yang berhasil: makin tinggi lapisannya, makin sedikit bagian build yang menjadi tanggung jawab Anda.',
     'Narrow which targets build: `target.{platform, arch, runtime, buildType}`.':
         'Persempit target yang dibangun: `target.{platform, arch, runtime, buildType}`.',
-    'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
-        'Flag dan data per target, secara deklaratif: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
-    'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.':
-        'Seluruh proyek: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.',
-    'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
-        'Pembuatan paket: hook `crossbind.build.js` (pengambilan sumber, patch, parameter build, pustaka tambahan).',
+    'Compiler and linker options: `compileFlags` and `linkFlags` take lists or functions of the target.':
+        'Opsi kompiler dan linker: `compileFlags` dan `linkFlags` menerima daftar atau fungsi dari target.',
+    'Project-wide: `extensions`, `overrides`, `without`, `platforms`, `output`.':
+        'Seluruh proyek: `extensions`, `overrides`, `without`, `platforms`, `output`.',
+    'Package authoring: `library.recipe` hooks - source fetch, patches, build parameters, extra libs.':
+        'Pembuatan paket: hook `library.recipe` (pengambilan sumber, patch, parameter build, pustaka tambahan).',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
         'Untuk seluruh mesin: `~/.crossbind/config.json` (runner, tim Xcode, wasi-sdk lokal).',
     'Layers one to three are in [Configuration](/reference/config/crossbind-config/), the fourth in [Publishing packages](/guide/publishing-a-library/#build-hooks). Every layer in full: [Override points](/reference/config/overrides/).':

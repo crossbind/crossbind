@@ -286,6 +286,7 @@ export default {
     Search: 'Поиск',
     'Search packages': 'Поиск пакетов',
     'Where packages come from': 'Откуда берутся пакеты',
+    'Choose one source for zlib. Remove {id} first.': 'Выберите один источник для zlib. Сначала удалите пакет {id}.',
     'Add {name}': 'Добавить {name}',
     'No {source} package matches.': 'Нет подходящих пакетов {source}.',
     'A project uses {count} packages at most.': 'Максимум пакетов в проекте: {count}.',

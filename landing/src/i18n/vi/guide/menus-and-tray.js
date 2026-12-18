@@ -3,8 +3,8 @@ export default {
     'Menus and tray': 'Menu và khay hệ thống',
     "Give a desktop app its menus, a context menu, a Dock menu, an icon in the tray and the system's notifications, from its page.":
         'Cho ứng dụng desktop các menu, một menu ngữ cảnh, một menu Dock, một biểu tượng trong khay hệ thống và thông báo của hệ thống, từ trang của nó.',
-    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `crossbind/app`. Their clicks reach the page as events.":
-        'Trang của một ứng dụng desktop đặt menu cho cửa sổ, mở một menu tại nơi người dùng nhấp chuột phải, và đặt biểu tượng của ứng dụng lên thanh menu hoặc vùng thông báo, tất cả qua `crossbind/app`. Các lần nhấp vào chúng đến trang dưới dạng sự kiện.',
+    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `@crossbind/extension-app/page`. Their clicks reach the page as events.":
+        'Trang của một ứng dụng desktop đặt menu cho cửa sổ, mở một menu tại nơi người dùng nhấp chuột phải, và đặt biểu tượng của ứng dụng lên thanh menu hoặc vùng thông báo, tất cả qua `@crossbind/extension-app/page`. Các lần nhấp vào chúng đến trang dưới dạng sự kiện.',
     "The window's menus": 'Menu của cửa sổ',
     'Set the menus with `menu.set`, the standard ones by their role, and listen for the clicks of your items as the event `menu`:':
         'Đặt menu bằng `menu.set`, các menu chuẩn theo vai trò của chúng, và lắng nghe các lần nhấp vào mục của bạn qua sự kiện `menu`:',

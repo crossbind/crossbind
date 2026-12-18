@@ -39,14 +39,14 @@ export default {
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
         'Las once bibliotecas 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP y zlib) están publicadas, con otras nuevas junto a ellas; [Bibliotecas](/extensions/#libraries) las enumera.',
     '3. Rename and update the config': '3. Renombra y actualiza la configuración',
-    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
-        'Renombra `cppjs.config.js` a `crossbind.config.js`. `general`, `paths`, `ext` y `export` conservan su forma; dentro cambian dos cosas.',
-    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.':
-        '**Las bibliotecas pasan a ser extensiones.** `dependencies: [proj]` pasa a ser `extensions: [proj()]`, importada de `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` la instala con sus paquetes para las plataformas que compilas.',
-    "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
-        "**Los ajustes por plataforma cambian de lugar.** `platform` pasa a ser `targetSpecs`: sus claves 1.x `Emscripten-x86_64`, `Android-arm64-v8a` e `iOS-iphoneos` pasan a ser filtros (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, con `arch`, `runtime`, `buildType` y `runtimeEnv` opcionales), y `data`, `env` e `ignoreLibName` pasan a `specs`.",
-    'Everything else in the file is new and optional; see [Configuration](/reference/config/crossbind-config/).':
-        'Todo lo demás del archivo es nuevo y opcional; consulta [Configuración](/reference/config/crossbind-config/).',
+    'Rename `cppjs.config.js` to `crossbind.config.js`. Move project settings to the top level and list the extensions the project uses.':
+        'Renombra `cppjs.config.js` a `crossbind.config.js`. Mueve los ajustes del proyecto al nivel superior y enumera las extensiones que usa el proyecto.',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.':
+        '**Las bibliotecas pasan a ser extensiones.** `dependencies: [proj]` pasa a ser `extensions: [proj()]`, importada de `@crossbind/extension-proj`; `crossbind add @crossbind/extension-proj` la instala con sus paquetes para las plataformas que compilas.',
+    '**Per-platform settings move.** Select platforms and outputs in the project. Write data, environment and flags as functions when they vary by target.':
+        '**Los ajustes por plataforma cambian de lugar.** Selecciona las plataformas y las salidas en el proyecto. Escribe los datos, el entorno y los flags como funciones cuando varían según el destino.',
+    'For the settings available in the new format, see [Configuration](/reference/config/crossbind-config/).':
+        'Para ver los ajustes disponibles en el nuevo formato, consulta [Configuración](/reference/config/crossbind-config/).',
     '4. Swap the bundler plugin': '4. Cambia el plugin del empaquetador',
     "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/reference/extension-options/tools/) and [React Native](/guide/react-native/#metro).":
         'Rollup, Webpack y Rspack reciben el mismo `crossbind()` donde estaba el plugin de cpp.js; Webpack y Rspack también eliminan las líneas `getRule()` y `getDevServerConfig()` del plugin, porque `crossbind()` añade ambas cosas. La configuración de Metro va dentro de `crossbind(...)`, y una app de React Native instala `@crossbind/extension-react-native` y `@crossbind/extension-react-native-ios` en lugar de `@cpp.js/plugin-react-native`. Consulta [Plugins de empaquetadores](/reference/extension-options/tools/) y [React Native](/guide/react-native/#metro).',
@@ -59,10 +59,14 @@ export default {
     'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
         'Los archivos del navegador ya no viven en `/virtual/`. Se montan en `/memfs/<app>/`, o en `/opfs/<app>/` con almacenamiento persistente ([Archivos](/guide/files/)). `autoMountFiles` devuelve las nuevas rutas, así que el código que solo usa lo que devuelve sigue funcionando; las rutas `/virtual/...` escritas a mano, no.',
     '6. CLI and output names': '6. Nombres de la CLI y de la salida',
-    '`crossbind build -p wasm|android|ios|wasi`, with `-a` arch, `-r` runtime (`st`, `mt`), `-e` runtime env (`browser`, `node`, `edge`, `wasi`: the binary to make) and `-b` build type.':
-        '`crossbind build -p wasm|android|ios|wasi`, con `-a` para la arquitectura, `-r` para el modelo de hilos (`st`, `mt`), `-e` para el entorno de ejecución (`browser`, `node`, `edge`, `wasi`: el binario que generar) y `-b` para el tipo de compilación.',
-    '`crossbind config ...`, the same subcommands.': '`crossbind config ...`, los mismos subcomandos.',
-    '`crossbind docker ...`, the same subcommands.': '`crossbind docker ...`, los mismos subcomandos.',
+    'Run `crossbind build`. Use `-p` for platforms, `-a` for architectures, `-t` for threading (`st` or `mt`), `-o` for outputs and `-b` for the build type. For example, `crossbind build -p wasm -o node -t st` builds the single-threaded Node module.':
+        'Ejecuta `crossbind build`. Usa `-p` para las plataformas, `-a` para las arquitecturas, `-t` para el threading (`st` o `mt`), `-o` para las salidas y `-b` para el tipo de compilación. Por ejemplo, `crossbind build -p wasm -o node -t st` compila el módulo de Node de un solo hilo.',
+    'Run `crossbind config` to inspect the settings, `crossbind config set NAME value` to change one or `crossbind config delete NAME` to remove it.':
+        'Ejecuta `crossbind config` para consultar los ajustes, `crossbind config set NAME value` para cambiar uno o `crossbind config delete NAME` para eliminarlo.',
+    'With `CROSSBIND_RUNNER=docker-exec crossbind build` the container starts automatically. `crossbind docker-exec delete` removes the containers for the workspace and interrupts any builds still using them.':
+        'Con `CROSSBIND_RUNNER=docker-exec crossbind build`, el contenedor se inicia automáticamente. `crossbind docker-exec delete` elimina los contenedores del workspace e interrumpe las compilaciones que aún los usen.',
+    'Earlier versions could save a default runner when you changed another setting. Crossbind reads `DOCKER_RUN`, `DOCKER_EXEC` and `LOCAL` in `~/.crossbind/config.json` as `docker`, `docker-exec` and `local` without rewriting the file. To save the new name, run `crossbind config set RUNNER docker`, for example. For `REMOTE`, choose `remote` for your own server or `cloud` for crossbind cloud. `CROSSBIND_RUNNER` takes precedence over the file and requires the new names.':
+        'Las versiones anteriores podían guardar un ejecutor predeterminado al cambiar otro ajuste. crossbind lee `DOCKER_RUN`, `DOCKER_EXEC` y `LOCAL` en `~/.crossbind/config.json` como `docker`, `docker-exec` y `local` sin reescribir el archivo. Para guardar el nombre nuevo, ejecuta, por ejemplo, `crossbind config set RUNNER docker`. Para `REMOTE`, elige `remote` para tu propio servidor o `cloud` para crossbind cloud. `CROSSBIND_RUNNER` tiene prioridad sobre el archivo y exige los nombres nuevos.',
     'New in 2.x.': 'Nuevo en 2.x.',
     '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: the target is part of the file name.':
         '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: el destino forma parte del nombre del archivo.',
@@ -78,8 +82,8 @@ export default {
         '[Rust](/guide/rust/): importaciones `.rs`, `cargo({ … })` y paquetes `rust({ crate })`.',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[Ejecutables](/guide/executables/): compilaciones `platform: 'wasi'` y las herramientas de comandos `-standalone-wasi`.",
-    "[Threads and workers](/guide/threads/): `target.runtime: 'mt'` and worker mode.":
-        "[Hilos y workers](/guide/threads/): `target.runtime: 'mt'` y el modo worker.",
+    "[Threads and workers](/guide/threads/): `threading: 'mt'` and worker mode.":
+        "[Hilos y workers](/guide/threads/): `threading: 'mt'` y el modo worker.",
     '[Files](/guide/files/): persistent OPFS storage in the browser.':
         '[Archivos](/guide/files/): almacenamiento OPFS persistente en el navegador.',
     'Generated TypeScript types through `dts`, see [Configuration](/reference/config/crossbind-config/).':
@@ -88,8 +92,8 @@ export default {
     'Node.js 24.20 or newer.': 'Node.js 24.20 o posterior.',
     'Packages swapped; one library variant per platform.':
         'Paquetes reemplazados; una variante de biblioteca por plataforma.',
-    '`crossbind.config.js` renamed, dependency imports and `targetSpecs` updated.':
-        '`crossbind.config.js` renombrado, importaciones de dependencias y `targetSpecs` actualizados.',
+    '`crossbind.config.js` renamed, dependency imports and target settings updated.':
+        '`crossbind.config.js` renombrado, importaciones de dependencias y ajustes de destino actualizados.',
     'Bundler plugin import renamed.': 'Importación del plugin del empaquetador renombrada.',
     '`initCppJs` is `initNative`; no hard-coded `/virtual/` paths.':
         '`initCppJs` es `initNative`; sin rutas `/virtual/` escritas a mano.',

@@ -14,8 +14,8 @@ export default {
     'Import it': 'Импортируйте его',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         'Префикс отделяет крейт от npm-пакета с тем же именем, как это делает `node:`. Один `initNative()` связывает все модули. Импорт крейта, который не объявлен в `cargo({ … })`, ломает сборку.',
-    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        'В браузере модуль по умолчанию работает в worker, поэтому каждый вызов возвращает промис ([Браузер](/guide/browser/#runtime)). Node.js без бандлера разрешает импорты `cargo:` через хуки, которые записывает `crossbind build -e node` ([Node.js](/guide/node/)).',
+    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        'В браузере модуль по умолчанию работает в worker, поэтому каждый вызов возвращает промис ([Браузер](/guide/browser/#runtime)). Node.js без бандлера разрешает импорты `cargo:` через хуки, которые записывает `crossbind build -o node` ([Node.js](/guide/node/)).',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
         'Два крейта могут экспортировать одно и то же имя, как `semver::Version` и `uuid::Version`. Импортируйте каждое из своего модуля `cargo:` и переименуйте через `as`; в объекте модуля, которым завершается `initNative()`, у них имена с префиксами.',
     'One module at a time': 'По одному модулю за раз',

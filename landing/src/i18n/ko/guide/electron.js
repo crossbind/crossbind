@@ -8,8 +8,8 @@ export default {
     Setup: '설정',
     'Start from the template:': '템플릿에서 시작하세요.',
     'Or, in an existing app, add this config and build the addon:': '또는 기존 앱에 다음 설정을 추가하고 애드온을 빌드하세요.',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p darwin,linux,win32` builds all three desktop platforms.":
-        'C++ 코드는 `src/native`에 둡니다. 빌드는 이 컴퓨터용 애드온을 아키텍처마다 하나씩 `dist/my-app.<platform>-<arch>.node`로 작성하고, 실행 시점에 그중 하나를 고르는 로더 `dist/my-app.native.cjs`를 작성합니다. `-p darwin,linux,win32`는 세 데스크톱 플랫폼을 모두 빌드합니다.',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,win32` builds all three desktop platforms.":
+        'C++ 코드는 `src/native`에 둡니다. 빌드는 이 컴퓨터용 애드온을 아키텍처마다 하나씩 `dist/my-app.<platform>-<arch>.node`로 작성하고, 실행 시점에 그중 하나를 고르는 로더 `dist/my-app.native.cjs`를 작성합니다. `-p macos,linux,win32`는 세 데스크톱 플랫폼을 모두 빌드합니다.',
     'The addon in the main process': '메인 프로세스의 애드온',
     'Load the addon in the main process and answer the window over IPC:': '메인 프로세스에서 애드온을 불러오고 IPC로 창에 응답하세요.',
     "The page calls `await window.native.sample()` and keeps Electron's sandbox. A prebuilt library works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).":

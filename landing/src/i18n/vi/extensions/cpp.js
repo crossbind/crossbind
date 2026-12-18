@@ -7,8 +7,8 @@ export default {
     Source: 'Mã nguồn',
     "That installs it with the project's package manager and lists it in `crossbind.config.js`, where it takes where the project's headers are and what it binds:":
         'Lệnh đó cài nó bằng trình quản lý package của dự án và khai báo nó trong `crossbind.config.js`, nơi nó nhận vị trí các file header của dự án và những gì dự án đưa sang JavaScript:',
-    "A library that ships headers brings it from its own `crossbind.extension.js`, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
-        'Một thư viện phát hành file header sẽ mang nó theo từ `crossbind.extension.js` của chính thư viện, cùng những gì SWIG cần để đọc chúng, chỉ áp dụng cho file header của thư viện đó: một dự án chỉ import file header của các thư viện của nó thì không cài gì cả.',
+    "A library that ships headers brings it through its main export, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
+        'Một thư viện phát hành file header sẽ mang nó theo qua export chính của thư viện, cùng những gì SWIG cần để đọc chúng, chỉ áp dụng cho file header của thư viện đó: một dự án chỉ import file header của các thư viện của nó thì không cài gì cả.',
     Use: 'Cách dùng',
     "The project's own headers bind every function and class, a library's header what the app imports of it, and a SWIG module (`.i`) beside a header what it says. [The reference](/reference/extension-options/cpp/) lists every setting, and [C++ types](/reference/bindings/cpp/) what binds.":
         'Các file header riêng của dự án đưa mọi hàm và lớp sang JavaScript, file header của một thư viện đưa những gì ứng dụng import từ nó, và một module SWIG (`.i`) bên cạnh file header đưa những gì module đó khai báo. [Tài liệu tham khảo](/reference/extension-options/cpp/) liệt kê mọi thiết lập, và [Kiểu C++](/reference/bindings/cpp/) cho biết những gì được đưa sang.',

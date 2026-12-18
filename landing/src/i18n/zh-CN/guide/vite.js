@@ -13,17 +13,17 @@ export default {
     'The plugin:': '该插件：',
     'sends `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` from the dev server and from `vite preview`, so a multithreaded build runs with no server config of yours;':
         '从开发服务器和 `vite preview` 发送 `Cross-Origin-Opener-Policy` 和 `Cross-Origin-Embedder-Policy`，因此多线程构建无需你配置服务器即可运行；',
-    'watches the native sources, `paths.native` (`src/native` unless set): saving a `.cpp`, `.h` or `.rs` file there rebuilds the wasm and reloads the page;':
-        '监听原生源码 `paths.native`（未设置时为 `src/native`）：在其中保存 `.cpp`、`.h` 或 `.rs` 文件会重新构建 wasm 并重新加载页面；',
+    'watches the native sources, `nativeDir` (`src/native` unless set): saving a `.cpp`, `.h` or `.rs` file there rebuilds the wasm and reloads the page;':
+        '监听原生源码 `nativeDir`（未设置时为 `src/native`）：在其中保存 `.cpp`、`.h` 或 `.rs` 文件会重新构建 wasm 并重新加载页面；',
     'serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt` from the newest build;':
         '从最新的构建提供 `/crossbind.js`、`/crossbind.wasm` 和 `/crossbind.data.txt`；',
     "loads them from Vite's `base`, so a build with `--base /app/` runs from `/app/`.":
         '从 Vite 的 `base` 加载它们，因此使用 `--base /app/` 的构建可以从 `/app/` 运行。',
-    '`crossbind app dev` and `crossbind app build` run Vite as well, to make an app of the page: see [Apps](/guide/apps/).':
-        '`crossbind app dev` 和 `crossbind app build` 也会运行 Vite，用页面制作应用：参见[应用](/guide/apps/)。',
+    '`crossbind app dev` and `crossbind build` run Vite as well, to make an app of the page: see [Apps](/guide/apps/).':
+        '`crossbind app dev` 和 `crossbind build` 也会运行 Vite，用页面制作应用：参见[应用](/guide/apps/)。',
     'Threads in production': '生产环境中的线程',
-    "The plugin sends the isolation headers from the dev server and `vite preview` alone. A multithreaded build (`target.runtime: 'mt'`) runs in `vite preview` and fails on a host that does not send them, with nothing in the build's output to warn you: set them on the host, as [Threads and workers](/guide/threads/#coop-coep) shows for each. A single-threaded build needs none.":
-        "插件只从开发服务器和 `vite preview` 发送隔离标头。多线程构建（`target.runtime: 'mt'`）在 `vite preview` 中可以运行，但在不发送这些标头的服务器上会失败，而构建的输出中不会有任何警告：请在服务器上设置它们，[线程与 worker](/guide/threads/#coop-coep) 给出了每种服务器的设置方法。单线程构建不需要这些标头。",
+    "The plugin sends the isolation headers from the dev server and `vite preview` alone. A multithreaded build (`threading: 'mt'`) runs in `vite preview` and fails on a host that does not send them, with nothing in the build's output to warn you: set them on the host, as [Threads and workers](/guide/threads/#coop-coep) shows for each. A single-threaded build needs none.":
+        "插件只从开发服务器和 `vite preview` 发送隔离标头。多线程构建（`threading: 'mt'`）在 `vite preview` 中可以运行，但在不发送这些标头的服务器上会失败，而构建的输出中不会有任何警告：请在服务器上设置它们，[线程与 worker](/guide/threads/#coop-coep) 给出了每种服务器的设置方法。单线程构建不需要这些标头。",
     'Check it': '验证',
     '`npx vite` starts, and the Network tab shows no 404 for `/crossbind.js`, `/crossbind.wasm` or `/crossbind.data.txt`.':
         '`npx vite` 启动后，网络（Network）面板中 `/crossbind.js`、`/crossbind.wasm` 和 `/crossbind.data.txt` 都没有 404。',
@@ -37,12 +37,12 @@ export default {
         '**自己设置隔离标头。**插件已经在开发和预览时发送了这些标头：再加一层只会让下一个阅读配置的人感到困惑。',
     "**crossbind's paths in the Vite config.** The plugin reads them from `crossbind.config.js`: change them there.":
         '**在 Vite 配置中设置 crossbind 的路径。**插件从 `crossbind.config.js` 读取它们：请在那里修改。',
-    "**Another runtime than you meant.** Threads do not run unless `crossbind.config.js` sets `target.runtime: 'mt'`.":
-        "**运行时与预期不符。**除非 `crossbind.config.js` 设置了 `target.runtime: 'mt'`，否则线程不会运行。",
+    "**Another runtime than you meant.** Threads do not run unless `crossbind.config.js` sets `threading: 'mt'`.":
+        "**运行时与预期不符。**除非 `crossbind.config.js` 设置了 `threading: 'mt'`，否则线程不会运行。",
     '**A build error while the page still loads.** The dev server shows the failure in its overlay, and the page runs the last build that worked: `npx vite build` once shows the error in full.':
         '**页面仍能加载，但构建出错。**开发服务器会在覆盖层中显示失败信息，页面运行的是上一次成功的构建：运行一次 `npx vite build` 可以看到完整的错误。',
-    '**No rebuild after a C++ edit.** The dev server watches `paths.native`: if the sources moved out of `src/native`, point it at them.':
-        '**编辑 C++ 后没有重新构建。**开发服务器监听的是 `paths.native`：如果源码已移出 `src/native`，请让它指向新位置。',
+    '**No rebuild after a C++ edit.** The dev server watches `nativeDir`: if the sources moved out of `src/native`, point it at them.':
+        '**编辑 C++ 后没有重新构建。**开发服务器监听的是 `nativeDir`：如果源码已移出 `src/native`，请让它指向新位置。',
     'Complete projects: [web-vue-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-vue-vite), [web-react-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-react-vite) and [web-svelte-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-svelte-vite).':
         '完整项目：[web-vue-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-vue-vite)、[web-react-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-react-vite) 和 [web-svelte-vite](https://github.com/crossbind/crossbind/tree/main/examples/web-svelte-vite)。',
 };

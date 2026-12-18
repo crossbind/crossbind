@@ -2,11 +2,11 @@
 export default {
     'Threads and workers': '线程与 worker',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.': 'st 与 mt、useWorker，以及生产环境所需的 COOP/COEP 标头。',
-    "Two independent switches: `runtime: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
-        "两个相互独立的开关：`runtime: 'st' | 'mt'` 是构建时的选择，决定 wasm 模块内部是否使用线程；`useWorker` 是运行时的选择，决定模块运行在哪个 JavaScript 线程上。你可以只用其一、两者都用，或都不用。",
+    "Two independent switches: `threading: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
+        "两个相互独立的开关：`threading: 'st' | 'mt'` 是构建时的选择，决定 wasm 模块内部是否使用线程；`useWorker` 是运行时的选择，决定模块运行在哪个 JavaScript 线程上。你可以只用其一、两者都用，或都不用。",
     'The two axes': '两个维度',
-    "runtime: 'st'": "runtime: 'st'",
-    "runtime: 'mt'": "runtime: 'mt'",
+    "threading: 'st'": "threading: 'st'",
+    "threading: 'mt'": "threading: 'mt'",
     '`useWorker: true`, the browser default': '`useWorker: true`，浏览器的默认设置',
     'wasm in one Web Worker, main thread stays free': 'wasm 在一个 Web Worker 中运行，主线程保持空闲',
     'wasm in a worker, pthreads started from there: needs COOP/COEP; OPFS on by default':

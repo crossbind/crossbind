@@ -5,6 +5,8 @@ export default {
         'Webpack や Rspack のプロジェクトに crossbind を追加します：plugins に crossbind() を入れると、ローダーのルールと、開発サーバーのヘッダーとミドルウェアが加わります。',
     "Webpack and Rspack take the same `crossbind()` in their plugins: each calls a plugin's `apply(compiler)` first, and crossbind's webpack integration answers either. It makes headers and `.rs` files modules, serves the compiled module from the dev server with the isolation headers, and writes it beside the build.":
         'Webpack と Rspack は、plugins に同じ `crossbind()` を受け付けます：どちらもまずプラグインの `apply(compiler)` を呼び出し、crossbind の webpack インテグレーションはどちらにも応えます。ヘッダーファイルと `.rs` ファイルをモジュールにし、コンパイルしたモジュールを開発サーバーから分離用のヘッダーとともに配信し、ビルドの隣に書き出します。',
+    'If both webpack and Rspack have configs, set `page` to the desired tool. Include the Rspack config when selecting `rspack`.':
+        'webpack と Rspack の両方に設定がある場合は、`page` に使いたいツールを設定します。`rspack` を選ぶときは Rspack の設定を含めてください。',
     'Set up': 'セットアップ',
     'Add `crossbind()` to the plugins. In Rspack:': 'plugins に `crossbind()` を追加します。Rspack では：',
     'In Webpack, the same:': 'Webpack でも同じです：',
@@ -14,8 +16,8 @@ export default {
     'As the compiler applies it, `crossbind()` adds:': 'コンパイラーが適用すると、`crossbind()` は次のものを追加します：',
     'the rule whose loader makes headers and `.rs` files modules, and resolves `cargo:` crate imports, `conan:` header imports and bare Rust package imports;':
         'ヘッダーファイルと `.rs` ファイルをモジュールにするローダーのルール。`cargo:` のクレートのインポート、`conan:` のヘッダーファイルのインポート、Rust パッケージの素のインポートも解決します。',
-    "the dev server's isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `paths.native`.":
-        '開発サーバーの分離用のヘッダーと、独自のミドルウェアより前に置かれる、`/crossbind.js`、`/crossbind.wasm`、`/crossbind.data.txt` をリンクして配信するミドルウェア。`paths.native` の下が変わるとページを再読み込みします。',
+    "the dev server's isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `nativeDir`.":
+        '開発サーバーの分離用のヘッダーと、独自のミドルウェアより前に置かれる、`/crossbind.js`、`/crossbind.wasm`、`/crossbind.data.txt` をリンクして配信するミドルウェア。`nativeDir` の下が変わるとページを再読み込みします。',
     "The runtime loads from `output.publicPath` as webpack resolves it, `auto` included, so an app served from `/app/` finds it there. A production build writes `crossbind.js`, `crossbind.wasm` and, with [data files](/guide/data-files/), `crossbind.data.txt` beside webpack's output.":
         'ランタイムは、webpack が解決した `output.publicPath`（`auto` を含む）から読み込まれるので、`/app/` から配信するアプリはそこでランタイムを見つけます。本番環境のビルドは、webpack の出力の隣に `crossbind.js`、`crossbind.wasm`、そして[データファイル](/guide/data-files/)がある場合は `crossbind.data.txt` を書き出します。',
     'Your own devServer': '独自の devServer',

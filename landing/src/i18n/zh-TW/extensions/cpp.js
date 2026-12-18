@@ -7,8 +7,8 @@ export default {
     Source: '來源',
     "That installs it with the project's package manager and lists it in `crossbind.config.js`, where it takes where the project's headers are and what it binds:":
         '這會用專案的套件管理工具安裝它，並在 `crossbind.config.js` 中列出它，它在那裡接收專案標頭檔的位置以及專案要公開的內容：',
-    "A library that ships headers brings it from its own `crossbind.extension.js`, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
-        '附帶標頭檔的函式庫會從自己的 `crossbind.extension.js` 帶上它，以及 SWIG 讀取這些標頭檔所需的內容，這些只套用於該函式庫的標頭檔：只匯入其函式庫標頭檔的專案什麼都不必安裝。',
+    "A library that ships headers brings it through its main export, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
+        '附帶標頭檔的函式庫會透過自己的主要匯出帶上它，以及 SWIG 讀取這些標頭檔所需的內容，這些只套用於該函式庫的標頭檔：只匯入其函式庫標頭檔的專案什麼都不必安裝。',
     Use: '用法',
     "The project's own headers bind every function and class, a library's header what the app imports of it, and a SWIG module (`.i`) beside a header what it says. [The reference](/reference/extension-options/cpp/) lists every setting, and [C++ types](/reference/bindings/cpp/) what binds.":
         '專案自己的標頭檔公開每個函式和類別，函式庫的標頭檔公開應用程式從中匯入的內容，標頭檔旁的 SWIG 模組（`.i`）公開它所寫明的內容。[參考文件](/reference/extension-options/cpp/)列出了每項設定，[C++ 型別](/reference/bindings/cpp/)則說明了哪些內容會被綁定。',

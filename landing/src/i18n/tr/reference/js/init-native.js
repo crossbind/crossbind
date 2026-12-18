@@ -13,8 +13,8 @@ export default {
     'Where it comes from': 'Nereden gelir',
     'With a bundler plugin, import it from any header, `.rs` file, `cargo:` crate or `conan:` header you already import: they all export the same function. The first call starts the runtime and binds every imported module. Later calls resolve to the same module and ignore their options.':
         "Bir paketleyici eklentisiyle onu zaten içe aktardığınız herhangi bir başlık dosyasından (header), `.rs` dosyasından, `cargo:` crate'inden ya da `conan:` başlık dosyasından içe aktarın: hepsi aynı fonksiyonu dışa aktarır. İlk çağrı çalışma zamanını başlatır ve içe aktarılan her modülü JavaScript'e açar. Sonraki çağrılar aynı modüle çözümlenir ve seçeneklerini yok sayar.",
-    'Without a bundler, import the built loader from the output folder (`paths.output`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
-        "Paketleyici olmadan derlenmiş yükleyiciyi çıktı klasöründen (`paths.output`, burada `dist`) içe aktarın ve varsayılan dışa aktarımını çağırın. Node.js ve edge derlemeleri ayrıca her çalışma zamanı için `initNative` fonksiyonunu ve JavaScript'e açılan her adı dışa aktaran bir ES modülü yazar: `node/wasm.mjs`, `node/napi.mjs` ve `edge/wasm.mjs`. Düz bir sayfada tarayıcı yükleyicisini içeren bir `<script>` etiketi global bir `initNative` tanımlar.",
+    'Without a bundler, import the built loader from the output folder (`outDir`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
+        "Paketleyici olmadan derlenmiş yükleyiciyi çıktı klasöründen (`outDir`, burada `dist`) içe aktarın ve varsayılan dışa aktarımını çağırın. Node.js ve edge derlemeleri ayrıca her çalışma zamanı için `initNative` fonksiyonunu ve JavaScript'e açılan her adı dışa aktaran bir ES modülü yazar: `node/wasm.mjs`, `node/napi.mjs` ve `edge/wasm.mjs`. Düz bir sayfada tarayıcı yükleyicisini içeren bir `<script>` etiketi global bir `initNative` tanımlar.",
     'A package publishes them under paths of its own, and a standalone package as its root:':
         'Bir paket bunları kendi yolları altında, bağımsız (standalone) bir paket ise kökü olarak yayınlar:',
     Options: 'Seçenekler',
@@ -50,8 +50,8 @@ export default {
     'Function options do not cross into a worker': "Fonksiyon seçenekleri worker'a geçmez",
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         "`useWorker: true` ile `logHandler`, `errorHandler`, `onRuntimeInitialized` ve `getWasmFunction` yok sayılır: bir fonksiyon worker'a gönderilemez, bu yüzden worker varsayılan öneklerle günlük yazar. Bunlara ihtiyacınız olduğunda `useWorker: false` verin.",
-    'A Node-API addon (`-e node` on a desktop platform) takes three options:':
-        'Bir Node-API eklentisi (bir masaüstü platformunda `-e node`) üç seçenek alır:',
+    'A Node-API addon (`-o node` on a desktop platform) takes three options:':
+        'Bir Node-API eklentisi (bir masaüstü platformunda `-o node`) üç seçenek alır:',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         'Ortam değişkenleri. Burada verilen bir değer sürecin kendi değerinin yerini alır; derlemeden gelen bir değer asla almaz.',
     'Where the addon is.': 'Eklentinin bulunduğu yer.',
@@ -104,8 +104,8 @@ export default {
     'Logging and environment': 'Günlük ve ortam',
     'By default, stdout lines go to `console.debug` and stderr lines to `console.error`, prefixed `wasm stdout:` and `wasm stderr:`. To send them to your own logger, keep the module on the page thread:':
         'Varsayılan olarak stdout satırları `wasm stdout:` önekiyle `console.debug` fonksiyonuna, stderr satırları da `wasm stderr:` önekiyle `console.error` fonksiyonuna gider. Onları kendi günlükçünüze göndermek için modülü sayfa iş parçacığında tutun:',
-    'Runtime `env` values are strings, merged over the `env` the build declares in `targetSpecs` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
-        "Çalışma zamanı `env` değerleri dizedir ve derlemenin `targetSpecs` içinde bildirdiği `env` üzerine birleştirilir ([Veri dosyaları](/guide/data-files/#env)). Bir değerdeki `_CROSSBIND_DATA_PATH_` veri klasörüne dönüşür: tarayıcıda ve edge'de `/crossbind`, Node.js'te yükleyicinin yanındaki `data/`.",
+    'Runtime `env` values are strings, merged over the `env` the build declares in `data` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
+        "Çalışma zamanı `env` değerleri dizedir ve derlemenin `data` içinde bildirdiği `env` üzerine birleştirilir ([Veri dosyaları](/guide/data-files/#env)). Bir değerdeki `_CROSSBIND_DATA_PATH_` veri klasörüne dönüşür: tarayıcıda ve edge'de `/crossbind`, Node.js'te yükleyicinin yanındaki `data/`.",
     'Object lifetime': 'Nesne ömrü',
     'When the objects a module hands out are freed, and when to call `.delete()`: see [Object lifetime](/guide/object-lifetime/).':
         'Bir modülün verdiği nesnelerin ne zaman serbest bırakıldığı ve `.delete()` çağrısının ne zaman yapılacağı: bkz. [Nesne ömrü](/guide/object-lifetime/).',
@@ -121,8 +121,8 @@ export default {
         "`m.GDALVersionInfo is not a function` (ya da bir worker'da `crossbind: GDALVersionInfo is not bound in the native module`): bir bağımlılığın başlık dosyasındaki, yalnızca modül üzerinden ulaştığınız bir fonksiyonun da adlandırılmış bir içe aktarmaya ihtiyacı vardır; bkz. [Bir kütüphanenin başlık dosyası neyi JavaScript'e açar](/guide/cpp/#imports).",
     'Mounting `/opfs/...` from the page thread throws, and so does any `/opfs` path while `fs.opfs` is off.':
         '`/opfs/...` yolunu sayfa iş parçacığından bağlamak hata fırlatır; `fs.opfs` kapalıyken her `/opfs` yolu da öyle.',
-    "`runtime: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
-        "`runtime: 'mt'` geliştirme sunucusunda çalışır, ama sunucu COOP/COEP başlıklarını göndermediğinde canlı ortamda başarısız olur; bkz. [İş parçacıkları ve worker'lar](/guide/threads/).",
+    "`threading: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
+        "`threading: 'mt'` geliştirme sunucusunda çalışır, ama sunucu COOP/COEP başlıklarını göndermediğinde canlı ortamda başarısız olur; bkz. [İş parçacıkları ve worker'lar](/guide/threads/).",
     'Edge runtimes have no Web Workers: no `useWorker`, no OPFS and no `mt`.':
         'Edge çalışma ortamlarında Web Worker yoktur: `useWorker`, OPFS ve `mt` de yoktur.',
 };

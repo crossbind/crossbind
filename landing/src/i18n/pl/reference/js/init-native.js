@@ -13,8 +13,8 @@ export default {
     'Where it comes from': 'Skąd pochodzi',
     'With a bundler plugin, import it from any header, `.rs` file, `cargo:` crate or `conan:` header you already import: they all export the same function. The first call starts the runtime and binds every imported module. Later calls resolve to the same module and ignore their options.':
         "Z wtyczką bundlera importuj ją z dowolnego pliku nagłówkowego, pliku `.rs`, crate'a `cargo:` lub pliku nagłówkowego `conan:`, który już importujesz: wszystkie eksportują tę samą funkcję. Pierwsze wywołanie uruchamia środowisko i udostępnia wszystkie zaimportowane moduły. Kolejne wywołania zwracają ten sam moduł i ignorują swoje opcje.",
-    'Without a bundler, import the built loader from the output folder (`paths.output`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
-        'Bez bundlera zaimportuj zbudowany moduł ładujący z folderu wynikowego (`paths.output`, tutaj `dist`) i wywołaj jego domyślny eksport. Kompilacje dla Node.js i edge zapisują też dla każdego środowiska moduł ES, który eksportuje `initNative` i wszystkie udostępnione nazwy: `node/wasm.mjs`, `node/napi.mjs` i `edge/wasm.mjs`. Na zwykłej stronie znacznik `<script>` z modułem ładującym dla przeglądarki definiuje globalną funkcję `initNative`.',
+    'Without a bundler, import the built loader from the output folder (`outDir`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
+        'Bez bundlera zaimportuj zbudowany moduł ładujący z folderu wynikowego (`outDir`, tutaj `dist`) i wywołaj jego domyślny eksport. Kompilacje dla Node.js i edge zapisują też dla każdego środowiska moduł ES, który eksportuje `initNative` i wszystkie udostępnione nazwy: `node/wasm.mjs`, `node/napi.mjs` i `edge/wasm.mjs`. Na zwykłej stronie znacznik `<script>` z modułem ładującym dla przeglądarki definiuje globalną funkcję `initNative`.',
     'A package publishes them under paths of its own, and a standalone package as its root:':
         'Pakiet publikuje je pod własnymi ścieżkami, a pakiet samodzielny (standalone) jako swój główny moduł:',
     Options: 'Opcje',
@@ -52,8 +52,8 @@ export default {
     'Function options do not cross into a worker': 'Opcje funkcyjne nie przechodzą do workera',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         'Z `useWorker: true` opcje `logHandler`, `errorHandler`, `onRuntimeInitialized` i `getWasmFunction` są ignorowane: funkcji nie można wysłać do workera, więc worker zapisuje logi z domyślnymi prefiksami. Przekaż `useWorker: false`, gdy ich potrzebujesz.',
-    'A Node-API addon (`-e node` on a desktop platform) takes three options:':
-        'Addon Node-API (`-e node` na platformie desktopowej) przyjmuje trzy opcje:',
+    'A Node-API addon (`-o node` on a desktop platform) takes three options:':
+        'Addon Node-API (`-o node` na platformie desktopowej) przyjmuje trzy opcje:',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         'Zmienne środowiskowe. Wartość przekazana tutaj zastępuje wartość z procesu; wartość z budowania nigdy tego nie robi.',
     'Where the addon is.': 'Gdzie jest addon.',
@@ -106,8 +106,8 @@ export default {
     'Logging and environment': 'Logi i środowisko',
     'By default, stdout lines go to `console.debug` and stderr lines to `console.error`, prefixed `wasm stdout:` and `wasm stderr:`. To send them to your own logger, keep the module on the page thread:':
         'Domyślnie wiersze stdout trafiają do `console.debug`, a wiersze stderr do `console.error`, z prefiksami `wasm stdout:` i `wasm stderr:`. Aby przekazać je do własnego loggera, zostaw moduł w wątku strony:',
-    'Runtime `env` values are strings, merged over the `env` the build declares in `targetSpecs` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
-        'Wartości `env` w czasie działania to ciągi znaków, scalane z `env`, które budowanie deklaruje w `targetSpecs` ([Pliki danych](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` w wartości zamienia się w folder danych: `/crossbind` w przeglądarce i na brzegu sieci, `data/` obok modułu ładującego w środowisku Node.js.',
+    'Runtime `env` values are strings, merged over the `env` the build declares in `data` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
+        'Wartości `env` w czasie działania to ciągi znaków, scalane z `env`, które budowanie deklaruje w `data` ([Pliki danych](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` w wartości zamienia się w folder danych: `/crossbind` w przeglądarce i na brzegu sieci, `data/` obok modułu ładującego w środowisku Node.js.',
     'Object lifetime': 'Cykl życia obiektów',
     'When the objects a module hands out are freed, and when to call `.delete()`: see [Object lifetime](/guide/object-lifetime/).':
         'Kiedy zwalniane są obiekty wydawane przez moduł i kiedy wywołać `.delete()`: zobacz [Cykl życia obiektów](/guide/object-lifetime/).',
@@ -123,8 +123,8 @@ export default {
         '`m.GDALVersionInfo is not a function` (albo `crossbind: GDALVersionInfo is not bound in the native module` w workerze): funkcja z pliku nagłówkowego zależności, do której sięgasz tylko przez moduł, też wymaga importu nazwanego; zobacz [Co udostępnia plik nagłówkowy biblioteki](/guide/cpp/#imports).',
     'Mounting `/opfs/...` from the page thread throws, and so does any `/opfs` path while `fs.opfs` is off.':
         'Montowanie `/opfs/...` z wątku strony rzuca błąd, podobnie jak każda ścieżka `/opfs`, gdy `fs.opfs` jest wyłączone.',
-    "`runtime: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
-        "`runtime: 'mt'` działa na serwerze deweloperskim, ale nie działa w produkcji, gdy serwer nie wysyła nagłówków COOP/COEP; zobacz [Wątki i workery](/guide/threads/).",
+    "`threading: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
+        "`threading: 'mt'` działa na serwerze deweloperskim, ale nie działa w produkcji, gdy serwer nie wysyła nagłówków COOP/COEP; zobacz [Wątki i workery](/guide/threads/).",
     'Edge runtimes have no Web Workers: no `useWorker`, no OPFS and no `mt`.':
         'Środowiska edge nie mają Web Workerów: nie ma `useWorker`, OPFS ani `mt`.',
 };

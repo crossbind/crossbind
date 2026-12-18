@@ -13,6 +13,10 @@ export default {
         'Các thư mục chứa file header của dự án, tương đối so với `crossbind.config.js`. Một thư viện cung cấp thư mục riêng, tương đối so với package của descriptor.',
     'The folders of its SWIG modules, the `.i` files of [Custom bindings](/guide/custom-bindings/).':
         'Các thư mục chứa module SWIG của nó, tức các file `.i` của [Binding tùy chỉnh](/guide/custom-bindings/).',
+    "The path to the project's `CMakeLists.txt`, relative to `crossbind.config.js`. For example, `cpp({ paths: { cmake: 'code/CMakeLists.txt' } })` selects the file in `code`. By default crossbind checks only the root of the project.":
+        "Đường dẫn đến `CMakeLists.txt` của dự án, tương đối so với `crossbind.config.js`. Ví dụ, `cpp({ paths: { cmake: 'code/CMakeLists.txt' } })` chọn file trong `code`. Mặc định crossbind chỉ kiểm tra thư mục gốc của dự án.",
+    '`CMakeLists.txt` if present': '`CMakeLists.txt` nếu có',
+    'The endings of C and C++ source files.': 'Phần mở rộng của file mã nguồn C và C++.',
     'The endings of header files.': 'Phần đuôi của file header.',
     'The endings of SWIG modules.': 'Phần đuôi của module SWIG.',
     "Publishes the package's types: one `.d.ts` over every public header, in `<output>/types/index.d.ts`, with `types` and a `typesVersions` map of `*.h` in `package.json`, so an app that imports `<package>/<any>.h` gets full types. A package meant for worker mode adds `dts: 'promise'`.":

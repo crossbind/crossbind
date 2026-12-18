@@ -3,8 +3,8 @@ export default {
     'App windows': 'Uygulama pencereleri',
     "Size an app's first window, open more windows of its pages, and draw a window without a frame, from crossbind.config.js and the page.":
         'Bir uygulamanın ilk penceresini boyutlandırın, sayfalarının başka pencerelerini açın ve çerçevesiz bir pencere çizin; crossbind.config.js dosyasından ve sayfadan.',
-    "An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app's own pages, through `windows` in `crossbind/app`, and a window without a frame draws its own title bar.":
-        'Bir uygulama, `app({ window })` ile boyutlandırılan tek bir pencereyle açılır. Bir masaüstü sayfası, `crossbind/app` içindeki `windows` üzerinden, her biri uygulamanın kendi sayfalarından birini gösteren başka pencereler açar; çerçevesiz bir pencere de kendi başlık çubuğunu çizer.',
+    "An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app's own pages, through `windows` in `@crossbind/extension-app/page`, and a window without a frame draws its own title bar.":
+        'Bir uygulama, `app({ window })` ile boyutlandırılan tek bir pencereyle açılır. Bir masaüstü sayfası, `@crossbind/extension-app/page` içindeki `windows` üzerinden, her biri uygulamanın kendi sayfalarından birini gösteren başka pencereler açar; çerçevesiz bir pencere de kendi başlık çubuğunu çizer.',
     'The first window': 'İlk pencere',
     "`app({ name })` is the window's title, and `app({ window })` sizes it and colors what shows before the page paints:":
         '`app({ name })` pencerenin başlığıdır; `app({ window })` ise onu boyutlandırır ve sayfa çizilmeden önce görünen alanı renklendirir:',

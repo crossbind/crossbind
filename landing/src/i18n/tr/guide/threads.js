@@ -3,11 +3,11 @@ export default {
     'Threads and workers': "İş parçacıkları ve worker'lar",
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
         'st ile mt karşılaştırması, useWorker ve canlı ortamın gerektirdiği COOP/COEP HTTP başlıkları.',
-    "Two independent switches: `runtime: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
-        "Birbirinden bağımsız iki anahtar: `runtime: 'st' | 'mt'`, wasm modülünün içindeki iş parçacıkları için derleme anında yapılan bir seçimdir; `useWorker` ise modülün üzerinde çalıştığı JavaScript iş parçacığı için çalışma anında yapılan bir seçim. Birini, ikisini ya da hiçbirini kullanın.",
+    "Two independent switches: `threading: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
+        "Birbirinden bağımsız iki anahtar: `threading: 'st' | 'mt'`, wasm modülünün içindeki iş parçacıkları için derleme anında yapılan bir seçimdir; `useWorker` ise modülün üzerinde çalıştığı JavaScript iş parçacığı için çalışma anında yapılan bir seçim. Birini, ikisini ya da hiçbirini kullanın.",
     'The two axes': 'İki eksen',
-    "runtime: 'st'": "runtime: 'st'",
-    "runtime: 'mt'": "runtime: 'mt'",
+    "threading: 'st'": "threading: 'st'",
+    "threading: 'mt'": "threading: 'mt'",
     '`useWorker: true`, the browser default': '`useWorker: true`, tarayıcıda varsayılan',
     'wasm in one Web Worker, main thread stays free': "wasm tek bir Web Worker'da, ana iş parçacığı boş kalır",
     'wasm in a worker, pthreads started from there: needs COOP/COEP; OPFS on by default':

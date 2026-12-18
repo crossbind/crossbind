@@ -2,40 +2,34 @@
 export default {
     CLI: 'CLI',
     Overview: 'Genel bakış',
-    'Every crossbind command and its options.': 'Her crossbind komutu ve seçenekleri.',
-    'The `crossbind` command builds native code, builds and opens apps, and manages extensions, licenses, build containers and settings. Bundler plugins and React Native run `crossbind build` for you.':
-        "`crossbind` komutu native kodu derler, uygulamaları derleyip açar; uzantıları, lisansları, derleme container'larını ve ayarları yönetir. Paketleyici eklentileri ve React Native `crossbind build` komutunu sizin için çalıştırır.",
+    'Run crossbind from the project containing crossbind.config.js.':
+        "crossbind'ı crossbind.config.js dosyasını içeren projede çalıştırın.",
+    'Run crossbind from the project containing `crossbind.config.js`. Extensions add commands and options to the project. Run `crossbind <command> --help` to see the ones available here.':
+        "crossbind'ı `crossbind.config.js` dosyasını içeren projede çalıştırın. Uzantılar projeye komutlar ve seçenekler ekler. Burada kullanılabilenleri görmek için `crossbind <command> --help` çalıştırın.",
     'Commands at a glance': 'Komutlara bir bakış',
-    Command: 'Komut',
-    Does: 'Ne yapar',
-    '[`build`](/reference/cli/build/)': '[`build`](/reference/cli/build/)',
-    'compiles the project': 'projeyi derler',
-    '[`app`](/reference/cli/app/)': '[`app`](/reference/cli/app/)',
-    'builds an app, opens it on the dev server, or makes the key pair for its updates':
-        'bir uygulamayı derler, geliştirme sunucusunda açar ya da güncellemeleri için anahtar çiftini üretir',
-    '[`add`](/reference/cli/add/)': '[`add`](/reference/cli/add/)',
-    'installs an extension and adds it to `crossbind.config.js`':
-        'bir uzantıyı kurar ve `crossbind.config.js` dosyasına ekler',
-    '[`licenses`](/reference/cli/licenses/)': '[`licenses`](/reference/cli/licenses/)',
-    'lists the licenses of the native dependencies': 'native bağımlılıkların lisanslarını listeler',
-    '[`clean-deps`](/reference/cli/clean-deps/)': '[`clean-deps`](/reference/cli/clean-deps/)',
-    'deletes the dependencies built from source': 'kaynaktan derlenen bağımlılıkları siler',
-    '[`docker`](/reference/cli/docker/)': '[`docker`](/reference/cli/docker/)',
-    'manages the toolchain containers': "araç zinciri container'larını yönetir",
-    '[`runner`](/reference/cli/runner/)': '[`runner`](/reference/cli/runner/)',
-    'starts, removes or scaffolds build runners':
-        'derleme çalıştırıcılarını başlatır, kaldırır ya da iskeletini oluşturur',
-    '[`doctor`](/reference/cli/doctor/)': '[`doctor`](/reference/cli/doctor/)',
-    'checks this machine and the project for what a build needs':
-        'bir derlemenin ihtiyaç duyduklarını bu makinede ve projede denetler',
-    '[`login`, `logout`, `usage`, `account delete`](/reference/cli/account/)':
-        '[`login`, `logout`, `usage`, `account delete`](/reference/cli/account/)',
-    'your crossbind cloud account': 'crossbind cloud hesabınız',
-    '[`config`](/reference/cli/config/)': '[`config`](/reference/cli/config/)',
-    'the machine settings in `~/.crossbind/config.json`': '`~/.crossbind/config.json` içindeki makine ayarları',
-    '[`npm create crossbind`](/reference/cli/create-crossbind/)':
-        '[`npm create crossbind`](/reference/cli/create-crossbind/)',
-    'scaffolds a project from a template': 'bir şablondan proje iskeleti oluşturur',
-    'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
-        'Onu bir paket betiğinden ya da `npx crossbind` ile çalıştırın. `doctor`, `login`, `logout`, `usage`, `account`, `config` ve `--version` (`-V`) her yerde çalışır; diğer komutlar geçerli klasörde bir proje ister. Bir komuttan sonra `--help` onun seçeneklerini listeler. Bir hatanın tamamını görmek için `DEBUG=1` belirleyin.',
+    '[Build](/reference/cli/build/) the selected outputs.': 'Seçilen çıktıları [derler](/reference/cli/build/).',
+    '[Install and register](/reference/cli/add/) a library or extension.':
+        'Bir kütüphaneyi ya da uzantıyı [kurar ve kaydeder](/reference/cli/add/).',
+    '[List licenses](/reference/cli/licenses/) for the selected build.':
+        'Seçilen derlemenin [lisanslarını listeler](/reference/cli/licenses/).',
+    '[Clear local dependency builds](/reference/cli/clean-deps/).':
+        '[Bağımlılıkların yerel derlemelerini temizler](/reference/cli/clean-deps/).',
+    '[Develop or preview an app](/reference/cli/app/).':
+        '[Bir uygulamayı geliştirir ya da önizler](/reference/cli/app/).',
+    '[Build and upload](/reference/cli/app/#commands) to one or more stores.':
+        'Bir ya da daha fazla mağaza için [derler ve yükler](/reference/cli/app/#commands).',
+    'Publish a pending upload.': 'Bekleyen bir yüklemeyi yayınlar.',
+    'Prepare store listings or submit them.': 'Mağaza sayfalarını hazırlar ya da gönderir.',
+    'List or create keys supplied by extensions.': 'Uzantıların sağladığı anahtarları listeler ya da oluşturur.',
+    'Inspect or set [machine settings](/reference/cli/config/).':
+        '[Makine ayarlarını](/reference/cli/config/) gösterir ya da ayarlar.',
+    '[Run a build server](/reference/cli/runner/).': '[Bir derleme sunucusu çalıştırır](/reference/cli/runner/).',
+    '[Manage reusable containers](/reference/cli/docker/).':
+        "[Yeniden kullanılabilen container'ları yönetir](/reference/cli/docker/).",
+    '[Check the project](/reference/cli/doctor/).': '[Projeyi denetler](/reference/cli/doctor/).',
+    '[Sign in](/reference/cli/account/) to crossbind cloud.':
+        "crossbind cloud'da [oturum açar](/reference/cli/account/).",
+    'Sign out of crossbind cloud.': 'crossbind cloud oturumunu kapatır.',
+    'See cloud usage.': 'Bulut kullanımını gösterir.',
+    'Manage the cloud account.': 'Bulut hesabını yönetir.',
 };

@@ -9,8 +9,8 @@ export default {
     'Start from the template:': 'Beginne mit der Vorlage:',
     'Or, in an existing app, add this config and build the addon:':
         'Oder füge in einer bestehenden App diese Konfiguration hinzu und baue das Add-on:',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p darwin,linux,win32` builds all three desktop platforms.":
-        'C++ gehört in `src/native`. Der Build schreibt die Add-ons dieses Rechners, eines je Architektur, als `dist/my-app.<platform>-<arch>.node` und den Loader `dist/my-app.native.cjs`, der zur Laufzeit eines auswählt. `-p darwin,linux,win32` baut alle drei Desktop-Plattformen.',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,win32` builds all three desktop platforms.":
+        'C++ gehört in `src/native`. Der Build schreibt die Add-ons dieses Rechners, eines je Architektur, als `dist/my-app.<platform>-<arch>.node` und den Loader `dist/my-app.native.cjs`, der zur Laufzeit eines auswählt. `-p macos,linux,win32` baut alle drei Desktop-Plattformen.',
     'The addon in the main process': 'Das Add-on im Hauptprozess',
     'Load the addon in the main process and answer the window over IPC:':
         'Lade das Add-on im Hauptprozess und antworte dem Fenster über IPC:',

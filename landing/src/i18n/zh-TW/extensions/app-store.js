@@ -8,8 +8,8 @@ export default {
     "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:":
         '這會用應用程式的套件管理工具安裝它，並把它列在應用程式的 `crossbind.config.js` 中：',
     Use: '用法',
-    "An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind app upload -p ios` with no store name comes here. `crossbind app store` lists what only Apple's sites take, and `crossbind app store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number, through the App Store Connect API key.":
-        '上傳會先送出 iOS 應用程式，再送出 macOS 應用程式；`-p` 只會送出其中一個，而沒有指定商店名稱的 `crossbind app upload -p ios` 也會使用這個擴充功能。`crossbind app store` 會列出只能在 Apple 網站上完成的事項，`crossbind app store app-store --send` 則會透過 App Store Connect API 金鑰，在不需要建置的情況下，把 `store/app-store` 中的商店資訊頁單獨送到與 `package.json` 版本號對應的版本中。',
+    "An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind upload -p ios` with no store name comes here. `crossbind store` lists what only Apple's sites take, and `crossbind store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number, through the App Store Connect API key.":
+        '上傳會先送出 iOS 應用程式，再送出 macOS 應用程式；`-p` 只會送出其中一個，而沒有指定商店名稱的 `crossbind upload -p ios` 也會使用這個擴充功能。`crossbind store` 會列出只能在 Apple 網站上完成的事項，`crossbind store app-store --send` 則會透過 App Store Connect API 金鑰，在不需要建置的情況下，把 `store/app-store` 中的商店資訊頁單獨送到與 `package.json` 版本號對應的版本中。',
     '**iOS:** the upload builds the app with the next build number, archives it and uploads it to App Store Connect, whose TestFlight hands it to testers.':
         '**iOS：**上傳會用下一個建置編號建置應用程式、封存它，並上傳到 App Store Connect，再由 App Store Connect 的 TestFlight 交給測試人員。',
     "**macOS:** the upload builds the app in the App Sandbox, without its updater and for macOS 13 or later, and Xcode exports it into the iOS app's record, as a universal purchase. Xcode's account or an Admin key signs the app and its installer package in the cloud, so you make no certificate by hand.":

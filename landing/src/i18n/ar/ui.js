@@ -286,6 +286,8 @@ export default {
     Search: 'بحث',
     'Search packages': 'البحث في الحزم',
     'Where packages come from': 'مصادر الحزم',
+    'Choose one source for zlib. Remove {id} first.':
+        'لا يمكن اختيار أكثر من مصدر واحد لمكتبة zlib. يُرجى إزالة الحزمة {id} أولًا.',
     'Add {name}': 'إضافة {name}',
     'No {source} package matches.': 'لا توجد حزمة من {source} تطابق البحث.',
     'A project uses {count} packages at most.': 'الحد الأقصى لعدد الحزم في المشروع: {count}.',

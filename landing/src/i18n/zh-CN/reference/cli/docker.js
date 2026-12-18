@@ -1,21 +1,13 @@
 // The reference's "crossbind docker" page (src/reference/pages/cli/docker.js) in Chinese (China), keyed by its English.
 export default {
-    'crossbind docker': 'crossbind docker',
-    docker: 'docker',
-    'Manages the long-lived toolchain containers RUNNER=DOCKER_EXEC runs steps in.':
-        '管理 RUNNER=DOCKER_EXEC 在其中运行步骤的长期运行的工具链容器。',
-    '`crossbind docker` manages the toolchain containers `RUNNER=DOCKER_EXEC` runs build steps in.':
-        '`crossbind docker` 管理 `RUNNER=DOCKER_EXEC` 在其中运行构建步骤的工具链容器。',
-    'One container per toolchain image and project. `[image]` is `web` (the default), `android`, `android-app`, `linux` or `windows`.':
-        '每个工具链镜像和项目对应一个容器。`[image]` 可以是 `web`（默认）、`android`、`android-app`、`linux` 或 `windows`。',
-    Command: '命令',
-    Does: '作用',
-    'creates the long-lived container that `RUNNER=DOCKER_EXEC` runs steps in': '创建 `RUNNER=DOCKER_EXEC` 运行步骤所用的长期运行容器',
-    'starts it': '启动它',
-    'stops it': '停止它',
-    'removes it': '删除它',
-    'runs one program in the web image as a build step would, in `.crossbind/build`':
-        '像构建步骤那样，在 web 镜像中运行一个程序，工作目录为 `.crossbind/build`',
-    'The default, `RUNNER=DOCKER_RUN`, needs none of these: it starts a fresh container of the pinned image for every step.':
-        '默认的 `RUNNER=DOCKER_RUN` 不需要这些命令：它会为每个步骤启动固定版本镜像的一个新容器。',
+    'crossbind docker-exec': 'crossbind docker-exec',
+    'docker-exec': 'docker-exec',
+    'Reuse a Docker container across builds in a workspace.': '在工作空间中的多次构建之间复用一个 Docker 容器。',
+    'Reuse a Docker container across builds in a workspace. Select the runner with `CROSSBIND_RUNNER=docker-exec`.':
+        '在工作空间中的多次构建之间复用一个 Docker 容器。用 `CROSSBIND_RUNNER=docker-exec` 选择该运行器。',
+    'The first build starts the container and leaves it available. A stopped container with the same name can block a later build. Remove it when no builds are running.':
+        '第一次构建会启动容器并让它保持可用。同名的已停止容器可能会阻碍之后的构建。请在没有构建运行时删除它。',
+    'Show the commands for reusable containers.': '显示可复用容器的命令。',
+    'Remove the containers owned by this workspace. This can interrupt a running build in another project in the same workspace.':
+        '删除属于本工作空间的容器。这可能会中断同一工作空间中另一个项目正在运行的构建。',
 };

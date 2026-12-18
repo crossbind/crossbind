@@ -13,8 +13,8 @@ export default {
     'Where it comes from': '它從哪裡來',
     'With a bundler plugin, import it from any header, `.rs` file, `cargo:` crate or `conan:` header you already import: they all export the same function. The first call starts the runtime and binds every imported module. Later calls resolve to the same module and ignore their options.':
         '使用打包工具外掛時，可以從你已經匯入的任何標頭檔、`.rs` 檔案、`cargo:` crate 或 `conan:` 標頭檔匯入它：它們匯出的都是同一個函式。第一次呼叫會啟動執行階段，並綁定所有匯入的模組。之後的呼叫會解析為同一個模組，並忽略傳入的選項。',
-    'Without a bundler, import the built loader from the output folder (`paths.output`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
-        '不使用打包工具時，請從輸出資料夾（`paths.output`，這裡是 `dist`）匯入建置好的載入器，並呼叫它的預設匯出。Node.js 和邊緣執行環境的建置還會為每個執行階段寫出一個 ES 模組，匯出 `initNative` 和所有已綁定的名稱：`node/wasm.mjs`、`node/napi.mjs` 和 `edge/wasm.mjs`。在一般頁面上，用 `<script>` 標籤載入瀏覽器載入器後，就會定義全域的 `initNative`。',
+    'Without a bundler, import the built loader from the output folder (`outDir`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
+        '不使用打包工具時，請從輸出資料夾（`outDir`，這裡是 `dist`）匯入建置好的載入器，並呼叫它的預設匯出。Node.js 和邊緣執行環境的建置還會為每個執行階段寫出一個 ES 模組，匯出 `initNative` 和所有已綁定的名稱：`node/wasm.mjs`、`node/napi.mjs` 和 `edge/wasm.mjs`。在一般頁面上，用 `<script>` 標籤載入瀏覽器載入器後，就會定義全域的 `initNative`。',
     'A package publishes them under paths of its own, and a standalone package as its root:':
         '套件會在自己的路徑下發布這些模組，獨立套件則把它們發布為套件的根：',
     Options: '選項',
@@ -48,8 +48,8 @@ export default {
     'Function options do not cross into a worker': '函式類型的選項無法傳進 worker',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         '使用 `useWorker: true` 時，`logHandler`、`errorHandler`、`onRuntimeInitialized` 和 `getWasmFunction` 都會被忽略：函式無法傳送給 worker，所以 worker 會使用預設的前綴寫入日誌。需要它們時，請傳入 `useWorker: false`。',
-    'A Node-API addon (`-e node` on a desktop platform) takes three options:':
-        'Node-API 附加元件（在桌面平台上使用 `-e node`）接受三個選項：',
+    'A Node-API addon (`-o node` on a desktop platform) takes three options:':
+        'Node-API 附加元件（在桌面平台上使用 `-o node`）接受三個選項：',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         '環境變數。在這裡傳入的值會取代行程本身的值；來自建置的值則永遠不會取代。',
     'Where the addon is.': '附加元件所在的位置。',
@@ -100,8 +100,8 @@ export default {
     'Logging and environment': '日誌與環境',
     'By default, stdout lines go to `console.debug` and stderr lines to `console.error`, prefixed `wasm stdout:` and `wasm stderr:`. To send them to your own logger, keep the module on the page thread:':
         '根據預設，stdout 的每一行會輸出到 `console.debug`，stderr 的每一行會輸出到 `console.error`，前綴分別是 `wasm stdout:` 和 `wasm stderr:`。若要把它們傳送到你自己的日誌記錄器，請讓模組留在頁面執行緒上：',
-    'Runtime `env` values are strings, merged over the `env` the build declares in `targetSpecs` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
-        '執行時 `env` 的值都是字串，會合併並覆寫建置在 `targetSpecs` 中宣告的 `env`（[資料檔案](/guide/data-files/#env)）。值中的 `_CROSSBIND_DATA_PATH_` 會變成資料目錄：在瀏覽器和邊緣執行環境中為 `/crossbind`，在 Node.js 中為載入器旁邊的 `data/`。',
+    'Runtime `env` values are strings, merged over the `env` the build declares in `data` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
+        '執行時 `env` 的值都是字串，會合併並覆寫建置在 `data` 中宣告的 `env`（[資料檔案](/guide/data-files/#env)）。值中的 `_CROSSBIND_DATA_PATH_` 會變成資料目錄：在瀏覽器和邊緣執行環境中為 `/crossbind`，在 Node.js 中為載入器旁邊的 `data/`。',
     'Object lifetime': '物件生命週期',
     'When the objects a module hands out are freed, and when to call `.delete()`: see [Object lifetime](/guide/object-lifetime/).':
         '模組交出的物件何時被釋放、何時需要呼叫 `.delete()`，請參閱[物件生命週期](/guide/object-lifetime/)。',
@@ -117,8 +117,8 @@ export default {
         '`m.GDALVersionInfo is not a function`（在 worker 中則是 `crossbind: GDALVersionInfo is not bound in the native module`）：只透過模組物件存取的依賴套件標頭檔函式，也需要具名匯入；請參閱[函式庫的標頭檔會綁定什麼](/guide/cpp/#imports)。',
     'Mounting `/opfs/...` from the page thread throws, and so does any `/opfs` path while `fs.opfs` is off.':
         '從頁面執行緒掛載 `/opfs/...` 會拋出例外；`fs.opfs` 關閉時，任何 `/opfs` 路徑也都會拋出例外。',
-    "`runtime: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
-        "`runtime: 'mt'` 在開發伺服器中可以正常運作，但如果伺服器沒有傳送 COOP/COEP 標頭，在正式環境中就會失敗；請參閱[執行緒與 worker](/guide/threads/)。",
+    "`threading: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
+        "`threading: 'mt'` 在開發伺服器中可以正常運作，但如果伺服器沒有傳送 COOP/COEP 標頭，在正式環境中就會失敗；請參閱[執行緒與 worker](/guide/threads/)。",
     'Edge runtimes have no Web Workers: no `useWorker`, no OPFS and no `mt`.':
         '邊緣執行環境沒有 Web Worker：沒有 `useWorker`、沒有 OPFS，也沒有 `mt`。',
 };

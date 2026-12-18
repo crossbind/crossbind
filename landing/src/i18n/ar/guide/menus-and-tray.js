@@ -3,8 +3,8 @@ export default {
     'Menus and tray': 'القوائم وعلبة النظام',
     "Give a desktop app its menus, a context menu, a Dock menu, an icon in the tray and the system's notifications, from its page.":
         'منح تطبيق سطح المكتب قوائمه، وقائمة سياق، وقائمة Dock، وأيقونة في علبة النظام، وإشعارات النظام، من صفحته.',
-    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `crossbind/app`. Their clicks reach the page as events.":
-        'تعيّن صفحة تطبيق سطح المكتب قوائم نافذتها، وتفتح قائمة حيث ينقر المستخدم بزر الماوس الأيمن، وتضع أيقونة التطبيق في شريط القوائم أو منطقة الإعلام، وكل ذلك عبر `crossbind/app`. وتصل النقرات عليها إلى الصفحة كأحداث.',
+    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `@crossbind/extension-app/page`. Their clicks reach the page as events.":
+        'تعيّن صفحة تطبيق سطح المكتب قوائم نافذتها، وتفتح قائمة حيث ينقر المستخدم بزر الماوس الأيمن، وتضع أيقونة التطبيق في شريط القوائم أو منطقة الإعلام، وكل ذلك عبر `@crossbind/extension-app/page`. وتصل النقرات عليها إلى الصفحة كأحداث.',
     "The window's menus": 'قوائم النافذة',
     'Set the menus with `menu.set`, the standard ones by their role, and listen for the clicks of your items as the event `menu`:':
         'تُعيَّن القوائم عبر `menu.set`، والقوائم القياسية بدورها، ويُستمع إلى النقرات على العناصر الخاصة بك كالحدث `menu`:',

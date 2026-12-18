@@ -60,10 +60,10 @@ export default {
         '`crossbind.config.js`، ويُقرأ عند البناء، بواسطة `crossbind build` والمكوّن الإضافي لأداة التجميع: ما يُبنى، ولأي منصات، وبأي ملحقات. ولكل مشروع ملف منه: [crossbind.config.js](/reference/config/crossbind-config/).',
     '`initNative(opts)`, called when your app runs: the worker, the files and the environment the module starts with. Every app calls it: [initNative()](/reference/js/init-native/).':
         '`initNative(opts)`، ويُستدعى عند تشغيل التطبيق: العامل والملفات والبيئة التي تبدأ بها الوحدة. ويستدعيه كل تطبيق: [initNative()\u200e](/reference/js/init-native/).',
-    '`crossbind.build.js`, read when you build, only in a package that wraps a C or C++ library: [crossbind.build.js](/reference/config/crossbind-build/).':
-        '`crossbind.build.js`، ويُقرأ عند البناء، وفقط في حزمة تغلّف مكتبة C أو C++\u200e: [crossbind.build.js](/reference/config/crossbind-build/).',
-    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `runtime: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
-        "يوضع الخيار حيث يُقرأ: فلا يفعل `useWorker: true` في `crossbind.config.js` شيئًا، لأنه خيار من خيارات `initNative()`. و `useWorker` و `runtime: 'mt'` خياران منفصلان: عامل دون سلاسل تنفيذ، أو سلاسل تنفيذ دون عامل.",
+    '`library.recipe`, read when you build, only in a package that wraps a C or C++ library: [Library recipes](/reference/extension-api/libraries/).':
+        '`library.recipe`، يُقرأ عند البناء، ولا يوجد إلا في حزمة تغلّف مكتبة C أو C++\u200e: [وصفات المكتبات](/reference/extension-api/libraries/).',
+    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `threading: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
+        "يوضع الخيار حيث يُقرأ: فلا يفعل `useWorker: true` في `crossbind.config.js` شيئًا، لأنه خيار من خيارات `initNative()`. و `useWorker` و `threading: 'mt'` خياران منفصلان: عامل دون سلاسل تنفيذ، أو سلاسل تنفيذ دون عامل.",
     'Why crossbind': 'لماذا crossbind',
     'Beneath the header import, crossbind distributes native libraries for JavaScript runtimes: versioned packages, binaries per target, their dependencies, build recipes and runtime adapters.':
         'تحت استيراد ملف الرأس، يوزّع crossbind مكتبات أصلية لبيئات تشغيل JavaScript: حزمًا بإصدارات، وملفات ثنائية لكل هدف، وتبعياتها، ووصفات البناء، ومهايئات وقت التشغيل.',

@@ -12,21 +12,21 @@ export default {
     'undefined symbol: <name>': 'undefined symbol: <name>',
     '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
         '**Не хватает библиотеки.** Ни одна библиотека в `extensions` не предоставляет символ, или её пакет для этой платформы не установлен: добавьте её через `crossbind add`, с `-p` для платформы, которую проект не собирает по умолчанию.',
-    '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
-        '**Конфликт символов.** Две библиотеки экспортируют одно и то же имя (классический пример\u00a0— `iconv`). Переименуйте один набор записью `replaceList` в `crossbind.build.js` или уберите дублирующий архив через `targetSpecs[].specs.ignoreLibName`.',
+    '**A symbol clash.** When two libraries export the same name, use an `edits` entry in the recipe to rename one set, or change the libraries selected for that platform.':
+        '**Конфликт символов.** Когда две библиотеки экспортируют одно и то же имя, используйте запись `edits` в рецепте, чтобы переименовать символы одной из них, или измените библиотеки, выбранные для этой платформы.',
     'cannot find -l<libname>': 'cannot find -l<libname>',
     'The dependency built, but produced a different `.a` name than expected. Check `export.libName` in that package and confirm the file exists under its `dist/.../lib/`.':
         'Зависимость собралась, но создала `.a` с другим именем, чем ожидалось. Проверьте `export.libName` в этом пакете и убедитесь, что файл есть в его `dist/.../lib/`.',
     'CPU intrinsics that will not compile': 'Встроенные функции процессора, которые не компилируются',
-    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `replaceList` entry:':
-        'У кода оригинального проекта с `__asm__`, `CPL_CPUID` или `<immintrin.h>` нет аналога в wasm. Закройте его за `#ifdef __wasm__` через запись `replaceList`:',
+    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `edits` entry:':
+        'У кода оригинального проекта с `__asm__`, `CPL_CPUID` или `<immintrin.h>` нет аналога в wasm. Закройте его за `#ifdef __wasm__` через запись `edits`:',
     'shared-memory is disallowed … not compiled with atomics':
         'shared-memory is disallowed … not compiled with atomics',
     "A multithreaded link pulled in a Rust archive built without atomics, almost always an old prebuilt of a Rust package. Rebuild that package's wasm output (after `rustup toolchain install nightly --component rust-src`), or update to a version whose `mt` prebuilt has them.":
         'Многопоточная линковка подтянула архив Rust, собранный без atomics,\u00a0— почти всегда это старый готовый архив пакета Rust. Пересоберите wasm-результат этого пакета (после `rustup toolchain install nightly --component rust-src`) или обновитесь до версии, в готовом архиве `mt` которой они есть.',
     'RuntimeError: index out of bounds during the build': 'RuntimeError: index out of bounds во время сборки',
-    "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
-        "Самому Emscripten не хватило памяти при линковке. Увеличьте её через `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.",
+    "Emscripten itself ran out of memory while linking. Raise it with `linkFlags: ['-sINITIAL_MEMORY=512MB']`.":
+        "Самому Emscripten не хватило памяти при линковке. Увеличьте её через `linkFlags: ['-sINITIAL_MEMORY=512MB']`.",
     'configure: error: cannot find … (an autotools library)': 'configure: error: cannot find … (библиотека autotools)',
     "A `configure` build of a package cannot find a dependency's header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency's short name: with a wrong one CMake and configure fall back to the system's headers without a word.":
         'Сборка пакета через `configure` не может найти заголовочный файл или библиотеку зависимости. Укажите зависимость и передайте её папки из `getBuildParams`, например `--with-x=${depPaths.x.header}`. Проверьте, что ключ\u00a0— это короткое имя зависимости: с неправильным ключом CMake и configure молча переходят на системные заголовочные файлы.',
@@ -84,10 +84,10 @@ export default {
     'Cross-cutting symptoms': 'Общие симптомы',
     '**The streaming compile fails.** `wasm streaming compile failed` means either the host serves `.wasm` as `application/octet-stream` instead of `application/wasm`, or `mt` and `st` builds got mixed: clean and rebuild after switching.':
         '**Потоковая компиляция не удаётся.** `wasm streaming compile failed` означает, что хостинг отдаёт `.wasm` как `application/octet-stream` вместо `application/wasm` или что смешались сборки `mt` и `st`: после переключения очистите и пересоберите.',
-    '**The build succeeds but produces nothing.** Look for `Skipping target: ...` in the log: a `functions.isEnabled` override or a `target.platform` filter is excluding everything.':
-        '**Сборка проходит, но ничего не создаёт.** Ищите в логе `Skipping target: ...`: переопределение `functions.isEnabled` или фильтр `target.platform` исключает всё.',
-    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `paths.native` points: the plugins watch exactly those files.':
-        '**Горячая перезагрузка игнорирует изменение в C++.** Перезапустите dev-сервер, затем проверьте, куда указывает `paths.native`: плагины следят именно за этими файлами.',
+    '**The build succeeds but produces nothing.** Check that `platforms` and `output` select a compatible target and that the command line selects it too.':
+        '**Сборка проходит успешно, но ничего не создаёт.** Проверьте, что `platforms` и `output` выбирают совместимую цель и что командная строка тоже её выбирает.',
+    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `nativeDir` points: the plugins watch exactly those files.':
+        '**Горячая перезагрузка игнорирует изменение в C++.** Перезапустите dev-сервер, затем проверьте, куда указывает `nativeDir`: плагины следят именно за этими файлами.',
     'When nothing above matches': 'Если ничего выше не подходит',
     'Check the [prerequisites](/guide/quick-start/#prerequisites): most odd build failures are a missing tool.':
         'Проверьте [требования](/guide/quick-start/#prerequisites): большинство странных сбоев сборки\u00a0— это отсутствующий инструмент.',
