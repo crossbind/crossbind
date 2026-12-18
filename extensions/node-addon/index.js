@@ -33,7 +33,30 @@ async function bundle(input, file, plugins) {
     }
 }
 
+// Read the texts and versions from the same packages as the compiler and loader.
+function bundled({ platform, crossbind }) {
+    const version = root => JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+    const text = (root, file) => fs.readFileSync(path.join(root, file), 'utf8').trim();
+    const rows = [
+        { ...crossbind, licenseNotes: 'the embind-jsi and embind-napi runtime and the bindings crossbind generates' },
+        {
+            name: 'emscripten-embind', npmName: '@crossbind/core-embind-jsi', version: version(JSI),
+            license: 'MIT OR NCSA', sourceUrl: 'https://github.com/emscripten-core/emscripten',
+            licenseNotes: "Emscripten's embind, adapted by @crossbind/core-embind-jsi",
+            licenseText: text(JSI, 'LICENSE'), isRuntime: true,
+        },
+    ];
+    if (platform) rows.push({
+        name: 'node-api-jsi', npmName: '@crossbind/core-embind-napi', version: version(NAPI),
+        license: 'MIT', sourceUrl: 'https://github.com/microsoft/node-api-jsi',
+        licenseNotes: 'JSI over Node-API, with the local patches @crossbind/core-embind-napi lists',
+        licenseText: text(NAPI, 'third_party/node-api-jsi/LICENSE'),
+    });
+    return rows;
+}
+
 const addon = {
+    bundled,
     runsOn: ({ machine }) => isDesktop(machine),
     binding: { compileFlags: [`-I${JSI}/cpp/src`, `-I${NAPI}/third_party/node-api-jsi/jsi`] },
     packaged,

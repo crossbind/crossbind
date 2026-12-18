@@ -601,12 +601,16 @@ describe('collectLicenseRows for an app', () => {
 });
 
 describe('collectLicenseRows for a Node-API addon', () => {
+    const addonRows = async platform => {
+        const spec = (await import('../../../extensions/node-addon/index.js')).default().outputs['node-addon'];
+        return collectLicenseRows(platform, { outputs: [{ spec, request: { platform } }] });
+    };
     beforeEach(() => {
         state.config = { allDependencies: [] };
     });
 
     test('lists the crossbind runtime, the embind it adapts from Emscripten and node-api-jsi, with their texts', async () => {
-        const rows = await collectLicenseRows('darwin', { runtimeEnv: 'node' });
+        const rows = await addonRows('darwin');
 
         expect(rows.map((row) => row.name)).toEqual(['crossbind', 'emscripten-embind', 'node-api-jsi']);
         const byName = Object.fromEntries(rows.map((row) => [row.name, row]));
@@ -620,13 +624,13 @@ describe('collectLicenseRows for a Node-API addon', () => {
     });
 
     test('adds the runtime to the C++ runtime a Linux addon links statically', async () => {
-        const rows = await collectLicenseRows('linux', { runtimeEnv: 'node' });
+        const rows = await addonRows('linux');
 
         expect(rows.map((row) => row.name)).toEqual(['crossbind', 'emscripten-embind', 'llvm-runtimes', 'node-api-jsi']);
     });
 
     test('lists only the JavaScript runtime for the loader, which carries no native code', async () => {
-        const rows = await collectLicenseRows(null, { runtimeEnv: 'node' });
+        const rows = await addonRows(null);
 
         expect(rows.map((row) => row.name)).toEqual(['crossbind', 'emscripten-embind']);
     });

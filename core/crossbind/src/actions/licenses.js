@@ -8,7 +8,6 @@ import familyManifestOf from '../utils/familyManifest.js';
 import { wasiToolchainIdentity } from '../utils/provenance.js';
 import { getDockerImage, imageRoleFor } from '../utils/pullDockerImage.js';
 import { resolveWasiSdkPath } from '../utils/wasiToolchain.js';
-import resolveEmbindNapiRoot, { resolveEmbindJsiRoot } from '../utils/resolveEmbindNapi.js';
 import { loadAppHost, noHost } from '../utils/appProject.js';
 import { declaredSources, declarationOf, dependenciesOf } from '../utils/packageSources.js';
 import { shippedBundledLicense } from '../utils/bundledLicenses.js';
@@ -301,26 +300,19 @@ export function runtimeRows(jsiRoot, notes) {
     ];
 }
 
-// A Node-API addon compiles in crossbind's runtime and node-api-jsi. The loader bundles the JavaScript half of the
-// same runtime.
-function nodeRuntimeRows({ isAddon }) {
-    const rows = runtimeRows(resolveEmbindJsiRoot(), 'the embind-jsi and embind-napi runtime and the bindings crossbind generates');
-    if (!isAddon) return rows;
-    const napiRoot = resolveEmbindNapiRoot();
-    return [...rows, {
-        nativeVersion: null,
-        sha256: null,
-        licenseSelected: null,
-        isCopyleft: false,
-        name: 'node-api-jsi',
-        npmName: '@crossbind/core-embind-napi',
-        version: versionOf(napiRoot),
-        license: 'MIT',
-        licenseDeclared: 'MIT',
-        sourceUrl: 'https://github.com/microsoft/node-api-jsi',
-        licenseNotes: 'JSI over Node-API, with the local patches @crossbind/core-embind-napi lists',
-        licenseText: textOf(path.join(napiRoot, 'third_party', 'node-api-jsi', 'LICENSE')),
-    }];
+// Different machines can select different outputs. A shared runtime still appears once.
+function outputRows(outputs) {
+    const rows = new Map();
+    for (const { spec: { bundled, given }, request } of outputs) {
+        const entries = typeof bundled === 'function' ? bundled({ ...request, given, crossbind: crossbindRow() }) : bundled;
+        for (const row of entries ?? []) {
+            const key = JSON.stringify([row.npmName, row.name, row.version, row.nativeVersion]);
+            rows.set(key, {
+                nativeVersion: null, sha256: null, licenseSelected: null, isCopyleft: false, licenseDeclared: row.license, ...row,
+            });
+        }
+    }
+    return [...rows.values()];
 }
 
 async function buildRow(node) {
@@ -457,7 +449,7 @@ export const missingTexts = (rows) => languages().flatMap((language) => roleOf(l
 // addon of that platform compiles in, or without a platform the one its loader bundles;
 // runtimeEnv 'app' adds what an app's host carries; runtimeEnv 'native' adds the C library
 // a static musl executable links.
-export default async function collectLicenseRows(platform = null, { runtimeEnv = null } = {}) {
+export default async function collectLicenseRows(platform = null, { runtimeEnv = null, outputs = [] } = {}) {
     assertSourcesStaged();
     // The root package is a component too when it is a port: leaf -wasi packages have no deps but ship
     // their own upstream. A dependency that is no port, such as a library a project publishes, is one by
@@ -494,7 +486,7 @@ export default async function collectLicenseRows(platform = null, { runtimeEnv =
     if (platform === 'wasm') rows.push(...wasmToolchainRows(), crossbindRow("crossbind's JavaScript runtime, which the module's glue bundles"));
     if (['linux', 'linuxmusl', 'win32'].includes(platform)) rows.push(...addonToolchainRows(platform));
     if (platform === 'linuxmusl' && runtimeEnv === 'native') rows.push(muslRow());
-    if (runtimeEnv === 'node') rows.push(...nodeRuntimeRows({ isAddon: platform !== null }));
+    rows.push(...outputRows(outputs));
     if (runtimeEnv === 'app') {
         const host = await loadAppHost(state.config.extensions);
         if (!host) throw noHost("an app's licenses list what its host carries");

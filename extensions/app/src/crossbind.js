@@ -3,7 +3,8 @@
 export { packageManagerOf } from 'crossbind/src/actions/addExtension.js';
 export { default as buildDependencies } from 'crossbind/src/actions/buildDependencies.js';
 export { suppressNodeBuiltinWarnings } from 'crossbind/src/actions/buildJs.js';
-export { filesUnder, linkInputs } from 'crossbind/src/actions/buildNode.js';
+export { default as getLinkInputs } from 'crossbind/src/actions/getLinkInputs.js';
+export { buildLinkLibArgs } from 'crossbind/src/utils/linkLayout.js';
 export { default as buildWasm } from 'crossbind/src/actions/buildWasm.js';
 export {
     dayWords, listSession, previewAccount, removeSnapshot, uploadSnapshot,

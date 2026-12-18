@@ -109,9 +109,9 @@ program.command('licenses')
         }
         const collected = [];
         const unnoticed = [];
-        for (const { config, platform, runtimeEnv } of groups) {
+        for (const { config, platform, runtimeEnv, outputs } of groups) {
             if (state.config !== config) useConfig(config);
-            const rows = await collectLicenseRows(platform || null, { runtimeEnv: runtimeEnv || null });
+            const rows = await collectLicenseRows(platform, { runtimeEnv, outputs });
             if (options.check) unnoticed.push(...missingNotices(rows, { platform, runtimeEnv }));
             collected.push({ platform: publicPlatform(platform), rows });
         }

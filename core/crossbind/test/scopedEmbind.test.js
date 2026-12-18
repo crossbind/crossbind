@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { rollup } from 'rollup';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import scopedEmbind from '../src/utils/scopedEmbind.js';
+import scopedEmbind from '../../../extensions/node-addon/scopedEmbind.js';
 
 // Every package's loader bundles its own embind runtime, and apps load several packages into one process.
 describe('scopedEmbind', () => {

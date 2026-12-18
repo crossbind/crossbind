@@ -1,3 +1,4 @@
+import { filesUnder, linkInputs } from '../utils/hostInputs.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,9 +11,9 @@ import {
     activityTypeOwners, androidAppId, appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor,
     appDisplayName, appEncryption, appExtensionsOf, appFiles, appHeader, appId, appPermissions, appPrivacy,
     appUrlSchemes, carriedFilesOf, chosenRunner, copyCarriedFiles, copyNativeNotices, createLib, createNativeBridges,
-    DARWIN_DEPLOYMENT_TARGET, extensionCmakeArgs, extensionPart, filesUnder, fileTypeOwners, findFiles, getContentHash,
+    DARWIN_DEPLOYMENT_TARGET, extensionCmakeArgs, extensionPart, fileTypeOwners, findFiles, getContentHash,
     getData, getDockerImage, getEnv, getFilesFingerprint, getTargetParams, imageRoleFor, iosAppGroup,
-    iosMultipleWindows, isNativeSourceNewerThan, isUnderBase, linkInputs, linkOwners, logger, macDocumentTypes,
+    iosMultipleWindows, isNativeSourceNewerThan, isUnderBase, linkOwners, logger, macDocumentTypes,
     macEntitlements, macMinimumVersion, mergedEntitlements, mergedPlist, mergedPrivacy, nativeSourceDirs, ownExtensions, packageStepSkip,
     registrationSource, resetCMakeCacheForSource, run, shortcutItemOwners, state, suppressNodeBuiltinWarnings,
     unreasonedApis, unreasonedWarning, urlSchemeOwners, usageDescriptions, writeIfChanged, writeNativeSourceStamp,

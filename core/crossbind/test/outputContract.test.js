@@ -182,3 +182,40 @@ test('several commands share a standalone WASI starter and ship data beside the 
         expect(JSON.parse(text.match(/start\((.*)\);/)[1])).toEqual({ name: 'suite', command, ...options, data: ['proj'] });
     }
 });
+
+test('licenses asks the chosen output for every machine and lists a shared component once', () => {
+    writeFiles(root, {
+        'package.json': { name: 'example', type: 'module', private: true },
+        'crossbind.config.mjs': `export default {
+            platforms: ['linux'], output: 'outside',
+            extensions: [{ name: 'custom', contract: 13, root: import.meta.dirname, outputs: { outside: {
+                runsOn: ({machine}) => machine.os === 'linux',
+                build() { throw new Error('licenses must not build'); },
+                bundled: ({arch}) => ['shared', arch].map(name => ({ name, version: '1', license: 'MIT' })),
+            } } }],
+        };`,
+    });
+    execFileSync(process.execPath, [upath.resolve(import.meta.dirname, '../src/cli.js'), 'licenses', '--json'], { cwd: root });
+    const rows = JSON.parse(fs.readFileSync(root + '/licenses.json', 'utf8'));
+    expect(rows.map(row => row.name).filter(name => ['shared', 'x64', 'arm64'].includes(name)).sort()).toEqual(['arm64', 'shared', 'x64']);
+});
+
+test.each([false, true])('the native loader keeps target environments separate and resolves optional packages (%s)', async installed => {
+    const spec = (await import('../../../extensions/node-addon/index.js')).default().outputs['node-addon'];
+    const optionalDependencies = installed ? { 'demo-linux-x64': '1' } : {};
+    writeFiles(root, { 'package.json': { name: 'demo', optionalDependencies } });
+    const project = { name: 'demo', packageName: 'demo', root };
+    const machines = ['linux-arm64', 'linux-x64'];
+    const targets = machines.map(name => {
+        const machine = { name };
+        return { machine, buildType: 'release', package: spec.packaged({ project, machine }), files: [], env: { FROM: 'from-' + name } };
+    });
+    expect(targets.map(target => target.package)).toEqual([undefined, installed ? 'demo-linux-x64' : undefined]);
+    const files = await spec.assemble({ project, targets, work: root, data: { 'a/file': 'demo/file' } });
+    expect(files).toEqual({ 'demo.native.cjs': 'demo.native.cjs', 'a/file': 'data/demo/file' });
+    const loader = fs.readFileSync(root + '/demo.native.cjs', 'utf8');
+    expect(loader).toContain('from-linux-x64');
+    expect(loader.includes('from-linux-arm64')).toBe(!installed);
+    expect(loader.includes('demo-{platform}-{arch}')).toBe(installed);
+    expect(loader).toContain('demo.{platform}-{arch}.node');
+});

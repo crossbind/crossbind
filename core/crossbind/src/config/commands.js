@@ -1,3 +1,4 @@
+import { outputsOf, outputFor } from './outputs.js';
 import { checkLibraries } from './library.js';
 import fs from 'node:fs';
 import upath from 'upath';
@@ -93,10 +94,17 @@ export function buildGroups(jobs) {
 export async function licenseGroups(config, options) {
     const jobs = await prepare(config, options);
     const groups = new Map();
+    const catalogs = new Map();
     for (const job of jobs) {
         const platform = job.target.platform;
         const runtimeEnv = job.output && job.output !== 'node' ? job.target.runtimeEnv : null;
-        groups.set(`${platform}/${runtimeEnv}`, { config: job.config, platform, runtimeEnv });
+        const key = `${platform}/${job.output ?? ''}`;
+        if (!groups.has(key)) groups.set(key, { config: job.config, platform, runtimeEnv, outputs: [] });
+        const { platform: name, arch, machine, buildType, threading, output } = job;
+        const request = { platform: name, arch, machine, buildType, threading, output };
+        if (!catalogs.has(job.config)) catalogs.set(job.config, outputsOf(job.config.extensions));
+        const spec = outputFor(catalogs.get(job.config), request);
+        if (spec?.bundled) groups.get(key).outputs.push({ spec, request });
     }
     return [...groups.values()];
 }
