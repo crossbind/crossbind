@@ -8,6 +8,8 @@ export default {
     Commands: 'コマンド',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         'ページを配信し、アプリを開き、変更を監視します。再ビルドが失敗しても、最後に動作したバージョンを開いたままにします。',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        '`crossbind build -p ios` または `-p android` が書き出したプロジェクトをビルドし、アプリを iOS シミュレーターか接続した Android デバイスで、開発サーバーなしにアプリ自身のページで開きます。ページのコンソールはターミナルに表示され、アプリが終了するとコマンドも終了します。',
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         '`crossbind app preview` を実行すると、crossbind アプリでプレビューが開きます。クラウドのプレビューには `--cloud` を使います。',
     'List the key types. Use `crossbind key create <name>` to generate a key.':
@@ -35,6 +37,14 @@ export default {
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         'ストアが段階的公開に対応している場合に、リリースを制限します。たとえば `--rollout 10%` は 10% を要求します。',
     'Send the store page.': 'ストアのページを提出します。',
+    'Open an app that `app open` built earlier instead of building it again.':
+        '`app open` が以前にビルドしたアプリを、ビルドし直さずに開きます。',
+    'Require this app id. If the app has another, nothing is installed or removed.':
+        'このアプリ ID を必須にします。アプリの ID が異なる場合は、何もインストールも削除もしません。',
+    'Remove the app and its data before installing it.':
+        'インストールする前に、アプリをそのデータごと削除します。',
+    "Write the app's id, the device and the app's path to this file once the app is open.":
+        'アプリが開いたら、アプリの ID、デバイス、アプリのパスをこのファイルに書き出します。',
     'Page tool': 'ページのツール',
     "crossbind chooses the page tool from the config files in the project root. If it finds more than one, set `page` to the tool name, for example `page: 'webpack'`. To select Rspack or Rolldown, include its config file.":
         "crossbind は、プロジェクトのルートにある設定ファイルからページのツールを選びます。複数見つかった場合は、`page` にツール名を設定します（例：`page: 'webpack'`）。Rspack か Rolldown を選ぶには、その設定ファイルを含めます。",

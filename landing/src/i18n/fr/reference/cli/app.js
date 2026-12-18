@@ -9,6 +9,8 @@ export default {
     Commands: 'Commandes',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         'Sert la page, ouvre l’app et surveille les modifications. Un nouveau build qui échoue laisse ouverte la dernière version fonctionnelle.',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        'Compile le projet écrit par `crossbind build -p ios` ou `-p android` et ouvre l’app dans le Simulator iOS ou sur l’appareil Android connecté, avec sa propre page et sans serveur de développement. La console de la page s’affiche dans le terminal, et la commande se termine quand l’app se termine.',
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         'Exécutez `crossbind app preview` pour ouvrir un aperçu dans l’app crossbind. Utilisez `--cloud` pour un aperçu dans le cloud.',
     'List the key types. Use `crossbind key create <name>` to generate a key.':
@@ -39,6 +41,14 @@ export default {
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         'Limitez la publication là où le store prend en charge un déploiement progressif. Par exemple, `--rollout 10%` demande dix pour cent.',
     'Send the store page.': 'Soumettez la page du store.',
+    'Open an app that `app open` built earlier instead of building it again.':
+        'Ouvrez une app que `app open` a compilée auparavant, sans la recompiler.',
+    'Require this app id. If the app has another, nothing is installed or removed.':
+        'Exigez que l’app ait cet ID. Si elle en a un autre, rien n’est installé ni supprimé.',
+    'Remove the app and its data before installing it.':
+        'Supprimez l’app et ses données avant de l’installer.',
+    "Write the app's id, the device and the app's path to this file once the app is open.":
+        'Écrivez l’ID de l’app, l’appareil et le chemin de l’app dans ce fichier une fois l’app ouverte.',
     'Page tool': 'Outil de la page',
     "crossbind chooses the page tool from the config files in the project root. If it finds more than one, set `page` to the tool name, for example `page: 'webpack'`. To select Rspack or Rolldown, include its config file.":
         "crossbind choisit l’outil de la page d’après les fichiers de configuration à la racine du projet. S’il en trouve plusieurs, définissez `page` sur le nom de l’outil, par exemple `page: 'webpack'`. Pour sélectionner Rspack ou Rolldown, incluez son fichier de configuration.",

@@ -6,7 +6,7 @@ import {
     existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync,
 } from 'node:fs';
 import {
-    basename, dirname, join, relative, resolve,
+    basename, join, relative, resolve,
 } from 'node:path';
 import { isDeepStrictEqual, promisify } from 'node:util';
 import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
@@ -316,32 +316,23 @@ async function launch(args = []) {
         const project = `${ROOT}/release/${NAME}-${platform}`;
         if (!existsSync(project)) finish([`${project} is missing: run \`CROSSBIND_APP_E2E=1 pnpm build\` first`]);
         if (platform === 'android') {
-            const { buildApk } = await import('@crossbind/extension-app/src/actions/androidGradle.js');
-            const { default: openOnDevice, adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
+            const { adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
             adb = adbPath();
             for (const port of [RUN_PORT, CLOUD_PORT, SNAPSHOTS_PORT, WAYS.http, WAYS.preconnect, WAYS.preconnectPage]) execFileSync(adb, ['reverse', `tcp:${port}`, `tcp:${port}`]);
-            if (!built) {
-                built = buildApk(project);
-                refuseAnotherId(JSON.parse(readFileSync(join(dirname(built), 'output-metadata.json'), 'utf8')).applicationId, built);
-                // A run starts with none of the app's data.
-                spawnSync(adb, ['uninstall', TEST_ID]);
-            }
-            opened = openOnDevice(built, { env });
-        } else {
-            const { default: openInSimulator, buildForSimulator } = await import('@crossbind/extension-app/src/actions/iosSimulator.js');
-            if (!built) {
-                built = buildForSimulator(project);
-                refuseAnotherId(bundleIdOf(built), built);
-                holdDeclared(built);
-                spawnSync('xcrun', ['simctl', 'uninstall', 'booted', TEST_ID]);
-                const others = otherOwnersOf(LINK_SCHEME);
-                if (others.length) finish([`this Simulator has other apps of the scheme ${LINK_SCHEME}, to which iOS may hand the run's links: ${others.join(', ')}; uninstall them (xcrun simctl uninstall booted <id>) first`]);
-                const approved = spawnSync('xcrun', ['simctl', 'spawn', 'booted', 'defaults', 'write', SCHEME_APPROVALS, APPROVAL_KEY, '-string', TEST_ID], { encoding: 'utf8' });
-                if (approved.status !== 0) finish([`the Simulator took no answer for ${LINK_SCHEME}'s links: ${approved.stderr.trim()}`]);
-            }
-            opened = openInSimulator(built, { env });
-            device = opened.device;
+        } else if (!built) {
+            const others = otherOwnersOf(LINK_SCHEME).filter((id) => id !== TEST_ID);
+            if (others.length) finish([`this Simulator has other apps of the scheme ${LINK_SCHEME}, to which iOS may hand the run's links: ${others.join(', ')}; uninstall them (xcrun simctl uninstall booted <id>) first`]);
+            const approved = spawnSync('xcrun', ['simctl', 'spawn', 'booted', 'defaults', 'write', SCHEME_APPROVALS, APPROVAL_KEY, '-string', TEST_ID], { encoding: 'utf8' });
+            if (approved.status !== 0) finish([`the Simulator took no answer for ${LINK_SCHEME}'s links: ${approved.stderr.trim()}`]);
         }
+        // The test build's own id alone, which the command holds the app to before it installs or removes anything, and a
+        // run that starts with none of the app's data: the first start removes it, and the next ones open the same build.
+        const { default: openOnPhone } = await import('@crossbind/extension-app/src/actions/openOnPhone.js');
+        const isFirst = !built;
+        opened = await openOnPhone(ROOT, platform, { id: TEST_ID, ...(isFirst ? { clean: true } : { file: built }) })
+            .catch((error) => finish([`${error.message}${error.message.includes(`, not ${TEST_ID}:`) ? '\nBuild it with CROSSBIND_APP_E2E=1.' : ''}`]));
+        ({ file: built, device } = opened);
+        if (isFirst && platform === 'ios') holdDeclared(built);
     } else {
         const executable = isMsix ? join(process.env.LOCALAPPDATA, 'Microsoft', 'WindowsApps', `${NAME}.exe`)
             : isInstalled ? `/usr/bin/${NAME}`

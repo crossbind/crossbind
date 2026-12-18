@@ -8,6 +8,8 @@ export default {
     Commands: '命令',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         '提供页面服务、打开应用并监视更改。重新构建失败时，上一个可用的版本会保持打开。',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        '构建 `crossbind build -p ios` 或 `-p android` 生成的项目，然后在 iOS Simulator 或已连接的 Android 设备上打开应用，使用应用自带的页面，不启动开发服务器。页面的控制台输出会显示在终端中，应用结束时命令也随之结束。',
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         '运行 `crossbind app preview` 在 crossbind 应用中打开预览。使用 `--cloud` 获得云预览。',
     'List the key types. Use `crossbind key create <name>` to generate a key.':
@@ -34,6 +36,14 @@ export default {
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         '在商店支持分阶段发布时限制发布范围。例如，`--rollout 10%` 请求百分之十。',
     'Send the store page.': '发送商店详情页。',
+    'Open an app that `app open` built earlier instead of building it again.':
+        '打开 `app open` 之前构建的应用，不重新构建。',
+    'Require this app id. If the app has another, nothing is installed or removed.':
+        '要求应用使用这个 ID。如果应用的 ID 不同，就不会安装或删除任何内容。',
+    'Remove the app and its data before installing it.':
+        '安装前先删除应用及其数据。',
+    "Write the app's id, the device and the app's path to this file once the app is open.":
+        '应用打开后，把应用的 ID、设备和应用的路径写入这个文件。',
     'Page tool': '页面工具',
     "crossbind chooses the page tool from the config files in the project root. If it finds more than one, set `page` to the tool name, for example `page: 'webpack'`. To select Rspack or Rolldown, include its config file.":
         "crossbind 根据项目根目录中的配置文件选择页面工具。如果找到不止一个，请把 `page` 设为工具名称，例如 `page: 'webpack'`。要选择 Rspack 或 Rolldown，请加入它的配置文件。",

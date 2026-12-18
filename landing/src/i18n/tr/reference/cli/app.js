@@ -9,6 +9,8 @@ export default {
     Commands: 'Komutlar',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         'Sayfayı sunar, uygulamayı açar ve değişiklikleri izler. Başarısız bir yeniden derleme, çalışan son sürümü açık bırakır.',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        "`crossbind build -p ios` ya da `-p android` komutunun yazdığı projeyi derler ve uygulamayı iOS Simulator'da ya da bağlı Android cihazda, geliştirme sunucusu olmadan kendi sayfasıyla açar. Sayfanın konsolu terminalde görünür ve komut, uygulama kapanınca biter.",
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         'Bir önizlemeyi crossbind uygulamasında açmak için `crossbind app preview` çalıştırın. Bulut önizlemesi için `--cloud` kullanın.',
     'List the key types. Use `crossbind key create <name>` to generate a key.':
@@ -38,6 +40,14 @@ export default {
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         'Mağaza aşamalı kullanıma sunmayı destekliyorsa yayını sınırlayın. Örneğin `--rollout 10%`, yüzde onluk bir kullanıma sunma ister.',
     'Send the store page.': 'Mağaza sayfasını gönderin.',
+    'Open an app that `app open` built earlier instead of building it again.':
+        '`app open` komutunun daha önce derlediği bir uygulamayı yeniden derlemeden açın.',
+    'Require this app id. If the app has another, nothing is installed or removed.':
+        'Bu uygulama kimliğini şart koşun. Uygulamanın kimliği farklıysa hiçbir şey kurulmaz ya da kaldırılmaz.',
+    'Remove the app and its data before installing it.':
+        'Uygulamayı kurmadan önce verileriyle birlikte kaldırın.',
+    "Write the app's id, the device and the app's path to this file once the app is open.":
+        'Uygulama açılınca uygulama kimliğini, cihazı ve uygulamanın yolunu bu dosyaya yazın.',
     'Page tool': 'Sayfa aracı',
     "crossbind chooses the page tool from the config files in the project root. If it finds more than one, set `page` to the tool name, for example `page: 'webpack'`. To select Rspack or Rolldown, include its config file.":
         "crossbind sayfa aracını proje kökündeki yapılandırma dosyalarına bakarak seçer. Birden fazla bulursa `page` değerini aracın adına ayarlayın, örneğin `page: 'webpack'`. Rspack ya da Rolldown'ı seçmek için onun yapılandırma dosyasını ekleyin.",

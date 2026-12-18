@@ -12,7 +12,7 @@ const pageAt = (url) => ({ CROSSBIND_APP_URL: url });
 
 // What carries an app's output on a phone or in the Simulator, as the core waits for it and ends it. The terminal's Ctrl+C reaches
 // that one and not the app, so the app is told to end where its carrier is gone too.
-function held({ child, close }) {
+export function held({ child, close }) {
     const ended = new Promise((resolve, reject) => {
         child.once('error', reject);
         child.once('exit', (code) => resolve(code ?? 1));

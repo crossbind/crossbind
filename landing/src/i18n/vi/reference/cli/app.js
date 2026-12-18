@@ -9,6 +9,8 @@ export default {
     Commands: 'Lệnh',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         'Phục vụ trang, mở ứng dụng và theo dõi thay đổi. Một lần build lại thất bại vẫn giữ phiên bản hoạt động gần nhất được mở.',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        'Build dự án mà `crossbind build -p ios` hoặc `-p android` đã ghi rồi mở ứng dụng trong iOS Simulator hoặc trên thiết bị Android đang kết nối, với trang riêng của nó và không có dev server. Console của trang hiển thị trong terminal, và lệnh kết thúc khi ứng dụng kết thúc.',
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         'Chạy `crossbind app preview` để mở bản xem trước trong ứng dụng crossbind. Dùng `--cloud` cho bản xem trước trên cloud.',
     'List the key types. Use `crossbind key create <name>` to generate a key.':
@@ -37,6 +39,14 @@ export default {
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         'Giới hạn bản phát hành khi cửa hàng hỗ trợ phát hành theo giai đoạn. Ví dụ, `--rollout 10%` yêu cầu mười phần trăm.',
     'Send the store page.': 'Gửi trang của cửa hàng.',
+    'Open an app that `app open` built earlier instead of building it again.':
+        'Mở một ứng dụng mà `app open` đã build trước đó, không build lại.',
+    'Require this app id. If the app has another, nothing is installed or removed.':
+        'Yêu cầu đúng ID ứng dụng này. Nếu ứng dụng có ID khác, sẽ không có gì được cài hay gỡ.',
+    'Remove the app and its data before installing it.':
+        'Gỡ ứng dụng cùng dữ liệu của nó trước khi cài.',
+    "Write the app's id, the device and the app's path to this file once the app is open.":
+        'Ghi ID ứng dụng, thiết bị và đường dẫn của ứng dụng vào tệp này khi ứng dụng đã mở.',
     'Page tool': 'Công cụ của trang',
     "crossbind chooses the page tool from the config files in the project root. If it finds more than one, set `page` to the tool name, for example `page: 'webpack'`. To select Rspack or Rolldown, include its config file.":
         "crossbind chọn công cụ của trang dựa trên các file cấu hình ở thư mục gốc của dự án. Nếu tìm thấy nhiều hơn một, hãy đặt `page` thành tên công cụ, ví dụ `page: 'webpack'`. Để chọn Rspack hoặc Rolldown, hãy thêm file cấu hình của nó.",

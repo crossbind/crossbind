@@ -10,6 +10,7 @@ export default {
             type: 'entries',
             items: [
                 { name: '`app dev`', text: 'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.' },
+                { name: '`app open`', text: 'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.' },
                 { name: '`app preview`', text: 'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.' },
                 { name: '`key`', text: 'List the key types. Use `crossbind key create <name>` to generate a key.' },
                 { name: '`upload`', text: 'Build, package and send files to the selected stores. List store names separated by commas. A store receives each group of files in one call with a single version.' },
@@ -33,6 +34,10 @@ export default {
                 { name: '`--track`', text: 'Select the Google Play track on upload, for example `internal`.' },
                 { name: '`--rollout`', text: 'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.' },
                 { name: '`--send`', text: 'Send the store page.' },
+                { name: '`--file`', text: 'Open an app that `app open` built earlier instead of building it again.' },
+                { name: '`--id`', text: 'Require this app id. If the app has another, nothing is installed or removed.' },
+                { name: '`--clean`', text: 'Remove the app and its data before installing it.' },
+                { name: '`--json`', text: "Write the app's id, the device and the app's path to this file once the app is open." },
             ],
         },
         { type: 'h2', id: 'tool', text: 'Page tool' },

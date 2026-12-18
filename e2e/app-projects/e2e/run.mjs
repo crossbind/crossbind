@@ -66,8 +66,6 @@ const HOOKS = 'e2e-hooks.';
 // What a preview refuses through the project's @crossbind/extension-app/page, one of each kind: a function that belongs to the built
 // app, one that would end the preview, one of a name refused whole, a file dialog, and a notification.
 const MODULE_REFUSED = ['app.paths', 'app.quit', 'shell.openPath', 'windows.set', 'dialog.open', 'notification.show'];
-// The runtime permissions the fixture's app({ permissions }) gives an Android app, which a run before left given.
-const ANDROID_PERMISSIONS = ['CAMERA', 'RECORD_AUDIO', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION'];
 const PLATFORMS = { darwin: 'macos', linux: 'linux', win32: 'windows' };
 const WORDS = {
     signedOut: 'Sign in to open your projects. crossbind app preview lists each project it runs on the account it is signed in with.',
@@ -253,22 +251,16 @@ async function launch(args = []) {
     if (platform) {
         const built = `${root}/release/${name}-${platform}`;
         if (!existsSync(built)) missing(built);
-        const { default: openInSimulator, buildForSimulator } = await import('@crossbind/extension-app/src/actions/iosSimulator.js');
-        const { buildApk } = await import('@crossbind/extension-app/src/actions/androidGradle.js');
-        const { default: openOnDevice, adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
+        const { default: openOnPhone } = await import('@crossbind/extension-app/src/actions/openOnPhone.js');
         if (platform === 'android') {
+            const { adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
             adb = adbPath();
             for (const port of [ENDPOINT_PORT, CLOUD_PORT, SNAPSHOTS_PORT]) execFileSync(adbPath(), ['reverse', `tcp:${port}`, `tcp:${port}`]);
-            if (!builtForDevice) {
-                builtForDevice = buildApk(built);
-                // So that Android asks its own question again after the extension's Allow: a revoke ends a running app.
-                for (const permission of ANDROID_PERMISSIONS) spawnSync(adbPath(), ['shell', 'pm', 'revoke', applicationIdOf(builtForDevice), `android.permission.${permission}`]);
-            }
-            opened = openOnDevice(builtForDevice, { env });
-        } else {
-            builtForDevice ??= buildForSimulator(built);
-            opened = openInSimulator(builtForDevice, { env });
         }
+        // The app built once and opened again; on Android its first start removes it with its data, so that Android asks
+        // its own question again after the extension's Allow, which a run before left given.
+        opened = await openOnPhone(root, platform, builtForDevice ? { file: builtForDevice } : { clean: platform === 'android' });
+        builtForDevice = opened.file;
     } else {
         const executable = process.platform === 'darwin'
             ? `${root}/release/${name}.app/Contents/MacOS/${name}`

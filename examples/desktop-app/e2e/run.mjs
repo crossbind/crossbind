@@ -24,10 +24,8 @@ async function open() {
     if (platform) {
         const project = `${root}/release/${name}-${platform}`;
         if (!existsSync(project)) missing(project);
-        const { default: openInSimulator, buildForSimulator } = await import('@crossbind/extension-app/src/actions/iosSimulator.js');
-        const { buildApk } = await import('@crossbind/extension-app/src/actions/androidGradle.js');
-        const { default: openOnDevice } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
-        return platform === 'ios' ? openInSimulator(buildForSimulator(project), { env }) : openOnDevice(buildApk(project), { env });
+        const { default: openOnPhone } = await import('@crossbind/extension-app/src/actions/openOnPhone.js');
+        return openOnPhone(root, platform);
     }
     // A macOS app is a bundle; a Linux or Windows app a directory named after its platform and arch.
     const executable = process.platform === 'darwin'

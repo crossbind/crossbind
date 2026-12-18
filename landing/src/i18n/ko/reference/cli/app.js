@@ -8,6 +8,8 @@ export default {
     Commands: '명령',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         '페이지를 제공하고, 앱을 열고, 변경을 감시합니다. 다시 빌드하다 실패해도 마지막으로 동작한 버전을 열어 둡니다.',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        '`crossbind build -p ios` 또는 `-p android`가 작성한 프로젝트를 빌드하고, 개발 서버 없이 앱 자체 페이지로 iOS 시뮬레이터나 연결된 Android 기기에서 앱을 엽니다. 페이지의 콘솔은 터미널에 표시되고, 앱이 끝나면 명령도 끝납니다.',
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         '`crossbind app preview`를 실행하면 crossbind 앱에서 미리 보기가 열립니다. 클라우드 미리 보기에는 `--cloud`를 쓰세요.',
     'List the key types. Use `crossbind key create <name>` to generate a key.':
@@ -35,6 +37,14 @@ export default {
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         '스토어가 단계적 출시를 지원하면 출시 범위를 제한합니다. 예를 들어 `--rollout 10%`는 10%를 요청합니다.',
     'Send the store page.': '스토어 페이지를 제출합니다.',
+    'Open an app that `app open` built earlier instead of building it again.':
+        '`app open`이 이전에 빌드한 앱을 다시 빌드하지 않고 엽니다.',
+    'Require this app id. If the app has another, nothing is installed or removed.':
+        '이 앱 ID를 요구합니다. 앱의 ID가 다르면 아무것도 설치하거나 삭제하지 않습니다.',
+    'Remove the app and its data before installing it.':
+        '앱을 설치하기 전에 앱과 그 데이터를 삭제합니다.',
+    "Write the app's id, the device and the app's path to this file once the app is open.":
+        '앱이 열리면 앱의 ID, 기기, 앱의 경로를 이 파일에 씁니다.',
     'Page tool': '페이지 도구',
     "crossbind chooses the page tool from the config files in the project root. If it finds more than one, set `page` to the tool name, for example `page: 'webpack'`. To select Rspack or Rolldown, include its config file.":
         "crossbind는 프로젝트 루트의 설정 파일을 보고 페이지 도구를 고릅니다. 둘 이상을 찾으면 `page`를 도구 이름으로 설정하세요. 예를 들면 `page: 'webpack'`입니다. Rspack이나 Rolldown을 선택하려면 그 설정 파일을 포함하세요.",

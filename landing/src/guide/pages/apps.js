@@ -92,6 +92,7 @@ document.querySelector('#result').textContent = await Native.sample();`,
                 { name: '`crossbind build -p ios`', text: "Writes the app's Xcode project, `release/<name>-ios/`." },
                 { name: '`crossbind app dev -p android`', text: 'Installs the app on the attached Android device or emulator and opens it on the dev server. crossbind starts no emulator: start one, or connect a phone with USB debugging on; with several attached, set `ANDROID_SERIAL`. On an Apple silicon Mac its amd64 build image runs emulated, so the app takes a while to reopen after an edit to native code.' },
                 { name: '`crossbind build -p android`', text: "Writes the app's Gradle project and its release `.apk`, for arm64-v8a and x86_64, and an `.aab` with an upload key." },
+                { name: '`crossbind app open`', text: "Builds the project that `crossbind build -p ios` or `-p android` wrote and opens the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page's console shows in the terminal." },
             ],
         },
         {

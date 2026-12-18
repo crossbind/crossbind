@@ -44,6 +44,17 @@ export default function app(options = {}) {
                 },
                 run: context => during(context, options, async () => (await import('./src/product/dev.js')).default(context)),
             },
+            open: {
+                help: "opens the app the last build made in the iOS Simulator or on an Android device, with its page's console",
+                platform: true,
+                options: {
+                    file: { help: 'an app this command built before, opened again without a build' },
+                    id: { help: 'the app id the app must have, or nothing is installed or removed' },
+                    clean: { isFlag: true, help: 'removes the app with its data before it installs it' },
+                    json: { help: 'the file the app id, the device and the app go to once the app is open' },
+                },
+                run: context => during(context, options, async () => (await import('./src/product/open.js')).default(context)),
+            },
             preview: {
                 help: 'opens the page in the crossbind app on your own devices',
                 options: {

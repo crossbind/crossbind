@@ -9,6 +9,8 @@ export default {
     Commands: 'Команды',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         'Раздаёт страницу, открывает приложение и следит за изменениями. Неудачная пересборка оставляет открытой последнюю рабочую версию.',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        'Собирает проект, который записал `crossbind build -p ios` или `-p android`, и открывает приложение в iOS Simulator или на подключённом Android-устройстве с его собственной страницей, без dev-сервера. Консоль страницы выводится в терминал, а команда завершается вместе с приложением.',
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         'Выполните `crossbind app preview`, чтобы открыть превью в приложении crossbind. Используйте `--cloud` для облачного превью.',
     'List the key types. Use `crossbind key create <name>` to generate a key.':
@@ -38,6 +40,14 @@ export default {
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         'Ограничьте выпуск, если магазин поддерживает поэтапное развёртывание. Например, `--rollout 10%` запрашивает десять процентов.',
     'Send the store page.': 'Отправьте страницу в магазине.',
+    'Open an app that `app open` built earlier instead of building it again.':
+        'Откройте приложение, которое `app open` собрал раньше, без повторной сборки.',
+    'Require this app id. If the app has another, nothing is installed or removed.':
+        'Требуйте этот идентификатор приложения. Если у приложения другой, ничего не устанавливается и не удаляется.',
+    'Remove the app and its data before installing it.':
+        'Удалите приложение вместе с его данными перед установкой.',
+    "Write the app's id, the device and the app's path to this file once the app is open.":
+        'Запишите идентификатор приложения, устройство и путь к приложению в этот файл, когда приложение откроется.',
     'Page tool': 'Инструмент страницы',
     "crossbind chooses the page tool from the config files in the project root. If it finds more than one, set `page` to the tool name, for example `page: 'webpack'`. To select Rspack or Rolldown, include its config file.":
         "crossbind выбирает инструмент страницы по файлам конфигурации в корне проекта. Если их больше одного, задайте в `page` имя инструмента, например `page: 'webpack'`. Чтобы выбрать Rspack или Rolldown, добавьте его файл конфигурации.",

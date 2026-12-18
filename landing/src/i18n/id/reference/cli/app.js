@@ -9,6 +9,8 @@ export default {
     Commands: 'Perintah',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         'Menyajikan halaman, membuka aplikasi, dan memantau perubahan. Build ulang yang gagal membiarkan versi terakhir yang berfungsi tetap terbuka.',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        'Membangun proyek yang ditulis oleh `crossbind build -p ios` atau `-p android`, lalu membuka aplikasi di Simulator iOS atau di perangkat Android yang terhubung, dengan halamannya sendiri dan tanpa server pengembangan. Konsol halaman ditampilkan di terminal, dan perintah berakhir saat aplikasi berakhir.',
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         'Jalankan `crossbind app preview` untuk membuka pratinjau di aplikasi crossbind. Gunakan `--cloud` untuk pratinjau cloud.',
     'List the key types. Use `crossbind key create <name>` to generate a key.':
@@ -39,6 +41,14 @@ export default {
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         'Batasi rilis jika toko aplikasi mendukung peluncuran bertahap. Misalnya, `--rollout 10%` meminta sepuluh persen.',
     'Send the store page.': 'Kirim halaman toko aplikasi.',
+    'Open an app that `app open` built earlier instead of building it again.':
+        'Buka aplikasi yang sebelumnya dibangun oleh `app open` tanpa membangunnya lagi.',
+    'Require this app id. If the app has another, nothing is installed or removed.':
+        'Wajibkan ID aplikasi ini. Jika aplikasi memiliki ID lain, tidak ada yang diinstal atau dihapus.',
+    'Remove the app and its data before installing it.':
+        'Hapus aplikasi beserta datanya sebelum menginstalnya.',
+    "Write the app's id, the device and the app's path to this file once the app is open.":
+        'Tulis ID aplikasi, perangkat, dan path aplikasi ke file ini setelah aplikasi terbuka.',
     'Page tool': 'Alat halaman',
     "crossbind chooses the page tool from the config files in the project root. If it finds more than one, set `page` to the tool name, for example `page: 'webpack'`. To select Rspack or Rolldown, include its config file.":
         "crossbind memilih alat halaman dari file konfigurasi di akar proyek. Jika menemukan lebih dari satu, atur `page` ke nama alat, misalnya `page: 'webpack'`. Untuk memilih Rspack atau Rolldown, sertakan file konfigurasinya.",

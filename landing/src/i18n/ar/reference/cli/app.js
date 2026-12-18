@@ -8,6 +8,8 @@ export default {
     Commands: 'الأوامر',
     'Serve the page, open the app and watch for changes. A failed rebuild keeps the last working version open.':
         'خدمة الصفحة وفتح التطبيق ومراقبة التغييرات. وتُبقي إعادة البناء الفاشلة آخر نسخة عاملة مفتوحة.',
+    'Build the project that `crossbind build -p ios` or `-p android` wrote and open the app in the iOS Simulator or on the attached Android device, on its own page with no dev server. The page console appears in the terminal, and the command ends when the app ends.':
+        'بناء المشروع الذي كتبه `crossbind build -p ios` أو `-p android` وفتح التطبيق في محاكي iOS أو على جهاز Android المتصل، بصفحته الخاصة ومن دون خادم تطوير. وتظهر وحدة التحكم الخاصة بالصفحة في الطرفية، وينتهي الأمر عند انتهاء التطبيق.',
     'Run `crossbind app preview` to open a preview in the crossbind app. Use `--cloud` for a cloud preview.':
         'يُشغَّل `crossbind app preview` لفتح معاينة في تطبيق crossbind. ويُستخدم `--cloud` للمعاينة السحابية.',
     'List the key types. Use `crossbind key create <name>` to generate a key.':
@@ -36,6 +38,14 @@ export default {
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         'تقييد الطرح حيث يدعم المتجر الطرح المرحلي. فمثلًا، يطلب `--rollout 10%` عشرة بالمئة.',
     'Send the store page.': 'إرسال صفحة المتجر.',
+    'Open an app that `app open` built earlier instead of building it again.':
+        'فتح تطبيق بناه `app open` من قبل بدلًا من بنائه مرة أخرى.',
+    'Require this app id. If the app has another, nothing is installed or removed.':
+        'اشتراط معرّف التطبيق هذا. إذا كان للتطبيق معرّف آخر، فلا يُثبَّت أي شيء ولا يُزال.',
+    'Remove the app and its data before installing it.':
+        'إزالة التطبيق وبياناته قبل تثبيته.',
+    "Write the app's id, the device and the app's path to this file once the app is open.":
+        'كتابة معرّف التطبيق والجهاز ومسار التطبيق في هذا الملف بعد فتح التطبيق.',
     'Page tool': 'أداة الصفحة',
     "crossbind chooses the page tool from the config files in the project root. If it finds more than one, set `page` to the tool name, for example `page: 'webpack'`. To select Rspack or Rolldown, include its config file.":
         "يختار crossbind أداة الصفحة من ملفات الإعدادات في جذر المشروع. وإذا وجد أكثر من ملف، يُعيَّن `page` إلى اسم الأداة، مثل `page: 'webpack'`. ولاختيار Rspack أو Rolldown، يُضمَّن ملف إعداداتها.",
