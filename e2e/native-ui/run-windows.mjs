@@ -143,7 +143,12 @@ async function benchmark() {
         assert.ok(spans.host.after.residentBytes > 0 && observer.host.after.peakBytes > 0);
         if (process.argv.includes('--heap-only')) {
             for (const { host } of [spans, observer]) {
-                assert.ok(host.hermes.allocated > 0 && host.hermes.gcCount >= 0);
+                const { start, end, afterGC, allocated, gcCount, retainedDelta } = host.hermes;
+                assert.ok(allocated > 0 && gcCount >= 0 && afterGC.hermes_numCollections > end.hermes_numCollections);
+                assert.equal(retainedDelta, afterGC.hermes_allocatedBytes - start.hermes_allocatedBytes);
+                assert.ok(['HeapSummary', 'HeapWalk'].includes(host.before.defaultHeapMethod));
+                assert.equal(host.before.defaultHeapMethod, host.after.defaultHeapMethod);
+                assert.ok(host.before.allocatorInUseBytes > 0 && host.after.allocatorInUseBytes > 0);
             }
         }
         assert.equal(observer.rounds.length, 48);

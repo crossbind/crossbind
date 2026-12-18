@@ -4,9 +4,10 @@
 #include <string>
 
 namespace bench {
-inline std::string hostHeap() {
+inline std::string hostHeap(bool collect) {
     auto *rt = emscripten::jsRuntime;
     if (!rt) throw std::runtime_error("No active host");
+    if (collect) rt->instrumentation().collectGarbage("binding-bench retention checkpoint");
     const auto info = rt->instrumentation().getHeapInfo(false);
     std::string result = "{";
     for (const char *key : {"hermes_numCollections", "hermes_totalAllocatedBytes", "hermes_allocatedBytes",

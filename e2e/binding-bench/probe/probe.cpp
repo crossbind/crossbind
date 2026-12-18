@@ -38,6 +38,38 @@ int threadTag() {
 }
 
 #if defined(_WIN32)
+// Only inspect the default heap. Other process heaps can disappear during
+// enumeration, and the working set also includes memory outside the allocator.
+struct DefaultHeap {
+    DWORD cb;
+    SIZE_T allocated, committed, reserved, maximum;
+};
+bool defaultHeapBytes(double &bytes, const char *&method) {
+    HANDLE heap = GetProcessHeap();
+    if (!heap) return false;
+    // Some MinGW SDKs lack the HeapSummary declaration and import.
+    using Summary = BOOL (WINAPI *)(HANDLE, DWORD, DefaultHeap *);
+    static auto summary = reinterpret_cast<Summary>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "HeapSummary"));
+    DefaultHeap info{};
+    info.cb = sizeof(info);
+    if (summary && summary(heap, 0, &info) && info.allocated > 0) {
+        bytes = double(info.allocated);
+        method = "HeapSummary";
+        return true;
+    }
+    // Fallback for older runtimes. Do not allocate or call the bridge while locked.
+    PROCESS_HEAP_ENTRY entry{};
+    SIZE_T sum = 0;
+    if (!HeapLock(heap)) return false;
+    while (HeapWalk(heap, &entry)) {
+        if (entry.wFlags & PROCESS_HEAP_ENTRY_BUSY) sum += entry.cbData;
+    }
+    const auto status = GetLastError();
+    if (!HeapUnlock(heap) || status != ERROR_NO_MORE_ITEMS || !sum) return false;
+    bytes = double(sum);
+    method = "HeapWalk";
+    return true;
+}
 void usage(Call call) {
     FILETIME start{}, exit{}, kernel{}, user{};
     PROCESS_MEMORY_COUNTERS memory{};
@@ -48,10 +80,18 @@ void usage(Call call) {
     const auto micros = [](FILETIME value) {
         return (double(value.dwHighDateTime) * 4294967296.0 + value.dwLowDateTime) / 10.0;
     };
-    // The process commit charge includes more than live heap allocations.
+    Value inUse, source;
+    if (call.options()["defaultHeap"].asBool(false)) {
+        double bytes = 0;
+        const char *method = nullptr;
+        if (defaultHeapBytes(bytes, method)) {
+            inUse = bytes;
+            source = method;
+        }
+    }
     call.resolve(Value::Object{{"userUs", micros(user)}, {"systemUs", micros(kernel)},
         {"peakBytes", double(memory.PeakWorkingSetSize)}, {"residentBytes", double(memory.WorkingSetSize)},
-        {"allocatorInUseBytes", nullptr}, {"reservedBytes", double(NativeBuffer::usedBytes())}});
+        {"defaultHeapMethod", source}, {"allocatorInUseBytes", inUse}, {"reservedBytes", double(NativeBuffer::usedBytes())}});
 }
 #elif defined(__APPLE__) || defined(__linux__)
 // Cumulative process CPU and lifetime high water mark. A WebView renderer

@@ -3,10 +3,28 @@ import { recorder } from './spans.mjs';
 // Process snapshots bracket a complete phase. Polling inside the loop would
 // introduce a separate trip to the host on every measured operation.
 export async function hostUsage(invoke, phase, sampleHost) {
-    const start = sampleHost && JSON.parse(await sampleHost());
-    const before = await invoke('benchprobe.usage', {});
+    const read = async collect => {
+        const sample = JSON.parse(await sampleHost(collect));
+        for (const key of ['hermes_numCollections', 'hermes_totalAllocatedBytes', 'hermes_allocatedBytes']) {
+            if (!Number.isSafeInteger(sample?.[key]) || sample[key] < 0)
+                throw Error('Invalid Hermes counter ' + key);
+        }
+        return sample;
+    };
+    const checkpoint = async previous => {
+        const sample = await read(true);
+        if (sample.hermes_numCollections <= previous.hermes_numCollections ||
+            sample.hermes_totalAllocatedBytes < previous.hermes_totalAllocatedBytes)
+            throw Error('Unconfirmed Hermes GC checkpoint');
+        return sample;
+    };
+    // This opt-in profile brackets the workload with collections. Neither
+    // forced collection contributes to its allocation or GC counters.
+    const start = sampleHost && await checkpoint(await read(false));
+    const options = sampleHost ? { defaultHeap: true } : {};
+    const before = await invoke('benchprobe.usage', options);
     const result = await phase();
-    const after = await invoke('benchprobe.usage', {});
+    const after = await invoke('benchprobe.usage', options);
     for (const snapshot of [before, after]) {
         for (const name of ['userUs', 'systemUs', 'peakBytes', 'reservedBytes', 'residentBytes', 'allocatorInUseBytes']) {
             const value = snapshot[name];
@@ -19,15 +37,13 @@ export async function hostUsage(invoke, phase, sampleHost) {
     if (userUs < 0 || systemUs < 0 || after.peakBytes < before.peakBytes) throw Error('Host counter reset');
     const host = { before, after, userUs, systemUs };
     if (sampleHost) {
-        const end = JSON.parse(await sampleHost());
-        for (const key of ['hermes_numCollections', 'hermes_totalAllocatedBytes', 'hermes_allocatedBytes']) {
-            if (![start[key], end[key]].every(n => Number.isSafeInteger(n) && n >= 0))
-                throw Error('Invalid Hermes counter ' + key);
-        }
+        const end = await read(false);
         const gcCount = end.hermes_numCollections - start.hermes_numCollections;
         const allocated = end.hermes_totalAllocatedBytes - start.hermes_totalAllocatedBytes;
         if (gcCount < 0 || allocated < 0) throw Error('Hermes counter reset');
-        host.hermes = { start, end, gcCount, allocated };
+        const afterGC = await checkpoint(end);
+        host.hermes = { start, end, gcCount, allocated, afterGC,
+            retainedDelta: afterGC.hermes_allocatedBytes - start.hermes_allocatedBytes };
     }
     return { ...result, host };
 }
