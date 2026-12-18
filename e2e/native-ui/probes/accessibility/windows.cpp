@@ -1,5 +1,6 @@
 #include "crossbind/extension.h"
 #include <windows.h>
+#include <imm.h>
 #include "WebView2.h"
 
 #include <map>
@@ -68,6 +69,66 @@ void inspect(crossbind::Call call) {
     if (action == "tasks:delete") click(L"Delete task");
     if (action == "tasks:sort") choose(c.sort, CB_SETCURSEL, CBN_SELCHANGE, 3);
     if (action == "tasks:open") choose(c.list, LB_SETCURSEL, LBN_SELCHANGE, 0);
+    if (action == "scale" || action == "restoreScale") {
+        ICoreWebView2Controller3 *scaled = nullptr;
+        if (FAILED(controller->QueryInterface(IID_ICoreWebView2Controller3, reinterpret_cast<void **>(&scaled))))
+            return call.reject("No WebView2 raster scale support");
+        const bool restore = action == "restoreScale";
+        HRESULT hr = scaled->put_ShouldDetectMonitorScaleChanges(FALSE);
+        if (SUCCEEDED(hr)) hr = scaled->put_RasterizationScale(call.options()["ratio"].asNumber());
+        if (restore) {
+            HRESULT restored = scaled->put_ShouldDetectMonitorScaleChanges(TRUE);
+            if (SUCCEEDED(hr)) hr = restored;
+        }
+        scaled->Release();
+        if (FAILED(hr)) return call.reject("Cannot change test rasterization scale");
+    }
+    if (action == "keyboard" && c.edit && GetFocus() == c.edit) {
+        // Direct the test at this EDIT on its owning thread. Never send
+        // keystrokes to whichever process happens to own the desktop.
+        SetWindowTextW(c.edit, L"First");
+        BYTE original[256], keys[256];
+        if (!GetKeyboardState(original)) return call.reject("Missing keyboard state");
+        CopyMemory(keys, original, sizeof(keys));
+        keys[VK_CONTROL] |= 0x80;
+        if (!SetKeyboardState(keys)) return call.reject("Cannot set test modifier");
+        SendMessageW(c.edit, WM_KEYDOWN, 'A', 0);
+        if (!SetKeyboardState(original)) return call.reject("Cannot restore modifier");
+        DWORD start = 0, end = 0;
+        SendMessageW(c.edit, EM_GETSEL, WPARAM(&start), LPARAM(&end));
+        if (start || end != 5) return call.reject("Select all failed");
+        SendMessageW(c.edit, WM_CHAR, 0x0130, 0);
+        if (readText(c.edit) != L"\u0130") return call.reject("Unicode replacement failed");
+        SendMessageW(c.edit, WM_UNDO, 0, 0);
+        if (readText(c.edit) != L"First") return call.reject("Undo failed");
+        SetWindowTextW(c.edit, L"");
+    }
+    if (action == "ime") {
+        if (!c.edit || GetFocus() != c.edit) return call.reject("No focused edit");
+        HKL layouts[64]{};
+        int count = GetKeyboardLayoutList(64, layouts);
+        HKL initial = GetKeyboardLayout(0);
+        const char *result = "no installed IMM input method";
+        for (int i = 0; i < count; ++i) {
+            if (!ImmIsIME(layouts[i]) || !ActivateKeyboardLayout(layouts[i], 0)) continue;
+            result = "no input context";
+            HIMC context = ImmGetContext(c.edit);
+            if (context) {
+                const BOOL previous = ImmGetOpenStatus(context);
+                ImmSetOpenStatus(context, TRUE);
+                const wchar_t input[] = L"\u3042";
+                const bool composed = ImmSetCompositionStringW(context, SCS_SETSTR, input, sizeof(wchar_t), nullptr, 0)
+                    && ImmGetCompositionStringW(context, GCS_COMPSTR, nullptr, 0) > 0;
+                result = composed ? "composition observed" : "composition not accepted";
+                ImmNotifyIME(context, NI_COMPOSITIONSTR, CPS_CANCEL, 0);
+                ImmSetOpenStatus(context, previous);
+                ImmReleaseContext(c.edit, context);
+            }
+            ActivateKeyboardLayout(initial, 0);
+            if (std::string(result) == "composition observed") break;
+        }
+        return call.resolve(crossbind::Value::Object{{"layouts", count}, {"ime", result}});
+    }
     if (c.edit) {
         if (action == "tasks:write") SetWindowTextW(c.edit, L"Desktop plan");
         if (action == "tasks:find") SetWindowTextW(c.edit, L"Plan");
@@ -91,11 +152,14 @@ void inspect(crossbind::Call call) {
     int top = c.list ? int(SendMessageW(c.list, LB_GETTOPINDEX, 0, 0)) : -1;
     if (action == "select" && top >= 0) choose(c.list, LB_SETCURSEL, LBN_SELCHANGE, top);
     bool clipped = false, hit = false;
+    int left = 0, width = 0;
     if (c.edit) {
         auto root = GetParent(c.edit);
         RECT bounds{};
         GetWindowRect(root, &bounds);
         MapWindowPoints(nullptr, parent, reinterpret_cast<POINT *>(&bounds), 2);
+        left = bounds.left - web.left;
+        width = bounds.right - bounds.left;
         HRGN r = CreateRectRgn(0, 0, 0, 0);
         if (GetWindowRgn(root, r) != ERROR && GetRgnBox(r, &region) == SIMPLEREGION) {
             clipped = region.left > 0 && region.left + bounds.left == web.left;
@@ -111,7 +175,7 @@ void inspect(crossbind::Call call) {
         {"all", checked(L"All")}, {"done", checked(L"Done")}, {"confirm", bool(b[L"Confirm deletion"])},
         {"sorted", bool(b[L"Sort by priority"])}, {"height", int(list.bottom)}, {"fieldWidth", int(field.right)},
         {"current", utf8(readRow(c.list, top))}, {"focus", c.edit && GetFocus() == c.edit},
-        {"hit", hit}, {"clipped", clipped},
+        {"left", left}, {"anchorWidth", width}, {"hit", hit}, {"clipped", clipped},
     });
 }
 }

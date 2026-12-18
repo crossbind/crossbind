@@ -6,7 +6,7 @@ export default function accessibilityProbe() {
         contract: 11,
         fromApp: ({ platform }) => (['ios', 'android', 'macos', 'linux', 'windows'].includes(platform) ? {} : null),
         app: {
-            windows: { sources: ['windows.cpp'] },
+            windows: { sources: ['windows.cpp'], libraries: ['imm32'] },
             linux: { sources: ['linux.cpp'] },
             macos: { sources: ['desktop.mm'] },
             ios: { sources: ['probe.mm'] },

@@ -36,7 +36,11 @@ struct Slot {
     ~Slot() { web->Release(); }
 
     const std::string &type() const { return owner.options()["type"].asString(); }
-    int px(double value) const { return int(std::round(value * windowDpi(parent) / 96.)); }
+    double pixelScale() const {
+        const double ratio = frame["pixelRatio"].asNumber(0);
+        return !inside && ratio > 0 && ratio <= 64 ? ratio : windowDpi(parent) / 96.;
+    }
+    int px(double value) const { return int(std::round(value * pixelScale())); }
     HWND make(const wchar_t *name, DWORD style, int id, const std::wstring &title = {}) {
         auto child = CreateWindowExW(0, name, title.c_str(), WS_CHILD | WS_VISIBLE | style, 0, 0, 0, 0,
             root, reinterpret_cast<HMENU>(INT_PTR(id)), GetModuleHandleW(nullptr), nullptr);
@@ -256,7 +260,7 @@ struct Slot {
     }
 
     int arrange(int width, int height, bool measure = false) {
-        const auto scale = windowDpi(parent) / 96.;
+        const auto scale = pixelScale();
         nativeui::DesktopLayout layout;
         layout.update(model, width / scale, height / scale, false, [&](size_t i) {
             const auto &kind = model.nodes[i].kind();

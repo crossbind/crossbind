@@ -29,8 +29,24 @@ export async function checkWindows() {
         host.firstElementChild.style.left = '24px';
         input.refresh();
         await until('moved input', s => s.hit && !s.clipped);
+        const ratio = devicePixelRatio;
+        const scaled = Math.abs(ratio - 1.5) < .01 ? 1.25 : 1.5;
+        const aligned = value => s => Math.abs(devicePixelRatio - value) < .01 &&
+            Math.abs(s.anchorWidth - 240 * value) <= 1 && Math.abs(s.left - 24 * value) <= 1 && s.hit;
+        await until('original raster scale', aligned(ratio));
+        try {
+            await invoke('a11yprobe.desktop', { action: 'scale', ratio: scaled });
+            await until('scaled anchor', aligned(scaled));
+        } finally {
+            await invoke('a11yprobe.desktop', { action: 'restoreScale', ratio });
+        }
+        await until('restored anchor', aligned(ratio));
+        console.log('Windows raster scale', ratio, scaled, ratio);
         await input.focus();
         await until('focus', s => s.focus);
+        await inspect('keyboard');
+        await until('keyboard input', s => !s.title && events.some(e => e.kind === 'change' && e.value === 'İ'));
+        console.log('Windows selection, Unicode and undo passed', JSON.stringify(await inspect('ime')));
         await inspect('compose');
         await until('composition', s => s.title === 'Plan 🧩' && events.some(e => e.kind === 'change' && e.value === s.title));
         if (events.some(e => e.kind === 'submit')) throw Error('Submitted during composition');

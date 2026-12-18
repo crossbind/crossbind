@@ -1,4 +1,4 @@
-import { invoke } from 'crossbind/app/core';
+import { device, invoke } from 'crossbind/app/core';
 
 let sequence = 0;
 const mounted = new Map();
@@ -169,7 +169,14 @@ async function mount(name, element, { props = {}, origin, onMessage, signal } = 
         const command = name === 'native-ui' ? { ...options, type: props.type, id } : { ...options, id };
         return invoke(name + '.' + method, command, { signal: abort });
     };
-    let last = geometry(element, origin);
+    // A WebView2 zoom or scale change can leave the CSS rectangle unchanged.
+    const webview2 = name === 'native-ui' && device.platform === 'windows';
+    function sampleFrame() {
+        const frame = geometry(element, origin);
+        if (webview2) frame.pixelRatio = globalThis.devicePixelRatio;
+        return frame;
+    }
+    let last = sampleFrame();
     const layout = pageLayout();
     let active = false;
     let placing, deferred;
@@ -196,7 +203,7 @@ async function mount(name, element, { props = {}, origin, onMessage, signal } = 
         if (!sample) layout.cancel(flush);
         if (!active || abort.aborted) return;
         if (!element.isConnected) return dispose();
-        const next = geometry(element, origin);
+        const next = sampleFrame();
         deferred = undefined;
         if (Object.keys(next).every(key => next[key] === last[key])) return placing;
         // Drop intermediate scroll positions only. Visibility transitions,
