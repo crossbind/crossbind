@@ -1,6 +1,6 @@
 import rust from '@crossbind/extension-rust';
 
-// The conformance kit's Rust library, one package for every platform.
+// The conformance kit's Rust library, compiled into the project that lists it: one package for every platform.
 export default function conformanceRust(options) {
     return {
         name: 'conformance-rust',
@@ -17,7 +17,7 @@ export default function conformanceRust(options) {
                 { of: 'bool', name: 'ConfRsBoolVector' },
             ],
         })],
-        library: { libName: ['confrust'] },
+        library: { prebuilt: false, libName: ['confrust'] },
         ...(options === undefined ? {} : { options }),
     };
 }

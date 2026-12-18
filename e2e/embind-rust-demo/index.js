@@ -1,6 +1,6 @@
 import rust from '@crossbind/extension-rust';
 
-// The embind-rust demo library, one package for every platform.
+// The embind-rust demo library, compiled into the project that lists it: one package for every platform.
 export default function embindRustDemo(options) {
     return {
         name: 'embind-rust-demo',
@@ -10,7 +10,7 @@ export default function embindRustDemo(options) {
         root: import.meta.dirname,
         // Its users' projects link it through rust.
         extensions: [rust({ crate: '.', vectors: [{ of: 'i32', name: 'RustIntVector' }] })],
-        library: { libName: ['demo'] },
+        library: { prebuilt: false, libName: ['demo'] },
         ...(options === undefined ? {} : { options }),
     };
 }
