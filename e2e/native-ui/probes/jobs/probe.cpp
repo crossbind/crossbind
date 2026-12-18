@@ -16,6 +16,7 @@ void installJobFrames(crossbind::Registry &registry);
 namespace {
 
 std::atomic<int> stoppedHolds{0};
+std::atomic<int> removedSums{0};
 
 crossbind::JobQueue &queue() {
     return crossbind::appJobs();
@@ -102,6 +103,9 @@ void crossbind_extension_jobprobe(crossbind::Registry &registry) {
             return {};
         });
     });
+    registry.function("jobprobe.removed", [](crossbind::Call call) {
+        call.resolve(double(removedSums.load()));
+    });
     registry.function("jobprobe.sum", [](crossbind::Call call) {
         const auto numbers = call.options()["numbers"];
         queue().submit(call, [numbers](const std::atomic<bool> &cancelled) -> crossbind::Value {
@@ -114,7 +118,11 @@ void crossbind_extension_jobprobe(crossbind::Registry &registry) {
             return total;
         });
         // The test holds all workers while waiting for confirmation that a job entered the queue.
-        if (call.options()["observe"].asBool(false)) call.send("queued");
+        if (call.options()["observe"].asBool(false)) {
+            // Registered after JobQueue's callback, so the waiting job is gone.
+            call.onCancel([] { ++removedSums; });
+            call.send("queued");
+        }
     });
     registry.function("jobprobe.restricted", {"other"}, [](crossbind::Call call) {
         queue().submit(call, [](const auto &) { return crossbind::Value("unexpected"); });

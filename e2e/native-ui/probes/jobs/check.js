@@ -100,6 +100,7 @@ export async function checkJobs(invoke, workers = 2, budget = 32 * 1024 * 1024) 
     if (await invoke('jobprobe.budget') !== budget) throw new Error('Missing app job settings');
     // Leave a single byte free. Rejections must leave that byte available,
     // even when admission fails before a worker can take the job.
+    const stoppedHolds = await invoke('jobprobe.stopped');
     const blocker = new AbortController();
     let notify;
     const reserved = new Promise(resolve => { notify = resolve; });
@@ -139,6 +140,16 @@ export async function checkJobs(invoke, workers = 2, budget = 32 * 1024 * 1024) 
     if (buffer.byteLength !== 3 || copy.length !== 3 || copy[0] !== 3) throw new Error('Invalid byte range');
     copy[0] = 255;
     if ((await buffer.copy())[0] !== 3 || await invoke('jobprobe.used') !== 3) throw new Error('Aliased buffer');
+    // The WebView can reject an aborted promise before the cancellation
+    // reaches the host. Observe native cleanup before reusing every slot.
+    const waitForCount = async (name, expected) => {
+        const end = Date.now() + 3000;
+        while (await invoke(name) !== expected) {
+            if (Date.now() >= end) throw new Error(name + ' did not reach ' + expected);
+            await new Promise(resolve => setTimeout(resolve, 5));
+        }
+    };
+    const removed = await invoke('jobprobe.removed');
     const active = new AbortController();
     const waiting = new AbortController();
     let started = 0;
@@ -164,9 +175,11 @@ export async function checkJobs(invoke, workers = 2, budget = 32 * 1024 * 1024) 
         if (buffer.state !== 'ready' || (await buffer.copy())[1] !== 4) throw new Error('Lost rejected buffer');
         waiting.abort();
         await dropped;
+        await waitForCount('jobprobe.removed', removed + 1);
         const second = await queued([5, 6]);
         active.abort();
         await expectError(held, 'AbortError');
+        await waitForCount('jobprobe.stopped', stoppedHolds + 1 + workers);
         if (await first.result !== 3 || await second.result !== 11) throw new Error('Unexpected job result');
         const result = buffer.move();
         if (buffer.state !== 'pending') throw new Error('Missing pending state');

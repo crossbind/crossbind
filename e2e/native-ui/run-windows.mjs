@@ -66,9 +66,12 @@ async function desktop() {
     for (const [flag, name] of [['toolbar', 'Toolbar'], ['jobs', 'Jobs'], ['windows', 'Windows'],
         ['tasks', 'Tasks'], ['tasks-restore', 'Tasks'], ['uia', 'UIA']]) {
         try {
-            const result = await run('dist', 'crossbind-e2e-native-ui', ['--test-' + flag]);
-            console.log(flag, result.slice(-800));
-            assert.ok(result.split(/\r?\n/).includes('NATIVE_UI ' + name + ' passed'));
+            const attempts = flag === 'jobs' ? 5 : 1;
+            for (let i = 0; i < attempts; ++i) {
+                const result = await run('dist', 'crossbind-e2e-native-ui', ['--test-' + flag]);
+                console.log(flag, result.slice(-800));
+                assert.ok(result.split(/\r?\n/).includes('NATIVE_UI ' + name + ' passed'));
+            }
         } catch (error) {
             console.error(flag, error.message.slice(-1000), error.stdout?.slice(-800));
             process.exitCode = 1;
