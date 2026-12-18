@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import mockRunners from './mockRunners.js';
 
 // What an Android app's build asks of the steps it shares with React Native's Android build.
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
@@ -41,6 +42,7 @@ afterEach(() => {
 describe('an Android app build', () => {
     test("configures CMake with the NDK's toolchain, and builds without it", async () => {
         vi.resetModules();
+        await mockRunners();
         const { execFileSync } = await import('node:child_process');
         execFileSync.mockReset();
         execFileSync.mockReturnValue('');
