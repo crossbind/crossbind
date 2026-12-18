@@ -588,12 +588,14 @@ function networkAddress() {
 // It serves the page and the fetch's checks of e2e/endpoint.mjs as well, which it does not show.
 const reached = [];
 const fetchCounts = {};
-// The page the endpoint serves the probe's origins: the built page at dist's top, which a runner that took the desktop app
-// from another job lacks, else the page the desktop app carries.
+// The page the endpoint serves the probe's origins: the built page at release's top, which a runner that took the desktop
+// app from another job lacks, else the page the app carries: a phone's project, or the desktop app.
 function servedPage() {
     const top = join(root, 'release');
     if (existsSync(join(top, 'index.html'))) return top;
-    return join(top, process.platform === 'darwin' ? `${name}.app/Contents/Resources` : `${name}-${process.platform}-${process.arch}/resources`, 'page');
+    const carried = { ios: `${name}-ios/app`, android: `${name}-android/app/src/main/assets/app` }[platform]
+        ?? (process.platform === 'darwin' ? `${name}.app/Contents/Resources` : `${name}-${process.platform}-${process.arch}/resources`);
+    return join(top, carried, 'page');
 }
 function serveReach() {
     const page = servedPage();

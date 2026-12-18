@@ -680,8 +680,8 @@ async function checkOtherMachine(source, token) {
 async function checkOptimizedDependency(source, token) {
     const asked = (path) => fetch(`${source}${path}`, { headers: { 'x-crossbind-preview': token } }).then((answer) => answer.text());
     const main = await asked('/src/main.js');
-    const dependency = main.match(/"(\/node_modules\/\.vite\/deps\/@crossbind_extension-clipboard\.js[^"]*)"/)?.[1];
-    expect(dependency, `the page's main.js imports no optimized @crossbind/extension-clipboard: ${main.slice(0, 400)}`);
+    const dependency = main.match(/"(\/node_modules\/\.vite\/deps\/@crossbind_extension-clipboard_page\.js[^"]*)"/)?.[1];
+    expect(dependency, `the page's main.js imports no optimized @crossbind/extension-clipboard/page: ${main.slice(0, 400)}`);
     const code = await asked(dependency);
     expect(code.includes('/@id/__x00__crossbind-preview:app') && !/hostOf|deviceOf|globalThis\.Crossbind/.test(code), `the optimized dependency holds its own @crossbind/extension-app/page: ${code.slice(0, 400)}`);
     return dependency;
