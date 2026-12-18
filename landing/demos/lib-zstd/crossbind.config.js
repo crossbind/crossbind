@@ -1,8 +1,7 @@
-import zstd from '@crossbind/extension-zstd';
+import zstd from '@crossbind/extension-zstd/crossbind.extension.js';
 
 export default {
-    name: 'zstdapps',
-    output: 'browser',
-    platforms: ['wasm'],
+    general: { name: 'zstdapps' },
     extensions: [zstd()],
+    paths: { config: import.meta.url },
 };

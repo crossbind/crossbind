@@ -1,8 +1,7 @@
-import geos from '@crossbind/extension-geos';
+import geos from '@crossbind/extension-geos/crossbind.extension.js';
 
 export default {
-    name: 'geos-tool',
-    output: 'wasi-cli',
-    platforms: ['wasi'],
+    general: { name: 'geos-tool' },
     extensions: [geos()],
+    paths: { config: import.meta.url },
 };

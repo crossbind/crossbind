@@ -1,8 +1,7 @@
-import jpegturbo from '@crossbind/extension-jpegturbo';
+import jpegturbo from '@crossbind/extension-jpegturbo/crossbind.extension.js';
 
 export default {
-    name: 'jpeg-tool',
-    output: 'wasi-cli',
-    platforms: ['wasi'],
+    general: { name: 'jpeg-tool' },
     extensions: [jpegturbo()],
+    paths: { config: import.meta.url },
 };

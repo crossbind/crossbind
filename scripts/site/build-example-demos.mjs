@@ -198,8 +198,7 @@ async function buildSource(project, id, out) {
     if (fs.existsSync(path.join(project, 'examples'))) copyDir(path.join(project, 'examples'), path.join(out, 'examples'));
     const nativeVersions = readNativeVersions(project);
     fs.writeFileSync(path.join(out, 'native-versions.js'), `export default ${JSON.stringify(nativeVersions)};\n`);
-    // A header demo runs Vite. Its bundle renames the files to crossbind.*, but the standalone page uses their original names.
-    const build = path.join(project, id.endsWith('-direct') ? '.crossbind/build' : 'dist');
+    const build = path.join(project, '.crossbind', 'build');
     // Libraries with runtime data (PROJ's proj.db, GDAL's tables) preload a `.data.txt` next to the wasm.
     const artifacts = fs.readdirSync(build).filter((name) => /\.browser\.(js|wasm|data\.txt)$/.test(name));
     for (const name of artifacts) fs.copyFileSync(path.join(build, name), path.join(out, 'dist', name));

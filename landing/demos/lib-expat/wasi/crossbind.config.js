@@ -1,8 +1,7 @@
-import expat from '@crossbind/extension-expat';
+import expat from '@crossbind/extension-expat/crossbind.extension.js';
 
 export default {
-    name: 'xml-stats',
-    output: 'wasi-cli',
-    platforms: ['wasi'],
+    general: { name: 'xml-stats' },
     extensions: [expat()],
+    paths: { config: import.meta.url },
 };

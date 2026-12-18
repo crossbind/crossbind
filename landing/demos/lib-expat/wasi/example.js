@@ -2,8 +2,8 @@ export const title = 'An XML summary command';
 export const summary = 'WASI has no JavaScript bindings: the program is a main() that links the library, built into one .wasm and run with wasmtime. This one streams each file through Expat in 64 KiB reads and prints what is inside, or the first error with its line and column.';
 export const source = 'src/native/main.cpp';
 export const commands = [
-    'npx crossbind build -p wasi -o wasi-cli -b release',
-    'wasmtime run --dir=. dist/xml-stats-wasi-wasm32-st-release.wasm sitemap.xml',
+    'npx crossbind build -p wasi -e wasi -b release',
+    'wasmtime run --dir=. .crossbind/build/xml-stats-wasi-wasm32-st-release.wasm sitemap.xml',
 ];
 export const expected = ({ expat }) => [
     `sitemap.xml: 4389004 bytes of well-formed XML (expat_${expat})`,

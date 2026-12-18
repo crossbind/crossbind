@@ -1,10 +1,9 @@
-import curl from '@crossbind/extension-curl';
+import curl from '@crossbind/extension-curl/crossbind.extension.js';
 
 export default {
-    name: 'url-tool',
-    output: 'wasi-cli',
-    platforms: ['wasi'],
+    general: { name: 'url-tool' },
     extensions: [curl()],
     // A separate output folder: crossbind 2.0.0-beta.60 stops with ENOENT at the end of a WASI build
     // whose dependencies ship data (OpenSSL's CA certificates here) when output is the build folder.
+    paths: { config: import.meta.url, output: 'dist' },
 };

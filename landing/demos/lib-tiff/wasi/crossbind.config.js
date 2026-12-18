@@ -1,8 +1,7 @@
-import tiff from '@crossbind/extension-tiff';
+import tiff from '@crossbind/extension-tiff/crossbind.extension.js';
 
 export default {
-    name: 'tiff-tool',
-    output: 'wasi-cli',
-    platforms: ['wasi'],
+    general: { name: 'tiff-tool' },
     extensions: [tiff()],
+    paths: { config: import.meta.url },
 };

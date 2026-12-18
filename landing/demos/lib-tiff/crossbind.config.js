@@ -1,8 +1,7 @@
-import tiff from '@crossbind/extension-tiff';
+import tiff from '@crossbind/extension-tiff/crossbind.extension.js';
 
 export default {
-    name: 'tiffapps',
-    output: 'browser',
-    platforms: ['wasm'],
+    general: { name: 'tiffapps' },
     extensions: [tiff()],
+    paths: { config: import.meta.url },
 };

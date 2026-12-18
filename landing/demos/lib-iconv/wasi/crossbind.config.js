@@ -1,8 +1,7 @@
-import iconv from '@crossbind/extension-iconv';
+import iconv from '@crossbind/extension-iconv/crossbind.extension.js';
 
 export default {
-    name: 'iconv-tool',
-    output: 'wasi-cli',
-    platforms: ['wasi'],
+    general: { name: 'iconv-tool' },
     extensions: [iconv()],
+    paths: { config: import.meta.url },
 };

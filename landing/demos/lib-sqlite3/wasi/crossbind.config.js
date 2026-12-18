@@ -1,8 +1,7 @@
-import sqlite3 from '@crossbind/extension-sqlite3';
+import sqlite3 from '@crossbind/extension-sqlite3/crossbind.extension.js';
 
 export default {
-    name: 'sqlite-tool',
-    output: 'wasi-cli',
-    platforms: ['wasi'],
+    general: { name: 'sqlite-tool' },
     extensions: [sqlite3()],
+    paths: { config: import.meta.url },
 };

@@ -1,8 +1,7 @@
-import proj from '@crossbind/extension-proj';
+import proj from '@crossbind/extension-proj/crossbind.extension.js';
 
 export default {
-    name: 'projapps',
-    output: 'browser',
-    platforms: ['wasm'],
+    general: { name: 'projapps' },
     extensions: [proj()],
+    paths: { config: import.meta.url },
 };

@@ -1,9 +1,8 @@
-import zlib from '@crossbind/extension-zlib';
+import zlib from '@crossbind/extension-zlib/crossbind.extension.js';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
-    name: 'zlibdirect',
-    output: 'browser',
-    platforms: ['wasm'],
+    general: { name: 'zlibdirect' },
     extensions: [zlib()],
+    paths: { config: import.meta.url },
 };

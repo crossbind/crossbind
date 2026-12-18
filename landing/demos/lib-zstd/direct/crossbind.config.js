@@ -1,9 +1,8 @@
-import zstd from '@crossbind/extension-zstd';
+import zstd from '@crossbind/extension-zstd/crossbind.extension.js';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
-    name: 'zstddirect',
-    output: 'browser',
-    platforms: ['wasm'],
+    general: { name: 'zstddirect' },
     extensions: [zstd()],
+    paths: { config: import.meta.url },
 };

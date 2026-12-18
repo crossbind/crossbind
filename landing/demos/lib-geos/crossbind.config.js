@@ -1,8 +1,7 @@
-import geos from '@crossbind/extension-geos';
+import geos from '@crossbind/extension-geos/crossbind.extension.js';
 
 export default {
-    name: 'geosapps',
-    output: 'browser',
-    platforms: ['wasm'],
+    general: { name: 'geosapps' },
     extensions: [geos()],
+    paths: { config: import.meta.url },
 };

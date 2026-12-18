@@ -1,9 +1,8 @@
-import webp from '@crossbind/extension-webp';
+import webp from '@crossbind/extension-webp/crossbind.extension.js';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
-    name: 'webpdirect',
-    output: 'browser',
-    platforms: ['wasm'],
+    general: { name: 'webpdirect' },
     extensions: [webp()],
+    paths: { config: import.meta.url },
 };

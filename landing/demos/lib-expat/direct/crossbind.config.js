@@ -1,9 +1,8 @@
-import expat from '@crossbind/extension-expat';
+import expat from '@crossbind/extension-expat/crossbind.extension.js';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
-    name: 'expatdirect',
-    output: 'browser',
-    platforms: ['wasm'],
+    general: { name: 'expatdirect' },
     extensions: [expat()],
+    paths: { config: import.meta.url },
 };
