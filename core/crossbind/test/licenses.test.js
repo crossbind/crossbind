@@ -321,6 +321,36 @@ describe('collectLicenseRows', () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
+    // Node opens only what a package's exports name, and a linked package is in no node_modules; neither may hide an upstream.
+    test('keeps the upstream of a library whose exports leave out its package.json, installed, linked or as a variant', async () => {
+        const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-exports-upstream-')));
+        const write = (dir, manifest) => {
+            fs.mkdirSync(dir, { recursive: true });
+            fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ version: '0.0.0', private: true, exports: { '.': './index.js' }, ...manifest }));
+        };
+        const upstream = name => ({ upstream: { name, license: { declared: 'Zlib', files: ['LICENSE'] } } });
+        const zlib = upath.join(root, 'node_modules/@example/zlib');
+        const png = upath.join(root, 'png');
+        const webp = upath.join(root, 'node_modules/@example/webp');
+        const webpWasm = upath.join(root, 'node_modules/@example/webp-wasm');
+        const own = upath.join(root, 'node_modules/@example/own');
+        write(zlib, { name: '@example/zlib', crossbind: upstream('zlib') });
+        write(png, { name: '@example/png', exports: undefined, crossbind: upstream('libpng') });
+        write(webp, { name: '@example/webp', crossbind: upstream('libwebp') });
+        write(webpWasm, { name: '@example/webp-wasm' });
+        write(own, { name: '@example/own' });
+        const library = (name, dir, top = dir) => getFilledConfig(libraryConfig({ name, root: dir, library: {} }, {}, 'linux', top, {}), { isDepend: true });
+        state.config = { general: { name: 'app' }, paths: { project: os.tmpdir() },
+            allDependencies: [library('zlib', zlib), library('png', png), library('webp', webp, webpWasm), library('own', own)] };
+
+        const rows = await collectLicenseRows(state.config, 'linux');
+
+        expect(rows.filter((row) => row.npmName?.startsWith('@example/')).map(({ npmName, name, isPort }) => [npmName, name, isPort])).toEqual([
+            ['@example/png', 'libpng', true], ['@example/webp-wasm', 'libwebp', true], ['@example/zlib', 'zlib', true],
+        ]);
+        fs.rmSync(root, { recursive: true, force: true });
+    });
+
     test('reads the license a package ships when the extracted source names no license file', async () => {
         const project = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-unnamed-license-'));
         const familyDir = upath.join(project, 'node_modules', '@crossbind', 'extension-demo');
