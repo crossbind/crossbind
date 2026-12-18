@@ -221,6 +221,9 @@ jobs:
               with:
                   path: ~/.crossbind/cache/hermes
                   key: ${{ steps.hermes.outputs.cache-primary-key }}
+            # A release Mac app holds both Apple silicon and Intel; the runner's Rust has the first alone.
+            - name: Add Rust's Intel Mac target
+              run: rustup target add x86_64-apple-darwin
             - name: Restore the bridge tools
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
