@@ -383,7 +383,7 @@ async function checkOpenFile() {
     const opened = nextEvent('open-files');
     console.log('OPEN FILE');
     const { paths } = await opened;
-    if (paths.length !== 1 || !paths[0].endsWith(`/dist/${OPENED_FILE}`)) throw new Error(`the file macOS opened the app on reached the page as ${JSON.stringify(paths)}`);
+    if (paths.length !== 1 || !paths[0].endsWith(`/release/${OPENED_FILE}`)) throw new Error(`the file macOS opened the app on reached the page as ${JSON.stringify(paths)}`);
     if ((await invoke('probe.readFile', { path: paths[0] })) !== PHONE_FILE_TEXT) throw new Error(`the file macOS opened the app on is not ${paths[0]}`);
 }
 
