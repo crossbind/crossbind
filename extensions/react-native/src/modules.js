@@ -92,7 +92,18 @@ export function copyData(data, dir) {
     });
     fs.rmSync(folder, { recursive: true, force: true });
     fs.mkdirSync(folder, { recursive: true });
-    for (const { source, target } of copies) fs.cpSync(source, target, { recursive: true, dereference: true });
+    for (const { source, target } of copies) copyFollowingLinks(source, target);
+}
+
+// Node 24's cpSync keeps a link inside a folder as a link, dereference or not.
+function copyFollowingLinks(source, target) {
+    if (!fs.statSync(source).isDirectory()) {
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.copyFileSync(source, target);
+        return;
+    }
+    fs.mkdirSync(target, { recursive: true });
+    for (const name of fs.readdirSync(source)) copyFollowingLinks(path.join(source, name), path.join(target, name));
 }
 
 export function installLink(project, name, link) {
