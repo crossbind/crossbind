@@ -82,6 +82,20 @@ test('the Gradle asset task refreshes data and refuses paths outside its generat
     expect(fs.existsSync(file)).toBe(false);
 });
 
+test('data copies a folder two links name, and fails at a folder it reaches again: its copy, or one it came through', () => {
+    writeFiles(root, { 'models/one.txt': 'one', 'shared/two.txt': 'two' });
+    const models = upath.join(root, 'models');
+    expect(() => copyData({ [models]: 'data' }, upath.join(models, 'out'))).toThrow('the folder it is copied to');
+    expect(fs.existsSync(upath.join(models, 'out/data/out'))).toBe(false);
+    fs.rmSync(upath.join(models, 'out'), { recursive: true });
+    for (const link of ['a', 'b']) fs.symlinkSync(upath.join(root, 'shared'), upath.join(models, link), 'junction');
+    copyData({ [models]: 'data' }, upath.join(root, 'out'));
+    expect(['a', 'b'].map(link => fs.readFileSync(upath.join(root, 'out/data', link, 'two.txt'), 'utf8'))).toEqual(['two', 'two']);
+    fs.symlinkSync(models, upath.join(models, 'loop'), 'junction');
+    expect(() => copyData({ [models]: 'data' }, upath.join(root, 'out'))).toThrow('again');
+    expect(fs.existsSync(upath.join(root, 'out/data/loop'))).toBe(false);
+});
+
 // React Native's autolinking hands CocoaPods the phase's position even when it has none, and pod install refuses an empty one.
 test('the iOS data phase names a position CocoaPods takes', () => {
     const [phase] = autolinking.dependency.platforms.ios.scriptPhases;

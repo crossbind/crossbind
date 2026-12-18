@@ -92,18 +92,23 @@ export function copyData(data, dir) {
     });
     fs.rmSync(folder, { recursive: true, force: true });
     fs.mkdirSync(folder, { recursive: true });
-    for (const { source, target } of copies) copyFollowingLinks(source, target);
+    const real = path.normalize(fs.realpathSync(folder));
+    for (const { source, target } of copies) copyFollowingLinks(source, target, real);
 }
 
-// Node 24's cpSync keeps a link inside a folder as a link, dereference or not.
-function copyFollowingLinks(source, target) {
+// Node 24's cpSync keeps a link inside a folder as a link, dereference or not. A folder the copy reaches again, as its
+// own folder or through a link back up, would copy without end.
+function copyFollowingLinks(source, target, folder, walked = []) {
     if (!fs.statSync(source).isDirectory()) {
         fs.mkdirSync(path.dirname(target), { recursive: true });
         fs.copyFileSync(source, target);
         return;
     }
+    const real = path.normalize(fs.realpathSync(source));
+    if (real === folder || real.startsWith(folder + '/')) throw new Error('crossbind: the data reaches the folder it is copied to, through ' + source);
+    if (walked.includes(real)) throw new Error(`crossbind: the data reaches ${real} again, through ${source}`);
     fs.mkdirSync(target, { recursive: true });
-    for (const name of fs.readdirSync(source)) copyFollowingLinks(path.join(source, name), path.join(target, name));
+    for (const name of fs.readdirSync(source)) copyFollowingLinks(path.join(source, name), path.join(target, name), folder, [...walked, real]);
 }
 
 export function installLink(project, name, link) {
