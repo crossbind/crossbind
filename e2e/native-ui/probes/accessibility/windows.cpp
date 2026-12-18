@@ -116,7 +116,7 @@ void inspect(crossbind::Call call) {
             if (context) {
                 const BOOL previous = ImmGetOpenStatus(context);
                 ImmSetOpenStatus(context, TRUE);
-                const wchar_t input[] = L"\u3042";
+                wchar_t input[] = L"\u3042";
                 const bool composed = ImmSetCompositionStringW(context, SCS_SETSTR, input, sizeof(wchar_t), nullptr, 0)
                     && ImmGetCompositionStringW(context, GCS_COMPSTR, nullptr, 0) > 0;
                 result = composed ? "composition observed" : "composition not accepted";
