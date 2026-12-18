@@ -120,7 +120,8 @@ export async function previewPage({ options: { host, port, cloud: asSnapshot, re
     const api = await projectPageApi();
     const file = upath.join(work, 'preview.mjs');
     fs.writeFileSync(file, previewModuleSource(api, { isLoadedAtRun: true }));
-    const asked = { platformFrom: PREVIEW_PLATFORM.replace('?.', '.'), replaced: { '@crossbind/extension-app/page': file } };
+    // An extension's page imports @crossbind/core-app-page, whose names the module passes on too.
+    const asked = { platformFrom: PREVIEW_PLATFORM.replace('?.', '.'), replaced: { '@crossbind/extension-app/page': file, '@crossbind/core-app-page': file } };
     const native = await page.native();
     const blockers = previewBlockers(native, native.target);
     const identity = identityLine({ app });

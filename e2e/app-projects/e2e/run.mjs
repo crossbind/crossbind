@@ -675,15 +675,18 @@ async function checkOtherMachine(source, token) {
     };
 }
 
-// The fixture's dependency, as Vite's optimizer bundled it, takes @crossbind/extension-app/page from the module of the project's side,
-// with no copy of its own.
+// The fixture's dependency, as Vite's optimizer bundled it, takes its page API from the module of the project's side, which
+// the page's own @crossbind/extension-app/page is, with no copy of its own.
 async function checkOptimizedDependency(source, token) {
     const asked = (path) => fetch(`${source}${path}`, { headers: { 'x-crossbind-preview': token } }).then((answer) => answer.text());
     const main = await asked('/src/main.js');
     const dependency = main.match(/"(\/node_modules\/\.vite\/deps\/@crossbind_extension-clipboard_page\.js[^"]*)"/)?.[1];
     expect(dependency, `the page's main.js imports no optimized @crossbind/extension-clipboard/page: ${main.slice(0, 400)}`);
+    const check = await asked('/src/preview-check.js');
+    const module = check.match(/^import \* as api from "([^"]+)";$/m)?.[1];
+    expect(module, `the page's preview-check.js imports no @crossbind/extension-app/page: ${check.slice(0, 400)}`);
     const code = await asked(dependency);
-    expect(code.includes('/@id/__x00__crossbind-preview:app') && !/hostOf|deviceOf|globalThis\.Crossbind/.test(code), `the optimized dependency holds its own @crossbind/extension-app/page: ${code.slice(0, 400)}`);
+    expect(code.includes(` from "${module}";`) && !/hostOf|deviceOf|globalThis\.Crossbind/.test(code), `the optimized dependency takes its page API from elsewhere than ${module}: ${code.slice(0, 400)}`);
     return dependency;
 }
 

@@ -286,6 +286,20 @@ fs.writeFileSync(record, JSON.stringify({ dir: process.cwd() + '/out' }));
         }
     });
 
+    test("gives an extension's page, which imports @crossbind/core-app-page, the preview's module, as the page's own import", async () => {
+        pageProject('', `${BUILDING_VITE}console.log('REPLACED', JSON.stringify(Object.entries(page.replaced).map(([name, file]) => [name, file === page.replaced['@crossbind/extension-app/page']])));\n`);
+        const cloud = await standInCloud();
+        signIn(cloud);
+        try {
+            const { status, stdout } = await previewWith(cloud, '--cloud');
+
+            expect(status).toBe(0);
+            expect(stdout).toContain('REPLACED [["@crossbind/extension-app/page",true],["@crossbind/core-app-page",true]]');
+        } finally {
+            cloud.close();
+        }
+    });
+
     test("with --cloud stops with crossbind cloud's words where it refuses the upload, and prints no QR code", async () => {
         pageProject('', BUILDING_VITE);
         const cloud = await standInCloud({ refuseUpload: [413, { error: 'A snapshot holds 50 MB at most.' }] });
