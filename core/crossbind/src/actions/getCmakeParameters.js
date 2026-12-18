@@ -1,5 +1,5 @@
 import { platformSpec } from '../config/platforms.js';
-import { archiveOf } from '../config/library.js';
+import { archiveOf, sourceArchiveName } from '../config/library.js';
 import fs from 'node:fs';
 import getData from './getData.js';
 import { appCompileOptions } from '../utils/appApiHeader.js';
@@ -40,7 +40,6 @@ export default function getCmakeParameters(config, target, options = {}) {
     ];
 
     const library = config.library && options.buildSource && archiveOf(config, target);
-    const name = library && Object.keys(library.libs)[0];
     const buildType = (library?.libType ?? target.libType ?? platformSpec(config, target).spec.libTypes?.[0] ?? 'static').toUpperCase();
     const otherBuildType = buildType === 'STATIC' ? 'SHARED' : 'STATIC';
 
@@ -48,7 +47,7 @@ export default function getCmakeParameters(config, target, options = {}) {
     const cmakeCompileOptions = [...new Set([...getData(config, 'compileFlags', target), ...appCompileOptions(config, target), ...options.compileFlags ?? [], ...target.outputFlags ?? []])];
 
     params.push(...[
-        `-DPROJECT_NAME=${options.name || name || config.general.name}`,
+        `-DPROJECT_NAME=${options.name || (options.buildSource ? sourceArchiveName(config, target) : config.general.name)}`,
         `-DPROJECT_TARGET_PLATFORM=${target.platform}`,
         `-DPROJECT_TARGET_ARCH=${target.arch}`,
         `-DPROJECT_TARGET_RUNTIME=${target.runtime}`,

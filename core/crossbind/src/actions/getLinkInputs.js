@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import getDependLibs from './getDependLibs.js';
-import { ownPrebuilt } from '../config/library.js';
+import { ownPrebuilt, sourceArchiveName } from '../config/library.js';
 import { languageLink as linkOfLanguages } from '../utils/languageInputs.js';
 
 // The archives of a final link (wasm, Node-API addon, native executable or app host) and which of them must
@@ -14,11 +14,12 @@ export default function getLinkInputs(config, target, { keepFlag, withBridge = t
     // buildLib's cache is keyed on the project's own prebuilt folder; after a clean of the build tree
     // the build-dir copy can be gone while that one is still valid — link it then.
     // An Xcode build (iOS) leaves its archive in the install tree alone.
-    const builtLib = (prefix) => [
-        `${build}/${prefix}-${buildType}/${target.path}/lib${name}.a`,
-        `${build}/${prefix}-${buildType}/prebuilt/${target.path}/lib/lib${name}.a`,
+    const builtLib = (prefix, archive = name) => [
+        `${build}/${prefix}-${buildType}/${target.path}/lib${archive}.a`,
+        `${build}/${prefix}-${buildType}/prebuilt/${target.path}/lib/lib${archive}.a`,
     ];
-    const sourceLibCandidates = [...builtLib('Source'), `${ownPrebuilt(config)}/${target.path}/lib/lib${name}.a`];
+    const own = sourceArchiveName(config, target);
+    const sourceLibCandidates = [...builtLib('Source', own), `${ownPrebuilt(config)}/${target.path}/lib/lib${own}.a`];
     const bridgeLibCandidates = builtLib(bridge);
     const depends = config.dependencyParameters.getCmakeDepends(target);
     // The app's own code of a language, as Rust's single super staticlib, goes ahead of the project archive.

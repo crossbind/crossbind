@@ -63,6 +63,19 @@ describe('getLinkInputs', () => {
         expect(inputs.languageLink.isPresent).toBe(false);
     });
 
+    test("links a library's own archive by the name its Source build gives it, its first libName", () => {
+        state.config.library = { libName: ['matrix-lib'] };
+        const wasm = { platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', path: 'wasm-wasm32-st-release' };
+        fs.mkdirSync(`${work}/Source-Release/wasm-wasm32-st-release`, { recursive: true });
+        fs.writeFileSync(`${work}/Source-Release/wasm-wasm32-st-release/libmatrix-lib.a`, '');
+
+        expect(getLinkInputs(state.config, wasm, { keepFlag }).libs).toEqual([
+            '/deps/libz.a',
+            `${work}/Source-Release/wasm-wasm32-st-release/libmatrix-lib.a`,
+            `${work}/Bridge-Release/wasm-wasm32-st-release/libdemo.a`,
+        ]);
+    });
+
     // No crate there reads as "none declared", and every crate bridge of the cache is pruned before the link.
     test("builds the app's Rust with the crates the project's graph declares to cargo, each as Cargo.toml takes it", () => {
         state.config.packages = {

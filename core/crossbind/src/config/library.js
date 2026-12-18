@@ -139,6 +139,9 @@ export function archiveOf(config, target) {
     return { ...context, dir, libType, libs };
 }
 
+// A library's own Source build is named after its first archive; any other project's after the project.
+export const sourceArchiveName = (config, target) => (config.library && Object.keys(archiveOf(config, target).libs)[0]) || config.general.name;
+
 export function checkArchive(config, target) {
     const { libs } = archiveOf(config, target);
     for (const file of Object.values(libs)) {
