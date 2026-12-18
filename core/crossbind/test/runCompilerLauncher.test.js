@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import mockRunners from './mockRunners.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
@@ -31,6 +32,7 @@ afterEach(() => {
 
 async function runStep(target, params) {
     vi.resetModules();
+    await mockRunners();
     const { execFileSync } = await import('node:child_process');
     execFileSync.mockReset();
     execFileSync.mockReturnValue('');
