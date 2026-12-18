@@ -5,7 +5,7 @@
 # images. Rust is a tool image of its own (rust.Dockerfile), which a build mounts beside the image.
 # The runtime layout - PATH, Node version, CARGO_HOME, cache permissions - is ours to guarantee.
 
-FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS node
+FROM node:26.15.1-trixie-slim@sha256:733cc443cf6497f7bbaa3e522c0367f36a806b53713eae68cbc28bfbc5e8849b AS node
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS os
 
