@@ -236,6 +236,7 @@ test('a language builds the library that declares the package, while the consume
 
 const cmake = spawnSync('cmake', ['--version'], { encoding: 'utf8' });
 const [, major, minor] = cmake.stdout?.match(/cmake version (\d+)\.(\d+)/) ?? [];
+// Two CMake configures, each finding the compiler: 13 to 33 s on GitHub's Windows runner.
 test.runIf(major > 3 || (major === '3' && minor >= 28))('CMake explains a prebuilt target mismatch before compiling the consumer', () => {
     const source = upath.resolve(import.meta.dirname, '../src/assets/cmake');
     writeFiles(root, {
@@ -252,4 +253,4 @@ test.runIf(major > 3 || (major === '3' && minor >= 28))('CMake explains a prebui
     expect(mismatch.stderr.replace(/\s+/g, ' ')).toContain("did not define target 'newname'. Rebuild the library for probe-x64-mt-release");
     const match = configure('oldname');
     expect(match.status, match.stderr).toBe(0);
-}, 30000);
+}, 90000);
