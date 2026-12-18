@@ -43,12 +43,12 @@ export function writeSourceFingerprint(libdir, fingerprint) {
 // A changed upstream release leaves the previous configure output and install tree behind. Reusing
 // them makes `make install` fail where it cannot chmod a file it did not create, and would leave
 // files of the old version in the output next to the new ones.
-export function staleTargetDirectories({ buildPath, outputPath, targetPath }) {
+export function staleTargetDirectories({ buildPath, prebuiltPath, targetPath }) {
     return [
         `${buildPath}/Source-Release/${targetPath}`,
         `${buildPath}/Source-Release/prebuilt/${targetPath}`,
         `${buildPath}/Source-Debug/${targetPath}`,
         `${buildPath}/Source-Debug/prebuilt/${targetPath}`,
-        `${outputPath}/prebuilt/${targetPath}`,
+        `${prebuiltPath}/${targetPath}`,
     ];
 }

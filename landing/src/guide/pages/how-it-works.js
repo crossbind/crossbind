@@ -63,8 +63,8 @@ export default {
             type: 'table',
             head: ['Path', 'What it holds', 'Safe to delete'],
             rows: [
-                ['`.crossbind/`', 'build cache: CMake output, generated bridges, generated types', 'yes; the next build remakes it'],
-                ['`dist/prebuilt/<target>/`', 'the static library and headers other packages link against', 'yes, but dependents must rebuild'],
+                ['`.crossbind/`', 'build cache: CMake output, the project\'s own archive, generated bridges, generated types', 'yes; the next build remakes it'],
+                ['`dist/prebuilt/<target>/`', 'a library\'s static archive and headers, which other packages link against', 'yes, but dependents must rebuild'],
                 ['`dist/<name>.<env>.{js,wasm,data.txt}`', 'what your app loads', 'yes'],
             ],
         },

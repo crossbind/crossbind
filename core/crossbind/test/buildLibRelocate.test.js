@@ -29,7 +29,7 @@ beforeEach(() => {
         general: { name: 'demo' },
         export: { type: 'cmake', libName: ['demo'] },
         paths: {
-            base: work, project: work, output: `${work}/dist`, build: `${work}/build`, native: [], cli,
+            base: work, project: work, output: `${work}/dist`, cache: `${work}/.crossbind`, build: `${work}/build`, native: [], cli,
         },
         dependencies: [],
     };
@@ -47,20 +47,20 @@ function writePc(prefixDir, prefix) {
 }
 
 describe('buildLib', () => {
-    test('relocates the prebuilt it copies to the output', () => {
+    test('relocates the prebuilt it copies out of the install tree', () => {
         // createLib is mocked, so stage what its install step leaves behind.
         const installPrefix = `${work}/build/Source-Release/prebuilt/${TARGET.path}`;
         writePc(installPrefix, installPrefix);
 
         buildLib(holder.config, {});
 
-        expect(fs.readFileSync(pcFile(`${work}/dist/prebuilt/${TARGET.path}`), 'utf8')).toBe('prefix=${pcfiledir}/../..\n');
+        expect(fs.readFileSync(pcFile(`${work}/.crossbind/prebuilt/${TARGET.path}`), 'utf8')).toBe('prefix=${pcfiledir}/../..\n');
     });
 
     test('building a second target does not overwrite the first target with its unrelocated staging tree', () => {
         const other = 'linux-arm64-mt-release';
         const staged = `${work}/build/Source-Release/prebuilt/${other}`;
-        const published = `${work}/dist/prebuilt/${other}`;
+        const published = `${work}/.crossbind/prebuilt/${other}`;
         writePc(staged, staged);
         writePc(published, '${pcfiledir}/../..');
         buildLib(holder.config, {});
@@ -68,7 +68,7 @@ describe('buildLib', () => {
     });
 
     test('relocates a cached prebuilt that a docker build installed', () => {
-        const prefixDir = `${work}/dist/prebuilt/${TARGET.path}`;
+        const prefixDir = `${work}/.crossbind/prebuilt/${TARGET.path}`;
         writePc(prefixDir, `/tmp/crossbind/live/build/Source-Release/prebuilt/${TARGET.path}`);
 
         buildLib(holder.config, {});

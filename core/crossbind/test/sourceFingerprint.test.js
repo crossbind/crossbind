@@ -119,7 +119,7 @@ describe('writeSourceFingerprint', () => {
 describe('staleTargetDirectories', () => {
     const dirs = () => staleTargetDirectories({
         buildPath: '/pkg/.crossbind/build',
-        outputPath: '/pkg/dist',
+        prebuiltPath: '/pkg/dist/prebuilt',
         targetPath: 'android-x86_64-mt-release',
     });
 

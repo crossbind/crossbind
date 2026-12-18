@@ -1,4 +1,4 @@
-import { archiveOf, checkArchive } from '../config/library.js';
+import { archiveOf, checkArchive, ownPrebuilt } from '../config/library.js';
 import fs from 'node:fs';
 import createLib from './createLib.js';
 import { isNativeSourceNewerThan } from './isSourceNewer.js';
@@ -18,6 +18,7 @@ export default function buildLib(config, targetParams, options = {}) {
 
 function buildArchives(config, targetParams, options) {
     let isChanged = false;
+    const root = ownPrebuilt(config);
     const matches = getBuildTargets(config, targetParams);
     const requested = options.forHost ? matches.map(target => ({ ...target, forHost: true })) : matches;
     const targets = config.library ? [...new Map(requested.map(target => [target.path, target])).values()] : requested;
@@ -34,7 +35,7 @@ function buildArchives(config, targetParams, options) {
         // A language's package re-enters the build unconditionally: its build is the incremental cache, and the
         // existence-only skip below would keep serving a stale staged staticlib after source edits.
         const language = languageOfPackage(config);
-        const libdir = `${config.paths.output}/prebuilt/${target.path}`;
+        const libdir = `${root}/${target.path}`;
         const recipe = options.plans?.get(target.path);
         const source = recipe?.key ?? getSourceFingerprint(config, target);
         const sourceFingerprint = filesKey ? getContentHash(`${source}:${filesKey}`) : source;
@@ -44,7 +45,7 @@ function buildArchives(config, targetParams, options) {
             if (sourceChanged) {
                 for (const stale of staleTargetDirectories({
                     buildPath: config.paths.build,
-                    outputPath: config.paths.output,
+                    prebuiltPath: root,
                     targetPath: target.path,
                 })) fs.rmSync(stale, { recursive: true, force: true });
             }
@@ -68,21 +69,21 @@ function buildArchives(config, targetParams, options) {
     // Another target's staging tree still contains build-machine paths. Keep its relocated output intact.
     if (isChanged) targets.forEach((target) => {
         const source = installPrefixOf(config, target);
-        if (fs.existsSync(source)) fs.cpSync(source, `${config.paths.output}/prebuilt/${target.path}`, { recursive: true, dereference: true });
-        writeNativeSourceStamp(`${config.paths.output}/prebuilt/${target.path}/lib`, nativeSourceDirs(config));
+        if (fs.existsSync(source)) fs.cpSync(source, `${root}/${target.path}`, { recursive: true, dereference: true });
+        writeNativeSourceStamp(`${root}/${target.path}/lib`, nativeSourceDirs(config));
     });
     // Cached trees too, so a rebuild fixes a prebuilt made before relocation existed.
     targets.forEach(relocateTargetPrebuilt.bind(null, config));
 
     if (config.library) targets.forEach(target => checkArchive(config, target));
 
-    if (fs.existsSync(`${config.paths.output}/prebuilt`)) {
+    if (fs.existsSync(`${root}`)) {
         // A partial build (e.g. `crossbind build -p wasm`) must not clobber the other platforms'
         // entries: consumers resolve this CMakeLists for ios/android too, and a target missing
         // from the list silently drops the dependency's include dirs and libs. Advertise every
         // target already present in dist alongside the ones just built.
-        const distTargets = fs.readdirSync(`${config.paths.output}/prebuilt`, { withFileTypes: true })
-            .filter((e) => e.isDirectory() && fs.existsSync(`${config.paths.output}/prebuilt/${e.name}/lib`))
+        const distTargets = fs.readdirSync(`${root}`, { withFileTypes: true })
+            .filter((e) => e.isDirectory() && fs.existsSync(`${root}/${e.name}/lib`))
             .map((e) => e.name);
         const hostTargets = [...new Set([...distTargets, ...targets.map((t) => t.path)])];
         const declaredFiles = config.library ? hostTargets.flatMap(host => {
@@ -102,7 +103,7 @@ function buildArchives(config, targetParams, options) {
                 if (!packageLanguage) return '';
                 return roleOf(packageLanguage).linkMode(config) === 'force' ? 'FORCE' : 'KEEP';
             })());
-        fs.writeFileSync(`${config.paths.output}/prebuilt/CMakeLists.txt`, distCmakeContent);
+        fs.writeFileSync(`${root}/CMakeLists.txt`, distCmakeContent);
     }
 }
 
@@ -111,8 +112,8 @@ function installPrefixOf(config, target) {
 }
 
 function relocateTargetPrebuilt(config, target) {
-    const { base, output } = config.paths;
-    const prefixDir = `${output}/prebuilt/${target.path}`;
+    const { base } = config.paths;
+    const prefixDir = `${ownPrebuilt(config)}/${target.path}`;
     if (!fs.existsSync(prefixDir)) return;
     const installPrefix = installPrefixOf(config, target);
     relocatePrebuilt(prefixDir, {

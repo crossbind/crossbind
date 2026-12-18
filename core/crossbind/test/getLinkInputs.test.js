@@ -95,8 +95,8 @@ describe('getLinkInputs', () => {
         ]);
     });
 
-    test('links the installed project archive when the build tree was cleaned', () => {
-        const installed = `${work}/out/prebuilt/darwin-arm64-mt-release/lib/libdemo.a`;
+    test('links the project archive kept in its cache when the build tree was cleaned', () => {
+        const installed = `${work}/cache/prebuilt/darwin-arm64-mt-release/lib/libdemo.a`;
         fs.mkdirSync(path.dirname(installed), { recursive: true });
         fs.writeFileSync(installed, '');
 

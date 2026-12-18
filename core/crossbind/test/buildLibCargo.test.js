@@ -34,12 +34,12 @@ function configOf(type) {
     return {
         general: { name: 'demo' },
         export: { type, ...(type === 'rust' ? { options: { crate: 'crate' } } : {}), libName: ['demo'] },
-        paths: { project: work, output: `${work}/dist`, build: `${work}/build`, native: [], cli },
+        paths: { project: work, output: `${work}/dist`, cache: `${work}/.crossbind`, build: `${work}/build`, native: [], cli },
         dependencies: [],
     };
 }
 
-const stamp = () => `${work}/dist/prebuilt/${TARGET.path}/crossbind-embind-rs.fingerprint`;
+const stamp = () => `${work}/.crossbind/prebuilt/${TARGET.path}/crossbind-embind-rs.fingerprint`;
 
 describe('buildLib', () => {
     // An app links a cargo package's archive only while it comes from the embind-rs the app links.

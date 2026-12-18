@@ -110,6 +110,9 @@ export function programTools(library, context) {
     ])));
 }
 
+// A library publishes its own archive in its outDir. Any other project only links it into its outputs and keeps it in its cache.
+export const ownPrebuilt = config => `${config.library ? config.paths.output : config.paths.cache}/prebuilt`;
+
 // Debug builds can consume a release-only library. Use the same tree for its archive, imports and SWIG.
 export function prebuiltDir(config, target) {
     const root = config.paths.output + '/prebuilt/';

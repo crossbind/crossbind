@@ -24,7 +24,7 @@ await connectCppToState();
 const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src');
 
 let work;
-const lib = () => `${work}/dist/prebuilt/${TARGET.path}/lib/libdemo.a`;
+const lib = () => `${work}/.crossbind/prebuilt/${TARGET.path}/lib/libdemo.a`;
 const header = () => `${work}/src/native/demo.h`;
 const age = (file, seconds) => {
     const time = new Date(Date.now() - seconds * 1000);
@@ -41,7 +41,7 @@ beforeEach(() => {
         general: { name: 'demo' },
         export: { type: 'cmake', libName: ['demo'] },
         paths: {
-            base: work, project: work, output: `${work}/dist`, build: `${work}/build`, native: [`${work}/src/native`], cli,
+            base: work, project: work, output: `${work}/dist`, cache: `${work}/.crossbind`, build: `${work}/build`, native: [`${work}/src/native`], cli,
         },
         dependencies: [],
     };
