@@ -844,7 +844,9 @@ jobs:
                   node-version-file: .nvmrc
                   architecture: ${{ matrix.arch }}
             - name: Install the conformance kit
-              run: pnpm install --frozen-lockfile --prod --filter "@crossbind/e2e-desktop-app..."
+              # Not --prod: the run imports the app's config, whose workspace extensions find crossbind among their own
+              # devDependencies.
+              run: pnpm install --frozen-lockfile --filter "@crossbind/e2e-desktop-app..."
             - name: Restore the app
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
