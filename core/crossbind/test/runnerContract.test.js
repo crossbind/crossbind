@@ -169,10 +169,10 @@ test('probing two servers gives each its own token once and selects the matching
     expect(() => runnerCommand(config, { ...step, image: 'unknown' }, env)).toThrow(/none of the servers/);
 });
 
-test('a remote step names once each folder from outside the workspace that it sends whole, with its files and size', () => {
+test('a remote step names once each folder from outside the workspace that it sends whole, with its files and size, when it first has one', () => {
     const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-outside-')));
     const files = { 'app/src/main.cpp': 'int main() {}', 'mylib/include/lib.h': 'x'.repeat(3000), 'mylib/src/lib.cpp': 'y'.repeat(72),
-        'mylib/index.js': 'export {}', 'mylib/.env': 'TOKEN=1', 'mylib/node_modules/dep/dep.h': 'dep' };
+        'mylib/index.js': 'export {}', 'mylib/.env': 'TOKEN=1', 'mylib/node_modules/dep/dep.h': 'dep', 'gen/.env': 'TOKEN=1' };
     for (const [file, text] of Object.entries(files)) {
         fs.mkdirSync(upath.dirname(upath.join(root, file)), { recursive: true });
         fs.writeFileSync(upath.join(root, file), text);
@@ -180,7 +180,7 @@ test('a remote step names once each folder from outside the workspace that it se
     const workspace = upath.join(root, 'app');
     const runner = vi.fn(() => ['run']);
     const config = { paths: { base: workspace }, system: { RUNNER: 'capture' },
-        extensions: [{ name: 'capture', runner }, { name: 'mylib', root: upath.join(root, 'mylib') }] };
+        extensions: [{ name: 'capture', runner }, { name: 'mylib', root: upath.join(root, 'mylib') }, { name: 'gen', root: upath.join(root, 'gen') }] };
     parameters(config, null, { image: 'base', argv: ['make', upath.join(workspace, 'src/main.cpp')], cwd: workspace, env: {},
         mounts: [{ host: upath.join(root, 'cargo'), inputs: [], outputs: ['.'] }] });
     const [step] = runner.mock.calls[0];
@@ -189,8 +189,14 @@ test('a remote step names once each folder from outside the workspace that it se
 
     clientCommand(step, { url: 'https://runner.example' });
     clientCommand(step, { url: 'https://runner.example' });
+    fs.writeFileSync(upath.join(root, 'gen/generated.h'), 'int g = 1;');
+    clientCommand(step, { url: 'https://runner.example' });
+    clientCommand(step, { url: 'https://runner.example' });
 
-    expect(warn.mock.calls).toEqual([['crossbind: ../mylib, outside the workspace, goes to the runner whole: 2 files, 3 kB']]);
+    expect(warn.mock.calls).toEqual([
+        ['crossbind: ../mylib, outside the workspace, goes to the runner whole: 2 files, 3 kB'],
+        ['crossbind: ../gen, outside the workspace, goes to the runner whole: 1 file, 1 kB'],
+    ]);
     warn.mockRestore();
     fs.rmSync(root, { recursive: true, force: true });
 });

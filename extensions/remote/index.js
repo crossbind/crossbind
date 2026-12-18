@@ -47,9 +47,9 @@ function tellOutside({ mounts = [], workspace, rules }) {
         const rel = path.relative(workspace, mount.host);
         const isOutside = rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel);
         if (!isOutside || told.has(mount.host)) continue;
-        told.add(mount.host);
         const files = [...walk(mount.host, mount.inputRoots, rules).files.values()];
         if (!files.length) continue;
+        told.add(mount.host);
         const bytes = files.reduce((sum, file) => sum + file.size, 0);
         const count = files.length + (files.length === 1 ? ' file' : ' files');
         console.warn(`crossbind: ${rel.split(path.sep).join('/')}, outside the workspace, goes to the runner whole: ${count}, ${sizeOf(bytes)}`);
