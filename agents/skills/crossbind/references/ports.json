@@ -170,7 +170,7 @@
       "npm": "@crossbind/extension-jpegturbo",
       "category": "image",
       "summary": "JPEG image codec",
-      "nativeVersion": "3.2.1",
+      "nativeVersion": "3.2.2",
       "license": "IJG AND BSD-3-Clause AND Zlib",
       "homepage": "https://crossbind.dev/extensions/jpegturbo/",
       "targets": [

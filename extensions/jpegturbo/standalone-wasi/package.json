@@ -1,7 +1,7 @@
 {
     "name": "@crossbind/extension-jpegturbo-standalone-wasi",
     "version": "2.0.0-beta.88",
-    "nativeVersion": "3.2.1",
+    "nativeVersion": "3.2.2",
     "description": "cjpeg/djpeg/jpegtran prebuilt as WASI (wasm32-wasip3) command components.",
     "homepage": "https://crossbind.dev/extensions/jpegturbo/",
     "repository": "https://github.com/crossbind/crossbind.git",
@@ -36,7 +36,7 @@
             "recipe": {
                 "name": "@crossbind/extension-jpegturbo",
                 "version": "2.0.0-beta.67",
-                "nativeVersion": "3.2.1"
+                "nativeVersion": "3.2.2"
             },
             "source": {
                 "url": "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.1/libjpeg-turbo-3.2.1.tar.gz",
