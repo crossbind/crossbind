@@ -22,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'Pustaka iOS dibangun di Mac itu sendiri, dengan Xcode di `/Applications/Xcode.app`, untuk iOS 15.1 dan yang lebih baru. Instal pod, lalu jalankan aplikasi:',
-    'Run `pod install` to add the crossbind build phase. Xcode runs that phase for the selected SDK when it builds the app.':
-        'Jalankan `pod install` untuk menambahkan fase build crossbind. Xcode menjalankan fase tersebut untuk SDK yang dipilih saat membangun aplikasi.',
+    'Run `pod install` to add the crossbind build phases. When Xcode builds the app, they build the native module for the selected SDK and copy its data files into the app.':
+        'Jalankan `pod install` untuk menambahkan fase-fase build crossbind. Saat Xcode membangun aplikasi, fase-fase tersebut membangun modul native untuk SDK yang dipilih dan menyalin file datanya ke dalam aplikasi.',
     'An app on Swift Package Manager': 'Aplikasi dengan Swift Package Manager',
     "crossbind's iOS side installs with CocoaPods. On a Mac, `npx @react-native-community/cli init` sets a new React Native 0.87 or newer app up with Swift Package Manager instead: create the app with `--skip-spm`, or bring one created that way back to CocoaPods with `npx react-native spm deinit`, then `pod install`.":
         'Sisi iOS crossbind diinstal dengan CocoaPods. Di Mac, `npx @react-native-community/cli init` menyiapkan aplikasi baru dengan React Native 0.87 atau yang lebih baru memakai Swift Package Manager, bukan CocoaPods: buat aplikasi dengan `--skip-spm`, atau kembalikan aplikasi yang dibuat seperti itu ke CocoaPods dengan `npx react-native spm deinit`, lalu jalankan `pod install`.',

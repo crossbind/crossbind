@@ -22,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'تُبنى مكتبات iOS على جهاز Mac نفسه، باستخدام Xcode الموجود في `/Applications/Xcode.app`، لنظام iOS 15.1 وما بعده. تُثبَّت حزم pods، ثم يُشغَّل التطبيق:',
-    'Run `pod install` to add the crossbind build phase. Xcode runs that phase for the selected SDK when it builds the app.':
-        'يُشغَّل `pod install` لإضافة مرحلة بناء crossbind. ويشغّل Xcode تلك المرحلة لحزمة SDK المختارة عند بناء التطبيق.',
+    'Run `pod install` to add the crossbind build phases. When Xcode builds the app, they build the native module for the selected SDK and copy its data files into the app.':
+        'يُشغَّل `pod install` لإضافة مراحل بناء crossbind. وعندما يبني Xcode التطبيق، تبني هذه المراحل الوحدة الأصلية لحزمة SDK المختارة، وتنسخ ملفات بياناتها إلى التطبيق.',
     'An app on Swift Package Manager': 'تطبيق يستخدم Swift Package Manager',
     "crossbind's iOS side installs with CocoaPods. On a Mac, `npx @react-native-community/cli init` sets a new React Native 0.87 or newer app up with Swift Package Manager instead: create the app with `--skip-spm`, or bring one created that way back to CocoaPods with `npx react-native spm deinit`, then `pod install`.":
         'يُثبَّت جانب iOS من crossbind عبر CocoaPods. على جهاز Mac، يُعِدّ الأمر `npx @react-native-community/cli init` التطبيقات الجديدة بإصدار React Native 0.87 أو أحدث باستخدام Swift Package Manager بدلًا من CocoaPods: يُنشأ التطبيق مع `--skip-spm`، أو يُعاد تطبيق أُنشئ بهذه الطريقة إلى CocoaPods بالأمر `npx react-native spm deinit` ثم يُشغَّل `pod install`.',

@@ -22,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'iOS 라이브러리는 `/Applications/Xcode.app`의 Xcode로 Mac에서 직접 iOS 15.1 이상용으로 빌드됩니다. pod를 설치한 다음 앱을 실행하세요.',
-    'Run `pod install` to add the crossbind build phase. Xcode runs that phase for the selected SDK when it builds the app.':
-        '`pod install`을 실행해 crossbind 빌드 단계를 추가하세요. Xcode는 앱을 빌드할 때 선택한 SDK에 대해 그 단계를 실행합니다.',
+    'Run `pod install` to add the crossbind build phases. When Xcode builds the app, they build the native module for the selected SDK and copy its data files into the app.':
+        '`pod install`을 실행해 crossbind 빌드 단계들을 추가하세요. Xcode가 앱을 빌드할 때 이 단계들이 선택한 SDK용 네이티브 모듈을 빌드하고, 그 데이터 파일을 앱에 복사합니다.',
     'An app on Swift Package Manager': 'Swift Package Manager를 쓰는 앱',
     "crossbind's iOS side installs with CocoaPods. On a Mac, `npx @react-native-community/cli init` sets a new React Native 0.87 or newer app up with Swift Package Manager instead: create the app with `--skip-spm`, or bring one created that way back to CocoaPods with `npx react-native spm deinit`, then `pod install`.":
         'crossbind의 iOS 쪽은 CocoaPods로 설치됩니다. Mac에서 `npx @react-native-community/cli init`은 React Native 0.87 이상의 새 앱을 CocoaPods 대신 Swift Package Manager로 구성합니다. 앱을 `--skip-spm`으로 만들거나, 그렇게 만든 앱을 `npx react-native spm deinit`으로 CocoaPods로 되돌린 다음 `pod install`을 실행하세요.',

@@ -4,7 +4,8 @@ import upath from 'upath';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
 import reactNative from '../../../extensions/react-native/index.js';
-import { installLink, responseLine } from '../../../extensions/react-native/src/modules.js';
+import { copyData, installLink, responseLine } from '../../../extensions/react-native/src/modules.js';
+import autolinking from '../../../extensions/react-native/react-native.config.js';
 import { firstPlatform, jobsFor } from '../src/config/targets.js';
 import { projectIntegrations } from '../src/integration/crossbind.js';
 import { outputFor, outputsOf } from '../src/config/outputs.js';
@@ -75,10 +76,39 @@ test('the Gradle asset task refreshes data and refuses paths outside its generat
     expect(copy({ models: 'data' }).status).toBe(0);
     const file = upath.join(dir, 'crossbind/data/one.txt');
     expect(fs.readFileSync(file, 'utf8')).toBe('one');
-    expect(copy({ models: '../outside' }).stderr).toContain('outside the assets folder');
+    expect(copy({ models: '../outside' }).stderr).toContain("outside the app's data folder");
     expect(fs.existsSync(file)).toBe(true);
     expect(copy({}).status).toBe(0);
     expect(fs.existsSync(file)).toBe(false);
+});
+
+// Xcode runs the phase on a Mac alone.
+test.skipIf(process.platform === 'win32')("the iOS app gets the SDK's data in crossbind/, as it is now, through its target's phase", () => {
+    const [phase] = autolinking.dependency.platforms.ios.scriptPhases;
+    expect(phase).toMatchObject({ name: 'crossbind data', always_out_of_date: '1' });
+    const staged = upath.join(root, 'ios/.crossbind/ios/iphonesimulator.data');
+    const app = upath.join(root, 'Build/Probe.app');
+    const env = { ...process.env, PODS_ROOT: upath.join(root, 'ios/Pods'), PLATFORM_NAME: 'iphonesimulator',
+        TARGET_BUILD_DIR: upath.join(root, 'Build'), UNLOCALIZED_RESOURCES_FOLDER_PATH: 'Probe.app' };
+    function build(data) {
+        copyData(data, staged);
+        const run = spawnSync('sh', ['-c', phase.script], { env, encoding: 'utf8' });
+        expect(run.stderr).toBe('');
+        expect(run.status).toBe(0);
+    }
+    writeFiles(root, { 'models/one.txt': 'one', 'outside.txt': 'linked', 'ios/Pods/Manifest.lock': '', 'Build/Probe.app/Info.plist': 'plist' });
+    fs.symlinkSync(upath.join(root, 'outside.txt'), upath.join(root, 'models/link.txt'));
+    const models = { [upath.join(root, 'models')]: 'data' };
+    build(models);
+    expect(fs.readFileSync(upath.join(app, 'crossbind/data/one.txt'), 'utf8')).toBe('one');
+    expect(fs.lstatSync(upath.join(app, 'crossbind/data/link.txt')).isFile()).toBe(true);
+    fs.writeFileSync(upath.join(root, 'models/one.txt'), 'two');
+    build(models);
+    expect(fs.readFileSync(upath.join(app, 'crossbind/data/one.txt'), 'utf8')).toBe('two');
+    build({});
+    expect(fs.readdirSync(upath.join(app, 'crossbind'))).toEqual([]);
+    expect(fs.readdirSync(app).sort()).toEqual(['Info.plist', 'crossbind']);
+    expect(() => copyData({ [upath.join(root, 'models')]: '../../outside' }, staged)).toThrow("outside the app's data folder");
 });
 
 test('the iOS link keeps argument order, quotes paths, and wakes Xcode only on a changed list', () => {

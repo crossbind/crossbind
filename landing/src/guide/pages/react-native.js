@@ -92,7 +92,7 @@ npm run ios`,
         },
         {
             type: 'p',
-            text: 'Run `pod install` to add the crossbind build phase. Xcode runs that phase for the selected SDK when it builds the app.',
+            text: 'Run `pod install` to add the crossbind build phases. When Xcode builds the app, they build the native module for the selected SDK and copy its data files into the app.',
         },
         {
             type: 'callout',

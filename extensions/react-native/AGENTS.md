@@ -19,6 +19,8 @@
 
 The pod's script phase calls `build_ios.js` for the selected SDK. The linker reads `ios/.crossbind/ios/<sdk>.link`. A changed list must invalidate an archive read by the previous link, even when the bridge path changed. Check both adding and removing a header and an unchanged build.
 
+`build_ios.js` also copies the SDK's data to `ios/.crossbind/ios/<sdk>.data`. A pod's script cannot reach the app, so `react-native.config.js` gives the app's own target the `crossbind data` phase, which autolinking adds at `pod install`. That phase copies the folder into the app as `crossbind/`, where `CrossbindModule.mm` points `_CROSSBIND_DATA_PATH_`. Check a data-only edit and a removal in the built app.
+
 ## Build flow on JS side
 
 crossbind's metro extension, which `crossbind(config)` in `metro.config.js` gives, hooks Metro's resolver/transformer to:

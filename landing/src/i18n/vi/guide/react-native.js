@@ -22,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'Thư viện iOS được build ngay trên máy Mac, với Xcode tại `/Applications/Xcode.app`, cho iOS 15.1 trở lên. Cài các pod, rồi chạy ứng dụng:',
-    'Run `pod install` to add the crossbind build phase. Xcode runs that phase for the selected SDK when it builds the app.':
-        'Chạy `pod install` để thêm build phase của crossbind. Xcode chạy phase đó cho SDK đã chọn khi build ứng dụng.',
+    'Run `pod install` to add the crossbind build phases. When Xcode builds the app, they build the native module for the selected SDK and copy its data files into the app.':
+        'Chạy `pod install` để thêm các build phase của crossbind. Khi Xcode build ứng dụng, các phase này build module native cho SDK đã chọn và sao chép các file dữ liệu của nó vào ứng dụng.',
     'An app on Swift Package Manager': 'Ứng dụng dùng Swift Package Manager',
     "crossbind's iOS side installs with CocoaPods. On a Mac, `npx @react-native-community/cli init` sets a new React Native 0.87 or newer app up with Swift Package Manager instead: create the app with `--skip-spm`, or bring one created that way back to CocoaPods with `npx react-native spm deinit`, then `pod install`.":
         'Phần iOS của crossbind được cài bằng CocoaPods. Trên Mac, `npx @react-native-community/cli init` thiết lập ứng dụng mới dùng React Native 0.87 trở lên bằng Swift Package Manager thay vì CocoaPods: hãy tạo ứng dụng với `--skip-spm`, hoặc đưa ứng dụng đã tạo như vậy về lại CocoaPods bằng `npx react-native spm deinit`, rồi chạy `pod install`.',

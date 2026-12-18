@@ -81,6 +81,20 @@ function previousArchive(project, previous) {
     }
 }
 
+// A target's data, in the folder its app reads: Android's generated assets, iOS's folder that Xcode copies into the
+// app. What an earlier build copied goes first, and a link arrives as the files it names.
+export function copyData(data, dir) {
+    const folder = path.resolve(dir);
+    const copies = Object.entries(data ?? {}).map(([source, dest]) => {
+        const target = path.resolve(folder, dest);
+        if (target !== folder && !target.startsWith(folder + '/')) throw new Error("crossbind: data outside the app's data folder: " + dest);
+        return { source, target };
+    });
+    fs.rmSync(folder, { recursive: true, force: true });
+    fs.mkdirSync(folder, { recursive: true });
+    for (const { source, target } of copies) fs.cpSync(source, target, { recursive: true, dereference: true });
+}
+
 export function installLink(project, name, link) {
     const file = path.join(project, 'ios/.crossbind/ios', name + '.link');
     const previous = fs.existsSync(file) && fs.readFileSync(file, 'utf8');

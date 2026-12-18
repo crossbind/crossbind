@@ -22,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         "iOS kütüphaneleri Mac'in kendisinde, `/Applications/Xcode.app` konumundaki Xcode ile, iOS 15.1 ve sonrası için derlenir. Pod'ları kurun, sonra uygulamayı çalıştırın:",
-    'Run `pod install` to add the crossbind build phase. Xcode runs that phase for the selected SDK when it builds the app.':
-        'crossbind derleme aşamasını eklemek için `pod install` çalıştırın. Xcode uygulamayı derlerken bu aşamayı seçilen SDK için çalıştırır.',
+    'Run `pod install` to add the crossbind build phases. When Xcode builds the app, they build the native module for the selected SDK and copy its data files into the app.':
+        'crossbind derleme aşamalarını eklemek için `pod install` çalıştırın. Xcode uygulamayı derlerken bu aşamalar native modülü seçilen SDK için derler ve veri dosyalarını uygulamaya kopyalar.',
     'An app on Swift Package Manager': 'Swift Package Manager kullanan bir uygulama',
     "crossbind's iOS side installs with CocoaPods. On a Mac, `npx @react-native-community/cli init` sets a new React Native 0.87 or newer app up with Swift Package Manager instead: create the app with `--skip-spm`, or bring one created that way back to CocoaPods with `npx react-native spm deinit`, then `pod install`.":
         "crossbind'ın iOS tarafı CocoaPods ile kurulur. Mac'te `npx @react-native-community/cli init`, React Native 0.87 ve sonrasındaki yeni bir uygulamayı CocoaPods yerine Swift Package Manager ile kurar: uygulamayı `--skip-spm` ile oluşturun ya da böyle oluşturulmuş bir uygulamayı `npx react-native spm deinit` ile CocoaPods'a geri alıp `pod install` çalıştırın.",

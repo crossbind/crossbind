@@ -22,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'Las bibliotecas de iOS se compilan en el propio equipo Mac, con el Xcode de `/Applications/Xcode.app`, para iOS 15.1 y posterior. Instala los pods y luego ejecuta la app:',
-    'Run `pod install` to add the crossbind build phase. Xcode runs that phase for the selected SDK when it builds the app.':
-        'Ejecuta `pod install` para añadir la fase de compilación de crossbind. Xcode ejecuta esa fase para el SDK seleccionado cuando compila la app.',
+    'Run `pod install` to add the crossbind build phases. When Xcode builds the app, they build the native module for the selected SDK and copy its data files into the app.':
+        'Ejecuta `pod install` para añadir las fases de compilación de crossbind. Cuando Xcode compila la app, estas compilan el módulo nativo para el SDK seleccionado y copian sus archivos de datos en la app.',
     'An app on Swift Package Manager': 'Una app con Swift Package Manager',
     "crossbind's iOS side installs with CocoaPods. On a Mac, `npx @react-native-community/cli init` sets a new React Native 0.87 or newer app up with Swift Package Manager instead: create the app with `--skip-spm`, or bring one created that way back to CocoaPods with `npx react-native spm deinit`, then `pod install`.":
         'La parte de iOS de crossbind se instala con CocoaPods. En un Mac, `npx @react-native-community/cli init` configura una app nueva de React Native 0.87 o posterior con Swift Package Manager en lugar de CocoaPods: crea la app con `--skip-spm`, o devuelve a CocoaPods una app creada así con `npx react-native spm deinit` y luego ejecuta `pod install`.',
