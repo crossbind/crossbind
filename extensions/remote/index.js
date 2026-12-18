@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { operations, RUNNER_PLATFORMS, runnerHostPort } from './src/commands.js';
+import { walk } from './server/files.js';
 import { execFileSync } from 'node:child_process';
 
 const client = import.meta.dirname + '/src/remoteClient.js';
@@ -35,8 +36,29 @@ function service({ url, token }) {
     return images.get(url);
 }
 
+const KB = 1024;
+const sizeOf = bytes => (bytes < KB * KB ? Math.max(1, Math.round(bytes / KB)) + ' kB' : (bytes / KB / KB).toFixed(1) + ' MB');
+
+// A folder from outside the workspace goes whole, as a build may read any file of it: the first step that sends one names
+// it, with what it holds.
+const told = new Set();
+function tellOutside({ mounts = [], workspace, rules }) {
+    for (const mount of mounts) {
+        const rel = path.relative(workspace, mount.host);
+        const isOutside = rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel);
+        if (!isOutside || told.has(mount.host)) continue;
+        told.add(mount.host);
+        const files = [...walk(mount.host, mount.inputRoots, rules).files.values()];
+        if (!files.length) continue;
+        const bytes = files.reduce((sum, file) => sum + file.size, 0);
+        const count = files.length + (files.length === 1 ? ' file' : ' files');
+        console.warn(`crossbind: ${rel.split(path.sep).join('/')}, outside the workspace, goes to the runner whole: ${count}, ${sizeOf(bytes)}`);
+    }
+}
+
 export function clientCommand(step, destination, program = client) {
     if (step.secrets?.length) throw new Error('crossbind: a remote build cannot take local cache credentials. Unset CROSSBIND_SCCACHE.');
+    tellOutside(step);
     const { image, role, mounts, cwd, argv, env, rules } = step;
     const tools = step.tools?.length ? Object.fromEntries(step.tools.map(tool => [tool.name, tool.image])) : undefined;
     return [process.execPath, program, JSON.stringify({ image, role, mounts, cwd, argv, env, tools, rules, ...destination })];

@@ -11,7 +11,8 @@ import { parameters } from '../src/run/step.js';
 import { platforms } from '../src/config/platforms.js';
 import { crossbindExtensions } from '../src/utils/crossbindExtensions.js';
 import dockerExec from '@crossbind/extension-docker-exec';
-import remote, { addresses, keepToken, remoteKey } from '@crossbind/extension-remote';
+import remote, { addresses, clientCommand, keepToken, remoteKey } from '@crossbind/extension-remote';
+import { REMOTE_EXCLUDE_RULES } from '../src/utils/remoteRunner.js';
 import connectRust from './connectRust.js';
 
 vi.mock('../../../extensions/docker/pull.js', () => ({ pullImage: vi.fn() }));
@@ -166,6 +167,32 @@ test('probing two servers gives each its own token once and selects the matching
         [first, { CROSSBIND_REMOTE_TOKEN: 'one-secret' }], [second, { CROSSBIND_REMOTE_TOKEN: 'two-secret' }],
     ]);
     expect(() => runnerCommand(config, { ...step, image: 'unknown' }, env)).toThrow(/none of the servers/);
+});
+
+test('a remote step names once each folder from outside the workspace that it sends whole, with its files and size', () => {
+    const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-outside-')));
+    const files = { 'app/src/main.cpp': 'int main() {}', 'mylib/include/lib.h': 'x'.repeat(3000), 'mylib/src/lib.cpp': 'y'.repeat(72),
+        'mylib/index.js': 'export {}', 'mylib/.env': 'TOKEN=1', 'mylib/node_modules/dep/dep.h': 'dep' };
+    for (const [file, text] of Object.entries(files)) {
+        fs.mkdirSync(upath.dirname(upath.join(root, file)), { recursive: true });
+        fs.writeFileSync(upath.join(root, file), text);
+    }
+    const workspace = upath.join(root, 'app');
+    const runner = vi.fn(() => ['run']);
+    const config = { paths: { base: workspace }, system: { RUNNER: 'capture' },
+        extensions: [{ name: 'capture', runner }, { name: 'mylib', root: upath.join(root, 'mylib') }] };
+    parameters(config, null, { image: 'base', argv: ['make', upath.join(workspace, 'src/main.cpp')], cwd: workspace, env: {},
+        mounts: [{ host: upath.join(root, 'cargo'), inputs: [], outputs: ['.'] }] });
+    const [step] = runner.mock.calls[0];
+    expect(step.rules).toBe(REMOTE_EXCLUDE_RULES);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    clientCommand(step, { url: 'https://runner.example' });
+    clientCommand(step, { url: 'https://runner.example' });
+
+    expect(warn.mock.calls).toEqual([['crossbind: ../mylib, outside the workspace, goes to the runner whole: 2 files, 3 kB']]);
+    warn.mockRestore();
+    fs.rmSync(root, { recursive: true, force: true });
 });
 
 test('a runner that serializes its step sends secrets only in the child environment', () => {
