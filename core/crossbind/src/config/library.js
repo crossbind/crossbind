@@ -5,6 +5,7 @@ import { targetPathOf } from '../utils/targets.js';
 import { readManifest } from '../utils/packageLinks.js';
 import { list } from './jobs.js';
 import { buildPlatform, publicPlatform, targetOf } from './targets.js';
+import { isBuiltByLanguage } from '../utils/packageType.js';
 
 const fields = ['packages', 'prebuilt', 'outDir', 'nativeDir', 'libName', 'programs', 'data', 'libType', 'compileFlags',
     'linkFlags', 'env', 'passEnv', 'threading', 'bundled', 'recipe'];
@@ -126,7 +127,8 @@ export function prebuiltDir(config, target) {
 export function archiveOf(config, target) {
     const { general: { name }, library } = config;
     const context = { ...targetOf(target, config), features: library.features, version: library.version };
-    const types = platformFor(config, target).spec.libTypes ?? ['static'];
+    // A language's own build stages a static archive alone.
+    const types = isBuiltByLanguage(config) ? ['static'] : platformFor(config, target).spec.libTypes ?? ['static'];
     const libType = ask(library.libType, context) ?? types[0];
     if (!types.includes(libType)) {
         throw new Error(`crossbind: ${name} cannot link ${libType} on ${context.platform}.`);

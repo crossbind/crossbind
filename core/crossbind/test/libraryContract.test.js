@@ -234,6 +234,46 @@ test('a language builds the library that declares the package, while the consume
     expect(config.extensions.find(e => e.name === 'script').language.files).toEqual(['script']);
 });
 
+const scriptLanguage = `extensions: [{
+    name: 'script', root: import.meta.dirname, contract: 13,
+    language: { name: 'script', files: ['script'], schemes: [], surface() {}, link() {}, isPackage: options => Boolean(options?.crate) },
+    options: { crate: '.' },
+}],`;
+
+async function paperOnAndroid(fields, extra = '') {
+    library(root + '/node_modules/paper', fields, extra);
+    writeFiles(root, {
+        'package.json': { name: 'app', type: 'module', dependencies: { paper: '1.0.0' } },
+        'crossbind.config.js': "import paper from 'paper'; export default { platforms: ['android'], extensions: [paper()] };",
+    });
+    const config = await loadConfig(root);
+    return [config.dependencies[0], { platform: 'android', arch: 'arm64-v8a', runtime: 'mt', buildType: 'release' }];
+}
+
+test('a C or C++ library links a shared object on Android unless it asks for its static archive', async () => {
+    const [paper, target] = await paperOnAndroid("libName: ['paper']");
+
+    const archive = archiveOf(paper, target);
+
+    expect(archive.libType).toBe('shared');
+    expect(archive.libs.paper).toMatch(/\/android-arm64-v8a-mt-release\/lib\/libpaper\.so$/);
+});
+
+test('a library a language builds links the static archive its build stages, on Android too', async () => {
+    const [paper, target] = await paperOnAndroid("libName: ['paper']", scriptLanguage);
+
+    const archive = archiveOf(paper, target);
+
+    expect(archive.libType).toBe('static');
+    expect(archive.libs.paper).toMatch(/\/android-arm64-v8a-mt-release\/lib\/libpaper\.a$/);
+});
+
+test('a library a language builds cannot ask for a shared object', async () => {
+    const [paper, target] = await paperOnAndroid("libName: ['paper'], libType: 'shared'", scriptLanguage);
+
+    expect(() => archiveOf(paper, target)).toThrow('crossbind: paper cannot link shared on android.');
+});
+
 const cmake = spawnSync('cmake', ['--version'], { encoding: 'utf8' });
 const [, major, minor] = cmake.stdout?.match(/cmake version (\d+)\.(\d+)/) ?? [];
 // Two CMake configures, each finding the compiler: 13 to 33 s on GitHub's Windows runner.
