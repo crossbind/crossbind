@@ -314,9 +314,6 @@ jobs:
             CROSSBIND_APP_PLATFORM: ios
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-            # crossbind opens the app in a Simulator already booted, so it boots while the app builds.
-            - name: Boot an iPhone Simulator of the newest iOS
-              uses: ./.github/actions/boot-simulator
             - name: Install pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
             - name: Use Node.js
@@ -366,13 +363,16 @@ jobs:
                       chmod +x "$RUNNER_TEMP/stand-ins/$tool"
                   done
                   echo "$RUNNER_TEMP/stand-ins" >> "$GITHUB_PATH"
+            - name: Build the app
+              run: pnpm --filter=@crossbind/e2e-desktop-app run build
+            # Only the test needs the Simulator. Its first boot competes with pnpm and the compiler on this runner.
+            - name: Boot an iPhone Simulator of the newest iOS
+              uses: ./.github/actions/boot-simulator
             # simctl boot returns while the device is still booting, which crossbind would boot again.
             - name: Wait for the Simulator to finish booting
               run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b
-            - name: Build the app and run the conformance suite in the Simulator
-              run: |
-                  pnpm --filter=@crossbind/e2e-desktop-app run build
-                  pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod
+            - name: Run the conformance suite in the Simulator
+              run: pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod
             - name: Keep its bridges for the bridges job
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
@@ -408,10 +408,6 @@ jobs:
             CROSSBIND_APP_PLATFORM: ios
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-            # crossbind opens the app in a Simulator already booted, so it boots while the app builds.
-            - name: Boot an iPhone Simulator of the newest iOS
-              if: matrix.suite == 'projects'
-              uses: ./.github/actions/boot-simulator
             - name: Install pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
             - name: Use Node.js
@@ -464,13 +460,17 @@ jobs:
               run: |
                   pnpm --filter=@crossbind/e2e-app-bare run build
                   pnpm --filter=@crossbind/e2e-app-bare run link:ios
+            - name: Build an app that opens its account's previews as the crossbind app does
+              if: matrix.suite == 'projects'
+              run: pnpm --filter=@crossbind/e2e-app-projects run build
+            # Only the test needs the Simulator. Its first boot competes with pnpm and the compiler on this runner.
+            - name: Boot an iPhone Simulator of the newest iOS
+              if: matrix.suite == 'projects'
+              uses: ./.github/actions/boot-simulator
             # simctl boot returns while the device is still booting, which crossbind would boot again.
             - name: Wait for the Simulator to finish booting
               if: matrix.suite == 'projects'
               run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b
-            - name: Build an app that opens its account's previews as the crossbind app does
-              if: matrix.suite == 'projects'
-              run: pnpm --filter=@crossbind/e2e-app-projects run build
             - name: Open the previews of made-up accounts in it in the Simulator, against a stand-in for crossbind cloud
               if: matrix.suite == 'projects'
               run: pnpm --filter=@crossbind/e2e-app-projects run e2e
@@ -949,7 +949,19 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                suite: [desktop, projects, bare]
+                include:
+                    - suite: desktop
+                    - suite: bare
+                    - suite: projects
+                      group: sessions
+                    - suite: projects
+                      group: consents
+                    - suite: projects
+                      group: indicator
+                    - suite: projects
+                      group: permissions
+                    - suite: projects
+                      group: navigation
         runs-on: ubuntu-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -996,6 +1008,8 @@ jobs:
             - name: Run the conformance suite in the app on an emulator
               if: matrix.suite != 'bare'
               uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+              env:
+                  CROSSBIND_PROJECTS_SUITE: ${{ matrix.group }}
               with:
                   api-level: 36
                   target: default
@@ -1006,7 +1020,7 @@ jobs:
                   script: ${{ matrix.suite == 'desktop' && 'pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod' || 'pnpm --filter=@crossbind/e2e-app-projects run e2e' }}
             # The project's page painted whole under the preview's pill, which the run's check reads.
             - name: Keep the screenshot of the preview's pill
-              if: always() && matrix.suite == 'projects'
+              if: always() && matrix.group == 'indicator'
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: preview-pill-android

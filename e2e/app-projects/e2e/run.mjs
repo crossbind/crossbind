@@ -14,6 +14,7 @@ import {
     ACCOUNTS, CLI_TOKEN, COMPILED, gateToken, newId, newKey, sessionAnswer, standInCloud, standInSource,
 } from './cloud.mjs';
 import { registeredFunctions } from './function-names.mjs';
+import { projectChecks } from './suites.mjs';
 import { checkBack } from './back.mjs';
 import { checkKeyboard } from './keyboard.mjs';
 import { checkTaken } from './taken.mjs';
@@ -83,6 +84,7 @@ const fixture = join(repository, 'e2e', 'app-preview');
 const { name } = config;
 const platform = process.env.CROSSBIND_APP_PLATFORM;
 const devicePlatform = platform ?? PLATFORMS[process.platform];
+const checks = projectChecks(platform === 'android' ? process.env.CROSSBIND_PROJECTS_SUITE : undefined);
 const isPhone = platform === 'ios' || platform === 'android';
 const isApple = platform === 'ios' || (!platform && process.platform === 'darwin');
 // Android's and Windows' served origins are http://<name>.localhost, the others' crossbind://<name>.
@@ -937,9 +939,7 @@ async function checkAccounts(dev, snapshot) {
     expect(await errorOf("another account's link", { do: 'check', session: dev.id }) === WORDS.notListed(ACCOUNTS.empty.name), "another account's session opened");
     const signedOut = await valueOf('the sign-out', { do: 'signOut' });
     expect(signedOut.revoked === true && cloud.calls.some((call) => call.call === 'DELETE /v1/token'), `the sign-out was ${JSON.stringify(signedOut)}`);
-    const main = await signIn(ACCOUNTS.main);
-    expect(main.signedIn.value?.account?.name === ACCOUNTS.main.name, `the sign-in gave ${JSON.stringify(main)}`);
-    const { keyring } = main.signedIn.value;
+    const { keyring } = await signInMain();
     // One account at a time: a sign-in over the one signed in is refused before it has a page.
     const over = await valueOf('a sign-in over the account signed in', { do: 'signIn', sheet: isApple });
     expect(over.signedIn.error === WORDS.signedInAs(ACCOUNTS.main.name) && over.after.account?.id === ACCOUNTS.main.id && over.messages.length === 0,
@@ -1018,11 +1018,17 @@ function checkSecrets() {
     return secrets.length;
 }
 
-async function flow() {
-    const address = await defaultRouteAddress();
-    expect(address, 'this machine has no address on a network, at which a device reaches a dev server');
-    cloud = await standInCloud({ apiPort: CLOUD_PORT, snapshotsPort: SNAPSHOTS_PORT });
-    endpoint = await serveEndpoint(ENDPOINT_PORT);
+async function signOutPrevious() {
+    if ((await valueOf('the account at the start', { do: 'account' })).account) await valueOf('the sign-out of a run before', { do: 'signOut' });
+}
+
+async function signInMain() {
+    const main = await signIn(ACCOUNTS.main);
+    expect(main.signedIn.value?.account?.name === ACCOUNTS.main.name, `the sign-in gave ${JSON.stringify(main)}`);
+    return main.signedIn.value;
+}
+
+async function checkSessions(address) {
     // A token a run before left in this Mac's file-based keychain, which a rebuilt app would ask its user for.
     if (!platform && process.platform === 'darwin') spawnSync('security', ['delete-generic-password', '-s', `dev.crossbind.${name}.cloud`, '-a', CLOUD.cloud]);
     if (isWebBuilt) {
@@ -1059,7 +1065,7 @@ async function flow() {
     // Each Windows runner's WebView2 Runtime, which its image brings.
     if (isWindows) console.log(`PROJECTS WEBVIEW2 ${await webView2Version()}`);
     // A token a run before left on the device.
-    if ((await valueOf('the account at the start', { do: 'account' })).account) await valueOf('the sign-out of a run before', { do: 'signOut' });
+    await signOutPrevious();
     const keyring = await checkAccounts(dev, snapshot);
     const stops = await checkStops(stoppers);
     stops.acrossSignOut = await checkAcrossSignOut(address);
@@ -1096,128 +1102,10 @@ async function flow() {
     const ownStorage = await storageOf('app');
     expect(holdsNone(ownStorage, 'first') && holdsNone(ownStorage, 'second'), `the app's own page saw ${JSON.stringify(ownStorage)}`);
 
-    // 5, the consent: what a project's user is asked before its page uses the camera, the microphone or the location.
-    const { adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
-    const consents = await checkConsents({
-        platform: devicePlatform,
-        endpoint,
-        app,
-        project,
-        openSession,
-        closePreview,
-        inPage,
-        device,
-        second: { session: second.session, origin: originName(ACCOUNTS.main, second.session.project.id) },
-        stepsProject: (projectName) => stepsProject(address, projectName),
-        adb: adbPath,
-        applicationId: () => applicationIdOf(builtForDevice),
-        appPid: () => opened.child.pid,
-        appTitle: appSettings.name,
-    });
+    return { dev, devOrigin, snapshot, second, keyring, stops, ownClipboard, first };
+}
 
-    // 8: what shows that a preview is one, and what leaves it.
-    const indicator = await checkIndicator({
-        closePreview,
-        appPid: () => opened.child.pid,
-        clickPage,
-        returnToFront,
-        platform: devicePlatform,
-        endpoint,
-        app,
-        openSession,
-        stepsProject: (projectName) => stepsProject(address, projectName),
-        stepsSnapshot,
-        second: { session: second.session, origin: originName(ACCOUNTS.main, second.session.project.id) },
-        cloud,
-        heardOf,
-        signIn: () => signIn(ACCOUNTS.main),
-        inPage,
-        adb: adbPath,
-        applicationId: () => applicationIdOf(builtForDevice),
-        appTitle: appSettings.name,
-        accountName: ACCOUNTS.main.name,
-        signedOutWords: WORDS.signedOut,
-    });
-    // What the preview's menu changes of what is kept: Permissions.
-    const permissions = await checkPermissions({
-        platform: devicePlatform,
-        endpoint,
-        openSession,
-        closePreview,
-        stepsProject: (projectName) => stepsProject(address, projectName),
-        device,
-        adb: adbPath,
-        applicationId: () => applicationIdOf(builtForDevice),
-        appPid: () => opened.child.pid,
-        appTitle: appSettings.name,
-    });
-    // What the preview's menu and the app's page clear of what a project keeps, and what Settings calls.
-    const clearing = await checkClearing({
-        platform: devicePlatform,
-        endpoint,
-        app,
-        openSession,
-        closePreview,
-        stepsProject: (projectName, extra) => stepsProject(address, projectName, extra),
-        stepsSnapshot,
-        cloud,
-        signIn: () => signIn(ACCOUNTS.main),
-        returnToFront,
-        device,
-        adb: adbPath,
-        applicationId: () => applicationIdOf(builtForDevice),
-        appPid: () => opened.child.pid,
-        appTitle: appSettings.name,
-        accountName: ACCOUNTS.main.name,
-    });
-    // A file input's picker closes as its page goes, where the host shows it.
-    const pickers = await checkPickers({
-        platform: devicePlatform,
-        endpoint,
-        openSession,
-        stepsProject: (projectName) => stepsProject(address, projectName),
-        adb: adbPath,
-        applicationId: () => applicationIdOf(builtForDevice),
-    });
-
-    // After a preview's end, whichever way it ended, Back on the app's page leaves the app on Android; elsewhere what the
-    // app's page's own history.back() brings is noted.
-    const back = await checkBack({
-        platform: devicePlatform,
-        endpoint,
-        openSession,
-        stepsProject: (projectName) => stepsProject(address, projectName),
-        stepsSnapshot,
-        cloud,
-        handLink,
-        relaunch,
-        adb: adbPath,
-        applicationId: () => applicationIdOf(builtForDevice),
-        appPid: () => opened.child.pid,
-        appTitle: appSettings.name,
-    });
-    // Android's Back taken by the app's own page with back.take; elsewhere what it gives with no Back to take.
-    const taken = await checkTaken({
-        platform: devicePlatform,
-        endpoint,
-        openSession,
-        stepsProject: (projectName) => stepsProject(address, projectName),
-        closePreview,
-        relaunch,
-        adb: adbPath,
-        applicationId: () => applicationIdOf(builtForDevice),
-    });
-    // Android's Back while the keyboard shows, in a preview and on the app's own page with no taker.
-    const keyboard = await checkKeyboard({
-        platform: devicePlatform,
-        endpoint,
-        openSession,
-        stepsProject: (projectName) => stepsProject(address, projectName),
-        relaunch,
-        adb: adbPath,
-        applicationId: () => applicationIdOf(builtForDevice),
-    });
-
+async function checkSnapshotAndAccount(address, adbPath, { dev, devOrigin, snapshot, keyring }) {
     // 7: the snapshot, at the project's one origin.
     const snapshotSheet = await openSession(snapshot, devOrigin);
     expect(snapshotSheet.source === 'snapshot' && snapshotSheet.version === 1 && snapshotSheet.opened === null, `the snapshot's Open sheet read ${JSON.stringify(snapshotSheet)}`);
@@ -1246,11 +1134,165 @@ async function flow() {
         closePreview,
         stepsProject: (projectName) => stepsProject(address, projectName),
     });
+    return { ranges, other, dependency, deletedAccount };
+}
+
+async function flow() {
+    let last = performance.now();
+    const elapsed = (section) => {
+        const now = performance.now();
+        console.log(`PROJECTS TIMING ${section} ${Math.round(now - last)} ms`);
+        last = now;
+    };
+    async function section(name, check, ...args) {
+        if (!checks.includes(name)) return undefined;
+        const result = await check(...args);
+        elapsed(name);
+        return result;
+    }
+
+    const address = await defaultRouteAddress();
+    expect(address, 'this machine has no address on a network, at which a device reaches a dev server');
+    cloud = await standInCloud({ apiPort: CLOUD_PORT, snapshotsPort: SNAPSHOTS_PORT });
+    endpoint = await serveEndpoint(ENDPOINT_PORT);
+    const sessions = await section('sessions', checkSessions, address);
+    const second = sessions?.second ?? await secondProject(address);
+    if (!sessions) {
+        await launch();
+        await signOutPrevious();
+        await signInMain();
+        elapsed('setup');
+    }
+
+    // 5, the consent: what a project's user is asked before its page uses the camera, the microphone or the location.
+    const { adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
+    const consents = await section('consents', checkConsents, {
+        platform: devicePlatform,
+        endpoint,
+        app,
+        project,
+        openSession,
+        closePreview,
+        inPage,
+        device,
+        second: { session: second.session, origin: originName(ACCOUNTS.main, second.session.project.id) },
+        stepsProject: (projectName) => stepsProject(address, projectName),
+        adb: adbPath,
+        applicationId: () => applicationIdOf(builtForDevice),
+        appPid: () => opened.child.pid,
+        appTitle: appSettings.name,
+    });
+
+    // 8: what shows that a preview is one, and what leaves it.
+    const indicator = await section('indicator', checkIndicator, {
+        closePreview,
+        appPid: () => opened.child.pid,
+        clickPage,
+        returnToFront,
+        platform: devicePlatform,
+        endpoint,
+        app,
+        openSession,
+        stepsProject: (projectName) => stepsProject(address, projectName),
+        stepsSnapshot,
+        second: { session: second.session, origin: originName(ACCOUNTS.main, second.session.project.id) },
+        cloud,
+        heardOf,
+        signIn: () => signIn(ACCOUNTS.main),
+        inPage,
+        adb: adbPath,
+        applicationId: () => applicationIdOf(builtForDevice),
+        appTitle: appSettings.name,
+        accountName: ACCOUNTS.main.name,
+        signedOutWords: WORDS.signedOut,
+    });
+    // What the preview's menu changes of what is kept: Permissions.
+    const permissions = await section('permissions', checkPermissions, {
+        platform: devicePlatform,
+        endpoint,
+        openSession,
+        closePreview,
+        stepsProject: (projectName) => stepsProject(address, projectName),
+        device,
+        adb: adbPath,
+        applicationId: () => applicationIdOf(builtForDevice),
+        appPid: () => opened.child.pid,
+        appTitle: appSettings.name,
+    });
+    // What the preview's menu and the app's page clear of what a project keeps, and what Settings calls.
+    const clearing = await section('clearing', checkClearing, {
+        platform: devicePlatform,
+        endpoint,
+        app,
+        openSession,
+        closePreview,
+        stepsProject: (projectName, extra) => stepsProject(address, projectName, extra),
+        stepsSnapshot,
+        cloud,
+        signIn: () => signIn(ACCOUNTS.main),
+        returnToFront,
+        device,
+        adb: adbPath,
+        applicationId: () => applicationIdOf(builtForDevice),
+        appPid: () => opened.child.pid,
+        appTitle: appSettings.name,
+        accountName: ACCOUNTS.main.name,
+    });
+    // A file input's picker closes as its page goes, where the host shows it.
+    const pickers = await section('pickers', checkPickers, {
+        platform: devicePlatform,
+        endpoint,
+        openSession,
+        stepsProject: (projectName) => stepsProject(address, projectName),
+        adb: adbPath,
+        applicationId: () => applicationIdOf(builtForDevice),
+    });
+
+    // After a preview's end, whichever way it ended, Back on the app's page leaves the app on Android; elsewhere what the
+    // app's page's own history.back() brings is noted.
+    const back = await section('back', checkBack, {
+        platform: devicePlatform,
+        endpoint,
+        openSession,
+        stepsProject: (projectName) => stepsProject(address, projectName),
+        stepsSnapshot,
+        cloud,
+        handLink,
+        relaunch,
+        adb: adbPath,
+        applicationId: () => applicationIdOf(builtForDevice),
+        appPid: () => opened.child.pid,
+        appTitle: appSettings.name,
+    });
+    // Android's Back taken by the app's own page with back.take; elsewhere what it gives with no Back to take.
+    const taken = await section('taken', checkTaken, {
+        platform: devicePlatform,
+        endpoint,
+        openSession,
+        stepsProject: (projectName) => stepsProject(address, projectName),
+        closePreview,
+        relaunch,
+        adb: adbPath,
+        applicationId: () => applicationIdOf(builtForDevice),
+    });
+    // Android's Back while the keyboard shows, in a preview and on the app's own page with no taker.
+    const keyboard = await section('keyboard', checkKeyboard, {
+        platform: devicePlatform,
+        endpoint,
+        openSession,
+        stepsProject: (projectName) => stepsProject(address, projectName),
+        relaunch,
+        adb: adbPath,
+        applicationId: () => applicationIdOf(builtForDevice),
+    });
+
+    const account = await section('snapshot', checkSnapshotAndAccount, address, adbPath, sessions);
+    const { keyring, stops, ownClipboard, first } = sessions ?? {};
     const secrets = checkSecrets();
     console.log(`PROJECTS CHECKS ${JSON.stringify({
-        platform: devicePlatform, keyring, stops, ownClipboard, first, consents, indicator, permissions, clearing, pickers, back, taken, keyboard, ranges, other, dependency, deletedAccount, secrets,
+        platform: devicePlatform, keyring, stops, ownClipboard, first, consents, indicator, permissions, clearing, pickers, back, taken, keyboard, ...account, secrets,
     })}`);
-    console.log(`TIMING a JavaScript edit to the page: ${first.js} ms`);
+    if (first) console.log(`TIMING a JavaScript edit to the page: ${first.js} ms`);
     console.log(`ok: ${devicePlatform} projects of e2e/app-projects`);
 }
 
