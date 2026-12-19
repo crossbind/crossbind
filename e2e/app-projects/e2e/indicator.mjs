@@ -704,7 +704,12 @@ export async function checkIndicator(run) {
         try {
             for (const scheme of ['light dark', 'light']) {
                 await sleep(SETTLED_MS);
-                const page = await step('project', { do: 'scheme', scheme });
+                // The Simulator can switch before WebKit sees its new appearance. Sample the
+                // page and the screenshot in the same theme, including for light-only pages.
+                const readScheme = () => step('project', { do: 'scheme', scheme });
+                const page = platform === 'ios'
+                    ? await until(readScheme, value => value.dark, 'the preview did not receive the dark appearance')
+                    : await readScheme();
                 await sleep(SETTLED_MS / 3);
                 const text = page.text.match(/\d+/g).slice(0, 3).map(Number);
                 let seen;

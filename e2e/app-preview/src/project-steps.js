@@ -413,7 +413,11 @@ export async function runSteps(invoke, api) {
         // viewport with nothing of the page there.
         scheme: async ({ scheme }) => {
             document.documentElement.style.colorScheme = scheme;
-            return { text: getComputedStyle(document.body).color, x: Math.round(innerWidth / 2), y: Math.round(innerHeight * 0.75) };
+            return {
+                dark: matchMedia('(prefers-color-scheme: dark)').matches,
+                text: getComputedStyle(document.body).color,
+                x: Math.round(innerWidth / 2), y: Math.round(innerHeight * 0.75),
+            };
         },
         appearance: ({ appearance }) => invoke('e2e-hooks.appearance', { appearance }),
         behind: ({ x, y }) => invoke('e2e-hooks.behind', { x, y }),
