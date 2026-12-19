@@ -129,10 +129,12 @@ const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 // What lands here is compiled, so it may not arrive over a connection anyone can rewrite.
 // Loopback is exempt so tests can serve fixtures without a certificate.
 export function assertHttps(target, context = target) {
-    const { protocol, hostname } = new URL(target);
+    const url = new URL(target);
+    const { protocol, hostname } = url;
     if (protocol !== 'https:' && !LOOPBACK.has(hostname)) {
         throw new Error(`crossbind: refusing to download ${context} over ${protocol}// - upstream sources must come over https.`);
     }
+    return url;
 }
 
 // fetch follows redirects itself, which release downloads rely on (github and the osgeo
@@ -155,9 +157,11 @@ async function downloadFile(url, dest, retryDelaysMs = RETRY_DELAYS_MS) {
 }
 
 async function fetchTo(url, dest) {
+    // The request takes the URL the check returns, so none goes out unchecked, whoever calls.
+    const checked = assertHttps(url);
     let response;
     try {
-        response = await fetch(url, { headers: { 'User-Agent': 'curl/8.7.1' }, redirect: 'follow' });
+        response = await fetch(checked, { headers: { 'User-Agent': 'curl/8.7.1' }, redirect: 'follow' });
     } catch (err) {
         throw retryable(new Error(`crossbind: cannot reach ${url}: ${err.message}`, { cause: err }));
     }
