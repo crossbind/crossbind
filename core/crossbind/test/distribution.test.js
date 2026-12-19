@@ -19,6 +19,17 @@ const group = (platform, name = 'shell', extensions = [sign, zip]) => ({
 });
 const select = (groups, publisher, options = {}) => planStores(groups, [publisher], { command: 'upload', names: [publisher.name], ...options });
 
+test('a publisher names the files of a numbered package on its platform', () => {
+    const check = numbered => checkExtensions([store({ example: { form: 'bundle', beside: ['notes'], numbered } })]);
+    expect(() => check({ bundle: { name: 'demo.bin' } })).not.toThrow();
+    expect(() => check({})).toThrow(/main form/);
+    for (const name of ['../bundle', 'sub/bundle', 'sub\\bundle', 'package.json', 'PACKAGE.JSON']) {
+        expect(() => check({ bundle: { name } })).toThrow(/invalid numbered/);
+    }
+    expect(() => check({ bundle: { name: 'demo' }, notes: { name: 'DEMO' } })).toThrow(/invalid numbered/);
+    expect(() => check({ bundle: { name: 'demo' }, extra: { name: 'extra' } })).toThrow(/invalid numbered/);
+});
+
 test('follows a chain in dependency order and stops at the requested form', () => {
     expect(planFor(group('linux'), store({ linux: { form: 'signed' } })).packagers).toEqual([zip, sign]);
     expect(planFor(group('linux'), store({ linux: { form: 'zip' } })).packagers).toEqual([zip]);

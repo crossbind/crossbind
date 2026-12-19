@@ -5,14 +5,12 @@ import { createHash } from 'node:crypto';
 import { checkedNumber, numberGiven } from './plan.js';
 import { stop, isInside } from './terminal.js';
 
-const formats = {
-    android: { aab: 'app.aab', symbols: 'symbols.zip' },
-    ios: { xcarchive: 'app.xcarchive' },
-};
+const termsOf = ({ store, platform }) => store.publisher.takes[platform];
 
-function identity({ platform, store, product: { id, version, team } }, number) {
+function identity(plan, number) {
+    const { platform, store, product: { id, version, team } } = plan;
     if (!id || !version || !number) stop('a staged package requires an app ID, version and build number.');
-    return { format: 1, platform, store: store.name, id, version, number, team: platform === 'ios' ? team ?? null : null };
+    return { format: 1, platform, store: store.name, id, version, number, team: termsOf(plan).needs?.team ? team ?? null : null };
 }
 
 // Copy only regular files and directories. Hash the private copy, including relative
@@ -42,7 +40,7 @@ async function snapshot(source, destination, directory) {
 export async function savePackage(directory, plan, files) {
     const metadata = identity(plan, plan.number);
     const folder = path.resolve(directory);
-    const formatsForPlatform = formats[plan.platform];
+    const { numbered } = termsOf(plan);
     // Resolve existing ancestors before creating anything: an alias into the
     // archive would otherwise make the copy include its own destination.
     let parent = path.dirname(folder);
@@ -51,10 +49,11 @@ export async function savePackage(directory, plan, files) {
     if (files.some(({ file }) => isInside(fs.realpathSync(file), destination))) stop('stage outside the build output.');
     fs.mkdirSync(path.dirname(folder), { recursive: true });
     fs.mkdirSync(folder, { mode: 0o700 });
-    const hashes = {};
+    const hashes = Object.create(null);
     for (const { form, file } of files) {
-        if (!Object.hasOwn(formatsForPlatform, form) || hashes[form]) stop('unexpected or duplicate package form: ' + form);
-        hashes[form] = await snapshot(file, path.join(folder, formatsForPlatform[form]), form === 'xcarchive');
+        if (!Object.hasOwn(numbered, form) || hashes[form]) stop('unexpected or duplicate package form: ' + form);
+        const { name, directory } = numbered[form];
+        hashes[form] = await snapshot(file, path.join(folder, name), directory);
     }
     if (!hashes[plan.form]) stop('missing staged ' + plan.form);
     fs.writeFileSync(path.join(folder, 'package.json'), JSON.stringify({ ...metadata, hashes }, null, 2) + '\n', { flag: 'wx' });
@@ -71,16 +70,16 @@ export async function openPackage(directory, plan, work) {
     for (const [key, value] of Object.entries(expected)) {
         if (saved[key] !== value) stop('staged package mismatch: ' + key + '.');
     }
-    const forms = formats[plan.platform];
+    const { numbered } = termsOf(plan);
     const entries = fs.readdirSync(folder).filter(name => name !== 'package.json');
-    if (!saved.hashes[plan.form] || entries.length !== Object.keys(saved.hashes).length ||
-        Object.keys(saved.hashes).some(form => !Object.hasOwn(forms, form) || !entries.includes(forms[form]))) stop('unexpected staged package contents.');
+    if (!Object.hasOwn(saved.hashes, plan.form) || entries.length !== Object.keys(saved.hashes).length ||
+        Object.keys(saved.hashes).some(form => !Object.hasOwn(numbered, form) || !entries.includes(numbered[form].name))) stop('unexpected staged package contents.');
     const copy = fs.mkdtempSync(path.join(work, 'copy-'));
     const files = [];
-    for (const [form, name] of Object.entries(forms)) {
+    for (const [form, { name, directory }] of Object.entries(numbered)) {
         if (!Object.hasOwn(saved.hashes, form)) continue;
         const file = path.join(copy, name);
-        const hash = await snapshot(path.join(folder, name), file, form === 'xcarchive');
+        const hash = await snapshot(path.join(folder, name), file, directory);
         if (hash !== saved.hashes[form]) stop('staged package changed: ' + name);
         files.push({ file, name, form, product: plan.product, platform: plan.platform });
     }

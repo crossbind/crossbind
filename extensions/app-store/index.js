@@ -177,7 +177,7 @@ export default function appStore() {
         publisher: {
             store: 'App Store Connect',
             takes: {
-                ios: { form: 'xcarchive', numbered: true, needs: NEEDS },
+                ios: { form: 'xcarchive', numbered: { xcarchive: { name: 'app.xcarchive', directory: true } }, needs: NEEDS },
                 macos: {
                     form: 'app',
                     beside: ['symbols'],

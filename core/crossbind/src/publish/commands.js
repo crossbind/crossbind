@@ -170,8 +170,8 @@ async function publishTo(config, command, names, line, build, { work, rebuildDep
     if (send && statusBuild) stop('--status-build cannot be combined with --send.');
     if (stagePackage === '' || fromPackage === '') stop('give a package directory.');
     const numbered = stagePackage || fromPackage || expectedBuild || statusBuild;
-    if (numbered && (platform?.length !== 1 || !['android', 'ios'].includes(platform[0]) || (!stagePackage && names?.length !== 1))) {
-        stop('choose one mobile store and platform with -p android or -p ios.');
+    if (numbered && (platform?.length !== 1 || (!stagePackage && names?.length !== 1))) {
+        stop('choose one store and one platform with -p for a numbered package.');
     }
     if (send) command = 'send';
     if (statusBuild) command = 'state';

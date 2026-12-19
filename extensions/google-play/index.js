@@ -129,7 +129,8 @@ export default function googlePlay() {
             store: 'Google Play',
             takes: {
                 android: {
-                    form: 'aab', numbered: true,
+                    form: 'aab',
+                    numbered: { aab: { name: 'app.aab' }, symbols: { name: 'symbols.zip' } },
                     beside: ['symbols'],
                     needs: {
                         id: { why: 'Google Play knows an app by its package name, and keeps it for good' },
