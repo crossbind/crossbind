@@ -167,6 +167,13 @@ test('Gradle-style HTTP 504 failures recover with bounded increasing waits', { s
     assert.equal(fs.readFileSync(fixture.delays, 'utf8'), '5\n10\n');
 });
 
+test('an interrupted emulator package download can finish on the second transfer', { skip: LINUX_SCRIPTS }, async (t) => {
+    const fixture = commandFixture(t, 'Warning: An error occurred while preparing SDK package Android Emulator: Premature EOF.', 1);
+    const result = await run('bash', [RETRY, 'sh', fixture.command], { env: fixture.env });
+    assert.equal(result.code, 0, result.stderr);
+    assert.equal(fs.readFileSync(fixture.counter, 'utf8'), '2');
+});
+
 test('persistent connection failures return the command failure after three attempts', { skip: LINUX_SCRIPTS }, async (t) => {
     const fixture = commandFixture(t, 'Connection reset by peer', 20);
     const result = await run('bash', [RETRY, 'sh', fixture.command], { env: fixture.env });

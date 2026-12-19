@@ -27,6 +27,7 @@ on:
             - core/crossbind/src/utils/pullDockerImage.js
             - extensions/rust/src/rustSysrootPin.js
             - tooling/docker/*.Dockerfile
+            - tooling/docker/musl-COPYRIGHT
             - tooling/docker/*.sh
             - tooling/docker/VERSION
             - landing/**
@@ -56,6 +57,7 @@ on:
             - core/crossbind/src/utils/pullDockerImage.js
             - extensions/rust/src/rustSysrootPin.js
             - tooling/docker/*.Dockerfile
+            - tooling/docker/musl-COPYRIGHT
             - tooling/docker/*.sh
             - tooling/docker/VERSION
             - landing/**

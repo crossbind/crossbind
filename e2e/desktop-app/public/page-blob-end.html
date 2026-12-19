@@ -34,7 +34,8 @@
         }
     };
     const script = `(${blobDocument})(${END_AFTER_MS + 500}, ${STAYED_MS});`;
-    await api.invoke('probe.endOrigin', { name: 'e2e-blob-end', afterMs: END_AFTER_MS, holdFirstMs: HELD_MS });
+    // On WebKit, end when the blob commits. Android keeps its timed hold to test a call during teardown.
+    await api.invoke('probe.endOrigin', { name: 'e2e-blob-end', afterBlobCommit: true, afterMs: END_AFTER_MS, holdFirstMs: HELD_MS });
     location.href = URL.createObjectURL(new Blob([`<!doctype html><title>blob end</title><script>${script}<\/script>`], { type: 'text/html' }));
 })();
 </script>

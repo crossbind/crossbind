@@ -5,11 +5,20 @@ project("${PROJECT_NAME}")
 option(BUILD_BRIDGE "Build Bridge" OFF)
 option(BUILD_SOURCE "Build Source" OFF)
 
-foreach(depend IN ZIP_LISTS DEPENDS_CMAKE_PATHS DEPENDS_CMAKE_NAMES)
+foreach(depend IN ZIP_LISTS DEPENDS_CMAKE_PATHS DEPENDS_CMAKE_NAMES DEPENDS_ARCHIVE_NAMES)
     # Source-cmake packages are linked (and their PUBLIC includes propagated) by this exact
     # name below, so their CMakeLists must create the target as CROSSBIND_LIB_NAME.
     set(CROSSBIND_LIB_NAME "${depend_1}")
     add_subdirectory("${depend_0}" "${CMAKE_CURRENT_BINARY_DIR}/dependencies/${depend_1}")
+    # A legacy prebuilt can expose its declared archive name. Only accept an
+    # interface created here, never a similarly named target from another package.
+    if(NOT TARGET "${CROSSBIND_LIB_NAME}" AND TARGET "${depend_2}")
+        get_property(local_targets DIRECTORY "${depend_0}" PROPERTY BUILDSYSTEM_TARGETS)
+        get_target_property(kind "${depend_2}" TYPE)
+        if("${depend_2}" IN_LIST local_targets AND kind STREQUAL "INTERFACE_LIBRARY")
+            add_library("${CROSSBIND_LIB_NAME}" ALIAS "${depend_2}")
+        endif()
+    endif()
     if(NOT TARGET "${CROSSBIND_LIB_NAME}")
         message(FATAL_ERROR "crossbind: ${depend_0}/CMakeLists.txt did not define target '${CROSSBIND_LIB_NAME}'. "
             "Rebuild the library for ${PROJECT_TARGET_HOST} with this version of crossbind or install a matching package.")

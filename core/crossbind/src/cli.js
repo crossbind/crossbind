@@ -9,8 +9,8 @@ addSystemCommands(program);
 const withoutProject = [...program.commands.map((command) => command.name()), '-V', '--version'];
 
 if (process.argv[2] === 'config' && !configFileOf(process.cwd())) {
-    const { addConfig, available } = await import('./publish/commands.js');
-    addConfig(program, available([]));
+    const { addConfig } = await import('./publish/config.js');
+    addConfig(program);
     await program.parseAsync().catch(handleFatal);
 } else if (withoutProject.includes(process.argv[2])) {
     await program.parseAsync().catch(handleFatal);

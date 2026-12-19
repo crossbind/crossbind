@@ -63,17 +63,21 @@ export default function calculateDependencyParameters(config, project = config) 
         assertDependsBuilt(target, variants);
         const pathsOfCmakeDepends = [];
         const nameOfCmakeDepends = [];
+        const archiveNames = [];
         getCmakeDepends(target, variants).forEach((d) => {
             if (d.library && d.paths.cmake === config.paths.cliCMakeListsTxt) return;
             const dependPath = d.paths.cmakeDir;
             if (!pathsOfCmakeDepends.includes(dependPath)) {
                 pathsOfCmakeDepends.push(dependPath);
                 nameOfCmakeDepends.push(d.general.name);
+                // Older generated prebuilt packages named their interface after the first archive.
+                archiveNames.push((d.library && d.export.libName?.[0]) || d.general.name);
             }
         });
         return {
             pathsOfCmakeDepends: pathsOfCmakeDepends,
             nameOfCmakeDepends: nameOfCmakeDepends,
+            archiveNames,
         };
     }
 

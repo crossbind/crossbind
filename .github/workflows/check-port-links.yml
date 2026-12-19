@@ -7,11 +7,24 @@ on:
                 default: beta
     schedule:
         - cron: '17 6 * * 1'
+    pull_request:
+        branches:
+            - main
+        paths:
+            - core/crossbind/src/assets/cmake/**
+            - core/crossbind/src/actions/getCmakeParameters.js
+            - core/crossbind/src/config/calculateDependencyParameters.js
+            - core/crossbind/src/config/library.js
+            - scripts/check-port-links.mjs
+            - .github/workflows/check-port-links.yml
     push:
         branches:
             - main
         paths:
             - core/crossbind/src/assets/toolchain-digests.json
+            - core/crossbind/src/assets/cmake/**
+            - core/crossbind/src/actions/getCmakeParameters.js
+            - core/crossbind/src/config/calculateDependencyParameters.js
             - core/crossbind/src/build/**
             - core/crossbind/src/config/library.js
             - core/crossbind/src/run/**

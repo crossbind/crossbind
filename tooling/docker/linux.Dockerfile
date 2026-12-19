@@ -59,10 +59,11 @@ RUN set -eu; \
 # Alpine's mirrors keep only the newest build of each package, so a pin needs updating once Alpine
 # rebuilds one. Every package is checked against the SHA-256 recorded in linuxmusl-sysroot.txt; gcc
 # gives up only its startup files and runtime libraries. The packages carry no license texts, so
-# those come from the exact upstream revisions. musl's server is slow and now and then answers with
-# an error, so its text is fetched with retries.
+# those come from the exact upstream revisions. Keep the small, pinned notice from
+# https://git.musl-libc.org/cgit/musl/plain/COPYRIGHT?h=v1.2.5 in the build context.
 ARG ALPINE_MIRROR=https://dl-cdn.alpinelinux.org/alpine
 COPY linuxmusl-sysroot.txt /tmp/linuxmusl-sysroot.txt
+COPY --chmod=644 musl-COPYRIGHT /opt/licenses/linux-sysroot/musl/musl-COPYRIGHT
 RUN set -eu; \
     grep -v -e '^#' -e '^$' /tmp/linuxmusl-sysroot.txt | while read -r arch path sha256; do \
         root="/opt/crossbind/sysroots/${arch}-alpine-linux-musl"; \
@@ -77,9 +78,7 @@ RUN set -eu; \
         esac; \
         rm "${apk}"; \
     done; \
-    mkdir -p /opt/licenses/linux-sysroot/musl; \
     cd /opt/licenses/linux-sysroot/musl; \
-    crossbind-download "https://git.musl-libc.org/cgit/musl/plain/COPYRIGHT?h=v1.2.5" musl-COPYRIGHT; \
     crossbind-download "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-15.2.0/COPYING3" gcc-COPYING3; \
     crossbind-download "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-15.2.0/COPYING.RUNTIME" gcc-COPYING.RUNTIME; \
     crossbind-download "https://raw.githubusercontent.com/torvalds/linux/v6.16/COPYING" linux-COPYING; \
