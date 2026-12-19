@@ -67,7 +67,9 @@ function fixtureRepository(packages, { trainVersion } = {}) {
 
 test('the real workspace is classified into publishable Linux, macOS and assembled packages', () => {
     const packages = discoverPublishablePackages(ROOT);
-    assert.equal(packages.length, 377);
+    assert.equal(packages.length, 419);
+    assert.ok(packages.some(({ name }) => name === '@crossbind/core-mobile'));
+    assert.ok(packages.find(({ name }) => name === '@crossbind/extension-firebase').publishLocalDependencies.includes('@crossbind/core-mobile'));
     assert.ok(packages.some(({ name }) => name === '@crossbind/core-app-page'));
     assert.ok(packages.some(({ name }) => name === '@crossbind/core-account'));
     assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-standalone-napi').buildKind, 'node');
