@@ -3,8 +3,8 @@ export default {
     'Menus and tray': '메뉴와 트레이',
     "Give a desktop app its menus, a context menu, a Dock menu, an icon in the tray and the system's notifications, from its page.":
         '페이지에서 데스크톱 앱의 메뉴, 상황에 맞는 메뉴, Dock 메뉴, 트레이 아이콘, 시스템 알림을 설정합니다.',
-    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `crossbind/app`. Their clicks reach the page as events.":
-        '데스크톱 앱의 페이지는 모두 `crossbind/app`을 통해 창의 메뉴를 설정하고, 사용자가 마우스 오른쪽 버튼을 클릭한 곳에 메뉴를 열고, 메뉴 막대나 알림 영역에 앱 아이콘을 둡니다. 이들의 클릭은 이벤트로 페이지에 전달됩니다.',
+    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `@crossbind/extension-app/page`. Their clicks reach the page as events.":
+        '데스크톱 앱의 페이지는 모두 `@crossbind/extension-app/page`을 통해 창의 메뉴를 설정하고, 사용자가 마우스 오른쪽 버튼을 클릭한 곳에 메뉴를 열고, 메뉴 막대나 알림 영역에 앱 아이콘을 둡니다. 이들의 클릭은 이벤트로 페이지에 전달됩니다.',
     "The window's menus": '창의 메뉴',
     'Set the menus with `menu.set`, the standard ones by their role, and listen for the clicks of your items as the event `menu`:':
         '`menu.set`으로 메뉴를 설정하고(표준 메뉴는 역할로 지정), 직접 만든 항목의 클릭은 `menu` 이벤트로 받으세요.',

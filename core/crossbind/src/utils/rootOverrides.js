@@ -14,11 +14,11 @@ const isObject = (value) => value !== null && typeof value === 'object' && !Arra
 function checked(config) {
     const overrides = config.overrides ?? {};
     if (!isObject(overrides)) {
-        throw new Error('crossbind: overrides in crossbind.config.js is no object of the libraries to build otherwise, as overrides: { proj: { rebuild: true } } is.');
+        throw new Error('crossbind: in crossbind.config.js, overrides must be an object. For example, use overrides: { proj: { prebuilt: false } }.');
     }
     const notObject = Object.keys(overrides).find((name) => !isObject(overrides[name]));
     if (notObject) {
-        throw new Error(`crossbind: overrides.${notObject} in crossbind.config.js is no object, as { rebuild: true }, { exclude: true } or a recipe's keys are.`);
+        throw new Error(`crossbind: in crossbind.config.js, overrides.${notObject} must be an object. To build from source, use { prebuilt: false }.`);
     }
     const without = config.without ?? [];
     if (!Array.isArray(without) || !without.every((name) => typeof name === 'string')) {

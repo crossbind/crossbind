@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeIfChanged } from 'crossbind/kit';
 import { toyFunctions, toyToC } from './toyc.js';
 
 const HEADER = 'crossbind_embind.h';
@@ -22,8 +23,8 @@ const generatedFiles = (config) => {
 function surface(file, { config }) {
     const real = fs.realpathSync(file);
     const source = fs.readFileSync(real, 'utf8');
-    services.writeIfChanged(path.join(generatedDir(config), HEADER), fs.readFileSync(path.join(services.embindAbi.include, HEADER)));
-    services.writeIfChanged(generatedOf(config, real), toyToC(source, real, path.basename(real)));
+    writeIfChanged(path.join(generatedDir(config), HEADER), fs.readFileSync(path.join(services.embindAbi.include, HEADER)));
+    writeIfChanged(generatedOf(config, real), toyToC(source, real, path.basename(real)));
     return toyFunctions(source, real).map(({ name }) => name);
 }
 

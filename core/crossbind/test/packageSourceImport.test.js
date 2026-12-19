@@ -9,12 +9,12 @@ import { parseSourceImport, sourceImportOfHeader, sourceOfImport } from '../src/
 import { writeSourceManifest } from '../src/utils/packageSourceStage.js';
 import { dependenciesKey } from '../src/utils/packageSources.js';
 import { conanProject } from './listedConan.js';
-import refreshPackageSources from '../src/state/refreshPackageSources.js';
+import refreshPackageSources from '../src/config/refreshPackageSources.js';
 
 const HEADERS = ['h', 'hpp', 'hxx', 'hh'];
 
 const h = vi.hoisted(() => ({ config: null }));
-vi.mock('../src/state/index.js', () => ({ default: { get config() { return h.config; }, targets: [] } }));
+
 
 describe("a package source's import specifiers", () => {
     test('names a package and a header under its include directory', () => {
@@ -106,21 +106,21 @@ describe("getDependFilePath for a package source's imports", () => {
         stageZlib(h.config);
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
 
-        expect(getDependFilePath('conan:zlib/zlib.h', TARGET)).toBe(header());
+        expect(getDependFilePath(h.config, 'conan:zlib/zlib.h', TARGET)).toBe(header());
     });
 
     test('an undeclared package is refused with the key to add', async () => {
         h.config = loadConfig();
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
 
-        expect(() => getDependFilePath('conan:libpng/png.h', TARGET)).toThrow("crossbind: 'conan:libpng/png.h' is not declared - add 'libpng' to conan({ … }) in crossbind.config.");
+        expect(() => getDependFilePath(h.config, 'conan:libpng/png.h', TARGET)).toThrow("crossbind: 'conan:libpng/png.h' is not declared - add 'libpng' to conan({ … }) in crossbind.config.");
     });
 
     test('a declared package that is not staged yet says when crossbind installs it', async () => {
         h.config = loadConfig();
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
 
-        expect(() => getDependFilePath('conan:zlib/zlib.h', TARGET)).toThrow(/declared in conan\(\{ … \}\) but not installed; crossbind installs conan packages when a build starts/);
+        expect(() => getDependFilePath(h.config, 'conan:zlib/zlib.h', TARGET)).toThrow(/declared in conan\(\{ … \}\) but not installed; crossbind installs conan packages when a build starts/);
     });
 
     test('packages staged after state loaded are picked up, as a Metro server needs', async () => {
@@ -130,7 +130,7 @@ describe("getDependFilePath for a package source's imports", () => {
         stageZlib(h.config);
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
 
-        expect(getDependFilePath('conan:zlib/zlib.h', TARGET)).toBe(header());
+        expect(getDependFilePath(h.config, 'conan:zlib/zlib.h', TARGET)).toBe(header());
     });
 
     test('a header the package does not have lists where it looked', async () => {
@@ -138,13 +138,13 @@ describe("getDependFilePath for a package source's imports", () => {
         stageZlib(h.config);
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
 
-        expect(() => getDependFilePath('conan:zlib/zconf.h', TARGET)).toThrow(/has no zconf\.h[\s\S]*prebuilt\/wasm-wasm32-st-release\/include\/zconf\.h/);
+        expect(() => getDependFilePath(h.config, 'conan:zlib/zconf.h', TARGET)).toThrow(/has no zconf\.h[\s\S]*prebuilt\/wasm-wasm32-st-release\/include\/zconf\.h/);
     });
 
     test('a header by a scheme no source of the project has stops, naming the package that would take it', async () => {
         h.config = loadConfig();
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
 
-        expect(() => getDependFilePath('vcpkg:fmt/fmt/core.h', TARGET)).toThrow(/crossbind add @crossbind\/extension-vcpkg/);
+        expect(() => getDependFilePath(h.config, 'vcpkg:fmt/fmt/core.h', TARGET)).toThrow(/crossbind add @crossbind\/extension-vcpkg/);
     });
 });

@@ -58,11 +58,11 @@ function startTool(port) {
     });
 }
 
-async function startProxy(inner) {
+async function startProxy(inner, pathname) {
     const port = await freePort();
     const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
     const proxy = await startPreviewProxy({
-        preview, listen: '127.0.0.1', port, reach: `192.168.1.2:${port}`, inner, logger,
+        preview, listen: '127.0.0.1', port, reach: `192.168.1.2:${port}`, inner, pathname, logger,
     });
     closers.push(async () => proxy.close());
     return { at: `127.0.0.1:${port}`, logger };
@@ -85,6 +85,16 @@ describe("the page's script", () => {
         expect(withPreviewScript(PAGE)).toBe(PAGE.replace('<head lang="en">', `<head lang="en">${SCRIPT_TAG}`));
         expect(withPreviewScript('<p>no head</p>')).toBe(`${SCRIPT_TAG}<p>no head</p>`);
         expect(withPreviewScript('<header></header><head>')).toBe(`<header></header><head>${SCRIPT_TAG}`);
+    });
+
+    test('the preview puts the page at its own base before scripts resolve relative paths', () => {
+        const replaceState = vi.fn();
+        const page = {
+            location: new URL('http://demo.localhost/?test#here'),
+            history: { replaceState }, console: {}, addEventListener() {},
+        };
+        vm.runInNewContext(previewScript('192.168.1.2:5173', token, 4100, '/app/'), page);
+        expect(replaceState).toHaveBeenCalledWith(undefined, '', '/app/?test#here');
     });
 
     test("sends the sockets and event streams a page opens to its own origin or to the tool's port under the token, and no other", () => {
@@ -140,6 +150,16 @@ describe("a console line a page sends", () => {
 });
 
 describe("crossbind's proxy in front of a tool's dev server", () => {
+    test('a device reaches the served path without a redirect and keeps the query', async () => {
+        const inner = await freePort();
+        const asked = await startTool(inner);
+        const { at } = await startProxy(inner, '/app/');
+        const url = `http://${at}/?theme=dark`;
+        expect((await fetch(url)).status).toBe(403);
+        const response = await fetch(url, { headers: gated, redirect: 'error' });
+        expect(response.status).toBe(200);
+        expect(asked.map(req => req.url)).toEqual(['/app/?theme=dark']);
+    });
     test("answers the device that holds the gate's token alone, the page with its script, as the tool's own server on the loopback is asked", async () => {
         const inner = await freePort();
         const asked = await startTool(inner);

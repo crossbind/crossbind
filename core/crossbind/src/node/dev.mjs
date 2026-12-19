@@ -1,10 +1,10 @@
 // `node --import crossbind/node/dev app.mjs`: builds this machine's binary when the app's native sources or imports
 // changed since the last build it ran, then serves the app's native imports through the hooks that build wrote.
 import { pathToFileURL } from 'node:url';
-import loadConfig from '../state/loadConfig.js';
+import loadConfig from '../config/loadConfig.js';
 import { connectLanguages, useLanguages } from '../utils/languages.js';
 import languageApi from '../utils/languageApi.js';
-import { DEV_BUILD_ENV, ensureDevBuild, projectDirOf } from '../utils/nodeDevBuild.js';
+import { DEV_BUILD_ENV, devBinding, ensureDevBuild, projectDirOf } from '../utils/nodeDevBuild.js';
 
 if (!process.env[DEV_BUILD_ENV]) {
     // node --watch restarts when a build rewrites the outputs the last start loaded. Its SIGTERM waits for the build
@@ -12,7 +12,10 @@ if (!process.env[DEV_BUILD_ENV]) {
     let restarting = false;
     const restart = () => { restarting = true; };
     process.on('SIGTERM', restart);
-    const config = await loadConfig(projectDirOf(process.argv[1]));
+    const dir = projectDirOf(process.argv[1]);
+    const config = await loadConfig(dir, undefined, {
+        platform: source => devBinding(source).platform,
+    });
     connectLanguages(languageApi({ config: () => config }));
     useLanguages(config);
     const hooks = ensureDevBuild(config);

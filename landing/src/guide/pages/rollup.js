@@ -45,7 +45,7 @@ npx rolldown -c       # the same with Rolldown`,
                 },
                 {
                     name: '`buildStart`',
-                    text: 'Builds the dependencies, and adds the native sources, `paths.native`, to Rollup\'s watch.',
+                    text: 'Builds the dependencies, and adds the native sources, `nativeDir`, to Rollup\'s watch.',
                 },
                 {
                     name: '`generateBundle`',
@@ -61,13 +61,21 @@ npx rolldown -c       # the same with Rolldown`,
         { type: 'h2', id: 'app', text: 'As an app\'s page' },
         {
             type: 'p',
-            text: '`crossbind app build` runs `rollup -c`, or `rolldown -c` for a project with a `rolldown.config.js`, and makes a desktop or mobile app of the page ([Apps](/guide/apps/)). `crossbind app dev` serves the page itself, which the tool\'s watch builds again, and opens the app on it: [The tool](/reference/cli/app/#tool) has the watch\'s options and the page\'s folder.',
+            text: 'For an [app](/guide/apps/), `crossbind build` runs `rollup -c` or `rolldown -c`. Include a Rolldown config file to select Rolldown. If both configs exist, set `page: \'rolldown\'` or `page: \'rollup\'`. See [Page tool](/reference/cli/app/#tool) for the commands each tool runs.',
+        },
+        {
+            type: 'p',
+            text: '`crossbind app dev` serves the page and runs the build command again when a file changes. If the build fails, the app keeps showing the last working page.',
+        },
+        {
+            type: 'p',
+            text: 'The app receives the entire `output.dir` folder or the folder containing `output.file`. Files left over from earlier builds go into the app too. Use a clean folder for the page and keep the app outside it with `outDir: \'release\'`.',
         },
 
         { type: 'h2', id: 'threads', text: 'Threads' },
         {
             type: 'p',
-            text: 'A library built with `target.runtime: \'mt\'` needs the isolation headers wherever it runs, and Rollup only writes the bundle: the app that uses it sends them ([Threads and workers](/guide/threads/#coop-coep)).',
+            text: 'A library built with `threading: \'mt\'` needs the isolation headers wherever it runs, and Rollup only writes the bundle: the app that uses it sends them ([Threads and workers](/guide/threads/#coop-coep)).',
         },
 
         { type: 'h2', id: 'check', text: 'Check it' },
@@ -84,7 +92,7 @@ npx rolldown -c       # the same with Rolldown`,
         {
             type: 'ul',
             items: [
-                '**Native sources elsewhere.** The watch takes `paths.native`, `src/native` unless set: sources moved elsewhere need it set, or their edits build nothing.',
+                '**Native sources elsewhere.** The watch takes `nativeDir`, `src/native` unless set: sources moved elsewhere need it set, or their edits build nothing.',
                 '**An IIFE or UMD library for Node.** The loader expects standard modules: use `esm` or `cjs`.',
                 '**The glue bundled into the library.** The plugin leaves `/crossbind.js` out, so the project that uses the library loads the built one: do not bundle it.',
             ],

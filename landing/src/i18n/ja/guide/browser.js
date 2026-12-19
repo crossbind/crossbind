@@ -15,21 +15,21 @@ export default {
     'Calls return promises because the module runs in a Web Worker by default; see [Workers and storage](#runtime).':
         'モジュールが既定で Web Worker の中で動くので、呼び出しは Promise を返します。[ワーカーとストレージ](#runtime)を参照してください。',
     'No bundler': 'バンドラーなし',
-    'A static page builds with the CLI and loads the result with a `<script>` tag. Point `paths.output` at the folder you serve and build for the browser:':
-        '静的なページは CLI でビルドし、結果を `<script>` タグで読み込みます。`paths.output` を配信するフォルダーに向け、ブラウザー向けにビルドします：',
+    'A static page builds with the CLI and loads the result with a `<script>` tag. Point `outDir` at the folder you serve and build for the browser:':
+        '静的なページは CLI でビルドし、結果を `<script>` タグで読み込みます。`outDir` を配信するフォルダーに向け、ブラウザー向けにビルドします：',
     'That writes `dist/my-app-wasm-wasm32-st-release.browser.js` and its `.wasm`. Load the script with a classic `<script>` tag: it defines a global `initNative`. `path` says where the files are, relative to the page.':
         'これで `dist/my-app-wasm-wasm32-st-release.browser.js` とその `.wasm` が書き出されます。スクリプトは従来の `<script>` タグで読み込みます。これはグローバルの `initNative` を定義します。`path` は、ページからの相対パスでファイルの場所を示します。',
     'Without a bundler, the build binds every `.h` file in `src/native`, and a library reaches the page through a header of your own. There is no dev server and no rebuild on save.':
         'バンドラーなしでは、ビルドは `src/native` のすべての `.h` ファイルをバインドし、ライブラリは独自のヘッダーファイルを通してページに届きます。開発サーバーも、保存時の再ビルドもありません。',
-    'Any static server shows the page, as `npx serve` does. Deploy the `dist` folder with it: the page loads its files from there. A multithreaded build (`-r mt`) also needs the [isolation headers](/guide/threads/#coop-coep), which `serve` takes from a `serve.json` in the folder it starts in.':
-        '`npx serve` のように、どの静的サーバーでもページを表示できます。`dist` フォルダーごとデプロイしてください。ページはそこからファイルを読み込みます。マルチスレッドビルド（`-r mt`）には[分離用のヘッダー](/guide/threads/#coop-coep)も必要で、`serve` は起動したフォルダーにある `serve.json` からそれを読み込みます。',
+    'Any static server shows the page, as `npx serve` does. Deploy the `dist` folder with it: the page loads its files from there. A multithreaded build (`-t mt`) also needs the [isolation headers](/guide/threads/#coop-coep), which `serve` takes from a `serve.json` in the folder it starts in.':
+        '`npx serve` のように、どの静的サーバーでもページを表示できます。`dist` フォルダーごとデプロイしてください。ページはそこからファイルを読み込みます。マルチスレッドビルド（`-t mt`）には[分離用のヘッダー](/guide/threads/#coop-coep)も必要で、`serve` は起動したフォルダーにある `serve.json` からそれを読み込みます。',
     'Workers and storage': 'ワーカーとストレージ',
     "In a browser, `initNative()` starts the module in a Web Worker. The page never blocks on C++, and every call returns a promise, construction included (`await new X()`). Set `dts: 'promise'` in `crossbind.config.js` so the generated types say the same.":
         "ブラウザーでは、`initNative()` がモジュールを Web Worker の中で開始します。ページが C++ でブロックされることはなく、すべての呼び出しが、オブジェクトの生成も含めて（`await new X()`）、Promise を返します。生成される型も同じになるように、`crossbind.config.js` で `dts: 'promise'` を設定してください。",
     'Pass `useWorker: false` to keep the module on the page thread, where calls return their values directly and a long call blocks the page:':
         'モジュールをページスレッドに置くには `useWorker: false` を渡します。そこでは呼び出しが値を直接返し、時間のかかる呼び出しはページをブロックします：',
-    "Files under `/opfs/<app>/` survive a reload; OPFS needs the worker and is on by default only in `mt` builds. Files under `/memfs/<app>/` last for the session. More in [Files](/guide/files/). `useWorker` and `runtime: 'mt'` are independent choices ([Threads and workers](/guide/threads/)).":
-        "`/opfs/<app>/` 以下のファイルは再読み込みしても残ります。OPFS にはワーカーが必要で、既定で有効なのは `mt` のビルドだけです。`/memfs/<app>/` 以下のファイルはセッションの間だけ残ります。詳しくは[ファイル](/guide/files/)を参照してください。`useWorker` と `runtime: 'mt'` は独立した選択です（[スレッドとワーカー](/guide/threads/)）。",
+    "Files under `/opfs/<app>/` survive a reload; OPFS needs the worker and is on by default only in `mt` builds. Files under `/memfs/<app>/` last for the session. More in [Files](/guide/files/). `useWorker` and `threading: 'mt'` are independent choices ([Threads and workers](/guide/threads/)).":
+        "`/opfs/<app>/` 以下のファイルは再読み込みしても残ります。OPFS にはワーカーが必要で、既定で有効なのは `mt` のビルドだけです。`/memfs/<app>/` 以下のファイルはセッションの間だけ残ります。詳しくは[ファイル](/guide/files/)を参照してください。`useWorker` と `threading: 'mt'` は独立した選択です（[スレッドとワーカー](/guide/threads/)）。",
     Development: '開発',
     'The first dev start compiles in Docker (or on a [remote runner](/guide/remote-builds/)) and takes a while; later starts reuse the cache in `.crossbind/`. Dev servers build debug, production builds release.':
         '最初の開発サーバーの起動では Docker（または[リモートランナー](/guide/remote-builds/)）でコンパイルするので、しばらく時間がかかります。以降の起動では `.crossbind/` のキャッシュを再利用します。開発サーバーはデバッグビルドを、本番用のビルドはリリースビルドを作ります。',
@@ -38,8 +38,8 @@ export default {
     'Production build': '本番用のビルド',
     "A production build (`vite build`, `rspack build` or webpack) writes `crossbind.js`, `crossbind.wasm` and, with [data files](/guide/data-files/), `crossbind.data.txt` to the output folder. Deploy them with the bundle. They load from Vite's `base` or webpack's `output.publicPath`, so an app on a sub-path finds them.":
         '本番用のビルド（`vite build`、`rspack build`、webpack）は、`crossbind.js`、`crossbind.wasm`、そして[データファイル](/guide/data-files/)がある場合は `crossbind.data.txt` を出力フォルダーに書き出します。これらをバンドルとともにデプロイしてください。Vite の `base` や webpack の `output.publicPath` から読み込まれるので、サブパスにあるアプリでも見つけられます。',
-    "A single-threaded build needs no special headers. A `runtime: 'mt'` build needs `SharedArrayBuffer`, which browsers enable only on a cross-origin isolated page, so the production host has to send:":
-        "シングルスレッドのビルドに特別なヘッダーは不要です。`runtime: 'mt'` のビルドには `SharedArrayBuffer` が必要で、ブラウザーはそれをクロスオリジン分離されたページでしか有効にしないので、本番環境のサーバーは次のヘッダーを送る必要があります：",
+    "A single-threaded build needs no special headers. A `threading: 'mt'` build needs `SharedArrayBuffer`, which browsers enable only on a cross-origin isolated page, so the production host has to send:":
+        "シングルスレッドのビルドに特別なヘッダーは不要です。`threading: 'mt'` のビルドには `SharedArrayBuffer` が必要で、ブラウザーはそれをクロスオリジン分離されたページでしか有効にしないので、本番環境のサーバーは次のヘッダーを送る必要があります：",
     'Without them the module fails to start; `crossOriginIsolated` must be `true` in the console of the deployed page. [Threads and workers](/guide/threads/#coop-coep) shows how each host sends them. GitHub Pages cannot, so a multithreaded build does not run there.':
         'これがないとモジュールは起動に失敗します。デプロイしたページのコンソールで、`crossOriginIsolated` が `true` でなければなりません。各サーバーでの送り方は[スレッドとワーカー](/guide/threads/#coop-coep)にあります。GitHub Pages は送れないので、マルチスレッドのビルドはそこでは動きません。',
     Limits: '制限',

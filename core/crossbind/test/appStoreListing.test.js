@@ -340,7 +340,7 @@ describe("a platform's version of the App Store listing", () => {
     });
 });
 
-describe("crossbind app store's word on App Store Connect", () => {
+describe("crossbind store's word on App Store Connect", () => {
     test("names App Review's notes and files of each platform where the platforms' differ", () => {
         write('review_information/notes.txt', 'Every platform.');
         write('review_information/macos/notes.txt', 'On a Mac.');

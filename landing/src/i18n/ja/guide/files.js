@@ -8,8 +8,8 @@ export default {
     'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it.':
         'オリジンプライベートファイルシステム：ファイルは再読み込みしても残ります。`fs.opfs` が有効であること（`mt` ビルドでは既定）、モジュールがワーカーで動くこと、対応しているブラウザーが必要です。',
     "Memory: files last for the tab's session. Always there.": 'メモリ：ファイルはタブのセッションの間だけ残ります。常に使えます。',
-    '`<app>` is `general.name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
-        '`<app>` は `crossbind.config.js` の `general.name` です。ブラウザーが OPFS に同期的なファイルアクセスを許すのはワーカーの中だけなので、次のようになります：',
+    '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
+        '`<app>` は `crossbind.config.js` の `name` です。ブラウザーが OPFS に同期的なファイルアクセスを許すのはワーカーの中だけなので、次のようになります：',
     'OPFS requires useWorker: true': 'OPFS には useWorker: true が必要',
     'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
         'ページのスレッドで `/opfs/...` をマウントすると、例外が投げられます。ブラウザーに OPFS がない場合やブロックされている場合、パスは `/memfs/` にフォールバックし、その理由がログに記録されます。書き込みは引き続き動きますが、永続化されなくなります。',

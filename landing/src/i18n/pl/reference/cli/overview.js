@@ -2,39 +2,34 @@
 export default {
     CLI: 'CLI',
     Overview: 'Przegląd',
-    'Every crossbind command and its options.': 'Wszystkie polecenia crossbind i ich opcje.',
-    'The `crossbind` command builds native code, builds and opens apps, and manages extensions, licenses, build containers and settings. Bundler plugins and React Native run `crossbind build` for you.':
-        'Polecenie `crossbind` buduje kod natywny, buduje i otwiera aplikacje oraz zarządza rozszerzeniami, licencjami, kontenerami budowania i ustawieniami. Wtyczki bundlerów i React Native uruchamiają `crossbind build` za Ciebie.',
+    'Run crossbind from the project containing crossbind.config.js.':
+        'Uruchamiaj crossbind w projekcie, który zawiera plik crossbind.config.js.',
+    'Run crossbind from the project containing `crossbind.config.js`. Extensions add commands and options to the project. Run `crossbind <command> --help` to see the ones available here.':
+        'Uruchamiaj crossbind w projekcie, który zawiera plik `crossbind.config.js`. Rozszerzenia dodają do projektu polecenia i opcje. Uruchom `crossbind <command> --help`, aby zobaczyć te dostępne tutaj.',
     'Commands at a glance': 'Polecenia w skrócie',
-    Command: 'Polecenie',
-    Does: 'Działanie',
-    '[`build`](/reference/cli/build/)': '[`build`](/reference/cli/build/)',
-    'compiles the project': 'kompiluje projekt',
-    '[`app`](/reference/cli/app/)': '[`app`](/reference/cli/app/)',
-    'builds an app, opens it on the dev server, or makes the key pair for its updates':
-        'buduje aplikację, otwiera ją na serwerze deweloperskim albo tworzy parę kluczy do jej aktualizacji',
-    '[`add`](/reference/cli/add/)': '[`add`](/reference/cli/add/)',
-    'installs an extension and adds it to `crossbind.config.js`':
-        'instaluje rozszerzenie i dodaje je do `crossbind.config.js`',
-    '[`licenses`](/reference/cli/licenses/)': '[`licenses`](/reference/cli/licenses/)',
-    'lists the licenses of the native dependencies': 'wymienia licencje zależności natywnych',
-    '[`clean-deps`](/reference/cli/clean-deps/)': '[`clean-deps`](/reference/cli/clean-deps/)',
-    'deletes the dependencies built from source': 'usuwa zależności zbudowane ze źródeł',
-    '[`docker`](/reference/cli/docker/)': '[`docker`](/reference/cli/docker/)',
-    'manages the toolchain containers': 'zarządza kontenerami łańcucha narzędzi',
-    '[`runner`](/reference/cli/runner/)': '[`runner`](/reference/cli/runner/)',
-    'starts, removes or scaffolds build runners': 'uruchamia, usuwa lub generuje runnery budowania',
-    '[`doctor`](/reference/cli/doctor/)': '[`doctor`](/reference/cli/doctor/)',
-    'checks this machine and the project for what a build needs':
-        'sprawdza, czy ten komputer i projekt mają to, czego potrzebuje budowanie',
-    '[`login`, `logout`, `usage`, `account delete`](/reference/cli/account/)':
-        '[`login`, `logout`, `usage`, `account delete`](/reference/cli/account/)',
-    'your crossbind cloud account': 'Twoje konto w usłudze crossbind cloud',
-    '[`config`](/reference/cli/config/)': '[`config`](/reference/cli/config/)',
-    'the machine settings in `~/.crossbind/config.json`': 'ustawienia maszyny w `~/.crossbind/config.json`',
-    '[`npm create crossbind`](/reference/cli/create-crossbind/)':
-        '[`npm create crossbind`](/reference/cli/create-crossbind/)',
-    'scaffolds a project from a template': 'tworzy szkielet projektu z szablonu',
-    'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
-        'Uruchamiaj je ze skryptu pakietu albo przez `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` i `--version` (`-V`) działają wszędzie; pozostałe polecenia wymagają projektu w bieżącym folderze. `--help` po poleceniu wymienia jego opcje. Ustaw `DEBUG=1`, aby zobaczyć cały błąd w przypadku niepowodzenia.',
+    '[Build](/reference/cli/build/) the selected outputs.': '[Buduje](/reference/cli/build/) wybrane wyniki.',
+    '[Install and register](/reference/cli/add/) a library or extension.':
+        '[Instaluje i rejestruje](/reference/cli/add/) bibliotekę lub rozszerzenie.',
+    '[List licenses](/reference/cli/licenses/) for the selected build.':
+        '[Wyświetla licencje](/reference/cli/licenses/) wybranego budowania.',
+    '[Clear local dependency builds](/reference/cli/clean-deps/).':
+        '[Czyści lokalne kompilacje zależności](/reference/cli/clean-deps/).',
+    '[Develop or preview an app](/reference/cli/app/).':
+        '[Rozwija aplikację lub pokazuje jej podgląd](/reference/cli/app/).',
+    '[Build and upload](/reference/cli/app/#commands) to one or more stores.':
+        '[Buduje i przesyła](/reference/cli/app/#commands) do jednego lub kilku sklepów.',
+    'Publish a pending upload.': 'Publikuje oczekujące przesłanie.',
+    'Prepare store listings or submit them.': 'Przygotowuje informacje o aplikacji w sklepie lub je zgłasza.',
+    'List or create keys supplied by extensions.': 'Wyświetla lub tworzy klucze dostarczane przez rozszerzenia.',
+    'Inspect or set [machine settings](/reference/cli/config/).':
+        'Pokazuje lub ustawia [ustawienia maszyny](/reference/cli/config/).',
+    '[Run a build server](/reference/cli/runner/).': '[Uruchamia serwer budowania](/reference/cli/runner/).',
+    '[Manage reusable containers](/reference/cli/docker/).':
+        '[Zarządza kontenerami wielokrotnego użytku](/reference/cli/docker/).',
+    '[Check the project](/reference/cli/doctor/).': '[Sprawdza projekt](/reference/cli/doctor/).',
+    '[Sign in](/reference/cli/account/) to crossbind cloud.':
+        '[Loguje](/reference/cli/account/) do usługi crossbind cloud.',
+    'Sign out of crossbind cloud.': 'Wylogowuje z usługi crossbind cloud.',
+    'See cloud usage.': 'Pokazuje użycie chmury.',
+    'Manage the cloud account.': 'Zarządza kontem w chmurze.',
 };

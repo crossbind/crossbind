@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import mockRunners from './mockRunners.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
@@ -6,13 +7,7 @@ import upath from 'upath';
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() {
-            return holder.config;
-        },
-    },
-}));
+
 
 const LAUNCHER = upath.join(import.meta.dirname, '../src/assets/cmake/compiler-launcher.sh');
 const STAGED = 'crossbind-compiler-launcher.sh';
@@ -26,7 +21,7 @@ beforeEach(() => {
     holder.config = {
         general: { name: 'sample' },
         paths: { base: work, build: upath.join(work, 'build'), cli: '/cli' },
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
     };
 });
 
@@ -37,11 +32,12 @@ afterEach(() => {
 
 async function runStep(target, params) {
     vi.resetModules();
+    await mockRunners();
     const { execFileSync } = await import('node:child_process');
     execFileSync.mockReset();
     execFileSync.mockReturnValue('');
     const run = (await import('../src/actions/run.js')).default;
-    run(null, params, 'Source-Release', target);
+    run(holder.config, null, params, 'Source-Release', target);
     const [program, args] = execFileSync.mock.calls.at(-1);
     return { program, args };
 }
@@ -59,11 +55,10 @@ describe('run: the compiler launcher', () => {
         expect(fs.readFileSync(stagedIn(linux), 'utf8')).toBe(fs.readFileSync(LAUNCHER, 'utf8'));
     });
 
-    test('a web build, configured through emcmake, compiles through it too', async () => {
+    test('a web build, configured with the Emscripten toolchain, compiles through it too', async () => {
         const { args } = await runStep(wasm, ['cmake', '/src']);
 
-        const emcmake = args.indexOf('emcmake');
-        expect(args.slice(emcmake, emcmake + 3)).toEqual(['emcmake', 'cmake', '/src']);
+        expect(args).toContain('-DCMAKE_TOOLCHAIN_FILE=/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake');
         expect(launchersOf(args)).toEqual([`-DCMAKE_C_COMPILER_LAUNCHER=sh;${inContainer(wasm)}`, `-DCMAKE_CXX_COMPILER_LAUNCHER=sh;${inContainer(wasm)}`]);
     });
 
@@ -85,12 +80,12 @@ describe('run: the compiler launcher', () => {
     });
 
     test('a build on the host writes its objects where it compiles them', async () => {
-        holder.config.system = { RUNNER: 'LOCAL' };
-        const { program, args } = await runStep(wasm, ['cmake', '/src']);
+        holder.config.system = { RUNNER: 'local' };
+        const { program, args } = await runStep(linux, ['cmake', '/src']);
 
         expect(program).not.toBe('docker');
         expect(launchersOf(args)).toEqual([]);
-        expect(fs.existsSync(stagedIn(wasm))).toBe(false);
+        expect(fs.existsSync(stagedIn(linux))).toBe(false);
     });
 });
 

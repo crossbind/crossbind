@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { conformanceCpp } from '../../../e2e/conformance/config.mjs';
-import { DOCKER_RUN_SECURITY_ARGS } from '../../../core/crossbind/src/utils/dockerSecurity.js';
+import { security as DOCKER_RUN_SECURITY_ARGS } from '../../../extensions/docker/index.js';
 import { ALL_NAMES } from '../../../extensions/cpp/src/headerImports.js';
 import { buildInterfaceContent, interfaceIncludes, parseMacroDump, selectSwigMacros } from '../../../extensions/cpp/src/swigInterface.js';
 import { webImage } from './build.mjs';

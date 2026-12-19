@@ -7,15 +7,14 @@
     "license": "MIT",
     "type": "module",
     "exports": {
-        "./crossbind.extension.js": "./crossbind.extension.js",
-        "./plugin": "./src/plugin.js"
+        ".": "./index.js",
+        "./page-plugin": "./src/pagePlugin.js"
     },
     "files": [
-        "crossbind.extension.js",
+        "index.js",
         "src"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "integrations"
     },
     "peerDependencies": {

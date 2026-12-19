@@ -1,18 +1,18 @@
-import getEnv from '../actions/getEnv.js';
+import { isWebTarget } from '../config/targets.js';
+import getData from '../actions/getData.js';
 import loadJson from '../utils/loadJson.js';
-import state from '../state/index.js';
 import { languageOfFile } from '../utils/languages.js';
 import { roleOf } from '../utils/languageRoles.js';
-import { UNBOUND_MESSAGE } from '../assets/js-runtime/adapters/unboundMessage.js';
+import { UNBOUND_MESSAGE } from '../runtime/adapters/unboundMessage.js';
 
 // `base` is where the bundler serves the app from, as Vite's `base` names it; webpack's public path wins at run time,
 // unless `atBase` says the integration serves the glue at `base` itself. Metro asks for `liveExports`: it keeps a header's
 // module as it first transformed it while the app's imports change.
-export default function getCrossbindScript(target, bridgePath, { base = '/', liveExports: isLive = false, atBase = false } = {}) {
+export default function getCrossbindScript(config, target, bridgePath, { base = '/', liveExports: isLive = false, atBase = false } = {}) {
     if (!bridgePath) {
         throw new Error('getCrossbindScript needs the bridge file of the imported header');
     }
-    const script = buildScript(target, loadJson(`${bridgePath}.exports.json`), base, atBase);
+    const script = buildScript(config, target, loadJson(`${bridgePath}.exports.json`), base, atBase);
     return isLive ? `${script}${liveExportsScript()}` : script;
 }
 
@@ -43,24 +43,24 @@ function liveExportsScript() {
 
 // The names a language's file exports, from its surface, which also writes the bridge its build links, as
 // createBridgeFile writes a header's.
-export function getLanguageNames(file) {
-    return roleOf(languageOfFile(file)).surface(file, { config: state.config });
+export function getLanguageNames(config, file) {
+    return roleOf(languageOfFile(file)).surface(file, { config: config });
 }
 
 // A language's file as a header's import: the same proxy module, with per-symbol lets assigned inside this module's
 // initNative, over the names its surface gives.
-export function getLanguageScript(target, file, { base = '/', atBase = false } = {}) {
-    return buildScript(target, getLanguageNames(file), base, atBase);
+export function getLanguageScript(config, target, file, { base = '/', atBase = false } = {}) {
+    return buildScript(config, target, getLanguageNames(config, file), base, atBase);
 }
 
-function buildScript(target, symbols, base, atBase = false) {
+function buildScript(config, target, symbols, base, atBase = false) {
     if (!target) {
         throw new Error('The target is not available!');
     }
-    const env = JSON.stringify(getEnv(target));
+    const env = JSON.stringify(getData(config, 'env', target));
     let getPlatformScript = getReactNativeScript;
-    if (target.platform === 'wasm') getPlatformScript = getWebScript;
-    else if (target.runtimeEnv === 'app') getPlatformScript = getAppScript;
+    if (target.hostPage) getPlatformScript = getAppScript;
+    else if (isWebTarget(target)) getPlatformScript = getWebScript;
 
     let symbolExportDefineString = '';
     let symbolExportAssignString = '';
@@ -153,9 +153,9 @@ function getReactNativeScript(env) {
 const bootBase = (base, atBase) => (atBase ? JSON.stringify(base) : `(typeof __webpack_public_path__ === 'string' ? __webpack_public_path__ : ${JSON.stringify(base)})`);
 
 // crossbind/licenses as an integration hands it the page: the list beside the glue, at the base the page loads the glue
-// from, which no route of the page moves. It reads the list with the module crossbind/licenses/core, which the page then
+// from, which no route of the page moves. It reads the list with the module crossbind/runtime/licenses.js, which the page then
 // holds, and which tells the build to write the list.
-export const getLicensesScript = ({ base = '/', atBase = false } = {}) => `import { licensesAt } from 'crossbind/licenses/core';\n\nexport const licenses = () => licensesAt(${bootBase(base, atBase)});\n`;
+export const getLicensesScript = ({ base = '/', atBase = false } = {}) => `import { licensesAt } from 'crossbind/runtime/licenses.js';\n\nexport const licenses = () => licensesAt(${bootBase(base, atBase)});\n`;
 
 // An app's page loads the runtime the app serves as crossbind.js, which asks the app's host for the module. The build's
 // env is the host's own, so the page passes on only what initNative() is given.

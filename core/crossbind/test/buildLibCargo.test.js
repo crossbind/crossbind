@@ -7,10 +7,9 @@ import { connectCppToState } from './connectCpp.js';
 
 const TARGET = { path: 'wasm-wasm32-st-release', releasePath: 'wasm-wasm32-st-release', platform: 'wasm' };
 const holder = { config: null };
-vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; } } }));
+vi.mock('./projectFixture.js', () => ({ default: { get config() { return holder.config; } } }));
 vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn() }));
-vi.mock('../src/actions/createXCFramework.js', () => ({ default: vi.fn() }));
-vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => [TARGET], getFilteredTargetSpec: () => [] }));
+vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => [TARGET] }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn(), cachedStep: vi.fn() } }));
 vi.mock('../../../extensions/rust/src/embindRsFingerprint.js', async (importOriginal) => ({
     ...(await importOriginal()),
@@ -35,20 +34,19 @@ function configOf(type) {
     return {
         general: { name: 'demo' },
         export: { type, ...(type === 'rust' ? { options: { crate: 'crate' } } : {}), libName: ['demo'] },
-        paths: { project: work, output: `${work}/dist`, build: `${work}/build`, native: [], cli },
+        paths: { project: work, output: `${work}/dist`, cache: `${work}/.crossbind`, build: `${work}/build`, native: [], cli },
         dependencies: [],
-        targetSpecs: [],
     };
 }
 
-const stamp = () => `${work}/dist/prebuilt/${TARGET.path}/crossbind-embind-rs.fingerprint`;
+const stamp = () => `${work}/.crossbind/prebuilt/${TARGET.path}/crossbind-embind-rs.fingerprint`;
 
 describe('buildLib', () => {
     // An app links a cargo package's archive only while it comes from the embind-rs the app links.
     test('stamps a cargo package prebuilt with the embind-rs it was built from', () => {
         holder.config = configOf('rust');
 
-        buildLib({}, { skipXcframework: true });
+        buildLib(holder.config, {});
 
         expect(fs.readFileSync(stamp(), 'utf8')).toBe('current');
     });
@@ -56,7 +54,7 @@ describe('buildLib', () => {
     test('leaves the prebuilt of a cmake package unstamped', () => {
         holder.config = configOf('cmake');
 
-        buildLib({}, { skipXcframework: true });
+        buildLib(holder.config, {});
 
         expect(fs.existsSync(stamp())).toBe(false);
     });

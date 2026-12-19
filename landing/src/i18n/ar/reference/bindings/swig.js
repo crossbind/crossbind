@@ -6,8 +6,8 @@ export default {
     'crossbind generates a SWIG `.i` interface file for every header. This page says how, and what a hand-written one must keep.':
         'يولّد crossbind ملف واجهة SWIG بصيغة `.i` لكل ملف رأس. وتبيّن هذه الصفحة كيف يفعل ذلك، وما يجب أن يحتفظ به الملف المكتوب يدويًا.',
     'How auto-generation works': 'كيف يعمل التوليد التلقائي',
-    "For each header in cpp's `paths.header` (defaults to `paths.native`, defaults to `src/native`), crossbind generates an `.i` file with:":
-        'لكل ملف رأس في `paths.header` في cpp (وقيمته الافتراضية `paths.native`، وقيمة هذا الافتراضية `src/native`)، يولّد crossbind ملف `.i` فيه:',
+    "For each header in cpp's `headerDir` (defaults to `nativeDir`, defaults to `src/native`), crossbind generates an `.i` file with:":
+        'لكل ملف رأس في `headerDir` في cpp (وقيمته الافتراضية `nativeDir`، وقيمة هذا الافتراضية `src/native`)، يولّد crossbind ملف `.i` فيه:',
     'The header is included as it is, `shared_ptr` support is on, and the module is named after the file. That is right for almost every header.':
         'يُضمَّن ملف الرأس كما هو، ويكون دعم `shared_ptr` مفعّلًا، وتُسمّى الوحدة باسم الملف. وهذا صحيح لكل ملف رأس تقريبًا.',
     Caveats: 'محاذير',

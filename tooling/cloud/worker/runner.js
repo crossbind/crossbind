@@ -49,7 +49,7 @@ function spent(reason, settings) {
         return jsonResponse(429, { error: `This month's ${minutes} cloud build minutes are used up; they come back on the 1st (UTC). crossbind usage shows them.` });
     }
     const until = reason === 'today' ? 'today\'s build time; it comes back tomorrow' : 'this month\'s build time; it comes back on the 1st';
-    return jsonResponse(503, { error: `crossbind cloud has used up ${until} (UTC). Build with CROSSBIND_RUNNER=DOCKER_RUN meanwhile.` });
+    return jsonResponse(503, { error: `crossbind cloud has used up ${until} (UTC). Build with CROSSBIND_RUNNER=docker meanwhile.` });
 }
 
 // One user's runner of one toolchain image (worker/runner-api.js routes to it by the user's id): a Firecracker microVM
@@ -86,7 +86,7 @@ class CloudRunner extends Container {
         const secret = this.env.RUNNER_SECRET;
         if (typeof secret !== 'string' || secret.length < MIN_SECRET_LENGTH) {
             log({ event: 'runner-secret-unset' });
-            return jsonResponse(503, { error: 'crossbind cloud builds are not set up; build with CROSSBIND_RUNNER=DOCKER_RUN meanwhile.' });
+            return jsonResponse(503, { error: 'crossbind cloud builds are not set up; build with CROSSBIND_RUNNER=docker meanwhile.' });
         }
         const settings = settingsOf(this.env);
         const { running } = this.container;

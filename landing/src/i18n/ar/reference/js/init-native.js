@@ -13,8 +13,8 @@ export default {
     'Where it comes from': 'من أين يأتي',
     'With a bundler plugin, import it from any header, `.rs` file, `cargo:` crate or `conan:` header you already import: they all export the same function. The first call starts the runtime and binds every imported module. Later calls resolve to the same module and ignore their options.':
         'مع مكوّن إضافي لأداة تجميع، يُستورد من أي ملف رأس، أو ملف `.rs`، أو حزمة crate عبر `cargo:`، أو ملف رأس `conan:` مستورد بالفعل: فكلها تصدّر الدالة نفسها. ويبدأ الاستدعاء الأول وقت التشغيل ويتيح كل وحدة مستوردة. أما الاستدعاءات اللاحقة فتعيد الوحدة نفسها وتتجاهل خياراتها.',
-    'Without a bundler, import the built loader from the output folder (`paths.output`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
-        'دون أداة تجميع، تُستورد أداة التحميل المبنية من مجلد الناتج (`paths.output`، وهو `dist` هنا) ويُستدعى تصديرها الافتراضي. وتكتب عمليات بناء Node.js والحافة أيضًا وحدة ES لكل وقت تشغيل تصدّر `initNative` وكل اسم متاح: `node/wasm.mjs` و `node/napi.mjs` و `edge/wasm.mjs`. وفي صفحة عادية، يعرّف وسم `<script>` مع أداة تحميل المتصفح `initNative` عامًا.',
+    'Without a bundler, import the built loader from the output folder (`outDir`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
+        'دون أداة تجميع، تُستورد أداة التحميل المبنية من مجلد الناتج (`outDir`، وهو `dist` هنا) ويُستدعى تصديرها الافتراضي. وتكتب عمليات بناء Node.js والحافة أيضًا وحدة ES لكل وقت تشغيل تصدّر `initNative` وكل اسم متاح: `node/wasm.mjs` و `node/napi.mjs` و `edge/wasm.mjs`. وفي صفحة عادية، يعرّف وسم `<script>` مع أداة تحميل المتصفح `initNative` عامًا.',
     'A package publishes them under paths of its own, and a standalone package as its root:':
         'وتنشر الحزمة هذه الوحدات تحت مسارات خاصة بها، وتنشرها الحزمة المستقلة كجذر لها:',
     Options: 'الخيارات',
@@ -49,8 +49,8 @@ export default {
     'Function options do not cross into a worker': 'خيارات الدوال لا تعبر إلى العامل',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
         'مع `useWorker: true`، يُتجاهل `logHandler` و `errorHandler` و `onRuntimeInitialized` و `getWasmFunction`: فلا يمكن إرسال دالة إلى عامل، لذا يسجّل العامل بالبادئات الافتراضية. ويُمرَّر `useWorker: false` عند الحاجة إليها.',
-    'A Node-API addon (`-e node` on a desktop platform) takes three options:':
-        'تقبل إضافة Node-API (`-e node` على منصة سطح مكتب) ثلاثة خيارات:',
+    'A Node-API addon (`-o node-addon` on a desktop platform) takes three options:':
+        'تقبل إضافة Node-API (`-o node-addon` على منصة سطح مكتب) ثلاثة خيارات:',
     "Environment variables. A value passed here replaces the process's own; a value from the build never does.":
         'متغيرات البيئة. القيمة الممرَّرة هنا تحل محل قيمة العملية نفسها؛ أما القيمة القادمة من البناء فلا تفعل ذلك أبدًا.',
     'Where the addon is.': 'مكان الإضافة.',
@@ -101,8 +101,8 @@ export default {
     'Logging and environment': 'التسجيل والبيئة',
     'By default, stdout lines go to `console.debug` and stderr lines to `console.error`, prefixed `wasm stdout:` and `wasm stderr:`. To send them to your own logger, keep the module on the page thread:':
         'افتراضيًا، تذهب أسطر stdout إلى `console.debug` وأسطر stderr إلى `console.error`، مع البادئتين `wasm stdout:` و `wasm stderr:`. ولإرسالها إلى أداة التسجيل الخاصة بك، تُبقى الوحدة على سلسلة تنفيذ الصفحة:',
-    'Runtime `env` values are strings, merged over the `env` the build declares in `targetSpecs` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
-        'قيم `env` وقت التشغيل سلاسل نصية، تُدمج فوق `env` الذي يعلنه البناء في `targetSpecs` ([ملفات البيانات](/guide/data-files/#env)). ويصبح `_CROSSBIND_DATA_PATH_` في القيمة مجلد البيانات: `/crossbind` في المتصفح وعلى الحافة، و `data/` بجوار أداة التحميل في Node.js.',
+    'Runtime `env` values are strings, merged over the `env` the build declares in `data` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
+        'قيم `env` وقت التشغيل سلاسل نصية، تُدمج فوق `env` الذي يعلنه البناء في `data` ([ملفات البيانات](/guide/data-files/#env)). ويصبح `_CROSSBIND_DATA_PATH_` في القيمة مجلد البيانات: `/crossbind` في المتصفح وعلى الحافة، و `data/` بجوار أداة التحميل في Node.js.',
     'Object lifetime': 'مدة بقاء الكائن',
     'When the objects a module hands out are freed, and when to call `.delete()`: see [Object lifetime](/guide/object-lifetime/).':
         'متى تُحرَّر الكائنات التي تسلّمها الوحدة، ومتى يُستدعى `.delete()`: والتفاصيل في [مدة بقاء الكائن](/guide/object-lifetime/).',
@@ -118,8 +118,8 @@ export default {
         'الخطأ `m.GDALVersionInfo is not a function` (أو `crossbind: GDALVersionInfo is not bound in the native module` في عامل): الدالة من ملف رأس تبعية التي لا يُوصل إليها إلا عبر الوحدة تحتاج أيضًا إلى استيراد مسمّى؛ والتفاصيل في [ما يتيحه ملف رأس المكتبة](/guide/cpp/#imports).',
     'Mounting `/opfs/...` from the page thread throws, and so does any `/opfs` path while `fs.opfs` is off.':
         'تركيب `/opfs/...` من سلسلة تنفيذ الصفحة يرمي خطأً، وكذلك أي مسار `/opfs` ما دام `fs.opfs` معطّلًا.',
-    "`runtime: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
-        "يعمل `runtime: 'mt'` في خادم التطوير لكنه يفشل في بيئة الإنتاج حين لا يرسل الخادم ترويسات COOP/COEP؛ والتفاصيل في [سلاسل التنفيذ والعاملون](/guide/threads/).",
+    "`threading: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
+        "يعمل `threading: 'mt'` في خادم التطوير لكنه يفشل في بيئة الإنتاج حين لا يرسل الخادم ترويسات COOP/COEP؛ والتفاصيل في [سلاسل التنفيذ والعاملون](/guide/threads/).",
     'Edge runtimes have no Web Workers: no `useWorker`, no OPFS and no `mt`.':
         'لا توجد Web Workers في بيئات تشغيل الحافة: فلا `useWorker`، ولا OPFS، ولا `mt`.',
 };

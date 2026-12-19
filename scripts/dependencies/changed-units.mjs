@@ -13,8 +13,12 @@ const DOCKER_DOCS = ['tooling/docker/CHANGELOG.md', 'tooling/docker/README.md'];
 // A change to these alone meets the images it runs with after the merge: the pinned ones.
 const IMAGE_CONSUMERS = [
     'core/crossbind/src/actions/run.js',
-    'core/crossbind/src/utils/linuxToolchain.js',
-    'core/crossbind/src/utils/windowsToolchain.js',
+    'extensions/linux/index.js',
+    'extensions/linuxmusl/index.js',
+    'extensions/windows/index.js',
+    'core/crossbind/src/run/step.js',
+    'extensions/docker/index.js',
+    'extensions/docker-exec/index.js',
     '.github/workflows/build-linux.yml',
 ];
 

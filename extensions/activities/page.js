@@ -1,4 +1,4 @@
-import { checkedOptions, invoke } from 'crossbind/app/core';
+import { checkedOptions, invoke } from '@crossbind/core-app-page';
 
 // A user activity is { type, userInfo, webpageUrl }: NSUserActivity takes an http or https page alone.
 const ACTIVITY = { type: 'string', userInfo: { isFitting: (value) => value !== null && typeof value === 'object' && !Array.isArray(value), name: 'object' }, webpageUrl: 'string' };

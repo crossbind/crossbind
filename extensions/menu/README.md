@@ -7,7 +7,7 @@ It comes with `@crossbind/extension-app`: there is nothing to install or list.
 ## Use
 
 ```js
-import { events, menu, notification, tray } from 'crossbind/app';
+import { events, menu, notification, tray } from '@crossbind/extension-app/page';
 
 events.on('menu', ({ id }) => run(id));
 await menu.set([{ label: 'File', items: [{ label: 'Export', id: 'export', accelerator: 'CmdOrCtrl+E' }] }]);

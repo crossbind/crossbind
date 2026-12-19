@@ -8,8 +8,8 @@ export default {
     'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it.':
         'Origin Private File System: 파일이 새로 고침 후에도 남습니다. `fs.opfs`가 켜져 있어야 하고(`mt` 빌드의 기본값), 모듈이 워커에 있어야 하며, 브라우저가 이를 지원해야 합니다.',
     "Memory: files last for the tab's session. Always there.": '메모리: 파일이 탭의 세션 동안 유지됩니다. 항상 사용할 수 있습니다.',
-    '`<app>` is `general.name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
-        '`<app>`은 `crossbind.config.js`의 `general.name`입니다. 브라우저는 OPFS의 동기 파일 접근을 워커에서만 허용하므로 다음과 같습니다.',
+    '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
+        '`<app>`은 `crossbind.config.js`의 `name`입니다. 브라우저는 OPFS의 동기 파일 접근을 워커에서만 허용하므로 다음과 같습니다.',
     'OPFS requires useWorker: true': 'OPFS에는 useWorker: true가 필요합니다',
     'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
         '페이지 스레드에서 `/opfs/...`를 마운트하면 예외가 발생합니다. 브라우저에 OPFS가 없거나 차단된 경우 경로는 `/memfs/`로 대체되고 이유가 기록됩니다. 쓰기는 계속 동작하지만 더 이상 영구 보관되지 않습니다.',

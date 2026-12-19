@@ -171,14 +171,13 @@ export default {
     'Advanced: JSPI flag (experimental)': '고급: JSPI 플래그(실험적)',
     'The Emscripten `-sJSPI` flag enables JavaScript Promise Integration, which lets C++ code call into JS-promising code synchronously (the C++ stack suspends on `await`). The living demos are `e2e/backend-nodejs` and `e2e/backend-nodejs-multithread` (Node), where `CurlProbe.run_JSPI` runs curl transfers against a local server.':
         'Emscripten의 `-sJSPI` 플래그는 JavaScript Promise Integration을 켜며, 이를 통해 C++ 코드가 Promise를 반환하는 JS 코드를 동기적으로 호출할 수 있습니다(C++ 스택은 `await`에서 일시 중단됩니다). 실제로 동작하는 데모는 `e2e/backend-nodejs`와 `e2e/backend-nodejs-multithread`(Node)이며, 여기서 `CurlProbe.run_JSPI`가 로컬 서버를 상대로 curl 전송을 실행합니다.',
-    "You'd opt in via `targetSpecs[].specs.binary.emccFlags` in `crossbind.config.js`:":
-        '`crossbind.config.js`의 `targetSpecs[].specs.binary.emccFlags`로 사용하도록 설정합니다.',
+    "You'd opt in via `linkFlags` in `crossbind.config.js`:": '`crossbind.config.js`의 `linkFlags`로 사용하도록 설정합니다.',
     'Naming rule: _JSPI suffix': '이름 규칙: _JSPI 접미사',
     'Once `-sJSPI` is enabled, **any C++ method or function that should be JSPI-wrapped must end with `_JSPI`**. The crossbind auto-binder detects the suffix and emits `emscripten::async()` on the binding so the call returns a `Promise` on the JS side and the C++ stack can suspend mid-execution.':
         '`-sJSPI`를 켜면 **JSPI로 감싸야 하는 모든 C++ 메서드나 함수의 이름은 `_JSPI`로 끝나야 합니다**. crossbind 자동 바인더가 접미사를 감지해 바인딩에 `emscripten::async()`를 내보내므로, 호출은 JS 쪽에서 `Promise`를 반환하고 C++ 스택은 실행 도중에 일시 중단될 수 있습니다.',
     'The auto-generated bridge becomes:': '자동 생성된 브리지는 다음과 같이 됩니다.',
-    'Every async registration is guarded behind `CROSSBIND_JSPI`, which crossbind defines only for targets whose `emccFlags` include `-sJSPI`. One bridge file serves every target of a package, so on a target **without** the flag a `_JSPI` binding is simply absent on the JS side, and the build logs `_JSPI bindings skipped: this target links without -sJSPI`, instead of aborting emsdk DEBUG builds at embind registration time ("Async bindings are only supported with JSPI").':
-        '모든 비동기 등록은 `CROSSBIND_JSPI`로 보호되며, crossbind는 `emccFlags`에 `-sJSPI`가 있는 타깃에만 이를 정의합니다. 브리지 파일 하나가 패키지의 모든 타깃에 쓰이므로, 플래그가 **없는** 타깃에서는 `_JSPI` 바인딩이 JS 쪽에 그냥 없으며, 빌드는 embind 등록 시점에 emsdk DEBUG 빌드를 중단("Async bindings are only supported with JSPI")하는 대신 `_JSPI bindings skipped: this target links without -sJSPI`를 기록합니다.',
+    'Every async registration is guarded behind `CROSSBIND_JSPI`, which crossbind defines only for targets whose `linkFlags` include `-sJSPI`. One bridge file serves every target of a package, so on a target **without** the flag a `_JSPI` binding is simply absent on the JS side, and the build logs `_JSPI bindings skipped: this target links without -sJSPI`, instead of aborting emsdk DEBUG builds at embind registration time ("Async bindings are only supported with JSPI").':
+        '모든 비동기 등록은 `CROSSBIND_JSPI`로 보호되며, crossbind는 `linkFlags`에 `-sJSPI`가 있는 타깃에만 이를 정의합니다. 브리지 파일 하나가 패키지의 모든 타깃에 쓰이므로, 플래그가 **없는** 타깃에서는 `_JSPI` 바인딩이 JS 쪽에 그냥 없으며, 빌드는 embind 등록 시점에 emsdk DEBUG 빌드를 중단("Async bindings are only supported with JSPI")하는 대신 `_JSPI bindings skipped: this target links without -sJSPI`를 기록합니다.',
     'On the JS side, call the function with the suffix preserved and `await` it:':
         'JS 쪽에서는 접미사를 그대로 둔 채 함수를 호출하고 `await`하세요.',
     'If you forget the suffix, the binding stays synchronous; calls into JS promises from inside that C++ function will then crash with `Cannot suspend without JSPI` at runtime.':

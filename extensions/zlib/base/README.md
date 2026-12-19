@@ -23,26 +23,25 @@ Three apps on **[crossbind.dev/extensions/zlib](https://crossbind.dev/extensions
 Their C++ wrappers are in [`landing/demos/lib-zlib`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-zlib).
 
 ## Integration
-`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
+`crossbind add` installs the library and the packages for the platforms listed in `crossbind.config.js`. Use `-p` to select platforms explicitly. This example adds the library to a browser project.
 
 ```sh
-npx crossbind add @crossbind/extension-zlib@beta
+npx crossbind add @crossbind/extension-zlib@beta -p wasm
 ```
 
 ```diff
-+import zlib from '@crossbind/extension-zlib/crossbind.extension.js';
++import zlib from '@crossbind/extension-zlib';
 
 export default {
 +    extensions: [zlib()],
-    paths: {
-        config: import.meta.url,
-    }
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-zlib-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-zlib@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -p host -o node-addon`) links the desktop build of its platform instead: `@crossbind/extension-zlib-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-zlib@beta -p macos,linux,linuxmusl,windows` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one compresses and decompresses in one call. Put it in your project's native folder (`src/native/` by default):
@@ -117,7 +116,7 @@ Each one runs in your browser on [crossbind.dev/extensions/zlib](https://crossbi
 - [Compress small messages with a preset dictionary](https://crossbind.dev/extensions/zlib/#04-dictionary): raw deflate with `deflateSetDictionary` and `inflateSetDictionary`; a 59-byte message goes from 59 B to 11 B.
 - [Checksum data in pieces](https://crossbind.dev/extensions/zlib/#05-checksum): `crc32` and `adler32` as running values, and `crc32_combine` and `adler32_combine` to join pieces checksummed separately.
 
-Setup for every platform: [crossbind.dev/extensions/zlib](https://crossbind.dev/extensions/zlib/#install). The same page has [a gzip command-line program](https://crossbind.dev/extensions/zlib/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/zlib](https://crossbind.dev/extensions/zlib/#install). The same page has [a gzip command-line program](https://crossbind.dev/extensions/zlib/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
 - zlib 1.4 from the release tarball, pinned by SHA-256, built with zlib's own CMake options at their defaults apart from `ZLIB_BUILD_TESTING=OFF` and the library type: static on every platform. On Android the archive is position-independent and goes into the libraries that use it, because the app process already holds the system's own `libz.so`, which would shadow a shared build. Its symbols are hidden there, so every library that links it keeps its copy private and calls its own.

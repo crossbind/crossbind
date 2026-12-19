@@ -1,9 +1,6 @@
 import fs from 'node:fs';
 import upath from 'upath';
 
-// A platform package's manifest, its config and the crossbind libraries it links, as its package.json names them; kept
-// apart from extensionGraph.js so that a command's runner (runtime/wasiRun.mjs) loads none of the rest of the graph.
-
 const CONFIG_NAMES = ['crossbind.config.js', 'crossbind.config.mjs', 'crossbind.config.cjs'];
 
 export const readManifest = (dir) => JSON.parse(fs.readFileSync(upath.join(dir, 'package.json'), 'utf8'));
@@ -19,11 +16,11 @@ export function packageDir(name, fromDir) {
     }
 }
 
-// The crossbind libraries a platform package links: the dependencies its package.json names that have a crossbind
-// config, in its order.
-export function linksOf(dir) {
-    return Object.keys(readManifest(dir).dependencies ?? {}).flatMap((name) => {
-        const found = packageDir(name, dir);
-        return found && configFileOf(found) ? [found] : [];
-    });
+// Only packages in the selected library graph can contribute archives. A package
+// may have a config for its own development, which says nothing about its consumers.
+export function linksOf(dir, packages) {
+    return Object.keys(readManifest(dir).dependencies ?? {})
+        .filter(name => packages.has(name))
+        .map(name => packageDir(name, dir))
+        .filter(Boolean);
 }

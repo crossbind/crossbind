@@ -3,8 +3,8 @@ export default {
     'Menus and tray': '選單與系統匣',
     "Give a desktop app its menus, a context menu, a Dock menu, an icon in the tray and the system's notifications, from its page.":
         '從頁面為桌面應用程式設定選單、內容選單、Dock 選單、系統匣圖示和系統通知。',
-    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `crossbind/app`. Their clicks reach the page as events.":
-        '桌面應用程式的頁面可以透過 `crossbind/app` 設定視窗的選單、在使用者按右鍵的位置開啟選單，以及把應用程式圖示放到選單列或通知區域中。對它們的點按會以事件的形式傳給頁面。',
+    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `@crossbind/extension-app/page`. Their clicks reach the page as events.":
+        '桌面應用程式的頁面可以透過 `@crossbind/extension-app/page` 設定視窗的選單、在使用者按右鍵的位置開啟選單，以及把應用程式圖示放到選單列或通知區域中。對它們的點按會以事件的形式傳給頁面。',
     "The window's menus": '視窗的選單',
     'Set the menus with `menu.set`, the standard ones by their role, and listen for the clicks of your items as the event `menu`:':
         '用 `menu.set` 設定選單，標準選單依其角色（role）指定，並透過 `menu` 事件監聽你的選單項目被點按：',

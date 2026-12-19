@@ -12,21 +12,21 @@ export default {
     'undefined symbol: <name>': 'undefined symbol: <name>',
     '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
         '**Eksik bir kütüphane.** `extensions` içindeki hiçbir kütüphane sembolü sağlamıyor ya da onun bu platform için paketi kurulu değil: onu `crossbind add` ile ekleyin; projenin varsayılan olarak derlemediği bir platform için `-p` ile.',
-    '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
-        '**Sembol çakışması.** İki kütüphane aynı adı dışa aktarıyor (klasik örnek `iconv`). Birinin adlarını `crossbind.build.js` içindeki bir `replaceList` girdisiyle değiştirin ya da yinelenen arşivi `targetSpecs[].specs.ignoreLibName` ile çıkarın.',
+    '**A symbol clash.** When two libraries export the same name, use an `edits` entry in the recipe to rename one set, or change the libraries selected for that platform.':
+        '**Sembol çakışması.** İki kütüphane aynı adı dışa aktarıyorsa tarifte bir `edits` girdisiyle birinin sembollerini yeniden adlandırın ya da o platform için seçilen kütüphaneleri değiştirin.',
     'cannot find -l<libname>': 'cannot find -l<libname>',
     'The dependency built, but produced a different `.a` name than expected. Check `export.libName` in that package and confirm the file exists under its `dist/.../lib/`.':
         'Bağımlılık derlendi, ama beklenenden farklı bir `.a` adı üretti. O paketteki `export.libName` değerini denetleyin ve dosyanın `dist/.../lib/` altında bulunduğunu doğrulayın.',
     'CPU intrinsics that will not compile': "Derlenmeyen CPU intrinsic'leri",
-    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `replaceList` entry:':
-        '`__asm__`, `CPL_CPUID` ya da `<immintrin.h>` kullanan upstream kodunun wasm karşılığı yoktur. Onu bir `replaceList` girdisiyle `#ifdef __wasm__` arkasına alın:',
+    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `edits` entry:':
+        '`__asm__`, `CPL_CPUID` ya da `<immintrin.h>` kullanan upstream kodunun wasm karşılığı yoktur. Onu bir `edits` girdisiyle `#ifdef __wasm__` arkasına alın:',
     'shared-memory is disallowed … not compiled with atomics':
         'shared-memory is disallowed … not compiled with atomics',
     "A multithreaded link pulled in a Rust archive built without atomics, almost always an old prebuilt of a Rust package. Rebuild that package's wasm output (after `rustup toolchain install nightly --component rust-src`), or update to a version whose `mt` prebuilt has them.":
         'Çok iş parçacıklı bir bağlama, atomics olmadan derlenmiş bir Rust arşivini içeri çekmiş; bu neredeyse her zaman bir Rust paketinin eski bir hazır derlemesidir. O paketin wasm çıktısını (`rustup toolchain install nightly --component rust-src` sonrasında) yeniden derleyin ya da `mt` hazır derlemesinde atomics bulunan bir sürüme güncelleyin.',
     'RuntimeError: index out of bounds during the build': 'Derleme sırasında RuntimeError: index out of bounds',
-    "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
-        "Emscripten'in kendisi bağlama sırasında belleği tüketti. Belleği `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']` ile yükseltin.",
+    "Emscripten itself ran out of memory while linking. Raise it with `linkFlags: ['-sINITIAL_MEMORY=512MB']`.":
+        "Emscripten'in kendisi bağlama sırasında belleği tüketti. Belleği `linkFlags: ['-sINITIAL_MEMORY=512MB']` ile yükseltin.",
     'configure: error: cannot find … (an autotools library)':
         'configure: error: cannot find … (bir autotools kütüphanesi)',
     "A `configure` build of a package cannot find a dependency's header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency's short name: with a wrong one CMake and configure fall back to the system's headers without a word.":
@@ -85,10 +85,10 @@ export default {
     'Cross-cutting symptoms': 'Katmanlar arası belirtiler',
     '**The streaming compile fails.** `wasm streaming compile failed` means either the host serves `.wasm` as `application/octet-stream` instead of `application/wasm`, or `mt` and `st` builds got mixed: clean and rebuild after switching.':
         '**Akışlı derleme (streaming compile) başarısız oluyor.** `wasm streaming compile failed`, ya sunucunun `.wasm` dosyasını `application/wasm` yerine `application/octet-stream` olarak sunduğu ya da `mt` ve `st` derlemelerinin karıştığı anlamına gelir: geçiş yaptıktan sonra temizleyip yeniden derleyin.',
-    '**The build succeeds but produces nothing.** Look for `Skipping target: ...` in the log: a `functions.isEnabled` override or a `target.platform` filter is excluding everything.':
-        '**Derleme başarılı ama hiçbir şey üretmiyor.** Günlükte `Skipping target: ...` arayın: bir `functions.isEnabled` geçersiz kılması ya da bir `target.platform` süzgeci her şeyi dışarıda bırakıyor.',
-    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `paths.native` points: the plugins watch exactly those files.':
-        '**Anında yeniden yükleme (hot reload) bir C++ değişikliğini yok sayıyor.** Geliştirme sunucusunu yeniden başlatın, sonra `paths.native` değerinin nereyi gösterdiğini denetleyin: eklentiler tam olarak o dosyaları izler.',
+    '**The build succeeds but produces nothing.** Check that `platforms` and `output` select a compatible target and that the command line selects it too.':
+        '**Derleme başarılı ama hiçbir şey üretmiyor.** `platforms` ve `output` değerlerinin uyumlu bir hedef seçtiğini ve komut satırının da onu seçtiğini denetleyin.',
+    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `nativeDir` points: the plugins watch exactly those files.':
+        '**Anında yeniden yükleme (hot reload) bir C++ değişikliğini yok sayıyor.** Geliştirme sunucusunu yeniden başlatın, sonra `nativeDir` değerinin nereyi gösterdiğini denetleyin: eklentiler tam olarak o dosyaları izler.',
     'When nothing above matches': 'Yukarıdakilerin hiçbiri uymadığında',
     'Check the [prerequisites](/guide/quick-start/#prerequisites): most odd build failures are a missing tool.':
         '[Ön koşulları](/guide/quick-start/#prerequisites) denetleyin: tuhaf derleme hatalarının çoğu eksik bir araçtır.',

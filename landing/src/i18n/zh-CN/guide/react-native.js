@@ -5,6 +5,8 @@ export default {
         '通过 JSI 在 React Native 和 Expo 应用中调用 C++：安装、Metro、iOS、Android 和 Expo。',
     "On Android and iOS your C++ compiles to native libraries inside the app's Gradle and Xcode builds, and JavaScript calls them over JSI, with no WebAssembly. You import a header from a component, as on the web, and call it after `initNative()`.":
         '在 Android 和 iOS 上，你的 C++ 会在应用的 Gradle 和 Xcode 构建中编译成原生库，JavaScript 通过 JSI 调用它们，不使用 WebAssembly。与 Web 上一样，你在组件中导入头文件，并在 `initNative()` 之后调用它。',
+    'Run `crossbind build -o react-native -p ios` for the Xcode archive or `crossbind build -o react-native -p android` for the Android application. Gradle and the crossbind pod request `react-native-module` for the selected machine. The pod writes one link list for that SDK, so libraries need no individual podspecs. Keep `dist/` and `.crossbind/` out of version control.':
+        '运行 `crossbind build -o react-native -p ios` 生成 Xcode 归档，或运行 `crossbind build -o react-native -p android` 生成 Android 应用。Gradle 和 crossbind pod 会为所选的机器请求 `react-native-module`。pod 会为该 SDK 写出一份链接列表，因此库不需要各自的 podspec。不要把 `dist/` 和 `.crossbind/` 纳入版本控制。',
     'Set up': '设置',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         '把运行时包安装为依赖，以便 React Native 自动链接它们；把 `crossbind` 安装为开发依赖。',
@@ -20,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'iOS 库直接在 Mac 上用 `/Applications/Xcode.app` 中的 Xcode 构建，支持 iOS 15.1 及更高版本。安装 pod，然后运行应用：',
-    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
-        '`pod install` 会把你的 C++ 编译进 `react-native-crossbind` pod，而 `crossbind` 构建阶段会在每次 Xcode 构建之前重新构建发生变化的部分。`conan({ … })` 变化时，请重新运行 `pod install`。',
+    'Run `pod install` to add the crossbind build phases. When Xcode builds the app, they build the native module for the selected SDK and copy its data files into the app.':
+        '运行 `pod install` 添加 crossbind 的构建阶段。Xcode 构建应用时，这些阶段会为所选的 SDK 构建原生模块，并把它的数据文件复制到应用中。',
     'An app on Swift Package Manager': '使用 Swift Package Manager 的应用',
     "crossbind's iOS side installs with CocoaPods. On a Mac, `npx @react-native-community/cli init` sets a new React Native 0.87 or newer app up with Swift Package Manager instead: create the app with `--skip-spm`, or bring one created that way back to CocoaPods with `npx react-native spm deinit`, then `pod install`.":
         'crossbind 的 iOS 部分通过 CocoaPods 安装。在 Mac 上，`npx @react-native-community/cli init` 会用 Swift Package Manager 而不是 CocoaPods 来配置 React Native 0.87 及更高版本的新应用：创建应用时加上 `--skip-spm`，或者用 `npx react-native spm deinit` 把这样创建的应用改回 CocoaPods，再运行 `pod install`。',
@@ -48,8 +50,8 @@ export default {
     "Expo's web build compiles the same imports to WebAssembly with Expo's own commands, once `react-native-web` is installed: [Expo's web build](/guide/metro/#web) has what each does.":
         '安装 `react-native-web` 后，Expo 的 Web 构建会用 Expo 自己的命令把同样的导入编译为 WebAssembly：每条命令的作用见 [Expo 的 Web 构建](/guide/metro/#web)。',
     'Threads and files': '线程与文件',
-    "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `target.runtime` changes only the Expo web build.":
-        'Android 和 iOS 构建始终使用设备自身的线程实现多线程：不需要任何标头，`useWorker` 也不适用。`target.runtime` 只影响 Expo 的 Web 构建。',
+    "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `threading` changes only the Expo web build.":
+        'Android 和 iOS 构建始终使用设备自身的线程实现多线程：不需要任何标头，`useWorker` 也不适用。`threading` 只影响 Expo 的 Web 构建。',
     "C++ opens real files in the app's sandbox; there are no `/opfs` or `/memfs` mounts.":
         'C++ 打开的是应用沙盒中的真实文件；没有 `/opfs` 或 `/memfs` 挂载点。',
     'Release builds': '发布构建',

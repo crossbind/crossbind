@@ -21,7 +21,7 @@ afterEach(() => {
     host.mockClear();
 });
 
-describe("crossbind/app's device", () => {
+describe("@crossbind/extension-app/page's device", () => {
     // As an iPad's host defines it before the page's own scripts run.
     const IPAD = { platform: 'ios', arch: 'arm64', formFactor: 'tablet', os: Object.freeze({ name: 'iPadOS', version: '18.4' }), isVirtual: true };
 
@@ -36,25 +36,25 @@ describe("crossbind/app's device", () => {
     });
 
     test('throws outside an app, naming what makes one', () => {
-        expect(() => device.platform).toThrow('crossbind: device.platform works in an app alone, which crossbind app builds');
+        expect(() => device.platform).toThrow('crossbind: device.platform works in an app alone, which crossbind builds');
     });
 
-    test('throws with a host older than crossbind/app, naming the package to update', () => {
+    test('throws with an older host, naming the package to update', () => {
         globalThis.__crossbind_token = 'token';
 
         expect(() => device.arch).toThrow('update @crossbind/extension-app to read device.arch');
     });
 });
 
-describe("crossbind/app, an app's own functions", () => {
+describe("@crossbind/extension-app/page, an app's own functions", () => {
     test('rejects outside an app, naming what makes one', async () => {
-        await expect(app.paths()).rejects.toThrow('which crossbind app builds');
+        await expect(app.paths()).rejects.toThrow('which crossbind builds');
     });
 
     test('rejects in a browser, whose crossbind.js sets its global as well, as outside an app', async () => {
         globalThis.Crossbind = { initNative: () => {} };
 
-        await expect(app.paths()).rejects.toThrow('which crossbind app builds');
+        await expect(app.paths()).rejects.toThrow('which crossbind builds');
     });
 
     test("rejects in an app until the page's initNative() has resolved", async () => {
@@ -63,7 +63,7 @@ describe("crossbind/app, an app's own functions", () => {
         await expect(app.paths()).rejects.toThrow("crossbind: app.paths works once the page's initNative() has resolved");
     });
 
-    test('rejects with a host older than crossbind/app, naming the package to update', async () => {
+    test('rejects with an older host, naming the package to update', async () => {
         globalThis.__crossbind_token = 'token';
         globalThis.Crossbind = { initNative: () => {} };
 
@@ -197,7 +197,7 @@ describe("crossbind/app, an app's own functions", () => {
     test('refuses a listener without a name or a function, and one outside an app or with an older host', () => {
         expect(() => events.on('', () => {})).toThrow('takes the name of an event');
         expect(() => events.on('progress', 'listener')).toThrow('takes a function to call');
-        expect(() => events.on('progress', () => {})).toThrow('which crossbind app builds');
+        expect(() => events.on('progress', () => {})).toThrow('which crossbind builds');
         inApp();
         expect(() => events.on('progress', () => {})).toThrow('update @crossbind/extension-app to call events.on');
     });
@@ -243,7 +243,7 @@ describe("crossbind/app, an app's own functions", () => {
     });
 });
 
-describe("crossbind/app's message dialog", () => {
+describe("@crossbind/extension-app/page's message dialog", () => {
     test('goes to the host with its options and answers the index of the button clicked', async () => {
         inApp();
         const options = {
@@ -291,7 +291,7 @@ describe("crossbind/app's message dialog", () => {
     });
 });
 
-describe("crossbind/app's menus", () => {
+describe("@crossbind/extension-app/page's menus", () => {
     test('go to the host as the page gives them', async () => {
         inApp();
         const menus = [
@@ -404,7 +404,7 @@ describe("crossbind/app's menus", () => {
     });
 });
 
-describe("crossbind/app's tray and notifications", () => {
+describe("@crossbind/extension-app/page's tray and notifications", () => {
     test('go to the host as the page gives them', async () => {
         inApp();
         const menuOfTray = [{ label: 'Open', id: 'open' }, { type: 'separator' }, { label: 'View', items: [{ label: 'Dark', id: 'dark', checked: true, enabled: false }] }];
@@ -435,7 +435,7 @@ describe("crossbind/app's tray and notifications", () => {
     });
 });
 
-describe("crossbind/app's windows", () => {
+describe("@crossbind/extension-app/page's windows", () => {
     test('go to the host as the page gives them, the page\'s own window without an id', async () => {
         inApp();
         host.mockResolvedValueOnce({ id: 2, ignored: [] });

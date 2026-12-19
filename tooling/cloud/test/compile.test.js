@@ -14,7 +14,7 @@ beforeEach(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'playground-compile-'));
     paths = { template: `${root}/template`, work: `${root}/work`, cli: `${root}/cli`, home: `${root}/home`, store: `${root}/store` };
     fs.mkdirSync(`${paths.template}/src/native`, { recursive: true });
-    fs.mkdirSync(`${paths.template}/.crossbind/build`, { recursive: true });
+    fs.mkdirSync(`${paths.template}/dist`, { recursive: true });
     fs.writeFileSync(`${paths.template}/src/native/native.h`, '// sample');
     fs.writeFileSync(`${paths.template}/src/native/native.cpp`, '// sample');
     fs.writeFileSync(`${root}/secret.txt`, 'server secret');
@@ -25,8 +25,8 @@ afterEach(() => {
 });
 
 const request = { files: { 'native/native.cpp': 'int answer() { return 42; }', 'native/native.h': 'int answer();' }, packages: [] };
-const output = (ext) => `${paths.work}/.crossbind/build/${OUTPUT_NAME}.${ext}`;
-const importsFile = () => `${paths.work}/.crossbind/build/browser/imports.json`;
+const output = (ext) => `${paths.work}/dist/${OUTPUT_NAME}.${ext}`;
+const importsFile = () => `${paths.work}/dist/browser/imports.json`;
 const IMPORTS = { natives: [{ file: 'src/native/native.h', specifiers: [], names: ['answer'] }] };
 
 // Stands in for the sandboxed crossbind build: runs `step` in the workspace, then reports like runSandboxed.
@@ -55,6 +55,7 @@ test('builds the sources in a fresh copy of the template and returns the loader,
 
     assert.equal(seen.header, 'int answer();');
     assert.ok(seen.argv.includes('bwrap') && seen.argv.includes(paths.work));
+    assert.ok(seen.argv.includes(`${paths.cli}/crossbind`));
     assert.deepEqual({ ...result, log: undefined }, {
         ok: true, js: 'var Module = {};', wasm: Buffer.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]).toString('base64'), imports: IMPORTS, log: undefined, ms: 5,
     });
@@ -86,7 +87,7 @@ test('writes the project the build reads: its sources, main.js and a config for 
     assert.deepEqual(seen.native, ['greet.h', 'math.rs']);
     assert.equal(seen.main, "import { greet } from './native/greet.h';");
     assert.equal(seen.rust, 'pub fn f() {}');
-    assert.match(seen.config, /@crossbind\/extension-sqlite3\/crossbind\.extension\.js/);
+    assert.match(seen.config, /@crossbind\/extension-sqlite3\x27/);
     assert.match(seen.config, /^ {8}cargo\(\{\n {12}uuid: \{ version: '/m);
     assert.ok(seen.argv.includes('--bind-imports'));
 });
@@ -208,8 +209,8 @@ test('never reads through a build folder swapped for a link out of the workspace
             fs.mkdirSync(elsewhere);
             fs.writeFileSync(`${elsewhere}/${OUTPUT_NAME}.js`, 'server secret');
             fs.writeFileSync(`${elsewhere}/${OUTPUT_NAME}.wasm`, 'server secret');
-            fs.rmSync(`${paths.work}/.crossbind/build`, { recursive: true });
-            fs.symlinkSync(elsewhere, `${paths.work}/.crossbind/build`);
+            fs.rmSync(`${paths.work}/dist`, { recursive: true });
+            fs.symlinkSync(elsewhere, `${paths.work}/dist`);
         }),
     });
 

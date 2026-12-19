@@ -9,8 +9,8 @@ export default {
         'Origin Private File System: файлы переживают перезагрузку. Нужны включённый `fs.opfs` (по умолчанию в сборках `mt`), модуль в worker и браузер, который её поддерживает.',
     "Memory: files last for the tab's session. Always there.":
         'Память: файлы живут до конца сессии вкладки. Доступна всегда.',
-    '`<app>` is `general.name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
-        '`<app>`\u00a0— это `general.name` из `crossbind.config.js`. Браузеры дают синхронный доступ к файлам OPFS только в worker, поэтому:',
+    '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
+        '`<app>`\u00a0— это `name` из `crossbind.config.js`. Браузеры дают синхронный доступ к файлам OPFS только в worker, поэтому:',
     'OPFS requires useWorker: true': 'OPFS требует useWorker: true',
     'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
         'Монтирование `/opfs/...` в потоке страницы выбрасывает ошибку. Если в браузере нет OPFS или она заблокирована, путь переходит на `/memfs/`, а причина пишется в лог: запись продолжает работать, но больше не сохраняется.',

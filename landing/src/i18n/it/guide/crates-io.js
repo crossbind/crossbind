@@ -14,8 +14,8 @@ export default {
     'Import it': 'Importarlo',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         'Il prefisso distingue un crate da un pacchetto npm con lo stesso nome, come fa `node:`. Un solo `initNative()` avvia tutti i moduli. Importare un crate che `cargo({ … })` non dichiara fa fallire la build.',
-    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        'In un browser il modulo gira per impostazione predefinita in un worker, quindi ogni chiamata restituisce una Promise ([Browser](/guide/browser/#runtime)). Node.js senza un bundler risolve gli import `cargo:` tramite gli hook che scrive `crossbind build -e node` ([Node.js](/guide/node/)).',
+    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        'In un browser il modulo gira per impostazione predefinita in un worker, quindi ogni chiamata restituisce una Promise ([Browser](/guide/browser/#runtime)). Node.js senza un bundler risolve gli import `cargo:` tramite gli hook che scrive `crossbind build -o node` ([Node.js](/guide/node/)).',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
         'Due crate possono esportare lo stesso nome, come fanno `semver::Version` e `uuid::Version`. Importa ciascuno dal suo modulo `cargo:` e rinominalo con `as`; nell’oggetto modulo restituito da `initNative()` hanno nomi con prefisso.',
     'One module at a time': 'Un modulo alla volta',

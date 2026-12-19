@@ -13,9 +13,8 @@ vi.mock('../src/utils/logger.js', () => ({
     },
 }));
 
-// state resolves the project config at import time; feed it through a holder getter instead.
 const holder = { config: null };
-vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; } } }));
+vi.mock('./projectFixture.js', () => ({ default: { get config() { return holder.config; } } }));
 
 const ST = { platform: 'wasm', arch: 'wasm32', runtime: 'st', path: 'wasm-wasm32-st-release' };
 const MT = { platform: 'wasm', arch: 'wasm32', runtime: 'mt', path: 'wasm-wasm32-mt-release' };
@@ -26,7 +25,7 @@ let libdir;
 
 async function importFresh() {
     vi.resetModules();
-    const { default: state } = await import('../src/state/index.js');
+    const { default: state } = await import('./projectFixture.js');
     (await import('./connectRust.js')).default(() => state.config);
     const { spawnSync } = await import('node:child_process');
     spawnSync.mockClear();
@@ -57,7 +56,7 @@ beforeEach(() => {
         paths: { project: work },
         export: { type: 'rust', options: { crate: 'crate' }, libName: ['demo'] },
         general: { name: 'demo' },
-        system: { RUNNER: 'LOCAL' },
+        system: { RUNNER: 'local' },
     };
 });
 
@@ -66,6 +65,26 @@ afterEach(() => {
 });
 
 describe('buildCargo', () => {
+    test('an automatic bridge and its declarations stay in the consumer build folders', async () => {
+        const crate = addManualCrate();
+        fs.writeFileSync(`${crate}/src/lib.rs`, 'pub fn twice(value: i32) -> i32 { value * 2 }\n');
+        const cache = `${work}/consumer/.crossbind/deps/demo`;
+        holder.config.paths = { project: work, cache, output: `${cache}/dist` };
+        const { buildCargo, spawnSync } = await importFresh();
+        spawnSync.mockImplementation((cmd, args) => {
+            if (args.includes('--version')) return { status: 0 };
+            const release = `${cache}/bridge-crate/target/${TRIPLE}/release`;
+            fs.mkdirSync(release, { recursive: true });
+            fs.writeFileSync(`${release}/libdemo_pkg_crossbind_bridge.a`, '');
+            return { status: 0 };
+        });
+        expect(buildCargo(ST, `${cache}/dist/prebuilt/${ST.path}`)).toBe(true);
+        expect(fs.readFileSync(`${cache}/dist/js/index.d.ts`, 'utf8')).toContain('twice');
+        expect(fs.existsSync(`${cache}/bridge-crate/Cargo.toml`)).toBe(true);
+        expect(fs.existsSync(`${crate}/.crossbind`)).toBe(false);
+        expect(fs.existsSync(`${work}/dist`)).toBe(false);
+    });
+
     test('st builds with stable cargo into target/ and stages the export libName', async () => {
         const crateDir = addManualCrate();
         const { buildCargo, spawnSync } = await importFresh();

@@ -1,24 +1,24 @@
 // The guide's "Native functions and events" page (src/guide/pages/native-functions.js) in Vietnamese, keyed by its English.
 export default {
     'Native functions and events': 'Hàm và sự kiện native',
-    "Call what an app's host does from its page through crossbind/app, add functions with extensions, and send progress and events from C++ back to the page.":
-        'Gọi những gì host của ứng dụng làm từ trang qua crossbind/app, thêm hàm bằng extension, và gửi tiến độ cùng sự kiện từ C++ về trang.',
-    "An app's page calls what its host does for it, as its dialogs, its folders and its shell, through `crossbind/app`, and your C++ through the headers it imports, as a web page does. Native code answers through callbacks and events.":
-        'Trang của một ứng dụng gọi những gì host làm cho nó, như hộp thoại, thư mục và shell, qua `crossbind/app`, và gọi code C++ của bạn qua các file header nó import, như một trang web. Code native trả lời qua callback và sự kiện.',
+    "Call what an app's host does from its page through @crossbind/extension-app/page, add functions with extensions, and send progress and events from C++ back to the page.":
+        'Gọi những gì host của ứng dụng làm từ trang của nó qua @crossbind/extension-app/page, thêm hàm bằng extension và gửi tiến trình cùng sự kiện từ C++ ngược về trang.',
+    "An app's page calls what its host does for it, as its dialogs, its folders and its shell, through `@crossbind/extension-app/page`, and your C++ through the headers it imports, as a web page does. Native code answers through callbacks and events.":
+        'Trang của một ứng dụng gọi những gì host làm cho nó, như hộp thoại, thư mục và shell, qua `@crossbind/extension-app/page`, và gọi code C++ của bạn qua các file header nó import, như một trang web. Code native trả lời qua callback và sự kiện.',
     'Call the host': 'Gọi host',
-    "Import the host's functions from `crossbind/app`. Each returns a promise once `initNative()` has run, and rejects on a platform that has not got it. A save dialog that hands its path to your C++, and the app's own folders:":
-        'Import các hàm của host từ `crossbind/app`. Mỗi hàm trả về một promise sau khi `initNative()` đã chạy, và bị reject trên nền tảng không có hàm đó. Một hộp thoại lưu trao đường dẫn của nó cho code C++ của bạn, và các thư mục riêng của ứng dụng:',
+    "Import the host's functions from `@crossbind/extension-app/page`. Each returns a promise once `initNative()` has run, and rejects on a platform that has not got it. A save dialog that hands its path to your C++, and the app's own folders:":
+        'Import các hàm của host từ `@crossbind/extension-app/page`. Mỗi hàm trả về một promise sau khi `initNative()` đã chạy, và bị reject trên nền tảng không có hàm đó. Một hộp thoại lưu trao đường dẫn của nó cho code C++ của bạn, và các thư mục riêng của ứng dụng:',
     "Your C++ reaches the same folders, and quitting, through `<crossbind/app.h>`, which an app's build finds, with `CROSSBIND_APP` defined:":
         'Code C++ của bạn truy cập cùng các thư mục đó, và việc thoát ứng dụng, qua `<crossbind/app.h>`, file mà bản build của ứng dụng tìm thấy, với `CROSSBIND_APP` được định nghĩa:',
     'A message dialog answers the index of the button its user clicks. Put the choice that changes nothing last, where each platform puts Cancel:':
         'Một hộp thoại thông báo trả về chỉ số của nút mà người dùng nhấp. Hãy đặt lựa chọn không thay đổi gì ở cuối, nơi mỗi nền tảng đặt nút Hủy:',
-    'Every function, its options and what each platform does: [crossbind/app](/reference/js/app/#the-app-s-functions).':
-        'Mọi hàm, tùy chọn của nó và những gì mỗi nền tảng làm: [crossbind/app](/reference/js/app/#the-app-s-functions).',
+    'Every function, its options and what each platform does: [@crossbind/extension-app/page](/reference/js/app/#the-app-s-functions).':
+        'Mọi hàm, tùy chọn của chúng và những gì mỗi nền tảng làm: [@crossbind/extension-app/page](/reference/js/app/#the-app-s-functions).',
     'More functions from extensions': 'Thêm hàm từ extension',
     "An app takes more functions from extensions: `extensions` in `crossbind.config.js` lists them, and the app's host builds their native code in. `crossbind add <package>` installs one and lists it:":
         'Một ứng dụng nhận thêm hàm từ extension: `extensions` trong `crossbind.config.js` khai báo chúng, và host của ứng dụng build code native của chúng vào. `crossbind add <package>` cài một extension và khai báo nó:',
-    "[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md), for one, reads and writes the clipboard's text on every platform. An extension's package calls its functions by name with `invoke` from `crossbind/app`, as `invoke('clipboard.readText')`, and the page imports the package's own functions:":
-        "[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md), chẳng hạn, đọc và ghi văn bản của clipboard trên mọi nền tảng. Package của một extension gọi các hàm của nó theo tên bằng `invoke` từ `crossbind/app`, như `invoke('clipboard.readText')`, và trang import các hàm riêng của package:",
+    "[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md), for one, reads and writes the clipboard's text on every platform. An extension's package calls its functions by name with `invoke` from `@crossbind/extension-app/page`, as `invoke('clipboard.readText')`, and the page imports the package's own functions:":
+        "[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md), chẳng hạn, đọc và ghi văn bản của clipboard trên mọi nền tảng. Package của một extension gọi các hàm của nó theo tên bằng `invoke` từ `@crossbind/extension-app/page`, như `invoke('clipboard.readText')`, và trang import các hàm riêng của package:",
     'Writing one: [Writing an extension](/guide/writing-an-extension/).':
         'Tự viết một extension: [Viết extension](/guide/writing-an-extension/).',
     'Progress through a callback': 'Tiến độ qua callback',

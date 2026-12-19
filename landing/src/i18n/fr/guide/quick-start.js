@@ -17,8 +17,8 @@ export default {
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28+**, pour le mobile uniquement.',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** et **CocoaPods**, pour iOS uniquement, sur un Mac. Xcode doit pouvoir trouver Node.js\u202f; consultez [React Native](/guide/react-native/#ios).',
-    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=LOCAL`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
-        '**Une toolchain Rust** (`cargo` et les cibles des plateformes), uniquement pour Rust sur iOS ou macOS, ou avec `RUNNER=LOCAL`. Les autres builds exécutent cargo dans l’image. Consultez la page [Rust](/guide/rust/).',
+    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=local`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
+        '**Une toolchain Rust** (`cargo` et les cibles des plateformes), uniquement pour Rust sur iOS ou macOS, ou avec `RUNNER=local`. Les autres builds exécutent cargo dans l’image. Consultez la page [Rust](/guide/rust/).',
     '**wasmtime**, only to run WASI output and the prebuilt `-standalone-wasi` tools.':
         '**wasmtime**, uniquement pour exécuter les binaires WASI produits et les outils précompilés `-standalone-wasi`.',
     'Set it up with a coding agent': 'Configurer avec un agent de codage',
@@ -38,8 +38,8 @@ export default {
     'Versions on this page': 'Versions de cette page',
     'Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':
         'Les commandes d’installation de cette page suivent le tag npm `{tag}`. Quand cette page a été générée, cela correspondait à `{brand}@{release}` ([notes de version]({changelog})) et à `create-crossbind@{creator}`. Pour installer plus tard les mêmes versions, épinglez-les\u00a0:',
-    '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:':
-        '`crossbind()` lit le fichier `crossbind.config.js` à la racine de votre projet. La configuration minimale définit `paths.config`, à partir duquel se résolvent tous les autres chemins\u00a0:',
+    'The config sits at the root of your project. Relative paths start there. Choose the platform and output for a plain `crossbind build`.':
+        'La configuration se trouve à la racine de votre projet. Les chemins relatifs partent de là. Choisissez la plateforme et la sortie d’un simple `crossbind build`.',
     'Everything else it takes: [Configuration](/reference/config/crossbind-config/).':
         'Toutes les autres options\u00a0: [Configuration](/reference/config/crossbind-config/).',
     'Your first call': 'Votre premier appel',

@@ -68,7 +68,7 @@ describe("what a package source's steps get of crossbind", () => {
             expect(api).toMatchObject({ name: 'conan', isLocal: false, logFile });
         });
 
-        test("says the tool is the host's under RUNNER=LOCAL alone, which iOS and macOS packages always run under", () => {
+        test("says the tool is the host's under RUNNER=local alone, which iOS and macOS packages always run under", () => {
             expect(installApi('LOCAL').isLocal).toBe(true);
             expect(['DOCKER_RUN', 'DOCKER_EXEC', 'REMOTE'].map((runner) => installApi(runner).isLocal)).toEqual([false, false, false]);
         });
@@ -186,7 +186,7 @@ describe("what a package source's steps get of crossbind", () => {
             expect(runProbe).not.toHaveBeenCalled();
         });
 
-        test('runs it as a run of the target under RUNNER=LOCAL too, not as an ask of the host', () => {
+        test('runs it as a run of the target under RUNNER=local too, not as an ask of the host', () => {
             const work = workOf('LOCAL');
 
             apiOf(work).run(['conan', 'install']);

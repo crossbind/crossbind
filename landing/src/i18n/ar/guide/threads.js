@@ -3,11 +3,11 @@ export default {
     'Threads and workers': 'سلاسل التنفيذ والعاملون',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
         'الفرق بين st و mt، و useWorker، وترويسات COOP/COEP التي تحتاج إليها بيئة الإنتاج.',
-    "Two independent switches: `runtime: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
-        "مفتاحان مستقلان: `runtime: 'st' | 'mt'` اختيار وقت البناء لسلاسل التنفيذ داخل وحدة wasm، و `useWorker` اختيار وقت التشغيل لسلسلة تنفيذ JavaScript التي تعمل عليها الوحدة. ويمكن استخدام أحدهما، أو كليهما، أو لا شيء منهما.",
+    "Two independent switches: `threading: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
+        "مفتاحان مستقلان: `threading: 'st' | 'mt'` اختيار وقت البناء لسلاسل التنفيذ داخل وحدة wasm، و `useWorker` اختيار وقت التشغيل لسلسلة تنفيذ JavaScript التي تعمل عليها الوحدة. ويمكن استخدام أحدهما، أو كليهما، أو لا شيء منهما.",
     'The two axes': 'المحوران',
-    "runtime: 'st'": "runtime: 'st'",
-    "runtime: 'mt'": "runtime: 'mt'",
+    "threading: 'st'": "threading: 'st'",
+    "threading: 'mt'": "threading: 'mt'",
     '`useWorker: true`, the browser default': '`useWorker: true`، الافتراضي في المتصفح',
     'wasm in one Web Worker, main thread stays free': 'wasm في Web Worker واحد، وتبقى سلسلة التنفيذ الرئيسية حرة',
     'wasm in a worker, pthreads started from there: needs COOP/COEP; OPFS on by default':

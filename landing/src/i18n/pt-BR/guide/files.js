@@ -9,8 +9,8 @@ export default {
         'O Origin Private File System: os arquivos sobrevivem a um recarregamento. Ele precisa de `fs.opfs` ativado (o padrão nas compilações `mt`), do módulo em um worker e de um navegador que o suporte.',
     "Memory: files last for the tab's session. Always there.":
         'Memória: os arquivos duram a sessão da aba. Sempre disponível.',
-    '`<app>` is `general.name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
-        '`<app>` é o `general.name` do `crossbind.config.js`. Os navegadores só dão ao OPFS acesso síncrono a arquivos em workers, então:',
+    '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
+        '`<app>` é o `name` do `crossbind.config.js`. Os navegadores só dão ao OPFS acesso síncrono a arquivos em workers, então:',
     'OPFS requires useWorker: true': 'O OPFS exige useWorker: true',
     'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
         'Montar `/opfs/...` na thread da página lança um erro. Onde o navegador não tem OPFS, ou o bloqueia, o caminho recai em `/memfs/` e o motivo vai para o log: as gravações continuam funcionando, mas deixam de persistir.',

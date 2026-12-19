@@ -17,6 +17,14 @@
     },
     "dependencies": {
         "vue": "^3.5.43",
+        "@crossbind/conformance": "workspace:^"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-vue": "^6.0.9",
+        "vite": "^8.2.1",
+        "@playwright/test": "^1.63.0",
+        "crossbind": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^",
         "@crossbind/extension-curl-wasm": "workspace:^",
         "@crossbind/extension-expat-wasm": "workspace:^",
         "@crossbind/extension-gdal-wasm": "workspace:^",
@@ -32,7 +40,6 @@
         "@crossbind/extension-zlib-wasm": "workspace:^",
         "@crossbind/embind-rust-demo": "workspace:^",
         "@crossbind/conformance-rust": "workspace:^",
-        "@crossbind/conformance": "workspace:^",
         "@crossbind/extension-curl": "workspace:^",
         "@crossbind/extension-expat": "workspace:^",
         "@crossbind/extension-gdal": "workspace:^",
@@ -46,13 +53,6 @@
         "@crossbind/extension-tiff": "workspace:^",
         "@crossbind/extension-webp": "workspace:^",
         "@crossbind/extension-zlib": "workspace:^"
-    },
-    "devDependencies": {
-        "@vitejs/plugin-vue": "^6.0.9",
-        "vite": "^8.2.1",
-        "@playwright/test": "^1.63.0",
-        "crossbind": "workspace:^",
-        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "crossbind-sample",

@@ -1,33 +1,26 @@
 // The reference's "crossbind runner" page (src/reference/pages/cli/runner.js) in Russian, keyed by its English.
 export default {
-    'crossbind runner': 'crossbind runner',
-    runner: 'runner',
+    'crossbind remote': 'crossbind remote',
+    remote: 'remote',
     'Starts, removes or scaffolds a build runner; its versions, limits and protocol.':
         'Запускает, удаляет или создаёт раннер сборки; его версии, ограничения и протокол.',
-    '`crossbind runner` starts a build runner in the local Docker, removes it, or writes a folder that deploys one. `RUNNER=REMOTE` sends builds to it.':
-        '`crossbind runner` запускает раннер сборки в локальном Docker, удаляет его или записывает папку, которая развёртывает раннер. `RUNNER=REMOTE` отправляет на него сборки.',
+    'Run your own build service with Docker or prepare a deployment for a hosting provider. Select it with `CROSSBIND_RUNNER=remote`.':
+        'Запустите собственный сервис сборки в Docker или подготовьте развёртывание у хостинг-провайдера. Выберите его с помощью `CROSSBIND_RUNNER=remote`.',
     Commands: 'Команды',
-    'Starts `crossbind-local-runner-<role>` in the local Docker and prints the commands that point builds at it.':
-        'Запускает `crossbind-local-runner-<role>` в локальном Docker и выводит команды, которые направляют на него сборки.',
-    'Stops and removes that container.': 'Останавливает и удаляет этот контейнер.',
-    'Writes a deploy folder for `fly`, `cloudflare`, `cloudrun` or `azure` and prints its steps with a new token. It starts nothing.':
-        'Записывает папку развёртывания для `fly`, `cloudflare`, `cloudrun` или `azure` и выводит её шаги с новым токеном. Ничего не запускает.',
+    'Show the build server commands.': 'Показывает команды сервера сборки.',
+    'Start the build server in local Docker. Keep the token crossbind generates for it.':
+        'Запускает сервер сборки в локальном Docker. Сохраните токен, который crossbind для него генерирует.',
+    'Stop and remove the local server for this platform.':
+        'Останавливает и удаляет локальный сервер для этой платформы.',
+    'Write deployment files for azure, cloudflare, cloudrun or fly.':
+        'Записывает файлы развёртывания для azure, cloudflare, cloudrun или fly.',
     Options: 'Параметры',
-    'The toolchain the runner has: `web`, `android`, `linux` or `windows`. Every runner command takes it.':
-        'Тулчейн раннера: `web`, `android`, `linux` или `windows`. Его принимает каждая команда runner.',
-    '`start`: the port it listens on.': '`start`: порт, который он слушает.',
-    '8787 to 8790, by role': 'от 8787 до 8790, по роли',
-    '`start`: the address it listens on.': '`start`: адрес, который он слушает.',
-    '`start`: the token builds send to it.': '`start`: токен, который ему отправляют сборки.',
-    '`$CROSSBIND_RUNNER_TOKEN`, else a new one': '`$CROSSBIND_RUNNER_TOKEN`, иначе новый',
-    '`init`: the folder to write.': '`init`: папка, в которую записывать.',
-    "`init` for `cloudflare` only: the container's vCPUs, 1 to 4, with the least memory Cloudflare allows them.":
-        'только `init` для `cloudflare`: число vCPU контейнера, от 1 до 4, с наименьшим объёмом памяти, который Cloudflare для них допускает.',
-    "Cloudflare's `standard-4` instance": 'инстанс Cloudflare `standard-4`',
-    '`start` and `init`: a tool image the builds pin to leave out of the runner, as `rust`. The runner holds every other one, and both commands name the ones it holds.':
-        '`start` и `init`: закреплённый сборками образ инструмента, который не нужно включать в раннер, например `rust`. Раннер содержит все остальные, и обе команды называют те, которые он содержит.',
-    'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
-        'Как сборки используют раннер: [Удалённые сборки](/guide/remote-builds/#own-runner).',
+    'Choose a platform image. Defaults to wasm.': 'Выберите образ платформы. По умолчанию wasm.',
+    'Address to listen on. Defaults to 127.0.0.1.': 'Адрес для прослушивания. По умолчанию 127.0.0.1.',
+    'Local port.': 'Локальный порт.',
+    'Omit the named tools.': 'Не включайте названные инструменты.',
+    'Directory to create for deployment.': 'Каталог, который будет создан для развёртывания.',
+    'CPU count on Cloudflare.': 'Число CPU в Cloudflare.',
     'A runner serves the image digest pinned by the crossbind that started or generated it. A build whose crossbind pins another digest stops with `toolchain mismatch: runner has <image>, build pins <image>`: after upgrading crossbind, `runner delete` and `runner start` again, or rerun `runner init` and redeploy. Images are compared by digest, so a runner pulled through a registry mirror serves builds that pin the release digest.':
         'Раннер обслуживает дайджест образа, закреплённый тем crossbind, который его запустил или сгенерировал. Сборка, crossbind которой закрепляет другой дайджест, останавливается с `toolchain mismatch: runner has <image>, build pins <image>`: после обновления crossbind выполните `runner delete` и снова `runner start` или заново запустите `runner init` и разверните раннер ещё раз. Образы сравниваются по дайджесту, поэтому раннер, полученный через зеркало реестра, обслуживает сборки, которые закрепляют дайджест релиза.',
     Limits: 'Ограничения',

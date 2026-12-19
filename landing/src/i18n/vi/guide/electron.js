@@ -9,8 +9,8 @@ export default {
     'Start from the template:': 'Bắt đầu từ template:',
     'Or, in an existing app, add this config and build the addon:':
         'Hoặc, trong một ứng dụng có sẵn, thêm cấu hình này và build addon:',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p darwin,linux,win32` builds all three desktop platforms.":
-        'Code C++ nằm trong `src/native`. Bản build ghi các addon của máy này, một cho mỗi kiến trúc, dưới dạng `dist/my-app.<platform>-<arch>.node`, và trình tải `dist/my-app.native.cjs`, chọn một addon lúc chạy. `-p darwin,linux,win32` build cả ba nền tảng desktop.',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,windows` builds all three desktop platforms.":
+        'Code C++ nằm trong `src/native`. Bản build ghi các addon của máy này, một cho mỗi kiến trúc, dưới dạng `dist/my-app.<platform>-<arch>.node`, và trình tải `dist/my-app.native.cjs`, chọn một addon lúc chạy. `-p macos,linux,windows` build cả ba nền tảng desktop.',
     'The addon in the main process': 'Addon trong main process',
     'Load the addon in the main process and answer the window over IPC:':
         'Tải addon trong main process và trả lời cửa sổ qua IPC:',
@@ -21,8 +21,8 @@ export default {
     Packaging: 'Đóng gói',
     "Keep crossbind's output outside the asar archive: a library's native code reads its data, such as `proj.db`, with file APIs that cannot open a file inside the archive. With electron-builder:":
         'Hãy giữ đầu ra của crossbind bên ngoài archive asar: code native của một thư viện đọc dữ liệu của nó, như `proj.db`, bằng các API file không mở được file bên trong archive. Với electron-builder:',
-    "`directories.output` moves electron-builder's output out of `dist`, where crossbind writes, and `dist/prebuilt` (the static archives the addon was linked from) stays out of the app. Package each platform with its addons in `dist`; the loader picks the one for the machine.":
-        '`directories.output` chuyển đầu ra của electron-builder ra khỏi `dist`, nơi crossbind ghi, và `dist/prebuilt` (các archive tĩnh mà addon đã link từ đó) không nằm trong ứng dụng. Đóng gói từng nền tảng cùng các addon của nó trong `dist`; trình tải chọn addon cho máy.',
+    "`directories.output` moves electron-builder's output out of `dist`, where crossbind writes. Package each platform with its addons in `dist`; the loader picks the one for the machine.":
+        '`directories.output` chuyển đầu ra của electron-builder ra khỏi `dist`, nơi crossbind ghi. Đóng gói từng nền tảng cùng các addon của nó trong `dist`; trình tải chọn addon cho máy.',
     "A library's `-standalone-napi` package keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: 'dist'`, and under pnpm it also wants `node-linker=hoisted`.":
         "Package `-standalone-napi` của một thư viện giữ dữ liệu trong `dist/data` riêng của nó, nên hãy giải nén cả `node_modules/@crossbind/**`. Electron Forge nhận `packagerConfig.asar.unpackDir: 'dist'`, và dưới pnpm nó còn cần `node-linker=hoisted`.",
     Limits: 'Giới hạn',

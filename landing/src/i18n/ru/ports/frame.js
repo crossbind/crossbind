@@ -59,8 +59,8 @@ export default {
     '{count} upstream commands ship as npm executables built for `wasm32-wasip3`. They need `wasmtime` on `PATH` and no compiler - see [Executables]({href}#tools).':
         'Команды оригинального проекта (их {count}) поставляются как исполняемые npm-файлы, собранные для `wasm32-wasip3`. Им нужен `wasmtime` в `PATH` и не нужен компилятор\u00a0— см. [Исполняемые файлы]({href}#tools).',
     'All {count} commands': 'Все команды ({count})',
-    "`-p host` builds this machine's platform, `-p linux,linuxmusl,darwin,win32` all four; the musl executable is fully static.":
-        '`-p host` собирает платформу этой машины, `-p linux,linuxmusl,darwin,win32`\u00a0— все четыре; исполняемый файл musl полностью статический.',
+    "`-p host` builds this machine's platform, `-p linux,linuxmusl,macos,windows` all four; the musl executable is fully static.":
+        '`-p host` собирает платформу этой машины, `-p linux,linuxmusl,macos,windows`\u00a0— все четыре; исполняемый файл musl полностью статический.',
     '[The command-line tool under Examples](#{id}) is a whole program built this way.':
         '[Инструмент командной строки в разделе «Примеры»](#{id})\u00a0— целая программа, собранная таким способом.',
     'With your own build system': 'С собственной системой сборки',

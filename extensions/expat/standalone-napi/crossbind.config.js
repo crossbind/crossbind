@@ -1,15 +1,12 @@
-import expat from '@crossbind/extension-expat/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import expat from '@crossbind/extension-expat';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: { name: 'expat-standalone-napi' },
+    name: 'expat-standalone-napi',
+    output: 'node-addon',
+    platforms: ['macos', 'linux', 'linuxmusl', 'windows'],
     extensions: [
         expat(),
         cpp({ bindings: { headers: ['@crossbind/extension-expat'] } }),
     ],
-    paths: {
-        config: import.meta.url,
-        base: '../../..',
-        output: 'dist',
-    },
 };

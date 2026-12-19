@@ -1,4 +1,4 @@
-import { checkedOptions, invoke } from 'crossbind/app/core';
+import { checkedOptions, invoke } from '@crossbind/core-app-page';
 
 // The app's menus, its tray icon and its notifications, as a page calls them.
 // A menu of the bar is { label, items } or a standard one by its role. An item is { label, id, accelerator, enabled,

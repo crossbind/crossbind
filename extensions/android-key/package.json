@@ -1,0 +1,24 @@
+{
+    "name": "@crossbind/extension-android-key",
+    "version": "2.0.0-beta.88",
+    "description": "The Android upload key for crossbind apps.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/android-key#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js",
+        "./signing": "./signing.js"
+    },
+    "files": [
+        "index.js",
+        "password.js",
+        "signing.js"
+    ],
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "android",
+        "key"
+    ]
+}

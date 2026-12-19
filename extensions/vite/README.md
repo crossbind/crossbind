@@ -24,7 +24,7 @@ and `crossbind.wasm` beside the page.
 
 - A web build: wasm for a browser, multithreaded where `crossbind.config.js` asks for it, which the dev server and
   `vite preview` serve with the headers that isolate the page.
-- An app's build, as `crossbind app build` and `crossbind app dev` run Vite: the app's host, and the session that opens
+- An app's build, as `crossbind build` and `crossbind app dev` run Vite: the app's host, and the session that opens
   the app and opens it again after a native change.
 - A preview, which `crossbind app preview` runs.
 

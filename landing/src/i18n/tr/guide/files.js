@@ -9,8 +9,8 @@ export default {
         "Origin Private File System: dosyalar sayfa yenilendikten sonra da kalır. `fs.opfs` seçeneğinin açık olması (`mt` derlemelerinde varsayılan), modülün bir worker'da çalışması ve onu destekleyen bir tarayıcı gerekir.",
     "Memory: files last for the tab's session. Always there.":
         'Bellek: dosyalar sekmenin oturumu boyunca kalır. Her zaman vardır.',
-    '`<app>` is `general.name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
-        "`<app>`, `crossbind.config.js` içindeki `general.name` değeridir. Tarayıcılar OPFS'in eşzamanlı dosya erişimini yalnızca worker'larda verir, bu yüzden:",
+    '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
+        "`<app>`, `crossbind.config.js` içindeki `name` değeridir. Tarayıcılar OPFS'in eşzamanlı dosya erişimini yalnızca worker'larda verir, bu yüzden:",
     'OPFS requires useWorker: true': 'OPFS için useWorker: true gerekir',
     'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
         '`/opfs/...` yolunu sayfa iş parçacığında bağlamak hata fırlatır. Tarayıcıda OPFS yoksa ya da engelliyse yol `/memfs/` yoluna geri düşer ve nedeni günlüğe yazılır: yazmalar çalışmaya devam eder ama artık kalıcı olmaz.',

@@ -1,19 +1,15 @@
 import {
-    describe, test, expect, vi, beforeEach, afterEach,
+    test, expect, vi, beforeEach, afterEach,
 } from 'vitest';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 
-const h = vi.hoisted(() => ({ state: { config: {}, targets: [] } }));
-vi.mock('../src/state/index.js', () => ({ default: h.state, setAllDependecyPaths: vi.fn() }));
+let config;
+vi.mock('../src/config/dependencyPaths.js', () => ({ setDependencyPaths: vi.fn() }));
 vi.mock('../src/utils/packageSourceInstall.js', () => ({ default: vi.fn(async () => false) }));
-vi.mock('../src/state/refreshPackageSources.js', () => ({ default: vi.fn() }));
-vi.mock('../src/actions/createXCFramework.js', () => ({ default: vi.fn() }));
+vi.mock('../src/config/refreshPackageSources.js', () => ({ default: vi.fn() }));
 
 const { default: preparePackageSources } = await import('../src/actions/preparePackageSources.js');
 const { default: installPackageSources } = await import('../src/utils/packageSourceInstall.js');
-const { default: createXCFramework } = await import('../src/actions/createXCFramework.js');
+const { default: refreshPackageSources } = await import('../src/config/refreshPackageSources.js');
 const { nodeBridgeTarget } = await import('../src/utils/bridgeTargets.js');
 
 const target = (platform, arch, runtime, buildType = 'release') => ({
@@ -31,10 +27,9 @@ const hostPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
 const runningOn = (platform) => Object.defineProperty(process, 'platform', { ...hostPlatform, value: platform });
 
 beforeEach(() => {
-    h.state.config = { packageSources: [{ name: 'conan' }], packages: { conan: { zlib: { version: '1.3.2', options: {} } } }, allDependencies: [] };
-    h.state.targets = [WASM32, WASM64, ANDROID];
+    config = { packageSources: [{ name: 'conan' }], packages: { conan: { zlib: { version: '1.3.2', options: {} } } }, allDependencies: [] };
+    config.targets = [WASM32, WASM64, ANDROID];
     installPackageSources.mockClear();
-    createXCFramework.mockClear();
     // iOS and macOS packages build on a Mac alone.
     runningOn('darwin');
 });
@@ -44,19 +39,19 @@ afterEach(() => Object.defineProperty(process, 'platform', hostPlatform));
 test('a build on another machine leaves the iOS and macOS targets out, as the rest of the build does', async () => {
     runningOn('linux');
 
-    await preparePackageSources([target('linux', 'x64', 'mt'), target('darwin', 'arm64', 'mt'), IPHONE]);
+    await preparePackageSources(config, [target('linux', 'x64', 'mt'), target('darwin', 'arm64', 'mt'), IPHONE]);
 
     expect(installed()).toEqual(['linux-x64-mt-release']);
 });
 
 test('a wasm build also stages the first wasm target, which bridges read headers for', async () => {
-    await preparePackageSources([WASM64]);
+    await preparePackageSources(config, [WASM64]);
 
     expect(installed()).toEqual([WASM64.path, WASM32.path]);
 });
 
 test('an android build stages only its own targets, as release ones', async () => {
-    await preparePackageSources([target('android', 'x86_64', 'mt', 'debug')]);
+    await preparePackageSources(config, [target('android', 'x86_64', 'mt', 'debug')]);
 
     expect(installed()).toEqual(['android-x86_64-mt-release']);
 });
@@ -64,112 +59,98 @@ test('an android build stages only its own targets, as release ones', async () =
 test('a Node addon build stages its own targets as release ones, the one its bridges read headers for among them', async () => {
     const targets = [target('linuxmusl', 'arm64', 'mt', 'debug'), target('linux', 'x64', 'mt', 'debug')];
 
-    await preparePackageSources(targets);
+    await preparePackageSources(config, targets);
 
     expect(installed()).toEqual(['linuxmusl-arm64-mt-release', 'linux-x64-mt-release']);
     expect(installed()).toContain(nodeBridgeTarget(targets).path);
 });
 
 test('a project that declares no package of any source installs nothing', async () => {
-    h.state.config = { packageSources: [{ name: 'conan' }], packages: { conan: {} } };
+    config = { packageSources: [{ name: 'conan' }], packages: { conan: {} } };
 
-    await preparePackageSources([WASM32]);
+    await preparePackageSources(config, [WASM32]);
 
     expect(installPackageSources).not.toHaveBeenCalled();
 });
 
-test('an iOS build stages both SDKs, which one xcframework holds', async () => {
-    h.state.targets = [WASM32, ...IOS];
+test('an iOS simulator debug build stages only its release archive', async () => {
+    config.targets = [WASM32, ...IOS];
 
-    await preparePackageSources([target('ios', 'iphonesimulator', 'mt', 'debug')]);
+    await preparePackageSources(config, [target('ios', 'iphonesimulator', 'mt', 'debug')]);
 
-    expect(installed()).toEqual([SIMULATOR.path, IPHONE.path]);
+    expect(installed()).toEqual([SIMULATOR.path]);
 });
 
-describe('the xcframeworks an iOS build links', () => {
-    let scratch;
-    const conanDependency = (name, libName) => {
-        const project = path.join(scratch, name);
-        return {
-            general: { name: `conan-${name}`, packageSource: { name: 'conan', package: { name } } }, export: { libName }, paths: { project, output: path.join(project, 'dist') },
-        };
-    };
-    const archive = (dependency, t, lib) => path.join(dependency.paths.output, 'prebuilt', t.path, 'lib', `lib${lib}.a`);
-    const plist = (dependency, lib) => path.join(dependency.paths.project, `${lib}.xcframework`, 'Info.plist');
-    const touch = (file, seconds) => {
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, '');
-        fs.utimesSync(file, seconds, seconds);
-    };
-    const stage = (dependency, seconds) => dependency.export.libName.forEach((lib) => [IPHONE, SIMULATOR].forEach((t) => touch(archive(dependency, t, lib), seconds)));
+const library = (name, libName, trail = []) => ({
+    general: { name }, paths: { output: 'dist' }, library: { platform: 'wasm', libName, trail },
+});
+const staged = (name, libs, requires = [], source = 'conan') => ({
+    general: { packageSource: { name: source, package: { name }, targets: {
+        [WASM32.path]: { name, libs, requires },
+    } } },
+});
 
-    beforeEach(() => {
-        scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-prepare-conan-'));
-        h.state.targets = [WASM32, ...IOS];
+test('a transitive package conflicts after staging and on an unchanged debug rebuild', async () => {
+    config.packages.conan = { libpng: '1.6.58' };
+    config.allDependencies = [library('zlib', 'z', ['tiff'])];
+    refreshPackageSources.mockImplementationOnce(() => {
+        config.allDependencies.push(staged('libpng', ['png'], ['zlib']), staged('zlib', ['z']));
     });
+    const debug = target('wasm', 'wasm32', 'st', 'debug');
+    for (const job of [WASM32, debug]) {
+        await expect(preparePackageSources(config, [job])).rejects.toThrow(/tiff → zlib.*conan.*libpng → zlib/);
+    }
+});
 
-    afterEach(() => fs.rmSync(scratch, { recursive: true, force: true }));
+test('different package names can supply the same library, including a secondary archive', async () => {
+    config.packages.conan = { libtiff: '4.7.1' };
+    config.allDependencies = [library('tiff', ['tiffxx', 'tiff']), staged('libtiff', ['other', 'tiff'])];
+    await expect(preparePackageSources(config, [WASM32])).rejects.toThrow(/wasm-wasm32-st-release.*tiff.*conan.*libtiff/);
+});
 
-    test('are made for a staged library that has none, with a slice for each SDK', async () => {
-        const zlib = conanDependency('zlib', ['z']);
-        h.state.config.allDependencies = [{ general: { name: 'matrix' }, export: { libName: ['matrix'] } }, zlib];
-        stage(zlib, 1000);
+test('a transitive copy keeps its package identity when the target changes the archive name', async () => {
+    config.packages.conan = { libpng: '1.6.58' };
+    config.allDependencies = [library('zlib', 'z'), staged('libpng', ['png'], ['zlib']), staged('zlib', ['zlibstatic'])];
+    await expect(preparePackageSources(config, [WASM32])).rejects.toThrow(/library zlib.*conan.*libpng → zlib/);
+});
 
-        await preparePackageSources([IPHONE]);
+test('two requests resolved to the same package and unrelated archive names stay valid', async () => {
+    config.packages.conan = { libpng: '1.6.58', zlib: '1.4' };
+    config.allDependencies = [library('pictures', 'image'), staged('libpng', ['png'], ['zlib']), staged('zlib', ['z'])];
+    await preparePackageSources(config, [WASM32]);
+});
 
-        expect(createXCFramework).toHaveBeenCalledTimes(1);
-        const [{ paths, export: exported, targetParams }] = createXCFramework.mock.calls[0];
-        expect(paths).toEqual(zlib.paths);
-        expect(exported.libName).toEqual(['z']);
-        expect(targetParams).toEqual({
-            platform: ['ios'], arch: expect.arrayContaining(['iphoneos', 'iphonesimulator']), runtime: ['mt'], buildType: ['release'],
-        });
-    });
+test('only the requested link counts, even when another target is staged for headers', async () => {
+    const port = library('pictures', ({ arch, buildType }) => arch === 'wasm64' && buildType === 'debug' ? 'z64' : 'z');
+    const pkg = staged('zlib', ['z']);
+    pkg.general.packageSource.targets[WASM64.path] = { name: 'zlib', libs: ['z64'], requires: [] };
+    config.allDependencies = [port, pkg, staged('headers', [])];
+    await preparePackageSources(config, [WASM64]);
+    await preparePackageSources(config, [ANDROID]);
+    await expect(preparePackageSources(config, [target('wasm', 'wasm64', 'st', 'debug')])).rejects.toThrow(/z64/);
+});
 
-    test('are made again once a library is staged after its xcframework', async () => {
-        const fmt = conanDependency('fmt', ['fmt', 'fmt-c']);
-        h.state.config.allDependencies = [fmt];
-        stage(fmt, 1000);
-        touch(plist(fmt, 'fmt'), 2000);
-        touch(plist(fmt, 'fmt-c'), 500);
+test('two package sources cannot supply the same library', async () => {
+    config.allDependencies = [staged('zlib', ['z']), staged('other', ['z'], [], 'vendor')];
+    await expect(preparePackageSources(config, [WASM32])).rejects.toThrow(/conan.*zlib.*vendor.*other/);
+});
 
-        await preparePackageSources([IPHONE]);
+test('two distinct ports cannot supply one archive even without a package manager', async () => {
+    config.packages = {};
+    config.allDependencies = [library('compression', 'z'), library('zlib', 'z')];
+    await expect(preparePackageSources(config, [WASM32])).rejects.toThrow(/compression.*zlib/);
+    await expect(preparePackageSources(config, [WASM32])).rejects.toThrow(/one library comes from one source\. Remove one provider or get both dependencies from the same source\.$/);
+});
 
-        expect(createXCFramework).toHaveBeenCalledTimes(1);
-    });
+test('a port of another platform takes no part in the link', async () => {
+    const pkg = staged('zlib', ['z']);
+    pkg.general.packageSource.targets[ANDROID.path] = { name: 'zlib', libs: ['z'], requires: [] };
+    config.allDependencies = [library('compression', 'z'), pkg];
+    await preparePackageSources(config, [ANDROID]);
+    await expect(preparePackageSources(config, [WASM32])).rejects.toThrow(/compression.*conan.*zlib/);
+});
 
-    test('are left alone while each is newer than its archives', async () => {
-        const fmt = conanDependency('fmt', ['fmt', 'fmt-c']);
-        h.state.config.allDependencies = [fmt];
-        stage(fmt, 1000);
-        touch(plist(fmt, 'fmt'), 2000);
-        touch(plist(fmt, 'fmt-c'), 1000);
-
-        await preparePackageSources([IPHONE]);
-
-        expect(createXCFramework).not.toHaveBeenCalled();
-    });
-
-    // A recipe can name a library on another platform only, as libpng is png16 on Windows.
-    test('wrap only the libraries staged for every SDK', async () => {
-        const png = conanDependency('libpng', ['png', 'png16']);
-        h.state.config.allDependencies = [png];
-        [IPHONE, SIMULATOR].forEach((t) => touch(archive(png, t, 'png'), 1000));
-        touch(archive(png, IPHONE, 'png16'), 1000);
-
-        await preparePackageSources([IPHONE]);
-
-        expect(createXCFramework).toHaveBeenCalledTimes(1);
-        expect(createXCFramework.mock.calls[0][0].export.libName).toEqual(['png']);
-    });
-
-    test('a build without iOS targets makes none', async () => {
-        const zlib = conanDependency('zlib', ['z']);
-        h.state.config.allDependencies = [zlib];
-        stage(zlib, 1000);
-
-        await preparePackageSources([WASM32]);
-
-        expect(createXCFramework).not.toHaveBeenCalled();
-    });
+test('a package that repeats a library in its link order does not conflict with itself', async () => {
+    config.allDependencies = [staged('cycle', ['a', 'b', 'a'], [], 'vendor')];
+    await preparePackageSources(config, [WASM32]);
 });

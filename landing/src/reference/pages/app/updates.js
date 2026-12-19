@@ -11,26 +11,32 @@ export default {
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import updater from '@crossbind/extension-updater/crossbind.extension.js';
+            code: `import app from '@crossbind/extension-app';
+import updater from '@crossbind/extension-updater';
 
 export default {
     extensions: [
+        app({ id: 'com.example.myapp' }),
         updater({
             url: 'https://example.com/updates/<name>-{platform}-{arch}.update.json',
-            publicKey: '<what crossbind app key updater prints>',
+            publicKey: '<what crossbind key create updater prints>',
         }),
     ],
 };`,
         },
         {
             type: 'p',
-            text: '`crossbind app key updater` makes the key pair. The public key goes in `publicKey`; the private one goes in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else, as whoever has it can sign an update the app installs. With it, `crossbind app build` writes each desktop app\'s update beside the app, signed with Ed25519:',
+            text: "An update's signature covers the app's id, which `app({ id })` sets, as above: a project that lists `updater()` without it stops `crossbind build` before anything compiles, naming it.",
+        },
+        {
+            type: 'p',
+            text: '`crossbind key create updater` makes the key pair. The public key goes in `publicKey`; the private one goes in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else, as whoever has it can sign an update the app installs. With it, `crossbind build` writes each desktop app\'s update beside the app, signed with Ed25519:',
         },
         {
             type: 'ul',
             items: [
-                '`dist/<name>-<platform>-<arch>.update.json`, the manifest: package.json\'s version, the update\'s file and its signature.',
-                'The file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the app as signed and notarized, zipped with ditto; on Linux the app\'s `.tar.gz`, of its `tar-gz` installer; on Windows its setup program, of its `nsis` installer. A Linux or Windows app keeps that installer, as a build whose `app({ installers })` leaves it out stops, naming it.',
+                '`release/<name>-<platform>-<arch>.update.json`, the manifest: package.json\'s version, the update\'s file and its signature.',
+                'The file: on macOS `release/<name>-darwin-<arch>.app.zip`, the app as signed and notarized, zipped with ditto; on Linux the app\'s `.tar.gz`, of its `tar-gz` installer; on Windows its setup program, of its `nsis` installer. A Linux or Windows app keeps that installer, as a build whose `without` excludes it stops, naming it.',
             ],
         },
         {
@@ -67,7 +73,7 @@ if (update && confirm(\`Install \${update.version}?\`)) await updater.install();
         },
         {
             type: 'p',
-            text: 'A `url` that is neither https nor http on localhost or names no manifest, a public key that is none or one anyone can forge signatures for, a package.json version that is not semver, and a private key that is not the public key\'s pair stop `crossbind app build` before anything compiles. The updater, which a desktop app that lists it alone has, checks signatures with Monocypher, which it compiles in.',
+            text: 'A `url` that is neither https nor http on localhost or names no manifest, a public key that is none or one anyone can forge signatures for, a package.json version that is not semver, and a private key that is not the public key\'s pair stop `crossbind build` before anything compiles. The updater, which a desktop app that lists it alone has, checks signatures with Monocypher, which it compiles in.',
         },
     ],
 };

@@ -216,7 +216,7 @@ describe("the project's name on the account's list", () => {
         const refused = ['', 'a'.repeat(65), 'made-up#app', 'tab\tname', 'line\nname', 'emoji🙂', 123, undefined];
 
         expect(names.map(listedNameProblem)).toEqual(names.map(() => null));
-        expect(refused.map(listedNameProblem)).toEqual(refused.map((name) => `crossbind: crossbind app preview lists this project on your account by its name, ${JSON.stringify(name)}, which crossbind cloud takes as 1 to 64 letters, digits, spaces and ._@/- alone: set general.name in crossbind.config.js to such a name.`));
+        expect(refused.map(listedNameProblem)).toEqual(refused.map((name) => `crossbind: crossbind app preview lists this project on your account by its name, ${JSON.stringify(name)}, which crossbind cloud takes as 1 to 64 letters, digits, spaces and ._@/- alone: set name in crossbind.config.js to such a name.`));
     });
 });
 

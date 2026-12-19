@@ -321,7 +321,7 @@ export const WASI_CROSSBIND = {
         private: true,
         version: '1.0.0',
         type: 'module',
-        scripts: { build: 'crossbind build -p wasi -e wasi -b release' },
+        scripts: { build: 'crossbind build -p wasi -o wasi-cli -b release' },
         devDependencies: { crossbind: '^2.0.0-beta.77' },
     }),
     'crossbind.config.mjs': `export default {

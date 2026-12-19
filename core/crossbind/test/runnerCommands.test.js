@@ -14,9 +14,9 @@ vi.mock('../src/utils/pullDockerImage.js', async (importOriginal) => ({ ...(awai
 const { execFileSync } = await import('node:child_process');
 const { spawnSync } = await vi.importActual('node:child_process');
 const { getDockerImage } = await import('../src/utils/pullDockerImage.js');
-const {
-    runnerStartArgs, startRunner, deleteRunner, initRunner, connectCommands, deploySteps, chooseRunnerTools, toolsNote,
-} = await import('../src/actions/runnerCommands.js');
+const { servicesFor } = await import('../src/actions/runnerCommands.js');
+const { connectCommands, operations } = await import('@crossbind/extension-remote/src/commands.js');
+const { runnerStartArgs, startRunner, deleteRunner, initRunner, deploySteps, chooseRunnerTools, toolsNote } = servicesFor(operations);
 
 // Docker as `runner start` meets it: the platform image's architecture and PATH, and an Engine that mounts the Rust
 // tool image the digest table pins. toolImages.js keeps an image's facts for the process, so every test here gives
@@ -40,7 +40,7 @@ describe('crossbind runner start', () => {
 
         expect(args).toEqual(expect.arrayContaining(['--cap-drop', 'ALL', '--security-opt', 'no-new-privileges=true', '-p', '127.0.0.1:9000:8787']));
         expect(args).toContain(getDockerImage('web'));
-        expect(args.find((arg) => arg.endsWith(':/opt/crossbind/runner:ro'))).toMatch(/src[\\/]runner:\/opt\/crossbind\/runner:ro$/);
+        expect(args.find((arg) => arg.endsWith(':/opt/crossbind/runner:ro'))).toMatch(/remote[\\/]server:\/opt\/crossbind\/runner:ro$/);
         expect(args).toContain(`CROSSBIND_RUNNER_IMAGE=${getDockerImage('web')}`);
         expect(args.slice(-2)).toEqual([getDockerImage('web'), '/opt/crossbind/runner/server.js']);
         expect(args[args.indexOf('CROSSBIND_RUNNER_TOKEN') - 1]).toBe('-e');
@@ -87,9 +87,9 @@ describe('crossbind runner start', () => {
 
     test('says how builds pick the runner: RUNNER and the address of the runner\'s own image in the system config, its token in the environment', () => {
         expect(connectCommands('linux', 'http://127.0.0.1:8789', 't')).toEqual([
-            'crossbind config set RUNNER REMOTE',
-            'crossbind config set REMOTE_URL_LINUX http://127.0.0.1:8789',
-            'export CROSSBIND_TOKEN_LINUX=t',
+            'crossbind config set RUNNER remote',
+            'crossbind config set REMOTE_URL http://127.0.0.1:8789',
+            'export CROSSBIND_REMOTE_TOKEN=t',
         ]);
         expect(deploySteps('cloudflare', 'deploy', 't', 'web', 'https://crossbind-runner-web.<account>.workers.dev').slice(-3))
             .toEqual(connectCommands('web', 'https://crossbind-runner-web.<account>.workers.dev', 't'));
@@ -100,14 +100,11 @@ describe('crossbind runner start', () => {
         expect(execFileSync).not.toHaveBeenCalled();
     });
 
-    test('shows a token taken from the environment by its variable, so the line it prints carries no secret into a log', () => {
-        vi.stubEnv('CROSSBIND_RUNNER_TOKEN', 'token-from-the-environment');
-
-        const runner = startRunner({ role: 'web' });
-
-        expect(runner.token).toBe('token-from-the-environment');
-        expect(runner.displayToken).toBe('$CROSSBIND_RUNNER_TOKEN');
-        expect(startRunner({ role: 'web', token: 'token-given-on-the-line' }).displayToken).toBe('token-given-on-the-line');
+    test('remote start does not reuse a server token from the host environment', () => {
+        vi.stubEnv('CROSSBIND_RUNNER_TOKEN', 'old-server-token-from-host');
+        const server = servicesFor(operations).startRunner({ role: 'web' });
+        expect(server.token).not.toBe('old-server-token-from-host');
+        expect(server.token.length).toBeGreaterThanOrEqual(16);
     });
 
     test('names the local runner apart from the runners that runner init deploys', () => {
@@ -173,7 +170,7 @@ describe('crossbind runner init fly', () => {
         expect(fs.readdirSync(path.join(dir, 'runner')).sort()).toEqual(['blobs.js', 'files.js', 'server.js']);
         const app = flyToml.match(/^app = "(crossbind-runner-web-[0-9a-f]{6})"$/m)[1];
         expect(url).toBe(`https://${app}.fly.dev`);
-        expect(deploySteps('fly', dir, 't', 'web', url)).toContain(`crossbind config set REMOTE_URL_WEB https://${app}.fly.dev`);
+        expect(deploySteps('fly', dir, 't', 'web', url)).toContain(`crossbind config set REMOTE_URL https://${app}.fly.dev`);
     });
 
     test("holds the rust tool a build pins, from a stage of the runner's own platform", () => {
@@ -297,7 +294,7 @@ describe('crossbind runner init fly', () => {
         expect(deploy).toContain('--service-account crossbind-runner-android@$PROJECT.iam.gserviceaccount.com');
         expect(deploy).toContain('--set-secrets CROSSBIND_RUNNER_TOKEN=crossbind-runner-android-token:latest');
         expect(deploy).toContain('--env-vars-file env.yaml --command sh --args=\'-c,eval "$CROSSBIND_RUNNER_BOOT"\'');
-        expect(steps).toContain('crossbind config set REMOTE_URL_ANDROID https://crossbind-runner-android-<project-number>.<region>.run.app');
+        expect(steps).toContain('crossbind config set REMOTE_URL https://crossbind-runner-android-<project-number>.<region>.run.app');
     });
 
     test('writes an azure folder: one container app from the pinned image, with the runner in containerapp.yaml and no token in it', () => {
@@ -329,8 +326,8 @@ describe('crossbind runner init fly', () => {
         const text = steps.join('\n');
         expect(text).toContain('az provider register -n Microsoft.App --wait');
         expect(text).toContain('az containerapp env create -n crossbind-runner -g $RG -l $LOCATION --logs-destination none');
-        expect(text).toContain("sed 's/<token>/token-for-the-test/' containerapp.yaml | az containerapp create -n crossbind-runner-linux -g $RG --environment crossbind-runner --yaml /dev/stdin");
-        expect(steps).toContain('crossbind config set REMOTE_URL_LINUX https://crossbind-runner-linux.<environment-domain>');
+        expect(text).toContain('sed "s/<token>/token-for-the-test/" containerapp.yaml | az containerapp create -n crossbind-runner-linux -g $RG --environment crossbind-runner --yaml /dev/stdin');
+        expect(steps).toContain('crossbind config set REMOTE_URL https://crossbind-runner-linux.<environment-domain>');
     });
 
     test('refuses a vCPU count cloudflare does not offer, and a vCPU count for fly or cloud run, before writing anything', () => {
@@ -473,7 +470,7 @@ describe('the tool images a runner holds', () => {
         expect(text).toMatch(/^ACR=crossbindrunner[0-9a-f]{6}$/m);
         expect(text).toContain('az acr build -r $ACR -t crossbind-runner-web .');
         expect(text).toContain('az role assignment create --role AcrPull --assignee-object-id $(az identity show -n crossbind-runner-web -g $RG --query principalId -o tsv) --assignee-principal-type ServicePrincipal --scope $(az acr show -n $ACR --query id -o tsv)');
-        expect(text).toContain(`sed -e 's/<token>/token-for-the-test/' -e "s/<registry>/$ACR/g" -e "s|<identity>|$(az identity show -n crossbind-runner-web -g $RG --query id -o tsv)|g" containerapp.yaml | az containerapp create -n crossbind-runner-web -g $RG --environment crossbind-runner --yaml /dev/stdin`);
+        expect(text).toContain(`sed -e "s/<token>/token-for-the-test/" -e "s/<registry>/$ACR/g" -e "s|<identity>|$(az identity show -n crossbind-runner-web -g $RG --query id -o tsv)|g" containerapp.yaml | az containerapp create -n crossbind-runner-web -g $RG --environment crossbind-runner --yaml /dev/stdin`);
         // The registry lets the identity pull before the app that pulls with it is made.
         expect(text.indexOf('az role assignment create')).toBeLessThan(text.indexOf('az containerapp create'));
     });

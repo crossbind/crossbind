@@ -12,7 +12,7 @@ That installs it with the project's package manager and lists it in `crossbind.c
 the project uses:
 
 ```js
-import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+import cargo from '@crossbind/extension-cargo';
 
 export default {
     extensions: [cargo({ uuid: { version: '1', features: ['v4'] }, geo: '0.29' })],

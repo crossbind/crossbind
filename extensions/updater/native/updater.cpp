@@ -1,5 +1,5 @@
 // A desktop app's updates. The manifest at updater's url names the newest version, its file beside the manifest and
-// the signature the key of updater's publicKey checks, as `crossbind app build` writes them with the key in
+// the signature the key of updater's publicKey checks, as `crossbind build` writes them with the key in
 // CROSSBIND_UPDATER_PRIVATE_KEY. The file downloads into the app's cache folder and, once its signature holds, takes
 // the app's place: a macOS or Linux app is swapped for the one the file unpacks, and a Windows app's setup program
 // installs it once the app has quit. The app then opens anew. A desktop app that lists updater() alone has the
@@ -259,7 +259,7 @@ Manifest fetchManifest(const Updater &updater, const fs::path &folder) {
         if (!versionOf(manifest.version) || !isFileName(manifest.file) || manifest.signature.size() != SIGNATURE_TEXT_SIZE) throw NoManifest();
         return manifest;
     } catch (const NoManifest &) {
-        throw std::runtime_error("crossbind: " + updater.manifestUrl + " is no update manifest, as `crossbind app build` writes beside an app's update");
+        throw std::runtime_error("crossbind: " + updater.manifestUrl + " is no update manifest, as `crossbind build` writes beside an app's update");
     }
 }
 

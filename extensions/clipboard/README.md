@@ -14,10 +14,12 @@ That installs it with the app's package manager and lists it in the app's `cross
 native code in:
 
 ```js
-import clipboard from '@crossbind/extension-clipboard/crossbind.extension.js';
+import clipboard from '@crossbind/extension-clipboard';
 
 export default {
-    target: { runtimeEnv: 'app' },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [clipboard()],
 };
 ```
@@ -25,7 +27,7 @@ export default {
 ## Use
 
 ```js
-import { readText, writeText } from '@crossbind/extension-clipboard';
+import { readText, writeText } from '@crossbind/extension-clipboard/page';
 
 await writeText('Copied from the app');
 const text = await readText(); // '' when the clipboard holds no text

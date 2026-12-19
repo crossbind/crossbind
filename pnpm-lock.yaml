@@ -105,6 +105,9 @@ importers:
       '@crossbind/extension-clipboard':
         specifier: workspace:^
         version: link:../extensions/clipboard
+      '@crossbind/extension-msix':
+        specifier: workspace:^
+        version: link:../extensions/msix
       '@crossbind/extension-preview':
         specifier: workspace:^
         version: link:../extensions/preview
@@ -118,17 +121,66 @@ importers:
         specifier: ^8.3.3
         version: 8.4.2(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
 
+  core/account: {}
+
+  core/app-page: {}
+
   core/crossbind:
     dependencies:
+      '@crossbind/core-account':
+        specifier: workspace:*
+        version: link:../account
+      '@crossbind/extension-android':
+        specifier: workspace:*
+        version: link:../../extensions/android
+      '@crossbind/extension-browser':
+        specifier: workspace:*
+        version: link:../../extensions/browser
+      '@crossbind/extension-cloud':
+        specifier: workspace:*
+        version: link:../../extensions/cloud
+      '@crossbind/extension-docker':
+        specifier: workspace:*
+        version: link:../../extensions/docker
+      '@crossbind/extension-docker-exec':
+        specifier: workspace:*
+        version: link:../../extensions/docker-exec
+      '@crossbind/extension-edge':
+        specifier: workspace:*
+        version: link:../../extensions/edge
       '@crossbind/extension-esbuild':
         specifier: workspace:*
         version: link:../../extensions/esbuild
+      '@crossbind/extension-executable':
+        specifier: workspace:*
+        version: link:../../extensions/executable
+      '@crossbind/extension-ios':
+        specifier: workspace:*
+        version: link:../../extensions/ios
+      '@crossbind/extension-linux':
+        specifier: workspace:*
+        version: link:../../extensions/linux
+      '@crossbind/extension-linuxmusl':
+        specifier: workspace:*
+        version: link:../../extensions/linuxmusl
+      '@crossbind/extension-macos':
+        specifier: workspace:*
+        version: link:../../extensions/macos
       '@crossbind/extension-metro':
         specifier: workspace:*
         version: link:../../extensions/metro
       '@crossbind/extension-next':
         specifier: workspace:*
         version: link:../../extensions/next
+      '@crossbind/extension-node':
+        specifier: workspace:*
+        version: link:../../extensions/node
+      '@crossbind/extension-node-addon':
+        specifier: workspace:*
+        version: link:../../extensions/node-addon
+      '@crossbind/extension-remote':
+        specifier: workspace:*
+        version: link:../../extensions/remote
       '@crossbind/extension-rollup':
         specifier: workspace:*
         version: link:../../extensions/rollup
@@ -138,9 +190,24 @@ importers:
       '@crossbind/extension-vite':
         specifier: workspace:*
         version: link:../../extensions/vite
+      '@crossbind/extension-wasi':
+        specifier: workspace:*
+        version: link:../../extensions/wasi
+      '@crossbind/extension-wasi-cli':
+        specifier: workspace:*
+        version: link:../../extensions/wasi-cli
+      '@crossbind/extension-wasi-http':
+        specifier: workspace:*
+        version: link:../../extensions/wasi-http
+      '@crossbind/extension-wasm':
+        specifier: workspace:*
+        version: link:../../extensions/wasm
       '@crossbind/extension-webpack':
         specifier: workspace:*
         version: link:../../extensions/webpack
+      '@crossbind/extension-windows':
+        specifier: workspace:*
+        version: link:../../extensions/windows
       '@rollup/plugin-commonjs':
         specifier: ^29.0.3
         version: 29.1.0(rollup@4.70.2)
@@ -159,6 +226,9 @@ importers:
       commander:
         specifier: ^15.0.0
         version: 15.1.0
+      cross-spawn:
+        specifier: ^8.0.0
+        version: 8.0.0
       glob:
         specifier: ^15.0.0
         version: 15.0.3
@@ -168,9 +238,9 @@ importers:
       picocolors:
         specifier: ^1.1.1
         version: 1.1.1
-      replace:
-        specifier: ^1.2.2
-        version: 1.2.2
+      pngjs:
+        specifier: ^7.0.0
+        version: 7.0.0
       rollup:
         specifier: ^4.63.4
         version: 4.70.2
@@ -187,9 +257,6 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.0.1
         version: 5.1.2(vitest@5.1.2)
-      pngjs:
-        specifier: ^7.0.0
-        version: 7.0.0
       rolldown:
         specifier: ^1.3.4
         version: 1.5.0
@@ -379,6 +446,13 @@ importers:
       '@crossbind/conformance':
         specifier: workspace:^
         version: link:../conformance
+      ws:
+        specifier: ^8.23.0
+        version: 8.23.2
+      xhr2:
+        specifier: ^0.2.1
+        version: 0.2.1
+    devDependencies:
       '@crossbind/conformance-rust':
         specifier: workspace:^
         version: link:../conformance-rust
@@ -394,6 +468,9 @@ importers:
       '@crossbind/example-lib-source':
         specifier: workspace:^
         version: link:../../examples/lib-source
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@crossbind/extension-curl':
         specifier: workspace:^
         version: link:../../extensions/curl/base
@@ -472,29 +549,18 @@ importers:
       '@crossbind/extension-zlib-wasm':
         specifier: workspace:^
         version: link:../../extensions/zlib/wasm
-      ws:
-        specifier: ^8.23.0
-        version: 8.23.2
-      xhr2:
-        specifier: ^0.2.1
-        version: 0.2.1
-    devDependencies:
-      '@crossbind/extension-cpp':
-        specifier: workspace:^
-        version: link:../../extensions/cpp
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
 
   e2e/backend-nodejs-import-hooks:
-    dependencies:
-      '@crossbind/example-lib-prebuilt-matrix':
-        specifier: workspace:^
-        version: link:../../examples/lib-prebuilt-matrix
     devDependencies:
       '@crossbind/core-embind-napi':
         specifier: workspace:^
         version: link:../../core/embind-napi
+      '@crossbind/example-lib-prebuilt-matrix':
+        specifier: workspace:^
+        version: link:../../examples/lib-prebuilt-matrix
       '@crossbind/extension-cargo':
         specifier: workspace:^
         version: link:../../extensions/cargo
@@ -513,12 +579,22 @@ importers:
       '@crossbind/conformance':
         specifier: workspace:^
         version: link:../conformance
+      ws:
+        specifier: ^8.23.0
+        version: 8.23.2
+      xhr2:
+        specifier: ^0.2.1
+        version: 0.2.1
+    devDependencies:
       '@crossbind/conformance-rust':
         specifier: workspace:^
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
         version: link:../embind-rust-demo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@crossbind/extension-curl':
         specifier: workspace:^
         version: link:../../extensions/curl/base
@@ -597,16 +673,6 @@ importers:
       '@crossbind/extension-zlib-wasm':
         specifier: workspace:^
         version: link:../../extensions/zlib/wasm
-      ws:
-        specifier: ^8.23.0
-        version: 8.23.2
-      xhr2:
-        specifier: ^0.2.1
-        version: 0.2.1
-    devDependencies:
-      '@crossbind/extension-cpp':
-        specifier: workspace:^
-        version: link:../../extensions/cpp
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -616,16 +682,16 @@ importers:
       '@crossbind/conformance':
         specifier: workspace:^
         version: link:../conformance
+    devDependencies:
       '@crossbind/conformance-rust':
         specifier: workspace:^
         version: link:../conformance-rust
-      '@crossbind/embind-rust-demo':
-        specifier: workspace:^
-        version: link:../embind-rust-demo
-    devDependencies:
       '@crossbind/core-embind-napi':
         specifier: workspace:^
         version: link:../../core/embind-napi
+      '@crossbind/embind-rust-demo':
+        specifier: workspace:^
+        version: link:../embind-rust-demo
       '@crossbind/extension-cargo':
         specifier: workspace:^
         version: link:../../extensions/cargo
@@ -652,7 +718,7 @@ importers:
         version: link:../../core/crossbind
 
   e2e/cli-native:
-    dependencies:
+    devDependencies:
       '@crossbind/extension-zlib':
         specifier: workspace:^
         version: link:../../extensions/zlib/base
@@ -668,7 +734,6 @@ importers:
       '@crossbind/extension-zlib-win32':
         specifier: workspace:^
         version: link:../../extensions/zlib/win32
-    devDependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -684,12 +749,16 @@ importers:
       '@crossbind/conformance':
         specifier: workspace:^
         version: link:../conformance
+    devDependencies:
       '@crossbind/conformance-rust':
         specifier: workspace:^
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
         version: link:../embind-rust-demo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@crossbind/extension-expat':
         specifier: workspace:^
         version: link:../../extensions/expat/base
@@ -762,10 +831,6 @@ importers:
       '@crossbind/extension-zlib-wasm':
         specifier: workspace:^
         version: link:../../extensions/zlib/wasm
-    devDependencies:
-      '@crossbind/extension-cpp':
-        specifier: workspace:^
-        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.66.0
@@ -799,12 +864,6 @@ importers:
       '@crossbind/conformance':
         specifier: workspace:^
         version: link:../conformance
-      '@crossbind/conformance-rust':
-        specifier: workspace:^
-        version: link:../conformance-rust
-      '@crossbind/embind-rust-demo':
-        specifier: workspace:^
-        version: link:../embind-rust-demo
       '@crossbind/extension-activities':
         specifier: workspace:^
         version: link:../../extensions/activities
@@ -823,6 +882,9 @@ importers:
       '@crossbind/extension-instance':
         specifier: workspace:^
         version: link:../../extensions/instance
+      '@crossbind/extension-msix':
+        specifier: workspace:^
+        version: link:../../extensions/msix
       '@crossbind/extension-shell':
         specifier: workspace:^
         version: link:../../extensions/shell
@@ -833,6 +895,12 @@ importers:
         specifier: workspace:^
         version: link:../../extensions/updater
     devDependencies:
+      '@crossbind/conformance-rust':
+        specifier: workspace:^
+        version: link:../conformance-rust
+      '@crossbind/embind-rust-demo':
+        specifier: workspace:^
+        version: link:../embind-rust-demo
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -1085,6 +1153,7 @@ importers:
       '@crossbind/conformance':
         specifier: workspace:^
         version: link:../conformance
+    devDependencies:
       '@crossbind/conformance-rust':
         specifier: workspace:^
         version: link:../conformance-rust
@@ -1094,6 +1163,12 @@ importers:
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../../examples/lib-prebuilt-matrix
+      '@crossbind/extension-cargo':
+        specifier: workspace:^
+        version: link:../../extensions/cargo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@crossbind/extension-curl':
         specifier: workspace:^
         version: link:../../extensions/curl/base
@@ -1172,13 +1247,6 @@ importers:
       '@crossbind/extension-zlib-wasm':
         specifier: workspace:^
         version: link:../../extensions/zlib/wasm
-    devDependencies:
-      '@crossbind/extension-cargo':
-        specifier: workspace:^
-        version: link:../../extensions/cargo
-      '@crossbind/extension-cpp':
-        specifier: workspace:^
-        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.66.0
@@ -1197,6 +1265,16 @@ importers:
       '@crossbind/conformance':
         specifier: workspace:^
         version: link:../conformance
+      next:
+        specifier: ^16.4.6
+        version: 16.5.1(@babel/core@8.0.6)(@playwright/test@1.66.0)(@types/node@24.19.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
       '@crossbind/conformance-rust':
         specifier: workspace:^
         version: link:../conformance-rust
@@ -1206,6 +1284,12 @@ importers:
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../../examples/lib-prebuilt-matrix
+      '@crossbind/extension-cargo':
+        specifier: workspace:^
+        version: link:../../extensions/cargo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@crossbind/extension-curl':
         specifier: workspace:^
         version: link:../../extensions/curl/base
@@ -1284,22 +1368,6 @@ importers:
       '@crossbind/extension-zlib-wasm':
         specifier: workspace:^
         version: link:../../extensions/zlib/wasm
-      next:
-        specifier: ^16.4.6
-        version: 16.5.1(@babel/core@8.0.6)(@playwright/test@1.66.0)(@types/node@24.19.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: ^19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.3.1
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@crossbind/extension-cargo':
-        specifier: workspace:^
-        version: link:../../extensions/cargo
-      '@crossbind/extension-cpp':
-        specifier: workspace:^
-        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.66.0
@@ -1315,6 +1383,13 @@ importers:
       '@crossbind/conformance':
         specifier: workspace:^
         version: link:../conformance
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
       '@crossbind/conformance-rust':
         specifier: workspace:^
         version: link:../conformance-rust
@@ -1324,6 +1399,12 @@ importers:
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../../examples/lib-prebuilt-matrix
+      '@crossbind/extension-cargo':
+        specifier: workspace:^
+        version: link:../../extensions/cargo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@crossbind/extension-curl':
         specifier: workspace:^
         version: link:../../extensions/curl/base
@@ -1402,19 +1483,6 @@ importers:
       '@crossbind/extension-zlib-wasm':
         specifier: workspace:^
         version: link:../../extensions/zlib/wasm
-      react:
-        specifier: ^19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.3.1
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@crossbind/extension-cargo':
-        specifier: workspace:^
-        version: link:../../extensions/cargo
-      '@crossbind/extension-cpp':
-        specifier: workspace:^
-        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.66.0
@@ -1433,6 +1501,13 @@ importers:
       '@crossbind/conformance':
         specifier: workspace:^
         version: link:../conformance
+      react:
+        specifier: ^19.3.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.0
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
       '@crossbind/conformance-rust':
         specifier: workspace:^
         version: link:../conformance-rust
@@ -1442,6 +1517,12 @@ importers:
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../../examples/lib-prebuilt-matrix
+      '@crossbind/extension-cargo':
+        specifier: workspace:^
+        version: link:../../extensions/cargo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@crossbind/extension-curl':
         specifier: workspace:^
         version: link:../../extensions/curl/base
@@ -1520,19 +1601,6 @@ importers:
       '@crossbind/extension-zlib-wasm':
         specifier: workspace:^
         version: link:../../extensions/zlib/wasm
-      react:
-        specifier: ^19.3.0
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.3.0
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@crossbind/extension-cargo':
-        specifier: workspace:^
-        version: link:../../extensions/cargo
-      '@crossbind/extension-cpp':
-        specifier: workspace:^
-        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.66.0
@@ -1572,6 +1640,7 @@ importers:
       '@crossbind/conformance':
         specifier: workspace:^
         version: link:../conformance
+    devDependencies:
       '@crossbind/conformance-rust':
         specifier: workspace:^
         version: link:../conformance-rust
@@ -1581,6 +1650,9 @@ importers:
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../../examples/lib-prebuilt-matrix
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@crossbind/extension-curl':
         specifier: workspace:^
         version: link:../../extensions/curl/base
@@ -1659,10 +1731,6 @@ importers:
       '@crossbind/extension-zlib-wasm':
         specifier: workspace:^
         version: link:../../extensions/zlib/wasm
-    devDependencies:
-      '@crossbind/extension-cpp':
-        specifier: workspace:^
-        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.66.0
@@ -1678,6 +1746,10 @@ importers:
       '@crossbind/conformance':
         specifier: workspace:^
         version: link:../conformance
+      vue:
+        specifier: ^3.5.43
+        version: 3.5.47(typescript@7.0.2)
+    devDependencies:
       '@crossbind/conformance-rust':
         specifier: workspace:^
         version: link:../conformance-rust
@@ -1687,6 +1759,12 @@ importers:
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../../examples/lib-prebuilt-matrix
+      '@crossbind/extension-cargo':
+        specifier: workspace:^
+        version: link:../../extensions/cargo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@crossbind/extension-expat':
         specifier: workspace:^
         version: link:../../extensions/expat/base
@@ -1759,16 +1837,6 @@ importers:
       '@crossbind/extension-zlib-wasm':
         specifier: workspace:^
         version: link:../../extensions/zlib/wasm
-      vue:
-        specifier: ^3.5.43
-        version: 3.5.47(typescript@7.0.2)
-    devDependencies:
-      '@crossbind/extension-cargo':
-        specifier: workspace:^
-        version: link:../../extensions/cargo
-      '@crossbind/extension-cpp':
-        specifier: workspace:^
-        version: link:../../extensions/cpp
       '@crossbind/typescript-config':
         specifier: workspace:^
         version: link:../../tooling/typescript-config
@@ -1808,12 +1876,19 @@ importers:
       '@crossbind/conformance':
         specifier: workspace:^
         version: link:../conformance
+      vue:
+        specifier: ^3.5.43
+        version: 3.5.47(typescript@7.0.2)
+    devDependencies:
       '@crossbind/conformance-rust':
         specifier: workspace:^
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
         version: link:../embind-rust-demo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@crossbind/extension-curl':
         specifier: workspace:^
         version: link:../../extensions/curl/base
@@ -1892,13 +1967,6 @@ importers:
       '@crossbind/extension-zlib-wasm':
         specifier: workspace:^
         version: link:../../extensions/zlib/wasm
-      vue:
-        specifier: ^3.5.43
-        version: 3.5.47(typescript@7.0.2)
-    devDependencies:
-      '@crossbind/extension-cpp':
-        specifier: workspace:^
-        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.66.0
@@ -1914,19 +1982,18 @@ importers:
 
   examples/app-extension:
     devDependencies:
-      crossbind:
+      '@crossbind/extension-app':
         specifier: workspace:^
-        version: link:../../core/crossbind
+        version: link:../../extensions/app
 
   examples/backend-nodejs-native:
-    dependencies:
-      '@crossbind/example-lib-prebuilt-matrix':
-        specifier: workspace:^
-        version: link:../lib-prebuilt-matrix
     devDependencies:
       '@crossbind/core-embind-napi':
         specifier: workspace:^
         version: link:../../core/embind-napi
+      '@crossbind/example-lib-prebuilt-matrix':
+        specifier: workspace:^
+        version: link:../lib-prebuilt-matrix
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../extensions/cpp
@@ -1941,11 +2008,10 @@ importers:
         version: link:../lib-prebuilt-matrix
 
   examples/backend-nodejs-wasm:
-    dependencies:
+    devDependencies:
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../lib-prebuilt-matrix
-    devDependencies:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../extensions/cpp
@@ -1969,11 +2035,10 @@ importers:
         version: 4.173.1(@types/node@24.19.1)(vitest@5.1.2)
 
   examples/desktop-app:
-    dependencies:
+    devDependencies:
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../lib-prebuilt-matrix
-    devDependencies:
       '@crossbind/extension-app':
         specifier: workspace:^
         version: link:../../extensions/app
@@ -2237,20 +2302,16 @@ importers:
         version: 6.0.3
 
   examples/native-executable:
-    dependencies:
+    devDependencies:
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../lib-prebuilt-matrix
-    devDependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
 
   examples/web-react-rspack:
     dependencies:
-      '@crossbind/example-lib-prebuilt-matrix':
-        specifier: workspace:^
-        version: link:../lib-prebuilt-matrix
       react:
         specifier: ^19.3.0
         version: 19.3.1
@@ -2258,6 +2319,9 @@ importers:
         specifier: ^19.3.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@crossbind/example-lib-prebuilt-matrix':
+        specifier: workspace:^
+        version: link:../lib-prebuilt-matrix
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../extensions/cpp
@@ -2297,9 +2361,6 @@ importers:
 
   examples/web-react-vite:
     dependencies:
-      '@crossbind/example-lib-prebuilt-matrix':
-        specifier: workspace:^
-        version: link:../lib-prebuilt-matrix
       react:
         specifier: ^19.3.0
         version: 19.3.1
@@ -2307,6 +2368,9 @@ importers:
         specifier: ^19.3.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@crossbind/example-lib-prebuilt-matrix':
+        specifier: workspace:^
+        version: link:../lib-prebuilt-matrix
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../extensions/cpp
@@ -2345,11 +2409,10 @@ importers:
         version: 8.4.2(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
 
   examples/web-svelte-vite:
-    dependencies:
+    devDependencies:
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../lib-prebuilt-matrix
-    devDependencies:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../extensions/cpp
@@ -2370,11 +2433,10 @@ importers:
         version: 8.4.2(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
 
   examples/web-vanilla:
-    dependencies:
+    devDependencies:
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../lib-prebuilt-matrix
-    devDependencies:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../extensions/cpp
@@ -2390,13 +2452,13 @@ importers:
 
   examples/web-vue-vite:
     dependencies:
-      '@crossbind/example-lib-prebuilt-matrix':
-        specifier: workspace:^
-        version: link:../lib-prebuilt-matrix
       vue:
         specifier: ^3.5.43
         version: 3.5.47(typescript@7.0.2)
     devDependencies:
+      '@crossbind/example-lib-prebuilt-matrix':
+        specifier: workspace:^
+        version: link:../lib-prebuilt-matrix
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../extensions/cpp
@@ -2414,16 +2476,33 @@ importers:
         version: 8.4.2(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
 
   extensions/activities:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
 
+  extensions/android: {}
+
+  extensions/android-key: {}
+
   extensions/app:
     dependencies:
+      '@crossbind/core-account':
+        specifier: workspace:*
+        version: link:../../core/account
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
       '@crossbind/core-embind-jsi':
         specifier: workspace:^
         version: link:../../core/embind-jsi
+      '@crossbind/extension-android-key':
+        specifier: workspace:^
+        version: link:../android-key
       '@crossbind/extension-back':
         specifier: workspace:^
         version: link:../back
@@ -2436,6 +2515,9 @@ importers:
       '@crossbind/extension-dmg':
         specifier: workspace:^
         version: link:../dmg
+      '@crossbind/extension-docker':
+        specifier: workspace:*
+        version: link:../docker
       '@crossbind/extension-files':
         specifier: workspace:^
         version: link:../files
@@ -2487,6 +2569,9 @@ importers:
       '@crossbind/extension-tar-gz':
         specifier: workspace:^
         version: link:../tar-gz
+      '@crossbind/extension-windows':
+        specifier: workspace:^
+        version: link:../windows
       '@crossbind/extension-zip':
         specifier: workspace:^
         version: link:../zip
@@ -2518,12 +2603,28 @@ importers:
       '@crossbind/core-store-kit':
         specifier: workspace:^
         version: link:../../core/store-kit
+      '@crossbind/extension-app':
+        specifier: workspace:^
+        version: link:../app
+      '@crossbind/extension-macos':
+        specifier: workspace:^
+        version: link:../macos
 
   extensions/back:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
+
+  extensions/browser:
+    dependencies:
+      '@crossbind/extension-wasm':
+        specifier: workspace:*
+        version: link:../wasm
 
   extensions/cargo:
     dependencies:
@@ -2532,10 +2633,23 @@ importers:
         version: link:../rust
 
   extensions/clipboard:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
+
+  extensions/cloud:
+    dependencies:
+      '@crossbind/core-account':
+        specifier: workspace:*
+        version: link:../../core/account
+      '@crossbind/extension-remote':
+        specifier: workspace:*
+        version: link:../remote
 
   extensions/conan:
     dependencies:
@@ -2548,6 +2662,10 @@ importers:
       upath:
         specifier: ^3.0.8
         version: 3.0.8
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
     optionalDependencies:
       '@crossbind/bridge-tools':
         specifier: workspace:*
@@ -2571,6 +2689,13 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+      '@crossbind/extension-openssl':
+        specifier: workspace:^
+        version: link:../../openssl/base
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/curl/darwin:
     dependencies:
@@ -2818,7 +2943,7 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/curl/standalone-wasi:
-    dependencies:
+    devDependencies:
       '@crossbind/extension-curl':
         specifier: workspace:^
         version: link:../base
@@ -2868,9 +2993,17 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  extensions/deb: {}
+  extensions/deb:
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/dialog:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -2878,11 +3011,35 @@ importers:
 
   extensions/dmg: {}
 
+  extensions/docker:
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  extensions/docker-exec:
+    dependencies:
+      '@crossbind/extension-docker':
+        specifier: workspace:*
+        version: link:../docker
+
+  extensions/edge:
+    dependencies:
+      '@crossbind/extension-wasm':
+        specifier: workspace:*
+        version: link:../wasm
+
   extensions/esbuild:
     devDependencies:
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
+
+  extensions/executable:
+    dependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/expat/android:
     dependencies:
@@ -2899,6 +3056,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/expat/darwin:
     dependencies:
@@ -3134,7 +3295,7 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/expat/standalone-wasi:
-    dependencies:
+    devDependencies:
       '@crossbind/extension-expat':
         specifier: workspace:^
         version: link:../base
@@ -3173,6 +3334,10 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/files:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -3238,6 +3403,52 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+      '@crossbind/extension-curl':
+        specifier: workspace:^
+        version: link:../../curl/base
+      '@crossbind/extension-expat':
+        specifier: workspace:^
+        version: link:../../expat/base
+      '@crossbind/extension-geos':
+        specifier: workspace:^
+        version: link:../../geos/base
+      '@crossbind/extension-geotiff':
+        specifier: workspace:^
+        version: link:../../geotiff/base
+      '@crossbind/extension-iconv':
+        specifier: workspace:^
+        version: link:../../iconv/base
+      '@crossbind/extension-jpegturbo':
+        specifier: workspace:^
+        version: link:../../jpegturbo/base
+      '@crossbind/extension-lerc':
+        specifier: workspace:^
+        version: link:../../lerc/base
+      '@crossbind/extension-proj':
+        specifier: workspace:^
+        version: link:../../proj/base
+      '@crossbind/extension-spatialite':
+        specifier: workspace:^
+        version: link:../../spatialite/base
+      '@crossbind/extension-sqlite3':
+        specifier: workspace:^
+        version: link:../../sqlite3/base
+      '@crossbind/extension-tiff':
+        specifier: workspace:^
+        version: link:../../tiff/base
+      '@crossbind/extension-webp':
+        specifier: workspace:^
+        version: link:../../webp/base
+      '@crossbind/extension-zlib':
+        specifier: workspace:^
+        version: link:../../zlib/base
+      '@crossbind/extension-zstd':
+        specifier: workspace:^
+        version: link:../../zstd/base
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/gdal/darwin:
     dependencies:
@@ -3641,7 +3852,7 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/gdal/standalone-wasi:
-    dependencies:
+    devDependencies:
       '@crossbind/extension-curl-wasi':
         specifier: workspace:^
         version: link:../../curl/wasi
@@ -3865,6 +4076,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/geos/darwin:
     dependencies:
@@ -4100,7 +4315,7 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/geos/standalone-wasi:
-    dependencies:
+    devDependencies:
       '@crossbind/extension-geos':
         specifier: workspace:^
         version: link:../base
@@ -4165,6 +4380,22 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+      '@crossbind/extension-jpegturbo':
+        specifier: workspace:^
+        version: link:../../jpegturbo/base
+      '@crossbind/extension-proj':
+        specifier: workspace:^
+        version: link:../../proj/base
+      '@crossbind/extension-tiff':
+        specifier: workspace:^
+        version: link:../../tiff/base
+      '@crossbind/extension-zlib':
+        specifier: workspace:^
+        version: link:../../zlib/base
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/geotiff/darwin:
     dependencies:
@@ -4448,7 +4679,7 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/geotiff/standalone-wasi:
-    dependencies:
+    devDependencies:
       '@crossbind/extension-geotiff':
         specifier: workspace:^
         version: link:../base
@@ -4557,6 +4788,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/iconv/darwin:
     dependencies:
@@ -4822,10 +5057,16 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/instance:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
+
+  extensions/ios: {}
 
   extensions/jpegturbo/android:
     dependencies:
@@ -4842,6 +5083,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/jpegturbo/darwin:
     dependencies:
@@ -5077,7 +5322,7 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/jpegturbo/standalone-wasi:
-    dependencies:
+    devDependencies:
       '@crossbind/extension-jpegturbo':
         specifier: workspace:^
         version: link:../base
@@ -5130,6 +5375,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/lerc/darwin:
     dependencies:
@@ -5395,12 +5644,30 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/links:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
 
+  extensions/linux: {}
+
+  extensions/linuxmusl:
+    dependencies:
+      '@crossbind/extension-linux':
+        specifier: workspace:*
+        version: link:../linux
+
+  extensions/macos: {}
+
   extensions/menu:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -5417,8 +5684,19 @@ importers:
       '@crossbind/core-store-kit':
         specifier: workspace:^
         version: link:../../core/store-kit
+      '@crossbind/extension-msix':
+        specifier: workspace:^
+        version: link:../msix
 
-  extensions/msix: {}
+  extensions/msix:
+    dependencies:
+      '@crossbind/extension-windows':
+        specifier: workspace:^
+        version: link:../windows
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/next:
     dependencies:
@@ -5429,7 +5707,45 @@ importers:
         specifier: '>=16.0.0'
         version: 16.4.6(@babel/core@8.0.6)(@playwright/test@1.66.0)(@types/node@24.19.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  extensions/nsis: {}
+  extensions/node:
+    dependencies:
+      '@crossbind/extension-wasm':
+        specifier: workspace:*
+        version: link:../wasm
+
+  extensions/node-addon:
+    dependencies:
+      '@crossbind/core-embind-jsi':
+        specifier: workspace:^
+        version: link:../../core/embind-jsi
+      '@crossbind/core-embind-napi':
+        specifier: workspace:^
+        version: link:../../core/embind-napi
+      '@rollup/plugin-commonjs':
+        specifier: ^29.0.3
+        version: 29.1.0(rollup@4.70.2)
+      '@rollup/plugin-node-resolve':
+        specifier: ^16.0.3
+        version: 16.0.3(rollup@4.70.2)
+      '@rollup/plugin-virtual':
+        specifier: ^3.0.2
+        version: 3.1.0(rollup@4.70.2)
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+      rollup:
+        specifier: ^4.63.4
+        version: 4.70.2
+
+  extensions/nsis:
+    dependencies:
+      '@crossbind/extension-windows':
+        specifier: workspace:^
+        version: link:../windows
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/openssl/android:
     dependencies:
@@ -5446,6 +5762,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/openssl/darwin:
     dependencies:
@@ -5681,7 +6001,7 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/openssl/standalone-wasi:
-    dependencies:
+    devDependencies:
       '@crossbind/extension-openssl':
         specifier: workspace:^
         version: link:../base
@@ -5724,6 +6044,10 @@ importers:
   extensions/page-downloads: {}
 
   extensions/page-drops:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -5744,12 +6068,20 @@ importers:
   extensions/page-permissions: {}
 
   extensions/power:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
 
   extensions/preview:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -5776,6 +6108,16 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+      '@crossbind/extension-sqlite3':
+        specifier: workspace:^
+        version: link:../../sqlite3/base
+      '@crossbind/extension-tiff':
+        specifier: workspace:^
+        version: link:../../tiff/base
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/proj/darwin:
     dependencies:
@@ -6035,7 +6377,7 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/proj/standalone-wasi:
-    dependencies:
+    devDependencies:
       '@crossbind/extension-proj':
         specifier: workspace:^
         version: link:../base
@@ -6105,6 +6447,12 @@ importers:
       '@crossbind/core-embind-jsi':
         specifier: workspace:^
         version: link:../../core/embind-jsi
+      '@crossbind/extension-android-key':
+        specifier: workspace:^
+        version: link:../android-key
+      '@crossbind/extension-macos':
+        specifier: workspace:^
+        version: link:../macos
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -6119,6 +6467,12 @@ importers:
         version: 3.0.8
 
   extensions/react-native-ios: {}
+
+  extensions/remote:
+    dependencies:
+      '@crossbind/extension-docker':
+        specifier: workspace:*
+        version: link:../docker
 
   extensions/rollup:
     dependencies:
@@ -6139,15 +6493,31 @@ importers:
         specifier: ^2.3.4
         version: 2.3.10
 
-  extensions/rust: {}
+  extensions/rust:
+    dependencies:
+      '@crossbind/extension-docker':
+        specifier: workspace:*
+        version: link:../docker
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/shell:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
 
   extensions/shortcuts:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -6183,6 +6553,25 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+      '@crossbind/extension-geos':
+        specifier: workspace:^
+        version: link:../../geos/base
+      '@crossbind/extension-iconv':
+        specifier: workspace:^
+        version: link:../../iconv/base
+      '@crossbind/extension-proj':
+        specifier: workspace:^
+        version: link:../../proj/base
+      '@crossbind/extension-sqlite3':
+        specifier: workspace:^
+        version: link:../../sqlite3/base
+      '@crossbind/extension-zlib':
+        specifier: workspace:^
+        version: link:../../zlib/base
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/spatialite/darwin:
     dependencies:
@@ -6567,6 +6956,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/sqlite3/darwin:
     dependencies:
@@ -6802,7 +7195,7 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/sqlite3/standalone-wasi:
-    dependencies:
+    devDependencies:
       '@crossbind/extension-sqlite3':
         specifier: workspace:^
         version: link:../base
@@ -6869,6 +7262,22 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+      '@crossbind/extension-jpegturbo':
+        specifier: workspace:^
+        version: link:../../jpegturbo/base
+      '@crossbind/extension-lerc':
+        specifier: workspace:^
+        version: link:../../lerc/base
+      '@crossbind/extension-zlib':
+        specifier: workspace:^
+        version: link:../../zlib/base
+      '@crossbind/extension-zstd':
+        specifier: workspace:^
+        version: link:../../zstd/base
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/tiff/darwin:
     dependencies:
@@ -7152,7 +7561,7 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/tiff/standalone-wasi:
-    dependencies:
+    devDependencies:
       '@crossbind/extension-jpegturbo-wasi':
         specifier: workspace:^
         version: link:../../jpegturbo/wasi
@@ -7239,6 +7648,10 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/updater:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -7252,6 +7665,38 @@ importers:
       vite:
         specifier: ^8.3.3
         version: 8.3.8(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
+
+  extensions/wasi:
+    dependencies:
+      '@crossbind/extension-wasm':
+        specifier: workspace:*
+        version: link:../wasm
+
+  extensions/wasi-cli: {}
+
+  extensions/wasi-http:
+    dependencies:
+      '@crossbind/extension-wasi-cli':
+        specifier: workspace:*
+        version: link:../wasi-cli
+
+  extensions/wasm:
+    dependencies:
+      '@rollup/plugin-commonjs':
+        specifier: ^29.0.3
+        version: 29.1.0(rollup@4.70.2)
+      '@rollup/plugin-node-resolve':
+        specifier: ^16.0.3
+        version: 16.0.3(rollup@4.70.2)
+      '@rollup/plugin-virtual':
+        specifier: ^3.0.2
+        version: 3.1.0(rollup@4.70.2)
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+      rollup:
+        specifier: ^4.63.4
+        version: 4.70.2
 
   extensions/webp/android:
     dependencies:
@@ -7268,6 +7713,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/webp/darwin:
     dependencies:
@@ -7503,7 +7952,7 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/webp/standalone-wasi:
-    dependencies:
+    devDependencies:
       '@crossbind/extension-webp':
         specifier: workspace:^
         version: link:../base
@@ -7547,6 +7996,8 @@ importers:
         specifier: ^5.109.2
         version: 5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.26)(sharp@0.35.5(@types/node@24.19.1))(webpack-cli@7.3.3)
 
+  extensions/windows: {}
+
   extensions/zip: {}
 
   extensions/zlib/android:
@@ -7564,6 +8015,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/zlib/darwin:
     dependencies:
@@ -7843,6 +8298,10 @@ importers:
       '@crossbind/extension-cpp':
         specifier: workspace:^
         version: link:../../cpp
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../../core/crossbind
 
   extensions/zstd/darwin:
     dependencies:
@@ -8078,7 +8537,7 @@ importers:
         version: link:../../../core/crossbind
 
   extensions/zstd/standalone-wasi:
-    dependencies:
+    devDependencies:
       '@crossbind/extension-zstd':
         specifier: workspace:^
         version: link:../base
@@ -12803,6 +13262,10 @@ packages:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
+  cross-spawn@8.0.0:
+    resolution: {integrity: sha512-2/KkEzBTPqb9q9+cS43hbAmkAeD9WDSNAwXbwJz4bRbntJnMpFamzCCDfhzgGIp8HnZ8dkSmhPpcHGWTGlqd3g==}
+    engines: {node: '>=22.13.0'}
+
   css-select@5.1.0:
     resolution: {integrity: sha512-nwoRF1rvRRnnCqqY7updORDsuqKzqYJ28+oSMaJMMgOauh3fvwHqMS7EZpIPqK8GL+g9mKxF1vP/ZjSeNjEVHg==}
 
@@ -15226,6 +15689,10 @@ packages:
     resolution: {integrity: sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==}
     engines: {node: '>=8'}
 
+  path-key@4.0.0:
+    resolution: {integrity: sha512-haREypq7xkM7ErfgIyA0z+Bj4AGKlMSdlQE2jvJo6huWD1EdkKYV+G/T4nq0YEF2vgTT8kqMFKo1uHn950r4SQ==}
+    engines: {node: '>=12'}
+
   path-parse@1.0.7:
     resolution: {integrity: sha512-LDJzPVEEEPR+y48z93A0Ed0yXb8pAByGWo/k5YYdYgpY2/2EsOsksJrq7lOHxryrVOn1ejG6oAp8ahvOIQD8sw==}
 
@@ -15627,11 +16094,6 @@ packages:
 
   regjsparser@1.0.1:
     resolution: {integrity: sha512-ZBYo+KTM71P9fdt2tN1WQKGxx0r0VJ/UrVzBAN/x+gLxU8h+jA5D4Alhc66PkrNk/Ii3wP4rcZ1F3M98qxWnDQ==}
-    hasBin: true
-
-  replace@1.2.2:
-    resolution: {integrity: sha512-C4EDifm22XZM2b2JOYe6Mhn+lBsLBAvLbK8drfUQLTfD1KYl/n3VaW/CDju0Ny4w3xTtegBpg8YNSpFJPUDSjA==}
-    engines: {node: '>= 6'}
     hasBin: true
 
   require-directory@2.1.1:
@@ -22341,6 +22803,11 @@ snapshots:
       shebang-command: 2.0.0
       which: 2.0.2
 
+  cross-spawn@8.0.0:
+    dependencies:
+      path-key: 4.0.0
+      shebang-command: 2.0.0
+
   css-select@5.1.0:
     dependencies:
       boolbase: 1.0.0
@@ -25220,6 +25687,8 @@ snapshots:
 
   path-key@3.1.1: {}
 
+  path-key@4.0.0: {}
+
   path-parse@1.0.7: {}
 
   path-scurry@3.0.0:
@@ -25753,12 +26222,6 @@ snapshots:
   regjsparser@1.0.1:
     dependencies:
       jsesc: 3.1.0
-
-  replace@1.2.2:
-    dependencies:
-      chalk: 2.4.2
-      minimatch: 3.1.5
-      yargs: 15.4.1
 
   require-directory@2.1.1: {}
 

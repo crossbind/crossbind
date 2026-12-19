@@ -15,7 +15,7 @@ export const UPDATER = {
     publicKey: crypto.createPublicKey(PRIVATE_KEY).export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64'),
 };
 
-// The signature `crossbind app build` gives an update's file, written here as the app's host reads it.
+// The signature `crossbind build` gives an update's file, written here as the app's host reads it.
 export function signUpdate(id, target, version, bytes) {
     const hash = crypto.createHash('sha512').update(bytes).digest('hex');
     return crypto.sign(null, Buffer.from(`crossbind update\n${id}\n${target}\n${version}\n${hash}\n`), PRIVATE_KEY).toString('base64');

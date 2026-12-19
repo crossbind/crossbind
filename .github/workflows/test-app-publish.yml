@@ -15,14 +15,17 @@ on:
             - extensions/google-play/**
             - extensions/app-store/**
             - extensions/github/**
+            - core/account/**
             - core/store-kit/**
-            - extensions/app/src/actions/publish.js
-            - extensions/app/src/actions/extensionApi.js
+            - core/crossbind/src/publish/**
+            - extensions/app/src/product/**
+            - extensions/app/src/actions/buildApp.js
             - extensions/app/src/actions/xcodebuild.js
             - extensions/app/src/actions/appleSigning.js
             - extensions/app/src/actions/androidGradle.js
+            - extensions/docker/**
             - extensions/app/src/utils/secretFile.js
-            - core/crossbind/src/utils/requiredReasonApis.js
+            - extensions/app/src/utils/requiredReasonApis.js
             - extensions/app/src/utils/hermes.js
             - e2e/app-publish/**
             - .github/workflows/test-app-publish.yml
@@ -81,7 +84,7 @@ jobs:
         permissions:
             contents: read
         env:
-            CROSSBIND_RUNNER: LOCAL
+            CROSSBIND_RUNNER: local
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
             - name: Install pnpm

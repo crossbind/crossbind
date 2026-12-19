@@ -1,13 +1,11 @@
+import isInside from './isInside.js';
+import { glue } from './page.js';
 import fs from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import upath from 'upath';
-import state from '../state/index.js';
-import buildWasm from '../actions/buildWasm.js';
-import createLib from '../actions/createLib.js';
 import getAllBridges from '../actions/getAllBridges.js';
-import isSourceNewer from '../actions/isSourceNewer.js';
 import { isAppSource } from '../utils/appSources.js';
-import withDirLock from '../utils/dirLock.js';
+import withLock from '../kit/lock.js';
 import { getFileHash } from '../utils/hash.js';
 import { languageOfFile } from '../utils/languages.js';
 import { getLanguageScript } from './getCrossbindScript.js';
@@ -22,49 +20,46 @@ const WEB_OUTPUTS = [
     { name: 'crossbind.wasm', field: 'wasmName', contentType: 'application/wasm' },
     { name: 'crossbind.data.txt', field: 'dataTxtName', contentType: 'text/plain', optional: true },
 ];
-const APP_OUTPUTS = [{ name: 'crossbind.js', field: 'appJsName', contentType: 'text/javascript' }];
 
-export function outputsOf(target) {
-    const outputs = target.runtimeEnv === 'app' ? APP_OUTPUTS : WEB_OUTPUTS;
-    return outputs.map(({ name, field, contentType, optional = false }) => ({
-        name, path: `${state.config.paths.build}/${target[field]}`, contentType, optional,
+export function outputsOf(config, target) {
+    if (glue) return [{ name: 'crossbind.js', path: glue, contentType: 'text/javascript', optional: false }];
+    return WEB_OUTPUTS.map(({ name, field, contentType, optional = false }) => ({
+        name, path: `${config.paths.build}/${target[field]}`, contentType, optional,
     }));
 }
 
-export function writeOutputs(target, dir) {
+export function writeOutputs(config, target, dir) {
     // On a first build the tool's output directory may not exist yet.
     fs.mkdirSync(dir, { recursive: true });
-    outputsOf(target).forEach(({ name, path, optional }) => {
+    outputsOf(config, target).forEach(({ name, path, optional }) => {
         if (optional && !fs.existsSync(path)) return;
         fs.copyFileSync(path, upath.join(dir, name));
     });
 }
 
-const commonBridges = () => `${state.config.paths.cli}/assets/cpp-runtime/commonBridges.cpp`;
-
-// The Bridge lib's cache is keyed on its file list, so a changed bridge set rebuilds it; a rebuilt lib forces the link,
-// or the wasm keeps the stale registrations.
-async function linkGlue(target, bridges) {
-    const force = isSourceNewer(target);
-    const sourceBuilt = createLib(target, 'Source', { force, buildSource: true });
-    const bridgeBuilt = createLib(target, 'Bridge', { force, buildSource: false, nativeGlob: [commonBridges(), ...bridges] });
-    await buildWasm(target, { force: force || Boolean(sourceBuilt) || Boolean(bridgeBuilt) });
+// A tool has already resolved the page's imports. Keep these files private
+// to the plugin and leave the project's published output alone.
+export async function linkGlue(config, target, bridges) {
+    const { buildOutput } = await import('../build/output.js');
+    const params = Object.fromEntries(['platform', 'arch', 'runtime', 'output', 'buildType'].map(key => [key, [target[key]]]));
+    if (!await buildOutput(config, new Map(), params, { pageBridges: bridges })) throw new Error('crossbind: no output for this page.');
 }
 
 // One link per target at a time: a call while one runs shares it, and the first call after it settles starts anew. With
 // parallel pages each would otherwise link over the same outputs, and pages would bind glue of different builds. A tool
 // that links from more than one process, as Next's loaders do under `next dev`, takes turns on the build directory.
-export function createLinker(bridges, prepare) {
+export function createLinker(config, bridges, prepare) {
     const linking = new Map();
     const link = (target, { prepare: withDependencies = false, allBridges = false } = {}) => {
+        if (glue) return Promise.resolve();
         if (!linking.has(target)) {
             const run = async () => {
                 if (withDependencies) await prepare(target);
                 // A tool that transforms in other processes, as Metro does, leaves its bridges in the build directory.
-                await linkGlue(target, allBridges ? getAllBridges() : [...bridges]);
+                await linkGlue(config, target, allBridges ? getAllBridges(config) : [...bridges]);
             };
-            const lock = `${state.config.paths.build}/link-${target.path}.lock`;
-            linking.set(target, withDirLock(lock, run, { heldBy: 'another process is linking' }).finally(() => linking.delete(target)));
+            const lock = `${config.paths.build}/link-${target.path}.lock`;
+            linking.set(target, withLock(lock, run, { heldBy: 'another process is linking' }).finally(() => linking.delete(target)));
         }
         return linking.get(target);
     };
@@ -88,10 +83,10 @@ async function sendOutput(linker, target, output, res, { link, isolate }) {
 
 // A dev server's answer for the page's boot code, under any base, from the build directory. A request for the glue
 // links it first when `link` says how; every request waits for a link in flight instead of reading what it still writes.
-export function serveOutputs(linker, target, { link = null, isolate = false } = {}) {
+export function serveOutputs(config, linker, target, { link = null, isolate = false } = {}) {
     return (req, res, next) => {
         const pathname = req.url.split('?')[0];
-        const output = req.method === 'GET' && outputsOf(target).find(({ name }) => pathname.endsWith(`/${name}`));
+        const output = req.method === 'GET' && outputsOf(config, target).find(({ name }) => pathname.endsWith(`/${name}`));
         if (!output) {
             next();
             return;
@@ -110,8 +105,8 @@ export function serveOutputs(linker, target, { link = null, isolate = false } = 
 
 // The names the app imports decide what a dependency's header binds, so after a source edit each imported header binds
 // again. The headers come back when a bridge changed.
-function rebindHeaders(bridges, target) {
-    const bridgeDir = `${state.config.paths.build}/bridge`;
+function rebindHeaders(config, bridges, target) {
+    const bridgeDir = `${config.paths.build}/bridge`;
     const stamp = () => (fs.existsSync(bridgeDir) ? fs.readdirSync(bridgeDir)
         .filter((name) => name.endsWith('.i.cpp'))
         .map((name) => `${name}:${getFileHash(`${bridgeDir}/${name}`)}`)
@@ -127,25 +122,23 @@ function rebindHeaders(bridges, target) {
 // A dev server's answer to an edit: native code relinks the debug glue, and a source of the app binds the headers it
 // imports again. Null when the edit is none of crossbind's, else the page reloads: { headers } when those headers bound
 // anew, {} when the wasm was rebuilt.
-export async function devChange(file, { kindOf, bridges, release, debug }) {
-    const { build, cache, project } = state.config.paths;
+export async function devChange(config, file, { kindOf, bridges, release, debug }) {
+    const { build, cache, project } = config.paths;
     // The cache holds what crossbind writes itself, staged Conan headers among it.
-    if (file.startsWith(build) || file.startsWith(cache)) return null;
+    if ([build, cache, config.paths.output].some(dir => dir && dir !== project && isInside(dir, file))) return null;
     const kind = kindOf(file);
     const language = languageOfFile(file);
+    if (glue && (kind === 'source' || language)) return { isOutside: true };
     if (language?.bind && kind === 'header') {
         bridges.add(language.bind(file, release));
-        createLib(debug, 'Bridge', { force: true, buildSource: false, nativeGlob: [commonBridges(), ...bridges] });
-    } else if (kind === 'source') {
-        createLib(debug, 'Source', { force: true, buildSource: true, bypassCmake: true });
-    } else if (language && !language.bind) {
+    } else if (kind !== 'source' && language && !language.bind) {
         // The surface is read again so the bridge and .d.ts follow a changed API; the language's build sees the edit
-        // itself before buildWasm links.
-        getLanguageScript(debug, file);
-    } else {
-        const headers = isAppSource(project, file) ? rebindHeaders(bridges, release) : null;
+        // itself before the output links.
+        getLanguageScript(config, debug, file);
+    } else if (kind !== 'source') {
+        const headers = isAppSource(project, file) ? rebindHeaders(config, bridges, release) : null;
         return headers ? { headers } : null;
     }
-    await buildWasm(debug, { force: true });
+    await linkGlue(config, debug, [...bridges]);
     return {};
 }

@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
-import calculateDependencyParameters from '../src/state/calculateDependencyParameters.js';
-import refreshBuiltDependencies from '../src/state/refreshBuiltDependencies.js';
+import calculateDependencyParameters from '../src/config/calculateDependencyParameters.js';
+import refreshBuiltDependencies from '../src/config/refreshBuiltDependencies.js';
 import { getCliCMakeListsFile } from '../src/utils/getCMakeListsFilePath.js';
 
 const CLI_CMAKE = getCliCMakeListsFile();

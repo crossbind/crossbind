@@ -4,7 +4,7 @@ import { bearerToken, jsonResponse, log } from './http.js';
 import { minAccountDays } from './oauth.js';
 
 // /runner/<image>/v1/*: crossbind cloud's runners, one per user and toolchain image (worker/runner.js), for builds
-// under RUNNER=REMOTE signed in with `crossbind login`. The caller's token stays here; the runner learns whose
+// under RUNNER=cloud signed in with `crossbind login`. The caller's token stays here; the runner learns whose
 // build it is from USER_HEADER, which only this Worker can set.
 
 export const RUNNER_IMAGES = Object.freeze(['web', 'android', 'linux', 'windows']);
@@ -47,13 +47,13 @@ export async function handleRunnerRequest(context) {
     const route = `/${rest.join('/')}`;
     if (!RUNNER_IMAGES.includes(image) || !route.startsWith('/v1/')) return jsonResponse(404, { error: 'Not found.' });
     if (!settings.cloudBuildsEnabled) {
-        return jsonResponse(503, { error: 'crossbind cloud builds are paused; build with CROSSBIND_RUNNER=DOCKER_RUN meanwhile.' });
+        return jsonResponse(503, { error: 'crossbind cloud builds are paused; build with CROSSBIND_RUNNER=docker meanwhile.' });
     }
     const { user, answer } = await callerOf(context);
     if (answer) return answer;
     const opensOn = buildsOpenOn(user, minAccountDays(context.env), (deps.now ?? Date.now)());
     if (opensOn) {
-        return jsonResponse(403, { error: `Cloud builds open to this account on ${dayWords(opensOn)}, or as soon as a GitHub account at least ${minAccountDays(context.env)} days old is linked; build with CROSSBIND_RUNNER=DOCKER_RUN meanwhile.` });
+        return jsonResponse(403, { error: `Cloud builds open to this account on ${dayWords(opensOn)}, or as soon as a GitHub account at least ${minAccountDays(context.env)} days old is linked; build with CROSSBIND_RUNNER=docker meanwhile.` });
     }
     const headers = new Headers(FORWARDED_HEADERS.filter((name) => request.headers.has(name)).map((name) => [name, request.headers.get(name)]));
     headers.set(USER_HEADER, user.id);

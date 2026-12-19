@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest';
 import * as Comlink from 'comlink';
-import { registerModuleEnums } from '../src/assets/js-runtime/adapters/worker-comlink.js';
-import { wrapWithVectorCoercion } from '../src/assets/js-runtime/adapters/vector-coercion.js';
+import { registerModuleEnums } from '../src/runtime/adapters/worker-comlink.js';
+import { wrapWithVectorCoercion } from '../src/runtime/adapters/vector-coercion.js';
 
 // Mirrors embind's enum shape: value instances share a non-Object constructor and carry a
 // numeric .value; the holder is a plain object keyed by enumerator name.

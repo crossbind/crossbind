@@ -68,8 +68,8 @@ export default {
     'The module runs under a strict Content Security Policy.': 'モジュールは厳格な Content Security Policy の下で動きます。',
     'Strings crossing the boundary need it in Firefox and WebKit.': 'Firefox と WebKit では、境界を越える文字列にこれが必要です。',
     'Safe overrides': '安全な上書き',
-    'Emscripten flags go in `binary.emccFlags` of a `targetSpecs` entry. Filter the entry by `platform`, `arch`, `runtime`, `buildType` or `runtimeEnv` so a flag reaches only the builds that need it.':
-        'Emscripten のフラグは、`targetSpecs` のエントリの `binary.emccFlags` に入れます。フラグが必要なビルドにだけ届くように、`platform`、`arch`、`runtime`、`buildType`、`runtimeEnv` でエントリを絞り込みます。',
+    'Set `linkFlags` for Emscripten. Use a function to restrict the flags to your WebAssembly targets.':
+        'Emscripten 用に `linkFlags` を設定します。関数を使うと、フラグを WebAssembly のターゲットだけに限定できます。',
     'Flags worth changing, and when:': '変える価値のあるフラグと、変えるべきとき：',
     'Startup allocates a lot, such as a model or a large dataset, and you see pauses while the heap grows.':
         '起動時にモデルや大きなデータセットのように多くのメモリを確保し、ヒープが大きくなる間に停止が見られる場合。',
@@ -78,11 +78,11 @@ export default {
     'An `mt` build measurably scales past two threads. Strict mode 1 warns and grows the pool instead of aborting.':
         '`mt` ビルドが、計測上 2 つを超えるスレッドで性能が伸びる場合。strict モード 1 では、中止せずに警告してプールを大きくします。',
     'A run fails with `Cannot enlarge function table`.': '実行が `Cannot enlarge function table` で失敗する場合。',
-    "A wasm32 heap cannot pass 4 GB. For more, build `wasm64`: `crossbind build -a wasm64` (a plain build skips it), or `target: { arch: 'wasm64' }` with a bundler plugin. Every flag crossbind sets is in [Override points](/reference/config/overrides/#defaults-reference).":
-        "wasm32 のヒープは 4 GB を超えられません。それ以上が必要なら `wasm64` をビルドします：`crossbind build -a wasm64`（通常のビルドではスキップされます）か、バンドラープラグインで `target: { arch: 'wasm64' }` を指定します。crossbind が設定するすべてのフラグは[上書きポイント](/reference/config/overrides/#defaults-reference)にあります。",
+    "A wasm32 heap cannot pass 4 GB. For more, build `wasm64`: `crossbind build -a wasm64` (a plain build skips it), or `arch: 'wasm64'` with a bundler plugin. See [how to choose flags per target](/reference/config/overrides/#flags).":
+        "wasm32 のヒープは 4 GB を超えられません。それ以上が必要なら `wasm64` をビルドします：`crossbind build -a wasm64`（通常のビルドでは対象外）か、バンドラープラグインで `arch: 'wasm64'` を指定します。[ターゲットごとのフラグの選び方](/reference/config/overrides/#flags)を参照してください。",
     'What to leave alone': '変えないほうがよいもの',
-    '`-Os` or `-Oz` for a smaller file: an `-O` flag in `emccFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.':
-        'ファイルを小さくするための `-Os` や `-Oz`：`emccFlags` の `-O` フラグは既定の `-O3` の後に置かれてそれを置き換え、速度と引き換えにサイズを小さくします。採用する前に、自分のバイナリで両方を計測してください：GDAL のデモでは、ライブラリはコンパイル済みでフラグはリンクにしか効かないため、`-Oz` で wasm は 1.5%、brotli で送られるサイズは 0.1% しか減りませんでした。',
+    '`-Os` or `-Oz` for a smaller file: an `-O` flag in `linkFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.':
+        'ファイルを小さくするための `-Os` や `-Oz`：`linkFlags` の `-O` フラグは既定の `-O3` の後に置かれてそれを置き換え、速度と引き換えにサイズを小さくします。採用する前に、自分のバイナリで両方を計測してください：GDAL のデモでは、ライブラリはコンパイル済みでフラグはリンクにしか効かないため、`-Oz` で wasm は 1.5%、brotli で送られるサイズは 0.1% しか減りませんでした。',
     'Turning off `ALLOW_MEMORY_GROWTH` for predictable allocation: the first allocation past the initial heap then fails with out of memory instead of growing.':
         '予測可能なメモリ確保のために `ALLOW_MEMORY_GROWTH` を無効にすること：その場合、初期のヒープを超える最初の確保は、ヒープが大きくなる代わりにメモリ不足で失敗します。',
     'A pool of 32 pthreads for parallelism: each pthread is a Web Worker with its own startup, runtime and stack (only the heap is shared), so raise the pool only as far as a measurement shows the work scales.':

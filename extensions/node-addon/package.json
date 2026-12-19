@@ -1,0 +1,33 @@
+{
+    "name": "@crossbind/extension-node-addon",
+    "version": "2.0.0-beta.88",
+    "description": "The node-addon output for crossbind.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/node-addon#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "scopedEmbind.js"
+    ],
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "output",
+        "node-addon"
+    ],
+    "dependencies": {
+        "@crossbind/core-embind-jsi": "workspace:^",
+        "@crossbind/core-embind-napi": "workspace:^",
+        "@rollup/plugin-commonjs": "^29.0.3",
+        "@rollup/plugin-node-resolve": "^16.0.3",
+        "@rollup/plugin-virtual": "^3.0.2",
+        "rollup": "^4.63.4"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    }
+}

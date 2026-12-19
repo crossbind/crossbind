@@ -58,7 +58,7 @@ function boot(config) {
     if (!addon) {
         addonDataPath = config.dataPath ?? unpackedPath(path.join(__dirname, 'data'));
         const loaded = loadAddon(addonFile(config));
-        // The embind runtime this bundle carries keeps its state on crossbindScope (crossbind's utils/scopedEmbind.js).
+        // The embind runtime this bundle carries keeps its state on crossbindScope (the node-addon extension's scopedEmbind.js).
         loaded.start(addonDataPath, crossbindScope);
         // Native values released after this (thread-local ones die inside exit()) must not call
         // back into the runtime.

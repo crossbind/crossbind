@@ -2,7 +2,7 @@ export default {
     slug: 'windows',
     title: 'App windows',
     description: 'Size an app\'s first window, open more windows of its pages, and draw a window without a frame, from crossbind.config.js and the page.',
-    lede: 'An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app\'s own pages, through `windows` in `crossbind/app`, and a window without a frame draws its own title bar.',
+    lede: 'An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app\'s own pages, through `windows` in `@crossbind/extension-app/page`, and a window without a frame draws its own title bar.',
     blocks: [
         { type: 'h2', id: 'main', text: 'The first window' },
         {
@@ -12,18 +12,19 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import app from '@crossbind/extension-app/crossbind.extension.js';
+            code: `import app from '@crossbind/extension-app';
 
 export default {
-    general: { name: 'notes' },
-    target: { runtimeEnv: 'app' },
+    name: 'notes',
     extensions: [
         app({
             name: 'Notes',
             window: { width: 1280, height: 800, minWidth: 800, minHeight: 600, backgroundColor: '#1e1e1e' },
         }),
     ],
-    paths: { config: import.meta.url },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
 };`,
         },
         {
@@ -39,7 +40,7 @@ export default {
         {
             type: 'code',
             file: 'src/main.js',
-            code: `import { events, windows } from 'crossbind/app';
+            code: `import { events, windows } from '@crossbind/extension-app/page';
 
 const { id, ignored } = await windows.open({ path: '/settings.html', name: 'settings', title: 'Settings', width: 480, height: 360 });
 events.on('window-closed', (closed) => {
@@ -59,7 +60,7 @@ events.on('window-closed', (closed) => {
         {
             type: 'code',
             file: 'src/main.js',
-            code: `import { windows } from 'crossbind/app';
+            code: `import { windows } from '@crossbind/extension-app/page';
 
 await windows.open({ path: '/report.html', name: 'report', frame: false });`,
         },
@@ -75,7 +76,7 @@ await windows.open({ path: '/report.html', name: 'report', frame: false });`,
         {
             type: 'code',
             file: 'src/report.js',
-            code: `import { windows } from 'crossbind/app';
+            code: `import { windows } from '@crossbind/extension-app/page';
 
 document.querySelector('#minimize').addEventListener('click', () => windows.minimize());
 document.querySelector('#close').addEventListener('click', () => windows.close());`,

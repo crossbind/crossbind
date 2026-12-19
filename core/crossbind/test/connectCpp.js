@@ -13,7 +13,7 @@ export default function connectCpp(config = () => CONFIG) {
 // keeps, each from the modules as they are now: after vi.resetModules, the fresh ones C++'s code then imports.
 export async function connectCppToState() {
     // Each read as it is used: a mock that leaves a member out stops at a read of it.
-    const state = await import('../src/state/index.js');
+    const state = await import('./projectFixture.js');
     const run = await import('../src/actions/run.js');
     const dependFile = await import('../src/integration/getDependFilePath.js');
     const nativeImport = await import('../src/integration/resolveNativeImport.js');
@@ -25,10 +25,10 @@ export async function connectCppToState() {
         cache: () => state.default.cache,
         saveCache: () => state.saveCache(),
         steps: {
-            getDependFilePath: (...args) => dependFile.default(...args),
-            resolveNativeImport: (...args) => nativeImport.default(...args),
-            run: (...args) => run.default(...args),
-            cxxPreprocessorFor: (...args) => run.cxxPreprocessorFor(...args),
+            getDependFilePath: (...args) => dependFile.default(state.default.config, ...args),
+            resolveNativeImport: (...args) => nativeImport.default(state.default.config, ...args),
+            run: (...args) => run.default(state.default.config, ...args),
+            cxxPreprocessorFor: (...args) => run.cxxPreprocessorFor(state.default.config, ...args),
         },
     }));
 }

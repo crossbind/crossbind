@@ -277,6 +277,7 @@ export default {
     Search: 'Tìm kiếm',
     'Search packages': 'Tìm package',
     'Where packages come from': 'Nguồn package',
+    'Choose one source for zlib. Remove {id} first.': 'Chọn một nguồn cho zlib. Hãy xóa package {id} trước.',
     'Add {name}': 'Thêm {name}',
     'No {source} package matches.': 'Không có package {source} nào khớp.',
     'A project uses {count} packages at most.': 'Mỗi dự án dùng tối đa {count} package.',

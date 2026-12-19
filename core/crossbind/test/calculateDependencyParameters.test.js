@@ -2,7 +2,7 @@ import { describe, test, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import calculateDependencyParameters from '../src/state/calculateDependencyParameters.js';
+import calculateDependencyParameters from '../src/config/calculateDependencyParameters.js';
 import { languages, useLanguages } from '../src/utils/languages.js';
 
 const target = { path: 'android-arm64-v8a-mt-debug', releasePath: 'android-arm64-v8a-mt-release', platform: 'android' };
@@ -36,6 +36,17 @@ beforeEach(() => {
 
 afterEach(() => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+test('building a dependency resolves headers as a library of its consumer', () => {
+    const consumer = app([]);
+    const library = app([]);
+    library.extensions = [{ language: {
+        headers: (config, project) => ({ dirs: [config === project ? '/app/include' : '/library/include'], endings: ['h'] }),
+    } }];
+    const parameters = calculateDependencyParameters(library, consumer);
+    expect(parameters.headerPathWithDepends).toBe('/library/include');
+    expect(parameters.headerGlob).toEqual(['/library/include/*.h']);
 });
 
 describe('getCmakeDependsPathAndName', () => {

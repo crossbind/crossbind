@@ -3,11 +3,11 @@ export default {
     'Threads and workers': 'Thread và worker',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
         'st so với mt, useWorker và các header COOP/COEP mà production cần.',
-    "Two independent switches: `runtime: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
-        "Hai công tắc độc lập: `runtime: 'st' | 'mt'` là lựa chọn lúc build về thread bên trong module wasm, còn `useWorker` là lựa chọn lúc chạy về thread JavaScript mà module chạy trên đó. Dùng một trong hai, cả hai hoặc không cái nào.",
+    "Two independent switches: `threading: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
+        "Hai công tắc độc lập: `threading: 'st' | 'mt'` là lựa chọn lúc build về thread bên trong module wasm, còn `useWorker` là lựa chọn lúc chạy về thread JavaScript mà module chạy trên đó. Dùng một trong hai, cả hai hoặc không cái nào.",
     'The two axes': 'Hai trục',
-    "runtime: 'st'": "runtime: 'st'",
-    "runtime: 'mt'": "runtime: 'mt'",
+    "threading: 'st'": "threading: 'st'",
+    "threading: 'mt'": "threading: 'mt'",
     '`useWorker: true`, the browser default': '`useWorker: true`, mặc định trên trình duyệt',
     'wasm in one Web Worker, main thread stays free': 'wasm trong một Web Worker, main thread vẫn rảnh',
     'wasm in a worker, pthreads started from there: needs COOP/COEP; OPFS on by default':

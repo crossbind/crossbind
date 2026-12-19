@@ -17,24 +17,24 @@
         "wasmtime"
     ],
     "scripts": {
-        "build": "crossbind build -p wasi -b release",
+        "build": "crossbind build -p wasi -b release && crossbind licenses --package",
         "e2e": "node e2e/run.mjs",
         "clear": "rm -rf .crossbind dist",
-        "prepublishOnly": "crossbind build -p wasi -b release"
+        "prepublishOnly": "crossbind build -p wasi -b release && crossbind licenses --package"
     },
-    "dependencies": {
+    "devDependencies": {
         "@crossbind/extension-proj": "workspace:^",
         "@crossbind/extension-tiff-wasi": "workspace:^",
         "@crossbind/extension-sqlite3-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {
-        "proj-wasi": "bin/proj-wasi.mjs",
-        "cct-wasi": "bin/cct-wasi.mjs",
-        "cs2cs-wasi": "bin/cs2cs-wasi.mjs",
-        "geod-wasi": "bin/geod-wasi.mjs",
-        "gie-wasi": "bin/gie-wasi.mjs",
-        "projinfo-wasi": "bin/projinfo-wasi.mjs"
+        "proj-wasi": "dist/bin/proj.mjs",
+        "cct-wasi": "dist/bin/cct.mjs",
+        "cs2cs-wasi": "dist/bin/cs2cs.mjs",
+        "geod-wasi": "dist/bin/geod.mjs",
+        "gie-wasi": "dist/bin/gie.mjs",
+        "projinfo-wasi": "dist/bin/projinfo.mjs"
     },
     "crossbind": {
         "provenance": {
@@ -51,7 +51,14 @@
                 "builder": "docker",
                 "dockerImage": "ghcr.io/crossbind/web@sha256:a6e874b23aa0d2097285544d4d0b611c1ce3185aabecde73414de8df9e010d38"
             },
-            "sbom": "dist/prebuilt/wasi-wasm32-st-release/sbom.cdx.json"
+            "sbom": "dist/sbom.cdx.json"
         }
-    }
+    },
+    "files": [
+        "dist/*.wasm",
+        "dist/bin",
+        "dist/data",
+        "dist/sbom.cdx.json",
+        "dist/THIRD-PARTY-LICENSES.md"
+    ]
 }

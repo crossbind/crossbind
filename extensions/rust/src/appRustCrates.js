@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeIfChanged } from 'crossbind/kit';
 import services from './services.js';
 import { followCargoLock, recordCargoLock } from './cargoLock.js';
 import { cargoTripleFor } from './cargoTarget.js';
@@ -107,8 +108,8 @@ export default function buildAppRustCrates(target, cacheDir, cargoDependencies =
         '}',
         '',
     ].join('\n');
-    services().writeIfChanged(`${superDir}/Cargo.toml`, manifest);
-    services().writeIfChanged(`${superDir}/src/lib.rs`, lib);
+    writeIfChanged(`${superDir}/Cargo.toml`, manifest);
+    writeIfChanged(`${superDir}/src/lib.rs`, lib);
 
     const triple = cargoTripleFor(target);
     if (!triple) throw new Error(`crossbind: app rust crates do not support platform '${target.platform}/${target.arch}'.`);

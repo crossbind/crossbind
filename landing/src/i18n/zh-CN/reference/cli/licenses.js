@@ -2,25 +2,17 @@
 export default {
     'crossbind licenses': 'crossbind licenses',
     licenses: 'licenses',
-    'Lists the licenses of the native dependencies, and writes notices and an SBOM.': '列出原生依赖的许可证，并写出许可声明和 SBOM。',
-    '`crossbind licenses` lists the native code a build bundles, with its license, and writes the notices and SBOM files a release ships.':
-        '`crossbind licenses` 列出构建所打包的原生代码及其许可证，并写出发布时附带的许可声明和 SBOM 文件。',
-    'Prints each bundled native dependency with its SPDX license, native version and source URL, and marks the copyleft ones with `!`. It writes a file only when an option asks for one.':
-        '输出每个打包进来的原生依赖，以及它的 SPDX 许可证、原生版本和源码 URL，并用 `!` 标记采用 copyleft 许可证的依赖。只有在选项要求时，它才会写入文件。',
-    'Writes a third-party notices file in Markdown.': '写入 Markdown 格式的第三方许可声明文件。',
-    'Writes a CycloneDX SBOM.': '写入 CycloneDX SBOM。',
-    "`sbom.cdx.json`, or the path in the package's `crossbind.provenance.sbom`":
-        '`sbom.cdx.json`，或包的 `crossbind.provenance.sbom` 中指定的路径',
-    'Writes the list with each license text.': '写入附带每个许可证全文的列表。',
-    "Exits non-zero when a license field is missing or not valid SPDX. With `-e`, also when the binary lacks a notice that a bundled runtime's license asks for.":
-        '当许可证字段缺失或不是有效的 SPDX 时，以非零状态退出。使用 `-e` 时，如果二进制文件缺少某个打包进来的运行时的许可证所要求的声明，也会以非零状态退出。',
-    "Adds what that platform's binary links statically beyond the package graph: vendored copies and the toolchain runtime.":
-        '加入该平台的二进制文件在包依赖图之外静态链接的内容：内置的第三方代码副本和工具链运行时。',
-    'Adds the crossbind runtime that an addon for `--platform` compiles in; without `--platform`, the one its loader bundles.':
-        '加入面向 `--platform` 的插件编译进去的 crossbind 运行时；未指定 `--platform` 时，加入其加载器打包的运行时。',
-    "Adds what an app carries beside its packages: crossbind's runtime, Hermes, JSI's `jsi.cpp` and webview/webview, for the app `--platform` names.":
-        '为 `--platform` 指定的应用，加入应用在其包之外附带的内容：crossbind 的运行时、Hermes、JSI 的 `jsi.cpp` 和 webview/webview。',
-    "Adds musl's libc, which a static musl executable links.": '加入 musl 的 libc，静态 musl 可执行文件会链接它。',
-    "With `-e node`: writes a Node-API package's `LICENSE`, `sbom.cdx.json` and the license field of its `package.json`.":
-        '与 `-e node` 一起使用：写入 Node-API 包的 `LICENSE`、`sbom.cdx.json`，以及其 `package.json` 中的许可证字段。',
+    'List the code included in the selected builds, including runtime and toolchain components.':
+        '列出所选构建中包含的代码，包括运行时和工具链组件。',
+    'List the code included in the selected builds, including runtime and toolchain components. Use the project’s platforms and outputs or choose them explicitly.':
+        '列出所选构建中包含的代码，包括运行时和工具链组件。使用项目的平台和输出，或明确地选择它们。',
+    'Choose the platform to inspect.': '选择要检查的平台。',
+    'Select an output, such as `node-addon`, `executable` or `app`.': '选择一个输出，例如 `node-addon`、`executable` 或 `app`。',
+    'Write third-party notices, by default to `THIRD-PARTY-NOTICES.md`.': '写出第三方许可声明，默认写到 `THIRD-PARTY-NOTICES.md`。',
+    'Write a CycloneDX inventory, by default to `sbom.cdx.json`.': '写出 CycloneDX 清单，默认写到 `sbom.cdx.json`。',
+    'Write the license rows as JSON.': '以 JSON 形式写出许可证条目。',
+    'Check SPDX identifiers and notices. Build the target first when the check needs compiled files, including Windows and Linux musl executables.':
+        '检查 SPDX 标识符和许可声明。当检查需要编译后的文件（包括 Windows 和 Linux musl 可执行文件）时，请先构建该目标。',
+    'Write LICENSE, sbom.cdx.json and the package.json license field for a Node-API or WASI command package.':
+        '为 Node-API 或 WASI 命令包写出 LICENSE、sbom.cdx.json 和 package.json 的 license 字段。',
 };

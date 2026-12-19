@@ -31,12 +31,12 @@ describe("this machine's settings", () => {
 
     test('are moved once from ~/.crossbind.json, where earlier releases kept them, with a word of it', () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        keep(earlier(), { RUNNER: 'LOCAL' });
+        keep(earlier(), { RUNNER: 'local' });
 
-        expect(loadSystemConfig().RUNNER).toBe('LOCAL');
-        expect(written()).toEqual({ RUNNER: 'LOCAL' });
+        expect(loadSystemConfig().RUNNER).toBe('local');
+        expect(written()).toEqual({ RUNNER: 'local' });
         expect(fs.existsSync(earlier())).toBe(false);
-        expect(loadSystemConfig().RUNNER).toBe('LOCAL');
+        expect(loadSystemConfig().RUNNER).toBe('local');
         expect(warn.mock.calls.map(([line]) => upath.toUnix(line))).toEqual([
             `crossbind: moved ${earlier()} to ${upath.join(home, '.crossbind', 'config.json')}, which keeps this machine's settings now.`,
         ]);
@@ -44,48 +44,48 @@ describe("this machine's settings", () => {
 
     test('take the file another crossbind moved first', () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        keep(earlier(), { RUNNER: 'LOCAL' });
+        keep(earlier(), { RUNNER: 'local' });
         const rename = fs.renameSync;
         vi.spyOn(fs, 'renameSync').mockImplementation((from, to) => {
             rename(from, to);
             throw Object.assign(new Error('ENOENT: no such file or directory, rename'), { code: 'ENOENT' });
         });
 
-        expect(loadSystemConfig().RUNNER).toBe('LOCAL');
+        expect(loadSystemConfig().RUNNER).toBe('local');
         expect(warn).not.toHaveBeenCalled();
     });
 
     test('are read from ~/.crossbind.json for the run, with a word of it, where the home takes no move', () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        keep(earlier(), { RUNNER: 'LOCAL' });
+        keep(earlier(), { RUNNER: 'local' });
         fs.writeFileSync(upath.join(home, '.crossbind'), 'no folder');
 
-        expect(loadSystemConfig().RUNNER).toBe('LOCAL');
+        expect(loadSystemConfig().RUNNER).toBe('local');
         expect(warn).toHaveBeenCalledTimes(1);
         expect(upath.toUnix(warn.mock.calls[0][0])).toMatch(/^crossbind: .+\/\.crossbind\.json could not move to .+\/\.crossbind\/config\.json \((EEXIST|ENOTDIR)\), so this run reads it where it is\.$/);
     });
 
     test('come from ~/.crossbind/config.json alone once it is there', () => {
-        keep(earlier(), { RUNNER: 'LOCAL' });
-        keep(systemConfigPath(), { RUNNER: 'DOCKER_EXEC' });
+        keep(earlier(), { RUNNER: 'local' });
+        keep(systemConfigPath(), { RUNNER: 'docker-exec' });
 
-        expect(loadSystemConfig().RUNNER).toBe('DOCKER_EXEC');
+        expect(loadSystemConfig().RUNNER).toBe('docker-exec');
     });
 
     test('are written on a machine with no ~/.crossbind yet', () => {
-        updateSystemConfig({ RUNNER: 'LOCAL' });
+        updateSystemConfig({ RUNNER: 'local' });
 
-        expect(written().RUNNER).toBe('LOCAL');
+        expect(written().RUNNER).toBe('local');
     });
 
     test("keep an extension's own apart under its name, beside crossbind's and every other extension's", () => {
-        keep(systemConfigPath(), { RUNNER: 'LOCAL', extensions: { demo: { TOKEN: 'grace' } } });
+        keep(systemConfigPath(), { RUNNER: 'local', extensions: { demo: { TOKEN: 'grace' } } });
 
         updateSystemConfig({ XCODE_DEVELOPMENT_TEAM: 'ABCDE12345' }, { name: 'demo-store', values: { TOKEN: 'ada' } });
         updateSystemConfig({}, { name: 'demo-store', values: { REGION: 'eu' } });
 
         expect(written()).toMatchObject({
-            RUNNER: 'LOCAL', XCODE_DEVELOPMENT_TEAM: 'ABCDE12345', extensions: { demo: { TOKEN: 'grace' }, 'demo-store': { TOKEN: 'ada', REGION: 'eu' } },
+            RUNNER: 'local', XCODE_DEVELOPMENT_TEAM: 'ABCDE12345', extensions: { demo: { TOKEN: 'grace' }, 'demo-store': { TOKEN: 'ada', REGION: 'eu' } },
         });
         expect(extensionSettingsOf(loadSystemConfig(), 'demo-store')).toEqual({ TOKEN: 'ada', REGION: 'eu' });
         expect(extensionSettingsOf(loadSystemConfig(), 'other')).toEqual({});

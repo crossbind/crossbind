@@ -109,6 +109,7 @@ worker.
 | certificate, certificate signing request (CSR) | 憑證，憑證簽署要求（CSR） |
 | certification (Microsoft Store) | 認證 |
 | Changelog | 更新紀錄 |
+| channel (an extension's: `app:part`, opened by the app) | 通道：「`app:part` 通道」 |
 | check (one `crossbind doctor` runs); it passes | 檢查；通過（VS Code） |
 | checksum | 檢查碼 |
 | chroma subsampling | 色度子取樣；（chroma subsampling） on first use |
@@ -126,11 +127,13 @@ worker.
 | connect (a third-party tool) | 串接：「串接第三方工具」 |
 | console | 主控台 |
 | constructor | 建構子 |
+| consumer (a project that uses a library) | 使用該函式庫的專案 |
 | container | 容器 |
 | context (zstd's CCtx, OpenSSL's ctx) | context, as written |
 | context menu | 內容選單 |
 | contour lines | 等高線 |
 | contract (the extension contract) | 約定：擴充功能約定 |
+| contribution (to a channel) | 貢獻：「對通道的貢獻」 |
 | copyright notice, permission notice | 著作權聲明，許可聲明 |
 | coverage (GEOS, polygons that share borders) | 覆蓋；（coverage） on first use |
 | crash report | 當機報告, as the stores' consoles name it; a crash in prose is 程式崩潰 |
@@ -231,6 +234,7 @@ worker.
 | key pair | 金鑰組 |
 | keychain | 鑰匙圈 |
 | keyword (a package's) | 關鍵字 |
+| launcher (a program that starts another) | 啟動器 |
 | layer (GIS) | 圖層 |
 | legacy provider (OpenSSL) | legacy provider, as OpenSSL names it |
 | lesson, step (the tutorial's) | 課，步驟 |
@@ -246,6 +250,7 @@ worker.
 | lockfile | 鎖定檔 |
 | log (what a program writes) | 日誌；a log callback: 日誌回呼 |
 | macro | 巨集 |
+| main export (a package's) | 主要匯出；預設匯出 is the default export |
 | manifest | 資訊清單 |
 | message box | 訊息方塊 |
 | meta package | 中繼套件 |
@@ -275,9 +280,11 @@ worker.
 | package (an app, for a store) | 封裝 (bundling is 打包) |
 | package | 套件 |
 | package source (an extension that brings packages) | 套件來源 |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | 封裝器, as 封裝 is packaging an app; never 打包工具, which is the bundler |
 | page thread | 頁面執行緒 |
 | panic (Rust) | panic, as written |
 | parse, parser | 解析，解析器 |
+| part (an app's, `app:part`) | 部分, as the mobile page names an extension's `ios` part：「應用程式的原生部分」 |
 | patch (a source change) | 修補程式 |
 | payload | 酬載 |
 | peer dependency | 對等依賴套件（peer dependency） |
@@ -448,6 +455,7 @@ worker.
 | worker, worker mode | worker，worker 模式 |
 | workflow, job (GitHub Actions) | 工作流程，作業 |
 | workspace (npm, pnpm) | 工作區 |
+| workspace root | 工作區根目錄 |
 | wrap, wrapper | 包裝，包裝類別：「把 API 包裝起來」 |
 
 ## Release notes

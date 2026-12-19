@@ -12,13 +12,14 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+            code: `import cpp from '@crossbind/extension-cpp';
 
 export default {
     extensions: [
         cpp({
-            paths: { header: undefined, module: undefined },
-            ext: { header: ['h', 'hpp', 'hxx', 'hh'], module: ['i'] },
+            headerDir: undefined, moduleDir: undefined,
+            paths: undefined,
+            ext: { source: ['c', 'cpp', 'cxx', 'cc'], header: ['h', 'hpp', 'hxx', 'hh'], module: ['i'] },
             types: false,
             bindings: { headers: [] },
             publicHeaders: [],
@@ -36,16 +37,28 @@ export default {
             type: 'entries',
             items: [
                 {
-                    name: '`paths.header`',
+                    name: '`headerDir`',
                     type: 'string[]',
                     text: 'The folders of the project\'s headers, relative to `crossbind.config.js`. A library gives its own, relative to its descriptor\'s package.',
-                    default: '`paths.native`',
+                    default: '`nativeDir`',
                 },
                 {
-                    name: '`paths.module`',
+                    name: '`moduleDir`',
                     type: 'string[]',
                     text: 'The folders of its SWIG modules, the `.i` files of [Custom bindings](/guide/custom-bindings/).',
-                    default: '`paths.native`',
+                    default: '`nativeDir`',
+                },
+                {
+                    name: '`paths.cmake`',
+                    type: 'string',
+                    text: 'The path to the project\'s `CMakeLists.txt`, relative to `crossbind.config.js`. For example, `cpp({ paths: { cmake: \'code/CMakeLists.txt\' } })` selects the file in `code`. By default crossbind checks only the root of the project.',
+                    default: '`CMakeLists.txt` if present',
+                },
+                {
+                    name: '`ext.source`',
+                    type: 'string[]',
+                    text: 'The endings of C and C++ source files.',
+                    default: '`[\'c\', \'cpp\', \'cxx\', \'cc\']`',
                 },
                 {
                     name: '`ext.header`',

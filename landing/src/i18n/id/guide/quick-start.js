@@ -17,8 +17,8 @@ export default {
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28+**, hanya untuk seluler.',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** dan **CocoaPods**, hanya untuk iOS, di Mac. Xcode harus dapat menemukan Node.js; lihat [React Native](/guide/react-native/#ios).',
-    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=LOCAL`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
-        '**Toolchain Rust** (`cargo` dan target platform), hanya untuk Rust di iOS atau macOS, atau dengan `RUNNER=LOCAL`. Build lainnya menjalankan cargo di dalam image. Lihat [Rust](/guide/rust/).',
+    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=local`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
+        '**Toolchain Rust** (`cargo` dan target platform), hanya untuk Rust di iOS atau macOS, atau dengan `RUNNER=local`. Build lainnya menjalankan cargo di dalam image. Lihat [Rust](/guide/rust/).',
     '**wasmtime**, only to run WASI output and the prebuilt `-standalone-wasi` tools.':
         '**wasmtime**, hanya untuk menjalankan hasil build WASI dan alat `-standalone-wasi` siap pakai.',
     'Set it up with a coding agent': 'Siapkan dengan agen coding',
@@ -38,8 +38,8 @@ export default {
     'Versions on this page': 'Versi di halaman ini',
     'Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':
         'Perintah penginstalan di sini mengikuti tag npm `{tag}`. Saat halaman ini dibangun, tag tersebut merujuk ke `{brand}@{release}` ([log perubahan]({changelog})) dan `create-crossbind@{creator}`. Untuk menyiapkan versi yang sama di kemudian hari, kunci versinya:',
-    '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:':
-        '`crossbind()` membaca `crossbind.config.js` dari folder akar proyek Anda. Konfigurasi minimal menetapkan `paths.config`, yang menjadi acuan semua jalur lainnya:',
+    'The config sits at the root of your project. Relative paths start there. Choose the platform and output for a plain `crossbind build`.':
+        'Konfigurasi berada di akar proyek Anda. Jalur relatif dimulai dari sana. Pilih platform dan keluaran untuk `crossbind build` biasa.',
     'Everything else it takes: [Configuration](/reference/config/crossbind-config/).':
         'Opsi lainnya: [Konfigurasi](/reference/config/crossbind-config/).',
     'Your first call': 'Panggilan pertama Anda',

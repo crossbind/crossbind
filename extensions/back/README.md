@@ -7,7 +7,7 @@ It comes with `@crossbind/extension-app`: there is nothing to install or list.
 ## Use
 
 ```js
-import { back } from 'crossbind/app';
+import { back } from '@crossbind/extension-app/page';
 
 const release = await back.take(() => closeSheet());
 // Once the sheet closed, however it closed:

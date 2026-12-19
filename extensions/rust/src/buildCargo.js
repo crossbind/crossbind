@@ -39,7 +39,8 @@ export default function buildCargo(target, libdir) {
         : generateRustBridge({
             crateDir,
             vectors: vectorsOf(services().config),
-            dtsFile: `${paths.project}/dist/js/index.d.ts`,
+            cacheDir: paths.cache,
+            dtsFile: `${paths.output}/js/index.d.ts`,
             dtsMode: services().config.dts,
             keepName: libName,
             log: (m) => services().logger.info(m),

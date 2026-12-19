@@ -14,7 +14,7 @@ vi.mock('comlink', () => ({
     proxy: (value) => value,
 }));
 
-const { default: workerAdapter } = await import('../src/assets/js-runtime/adapters/worker-comlink.js');
+const { default: workerAdapter } = await import('../src/runtime/adapters/worker-comlink.js');
 
 let created;
 const originalWorker = globalThis.Worker;

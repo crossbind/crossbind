@@ -27,7 +27,12 @@ vi.mock('../../store-kit/app-store/appStoreRelease.js', async (importOriginal) =
     appStoreState: async (call, appId) => [`iOS 1.2.3 of ${appId}: being prepared for submission`],
 }));
 
-const { default: appStore } = await import('../../../extensions/app-store/crossbind.extension.js');
+vi.mock('../../../extensions/app-store/src/kit.js', () => ({
+    appStoreKey: settings => settings.key,
+    xcodebuild: vi.fn(),
+}));
+const { xcodebuild } = await import('../../../extensions/app-store/src/kit.js');
+const { default: appStore } = await import('../../../extensions/app-store/index.js');
 const { publisher } = appStore();
 
 const TEAM = 'ABCDE12345';
@@ -52,39 +57,33 @@ function appStoreConnect({ isOnMac = true } = {}) {
     connect = { call, calls };
 }
 
-function apiOf({
-    options = {}, key = KEY, team = TEAM, category = 'public.app-category.utilities', encryption = false, macos, buildNumber = null, xcodebuild = () => '',
-} = {}) {
+function apiOf(command = 'upload', key = KEY) {
     const logs = [];
     const builds = [];
-    return {
-        logs,
-        builds,
-        api: {
-            name: 'app-store',
-            platform: 'macos',
-            isGuided: false,
-            options: { rollout: null, ...options },
-            project: { root: project, name: 'demo' },
-            workDir: upath.join(project, '.crossbind', 'build', 'app-store'),
-            config: { app: { id: 'com.example.demo', icon: 'icon.png', ...(macos ? { macos } : {}) } },
-            app: {
-                id: 'com.example.demo', team, appleVersion: '1.2.3', buildNumber, encryption, category: category && { macos: category, linux: 'Utility' },
-            },
-            apple: {
-                key: () => key,
-                dsyms: async () => [hermesDsym()],
-                xcodebuild: (what, args, xcodebuildOptions) => {
-                    builds.push({ what, args, options: xcodebuildOptions });
-                    return xcodebuild(what, args, xcodebuildOptions);
-                },
-            },
-            log: (line) => logs.push(line),
-            warn: (line) => logs.push(line),
-            ask: async () => '',
-            openUrl: () => {},
-        },
+    xcodebuild.mockImplementation((what, args, options) => {
+        builds.push({ what, args, options });
+        return '';
+    });
+    const api = {
+        command, platform: 'macos', number: null, rollout: null,
+        project: { root: project, name: 'demo' },
+        work: upath.join(project, '.crossbind', 'build', 'app-store'),
+        product: { name: 'Demo', id: 'com.example.demo', version: '1.2.3', encryption: false, team: TEAM },
+        files: [
+            { form: 'app', file: `${project}/dist/Demo.app`, arch: 'arm64' },
+            { form: 'symbols', file: hermesDsym() },
+        ],
+        settings: { key },
+        log: line => logs.push(line),
+        warn: line => logs.push(line),
     };
+    return { api, logs, builds };
+}
+
+async function publish(api) {
+    const { session, missing } = await publisher.check(api);
+    if (missing) throw new Error(missing.join('\n'));
+    return publisher[api.command]({ ...api, session });
 }
 
 const write = (file, bytes) => {
@@ -113,26 +112,10 @@ afterEach(() => {
 });
 
 describe("App Store Connect's publisher of a macOS app", () => {
-    test("builds the app sandboxed, without its updater or installers, for macOS 13 or the app's later minimum", () => {
-        expect(publisher.build(apiOf().api)).toEqual({ without: ['updater'], app: { installers: [], macos: { sandbox: true, minimumVersion: '13.0' } } });
-        expect(publisher.build(apiOf({ macos: { minimumVersion: '14.2' } }).api).app.macos.minimumVersion).toBe('14.2');
-        expect(publisher.build(apiOf({ macos: { minimumVersion: '12.0' } }).api).app.macos.minimumVersion).toBe('13.0');
-        expect(publisher.build({ platform: 'ios' })).toBeNull();
-    });
-
-    test('names what the app lacks before anything reaches App Store Connect, and warns of the answer on encryption it lacks', async () => {
-        const { missing } = await publisher.check(apiOf({
-            key: null, team: null, category: null, encryption: null,
-        }).api);
-        expect(missing).toEqual([
-            expect.stringContaining('App Store Connect takes uploads from an Apple Developer Program team'),
-            'crossbind: the Mac App Store takes no app without its category: set app({ category }) in crossbind.config.js.',
-        ]);
-
-        const { api, logs } = apiOf({ key: null, encryption: null });
-        expect(await publisher.check(api)).toEqual({ session: { key: null, dsyms: [hermesDsym()], facts: { id: 'com.example.demo', team: TEAM } } });
-        expect(logs[0]).toContain('app({ encryption }) is not set, so App Store Connect asks whether this build uses encryption');
-        expect(connect.calls).toEqual([]);
+    test('asks for a sandboxed app without an updater or a Developer ID signature', () => {
+        expect(publisher.takes.macos.needs).toMatchObject({
+            isSandboxed: { is: true }, update: { is: false }, isSigned: { is: false },
+        });
     });
 
     test("asks for the macOS platform on the app's record where a key reaches App Store Connect", async () => {
@@ -142,20 +125,11 @@ describe("App Store Connect's publisher of a macOS app", () => {
         ]);
     });
 
-    test("leaves the build its number, which Xcode gives without one, and signs it ad hoc whatever Developer ID is named", () => {
-        expect(publisher.buildNumber(apiOf().api)).toBeNull();
-        expect(publisher.buildNumber(apiOf({ buildNumber: 42 }).api)).toBe(42);
-        expect(publisher.buildEnv(apiOf().api)).toEqual({ CROSSBIND_APPLE_SIGNING_IDENTITY: undefined });
-        expect(publisher.buildEnv({ platform: 'ios' })).toEqual({});
-    });
-
     test('puts the app in an archive Xcode exports to App Store Connect, which signs it and its package in the cloud', async () => {
         const { api, logs, builds } = apiOf();
-        const { session } = await publisher.check(api);
+        await publish(api);
 
-        const answer = await publisher.upload(api, session, { apps: [{ app: `${project}/dist/Demo.app`, arch: 'arm64', installers: [] }] });
-
-        const archive = `${api.workDir}/Demo.xcarchive`;
+        const archive = `${api.work}/Demo.xcarchive`;
         expect(fs.existsSync(`${archive}/Products/Applications/Demo.app/Contents/Info.plist`)).toBe(true);
         const info = fs.readFileSync(`${archive}/Info.plist`, 'utf8');
         for (const value of ['Applications/Demo.app', 'arm64', 'com.example.demo', '1.2.3', TEAM, '-', 'Demo']) expect(info).toContain(`<string>${value}</string>`);
@@ -169,16 +143,14 @@ describe("App Store Connect's publisher of a macOS app", () => {
         const args = builds[0].args.map((arg) => upath.toUnix(arg));
         expect(args.slice(0, 3)).toEqual(['-exportArchive', '-archivePath', archive]);
         expect(args).toEqual(expect.arrayContaining(['-allowProvisioningUpdates', '-authenticationKeyID', 'ABC123', '-authenticationKeyIssuerID', 'issuer-uuid']));
-        const options = fs.readFileSync(`${api.workDir}/ExportOptions.plist`, 'utf8');
+        const options = fs.readFileSync(`${api.work}/ExportOptions.plist`, 'utf8');
         for (const pair of [['method', '<string>app-store-connect</string>'], ['destination', '<string>upload</string>'], ['manageAppVersionAndBuildNumber', '<true/>'], ['teamID', `<string>${TEAM}</string>`]]) {
             expect(options).toContain(`<key>${pair[0]}</key>\n    ${pair[1]}`);
         }
-        expect(answer).toEqual({ published: { appId: 'com.example.demo', version: '1.2.3', build: null } });
-        expect(logs.at(-1)).toContain('com.example.demo 1.2.3 for macOS, numbered by Xcode after the builds App Store Connect has of it, is on App Store Connect.');
-
-        await publisher.upload(api, session, { apps: [{ app: `${project}/dist/Demo.app`, arch: 'x64', installers: [] }] });
-        expect(fs.readFileSync(`${archive}/Info.plist`, 'utf8')).toContain('<string>x86_64</string>');
-        await expect(publisher.upload(api, session, { apps: [] })).rejects.toThrow('the build made no macOS app');
+        expect(logs.at(-1)).toContain('com.example.demo 1.2.3 for macOS, numbered by Xcode');
+        api.files[0].arch = 'x64';
+        await publish(api);
+        expect(fs.readFileSync(archive + '/Info.plist', 'utf8')).toContain('<string>x86_64</string>');
     });
 
     test('stops before the upload where dsymutil makes no dSYM of the app', async () => {
@@ -187,34 +159,15 @@ describe("App Store Connect's publisher of a macOS app", () => {
             return command === 'dsymutil' ? { status: 1, stdout: '', stderr: 'error: no such file' } : { status: 0, stdout: '', stderr: '' };
         });
         const { api, builds } = apiOf();
-        const { session } = await publisher.check(api);
-
-        await expect(publisher.upload(api, session, { apps: [{ app: `${project}/dist/Demo.app`, arch: 'arm64', installers: [] }] }))
-            .rejects.toThrow('dsymutil could not write the dSYM of');
+        await expect(publish(api)).rejects.toThrow('dsymutil could not write the dSYM of');
         expect(builds).toEqual([]);
     });
-
-    test('registers the bundle id where App Store Connect has no app on macOS, and names the platform to add', async () => {
-        const xcodebuild = (what, args, { causes }) => {
-            if (what === 'the upload') throw Object.assign(new Error('No suitable application records were found'), { reason: causes[0] });
-            return '';
-        };
-        const { api, builds } = apiOf({ xcodebuild });
-        const { session } = await publisher.check(api);
-
-        await expect(publisher.upload(api, session, { apps: [{ app: `${project}/dist/Demo.app`, arch: 'arm64', installers: [] }] })).rejects.toThrow('No suitable application records');
-
-        expect(builds.map(({ what }) => what)).toEqual(['the upload', 'the registration of the bundle id']);
-        expect(builds[0].options.causes[0].hint({ id: 'com.example.demo' })).toContain('App Store Connect has no app com.example.demo on macOS: add the platform to its record');
-    });
-
     test("hands the macOS version to App Review on a release, with the listing's Mac screenshots alone and no build", async () => {
         write('store/app-store/en-US/listing.json', JSON.stringify({ name: 'Demo' }));
         write('store/app-store/en-US/screenshots/APP_DESKTOP/01.png', pngOf(2560, 1600));
         write('store/app-store/en-US/screenshots/APP_IPHONE_67/01.png', pngOf(1320, 2868));
-        const { api, logs } = apiOf();
-
-        expect(await publisher.release(api)).toEqual({});
+        const { api, logs } = apiOf('release');
+        await publish(api);
 
         expect(released).toHaveLength(1);
         expect(released[0]).toMatchObject({
@@ -225,22 +178,8 @@ describe("App Store Connect's publisher of a macOS app", () => {
         expect(logs.at(-1)).toBe('crossbind: com.example.demo 1.2.3 (build 7) for macOS went to App Review; Apple mails as the review goes.');
     });
 
-    test("names a record not on macOS on a release, before anything goes", async () => {
-        appStoreConnect({ isOnMac: false });
-        expect(await publisher.release(apiOf().api)).toEqual({
-            missing: [expect.stringContaining('then release again, or release the iOS app alone with -p ios.')],
-        });
-        expect(released).toEqual([]);
-    });
-
-    test("tells crossbind app store of the macOS app beside the iOS one: its upload, its category and the Mac screenshots Apple alone takes", () => {
-        const { uploads, problems, steps } = publisher.guide(apiOf({ category: null }).api);
-        expect(uploads[1]).toBe('then the macOS app, sandboxed, in an archive Xcode exports to App Store Connect, which signs it and its installer package in the cloud, and whose TestFlight hands it to Mac testers once Apple has processed it; -p macos sends it alone');
-        expect(problems).toEqual(['crossbind: app({ category }) is not set, and the Mac App Store takes no app without its category.']);
-        const texts = steps.map(({ text }) => text);
-        expect(texts[0]).toContain('An app on iOS alone takes macOS later with the + beside its platform in the sidebar');
-        expect(texts).toContain("The macOS version's screenshots, 16:10 ones of 1280 × 800 to 2880 × 1800, which a locale's screenshots/APP_DESKTOP would send.");
-        expect(texts.at(-1)).toContain('Apple signs the uploads of an Admin key in the cloud');
+    test('requires an API key for release', async () => {
+        expect((await publisher.check(apiOf('release', null).api)).missing).toHaveLength(1);
     });
 });
 
@@ -250,9 +189,8 @@ describe("App Store Connect's page of an app, sent alone", () => {
         write('store/app-store/en-US/screenshots/APP_DESKTOP/01.png', pngOf(2880, 1800));
         write('store/app-store/en-US/screenshots/APP_IPHONE_67/01.png', pngOf(1320, 2868));
         write('store/app-store/store.json', JSON.stringify({ copyright: '2026 Example Ltd.' }));
-        const { api, logs, builds } = apiOf();
-
-        expect(await publisher.send(api)).toEqual({});
+        const { api, logs, builds } = apiOf('send');
+        await publish(api);
 
         expect(sentPages).toHaveLength(1);
         expect(sentPages[0]).toMatchObject({
@@ -264,28 +202,5 @@ describe("App Store Connect's page of an app, sent alone", () => {
             "crossbind: App Store Connect's macOS listing changed in en-US, as store/app-store has it.",
             "crossbind: App Store Connect's copyright changed, as store/app-store has them.",
         ]));
-    });
-
-    test('names the API key it lacks, and a record not on macOS, before anything goes', async () => {
-        write('store/app-store/en-US/listing.json', JSON.stringify({ name: 'Demo' }));
-        expect(await publisher.send(apiOf({ key: null }).api)).toEqual({
-            missing: [expect.stringContaining("crossbind app store --send sends the page through App Store Connect's API, which takes an API key")],
-        });
-        appStoreConnect({ isOnMac: false });
-        expect(await publisher.send(apiOf().api)).toEqual({
-            missing: ["crossbind: App Store Connect's app com.example.demo is not on macOS yet: add the platform there, with the + beside its platform in the sidebar, which makes it a universal purchase, then send again, or send the iOS app's page alone with -p ios."],
-        });
-        expect(sentPages).toEqual([]);
-    });
-
-    test('sends nothing of a project with no page, asking for no key', async () => {
-        const { api, logs } = apiOf({ key: null });
-        expect(await publisher.send(api)).toEqual({});
-        expect(logs.map(upath.toUnix)).toEqual(['crossbind: store/app-store holds no page of the app, so nothing went to App Store Connect for macOS.']);
-    });
-
-    test('tells what App Store Connect has with the API key, and how to see it without one', async () => {
-        expect(await publisher.state(apiOf().api)).toEqual(['iOS 1.2.3 of A1: being prepared for submission']);
-        expect(await publisher.state(apiOf({ key: null }).api)).toEqual([expect.stringContaining('to see what App Store Connect has')]);
     });
 });

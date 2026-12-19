@@ -4284,6 +4284,7 @@ globalThis.Module['ASSERTIONS'] = true;
 export default globalThis.Module;
 
 function toArray(vector) {
+  if (Array.isArray(vector)) return vector;
   const output = [];
   for (let i = 0; i < vector.size(); i += 1) {
     output.push(vector.get(i));

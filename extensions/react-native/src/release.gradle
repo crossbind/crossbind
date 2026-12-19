@@ -1,0 +1,23 @@
+// What a store needs of a release, put into the project's own build from outside: the number, and the key that signs it.
+def given = System.getenv()
+allprojects { project ->
+    project.plugins.withId('com.android.application') {
+        def android = project.extensions.getByName('android')
+        def components = project.extensions.getByName('androidComponents')
+        if (given.CROSSBIND_ANDROID_KEYSTORE) {
+            components.finalizeDsl {
+                def key = android.signingConfigs.create('crossbind')
+                key.storeFile = new File(given.CROSSBIND_ANDROID_KEYSTORE)
+                key.storePassword = given.CROSSBIND_ANDROID_KEYSTORE_PASSWORD
+                key.keyAlias = given.CROSSBIND_ANDROID_KEY_ALIAS
+                key.keyPassword = given.CROSSBIND_ANDROID_KEY_PASSWORD ?: given.CROSSBIND_ANDROID_KEYSTORE_PASSWORD
+                android.buildTypes.getByName('release').signingConfig = key
+            }
+        }
+        if (given.CROSSBIND_BUILD_NUMBER) {
+            components.onVariants(components.selector().all()) { variant ->
+                variant.outputs.each { it.versionCode.set(given.CROSSBIND_BUILD_NUMBER as Integer) }
+            }
+        }
+    }
+}

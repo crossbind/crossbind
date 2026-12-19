@@ -13,18 +13,22 @@ export default {
         'Deja `/crossbind.js`, el código de unión, fuera del bundle, que lo carga al ejecutarse, y resuelve las importaciones `cargo:` y los archivos de encabezado de las dependencias a sus archivos.',
     'Turns each header and `.rs` file into the JavaScript of its bindings.':
         'Convierte cada archivo de encabezado y cada archivo `.rs` en el JavaScript de sus bindings.',
-    "Builds the dependencies, and adds the native sources, `paths.native`, to Rollup's watch.":
-        'Compila las dependencias y añade el código fuente nativo, `paths.native`, a la vigilancia de Rollup.',
+    "Builds the dependencies, and adds the native sources, `nativeDir`, to Rollup's watch.":
+        'Compila las dependencias y añade el código fuente nativo, `nativeDir`, a la vigilancia de Rollup.',
     'Links the wasm, and emits `crossbind.js`, `crossbind.wasm` and `crossbind.data.txt` as assets of the bundle.':
         'Enlaza el wasm y emite `crossbind.js`, `crossbind.wasm` y `crossbind.data.txt` como recursos del bundle.',
     'Plain Rollup has no base path, so the bundle loads them from the site root. It has no dev server either: `rollup -c -w` builds the wasm again when a native file changes, and nothing reloads a page.':
         'Rollup sin más no tiene ruta base, así que el bundle los carga desde la raíz del sitio. Tampoco tiene servidor de desarrollo: `rollup -c -w` vuelve a compilar el wasm cuando cambia un archivo nativo, y nada recarga la página.',
     "As an app's page": 'Como página de una app',
-    "`crossbind app build` runs `rollup -c`, or `rolldown -c` for a project with a `rolldown.config.js`, and makes a desktop or mobile app of the page ([Apps](/guide/apps/)). `crossbind app dev` serves the page itself, which the tool's watch builds again, and opens the app on it: [The tool](/reference/cli/app/#tool) has the watch's options and the page's folder.":
-        '`crossbind app build` ejecuta `rollup -c`, o `rolldown -c` en un proyecto con un `rolldown.config.js`, y crea una app de escritorio o móvil a partir de la página ([Apps](/guide/apps/)). `crossbind app dev` sirve la página por sí mismo, que la vigilancia de la herramienta vuelve a compilar, y abre la app sobre ella: [La herramienta](/reference/cli/app/#tool) recoge las opciones de la vigilancia y la carpeta de la página.',
+    "For an [app](/guide/apps/), `crossbind build` runs `rollup -c` or `rolldown -c`. Include a Rolldown config file to select Rolldown. If both configs exist, set `page: 'rolldown'` or `page: 'rollup'`. See [Page tool](/reference/cli/app/#tool) for the commands each tool runs.":
+        "Para una [app](/guide/apps/), `crossbind build` ejecuta `rollup -c` o `rolldown -c`. Incluye un archivo de configuración de Rolldown para elegir Rolldown. Si existen ambas configuraciones, define `page: 'rolldown'` o `page: 'rollup'`. Consulta [Herramienta de la página](/reference/cli/app/#tool) para ver los comandos que ejecuta cada herramienta.",
+    '`crossbind app dev` serves the page and runs the build command again when a file changes. If the build fails, the app keeps showing the last working page.':
+        '`crossbind app dev` sirve la página y vuelve a ejecutar el comando de compilación cuando cambia un archivo. Si la compilación falla, la app sigue mostrando la última página que funcionaba.',
+    "The app receives the entire `output.dir` folder or the folder containing `output.file`. Files left over from earlier builds go into the app too. Use a clean folder for the page and keep the app outside it with `outDir: 'release'`.":
+        "La app recibe toda la carpeta `output.dir` o la carpeta que contiene `output.file`. Los archivos que quedan de compilaciones anteriores también entran en la app. Usa una carpeta limpia para la página y deja la app fuera de ella con `outDir: 'release'`.",
     Threads: 'Hilos',
-    "A library built with `target.runtime: 'mt'` needs the isolation headers wherever it runs, and Rollup only writes the bundle: the app that uses it sends them ([Threads and workers](/guide/threads/#coop-coep)).":
-        "Una biblioteca compilada con `target.runtime: 'mt'` necesita los encabezados de aislamiento allí donde se ejecute, y Rollup solo escribe el bundle: los envía la app que la usa ([Hilos y workers](/guide/threads/#coop-coep)).",
+    "A library built with `threading: 'mt'` needs the isolation headers wherever it runs, and Rollup only writes the bundle: the app that uses it sends them ([Threads and workers](/guide/threads/#coop-coep)).":
+        "Una biblioteca compilada con `threading: 'mt'` necesita los encabezados de aislamiento allí donde se ejecute, y Rollup solo escribe el bundle: los envía la app que la usa ([Hilos y workers](/guide/threads/#coop-coep)).",
     'Check it': 'Compruébalo',
     '`npx rollup -c` runs without errors, and `dist/` holds your bundle, `crossbind.js` and `crossbind.wasm`.':
         '`npx rollup -c` se ejecuta sin errores, y `dist/` contiene tu bundle, `crossbind.js` y `crossbind.wasm`.',
@@ -32,8 +36,8 @@ export default {
     'A project that uses the library calls it: `await initNative()`, then the function.':
         'Un proyecto que usa la biblioteca la llama: `await initNative()` y luego la función.',
     Pitfalls: 'Errores comunes',
-    '**Native sources elsewhere.** The watch takes `paths.native`, `src/native` unless set: sources moved elsewhere need it set, or their edits build nothing.':
-        '**Código fuente nativo en otro lugar.** La vigilancia toma `paths.native`, `src/native` si no se define: el código fuente movido a otro lugar necesita que se defina, o sus ediciones no compilan nada.',
+    '**Native sources elsewhere.** The watch takes `nativeDir`, `src/native` unless set: sources moved elsewhere need it set, or their edits build nothing.':
+        '**Código fuente nativo en otro lugar.** La vigilancia toma `nativeDir`, `src/native` si no se define: el código fuente movido a otro lugar necesita que se defina, o sus ediciones no compilan nada.',
     '**An IIFE or UMD library for Node.** The loader expects standard modules: use `esm` or `cjs`.':
         '**Una biblioteca IIFE o UMD para Node.** El cargador espera módulos estándar: usa `esm` o `cjs`.',
     '**The glue bundled into the library.** The plugin leaves `/crossbind.js` out, so the project that uses the library loads the built one: do not bundle it.':

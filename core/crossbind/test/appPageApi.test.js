@@ -5,15 +5,15 @@ import { afterEach, describe, expect, test } from 'vitest';
 import * as pageApi from '../../../extensions/app/js/app.js';
 import { app as activities } from '../../../extensions/activities/page.js';
 import { updater } from '../../../extensions/updater/page.js';
-import * as coreApi from '../src/app/index.js';
-import { ownPackages } from '../src/utils/appExtensions.js';
+import * as coreApi from '../../app-page/index.js';
+import { ownPackages } from '../src/utils/extensions.js';
 import { resolveAppPageApi } from '../../../extensions/app/src/utils/resolveAppHost.js';
 
 const HOST = upath.join(import.meta.dirname, '..', '..', '..', 'extensions', 'app');
 const EXTENSIONS = path.join(HOST, '..', '..', 'extensions');
 const has = (name, file) => fs.existsSync(path.join(EXTENSIONS, name.replace('@crossbind/extension-', ''), file));
 
-describe("crossbind/app as an app's page imports it", () => {
+describe("@crossbind/extension-app/page as an app's page imports it", () => {
     test("is the app host's, which an app's bundler plugins take it from", () => {
         expect(resolveAppPageApi()).toBe(fs.realpathSync(path.join(HOST, 'js', 'app.js')));
     });
@@ -27,14 +27,25 @@ describe("crossbind/app as an app's page imports it", () => {
         expect(packages.filter((name) => has(name, 'page.js') && !has(name, 'page.d.ts'))).toEqual([]);
     });
 
-    test("holds crossbind/app/core's, with each extension's", () => {
+    // Each tool's integration puts the platform into the page under one name, which the page's types declare.
+    test("declares the platform variable the tools' integrations give the page", () => {
+        const types = fs.readFileSync(upath.join(HOST, 'app.d.ts'), 'utf8');
+        const declared = [...types.matchAll(/readonly (CROSSBIND_[A-Z_]+)\?:/g)].map(([, name]) => name);
+        const given = new Set(fs.readdirSync(EXTENSIONS)
+            .map((name) => upath.join(EXTENSIONS, name, 'src', 'pagePlugin.js'))
+            .filter((file) => fs.existsSync(file))
+            .flatMap((file) => [...fs.readFileSync(file, 'utf8').matchAll(/process\\?\.env\\?\.(CROSSBIND_[A-Z_]+)/g)].map(([, name]) => name)));
+        expect(declared).toEqual([...given]);
+    });
+
+    test("holds @crossbind/core-app-page's, with each extension's", () => {
         expect(Object.keys(pageApi).sort()).toEqual([
             ...new Set([...Object.keys(coreApi), 'back', 'dialog', 'menu', 'notification', 'shell', 'tray']),
         ].sort());
         expect(Object.keys(pageApi.app).sort()).toEqual(['launchArgs', 'launchFiles', 'launchUrls', 'paths', 'quit', 'relaunch', 'requestQuit']);
     });
 
-    test('leaves crossbind/app/core with none of the functions of an extension', () => {
+    test('leaves @crossbind/core-app-page with none of the functions of an extension', () => {
         expect(Object.keys(coreApi).sort()).toEqual(['app', 'checkedOptions', 'device', 'events', 'invoke', 'routeUrl', 'windows']);
         expect(Object.keys(coreApi.app).sort()).toEqual(['launchArgs', 'paths', 'quit', 'relaunch', 'requestQuit']);
     });
@@ -128,7 +139,7 @@ describe("back.take, Android's Back for the page", () => {
     });
 });
 
-describe("crossbind/app as a served origin's page imports it from /__crossbind/app.js", () => {
+describe("@crossbind/extension-app/page as a served origin's page imports it from /__crossbind/app.js", () => {
     test("holds what the app's own page imports, under a name of its own, and leaves globalThis.Crossbind to the page's crossbind.js", async () => {
         const served = await import('../../../extensions/app/js/served-page.js');
         const channel = globalThis.__crossbind_page_api;

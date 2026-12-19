@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { linuxBuildEnv, linuxToolchainFile } from '../src/utils/linuxToolchain.js';
+import { toolchainFor } from '../src/config/platforms.js';
 
 test.each([
     ['linux', 'x64', 'x86_64-linux-gnu'],
@@ -9,7 +9,8 @@ test.each([
 ])("%s %s builds with the linux image's %s tools and none of its pkg-config files", (platform, arch, triple) => {
     const bin = `/opt/crossbind/linux/bin/${triple}`;
 
-    expect(linuxBuildEnv({ platform, arch })).toEqual({
+    const tools = toolchainFor({}, { platform, arch });
+    expect(tools.buildEnv).toEqual({
         CC: `${bin}-clang`,
         CXX: `${bin}-clang++`,
         AR: `${bin}-ar`,
@@ -18,5 +19,5 @@ test.each([
         STRIP: `${bin}-strip`,
         PKG_CONFIG_LIBDIR: '',
     });
-    expect(linuxToolchainFile({ platform, arch })).toBe(`/opt/crossbind/linux/${triple}.cmake`);
+    expect(tools.cmake.CMAKE_TOOLCHAIN_FILE).toBe(`/opt/crossbind/linux/${triple}.cmake`);
 });

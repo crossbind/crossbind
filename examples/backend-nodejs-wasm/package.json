@@ -7,14 +7,12 @@
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "MIT",
     "scripts": {
-        "build": "crossbind build -p wasm -a wasm32 -r st -e node -b release"
-    },
-    "dependencies": {
-        "@crossbind/example-lib-prebuilt-matrix": "workspace:^"
+        "build": "crossbind build"
     },
     "devDependencies": {
         "@crossbind/extension-cpp": "workspace:^",
-        "crossbind": "workspace:^"
+        "crossbind": "workspace:^",
+        "@crossbind/example-lib-prebuilt-matrix": "workspace:^"
     },
     "keywords": [
         "crossbind-sample",

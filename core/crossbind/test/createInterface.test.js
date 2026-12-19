@@ -4,18 +4,19 @@ import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
 import { getFileHash } from '../src/utils/hash.js';
-import calculateDependencyParameters from '../src/state/calculateDependencyParameters.js';
+import calculateDependencyParameters from '../src/config/calculateDependencyParameters.js';
 import { getCliCMakeListsFile } from '../src/utils/getCMakeListsFilePath.js';
 import {
     classOf, field, fn, top,
 } from './swigXml.js';
 import { connectCppToState } from './connectCpp.js';
-import cpp from '../../../extensions/cpp/crossbind.extension.js';
+import cpp from '../../../extensions/cpp/index.js';
 
 // The bridge depends on the header's declarations, but the interface text only names the header:
 // a cache keyed on the interface alone kept stale bindings across header edits.
+const run = vi.hoisted(() => vi.fn());
 vi.mock('../src/actions/run.js', () => ({
-    default: vi.fn(),
+    default: (_config, ...args) => run(...args),
     cxxPreprocessorFor: () => 'em++',
 }));
 // Off a Mac unless a test says otherwise: there, bridge-tools makes the bridges.
@@ -27,7 +28,7 @@ vi.mock('../../../extensions/cpp/src/bridgeTools.js', () => ({
 }));
 
 const holder = { config: {}, cache: {} };
-vi.mock('../src/state/index.js', () => ({
+vi.mock('./projectFixture.js', () => ({
     default: {
         get config() { return holder.config; },
         get cache() { return holder.cache; },
@@ -35,7 +36,7 @@ vi.mock('../src/state/index.js', () => ({
     },
     saveCache: vi.fn(),
 }));
-vi.mock('../src/state/refreshPackageSources.js', () => ({ default: vi.fn(() => false) }));
+vi.mock('../src/config/refreshPackageSources.js', () => ({ default: vi.fn(() => false) }));
 
 let work;
 let header;
@@ -51,7 +52,6 @@ async function importFresh() {
         fs.writeFileSync(out, program === 'swig' ? swigOutput(args) : '');
         return '';
     };
-    const { default: run } = await import('../src/actions/run.js');
     run.mockReset();
     run.mockImplementation(writeOutput);
     const bridgeTools = await import('../../../extensions/cpp/src/bridgeTools.js');
@@ -114,6 +114,20 @@ describe('createBridgeFile', () => {
         createBridgeFile(header, target);
 
         expect(fs.readFileSync(`${bridge}.deps`, 'utf8')).toContain('box.i.cpp');
+    });
+
+    test('a debug bridge searches the release include and SWIG folders of a staged package', async () => {
+        const { run, createBridgeFile } = await importFresh();
+        const target = { platform: 'wasm', path: 'wasm-wasm32-st-debug', releasePath: 'wasm-wasm32-st-release', buildType: 'debug' };
+        const output = upath.join(work, 'cjson/dist');
+        const dir = output + '/prebuilt/' + target.releasePath;
+        fs.mkdirSync(dir + '/include', { recursive: true });
+        holder.config.allDependencies = [{
+            paths: { output }, general: { name: 'cjson', packageSource: { name: 'conan' } }, export: { type: 'cmake' },
+        }];
+        fs.writeFileSync(header, 'int one();\n');
+        createBridgeFile(header, target);
+        expect(swigRuns(run)[0][1]).toEqual(expect.arrayContaining(['-I' + dir + '/include', '-I' + dir + '/swig']));
     });
 
     test('regenerates the bridge when the header changes but the interface text does not', async () => {
@@ -481,7 +495,7 @@ describe('the image SWIG reads a header in', () => {
         const { run, createBridgeFile } = await importFresh();
         fs.writeFileSync(header, 'int one();\n');
 
-        createBridgeFile(header, { platform: 'android', arch: 'arm64-v8a', runtimeEnv: 'app', path: 'android-arm64-v8a-mt-app-release' });
+        createBridgeFile(header, { platform: 'android', arch: 'arm64-v8a', output: 'app', path: 'android-arm64-v8a-mt-app-release' });
 
         expect(toolPlatforms(run)).toEqual(new Set(['android']));
     });

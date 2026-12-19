@@ -114,6 +114,7 @@ as it is, in Vietnamese word order.
 | callback | callback |
 | Changelog | Nhật ký thay đổi (Microsoft) |
 | certificate, certificate signing request (CSR) | chứng chỉ, yêu cầu ký chứng chỉ (CSR) |
+| channel (an extension's: `app:part`, opened by the app) | kênh: "kênh `app:part`"; a Google Play track is a kênh too, on its own pages |
 | check (one `crossbind doctor` runs); it passes | kiểm tra; đạt (Android Developers) |
 | checksum | checksum |
 | chroma subsampling | lấy mẫu con sắc độ (chroma subsampling) |
@@ -126,9 +127,11 @@ as it is, in Vietnamese word order.
 | conformance kit, conformance app | bộ kiểm tra tuân thủ; ứng dụng kiểm thử conformance |
 | console | console |
 | constructor | constructor |
+| consumer (a project that uses a library) | dự án dùng thư viện |
 | container | container |
 | contour lines | đường đồng mức |
 | contract (an extension's, a role's) | hợp đồng |
+| contribution (to a channel) | đóng góp |
 | copyright notice, permission notice | thông báo bản quyền, thông báo cấp phép |
 | coverage (GEOS, polygons that share borders) | coverage: "coverage, tập đa giác có chung ranh giới" on first use |
 | crate | crate |
@@ -203,6 +206,7 @@ as it is, in Vietnamese word order.
 | key (an object's, a config file's, JSON's) | key: "các key trong `store.json`"; a cryptographic key is khóa |
 | keychain | chuỗi khóa, as macOS names it in Vietnamese; the app is Truy cập Chuỗi khóa |
 | known issues | vấn đề đã biết: "các vấn đề đã biết" |
+| launcher (a program that starts another) | launcher |
 | layer (GIS) | lớp |
 | layer (the override hierarchy's) | tầng: "tầng cao nhất" |
 | legacy provider (OpenSSL) | legacy provider |
@@ -214,6 +218,7 @@ as it is, in Vietnamese word order.
 | loader (JavaScript) | loader |
 | log (what a program writes) | log |
 | macro | macro |
+| main export (a package's) | export chính |
 | memory | bộ nhớ |
 | menu bar (macOS) | thanh menu |
 | metadata | metadata |
@@ -237,8 +242,10 @@ as it is, in Vietnamese word order.
 | override (crossbind's) | override: "một override `functions.isEnabled`"; to override a value: ghi đè |
 | overview (a raster's) | overview |
 | package | package (Vue): "package npm" |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | packager |
 | page thread | thread của trang |
 | parse, parser | phân tích (parse), parser |
+| part (an app's, `app:part`) | phần: "phần native của ứng dụng" |
 | passcode (iOS) | mật mã, as iOS names it in Vietnamese |
 | performance | hiệu năng |
 | plain Rust | Rust thuần |
@@ -350,6 +357,7 @@ as it is, in Vietnamese word order.
 | worker, worker mode | worker, chế độ worker |
 | workflow, job (GitHub Actions) | workflow, job |
 | workspace (npm, pnpm) | workspace |
+| workspace root | thư mục gốc của workspace |
 
 ## Release notes
 

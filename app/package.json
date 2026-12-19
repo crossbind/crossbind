@@ -10,7 +10,7 @@
     "scripts": {
         "samples": "node scripts/samples.mjs",
         "dev": "crossbind app dev",
-        "build": "crossbind app build",
+        "build": "crossbind build",
         "test": "node --test test/*.test.mjs",
         "e2e": "node e2e/run.mjs",
         "declared": "node scripts/declared.mjs"
@@ -22,6 +22,7 @@
     },
     "devDependencies": {
         "@crossbind/extension-app": "workspace:^",
+        "@crossbind/extension-msix": "workspace:^",
         "@crossbind/extension-clipboard": "workspace:^",
         "@crossbind/extension-preview": "workspace:^",
         "@preact/preset-vite": "2.10.6",

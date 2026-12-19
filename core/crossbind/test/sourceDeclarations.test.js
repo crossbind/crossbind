@@ -14,7 +14,7 @@ afterEach(() => {
 const said = () => logger.info.mock.calls.map(([line]) => line);
 const node = (name, packages, { isRoot = false, via = 'crossbind.config.js', combine } = {}) => ({
     descriptor: {
-        name, contract: 11, ...(packages ? { packages } : {}), ...(combine ? { combine } : {}),
+        name, contract: 13, ...(packages ? { packages } : {}), ...(combine ? { combine } : {}),
     },
     isRoot,
     via,
@@ -85,7 +85,7 @@ describe('combineDeclarations', () => {
 
 describe('declaredOptions', () => {
     test("gives each declarer's folder with forward slashes, as a Windows path's comes", () => {
-        const nodes = [{ descriptor: { name: 'acme', contract: 12, options: { level: 2 } }, via: 'crossbind.config.js', isRoot: true, fromDir: 'C:\\Users\\app' }];
+        const nodes = [{ descriptor: { name: 'acme', contract: 13, options: { level: 2 } }, via: 'crossbind.config.js', isRoot: true, fromDir: 'C:\\Users\\app' }];
         expect(declaredOptions(nodes)).toEqual({ acme: [{ via: 'crossbind.config.js', isRoot: true, dir: 'C:/Users/app', options: { level: 2 } }] });
     });
 });

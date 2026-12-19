@@ -7,7 +7,7 @@ It comes with `@crossbind/extension-app`: there is nothing to install or list.
 ## Use
 
 ```sh
-npx crossbind app build
+npx crossbind build
 ```
 
 A macOS build writes a `.dmg` named after the app beside it: a window with the app and a link to Applications, which its

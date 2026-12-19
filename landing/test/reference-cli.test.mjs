@@ -5,34 +5,38 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import systemKeys from '../../core/crossbind/src/utils/systemKeys.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PAGES = new URL('../src/reference/pages/cli/', import.meta.url);
 // The commands a page other than their own gives; npm create crossbind is a package of its own.
-const PAGE_OF = { login: 'account', logout: 'account', usage: 'account' };
+const PAGE_OF = { login: 'account', logout: 'account', usage: 'account', 'docker-exec': 'docker', remote: 'runner', key: 'app', upload: 'app', store: 'app', release: 'app' };
 const NOT_COMMANDS = ['overview', 'create-crossbind'];
 
 // crossbind's commands as commander holds them, read in an app project, so that crossbind app's are among them, with a
 // HOME of its own.
-function commandTree() {
+function commandTree(action) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-reference-cli-'));
     try {
         const project = path.join(dir, 'project');
         fs.mkdirSync(project);
         fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({ name: 'reference-cli', private: true, type: 'module' }));
-        const app = pathToFileURL(path.join(ROOT, 'extensions', 'app', 'crossbind.extension.js')).href;
-        fs.writeFileSync(
-            path.join(project, 'crossbind.config.js'),
-            `import app from '${app}';\n\nexport default { paths: { base: ${JSON.stringify(ROOT)} }, extensions: [app()] };\n`,
-        );
+        const base = pathToFileURL(path.join(ROOT, 'extensions')).href;
+        fs.writeFileSync(path.join(project, 'crossbind.config.js'), `import ext0 from '${base}/app/index.js';
+import ext1 from '${base}/app-store/index.js';
+import ext2 from '${base}/github/index.js';
+import ext3 from '${base}/google-play/index.js';
+import ext4 from '${base}/microsoft-store/index.js';
+import ext5 from '${base}/msix/index.js';
+import ext6 from '${base}/updater/index.js';
+export default { output: 'app', platforms: ['host'], outDir: 'release', extensions: [ext0(), ext1(), ext2(), ext3(), ext4(), ext5(), ext6()] };`);
+        const describe = action === 'app' ? ['--import', new URL('./describe-cli.mjs', import.meta.url).href] : [];
         const result = spawnSync(
             process.execPath,
-            ['--import', new URL('./describe-cli.mjs', import.meta.url).href, path.join(ROOT, 'core', 'crossbind', 'src', 'cli.js'), 'app'],
-            { cwd: project, encoding: 'utf8', env: { ...process.env, HOME: dir, USERPROFILE: dir } },
+            [...describe, path.join(ROOT, 'core', 'crossbind', 'src', 'cli.js'), action],
+            { cwd: project, encoding: 'utf8', env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, HOME: dir, USERPROFILE: dir } },
         );
         assert.equal(result.status, 0, result.stderr);
-        return JSON.parse(result.stdout);
+        return action === 'app' ? JSON.parse(result.stdout) : result.stdout;
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -68,7 +72,7 @@ function named(page) {
     };
 }
 
-const commands = flatten(commandTree());
+const commands = flatten(commandTree('app'));
 const pageOf = (command) => {
     const top = command.path.split(' ')[0];
     return PAGE_OF[top] ?? top;
@@ -104,7 +108,9 @@ test("the overview's table gives every command", () => {
     }
 });
 
-test('the config page gives every key crossbind config keys lists, and no other', () => {
+test('the config page gives every key crossbind config lists for an app with the stores, and no other', () => {
     const { keys } = named(pages.config);
-    assert.deepEqual([...keys].sort(), Object.keys(systemKeys).sort());
+    const declared = [...commandTree('config').matchAll(/^([A-Z][A-Z0-9_]+) \(/gm)].map(([, key]) => key);
+    assert.ok(declared.includes('UPDATER_PRIVATE_KEY'));
+    assert.deepEqual([...keys].sort(), declared.sort());
 });

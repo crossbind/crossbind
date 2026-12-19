@@ -1,3 +1,4 @@
+import { setTimeout as delay } from 'node:timers/promises';
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -13,7 +14,17 @@ const UPLOAD = Buffer.alloc(2_500_000, 'crossbind');
 const BIG_BODY = 3 * 1024 * 1024;
 const CONCURRENT = 30;
 const MEMORY_CAP = 64 * 1024 * 1024;
-const OVERSIZED = Buffer.alloc(80 * 1024 * 1024);
+
+const UPLOAD_LIMIT_TEST = 80 * 1024 * 1024;
+
+// Let the client read the rejection before it writes the rest of the 80 MiB to a closed socket.
+async function* oversizedBody() {
+    const chunk = Buffer.alloc(64 * 1024);
+    for (let sent = 0; sent < UPLOAD_LIMIT_TEST; sent += chunk.length) {
+        yield chunk;
+        await delay(1);
+    }
+}
 
 function spinManifest(dir) {
     const file = join(dir, 'spin.toml');
@@ -119,7 +130,9 @@ async function check(host, base, log) {
     await untilLogged(log, 'crossbind: GET /throw threw: thrown for /throw');
 
     if (host.oversizedLog) {
-        const oversized = await fetch(`${base}/echo`, { method: 'POST', body: OVERSIZED });
+        const oversized = await fetch(`${base}/echo`, {
+            method: 'POST', headers: { 'Content-Length': UPLOAD_LIMIT_TEST }, body: oversizedBody(), duplex: 'half',
+        });
         expect(oversized.status === 500, `an oversized POST /echo answered ${oversized.status}`);
         await untilLogged(log, host.oversizedLog);
         expect((await fetch(`${base}/hello`)).status === 200, 'nothing answered after an oversized body');

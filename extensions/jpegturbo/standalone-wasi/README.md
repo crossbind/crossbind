@@ -37,7 +37,6 @@ jpegw $B/djpeg -ppm -outfile /work/back.ppm /work/rot.jpg
 
 The three binaries exactly as libjpeg-turbo's build produces them, statically linked. Single-threaded (the SIMD paths target x86/ARM and are off on wasm). crossbind's wasi runtime stubs (the dlopen family, `tmpfile`, plus `getsockname`/`getpeername` shadows) ride along in every executable link.
 
-The machine-readable tool map ships as `dist/prebuilt/<target>/crossbind-bin.json`.
 
 ## License
 

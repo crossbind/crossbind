@@ -6,13 +6,15 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import apiHandle from '../src/integration/apiHandle.js';
 import { createCrossbind, projectIntegrations } from '../src/integration/crossbind.js';
 
+vi.mock('../src/config/project.js', () => ({ loadProject: async () => ({ extensions: [] }) }));
 vi.mock('../src/integration/api.js', () => ({ default: () => Object.freeze({ targets: { release: 'wasm32' } }) }));
 // The state ready() waits for: a project that lists no app host, whose role it would load first.
-vi.mock('../src/state/index.js', () => ({ default: { config: { extensions: [] } } }));
+
 // crossbind's own: two integrations, and a package source, which is none.
-vi.mock('../src/utils/crossbindExtensions.js', async () => {
+vi.mock('../src/utils/crossbindExtensions.js', async importOriginal => {
     const { default: rust } = await import('../../../extensions/rust/src/language.js');
     return {
+        ...await importOriginal(),
         languagesOfCrossbind: () => [rust],
         crossbindExtensions: () => [
             { name: 'conan', packageSource: {} },
@@ -132,13 +134,32 @@ describe("an integration's api", () => {
 });
 
 describe("a project's integrations", () => {
-    const listed = (name, integration) => `{ contract: 11, name: '${name}', root: import.meta.dirname, integration: ${integration} }`;
+    const listed = (name, integration) => `{ contract: 13, name: '${name}', root: import.meta.dirname, integration: ${integration} }`;
+
+    test('rejects an old integration even when the bundler loads before the project graph', () => {
+        const root = projectWith(`export default { extensions: [
+            { contract: 12, name: 'farm', root: import.meta.dirname, integration: { calls: ['apply'], claims: () => false, plugin: () => ({}) } },
+        ] };`);
+        expect(() => projectIntegrations(root)).toThrow("extension contract 12, older than this crossbind's 13");
+    });
+
+    test('an app tool sees the integrations listed for its platform', () => {
+        vi.stubEnv('CROSSBIND_APP_PLATFORM', 'macos');
+        try {
+            const root = projectWith(`export default { extensions: ({ platform }) => platform === 'macos' ? [
+                ${listed('farm', "{ calls: ['apply'], claims: () => false, plugin: () => ({}) }")}
+            ] : [] };`);
+            expect(projectIntegrations(root).map(({ name }) => name)).toContain('farm');
+        } finally {
+            vi.unstubAllEnvs();
+        }
+    });
 
     test("are those crossbind.config lists, asked first, then crossbind's own, one of which a listed one of its name replaces", () => {
         const root = projectWith(`export default { extensions: [
             ${listed('farm', "{ calls: ['apply'], claims: () => false, plugin: () => ({}) }")},
             ${listed('vite', '{ wraps: () => false, wrap: (api, config) => config }')},
-            { contract: 11, name: 'clipboard', root: import.meta.dirname, app: {} },
+            { contract: 13, name: 'clipboard', root: import.meta.dirname, app: {} },
         ] };`);
         const integrations = projectIntegrations(root);
         expect(integrations.map(({ name }) => name)).toEqual(['farm', 'vite', 'metro']);

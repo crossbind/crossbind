@@ -6,13 +6,7 @@ import path from 'node:path';
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() {
-            return holder.config;
-        },
-    },
-}));
+
 
 let work;
 
@@ -20,7 +14,7 @@ beforeEach(() => {
     work = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-rundarwin-'));
     holder.config = {
         paths: { base: work, build: path.join(work, 'build') },
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
     };
 });
 
@@ -34,7 +28,7 @@ async function runDarwin(params, arch = 'arm64') {
     const { execFileSync } = await import('node:child_process');
     execFileSync.mockReset();
     const run = (await import('../src/actions/run.js')).default;
-    run(null, params, null, { platform: 'darwin', arch });
+    run(holder.config, null, params, null, { platform: 'darwin', arch });
     const [, args, options] = execFileSync.mock.calls.at(-1);
     return { args, env: options.env };
 }
@@ -58,10 +52,10 @@ describe('run: a macOS build', () => {
         expect(configure.env.PKG_CONFIG_LIBDIR).toBe('');
     });
 
-    test('a CMake build leaves the compilers to CMake', async () => {
+    test('a CMake build takes the platform compiler', async () => {
         const { args, env } = await runDarwin(['cmake', '/src'], 'x64');
 
-        expect(env.CC).toBeUndefined();
+        expect(env.CC).toBe('/usr/bin/clang');
         expect(args).toContain('-DCMAKE_OSX_ARCHITECTURES=x86_64');
     });
 });

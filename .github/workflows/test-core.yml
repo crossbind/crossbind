@@ -6,6 +6,8 @@ on:
             - main
         paths:
             - core/crossbind/**
+            - core/account/**
+            - core/app-page/**
             - core/store-kit/**
             - extensions/**
             - .nvmrc
@@ -17,6 +19,8 @@ on:
             - main
         paths:
             - core/crossbind/**
+            - core/account/**
+            - core/app-page/**
             - core/store-kit/**
             - extensions/**
             - .nvmrc

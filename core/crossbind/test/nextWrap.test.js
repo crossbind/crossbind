@@ -7,17 +7,17 @@ import upath from 'upath';
 
 // crossbind(nextConfig) on an api whose builds are stood in for: the config Next is handed for `next build` and for
 // `next dev`, as Next calls a config function with its phase.
-const { default: wrap } = await import('../../../extensions/next/src/wrap.js');
-const { default: nextExtension } = await import('../../../extensions/next/crossbind.extension.js');
-const { default: platformLoader } = await import('../../../extensions/next/src/platform.cjs');
+const { default: wrap } = await import('../../../extensions/next/src/pagePlugin.js');
+const { default: nextExtension } = await import('../../../extensions/next/index.js');
 const { default: licensesLoader } = await import('../../../extensions/next/src/licenses.cjs');
 const { appSourceImports } = await import('../src/utils/appSources.js');
 
+const PLATFORM_FILES = ['*.js', '*.jsx', '*.mjs', '*.cjs', '*.ts', '*.tsx', '*.mts', '*.cts'];
 const BUILD = 'phase-production-build';
 const DEV = 'phase-development-server';
 const ISOLATION = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' };
 const target = (buildType, runtime) => ({
-    platform: 'wasm', arch: 'wasm32', runtime, buildType, runtimeEnv: 'browser', path: `wasm-wasm32-${runtime}-${buildType}`,
+    platform: 'wasm', arch: 'wasm32', runtime, buildType, output: 'browser', path: `wasm-wasm32-${runtime}-${buildType}`,
 });
 // webpack as Next hands it to the config's hook.
 class NormalModuleReplacementPlugin {
@@ -42,7 +42,7 @@ const webpackContext = {
 const LANGUAGES = [{ name: 'cpp', files: ['h', 'i'], schemes: [] }, { name: 'rust', files: ['rs'], schemes: ['cargo'] }];
 
 function fakeApi({
-    runtime = 'st', app = null, pageApi = null, languages = LANGUAGES,
+    runtime = 'st', languages = LANGUAGES,
 } = {}) {
     const release = target('release', runtime);
     const debug = target('debug', runtime);
@@ -51,6 +51,7 @@ function fakeApi({
         'dep/x.h': upath.join(project, 'node_modules', 'dep', 'include', 'x.h'),
     };
     const api = {
+        page: { id: 'site', replaced: {}, platform: 'undefined', served() {}, into: dir => dir, written() {} },
         ready: vi.fn(async () => {}),
         dirs: { project },
         targets: { release, debug },
@@ -68,8 +69,6 @@ function fakeApi({
             return files[request] ?? null;
         },
         isolationHeaders: ISOLATION,
-        app,
-        pageApi: () => pageApi,
         link: vi.fn(async () => {}),
         writeOutputs: vi.fn(),
         serve: vi.fn(() => (req, res, next) => (req.url === '/crossbind.js' ? res.end('glue') : next())),
@@ -81,7 +80,7 @@ function fakeApi({
 
 // A compiler of Next's webpack, as far as a plugin that waits for its compilation's assets uses it.
 function compilerOf() {
-    const compiler = { webpack: { Compilation: { PROCESS_ASSETS_STAGE_SUMMARIZE: 1000 } }, compile: null };
+    const compiler = { outputPath: upath.join(project, '.next'), webpack: { Compilation: { PROCESS_ASSETS_STAGE_SUMMARIZE: 1000 } }, compile: null };
     compiler.hooks = {
         thisCompilation: {
             tap: (name, onCompilation) => {
@@ -129,10 +128,10 @@ describe('crossbind(nextConfig)', () => {
 
         expect(config.reactStrictMode).toBe(true);
         expect(api.prepare).toHaveBeenCalledWith(release);
-        expect(Object.keys(config.turbopack.rules)).toEqual(['*.h', '*.i', '*.rs', 'core.js']);
+        expect(Object.keys(config.turbopack.rules)).toEqual([...PLATFORM_FILES, '*.h', '*.i', '*.rs', 'core.js']);
         const [loader] = config.turbopack.rules['*.h'].loaders;
         expect(config.turbopack.rules['*.h'].as).toBe('*.js');
-        expect(loader.options).toEqual({ workerModule: api.workerModule, base: '/_next/static/crossbind/' });
+        expect(loader.options).toEqual({ workerModule: api.workerModule, page: 'site', base: '/_next/static/crossbind/' });
         // Turbopack takes a target relative to the project; a relative import names a file already.
         expect(config.turbopack.resolveAlias).toEqual({
             'cargo:uuid': './.crossbind/rust-crates/uuid.rs',
@@ -144,7 +143,7 @@ describe('crossbind(nextConfig)', () => {
         expect(config.headers).toBeUndefined();
 
         const webpackConfig = config.webpack({ module: { rules: [] }, plugins: [] }, webpackContext);
-        expect(webpackConfig.module.rules).toEqual([{ test: expect.any(RegExp), use: [loader] }]);
+        expect(webpackConfig.module.rules).toEqual([{ test: expect.any(RegExp), use: [{ ...loader, ident: 'crossbind-site' }] }]);
         expect(['a.h', 'a.i', 'a.rs', 'a.js'].map((file) => webpackConfig.module.rules[0].test.test(file))).toEqual([true, true, true, false]);
         const [replacement] = webpackConfig.plugins;
         const named = { request: 'cargo:uuid' };
@@ -165,7 +164,7 @@ describe('crossbind(nextConfig)', () => {
         const { api } = fakeApi({ languages: [] });
         const config = await wrap(api, {})(BUILD, {});
 
-        expect(Object.keys(config.turbopack.rules)).toEqual(['core.js']);
+        expect(Object.keys(config.turbopack.rules)).toEqual([...PLATFORM_FILES, 'core.js']);
         expect(config.webpack({ module: { rules: [] }, plugins: [] }, webpackContext).module.rules).toEqual([]);
     });
 
@@ -223,106 +222,6 @@ describe('crossbind(nextConfig)', () => {
         expect((await fetch(glue.destination.replace(':file', 'other.js'))).status).toBe(404);
     });
 
-    // The app of a run crossbind app makes, as the api gives it: its platform, and its steps recorded in turn.
-    const appOf = (platform, order) => ({
-        platform,
-        check: vi.fn(async () => { order.push('check'); }),
-        build: vi.fn(async () => { order.push('build'); }),
-    });
-
-    test("in an app build, exports the page, defines the app's platform, takes crossbind/app from the app host, checks the app before the dependencies compile and builds its host after", async () => {
-        const order = [];
-        const pageApi = upath.join(project, 'node_modules', '@crossbind', 'extension-app', 'js', 'page-api.js');
-        const { api, release } = fakeApi({ runtime: 'mt', app: appOf('ios', order), pageApi });
-        api.prepare.mockImplementation(async () => { order.push('prepare'); });
-
-        const config = await wrap(api, { compiler: { define: { OWN: 'yes' } } })(BUILD, {});
-
-        expect(config.output).toBe('export');
-        expect(config.compiler.define).toEqual({ OWN: 'yes', 'process.env.CROSSBIND_APP_PLATFORM': 'ios' });
-        expect(config.turbopack.resolveAlias['crossbind/app']).toBe('./node_modules/@crossbind/extension-app/js/page-api.js');
-        const [replacement] = config.webpack({ module: { rules: [] }, plugins: [] }, webpackContext).plugins;
-        const request = { request: 'crossbind/app' };
-        replacement.replace(request);
-        expect(request.request).toBe(pageApi);
-        // The app's page is the app host's to serve, with no isolation headers of Next's, which an export would drop.
-        expect(config.headers).toBeUndefined();
-        expect(order).toEqual(['check', 'prepare']);
-
-        const distDir = upath.join(project, '.next');
-        await config.compiler.runAfterProductionCompile({ projectDir: project, distDir });
-        expect(order).toEqual(['check', 'prepare', 'build']);
-        expect(api.link).not.toHaveBeenCalled();
-        expect(api.writeOutputs.mock.calls[0][0]).toBe(release);
-        expect(upath.normalize(api.writeOutputs.mock.calls[0][1])).toBe(upath.join(distDir, 'static', 'crossbind'));
-    });
-
-    test('stops an app build whose config sets another output, or a distDir, which would move the export crossbind takes the page from', async () => {
-        const { api } = fakeApi({ app: appOf('macos', []) });
-
-        await expect(wrap(api, { output: 'standalone' })(BUILD, {})).rejects.toThrow("crossbind: an app's page is Next's static export, and the Next config sets output to \"standalone\": leave output out, or set it to 'export'.");
-        await expect(wrap(api, { distDir: 'build' })(BUILD, {})).rejects.toThrow("crossbind: crossbind app takes the app's page from out/, where next build exports it, and the Next config's distDir \"build\" moves the export there: leave distDir out for the app's build.");
-        expect((await wrap(api, { output: 'export', distDir: '.next' })(BUILD, {})).output).toBe('export');
-    });
-
-    test("under next dev in an app's session, serves the app's glue as the session builds it, unlinked, and leaves the export and the app to the build", async () => {
-        const order = [];
-        const { api, debug } = fakeApi({ runtime: 'mt', app: appOf('macos', order), pageApi: upath.join(project, 'host.js') });
-
-        const config = await wrap(api, { output: 'standalone', distDir: 'dev-build' })(DEV, {});
-
-        expect(api.serve).toHaveBeenCalledWith(debug, { link: null, isolate: true });
-        // Next warns that an export takes no rewrites, which the dev glue's is.
-        expect(config.output).toBe('standalone');
-        expect(config.compiler.define).toEqual({ 'process.env.CROSSBIND_APP_PLATFORM': 'macos' });
-        expect(config.headers).toBeUndefined();
-        expect(order).toEqual([]);
-    });
-
-    test('in a web build of a page an app shares, takes crossbind/app from the app host, defines the platform as none, and leaves the output to Next', async () => {
-        const { api } = fakeApi({ pageApi: upath.join(project, 'host.js') });
-
-        const config = await wrap(api, { compiler: { define: { OWN: 'yes' } } })(BUILD, {});
-
-        expect(config.turbopack.resolveAlias['crossbind/app']).toBe('./host.js');
-        // Next writes undefined as undefined, which leaves the apps' code out of the bundle, Turbopack's and webpack's.
-        expect(config.compiler.define).toStrictEqual({ OWN: 'yes', 'process.env.CROSSBIND_APP_PLATFORM': undefined });
-        expect(config.output).toBeUndefined();
-    });
-
-    test("in a preview, takes crossbind/app and crossbind/app/core from the crossbind app on the device, and reads the device's platform as the page runs", async () => {
-        const { api } = fakeApi({ pageApi: upath.join(project, 'host.js') });
-        const PREVIEW_PLATFORM = 'globalThis.__crossbind_device?.platform';
-        api.preview = { platform: PREVIEW_PLATFORM, moduleFile: async () => upath.join(project, '.crossbind', 'build', 'preview', 'app.mjs') };
-
-        const config = await wrap(api, { compiler: { define: { OWN: 'yes' } } })(DEV, {});
-
-        expect(config.turbopack.resolveAlias).toMatchObject({ 'crossbind/app': './.crossbind/build/preview/app.mjs', 'crossbind/app/core': './.crossbind/build/preview/app.mjs' });
-        // Next writes a define's value as JSON, which would make the code that reads the platform a string.
-        expect(config.compiler.define).toEqual({ OWN: 'yes' });
-        expect(config.turbopack.rules['*.tsx'].condition.content.test('if (process.env.CROSSBIND_APP_PLATFORM) {}')).toBe(true);
-        const [{ loader, options }] = config.turbopack.rules['*.tsx'].loaders;
-        const read = platformLoader.call({ getOptions: () => options }, "const p = process.env.CROSSBIND_APP_PLATFORM; const q = process.env.CROSSBIND_APP_PLATFORMS;");
-        expect(upath.basename(loader)).toBe('platform.cjs');
-        expect(read).toBe(`const p = ${PREVIEW_PLATFORM}; const q = process.env.CROSSBIND_APP_PLATFORMS;`);
-        const client = config.webpack({ module: { rules: [] }, plugins: [] }, { ...webpackContext, isServer: false }).plugins;
-        const server = config.webpack({ module: { rules: [] }, plugins: [] }, { ...webpackContext, isServer: true }).plugins;
-        expect(client.filter((plugin) => plugin instanceof DefinePlugin).map(({ definitions }) => definitions)).toEqual([{ 'process.env.CROSSBIND_APP_PLATFORM': PREVIEW_PLATFORM }]);
-        expect(server.some((plugin) => plugin instanceof DefinePlugin)).toBe(false);
-        const request = { request: 'crossbind/app/core' };
-        client.find((plugin) => plugin instanceof NormalModuleReplacementPlugin).replace(request);
-        expect(request.request).toBe(upath.join(project, '.crossbind', 'build', 'preview', 'app.mjs'));
-        expect(config.output).toBeUndefined();
-    });
-
-    test('exports the page of a preview\'s build, which --cloud uploads, and stops a config whose output would move it', async () => {
-        const { api } = fakeApi();
-        api.preview = { platform: 'globalThis.__crossbind_device?.platform', moduleFile: async () => upath.join(project, 'app.mjs') };
-
-        expect((await wrap(api, {})(BUILD, {})).output).toBe('export');
-        await expect(wrap(api, { output: 'standalone' })(BUILD, {})).rejects.toThrow("crossbind: an app's page is Next's static export, and the Next config sets output to \"standalone\"");
-    });
-
     test.each([
         ['`next build`, at the base Next serves its static files from', BUILD, { basePath: '/docs' }, '/docs/_next/static/crossbind/'],
         ['`next build`, at the asset prefix', BUILD, { basePath: '/docs', assetPrefix: 'https://cdn.example.org/' }, 'https://cdn.example.org/_next/static/crossbind/'],
@@ -348,8 +247,10 @@ describe('crossbind(nextConfig)', () => {
 
         const client = config.webpack({ module: { rules: [] }, plugins: [] }, { ...webpackContext, isServer: false }).plugins;
         const server = config.webpack({ module: { rules: [] }, plugins: [] }, { ...webpackContext, isServer: true }).plugins;
-        const [collector] = client.filter((plugin) => !(plugin instanceof NormalModuleReplacementPlugin));
-        expect(server.filter((plugin) => !(plugin instanceof NormalModuleReplacementPlugin))).toEqual([]);
+        const collector = client.find(plugin => typeof plugin.apply === 'function');
+        expect(server.filter(plugin => !(plugin instanceof NormalModuleReplacementPlugin))).toEqual([
+            expect.objectContaining({ definitions: { 'process.env.CROSSBIND_PLATFORM': 'undefined' } }),
+        ]);
         const compiler = compilerOf();
         collector.apply(compiler);
         await compiler.compile(chunks([core, upath.join(project, 'node_modules', 'react', 'index.js')]));
@@ -369,15 +270,16 @@ describe('crossbind(nextConfig)', () => {
         expect(['node_modules/crossbind/src/licenses/core.js', '../../core/crossbind/src/licenses/core.js', 'src/core.js'].map((file) => rule.condition.path.test(file)))
             .toEqual([true, true, false]);
         expect(upath.basename(rule.loaders[0])).toBe('licenses.cjs');
-        expect(() => licensesLoader.call({}, '')).toThrow("crossbind: crossbind/licenses lists the licenses of what a build of the page holds, which Turbopack does not say: build the page with webpack, with next build --webpack or crossbind app build --webpack.");
+        expect(() => licensesLoader.call({}, '')).toThrow("crossbind: crossbind/licenses lists the licenses of what a build of the page holds, which Turbopack does not say: build the page with webpack, with next build --webpack or crossbind build -- --webpack.");
         expect(dev.turbopack.rules['core.js']).toBeUndefined();
     });
 
-    test('defines nothing in a web build of a project without the app host', async () => {
-        const { api } = fakeApi();
+});
 
-        const config = await wrap(api, {})(BUILD, {});
-
-        expect(config.compiler.define).toBeUndefined();
-    });
+test.each([[false, '/app'], [true, '/app/']])('Next reports the page path without a redirect for trailingSlash %s', async (trailingSlash, expected) => {
+    const { default: wrapPage } = await import('../../../extensions/next/src/pagePlugin.js');
+    const { api } = fakeApi();
+    api.page = { served: vi.fn(), into: dir => dir, replaced: {} };
+    await wrapPage(api, { basePath: '/app', trailingSlash })(DEV, {});
+    expect(api.page.served).toHaveBeenCalledWith(expected);
 });

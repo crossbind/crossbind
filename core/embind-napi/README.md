@@ -17,8 +17,8 @@ platform:
 
 ```bash
 pnpm add -D crossbind@beta @crossbind/core-embind-napi@beta
-pnpm crossbind build -p host -e node -b release
-pnpm crossbind build -p darwin,linux,linuxmusl,win32 -e node -b release
+pnpm crossbind build -p host -o node-addon -b release
+pnpm crossbind build -p macos,linux,linuxmusl,windows -o node-addon -b release
 ```
 
 `dist/` then holds one addon per platform and architecture (e.g. `<name>.darwin-arm64.node`,

@@ -12,10 +12,12 @@ That installs it with the app's package manager and lists it in the app's `cross
 of the app's icon:
 
 ```js
-import shortcuts from '@crossbind/extension-shortcuts/crossbind.extension.js';
+import shortcuts from '@crossbind/extension-shortcuts';
 
 export default {
-    target: { runtimeEnv: 'app' },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [shortcuts({ items: [{ type: 'new-note', title: 'New note' }] })],
 };
 ```
@@ -23,7 +25,7 @@ export default {
 ## Use
 
 ```js
-import { events } from 'crossbind/app';
+import { events } from '@crossbind/extension-app/page';
 
 events.on('shortcut-item', ({ type }) => start(type));
 for (const { type } of await events.held('shortcut-item')) start(type);

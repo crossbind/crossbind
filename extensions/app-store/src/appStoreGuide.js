@@ -19,7 +19,7 @@ const file = (name) => path.join(APP_STORE_LISTING, name);
 // The platforms whose App Review notes and files can differ, as their folders in review_information name them.
 const REVIEW_PLATFORMS = { ios: 'iOS', macos: 'macOS' };
 
-// What crossbind app store --send sends of a locale, as a release does: its texts and its screenshots of
+// What crossbind store --send sends of a locale, as a release does: its texts and its screenshots of
 // each display type.
 function localeLine({
     locale, info, version, screenshots, creativeAssets = {},
@@ -72,7 +72,7 @@ function reviewLines(reviews) {
     ];
 }
 
-// What crossbind app store --send sends of the app's settings, as a release does.
+// What crossbind store --send sends of the app's settings, as a release does.
 function settingsLines({
     copyright, categories, ageRating, review,
 }, reviews) {
@@ -102,7 +102,7 @@ function lackedSteps(listings, settings) {
     ].filter(Boolean).map((text) => ({ text }));
 }
 
-// What crossbind app store says of App Store Connect, of the iOS app and the macOS one alike: what an upload sends, what
+// What crossbind store says of App Store Connect, of the iOS app and the macOS one alike: what an upload sends, what
 // a release puts out, what --send sends, which a release sends too, what App Store Connect would refuse of them, and the
 // steps it alone takes.
 export function appStoreGuide(api) {

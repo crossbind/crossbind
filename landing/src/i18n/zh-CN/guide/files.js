@@ -8,8 +8,8 @@ export default {
     'The Origin Private File System: files survive a reload. It needs `fs.opfs` on (the default in `mt` builds), the module in a worker, and a browser that supports it.':
         '源私有文件系统（Origin Private File System）：文件在页面重新加载后依然保留。它需要开启 `fs.opfs`（`mt` 构建中默认开启）、模块在 worker 中运行，以及支持它的浏览器。',
     "Memory: files last for the tab's session. Always there.": '内存：文件在标签页的会话期间保留。始终可用。',
-    '`<app>` is `general.name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
-        '`<app>` 是 `crossbind.config.js` 中的 `general.name`。浏览器只在 worker 中为 OPFS 提供同步文件访问，因此：',
+    '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
+        '`<app>` 是 `crossbind.config.js` 中的 `name`。浏览器只在 worker 中为 OPFS 提供同步文件访问，因此：',
     'OPFS requires useWorker: true': 'OPFS 需要 useWorker: true',
     'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
         '在页面线程上挂载 `/opfs/...` 会抛出异常。如果浏览器没有 OPFS 或阻止了它，路径会回退到 `/memfs/`，并记录原因：写入仍然可以进行，但不再持久保存。',

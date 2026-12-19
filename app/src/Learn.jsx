@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { dialog, events } from 'crossbind/app';
-import { writeText } from '@crossbind/extension-clipboard';
+import { dialog, events } from '@crossbind/extension-app/page';
+import { writeText } from '@crossbind/extension-clipboard/page';
 import {
     editDraft, projectOf, readDrafts, updateDrafts, without,
 } from '@crossbind/learn/src/drafts.js';

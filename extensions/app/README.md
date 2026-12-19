@@ -8,13 +8,15 @@ The app host: a project's page in the system webview and its bindings native in 
 npx crossbind add @crossbind/extension-app
 ```
 
-That installs it with the app's package manager and lists `app()` in the app's `crossbind.config.js`, whose options are the app's settings; `target: { runtimeEnv: 'app' }` makes the project an app:
+That installs it with the app's package manager and lists `app()` in the app's `crossbind.config.js`, whose options are the app's settings; `output: 'app'` makes the project an app:
 
 ```js
-import app from '@crossbind/extension-app/crossbind.extension.js';
+import app from '@crossbind/extension-app';
 
 export default {
-    target: { runtimeEnv: 'app' },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [app({ name: 'My App', id: 'com.example.myapp', icon: 'icon.png' })],
 };
 ```
@@ -23,10 +25,10 @@ export default {
 
 ```sh
 npx crossbind app dev
-npx crossbind app build -p ios
+npx crossbind build -p ios
 ```
 
-`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.
+`crossbind app dev` opens the app on the tool's dev server, and `crossbind build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `@crossbind/extension-app/page` for the app's own functions and events.
 
 ## Options
 

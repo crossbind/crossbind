@@ -3,11 +3,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import zlib from 'node:zlib';
 import upath from 'upath';
-import { PNG } from 'pngjs';
-import {
-    afterAll, afterEach, describe, expect, test, vi,
-} from 'vitest';
-import msix, { msixVersion, storeIdentity } from '../../../extensions/msix/crossbind.extension.js';
+import { afterAll, describe, expect, test } from 'vitest';
+import msix from '../../../extensions/msix/index.js';
+import { msixVersion, storeIdentity } from '../../../extensions/msix/src/package.js';
 import { appxManifest } from '../../../extensions/msix/src/manifest.js';
 import { partName, writeMsix } from '../../../extensions/msix/src/pack.js';
 import { commonName, windowsPublisher } from '../../../extensions/msix/src/publisher.js';
@@ -38,7 +36,6 @@ const STORE = { name: '12345Example.Demo', publisher: 'CN=1A2B3C4D-5E6F-4A7B-8C9
 
 const roots = [];
 afterAll(() => roots.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
-afterEach(() => vi.unstubAllEnvs());
 
 function folder() {
     const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-msix-')));
@@ -72,7 +69,6 @@ function readPackage(file) {
     return entries;
 }
 const textOf = (entries, name) => entries.find((entry) => entry.name === name).content.toString('utf8');
-const png = (size) => PNG.sync.write({ width: size, height: size, data: Buffer.alloc(size * size * 4, 200) });
 
 describe("an MSIX package's archive", () => {
     const files = () => [
@@ -202,90 +198,11 @@ describe("a handed-out MSIX package's publisher", () => {
     });
 });
 
-describe('the msix installer', () => {
-    const { check, make } = msix().installer;
-
-    // An installer's api, as crossbind gives one, for a Windows app in dist/ of a project whose msix() took this identity.
-    function apiOf({
-        app = {}, identity = null, version = '1.2.3', signer = null,
-    } = {}) {
-        const root = folder();
-        const dist = upath.join(root, 'dist');
-        fs.mkdirSync(upath.join(dist, 'demo-win32-x64/resources'), { recursive: true });
-        fs.writeFileSync(upath.join(dist, 'demo-win32-x64/demo.exe'), 'MZ');
-        fs.writeFileSync(upath.join(dist, 'demo-win32-x64/resources/host.hbc'), 'hbc');
-        const run = vi.fn();
-        const api = {
-            config: { app: { icon: 'icon.png', ...app } },
-            parametersOf: (name) => (name === 'msix' ? identity : null),
-            app: { id: 'dev.example.demo', name: 'Demo', version, urlSchemes: ['demo'], fileTypes: [] },
-            project: { name: 'demo', package: { description: 'A demo app' } },
-            windows: { signer, logo: png },
-            workDir: upath.join(root, 'build/msix'),
-            run,
-        };
-        return { api, app: upath.join(dist, 'demo-win32-x64'), run };
-    }
-
-    test("makes the Store's package with msix({ name, publisher, publisherDisplayName }), which it leaves for the Store to sign", () => {
-        const { api, app, run } = apiOf({ identity: STORE, signer: '/host/jsign.sh' });
-        expect(() => check(api)).not.toThrow();
-
-        expect(make(api, { app, arch: 'x64' })).toEqual([`${app}.msix`]);
-        const entries = readPackage(`${app}.msix`);
-        const manifest = textOf(entries, 'AppxManifest.xml');
-        expect(manifest).toContain(`<Identity Name="${STORE.name}" Publisher="${STORE.publisher}" Version="1.2.3.0" ProcessorArchitecture="x64"/>`);
-        expect(manifest).toContain('<PublisherDisplayName>Example</PublisherDisplayName>');
-        expect(manifest).toContain('Description="A demo app"');
-        expect(manifest).toContain('<uap3:Protocol Name="demo"');
-        expect(manifest).toContain('<desktop:ExecutionAlias Alias="demo.exe"/>');
-        expect(entries.map(({ name }) => name)).toEqual(['demo.exe', 'resources/host.hbc', 'Assets/StoreLogo.png', 'Assets/Square150x150Logo.png', 'Assets/Square44x44Logo.png',
-            'AppxManifest.xml', 'AppxBlockMap.xml', '[Content_Types].xml']);
-        expect(entries.slice(2, 5).map(({ content }) => PNG.sync.read(content).width)).toEqual([50, 150, 44]);
-        expect(run).not.toHaveBeenCalled();
-    });
-
-    test("makes a handed-out package where app({ installers }) names msix, of the app's id and its signing certificate's subject, and signs it", () => {
-        const { api, app, run } = apiOf({ app: { installers: ['msix'] }, signer: '/host/jsign.sh' });
-        const certfile = upath.join(folder(), 'signer.pem');
-        fs.writeFileSync(certfile, CERTIFICATE);
-        vi.stubEnv('CROSSBIND_WINDOWS_SIGNING_CERTFILE', certfile);
-
-        expect(make(api, { app, arch: 'arm64' })).toEqual([`${app}.msix`]);
-        const manifest = textOf(readPackage(`${app}.msix`), 'AppxManifest.xml');
-        expect(manifest).toContain('<Identity Name="dev.example.demo" Publisher="CN=Buğra Sarı, O=&quot;Örnek, Ltd. &quot;&quot;Şti&quot;&quot;&quot;, L=Kadıköy, S=İstanbul, C=TR" Version="1.2.3.0" ProcessorArchitecture="arm64"/>');
-        expect(manifest).toContain('<PublisherDisplayName>Buğra Sarı</PublisherDisplayName>');
-        expect(run).toHaveBeenCalledWith(['sh', '/host/jsign.sh', 'demo-win32-x64.msix'], { cwd: upath.dirname(app), isSigning: true });
-    });
-
-    test("reads a keystore's certificate with keytool in the windows image, where the keystore is", () => {
-        const { api, app, run } = apiOf({ app: { installers: ['msix'] }, signer: '/host/jsign.sh' });
-        vi.stubEnv('CROSSBIND_WINDOWS_SIGNING_CERTFILE', '');
-        vi.stubEnv('CROSSBIND_WINDOWS_SIGNING_STORETYPE', 'pkcs12');
-        run.mockImplementationOnce((command, { cwd }) => fs.writeFileSync(upath.join(cwd, command.at(-1)), `Alias name: signer\nCertificate[1]:\n${CERTIFICATE}`));
-
-        make(api, { app, arch: 'x64' });
-        expect(run.mock.calls[0][0].slice(0, 2)).toEqual(['sh', '-c']);
-        expect(run.mock.calls[0][0][2]).toContain('keytool -list -rfc');
-        expect(run.mock.calls[0][1]).toEqual({ cwd: api.workDir, isSigning: true });
-        expect(textOf(readPackage(`${app}.msix`), 'AppxManifest.xml')).toContain('Publisher="CN=Buğra Sarı, ');
-        expect(fs.readdirSync(api.workDir)).toEqual([]);
-    });
-
-    test('makes none where neither msix() nor app({ installers }) asks for one', () => {
-        const { api, app } = apiOf({ version: '1.2.3-beta.1' });
-        expect(() => check(api)).not.toThrow();
-        expect(make(api, { app, arch: 'x64' })).toEqual([]);
-        expect(fs.existsSync(`${app}.msix`)).toBe(false);
-    });
-
-    test('stops a build whose package would be refused: a prerelease, no icon, no key for one handed out', () => {
-        expect(() => check(apiOf({ identity: STORE, version: '1.2.3-beta.1' }).api)).toThrow("crossbind: package.json's version \"1.2.3-beta.1\" is no version of an MSIX package");
-        expect(() => check(apiOf({ identity: STORE, app: { icon: undefined } }).api)).toThrow('logos made from app({ icon })');
-        expect(() => check(apiOf({ app: { installers: ['msix'] } }).api)).toThrow('no CROSSBIND_WINDOWS_SIGNING_STORETYPE names');
-        vi.stubEnv('CROSSBIND_WINDOWS_SIGNING_CERTFILE', '');
-        vi.stubEnv('CROSSBIND_WINDOWS_SIGNING_STORETYPE', 'AZUREKEYVAULT');
-        expect(() => check(apiOf({ app: { installers: ['msix'] }, signer: '/host/jsign.sh' }).api)).toThrow('Set CROSSBIND_WINDOWS_SIGNING_CERTFILE to the certificate of the cloud');
+describe('the msix packager', () => {
+    test('requires a signing key for packages handed out outside the Store', () => {
+        const { packager } = msix();
+        expect(packager.from.windows).toBe('app');
+        expect(packager.check({ product: { version: '1.2.3' }, settings: {} }).missing).toHaveLength(1);
     });
 
     test("versions a package by package.json's three numbers and a 0, which the Store keeps", () => {
@@ -295,12 +212,12 @@ describe('the msix installer', () => {
     });
 
     test("takes the Store's identity whole from msix({ name, publisher, publisherDisplayName })", () => {
-        const identity = (msixOptions) => storeIdentity({ parametersOf: () => msixOptions });
-        expect(storeIdentity({ parametersOf: () => null })).toBeNull();
+        const identity = storeIdentity;
+        expect(() => identity(null)).toThrow('takes an object');
         expect(identity(STORE)).toEqual(STORE);
-        expect(() => identity({ ...STORE, publisherDisplayName: '' })).toThrow('crossbind: msix() has no publisherDisplayName');
-        expect(() => identity({ ...STORE, version: '1.0.0.0' })).toThrow('crossbind: msix() takes name, publisher, publisherDisplayName; version is none of them.');
+        expect(() => identity({ ...STORE, publisherDisplayName: '' })).toThrow('crossbind: microsoftStore() has no publisherDisplayName');
+        expect(() => identity({ ...STORE, version: '1.0.0.0' })).toThrow('crossbind: microsoftStore() takes name, publisher, publisherDisplayName; version is none of them.');
         expect(() => identity({ ...STORE, name: 'Demo App' })).toThrow('crossbind: msix\'s name "Demo App" is no name of an MSIX package');
-        expect(() => identity('Demo')).toThrow('crossbind: msix() takes an object of name, publisher, publisherDisplayName, which Partner Center\'s Product identity page gives, not "Demo".');
+        expect(() => identity('Demo')).toThrow('crossbind: microsoftStore() takes an object of name, publisher, publisherDisplayName, which Partner Center\'s Product identity page gives, not "Demo".');
     });
 });

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import upath from 'upath';
+import { findFiles, writeIfChanged } from 'crossbind/kit';
 import { parseCppSurface } from './cppDts.js';
 import { ownFiles } from './projectHeaders.js';
 import services from './services.js';
@@ -22,7 +23,7 @@ export function packageTypesPath(projectDir, dtsFile) {
 
 export default function buildTypes() {
     const {
-        config, findFiles, writeIfChanged, logger, emitModuleDts,
+        config, logger, emitModuleDts,
     } = services();
     const { types, ext, header } = projectSettings(config);
     if (!types) return;

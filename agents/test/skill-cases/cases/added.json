@@ -427,7 +427,7 @@
                 "literal": "my-app Desktop App"
             },
             {
-                "claim": "Puts the app's icon and menu in the tray with `tray.set` from `crossbind/app`",
+                "claim": "Puts the app's icon and menu in the tray with `tray.set` from `@crossbind/extension-app/page`",
                 "doc": "references/reference/js/app.md",
                 "literal": "- `tray.set({ tooltip, menu })` (desktop): The app's icon in the menu bar"
             }
@@ -464,9 +464,9 @@
                 "literal": "my-app Desktop App"
             },
             {
-                "claim": "Builds the one project for the computers and for iOS and Android with `crossbind app build` and its `-p` option",
+                "claim": "Builds the one project for the computers and for iOS and Android with `crossbind build` and its `-p` option",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p ios`:"
+                "literal": "`crossbind build -p ios`"
             }
         ],
         "split": "train"
@@ -490,9 +490,9 @@
                 "literal": "my-app Desktop App"
             },
             {
-                "claim": "Builds the one project for the laptop and for the phone (`crossbind app build`, with `-p ios` or `-p android` for the phone)",
+                "claim": "Builds the one project for the laptop and for the phone (`crossbind build`, with `-p ios` or `-p android` for the phone)",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p ios`:"
+                "literal": "`crossbind build -p ios`"
             }
         ],
         "split": "train"
@@ -517,14 +517,14 @@
                 "literal": "@crossbind/extension-webp"
             },
             {
-                "claim": "Builds for the edge runtime, with `-e edge` in the `crossbind build` command",
+                "claim": "Builds for the edge runtime, with `-o edge` in the `crossbind build` command",
                 "doc": "references/guide/edge.md",
-                "literal": "crossbind build -p wasm -a wasm32 -r st -e edge -b release"
+                "literal": "crossbind build -p wasm -a wasm32 -t st -o edge -b release"
             },
             {
                 "claim": "Builds single-threaded, as an edge runtime has no threads",
                 "doc": "references/guide/edge.md",
-                "literal": "`-e edge` makes a single-threaded WebAssembly module and loader"
+                "literal": "`-o edge` makes a single-threaded WebAssembly module"
             }
         ],
         "split": "train"
@@ -543,9 +543,9 @@
         ],
         "facts": [
             {
-                "claim": "Builds the component with `crossbind build -p wasi -e http`",
+                "claim": "Builds the component with `crossbind build -p wasi -o wasi-http`",
                 "doc": "references/guide/edge.md",
-                "literal": "crossbind build -p wasi -e http -b release"
+                "literal": "crossbind build -p wasi -o wasi-http -b release"
             },
             {
                 "claim": "Makes the entry the function `crossbind::http::handle`, which `<crossbind/http.h>` declares, in place of `main()`",
@@ -569,9 +569,9 @@
         ],
         "facts": [
             {
-                "claim": "Builds with `-e native` for the platforms, as `crossbind build -p linux,win32 -e native`",
+                "claim": "Builds with `-o executable` for the platforms, as `crossbind build -p linux,windows -o executable`",
                 "doc": "references/guide/executables.md",
-                "literal": "crossbind build -p host -e native -b release"
+                "literal": "crossbind build -p host -o executable -b release"
             },
             {
                 "claim": "Says the Linux and Windows executables build in Docker, in crossbind's toolchain images",
@@ -581,7 +581,7 @@
             {
                 "claim": "Points crossbind at the sources that hold `main(int, char**)`, which it looks for in `src/native`",
                 "doc": "references/guide/executables.md",
-                "literal": "`-e native` links the `main(int, char**)` in `src/native` into an executable"
+                "literal": "`-o executable` links the `main(int, char**)`"
             }
         ],
         "split": "train"
@@ -605,19 +605,19 @@
                 "literal": "npm create crossbind@beta -- <dir> Library Prebuilt"
             },
             {
-                "claim": "Makes it a library apps can add: `crossbind.extension` in its `package.json` and the npm keyword `crossbind-extension`",
+                "claim": "Makes it a library apps can add: a descriptor exported from its package root and the npm keyword `crossbind-extension`",
                 "doc": "references/guide/publishing-a-library.md",
-                "literal": "give the package the npm keyword `crossbind-extension`"
+                "literal": "export `./index.js` and include the `crossbind-extension` keyword"
             },
             {
                 "claim": "Pins the upstream version and the `sha256` of its source",
                 "doc": "references/guide/publishing-a-library.md",
-                "literal": "Pin the upstream source with `sha256` in the recipe"
+                "literal": "Pin the upstream version with `nativeVersion` and the download with `sha256`"
             },
             {
                 "claim": "Keeps LZ4's license text in the packages and declares its license",
                 "doc": "references/guide/publishing-a-library.md",
-                "literal": "Ship the upstream license text as `LICENSE` in every package"
+                "literal": "Ship the upstream license"
             }
         ],
         "split": "train"

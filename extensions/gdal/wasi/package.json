@@ -20,9 +20,9 @@
         "wasi"
     ],
     "scripts": {
-        "build": "crossbind build -p wasi",
+        "build": "crossbind build",
         "clear": "rm -rf .crossbind dist",
-        "prepublishOnly": "crossbind build -p wasi"
+        "prepublishOnly": "crossbind build"
     },
     "dependencies": {
         "@crossbind/extension-gdal": "workspace:^",

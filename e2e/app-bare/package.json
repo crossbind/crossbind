@@ -6,8 +6,8 @@
     "license": "MIT",
     "type": "module",
     "scripts": {
-        "build": "crossbind app build",
-        "link:ios": "xcodebuild -project dist/crossbind-e2e-app-bare-ios/crossbind-e2e-app-bare.xcodeproj -sdk iphonesimulator -configuration Release CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=NO build"
+        "build": "crossbind build",
+        "link:ios": "xcodebuild -project release/crossbind-e2e-app-bare-ios/crossbind-e2e-app-bare.xcodeproj -sdk iphonesimulator -configuration Release CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=NO build"
     },
     "devDependencies": {
         "@crossbind/extension-app": "workspace:^",

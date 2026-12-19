@@ -9,7 +9,7 @@ crossbind has it as a dependency: there is nothing to install or list.
 A `.rs` file under `src/native` binds as it is. Crates come from `cargo({ … })`:
 
 ```js
-import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+import cargo from '@crossbind/extension-cargo';
 
 export default {
     extensions: [cargo({ uuid: { version: '1', features: ['v4'] } })],
@@ -28,6 +28,6 @@ const id = Uuid.newV4().toString();
 
 ## Platforms
 
-Web, Android and iOS builds, and Node.js addons for Linux, macOS and Windows; `platform: 'wasi'` skips Rust. A build in a toolchain image runs Rust's tool image beside it, and iOS and macOS builds, as every build under `RUNNER=LOCAL`, use the Rust on your machine. [The guide](https://crossbind.dev/guide/rust/#setup) says what that takes.
+Web, Android and iOS builds, and Node.js addons for Linux, macOS and Windows; `platforms: ['wasi']` skips Rust. A build in a toolchain image runs Rust's tool image beside it, and iOS and macOS builds, as every build under `RUNNER=local`, use the Rust on your machine. [The guide](https://crossbind.dev/guide/rust/#setup) says what that takes.
 
 Only crossbind's own extensions give a language, so no extension `crossbind.config.js` lists takes this one's place.

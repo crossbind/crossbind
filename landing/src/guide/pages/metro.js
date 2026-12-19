@@ -48,7 +48,7 @@ module.exports = crossbind(mergeConfig(getDefaultConfig(__dirname), config));`,
         { type: 'h2', id: 'web', text: 'Expo\'s web build' },
         {
             type: 'p',
-            text: 'The web bundle loads the browser build a Vite or webpack build makes: wasm32, single-threaded unless `crossbind.config.js` or one of its dependencies sets `target.runtime: \'mt\'`. Expo\'s own commands build it, in an app with `react-native-web`, which Expo\'s web needs; crossbind adds no step. A multithreaded build needs the isolation headers, which `expo start --web` sends itself, on every response, and the production host must send too. They reach the whole app, which is why the web build stays single-threaded unless asked: [Threads and workers](/guide/threads/#coop-coep).',
+            text: 'The web bundle loads the browser build a Vite or webpack build makes: wasm32, single-threaded unless `crossbind.config.js` or one of its dependencies sets `threading: \'mt\'`. Expo\'s own commands build it, in an app with `react-native-web`, which Expo\'s web needs; crossbind adds no step. A multithreaded build needs the isolation headers, which `expo start --web` sends itself, on every response, and the production host must send too. They reach the whole app, which is why the web build stays single-threaded unless asked: [Threads and workers](/guide/threads/#coop-coep).',
         },
         {
             type: 'ul',

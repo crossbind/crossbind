@@ -2,7 +2,7 @@ import { describe, test, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import findFiles from '../src/utils/findFiles.js';
+import { findFiles } from 'crossbind/kit';
 
 describe('findFiles', () => {
     let tmpDir;

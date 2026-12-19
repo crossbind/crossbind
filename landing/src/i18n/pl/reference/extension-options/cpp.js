@@ -13,6 +13,10 @@ export default {
         'Foldery plików nagłówkowych projektu, względem `crossbind.config.js`. Biblioteka podaje własne, względem pakietu swojego deskryptora.',
     'The folders of its SWIG modules, the `.i` files of [Custom bindings](/guide/custom-bindings/).':
         'Foldery jego modułów SWIG, czyli plików `.i` z sekcji [Niestandardowe bindingi](/guide/custom-bindings/).',
+    "The path to the project's `CMakeLists.txt`, relative to `crossbind.config.js`. For example, `cpp({ paths: { cmake: 'code/CMakeLists.txt' } })` selects the file in `code`. By default crossbind checks only the root of the project.":
+        "Ścieżka do pliku `CMakeLists.txt` projektu, względna wobec `crossbind.config.js`. Na przykład `cpp({ paths: { cmake: 'code/CMakeLists.txt' } })` wybiera plik w `code`. Domyślnie crossbind sprawdza tylko katalog główny projektu.",
+    '`CMakeLists.txt` if present': '`CMakeLists.txt`, jeśli istnieje',
+    'The endings of C and C++ source files.': 'Rozszerzenia nazw plików źródłowych C i C++.',
     'The endings of header files.': 'Rozszerzenia nazw plików nagłówkowych.',
     'The endings of SWIG modules.': 'Rozszerzenia nazw modułów SWIG.',
     "Publishes the package's types: one `.d.ts` over every public header, in `<output>/types/index.d.ts`, with `types` and a `typesVersions` map of `*.h` in `package.json`, so an app that imports `<package>/<any>.h` gets full types. A package meant for worker mode adds `dts: 'promise'`.":

@@ -14,11 +14,11 @@ import { conanSource } from './listedConan.js';
 const h = vi.hoisted(() => ({
     result: null, lock: null, graph: undefined, seen: [], onRun: null, identity: null,
 }));
+vi.mock('../src/config/platforms.js', async importOriginal => ({ ...await importOriginal(), compilerKey: () => h.identity }));
 vi.mock('../src/utils/runPackageSource.js', async (importOriginal) => ({
     ...await importOriginal(),
     default: vi.fn(),
     runProbe: vi.fn(),
-    localCompilerIdentity: () => h.identity,
     assertRunsOnHost: vi.fn(),
 }));
 
@@ -42,7 +42,7 @@ const pathsOf = () => ({
 const configWith = (conan) => ({
     packageSources: sources,
     packages: { conan: normalizeConanDependencies(conan) },
-    system: { RUNNER: 'LOCAL' },
+    system: { RUNNER: 'local' },
     paths: pathsOf(),
 });
 
@@ -167,10 +167,10 @@ describe('installing the declared Conan packages', () => {
             settingsUser = fs.readFileSync(path.join(work.dir, 'home', 'settings_user.yml'), 'utf8');
         };
 
-        await installPackageSources({ ...configWith({ libpng: '1.6.58' }), system: { RUNNER: 'DOCKER_RUN' } }, [target]);
+        await installPackageSources({ ...configWith({ libpng: '1.6.58' }), system: { RUNNER: 'docker' } }, [target]);
 
         expect(run.mock.calls[0][1].work.runner).toBe('LOCAL');
-        expect(assertRunsOnHost).toHaveBeenCalledWith('conan', target);
+        expect(assertRunsOnHost).toHaveBeenCalledWith('conan', target, expect.any(Object));
         expect(fs.existsSync(upath.join(stageDir(), 'packages', 'zlib', 'dist', 'prebuilt', target.path, 'lib', 'libz.a'))).toBe(true);
         expect(settingsUser).toBe('compiler:\n  apple-clang:\n    version: ["ANY"]\n');
     });
@@ -353,7 +353,7 @@ describe('installing the declared Conan packages', () => {
         };
 
         await expect(installPackageSources(configWith({ libpng: '1.6.58' }), [wasi])).rejects.toThrow(
-            'crossbind: conan: imports build for wasm, android, ios, linux, linuxmusl, darwin and win32 so far; wasi is not supported yet, so its build cannot use conan({ … }).',
+            'crossbind: conan: wasi is not supported yet, so its build cannot use conan({ … }).',
         );
         expect(run).not.toHaveBeenCalled();
     });
@@ -361,12 +361,12 @@ describe('installing the declared Conan packages', () => {
     test('a target the host cannot build is refused before anything of the install runs', async () => {
         const { installPackageSources, run, assertRunsOnHost } = await importFresh();
         assertRunsOnHost.mockImplementation(() => {
-            throw new Error('crossbind: conan packages for android build in the android image, which RUNNER=LOCAL does not use.');
+            throw new Error('crossbind: conan packages for android build in the android image, which RUNNER=local does not use.');
         });
 
-        await expect(installPackageSources(configWith({ libpng: '1.6.58' }), [TARGET])).rejects.toThrow(/build in the android image, which RUNNER=LOCAL does not use/);
+        await expect(installPackageSources(configWith({ libpng: '1.6.58' }), [TARGET])).rejects.toThrow(/build in the android image, which RUNNER=local does not use/);
 
-        expect(assertRunsOnHost).toHaveBeenCalledWith('conan', TARGET);
+        expect(assertRunsOnHost).toHaveBeenCalledWith('conan', TARGET, expect.any(Object));
         expect(run).not.toHaveBeenCalled();
     });
 });
@@ -396,7 +396,7 @@ describe('installing the packages of any source', () => {
         },
     });
     const configOf = (...packageSources) => ({
-        packageSources, packages: { fake: { zlib: '1.3.2' } }, system: { RUNNER: 'LOCAL' }, paths: pathsOf(),
+        packageSources, packages: { fake: { zlib: '1.3.2' } }, system: { RUNNER: 'local' }, paths: pathsOf(),
     });
     const stagedArchive = () => upath.join(stageOf('fake'), 'packages', 'zlib', 'dist', 'prebuilt', TARGET.path, 'lib', 'libz.a');
     const stamp = () => upath.join(stageOf('fake'), 'stamps', `${TARGET.path}.json`);
@@ -494,7 +494,7 @@ describe('installing the packages of any source', () => {
     test('a source without store folders to send back is refused on a remote runner before it installs', async () => {
         const { installPackageSources } = await importFresh();
         const install = vi.fn();
-        const config = { ...configOf(sourceWith({ install })), system: { RUNNER: 'REMOTE', REMOTE_URL_WEB: 'https://web.example' } };
+        const config = { ...configOf(sourceWith({ install })), system: { RUNNER: 'remote', REMOTE_URL_WEB: 'https://web.example' } };
 
         await expect(installPackageSources(config, [TARGET])).rejects.toThrow(/fake names no storeUnits, so a remote runner would send none of its packages back/);
         expect(install).not.toHaveBeenCalled();

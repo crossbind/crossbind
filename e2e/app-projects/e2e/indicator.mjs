@@ -614,7 +614,7 @@ export async function checkIndicator(run) {
         const pill = platform === 'android' ? await step('project', { do: 'indicator' }) : await indicators.read('project');
         const [x, y, width, height] = pill.frame.map(Math.round);
         // Kept beside the app the run built, which CI keeps of the run.
-        const folder = join(import.meta.dirname, '..', 'dist', 'indicator');
+        const folder = join(import.meta.dirname, '..', 'release', 'indicator');
         mkdirSync(folder, { recursive: true });
         const shot = join(folder, `pill-${platform}.png`);
         const pixels = pixelsOf(platform, run.adb(), shot);
@@ -715,7 +715,7 @@ export async function checkIndicator(run) {
                     ({ seen, ...detail } = await step('project', { do: 'behind', x: page.x, y: page.y }));
                     detail = { ...detail, ...cleared };
                 } else {
-                    const folder = join(import.meta.dirname, '..', 'dist', 'indicator');
+                    const folder = join(import.meta.dirname, '..', 'release', 'indicator');
                     mkdirSync(folder, { recursive: true });
                     const shot = join(folder, `background-${platform}-${scheme.replace(' ', '-')}.png`);
                     const pixels = pixelsOf(platform, run.adb(), shot);
@@ -758,7 +758,7 @@ export async function checkIndicator(run) {
             expect(isAppColor, `the app's page after a preview has a background the web view drew, ${behind.drawn}, over the window's ${behind.window}`);
             return behind;
         }
-        const folder = join(import.meta.dirname, '..', 'dist', 'indicator');
+        const folder = join(import.meta.dirname, '..', 'release', 'indicator');
         const shot = join(folder, `background-${platform}-app.png`);
         const pixels = pixelsOf(platform, run.adb(), shot);
         const seen = pixels.at(Math.round(pixels.width / 2), Math.round(pixels.height * 0.75));

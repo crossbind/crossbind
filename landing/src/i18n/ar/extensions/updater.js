@@ -10,8 +10,8 @@ export default {
     Use: 'الاستخدام',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         'ينزّل `updater.install` الإصدار الذي وجده `updater.check`، ويثبّته بعد التحقق من صحة توقيعه، ثم يغلق التطبيق ويفتح الإصدار الجديد.',
-    "`npx crossbind app key updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
-        'ينشئ `npx crossbind app key updater` زوج المفاتيح؛ ويكتب البناء الذي يحمل المفتاح الخاص في `CROSSBIND_UPDATER_PRIVATE_KEY` تحديث كل منصة وبيانه الموقّع بجانب التطبيق.',
+    "`npx crossbind key updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
+        'ينشئ `npx crossbind key updater` زوج المفاتيح؛ ويكتب البناء الذي يحمل المفتاح الخاص في `CROSSBIND_UPDATER_PRIVATE_KEY` تحديث كل منصة وبيانه الموقّع بجانب التطبيق.',
     Platforms: 'المنصات',
     'macOS, Linux and Windows. A Linux app updates itself from what `tar-gz` makes, and a Windows app from what `nsis` makes. An iOS or Android app updates through its store, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
         'macOS و Linux و Windows. ويحدّث تطبيق Linux نفسه مما يصنعه `tar-gz`، وتطبيق Windows مما يصنعه `nsis`. أما تطبيق iOS أو Android فيُحدَّث عبر متجره، وتطبيق Windows المثبَّت من حزمة MSIX عبر Windows: ويفشل `updater.check()` هناك.',

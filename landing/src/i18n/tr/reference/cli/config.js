@@ -2,42 +2,62 @@
 export default {
     'crossbind config': 'crossbind config',
     config: 'config',
-    'Reads and writes the machine settings in ~/.crossbind/config.json, and lists every key.':
-        '~/.crossbind/config.json içindeki makine ayarlarını okur ve yazar, her anahtarı listeler.',
-    "`crossbind config` reads and writes this machine's settings, in `~/.crossbind/config.json`.":
-        '`crossbind config` bu makinenin `~/.crossbind/config.json` içindeki ayarlarını okur ve yazar.',
-    'Prints the value and default of `<key>` and of every key whose name contains it.':
-        '`<key>` anahtarının ve adında onu içeren her anahtarın değerini ve varsayılanını yazdırır.',
-    'Sets a key in `~/.crossbind/config.json`. An unknown key is refused.':
-        '`~/.crossbind/config.json` içinde bir anahtarı belirler. Bilinmeyen bir anahtar reddedilir.',
-    'Removes a key, so its default applies again.': 'Bir anahtarı kaldırır; böylece varsayılanı yeniden geçerli olur.',
-    "Prints the machine settings (`system`, the default). `all` adds the project's resolved configuration and `project` prints only that, so both need a project.":
-        'Makine ayarlarını yazdırır (`system`, varsayılan). `all` projenin çözümlenmiş yapılandırmasını ekler, `project` yalnızca onu yazdırır; bu yüzden ikisi de bir proje gerektirir.',
-    'Lists every key with its description and default.': 'Her anahtarı açıklaması ve varsayılanıyla listeler.',
-    'The keys:': 'Anahtarlar:',
-    'Where toolchain steps run: `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL` or `REMOTE`. Environment: `CROSSBIND_RUNNER`.':
-        'Araç zinciri adımlarının nerede çalıştığı: `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL` ya da `REMOTE`. Ortam: `CROSSBIND_RUNNER`.',
-    'Runner addresses for `RUNNER=REMOTE`. Environment: the same names with a `CROSSBIND_` prefix.':
-        '`RUNNER=REMOTE` için çalıştırıcı adresleri. Ortam: `CROSSBIND_` önekli aynı adlar.',
-    'The crossbind cloud of the account commands and cloud builds. Environment: `CROSSBIND_CLOUD_URL`.':
-        'Hesap komutlarının ve cloud derlemelerinin kullandığı crossbind cloud. Ortam: `CROSSBIND_CLOUD_URL`.',
-    'The Xcode development team iOS builds sign with.': 'iOS derlemelerinin imzalandığı Xcode geliştirme ekibi.',
-    "This machine's upload key, which signs an Android app's release and its bundle for Google Play, and its alias in the keystore; `crossbind app key upload` sets both. Environment: `CROSSBIND_ANDROID_KEYSTORE` and `CROSSBIND_ANDROID_KEY_ALIAS`.":
-        "Bu makinenin, bir Android uygulamasının release derlemesini ve Google Play için bundle'ını imzalayan yükleme anahtarı ve keystore'daki takma adı; ikisini de `crossbind app key upload` ayarlar. Ortam: `CROSSBIND_ANDROID_KEYSTORE` ve `CROSSBIND_ANDROID_KEY_ALIAS`.",
-    "The e-mail of the service account `crossbind app upload` uploads to Google Play as, through this machine's `gcloud` login, so no key of it exists. Environment: `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`.":
-        "`crossbind app upload` komutunun, bu makinenin `gcloud` oturumu üzerinden Google Play'e onun adına yüklediği hizmet hesabının e-postası; böylece hesabın hiçbir anahtarı bulunmaz. Ortam: `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`.",
-    'The JSON key of that service account, where `gcloud` is not, as in CI. Environment: `CROSSBIND_GOOGLE_PLAY_KEY`.':
-        "`gcloud` bulunmayan yerlerde, örneğin CI'da, o hizmet hesabının JSON anahtarı. Ortam: `CROSSBIND_GOOGLE_PLAY_KEY`.",
-    "The path of the `.p8` file of the App Store Connect API key with which `crossbind app store --send` and `crossbind app release` reach App Store Connect, uploads go to it in place of Xcode's account, and Apple notarizes a macOS app. `crossbind config set` keeps the path whole, and never the key's own text. Environment: `CROSSBIND_APPLE_API_KEY`.":
-        "`crossbind app store --send` ve `crossbind app release` komutlarının App Store Connect'e ulaştığı, yüklemelerin Xcode'un hesabı yerine onunla gittiği ve Apple'ın bir macOS uygulamasını onunla notarize ettiği App Store Connect API anahtarının `.p8` dosyasının yolu. `crossbind config set` yolu olduğu gibi saklar, anahtarın kendi metnini hiçbir zaman saklamaz. Ortam: `CROSSBIND_APPLE_API_KEY`.",
-    "The key's ID, which the file's name gives where it is App Store Connect's `AuthKey_<key id>.p8`, and the issuer ID App Store Connect shows above its keys. Environment: `CROSSBIND_APPLE_API_KEY_ID` and `CROSSBIND_APPLE_API_ISSUER`.":
-        "Anahtarın ID'si (dosyanın adı App Store Connect'in verdiği `AuthKey_<key id>.p8` biçimindeyse addan alınır) ve App Store Connect'in anahtarlarının üstünde gösterdiği issuer ID. Ortam: `CROSSBIND_APPLE_API_KEY_ID` ve `CROSSBIND_APPLE_API_ISSUER`.",
-    'A local wasi-sdk, 34 or later, for WASI builds under `RUNNER=LOCAL`. Environment: `CROSSBIND_WASI_SDK_PATH`.':
-        '`RUNNER=LOCAL` altındaki WASI derlemeleri için 34 ya da sonraki sürümde yerel bir wasi-sdk. Ortam: `CROSSBIND_WASI_SDK_PATH`.',
-    'A registry prefix to pull the pinned images from; the release digest stays. Environment: `CROSSBIND_REGISTRY_MIRROR`.':
-        "Sabitlenmiş imajların çekileceği bir kayıt deposu öneki; sürümün digest'i aynı kalır. Ortam: `CROSSBIND_REGISTRY_MIRROR`.",
-    'An image to use instead of the pinned one. Without the release digest, builds are no longer reproducible. Environment: `CROSSBIND_IMAGE_WEB` and the like.':
-        "Sabitlenmiş olanın yerine kullanılacak bir imaj. Sürümün digest'i olmadan derlemeler artık yeniden üretilebilir değildir. Ortam: `CROSSBIND_IMAGE_WEB` ve benzerleri.",
-    'Runner tokens are not keys: `CROSSBIND_TOKEN` and `CROSSBIND_TOKEN_<IMAGE>` come only from the environment.':
-        'Çalıştırıcı belirteçleri bir yapılandırma anahtarı değildir: `CROSSBIND_TOKEN` ve `CROSSBIND_TOKEN_<IMAGE>` yalnızca ortamdan gelir.',
+    'Inspect the machine settings declared by the extensions in this project.':
+        'Bu projedeki uzantıların bildirdiği makine ayarlarını görüntüleyin.',
+    'Inspect the machine settings declared by the extensions in this project. Outside a project only the built-in settings are available.':
+        'Bu projedeki uzantıların bildirdiği makine ayarlarını görüntüleyin. Bir projenin dışında yalnızca yerleşik ayarlar kullanılabilir.',
+    'Use `crossbind config set NAME value` for ordinary values. For a secret, omit the value and enter it at the prompt. The command shows where a secret is stored and keeps its value out of the listing. File settings take paths.':
+        "Sıradan değerler için `crossbind config set NAME value` kullanın. Bir secret için değeri komutta yazmayın, sorulduğunda girin. Komut, bir secret'ın nerede saklandığını gösterir ve değerini listenin dışında tutar. Dosya ayarları bir yol alır.",
+    'Set `CROSSBIND_` followed by the name to override a setting for this process. For example, `CROSSBIND_RUNNER=cloud crossbind build` uses the cloud runner. Ordinary settings live in `~/.crossbind/config.json`. Secrets use the system keychain.':
+        "Bir ayarı yalnızca bu işlemde geçersiz kılmak isterseniz `CROSSBIND_` ve ardından ayarın adını taşıyan ortam değişkenini belirleyin. Örneğin `CROSSBIND_RUNNER=cloud crossbind build` bulut çalıştırıcısını kullanır. Sıradan ayarlar `~/.crossbind/config.json` içinde durur. Secret'lar sistemin anahtar zincirini kullanır.",
+    'Settings in an app with the store extensions': 'Mağaza uzantıları olan bir uygulamadaki ayarlar',
+    'Where commands run (crossbind).': 'Komutların nerede çalıştığı (crossbind).',
+    'The origin of the cloud service (cloud).': 'Bulut hizmetinin kaynağı (cloud).',
+    'The cloud token for a CI build (cloud).': 'CI derlemesi için bulut belirteci (cloud).',
+    'The App Store Connect API key, a .p8 file (macos, app-store).':
+        'App Store Connect API anahtarı, bir .p8 dosyası (macos, app-store).',
+    'Its ID, where its file is not named AuthKey_<key id>.p8 (macos, app-store).':
+        "Dosyasının adı AuthKey_<key id>.p8 değilse anahtarın ID'si (macos, app-store).",
+    "Its issuer's ID (macos, app-store).": "Anahtarın Issuer ID'si (macos, app-store).",
+    'The Apple team that signs an app whose config names none (macos).':
+        'Yapılandırması hiçbir ekip belirtmeyen bir uygulamayı imzalayan Apple ekibi (macos).',
+    'The Developer ID a macOS app is signed with outside the App Store (macos).':
+        'Bir macOS uygulamasının App Store dışında imzalandığı Developer ID (macos).',
+    'The addresses of your build servers, separated by commas (remote).':
+        'Derleme sunucularınızın virgülle ayrılmış adresleri (remote).',
+    'One token per address, in the same order (remote).': 'Her adres için bir belirteç, aynı sırayla (remote).',
+    'The local WASI SDK folder (wasi).': 'Yerel WASI SDK klasörü (wasi).',
+    'The kind of key that signs a Windows app, as jsign names it (windows, msix, nsis).':
+        "Bir Windows uygulamasını imzalayan anahtarın türü, jsign'ın adlandırdığı biçimde (windows, msix, nsis).",
+    "Its file, or its name at the cloud's key service (windows, msix, nsis).":
+        'Anahtarın dosyası ya da bulutun anahtar hizmetindeki adı (windows, msix, nsis).',
+    "The key's name in it (windows, msix, nsis).": 'Dosyadaki anahtarın adı (windows, msix, nsis).',
+    'Its password (windows, msix, nsis).': 'Dosyanın parolası (windows, msix, nsis).',
+    "The key's own password (windows, msix, nsis).": 'Anahtarın kendi parolası (windows, msix, nsis).',
+    'Its certificates, where the key comes without them (windows, msix, nsis).':
+        'Anahtar sertifikaları olmadan geliyorsa sertifikaları (windows, msix, nsis).',
+    'The server that says when a program was signed (windows, msix, nsis).':
+        'Bir programın ne zaman imzalandığını bildiren sunucu (windows, msix, nsis).',
+    "The repository releases go to, as owner/name, where it is not package.json's (github).":
+        "package.json'dakinden farklıysa, yayınların gittiği depo, owner/name biçiminde (github).",
+    "What writes to the repository's contents (github).": 'Deponun içeriğine yazan belirteç (github).',
+    'The service account that uploads, by its e-mail, whose token your own gcloud sign-in gets (google-play).':
+        'Yüklemeyi yapan hizmet hesabı, e-posta adresiyle; belirtecini sizin gcloud oturumunuz alır (google-play).',
+    'Its JSON key, where no gcloud is signed in (google-play).':
+        'gcloud oturumu açık değilse hizmet hesabının JSON anahtarı (google-play).',
+    'An access token of it, as a CI makes one (google-play).':
+        "Hizmet hesabının, bir CI'ın ürettiği türden bir erişim belirteci (google-play).",
+    "Your Google account's sign-in, which an upload on a terminal makes (google-play).":
+        'Google hesabınızın oturumu; terminaldeki bir yükleme bu oturumu açar (google-play).',
+    'The tenant of the Entra ID application Partner Center knows (microsoft-store).':
+        "Partner Center'ın tanıdığı Entra ID uygulamasının kiracısı (microsoft-store).",
+    'Its client id (microsoft-store).': 'Uygulamanın istemci kimliği (microsoft-store).',
+    'Its key (microsoft-store).': 'Uygulamanın anahtarı (microsoft-store).',
+    "The key that signs a desktop app's updates (updater).":
+        'Bir masaüstü uygulamasının güncellemelerini imzalayan anahtar (updater).',
+    'The keystore of the key that signs an Android app for a store (android-key).':
+        'Bir Android uygulamasını mağaza için imzalayan anahtarın keystore dosyası (android-key).',
+    "The key's name in it (android-key).": 'Dosyadaki anahtarın adı (android-key).',
+    'Its password (android-key).': 'Dosyanın parolası (android-key).',
+    "The key's own password, where it has one (android-key).": 'Varsa anahtarın kendi parolası (android-key).',
 };

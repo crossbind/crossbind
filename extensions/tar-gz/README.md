@@ -7,7 +7,7 @@ It comes with `@crossbind/extension-app`: there is nothing to install or list.
 ## Use
 
 ```sh
-npx crossbind app build -p linux
+npx crossbind build -p linux
 ```
 
 A Linux build writes a `.tar.gz` named after the app beside its folder: the app, which unpacks anywhere its user can write and

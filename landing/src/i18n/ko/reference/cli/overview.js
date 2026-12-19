@@ -2,37 +2,29 @@
 export default {
     CLI: 'CLI',
     Overview: '개요',
-    'Every crossbind command and its options.': '모든 crossbind 명령과 그 옵션.',
-    'The `crossbind` command builds native code, builds and opens apps, and manages extensions, licenses, build containers and settings. Bundler plugins and React Native run `crossbind build` for you.':
-        '`crossbind` 명령은 네이티브 코드를 빌드하고, 앱을 빌드하고 열며, 확장, 라이선스, 빌드 컨테이너, 설정을 관리합니다. 번들러 플러그인과 React Native는 `crossbind build`를 대신 실행합니다.',
+    'Run crossbind from the project containing crossbind.config.js.':
+        'crossbind.config.js가 있는 프로젝트에서 crossbind를 실행하세요.',
+    'Run crossbind from the project containing `crossbind.config.js`. Extensions add commands and options to the project. Run `crossbind <command> --help` to see the ones available here.':
+        '`crossbind.config.js`가 있는 프로젝트에서 crossbind를 실행하세요. 확장은 프로젝트에 명령과 옵션을 추가합니다. 여기서 쓸 수 있는 것을 보려면 `crossbind <command> --help`를 실행하세요.',
     'Commands at a glance': '명령 한눈에 보기',
-    Command: '명령',
-    Does: '하는 일',
-    '[`build`](/reference/cli/build/)': '[`build`](/reference/cli/build/)',
-    'compiles the project': '프로젝트를 컴파일합니다',
-    '[`app`](/reference/cli/app/)': '[`app`](/reference/cli/app/)',
-    'builds an app, opens it on the dev server, or makes the key pair for its updates':
-        '앱을 빌드하거나, 개발 서버에서 앱을 열거나, 업데이트용 키 쌍을 만듭니다',
-    '[`add`](/reference/cli/add/)': '[`add`](/reference/cli/add/)',
-    'installs an extension and adds it to `crossbind.config.js`': '확장을 설치하고 `crossbind.config.js`에 추가합니다',
-    '[`licenses`](/reference/cli/licenses/)': '[`licenses`](/reference/cli/licenses/)',
-    'lists the licenses of the native dependencies': '네이티브 의존성의 라이선스를 나열합니다',
-    '[`clean-deps`](/reference/cli/clean-deps/)': '[`clean-deps`](/reference/cli/clean-deps/)',
-    'deletes the dependencies built from source': '소스에서 빌드한 의존성을 삭제합니다',
-    '[`docker`](/reference/cli/docker/)': '[`docker`](/reference/cli/docker/)',
-    'manages the toolchain containers': '툴체인 컨테이너를 관리합니다',
-    '[`runner`](/reference/cli/runner/)': '[`runner`](/reference/cli/runner/)',
-    'starts, removes or scaffolds build runners': '빌드 러너를 시작, 제거, 스캐폴딩합니다',
-    '[`doctor`](/reference/cli/doctor/)': '[`doctor`](/reference/cli/doctor/)',
-    'checks this machine and the project for what a build needs': '빌드에 필요한 것이 이 컴퓨터와 프로젝트에 있는지 검사합니다',
-    '[`login`, `logout`, `usage`, `account delete`](/reference/cli/account/)':
-        '[`login`, `logout`, `usage`, `account delete`](/reference/cli/account/)',
-    'your crossbind cloud account': 'crossbind cloud 계정',
-    '[`config`](/reference/cli/config/)': '[`config`](/reference/cli/config/)',
-    'the machine settings in `~/.crossbind/config.json`': '`~/.crossbind/config.json`의 컴퓨터 설정',
-    '[`npm create crossbind`](/reference/cli/create-crossbind/)':
-        '[`npm create crossbind`](/reference/cli/create-crossbind/)',
-    'scaffolds a project from a template': '템플릿으로 프로젝트를 만듭니다',
-    'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
-        '패키지 스크립트나 `npx crossbind`로 실행하세요. `doctor`, `login`, `logout`, `usage`, `account`, `config`, `--version`(`-V`)은 어디서나 동작하고, 다른 명령은 현재 폴더에 프로젝트가 있어야 합니다. 명령 뒤에 `--help`를 붙이면 옵션이 나열됩니다. 실패의 전체 오류를 보려면 `DEBUG=1`을 설정하세요.',
+    '[Build](/reference/cli/build/) the selected outputs.': '선택한 출력을 [빌드](/reference/cli/build/)합니다.',
+    '[Install and register](/reference/cli/add/) a library or extension.':
+        '라이브러리나 확장을 [설치하고 등록](/reference/cli/add/)합니다.',
+    '[List licenses](/reference/cli/licenses/) for the selected build.':
+        '선택한 빌드의 [라이선스를 나열](/reference/cli/licenses/)합니다.',
+    '[Clear local dependency builds](/reference/cli/clean-deps/).': '[의존성의 로컬 빌드를 삭제](/reference/cli/clean-deps/)합니다.',
+    '[Develop or preview an app](/reference/cli/app/).': '앱을 [개발하거나 미리 봅니다](/reference/cli/app/).',
+    '[Build and upload](/reference/cli/app/#commands) to one or more stores.':
+        '하나 이상의 스토어에 [빌드하고 업로드](/reference/cli/app/#commands)합니다.',
+    'Publish a pending upload.': '대기 중인 업로드를 출시합니다.',
+    'Prepare store listings or submit them.': '스토어 등록정보를 준비하거나 제출합니다.',
+    'List or create keys supplied by extensions.': '확장이 제공하는 키를 나열하거나 만듭니다.',
+    'Inspect or set [machine settings](/reference/cli/config/).': '[컴퓨터 설정](/reference/cli/config/)을 확인하거나 설정합니다.',
+    '[Run a build server](/reference/cli/runner/).': '[빌드 서버를 실행](/reference/cli/runner/)합니다.',
+    '[Manage reusable containers](/reference/cli/docker/).': '[재사용할 수 있는 컨테이너를 관리](/reference/cli/docker/)합니다.',
+    '[Check the project](/reference/cli/doctor/).': '[프로젝트를 확인](/reference/cli/doctor/)합니다.',
+    '[Sign in](/reference/cli/account/) to crossbind cloud.': 'crossbind cloud에 [로그인](/reference/cli/account/)합니다.',
+    'Sign out of crossbind cloud.': 'crossbind cloud에서 로그아웃합니다.',
+    'See cloud usage.': '클라우드 사용량을 봅니다.',
+    'Manage the cloud account.': '클라우드 계정을 관리합니다.',
 };

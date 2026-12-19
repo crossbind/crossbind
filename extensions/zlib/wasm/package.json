@@ -8,9 +8,9 @@
     "license": "Zlib",
     "type": "module",
     "scripts": {
-        "build": "crossbind build -p wasm",
+        "build": "crossbind build",
         "clear": "rm -rf .crossbind dist",
-        "prepublishOnly": "crossbind build -p wasm"
+        "prepublishOnly": "crossbind build"
     },
     "dependencies": {
         "@crossbind/extension-zlib": "workspace:^"

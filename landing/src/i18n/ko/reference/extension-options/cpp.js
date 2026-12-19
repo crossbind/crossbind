@@ -12,6 +12,10 @@ export default {
         '`crossbind.config.js` 기준 상대 경로로 나타낸 프로젝트 헤더 파일의 폴더. 라이브러리는 설명자 패키지 기준 상대 경로로 자체 폴더를 줍니다.',
     'The folders of its SWIG modules, the `.i` files of [Custom bindings](/guide/custom-bindings/).':
         'SWIG 모듈, 즉 [사용자 지정 바인딩](/guide/custom-bindings/)의 `.i` 파일이 있는 폴더.',
+    "The path to the project's `CMakeLists.txt`, relative to `crossbind.config.js`. For example, `cpp({ paths: { cmake: 'code/CMakeLists.txt' } })` selects the file in `code`. By default crossbind checks only the root of the project.":
+        "`crossbind.config.js` 기준의 상대 경로로 나타낸, 프로젝트의 `CMakeLists.txt` 경로. 예를 들어 `cpp({ paths: { cmake: 'code/CMakeLists.txt' } })`는 `code` 안의 파일을 선택합니다. 기본적으로 crossbind는 프로젝트 루트만 확인합니다.",
+    '`CMakeLists.txt` if present': '`CMakeLists.txt`(있는 경우)',
+    'The endings of C and C++ source files.': 'C와 C++ 소스 파일의 확장자.',
     'The endings of header files.': '헤더 파일의 확장자.',
     'The endings of SWIG modules.': 'SWIG 모듈의 확장자.',
     "Publishes the package's types: one `.d.ts` over every public header, in `<output>/types/index.d.ts`, with `types` and a `typesVersions` map of `*.h` in `package.json`, so an app that imports `<package>/<any>.h` gets full types. A package meant for worker mode adds `dts: 'promise'`.":

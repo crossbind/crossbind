@@ -12,8 +12,8 @@ export default {
     Builds: '빌드',
     'A web build: wasm for a browser, multithreaded where `crossbind.config.js` asks for it, which the dev server and `vite preview` serve with the headers that isolate the page.':
         '웹 빌드. 브라우저용 wasm이며, `crossbind.config.js`가 요청하면 멀티스레드이고, 개발 서버와 `vite preview`가 페이지를 격리하는 헤더와 함께 제공합니다.',
-    "An app's build, as `crossbind app build` and `crossbind app dev` run Vite: the app's host, and the session that opens the app and opens it again after a native change.":
-        '`crossbind app build`와 `crossbind app dev`가 Vite를 실행할 때의 앱 빌드. 앱의 호스트, 그리고 앱을 열고 네이티브 변경 후 다시 여는 세션입니다.',
+    "An app's build, as `crossbind build` and `crossbind app dev` run Vite: the app's host, and the session that opens the app and opens it again after a native change.":
+        '`crossbind build`와 `crossbind app dev`가 Vite를 실행할 때의 앱 빌드. 앱의 호스트, 그리고 앱을 열고 네이티브 변경 후 다시 여는 세션입니다.',
     'A preview, which `crossbind app preview` runs.': '`crossbind app preview`가 실행하는 미리 보기.',
     Replace: '대체하기',
     'An extension named `vite` that `crossbind.config.js` lists, with an integration of its own, takes its place.':

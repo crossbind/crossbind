@@ -17,7 +17,7 @@ export default {
             type: 'code',
             file: 'C++',
             code: `void crossbind_extension_signin(crossbind::Registry &registry) {
-    // crossbind.extension.js gives app.urlSchemes: ['com.example.app.signin'].
+    // Set urlSchemes: ['com.example.app.signin'] inside gives['app:part'].
     registry.onOpenUrl([](const crossbind::OpenUrl &open) {
         // The sign-in's code is in open.url; the call that started the sign-in resolves here.
     });
@@ -29,11 +29,11 @@ export default {
         },
         {
             type: 'p',
-            text: 'An extension that hands the page what came before it listened, as `links` does, holds it with `registry.events()`\'s `hold()`, which the page takes with `events.held(name)` from `crossbind/app` (see [Events and callbacks](/reference/js/app/#events-and-callbacks)). One that takes the role `links` gets the links of `app({ urlSchemes })` through `onOpenUrl`, which it calls, and hands each it lets through to the page as the host\'s does, with `<crossbind/app.h>`\'s `holdEvent("open-url", {"url": …})`, which `app.launchUrls()` and the event `open-url` give.',
+            text: 'An extension that hands the page what came before it listened, as `links` does, holds it with `registry.events()`\'s `hold()`, which the page takes with `events.held(name)` from `@crossbind/extension-app/page` (see [Events and callbacks](/reference/js/app/#events-and-callbacks)). One that takes the role `links` gets the links of `app({ urlSchemes })` through `onOpenUrl`, which it calls, and hands each it lets through to the page as the host\'s does, with `<crossbind/app.h>`\'s `holdEvent("open-url", {"url": …})`, which `app.launchUrls()` and the event `open-url` give.',
         },
         {
             type: 'p',
-            text: 'The files of a type of its own reach an extension as the links of a scheme do, through `onOpenFiles`, and the host\'s `files` holds those of `app({ fileTypes })` for the page as the event `open-files`, with those no extension\'s type takes. On iOS and Android the https links of an extension\'s `app.links` reach its `onOpenUrl` beside its schemes\'.',
+            text: 'The files of a type of its own reach an extension as the links of a scheme do, through `onOpenFiles`, and the host\'s `files` holds those of `app({ fileTypes })` for the page as the event `open-files`, with those no extension\'s type takes. On iOS and Android the https links of an extension\'s `app:part.links` reach its `onOpenUrl` beside its schemes\'.',
         },
         {
             type: 'p',

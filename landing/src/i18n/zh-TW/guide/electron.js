@@ -8,8 +8,8 @@ export default {
     Setup: '設定',
     'Start from the template:': '從範本開始：',
     'Or, in an existing app, add this config and build the addon:': '或者，在現有的應用程式中加入這份設定並建置附加元件：',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p darwin,linux,win32` builds all three desktop platforms.":
-        'C++ 程式碼放在 `src/native` 中。建置會為這台機器寫出附加元件，每個架構一個，命名為 `dist/my-app.<platform>-<arch>.node`，以及在執行時從中挑選的載入器 `dist/my-app.native.cjs`。`-p darwin,linux,win32` 會建置全部三個桌面平台。',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,windows` builds all three desktop platforms.":
+        'C++ 程式碼放在 `src/native` 中。建置會為這台機器寫出附加元件，每個架構一個，命名為 `dist/my-app.<platform>-<arch>.node`，以及在執行時從中挑選的載入器 `dist/my-app.native.cjs`。`-p macos,linux,windows` 會建置全部三個桌面平台。',
     'The addon in the main process': '主行程中的附加元件',
     'Load the addon in the main process and answer the window over IPC:': '在主行程中載入附加元件，並透過 IPC 回應視窗：',
     "The page calls `await window.native.sample()` and keeps Electron's sandbox. A prebuilt library works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).":
@@ -19,8 +19,8 @@ export default {
     Packaging: '封裝',
     "Keep crossbind's output outside the asar archive: a library's native code reads its data, such as `proj.db`, with file APIs that cannot open a file inside the archive. With electron-builder:":
         '請把 crossbind 的產物放在 asar 封存檔之外：函式庫的原生程式碼會用檔案 API 讀取它的資料（例如 `proj.db`），而這些 API 無法開啟封存檔中的檔案。使用 electron-builder 時：',
-    "`directories.output` moves electron-builder's output out of `dist`, where crossbind writes, and `dist/prebuilt` (the static archives the addon was linked from) stays out of the app. Package each platform with its addons in `dist`; the loader picks the one for the machine.":
-        '`directories.output` 會把 electron-builder 的產物移出 crossbind 寫入的 `dist`，而 `dist/prebuilt`（附加元件連結時使用的靜態封存檔）則不會進入應用程式。封裝每個平台時，請讓 `dist` 中有它的附加元件；載入器會挑選適合這台機器的那一個。',
+    "`directories.output` moves electron-builder's output out of `dist`, where crossbind writes. Package each platform with its addons in `dist`; the loader picks the one for the machine.":
+        '`directories.output` 會把 electron-builder 的產物移出 crossbind 寫入的 `dist`。封裝每個平台時，請讓 `dist` 中有它的附加元件；載入器會挑選適合這台機器的那一個。',
     "A library's `-standalone-napi` package keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: 'dist'`, and under pnpm it also wants `node-linker=hoisted`.":
         "函式庫的 `-standalone-napi` 套件把資料放在它自己的 `dist/data` 中，因此也要解開 `node_modules/@crossbind/**`。Electron Forge 使用 `packagerConfig.asar.unpackDir: 'dist'`，在 pnpm 下還需要 `node-linker=hoisted`。",
     Limits: '限制',

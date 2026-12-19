@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { describe, test, expect } from 'vitest';
-import { keepPointerOwners } from '../src/utils/embindPointerOwners.js';
+import { keepPointerOwners } from '@crossbind/extension-wasm/glue/embindPointerOwners.js';
 
 // The method registration and the property getter as emscripten 6.0.13 writes them into a release glue, which keys
 // embind's registrations by the minified names of the wasm imports, cut down to what the rewrite reads.

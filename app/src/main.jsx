@@ -1,8 +1,8 @@
 import '/crossbind.js';
 import { render } from 'preact';
 import { useEffect, useState } from 'react';
-import { events } from 'crossbind/app';
-import { preview } from '@crossbind/extension-preview';
+import { events } from '@crossbind/extension-app/page';
+import { preview } from '@crossbind/extension-preview/page';
 import Learn from './Learn.jsx';
 import { APP_NAME } from './name.js';
 import Playground from './Playground.jsx';

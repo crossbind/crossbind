@@ -1,12 +1,14 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 // adb answers as an emulator does: `devices` lists what the test attaches, getprop names the ABIs, pidof the app.
 let devices = [];
 let abilist = 'arm64-v8a';
 let installedKey = 'debug';
+let hasApp = true;
 const calls = [];
 const spawnSync = vi.fn((program, args) => {
     calls.push(args);
@@ -16,12 +18,13 @@ const spawnSync = vi.fn((program, args) => {
     }
     if (args.includes('getprop')) return { status: 0, stdout: `${abilist}\n`, stderr: '' };
     if (args.includes('pidof')) return { status: 0, stdout: '4242\n', stderr: '' };
+    if (args.includes('pm')) return hasApp ? { status: 0, stdout: 'package:/data/app/base.apk\n', stderr: '' } : { status: 1, stdout: '', stderr: '' };
     return { status: 0, stdout: '', stderr: '' };
 });
 const spawn = vi.fn(() => ({ on: () => {} }));
 vi.mock('node:child_process', async (importOriginal) => ({ ...await importOriginal(), spawnSync, spawn }));
 
-const { attachedDevice, default: openOnDevice } = await import('../../../extensions/app/src/actions/androidDevice.js');
+const { attachedDevice, default: openOnDevice, removeFromDevice } = await import('../../../extensions/app/src/actions/androidDevice.js');
 
 let sdk;
 let serial;
@@ -37,6 +40,7 @@ beforeEach(() => {
     devices = [];
     abilist = 'arm64-v8a';
     installedKey = 'debug';
+    hasApp = true;
     calls.length = 0;
 });
 
@@ -120,5 +124,28 @@ describe('an Android app opened on the device', () => {
 
         expect(() => openOnDevice(path.join(sdk, 'app-debug.apk'))).toThrow('`adb -s emulator-5554 uninstall com.example.demo` removes it, with its data');
         expect(calls.some((args) => args.includes('uninstall'))).toBe(false);
+    });
+});
+
+describe('an Android app on the device it is given', () => {
+    test('opens there without looking for one, and says which', () => {
+        const apk = upath.join(sdk, 'app-debug.apk');
+        fs.writeFileSync(upath.join(sdk, 'output-metadata.json'), JSON.stringify({ applicationId: 'com.example.demo' }));
+
+        const { device } = openOnDevice(apk, { serial: 'R58M123' });
+
+        expect(device).toBe('R58M123');
+        expect(calls.some((args) => args[0] === 'devices')).toBe(false);
+        expect(calls).toContainEqual(['-s', 'R58M123', 'install', '-r', '-d', apk]);
+    });
+
+    test('goes with its data where the device has it, and nothing is removed where it has none', () => {
+        removeFromDevice('R58M123', 'com.example.demo');
+        expect(calls).toContainEqual(['-s', 'R58M123', 'uninstall', 'com.example.demo']);
+
+        calls.length = 0;
+        hasApp = false;
+        removeFromDevice('R58M123', 'com.example.demo');
+        expect(calls).toEqual([['-s', 'R58M123', 'shell', 'pm', 'path', 'com.example.demo']]);
     });
 });

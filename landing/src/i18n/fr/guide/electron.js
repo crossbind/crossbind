@@ -9,8 +9,8 @@ export default {
     'Start from the template:': 'Partez du modèle\u00a0:',
     'Or, in an existing app, add this config and build the addon:':
         'Ou, dans une app existante, ajoutez cette configuration et compilez l’addon\u00a0:',
-    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p darwin,linux,win32` builds all three desktop platforms.":
-        'Le C++ va dans `src/native`. Le build écrit les addons de cette machine, un par architecture, sous la forme `dist/my-app.<platform>-<arch>.node`, ainsi que le loader `dist/my-app.native.cjs`, qui en choisit un à l’exécution. `-p darwin,linux,win32` compile pour les trois plateformes de bureau.',
+    "C++ goes in `src/native`. The build writes this machine's addons, one per architecture, as `dist/my-app.<platform>-<arch>.node`, and the loader `dist/my-app.native.cjs`, which picks one at run time. `-p macos,linux,windows` builds all three desktop platforms.":
+        'Le C++ va dans `src/native`. Le build écrit les addons de cette machine, un par architecture, sous la forme `dist/my-app.<platform>-<arch>.node`, ainsi que le loader `dist/my-app.native.cjs`, qui en choisit un à l’exécution. `-p macos,linux,windows` compile pour les trois plateformes de bureau.',
     'The addon in the main process': 'L’addon dans le processus principal',
     'Load the addon in the main process and answer the window over IPC:':
         'Chargez l’addon dans le processus principal et répondez à la fenêtre par IPC\u00a0:',
@@ -21,8 +21,8 @@ export default {
     Packaging: 'Empaquetage',
     "Keep crossbind's output outside the asar archive: a library's native code reads its data, such as `proj.db`, with file APIs that cannot open a file inside the archive. With electron-builder:":
         'Gardez la sortie de crossbind hors de l’archive asar\u00a0: le code natif d’une bibliothèque lit ses données, comme `proj.db`, avec des API de fichiers qui ne peuvent pas ouvrir un fichier à l’intérieur de l’archive. Avec electron-builder\u00a0:',
-    "`directories.output` moves electron-builder's output out of `dist`, where crossbind writes, and `dist/prebuilt` (the static archives the addon was linked from) stays out of the app. Package each platform with its addons in `dist`; the loader picks the one for the machine.":
-        '`directories.output` déplace la sortie d’electron-builder hors de `dist`, où écrit crossbind, et `dist/prebuilt` (les bibliothèques statiques à partir desquelles l’addon a été lié) reste hors de l’app. Empaquetez chaque plateforme avec ses addons dans `dist`\u202f; le loader choisit celui de la machine.',
+    "`directories.output` moves electron-builder's output out of `dist`, where crossbind writes. Package each platform with its addons in `dist`; the loader picks the one for the machine.":
+        '`directories.output` déplace la sortie d’electron-builder hors de `dist`, où écrit crossbind. Empaquetez chaque plateforme avec ses addons dans `dist`\u202f; le loader choisit celui de la machine.',
     "A library's `-standalone-napi` package keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: 'dist'`, and under pnpm it also wants `node-linker=hoisted`.":
         "Le paquet `-standalone-napi` d’une bibliothèque garde ses données dans son propre `dist/data`\u00a0: sortez donc aussi `node_modules/@crossbind/**` de l’archive. Electron Forge utilise `packagerConfig.asar.unpackDir: 'dist'` et, avec pnpm, demande aussi `node-linker=hoisted`.",
     Limits: 'Limites',

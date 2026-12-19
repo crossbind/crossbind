@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
-import { getFilledConfig } from '../src/state/loadConfig.js';
+import { getFilledConfig } from '../src/config/loadConfig.js';
 import {
     checkedDependencies, declaredSources, dependenciesKey, dependenciesOf, importSchemesOf, packageSourceInputsOf, packageSourcesOf, sourceNamesOf,
 } from '../src/utils/packageSources.js';
@@ -13,7 +13,7 @@ import { listedConan } from './listedConan.js';
 
 let project;
 const sourceOf = (name, packageSource = {}) => ({
-    name, contract: 11, root: project, packageSource: { check: (declared) => declared ?? {}, install: () => ({ packages: [] }), ...packageSource },
+    name, contract: 13, root: project, packageSource: { check: (declared) => declared ?? {}, install: () => ({ packages: [] }), ...packageSource },
 });
 const loadConfig = (config = {}, declared = undefined) => getFilledConfig({ paths: { project }, ...config }, { isDepend: false, declared });
 
@@ -37,7 +37,7 @@ describe("a project's package sources", () => {
     });
 
     test('an extension that gives no package source is none', () => {
-        const config = loadConfig({ extensions: [{ name: 'acme-menu', contract: 11, root: project }] });
+        const config = loadConfig({ extensions: [{ name: 'acme-menu', contract: 13, root: project }] });
 
         expect(sourceNamesOf(config)).toEqual([]);
     });

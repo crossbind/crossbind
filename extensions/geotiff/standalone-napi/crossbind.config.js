@@ -1,16 +1,12 @@
-import geotiff from '@crossbind/extension-geotiff/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import geotiff from '@crossbind/extension-geotiff';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: { name: 'geotiff-standalone-napi' },
+    name: 'geotiff-standalone-napi',
+    output: 'node-addon',
+    platforms: ['macos', 'linux', 'linuxmusl', 'windows'],
     extensions: [
         geotiff(),
-        // A GeoTIFF is written and read through libtiff's own calls.
-        cpp({ bindings: { headers: ['@crossbind/extension-geotiff', '@crossbind/extension-tiff'] } }),
+        cpp({ bindings: { headers: ['@crossbind/extension-geotiff'] } }),
     ],
-    paths: {
-        config: import.meta.url,
-        base: '../../..',
-        output: 'dist',
-    },
 };

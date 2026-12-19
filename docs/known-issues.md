@@ -136,7 +136,7 @@ nothing forces it to disk.
 
 - Seen: 2026-10-15
 - Check: `docker run --rm --entrypoint grep "ghcr.io/crossbind/web@$(node -p "require('./core/crossbind/src/assets/toolchain-digests.json').images.web.index")" -c 'implement NodeFile::flush' /emsdk/upstream/emscripten/system/lib/wasmfs/backends/node_backend.cpp` prints 1.
-- Remove when the pinned emsdk implements `NodeFile::flush`; then drop the `--wrap` pair from `buildWasm.js` and `node.cpp`.
+- Remove when the pinned emsdk implements `NodeFile::flush`; then drop the `--wrap` pair from `extensions/node/index.js` and `node.cpp`.
 
 ## The Microsoft Store refuses the Windows setup program
 
@@ -201,3 +201,33 @@ Dec 2026 with Next 16.5.0 in `e2e/app-tools`'s next fixture.
   prints a line.
 - Remove when each of Next's copies is listed with the version and license of the package it copies; then make
   `NEXT_RUNTIME` in `e2e/app-tools/run.mjs` name the rows the list gives.
+
+## A build script's child can outlive a terminated CLI
+
+On Unix a signal sent only to the CLI stops the program it started directly. A script can leave its own child running.
+Terminal Ctrl+C normally reaches the foreground process group. Windows uses `taskkill /T`.
+
+- Seen: 2026-12-16
+- Check: from the repository root on macOS or Linux, signal only the process running the command.
+  The grandchild prints `still running` after `command ended 143`.
+- Remove when the grandchild also stops on SIGTERM to the CLI alone and the command still exits with 143.
+
+```sh
+node --input-type=module <<'JS'
+import { runToEnd, startProgram } from './core/crossbind/src/page/session.js';
+
+const script = `
+    require('node:child_process').spawn(process.execPath, [
+        '-e', "setTimeout(() => console.log('still running'), 1500)",
+    ], { stdio: 'inherit' });
+    console.log('ready');
+`;
+const code = await runToEnd(async () => {
+    const direct = startProgram(process.execPath, ['-e', script], { stdio: ['ignore', 'pipe', 'inherit'] });
+    direct.child.stdout.once('data', () => process.kill(process.pid, 'SIGTERM'));
+    direct.child.stdout.pipe(process.stdout);
+    await direct.ended;
+});
+console.log('command ended', code);
+JS
+```

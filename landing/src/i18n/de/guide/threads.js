@@ -3,11 +3,11 @@ export default {
     'Threads and workers': 'Threads und Worker',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
         'st gegenüber mt, useWorker und die COOP/COEP-Header, die die Produktion braucht.',
-    "Two independent switches: `runtime: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
-        "Zwei unabhängige Schalter: `runtime: 'st' | 'mt'` wählt beim Build die Threads im wasm-Modul, und `useWorker` wählt zur Laufzeit den JavaScript-Thread, auf dem das Modul läuft. Nutze einen, beide oder keinen.",
+    "Two independent switches: `threading: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
+        "Zwei unabhängige Schalter: `threading: 'st' | 'mt'` wählt beim Build die Threads im wasm-Modul, und `useWorker` wählt zur Laufzeit den JavaScript-Thread, auf dem das Modul läuft. Nutze einen, beide oder keinen.",
     'The two axes': 'Die zwei Achsen',
-    "runtime: 'st'": "runtime: 'st'",
-    "runtime: 'mt'": "runtime: 'mt'",
+    "threading: 'st'": "threading: 'st'",
+    "threading: 'mt'": "threading: 'mt'",
     '`useWorker: true`, the browser default': '`useWorker: true`, der Standard im Browser',
     'wasm in one Web Worker, main thread stays free': 'wasm in einem Web Worker, der Hauptthread bleibt frei',
     'wasm in a worker, pthreads started from there: needs COOP/COEP; OPFS on by default':

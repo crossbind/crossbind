@@ -1,61 +1,40 @@
 // The reference's "crossbind.build.js" page (src/reference/pages/config/crossbind-build.js) in French, keyed by its English.
 export default {
-    'crossbind.build.js': 'crossbind.build.js',
-    "Every export of a package's build hooks file, and when the CLI calls each.":
-        'Chaque export du fichier de hooks de build d’un paquet, et quand la CLI appelle chacun.',
-    "A package author's file: how to fetch and build the upstream library a package wraps. Apps never write it. The build merges its exports into `config.build` of the `crossbind.config.js` beside it.":
-        'Le fichier de l’auteur d’un paquet\u00a0: comment récupérer et compiler la bibliothèque amont qu’enveloppe un paquet. Les apps ne l’écrivent jamais. Le build fusionne ses exports dans le `config.build` du `crossbind.config.js` situé à côté.',
-    Shape: 'Forme',
+    'Library recipes': 'Recettes de bibliothèques',
+    'Describe how to build a library under library.recipe in the extension descriptor.':
+        'Décrivez comment compiler une bibliothèque sous library.recipe, dans le descripteur de l’extension.',
+    'Describe how to build a library under `library.recipe` in the extension descriptor. Its paths start at the package root.':
+        'Décrivez comment compiler une bibliothèque sous `library.recipe`, dans le descripteur de l’extension. Ses chemins partent de la racine du paquet.',
+    'A local CMake library': 'Une bibliothèque CMake locale',
+    'Source trees': 'Arborescences de sources',
+    'A local directory or a download URL. A function can choose a source for a version or platform.':
+        'Un répertoire local ou une URL de téléchargement. Une fonction peut choisir une source par version ou par plateforme.',
+    'Required for a download. Pin the source version and verify the digest when updating it.':
+        'Obligatoire pour un téléchargement. Épinglez la version des sources et vérifiez l’empreinte quand vous la mettez à jour.',
+    'A local copy skips `.git`, `node_modules`, `.crossbind`, a `dist` next to a package.json, build, cache and output folders, the library’s own `outDir` and separate projects inside the package. A nested project has its own package.json and crossbind config. This also applies when the package is a subfolder of the source.':
+        'Une copie locale ignore `.git`, `node_modules`, `.crossbind`, un `dist` à côté d’un package.json, les dossiers de build, de cache et de sortie, le propre `outDir` de la bibliothèque et les projets distincts à l’intérieur du paquet. Un projet imbriqué a son propre package.json et sa propre configuration crossbind. Cela vaut aussi quand le paquet est un sous-dossier des sources.',
+    'Prepare a copy': 'Préparer une copie',
+    'Patch files applied to the prepared source.': 'Fichiers de patch appliqués aux sources préparées.',
+    'Text changes, each with `files`, `find` and a string `replace`.':
+        'Modifications de texte, chacune avec `files`, `find` et une chaîne dans `replace`.',
+    'Map files from the package to paths inside the prepared source.':
+        'Associe des fichiers du paquet à des chemins dans les sources préparées.',
+    'Map files to destinations in the package.': 'Associe des fichiers à des destinations dans le paquet.',
+    'Build the archive': 'Compiler l’archive',
+    'Arguments for the build system. A function can inspect the platform and the paths in `deps`.':
+        'Arguments du système de build. Une fonction peut examiner la plateforme et les chemins de `deps`.',
+    'Environment for the build tools.': 'Environnement des outils de build.',
+    'Use `cmake`, `configure` or `make` from `crossbind/kit`, or supply your own build function.':
+        'Utilisez `cmake`, `configure` ou `make` de `crossbind/kit`, ou fournissez votre propre fonction de build.',
+    'The kit also provides `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` and `iconPng`.':
+        'Le kit fournit aussi `download`, `cacheDir`, `withLock`, `withLockSync`, `findFiles`, `writeIfChanged`, `copySource`, `joinPrograms`, `iconIco` et `iconPng`.',
+    'Use `args` for project-specific configuration flags. Resolve dependency paths from `deps`, including packages supplied by package sources.':
+        'Utilisez `args` pour les flags de configuration propres au projet. Résolvez les chemins des dépendances à partir de `deps`, y compris les paquets que fournissent les sources de paquets.',
+    Reuse: 'Réutilisation',
+    'Several targets may share one prepared tree. Changes to source or edits create a new tree. Once no target uses the old tree, the build can discard it.':
+        'Plusieurs cibles peuvent partager une même arborescence préparée. Une modification des sources ou des modifications de texte crée une nouvelle arborescence. Dès qu’aucune cible n’utilise plus l’ancienne, le build peut l’écarter.',
+    'Consumer builds': 'Builds des projets qui l’utilisent',
+    '[Override a recipe](/reference/config/overrides/#dependencies) to try a patch before publishing a new version.':
+        '[Remplacez une recette](/reference/config/overrides/#dependencies) pour essayer un patch avant de publier une nouvelle version.',
     Source: 'Code source',
-    'The URL of the upstream tarball, which the CLI downloads and extracts into `state.config.paths.build`. `version` is the `nativeVersion` field of `package.json`.':
-        'L’URL de l’archive tar amont, que la CLI télécharge et extrait dans `state.config.paths.build`. `version` est le champ `nativeVersion` de `package.json`.',
-    'Other https URLs that serve the same tarball. When the download from `getURL` fails, or its bytes miss `sha256`, the CLI tries these in order. License and SBOM rows still name `getURL`.':
-        'D’autres URL https qui servent la même archive tar. Quand le téléchargement depuis `getURL` échoue, ou que ses octets ne correspondent pas à `sha256`, la CLI essaie celles-ci dans l’ordre. Les lignes de licence et de SBOM nomment toujours `getURL`.',
-    'The checksum of the tarball `getURL` returns, checked on download. License and SBOM rows and the provenance block of a `-bin` package take it from here, and a package that publishes binaries needs it.':
-        'La somme de contrôle de l’archive tar que renvoie `getURL`, vérifiée au téléchargement. Les lignes de licence et de SBOM et le bloc de provenance d’un paquet `-bin` la prennent ici, et un paquet qui publie des binaires en a besoin.',
-    'Build system': 'Système de build',
-    "`'cmake'` runs CMake's configure and build steps. `'configure'` runs `./configure && make`, for an autotools project, as [extensions/openssl](https://github.com/crossbind/crossbind/tree/main/extensions/openssl) does.":
-        "`'cmake'` exécute les étapes de configuration et de build de CMake. `'configure'` exécute `./configure && make`, pour un projet autotools, comme le fait [extensions/openssl](https://github.com/crossbind/crossbind/tree/main/extensions/openssl).",
-    "With `buildType: 'configure'`: the configure script to run. OpenSSL's is `./Configure`, with a capital C.":
-        "Avec `buildType: 'configure'`\u00a0: le script de configuration à exécuter. Celui d’OpenSSL est `./Configure`, avec un C majuscule.",
-    "With `buildType: 'configure'`: the make step split into phases, where one `make` is not enough, as OpenSSL needs `make all` and then `make install`.":
-        "Avec `buildType: 'configure'`\u00a0: l’étape make découpée en phases, là où un seul `make` ne suffit pas, comme pour OpenSSL, qui a besoin de `make all` puis de `make install`.",
-    'Tools and vendored copies': 'Outils et copies embarquées',
-    'In a `-bin` package alone: the map of its tools. From it the build derives the npm command shims, `.npmignore`, `crossbind-bin.json` and the multicall tool, and writes `crossbind.provenance` and the compound license into `package.json`. Its schema is in [extensions/README.md](https://github.com/crossbind/crossbind/blob/main/extensions/README.md#c-bin-map-schema).':
-        'Dans un paquet `-bin` uniquement\u00a0: la table de ses outils. Le build en dérive les shims de commande npm, `.npmignore`, `crossbind-bin.json` et l’outil multicall, et écrit `crossbind.provenance` et la licence composée dans `package.json`. Son schéma se trouve dans [extensions/README.md](https://github.com/crossbind/crossbind/blob/main/extensions/README.md#c-bin-map-schema).',
-    "Third-party code the upstream compiles into the artifact, by platform, as GDAL's built-in codecs. `crossbind licenses` makes notice and SBOM rows of them, with license texts from the source tree, which the build copies to `dist/licenses/<name>/`, so a package installed from npm still has them.":
-        'Le code tiers que le projet amont compile dans l’artefact, par plateforme, comme les codecs intégrés de GDAL. `crossbind licenses` en fait des lignes de mentions de licence et de SBOM, avec les textes de licence de l’arborescence des sources, que le build copie dans `dist/licenses/<name>/`\u00a0: un paquet installé depuis npm les a donc toujours.',
-    'Configure step': 'Étape de configuration',
-    "Extra CMake `-D` flags, or arguments of `configure`. `target` is the build target, `{ platform, arch, runtime, … }`; `depPaths` the paths of this target's dependencies, `depPaths.<libName>.header` and `.lib`; `ext` `'so'` on Android and `'a'` elsewhere; and `buildPath` the target's build folder. Branch on `target.platform`, as `'wasm'`, `'android'` or `'ios'`, and on `target.runtime`, `'st'` or `'mt'`.":
-        "Des flags CMake `-D` supplémentaires, ou des arguments de `configure`. `target` est la cible du build, `{ platform, arch, runtime, … }`\u202f; `depPaths` les chemins des dépendances de cette cible, `depPaths.<libName>.header` et `.lib`\u202f; `ext` vaut `'so'` sur Android et `'a'` ailleurs\u202f; et `buildPath` est le dossier de build de la cible. Testez `target.platform`, comme `'wasm'`, `'android'` ou `'ios'`, et `target.runtime`, `'st'` ou `'mt'`.",
-    'Environment variables of the build, as `CFLAGS`, `CXXFLAGS` and `LDFLAGS`, each a `NAME=value` string. Not `targetSpecs[].specs.env` of `crossbind.config.js`, which sets the environment the code runs in.':
-        'Les variables d’environnement du build, comme `CFLAGS`, `CXXFLAGS` et `LDFLAGS`, chacune sous forme de chaîne `NAME=value`. À ne pas confondre avec le `targetSpecs[].specs.env` de `crossbind.config.js`, qui définit l’environnement dans lequel le code s’exécute.',
-    'Libraries added to the link line beyond those `dependencies` link. Rarely needed: most upstream libraries declare their own.':
-        'Des bibliothèques ajoutées à la ligne d’édition de liens, en plus de celles que lient les `dependencies`. Rarement nécessaire\u00a0: la plupart des bibliothèques amont déclarent les leurs.',
-    'Changing the source': 'Modifier les sources',
-    "Changes the extracted source before configure: `regex` is matched against the files `paths` names, globs relative to `state.config.paths.build`, and replaced with `replacement`. GDAL's wasm build gates a CPU intrinsic this way, curl's swaps in Emscripten's Fetch API, and SQLite's Android build fixes its Makefile.":
-        'Modifie les sources extraites avant la configuration\u00a0: `regex` est recherchée dans les fichiers que nomme `paths`, des globs relatifs à `state.config.paths.build`, et remplacée par `replacement`. Le build wasm de GDAL conditionne ainsi un intrinsèque CPU, celui de curl y substitue l’API Fetch d’Emscripten, et le build Android de SQLite corrige son Makefile.',
-    "`replaceList` as a function, for a regex or a replacement made from the target and its dependencies' paths.":
-        '`replaceList` sous forme de fonction, pour une regex ou un remplacement construits à partir de la cible et des chemins de ses dépendances.',
-    'Unified diffs against the released source, with paths relative to its root, applied once with `git apply` before `replaceList`, so git must be on the `PATH`. A patch that does not apply stops the build, and adding, changing or dropping one extracts the source again and rebuilds every target. `advisories` names what a patch fixes, so the dependency bot stops reporting those advisories against the pinned release. A patch goes once a release includes it. zlib, jpegturbo and expat carry upstream security fixes this way.':
-        'Des diffs unifiés par rapport aux sources publiées, avec des chemins relatifs à leur racine, appliqués une fois avec `git apply` avant `replaceList`\u00a0: git doit donc se trouver dans le `PATH`. Un patch qui ne s’applique pas arrête le build, et ajouter, modifier ou retirer un patch extrait de nouveau les sources et recompile toutes les cibles. `advisories` nomme ce que corrige un patch, afin que le bot de dépendances cesse de signaler ces avis de sécurité pour la version épinglée. Un patch disparaît dès qu’une version l’inclut. zlib, jpegturbo et expat embarquent ainsi des correctifs de sécurité amont.',
-    'Files copied into the build folder before configure, each to the paths it lists. GDAL adds an empty `.cpp` this way, which makes the linker include object files it would miss.':
-        'Des fichiers copiés dans le dossier de build avant la configuration, chacun vers les chemins qu’il liste. GDAL ajoute ainsi un `.cpp` vide, qui amène l’éditeur de liens à inclure des fichiers objets qu’il manquerait sinon.',
-    'Files shipped beside the built artifacts, each to the paths it lists under the output folder. OpenSSL ships its CA bundle this way.':
-        'Des fichiers livrés à côté des artefacts compilés, chacun vers les chemins qu’il liste sous le dossier de sortie. OpenSSL livre ainsi son bundle de certificats CA.',
-    Lifecycle: 'Cycle de vie',
-    'Changes `state` once, after the configuration loads and before any target builds. Most packages never need it.':
-        'Modifie `state` une fois, après le chargement de la configuration et avant le build de toute cible. La plupart des paquets n’en ont jamais besoin.',
-    "Commands run before CMake's configure step, as an autotools project regenerates its configure script after `replaceList` changes it.":
-        'Des commandes exécutées avant l’étape de configuration de CMake, comme lorsqu’un projet autotools régénère son script configure après que `replaceList` l’a modifié.',
-    'How the CLI uses these hooks': 'Comment la CLI utilise ces hooks',
-    'For each platform package (`-wasm`, `-android`, `-ios` and the rest), the build:':
-        'Pour chaque paquet de plateforme (`-wasm`, `-android`, `-ios` et les autres), le build\u00a0:',
-    "Reads the package's `nativeVersion` from `package.json`.": 'Lit le `nativeVersion` du paquet dans `package.json`.',
-    'Calls `getURL(version)` to populate `state.config.paths.build`, then each of `getMirrors(version)` in turn while a download fails or misses the `sha256`.':
-        'Appelle `getURL(version)` pour remplir `state.config.paths.build`, puis chacune des URL de `getMirrors(version)` tour à tour, tant qu’un téléchargement échoue ou ne correspond pas au `sha256`.',
-    "Builds it: with `buildType: 'cmake'`, `cmake -S <build> -B <build/build> [getBuildParams flags] && cmake --build`; with `buildType: 'configure'`, `[configureProgram || './configure'] [getBuildParams flags] && make && make install`.":
-        "Le compile\u00a0: avec `buildType: 'cmake'`, `cmake -S <build> -B <build/build> [getBuildParams flags] && cmake --build`\u202f; avec `buildType: 'configure'`, `[configureProgram || './configure'] [getBuildParams flags] && make && make install`.",
-    'Collects artifacts (`.a`, `include/`, …) into `state.config.paths.output`.':
-        'Rassemble les artefacts (`.a`, `include/`, …) dans `state.config.paths.output`.',
 };

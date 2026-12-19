@@ -1,33 +1,24 @@
 // The reference's "crossbind runner" page (src/reference/pages/cli/runner.js) in Korean, keyed by its English.
 export default {
-    'crossbind runner': 'crossbind runner',
-    runner: 'runner',
+    'crossbind remote': 'crossbind remote',
+    remote: 'remote',
     'Starts, removes or scaffolds a build runner; its versions, limits and protocol.':
         '빌드 러너를 시작하거나 제거하거나, 러너를 배포하는 폴더를 만듭니다. 러너의 버전, 제한, 프로토콜.',
-    '`crossbind runner` starts a build runner in the local Docker, removes it, or writes a folder that deploys one. `RUNNER=REMOTE` sends builds to it.':
-        '`crossbind runner`는 로컬 Docker에서 빌드 러너를 시작하거나, 제거하거나, 러너를 배포하는 폴더를 작성합니다. `RUNNER=REMOTE`는 빌드를 러너로 보냅니다.',
+    'Run your own build service with Docker or prepare a deployment for a hosting provider. Select it with `CROSSBIND_RUNNER=remote`.':
+        'Docker로 직접 빌드 서비스를 실행하거나 호스팅 제공업체용 배포를 준비합니다. `CROSSBIND_RUNNER=remote`로 선택하세요.',
     Commands: '명령',
-    'Starts `crossbind-local-runner-<role>` in the local Docker and prints the commands that point builds at it.':
-        '로컬 Docker에서 `crossbind-local-runner-<role>`을 시작하고, 빌드가 이를 가리키게 하는 명령을 출력합니다.',
-    'Stops and removes that container.': '그 컨테이너를 멈추고 제거합니다.',
-    'Writes a deploy folder for `fly`, `cloudflare`, `cloudrun` or `azure` and prints its steps with a new token. It starts nothing.':
-        '`fly`, `cloudflare`, `cloudrun`, `azure`용 배포 폴더를 작성하고 새 토큰과 함께 단계를 출력합니다. 아무것도 시작하지 않습니다.',
+    'Show the build server commands.': '빌드 서버 명령을 보여 줍니다.',
+    'Start the build server in local Docker. Keep the token crossbind generates for it.':
+        '로컬 Docker에서 빌드 서버를 시작합니다. crossbind가 생성한 토큰을 보관하세요.',
+    'Stop and remove the local server for this platform.': '이 플랫폼의 로컬 서버를 멈추고 삭제합니다.',
+    'Write deployment files for azure, cloudflare, cloudrun or fly.': 'azure, cloudflare, cloudrun, fly용 배포 파일을 작성합니다.',
     Options: '옵션',
-    'The toolchain the runner has: `web`, `android`, `linux` or `windows`. Every runner command takes it.':
-        '러너가 가진 툴체인: `web`, `android`, `linux`, `windows`. 모든 runner 명령이 받습니다.',
-    '`start`: the port it listens on.': '`start`: 수신할 포트.',
-    '8787 to 8790, by role': '역할에 따라 8787~8790',
-    '`start`: the address it listens on.': '`start`: 수신할 주소.',
-    '`start`: the token builds send to it.': '`start`: 빌드가 러너에 보내는 토큰.',
-    '`$CROSSBIND_RUNNER_TOKEN`, else a new one': '`$CROSSBIND_RUNNER_TOKEN`, 없으면 새 토큰',
-    '`init`: the folder to write.': '`init`: 작성할 폴더.',
-    "`init` for `cloudflare` only: the container's vCPUs, 1 to 4, with the least memory Cloudflare allows them.":
-        '`cloudflare`용 `init`에만 해당: 컨테이너의 vCPU 수(1~4)이며, 메모리는 Cloudflare가 그 vCPU에 허용하는 최솟값입니다.',
-    "Cloudflare's `standard-4` instance": 'Cloudflare의 `standard-4` 인스턴스',
-    '`start` and `init`: a tool image the builds pin to leave out of the runner, as `rust`. The runner holds every other one, and both commands name the ones it holds.':
-        '`start`와 `init`: `rust`처럼 빌드가 고정한 도구 이미지 중 러너에서 뺄 것. 러너는 나머지를 모두 갖추며, 두 명령 모두 러너가 갖춘 이미지를 알려 줍니다.',
-    'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
-        '빌드가 러너를 쓰는 방법: [원격 빌드](/guide/remote-builds/#own-runner).',
+    'Choose a platform image. Defaults to wasm.': '플랫폼 이미지를 선택합니다. 기본값은 wasm입니다.',
+    'Address to listen on. Defaults to 127.0.0.1.': '수신 대기할 주소. 기본값은 127.0.0.1입니다.',
+    'Local port.': '로컬 포트.',
+    'Omit the named tools.': '지정한 도구를 뺍니다.',
+    'Directory to create for deployment.': '배포용으로 만들 디렉터리.',
+    'CPU count on Cloudflare.': 'Cloudflare의 CPU 수.',
     'A runner serves the image digest pinned by the crossbind that started or generated it. A build whose crossbind pins another digest stops with `toolchain mismatch: runner has <image>, build pins <image>`: after upgrading crossbind, `runner delete` and `runner start` again, or rerun `runner init` and redeploy. Images are compared by digest, so a runner pulled through a registry mirror serves builds that pin the release digest.':
         '러너는 자신을 시작하거나 생성한 crossbind가 고정한 이미지 다이제스트를 제공합니다. crossbind가 다른 다이제스트를 고정한 빌드는 `toolchain mismatch: runner has <image>, build pins <image>`로 멈춥니다. crossbind를 업그레이드한 뒤에는 `runner delete`와 `runner start`를 다시 실행하거나, `runner init`을 다시 실행하고 다시 배포하세요. 이미지는 다이제스트로 비교하므로, 레지스트리 미러를 통해 가져온 러너도 릴리스 다이제스트를 고정한 빌드를 처리합니다.',
     Limits: '제한',

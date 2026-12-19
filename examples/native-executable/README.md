@@ -56,7 +56,7 @@ and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in t
 a build, write the notices to ship beside the executable of a platform:
 
 ```bash
-npx crossbind licenses --platform linuxmusl -e native --notices
+npx crossbind licenses --platform linuxmusl -o executable --notices
 ```
 
 `--check` beside it fails while a notice a license asks for is missing.

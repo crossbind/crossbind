@@ -56,10 +56,10 @@ export default {
         '`crossbind.config.js`：ビルド時に `crossbind build` とバンドラーのプラグインが読み込みます。何を、どのプラットフォーム向けに、どの拡張機能でビルドするか。すべてのプロジェクトにあります：[crossbind.config.js](/reference/config/crossbind-config/)。',
     '`initNative(opts)`, called when your app runs: the worker, the files and the environment the module starts with. Every app calls it: [initNative()](/reference/js/init-native/).':
         '`initNative(opts)`：アプリの実行時に呼び出します。モジュールが起動するときのワーカー、ファイル、環境。すべてのアプリが呼び出します：[initNative()](/reference/js/init-native/)。',
-    '`crossbind.build.js`, read when you build, only in a package that wraps a C or C++ library: [crossbind.build.js](/reference/config/crossbind-build/).':
-        '`crossbind.build.js`：ビルド時に読み込まれます。C や C++ のライブラリをラップするパッケージにだけあります：[crossbind.build.js](/reference/config/crossbind-build/)。',
-    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `runtime: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
-        "オプションは、それが読み込まれる場所に書きます：`useWorker: true` は `initNative()` のオプションなので、`crossbind.config.js` に書いても何も起きません。また、`useWorker` と `runtime: 'mt'` は別々の選択です：スレッドなしのワーカーも、ワーカーなしのスレッドも可能です。",
+    '`library.recipe`, read when you build, only in a package that wraps a C or C++ library: [Library recipes](/reference/extension-api/libraries/).':
+        '`library.recipe`。ビルド時に読み込まれ、C または C++ のライブラリをラップするパッケージにだけあります：[ライブラリのレシピ](/reference/extension-api/libraries/)。',
+    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `threading: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
+        "オプションは、それが読み込まれる場所に書きます：`useWorker: true` は `initNative()` のオプションなので、`crossbind.config.js` に書いても何も起きません。また、`useWorker` と `threading: 'mt'` は別々の選択です：スレッドなしのワーカーも、ワーカーなしのスレッドも可能です。",
     'Why crossbind': 'crossbind を選ぶ理由',
     'Beneath the header import, crossbind distributes native libraries for JavaScript runtimes: versioned packages, binaries per target, their dependencies, build recipes and runtime adapters.':
         'ヘッダーファイルのインポートの下で、crossbind は JavaScript の実行環境向けにネイティブライブラリを配布します：バージョン付きのパッケージ、ターゲットごとのバイナリ、その依存関係、ビルドのレシピ、ランタイムアダプター。',

@@ -7,7 +7,7 @@ export default {
         { type: 'h2', id: 'how-auto-generation-works', text: 'How auto-generation works' },
         {
             type: 'p',
-            text: 'For each header in cpp\'s `paths.header` (defaults to `paths.native`, defaults to `src/native`), crossbind generates an `.i` file with:',
+            text: 'For each header in cpp\'s `headerDir` (defaults to `nativeDir`, defaults to `src/native`), crossbind generates an `.i` file with:',
         },
         {
             type: 'code',

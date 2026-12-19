@@ -67,7 +67,7 @@ beforeEach(async () => {
     });
     vi.stubGlobal('Worker', ChannelWorker);
     Comlink = await import('comlink');
-    adapter = await import('../src/assets/js-runtime/adapters/worker-comlink.js');
+    adapter = await import('../src/runtime/adapters/worker-comlink.js');
     initOf = () => {
         const m = moduleOf();
         adapter.setCoercionModule(m);

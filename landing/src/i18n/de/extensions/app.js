@@ -5,11 +5,11 @@ export default {
         'Der App-Host: die Seite eines Projekts in der Webview des Systems und seine Bindungen nativ in Hermes, als App für macOS, Linux, Windows, iOS und Android.',
     npm: 'npm',
     Source: 'Quelle',
-    "That installs it with the app's package manager and lists `app()` in the app's `crossbind.config.js`, whose options are the app's settings; `target: { runtimeEnv: 'app' }` makes the project an app:":
-        "Das installiert ihn mit dem Paketmanager der App und listet `app()` in der `crossbind.config.js` der App, dessen Optionen die Einstellungen der App sind; `target: { runtimeEnv: 'app' }` macht das Projekt zur App:",
+    "That installs it with the app's package manager and lists `app()` in the app's `crossbind.config.js`, whose options are the app's settings; `output: 'app'` makes the project an app:":
+        "Das installiert ihn mit dem Paketmanager der App und listet `app()` in der `crossbind.config.js` der App, dessen Optionen die Einstellungen der App sind; `output: 'app'` macht das Projekt zur App:",
     Use: 'Verwendung',
-    "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
-        '`crossbind app dev` öffnet die App auf dem Dev-Server des Tools, und `crossbind app build` baut sie für diesen Rechner oder die Plattform, die `-p` nennt: eine macOS-, Linux- oder Windows-App, ein Xcode-Projekt für iOS oder eine Android-APK. Die Seite importiert `crossbind/app` für die eigenen Funktionen und Ereignisse der App.',
+    "`crossbind app dev` opens the app on the tool's dev server, and `crossbind build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `@crossbind/extension-app/page` for the app's own functions and events.":
+        '`crossbind app dev` öffnet die App auf dem Dev-Server des Tools, und `crossbind build` baut sie für diesen Rechner oder die Plattform, die `-p` nennt: eine macOS-, Linux- oder Windows-App, ein Xcode-Projekt für iOS oder eine Android-APK. Die Seite importiert `@crossbind/extension-app/page` für die eigenen Funktionen und Ereignisse der App.',
     Options: 'Optionen',
     "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
         '`app({ … })` nimmt die Einstellungen der App, jede optional: ihren Namen, ihre ID, ihr Symbol und ihr Fenster, die Links und Dateien, die sie öffnen, die Gründe, die sie für Geräte angibt, ihre Installer und ihre Stores. [Die Referenz](/reference/app/window/) beschreibt jede.',

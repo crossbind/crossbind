@@ -7,16 +7,18 @@
 export default function hooks({ endpoint }) {
     return {
         name: 'e2e-hooks',
-        contract: 11,
+        contract: 13,
         root: import.meta.dirname,
-        options: { endpoint },
-        app: {
-            sources: ['hooks.cpp'],
-            macos: { sources: ['macos.mm'] },
-            ios: { sources: ['ios.mm'] },
-            linux: { sources: ['linux.cpp'] },
-            windows: { sources: ['windows.cpp'] },
-            android: { java: 'android', class: 'dev.crossbind.e2e.hooks.HooksExtension' },
+        gives: {
+            'app:part': {
+                options: { endpoint },
+                sources: ['hooks.cpp'],
+                macos: { sources: ['macos.mm'] },
+                ios: { sources: ['ios.mm'] },
+                linux: { sources: ['linux.cpp'] },
+                windows: { sources: ['windows.cpp'] },
+                android: { java: 'android', class: 'dev.crossbind.e2e.hooks.HooksExtension' },
+            },
         },
     };
 }

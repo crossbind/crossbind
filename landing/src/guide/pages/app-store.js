@@ -21,7 +21,7 @@ jobs:
   publish:
     runs-on: macos-latest
     env:
-      CROSSBIND_RUNNER: LOCAL
+      CROSSBIND_RUNNER: local
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -33,7 +33,7 @@ jobs:
         with:
           path: ~/.crossbind/cache/hermes
           key: hermes-\${{ hashFiles('package-lock.json') }}
-      - run: npx crossbind app upload -p ios
+      - run: npx crossbind upload -p ios
         env:
           CROSSBIND_APPLE_API_KEY: \${{ secrets.APPLE_API_KEY }}
           CROSSBIND_APPLE_API_KEY_ID: \${{ vars.APPLE_API_KEY_ID }}
@@ -43,7 +43,7 @@ export default {
     slug: 'app-store',
     title: 'App Store',
     description: 'Upload an iOS app to App Store Connect and TestFlight with one command, hand it to App Review, and keep its listing in files.',
-    lede: '`crossbind app upload app-store -p ios` (or `crossbind app upload -p ios`) builds the iOS app on a Mac with Xcode and uploads it to App Store Connect; TestFlight hands it to testers once Apple has processed it, usually within 5 to 30 minutes. Without `-p`, `crossbind app upload app-store` sends the macOS app after it. `crossbind app release app-store` then hands the version to App Review, with its listing and no build.',
+    lede: '`crossbind upload app-store -p ios` (or `crossbind upload -p ios`) builds the iOS app on a Mac with Xcode and uploads it to App Store Connect; TestFlight hands it to testers once Apple has processed it, usually within 5 to 30 minutes. Without `-p`, `crossbind upload app-store` sends the macOS app after it. `crossbind release app-store` then hands the version to App Review, with its listing and no build.',
     blocks: [
         { type: 'h2', id: 'needs', text: 'What it needs' },
         { type: 'p', text: 'Before the build, the upload checks that it has:' },
@@ -59,12 +59,11 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import app from '@crossbind/extension-app/crossbind.extension.js';
-import appStore from '@crossbind/extension-app-store/crossbind.extension.js';
+            code: `import app from '@crossbind/extension-app';
+import appStore from '@crossbind/extension-app-store';
 
 export default {
-    general: { name: 'my-app' },
-    target: { runtimeEnv: 'app' },
+    name: 'my-app',
     extensions: [
         app({
             id: 'com.example.myapp',
@@ -75,7 +74,9 @@ export default {
         }),
         appStore(),
     ],
-    paths: { config: import.meta.url },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
 };`,
         },
         {
@@ -118,7 +119,7 @@ export default {
         { type: 'h2', id: 'review', text: 'App Review' },
         {
             type: 'p',
-            text: "`crossbind app release app-store` hands the version to App Review, with no build, through App Store Connect's API, with the API key above of the App Manager or Admin role, on any machine. It checks that App Store Connect has the app, that the version is not out or in review, and that App Review has no other submission of the app, and it takes the newest build of the version TestFlight's testers have: one still processing, or none, stops it before anything changes. A build uploaded without an answer on encryption takes `app({ encryption })`'s.",
+            text: "`crossbind release app-store` hands the version to App Review, with no build, through App Store Connect's API, with the API key above of the App Manager or Admin role, on any machine. It checks that App Store Connect has the app, that the version is not out or in review, and that App Review has no other submission of the app, and it takes the newest build of the version TestFlight's testers have: one still processing, or none, stops it before anything changes. A build uploaded without an answer on encryption takes `app({ encryption })`'s.",
         },
         {
             type: 'p',
@@ -126,7 +127,7 @@ export default {
         },
         {
             type: 'p',
-            text: "What only App Store Connect does stays there: screenshots of devices the listing has no folder for, app previews, App Privacy answers, price and availability, content rights, export compliance documents, and replies to App Review. `crossbind app store app-store` lists each, with what to enter. The age rating, categories, copyright and App Review's contact go with `--send` and with a release, from the [listing](#listing)'s files.",
+            text: "What only App Store Connect does stays there: screenshots of devices the listing has no folder for, app previews, App Privacy answers, price and availability, content rights, export compliance documents, and replies to App Review. `crossbind store app-store` lists each, with what to enter. The age rating, categories, copyright and App Review's contact go with `--send` and with a release, from the [listing](#listing)'s files.",
         },
         {
             type: 'p',
@@ -137,7 +138,7 @@ export default {
         { type: 'h2', id: 'listing', text: 'The listing' },
         {
             type: 'p',
-            text: "A project's `store/app-store` folder holds its App Store listing, which goes up with `crossbind app store app-store --send`, with no build, through the API key above, and with a release: a folder per locale, named as App Store Connect names it (`en-US`, `tr`, `zh-Hans`), with these text files and a folder of screenshots per display type:",
+            text: "A project's `store/app-store` folder holds its App Store listing, which goes up with `crossbind store app-store --send`, with no build, through the API key above, and with a release: a folder per locale, named as App Store Connect names it (`en-US`, `tr`, `zh-Hans`), with these text files and a folder of screenshots per display type:",
         },
         { type: 'code', file: 'store/app-store', code: LISTING },
         {
@@ -180,7 +181,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Images are opaque and up to 500 MiB. To reuse an image of App Store Connect\'s Asset Library instead, set `creativeAssets.header.assetId` in the locale\'s `listing.json`; each placement takes one image or one library image. `crossbind app store app-store` lists the placements set and checks their files, `--send -p ios` puts them on the version, and `crossbind app release app-store -p ios` sends them with it. crossbind waits for Apple to process a new image before it changes a placement, reuses an image it uploaded with the same content, and changes only the placements set.',
+            text: 'Images are opaque and up to 500 MiB. To reuse an image of App Store Connect\'s Asset Library instead, set `creativeAssets.header.assetId` in the locale\'s `listing.json`; each placement takes one image or one library image. `crossbind store app-store` lists the placements set and checks their files, `--send -p ios` puts them on the version, and `crossbind release app-store -p ios` sends them with it. crossbind waits for Apple to process a new image before it changes a placement, reuses an image it uploaded with the same content, and changes only the placements set.',
         },
         {
             type: 'p',
@@ -191,7 +192,7 @@ export default {
         { type: 'h2', id: 'mac-app-store', text: 'The Mac App Store' },
         {
             type: 'p',
-            text: `\`crossbind app upload app-store -p macos\`, or the upload without \`-p\` after the iOS app, sends the macOS app into the same App Store Connect record, as a universal purchase, once you add its macOS platform there with the + beside the platform in the sidebar. It builds the app in the App Sandbox ([The App Sandbox](/reference/app/installers/#the-app-sandbox)), without its updater and for macOS 13 or later, and Xcode exports it to App Store Connect as it does the iOS app: Xcode's account or an Admin key signs the app and its installer package in the cloud, so you make no certificate by hand. The upload carries the app's and Hermes' debug symbols, but crossbind builds a macOS app without debug information, so its crash reports show functions without files and lines. TestFlight hands it to Mac testers, and \`crossbind app release app-store -p macos\` to App Review with the listing's \`APP_DESKTOP\` screenshots; \`crossbind app store app-store\` lists what is left. Full reference: [Stores](/reference/app/stores/).`,
+            text: `\`crossbind upload app-store -p macos\`, or the upload without \`-p\` after the iOS app, sends the macOS app into the same App Store Connect record, as a universal purchase, once you add its macOS platform there with the + beside the platform in the sidebar. It builds the app in the App Sandbox ([The App Sandbox](/reference/app/installers/#the-app-sandbox)), without its updater and for macOS 13 or later, and Xcode exports it to App Store Connect as it does the iOS app: Xcode's account or an Admin key signs the app and its installer package in the cloud, so you make no certificate by hand. The upload carries the app's and Hermes' debug symbols, but crossbind builds a macOS app without debug information, so its crash reports show functions without files and lines. TestFlight hands it to Mac testers, and \`crossbind release app-store -p macos\` to App Review with the listing's \`APP_DESKTOP\` screenshots; \`crossbind store app-store\` lists what is left. Full reference: [Stores](/reference/app/stores/).`,
         },
 
         { type: 'h2', id: 'ci', text: 'From CI' },
@@ -210,7 +211,7 @@ export default {
         { type: 'code', file: '.github/workflows/testflight.yml', code: TESTFLIGHT },
         {
             type: 'p',
-            text: "`CROSSBIND_RUNNER: LOCAL` keeps every build step, such as a Rust crate's, on the runner. The cache saves downloading Hermes and its debug symbols at each run. The key goes in as its secret's text, so no step writes it to a file; where a tool takes a file, crossbind writes one only the job's user can read and removes it when the upload ends.",
+            text: "`CROSSBIND_RUNNER: local` keeps every build step, such as a Rust crate's, on the runner. The cache saves downloading Hermes and its debug symbols at each run. The key goes in as its secret's text, so no step writes it to a file; where a tool takes a file, crossbind writes one only the job's user can read and removes it when the upload ends.",
         },
         {
             type: 'p',

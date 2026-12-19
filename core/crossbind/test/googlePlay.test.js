@@ -464,7 +464,7 @@ describe('a release on Google Play put out on production', () => {
     test('stops where no testing track has a release out to testers, and names the rights production takes', async () => {
         answers['GET /edits/E1/tracks'] = () => json(200, { tracks: [{ track: 'internal', releases: [{ status: 'draft', versionCodes: ['1000004'] }] }, { track: 'production' }] });
         await expect(promoteRelease('dev.example.app', credentials(), { status: 'completed' }))
-            .rejects.toThrow("crossbind: Google Play's testing tracks have no release of dev.example.app out to testers: crossbind app upload google-play puts one there, and Play Console rolls a draft out.");
+            .rejects.toThrow("crossbind: Google Play's testing tracks have no release of dev.example.app out to testers: crossbind upload google-play puts one there, and Play Console rolls a draft out.");
         expect(requests.at(-1).route).toBe('DELETE /edits/E1');
         delete answers['GET /edits/E1/tracks'];
         answers['PUT /edits/E1/tracks/production'] = () => failure(403, 'The caller does not have permission');

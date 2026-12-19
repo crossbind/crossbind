@@ -1,38 +1,28 @@
-import { describe, test, expect, afterEach } from 'vitest';
+import { describe, test, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import state, { setAllDependecyPaths } from '../src/state/index.js';
+import { setDependencyPaths } from '../src/config/dependencyPaths.js';
 
 // These strings become the -I / -L / -l flags and the --with-<lib>config arguments a build
 // recipe passes to configure. A wrong shape here does not fail loudly: the compiler just cannot
 // find the dependency it was told to link.
-// Shaped like a filled config: getFilledConfig always defaults targetSpecs to [].
-const dep = (name, { libName = [name], targetSpecs = [] } = {}) => ({
+const dep = (name, { libName = [name], forTarget } = {}) => ({
     general: { name },
     paths: { output: `/pkg/${name}/dist`, project: `/pkg/${name}` },
     export: { libName },
-    targetSpecs,
+    forTarget,
 });
 
 const target = (over) => ({ platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', path: 'wasm-wasm32-st-release', ...over });
 
-const originalTargets = state.targets;
-const originalConfig = state.config;
-
 const run = (targets, allDependencies) => {
-    state.targets = targets;
-    state.config = { allDependencies };
-    setAllDependecyPaths();
-    return state.config.allDependencyPaths;
+    const config = { targets, allDependencies };
+    setDependencyPaths(config);
+    return config.allDependencyPaths;
 };
 
-afterEach(() => {
-    state.targets = originalTargets;
-    state.config = originalConfig;
-});
-
-describe('setAllDependecyPaths', () => {
+describe('setDependencyPaths', () => {
     test('lays out the prebuilt tree the recipes expect', () => {
         const paths = run([target()], [dep('zlib', { libName: ['z'] })]);
 
@@ -82,20 +72,20 @@ describe('setAllDependecyPaths', () => {
         const shared = run([androidTarget], [dep('zlib', { libName: ['z'] })]);
         expect(shared['android-arm64-v8a-mt-release'].z.lib).toMatch(/libz\.so$/);
 
-        const staticDep = dep('zlib', { libName: ['z'], targetSpecs: [{ platform: 'android', specs: { libType: 'static' } }] });
+        const staticDep = dep('zlib', { libName: ['z'], forTarget: target => target.platform === 'android' ? { libType: 'static' } : {} });
         const stat = run([androidTarget], [staticDep]);
         expect(stat['android-arm64-v8a-mt-release'].z.lib).toMatch(/libz\.a$/);
     });
 
-    test('resolves ios to the matching xcframework slice', () => {
+    test('resolves each iOS SDK to its own prebuilt directory', () => {
         const device = target({ platform: 'ios', arch: 'iphoneos', runtime: 'mt', path: 'ios-iphoneos-mt-release' });
         const simulator = target({ platform: 'ios', arch: 'iphonesimulator', runtime: 'mt', path: 'ios-iphonesimulator-mt-release' });
 
         const paths = run([device, simulator], [dep('zlib', { libName: ['z'] })]);
 
-        expect(paths['ios-iphoneos-mt-release'].z.header).toBe('/pkg/zlib/z.xcframework/ios-arm64/Headers');
-        expect(paths['ios-iphoneos-mt-release'].z.lib).toBe('/pkg/zlib/z.xcframework/ios-arm64/libz.a');
-        expect(paths['ios-iphonesimulator-mt-release'].z.libPath).toBe('/pkg/zlib/z.xcframework/ios-arm64-simulator');
+        expect(paths['ios-iphoneos-mt-release'].z.header).toBe('/pkg/zlib/dist/prebuilt/ios-iphoneos-mt-release/include');
+        expect(paths['ios-iphoneos-mt-release'].z.lib).toBe('/pkg/zlib/dist/prebuilt/ios-iphoneos-mt-release/lib/libz.a');
+        expect(paths['ios-iphonesimulator-mt-release'].z.libPath).toBe('/pkg/zlib/dist/prebuilt/ios-iphonesimulator-mt-release/lib');
     });
 
     // A project can list a port's packages for several platforms, which share the library's name.
@@ -109,7 +99,7 @@ describe('setAllDependecyPaths', () => {
         [[ios, win32], [win32, ios]].forEach((order) => {
             const paths = run([simulator, windows], order);
 
-            expect(paths['ios-iphonesimulator-mt-release'].gdal.lib).toBe('/pkg/gdal-ios/gdal.xcframework/ios-arm64-simulator/libgdal.a');
+            expect(paths['ios-iphonesimulator-mt-release'].gdal.lib).toBe('/pkg/gdal-ios/dist/prebuilt/ios-iphonesimulator-mt-release/lib/libgdal.a');
             expect(paths['win32-x64-mt-release'].gdal.root).toBe('/pkg/gdal-win32/dist/prebuilt/win32-x64-mt-release');
         });
     });

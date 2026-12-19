@@ -6,7 +6,7 @@ import os from 'node:os';
 import upath from 'upath';
 
 const h = vi.hoisted(() => ({ config: null }));
-vi.mock('../src/state/index.js', () => ({ default: { get config() { return h.config; } } }));
+
 
 const TARGET = { path: 'wasm-wasm32-st-release', platform: 'wasm' };
 
@@ -40,7 +40,7 @@ describe('getDependFilePath for a header of an npm dependency', () => {
     async function resolver(dependencies) {
         h.config = { allDependencies: dependencies, ext: { header: ['h'], module: ['i'] } };
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
-        return (source) => getDependFilePath(source, TARGET);
+        return (source, target = TARGET) => getDependFilePath(h.config, source, target);
     }
 
     test('a prebuilt package resolves the header its target ships', async () => {
@@ -50,6 +50,36 @@ describe('getDependFilePath for a header of an npm dependency', () => {
         fs.writeFileSync(header, '');
         const resolve = await resolver([lib]);
         expect(resolve('my-prebuilt-lib/Matrix.h')).toBe(header);
+    });
+
+    test('a debug import uses the same prebuilt as the archive, preferring an installed debug tree', async () => {
+        const lib = packageConfig(root, 'my-lib', { type: 'cmake' });
+        lib.library = { links: true };
+        const debug = { ...TARGET, buildType: 'debug', path: 'wasm-wasm32-st-debug', releasePath: TARGET.path };
+        const install = target => {
+            const file = upath.join(lib.paths.output, 'prebuilt', target.path, 'include/Matrix.h');
+            fs.mkdirSync(upath.dirname(file), { recursive: true });
+            fs.writeFileSync(file, '');
+            return file;
+        };
+        const resolve = await resolver([lib]);
+        const releaseHeader = install(TARGET);
+        expect(resolve('my-lib/Matrix.h', debug)).toBe(releaseHeader);
+        const debugHeader = install(debug);
+        expect(resolve('my-lib/Matrix.h', debug)).toBe(debugHeader);
+    });
+
+    test('a package source stages release headers even if a stale debug tree exists', async () => {
+        const dep = packageConfig(root, 'zlib', { type: 'cmake' });
+        dep.general.packageSource = { name: 'conan' };
+        const debug = { ...TARGET, buildType: 'debug', path: 'wasm-wasm32-st-debug', releasePath: TARGET.path };
+        const header = target => upath.join(dep.paths.output, 'prebuilt', target.path, 'include/zlib.h');
+        for (const target of [TARGET, debug]) {
+            fs.mkdirSync(upath.dirname(header(target)), { recursive: true });
+            fs.writeFileSync(header(target), '');
+        }
+        const resolve = await resolver([dep]);
+        expect(resolve('zlib/zlib.h', debug)).toBe(header(TARGET));
     });
 
     test('a prebuilt package without this target names the folder it looked for', async () => {
@@ -75,7 +105,7 @@ describe('getDependFilePath for an import by a scheme no extension of the projec
     async function resolver() {
         h.config = { allDependencies: [], packageSources: [], ext: { header: ['h'], module: ['i'] } };
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
-        return (source) => getDependFilePath(source, TARGET);
+        return (source) => getDependFilePath(h.config, source, TARGET);
     }
 
     test('a header by an unlisted scheme stops, naming the package that takes it', async () => {

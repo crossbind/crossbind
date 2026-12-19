@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { androidAppId, appDisplayName, appId } from '../../../core/crossbind/src/utils/appOptions.js';
+import { androidAppId, appDisplayName, appId } from '../../../extensions/app/src/utils/appOptions.js';
 import { makeFilter } from '../scripts/build-templates.js';
 import {
     appName, nameDesktopApp, nameElectronApp, nameExpoApp,
@@ -35,7 +35,7 @@ const filesHolding = (project, word) => filesOf(project).filter((file) => read(p
 // The project's config as crossbind reads it.
 const configOf = async (project) => {
     const exported = (await import(pathToFileURL(path.join(project, 'crossbind.config.js')).href)).default;
-    return { ...exported, app: exported.extensions.find(({ name }) => name === 'app')?.options ?? {} };
+    return { ...exported, general: { name: exported.name }, app: exported.extensions.find(({ name }) => name === 'app')?.options ?? {} };
 };
 
 test('an app is named after its project folder', () => {
@@ -51,12 +51,13 @@ test('the scaffolded desktop app shows its project\'s name and takes its id from
     await nameDesktopApp(project, 'my-app');
 
     const config = await configOf(project);
-    assert.equal(config.general.name, 'my-app');
+    assert.equal(config.name, 'my-app');
     assert.equal(appDisplayName(config), 'my-app');
-    assert.equal(appId(config), 'dev.crossbind.my-app');
-    assert.equal(androidAppId(config), 'dev.crossbind.my_app');
-    assert.match(read(project, 'README.md'), /`dist\/my-app\.app`/);
+    assert.equal(appId(config), 'dev.crossbind.myapp');
+    assert.equal(androidAppId(config), 'dev.crossbind.myapp');
+    assert.match(read(project, 'README.md'), /`release\/my-app\.app`/);
     assert.deepEqual(filesHolding(project, 'crossbind-example-desktop-app'), []);
+    assert.deepEqual(filesHolding(project, 'dev.crossbind.example.desktopapp'), []);
 });
 
 test('a desktop app name with a quotation mark of its own stays a string of the config', async (t) => {

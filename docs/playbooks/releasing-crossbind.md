@@ -24,8 +24,10 @@ Unknown prerelease identifiers fail. Stable packages publish directly to `latest
 
 A package is selected when its committed version is newer than its corresponding npm channel. All
 packages selected for one release use the common version recorded in `releases/npm/VERSION`.
-Unchanged packages keep their older versions and are not republished. This is a locked release
-train, not a requirement that every workspace package always have the same version.
+For every publishable package left out, the planner compares the entire package folder at the
+release commit with the commit npm records for its published version. Even a README or test change
+requires the package to join the train. The plan also stops if the published commit is missing
+or Git cannot compare the two commits. Unchanged packages may keep their older versions.
 
 A package already published by the same workflow and release commit is selected for an idempotent
 partial-run resume. A train version partially used by another commit fails; the maintainer must

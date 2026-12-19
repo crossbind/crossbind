@@ -14,8 +14,8 @@ export default {
     'Import it': 'الاستيراد',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         'تفصل البادئة حزمة crate عن حزمة npm بالاسم نفسه، كما يفعل `node:`. ويتيح `initNative()` واحد كل وحدة. واستيراد حزمة crate لا يعلنها `cargo({ … })` يُفشل البناء.',
-    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        'في المتصفح تعمل الوحدة في عامل افتراضيًا، لذا يعيد كل استدعاء وعدًا ([المتصفح](/guide/browser/#runtime)). ويحل Node.js دون أداة تجميع عمليات استيراد `cargo:` عبر الخطافات التي يكتبها `crossbind build -e node` ([Node.js](/guide/node/)).',
+    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        'في المتصفح تعمل الوحدة في عامل افتراضيًا، لذا يعيد كل استدعاء وعدًا ([المتصفح](/guide/browser/#runtime)). ويحل Node.js دون أداة تجميع عمليات استيراد `cargo:` عبر الخطافات التي يكتبها `crossbind build -o node` ([Node.js](/guide/node/)).',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
         'قد تصدّر حزمتا crate الاسم نفسه، كما يفعل `semver::Version` و `uuid::Version`. ويُستورد كل منهما من وحدة `cargo:` الخاصة به ويُعاد تسميته باستخدام `as`؛ أما في كائن الوحدة الذي يعيده `initNative()` فلهما أسماء ببادئات.',
     'One module at a time': 'وحدة واحدة في كل مرة',

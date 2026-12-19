@@ -352,7 +352,10 @@ async function osvCommitVulnerabilities(commit, dependencies) {
 
 // OSV judges the release as upstream tagged it, so what a recipe's patches fix still shows up against the pinned commit.
 async function recipePatches(root, library) {
-    const recipe = path.join(root, 'extensions', library, 'base', 'build.mjs');
+    const folder = path.join(root, 'extensions', library, 'base');
+    const entry = path.join(folder, 'index.js');
+    if (fs.existsSync(entry)) return (await import(pathToFileURL(entry).href)).default().library.recipe?.patches ?? [];
+    const recipe = path.join(folder, 'build.mjs');
     if (!fs.existsSync(recipe)) return [];
     const { default: build } = await import(pathToFileURL(recipe).href);
     return build?.patches ?? [];

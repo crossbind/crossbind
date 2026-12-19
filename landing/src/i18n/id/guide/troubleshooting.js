@@ -12,21 +12,21 @@ export default {
     'undefined symbol: <name>': 'undefined symbol: <name>',
     '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
         '**Pustaka yang tidak ada.** Tidak ada pustaka di `extensions` yang menyediakan simbol tersebut, atau paketnya untuk platform ini tidak terinstal: tambahkan dengan `crossbind add`, dengan `-p` untuk platform yang tidak dibangun proyek secara default.',
-    '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
-        '**Bentrokan simbol.** Dua pustaka (library) mengekspor nama yang sama (contoh klasiknya `iconv`). Ganti nama salah satu kelompok simbol dengan entri `replaceList` di `crossbind.build.js`, atau keluarkan arsip duplikat dengan `targetSpecs[].specs.ignoreLibName`.',
+    '**A symbol clash.** When two libraries export the same name, use an `edits` entry in the recipe to rename one set, or change the libraries selected for that platform.':
+        '**Bentrokan simbol.** Jika dua pustaka mengekspor nama yang sama, gunakan entri `edits` di resep untuk mengganti nama simbol salah satunya, atau ubah pustaka yang dipilih untuk platform tersebut.',
     'cannot find -l<libname>': 'cannot find -l<libname>',
     'The dependency built, but produced a different `.a` name than expected. Check `export.libName` in that package and confirm the file exists under its `dist/.../lib/`.':
         'Dependensi berhasil dibangun, tetapi menghasilkan nama `.a` yang berbeda dari yang diharapkan. Periksa `export.libName` di paket tersebut dan pastikan file itu ada di bawah `dist/.../lib/` milik paket tersebut.',
     'CPU intrinsics that will not compile': 'Intrinsik CPU yang tidak dapat dikompilasi',
-    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `replaceList` entry:':
-        'Kode upstream yang memakai `__asm__`, `CPL_CPUID`, atau `<immintrin.h>` tidak memiliki padanan di wasm. Lindungi kode tersebut dengan `#ifdef __wasm__` melalui entri `replaceList`:',
+    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `edits` entry:':
+        'Kode upstream yang memakai `__asm__`, `CPL_CPUID`, atau `<immintrin.h>` tidak memiliki padanan di wasm. Lindungi kode tersebut dengan `#ifdef __wasm__` melalui entri `edits`:',
     'shared-memory is disallowed … not compiled with atomics':
         'shared-memory is disallowed … not compiled with atomics',
     "A multithreaded link pulled in a Rust archive built without atomics, almost always an old prebuilt of a Rust package. Rebuild that package's wasm output (after `rustup toolchain install nightly --component rust-src`), or update to a version whose `mt` prebuilt has them.":
         'Penautan multithread menarik arsip Rust yang dibangun tanpa atomics, hampir selalu build siap pakai lama dari sebuah paket Rust. Bangun ulang keluaran wasm paket tersebut (setelah `rustup toolchain install nightly --component rust-src`), atau tingkatkan versi ke rilis yang menyertakan build siap pakai `mt` dengan atomics.',
     'RuntimeError: index out of bounds during the build': 'RuntimeError: index out of bounds saat build',
-    "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
-        "Emscripten sendiri kehabisan memori saat menautkan. Naikkan memorinya dengan `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.",
+    "Emscripten itself ran out of memory while linking. Raise it with `linkFlags: ['-sINITIAL_MEMORY=512MB']`.":
+        "Emscripten sendiri kehabisan memori saat menautkan. Naikkan memorinya dengan `linkFlags: ['-sINITIAL_MEMORY=512MB']`.",
     'configure: error: cannot find … (an autotools library)': 'configure: error: cannot find … (pustaka autotools)',
     "A `configure` build of a package cannot find a dependency's header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency's short name: with a wrong one CMake and configure fall back to the system's headers without a word.":
         'Build `configure` sebuah paket tidak dapat menemukan file header atau pustaka dependensi. Cantumkan dependensi tersebut, dan teruskan foldernya dari `getBuildParams`, seperti `--with-x=${depPaths.x.header}`. Periksa bahwa kuncinya adalah nama pendek dependensi: dengan kunci yang salah, CMake dan configure beralih ke file header sistem tanpa pemberitahuan apa pun.',
@@ -84,10 +84,10 @@ export default {
     'Cross-cutting symptoms': 'Gejala lintas lapisan',
     '**The streaming compile fails.** `wasm streaming compile failed` means either the host serves `.wasm` as `application/octet-stream` instead of `application/wasm`, or `mt` and `st` builds got mixed: clean and rebuild after switching.':
         '**Kompilasi streaming gagal.** `wasm streaming compile failed` berarti server menyajikan `.wasm` sebagai `application/octet-stream`, bukan `application/wasm`, atau build `mt` dan `st` tercampur: bersihkan dan bangun ulang setelah beralih.',
-    '**The build succeeds but produces nothing.** Look for `Skipping target: ...` in the log: a `functions.isEnabled` override or a `target.platform` filter is excluding everything.':
-        '**Build berhasil tetapi tidak menghasilkan apa pun.** Cari `Skipping target: ...` di log: override `functions.isEnabled` atau filter `target.platform` menyaring habis semua target.',
-    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `paths.native` points: the plugins watch exactly those files.':
-        '**Hot reload mengabaikan perubahan C++.** Mulai ulang server pengembangan, lalu periksa ke mana `paths.native` mengarah: plugin memantau tepat file-file tersebut.',
+    '**The build succeeds but produces nothing.** Check that `platforms` and `output` select a compatible target and that the command line selects it too.':
+        '**Build berhasil tetapi tidak menghasilkan apa pun.** Periksa bahwa `platforms` dan `output` memilih target yang kompatibel dan baris perintah juga memilihnya.',
+    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `nativeDir` points: the plugins watch exactly those files.':
+        '**Hot reload mengabaikan perubahan C++.** Mulai ulang server pengembangan, lalu periksa ke mana `nativeDir` mengarah: plugin memantau tepat file-file tersebut.',
     'When nothing above matches': 'Jika tidak ada yang cocok di atas',
     'Check the [prerequisites](/guide/quick-start/#prerequisites): most odd build failures are a missing tool.':
         'Periksa [prasyarat](/guide/quick-start/#prerequisites): sebagian besar kegagalan build yang aneh disebabkan oleh alat yang belum terinstal.',

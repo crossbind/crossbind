@@ -65,6 +65,7 @@ the term, never in a heading, a table cell or the page's description.
 | cache | önbellek |
 | callback | callback |
 | Changelog | Sürüm notları |
+| channel (an extension's: `app:part`, opened by the app) | kanal: "`app:part` kanalı" |
 | certificate, certificate signing request (CSR) | sertifika, sertifika imzalama isteği (CSR) |
 | check (one `crossbind doctor` runs); it passes | denetim; başarılı: "başarılıysa" (VS Code) |
 | checksum | sağlama toplamı |
@@ -76,9 +77,11 @@ the term, never in a heading, a table cell or the page's description.
 | conformal, equal-area (projections) | konform, eş alanlı |
 | console | konsol |
 | constructor | yapıcı |
+| consumer (a project that uses a library) | kullanan proje: "kütüphaneyi kullanan bir proje" |
 | container | container |
 | contour lines | eş yükselti eğrileri |
 | contract (the extension contract) | sözleşme: "sözleşme sürümü" |
+| contribution (to a channel) | katkı |
 | copyright notice, permission notice | telif hakkı bildirimi, izin bildirimi |
 | coverage (GEOS, polygons that share borders) | kapsama; (coverage) on first use |
 | crate | crate |
@@ -142,6 +145,7 @@ the term, never in a heading, a table cell or the page's description.
 | image (a container's) | imaj: araç zinciri imajı |
 | host (the app's native side) | host |
 | host (a server that serves the site) | sunucu |
+| host (the machine a build runs on: host tools) | ana makine: "ana makinedeki araçlar" |
 | hot reload | anında yeniden yükleme (hot reload) |
 | import (verb) | içe aktarmak |
 | installer | yükleyici; setup program: kurulum programı |
@@ -149,6 +153,7 @@ the term, never in a heading, a table cell or the page's description.
 | integration (a tool's) | entegrasyon |
 | issue (GitHub) | issue: "bir issue açın" |
 | keychain | anahtar zinciri |
+| launcher (a program that starts another) | başlatıcı |
 | layer (GIS) | katman |
 | legacy provider (OpenSSL) | legacy provider, as OpenSSL names it |
 | lesson, step (the tutorial's) | ders, adım |
@@ -160,6 +165,7 @@ the term, never in a heading, a table cell or the page's description.
 | lock file | kilit dosyası |
 | log (what a program writes) | günlük kaydı; a log callback: günlük callback'i |
 | macro | makro |
+| main export (a package's) | ana dışa aktarım |
 | major version | ana sürüm |
 | metadata | üst veri |
 | middleware | middleware |
@@ -179,9 +185,11 @@ the term, never in a heading, a table cell or the page's description.
 | package | paket |
 | notices (the license texts an app carries) | lisans bildirimleri; a third-party notices file: üçüncü taraf bildirimleri dosyası |
 | package manager, package source | paket yöneticisi, paket kaynağı |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | paket oluşturucu; paketleyici is the bundler |
 | page thread | sayfa iş parçacığı |
 | panic (Rust) | panic: "panic'i" |
 | parse, parser | ayrıştırmak, ayrıştırıcı |
+| part (an app's, `app:part`) | parça: "uygulama parçası" |
 | peer dependency | peer dependency |
 | picker (the system's) | seçici |
 | plain Rust | sade Rust |
@@ -260,6 +268,7 @@ the term, never in a heading, a table cell or the page's description.
 | target | hedef |
 | template (C++) | şablon (template) |
 | template (create-crossbind) | şablon: "Şablondan başlayın" |
+| tenant (Entra ID) | kiracı |
 | tester | test kullanıcısı |
 | third-party | üçüncü taraf |
 | thread, main thread, UI thread | iş parçacığı, ana iş parçacığı, UI iş parçacığı; the module's: modülün iş parçacığı |
@@ -292,6 +301,7 @@ the term, never in a heading, a table cell or the page's description.
 | worker, worker mode | worker, worker modu |
 | workflow, job (GitHub Actions) | workflow, job |
 | workspace (npm, pnpm) | workspace |
+| workspace root | workspace kökü |
 | wrapper | sarmalayıcı |
 
 ## Release notes

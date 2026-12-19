@@ -1,18 +1,18 @@
 export default {
     slug: 'native-functions',
     title: 'Native functions and events',
-    description: 'Call what an app\'s host does from its page through crossbind/app, add functions with extensions, and send progress and events from C++ back to the page.',
-    lede: 'An app\'s page calls what its host does for it, as its dialogs, its folders and its shell, through `crossbind/app`, and your C++ through the headers it imports, as a web page does. Native code answers through callbacks and events.',
+    description: 'Call what an app\'s host does from its page through @crossbind/extension-app/page, add functions with extensions, and send progress and events from C++ back to the page.',
+    lede: 'An app\'s page calls what its host does for it, as its dialogs, its folders and its shell, through `@crossbind/extension-app/page`, and your C++ through the headers it imports, as a web page does. Native code answers through callbacks and events.',
     blocks: [
         { type: 'h2', id: 'call', text: 'Call the host' },
         {
             type: 'p',
-            text: 'Import the host\'s functions from `crossbind/app`. Each returns a promise once `initNative()` has run, and rejects on a platform that has not got it. A save dialog that hands its path to your C++, and the app\'s own folders:',
+            text: 'Import the host\'s functions from `@crossbind/extension-app/page`. Each returns a promise once `initNative()` has run, and rejects on a platform that has not got it. A save dialog that hands its path to your C++, and the app\'s own folders:',
         },
         {
             type: 'code',
             file: 'src/main.js',
-            code: `import { app, dialog, shell } from 'crossbind/app';
+            code: `import { app, dialog, shell } from '@crossbind/extension-app/page';
 
 const file = await dialog.save({ defaultName: 'report.csv', filters: [{ name: 'CSV', extensions: ['csv'] }] });
 if (file) await Native.exportReport(file);
@@ -48,7 +48,7 @@ if (choice === 0) await Native.saveReport();`,
         },
         {
             type: 'p',
-            text: 'Every function, its options and what each platform does: [crossbind/app](/reference/js/app/#the-app-s-functions).',
+            text: 'Every function, its options and what each platform does: [@crossbind/extension-app/page](/reference/js/app/#the-app-s-functions).',
         },
 
         { type: 'h2', id: 'extensions', text: 'More functions from extensions' },
@@ -59,7 +59,7 @@ if (choice === 0) await Native.saveReport();`,
         { type: 'code', file: 'shell', code: 'npx crossbind add @crossbind/extension-clipboard' },
         {
             type: 'p',
-            text: '[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md), for one, reads and writes the clipboard\'s text on every platform. An extension\'s package calls its functions by name with `invoke` from `crossbind/app`, as `invoke(\'clipboard.readText\')`, and the page imports the package\'s own functions:',
+            text: '[`@crossbind/extension-clipboard`](https://github.com/crossbind/crossbind/blob/main/extensions/clipboard/README.md), for one, reads and writes the clipboard\'s text on every platform. An extension\'s package calls its functions by name with `invoke` from `@crossbind/extension-app/page`, as `invoke(\'clipboard.readText\')`, and the page imports the package\'s own functions:',
         },
         {
             type: 'code',
@@ -96,7 +96,7 @@ if (choice === 0) await Native.saveReport();`,
         {
             type: 'code',
             file: 'src/main.js',
-            code: `import { events } from 'crossbind/app';
+            code: `import { events } from '@crossbind/extension-app/page';
 
 const stop = events.on('progress', ({ done }) => { progress.value = done; });`,
         },

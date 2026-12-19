@@ -21,33 +21,32 @@ For PRs touching a library family in `extensions/`:
 ### Structure
 
 - [ ] The family uses `extensions/<name>/{base,wasm,android,ios,darwin,linux,linuxmusl,win32,wasi}`; add `standalone-wasi/` only when an upstream CLI is published.
-- [ ] `base/` contains `package.json`, `build.mjs`, `mergeConfig.mjs`, `README.md` and `.npmignore`.
-- [ ] Each platform variant has `package.json`, `crossbind.config.js`, `crossbind.build.js`, `README.md`, upstream `LICENSE` and `.npmignore`.
-- [ ] The iOS variant has any required `crossbind-extension-<name>.podspec`, including `EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64` when its prebuilt slices require that exclusion.
+- [ ] `base/` contains `package.json`, `index.js`, `README.md` and `.npmignore`.
+- [ ] Each platform variant has `package.json`, `README.md`, upstream `LICENSE` and `.npmignore`.
+- [ ] An iOS consumer links a library symbol on device and simulator using the packaged archives.
 - [ ] `.npmignore` excludes `.crossbind/`, source tarballs, intermediates — but **keeps** `dist/prebuilt/`.
 
-### `crossbind.build.js`
+### `base/index.js` recipe
 
-- [ ] `getURL(version)` returns a stable URL pattern.
-- [ ] `buildType` is `'cmake'` (preferred) or `'configure'` (autotools only).
-- [ ] `getBuildParams` disables tests, examples, docs (`-DBUILD_TESTING=OFF`, `-DBUILD_EXAMPLES=OFF`, etc.).
+- [ ] `library.recipe.source` returns a stable URL pattern.
+- [ ] `recipe.build` uses `cmake`, `configure` or a custom builder whose need is documented.
+- [ ] `recipe.args` disables tests, examples, docs (`-DBUILD_TESTING=OFF`, `-DBUILD_EXAMPLES=OFF`, etc.).
 - [ ] Per-platform branches (wasm/android/ios/darwin/linux/linuxmusl/win32) are minimal — only the actual differences.
-- [ ] If `replaceList` patches upstream source: each entry has a comment explaining **why** the patch is needed (often: CPU intrinsics, raw pointers, platform-specific assembly).
+- [ ] Each entry in `edits` uses a string replacement and explains why the patch is needed.
 - [ ] If `patches` backports upstream fixes: each patch file starts with its upstream commit or PR URL, and `advisories` lists only ids that upstream ties to that fix (in the advisory, the commit or the changelog).
 
-### `crossbind.config.js`
+### Library descriptor
 
-- [ ] `general.name` matches the lib short name.
-- [ ] Each platform package's `package.json` lists every C++ library it links, as that platform's package at workspace level (`workspace:^`); its `crossbind.config.js` names none.
-- [ ] The family's `crossbind.extension.js` names each platform's package under `library.platforms`.
-- [ ] `targetSpecs[]` filters are tight — overrides apply only to the targets that need them.
-- [ ] `target.runtime: 'mt'` is set only when the upstream library requires threading; otherwise leave default.
-- [ ] `export.libName: []` matches the actual `.a` files produced by the build.
+- [ ] `name` matches the short name of the library.
+- [ ] `library.packages` names the package for each supported platform.
+- [ ] Target functions apply flags only where needed.
+- [ ] `library.threading` requires `'mt'` only when the library needs threads.
+- [ ] `library.libName` matches the installed archives.
 
 ### `package.json`
 
 - [ ] `nativeVersion` field set to the latest stable upstream release (run `pnpm run check:native`).
-- [ ] `dependencies` mirrors `crossbind.config.js` `dependencies`.
+- [ ] The platform package lists the matching variant of each native dependency from the descriptor in `dependencies` using `workspace:^`.
 - [ ] `keywords` include `crossbind`, `webassembly`, and the lib's domain (e.g. `geo`, `crypto`, `image`).
 
 ### Validation

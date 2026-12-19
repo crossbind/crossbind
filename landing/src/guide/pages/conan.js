@@ -11,14 +11,14 @@ export default {
         },
         {
             type: 'p',
-            text: 'Under `RUNNER=LOCAL`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`; Android, Linux and Windows packages cannot build there.',
+            text: 'Under `RUNNER=local`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`; Android, Linux and Windows packages cannot build there.',
         },
 
         { type: 'h2', id: 'declare', text: 'Declare the package' },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import conan from '@crossbind/extension-conan/crossbind.extension.js';
+            code: `import conan from '@crossbind/extension-conan';
 
 export default {
     extensions: [
@@ -28,7 +28,8 @@ export default {
             sqlite3: { version: '3.53.4', options: { enable_fts5: true } },
         }),
     ],
-    paths: { config: import.meta.url },
+    output: 'browser',
+    platforms: ['wasm'],
 };`,
         },
         {
@@ -55,7 +56,7 @@ console.log(await zlibVersion(), await compressBound(1000));`,
         },
         {
             type: 'p',
-            text: 'The header binds like any [library header](/guide/cpp/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).',
+            text: 'The header binds like any [library header](/guide/cpp/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).',
         },
 
         { type: 'h2', id: 'own-header', text: 'Through your own header' },
@@ -92,7 +93,7 @@ console.log(await Text.price(3.14159));`,
         { type: 'h2', id: 'platforms', text: 'React Native and Node.js' },
         {
             type: 'p',
-            text: 'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator, each library an xcframework the `react-native-crossbind` pod vendors; Metro reads Android\'s headers for arm64-v8a, so those packages build even for an app that builds x86_64 alone. The native build installs the packages before Metro bundles the bridges, and a Metro server started before that first build picks them up once they are staged; run `pod install` again after you change `conan({ … })`.',
+            text: 'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator, and the `react-native-crossbind` pod links their archives; Metro reads Android\'s headers for arm64-v8a, so those packages build even for an app that builds x86_64 alone. The native build installs the packages before Metro bundles the bridges, and a Metro server started before that first build picks them up once they are staged.',
         },
         {
             type: 'p',
@@ -142,7 +143,7 @@ console.log(await Text.price(3.14159));`,
         },
         {
             type: 'p',
-            text: 'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source, slower in the android image, which runs emulated on Apple silicon. crossbind copies each package to `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`, the layout of a prebuilt library, and links it like one. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.',
+            text: 'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source, slower in the android image, which runs emulated on Apple silicon. crossbind copies each package to `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`, the layout of a prebuilt library, and links it like one. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=local`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.',
         },
         {
             type: 'p',
@@ -160,7 +161,7 @@ console.log(await Text.price(3.14159));`,
                 'Each `conan install` gets a work directory and a Conan home of its own, deleted when it ends: plugins, hooks, remotes or settings a recipe writes never reach the next install.',
                 'In the default Docker runner the container sees the package store and that work directory, not your project, and every path it reports back is checked before anything is copied. A [remote runner](/guide/remote-builds/) sends back only the built packages.',
                 'The store is shared and writable, so a recipe built for one project can change what another later takes from it. Delete `~/.crossbind/cache/conan/store` to build every package again.',
-                'Under `RUNNER=LOCAL`, and for iOS and macOS on any runner, recipes run on your machine with your permissions.',
+                'Under `RUNNER=local`, and for iOS and macOS on any runner, recipes run on your machine with your permissions.',
             ],
         },
 

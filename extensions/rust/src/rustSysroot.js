@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { cacheDir, withLock } from 'crossbind/kit';
 import services from './services.js';
 import { cargoRunner } from './runCargo.js';
 import { hasContainerSysroot, isMtWasm } from './rustMt.js';
 import PIN from './rustSysrootPin.js';
 
 // The second consumption channel for the Rust sysroots. A containerized build gets them as an image
-// layer; a host build (RUNNER=LOCAL) reads that SAME layer straight out of the registry over plain
+// layer; a host build (RUNNER=local) reads that SAME layer straight out of the registry over plain
 // HTTPS. Not a repackaged copy hosted somewhere else - the same object, so the two channels cannot
 // drift, and there is no second artifact to publish, verify or forget to delete.
 //
@@ -17,7 +18,7 @@ import PIN from './rustSysrootPin.js';
 const SCHEMA = 1;
 
 export function sysrootRoot() {
-    return services().cacheDir('rust-sysroot');
+    return cacheDir('rust-sysroot');
 }
 
 // The rlibs carry the producing compiler's metadata hash: a sysroot is only consumable by the
@@ -106,7 +107,7 @@ export default async function ensureRustSysroot({
     }
 
     fs.mkdirSync(root, { recursive: true });
-    return services().withDirLock(`${dest}.lock`, async () => {
+    return withLock(`${dest}.lock`, async () => {
         // Another build may have finished it while this one waited for the lock.
         if (fs.existsSync(path.join(dest, 'manifest.json'))) {
             check(readManifest(dest));
@@ -141,7 +142,7 @@ export function sysrootPath(dir, variant) {
 // Resolved once per process. The download has to happen in an async step, but every consumer of
 // the result - createLib, buildCargo, the bundler plugins - is synchronous, and threading a
 // promise through them would mean making createLib and four plugins async for a case that only
-// arises on RUNNER=LOCAL. So: prepare here, read synchronously below.
+// arises on RUNNER=local. So: prepare here, read synchronously below.
 let resolved = null;
 
 // Called from buildDependencies, the one async step every build path awaits before the sync work

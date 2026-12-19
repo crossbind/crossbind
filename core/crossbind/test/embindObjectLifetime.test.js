@@ -1,5 +1,5 @@
 import { describe, test, expect, afterEach } from 'vitest';
-import { releaseOwnedHandles } from '../src/utils/embindObjectLifetime.js';
+import { releaseOwnedHandles } from '@crossbind/extension-wasm/glue/embindObjectLifetime.js';
 
 // attachFinalizer, the converter that makes a handle for a value C++ hands over, and the end of a class constructor,
 // as emscripten 6.0.9 writes them into a release glue (the converter's body cut down to its last step).

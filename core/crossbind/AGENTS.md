@@ -4,14 +4,14 @@
 
 ## What lives here
 
-- `src/cli.js` — `crossbind` CLI entry: `login`, `logout`, `usage`, `account`, `config` and `--version` run from `src/program.js` without loading a project (only `config list -t all|project` loads it); every other command goes to `src/bin.js`.
+- `src/cli.js` — `login`, `logout`, `usage`, `account`, `doctor` and `--version` run without first loading the project. `config` lists the settings of the included extensions, plus those of the project where one is present. Project commands go to `src/bin.js`.
 - `src/bin.js` — the commands that need a project; commander commands, target filtering and top-level orchestration.
-- `src/index.js` — public API barrel re-exported as the `crossbind` npm package (`createLib`, `buildWasm`, `state`, `getData`, `isSourceNewer`, …).
+- `src/index.js` — the bundler integration function.
 - `src/actions/` — the actual build steps. **Most edits land here.**
-- `src/state/` — config loading + target matrix.
-- `src/utils/` — small helpers (logger, hashing, fs, JSON I/O, Docker pull, …).
-- `src/integration/` — the integration api the bundler plugins reach crossbind through, `integrationApi()` (`api.js`, with `pageTargets.js`, `glue.js` and `appDevSession.js`), and the helpers under it (`getCrossbindScript`, `getDependFilePath`, `bindHeaderImports`).
-- `src/assets/` — runtime artifacts shipped with the published package: `js-runtime/` (browser/node/edge JS shims), `cpp-runtime/` (C++ entrypoints), `cmake/` (CMake templates), `packaging/` (podspec template).
+- `src/config/` — config loading + target matrix.
+- `src/utils/` — small helpers (logger, hashing, fs, JSON I/O, image pins, …).
+- `src/integration/` — the bundler API in `api.js`, `page.js` and `glue.js`. The core runs dev sessions in `src/page/dev.js`.
+- `src/assets/` — runtime sources, CMake templates and toolchain digests. The Docker runners own pulls, tool mounts and compile locks.
 
 Use `docs/CODEMAP.md` (repo root) for "concept → file" lookups before guessing.
 
@@ -22,8 +22,8 @@ Order of operations when a user runs `pnpm crossbind build`:
 1. **`src/bin.js`** parses CLI flags, calls `getBuildTargets` to expand the target matrix.
 2. For each target:
    - **`actions/createLib.js`** compiles user C++ to a static lib per platform (cmake/make for wasm/android via Docker; xcodebuild on darwin for iOS). Cache short-circuit when `<output>/prebuilt/<target>/lib` exists, unless `options.force`.
-   - **`actions/createXCFramework.js`** combines iOS slices into an `.xcframework` (darwin only).
-   - **`actions/buildWasm.js`** runs `emcc` for wasm targets, then **`actions/buildJs.js`** rolls up the JS loader.
+   - **`config/library.js`** locates each target’s archives, including separate iOS device and simulator archives.
+   - **`build/output.js`** orchestrates output providers. `extensions/wasm/link.js` links Emscripten modules and bundles their JS loaders.
 3. **`actions/run.js`** is the shell-out boundary: every cmake / make / emcc / xcodebuild call goes through it.
 
 Side-quests:
@@ -36,16 +36,7 @@ Side-quests:
 
 Anything exported from `src/index.js` is consumed by `plugins/*` and a few CLI scripts (`scripts/check-*.js`). Treat its surface as semver-public — additive changes free, breaking changes need a beta bump and a human-authored `releases/crossbind/<version>.md` note.
 
-Currently exported (snapshot):
-
-```
-state, createLib, createBridgeFile, buildWasm, isSourceNewer, getData,
-getCmakeParameters, createXCFramework, getAllBridges, run, getTargetParams,
-getBuildTargets, getFilteredBuildTargets, getFilteredTargetSpec,
-getCrossbindScript, getDependFilePath, getParentPath
-```
-
-If you add a new action, decide explicitly: is this internal (don't export) or part of the contract (export from `index.js` and document)?
+The root exports the integration function. See `package.json` for the public subpaths. Project extensions receive build services through their callbacks.
 
 ## Logger conventions
 
@@ -54,7 +45,7 @@ If you add a new action, decide explicitly: is this internal (don't export) or p
 - `logger.startStep(target, fileType)` — opens an in-place TTY line ("compiling…").
 - `logger.doneStep(target, fileType, detail?)` — replaces it with timing + detail.
 - `logger.cachedStep(target, fileType)` — for cache-hit short-circuits.
-- `logger.startTask(label)` / `doneTask(label, detail?)` / `cachedTask(label)` — for non-target work (xcframework, etc.).
+- `logger.startTask(label)` / `doneTask(label, detail?)` / `cachedTask(label)` — for non-target work.
 - `logger.info(text)` / `logger.error(text)` — for one-off messages.
 
 **Don't add `console.log` in this package.** Route everything through the logger; CI / non-TTY automatically gets newline output.
@@ -72,16 +63,16 @@ Plus, depending on the area:
 - Touched a new public export → search consumers: `rg "from ['\"]crossbind['\"]" plugins examples e2e scripts`.
 - Touched `actions/run.js` (Docker / Xcode shell-out) → smoke a fresh `pnpm crossbind build` against `examples/lib-prebuilt-matrix` (smallest C++ surface).
 - Touched `src/assets/js-runtime/` (browser/node/edge adapters) → at least one example per runtime must build and run (`examples/web-vue-vite`, `examples/backend-nodejs-wasm`, `examples/cloud-cloudflare-worker`).
-- Touched `src/assets/js-runtime/adapters/worker-comlink.js` → coverage MUST include embind **instance** methods, not just statics: statics skip embind's `this` conversion, so a statics-only smoke passes while every instance call is broken (this shipped once, as beta.26's "Expected null or instance of X, got an instance of X"). Run the `e2e/web-vite-multithread` e2e (its Counter spec exists for exactly this), and before publishing run gdal3.js's `packages/wasm-test` suite against the packed tarball — it calls every binding, one method at a time.
-- Touched `state/loadConfig.js` defaults → assume blast radius = whole monorepo. Run the full matrix.
+- Touched `src/runtime/adapters/worker-comlink.js` → coverage MUST include embind **instance** methods, not just statics: statics skip embind's `this` conversion, so a statics-only smoke passes while every instance call is broken (this shipped once, as beta.26's "Expected null or instance of X, got an instance of X"). Run the `e2e/web-vite-multithread` e2e (its Counter spec exists for exactly this), and before publishing run gdal3.js's `packages/wasm-test` suite against the packed tarball — it calls every binding, one method at a time.
+- Touched `config/loadConfig.js` defaults → assume blast radius = whole monorepo. Run the full matrix.
 
 ## Common pitfalls
 
 - **Adding `console.log` instead of using the logger.** Breaks the in-place TTY rendering and fails on CI's non-TTY pipe.
 - **Throwing inside `actions/run.js` without surfacing stderr.** Wrap exec calls so the user sees the actual cmake/make/emcc error, not just "exit code 1".
-- **Mutating `state.config` from inside an action.** Treat it as read-only after `loadConfig` runs.
-- **Forgetting `--force`-equivalent paths.** `createLib` and `buildWasm` both honor `options.force`; new actions that cache should follow the same convention so plugins can opt out.
-- **Hardcoding paths instead of going through `state.config.paths.*`.** The path resolution lives in `state/loadConfig.js` for a reason.
+- **Mutating `config` from inside an action.** Treat it as read-only after `loadConfig` runs.
+- **Stale output files.** Include every input that affects the output in its cache key. Verify an edit and an unchanged build through both the CLI and the bundler when they share the output.
+- **Hardcoding paths instead of going through `config.paths.*`.** The path resolution lives in `config/loadConfig.js` for a reason.
 - **Adding a runtime adapter that doesn't compose `core.js`.** New `js-runtime/<runtime>.js` files should be thin shims that `createInitCrossbind(...)` composes from `adapters/*`.
 
 ## Reference

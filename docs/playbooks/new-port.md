@@ -34,29 +34,26 @@ Use `pnpm run scaffold:port -- <name>` and compare the result with `extensions/z
 ```text
 extensions/<name>/
 ├── base/                     # @crossbind/extension-<name>
-│   ├── package.json          # family metadata, nativeVersion, upstream license, crossbind.extension, crossbind.category
-│   ├── crossbind.extension.js  # the library's descriptor: its package for each platform
-│   ├── build.mjs             # shared source acquisition and build recipe
-│   ├── mergeConfig.mjs       # merges the recipe into a platform config
+│   ├── package.json          # family metadata, nativeVersion, upstream license, crossbind.category
+│   ├── index.js              # descriptor, dependencies and build recipe
 │   ├── README.md
 │   └── .npmignore
 ├── wasm/                     # @crossbind/extension-<name>-wasm
 │   ├── package.json
-│   ├── crossbind.config.js
-│   ├── crossbind.build.js
 │   ├── README.md
 │   ├── LICENSE
 │   └── .npmignore
 ├── android/                  # same platform-variant shape
-├── ios/                      # same shape; add a podspec when the port needs one
+├── ios/                      # same shape, with device and simulator archives
 ├── darwin/                   # same shape; macOS arm64 + x64 archives for Node.js addons
 ├── linux/                    # same shape; Linux arm64 + x64 archives, built in the linux image
+├── linuxmusl/                # Linux musl
 ├── win32/                    # same shape; Windows arm64 + x64 archives, built in the windows image
 ├── wasi/                     # WASI library variant
 └── standalone-wasi/          # optional npm bin surface for an upstream CLI
 ```
 
-The family recipe lives once in `base/build.mjs`. Each platform variant reuses it through `crossbind.build.js`; target-specific differences belong in that variant's config or build overlay.
+The descriptor in `base/index.js` defines the recipe once. Platform packages select the target through their package names.
 
 ## Required contracts
 
@@ -66,7 +63,7 @@ The family recipe lives once in `base/build.mjs`. Each platform variant reuses i
 - Pin `nativeVersion` to the upstream stable release.
 - Declare `crossbind.upstream.license` according to `extensions/README.md`.
 - Give `crossbind.upstream.name` the upstream project's own name, and `cpe` its NVD `vendor:product` when the dictionary lists one.
-- Name the descriptor in `crossbind.extension`: `./crossbind.extension.js`, whose `library.platforms` gives the package of each platform the port builds. An app lists the library as `extensions: [<name>()]`, and `crossbind add @crossbind/extension-<name>` installs its packages for the app's platforms.
+- Export `./index.js` as the package entry. Its `library.packages` gives the package of each platform the port builds. An app lists the library as `extensions: [<name>()]`, and `crossbind add @crossbind/extension-<name>` installs its packages for the app's platforms.
 - Name what the library is for in `crossbind.category`, one of `geo`, `image`, `database`, `crypto`, `network`, `text` and `compression`: the Extensions page lists it under that heading. The scaffold writes `TODO`, which the site's build refuses. Its one-line summary goes in `extensions/libraries.json`.
 - Keep family metadata here instead of duplicating it across variants.
 
@@ -75,16 +72,12 @@ The family recipe lives once in `base/build.mjs`. Each platform variant reuses i
 - Name it `@crossbind/extension-<name>-<platform>`.
 - Depend on `@crossbind/extension-<name>` with a workspace range.
 - Declare every native dependency using its matching platform variant. For example, a wasm consumer of zlib depends on `@crossbind/extension-zlib-wasm`, while its iOS sibling depends on `@crossbind/extension-zlib-ios`. List them in the order they link.
-- Keep the `crossbind build -p <platform>` script aligned with the directory name.
-
-These dependencies are load-bearing: pnpm's package graph determines native build order, and crossbind links what they name, in their order. The platform config imports none of them.
+- Use `crossbind build` in the platform package. Its manifest determines pnpm build order. List the corresponding libraries in the descriptor's `extensions` in link order.
 
 ### Build and config files
 
-- `base/build.mjs` owns the upstream URL, `sha256`, patches and common configure/build options.
-- `base/mergeConfig.mjs` applies family defaults without erasing variant-specific target data.
-- `<platform>/crossbind.build.js` re-exports or extends the base recipe.
-- `<platform>/crossbind.config.js` declares the relevant target specs, exported libraries, data and environment; what it links comes from its `package.json`.
+- In `base/index.js`, put the upstream URL, `sha256`, patches, edits, build arguments and builder in `library.recipe`.
+- Use target functions for differences in `libName`, `compileFlags`, `linkFlags`, `data` and `env`.
 - `standalone-wasi/package.json` owns the npm `bin` map; its E2E must execute the published command surface.
 
 ### Published files
@@ -143,12 +136,12 @@ Add or update an `e2e/` fixture that consumes the port through the same public s
 ## Validation
 
 - [ ] Every claimed platform variant builds on a compatible host: wasm, Android, iOS, macOS, Linux, Windows and WASI.
-- [ ] The macOS, Linux and Windows archives link only the port family and the system: no Homebrew or MacPorts library appears among the CMake `Found` lines or in the installed `*Targets.cmake`, an optional system feature the other platforms lack stays off, and any system library a consumer must link is declared as `binary.addonFlags`.
-- [ ] On Windows, a header that expects a DLL unless told otherwise gets its static-library define from the port as `cmake.compileOptions` (curl's `CURL_STATICLIB`), or the consumer's link fails on `__imp_` symbols.
+- [ ] The macOS, Linux and Windows archives link only the port family and the system: no Homebrew or MacPorts library appears among the CMake `Found` lines or in the installed `*Targets.cmake`, an optional system feature the other platforms lack stays off, and any system library a consumer must link is declared as `library.linkFlags`.
+- [ ] On Windows, a header that expects a DLL unless told otherwise gets its static-library define from the port as `library.compileFlags` (curl's `CURL_STATICLIB`), or the consumer's link fails on `__imp_` symbols.
 - [ ] Optional `standalone-wasi/` E2E executes every published command entry.
 - [ ] `pnpm run check:dist` finds the expected artifacts.
 - [ ] Platform variants have the required README, upstream LICENSE and `.npmignore` files.
-- [ ] The iOS package includes any required podspec and simulator exclusions.
+- [ ] The iOS package ships archives and headers for device and simulator. Verify an iOS consumer links a symbol from the library.
 - [ ] `nativeVersion` and `sha256` match the selected stable source.
 - [ ] Each native dependency uses the matching platform-variant package.
 - [ ] `crossbind.upstream.license` is complete and `crossbind licenses --check` passes.

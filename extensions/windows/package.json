@@ -1,0 +1,26 @@
+{
+    "name": "@crossbind/extension-windows",
+    "version": "2.0.0-beta.88",
+    "description": "The windows platform for crossbind.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/windows#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js",
+        "./signing": "./signing.js"
+    },
+    "files": [
+        "index.js",
+        "notices.js",
+        "image.json",
+        "signing.js",
+        "jsign.sh"
+    ],
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "platform",
+        "windows"
+    ]
+}

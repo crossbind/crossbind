@@ -7,7 +7,7 @@ It comes with `@crossbind/extension-app`: there is nothing to install or list.
 ## Use
 
 ```sh
-npx crossbind app build -p linux
+npx crossbind build -p linux
 ```
 
 A Linux build writes a `.deb` named after the app beside its folder. Its dependencies bring the WebKitGTK and GTK the

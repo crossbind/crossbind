@@ -324,7 +324,7 @@ export async function promoteRelease(appId, credentials, { status, userFraction 
                 .map((one) => ({ track, release: one, versionCode: Math.max(...(one.versionCodes ?? []).map(Number)) })))
             .sort((a, b) => b.versionCode - a.versionCode);
         if (!newest) {
-            throw new Error(`crossbind: Google Play's testing tracks have no release of ${appId} out to testers: crossbind app upload google-play puts one there, and Play Console rolls a draft out.`);
+            throw new Error(`crossbind: Google Play's testing tracks have no release of ${appId} out to testers: crossbind upload google-play puts one there, and Play Console rolls a draft out.`);
         }
         const { versionCodes, name, releaseNotes } = newest.release;
         const promote = async (releaseStatus) => {

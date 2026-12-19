@@ -17,6 +17,7 @@ export default function cppLanguage({ header, module }) {
     const isModule = (file) => module.some((ending) => file.endsWith(`.${ending}`));
     return {
         name: 'cpp',
+        sourcesOf: (options) => ({ cmake: options?.paths?.cmake, extensions: options?.ext?.source }),
         files: [...header, ...module],
         schemes: [],
         connect,

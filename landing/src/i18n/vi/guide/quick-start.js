@@ -17,8 +17,8 @@ export default {
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28+**, chỉ cho di động.',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** và **CocoaPods**, chỉ cho iOS, trên máy Mac. Xcode phải tìm thấy Node.js; xem [React Native](/guide/react-native/#ios).',
-    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=LOCAL`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
-        '**Toolchain Rust** (`cargo` và các target của nền tảng), chỉ cho Rust trên iOS hoặc macOS, hoặc với `RUNNER=LOCAL`. Các bản build khác chạy cargo trong image. Xem [Rust](/guide/rust/).',
+    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=local`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
+        '**Toolchain Rust** (`cargo` và các target của nền tảng), chỉ cho Rust trên iOS hoặc macOS, hoặc với `RUNNER=local`. Các bản build khác chạy cargo trong image. Xem [Rust](/guide/rust/).',
     '**wasmtime**, only to run WASI output and the prebuilt `-standalone-wasi` tools.':
         '**wasmtime**, chỉ để chạy đầu ra WASI và các công cụ build sẵn `-standalone-wasi`.',
     'Set it up with a coding agent': 'Thiết lập bằng một AI agent lập trình',
@@ -38,8 +38,8 @@ export default {
     'Versions on this page': 'Các phiên bản trên trang này',
     'Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':
         'Các lệnh cài đặt ở đây theo tag npm `{tag}`. Khi trang này được build, điều đó có nghĩa là `{brand}@{release}` ([nhật ký thay đổi]({changelog})) và `create-crossbind@{creator}`. Để thiết lập đúng các phiên bản này về sau, hãy ghim chúng:',
-    '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:':
-        '`crossbind()` đọc `crossbind.config.js` từ thư mục gốc của dự án. File tối giản đặt `paths.config`, nơi mọi đường dẫn khác được resolve từ đó:',
+    'The config sits at the root of your project. Relative paths start there. Choose the platform and output for a plain `crossbind build`.':
+        'File cấu hình nằm ở thư mục gốc của dự án. Đường dẫn tương đối bắt đầu từ đó. Chọn nền tảng và đầu ra cho lệnh `crossbind build` thông thường.',
     'Everything else it takes: [Configuration](/reference/config/crossbind-config/).':
         'Mọi thứ khác mà nó nhận: [Cấu hình](/reference/config/crossbind-config/).',
     'Your first call': 'Lời gọi đầu tiên',

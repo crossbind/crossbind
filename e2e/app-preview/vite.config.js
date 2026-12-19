@@ -33,5 +33,5 @@ function appRun() {
 // optimize it, as it does a package of node_modules.
 export default defineConfig({
     plugins: [earlyAnswer(), appRun(), crossbind()],
-    optimizeDeps: { include: ['@crossbind/extension-clipboard'] },
+    optimizeDeps: { include: ['@crossbind/extension-clipboard/page'] },
 });

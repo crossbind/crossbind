@@ -24,9 +24,8 @@ export default {
             type: 'code',
             file: 'crossbind.config.js',
             code: `export default {
-    paths: {
-        config: import.meta.url,
-    },
+    output: 'browser',
+    platforms: ['wasm'],
 };`,
         },
         {
@@ -50,24 +49,22 @@ initNative().then(async () => {
         { type: 'h2', id: 'no-bundler', text: 'No bundler' },
         {
             type: 'p',
-            text: 'A static page builds with the CLI and loads the result with a `<script>` tag. Point `paths.output` at the folder you serve and build for the browser:',
+            text: 'A static page builds with the CLI and loads the result with a `<script>` tag. Point `outDir` at the folder you serve and build for the browser:',
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
             code: `export default {
-    general: { name: 'my-app' },
-    paths: {
-        config: import.meta.url,
-        output: 'dist',
-    },
+    name: 'my-app',
+    output: 'browser',
+    platforms: ['wasm'],
 };`,
         },
         {
             type: 'code',
             file: 'shell',
             code: `npm install -D crossbind${suffix}
-npx crossbind build -p wasm -a wasm32 -r st -e browser -b release`,
+npx crossbind build -p wasm -a wasm32 -t st -o browser -b release`,
         },
         {
             type: 'p',
@@ -89,7 +86,7 @@ npx crossbind build -p wasm -a wasm32 -r st -e browser -b release`,
         },
         {
             type: 'p',
-            text: 'Any static server shows the page, as `npx serve` does. Deploy the `dist` folder with it: the page loads its files from there. A multithreaded build (`-r mt`) also needs the [isolation headers](/guide/threads/#coop-coep), which `serve` takes from a `serve.json` in the folder it starts in.',
+            text: 'Any static server shows the page, as `npx serve` does. Deploy the `dist` folder with it: the page loads its files from there. A multithreaded build (`-t mt`) also needs the [isolation headers](/guide/threads/#coop-coep), which `serve` takes from a `serve.json` in the folder it starts in.',
         },
 
         { type: 'h2', id: 'runtime', text: 'Workers and storage' },
@@ -110,7 +107,7 @@ npx crossbind build -p wasm -a wasm32 -r st -e browser -b release`,
         },
         {
             type: 'p',
-            text: 'Files under `/opfs/<app>/` survive a reload; OPFS needs the worker and is on by default only in `mt` builds. Files under `/memfs/<app>/` last for the session. More in [Files](/guide/files/). `useWorker` and `runtime: \'mt\'` are independent choices ([Threads and workers](/guide/threads/)).',
+            text: 'Files under `/opfs/<app>/` survive a reload; OPFS needs the worker and is on by default only in `mt` builds. Files under `/memfs/<app>/` last for the session. More in [Files](/guide/files/). `useWorker` and `threading: \'mt\'` are independent choices ([Threads and workers](/guide/threads/)).',
         },
 
         { type: 'h2', id: 'dev', text: 'Development' },
@@ -130,7 +127,7 @@ npx crossbind build -p wasm -a wasm32 -r st -e browser -b release`,
         },
         {
             type: 'p',
-            text: 'A single-threaded build needs no special headers. A `runtime: \'mt\'` build needs `SharedArrayBuffer`, which browsers enable only on a cross-origin isolated page, so the production host has to send:',
+            text: 'A single-threaded build needs no special headers. A `threading: \'mt\'` build needs `SharedArrayBuffer`, which browsers enable only on a cross-origin isolated page, so the production host has to send:',
         },
         {
             type: 'code',

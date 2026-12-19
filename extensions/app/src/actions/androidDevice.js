@@ -49,12 +49,21 @@ export function attachedDevice() {
     return { serial, abi };
 }
 
+export const applicationIdOf = (apk) => JSON.parse(fs.readFileSync(path.join(path.dirname(apk), 'output-metadata.json'), 'utf8')).applicationId;
+
+export const endOnDevice = (serial, id) => spawnSync(adbPath(), ['-s', serial, 'shell', 'am', 'force-stop', id]);
+
+// Removes the app of `id`, with its data, where the device has it.
+export function removeFromDevice(serial, id) {
+    const listed = spawnSync(adbPath(), ['-s', serial, 'shell', 'pm', 'path', id], { encoding: 'utf8' });
+    if (listed.status === 0 && listed.stdout.startsWith('package:')) adb(['-s', serial, 'uninstall', id]);
+}
+
 // Installs an APK on the attached device and opens it, with `env` as the activity's extras; a dev server's page on this
 // machine reaches the device through adb reverse. The process returned carries the app's log, its page's console among
 // it, and ends with the app; close() ends the app.
-export default function openOnDevice(apk, { env = {}, stdio = 'pipe' } = {}) {
-    const { serial } = attachedDevice();
-    const id = JSON.parse(fs.readFileSync(path.join(path.dirname(apk), 'output-metadata.json'), 'utf8')).applicationId;
+export default function openOnDevice(apk, { env = {}, stdio = 'pipe', serial = attachedDevice().serial } = {}) {
+    const id = applicationIdOf(apk);
     try {
         adb(['-s', serial, 'install', '-r', '-d', apk]);
     } catch (error) {
@@ -73,5 +82,5 @@ export default function openOnDevice(apk, { env = {}, stdio = 'pipe' } = {}) {
     const logcat = `logcat -v raw --pid=${pid} -s Crossbind:V`;
     const child = spawn(adbPath(), ['-s', serial, 'shell',
         `${logcat} | grep -v '^--------- ' & while [ -d /proc/${pid} ]; do sleep 1; done; pkill -f '^${logcat}'`], { stdio });
-    return { child, close: () => spawnSync(adbPath(), ['-s', serial, 'shell', 'am', 'force-stop', id]) };
+    return { child, device: serial, close: () => endOnDevice(serial, id) };
 }

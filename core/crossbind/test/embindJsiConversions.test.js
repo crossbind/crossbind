@@ -30,6 +30,18 @@ test('embind-jsi toVector takes a vector class or its name', () => {
     expect([...Module.toVector(Module.VectorInt, [3]).items]).toEqual([3]);
 });
 
+// An app's host returns a vector to its page as an array, as a worker does, and the page may pass it back.
+test('embind-jsi toArray takes a vector or an array', () => {
+    const context = vm.createContext({ console });
+    context.globalThis = context;
+    vm.runInContext(fs.readFileSync(runtime, 'utf8').replace(/^export default .*$/m, ''), context);
+    const { Module } = context;
+    const array = ['c'];
+
+    expect([...Module.toArray({ size: () => 2, get: (i) => ['a', 'b'][i] })]).toEqual(['a', 'b']);
+    expect(Module.toArray(array)).toBe(array);
+});
+
 // crossbind's vector coercion catches the BindingError a JS array meets and passes the vector it makes instead, so the
 // error has nothing to tell the console; one nobody catches still reaches its caller with its message.
 test('a binding error is thrown with its message and leaves the console alone', () => {

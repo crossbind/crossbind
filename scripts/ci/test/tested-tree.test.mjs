@@ -118,10 +118,10 @@ test('a merge that changes what is compiled runs in full where the workflow writ
         'core/embind-napi/src/binding.cpp',
         'e2e/conformance/native/shapes.h',
         'extensions/app/cpp/CMakeLists.txt',
-        'core/crossbind/src/assets/cmake/ios.toolchain.cmake',
-        'extensions/gdal/base/crossbind.build.js',
+        'extensions/app/cpp/ios.toolchain.cmake',
+        'extensions/gdal/base/index.js',
         'core/crossbind/src/actions/run.js',
-        'core/crossbind/src/utils/linuxToolchain.js',
+        'extensions/linux/index.js',
     ];
     for (const file of compiled) {
         const files = ['docs/known-issues.md', file];

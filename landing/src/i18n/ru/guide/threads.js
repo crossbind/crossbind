@@ -3,11 +3,11 @@ export default {
     'Threads and workers': 'Потоки и worker',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
         'st и mt, useWorker и заголовки COOP/COEP, которые нужны в продакшене.',
-    "Two independent switches: `runtime: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
-        "Два независимых переключателя: `runtime: 'st' | 'mt'`\u00a0— это выбор во время сборки, есть ли потоки внутри wasm-модуля, а `useWorker`\u00a0— выбор во время выполнения, в каком потоке JavaScript работает модуль. Используйте любой из них, оба или ни одного.",
+    "Two independent switches: `threading: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
+        "Два независимых переключателя: `threading: 'st' | 'mt'`\u00a0— это выбор во время сборки, есть ли потоки внутри wasm-модуля, а `useWorker`\u00a0— выбор во время выполнения, в каком потоке JavaScript работает модуль. Используйте любой из них, оба или ни одного.",
     'The two axes': 'Две оси',
-    "runtime: 'st'": "runtime: 'st'",
-    "runtime: 'mt'": "runtime: 'mt'",
+    "threading: 'st'": "threading: 'st'",
+    "threading: 'mt'": "threading: 'mt'",
     '`useWorker: true`, the browser default': '`useWorker: true`, по умолчанию в браузере',
     'wasm in one Web Worker, main thread stays free': 'wasm в одном Web Worker, основной поток остаётся свободным',
     'wasm in a worker, pthreads started from there: needs COOP/COEP; OPFS on by default':

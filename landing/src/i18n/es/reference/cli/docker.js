@@ -1,22 +1,14 @@
 // The reference's "crossbind docker" page (src/reference/pages/cli/docker.js) in Spanish, keyed by its English.
 export default {
-    'crossbind docker': 'crossbind docker',
-    docker: 'docker',
-    'Manages the long-lived toolchain containers RUNNER=DOCKER_EXEC runs steps in.':
-        'Gestiona los contenedores de larga duración de la cadena de herramientas en los que RUNNER=DOCKER_EXEC ejecuta los pasos.',
-    '`crossbind docker` manages the toolchain containers `RUNNER=DOCKER_EXEC` runs build steps in.':
-        '`crossbind docker` gestiona los contenedores de la cadena de herramientas en los que `RUNNER=DOCKER_EXEC` ejecuta los pasos de compilación.',
-    'One container per toolchain image and project. `[image]` is `web` (the default), `android`, `android-app`, `linux` or `windows`.':
-        'Un contenedor por imagen de la cadena de herramientas y proyecto. `[image]` es `web` (el predeterminado), `android`, `android-app`, `linux` o `windows`.',
-    Command: 'Comando',
-    Does: 'Qué hace',
-    'creates the long-lived container that `RUNNER=DOCKER_EXEC` runs steps in':
-        'crea el contenedor de larga duración en el que `RUNNER=DOCKER_EXEC` ejecuta los pasos',
-    'starts it': 'lo inicia',
-    'stops it': 'lo detiene',
-    'removes it': 'lo elimina',
-    'runs one program in the web image as a build step would, in `.crossbind/build`':
-        'ejecuta un programa en la imagen web como lo haría un paso de compilación, en `.crossbind/build`',
-    'The default, `RUNNER=DOCKER_RUN`, needs none of these: it starts a fresh container of the pinned image for every step.':
-        'El predeterminado, `RUNNER=DOCKER_RUN`, no necesita ninguno de estos: inicia un contenedor nuevo de la imagen fijada para cada paso.',
+    'crossbind docker-exec': 'crossbind docker-exec',
+    'docker-exec': 'docker-exec',
+    'Reuse a Docker container across builds in a workspace.':
+        'Reutiliza un contenedor de Docker entre compilaciones de un workspace.',
+    'Reuse a Docker container across builds in a workspace. Select the runner with `CROSSBIND_RUNNER=docker-exec`.':
+        'Reutiliza un contenedor de Docker entre compilaciones de un workspace. Selecciona el ejecutor con `CROSSBIND_RUNNER=docker-exec`.',
+    'The first build starts the container and leaves it available. A stopped container with the same name can block a later build. Remove it when no builds are running.':
+        'La primera compilación inicia el contenedor y lo deja disponible. Un contenedor detenido con el mismo nombre puede bloquear una compilación posterior. Elimínalo cuando no haya compilaciones en curso.',
+    'Show the commands for reusable containers.': 'Muestra los comandos de los contenedores reutilizables.',
+    'Remove the containers owned by this workspace. This can interrupt a running build in another project in the same workspace.':
+        'Elimina los contenedores de este workspace. Esto puede interrumpir una compilación en curso de otro proyecto del mismo workspace.',
 };

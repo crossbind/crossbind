@@ -7,7 +7,7 @@ import os from 'node:os';
 import upath from 'upath';
 import {
     archiveLength, archiveStream, isSnapshotPath, webBuildFiles,
-} from '../src/utils/snapshotArchive.js';
+} from '../../account/snapshotArchive.js';
 
 let dir;
 beforeEach(() => {

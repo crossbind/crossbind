@@ -7,8 +7,8 @@ export default {
     Source: 'Kod źródłowy',
     "That installs it with the project's package manager and lists it in `crossbind.config.js`, where it takes where the project's headers are and what it binds:":
         'To instaluje je menedżerem pakietów projektu i wpisuje na listę w `crossbind.config.js`, gdzie przyjmuje informację, gdzie są pliki nagłówkowe projektu i co on udostępnia:',
-    "A library that ships headers brings it from its own `crossbind.extension.js`, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
-        'Biblioteka dostarczająca pliki nagłówkowe przynosi je z własnego `crossbind.extension.js`, z tym, czego SWIG potrzebuje do ich odczytania, co dotyczy tylko plików nagłówkowych tej biblioteki: projekt, który importuje tylko pliki nagłówkowe swoich bibliotek, niczego nie instaluje.',
+    "A library that ships headers brings it through its main export, with what SWIG needs to read them, which reaches that library's headers alone: a project that imports only its libraries' headers installs nothing.":
+        'Biblioteka dostarczająca pliki nagłówkowe przynosi go przez swój główny eksport, z tym, czego SWIG potrzebuje do ich odczytania, co dotyczy tylko plików nagłówkowych tej biblioteki: projekt, który importuje tylko pliki nagłówkowe swoich bibliotek, niczego nie instaluje.',
     Use: 'Użycie',
     "The project's own headers bind every function and class, a library's header what the app imports of it, and a SWIG module (`.i`) beside a header what it says. [The reference](/reference/extension-options/cpp/) lists every setting, and [C++ types](/reference/bindings/cpp/) what binds.":
         'Własne pliki nagłówkowe projektu udostępniają każdą funkcję i klasę, plik nagłówkowy biblioteki to, co aplikacja z niego importuje, a moduł SWIG (`.i`) obok pliku nagłówkowego to, co w nim zapisano. [Dokumentacja referencyjna](/reference/extension-options/cpp/) wymienia każde ustawienie, a [Typy C++](/reference/bindings/cpp/) – to, co zostaje udostępnione.',

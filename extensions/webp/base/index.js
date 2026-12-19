@@ -1,0 +1,35 @@
+import cpp from '@crossbind/extension-cpp';
+import { cmake } from 'crossbind/kit';
+
+export default (options) => ({
+    name: 'webp',
+    contract: 13,
+    root: import.meta.dirname,
+    ...(options === undefined ? {} : { options }),
+    features: { tools: false },
+    extensions: [cpp({ publicHeaders: ['webp/decode.h', 'webp/encode.h', 'webp/types.h', 'webp/demux.h', 'webp/mux.h'] })],
+    library: {
+        packages: {
+            wasm: '@crossbind/extension-webp-wasm',
+            wasi: '@crossbind/extension-webp-wasi',
+            android: '@crossbind/extension-webp-android',
+            ios: '@crossbind/extension-webp-ios',
+            macos: '@crossbind/extension-webp-darwin',
+            linux: '@crossbind/extension-webp-linux',
+            linuxmusl: '@crossbind/extension-webp-linuxmusl',
+            windows: '@crossbind/extension-webp-win32',
+        },
+        libName: ['webpmux', 'webpdemux', 'webp', 'sharpyuv'],
+        programs: ({ features }) => (features.tools ? ['cwebp', 'dwebp', 'webpinfo'] : []),
+        recipe: {
+            source: ({ version }) => `https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-${version}.tar.gz`,
+            sha256: 'e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564',
+            args: ({ features, libType }) => [
+                ...(libType === 'shared' ? ['-DBUILD_STATIC_LIBS=OFF'] : []),
+                ...['CWEBP', 'DWEBP', 'WEBPINFO'].map((name) => `-DWEBP_BUILD_${name}=${features.tools ? 'ON' : 'OFF'}`),
+                ...['GIF2WEBP', 'IMG2WEBP', 'VWEBP', 'WEBPMUX', 'EXTRAS', 'ANIM_UTILS'].map((name) => `-DWEBP_BUILD_${name}=OFF`),
+            ],
+            build: cmake,
+        },
+    },
+});

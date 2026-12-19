@@ -59,8 +59,8 @@ export default {
     '{count} upstream commands ship as npm executables built for `wasm32-wasip3`. They need `wasmtime` on `PATH` and no compiler - see [Executables]({href}#tools).':
         '업스트림 명령 {count}개가 `wasm32-wasip3`용으로 빌드된 npm 실행 파일로 배포됩니다. `PATH`에 `wasmtime`이 있어야 하며 컴파일러는 필요 없습니다. [실행 파일]({href}#tools)을 참고하세요.',
     'All {count} commands': '명령 {count}개 전체',
-    "`-p host` builds this machine's platform, `-p linux,linuxmusl,darwin,win32` all four; the musl executable is fully static.":
-        '`-p host`는 이 컴퓨터의 플랫폼용으로, `-p linux,linuxmusl,darwin,win32`는 네 플랫폼 모두를 위해 빌드합니다. musl 실행 파일은 완전히 정적입니다.',
+    "`-p host` builds this machine's platform, `-p linux,linuxmusl,macos,windows` all four; the musl executable is fully static.":
+        '`-p host`는 이 컴퓨터의 플랫폼용으로, `-p linux,linuxmusl,macos,windows`는 네 플랫폼 모두를 위해 빌드합니다. musl 실행 파일은 완전히 정적입니다.',
     '[The command-line tool under Examples](#{id}) is a whole program built this way.':
         '[예시의 명령줄 도구](#{id})가 이렇게 빌드한 완전한 프로그램입니다.',
     'With your own build system': '내 빌드 시스템으로',

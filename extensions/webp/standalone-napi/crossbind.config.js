@@ -1,15 +1,12 @@
-import webp from '@crossbind/extension-webp/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import webp from '@crossbind/extension-webp';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: { name: 'webp-standalone-napi' },
+    name: 'webp-standalone-napi',
+    output: 'node-addon',
+    platforms: ['macos', 'linux', 'linuxmusl', 'windows'],
     extensions: [
         webp(),
         cpp({ bindings: { headers: ['@crossbind/extension-webp'] } }),
     ],
-    paths: {
-        config: import.meta.url,
-        base: '../../..',
-        output: 'dist',
-    },
 };

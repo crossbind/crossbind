@@ -1,22 +1,10 @@
 import fs from 'node:fs';
-import loadJson from './loadJson.js';
-import { getOverrideKey } from './overrideDependency.js';
 import { getContentHash } from './hash.js';
-
-export function isCached(depsDir, targets, key, dep, hasIos) {
-    if (loadJson(`${depsDir}/.crossbind-rebuild.json`)?.key !== key) return false;
-    // buildLib writes this last; without it the dep is silently dropped from CMake params,
-    // so a half-written cache (killed build) must count as a miss and trigger a rebuild.
-    if (!fs.existsSync(`${depsDir}/dist/prebuilt/CMakeLists.txt`)) return false;
-    if (!targets.every((t) => fs.existsSync(`${depsDir}/dist/prebuilt/${t.path}/lib`))) return false;
-    if (hasIos && !dep.export.libName.every((n) => fs.existsSync(`${depsDir}/${n}.xcframework`))) return false;
-    return true;
-}
 
 export function getRebuildDeps(allDependencies, rebuildOption) {
     const selector = resolveSelector(rebuildOption);
     return allDependencies.filter((d) => {
-        if (d.rebuild || d.overrideBuild) return true;
+        if (d.rebuild) return true;
         if (!selector) return false;
         if (selector === 'ALL') return true;
         const names = [d.general?.name, d.package?.name, d.general?.alias?.package].filter(Boolean);
@@ -63,17 +51,9 @@ export function cleanDepsCache(cacheDir, dirNames) {
     return removed;
 }
 
-// Mirrors loadConfig's marker consumption: a dep counts iff its marker key equals the
-// current override key. The stamp changes exactly when the consumed set changes, so
-// callers (e.g. the RN gradle plugin) can use it as a CMake-configure cache key.
-// Which target dirs a dependency currently ships, so a prebuilt that appears (or is rebuilt)
-// after the last configure busts it too. Rebuilt-from-source deps carry a marker key; prebuilt
-// ones carry nothing, and without this they used to stay invisible to the stamp - a refreshed
-// artifact then never entered the link until the CMake cache was wiped by hand.
+// The configure cache follows the actual target directories, including rebuilt archives.
 function prebuiltFingerprint(dep) {
     const dir = dep.paths?.cmakeDir;
-    // No prebuilt at all contributes nothing, so a dependency set with neither markers nor
-    // artifacts still stamps as "none".
     if (!dir || !fs.existsSync(dir)) return null;
     const targets = fs.readdirSync(dir, { withFileTypes: true })
         .filter((e) => e.isDirectory())
@@ -82,18 +62,10 @@ function prebuiltFingerprint(dep) {
             return `${e.name}@${stamp}`;
         })
         .sort();
-    return `${dep.general.name}:${targets.join(',')}`;
+    return `${dep.general.name}:${dir}:${targets.join(',')}`;
 }
 
-export function computeDependenciesStamp(allDependencies, cacheDir) {
-    const keys = allDependencies
-        .map((d) => {
-            const marker = loadJson(`${cacheDir}/deps/${d.general.name}/.crossbind-rebuild.json`);
-            return marker?.key === getOverrideKey(d) ? marker.key : null;
-        })
-        .filter(Boolean)
-        .sort();
-    const prebuilts = allDependencies.map(prebuiltFingerprint).filter(Boolean).sort();
-    if (keys.length === 0 && prebuilts.length === 0) return 'none';
-    return getContentHash([...keys, ...prebuilts].join('|'));
+export function computeDependenciesStamp(allDependencies) {
+    const inputs = allDependencies.map(prebuiltFingerprint).filter(Boolean).sort();
+    return inputs.length ? getContentHash(inputs.join('|')) : 'none';
 }

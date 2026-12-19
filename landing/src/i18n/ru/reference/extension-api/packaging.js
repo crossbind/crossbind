@@ -7,8 +7,8 @@ export default {
     "An extension's `package.json`:": '`package.json` расширения:',
     'names it `@<scope>/extension-<name>`, or `crossbind-extension-<name>` without a scope;':
         'называет его `@<scope>/extension-<name>` или `crossbind-extension-<name>` без scope;',
-    'points `crossbind.extension` at `./crossbind.extension.js`, which `exports` gives as well;':
-        'указывает в `crossbind.extension` на `./crossbind.extension.js`, который также даёт `exports`;',
+    'exports the descriptor at the package root and the page functions through `./page`;':
+        'экспортирует дескриптор в корне пакета и функции страницы через `./page`;',
     'lists the native sources in `files`;': 'перечисляет нативные исходники в `files`;',
     'names the crossbind versions it works with as a peer dependency of `crossbind`;':
         'называет версии crossbind, с которыми работает, как peer-зависимость от `crossbind`;',
@@ -16,8 +16,8 @@ export default {
         'содержит ключевое слово `crossbind-extension`, по которому npm находит расширения;',
     'has the license of the code it carries, its own and any it wraps, as an SPDX expression.':
         'указывает лицензию кода, который содержит,\u00a0— собственного и любого, который оборачивает,\u00a0— в виде выражения SPDX.',
-    "crossbind's own have the keyword too, though an app has them already and `crossbind add` refuses them, with the one of the group [the site](/extensions/) lists them under: `publishing`, `installer`, `system`, `launch`, `page` or `package-source`. Those whose page code imports `crossbind/app/core` name `crossbind` as a peer dependency; the others name none, as the host brings the versions it works with.":
-        'Собственные расширения crossbind тоже содержат это ключевое слово, хотя они уже есть у приложения и `crossbind add` их отклоняет, вместе с ключевым словом группы, под которой их перечисляет [сайт](/extensions/): `publishing`, `installer`, `system`, `launch`, `page` или `package-source`. Те, код страницы которых импортирует `crossbind/app/core`, называют `crossbind` как peer-зависимость; остальные не называют ничего, поскольку хост приносит версии, с которыми работает.',
+    'Install a packed copy in a clean project to check that the package root exposes the descriptor and the page entry has its types.':
+        'Установите упакованную копию в чистый проект, чтобы проверить, что корень пакета предоставляет дескриптор, а у точки входа страницы есть её типы.',
     "Its `crossbind.extension.js` gives the extension's `contract`, as [Versions](/reference/extension-api/descriptor/#versions) says. The native code an extension builds from is in the package, pinned with it; a build downloads none.":
         'Его `crossbind.extension.js` задаёт `contract` расширения, как описано в разделе [Версии](/reference/extension-api/descriptor/#versions). Нативный код, из которого собирается расширение, находится в пакете и закреплён вместе с ним; сборка ничего не скачивает.',
     '`{create} -- <name> Extension` scaffolds one, `crossbind-extension-<name>`, from `examples/app-extension`.':

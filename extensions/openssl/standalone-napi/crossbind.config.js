@@ -1,15 +1,12 @@
-import openssl from '@crossbind/extension-openssl/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import openssl from '@crossbind/extension-openssl';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: { name: 'openssl-standalone-napi' },
+    name: 'openssl-standalone-napi',
+    output: 'node-addon',
+    platforms: ['macos', 'linux', 'linuxmusl', 'windows'],
     extensions: [
         openssl(),
         cpp({ bindings: { headers: ['@crossbind/extension-openssl'] } }),
     ],
-    paths: {
-        config: import.meta.url,
-        base: '../../..',
-        output: 'dist',
-    },
 };

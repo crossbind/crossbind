@@ -6,7 +6,7 @@ import {
     existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync,
 } from 'node:fs';
 import {
-    basename, dirname, join, relative, resolve,
+    basename, join, relative, resolve,
 } from 'node:path';
 import { isDeepStrictEqual, promisify } from 'node:util';
 import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
@@ -102,7 +102,7 @@ const GIVE_UP_LOOK_MS = 30000;
 // The one activity of an Android app's host, as crossbind starts it.
 const ANDROID_ACTIVITY = 'dev.crossbind.app.CrossbindActivity';
 const ROOT = resolve(import.meta.dirname, '..');
-const NAME = config.general.name;
+const NAME = config.name;
 const platform = process.env.CROSSBIND_APP_PLATFORM;
 const isPhone = platform === 'ios' || platform === 'android';
 const args = process.argv.slice(2);
@@ -195,10 +195,10 @@ function watchCopies() {
 // The app as this leg ships or installs it: a Windows MSIX, a Linux Debian package, an Android APK, an Apple .app, or
 // a desktop app's folder as its build left it.
 function shippedApp() {
-    if (isMsix) return `${ROOT}/dist/${NAME}-win32-${process.arch}.msix`;
-    if (isInstalled) return `${ROOT}/dist/${NAME}-linux-${process.arch}.deb`;
+    if (isMsix) return `${ROOT}/release/${NAME}-win32-${process.arch}.msix`;
+    if (isInstalled) return `${ROOT}/release/${NAME}-linux-${process.arch}.deb`;
     if (isPhone) return built;
-    return process.platform === 'darwin' ? `${ROOT}/dist/${NAME}.app` : `${ROOT}/dist/${NAME}-${process.platform}-${process.arch}`;
+    return process.platform === 'darwin' ? `${ROOT}/release/${NAME}.app` : `${ROOT}/release/${NAME}-${process.platform}-${process.arch}`;
 }
 
 // A folder's files, a link left as it is.
@@ -313,40 +313,31 @@ const FAKE_DEVICES = process.platform === 'win32' ? { WEBVIEW2_ADDITIONAL_BROWSE
 async function launch(args = []) {
     const env = { CROSSBIND_APP_CONSOLE: '1', ...(isPhone ? {} : FAKE_DEVICES) };
     if (isPhone) {
-        const project = `${ROOT}/dist/${NAME}-${platform}`;
+        const project = `${ROOT}/release/${NAME}-${platform}`;
         if (!existsSync(project)) finish([`${project} is missing: run \`CROSSBIND_APP_E2E=1 pnpm build\` first`]);
         if (platform === 'android') {
-            const { buildApk } = await import('@crossbind/extension-app/src/actions/androidGradle.js');
-            const { default: openOnDevice, adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
+            const { adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
             adb = adbPath();
             for (const port of [RUN_PORT, CLOUD_PORT, SNAPSHOTS_PORT, WAYS.http, WAYS.preconnect, WAYS.preconnectPage]) execFileSync(adb, ['reverse', `tcp:${port}`, `tcp:${port}`]);
-            if (!built) {
-                built = buildApk(project);
-                refuseAnotherId(JSON.parse(readFileSync(join(dirname(built), 'output-metadata.json'), 'utf8')).applicationId, built);
-                // A run starts with none of the app's data.
-                spawnSync(adb, ['uninstall', TEST_ID]);
-            }
-            opened = openOnDevice(built, { env });
-        } else {
-            const { default: openInSimulator, buildForSimulator } = await import('@crossbind/extension-app/src/actions/iosSimulator.js');
-            if (!built) {
-                built = buildForSimulator(project);
-                refuseAnotherId(bundleIdOf(built), built);
-                holdDeclared(built);
-                spawnSync('xcrun', ['simctl', 'uninstall', 'booted', TEST_ID]);
-                const others = otherOwnersOf(LINK_SCHEME);
-                if (others.length) finish([`this Simulator has other apps of the scheme ${LINK_SCHEME}, to which iOS may hand the run's links: ${others.join(', ')}; uninstall them (xcrun simctl uninstall booted <id>) first`]);
-                const approved = spawnSync('xcrun', ['simctl', 'spawn', 'booted', 'defaults', 'write', SCHEME_APPROVALS, APPROVAL_KEY, '-string', TEST_ID], { encoding: 'utf8' });
-                if (approved.status !== 0) finish([`the Simulator took no answer for ${LINK_SCHEME}'s links: ${approved.stderr.trim()}`]);
-            }
-            opened = openInSimulator(built, { env });
-            device = opened.device;
+        } else if (!built) {
+            const others = otherOwnersOf(LINK_SCHEME).filter((id) => id !== TEST_ID);
+            if (others.length) finish([`this Simulator has other apps of the scheme ${LINK_SCHEME}, to which iOS may hand the run's links: ${others.join(', ')}; uninstall them (xcrun simctl uninstall booted <id>) first`]);
+            const approved = spawnSync('xcrun', ['simctl', 'spawn', 'booted', 'defaults', 'write', SCHEME_APPROVALS, APPROVAL_KEY, '-string', TEST_ID], { encoding: 'utf8' });
+            if (approved.status !== 0) finish([`the Simulator took no answer for ${LINK_SCHEME}'s links: ${approved.stderr.trim()}`]);
         }
+        // The test build's own id alone, which the command holds the app to before it installs or removes anything, and a
+        // run that starts with none of the app's data: the first start removes it, and the next ones open the same build.
+        const { default: openOnPhone } = await import('@crossbind/extension-app/src/actions/openOnPhone.js');
+        const isFirst = !built;
+        opened = await openOnPhone(ROOT, platform, { id: TEST_ID, ...(isFirst ? { clean: true } : { file: built }) })
+            .catch((error) => finish([`${error.message}${error.message.includes(`, not ${TEST_ID}:`) ? '\nBuild it with CROSSBIND_APP_E2E=1.' : ''}`]));
+        ({ file: built, device } = opened);
+        if (isFirst && platform === 'ios') holdDeclared(built);
     } else {
         const executable = isMsix ? join(process.env.LOCALAPPDATA, 'Microsoft', 'WindowsApps', `${NAME}.exe`)
             : isInstalled ? `/usr/bin/${NAME}`
-                : process.platform === 'darwin' ? `${ROOT}/dist/${NAME}.app/Contents/MacOS/${NAME}`
-                    : `${ROOT}/dist/${NAME}-${process.platform}-${process.arch}/${NAME}${process.platform === 'win32' ? '.exe' : ''}`;
+                : process.platform === 'darwin' ? `${ROOT}/release/${NAME}.app/Contents/MacOS/${NAME}`
+                    : `${ROOT}/release/${NAME}-${process.platform}-${process.arch}/${NAME}${process.platform === 'win32' ? '.exe' : ''}`;
         // An MSIX package's alias is a reparse point that only Windows' process creation follows.
         if (!isMsix && !existsSync(executable)) finish([`${executable} is missing: run \`CROSSBIND_APP_E2E=1 pnpm build\` first`]);
         refuseAnotherId(desktopIdOf(executable), shippedApp());
@@ -409,7 +400,7 @@ function refuseAnotherId(id, app) {
 }
 const bundleIdOf = (app) => execFileSync('plutil', ['-extract', 'CFBundleIdentifier', 'raw', '-o', '-', join(app, 'Info.plist')], { encoding: 'utf8' }).trim();
 
-const previewApp = () => config.extensions.find(({ name }) => name === 'preview').app;
+const previewApp = () => config.extensions.find(({ name }) => name === 'preview').gives['app:part'];
 
 // What the Apple app the run first opens declares of what a build without Projects leaves out (scripts/declared.mjs),
 // held to its build: none without Projects; with them, each as the config and the extension give it, which shows that
@@ -447,7 +438,7 @@ function holdDeclared(app) {
 }
 // A desktop build's id: its bundle's on macOS, its package's identity for an MSIX, else the one its executable carries.
 function desktopIdOf(executable) {
-    if (process.platform === 'darwin') return bundleIdOf(`${ROOT}/dist/${NAME}.app/Contents`);
+    if (process.platform === 'darwin') return bundleIdOf(`${ROOT}/release/${NAME}.app/Contents`);
     if (isMsix) return /<Identity\b[^>]*\bName="([^"]+)"/.exec(execFileSync('tar', ['-xOf', shippedApp(), 'AppxManifest.xml'], { encoding: 'utf8' }))?.[1];
     return readFileSync(executable).includes(TEST_ID) ? TEST_ID : null;
 }

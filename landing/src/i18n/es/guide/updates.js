@@ -6,17 +6,17 @@ export default {
     'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
         'Una app de escritorio puede actualizarse sola desde la dirección de `updater({ url })`, con actualizaciones firmadas por una clave que solo tienes tú. La compilación escribe cada actualización junto a la app, y tu página decide cuándo instalarla. Las apps de iOS y Android se actualizan a través de sus tiendas, y una app de Windows instalada desde su paquete MSIX, a través de Windows: allí `updater.check()` rechaza la llamada.',
     'The key': 'La clave',
-    "`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind app key updater` makes the key pair. The public key goes in its call, beside the address of the update's manifest:":
-        '`crossbind add @crossbind/extension-updater` instala el actualizador y lo incluye, y `crossbind app key updater` crea el par de claves. La clave pública va en su llamada, junto a la dirección del manifiesto de la actualización:',
+    "`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind key create updater` makes the key pair. The public key goes in its call, beside the address of the update's manifest:":
+        '`crossbind add @crossbind/extension-updater` instala el actualizador y lo incluye, y `crossbind key create updater` crea el par de claves. La clave pública va en su llamada, junto a la dirección del manifiesto de la actualización:',
     'The private key goes in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else: whoever has it can sign an update the app installs.':
         'La clave privada va en `CROSSBIND_UPDATER_PRIVATE_KEY` donde se compila la app, y en ningún otro sitio: quien la tenga puede firmar una actualización que la app instale.',
     'What the build writes': 'Qué escribe la compilación',
-    "With the private key, `crossbind app build` writes each desktop app's update beside the app, signed with Ed25519:":
-        'Con la clave privada, `crossbind app build` escribe la actualización de cada app de escritorio junto a la app, firmada con Ed25519:',
-    "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
-        '`dist/<name>-<platform>-<arch>.update.json`, el manifiesto: la versión de `package.json`, el archivo de la actualización y su firma.',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
-        'El archivo de la actualización: en macOS, `dist/<name>-darwin-<arch>.app.zip`, la app firmada y notarizada; en Linux, el `.tar.gz` del instalador `tar-gz`; en Windows, el programa de instalación del instalador `nsis`. Por eso `app({ installers })` tiene que conservar esos dos.',
+    "With the private key, `crossbind build` writes each desktop app's update beside the app, signed with Ed25519:":
+        'Con la clave privada, `crossbind build` escribe la actualización de cada app de escritorio junto a la app, firmada con Ed25519:',
+    "`release/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
+        '`release/<name>-<platform>-<arch>.update.json`, el manifiesto: la versión de `package.json`, el archivo de la actualización y su firma.',
+    'The update file: on macOS `release/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. Keep those packagers out of `without`.':
+        'El archivo de actualización: en macOS, `release/<name>-darwin-<arch>.app.zip`, la app firmada y notarizada; en Linux, el `.tar.gz` del instalador `tar-gz`; en Windows, el programa de instalación del instalador `nsis`. Deja esos generadores de paquetes fuera de `without`.',
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         'Sube ambos adonde apunta `url`, el archivo junto al manifiesto; `{platform}` es `darwin`, `linux` o `win32`, y `{arch}` es `x64` o `arm64`. Una versión de GitHub sirve tal cual: [GitHub Releases](/guide/github-releases/#updates) los sube y da la dirección.',
     'Checking from the page': 'Buscar desde la página',
@@ -51,8 +51,8 @@ export default {
     'A renewed certificate keeps the team and the common name, so its updates install. An app signed ad hoc or not at all, and a Linux app, accept any update the key signed. A Windows app signed with a certificate Windows does not trust, such as a self-signed one, installs no update and says why.':
         'Un certificado renovado conserva el equipo de desarrollo y el nombre común, así que sus actualizaciones se instalan. Una app firmada ad hoc o sin firmar, y una app de Linux, aceptan cualquier actualización que haya firmado la clave. Una app de Windows firmada con un certificado en el que Windows no confía, como uno autofirmado, no instala ninguna actualización e indica por qué.',
     'What the build checks': 'Qué comprueba la compilación',
-    "`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
-        '`crossbind app build` se detiene antes de compilar a menos que `url` sea https (o http en localhost) y nombre un manifiesto, la clave pública sea válida, la versión de `package.json` siga semver, y la clave privada sea la pareja de la clave pública.',
+    "`crossbind build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
+        '`crossbind build` se detiene antes de compilar a menos que `url` sea https (o http en localhost) y nombre un manifiesto, la clave pública sea válida, la versión de `package.json` siga semver, y la clave privada sea la pareja de la clave pública.',
     'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
         'La extensión [updater](/extensions/updater/) hace todo esto; una app de escritorio solo la tiene donde su configuración la incluye. Referencia completa: [Actualizaciones](/reference/app/updates/).',
 };

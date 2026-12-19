@@ -12,7 +12,7 @@ Once it is on npm, `npx crossbind add @crossbind/example-app-extension` installs
 makes. The config it writes:
 
 ```js
-import starter from '@crossbind/example-app-extension/crossbind.extension.js';
+import starter from '@crossbind/example-app-extension';
 
 export default {
     extensions: [starter()],
@@ -23,7 +23,7 @@ The page calls the extension's functions once its own `initNative()` has resolve
 
 ```js
 import { initNative } from './native/native.h';
-import { greet } from '@crossbind/example-app-extension';
+import { greet } from '@crossbind/example-app-extension/page';
 
 await initNative();
 console.log(await greet('crossbind')); // Hello, crossbind, from <the app's name>
@@ -33,4 +33,4 @@ console.log(await greet('crossbind')); // Hello, crossbind, from <the app's name
 
 - `crossbind.extension.js`: the extension, named 'starter', and the sources each platform compiles.
 - `native/starter.cpp`: its entry, which adds the functions the page calls as `starter.<function>`.
-- `index.js` and `index.d.ts`: the page's functions, which call the extension's with `invoke` from `crossbind/app`.
+- `index.js` and `index.d.ts`: the page's functions, which call the extension's with `invoke` from `@crossbind/extension-app/page`.

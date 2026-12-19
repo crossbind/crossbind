@@ -18,9 +18,9 @@ const TOOL_TIMEOUT_MS = 10000;
 const POLL_MS = 200;
 const RESULT = /^RESULT (.*)$/m;
 
-const name = config.general.name;
+const name = config.name;
 const title = appSettings.name;
-const appDir = join(import.meta.dirname, '..', 'dist', `${name}-${process.platform}-${process.arch}`);
+const appDir = join(import.meta.dirname, '..', 'release', `${name}-${process.platform}-${process.arch}`);
 const executable = join(appDir, `${name}${process.platform === 'win32' ? '.exe' : ''}`);
 
 const sleep = (ms) => new Promise((done) => { setTimeout(done, ms); });

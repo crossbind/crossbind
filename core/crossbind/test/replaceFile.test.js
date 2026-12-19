@@ -31,6 +31,14 @@ describe('replaceFile', () => {
         expect(fs.readFileSync(loaded, 'utf8')).toBe('loaded before');
     });
 
+    test('a failed copy leaves the last good version in place', () => {
+        const destination = upath.join(work, 'app');
+        fs.writeFileSync(destination, 'working');
+        expect(() => replaceFile(upath.join(work, 'missing'), destination)).toThrow();
+        expect(fs.readFileSync(destination, 'utf8')).toBe('working');
+        expect(fs.readdirSync(work)).toEqual(['app']);
+    });
+
     test('copies to a destination that does not exist yet', () => {
         const source = upath.join(work, 'built.node');
         fs.writeFileSync(source, 'first build');

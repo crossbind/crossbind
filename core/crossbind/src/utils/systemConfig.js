@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import loadJson from './loadJson.js';
-import systemKeys from './systemKeys.js';
 import writeJson from './writeJson.js';
 
 export const systemConfigPath = () => `${os.homedir()}/.crossbind/config.json`;
@@ -26,11 +25,7 @@ function settingsFile() {
 }
 
 export default function loadSystemConfig() {
-    const system = loadJson(settingsFile()) || {};
-    const defaults = Object.entries(systemKeys)
-        .filter(([key]) => !(key in system))
-        .map(([key, value]) => [key, value.default]);
-    return { ...system, ...Object.fromEntries(defaults) };
+    return loadJson(settingsFile()) || {};
 }
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);

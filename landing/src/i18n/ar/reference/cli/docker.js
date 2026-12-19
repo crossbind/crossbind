@@ -1,22 +1,14 @@
 // The reference's "crossbind docker" page (src/reference/pages/cli/docker.js) in Arabic, keyed by its English.
 export default {
-    'crossbind docker': 'crossbind docker',
-    docker: 'docker',
-    'Manages the long-lived toolchain containers RUNNER=DOCKER_EXEC runs steps in.':
-        'يدير حاويات سلسلة الأدوات طويلة العمر التي يشغّل فيها RUNNER=DOCKER_EXEC الخطوات.',
-    '`crossbind docker` manages the toolchain containers `RUNNER=DOCKER_EXEC` runs build steps in.':
-        'يدير `crossbind docker` حاويات سلسلة الأدوات التي يشغّل فيها `RUNNER=DOCKER_EXEC` خطوات البناء.',
-    'One container per toolchain image and project. `[image]` is `web` (the default), `android`, `android-app`, `linux` or `windows`.':
-        'حاوية واحدة لكل صورة سلسلة أدوات ومشروع. وقيمة `[image]` هي `web` (الافتراضية) أو `android` أو `android-app` أو `linux` أو `windows`.',
-    Command: 'الأمر',
-    Does: 'ما يفعله',
-    'creates the long-lived container that `RUNNER=DOCKER_EXEC` runs steps in':
-        'ينشئ الحاوية طويلة العمر التي يشغّل فيها `RUNNER=DOCKER_EXEC` الخطوات',
-    'starts it': 'يبدؤها',
-    'stops it': 'يوقفها',
-    'removes it': 'يزيلها',
-    'runs one program in the web image as a build step would, in `.crossbind/build`':
-        'يشغّل برنامجًا واحدًا في صورة web كما تفعل خطوة البناء، في `.crossbind/build`',
-    'The default, `RUNNER=DOCKER_RUN`, needs none of these: it starts a fresh container of the pinned image for every step.':
-        'لا يحتاج الافتراضي، `RUNNER=DOCKER_RUN`، إلى أي من هذه: إذ يبدأ حاوية جديدة من الصورة المثبَّتة الإصدار لكل خطوة.',
+    'crossbind docker-exec': 'crossbind docker-exec',
+    'docker-exec': 'docker-exec',
+    'Reuse a Docker container across builds in a workspace.':
+        'إعادة استخدام حاوية Docker عبر عمليات البناء في مساحة العمل.',
+    'Reuse a Docker container across builds in a workspace. Select the runner with `CROSSBIND_RUNNER=docker-exec`.':
+        'إعادة استخدام حاوية Docker عبر عمليات البناء في مساحة العمل. ويُختار المشغّل عبر `CROSSBIND_RUNNER=docker-exec`.',
+    'The first build starts the container and leaves it available. A stopped container with the same name can block a later build. Remove it when no builds are running.':
+        'يبدأ أول بناء الحاوية ويتركها متاحة. وقد تمنع حاوية متوقفة بالاسم نفسه بناءً لاحقًا. وتُحذف حين لا تجري أي عملية بناء.',
+    'Show the commands for reusable containers.': 'عرض أوامر الحاويات القابلة لإعادة الاستخدام.',
+    'Remove the containers owned by this workspace. This can interrupt a running build in another project in the same workspace.':
+        'إزالة الحاويات التي تملكها مساحة العمل هذه. وقد يقطع ذلك بناءً قيد التشغيل في مشروع آخر في مساحة العمل نفسها.',
 };

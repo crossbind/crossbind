@@ -3,8 +3,8 @@ export default {
     'App windows': '앱 창',
     "Size an app's first window, open more windows of its pages, and draw a window without a frame, from crossbind.config.js and the page.":
         'crossbind.config.js와 페이지에서 앱의 첫 창 크기를 정하고, 앱의 페이지로 창을 더 열고, 프레임 없는 창을 그립니다.',
-    "An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app's own pages, through `windows` in `crossbind/app`, and a window without a frame draws its own title bar.":
-        '앱은 창 하나로 열리며, 그 크기는 `app({ window })`가 정합니다. 데스크톱 페이지는 `crossbind/app`의 `windows`를 통해 각각 앱 자체 페이지 하나를 담은 창을 더 열며, 프레임 없는 창은 제목 표시줄을 직접 그립니다.',
+    "An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app's own pages, through `windows` in `@crossbind/extension-app/page`, and a window without a frame draws its own title bar.":
+        '앱은 창 하나로 열리며, 그 크기는 `app({ window })`가 정합니다. 데스크톱 페이지는 `@crossbind/extension-app/page`의 `windows`를 통해 각각 앱 자체 페이지 하나를 담은 창을 더 열며, 프레임 없는 창은 제목 표시줄을 직접 그립니다.',
     'The first window': '첫 창',
     "`app({ name })` is the window's title, and `app({ window })` sizes it and colors what shows before the page paints:":
         '`app({ name })`은 창의 제목이 되고, `app({ window })`는 창의 크기를 정하고 페이지가 그려지기 전에 보이는 부분의 색을 정합니다.',

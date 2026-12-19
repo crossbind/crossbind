@@ -3,11 +3,11 @@ export default {
     'Threads and workers': '스레드와 워커',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
         'st와 mt, useWorker, 그리고 프로덕션에 필요한 COOP/COEP 헤더.',
-    "Two independent switches: `runtime: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
-        "서로 독립적인 두 스위치가 있습니다. `runtime: 'st' | 'mt'`는 wasm 모듈 안의 스레드에 대한 빌드 시점의 선택이고, `useWorker`는 모듈이 실행되는 JavaScript 스레드에 대한 실행 시점의 선택입니다. 하나만 쓰거나, 둘 다 쓰거나, 둘 다 쓰지 않아도 됩니다.",
+    "Two independent switches: `threading: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
+        "서로 독립적인 두 스위치가 있습니다. `threading: 'st' | 'mt'`는 wasm 모듈 안의 스레드에 대한 빌드 시점의 선택이고, `useWorker`는 모듈이 실행되는 JavaScript 스레드에 대한 실행 시점의 선택입니다. 하나만 쓰거나, 둘 다 쓰거나, 둘 다 쓰지 않아도 됩니다.",
     'The two axes': '두 축',
-    "runtime: 'st'": "runtime: 'st'",
-    "runtime: 'mt'": "runtime: 'mt'",
+    "threading: 'st'": "threading: 'st'",
+    "threading: 'mt'": "threading: 'mt'",
     '`useWorker: true`, the browser default': '`useWorker: true`, 브라우저 기본값',
     'wasm in one Web Worker, main thread stays free': 'Web Worker 하나에서 wasm 실행, 메인 스레드는 자유로움',
     'wasm in a worker, pthreads started from there: needs COOP/COEP; OPFS on by default':

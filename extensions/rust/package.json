@@ -7,17 +7,25 @@
     "license": "MIT",
     "type": "module",
     "exports": {
-        "./crossbind.extension.js": "./crossbind.extension.js",
+        ".": "./index.js",
         "./src/*": "./src/*"
     },
     "files": [
-        "crossbind.extension.js",
+        "index.js",
         "src",
         "crate/Cargo.toml",
         "crate/src"
     ],
+    "dependencies": {
+        "@crossbind/extension-docker": "workspace:*"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    },
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "languages"
     },
     "keywords": [

@@ -1,8 +1,9 @@
+import upath from 'upath';
 import { describe, test, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { getFilledConfig } from '../src/state/loadConfig.js';
+import { getFilledConfig } from '../src/config/loadConfig.js';
 
 // isEnabled decides whether a dependency joins the CMake link at all. A false negative drops it
 // silently: the build stays green and the binary dies at init (that is how a missing prebuilt
@@ -50,11 +51,10 @@ describe('isEnabled', () => {
         expect(isEnabledFor(prebuiltCMake(), androidDebug)).toBe(false);
     });
 
-    test('accepts an ios dependency that ships only the xcframework', () => {
-        // ios consumes <name>-<runtime>.xcframework next to the package, not a target dir.
-        fs.mkdirSync(path.join(tmpDir, `zlib-${iosDebug.runtime}.xcframework`));
+    test('rejects an iOS dependency with only an obsolete XCFramework', () => {
+        fs.mkdirSync(upath.join(tmpDir, `zlib-${iosDebug.runtime}.xcframework`));
 
-        expect(isEnabledFor(prebuiltCMake(), iosDebug)).toBe(true);
+        expect(isEnabledFor(prebuiltCMake(), iosDebug)).toBe(false);
     });
 
     test('accepts a source-cmake package for every target', () => {

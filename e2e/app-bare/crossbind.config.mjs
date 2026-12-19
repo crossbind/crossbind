@@ -1,21 +1,12 @@
-import { createRequire } from 'node:module';
-import app from '@crossbind/extension-app/crossbind.extension.js';
-
-const OWN_PACKAGE = '@crossbind/extension-';
-const { dependencies } = createRequire(import.meta.url)('@crossbind/extension-app/package.json');
+import app from '@crossbind/extension-app';
 
 export default {
-    general: {
-        name: 'crossbind-e2e-app-bare',
-    },
-    target: {
-        runtimeEnv: 'app',
-    },
+    name: 'crossbind-e2e-app-bare',
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [app()],
     // Every one of crossbind's own, whichever a later host brings: a plain app must not lean on what one links.
-    without: Object.keys(dependencies).filter((name) => name.startsWith(OWN_PACKAGE)).map((name) => name.slice(OWN_PACKAGE.length)),
-    paths: {
-        config: import.meta.url,
-        base: '../..',
-    },
+    without: ['back', 'dialog', 'files', 'instance', 'links', 'menu', 'page-dialogs', 'page-downloads', 'page-drops', 'page-feel', 'page-files',
+        'page-location', 'page-navigation', 'page-permissions', 'power', 'shell', 'dmg', 'deb', 'tar-gz', 'nsis', 'zip'],
 };

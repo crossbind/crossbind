@@ -73,6 +73,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | callback | 回调函数；回调 for short |
 | Changelog | 更新日志 |
 | certificate, certificate signing request (CSR) | 证书，证书签名请求（CSR） |
+| channel (an extension's: `app:part`, opened by the app) | 通道：“`app:part` 通道” |
 | check (one `crossbind doctor` runs); it passes | 检查；通过（VS Code、GitHub Docs） |
 | checksum | 校验和 |
 | chroma subsampling | 色度子采样；（chroma subsampling） on first use |
@@ -82,9 +83,11 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | conformal, equal-area (projections) | 等角，等积 |
 | console | 控制台 |
 | constructor | 构造函数 |
+| consumer (a project that uses a library) | 使用该库的项目 |
 | container | 容器 |
 | contour lines | 等高线 |
 | contract (an extension's) | 约定：“扩展约定” |
+| contribution (to a channel) | 贡献：“对通道的贡献” |
 | copyright notice, permission notice | 版权声明，许可声明 |
 | coverage (GEOS, polygons that share borders) | 覆盖；（coverage） on first use |
 | crate | crate |
@@ -145,6 +148,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | integration (a tool's) | 集成 |
 | issue (GitHub) | issue：“提交一个 issue” |
 | keychain | 钥匙串 |
+| launcher (a program that starts another) | 启动器 |
 | layer (GIS) | 图层 |
 | legacy provider (OpenSSL) | legacy provider, as OpenSSL names it |
 | lesson, step (the tutorial's) | 课，步骤 |
@@ -155,6 +159,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | loader (JavaScript) | 加载器：JavaScript 加载器 |
 | log (what a program writes) | 日志；a log callback: 日志回调 |
 | macro | 宏 |
+| main export (a package's) | 主导出；默认导出 is the default export |
 | metadata | 元数据 |
 | mount | 挂载 |
 | multithreaded, single-threaded | 多线程，单线程 |
@@ -172,8 +177,10 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | overview (a raster's) | 概视图；（overview） on first use |
 | package | 包 |
 | package source (an extension that brings packages) | 包来源 |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | 打包器；never 打包工具, which is the bundler |
 | page thread | 页面线程 |
 | parse, parser | 解析，解析器 |
+| part (an app's, `app:part`) | 部分, as the mobile page names an extension's `ios` part：“应用的原生部分” |
 | plain Rust | 纯 Rust |
 | playground | 演练场, the page's name too, as Vue's Chinese docs name theirs; its address stays /zh-CN/playground/ |
 | playbook (docs/playbooks) | playbook |
@@ -272,6 +279,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | worker, worker mode | worker，worker 模式 |
 | workflow, job (GitHub Actions) | 工作流，作业 |
 | workspace (npm, pnpm) | 工作空间 |
+| workspace root | 工作空间根目录 |
 | wrapper | 包装器 |
 
 ## Release notes

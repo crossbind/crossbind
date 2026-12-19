@@ -1,8 +1,8 @@
 // The probe's origins, opened as the crossbind app will open a project's page: the conformance page serves them, opens
 // the one of the role project in its window, which runs what follows there and comes back, and checks what the pages
 // left with the probe, whose stage outlives each page. A project's page that fails says so as the suite would.
-import { app as host, device, events, invoke } from 'crossbind/app';
-import * as ownApi from 'crossbind/app';
+import { app as host, device, events, invoke } from '@crossbind/extension-app/page';
+import * as ownApi from '@crossbind/extension-app/page';
 import { initNative } from '@crossbind/conformance/native/confconstants.h';
 import { REACH_PORT } from '../e2e/launch.mjs';
 import { reportWebFeatures } from './web-features.js';
@@ -42,7 +42,7 @@ const PROJECT_LABEL = 'Öffnen e2e project';
 // What the project's page kept of its open call, and of its next call, where its window left before their answers
 // reached it.
 const UNHEARD = 'unheard';
-// crossbind/app as a served origin's page imports it, which the host answers from the app's own files.
+// @crossbind/extension-app/page as a served origin's page imports it, which the host answers from the app's own files.
 const PAGE_API = '/__crossbind/app.js';
 // The message dialog page-api.html shows as its origin ends, which closes with it, and the one page-soon.html asks as
 // its origin ends, which closes as it shows.
@@ -362,7 +362,7 @@ async function afterTheEnd(isAndroid, reports) {
     throw new Error(`the window did not open ${project} again`);
 }
 
-// The project's page that imports crossbind/app from PAGE_API, public/page-api.html, from source: the run's endpoint, or
+// The project's page that imports @crossbind/extension-app/page from PAGE_API, public/page-api.html, from source: the run's endpoint, or
 // a development session's dev server. It reports what it got, and ends the origin, which brings the app's page back.
 async function openPageApi(source) {
     const page = under(await invoke('probe.serveOrigin', { name: PROJECT, source, label: PROJECT_LABEL }), PAGE_API_PAGE);
@@ -611,7 +611,7 @@ export async function runServedRoundTrip(isAndroid) {
     throw new Error(`the app's page opened at ${location.href} at the stage ${stage}${stage === 'refused' ? ", which the project's page navigated to" : ''}`);
 }
 
-// A development session's app page, which has no endpoint: the page that imports crossbind/app alone, from the dev
+// A development session's app page, which has no endpoint: the page that imports @crossbind/extension-app/page alone, from the dev
 // server, the app's page's own source.
 export async function runPageApiTrip() {
     const stage = await invoke('probe.stage');
@@ -649,13 +649,13 @@ function checkGoing(going) {
 }
 
 // What public/page-api.html got from PAGE_API, which the host answers, so the origin's handler never got it: the names of
-// the app's own page's crossbind/app; an app's function refused naming the role, also once a web build's crossbind.js
+// the app's own page's @crossbind/extension-app/page; an app's function refused naming the role, also once a web build's crossbind.js
 // took globalThis.Crossbind; and the system's message dialog, which waited for its user until the probe closed it, where
 // a refused call answers at once.
 export async function checkPageApi({ pageApi: got }) {
     if (!got || got.failure) throw new Error(`${PAGE_API_PAGE} of ${PROJECT} failed: ${got?.failure ?? 'it told nothing'}`);
     const names = Object.keys(ownApi).sort();
-    if (got.names.join() !== names.join()) throw new Error(`${PAGE_API} gave ${got.names.join(', ')}, not the app's crossbind/app's ${names.join(', ')}`);
+    if (got.names.join() !== names.join()) throw new Error(`${PAGE_API} gave ${got.names.join(', ')}, not the app's @crossbind/extension-app/page's ${names.join(', ')}`);
     const refusal = 'a page of the role project does not reach app.paths, which pages of the role app call';
     if (got.role !== 'project' || !got.paths?.includes(refusal)) throw new Error(`app.paths of ${PAGE_API} in a page of the role ${got.role} got ${got.paths}`);
     if (!got.pathsAfter?.includes(refusal)) throw new Error(`app.paths of ${PAGE_API}, once a web build's crossbind.js took globalThis.Crossbind, got ${got.pathsAfter}`);

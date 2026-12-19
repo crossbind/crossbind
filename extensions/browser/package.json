@@ -1,0 +1,25 @@
+{
+    "name": "@crossbind/extension-browser",
+    "version": "2.0.0-beta.88",
+    "description": "The browser output for crossbind.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/browser#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "browser.cpp"
+    ],
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "output",
+        "browser"
+    ],
+    "dependencies": {
+        "@crossbind/extension-wasm": "workspace:*"
+    }
+}

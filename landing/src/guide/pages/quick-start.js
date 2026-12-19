@@ -36,7 +36,7 @@ export default {
                 '**Node.js 24.20+**.',
                 '**CMake 3.28+**, for mobile only.',
                 '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).',
-                '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=LOCAL`. Other builds run cargo in the image. See [Rust](/guide/rust/).',
+                '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=local`. Other builds run cargo in the image. See [Rust](/guide/rust/).',
                 '**wasmtime**, only to run WASI output and the prebuilt `-standalone-wasi` tools.',
             ],
         },
@@ -119,15 +119,14 @@ export default defineConfig({
         },
         {
             type: 'p',
-            text: '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:',
+            text: "The config sits at the root of your project. Relative paths start there. Choose the platform and output for a plain `crossbind build`.",
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
             code: `export default {
-    paths: {
-        config: import.meta.url,
-    },
+    output: 'browser',
+    platforms: ['wasm'],
 };`,
         },
         {

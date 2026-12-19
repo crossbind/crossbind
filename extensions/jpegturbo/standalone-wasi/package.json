@@ -17,19 +17,19 @@
         "wasmtime"
     ],
     "scripts": {
-        "build": "crossbind build -p wasi -b release",
+        "build": "crossbind build -p wasi -b release && crossbind licenses --package",
         "e2e": "node e2e/run.mjs",
         "clear": "rm -rf .crossbind dist",
-        "prepublishOnly": "crossbind build -p wasi -b release"
+        "prepublishOnly": "crossbind build -p wasi -b release && crossbind licenses --package"
     },
-    "dependencies": {
+    "devDependencies": {
         "@crossbind/extension-jpegturbo": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {
-        "cjpeg-wasi": "bin/cjpeg-wasi.mjs",
-        "djpeg-wasi": "bin/djpeg-wasi.mjs",
-        "jpegtran-wasi": "bin/jpegtran-wasi.mjs"
+        "cjpeg-wasi": "dist/bin/cjpeg.mjs",
+        "djpeg-wasi": "dist/bin/djpeg.mjs",
+        "jpegtran-wasi": "dist/bin/jpegtran.mjs"
     },
     "crossbind": {
         "provenance": {
@@ -46,7 +46,14 @@
                 "builder": "docker",
                 "dockerImage": "ghcr.io/crossbind/web@sha256:1c6d31ea55b69656f084ed91e31b89266c590a8c4f76bbf9f6fc4cc73ddc0e58"
             },
-            "sbom": "dist/prebuilt/wasi-wasm32-st-release/sbom.cdx.json"
+            "sbom": "dist/sbom.cdx.json"
         }
-    }
+    },
+    "files": [
+        "dist/*.wasm",
+        "dist/bin",
+        "dist/data",
+        "dist/sbom.cdx.json",
+        "dist/THIRD-PARTY-LICENSES.md"
+    ]
 }

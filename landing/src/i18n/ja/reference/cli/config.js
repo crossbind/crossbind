@@ -2,42 +2,56 @@
 export default {
     'crossbind config': 'crossbind config',
     config: 'config',
-    'Reads and writes the machine settings in ~/.crossbind/config.json, and lists every key.':
-        '~/.crossbind/config.json のマシンの設定を読み書きし、すべてのキーを一覧表示します。',
-    "`crossbind config` reads and writes this machine's settings, in `~/.crossbind/config.json`.":
-        '`crossbind config` は、`~/.crossbind/config.json` にあるこのマシンの設定を読み書きします。',
-    'Prints the value and default of `<key>` and of every key whose name contains it.':
-        '`<key>` と、名前にそれを含むすべてのキーについて、値と既定値を表示します。',
-    'Sets a key in `~/.crossbind/config.json`. An unknown key is refused.':
-        '`~/.crossbind/config.json` のキーを設定します。不明なキーは拒否されます。',
-    'Removes a key, so its default applies again.': 'キーを削除し、既定値が再び適用されるようにします。',
-    "Prints the machine settings (`system`, the default). `all` adds the project's resolved configuration and `project` prints only that, so both need a project.":
-        'マシンの設定を表示します（`system`、既定）。`all` はプロジェクトの解決済みの設定も加え、`project` はそれだけを表示するので、どちらにもプロジェクトが必要です。',
-    'Lists every key with its description and default.': 'すべてのキーを、説明と既定値とともに一覧表示します。',
-    'The keys:': 'キー：',
-    'Where toolchain steps run: `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL` or `REMOTE`. Environment: `CROSSBIND_RUNNER`.':
-        'ツールチェーンの手順を実行する場所：`DOCKER_RUN`、`DOCKER_EXEC`、`LOCAL`、`REMOTE` のいずれか。環境変数：`CROSSBIND_RUNNER`。',
-    'Runner addresses for `RUNNER=REMOTE`. Environment: the same names with a `CROSSBIND_` prefix.':
-        '`RUNNER=REMOTE` のランナーのアドレス。環境変数：`CROSSBIND_` を前に付けた同じ名前。',
-    'The crossbind cloud of the account commands and cloud builds. Environment: `CROSSBIND_CLOUD_URL`.':
-        'アカウントのコマンドとクラウドビルドが使う crossbind cloud。環境変数：`CROSSBIND_CLOUD_URL`。',
-    'The Xcode development team iOS builds sign with.': 'iOS のビルドが署名に使う Xcode の開発チーム。',
-    "This machine's upload key, which signs an Android app's release and its bundle for Google Play, and its alias in the keystore; `crossbind app key upload` sets both. Environment: `CROSSBIND_ANDROID_KEYSTORE` and `CROSSBIND_ANDROID_KEY_ALIAS`.":
-        'Android アプリのリリースと Google Play 向けのバンドルに署名する、このマシンのアップロード鍵と、キーストア内のそのエイリアス。`crossbind app key upload` が両方を設定します。環境変数：`CROSSBIND_ANDROID_KEYSTORE` と `CROSSBIND_ANDROID_KEY_ALIAS`。',
-    "The e-mail of the service account `crossbind app upload` uploads to Google Play as, through this machine's `gcloud` login, so no key of it exists. Environment: `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`.":
-        '`crossbind app upload` が、このマシンの `gcloud` のログインを通じて、Google Play へのアップロードに使うサービスアカウントのメールアドレス。そのため、そのキーは存在しません。環境変数：`CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`。',
-    'The JSON key of that service account, where `gcloud` is not, as in CI. Environment: `CROSSBIND_GOOGLE_PLAY_KEY`.':
-        'CI のように `gcloud` がない場所で使う、そのサービスアカウントの JSON キー。環境変数：`CROSSBIND_GOOGLE_PLAY_KEY`。',
-    "The path of the `.p8` file of the App Store Connect API key with which `crossbind app store --send` and `crossbind app release` reach App Store Connect, uploads go to it in place of Xcode's account, and Apple notarizes a macOS app. `crossbind config set` keeps the path whole, and never the key's own text. Environment: `CROSSBIND_APPLE_API_KEY`.":
-        'App Store Connect の API キーの `.p8` ファイルのパス。このキーで、`crossbind app store --send` と `crossbind app release` は App Store Connect にアクセスし、アップロードは Xcode のアカウントの代わりにこのキーで送られ、Apple は macOS アプリを公証します。`crossbind config set` はパスをそのまま保存し、キーの本文は決して保存しません。環境変数：`CROSSBIND_APPLE_API_KEY`。',
-    "The key's ID, which the file's name gives where it is App Store Connect's `AuthKey_<key id>.p8`, and the issuer ID App Store Connect shows above its keys. Environment: `CROSSBIND_APPLE_API_KEY_ID` and `CROSSBIND_APPLE_API_ISSUER`.":
-        'キーの ID（ファイル名が App Store Connect の付けた `AuthKey_<key id>.p8` のままなら、ファイル名からわかります）と、App Store Connect がキーの上に表示する発行者 ID。環境変数：`CROSSBIND_APPLE_API_KEY_ID` と `CROSSBIND_APPLE_API_ISSUER`。',
-    'A local wasi-sdk, 34 or later, for WASI builds under `RUNNER=LOCAL`. Environment: `CROSSBIND_WASI_SDK_PATH`.':
-        '`RUNNER=LOCAL` での WASI のビルドに使う、ローカルの wasi-sdk（34 以降）。環境変数：`CROSSBIND_WASI_SDK_PATH`。',
-    'A registry prefix to pull the pinned images from; the release digest stays. Environment: `CROSSBIND_REGISTRY_MIRROR`.':
-        '固定したイメージを取得するレジストリのプレフィックス。リリースのダイジェストはそのままです。環境変数：`CROSSBIND_REGISTRY_MIRROR`。',
-    'An image to use instead of the pinned one. Without the release digest, builds are no longer reproducible. Environment: `CROSSBIND_IMAGE_WEB` and the like.':
-        '固定したイメージの代わりに使うイメージ。リリースのダイジェストがないと、ビルドは再現できなくなります。環境変数：`CROSSBIND_IMAGE_WEB` など。',
-    'Runner tokens are not keys: `CROSSBIND_TOKEN` and `CROSSBIND_TOKEN_<IMAGE>` come only from the environment.':
-        'ランナーのトークンはキーではありません：`CROSSBIND_TOKEN` と `CROSSBIND_TOKEN_<IMAGE>` は環境変数からだけ取得されます。',
+    'Inspect the machine settings declared by the extensions in this project.': 'このプロジェクトの拡張機能が宣言するマシンの設定を確認します。',
+    'Inspect the machine settings declared by the extensions in this project. Outside a project only the built-in settings are available.':
+        'このプロジェクトの拡張機能が宣言するマシンの設定を確認します。プロジェクトの外では、組み込みの設定だけを使えます。',
+    'Use `crossbind config set NAME value` for ordinary values. For a secret, omit the value and enter it at the prompt. The command shows where a secret is stored and keeps its value out of the listing. File settings take paths.':
+        '通常の値には `crossbind config set NAME value` を使います。シークレットの場合は値を省略し、プロンプトで入力します。コマンドはシークレットの保存場所を示し、一覧にその値は表示しません。ファイルの設定はパスを受け取ります。',
+    'Set `CROSSBIND_` followed by the name to override a setting for this process. For example, `CROSSBIND_RUNNER=cloud crossbind build` uses the cloud runner. Ordinary settings live in `~/.crossbind/config.json`. Secrets use the system keychain.':
+        'このプロセスで設定を上書きするには、`CROSSBIND_` に続けて名前を設定します。たとえば `CROSSBIND_RUNNER=cloud crossbind build` はクラウドのランナーを使います。通常の設定は `~/.crossbind/config.json` に保存されます。シークレットはシステムのキーチェーンを使います。',
+    'Settings in an app with the store extensions': 'ストアの拡張機能を持つアプリの設定',
+    'Where commands run (crossbind).': 'コマンドを実行する場所（crossbind）。',
+    'The origin of the cloud service (cloud).': 'クラウドサービスのオリジン（cloud）。',
+    'The cloud token for a CI build (cloud).': 'CI でのビルド用のクラウドトークン（cloud）。',
+    'The App Store Connect API key, a .p8 file (macos, app-store).':
+        'App Store Connect の API キー。.p8 ファイル（macos、app-store）。',
+    'Its ID, where its file is not named AuthKey_<key id>.p8 (macos, app-store).':
+        'その ID。ファイル名が AuthKey_<key id>.p8 でない場合（macos、app-store）。',
+    "Its issuer's ID (macos, app-store).": 'その発行者 ID（macos、app-store）。',
+    'The Apple team that signs an app whose config names none (macos).': '設定でチームを指定していないアプリに署名する Apple のチーム（macos）。',
+    'The Developer ID a macOS app is signed with outside the App Store (macos).':
+        'App Store 以外で macOS アプリの署名に使う Developer ID（macos）。',
+    'The addresses of your build servers, separated by commas (remote).': 'ビルドサーバーのアドレス。コンマ区切り（remote）。',
+    'One token per address, in the same order (remote).': 'アドレスごとに 1 つのトークン。同じ順序で（remote）。',
+    'The local WASI SDK folder (wasi).': 'ローカルの WASI SDK のフォルダー（wasi）。',
+    'The kind of key that signs a Windows app, as jsign names it (windows, msix, nsis).':
+        'Windows アプリに署名する鍵の種類。jsign での呼び名（windows、msix、nsis）。',
+    "Its file, or its name at the cloud's key service (windows, msix, nsis).":
+        'そのファイル、またはクラウドの鍵サービスでの名前（windows、msix、nsis）。',
+    "The key's name in it (windows, msix, nsis).": 'その中の鍵の名前（windows、msix、nsis）。',
+    'Its password (windows, msix, nsis).': 'そのパスワード（windows、msix、nsis）。',
+    "The key's own password (windows, msix, nsis).": '鍵自体のパスワード（windows、msix、nsis）。',
+    'Its certificates, where the key comes without them (windows, msix, nsis).':
+        'その証明書。鍵に証明書が付いていない場合（windows、msix、nsis）。',
+    'The server that says when a program was signed (windows, msix, nsis).':
+        'プログラムがいつ署名されたかを証明するサーバー（windows、msix、nsis）。',
+    "The repository releases go to, as owner/name, where it is not package.json's (github).":
+        'リリースの送り先のリポジトリ。package.json のものでない場合に owner/name の形式で（github）。',
+    "What writes to the repository's contents (github).": 'リポジトリのコンテンツに書き込むもの（github）。',
+    'The service account that uploads, by its e-mail, whose token your own gcloud sign-in gets (google-play).':
+        'アップロードするサービスアカウント。メールアドレスで指定し、そのトークンは自分の gcloud のサインインで取得します（google-play）。',
+    'Its JSON key, where no gcloud is signed in (google-play).': 'その JSON キー。gcloud にサインインしていない場合（google-play）。',
+    'An access token of it, as a CI makes one (google-play).': 'そのアクセストークン。CI が作るもの（google-play）。',
+    "Your Google account's sign-in, which an upload on a terminal makes (google-play).":
+        'Google アカウントのサインイン。ターミナルでのアップロードが作成します（google-play）。',
+    'The tenant of the Entra ID application Partner Center knows (microsoft-store).':
+        'パートナーセンターが認識している Entra ID アプリケーションのテナント（microsoft-store）。',
+    'Its client id (microsoft-store).': 'そのクライアント ID（microsoft-store）。',
+    'Its key (microsoft-store).': 'そのキー（microsoft-store）。',
+    "The key that signs a desktop app's updates (updater).": 'デスクトップアプリの更新に署名する鍵（updater）。',
+    'The keystore of the key that signs an Android app for a store (android-key).':
+        'ストア向けの Android アプリに署名する鍵のキーストア（android-key）。',
+    "The key's name in it (android-key).": 'その中の鍵の名前（android-key）。',
+    'Its password (android-key).': 'そのパスワード（android-key）。',
+    "The key's own password, where it has one (android-key).": '鍵自体のパスワード。ある場合（android-key）。',
 };

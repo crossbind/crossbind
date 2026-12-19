@@ -17,8 +17,8 @@ export default {
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28 이상**: 모바일에만 필요합니다.',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode**와 **CocoaPods**: Mac에서 iOS에만 필요합니다. Xcode가 Node.js를 찾을 수 있어야 합니다. [React Native](/guide/react-native/#ios)를 참고하세요.',
-    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=LOCAL`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
-        '**Rust 툴체인**(`cargo`와 플랫폼 타깃): iOS나 macOS에서 Rust를 쓰거나 `RUNNER=LOCAL`을 쓸 때만 필요합니다. 그 밖의 빌드는 이미지 안에서 cargo를 실행합니다. [Rust](/guide/rust/)를 참고하세요.',
+    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=local`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
+        '**Rust 툴체인**(`cargo`와 플랫폼 타깃): iOS나 macOS에서 Rust를 쓰거나 `RUNNER=local`을 쓸 때만 필요합니다. 그 밖의 빌드는 이미지 안에서 cargo를 실행합니다. [Rust](/guide/rust/)를 참고하세요.',
     '**wasmtime**, only to run WASI output and the prebuilt `-standalone-wasi` tools.':
         '**wasmtime**: WASI 결과물과 미리 빌드된 `-standalone-wasi` 도구를 실행할 때만 필요합니다.',
     'Set it up with a coding agent': '코딩 에이전트로 설정하기',
@@ -37,8 +37,8 @@ export default {
     'Versions on this page': '이 페이지의 버전',
     'Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':
         '여기 나오는 설치 명령은 npm `{tag}` 태그를 따릅니다. 이 페이지를 빌드한 시점에는 `{brand}@{release}`([변경 로그]({changelog}))와 `create-crossbind@{creator}`였습니다. 나중에 같은 버전으로 설정하려면 버전을 고정하세요.',
-    '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:':
-        '`crossbind()`는 프로젝트 루트에서 `crossbind.config.js`를 읽습니다. 최소 설정은 `paths.config`를 지정하며, 다른 모든 경로는 이 경로를 기준으로 해석됩니다.',
+    'The config sits at the root of your project. Relative paths start there. Choose the platform and output for a plain `crossbind build`.':
+        '설정 파일은 프로젝트 루트에 둡니다. 상대 경로는 그곳에서 시작합니다. 옵션 없이 실행하는 `crossbind build`의 플랫폼과 출력을 고르세요.',
     'Everything else it takes: [Configuration](/reference/config/crossbind-config/).':
         '그 밖에 지정할 수 있는 모든 것: [설정](/reference/config/crossbind-config/).',
     'Your first call': '첫 호출',

@@ -1,4 +1,4 @@
-import { checkedOptions, invoke } from 'crossbind/app/core';
+import { checkedOptions, invoke } from '@crossbind/core-app-page';
 
 // The system's dialogs that pick files or show a message, as a page calls them.
 const isFilters = (value) => Array.isArray(value) && value.every((filter) => typeof filter?.name === 'string'

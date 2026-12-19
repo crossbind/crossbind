@@ -1,10 +1,5 @@
 export default {
-    general: {
-        name: 'crossbind-e2e-cloud-wasi-http',
-    },
-    paths: {
-        config: import.meta.url,
-        base: '../..',
-        output: 'dist',
-    },
+    name: 'crossbind-e2e-cloud-wasi-http',
+    output: 'wasi-http',
+    platforms: ['wasi'],
 };

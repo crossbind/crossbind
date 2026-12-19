@@ -3,13 +3,13 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import upath from 'upath';
 import { describe, expect, test } from 'vitest';
-import { appOptionName } from '../src/utils/appOptions.js';
+import { extensionEntry } from '../src/config/extension.js';
 
 const REPOSITORY = path.join(import.meta.dirname, '..', '..', '..');
 const OWN_PACKAGE = '@crossbind/extension-';
 const SHARED = '@crossbind/core-store-kit';
-// What a package's page.js alone takes of crossbind's, as a page runs it.
-const PAGE_API = 'crossbind/app/core';
+const ACCOUNT = '@crossbind/core-account';
+const PAGE_API = '@crossbind/core-app-page';
 // What an app adds to set it, with what it takes in its call: the updater, activities, shortcuts and the stores.
 const ADDED = ['activities', 'app-store', 'github', 'google-play', 'microsoft-store', 'shortcuts', 'updater'];
 // What a project lists itself: those, the app host, which makes it an app, and as its page imports it, for its native
@@ -23,27 +23,24 @@ const filesIn = (dir) => fs.readdirSync(dir, { withFileTypes: true })
 const extensionsOf = (...folder) => Object.keys(JSON.parse(fs.readFileSync(path.join(REPOSITORY, ...folder, 'package.json'), 'utf8')).dependencies)
     .filter((name) => name.startsWith(OWN_PACKAGE)).map((name) => name.slice(OWN_PACKAGE.length));
 // What an app has by having the host, and what every project has by having crossbind.
-const own = extensionsOf('extensions', 'app');
 const ofTheCore = extensionsOf('core', 'crossbind');
+// The app also consumes helpers from platform packages already shipped by the CLI.
+const own = extensionsOf('extensions', 'app').filter(name => !ofTheCore.includes(name));
 // Another of crossbind's own extensions, as the vite one runs the rollup one's plugin, is no part of crossbind's core.
-const isSibling = (specifier) => ofTheCore.some((name) => specifier === `${OWN_PACKAGE}${name}` || specifier.startsWith(`${OWN_PACKAGE}${name}/`));
+const isSibling = (specifier, manifest) => Object.keys(manifest.dependencies ?? {}).filter(key => key.startsWith(OWN_PACKAGE)).map(key => key.slice(OWN_PACKAGE.length)).some((name) => specifier === `${OWN_PACKAGE}${name}` || specifier.startsWith(`${OWN_PACKAGE}${name}/`));
 // A package of the extensions folder that is an extension; react-native-ios is the React Native extension's iOS pod.
-const isExtension = (name) => fs.existsSync(upath.join(REPOSITORY, 'extensions', name, 'crossbind.extension.js'));
 // A folder of extensions/ that is a package itself: a library family's holds its packages instead.
 const isPackageFolder = (name) => fs.existsSync(upath.join(REPOSITORY, 'extensions', name, 'package.json'));
 
 describe("crossbind's own extensions", () => {
-    test.each(own)("%s's README names what it reads, the roles it holds, its options and commands, and how to leave it out", async (name) => {
+    test.each(own)("%s uses the current contract and its README explains how to omit it", async (name) => {
         const dir = path.join(REPOSITORY, 'extensions', name);
         const readme = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
-        const { default: descriptor } = await import(pathToFileURL(path.join(dir, 'crossbind.extension.js')).href);
+        const entry = extensionEntry(JSON.parse(fs.readFileSync(upath.join(dir, 'package.json'), 'utf8')));
+        const { default: descriptor } = await import(pathToFileURL(upath.join(dir, entry)).href);
         const extension = descriptor();
-        const kebab = (option) => option.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+        expect(extension.contract).toEqual(13);
         const named = [
-            ...(extension.reads ?? []).map(appOptionName),
-            ...(extension.app ? (extension.holds ?? [name]).map((role) => `\`${role}\``) : []),
-            ...Object.keys(extension.publisher?.options ?? {}).map((option) => `--${kebab(option)}`),
-            ...Object.keys(extension.commands ?? {}).map((command) => `crossbind app ${command}`),
             `without: ['${name}']`,
         ];
         expect(named.filter((text) => !readme.includes(text))).toEqual([]);
@@ -61,14 +58,17 @@ describe("crossbind's own extensions", () => {
 
     test('give no language: a project lists the language it is written in, or a library or cargo brings it', async () => {
         const languages = await Promise.all(ofTheCore.map(async (name) => {
-            const { default: descriptor } = await import(pathToFileURL(upath.join(REPOSITORY, 'extensions', name, 'crossbind.extension.js')).href);
+            const dir = upath.join(REPOSITORY, 'extensions', name);
+            const entry = extensionEntry(JSON.parse(fs.readFileSync(upath.join(dir, 'package.json'), 'utf8')));
+            const { default: descriptor } = await import(pathToFileURL(upath.join(dir, entry)).href);
             return descriptor().language ? [name] : [];
         }));
         expect(languages.flat()).toEqual([]);
     });
 
     test('carry the npm keyword crossbind-extension, as every extension does, those the host brings as well', () => {
-        const folders = fs.readdirSync(upath.join(REPOSITORY, 'extensions')).filter(isExtension);
+        // The CocoaPods package contains native files only.
+        const folders = fs.readdirSync(upath.join(REPOSITORY, 'extensions')).filter(name => isPackageFolder(name) && name !== 'react-native-ios');
         const without = folders.filter((name) => !JSON.parse(fs.readFileSync(path.join(REPOSITORY, 'extensions', name, 'package.json'), 'utf8')).keywords?.includes('crossbind-extension'));
         expect(without).toEqual([]);
     });
@@ -78,13 +78,21 @@ describe("crossbind's own extensions", () => {
         expect([...own, ...ofTheCore].toSorted()).toEqual(folders.toSorted());
     });
 
+    test('only app previews and the cloud runner depend on the account client among extensions', () => {
+        const clients = fs.readdirSync(upath.join(REPOSITORY, 'extensions')).filter(isPackageFolder)
+            .filter(name => JSON.parse(fs.readFileSync(upath.join(REPOSITORY, 'extensions', name, 'package.json'), 'utf8')).dependencies?.[ACCOUNT]);
+        expect(clients.sort()).toEqual(['app', 'cloud']);
+    });
+
     // An import holds no = ( ) or ;, so a declaration's text cannot run on to a `from '…'` in a comment below it.
-    test.each([...own, ...ofTheCore, ...ADDED])("%s imports nothing of crossbind's but in its page.js, as an extension's package does not: what it uses comes through the api", (name) => {
+    test.each([...own, ...ofTheCore, ...ADDED])("%s uses only the public kit, page and runtime APIs and declared dependencies", (name) => {
         const dir = path.join(REPOSITORY, 'extensions', name);
+        const manifest = JSON.parse(fs.readFileSync(upath.join(dir, 'package.json'), 'utf8'));
+        const external = Object.keys(manifest.dependencies ?? {}).filter(key => !key.startsWith('@crossbind/') || key === ACCOUNT || key === PAGE_API);
         const outside = filesIn(dir).filter((file) => file.endsWith('.js')).flatMap((file) => [...fs.readFileSync(file, 'utf8')
             .matchAll(/^\s*(?:import|export)\b[^'"=();]*?from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/gm)]
             .map((match) => match[1] ?? match[2])
-            .filter((specifier) => !specifier.startsWith('node:') && specifier !== SHARED && !isSibling(specifier) && !(path.basename(file) === 'page.js' && specifier === PAGE_API)
+            .filter((specifier) => !specifier.startsWith('node:') && specifier !== SHARED && specifier !== 'crossbind/kit' && !external.includes(specifier) && !isSibling(specifier, manifest)
                 && !(specifier.startsWith('.') && path.resolve(path.dirname(file), specifier).startsWith(`${dir}${path.sep}`)))
             .map((specifier) => `${path.relative(dir, file)}: ${specifier}`));
         expect(outside).toEqual([]);

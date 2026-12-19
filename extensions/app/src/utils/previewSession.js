@@ -26,7 +26,7 @@ export const newPreviewKey = () => crypto.randomBytes(KEY_BYTES).toString('base6
 // cloud anything, or null: the cloud's refusal would name no cause.
 export function listedNameProblem(name) {
     if (typeof name === 'string' && LISTED_NAME.test(name)) return null;
-    return `crossbind: crossbind app preview lists this project on your account by its name, ${JSON.stringify(name)}, which crossbind cloud takes as 1 to 64 letters, digits, spaces and ._@/- alone: set general.name in crossbind.config.js to such a name.`;
+    return `crossbind: crossbind app preview lists this project on your account by its name, ${JSON.stringify(name)}, which crossbind cloud takes as 1 to 64 letters, digits, spaces and ._@/- alone: set name in crossbind.config.js to such a name.`;
 }
 
 // 32 bytes in base64url in the one form that decodes to them, so no other text stands for the same bytes: a key and a

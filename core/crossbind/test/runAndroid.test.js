@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import mockRunners from './mockRunners.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
@@ -6,13 +7,7 @@ import upath from 'upath';
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() {
-            return holder.config;
-        },
-    },
-}));
+
 
 let work;
 
@@ -20,7 +15,7 @@ beforeEach(() => {
     work = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-runandroid-')));
     holder.config = {
         paths: { base: work, build: upath.join(work, 'build') },
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
     };
 });
 
@@ -32,11 +27,12 @@ afterEach(() => {
 // The image is reported present, so the last docker call is the build itself.
 async function runAndroid(arch, params) {
     vi.resetModules();
+    await mockRunners();
     const { execFileSync } = await import('node:child_process');
     execFileSync.mockReset();
     execFileSync.mockReturnValue('');
     const run = (await import('../src/actions/run.js')).default;
-    run(null, params, null, { platform: 'android', arch });
+    run(holder.config, null, params, null, { platform: 'android', arch });
     return execFileSync.mock.calls.at(-1)[1];
 }
 

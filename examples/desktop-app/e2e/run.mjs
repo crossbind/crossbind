@@ -11,7 +11,7 @@ const RUN_TIMEOUT_MS = 300000;
 const EXPECTED = 'Matrix multiplier with c++ => J₃ * (2*J₃) = 6*J₃';
 
 const root = resolve(import.meta.dirname, '..');
-const { name } = config.general;
+const { name } = config;
 const env = { CROSSBIND_APP_CONSOLE: '1' };
 
 function missing(file) {
@@ -22,17 +22,15 @@ function missing(file) {
 async function open() {
     const platform = process.env.CROSSBIND_APP_PLATFORM;
     if (platform) {
-        const project = `${root}/dist/${name}-${platform}`;
+        const project = `${root}/release/${name}-${platform}`;
         if (!existsSync(project)) missing(project);
-        const { default: openInSimulator, buildForSimulator } = await import('@crossbind/extension-app/src/actions/iosSimulator.js');
-        const { buildApk } = await import('@crossbind/extension-app/src/actions/androidGradle.js');
-        const { default: openOnDevice } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
-        return platform === 'ios' ? openInSimulator(buildForSimulator(project), { env }) : openOnDevice(buildApk(project), { env });
+        const { default: openOnPhone } = await import('@crossbind/extension-app/src/actions/openOnPhone.js');
+        return openOnPhone(root, platform);
     }
     // A macOS app is a bundle; a Linux or Windows app a directory named after its platform and arch.
     const executable = process.platform === 'darwin'
-        ? `${root}/dist/${name}.app/Contents/MacOS/${name}`
-        : `${root}/dist/${name}-${process.platform}-${process.arch}/${name}${process.platform === 'win32' ? '.exe' : ''}`;
+        ? `${root}/release/${name}.app/Contents/MacOS/${name}`
+        : `${root}/release/${name}-${process.platform}-${process.arch}/${name}${process.platform === 'win32' ? '.exe' : ''}`;
     if (!existsSync(executable)) missing(executable);
     return { child: spawn(executable, [], { env: { ...process.env, ...env } }), close: () => {} };
 }

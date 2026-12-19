@@ -1,4 +1,4 @@
-import { app } from 'crossbind/app';
+import { app } from '@crossbind/extension-app/page';
 import { licenses } from 'crossbind/licenses';
 import { clsx } from 'clsx';
 import { initNative, Sample } from './native/sample.h';
@@ -11,7 +11,7 @@ const TICK_MS = 400;
 const isServed = location.protocol.startsWith('http');
 const message = document.querySelector('#message') ?? document.body.appendChild(document.createElement('p'));
 // The build of another platform's app alone keeps this.
-if (process.env.CROSSBIND_APP_PLATFORM === 'ios') message.dataset.only = 'APP_TOOLS_IOS_ONLY';
+if (process.env.CROSSBIND_PLATFORM === 'ios') message.dataset.only = 'APP_TOOLS_IOS_ONLY';
 // The page's loads in this window: a reload counts on, and an app opened anew starts again.
 const loads = Number(sessionStorage.getItem('app-tools-loads') ?? 0) + 1;
 sessionStorage.setItem('app-tools-loads', String(loads));
@@ -24,7 +24,7 @@ initNative().then(async () => {
     message.dataset.kind = clsx('app-tools', { served: isServed });
     const extra = '';
     const color = getComputedStyle(message).color.replaceAll(' ', '');
-    const line = `APP_TOOLS ${TOOL} sum=${sum} platform=${process.env.CROSSBIND_APP_PLATFORM} url=${location.href} text=${TEXT} loads=${loads} pid=${pid} licenses=${listed} color=${color}${extra}`;
+    const line = `APP_TOOLS ${TOOL} sum=${sum} platform=${process.env.CROSSBIND_PLATFORM} url=${location.href} text=${TEXT} loads=${loads} pid=${pid} licenses=${listed} color=${color}${extra}`;
     message.textContent = line;
     console.log(line);
     if (!isServed || TEXT === 'quit') setTimeout(() => app.quit(), QUIT_DELAY_MS);

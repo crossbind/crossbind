@@ -360,7 +360,7 @@ describe("the release of an app's submission an upload left", () => {
     test('commits none Partner Center took already, and deletes none it refuses, as the upload made it', async () => {
         pending = { ...pending, status: 'Certification' };
         await expect(release()).rejects
-            .toThrow('crossbind: Partner Center has submission S2 as Certification already, which goes on as Partner Center mails: crossbind app upload microsoft-store leaves the next one to release.');
+            .toThrow('crossbind: Partner Center has submission S2 as Certification already, which goes on as Partner Center mails: crossbind upload microsoft-store leaves the next one to release.');
         expect(calls).toEqual([['GET', 'applications/9N1/submissions/S2']]);
 
         pending = { ...pending, status: 'PendingCommit' };
@@ -374,7 +374,7 @@ describe("the release of an app's submission an upload left", () => {
         const tile = writeUnder(dir, 'tile.png', pngOf(300, 300));
         pending = { ...pending, applicationPackages: [{ fileName: 'demo-win32-x64.msix', fileStatus: 'PendingUpload' }] };
         await expect(release({ listings: [{ language: 'en-US', texts: { description: 'New.' }, images: { Icon: [{ file: tile }] } }] })).rejects
-            .toThrow("crossbind: the page's images changed after the upload, and Partner Center takes the files of a submission in one zip: crossbind app upload microsoft-store again sends them with the build's packages.");
+            .toThrow("crossbind: the page's images changed after the upload, and Partner Center takes the files of a submission in one zip: crossbind upload microsoft-store again sends them with the build's packages.");
         expect(calls).toEqual([['GET', 'applications/9N1/submissions/S2']]);
         expect(requests).toEqual([]);
     });

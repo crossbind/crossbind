@@ -8,7 +8,7 @@ import {
     wrapWithVectorCoercion,
     unwrapCoercionProxy,
     setCoercionModule,
-} from '../src/assets/js-runtime/adapters/vector-coercion.js';
+} from '../src/runtime/adapters/vector-coercion.js';
 
 class FakeVector {
     constructor() {

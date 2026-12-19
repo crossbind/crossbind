@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { packageUrl, packagesFor, sysrootDirs, unpackPackages } from '../../../extensions/app/src/actions/linuxPackages.js';
 
 const roots = [];
@@ -40,14 +40,21 @@ describe("a Linux extension's packages", () => {
         const compiled = [{ name: 'probe', packages: [`amd64 ${FILE} ${sha256}`] }, { name: 'none', packages: [] }];
         const sysroots = await unpackPackages({ arch: 'x64' }, compiled, { cache, workDir, unpack });
         const own = path.join(workDir, 'sysroot', 'probe');
-        // downloadFile names a file of its folder with a slash, on Windows too.
+        // download names a file of its folder with a slash, on Windows too.
         expect(unpacked).toEqual([[`${cache}/${FILE}`, own]]);
         expect(sysroots).toEqual([{ name: 'probe', ...sysrootDirs({ arch: 'x64' }, own) }]);
         expect(sysroots[0].includes).toEqual([path.join(own, 'usr', 'include'), path.join(own, 'usr', 'include', 'zstd-extra')]);
         expect(sysroots[0].libDir).toBe(path.join(own, 'usr', 'lib', 'x86_64-linux-gnu'));
         await expect(unpackPackages({ arch: 'arm64' }, compiled, { cache, workDir, unpack }))
             .rejects.toThrow('crossbind: the extension probe lists Linux packages, but none of arm64, which an arm64 app takes.');
-        await expect(unpackPackages({ arch: 'x64' }, [{ name: 'probe', packages: [`amd64 ${FILE} ${SHA}`] }], { cache, workDir, unpack }))
-            .rejects.toThrow('crossbind: source integrity check failed');
+        const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('wrong package'));
+        try {
+            await expect(unpackPackages({ arch: 'x64' }, [{ name: 'probe', packages: [`amd64 ${FILE} ${SHA}`] }], { cache, workDir, unpack }))
+                .rejects.toThrow('crossbind: source integrity check failed');
+            expect(fetch).toHaveBeenCalledTimes(1);
+            expect(unpacked).toHaveLength(1);
+        } finally {
+            fetch.mockRestore();
+        }
     });
 });

@@ -1,3 +1,4 @@
+import './hostFixture.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,7 +11,7 @@ const state = {
     },
     targets: [],
 };
-vi.mock('../src/state/index.js', () => ({ default: state }));
+vi.mock('./projectFixture.js', () => ({ default: state }));
 // xcodebuild makes Hermes' xcframework; here an empty folder stands in for it.
 const spawnSync = vi.fn((program, args) => {
     fs.mkdirSync(args[args.indexOf('-output') + 1], { recursive: true });

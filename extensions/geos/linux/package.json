@@ -19,10 +19,10 @@
         "node-api"
     ],
     "scripts": {
-        "build": "crossbind build -p linux",
+        "build": "crossbind build",
         "e2e": "node e2e/run.mjs",
         "clear": "rm -rf .crossbind dist",
-        "prepublishOnly": "crossbind build -p linux"
+        "prepublishOnly": "crossbind build"
     },
     "dependencies": {
         "@crossbind/extension-geos": "workspace:^"

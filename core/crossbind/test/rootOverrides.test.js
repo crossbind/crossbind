@@ -21,8 +21,8 @@ const params = () => ['-DENABLE_TIFF=OFF'];
 
 describe('rootOverrides', () => {
     test("reads overrides and without from crossbind.config.js as the dependencies' build reads them", () => {
-        const overrides = rootOverrides({ overrides: { proj: { getBuildParams: params }, gdal: { rebuild: true } }, without: ['Lerc'] }, { configDir: root });
-        expect(overrides).toEqual({ proj: { getBuildParams: params }, gdal: { rebuild: true }, Lerc: { exclude: true } });
+        const overrides = rootOverrides({ overrides: { proj: { getBuildParams: params }, gdal: { prebuilt: false } }, without: ['Lerc'] }, { configDir: root });
+        expect(overrides).toEqual({ proj: { getBuildParams: params }, gdal: { prebuilt: false }, Lerc: { exclude: true } });
     });
 
     test('gives nothing where the config changes no dependency', () => {
@@ -38,13 +38,15 @@ describe('rootOverrides', () => {
 
     test('stops on overrides that are no object of objects, and on without that is no list of names', () => {
         expect(() => rootOverrides({ overrides: { proj: true } }, { configDir: root }))
-            .toThrow('crossbind: overrides.proj in crossbind.config.js is no object, as { rebuild: true }, { exclude: true } or a recipe\'s keys are.');
+            .toThrow('overrides.proj must be an object. To build from source, use { prebuilt: false }.');
+        expect(() => rootOverrides({ overrides: [] }, { configDir: root }))
+            .toThrow('overrides must be an object. For example, use overrides: { proj: { prebuilt: false } }.');
         expect(() => rootOverrides({ without: 'Lerc' }, { configDir: root }))
             .toThrow('crossbind: without in crossbind.config.js is no list of the names of libraries and extensions to leave out, as without: [\'Lerc\'] is.');
     });
 
     test("says in a library's own build that a dependency is built otherwise than its recipe says", () => {
-        rootOverrides({ overrides: { z: { rebuild: true } } }, { configDir: root, isLibrary: true });
+        rootOverrides({ overrides: { z: { prebuilt: false } } }, { configDir: root, isLibrary: true });
         expect(said()).toEqual(["crossbind: z is built otherwise than its recipe says, in crossbind.config.js's overrides; this build is local: publishing stops on it."]);
     });
 

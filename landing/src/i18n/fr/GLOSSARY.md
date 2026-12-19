@@ -151,6 +151,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | cast (C, TypeScript) | transtypage (m), transtyper ; (cast) on first use |
 | Changelog | notes de version (f), the page, the navbar’s item and the links to it: « les notes de version couvrent les deux séries de versions », as the Turkish and the Brazilian Portuguese pages name it; a version’s section is what package pages link to as « Notes de version ». By measurement: the version menu gives an item 146 px at 1366 px, where Journal des modifications needs 158 px and wraps, alone among the languages, and Notes de version needs 103 px |
 | certificate, certificate signing request (CSR) | certificat (m), demande de signature de certificat (CSR) |
+| channel (an extension's: `app:part`, opened by the app) | canal (m) : « le canal `app:part` » ; a Google Play track is a canal too, on its own pages |
 | check (a run that checks) | vérification (f) : « une seule vérification ou installation à la fois » |
 | check (one `crossbind doctor` runs); it passes | vérification (f) ; réussir : « quand elle réussit » (VS Code, GitHub Docs) |
 | checksum | somme de contrôle (f) |
@@ -174,11 +175,13 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | connects to port (the URL lab's row) | port cible (m) |
 | console | console (f) |
 | constructor | constructeur (m) |
+| consumer (a project that uses a library) | projet qui l’utilise : « un projet qui utilise la bibliothèque » |
 | container | conteneur (m) |
 | Content Security Policy (CSP) | Content Security Policy (f), CSP (f) : « une Content Security Policy stricte », « les pages à CSP stricte » |
 | context menu | menu contextuel (m), menus contextuels |
 | contour lines | courbes de niveau (f) |
 | contract (an extension's) | contrat (m) : « le contrat de l’extension » |
+| contribution (to a channel) | contribution (f) |
 | contributors | les personnes qui contribuent à crossbind |
 | coordinate pair | {x} ; {y} : a semicolon after a narrow no-break space, as each number takes a decimal comma |
 | copyright notice, permission notice | mention de copyright (f), mention d’autorisation (f) |
@@ -302,6 +305,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | key store (jsign), certificate store (Windows) | magasin de clés (m), magasin de certificats (m) |
 | keychain | trousseau (m), as Apple’s French names its app, Trousseaux d’accès |
 | keystore (Android) | keystore (m), keystores |
+| launcher (a program that starts another) | lanceur (m) |
 | layer (GIS) | couche (f) |
 | legacy provider (OpenSSL), legacy | legacy provider (m), as OpenSSL names it; what needs it is legacy: « un .p12 legacy », « Essayer un exemple legacy » |
 | lesson, step (the tutorial's) | leçon (f), étape (f) |
@@ -318,6 +322,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | machine (a computer), VM | machine (f) : « cette machine » ; machine virtuelle |
 | Machine settings (~/.crossbind/config.json) | paramètres locaux (m) |
 | macro | macro (f), macros |
+| main export (a package's) | export principal (m) |
 | map (a C++ container), map (geography) | map (f), maps : « Vecteurs, maps et enums » ; a geographic map is a carte (f) |
 | measured | tried for real: testé, « la signature Windows a été testée avec une clé jetable » ; a time, a size or a distance: mesuré, « Mesures effectuées dans Node.js » |
 | member (a class's) | membre (m) : les membres publics |
@@ -353,9 +358,11 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | Owner, Lens (EXIF) | Propriétaire, Objectif |
 | package | paquet (m), as MDN writes it: un paquet npm |
 | package source (an extension's role) | source de paquets (f) |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | empaqueteur (m), empaqueteurs |
 | page thread, the page's thread | thread de la page (m) : « gardez le module sur le thread de la page » |
 | panic (Rust) | panique (f) : « Une panique arrive en JavaScript sous forme d’objet `Error` » |
 | parse, parser | analyser, analyseur (m), as MDN writes them; (parser) on first use |
+| part (an app's, `app:part`) | partie (f) : « une partie native de l’app » |
 | Partner Center (Microsoft) | Espace partenaires (m), as Microsoft’s French docs name it (learn.microsoft.com/fr-fr/partner-center/): « dans l’Espace partenaires » ; (Partner Center) on first use |
 | Personal Team (Apple) | Personal Team, as Apple names it |
 | pipeline | pipeline (m), pipelines |
@@ -527,6 +534,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | workflow, job (GitHub Actions) | workflow (m), job (m) |
 | Workload Identity Federation (Google Cloud) | fédération d’identité de charge de travail (f), as Google Cloud’s French docs name it; (Workload Identity Federation) on first use |
 | workspace (npm, pnpm) | espace de travail (m), as the French Rust book writes it; (workspace) on first use |
+| workspace root | racine de l’espace de travail (f) |
 | world (WIT) | world (m), worlds : le world `wasi:http/service` |
 | wrapper, wrap | surcouche (f) : « une petite surcouche » ; to wrap: envelopper, « enveloppez l’API dans une surcouche » |
 

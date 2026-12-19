@@ -23,9 +23,14 @@ export function writePort(into, name, {
 } = {}) {
     const family = `${scope}/port-${name}`;
     const named = Object.fromEntries(platforms.map((platform) => [platform, `${family}-${platform}`]));
+    const imports = [...new Set(Object.values(links).flat())];
+    const children = imports.map((child, index) => `import lib${index} from '${scope}/port-${child}';`).join('\n');
+    const edges = Object.entries(links).map(([platform, names]) =>
+        `${platform}: [${names.map(child => `lib${imports.indexOf(child)}()`).join(', ')}]`).join(', ');
     writeFiles(upath.join(into, 'node_modules', family), {
-        'package.json': { name: family, version, crossbind: { extension: './crossbind.extension.js' } },
-        'crossbind.extension.js': descriptorSource(`name: '${name}', contract: 11, library: { platforms: ${JSON.stringify(named)} }`),
+        'package.json': { name: family, version, type: 'module', keywords: ['crossbind-extension'], exports: './index.js' },
+        'index.js': children + '\n' + descriptorSource(`name: '${name}', contract: 13, library: { libName: '${libraryName}', packages: ${JSON.stringify(named)} },
+            extensions: ({ platform = 'wasm' }) => ({ ${edges} })[platform] ?? []`),
     });
     platforms.forEach((platform) => {
         const dependencies = {
@@ -34,19 +39,18 @@ export function writePort(into, name, {
         };
         writeFiles(upath.join(into, 'node_modules', named[platform]), {
             'package.json': { name: named[platform], version, dependencies },
-            'crossbind.config.js': `export default { general: { name: '${libraryName}' }, paths: { config: import.meta.url } };\n`,
         });
     });
-    return upath.join(into, 'node_modules', family, 'crossbind.extension.js');
+    return upath.join(into, 'node_modules', family, 'index.js');
 }
 
 // A plain extension's package with the descriptor fields given as source.
 export function writeExtension(into, packageName, fields, version = '1.0.0') {
     writeFiles(upath.join(into, 'node_modules', packageName), {
-        'package.json': { name: packageName, version, crossbind: { extension: './crossbind.extension.js' } },
-        'crossbind.extension.js': descriptorSource(fields),
+        'package.json': { name: packageName, version, type: 'module', keywords: ['crossbind-extension'], exports: './index.js' },
+        'index.js': descriptorSource(fields),
     });
-    return upath.join(into, 'node_modules', packageName, 'crossbind.extension.js');
+    return upath.join(into, 'node_modules', packageName, 'index.js');
 }
 
 export const descriptorOf = async (file) => (await import(pathToFileURL(file).href)).default();

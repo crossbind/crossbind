@@ -1,4 +1,5 @@
 import { describe, test, expect, beforeEach, afterEach } from 'vitest';
+import { platforms } from '../src/config/platforms.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -26,9 +27,27 @@ afterEach(() => {
 });
 
 describe('getSourceFingerprint', () => {
+    test('a source library reinstalls its headers when their build folders change', () => {
+        const library = { library: {}, export: { libName: ['paper'] } };
+        const key = dir => getSourceFingerprint({ ...library, dependencyParameters: { headerGlob: [`${dir}/*.h`] } });
+        expect(key('include')).not.toBe(key('app'));
+        expect(key('include')).toBe(key('include'));
+    });
+
     test('returns null when the recipe pins neither a version nor a source hash', () => {
         expect(getSourceFingerprint({ package: {}, build: {} })).toBe(null);
         expect(getSourceFingerprint(undefined)).toBe(null);
+    });
+
+    test('tracks the resolved compile flags, including a change back to none', () => {
+        let flags = [];
+        const config = { general: { name: 'notes' }, forTarget: () => ({ compileFlags: flags }) };
+        const target = { platform: 'linux' };
+        const empty = getSourceFingerprint(config, target);
+        flags = ['-DVALUE=1'];
+        expect(getSourceFingerprint(config, target)).not.toBe(empty);
+        writeSourceFingerprint(libdir, getSourceFingerprint(config, target));
+        expect(isSourceFingerprintStale(libdir, empty)).toBe(true);
     });
 
     test('changes when the upstream version changes', () => {
@@ -43,24 +62,20 @@ describe('getSourceFingerprint', () => {
         expect(before).not.toBe(after);
     });
 
-    // An Android library built while it linked libc++ in, before the shared runtime, builds again: of local sources too,
-    // which pin nothing else.
-    test('names the shared C++ runtime of an Android library, also one of local sources', () => {
-        const android = { path: 'android-arm64-v8a-mt-release', platform: 'android' };
-        const linux = { path: 'linux-x64-mt-release', platform: 'linux' };
-        const pinned = configFor('4.2.0', 'a'.repeat(64));
-
-        expect(getSourceFingerprint(pinned, android)).not.toBe(getSourceFingerprint(pinned, linux));
-        expect(getSourceFingerprint({ package: {}, build: {} }, android)).not.toBe(null);
-        expect(getSourceFingerprint({ package: {}, build: {} }, linux)).toBe(null);
-    });
-
-    test('invalidates an upstream archive when a target source patch changes', () => {
-        const config = configFor('4.2.0', 'a'.repeat(64));
-        const target = { path: 'wasm', platform: 'wasm' };
-        const before = getSourceFingerprint(config, target);
-        config.build.sourceReplaceList = () => [{ regex: 'malloc', replacement: 'calloc', paths: ['codec.cpp'] }];
-        expect(getSourceFingerprint(config, target)).not.toBe(before);
+    test('a change to the C++ runtime invalidates even a local source', () => {
+        const target = { path: 'android-arm64-v8a-mt-release', platform: 'android', arch: 'arm64-v8a' };
+        const config = { package: {}, build: {}, system: {} };
+        const fingerprint = getSourceFingerprint(config, target);
+        expect(fingerprint).toBeTruthy();
+        const android = platforms.get('android');
+        const replacement = { ...android, platform: {
+            ...android.platform,
+            toolchain: args => {
+                const tools = android.platform.toolchain(args);
+                return { ...tools, cmake: { ...tools.cmake, ANDROID_STL: 'c++_static' } };
+            },
+        } };
+        expect(getSourceFingerprint({ ...config, extensions: [replacement] }, target)).not.toBe(fingerprint);
     });
 });
 
@@ -104,7 +119,7 @@ describe('writeSourceFingerprint', () => {
 describe('staleTargetDirectories', () => {
     const dirs = () => staleTargetDirectories({
         buildPath: '/pkg/.crossbind/build',
-        outputPath: '/pkg/dist',
+        prebuiltPath: '/pkg/dist/prebuilt',
         targetPath: 'android-x86_64-mt-release',
     });
 
@@ -129,4 +144,11 @@ describe('staleTargetDirectories', () => {
             expect(d.endsWith('/build/source')).toBe(false);
         }
     });
+});
+
+test('an external library misses the cache when its mounted source root changes', () => {
+    const config = { paths: { base: '/work/app' }, library: { root: '/work/lib-a' }, export: { libName: ['lib'] } };
+    const first = getSourceFingerprint(config);
+    config.library.root = '/work/lib-b';
+    expect(getSourceFingerprint(config)).not.toBe(first);
 });

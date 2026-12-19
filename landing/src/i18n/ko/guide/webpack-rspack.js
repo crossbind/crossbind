@@ -5,6 +5,8 @@ export default {
         'Webpack이나 Rspack 프로젝트에 crossbind를 추가합니다. 플러그인에 crossbind()를 넣으면 로더 규칙, 개발 서버의 헤더와 미들웨어가 추가됩니다.',
     "Webpack and Rspack take the same `crossbind()` in their plugins: each calls a plugin's `apply(compiler)` first, and crossbind's webpack integration answers either. It makes headers and `.rs` files modules, serves the compiled module from the dev server with the isolation headers, and writes it beside the build.":
         'Webpack과 Rspack은 플러그인에 같은 `crossbind()`를 받습니다. 둘 다 플러그인의 `apply(compiler)`를 먼저 호출하며, crossbind의 webpack 통합은 둘 모두에 응답합니다. 헤더 파일과 `.rs` 파일을 모듈로 만들고, 컴파일된 모듈을 개발 서버에서 격리 헤더와 함께 제공하며, 빌드 옆에 작성합니다.',
+    'If both webpack and Rspack have configs, set `page` to the desired tool. Include the Rspack config when selecting `rspack`.':
+        'webpack과 Rspack 모두 설정 파일이 있으면 `page`를 원하는 도구로 설정하세요. `rspack`을 선택할 때는 Rspack 설정을 포함하세요.',
     'Set up': '설정',
     'Add `crossbind()` to the plugins. In Rspack:': '플러그인에 `crossbind()`를 추가하세요. Rspack에서는 다음과 같습니다.',
     'In Webpack, the same:': 'Webpack에서도 같습니다.',
@@ -14,8 +16,8 @@ export default {
     'As the compiler applies it, `crossbind()` adds:': '컴파일러가 적용할 때 `crossbind()`는 다음을 추가합니다.',
     'the rule whose loader makes headers and `.rs` files modules, and resolves `cargo:` crate imports, `conan:` header imports and bare Rust package imports;':
         '헤더 파일과 `.rs` 파일을 모듈로 만들고 `cargo:` 크레이트 import, `conan:` 헤더 파일 import, 이름만 쓴 Rust 패키지 import를 해석하는 로더의 규칙,',
-    "the dev server's isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `paths.native`.":
-        '개발 서버의 격리 헤더, 그리고 직접 작성한 미들웨어 앞에서 `/crossbind.js`, `/crossbind.wasm`, `/crossbind.data.txt`를 링크해 제공하고 `paths.native` 아래가 바뀌면 페이지를 새로 고치는 미들웨어.',
+    "the dev server's isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `nativeDir`.":
+        '개발 서버의 격리 헤더, 그리고 직접 작성한 미들웨어 앞에서 `/crossbind.js`, `/crossbind.wasm`, `/crossbind.data.txt`를 링크해 제공하고 `nativeDir` 아래가 바뀌면 페이지를 새로 고치는 미들웨어.',
     "The runtime loads from `output.publicPath` as webpack resolves it, `auto` included, so an app served from `/app/` finds it there. A production build writes `crossbind.js`, `crossbind.wasm` and, with [data files](/guide/data-files/), `crossbind.data.txt` beside webpack's output.":
         '런타임은 webpack이 해석한 `output.publicPath`(`auto` 포함)에서 불러오므로, `/app/`에서 제공되는 앱은 그곳에서 런타임을 찾습니다. 프로덕션 빌드는 webpack 출력 옆에 `crossbind.js`, `crossbind.wasm`, 그리고 [데이터 파일](/guide/data-files/)이 있으면 `crossbind.data.txt`를 작성합니다.',
     'Your own devServer': '직접 작성한 devServer',

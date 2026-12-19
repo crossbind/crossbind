@@ -133,6 +133,7 @@ jobs:
               run: pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build:ios
             - name: Build examples/desktop-app for iOS and run it in the Simulator
               env:
+                  CROSSBIND_PLATFORM: ios
                   CROSSBIND_APP_PLATFORM: ios
               run: |
                   pnpm --filter=@crossbind/example-desktop-app run build
@@ -183,6 +184,7 @@ jobs:
             - name: Run examples/desktop-app on an emulator
               uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
               env:
+                  CROSSBIND_PLATFORM: android
                   CROSSBIND_APP_PLATFORM: android
               with:
                   api-level: 36
@@ -223,8 +225,8 @@ jobs:
                   endpoint: ${{ vars.SCCACHE_R2_ENDPOINT }}
             - name: Build the Windows addons of examples/desktop-electron
               run: |
-                  pnpm --filter=@crossbind/example-lib-prebuilt-matrix exec crossbind build -p win32
-                  pnpm --filter=@crossbind/example-desktop-electron exec crossbind build -p win32 -e node -b release
+                  pnpm --filter=@crossbind/example-lib-prebuilt-matrix exec crossbind build -p windows
+                  pnpm --filter=@crossbind/example-desktop-electron exec crossbind build -p windows
             - name: Keep the addons for the runners that load them
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:

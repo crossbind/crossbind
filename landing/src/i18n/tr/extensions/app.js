@@ -5,11 +5,11 @@ export default {
         "Uygulama host'u: bir projeyi, sayfası sistemin webview'ında ve binding'leri Hermes'te native olarak çalışan bir macOS, Linux, Windows, iOS ve Android uygulaması yapar.",
     npm: 'npm',
     Source: 'Kaynak',
-    "That installs it with the app's package manager and lists `app()` in the app's `crossbind.config.js`, whose options are the app's settings; `target: { runtimeEnv: 'app' }` makes the project an app:":
-        "Bu, onu uygulamanın paket yöneticisiyle kurar ve uygulamanın `crossbind.config.js` dosyasında, seçenekleri uygulamanın ayarları olan `app()` çağrısını listeler; `target: { runtimeEnv: 'app' }` projeyi bir uygulama yapar:",
+    "That installs it with the app's package manager and lists `app()` in the app's `crossbind.config.js`, whose options are the app's settings; `output: 'app'` makes the project an app:":
+        "Bu, onu uygulamanın paket yöneticisiyle kurar ve uygulamanın `crossbind.config.js` dosyasında, seçenekleri uygulamanın ayarları olan `app()` çağrısını listeler; `output: 'app'` projeyi bir uygulama yapar:",
     Use: 'Kullanım',
-    "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
-        "`crossbind app dev` uygulamayı aracın geliştirme sunucusunda açar; `crossbind app build` ise onu bu makine ya da `-p` ile adı verilen platform için derler: bir macOS, Linux ya da Windows uygulaması, iOS için bir Xcode projesi ya da bir Android APK'sı. Sayfa, uygulamanın kendi fonksiyonları ve olayları için `crossbind/app` modülünü içe aktarır.",
+    "`crossbind app dev` opens the app on the tool's dev server, and `crossbind build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `@crossbind/extension-app/page` for the app's own functions and events.":
+        "`crossbind app dev` uygulamayı aracın geliştirme sunucusunda açar; `crossbind build` ise onu bu makine ya da `-p` ile adı verilen platform için derler: bir macOS, Linux ya da Windows uygulaması, iOS için bir Xcode projesi ya da bir Android APK'sı. Sayfa, uygulamanın kendi fonksiyonları ve olayları için `@crossbind/extension-app/page` modülünü içe aktarır.",
     Options: 'Seçenekler',
     "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
         '`app({ … })` uygulamanın ayarlarını alır, hepsi isteğe bağlıdır: adı, kimliği, simgesi ve penceresi, onu açan bağlantılar ve dosyalar, cihazlar için verdiği gerekçeler, yükleyicileri ve mağazaları. Her birini [referans](/reference/app/window/) anlatır.',

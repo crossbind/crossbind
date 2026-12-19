@@ -1,7 +1,8 @@
+import './hostFixture.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 // The Simulator's tools, stood in for: the devices it lists, and the answers of the app's launches in turn.
-const holder = { state: 'Shutdown', launches: [] };
+const holder = { state: 'Shutdown', launches: [], installed: true };
 const calls = [];
 const answer = (status, stdout = '', stderr = '') => ({ status, stdout, stderr });
 function toolAnswer(program, args) {
@@ -10,6 +11,7 @@ function toolAnswer(program, args) {
         return answer(0, JSON.stringify({ devices: { 'com.apple.CoreSimulator.SimRuntime.iOS-27-0': [device] } }));
     }
     if (program === 'plutil') return answer(0, 'dev.demo\n');
+    if (args[1] === 'get_app_container') return holder.installed ? answer(0, '/data/demo.app\n') : answer(2, '', 'No such file or directory\n');
     if (args[1] === 'launch') {
         const status = holder.launches.shift() ?? 0;
         return status === 0 ? answer(0, 'dev.demo: 123\n') : answer(status, '', 'Simulator device failed to launch dev.demo.\nNo such process\n');
@@ -27,10 +29,10 @@ vi.mock('node:child_process', () => ({
     }),
 }));
 vi.mock('../src/actions/run.js', () => ({ EXEC_MAX_BUFFER: 1024 }));
-vi.mock('../src/state/index.js', () => ({ default: { config: { general: { name: 'demo' }, paths: { build: '/build' } }, targets: [] } }));
+vi.mock('./projectFixture.js', () => ({ default: { config: { general: { name: 'demo' }, paths: { build: '/build' } }, targets: [] } }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn() } }));
 
-const { default: openInSimulator } = await import('../../../extensions/app/src/actions/iosSimulator.js');
+const { default: openInSimulator, removeFromSimulator } = await import('../../../extensions/app/src/actions/iosSimulator.js');
 const { spawn } = await import('node:child_process');
 
 const URL = { CROSSBIND_APP_URL: 'http://localhost:5173/' };
@@ -40,6 +42,7 @@ const CONSOLE_LAUNCH = 'spawn xcrun simctl launch --console-pty --terminate-runn
 beforeEach(() => {
     calls.length = 0;
     holder.launches = [];
+    holder.installed = true;
     // The waits between launches pass at once.
     vi.spyOn(Atomics, 'wait').mockReturnValue('timed-out');
 });
@@ -79,5 +82,25 @@ describe('an app opened in the Simulator', () => {
         expect(() => openInSimulator('/build/demo.app', { env: URL }))
             .toThrow('crossbind: the Simulator did not launch dev.demo: Simulator device failed to launch dev.demo.\nNo such process');
         expect(launches()).toHaveLength(5);
+    });
+
+    test('opens on the Simulator it is given, without looking for one', () => {
+        const { device } = openInSimulator('/build/demo.app', { on: { device: 'GIVEN', isNew: false } });
+
+        expect(device).toBe('GIVEN');
+        expect(calls.some((call) => call.includes('simctl list'))).toBe(false);
+        expect(launches()).toEqual(['spawn xcrun simctl launch --console-pty --terminate-running-process GIVEN dev.demo']);
+    });
+});
+
+describe('an app removed from the Simulator', () => {
+    test('goes with its data where the Simulator has it, and nothing is removed where it has none', () => {
+        removeFromSimulator('NEW', 'dev.demo');
+        expect(calls).toContain('xcrun simctl uninstall NEW dev.demo');
+
+        calls.length = 0;
+        holder.installed = false;
+        removeFromSimulator('NEW', 'dev.demo');
+        expect(calls).toEqual(['xcrun simctl get_app_container NEW dev.demo']);
     });
 });

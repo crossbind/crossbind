@@ -68,8 +68,8 @@ export default {
     'The module runs under a strict Content Security Policy.': '모듈이 엄격한 Content Security Policy에서 실행됩니다.',
     'Strings crossing the boundary need it in Firefox and WebKit.': 'Firefox와 WebKit에서 경계를 넘는 문자열에 필요합니다.',
     'Safe overrides': '안전한 재정의',
-    'Emscripten flags go in `binary.emccFlags` of a `targetSpecs` entry. Filter the entry by `platform`, `arch`, `runtime`, `buildType` or `runtimeEnv` so a flag reaches only the builds that need it.':
-        'Emscripten 플래그는 `targetSpecs` 항목의 `binary.emccFlags`에 넣습니다. 플래그가 필요한 빌드에만 닿도록 항목을 `platform`, `arch`, `runtime`, `buildType`, `runtimeEnv`로 거르세요.',
+    'Set `linkFlags` for Emscripten. Use a function to restrict the flags to your WebAssembly targets.':
+        'Emscripten용 `linkFlags`를 설정하세요. 함수를 쓰면 플래그를 WebAssembly 타깃으로만 제한할 수 있습니다.',
     'Flags worth changing, and when:': '바꿀 만한 플래그와 그 시점.',
     'Startup allocates a lot, such as a model or a large dataset, and you see pauses while the heap grows.':
         '모델이나 큰 데이터 세트처럼 시작할 때 많이 할당하고, 힙이 늘어나는 동안 멈춤이 보일 때.',
@@ -78,11 +78,11 @@ export default {
     'An `mt` build measurably scales past two threads. Strict mode 1 warns and grows the pool instead of aborting.':
         '`mt` 빌드가 측정상 두 스레드를 넘어 확장될 때. 엄격 모드 1은 중단하는 대신 경고하고 풀을 늘립니다.',
     'A run fails with `Cannot enlarge function table`.': '실행이 `Cannot enlarge function table`로 실패할 때.',
-    "A wasm32 heap cannot pass 4 GB. For more, build `wasm64`: `crossbind build -a wasm64` (a plain build skips it), or `target: { arch: 'wasm64' }` with a bundler plugin. Every flag crossbind sets is in [Override points](/reference/config/overrides/#defaults-reference).":
-        "wasm32 힙은 4 GB를 넘을 수 없습니다. 더 필요하면 `wasm64`로 빌드하세요. `crossbind build -a wasm64`(일반 빌드는 이를 건너뜁니다) 또는 번들러 플러그인에서 `target: { arch: 'wasm64' }`를 쓰면 됩니다. crossbind가 설정하는 모든 플래그는 [재정의 지점](/reference/config/overrides/#defaults-reference)에 있습니다.",
+    "A wasm32 heap cannot pass 4 GB. For more, build `wasm64`: `crossbind build -a wasm64` (a plain build skips it), or `arch: 'wasm64'` with a bundler plugin. See [how to choose flags per target](/reference/config/overrides/#flags).":
+        "wasm32 힙은 4 GB를 넘을 수 없습니다. 더 필요하면 `wasm64`를 빌드하세요. `crossbind build -a wasm64`(옵션 없는 빌드에서는 빠집니다)를 쓰거나, 번들러 플러그인에서 `arch: 'wasm64'`를 쓰면 됩니다. [타깃별 플래그 선택 방법](/reference/config/overrides/#flags)을 참고하세요.",
     'What to leave alone': '그대로 둘 것',
-    '`-Os` or `-Oz` for a smaller file: an `-O` flag in `emccFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.':
-        '파일을 더 작게 하려면 `-Os`나 `-Oz`를 쓰세요. `emccFlags`의 `-O` 플래그는 기본값 `-O3` 뒤에 와서 이를 대체하며, 속도를 크기와 맞바꿉니다. 유지하기 전에 내 바이너리에서 둘 다 측정하세요. GDAL 데모에서 `-Oz`는 wasm을 1.5%, brotli로 전송되는 크기를 0.1% 줄였습니다. 라이브러리는 이미 컴파일되어 있고 플래그는 링크에만 적용되기 때문입니다.',
+    '`-Os` or `-Oz` for a smaller file: an `-O` flag in `linkFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.':
+        '파일을 더 작게 하려면 `-Os`나 `-Oz`를 쓰세요. `linkFlags`의 `-O` 플래그는 기본값 `-O3` 뒤에 와서 이를 대체하며, 속도를 크기와 맞바꿉니다. 유지하기 전에 내 바이너리에서 둘 다 측정하세요. GDAL 데모에서 `-Oz`는 wasm을 1.5%, brotli로 전송되는 크기를 0.1% 줄였습니다. 라이브러리는 이미 컴파일되어 있고 플래그는 링크에만 적용되기 때문입니다.',
     'Turning off `ALLOW_MEMORY_GROWTH` for predictable allocation: the first allocation past the initial heap then fails with out of memory instead of growing.':
         '예측 가능한 할당을 위해 `ALLOW_MEMORY_GROWTH` 끄기: 그러면 초기 힙을 넘는 첫 할당이 늘어나는 대신 메모리 부족으로 실패합니다.',
     'A pool of 32 pthreads for parallelism: each pthread is a Web Worker with its own startup, runtime and stack (only the heap is shared), so raise the pool only as far as a measurement shows the work scales.':

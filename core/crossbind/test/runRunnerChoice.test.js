@@ -1,3 +1,4 @@
+import mockRunners from './mockRunners.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -7,21 +8,16 @@ vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn() } }));
 
 const holder = { config: {} };
-vi.mock('../src/state/index.js', () => ({
-    default: {
-        get config() {
-            return holder.config;
-        },
-    },
-}));
 
-const wasm = { platform: 'wasm', path: 'wasm-wasm32-st-release' };
-const wasi = { platform: 'wasi', path: 'wasi-wasm32-st-release' };
+
+const wasm = { platform: 'wasm', arch: 'wasm32', path: 'wasm-wasm32-st-release' };
+const wasi = { platform: 'wasi', arch: 'wasm32', path: 'wasi-wasm32-st-release' };
 let work;
 
 // Each command run() starts, and whether the Docker compile lock was held while it ran.
 async function importRun() {
     vi.resetModules();
+    await mockRunners();
     const { execFileSync } = await import('node:child_process');
     const lock = path.join(work, 'home', '.crossbind', 'docker-compile.lock');
     const commands = [];
@@ -38,8 +34,8 @@ beforeEach(() => {
     work = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-run-runner-'));
     vi.stubEnv('HOME', path.join(work, 'home'));
     vi.stubEnv('USERPROFILE', path.join(work, 'home'));
-    vi.stubEnv('CROSSBIND_WASI_SDK_PATH', '');
-    vi.stubEnv('CROSSBIND_TOKEN_WEB', 'token-for-the-web-runner');
+    vi.stubEnv('CROSSBIND_WASI_SDK_PATH', undefined);
+    vi.stubEnv('CROSSBIND_REMOTE_TOKEN', 'token-for-the-web-runner');
     holder.config = {
         paths: {
             base: work,
@@ -51,7 +47,7 @@ beforeEach(() => {
             cli: path.join(work, 'cli'),
         },
         allDependencies: [],
-        system: { RUNNER: 'DOCKER_RUN' },
+        system: { RUNNER: 'docker' },
     };
 });
 
@@ -61,45 +57,45 @@ afterEach(() => {
 });
 
 describe('run: where a step runs', () => {
-    test('RUNNER=REMOTE sends the step to its image\'s runner, with no pull, no container and no turn at the Docker lock', async () => {
-        holder.config.system = { RUNNER: 'REMOTE', REMOTE_URL_WEB: 'https://web.example' };
+    test('RUNNER=remote sends the step to its image\'s runner, with no pull, no container and no turn at the Docker lock', async () => {
+        holder.config.system = { RUNNER: 'remote', REMOTE_URL: 'https://web.example' };
         const { run, commands } = await importRun();
 
-        run(null, ['make', '-j4'], 'Source-Release', wasm, { exclusive: true });
+        run(holder.config, null, ['make', '-j4'], 'Source-Release', wasm, { exclusive: true });
 
         expect(commands.map(({ program }) => program)).toEqual([process.execPath]);
         const [{ args, options, locked }] = commands;
         expect(JSON.parse(args[1]).url).toBe('https://web.example');
-        expect(options.env.CROSSBIND_TOKEN).toBe('token-for-the-web-runner');
+        expect(options.env.CROSSBIND_REMOTE_TOKEN).toBe('token-for-the-web-runner');
         expect(locked).toBe(false);
     });
 
     test('a runner address alone keeps the step in the local Docker', async () => {
-        vi.stubEnv('CROSSBIND_REMOTE_URL_WEB', 'https://web.example');
+        vi.stubEnv('CROSSBIND_REMOTE_URL', 'https://web.example');
         const { run, commands } = await importRun();
 
-        run(null, ['make'], 'Source-Release', wasm);
+        run(holder.config, null, ['make'], 'Source-Release', wasm);
 
         expect(commands.at(-1).program).toBe('docker');
         expect(commands.at(-1).args[0]).toBe('run');
         expect(commands.some(({ program }) => program === process.execPath)).toBe(false);
     });
 
-    test('under RUNNER=REMOTE a step whose image has no address stops before anything runs', async () => {
-        holder.config.system = { RUNNER: 'REMOTE', REMOTE_URL_LINUX: 'https://linux.example' };
+    test('under RUNNER=remote a step whose image has no address stops before anything runs', async () => {
+        holder.config.system = { RUNNER: 'remote', REMOTE_URL_LINUX: 'https://linux.example' };
         const { run, commands } = await importRun();
 
-        expect(() => run(null, ['make'], 'Source-Release', wasm)).toThrow(/the web image has no runner address - set REMOTE_URL_WEB/);
+        expect(() => run(holder.config, null, ['make'], 'Source-Release', wasm)).toThrow(/needs REMOTE_URL/);
         expect(commands).toEqual([]);
     });
 
     test('a wasi build uses the sdk in the image unless RUNNER is LOCAL, whatever WASI_SDK_PATH says', async () => {
         const sdk = path.join(work, 'wasi-sdk');
-        holder.config.system = { RUNNER: 'DOCKER_RUN', WASI_SDK_PATH: sdk };
+        holder.config.system = { RUNNER: 'docker', WASI_SDK_PATH: sdk };
         vi.stubEnv('CROSSBIND_WASI_SDK_PATH', sdk);
         const { run, commands } = await importRun();
 
-        run(null, ['cmake', '/src'], 'Source-Release', wasi);
+        run(holder.config, null, ['cmake', '/src'], 'Source-Release', wasi);
 
         const { program, args } = commands.at(-1);
         expect(program).toBe('docker');
@@ -107,13 +103,13 @@ describe('run: where a step runs', () => {
         expect(args).toContain('-DCMAKE_TOOLCHAIN_FILE=/opt/wasi-sdk/share/cmake/wasi-sdk-p3.cmake');
     });
 
-    test('RUNNER=LOCAL builds wasi with the wasi-sdk WASI_SDK_PATH names', async () => {
+    test('RUNNER=local builds wasi with the wasi-sdk WASI_SDK_PATH names', async () => {
         const sdk = path.join(work, 'wasi-sdk');
         fs.mkdirSync(path.join(sdk, 'share', 'wasi-sysroot', 'lib', 'wasm32-wasip3'), { recursive: true });
-        holder.config.system = { RUNNER: 'LOCAL', WASI_SDK_PATH: sdk };
+        holder.config.system = { RUNNER: 'local', WASI_SDK_PATH: sdk };
         const { run, commands } = await importRun();
 
-        run(null, ['cmake', '/src'], 'Source-Release', wasi);
+        run(holder.config, null, ['cmake', '/src'], 'Source-Release', wasi);
 
         const { program, args, options } = commands.at(-1);
         expect(program).toBe('cmake');

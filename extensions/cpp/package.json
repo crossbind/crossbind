@@ -10,11 +10,11 @@
         "node": ">=24.20.0"
     },
     "exports": {
-        "./crossbind.extension.js": "./crossbind.extension.js",
+        ".": "./index.js",
         "./src/*": "./src/*"
     },
     "files": [
-        "crossbind.extension.js",
+        "index.js",
         "src"
     ],
     "dependencies": {
@@ -23,8 +23,13 @@
     "optionalDependencies": {
         "@crossbind/bridge-tools": "workspace:*"
     },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    },
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "languages"
     },
     "keywords": [

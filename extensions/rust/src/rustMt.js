@@ -41,7 +41,7 @@ export function cargoTargetDirFor(baseDir, target) {
 // resolve there too. `current` points at whatever version was pinned, so the CLI carries no version
 // of its own.
 
-// True only where the rust-web tool sits at its mount point. A CLI running there with RUNNER=LOCAL
+// True only where the rust-web tool sits at its mount point. A CLI running there with RUNNER=local
 // (the playground compiler) has these trees, but not rustup's stock wasm target.
 export const hasContainerSysroot = () => fs.existsSync(RUST_TOOL_SYSROOT);
 
@@ -67,7 +67,7 @@ export function cargoBuildInvocation({
     // developer who has that variable exported silently link a featureless std into an mt module.
     // panic is the other half of the same contract - the std being linked is built with abort.
     // `true` is the image tree at a path only the container has; a string is a downloaded
-    // artifact on this machine (RUNNER=LOCAL). Same layout either way: <root>/<variant>.
+    // artifact on this machine (RUNNER=local). Same layout either way: <root>/<variant>.
     const variant = isMt ? 'mt' : 'st';
     let wasmSysroot = null;
     if (sysroot && target.platform === 'wasm') {

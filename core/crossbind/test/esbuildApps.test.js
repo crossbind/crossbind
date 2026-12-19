@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import upath from 'upath';
-import esbuildPlugin from '../../../extensions/esbuild/src/plugin.js';
+import esbuildPlugin from '../../../extensions/esbuild/src/pagePlugin.js';
 
-const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
+const PLATFORM = 'process.env.CROSSBIND_PLATFORM';
 
 // esbuild's build, or Bun's, which keeps its own config beside the initial options, as far as crossbind's plugin uses
 // it: the callbacks it registers.
@@ -21,19 +21,14 @@ function buildOf({ isBun = false, options = { outdir: '/project/dist' } } = {}) 
 
 // The api crossbind() hands the plugin, of an app build or a web build; what it is asked, recorded.
 function apiOf({
-    platform = null, pageApi = '/host/page-api.js', isDev = false, isPreview = false,
     languages = [{ name: 'rust', files: ['rs'], schemes: ['cargo'] }],
 } = {}) {
     const calls = [];
     const record = (name) => async (...args) => { calls.push([name, ...args]); };
     const api = {
-        preview: isPreview ? { moduleFile: async () => '/project/.crossbind/build/preview/app.mjs', served: (dir) => calls.push(['previewed', dir]) } : null,
+        page: { replaced: {}, platform: '"ios"', into: dir => dir, written() {} },
         ready: async () => api,
         targets: { release: { buildType: 'release' } },
-        app: platform && {
-            platform, isDev, check: record('check'), build: record('build'), publish: record('publish'), served: (dir) => calls.push(['served', dir]),
-        },
-        pageApi: () => pageApi,
         packageEntries: () => [],
         languages: () => languages,
         languageOf: (file) => (file.endsWith('.rs') ? 'rust' : null),
@@ -86,72 +81,17 @@ describe("crossbind's esbuild and Bun plugin", () => {
         expect(callbacks.load.filter(({ filter }) => filter.test('/project/src/a.'))).toEqual([]);
     });
 
-    test("in an app build, defines the app's platform, takes crossbind/app from the app host, checks the app before the dependencies compile, and puts the page into it once built", async () => {
-        const { api, calls } = apiOf({ platform: 'macos' });
-        const { build, callbacks } = buildOf();
-
+    test.each([true, false])('sets the platform and the page folder, Bun = %s', async isBun => {
+        const { api } = apiOf();
+        const { build, callbacks } = buildOf({ isBun });
+        const written = [];
+        api.page.written = dir => written.push(dir);
         await esbuildPlugin(api).setup(build);
-        await callbacks.end({ errors: [] });
-
-        expect(build.initialOptions.define).toEqual({ OWN: '"yes"', [PLATFORM]: '"macos"' });
-        expect(resolved(callbacks, 'crossbind/app')).toEqual({ path: '/host/page-api.js' });
-        expect(calls).toEqual([['check'], ['prepare', { buildType: 'release' }], ['build'], ['writeOutputs', '/project/dist'], ['licenses', [], '/project/dist'], ['publish', '/project/dist']]);
-    });
-
-    test("defines it in Bun's own config, which Bun reads in place of the initial options", async () => {
-        const { api } = apiOf({ platform: 'ios' });
-        const { build } = buildOf({ isBun: true });
-
-        await esbuildPlugin(api).setup(build);
-
-        expect(build.config.define).toEqual({ OWN: '"yes"', [PLATFORM]: '"ios"' });
-    });
-
-    test("in a dev run of crossbind's own session, builds the page alone and says where it went", async () => {
-        const { api, calls } = apiOf({ platform: 'macos', isDev: true });
-        const { build, callbacks } = buildOf();
-
-        await esbuildPlugin(api).setup(build);
-        await callbacks.end({ errors: [] });
-
-        expect(build.initialOptions.define).toEqual({ OWN: '"yes"', [PLATFORM]: '"macos"' });
-        expect(calls).toEqual([['prepare', { buildType: 'release' }], ['licenses', [], '/project/dist'], ['served', '/project/dist']]);
-    });
-
-    test('leaves the app as it was when the page failed to build', async () => {
-        const { api, calls } = apiOf({ platform: 'macos' });
-        const { build, callbacks } = buildOf();
-
-        await esbuildPlugin(api).setup(build);
-        await callbacks.end({ errors: [{ text: 'Could not resolve' }] });
-
-        expect(calls.map(([name]) => name)).toEqual(['check', 'prepare']);
-    });
-
-    test('in a web build of a page an app shares, defines no platform and takes crossbind/app from the app host', async () => {
-        const { api, calls } = apiOf();
-        const { build, callbacks } = buildOf();
-
-        await esbuildPlugin(api).setup(build);
-        await callbacks.end({ errors: [] });
-
-        expect(build.initialOptions.define).toEqual({ OWN: '"yes"', [PLATFORM]: 'undefined' });
-        expect(resolved(callbacks, 'crossbind/app')).toEqual({ path: '/host/page-api.js' });
-        expect(calls.map(([name]) => name)).toEqual(['prepare', 'link', 'writeOutputs', 'licenses']);
-    });
-
-    test("in a preview, reads the device's platform as the page runs, takes crossbind/app from the crossbind app on it, and says where the page went", async () => {
-        const { api, calls } = apiOf({ isPreview: true });
-        const { build, callbacks } = buildOf({ isBun: true });
-
-        await esbuildPlugin(api).setup(build);
-        await callbacks.end({ errors: [] });
-
-        expect(build.initialOptions.define).toEqual({ OWN: '"yes"', [PLATFORM]: 'globalThis.__crossbind_device.platform' });
-        expect(build.config.define).toEqual({ OWN: '"yes"', [PLATFORM]: 'globalThis.__crossbind_device.platform' });
-        expect(resolved(callbacks, 'crossbind/app')).toEqual({ path: '/project/.crossbind/build/preview/app.mjs' });
-        expect(resolved(callbacks, 'crossbind/app/core')).toEqual({ path: '/project/.crossbind/build/preview/app.mjs' });
-        expect(calls.at(-1)).toEqual(['previewed', '/project/dist']);
+        expect((isBun ? build.config : build.initialOptions).define[PLATFORM]).toBe('"ios"');
+        await callbacks.end({ errors: ['broken'] });
+        expect(written).toEqual([]);
+        await callbacks.end({ errors: [], metafile: METAFILE });
+        expect(written).toHaveLength(1);
     });
 
     test("turns on the metafile, which says what the page holds, in esbuild's options and in Bun's own config", async () => {
@@ -171,16 +111,6 @@ describe("crossbind's esbuild and Bun plugin", () => {
         await callbacks.end({ errors: [], metafile: METAFILE });
 
         expect(calls.slice(-2)).toEqual([['writeOutputs', '/project/dist'], ['licenses', listed('/project'), '/project/dist']]);
-    });
-
-    test("in an app build, lists them from Bun's working directory before the page goes into the app, beside the page an outfile names", async () => {
-        const { api, calls } = apiOf({ platform: 'macos' });
-        const { build, callbacks } = buildOf({ isBun: true, options: { outfile: '/project/www/main.js' } });
-
-        await esbuildPlugin(api).setup(build);
-        await callbacks.end({ success: true, logs: [], metafile: METAFILE });
-
-        expect(calls.slice(-3)).toEqual([['writeOutputs', '/project/www'], ['licenses', listed(process.cwd()), '/project/www'], ['publish', '/project/www']]);
     });
 
     test('stops a build whose page reads its licenses and that writes no folder to list them in, naming what to give', async () => {
@@ -215,12 +145,4 @@ describe("crossbind's esbuild and Bun plugin", () => {
         expect(resolved(callbacks, 'crossbind/licenses/core')).toBeUndefined();
     });
 
-    test('defines nothing in a web build of a project without the app host', async () => {
-        const { api } = apiOf({ pageApi: null });
-        const { build } = buildOf();
-
-        await esbuildPlugin(api).setup(build);
-
-        expect(build.initialOptions.define).toEqual({ OWN: '"yes"' });
-    });
 });

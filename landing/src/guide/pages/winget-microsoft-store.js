@@ -20,8 +20,8 @@ const STORE_IDENTITY = `extensions: [
 export default {
     slug: 'winget-microsoft-store',
     title: 'winget and Microsoft Store',
-    description: 'List a Windows app in winget from its GitHub releases, and in the Microsoft Store as its MSIX packages, which crossbind app upload sends.',
-    lede: "winget takes the Windows setup from the [GitHub release](/guide/github-releases/) that `crossbind app upload github` makes: a workflow sends each release to winget's community repository as a pull request. The Microsoft Store takes the app's MSIX packages, built with the identity Partner Center gives the app; `crossbind app upload microsoft-store` sends each version after the first, with the listing.",
+    description: 'List a Windows app in winget from its GitHub releases, and in the Microsoft Store as its MSIX packages, which crossbind upload sends.',
+    lede: "winget takes the Windows setup from the [GitHub release](/guide/github-releases/) that `crossbind upload github` makes: a workflow sends each release to winget's community repository as a pull request. The Microsoft Store takes the app's MSIX packages, built with the identity Partner Center gives the app; `crossbind upload microsoft-store` sends each version after the first, with the listing.",
     blocks: [
         { type: 'h2', id: 'winget', text: 'winget' },
         {
@@ -52,16 +52,16 @@ export default {
         { type: 'code', file: 'crossbind.config.js', code: STORE_IDENTITY },
         {
             type: 'p',
-            text: "`crossbind app build -p windows` then writes `dist/<name>-win32-x64.msix` and `dist/<name>-win32-arm64.msix`, unsigned. Uploads go through Partner Center's API, which takes an Entra ID application with the Manager role: the account's owner associates its tenant under Account settings › Tenants, then Account settings › User management › Microsoft Entra applications adds it. `CROSSBIND_MICROSOFT_STORE_TENANT_ID`, `CROSSBIND_MICROSOFT_STORE_CLIENT_ID` and `CROSSBIND_MICROSOFT_STORE_CLIENT_SECRET` name it; an upload in a terminal asks for them once.",
+            text: "`crossbind build -p windows` then writes `release/<name>-win32-x64.msix` and `release/<name>-win32-arm64.msix`, unsigned. Uploads go through Partner Center's API, which takes an Entra ID application with the Manager role: the account's owner associates its tenant under Account settings › Tenants, then Account settings › User management › Microsoft Entra applications adds it. `CROSSBIND_MICROSOFT_STORE_TENANT_ID`, `CROSSBIND_MICROSOFT_STORE_CLIENT_ID` and `CROSSBIND_MICROSOFT_STORE_CLIENT_SECRET` name it; an upload in a terminal asks for them once.",
         },
-        { type: 'code', file: 'shell', code: 'npx crossbind app store microsoft-store\nnpx crossbind app upload microsoft-store\nnpx crossbind app release microsoft-store --rollout 10' },
+        { type: 'code', file: 'shell', code: 'npx crossbind store microsoft-store\nnpx crossbind upload microsoft-store\nnpx crossbind release microsoft-store --rollout 10' },
         {
             type: 'p',
-            text: "`crossbind app upload microsoft-store` builds the MSIX packages and leaves them, with the listing in `store/microsoft-store`, in a submission of the app, not submitted yet. `crossbind app release microsoft-store` puts the listing into that submission again and commits it for certification, with no build, which takes up to three business days, and `--rollout` gives the packages to a share of the app's users first. `crossbind app store microsoft-store --send` sends the listing alone, with no build, in a submission of the packages Partner Center has; where an upload left a submission not submitted yet, it stops and names the release, which sends the listing with the upload's packages. Partner Center takes a submission's files from the upload's zip, so a release whose images changed after the upload stops and names it. The version, `package.json`'s, has to be above the Store's last, and no prerelease, which the Store cannot tell from a release.",
+            text: "`crossbind upload microsoft-store` builds the MSIX packages and leaves them, with the listing in `store/microsoft-store`, in a submission of the app, not submitted yet. `crossbind release microsoft-store` puts the listing into that submission again and commits it for certification, with no build, which takes up to three business days, and `--rollout` gives the packages to a share of the app's users first. `crossbind store microsoft-store --send` sends the listing alone, with no build, in a submission of the packages Partner Center has; where an upload left a submission not submitted yet, it stops and names the release, which sends the listing with the upload's packages. Partner Center takes a submission's files from the upload's zip, so a release whose images changed after the upload stops and names it. The version, `package.json`'s, has to be above the Store's last, and no prerelease, which the Store cannot tell from a release.",
         },
         {
             type: 'p',
-            text: "The app's first submission goes with an upload too. Partner Center takes its packages and listing, then stops it at the age ratings, which its API cannot answer. Finish it in Partner Center: the age ratings questionnaire, the privacy policy URL, website and support contact, the markets and the price, and why the app asks for `runFullTrust`, as every packaged Win32 app does, of which the upload gives a draft. Then submit it there; `crossbind app store microsoft-store` lists the same steps.",
+            text: "The app's first submission goes with an upload too. Partner Center takes its packages and listing, then stops it at the age ratings, which its API cannot answer. Finish it in Partner Center: the age ratings questionnaire, the privacy policy URL, website and support contact, the markets and the price, and why the app asks for `runFullTrust`, as every packaged Win32 app does, of which the upload gives a draft. Then submit it there; `crossbind store microsoft-store` lists the same steps.",
         },
         {
             type: 'p',
@@ -93,7 +93,7 @@ export default {
         },
         {
             type: 'p',
-            text: '`store/microsoft-store/store.json` takes `category`, a Partner Center category id such as `UtilitiesAndTools`, which a release and `--send` send with `notes_for_certification.txt`, and `privacyUrl`, `websiteUrl` and `supportContact`, which Partner Center\'s API no longer takes: `crossbind app store microsoft-store` shows them, to enter on its Properties page.',
+            text: '`store/microsoft-store/store.json` takes `category`, a Partner Center category id such as `UtilitiesAndTools`, which a release and `--send` send with `notes_for_certification.txt`, and `privacyUrl`, `websiteUrl` and `supportContact`, which Partner Center\'s API no longer takes: `crossbind store microsoft-store` shows them, to enter on its Properties page.',
         },
         { type: 'p', text: `Full reference: [Stores](/reference/app/stores/).` },
     ],

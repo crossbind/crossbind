@@ -16,8 +16,8 @@ export default {
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28+**，仅用于移动端。',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** 和 **CocoaPods**，仅用于 iOS，需在 Mac 上安装。Xcode 必须能找到 Node.js；参见 [React Native](/guide/react-native/#ios)。',
-    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=LOCAL`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
-        '**Rust 工具链**（`cargo` 和对应平台的 target），仅在为 iOS 或 macOS 构建 Rust，或使用 `RUNNER=LOCAL` 时需要。其他构建会在镜像中运行 cargo。参见 [Rust](/guide/rust/)。',
+    '**A Rust toolchain** (`cargo` and the platform targets), only for Rust on iOS or macOS, or with `RUNNER=local`. Other builds run cargo in the image. See [Rust](/guide/rust/).':
+        '**Rust 工具链**（`cargo` 和对应平台的 target），仅在为 iOS 或 macOS 构建 Rust，或使用 `RUNNER=local` 时需要。其他构建会在镜像中运行 cargo。参见 [Rust](/guide/rust/)。',
     '**wasmtime**, only to run WASI output and the prebuilt `-standalone-wasi` tools.':
         '**wasmtime**，仅用于运行 WASI 输出和预编译的 `-standalone-wasi` 工具。',
     'Set it up with a coding agent': '用编程智能体设置',
@@ -36,8 +36,8 @@ export default {
     'Versions on this page': '本页中的版本',
     'Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':
         '这里的安装命令跟随 npm 的 `{tag}` 标签。构建本页时，它对应的是 `{brand}@{release}`（[更新日志]({changelog})）和 `create-crossbind@{creator}`。如果以后要安装相同的版本，请固定版本号：',
-    '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:':
-        '`crossbind()` 会从项目根目录读取 `crossbind.config.js`。最简配置只需设置 `paths.config`，其他所有路径都以它为基准解析：',
+    'The config sits at the root of your project. Relative paths start there. Choose the platform and output for a plain `crossbind build`.':
+        '配置位于项目的根目录，相对路径从那里开始。为不带参数的 `crossbind build` 选择平台和输出。',
     'Everything else it takes: [Configuration](/reference/config/crossbind-config/).':
         '其余所有选项：[配置](/reference/config/crossbind-config/)。',
     'Your first call': '第一次调用',

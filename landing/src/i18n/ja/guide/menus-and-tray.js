@@ -3,8 +3,8 @@ export default {
     'Menus and tray': 'メニューとトレイ',
     "Give a desktop app its menus, a context menu, a Dock menu, an icon in the tray and the system's notifications, from its page.":
         'デスクトップアプリに、ページからメニュー、コンテキストメニュー、Dock のメニュー、トレイのアイコン、システム通知を与えます。',
-    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `crossbind/app`. Their clicks reach the page as events.":
-        'デスクトップアプリのページは、すべて `crossbind/app` を通じて、ウィンドウのメニューを設定し、ユーザーが右クリックした場所にメニューを開き、アプリのアイコンをメニューバーや通知領域に置きます。それらのクリックはイベントとしてページに届きます。',
+    "A desktop app's page sets its window's menus, opens a menu where its user right-clicks, and puts the app's icon in the menu bar or the notification area, all through `@crossbind/extension-app/page`. Their clicks reach the page as events.":
+        'デスクトップアプリのページは、すべて `@crossbind/extension-app/page` を通じて、ウィンドウのメニューを設定し、ユーザーが右クリックした場所にメニューを開き、アプリのアイコンをメニューバーや通知領域に置きます。それらのクリックはイベントとしてページに届きます。',
     "The window's menus": 'ウィンドウのメニュー',
     'Set the menus with `menu.set`, the standard ones by their role, and listen for the clicks of your items as the event `menu`:':
         '`menu.set` でメニューを設定し（標準のメニューは役割で指定します）、独自の項目のクリックを `menu` イベントとして受け取ります：',

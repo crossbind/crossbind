@@ -23,26 +23,25 @@ Three apps on **[crossbind.dev/extensions/zstd](https://crossbind.dev/extensions
 Their C++ wrappers are in [`landing/demos/lib-zstd`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-zstd).
 
 ## Integration
-`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
+`crossbind add` installs the library and the packages for the platforms listed in `crossbind.config.js`. Use `-p` to select platforms explicitly. This example adds the library to a browser project.
 
 ```sh
-npx crossbind add @crossbind/extension-zstd@beta
+npx crossbind add @crossbind/extension-zstd@beta -p wasm
 ```
 
 ```diff
-+import zstd from '@crossbind/extension-zstd/crossbind.extension.js';
++import zstd from '@crossbind/extension-zstd';
 
 export default {
 +    extensions: [zstd()],
-    paths: {
-        config: import.meta.url,
-    }
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-zstd-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-zstd@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -p host -o node-addon`) links the desktop build of its platform instead: `@crossbind/extension-zstd-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-zstd@beta -p macos,linux,linuxmusl,windows` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one compresses and decompresses in one call. Put it in your project's native folder (`src/native/` by default):
@@ -113,7 +112,7 @@ Each one runs in your browser on [crossbind.dev/extensions/zstd](https://crossbi
 - [Choose a level, a checksum and a window](https://crossbind.dev/extensions/zstd/#03-parameters): `ZSTD_CCtx_setParameter`, read back with `ZSTD_getFrameHeader`.
 - [Compress small messages with a dictionary](https://crossbind.dev/extensions/zstd/#04-dictionary): train with `ZDICT_trainFromBuffer`, then compress against `ZSTD_createCDict` and `ZSTD_createDDict`.
 
-Setup for every platform: [crossbind.dev/extensions/zstd](https://crossbind.dev/extensions/zstd/#install). The same page has [a command-line program](https://crossbind.dev/extensions/zstd/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/zstd](https://crossbind.dev/extensions/zstd/#install). The same page has [a command-line program](https://crossbind.dev/extensions/zstd/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
 - zstd 1.5.7 as a static library, with the dictionary builder (`ZDICT_*`) compiled in.

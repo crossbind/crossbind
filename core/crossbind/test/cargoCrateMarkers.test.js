@@ -9,7 +9,7 @@ import rust from '../../../extensions/rust/src/language.js';
 // invisible to that very build - they have to exist by the time the state module has loaded.
 const h = vi.hoisted(() => ({ config: null }));
 
-vi.mock('../src/state/loadConfig.js', () => ({
+vi.mock('../src/config/loadConfig.js', () => ({
     default: async () => h.config,
     getFilledConfig: (c) => c,
     assertBinarySelection: () => {},
@@ -28,7 +28,7 @@ const loadStateModule = async (crates, project = undefined) => {
         allDependencies: [],
     };
     vi.resetModules();
-    return import('../src/state/index.js');
+    return (await import('../src/config/project.js')).loadProject();
 };
 
 const markerPath = (name) => path.join(tmpDir, 'rust-crates', `${name}.rs`);

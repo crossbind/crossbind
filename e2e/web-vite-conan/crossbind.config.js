@@ -1,10 +1,10 @@
-import conan from '@crossbind/extension-conan/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import conan from '@crossbind/extension-conan';
+import cpp from '@crossbind/extension-cpp';
 
 export default {
-    general: {
-        name: 'crossbind-e2e-web-vite-conan',
-    },
+    name: 'crossbind-e2e-web-vite-conan',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [
         cpp(),
         // libpng requires zlib, so zlib links either way; it is declared to be importable too.
@@ -14,8 +14,4 @@ export default {
             fmt: '12.2.0',
         }),
     ],
-    paths: {
-        config: import.meta.url,
-        base: '../..', /* Delete this line for create-crossbind */
-    },
 };

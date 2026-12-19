@@ -23,26 +23,25 @@ Three apps on **[crossbind.dev/extensions/gdal](https://crossbind.dev/extensions
 Their C++ wrappers are in [`landing/demos/lib-gdal`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-gdal).
 
 ## Integration
-`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
+`crossbind add` installs the library and the packages for the platforms listed in `crossbind.config.js`. Use `-p` to select platforms explicitly. This example adds the library to a browser project.
 
 ```sh
-npx crossbind add @crossbind/extension-gdal@beta
+npx crossbind add @crossbind/extension-gdal@beta -p wasm
 ```
 
 ```diff
-+import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
++import gdal from '@crossbind/extension-gdal';
 
 export default {
 +    extensions: [gdal()],
-    paths: {
-        config: import.meta.url,
-    }
+    output: 'browser',
+    platforms: ['wasm'],
 };
 ```
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-gdal-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-gdal@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -p host -o node-addon`) links the desktop build of its platform instead: `@crossbind/extension-gdal-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-gdal@beta -p macos,linux,linuxmusl,windows` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one converts GeoJSON text to other vector formats, reprojected, as the ogr2ogr tool does. Put it in your project's native folder (`src/native/` by default):
@@ -148,7 +147,7 @@ Each one runs in your browser on [crossbind.dev/extensions/gdal](https://crossbi
 - [Hillshade, slope and contour lines from an elevation model](https://crossbind.dev/extensions/gdal/#04-terrain): `GDALDEMProcessing` and `GDALContourGenerateEx`.
 - [Read features and filter them by attribute and area](https://crossbind.dev/extensions/gdal/#05-features): `OGR_L_SetAttributeFilter`, `OGR_L_SetSpatialFilterRect` and `OGR_L_GetNextFeature` over a CSV opened with open options.
 
-Setup for every platform: [crossbind.dev/extensions/gdal](https://crossbind.dev/extensions/gdal/#install). The same page has [a command-line program](https://crossbind.dev/extensions/gdal/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/gdal](https://crossbind.dev/extensions/gdal/#install). The same page has [a command-line program](https://crossbind.dev/extensions/gdal/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
 - GDAL 3.13.3 as one static library, `libgdal`, with its dependencies from their own crossbind packages: PROJ 9.9.0, GEOS 3.15.0, SQLite 3.53.4, SpatiaLite 5.1.0, libtiff 4.7.2, libgeotiff 1.7.4, libjpeg-turbo 3.2.0, libwebp 1.6.0, zstd 1.5.7, LERC 4.2.0, zlib 1.3.2, Expat 2.8.5, libiconv 1.19, curl 8.22.0 and OpenSSL 4.0.2.

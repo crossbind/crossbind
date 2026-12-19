@@ -18,10 +18,10 @@
         "react-native"
     ],
     "scripts": {
-        "build": "crossbind build -p android",
+        "build": "crossbind build",
         "clear": "rm -rf .crossbind dist *.xcframework",
-        "prepublishOnly": "crossbind build -p android",
-        "build:android": "crossbind build -p android"
+        "prepublishOnly": "crossbind build",
+        "build:android": "crossbind build"
     },
     "dependencies": {
         "@crossbind/extension-jpegturbo": "workspace:^"

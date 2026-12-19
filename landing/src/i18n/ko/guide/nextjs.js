@@ -15,13 +15,13 @@ export default {
         '`next build`는 `crossbind.js`와 `crossbind.wasm`을 `/_next/static/crossbind/` 아래에 두며, `next start`가 이를 제공합니다.',
     '`next dev` serves the debug glue under `/_crossbind/`, linked again after a C++ change as the page asks for it: reload the page.':
         '`next dev`는 디버그 글루 코드를 `/_crossbind/` 아래에서 제공하며, C++를 바꾼 뒤 페이지가 요청하면 다시 링크합니다. 페이지를 새로 고치세요.',
-    "A multithreaded page, with `target.runtime: 'mt'`, gets the isolation headers on every route, from `next dev` and `next start`. A static export (`output: 'export'`) has no server, so its host sends them: [Threads and workers](/guide/threads/#coop-coep).":
-        "`target.runtime: 'mt'`인 멀티스레드 페이지는 `next dev`와 `next start`에서 모든 라우트에 격리 헤더를 받습니다. 정적 내보내기(`output: 'export'`)에는 서버가 없으므로 호스트가 헤더를 보냅니다([스레드와 워커](/guide/threads/#coop-coep)).",
+    "A multithreaded page, with `threading: 'mt'`, gets the isolation headers on every route, from `next dev` and `next start`. A static export (`output: 'export'`) has no server, so its host sends them: [Threads and workers](/guide/threads/#coop-coep).":
+        "`threading: 'mt'`인 멀티스레드 페이지는 `next dev`와 `next start`에서 모든 라우트에 격리 헤더를 받습니다. 정적 내보내기(`output: 'export'`)에는 서버가 없으므로 호스트가 헤더를 보냅니다([스레드와 워커](/guide/threads/#coop-coep)).",
     "Beside your own keys, the wrapper adds Turbopack's `rules` and `resolveAlias`, the `webpack` hook, under `next dev` a `rewrites` entry for `/_crossbind/:file`, the isolation `headers` for an `mt` build, and `compiler.runAfterProductionCompile`, which runs after yours.":
         '래퍼는 직접 작성한 키 외에 Turbopack의 `rules`와 `resolveAlias`, `webpack` 훅, `next dev`에서 `/_crossbind/:file`에 대한 `rewrites` 항목, `mt` 빌드의 격리 `headers`, 그리고 직접 작성한 것 다음에 실행되는 `compiler.runAfterProductionCompile`을 추가합니다.',
     'C++ on the server, and apps': '서버의 C++와 앱',
-    "The wrapper builds the browser's wasm. A route handler or a server component that needs C++ on the server uses a Node build: see [Node.js](/guide/node/). `crossbind app build` makes a desktop or mobile app of the site's static export, its C++ running natively in the app: see [Apps](/guide/apps/), and [The tool](/reference/cli/app/#tool) for how it runs Next.":
-        '래퍼는 브라우저용 wasm을 빌드합니다. 서버에서 C++가 필요한 라우트 핸들러나 서버 컴포넌트는 Node 빌드를 씁니다([Node.js](/guide/node/) 참고). `crossbind app build`는 사이트의 정적 내보내기로 데스크톱 또는 모바일 앱을 만들며, C++는 앱 안에서 네이티브로 실행됩니다. [앱](/guide/apps/)을 참고하고, Next를 실행하는 방식은 [도구](/reference/cli/app/#tool)를 참고하세요.',
+    "The wrapper builds the browser's wasm. A route handler or a server component that needs C++ on the server uses a Node build: see [Node.js](/guide/node/). `crossbind build` makes a desktop or mobile app of the site's static export, its C++ running natively in the app: see [Apps](/guide/apps/), and [The tool](/reference/cli/app/#tool) for how it runs Next.":
+        '래퍼는 브라우저용 wasm을 빌드합니다. 서버에서 C++가 필요한 라우트 핸들러나 서버 컴포넌트는 Node 빌드를 씁니다([Node.js](/guide/node/) 참고). `crossbind build`는 사이트의 정적 내보내기로 데스크톱 또는 모바일 앱을 만들며, C++는 앱 안에서 네이티브로 실행됩니다. [앱](/guide/apps/)을 참고하고, Next를 실행하는 방식은 [도구](/reference/cli/app/#tool)를 참고하세요.',
     'Check it': '확인하기',
     '`npx next dev`: the C++ call returns, and the glue answers 200 at `/_crossbind/crossbind.js`.':
         '`npx next dev`: C++ 호출이 값을 반환하고, 글루 코드가 `/_crossbind/crossbind.js`에서 200으로 응답합니다.',

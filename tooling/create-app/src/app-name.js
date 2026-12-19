@@ -9,12 +9,15 @@ export function appName(project) {
 // A string of the config, single-quoted as the template writes its own.
 const quoted = (text) => `'${text.replace(/[\\']/g, '\\$&')}'`;
 
-// A desktop app shows general.name and crossbind makes its id from it; its README names the app's files after it.
+// A desktop app shows name and has the id it makes, which its setup program, its MSIX package and its updates need; its
+// README names the app's files after it.
 export async function nameDesktopApp(dir, name) {
     const configPath = path.join(dir, 'crossbind.config.js');
     const config = await fsp.readFile(configPath, 'utf8');
-    const templateName = config.match(/general:\s*\{\s*name:\s*'([^']*)'/)[1];
-    await fsp.writeFile(configPath, config.replace(`name: '${templateName}'`, () => `name: ${quoted(name)}`));
+    const templateName = config.match(/name:\s*'([^']*)'/)[1];
+    const templateId = config.match(/id:\s*'([^']*)'/)[1];
+    const named = config.replace(`name: '${templateName}'`, () => `name: ${quoted(name)}`);
+    await fsp.writeFile(configPath, named.replace(`id: '${templateId}'`, () => `id: 'dev.crossbind.${idPart(name)}'`));
     const readmePath = path.join(dir, 'README.md');
     await fsp.writeFile(readmePath, (await fsp.readFile(readmePath, 'utf8')).replaceAll(templateName, () => name));
 }
@@ -29,8 +32,8 @@ export async function nameElectronApp(dir, name) {
     await fsp.writeFile(pagePath, (await fsp.readFile(pagePath, 'utf8')).replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`));
 }
 
-// The part of an Expo app's id its name makes, which its URL scheme is too: lowercase letters and digits from a letter,
-// as an iOS bundle id, an Android package and a scheme all take them.
+// The part of an app's id its name makes, which an Expo app's URL scheme is too: lowercase letters and digits from a
+// letter, as an iOS bundle id, an Android package, an MSIX package and a scheme all take them.
 function idPart(name) {
     const part = name.toLowerCase().replace(/[^a-z0-9]/g, '');
     return /^[a-z]/.test(part) ? part : `app${part}`;

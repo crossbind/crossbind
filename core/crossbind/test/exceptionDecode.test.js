@@ -3,11 +3,11 @@ import {
     decodeCppException,
     setExceptionDecodeModule,
     patchModuleForExceptionDecode,
-} from '../src/assets/js-runtime/adapters/exception-decode.js';
+} from '../src/runtime/adapters/exception-decode.js';
 import {
     callWithVectorCoercion,
     setCoercionModule,
-} from '../src/assets/js-runtime/adapters/vector-coercion.js';
+} from '../src/runtime/adapters/vector-coercion.js';
 
 // Real wasm-EH objects: node ships WebAssembly.Exception/Tag, so the tests exercise the
 // exact instanceof path the browser/node glue hits.

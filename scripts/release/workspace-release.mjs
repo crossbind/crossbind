@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { loadReleaseNotes, semverChannelPolicy } from './release-lib.mjs';
-import { DESKTOP_PLATFORMS, runtimeEnvsOf } from '../../core/crossbind/src/utils/targets.js';
+import { buildLayout } from '../../core/crossbind/scripts/workspace.mjs';
 import { nodePackageKind } from '../lib/node-registry.mjs';
 
 export const WORKSPACE_REPOSITORY = 'https://github.com/crossbind/crossbind.git';
@@ -142,15 +142,10 @@ export const MULTI_PLATFORM_BUILDS = {
 };
 export const MULTI_PLATFORM_RUNNERS = [...Object.keys(MULTI_PLATFORM_BUILDS), 'node', 'node-macos'];
 
-// A build makes binaries only for the runtime environments it names, and the multi-platform
-// package publishes every binary its platform has but an HTTP component, which needs a handler of
-// the app's own, and an app. On the desktop platforms a library publishes its archives, which apps
-// link into their own Node.js addons and executables.
+// The Matrix example ships web entries and a WASI command. Desktop addons have separate jobs.
 export function multiPlatformBuildArgs(platform) {
-    const runtimeEnvs = DESKTOP_PLATFORMS.includes(platform)
-        ? []
-        : runtimeEnvsOf(platform).filter((runtimeEnv) => !['http', 'app'].includes(runtimeEnv));
-    return ['build', '-p', platform, ...(runtimeEnvs.length ? ['-e', runtimeEnvs.join(',')] : [])];
+    const output = { wasm: 'browser,edge,node', wasi: 'wasi-cli' }[platform];
+    return ['build', '-p', buildLayout.platform(platform), ...(output ? ['-o', output] : [])];
 }
 
 // Each runner's dist/prebuilt/CMakeLists.txt names only the hosts it built, so a merged package needs one
@@ -182,6 +177,20 @@ export function classifyBuild(candidate) {
     if (nodeKind) return nodeKind;
     const lifecycle = candidate.manifest.scripts?.prepublishOnly;
     if (!lifecycle) return 'linux';
+    if (lifecycle.trim() === 'crossbind build' && /^extensions\/[^/]+\/[^/]+$/.test(candidate.path)) {
+        const platform = candidate.path.split('/')[2];
+        const kind = {
+            darwin: 'macos',
+            ios: 'macos',
+            linux: 'linux-native',
+            linuxmusl: 'linux-native',
+            win32: 'win32-native',
+            wasm: 'wasm',
+            android: 'android',
+            wasi: 'wasi',
+        }[platform];
+        if (typeof kind === 'string') return kind;
+    }
     if (candidate.path === 'examples/lib-prebuilt-matrix' && lifecycle.trim() === 'crossbind build') return 'multi-platform';
     if (/\bcrossbind\s+build\b[^\n]*\s-p\s+(?:ios|darwin)(?:\s|$)/.test(lifecycle)) return 'macos';
     if (/\bcrossbind\s+build\b[^\n]*\s-p\s+linux(?:musl)?(?:\s|$)/.test(lifecycle)) return 'linux-native';
@@ -297,31 +306,20 @@ export function folderChangedSince({ root, folder, from, to }) {
     }
 }
 
-// crossbind compiles against its companions (crossbind.companions of its manifest) and they against it, each naming the
-// oldest release of the other it goes with when it is released: a train that publishes one of them publishes every
-// other that changed since its release, so none goes with an unpublished change of another.
-function assertCompanionsInTrain({ root, packages, candidates, statuses, gitCommit, changedSince }) {
-    const crossbind = packages.find((candidate) => candidate.name === 'crossbind');
-    const group = ['crossbind', ...Object.keys(crossbind?.manifest.crossbind?.companions ?? {})];
-    const selected = group.filter((name) => candidates.some((candidate) => candidate.name === name));
-    if (selected.length === 0 || group.length === 1) return;
-    for (const name of group.filter((member) => !selected.includes(member))) {
-        const candidate = packages.find((entry) => entry.name === name);
-        if (!candidate) throw new Error(`crossbind.companions names ${name}, which is no public workspace package.`);
+// A package may sit out several trains. Compare its entire folder with its own published commit.
+function assertChangedPackagesInTrain({ root, packages, candidates, statuses, gitCommit, changedSince }) {
+    const selected = new Set(candidates.map(({ name }) => name));
+    const omitted = [];
+    for (const { name, version, path: folder } of packages) {
+        if (selected.has(name)) continue;
         const from = statuses.get(name).provenanceCommit;
-        if (!from) {
-            throw new Error(
-                `npm names no commit ${name}@${candidate.version} was published from, so this train cannot tell whether it changed: ` +
-                    `select it: pnpm release:version --package ${name}.`,
-            );
-        }
-        if (changedSince({ root, folder: candidate.path, from, to: gitCommit })) {
-            throw new Error(
-                `${selected.join(', ')} ${selected.length === 1 ? 'builds' : 'build'} with ${name}, which changed since its release ${candidate.version}: ` +
-                    `select it too: pnpm release:version --package ${name}.`,
-            );
-        }
+        if (from && !changedSince({ root, folder, from, to: gitCommit })) continue;
+        const reason = from
+            ? `${name} changed since its release ${version}`
+            : `npm names no commit ${name}@${version} was published from, so this train cannot tell whether it changed`;
+        omitted.push(`${reason}: select it: pnpm release:version --package ${name}.`);
     }
+    if (omitted.length) throw new Error(omitted.join('\n'));
 }
 
 // npm's caret rule takes no prerelease of another version than its range's own, nor another major: a crossbind outside
@@ -582,8 +580,8 @@ export async function buildWorkspaceReleasePlan({
     }
 
     assertNodeLinksInTrain(packages, candidates);
-    assertCompanionsInTrain({ root, packages, candidates, statuses, gitCommit, changedSince });
     assertCrossbindRangesInTrain({ packages, candidates, statuses, trainVersion });
+    assertChangedPackagesInTrain({ root, packages, candidates, statuses, gitCommit, changedSince });
 
     // npm configures a Trusted Publisher only on a package that exists, so a name it has never seen fails at
     // publication, after every build; a writing run stops here instead.

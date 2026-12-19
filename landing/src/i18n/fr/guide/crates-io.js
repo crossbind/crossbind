@@ -14,8 +14,8 @@ export default {
     'Import it': 'Importer la crate',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         'Le préfixe distingue une crate d’un paquet npm du même nom, comme le fait `node:`. Un seul `initNative()` expose tous les modules à JavaScript. Importer une crate que `cargo({ … })` ne déclare pas fait échouer le build.',
-    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        'Dans un navigateur, le module s’exécute par défaut dans un worker\u00a0: chaque appel renvoie donc une promesse ([Navigateur](/guide/browser/#runtime)). Node.js sans bundler résout les imports `cargo:` grâce aux hooks qu’écrit `crossbind build -e node` ([Node.js](/guide/node/)).',
+    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        'Dans un navigateur, le module s’exécute par défaut dans un worker\u00a0: chaque appel renvoie donc une promesse ([Navigateur](/guide/browser/#runtime)). Node.js sans bundler résout les imports `cargo:` grâce aux hooks qu’écrit `crossbind build -o node` ([Node.js](/guide/node/)).',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
         'Deux crates peuvent exporter le même nom, comme `semver::Version` et `uuid::Version`. Importez chacun depuis son module `cargo:` et renommez-le avec `as`\u202f; sur l’objet module avec lequel se résout `initNative()`, ils portent des noms préfixés.',
     'One module at a time': 'Un module à la fois',

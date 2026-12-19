@@ -8,14 +8,13 @@ import { describe, test, expect, vi, afterAll, afterEach, beforeEach } from 'vit
 
 const { env } = vi.hoisted(() => ({ env: {} }));
 
-vi.mock('../src/actions/getData.js', () => ({ default: (kind) => (kind === 'env' ? { ...env } : {}) }));
 vi.mock('../src/utils/loadJson.js', () => ({ default: () => ['VectorMatrix', 'Matrix'] }));
-vi.mock('../src/state/index.js', () => ({ default: { config: { paths: {}, ext: {} } } }));
+const fixtureConfig = { paths: {}, ext: {}, dependencies: [], forTarget: target => ({ env: typeof env.read === 'function' ? env.read(target) : env }) };
 
 const { default: getCrossbindScript, liveExports } = await import('../src/integration/getCrossbindScript.js');
 
 const TARGET = { platform: 'wasm' };
-const APP_TARGET = { platform: 'darwin', runtimeEnv: 'app' };
+const APP_TARGET = { platform: 'darwin', output: 'app', hostPage: true };
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-script-'));
 
 // The generated text is an ES module, so it has to be evaluated as one to observe live bindings.
@@ -29,7 +28,7 @@ afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
 
 describe('generated proxy modules', () => {
     test('every module exports initNative alongside its symbols', async () => {
-        const proxy = await loadModule('proxy-a', getCrossbindScript(TARGET, '/nonexistent/bridge'));
+        const proxy = await loadModule('proxy-a', getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge'));
 
         expect(typeof proxy.initNative).toBe('function');
         // One name only: the old init / initCrossbind aliases are gone.
@@ -38,7 +37,7 @@ describe('generated proxy modules', () => {
     });
 
     test('a bridge file is required - there is no bare runtime module any more', () => {
-        expect(() => getCrossbindScript(TARGET)).toThrow(/bridge file/);
+        expect(() => getCrossbindScript(fixtureConfig, TARGET)).toThrow(/bridge file/);
     });
 
     test('a single init binds the exports of every imported module', async () => {
@@ -48,8 +47,8 @@ describe('generated proxy modules', () => {
         globalThis.__crossbindModule = undefined;
         globalThis.__crossbindBootPromise = Promise.resolve(module);
 
-        const one = await loadModule('proxy-b1', getCrossbindScript(TARGET, '/nonexistent/bridge'));
-        const proxy = await loadModule('proxy-b2', getCrossbindScript(TARGET, '/nonexistent/bridge'));
+        const one = await loadModule('proxy-b1', getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge'));
+        const proxy = await loadModule('proxy-b2', getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge'));
 
         expect(proxy.Matrix).toBeNull();
 
@@ -69,8 +68,8 @@ describe('generated proxy modules', () => {
         globalThis.__crossbindModule = undefined;
         globalThis.__crossbindBootPromise = Promise.resolve(module);
 
-        const one = await loadModule('proxy-legacy-1', getCrossbindScript(TARGET, '/nonexistent/bridge'));
-        const two = await loadModule('proxy-legacy-2', getCrossbindScript(TARGET, '/nonexistent/bridge'));
+        const one = await loadModule('proxy-legacy-1', getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge'));
+        const two = await loadModule('proxy-legacy-2', getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge'));
 
         // One call resolves both modules.
         await one.initNative();
@@ -88,10 +87,10 @@ describe('generated proxy modules', () => {
         globalThis.__crossbindModule = undefined;
         globalThis.__crossbindBootPromise = Promise.resolve(module);
 
-        const early = await loadModule('proxy-c1', getCrossbindScript(TARGET, '/nonexistent/bridge'));
+        const early = await loadModule('proxy-c1', getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge'));
         await early.initNative();
 
-        const late = await loadModule('proxy-c', getCrossbindScript(TARGET, '/nonexistent/bridge'));
+        const late = await loadModule('proxy-c', getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge'));
         expect(late.Matrix).toBe('LATE');
     });
 
@@ -100,7 +99,7 @@ describe('generated proxy modules', () => {
         globalThis.__crossbindModule = undefined;
         globalThis.__crossbindBootPromise = Promise.resolve({ Matrix: 'FIRST', VectorMatrix: 'V' });
 
-        const proxy = await loadModule('proxy-d', getCrossbindScript(TARGET, '/nonexistent/bridge'));
+        const proxy = await loadModule('proxy-d', getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge'));
         await proxy.initNative();
         expect(globalThis.__crossbindModule).toBeTruthy();
 
@@ -112,10 +111,10 @@ describe('generated proxy modules', () => {
 
 // Metro keeps a header's module as it first transformed it while the app's imports change.
 // React Native reads the env from the module text, so a value given as a function has to be resolved there.
-test('a proxy module carries the env with function values resolved', () => {
-    Object.assign(env, { STATIC: 'x', TAG: (state, target) => `${target.platform}-tag` });
+test('a proxy module carries the env resolved for its target', () => {
+    env.read = target => ({ STATIC: 'x', TAG: `${target.platform}-tag` });
 
-    const script = getCrossbindScript(TARGET, '/nonexistent/bridge');
+    const script = getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge');
 
     Object.keys(env).forEach((key) => delete env[key]);
     expect(script).toContain('{"STATIC":"x","TAG":"wasm-tag"}');
@@ -124,7 +123,7 @@ test('a proxy module carries the env with function values resolved', () => {
 test('a React Native module keeps a quote or a backslash of an env value', () => {
     Object.assign(env, { DIR: "C:\\it's" });
 
-    const script = getCrossbindScript({ platform: 'android' }, '/nonexistent/bridge');
+    const script = getCrossbindScript(fixtureConfig, { platform: 'android' }, '/nonexistent/bridge');
 
     Object.keys(env).forEach((key) => delete env[key]);
     expect(JSON.parse(script.match(/const env = (\{.*\});/)?.[1] ?? 'null')).toEqual({ DIR: "C:\\it's" });
@@ -182,10 +181,10 @@ describe('a module Metro transformed for an earlier import list', () => {
     });
 
     test('is part of the module Metro gets, which still loads as an ES module', async () => {
-        const source = getCrossbindScript(TARGET, '/nonexistent/bridge', { liveExports: true });
+        const source = getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge', { liveExports: true });
 
         expect(source).toContain('module.exports = __crossbindLiveExports(module.exports');
-        expect(getCrossbindScript(TARGET, '/nonexistent/bridge')).not.toContain('__crossbindLiveExports');
+        expect(getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge')).not.toContain('__crossbindLiveExports');
         expect(typeof (await loadModule('proxy-live', source)).initNative).toBe('function');
     });
 });
@@ -219,7 +218,7 @@ describe('the browser boot', () => {
     });
 
     test.each([['relative to the page', () => './'], ['a URL', () => appUrl]])('loads crossbind.js from a base %s and serves its assets from there', async (_, base) => {
-        const proxy = await loadModule(`proxy-base-${apps}`, getCrossbindScript(TARGET, '/nonexistent/bridge', { base: base() }));
+        const proxy = await loadModule(`proxy-base-${apps}`, getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge', { base: base() }));
 
         const m = await proxy.initNative();
 
@@ -231,7 +230,7 @@ describe('the browser boot', () => {
     test("takes webpack's public path in a webpack bundle", async () => {
         globalThis.__webpack_public_path__ = appUrl;
         try {
-            const proxy = await loadModule(`proxy-base-${apps}`, getCrossbindScript(TARGET, '/nonexistent/bridge'));
+            const proxy = await loadModule(`proxy-base-${apps}`, getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge'));
 
             const m = await proxy.initNative();
 
@@ -247,7 +246,7 @@ describe('the browser boot', () => {
     test('loads crossbind.js from a base the glue is served at, whatever webpack\'s public path', async () => {
         globalThis.__webpack_public_path__ = `${pathToFileURL(upath.join(dir, 'site', 'chunks-only')).href}/`;
         try {
-            const proxy = await loadModule(`proxy-base-${apps}`, getCrossbindScript(TARGET, '/nonexistent/bridge', { base: appUrl, atBase: true }));
+            const proxy = await loadModule(`proxy-base-${apps}`, getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge', { base: appUrl, atBase: true }));
 
             const m = await proxy.initNative();
 
@@ -262,7 +261,7 @@ describe('the browser boot', () => {
     test("an app's page loads crossbind.js from its base and passes on only the app's config", async () => {
         env.CONF_FROM_BUILD = 'build';
         try {
-            const proxy = await loadModule(`proxy-base-${apps}`, getCrossbindScript(APP_TARGET, '/nonexistent/bridge', { base: './' }));
+            const proxy = await loadModule(`proxy-base-${apps}`, getCrossbindScript(fixtureConfig, APP_TARGET, '/nonexistent/bridge', { base: './' }));
 
             const m = await proxy.initNative({ env: { KEY: 'value' } });
 
@@ -274,7 +273,7 @@ describe('the browser boot', () => {
     });
 
     test('lets the path the app passes win over the base', async () => {
-        const proxy = await loadModule(`proxy-base-${apps}`, getCrossbindScript(TARGET, '/nonexistent/bridge', { base: './' }));
+        const proxy = await loadModule(`proxy-base-${apps}`, getCrossbindScript(fixtureConfig, TARGET, '/nonexistent/bridge', { base: './' }));
 
         const m = await proxy.initNative({ path: '/assets' });
 

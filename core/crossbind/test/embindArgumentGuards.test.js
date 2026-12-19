@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { guardBigIntArguments, guardEmbindArguments } from '../src/utils/embindArgumentGuards.js';
+import { guardBigIntArguments, guardEmbindArguments } from '@crossbind/extension-wasm/glue/embindArgumentGuards.js';
 
 // The two registrations as emscripten 6.0.9 writes them into a release glue file.
 const INTEGER = 'var __embind_register_integer=(primitiveType,name,size,minRange,maxRange)=>{name=AsciiToString(name);const isUnsignedType=minRange===0;let fromWireType=value=>value;if(isUnsignedType){var bitshift=32-8*size;fromWireType=value=>value<<bitshift>>>bitshift;maxRange=fromWireType(maxRange);}registerType(primitiveType,{name,fromWireType,toWireType:(destructors,value)=>value,readValueFromPointer:integerReadValueFromPointer(name,size,minRange!==0),destructorFunction:null});};';

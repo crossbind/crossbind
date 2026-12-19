@@ -6,7 +6,7 @@
 #
 # `rust` holds the toolchain with the host's std alone. rust-web, rust-android, rust-linux and rust-windows are built
 # FROM it by digest, as the platform images are FROM base, so Docker downloads and keeps that layer once however many
-# of them a machine has. rust-web adds the wasm sysroots of the rust-sysroot image, the same bytes RUNNER=LOCAL reads.
+# of them a machine has. rust-web adds the wasm sysroots of the rust-sysroot image, the same bytes RUNNER=local reads.
 
 ARG RUST_VERSION=1.99.1
 ARG RUST_IMAGE=crossbind/rust:dev

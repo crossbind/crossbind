@@ -29,12 +29,16 @@ export const platformFor = (target) => PLATFORMS.find((platform) => platform.tar
 
 const variable = (port) => port.family.replace(/[^A-Za-z0-9]/g, '');
 
-export function configCode(port, { name = null, output = null } = {}) {
-    return `import ${variable(port)} from '${port.npm}/crossbind.extension.js';
+export function configCode(port, { name, output = 'browser' } = {}) {
+    const mobile = output === 'react-native';
+    const platforms = mobile ? ['ios', 'android'] : [output.startsWith('wasi-') ? 'wasi' : ['executable', 'node-addon'].includes(output) ? 'host' : 'wasm'];
+    const imports = mobile ? "import reactNative from '@crossbind/extension-react-native';\n" : '';
+    return `${imports}import ${variable(port)} from '${port.npm}';
 
-export default {${name ? `\n    general: { name: '${name}' },` : ''}
-    extensions: [${variable(port)}()],
-    paths: { config: import.meta.url${output ? `, output: '${output}'` : ''} },
+export default {${name ? `\n    name: '${name}',` : ''}
+    output: '${output}',
+    platforms: [${platforms.map((platform) => `'${platform}'`).join(', ')}],
+    extensions: [${mobile ? 'reactNative(), ' : ''}${variable(port)}()],
 };`;
 }
 
@@ -75,7 +79,7 @@ const install = (packages, devPackages = []) =>
         .join('\n');
 
 // The library as crossbind add installs it, with its packages for the platforms of the targets, and lists it.
-const add = (port, targets) => `npx crossbind add ${port.npm}${suffix} -p ${[...new Set(targets.map((target) => target.target))].join(',')}`;
+const add = (port, targets) => `npx crossbind add ${port.npm}${suffix} -p ${[...new Set(targets.map(({ target }) => ({ darwin: 'macos', win32: 'windows' })[target] ?? target))].join(',')}`;
 const installAndAdd = (port, targets, devPackages = []) => [install([], devPackages), add(port, targets)].filter(Boolean).join('\n');
 
 const publishedOf = (port, targets) => targets.map((target) => publishedTarget(port, target)).filter(Boolean);
@@ -101,7 +105,7 @@ function browserBlocks(port, { headerImport }) {
     return [
         { type: 'p', text: fill('Runs in browsers; Node.js and edge runtimes use the same package. Built for {builds}.', { builds: platformFor('wasm').builds }, ['builds']) },
         { type: 'code', file: 'shell', code: add(port, [wasm]) },
-        { type: 'code', file: 'crossbind.config.js', code: configCode(port) },
+        { type: 'code', file: 'crossbind.config.js', code: configCode(port, { output: 'browser' }) },
         ...(headerImport ? [{ type: 'code', file: 'main.js', code: headerCode(headerImport) }] : []),
         { type: 'p', text: fill('crossbind itself comes with your bundler plugin; [Bundler plugins]({href}) has Vite, Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js.', { href: referenceHref('extension-options/tools') }) },
     ];
@@ -129,7 +133,7 @@ function nodeBlocks(port, { headerImport }) {
                       text: msg('The `-wasm` package runs in Node.js too, as one file for every platform and with no native build. Start Node through crossbind, and it builds whenever the native imports change.'),
                   },
                   { type: 'code', file: 'shell', code: installAndAdd(port, [wasm], ['crossbind']) },
-                  { type: 'code', file: 'crossbind.config.js', code: configCode(port) },
+                  { type: 'code', file: 'crossbind.config.js', code: configCode(port, { output: 'node' }) },
                   ...(headerImport ? [{ type: 'code', file: 'main.js', code: headerCode(headerImport) }] : []),
                   { type: 'code', file: 'shell', code: 'node --import crossbind/node/dev main.js' },
                   { type: 'p', text: fill('[Node.js]({href}#wasm) has the build a deployed app starts with.', { href: guideHref('node') }) },
@@ -143,8 +147,8 @@ function nodeBlocks(port, { headerImport }) {
                       text: msg('Your own headers and the library build into one addon. `-p` names the platforms you ship; the addon and its loader, `dist/<name>.native.cjs`, land in `dist`.'),
                   },
                   { type: 'code', file: 'shell', code: installAndAdd(port, desktop, ['crossbind', '@crossbind/core-embind-napi']) },
-                  { type: 'code', file: 'crossbind.config.js', code: configCode(port) },
-                  { type: 'code', file: 'shell', code: 'npx crossbind build -p host -e node -b release' },
+                  { type: 'code', file: 'crossbind.config.js', code: configCode(port, { output: 'node-addon' }) },
+                  { type: 'code', file: 'shell', code: 'npx crossbind build -p host -o node-addon -b release' },
                   desktopTable(desktop),
                   { type: 'p', text: fill("`-p host` builds this machine's platform. [Node.js]({href}#addon) has the whole flow.", { href: guideHref('node') }) },
               ]
@@ -166,8 +170,8 @@ function edgeBlocks(port) {
                       text: fill('Cloudflare Workers, and the edge runtimes that follow their model, run the `-wasm` package single-threaded, with no Worker and no OPFS. A Worker has no bundler plugin, so it reaches {name} through a header of your own in `src/native`.', { name: port.name }),
                   },
                   { type: 'code', file: 'shell', code: installAndAdd(port, [wasm], ['crossbind']) },
-                  { type: 'code', file: 'crossbind.config.js', code: configCode(port, { name: 'my-worker', output: 'dist' }) },
-                  { type: 'code', file: 'shell', code: 'npx crossbind build -p wasm -a wasm32 -r st -e edge -b release' },
+                  { type: 'code', file: 'crossbind.config.js', code: configCode(port, { name: 'my-worker', output: 'edge' }) },
+                  { type: 'code', file: 'shell', code: 'npx crossbind build -p wasm -a wasm32 -t st -o edge -b release' },
                   { type: 'code', file: 'index.js', code: WORKER_ENTRY },
                   { type: 'code', file: 'wrangler.toml', code: WRANGLER_CONFIG },
                   { type: 'code', file: 'shell', code: 'npx wrangler dev\nnpx wrangler deploy' },
@@ -185,9 +189,9 @@ function edgeBlocks(port) {
                       text: fill('Spin, wasmCloud and `wasmtime serve` run an HTTP component, one that exports `wasi:http/handler`: a handler of your own in `src/native`, with {name} from the `-wasi` package linked in.', { name: port.name }),
                   },
                   { type: 'code', file: 'shell', code: installAndAdd(port, [wasi], ['crossbind']) },
-                  { type: 'code', file: 'crossbind.config.js', code: configCode(port, { name: 'my-service', output: 'dist' }) },
+                  { type: 'code', file: 'crossbind.config.js', code: configCode(port, { name: 'my-service', output: 'wasi-http' }) },
                   { type: 'code', file: 'src/native/handler.cpp', code: httpHandlerCode(`Include ${port.name}'s headers and call it here.`) },
-                  { type: 'code', file: 'shell', code: `npx crossbind build -p wasi -e http -b release\nwasmtime serve dist/${httpComponentName('my-service')}` },
+                  { type: 'code', file: 'shell', code: `npx crossbind build -p wasi -o wasi-http -b release\nwasmtime serve dist/${httpComponentName('my-service')}` },
                   { type: 'code', file: 'spin.toml', code: spinManifestCode('my-service') },
                   { type: 'code', file: 'shell', code: 'spin up' },
                   { type: 'p', text: fill('The handler gets each request with its whole body. [Edge]({href}#http) has what it does and does not do yet.', { href: guideHref('edge') }) },
@@ -233,7 +237,7 @@ function reactNativeBlocks(port) {
             file: 'shell',
             code: `${install(['@crossbind/extension-react-native', '@crossbind/extension-react-native-ios', '@crossbind/core-embind-jsi'], ['crossbind'])}\n${add(port, mobile)}${ios ? '\ncd ios && pod install' : ''}`,
         },
-        { type: 'code', file: 'crossbind.config.mjs', code: configCode(port) },
+        { type: 'code', file: 'crossbind.config.mjs', code: configCode(port, { output: 'react-native' }) },
         { type: 'code', file: 'metro.config.js', code: METRO_CONFIG },
         { type: 'p', text: fill('The whole flow, Expo included, is on the [React Native]({href}) page.', { href: guideHref('react-native') }) },
     ];
@@ -275,17 +279,17 @@ function executableBlocks(port, { programId }) {
             ? [
                   { type: 'h3', text: msg('Native executables') },
                   { type: 'code', file: 'shell', code: installAndAdd(port, desktop, ['crossbind']) },
-                  { type: 'code', file: 'crossbind.config.js', code: configCode(port) },
-                  { type: 'code', file: 'shell', code: 'npx crossbind build -p host -e native -b release\n./dist/<name>.<platform>-<arch>' },
-                  { type: 'p', text: msg("`-p host` builds this machine's platform, `-p linux,linuxmusl,darwin,win32` all four; the musl executable is fully static.") },
+                  { type: 'code', file: 'crossbind.config.js', code: configCode(port, { output: 'executable' }) },
+                  { type: 'code', file: 'shell', code: 'npx crossbind build -p host -o executable -b release\n./dist/<name>.<platform>-<arch>' },
+                  { type: 'p', text: msg("`-p host` builds this machine's platform, `-p linux,linuxmusl,macos,windows` all four; the musl executable is fully static.") },
               ]
             : []),
         ...(wasi
             ? [
                   { type: 'h3', text: msg('WASI') },
                   { type: 'code', file: 'shell', code: installAndAdd(port, [wasi], ['crossbind']) },
-                  { type: 'code', file: 'crossbind.config.js', code: configCode(port) },
-                  { type: 'code', file: 'shell', code: 'npx crossbind build -p wasi -e wasi -b release\nwasmtime run --dir=. .crossbind/build/<name>-wasi-wasm32-st-release.wasm' },
+                  { type: 'code', file: 'crossbind.config.js', code: configCode(port, { output: 'wasi-cli' }) },
+                  { type: 'code', file: 'shell', code: 'npx crossbind build -p wasi -o wasi-cli -b release\nwasmtime run --dir=. dist/<name>-wasi-wasm32-st-release.wasm' },
                   ...(programId ? [{ type: 'p', text: fill('[The command-line tool under Examples](#{id}) is a whole program built this way.', { id: programId }) }] : []),
               ]
             : []),

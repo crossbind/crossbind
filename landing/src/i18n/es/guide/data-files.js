@@ -3,11 +3,11 @@ export default {
     'Data files': 'Archivos de datos',
     'Ship the data files a native library needs, and point it at them on every platform.':
         'Incluye los archivos de datos que necesita una biblioteca nativa, y apúntala a ellos en cada plataforma.',
-    'Many C++ libraries need data files: PROJ its coordinate database, GDAL its format tables, OpenSSL a CA bundle. Declare them once in `targetSpecs`, and they are copied to the right place on every platform, with matching environment variables.':
-        'Muchas bibliotecas de C++ necesitan archivos de datos: PROJ su base de datos de coordenadas, GDAL sus tablas de formatos, OpenSSL un paquete de certificados de CA. Decláralos una vez en `targetSpecs`, y se copian al lugar correcto en cada plataforma, con las variables de entorno correspondientes.',
+    'Many C++ libraries need data files: PROJ its coordinate database, GDAL its format tables, OpenSSL a CA bundle. Declare them once in `data`, and they are copied to the right place on every platform, with matching environment variables.':
+        'Muchas bibliotecas de C++ necesitan archivos de datos: PROJ su base de datos de coordenadas, GDAL sus tablas de formatos, OpenSSL un paquete de certificados de CA. Decláralos una vez en `data`, y se copian al lugar correcto en cada plataforma, con las variables de entorno correspondientes.',
     'The shape': 'La forma',
-    'In a `targetSpecs` entry ([how entries match](/reference/config/crossbind-config/#target-specs)), `specs.data` copies files and `specs.env` sets environment variables in the running module:':
-        'En una entrada de `targetSpecs` ([cómo coinciden las entradas](/reference/config/crossbind-config/#target-specs)), `specs.data` copia archivos y `specs.env` define variables de entorno en el módulo en ejecución:',
+    'Use `data` for the files to copy and `env` for the names your native code reads. Both can be functions of the target.':
+        'Usa `data` para los archivos que se copian y `env` para los nombres que lee tu código nativo. Ambos pueden ser funciones del destino.',
     'How data paths resolve': 'Cómo se resuelven las rutas de datos',
     'In `data`, the **key** is where the files are in the build (`share/proj`), and the **value** is where they land on the target platform.':
         'En `data`, la **clave** es dónde están los archivos en la compilación (`share/proj`), y el **valor**, dónde terminan en la plataforma de destino.',
@@ -18,29 +18,29 @@ export default {
     'So the browser entry differs: in the browser everything lives in the virtual filesystem, while Node.js and mobile apps have a real data folder on disk.':
         'Por eso la entrada del navegador es distinta: en el navegador todo vive en el sistema de archivos virtual, mientras que Node.js y las apps móviles tienen una carpeta de datos real en el disco.',
     'Environment variables': 'Variables de entorno',
-    '`specs.env` values reach the running module, with `_CROSSBIND_DATA_PATH_` replaced by the data folder. A value can also be a function of `(state, target)` that returns a string, for a path known only at build time.':
-        'Los valores de `specs.env` llegan al módulo en ejecución, con `_CROSSBIND_DATA_PATH_` sustituido por la carpeta de datos. Un valor también puede ser una función de `(state, target)` que devuelve un string, para una ruta que solo se conoce en tiempo de compilación.',
+    '`env` values reach the running module, with `_CROSSBIND_DATA_PATH_` replaced by the data folder.':
+        'Los valores de `env` llegan al módulo en ejecución, con `_CROSSBIND_DATA_PATH_` sustituido por la carpeta de datos.',
     '`initNative()` takes `env` as well, for values not known at build time ([Runtime API](/reference/js/init-native/#logging)).':
         '`initNative()` también admite `env`, para valores que no se conocen en tiempo de compilación ([Runtime API](/reference/js/init-native/#logging)).',
     'Assets that come with a package': 'Recursos que vienen con un paquete',
-    "A prebuilt package declares its own data, so installing `@crossbind/extension-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
-        'Un paquete precompilado declara sus propios datos, así que instalar `@crossbind/extension-proj` trae la base de datos de coordenadas y su ajuste `PROJ_LIB`. Escribe `targetSpecs` solo para datos propios, o para cambiar adónde van los datos de una dependencia.',
+    "A prebuilt package declares its own data, so installing `@crossbind/extension-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `data` only for data of your own, or to change where a dependency's data goes.":
+        'Un paquete precompilado declara sus propios datos, así que instalar `@crossbind/extension-proj` trae la base de datos de coordenadas y su ajuste `PROJ_LIB`. Escribe `data` solo para datos propios, o para cambiar adónde van los datos de una dependencia.',
     WASI: 'WASI',
     'A WASI command of your own gets a `data/` folder beside it: pass `--dir` and `--env` to `wasmtime run` yourself ([Executables](/guide/executables/#wasi)). The prebuilt command-line tools set both up for you.':
         'Un comando WASI propio recibe una carpeta `data/` a su lado: pasa `--dir` y `--env` a `wasmtime run` por tu cuenta ([Ejecutables](/guide/executables/#wasi)). Las herramientas de línea de comandos precompiladas configuran ambos por ti.',
-    'What else targetSpecs carries': 'Qué más lleva targetSpecs',
+    'Other target settings': 'Otros ajustes del destino',
     'The same entries hold the build settings of each target:':
         'Las mismas entradas contienen los ajustes de compilación de cada destino:',
     Key: 'Clave',
     Effect: 'Efecto',
     'extra compiler flags for the sources crossbind compiles itself':
         'flags adicionales del compilador para el código fuente que crossbind compila por su cuenta',
-    'extra flags for the emscripten link (wasm only)': 'flags adicionales para el enlace de emscripten (solo wasm)',
-    'extra flags for the wasi command link': 'flags adicionales para el enlace del comando WASI',
+    'extra flags for the linker on the selected targets':
+        'flags adicionales para el enlazador en los destinos seleccionados',
     'environment variables for the build and the running module':
         'variables de entorno para la compilación y el módulo en ejecución',
     'data files to ship, as described above': 'archivos de datos que incluir, como se describe arriba',
-    'drop a specific `.a` from the link line': 'quita un `.a` concreto de la línea de enlace',
+    'leave out named extensions': 'omitir extensiones por nombre',
     'More in [Configuration](/reference/config/crossbind-config/#target-specs).':
         'Más en [Configuración](/reference/config/crossbind-config/#target-specs).',
 };

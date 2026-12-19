@@ -17,7 +17,7 @@ export default {
         },
         {
             type: 'p',
-            text: '`<app>` is `general.name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:',
+            text: '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:',
         },
         {
             type: 'callout',

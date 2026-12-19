@@ -9,19 +9,24 @@
     "exports": {
         ".": {
             "types": "./index.d.ts",
-            "default": "./index.js"
+            "default": "./extension.js"
         },
-        "./crossbind.extension.js": "./crossbind.extension.js"
+        "./page": {
+            "types": "./index.d.ts",
+            "default": "./index.js"
+        }
     },
     "files": [
-        "crossbind.extension.js",
+        "extension.js",
         "index.d.ts",
         "index.js",
         "native"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js",
         "category": "system"
+    },
+    "dependencies": {
+        "@crossbind/core-app-page": "workspace:^"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"

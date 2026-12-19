@@ -12,11 +12,7 @@ if(NOT PACKAGE_HOST_INDEX EQUAL -1)
     set(PROJECT_LIBS "___PROJECT_LIBS___")
     project("${PROJECT_NAME}")
 
-    if (APPLE AND CMAKE_SYSTEM_NAME STREQUAL "iOS")
-        set(PACKAGE_DIR "${PROJECT_SOURCE_DIR}/../..")
-    else()
-        set(PACKAGE_DIR "${PROJECT_SOURCE_DIR}/${PROJECT_TARGET_HOST}/lib")
-    endif()
+    set(PACKAGE_DIR "${PROJECT_SOURCE_DIR}/${PROJECT_TARGET_HOST}/lib")
 
     set(PROJECT_LIBS_DIR)
     foreach(L IN LISTS PROJECT_LIBS)
@@ -37,8 +33,7 @@ if(NOT PACKAGE_HOST_INDEX EQUAL -1)
     # generated keep symbol (--undefined) so only the registration object is pulled - never the
     # whole archive, because each Rust staticlib bundles libstd and fully loading two of them
     # duplicates thousands of std symbols. FORCE (manual-bindings crates, no keep symbol) falls
-    # back to whole-archive - safe only as the app's single loaded Rust archive. (Apple consumers
-    # get the equivalent flags from the generated podspec instead.)
+    # back to whole-archive - safe only as the app's single loaded Rust archive.
     set(PROJECT_RUST_LINK "___PROJECT_WHOLE_ARCHIVE___")
     if(PROJECT_RUST_LINK STREQUAL "KEEP" AND NOT APPLE)
         target_link_libraries("${PROJECT_NAME}" INTERFACE "${PROJECT_LIBS_DIR}")
@@ -51,8 +46,5 @@ if(NOT PACKAGE_HOST_INDEX EQUAL -1)
         target_link_libraries("${PROJECT_NAME}" INTERFACE "${PROJECT_LIBS_DIR}")
     endif()
 
-    # On iOS each library's xcframework carries the headers, so only a header-only package needs them here.
-    if(NOT (APPLE AND CMAKE_SYSTEM_NAME STREQUAL "iOS") OR PROJECT_LIBS STREQUAL "")
-        target_include_directories("${PROJECT_NAME}" INTERFACE "${PROJECT_SOURCE_DIR}/${PROJECT_TARGET_HOST}/include")
-    endif()
+    target_include_directories("${PROJECT_NAME}" INTERFACE "${PROJECT_SOURCE_DIR}/${PROJECT_TARGET_HOST}/include")
 endif()

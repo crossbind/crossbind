@@ -6,17 +6,17 @@ export default {
     'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
         'يمكن لتطبيق سطح المكتب أن يحدّث نفسه من العنوان الموجود في `updater({ url })`، بتحديثات يوقّعها مفتاح لا يملكه سواك. ويكتب البناء كل تحديث بجوار التطبيق، وتقرر صفحتك متى يُثبَّت. أما تطبيقات iOS و Android فتُحدَّث عبر متاجرها، وتطبيق Windows المثبَّت من حزمة MSIX الخاصة به يُحدَّث عبر Windows: فهناك يُرفض الوعد الذي يعيده `updater.check()`.',
     'The key': 'المفتاح',
-    "`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind app key updater` makes the key pair. The public key goes in its call, beside the address of the update's manifest:":
-        'يثبّت `crossbind add @crossbind/extension-updater` أداة التحديث ويدرجها، وينشئ `crossbind app key updater` زوج المفاتيح. ويوضع المفتاح العام في استدعائها، بجانب عنوان بيان التحديث:',
+    "`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind key create updater` makes the key pair. The public key goes in its call, beside the address of the update's manifest:":
+        'يثبّت `crossbind add @crossbind/extension-updater` أداة التحديث ويدرجها، وينشئ `crossbind key create updater` زوج المفاتيح. ويوضع المفتاح العام في استدعائها، بجانب عنوان بيان التحديث:',
     'The private key goes in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else: whoever has it can sign an update the app installs.':
         'يوضع المفتاح الخاص في `CROSSBIND_UPDATER_PRIVATE_KEY` حيث يُبنى التطبيق، ولا يوضع في أي مكان آخر: فمن يملكه يستطيع توقيع تحديث يثبّته التطبيق.',
     'What the build writes': 'ما يكتبه البناء',
-    "With the private key, `crossbind app build` writes each desktop app's update beside the app, signed with Ed25519:":
-        'مع المفتاح الخاص، يكتب `crossbind app build` تحديث كل تطبيق سطح مكتب بجوار التطبيق، موقّعًا بخوارزمية Ed25519:',
-    "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
-        '`dist/<name>-<platform>-<arch>.update.json`، البيان: إصدار `package.json`، وملف التحديث، وتوقيعه.',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
-        'ملف التحديث: على macOS `dist/<name>-darwin-<arch>.app.zip`، التطبيق الموقَّع والمصدَّق لدى Apple؛ وعلى Linux ملف `.tar.gz` الخاص بالمثبِّت `tar-gz`؛ وعلى Windows برنامج الإعداد الخاص بالمثبِّت `nsis`. لذا يجب أن يُبقي `app({ installers })` هذين المثبِّتين.',
+    "With the private key, `crossbind build` writes each desktop app's update beside the app, signed with Ed25519:":
+        'مع المفتاح الخاص، يكتب `crossbind build` تحديث كل تطبيق سطح مكتب بجوار التطبيق، موقّعًا بخوارزمية Ed25519:',
+    "`release/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
+        '`release/<name>-<platform>-<arch>.update.json`، البيان: إصدار `package.json`، وملف التحديث، وتوقيعه.',
+    'The update file: on macOS `release/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. Keep those packagers out of `without`.':
+        'ملف التحديث: على macOS `release/<name>-darwin-<arch>.app.zip`، أي التطبيق موقّعًا ومصدَّقًا عليه لدى Apple؛ وعلى Linux ملف `.tar.gz` من المثبِّت `tar-gz`؛ وعلى Windows برنامج الإعداد من المثبِّت `nsis`. لذا لا تُدرج أدوات التحزيم هذه في `without`.',
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         'يُرفع كلاهما حيث يشير `url`، والملف بجوار البيان؛ و `{platform}` هو `darwin` أو `linux` أو `win32`، و `{arch}` هو `x64` أو `arm64`. ويصلح إصدار GitHub كما هو: إذ يرفعهما [GitHub Releases](/guide/github-releases/#updates) ويعطي العنوان.',
     'Checking from the page': 'البحث عن تحديث من الصفحة',
@@ -51,8 +51,8 @@ export default {
     'A renewed certificate keeps the team and the common name, so its updates install. An app signed ad hoc or not at all, and a Linux app, accept any update the key signed. A Windows app signed with a certificate Windows does not trust, such as a self-signed one, installs no update and says why.':
         'الشهادة المجدَّدة تحتفظ بالفريق والاسم الشائع، لذا تُثبَّت تحديثاتها. أما التطبيق الموقَّع توقيعًا مخصصًا أو غير الموقَّع، وتطبيق Linux، فيقبلان أي تحديث وقّعه المفتاح. وتطبيق Windows الموقَّع بشهادة لا يثق بها Windows، كالشهادة الموقّعة ذاتيًا، لا يثبّت أي تحديث ويذكر السبب.',
     'What the build checks': 'ما يتحقق منه البناء',
-    "`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
-        'يتوقف `crossbind app build` قبل التحويل البرمجي ما لم يكن `url` بروتوكول https (أو http على localhost) ويسمّي بيانًا، وما لم يكن المفتاح العام صالحًا، وإصدار `package.json` وفق semver، والمفتاح الخاص قرين المفتاح العام.',
+    "`crossbind build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
+        'يتوقف `crossbind build` قبل التحويل البرمجي ما لم يكن `url` بروتوكول https (أو http على localhost) ويسمّي بيانًا، وما لم يكن المفتاح العام صالحًا، وإصدار `package.json` وفق semver، والمفتاح الخاص قرين المفتاح العام.',
     'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
         'يقوم الملحق [updater](/extensions/updater/) بكل هذا؛ ولا يملكه تطبيق سطح المكتب إلا حيث تدرجه إعداداته. المرجع الكامل: [التحديثات](/reference/app/updates/).',
 };

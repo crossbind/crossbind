@@ -209,7 +209,7 @@ describe("what Google Play would refuse of a listing's images", () => {
     });
 });
 
-describe("crossbind app store's word on Google Play", () => {
+describe("crossbind store's word on Google Play", () => {
     test('names what an upload sends, what --send sends, what Play would refuse of it, and the steps Play Console alone takes', () => {
         write('en-US/listing.json', JSON.stringify({ title: 'Demo', shortDescription: 'A demo' }));
         write('en-US/full_description.txt', 'The demo app.');
@@ -236,7 +236,7 @@ describe("crossbind app store's word on Google Play", () => {
         expect(guide.steps[0]).toEqual({ text: "Create the app, with dev.example.demo as its package name, as Play's API makes none.", url: 'https://play.google.com/console' });
         const texts = guide.steps.map(({ text }) => text);
         expect(texts).toContain('Policy and programs › App content › Privacy policy: https://example.com/privacy.');
-        expect(texts.map(upath.toUnix)).toContain('Policy and programs › App content › Data safety: answer it; to keep it in the project, export it to CSV as store/google-play/data_safety.csv, which crossbind app store google-play --send then sends.');
+        expect(texts.map(upath.toUnix)).toContain('Policy and programs › App content › Data safety: answer it; to keep it in the project, export it to CSV as store/google-play/data_safety.csv, which crossbind store google-play --send then sends.');
         expect(texts.some((text) => text.includes('Contact details'))).toBe(false);
     });
 });

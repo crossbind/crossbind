@@ -59,8 +59,8 @@ export default {
     '{count} upstream commands ship as npm executables built for `wasm32-wasip3`. They need `wasmtime` on `PATH` and no compiler - see [Executables]({href}#tools).':
         '{count} commandes du projet amont sont publiées sous forme d’exécutables npm compilés pour `wasm32-wasip3`. Il leur faut `wasmtime` dans le `PATH`, mais aucun compilateur – voir la page [Exécutables]({href}#tools).',
     'All {count} commands': 'Les {count} commandes',
-    "`-p host` builds this machine's platform, `-p linux,linuxmusl,darwin,win32` all four; the musl executable is fully static.":
-        '`-p host` compile pour la plateforme de cette machine, `-p linux,linuxmusl,darwin,win32` pour les quatre\u202f; l’exécutable musl est entièrement statique.',
+    "`-p host` builds this machine's platform, `-p linux,linuxmusl,macos,windows` all four; the musl executable is fully static.":
+        '`-p host` compile pour la plateforme de cette machine, `-p linux,linuxmusl,macos,windows` pour les quatre\u202f; l’exécutable musl est entièrement statique.',
     '[The command-line tool under Examples](#{id}) is a whole program built this way.':
         '[L’outil en ligne de commande de la section Exemples](#{id}) est un programme complet compilé de cette façon.',
     'With your own build system': 'Avec votre propre système de build',

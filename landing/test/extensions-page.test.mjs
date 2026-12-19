@@ -27,9 +27,10 @@ const manifestOf = (name) => JSON.parse(read(`extensions/${name}/package.json`))
 const dependenciesOf = (folder) => Object.keys(JSON.parse(read(`${folder}/package.json`)).dependencies);
 // What an app has by having the host, and what every project has by having crossbind.
 const broughtDependencies = [...dependenciesOf('extensions/app'), ...dependenciesOf('core/crossbind')];
-// The extensions npm has: a private one is in no catalog, and a package with no crossbind.extension.js is no extension.
+// Internal tools have no catalog category. A public extension can give its descriptor any filename.
 const PACKAGES = readdirSync(new URL('extensions/', ROOT))
-    .filter((name) => existsSync(new URL(`extensions/${name}/crossbind.extension.js`, ROOT)) && manifestOf(name).private !== true);
+    .filter(name => existsSync(new URL(`extensions/${name}/package.json`, ROOT)))
+    .filter(name => !manifestOf(name).private && manifestOf(name).crossbind?.category);
 const ROWS = EXTENSION_ROWS;
 const rowsOf = (category) => ROWS.filter((row) => row.category === category).map(({ id }) => id);
 
@@ -192,17 +193,20 @@ test('every name of what an extension reaches is one the contract has', () => {
     }
 });
 
-test('what the pages say of roles, of when one enters and of without is what the packages do', () => {
-    const packageOf = (name) => read(`extensions/${name}/crossbind.extension.js`);
-    assert.match(packageOf('menu'), /holds: \['menu', 'notification', 'tray'\]/);
-    assert.match(packageOf('updater'), /\.\.\.\(parameters === undefined \? \{\} : \{ parameters \}\)/);
-    assert.match(packageOf('google-play'), /isDefault: true/);
-    assert.match(packageOf('app-store'), /isDefault: \['ios'\]/);
-    for (const name of rowsOf('links')) {
-        assert.match(packageOf(name), /fromApp/, name);
+test('the catalog matches the parts, uploads and package sources in the public descriptors', async () => {
+    async function descriptor(name, options) {
+        const entry = manifestOf(name).exports['.'];
+        const file = typeof entry === 'string' ? entry : entry.node ?? entry.default;
+        const module = await import(new URL(`extensions/${name}/${file}`, ROOT));
+        return module.default(options);
     }
-    for (const name of rowsOf('sources')) {
-        assert.match(packageOf(name), /combine: /, name);
-    }
-    assert.match(packageOf('conan'), /packageSource: \{/);
+    const part = async (name, options) => (await descriptor(name, options)).gives?.['app:part'];
+    assert.deepEqual((await part('menu')).roles, ['notification', 'tray']);
+    assert.equal((await part('updater')).update, undefined);
+    assert.equal((await descriptor('google-play')).publisher.takes.android.form, 'aab');
+    assert.equal((await descriptor('app-store')).publisher.takes.ios.form, 'xcarchive');
+    const options = { activities: { types: ['com.example.edit'] }, shortcuts: { items: [{ type: 'new', title: 'New' }] } };
+    for (const name of rowsOf('links')) assert.ok(await part(name, options[name]), name);
+    for (const name of rowsOf('sources')) assert.equal(typeof (await descriptor(name)).combine, 'function', name);
+    assert.equal(typeof (await descriptor('conan')).packageSource.install, 'function');
 });

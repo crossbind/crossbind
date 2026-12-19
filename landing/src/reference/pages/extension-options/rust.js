@@ -25,7 +25,7 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+            code: `import cargo from '@crossbind/extension-cargo';
 
 export default {
     extensions: [

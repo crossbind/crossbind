@@ -6,7 +6,7 @@ import {
     moduleRoot,
     wrapWithVectorCoercion,
     setCoercionModule,
-} from '../src/assets/js-runtime/adapters/worker-comlink.js';
+} from '../src/runtime/adapters/worker-comlink.js';
 
 class FakeVector {
     constructor() {

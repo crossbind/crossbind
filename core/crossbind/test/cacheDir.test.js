@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import cacheDir from '../src/utils/cacheDir.js';
+import { cacheDir } from 'crossbind/kit';
 
 let home;
 beforeEach(() => {

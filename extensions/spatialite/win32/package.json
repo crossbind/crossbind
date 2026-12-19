@@ -20,9 +20,9 @@
         "node-api"
     ],
     "scripts": {
-        "build": "crossbind build -p win32",
+        "build": "crossbind build",
         "clear": "rm -rf .crossbind dist",
-        "prepublishOnly": "crossbind build -p win32"
+        "prepublishOnly": "crossbind build"
     },
     "dependencies": {
         "@crossbind/extension-spatialite": "workspace:^",

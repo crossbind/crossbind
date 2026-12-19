@@ -1,25 +1,11 @@
 import { adbPath } from './androidDevice.js';
-import { installersFor } from './appInstaller.js';
-import { previewedTool } from './appPreview.js';
-import { appTool } from './appTool.js';
+import { installersFor } from './extensionsInApp.js';
 import { DESKTOP_PLATFORMS } from './buildApp.js';
-import extensionApi from './extensionApi.js';
+import appContext from './appContext.js';
 
 const DESKTOP_LABELS = { darwin: 'macOS', linux: 'Linux', win32: 'Windows' };
 
 const withoutPrefix = (text) => text.replace(/^crossbind: /, '');
-
-// The page's tool, and whether crossbind app preview runs on it as the tool's integration checks it.
-function toolLines() {
-    const owner = appTool();
-    if (!owner.integration.tool.previews) return [{ ok: `the page builds with ${owner.name}` }];
-    try {
-        const tool = previewedTool(owner);
-        return [{ ok: `the page builds with ${tool.name ?? owner.name}, which crossbind app preview runs` }];
-    } catch (error) {
-        return [{ ok: `the page builds with ${owner.name}` }, { warn: `crossbind app preview: ${withoutPrefix(error.message)}` }];
-    }
-}
 
 function adbLine() {
     try {
@@ -37,19 +23,14 @@ async function installerLines() {
     const lines = [];
     for (const platform of platforms) {
         const label = DESKTOP_LABELS[platform];
-        const target = { platform, arch, runtimeEnv: 'app' };
-        let installers;
-        try {
-            installers = installersFor(target);
-        } catch (error) {
-            lines.push({ fail: error.message });
-            continue;
-        }
+        const installers = installersFor(platform);
         const names = Object.freeze(installers.map(({ name }) => name));
         const problems = [];
-        for (const { name, installer } of installers.filter(({ installer: each }) => each.check)) {
+        for (const { name, packager } of installers.filter(({ packager: each }) => each.check)) {
             try {
-                await installer.check(extensionApi(name, { platform: DESKTOP_PLATFORMS[platform], isGuided: false, target }), Object.freeze({ installers: names }));
+                const current = DESKTOP_PLATFORMS[platform];
+                const { project, app } = appContext(current);
+                await packager.check({ platform: current, arch, product: app, project });
             } catch (error) {
                 problems.push({ warn: `${name} (${label}): ${withoutPrefix(error.message)}` });
             }
@@ -60,14 +41,6 @@ async function installerLines() {
     return lines;
 }
 
-// What an app's project has beyond any project's, which crossbind doctor shows under the host's name: the page's tool,
-// adb and the installers.
 export default async function appDoctor() {
-    let tool;
-    try {
-        tool = toolLines();
-    } catch (error) {
-        tool = [{ fail: error.message }];
-    }
-    return [...tool, adbLine(), ...await installerLines()];
+    return [adbLine(), ...await installerLines()];
 }

@@ -1,8 +1,6 @@
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import {
-    appLinkParts, IOS_DEPLOYMENT_TARGET, iosDocumentTypes, iosShortcutItems, mergedPlist, state,
-} from '../crossbind.js';
+import { appLinkParts, iosDocumentTypes, iosShortcutItems, mergedPlist, appConfig, host } from '../crossbind.js';
 import { textPlist, xmlPlist } from '../utils/plist.js';
 import { privacyManifest, writeTargets } from './xcodeTargets.js';
 
@@ -27,7 +25,7 @@ const ID = Object.fromEntries(OBJECT_NAMES.map((name, index) => [name, `CB${(ind
 const PROJECT_SETTINGS = {
     SDKROOT: 'iphoneos',
     SUPPORTED_PLATFORMS: 'iphoneos iphonesimulator',
-    IPHONEOS_DEPLOYMENT_TARGET: IOS_DEPLOYMENT_TARGET,
+    get IPHONEOS_DEPLOYMENT_TARGET() { return host().minimum('ios'); },
     TARGETED_DEVICE_FAMILY: '1,2',
     // crossbind's iOS archives are arm64 alone, for devices and the Simulator alike.
     ARCHS: 'arm64',
@@ -187,7 +185,7 @@ export default function writeXcodeProject(to, {
     background = null, darkBackground = null, usage = {}, encryption = null, multipleWindows = false, privacy = {}, entitlements = {}, plist = [], targets = [],
     appGroup = null, isDevelopment = false,
 }) {
-    const { name } = state.config.general;
+    const { name } = appConfig().general;
     if (parts.length === 0) throw new Error(`crossbind: no part of the iOS app ${name} is built, so there is no Xcode project to write.`);
     // Xcode keeps what it builds of each target by the target's name, which a Mac's file system takes in either case.
     const named = targets.find((target) => target.name.toLowerCase() === name.toLowerCase());

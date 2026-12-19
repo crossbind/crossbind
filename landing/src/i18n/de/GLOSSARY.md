@@ -119,6 +119,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | certificate error | Zertifikatsfehler (der) |
 | Changelog | Änderungsprotokoll (das) |
 | certificate, certificate signing request (CSR) | Zertifikat, Zertifikatsignieranforderung (CSR) |
+| channel (an extension's: `app:part`, opened by the app) | Kanal (der): "der Kanal `app:part`" |
 | check (a run that checks) | Prüfung (die), Prüfungen: "Es läuft immer nur eine Prüfung oder Installation" |
 | check (one `crossbind doctor` runs); it passes | Prüfung; bestehen: "wenn sie bestanden ist" (GitHub Docs, VS Code) |
 | checksum | Prüfsumme |
@@ -139,10 +140,12 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | connects to port (the URL lab's row) | Zielport: "Port der Verbindung" broke inside Verbindung at 320 px |
 | console | Konsole |
 | constructor | Konstruktor |
+| consumer (a project that uses a library) | nutzendes Projekt: "ein Projekt, das die Bibliothek nutzt" |
 | container | Container (der), Container |
 | context menu | Kontextmenü (das) |
 | contour lines | Höhenlinien |
 | contract (an extension's) | Vertrag: "der Vertrag der Erweiterung" |
+| contribution (to a channel) | Beitrag (der), Beiträge |
 | coordinate pair | {x}; {y}: a semicolon between the two, as each number takes a decimal comma |
 | copyright notice, permission notice | Urheberrechtsvermerk, Erlaubnisvermerk |
 | coverage (GEOS, polygons that share borders) | Abdeckung; (Coverage) on first use |
@@ -248,6 +251,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | JSON merge patch | JSON Merge Patch (der) |
 | keychain | Schlüsselbund (der) |
 | known issues | bekannte Probleme |
+| launcher (a program that starts another) | Launcher (der), Launcher |
 | layer (GIS) | Layer (der), Layer |
 | legacy provider (OpenSSL) | Legacy-Provider, as OpenSSL names it |
 | lesson, step (the tutorial's) | Lektion, Schritt |
@@ -262,6 +266,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | machine (a computer), VM | Rechner: "dieser Rechner"; virtuelle Maschine |
 | Machine settings (~/.crossbind/config.json) | lokale Einstellungen |
 | macro | Makro (das), Makros |
+| main export (a package's) | Hauptexport (der) |
 | member (a class's) | Member (der), Member: "Öffentliche Member" |
 | menu bar, notification area, status tray | Menüleiste (macOS), Infobereich (Windows), Statusbereich (Linux) |
 | menu item, submenu, separator, standard menu | Eintrag, Untermenü, Trennlinie, Standardmenü |
@@ -293,8 +298,10 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | package | Paket: npm-Paket |
 | package source (an extension's role) | Paketquelle (die), Paketquellen |
 | package store (Conan's) | Paketspeicher (der) |
+| packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | Packager (der), Packager |
 | page thread, the page's thread | Thread der Seite: "behalte das Modul im Thread der Seite" |
 | parse, parser | parsen, Parser (der) |
+| part (an app's, `app:part`) | Teil (der): "ein nativer App-Teil" |
 | Personal Team (Apple) | Personal Team, as Apple names it |
 | pitfalls, Limits, Where to next (sections) | Stolperfallen, Grenzen, Wie geht es weiter |
 | pixel size | Pixelgröße (die) |
@@ -441,6 +448,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | worker, worker mode | Worker (der), Worker; Worker-Modus |
 | workflow, job (GitHub Actions) | Workflow (der), Job (der) |
 | workspace (npm, pnpm) | Workspace (der), Workspaces |
+| workspace root | Workspace-Wurzel (die) |
 | wrapper | Wrapper (der), Wrapper: "ein kleiner Wrapper" |
 
 ## Release notes

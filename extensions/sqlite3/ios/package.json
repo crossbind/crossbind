@@ -8,9 +8,9 @@
     "license": "blessing",
     "type": "module",
     "scripts": {
-        "build": "crossbind build -p ios",
+        "build": "crossbind build",
         "clear": "rm -rf .crossbind dist",
-        "prepublishOnly": "crossbind build -p ios"
+        "prepublishOnly": "crossbind build"
     },
     "dependencies": {
         "@crossbind/extension-sqlite3": "workspace:^"

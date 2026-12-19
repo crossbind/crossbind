@@ -1,0 +1,86 @@
+import { during } from './src/utils/session.js';
+import { checkedAppKeys } from './src/utils/appKeys.js';
+import androidKey from '@crossbind/extension-android-key';
+import dmg from '@crossbind/extension-dmg';
+import deb from '@crossbind/extension-deb';
+import nsis from '@crossbind/extension-nsis';
+import zip from '@crossbind/extension-zip';
+import tarGz from '@crossbind/extension-tar-gz';
+import { builtins } from './src/product/builtins.js';
+
+// Where each fact a store asks for is set.
+const SET_IN = {
+    id: 'app({ id }) in crossbind.config.js, as com.example.myapp',
+    team: "app({ team }) in crossbind.config.js, or this machine's XCODE_DEVELOPMENT_TEAM, to its id",
+    icon: 'app({ icon }) in crossbind.config.js to a square PNG, at best 1024 × 1024',
+    encryption: 'app({ encryption }) in crossbind.config.js',
+    category: 'app({ category }) in crossbind.config.js',
+    privacy: "app({ privacy }) in crossbind.config.js, as { fileTimestamp: ['C617.1'] }",
+    isSigned: 'the key that signs it up with crossbind key create android, or CROSSBIND_ANDROID_KEYSTORE_PASSWORD where this machine has one without its password',
+};
+
+
+export default function app(options = {}) {
+    if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+        throw new Error("crossbind: app() takes an object of the app's settings, as app({ id: 'com.example.demo' }) does.");
+    }
+    checkedAppKeys(options);
+    const ask = Object.fromEntries(Object.keys(SET_IN).filter(key => key !== 'category').map(key => [
+        key, async context => (await import('./src/product/asks.js'))[key](context, options),
+    ]));
+    return {
+        name: 'app', contract: 13, root: import.meta.dirname, options,
+        host: async () => (await import('./src/host.js')).default(options),
+        doctor: context => during(context, options, async () => (await import('./src/actions/appDoctor.js')).default()),
+        opens: ['app:part'],
+        commands: {
+            dev: {
+                help: 'opens the app as you edit it',
+                platform: true,
+                options: {
+                    device: { help: 'the iPhone or iPad the app opens on, by its name, where several are connected' },
+                    port: { help: "the port the page's server takes" },
+                    host: { help: "the address the page's server takes, as a phone reaches it" },
+                },
+                run: context => during(context, options, async () => (await import('./src/product/dev.js')).default(context)),
+            },
+            open: {
+                help: "opens the app the last build made in the iOS Simulator or on an Android device, with its page's console",
+                platform: true,
+                options: {
+                    file: { help: 'an app this command built before, opened again without a build' },
+                    id: { help: 'the app id the app must have, or nothing is installed or removed' },
+                    clean: { isFlag: true, help: 'removes the app with its data before it installs it' },
+                    json: { help: 'the file the app id, the device and the app go to once the app is open' },
+                },
+                run: context => during(context, options, async () => (await import('./src/product/open.js')).default(context)),
+            },
+            preview: {
+                help: 'opens the page in the crossbind app on your own devices',
+                options: {
+                    host: { help: 'the address a device reaches this computer at' },
+                    port: { help: 'the port the preview listens on' },
+                    remove: { isFlag: true, help: 'remove the uploaded snapshot' },
+                    cloud: { isFlag: true, help: 'uploads the page instead, for this computer to be off' },
+                },
+                run: async (context) => (await import('./src/actions/appPreview.js')).previewPage(context, options),
+            },
+        },
+        extensions: [androidKey(), dmg(), deb(), nsis(), zip(), tarGz(), ...builtins()],
+        outputs: {
+            app: {
+                runsOn: ({ machine: { os, variant }, arch, forms = [] }) =>
+                    (['macos', 'ios', 'android', 'windows'].includes(os) && !(forms.includes('xcarchive') && arch === 'simulator'))
+                    || (os === 'linux' && variant === 'gnu'),
+                compileFlags: ({ platform }) => ['-DCROSSBIND_APP', ...(platform === 'ios' ? ['-g'] : [])],
+                page: { glue: 'js/page.js' },
+                forms: { macos: ['app', 'symbols'], ios: ['xcarchive', 'project'], android: ['aab', 'apk', 'symbols', 'project'], linux: ['app'], windows: ['app'] },
+                product: {
+                    setIn: SET_IN, ask,
+                    facts: context => during(context, options, async () => (await import('./src/product/index.js')).facts(context, options)),
+                },
+                assemble: context => during(context, options, async () => (await import('./src/product/index.js')).assemble(context, options)),
+            },
+        },
+    };
+}

@@ -1,5 +1,5 @@
 # A crossbind cloud runner: the toolchain image crossbind pins for one role, its Rust tool image, and the runner of
-# core/crossbind/src/runner. scripts/build-image.mjs writes the images and the role into the ARG lines, since wrangler
+# extensions/remote/server. scripts/build-image.mjs writes the images and the role into the ARG lines, since wrangler
 # passes no build arguments; wrangler builds for linux/amd64.
 ARG BASE_IMAGE
 ARG RUST_TOOL

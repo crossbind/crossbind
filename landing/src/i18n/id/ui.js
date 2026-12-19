@@ -277,6 +277,7 @@ export default {
     Search: 'Cari',
     'Search packages': 'Cari paket',
     'Where packages come from': 'Asal paket',
+    'Choose one source for zlib. Remove {id} first.': 'Pilih satu sumber untuk zlib. Hapus paket {id} terlebih dahulu.',
     'Add {name}': 'Tambahkan {name}',
     'No {source} package matches.': 'Tidak ada paket {source} yang cocok.',
     'A project uses {count} packages at most.': 'Satu proyek memakai paling banyak {count} paket.',

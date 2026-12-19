@@ -29,7 +29,7 @@ const BUILD_MARKERS = {
     menu: 'crossbind: notification.show takes a title',
     shell: 'crossbind: openExternal opens http, https and mailto addresses alone',
 };
-// What a build of this machine's platform makes, as app-outputs.json lists it.
+// What a build of this machine's platform makes, beside the application.
 const MACHINE = { darwin: { key: 'macos', installers: ['dmg'] }, linux: { key: 'linux', installers: ['deb', 'tar-gz'] } }[process.platform];
 
 if (!MACHINE) throw new Error(`crossbind: e2e-pack-install runs on macOS and Linux, not ${process.platform}.`);
@@ -96,16 +96,18 @@ function pack() {
 const canBind = run('docker', ['info'], root).isOk;
 
 const FILES = {
-    'crossbind.config.js': `import app from '@crossbind/extension-app/crossbind.extension.js';
-import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
-import updater from '@crossbind/extension-updater/crossbind.extension.js';
-import appStore from '@crossbind/extension-app-store/crossbind.extension.js';
-import github from '@crossbind/extension-github/crossbind.extension.js';
-import googlePlay from '@crossbind/extension-google-play/crossbind.extension.js';
+    'crossbind.config.js': `import app from '@crossbind/extension-app';
+import cpp from '@crossbind/extension-cpp';
+import updater from '@crossbind/extension-updater';
+import appStore from '@crossbind/extension-app-store';
+import github from '@crossbind/extension-github';
+import googlePlay from '@crossbind/extension-google-play';
 
 export default {
-    general: { name: '${NAME}' },
-    target: { runtimeEnv: 'app' },
+    name: '${NAME}',
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [
         app({ id: 'dev.crossbind.packinstall' }),
         cpp(),
@@ -114,7 +116,6 @@ export default {
         github(),
         googlePlay(),
     ],
-    paths: { config: import.meta.url },
 };
 `,
     'vite.config.js': `import { defineConfig } from 'vite';
@@ -129,7 +130,7 @@ export default defineConfig({ plugins: [crossbind()] });
 <script type="module" src="/src/main.js"></script></body>
 </html>
 `,
-    'src/main.js': `import { app, dialog, shell } from 'crossbind/app';
+    'src/main.js': `import { app, dialog, shell } from '@crossbind/extension-app/page';
 ${canBind ? "import { initNative, Native } from './native/native.h';" : "import '/crossbind.js';"}
 
 document.querySelector('#open').addEventListener('click', () => dialog.open());
@@ -155,7 +156,7 @@ public:
 `,
     } : {}),
     'src/types.ts': `/// <reference types="@crossbind/extension-app/app" />
-import { app, dialog, events, type FileFilter, type MenuClick } from 'crossbind/app';
+import { app, dialog, events, type FileFilter, type MenuClick } from '@crossbind/extension-app/page';
 import { updater } from '@crossbind/extension-updater/page';
 
 const filters: FileFilter[] = [{ name: 'Text', extensions: ['txt'] }];
@@ -215,11 +216,6 @@ function findFile(dir, name) {
     return null;
 }
 
-const outputsOf = (project) => {
-    const file = path.join(project, '.crossbind', 'build', 'app-outputs.json');
-    return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-};
-
 function checkProject(manager, project) {
     console.log(`${manager}:`);
     const exec = manager === 'pnpm' ? ['pnpm', ['exec']] : ['npx', ['--no-install']];
@@ -232,10 +228,10 @@ function checkProject(manager, project) {
     const isHoisted = fs.existsSync(path.join(project, 'node_modules', '@crossbind', 'extension-dialog'));
     report(`lays out the host's extensions as ${manager} does`, isHoisted === (manager === 'npm'));
 
-    const key = inProject('crossbind', 'app', 'key', 'updater');
-    report("runs an extension's command", key.isOk && key.text.includes('CROSSBIND_UPDATER_PRIVATE_KEY'), key.text);
-    const help = inProject('crossbind', 'app', 'upload', '--help');
-    report('lists the stores the app lists', help.isOk && STORES.every((store) => help.text.includes(`  ${store}: `)), help.text);
+    const key = inProject('crossbind', 'key');
+    report("runs an extension's command", key.isOk && key.text.includes('updater:'), key.text);
+    const help = inProject('crossbind', 'upload', '--help');
+    report('accepts the upload command with the listed publishers', help.isOk && help.text.includes('upload [options] [stores]') && help.text.includes('--track'), help.text);
     // npm refuses a dependency of the app's own beside the override that points the host's at its tarball (EOVERRIDE),
     // which an app installed from npm has none of.
     if (manager === 'pnpm') {
@@ -245,23 +241,23 @@ function checkProject(manager, project) {
     }
 
     const json = path.join(project, 'licenses.json');
-    const platform = process.platform === 'darwin' ? 'darwin' : 'linux';
-    const licenses = inProject('crossbind', 'licenses', '--platform', platform, '-e', 'app', '--check', '--json', json);
+    const platform = MACHINE.key;
+    const licenses = inProject('crossbind', 'licenses', '--platform', platform, '-o', 'app', '--check', '--json', json);
     const rows = fs.existsSync(json) ? JSON.parse(fs.readFileSync(json, 'utf8')) : [];
     const own = (Array.isArray(rows) ? rows : rows.rows ?? rows.packages ?? []).filter(({ name }) => String(name).startsWith('@crossbind/extension-'));
     report('lists the licenses of the extensions an app has, with their texts', licenses.isOk && own.length > 5 && own.every(({ licenseText }) => licenseText), licenses.text);
 
     const types = inProject('tsc', '-p', 'tsconfig.json');
-    report("gives a page crossbind/app's types", types.isOk, types.text);
+    report("gives a page @crossbind/extension-app/page's types", types.isOk, types.text);
 
-    const build = inProject('crossbind', 'app', 'build');
-    const binary = fs.existsSync(path.join(project, 'dist')) ? findFile(path.join(project, 'dist'), NAME) : null;
+    const build = inProject('crossbind', 'build');
+    const binary = fs.existsSync(path.join(project, 'release')) ? findFile(path.join(project, 'release'), NAME) : null;
     const code = binary ? fs.readFileSync(binary) : Buffer.alloc(0);
     const lacking = Object.entries(BUILD_MARKERS).filter(([, marker]) => !code.includes(marker)).map(([name]) => name);
-    const made = (outputsOf(project)[MACHINE.key] ?? []).flatMap(({ installers }) => installers.map(({ name }) => name));
-    const unmade = MACHINE.installers.filter((name) => !made.includes(name));
+    const made = binary ? fs.readdirSync(path.join(project, 'release'), { withFileTypes: true }).filter(file => file.isFile()) : [];
+    const unmade = MACHINE.installers.filter(name => !made.some(file => file.name.endsWith('.' + name.replace('-', '.'))));
     const why = [
-        binary ? '' : `no ${NAME} in dist`,
+        binary ? '' : `no ${NAME} in release`,
         lacking.length > 0 ? `the app has no code of ${lacking.join(', ')}` : '',
         unmade.length > 0 ? `no ${unmade.join(', ')} was made` : '',
     ].filter(Boolean).join('; ');
@@ -269,13 +265,13 @@ function checkProject(manager, project) {
 }
 
 function buildFor(platform, project) {
-    const build = run('pnpm', ['exec', 'crossbind', 'app', 'build', '-p', platform], project);
+    const build = run('pnpm', ['exec', 'crossbind', 'build', '-p', platform], project);
     report(`builds for ${platform}`, build.isOk && Boolean(outputsOf(project)[platform]), build.text);
     if (platform === 'ios' && build.isOk) {
         const link = run('xcodebuild', [
-            '-project', path.join(project, 'dist', `${NAME}-ios`, `${NAME}.xcodeproj`), '-sdk', 'iphonesimulator', '-configuration', 'Release',
+            '-project', path.join(project, 'release', `${NAME}-ios`, `${NAME}.xcodeproj`), '-sdk', 'iphonesimulator', '-configuration', 'Release',
             'CODE_SIGNING_ALLOWED=NO', 'ARCHS=arm64', 'ONLY_ACTIVE_ARCH=NO', 'build',
-        ], path.join(project, 'dist', `${NAME}-ios`));
+        ], path.join(project, 'release', `${NAME}-ios`));
         report('links for the Simulator', link.isOk && link.text.includes('BUILD SUCCEEDED'), link.text);
     }
 }

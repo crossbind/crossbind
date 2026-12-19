@@ -5,10 +5,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
-import attachPackageSources from '../src/state/attachPackageSources.js';
+import attachPackageSources from '../src/config/attachPackageSources.js';
 import { dependenciesKey } from '../src/utils/packageSources.js';
 import { writeSourceManifest } from '../src/utils/packageSourceStage.js';
-import { filterTargetSpecs } from '../src/utils/targets.js';
 import { conanProject } from './listedConan.js';
 
 const TARGET = { platform: 'wasm', path: 'wasm-wasm32-st-release', releasePath: 'wasm-wasm32-st-release' };
@@ -103,29 +102,28 @@ describe('attaching the staged packages of package sources', () => {
     });
 
     test('a package links the system libraries and frameworks its recipe declares for each target', () => {
-        const { targetSpecs } = stageCurl({
+        const curl = stageCurl({
             'darwin-arm64-mt-release': { systemLibs: [], frameworks: ['CoreFoundation', 'SystemConfiguration'] },
             'linux-x64-mt-release': { systemLibs: ['rt', 'pthread'], frameworks: [] },
         });
 
-        const flagsFor = (target) => filterTargetSpecs(targetSpecs, target).flatMap((specs) => specs.binary?.addonFlags ?? []);
+        const flagsFor = (target) => curl.forTarget(target).linkFlags ?? [];
         // A framework goes as one linker argument: CMake collapses a repeated -framework.
         expect(flagsFor({ platform: 'darwin', arch: 'arm64', runtime: 'mt', buildType: 'debug' })).toEqual(['-Wl,-framework,CoreFoundation', '-Wl,-framework,SystemConfiguration']);
-        expect(flagsFor({ platform: 'linux', arch: 'x64', runtime: 'mt', buildType: 'release', runtimeEnv: 'node' })).toEqual(['-lrt', '-lpthread']);
+        expect(flagsFor({ platform: 'linux', arch: 'x64', runtime: 'mt', buildType: 'release', output: 'node' })).toEqual(['-lrt', '-lpthread']);
         expect(flagsFor({ platform: 'darwin', arch: 'x64', runtime: 'mt', buildType: 'release' })).toEqual([]);
     });
 
     test('your code compiles with the defines a recipe declares on every target, beside its link flags', () => {
-        const { targetSpecs } = stageCurl({
+        const curl = stageCurl({
             'wasm-wasm32-st-release': { defines: ['CURL_STATICLIB=1'] },
             'win32-x64-mt-release': { defines: ['CURL_STATICLIB=1'], systemLibs: ['ws2_32'] },
         });
 
-        // getData takes the specs of one dependency that match a target as one object.
-        const specsFor = (target) => Object.assign({}, ...filterTargetSpecs(targetSpecs, target));
-        expect(specsFor({ platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release' })).toEqual({ cmake: { compileOptions: ['-DCURL_STATICLIB=1'] } });
+        const specsFor = target => curl.forTarget(target);
+        expect(specsFor({ platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release' })).toEqual({ compileFlags: ['-DCURL_STATICLIB=1'] });
         expect(specsFor({ platform: 'win32', arch: 'x64', runtime: 'mt', buildType: 'debug' })).toEqual({
-            cmake: { compileOptions: ['-DCURL_STATICLIB=1'] }, binary: { addonFlags: ['-lws2_32'] },
+            compileFlags: ['-DCURL_STATICLIB=1'], linkFlags: ['-lws2_32'],
         });
     });
 
@@ -140,7 +138,7 @@ describe('attaching the staged packages of package sources', () => {
 
     test('the packages of a source the project lists join beside conan\'s, each under its source\'s name', () => {
         const vcpkg = {
-            name: 'vcpkg', contract: 11, root: project, packageSource: { check: (declared) => declared ?? {}, install: () => ({ packages: [] }) },
+            name: 'vcpkg', contract: 13, root: project, packageSource: { check: (declared) => declared ?? {}, install: () => ({ packages: [] }) },
         };
         const rest = { extensions: [vcpkg], packages: { vcpkg: { fmt: '12.2.0' } } };
         stage({ zlib: '1.3.2' }, [PACKAGES[1]]);

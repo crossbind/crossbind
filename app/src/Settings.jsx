@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { licenses } from 'crossbind/licenses';
-import { preview } from '@crossbind/extension-preview';
+import { preview } from '@crossbind/extension-preview/page';
 import { useLayer } from './layers.js';
 import { APP_NAME } from './name.js';
 import Sheet from './Sheet.jsx';

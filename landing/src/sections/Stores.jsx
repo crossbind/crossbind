@@ -15,11 +15,12 @@ import { msg } from '../i18n/index.js';
 const APP_NAME = 'Catalog';
 const VERSION = '1.1.0';
 
-const STORE_CONFIG = `import app from '@crossbind/extension-app/crossbind.extension.js';
+const STORE_CONFIG = `import app from '@crossbind/extension-app';
 
 export default {
-    general: { name: 'catalog' },
-    paths: { config: import.meta.url },
+    name: 'catalog',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [
         app({
             name: '${APP_NAME}',
@@ -34,9 +35,9 @@ export default {
 };`;
 
 const STORE_STEPS = Object.freeze([
-    { comment: 'What each store takes, and what to fix first', commands: ['npx crossbind app store'] },
-    { comment: 'Builds each app and hands it to the testers', commands: ['npx crossbind app upload'] },
-    { comment: 'Then to everyone, a tenth of the users first', commands: ['npx crossbind app release --rollout 10'] },
+    { comment: 'What each store takes, and what to fix first', commands: ['npx crossbind store'] },
+    { comment: 'Builds each app and hands it to the testers', commands: ['npx crossbind upload'] },
+    { comment: 'Then to everyone, a tenth of the users first', commands: ['npx crossbind release --rollout 10'] },
 ]);
 
 // Each store's listing in the reader's language, in the folder its locale takes.
@@ -52,17 +53,18 @@ const storeTree = (words) => `store/
     ├── changelogs/default.txt
     └── images/phoneScreenshots/`;
 
-const UPDATE_CONFIG = `import updater from '@crossbind/extension-updater/crossbind.extension.js';
+const UPDATE_CONFIG = `import updater from '@crossbind/extension-updater';
 
 const releases = 'https://github.com/you/catalog/releases/latest/download';
 
 export default {
-    general: { name: 'catalog' },
-    paths: { config: import.meta.url },
+    name: 'catalog',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [
         updater({
             url: releases + '/catalog-{platform}-{arch}.update.json',
-            // what crossbind app key updater prints
+            // what crossbind key updater prints
             publicKey: '…',
         }),
     ],
@@ -88,9 +90,9 @@ export default function useUpdates() {
 
 const UPDATE_STEPS = Object.freeze([
     { commands: ['npx crossbind add @crossbind/extension-updater'] },
-    { comment: 'The key pair: the private one signs the updates', commands: ['npx crossbind app key updater'] },
-    { comment: `Each desktop app and its signed update, into v${VERSION}`, commands: ['npx crossbind app upload github -p macos', 'npx crossbind app upload github -p windows'] },
-    { comment: 'Out to everyone: their apps update from it', commands: ['npx crossbind app release github'] },
+    { comment: 'The key pair: the private one signs the updates', commands: ['npx crossbind key updater'] },
+    { comment: `Each desktop app and its signed update, into v${VERSION}`, commands: ['npx crossbind upload github -p macos', 'npx crossbind upload github -p windows'] },
+    { comment: 'Out to everyone: their apps update from it', commands: ['npx crossbind release github'] },
 ]);
 
 // The app on each store's page, drawn without the stores' logos, which their terms keep from an unlicensed page: what
@@ -107,8 +109,8 @@ const LISTINGS = Object.freeze([
             button: words.appStoreGet, whatsNew: words.appStoreWhatsNew, version: words.appStoreVersion, folder: `store/app-store/${words.appStoreLocale}/`,
         }),
         steps: [
-            ['app upload', msg('To your testers, through TestFlight')],
-            ['app release', msg('To everyone after App Review, in phases over 7 days')],
+            ['upload', msg('To your testers, through TestFlight')],
+            ['release', msg('To everyone after App Review, in phases over 7 days')],
             ['folder', msg('This page: its name, description, screenshots and release notes')],
         ],
     },
@@ -121,8 +123,8 @@ const LISTINGS = Object.freeze([
             button: words.googlePlayInstall, whatsNew: words.googlePlayWhatsNew, version: words.googlePlayVersion, folder: `store/google-play/${words.googlePlayLocale}/`,
         }),
         steps: [
-            ['app upload', msg('To your testers, on the internal testing track')],
-            ['app release', msg('To everyone, a tenth of the users first')],
+            ['upload', msg('To your testers, on the internal testing track')],
+            ['release', msg('To everyone, a tenth of the users first')],
             ['folder', msg('This page: its title, description, screenshots and changelog')],
         ],
     },

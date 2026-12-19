@@ -5,6 +5,8 @@ export default {
         'Thêm crossbind vào một dự án Webpack hoặc Rspack: crossbind() trong danh sách plugin, cùng rule của loader, các header và middleware của dev server.',
     "Webpack and Rspack take the same `crossbind()` in their plugins: each calls a plugin's `apply(compiler)` first, and crossbind's webpack integration answers either. It makes headers and `.rs` files modules, serves the compiled module from the dev server with the isolation headers, and writes it beside the build.":
         'Webpack và Rspack nhận cùng `crossbind()` trong danh sách plugin: mỗi công cụ gọi `apply(compiler)` của plugin trước tiên, và tích hợp webpack của crossbind đáp ứng cả hai. Nó biến file header và file `.rs` thành module, phục vụ module đã biên dịch từ dev server cùng header cô lập, và ghi module đó cạnh bản build.',
+    'If both webpack and Rspack have configs, set `page` to the desired tool. Include the Rspack config when selecting `rspack`.':
+        'Nếu cả webpack và Rspack đều có cấu hình, hãy đặt `page` thành công cụ mong muốn. Thêm cấu hình Rspack khi chọn `rspack`.',
     'Set up': 'Thiết lập',
     'Add `crossbind()` to the plugins. In Rspack:': 'Thêm `crossbind()` vào danh sách plugin. Trong Rspack:',
     'In Webpack, the same:': 'Trong Webpack, cũng vậy:',
@@ -14,8 +16,8 @@ export default {
     'As the compiler applies it, `crossbind()` adds:': 'Khi compiler áp dụng nó, `crossbind()` thêm:',
     'the rule whose loader makes headers and `.rs` files modules, and resolves `cargo:` crate imports, `conan:` header imports and bare Rust package imports;':
         'rule có loader biến file header và file `.rs` thành module, và resolve các import crate `cargo:`, import file header `conan:` và import package Rust không có tiền tố;',
-    "the dev server's isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `paths.native`.":
-        'header cô lập của dev server và, đứng trước middleware của riêng bạn, middleware link và phục vụ `/crossbind.js`, `/crossbind.wasm` và `/crossbind.data.txt`, tải lại trang sau một thay đổi trong `paths.native`.',
+    "the dev server's isolation headers and, in front of your own middleware, the one that links and serves `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt`, reloading the page after a change under `nativeDir`.":
+        'header cô lập của dev server và, đứng trước middleware của riêng bạn, middleware link và phục vụ `/crossbind.js`, `/crossbind.wasm` và `/crossbind.data.txt`, tải lại trang sau một thay đổi trong `nativeDir`.',
     "The runtime loads from `output.publicPath` as webpack resolves it, `auto` included, so an app served from `/app/` finds it there. A production build writes `crossbind.js`, `crossbind.wasm` and, with [data files](/guide/data-files/), `crossbind.data.txt` beside webpack's output.":
         'Runtime tải từ `output.publicPath` theo cách webpack resolve nó, kể cả `auto`, nên một ứng dụng được phục vụ từ `/app/` sẽ tìm thấy nó ở đó. Một bản build production ghi `crossbind.js`, `crossbind.wasm` và, khi có [file dữ liệu](/guide/data-files/), `crossbind.data.txt` cạnh đầu ra của webpack.',
     'Your own devServer': 'devServer của riêng bạn',

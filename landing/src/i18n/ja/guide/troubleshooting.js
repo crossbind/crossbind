@@ -11,21 +11,21 @@ export default {
     'undefined symbol: <name>': 'undefined symbol: <name>',
     '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
         '**ライブラリが見つからない。** `extensions` 内のどのライブラリもそのシンボルを提供していないか、このプラットフォーム向けのパッケージがインストールされていません：`crossbind add` で追加し、プロジェクトがデフォルトでビルドしないプラットフォームには `-p` を付けます。',
-    '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
-        '**シンボルの衝突。** 2 つのライブラリが同じ名前をエクスポートしています（典型的なのは `iconv`）。`crossbind.build.js` の `replaceList` のエントリで一方の名前を変えるか、`targetSpecs[].specs.ignoreLibName` で重複するアーカイブを除外してください。',
+    '**A symbol clash.** When two libraries export the same name, use an `edits` entry in the recipe to rename one set, or change the libraries selected for that platform.':
+        '**シンボルの衝突。** 2 つのライブラリが同じ名前をエクスポートする場合は、レシピの `edits` エントリで一方のシンボルの名前を変えるか、そのプラットフォームで選ぶライブラリを変えます。',
     'cannot find -l<libname>': 'cannot find -l<libname>',
     'The dependency built, but produced a different `.a` name than expected. Check `export.libName` in that package and confirm the file exists under its `dist/.../lib/`.':
         '依存関係はビルドされましたが、想定と異なる名前の `.a` ができています。そのパッケージの `export.libName` を確認し、その `dist/.../lib/` の下にファイルがあることを確かめてください。',
     'CPU intrinsics that will not compile': 'コンパイルできない CPU の組み込み関数',
-    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `replaceList` entry:':
-        '`__asm__`、`CPL_CPUID`、`<immintrin.h>` を使うアップストリームのコードには、wasm での同等のものがありません。`replaceList` のエントリを使い、`#ifdef __wasm__` で分岐させてください：',
+    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `edits` entry:':
+        '`__asm__`、`CPL_CPUID`、`<immintrin.h>` を使うアップストリームのコードには、wasm での同等のものがありません。`edits` のエントリを使い、`#ifdef __wasm__` で分岐させてください：',
     'shared-memory is disallowed … not compiled with atomics':
         'shared-memory is disallowed … not compiled with atomics',
     "A multithreaded link pulled in a Rust archive built without atomics, almost always an old prebuilt of a Rust package. Rebuild that package's wasm output (after `rustup toolchain install nightly --component rust-src`), or update to a version whose `mt` prebuilt has them.":
         'マルチスレッドのリンクが、アトミック操作なしでビルドされた Rust のアーカイブを取り込みました。ほとんどの場合、Rust のパッケージの古いビルド済みのものです。（`rustup toolchain install nightly --component rust-src` の後に）そのパッケージの wasm の出力を再ビルドするか、`mt` のビルド済みのものがアトミック操作を含むバージョンに更新してください。',
     'RuntimeError: index out of bounds during the build': 'ビルド中の RuntimeError: index out of bounds',
-    "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
-        "リンク中に Emscripten 自体のメモリが不足しました。`targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']` で増やしてください。",
+    "Emscripten itself ran out of memory while linking. Raise it with `linkFlags: ['-sINITIAL_MEMORY=512MB']`.":
+        "リンク中に Emscripten 自体のメモリが不足しました。`linkFlags: ['-sINITIAL_MEMORY=512MB']` で増やしてください。",
     'configure: error: cannot find … (an autotools library)': 'configure: error: cannot find …（autotools のライブラリ）',
     "A `configure` build of a package cannot find a dependency's header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency's short name: with a wrong one CMake and configure fall back to the system's headers without a word.":
         'パッケージの `configure` ビルドが、依存関係のヘッダーファイルやライブラリを見つけられません。依存関係を登録し、`--with-x=${depPaths.x.header}` のように `getBuildParams` からそのフォルダーを渡してください。キーが依存関係の短い名前になっているか確認します：キーが間違っていると、CMake と configure は何も言わずにシステムのヘッダーファイルを使います。',
@@ -83,10 +83,10 @@ export default {
     'Cross-cutting symptoms': '層をまたぐ症状',
     '**The streaming compile fails.** `wasm streaming compile failed` means either the host serves `.wasm` as `application/octet-stream` instead of `application/wasm`, or `mt` and `st` builds got mixed: clean and rebuild after switching.':
         '**ストリーミングコンパイルが失敗する。** `wasm streaming compile failed` は、ホストが `.wasm` を `application/wasm` ではなく `application/octet-stream` として配信しているか、`mt` と `st` のビルドが混在していることを意味します：切り替えた後は、クリーンにして再ビルドしてください。',
-    '**The build succeeds but produces nothing.** Look for `Skipping target: ...` in the log: a `functions.isEnabled` override or a `target.platform` filter is excluding everything.':
-        '**ビルドは成功するが何もできない。** ログで `Skipping target: ...` を探してください：`functions.isEnabled` の上書きか `target.platform` の絞り込みが、すべてを除外しています。',
-    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `paths.native` points: the plugins watch exactly those files.':
-        '**ホットリロードが C++ の変更を無視する。** 開発サーバーを再起動し、`paths.native` がどこを指しているかを確認してください：プラグインが監視するのは、まさにそのファイルです。',
+    '**The build succeeds but produces nothing.** Check that `platforms` and `output` select a compatible target and that the command line selects it too.':
+        '**ビルドは成功するのに何も作られない。** `platforms` と `output` が互換性のあるターゲットを選んでいること、そしてコマンドラインもそれを選んでいることを確認してください。',
+    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `nativeDir` points: the plugins watch exactly those files.':
+        '**ホットリロードが C++ の変更を無視する。** 開発サーバーを再起動し、`nativeDir` がどこを指しているかを確認してください：プラグインが監視するのは、まさにそのファイルです。',
     'When nothing above matches': 'どれにも当てはまらない場合',
     'Check the [prerequisites](/guide/quick-start/#prerequisites): most odd build failures are a missing tool.':
         '[前提条件](/guide/quick-start/#prerequisites)を確認してください：おかしなビルドの失敗のほとんどは、ツールの不足が原因です。',

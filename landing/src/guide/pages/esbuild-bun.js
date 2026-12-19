@@ -43,7 +43,7 @@ if (!result.success) process.exit(1);`,
         { type: 'h2', id: 'app', text: 'As an app\'s page' },
         {
             type: 'p',
-            text: 'No config file shows crossbind which script builds the page, so `crossbind.config.js` names it, as `app({ build: [\'node\', \'build.mjs\'] })` or `[\'bun\', \'build.bun.mjs\']` ([Apps](/guide/apps/)). The script runs with the app\'s platform in `CROSSBIND_APP_PLATFORM`, and `crossbind()` builds the app\'s host and puts the page into the app once the build has written it, beside the build\'s `outdir`. `crossbind app dev` runs the script anew at each edit and serves the page itself: [The tool](/reference/cli/app/#tool).',
+            text: "Set `page: ['node', 'build.mjs']` or `page: ['bun', 'build.ts']` in crossbind.config.js. The app includes the whole page folder. Start with a clean folder dedicated to the page, as stale files can otherwise ship with it.",
         },
 
         { type: 'h2', id: 'threads', text: 'Threads' },

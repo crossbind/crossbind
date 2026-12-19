@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import upath from 'upath';
 import loadJson from './loadJson.js';
-import writeIfChanged from './writeIfChanged.js';
+import writeIfChanged from '../kit/writeIfChanged.js';
 import makeTreeWritable from './makeTreeWritable.js';
 import logger from './logger.js';
 import { libNameOf } from './linkLayout.js';

@@ -173,7 +173,7 @@ export function answerFetch(request, response, counts) {
 }
 
 if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
-    const dist = resolve(import.meta.dirname, '..', 'dist');
+    const dist = resolve(import.meta.dirname, '..', 'release');
     const counts = {};
     createServer((request, response) => {
         if (!answerPage(request, response, dist) && !answerFetch(request, response, counts)) response.writeHead(404).end();

@@ -4,9 +4,8 @@
 // the run. A step whose page goes, as a preview opens or a clearing begins, ends there: `leave()` keeps that the flow
 // goes on from the next step as the page loads anew. In a build without Projects, as the run says it has, a step runs
 // what of it is not Projects'.
-import { events } from 'crossbind/app';
-import { invoke } from 'crossbind/app/core';
-import { preview } from '@crossbind/extension-preview';
+import { events, invoke } from '@crossbind/extension-app/page';
+import { preview } from '@crossbind/extension-preview/page';
 import { PROJECTS_FUNCTIONS } from './functions.js';
 import {
     area, control, discardEdits, find, go, nameOf, openStep, pick, press, runShown, say, sheet, sleep, toRun, type, waitFor,

@@ -39,7 +39,6 @@ The full installed tool set, exactly as libtiff's build produces it: `fax2ps`, `
 
 One WASI-specific note: `fax2ps` reads from stdin via `tmpfile()`, which WASI's libc deliberately does not define; crossbind links a clean-failing stub, so the stdin mode declines with "Could not obtain temporary file." while file arguments work fully - this contract is asserted in the package's e2e. Single-threaded. crossbind's wasi runtime stubs (the dlopen family, `tmpfile`, plus `getsockname`/`getpeername` shadows) ride along in every executable link.
 
-The machine-readable tool map ships as `dist/prebuilt/<target>/crossbind-bin.json`.
 
 ## License
 

@@ -77,7 +77,7 @@ void crossbind_extension_clipboard(crossbind::Registry &registry) {
                 },
                 {
                     name: '`Registry::files()`',
-                    text: 'The folder of the files the extension carries, as `app.files` and its platform\'s `files` list them, each in the place it had in the extension\'s folder: read-only, within the app, a copy on disk on Android.',
+                    text: 'The folder of the files the extension carries, as `app:part.files` and its platform\'s `files` list them, each in the place it had in the extension\'s folder: read-only, within the app, a copy on disk on Android.',
                 },
                 {
                     name: '`Registry::onPage(fn)`',
@@ -105,19 +105,19 @@ void crossbind_extension_clipboard(crossbind::Registry &registry) {
                 },
                 {
                     name: '`Registry::onOpenUrl(fn)`',
-                    text: 'Gets each link of the extension\'s `app.urlSchemes`, and on iOS and Android of its `app.links`, as an `OpenUrl` of its `url`, wherever the system hands it over: in a launch\'s arguments, as macOS\'s Apple Event, to the iOS scene or in the Android intent. The page hears of none of these links. A link is whatever the system hands the app, so `fn` takes it as it would any address from outside. An extension that declares schemes or links calls it, and one that calls it declares them, but for the holder of `links`, which gets the app\'s own.',
+                    text: 'Gets each link of the extension\'s `app:part.urlSchemes`, and on iOS and Android of its `app:part.links`, as an `OpenUrl` of its `url`, wherever the system hands it over: in a launch\'s arguments, as macOS\'s Apple Event, to the iOS scene or in the Android intent. The page hears of none of these links. A link is whatever the system hands the app, so `fn` takes it as it would any address from outside. An extension that declares schemes or links calls it, and one that calls it declares them, but for the holder of `links`, which gets the app\'s own.',
                 },
                 {
                     name: '`Registry::onOpenFiles(fn)`',
-                    text: 'Gets the files of the extension\'s `app.fileTypes` the system opens the app with at once, as an `OpenFiles` of their absolute `paths` and the `mimeTypes` they came with, an Android file\'s and `""` elsewhere, wherever it hands them over: in a desktop launch\'s arguments, as [Files](/reference/app/links/#files) tells, as macOS\'s Apple Event, to the iOS scene, a document where it is, which the app may read and write as long as it runs, or in the Android intent, one file an opening, a copy in the app\'s cache of a `content:` address, which goes to the owner of the MIME type it came with before the owner of its name\'s extension. The page hears of none of these files. An extension that declares file types calls it, and one that calls it declares them, but for the holder of `files`, which gets the app\'s own and those no extension\'s type takes.',
+                    text: 'Gets the files of the extension\'s `app:part.fileTypes` the system opens the app with at once, as an `OpenFiles` of their absolute `paths` and the `mimeTypes` they came with, an Android file\'s and `""` elsewhere, wherever it hands them over: in a desktop launch\'s arguments, as [Files](/reference/app/links/#files) tells, as macOS\'s Apple Event, to the iOS scene, a document where it is, which the app may read and write as long as it runs, or in the Android intent, one file an opening, a copy in the app\'s cache of a `content:` address, which goes to the owner of the MIME type it came with before the owner of its name\'s extension. The page hears of none of these files. An extension that declares file types calls it, and one that calls it declares them, but for the holder of `files`, which gets the app\'s own and those no extension\'s type takes.',
                 },
                 {
                     name: '`Registry::onUserActivity(fn)`',
-                    text: 'Gets each user activity of the extension\'s `app.activityTypes` the system continues an iOS or macOS app with, as Handoff from another of its user\'s devices hands it over, the launch\'s own among them: a `UserActivity` of its `type`, its `userInfo`, a property list\'s values as JSON values and bytes, a date as its ISO 8601 text, a URL and a UUID as theirs and a set as an array, and its `webpageUrl`, empty without one. `fn` returns whether it took it, as macOS tells its user of one it could not continue. A web page\'s, a site\'s link, goes to `onOpenUrl`. The page hears of none of these activities. An extension that declares types calls it on Apple\'s platforms, and one that calls it declares them, but for the holder of `activities`; another platform continues none.',
+                    text: 'Gets each user activity of the extension\'s `app:part.activityTypes` the system continues an iOS or macOS app with, as Handoff from another of its user\'s devices hands it over, the launch\'s own among them: a `UserActivity` of its `type`, its `userInfo`, a property list\'s values as JSON values and bytes, a date as its ISO 8601 text, a URL and a UUID as theirs and a set as an array, and its `webpageUrl`, empty without one. `fn` returns whether it took it, as macOS tells its user of one it could not continue. A web page\'s, a site\'s link, goes to `onOpenUrl`. The page hears of none of these activities. An extension that declares types calls it on Apple\'s platforms, and one that calls it declares them, but for the holder of `activities`; another platform continues none.',
                 },
                 {
                     name: '`Registry::onShortcutItem(fn)`',
-                    text: 'Gets each tap of a quick action of the extension\'s `app.shortcutItems` on an iOS or Android app\'s icon, the launch\'s own among them, as a `ShortcutItem` of its `type`: `fn` returns whether it took it, which iOS hears. The page hears of none of these taps. An extension that declares quick actions calls it on the phones, and one that calls it declares them, but for the holder of `shortcuts`; a desktop has none.',
+                    text: 'Gets each tap of a quick action of the extension\'s `app:part.shortcutItems` on an iOS or Android app\'s icon, the launch\'s own among them, as a `ShortcutItem` of its `type`: `fn` returns whether it took it, which iOS hears. The page hears of none of these taps. An extension that declares quick actions calls it on the phones, and one that calls it declares them, but for the holder of `shortcuts`; a desktop has none.',
                 },
                 {
                     name: '`Registry::onNotification(fn)`',
@@ -193,7 +193,7 @@ void crossbind_extension_clipboard(crossbind::Registry &registry) {
                 },
                 {
                     name: '`allowPath(path)`',
-                    text: 'Lets the page reach a file or folder through `crossbind/app`\'s shell functions from now on, as what its user picked: a picker\'s answer, for one.',
+                    text: 'Lets the page reach a file or folder through `@crossbind/extension-app/page`\'s shell functions from now on, as what its user picked: a picker\'s answer, for one.',
                 },
                 { name: '`allowedPaths()`', text: 'What `allowPath()` was given so far, as it was given.' },
                 {

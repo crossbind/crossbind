@@ -3,8 +3,8 @@ export default {
     Edge: 'Edge',
     'Run C++ in Cloudflare Workers, or as a WASI HTTP component under wasmtime serve, Spin or wasmCloud.':
         'Uruchamiaj kod C++ na platformie Cloudflare Workers albo jako komponent WASI HTTP na hoście wasmtime serve, Spin lub wasmCloud.',
-    'Two builds reach the edge. `-e edge` makes a single-threaded WebAssembly module and loader for a Cloudflare Worker. `-e http` makes a WASI HTTP component, a C++ request handler with no JavaScript, for `wasmtime serve`, Spin and wasmCloud.':
-        'Na brzeg sieci prowadzą dwa rodzaje budowania. `-e edge` tworzy jednowątkowy moduł WebAssembly i moduł ładujący dla Workera Cloudflare. `-e http` tworzy komponent WASI HTTP, czyli procedurę obsługi żądań w C++ bez kodu JavaScript, dla hostów `wasmtime serve`, Spin i wasmCloud.',
+    'Two builds reach the edge. `-o edge` makes a single-threaded WebAssembly module and loader for a Cloudflare Worker. `-o wasi-http` makes a WASI HTTP component, a C++ request handler with no JavaScript, for `wasmtime serve`, Spin and wasmCloud.':
+        'Na brzeg sieci prowadzą dwa rodzaje budowania. `-o edge` tworzy jednowątkowy moduł WebAssembly i moduł ładujący dla Workera Cloudflare. `-o wasi-http` tworzy komponent WASI HTTP, czyli procedurę obsługi żądań w C++ bez kodu JavaScript, dla hostów `wasmtime serve`, Spin i wasmCloud.',
     'Cloudflare Workers': 'Cloudflare Workers',
     'Workers run JavaScript in V8 isolates, with no Web Workers and no `SharedArrayBuffer`, and there is no bundler plugin: the Worker imports the build output itself. Install the CLI and name the project, which names the output files:':
         'Platforma Cloudflare Workers uruchamia kod JavaScript w izolowanych instancjach V8 (isolate), bez Web Workerów i bez `SharedArrayBuffer`, i nie ma dla niej wtyczki bundlera: Worker sam importuje wynik budowania. Zainstaluj CLI i nadaj projektowi nazwę, od której pochodzą nazwy plików wynikowych:',
@@ -19,8 +19,8 @@ export default {
     'To start from a working Worker instead, `{create} -- {worker} Cloud "Cloudflare Worker"` scaffolds one.':
         'Aby zamiast tego zacząć od działającego Workera, `{create} -- {worker} Cloud "Cloudflare Worker"` tworzy jego szkielet.',
     Limits: 'Ograniczenia',
-    '**Single-threaded only.** `-r mt` and `useWorker` need Web Workers, which an isolate does not have.':
-        '**Tylko jednowątkowo.** `-r mt` i `useWorker` wymagają Web Workerów, których izolowana instancja nie ma.',
+    '**Single-threaded only.** `-t mt` and `useWorker` need Web Workers, which an isolate does not have.':
+        '**Tylko jednowątkowo.** `-t mt` i `useWorker` wymagają Web Workerów, których izolowana instancja nie ma.',
     '**Files live in memory.** `m.FS` keeps them only as long as the isolate, and there is no OPFS. Keep durable data in a store such as R2 or KV and pass it in from JavaScript.':
         '**Pliki są w pamięci.** `m.FS` przechowuje je tylko tak długo, jak istnieje izolowana instancja, i nie ma OPFS. Trwałe dane trzymaj w magazynie takim jak R2 lub KV i przekazuj je z kodu JavaScript.',
     '**No header constants.** `#define` and `const` values bind only for names an app imports, and a Worker imports no header.':
@@ -28,8 +28,8 @@ export default {
     "**Platform caps.** A free Worker gets 10 ms of CPU per request, and every plan caps a Worker's size; check your `.wasm` against yours.":
         '**Limity platformy.** W bezpłatnym planie Worker dostaje 10 ms czasu procesora na żądanie, a każdy plan ogranicza rozmiar Workera; porównaj z tym limitem swój plik `.wasm`.',
     'WASI HTTP components': 'Komponenty WASI HTTP',
-    '`-e http` links your C++ into a component that exports `wasi:http/handler@0.3.0` (the `wasi:http/service` world). There is no `main()` and no JavaScript: `src/native` defines the one function `<crossbind/http.h>` declares, and the host calls it for each request.':
-        '`-e http` linkuje Twój kod C++ do komponentu, który eksportuje `wasi:http/handler@0.3.0` (świat (world) `wasi:http/service`). Nie ma `main()` ani kodu JavaScript: `src/native` definiuje jedyną funkcję, którą deklaruje `<crossbind/http.h>`, a host wywołuje ją dla każdego żądania.',
+    '`-o wasi-http` links your C++ into a component that exports `wasi:http/handler@0.3.0` (the `wasi:http/service` world). There is no `main()` and no JavaScript: `src/native` defines the one function `<crossbind/http.h>` declares, and the host calls it for each request.':
+        '`-o wasi-http` linkuje Twój kod C++ do komponentu, który eksportuje `wasi:http/handler@0.3.0` (świat (world) `wasi:http/service`). Nie ma `main()` ani kodu JavaScript: `src/native` definiuje jedyną funkcję, którą deklaruje `<crossbind/http.h>`, a host wywołuje ją dla każdego żądania.',
     'Spin 4 serves the same file from a manifest, with `spin up`:':
         'Spin 4 serwuje ten sam plik na podstawie manifestu, przez `spin up`:',
     "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and libraries link from their `-wasi` packages.":
@@ -42,8 +42,8 @@ export default {
         'Treść, która nie mieści się w pamięci albo nie dociera w całości, nigdy nie trafia do `handle`: host dostaje zamiast tego `HTTP-request-body-size` lub własny błąd (`wasmtime serve` odpowiada 500).',
     "A host can reuse one instance for many requests, as `wasmtime serve` and Spin do (`wash dev` starts one per request), so static state outlives a request. Calls of `handle` never overlap, but one can run while an earlier response body is still being written. While a request's body is still arriving, its instance starts no other request, so a slow upload delays the others that instance was given.":
         'Host może używać jednej instancji dla wielu żądań, jak robią to `wasmtime serve` i Spin (`wash dev` uruchamia jedną na żądanie), więc stan statyczny żyje dłużej niż żądanie. Wywołania `handle` nigdy się nie nakładają, ale jedno może trwać, gdy treść wcześniejszej odpowiedzi jest jeszcze zapisywana. Dopóki treść żądania jeszcze napływa, jego instancja nie rozpoczyna żadnego innego żądania, więc powolne przesyłanie opóźnia pozostałe żądania przydzielone tej instancji.',
-    'Each request runs on a 1 MiB stack of its own, with no guard page below it; `-Wl,-z,stack-size=<bytes>` in `binary.wasiFlags` changes it.':
-        'Każde żądanie działa na własnym stosie o rozmiarze 1 MiB, bez strony ochronnej pod nim; zmienia go `-Wl,-z,stack-size=<bytes>` w `binary.wasiFlags`.',
+    'Each request runs on a 1 MiB stack of its own, with no guard page below it; `-Wl,-z,stack-size=<bytes>` in `linkFlags` changes it.':
+        'Każde żądanie działa na własnym stosie o rozmiarze 1 MiB, bez strony ochronnej pod nim; zmienia go `-Wl,-z,stack-size=<bytes>` w `linkFlags`.',
     'Not there yet: outgoing requests (`wasi:http/client`), streamed request and response bodies, trailers, threads, Rust, and the data files and environment of dependencies such as PROJ, GDAL and OpenSSL, which no host passes to a component. The component also imports the `wasi:cli` environment, exit and terminal interfaces, so a host that offers only the `wasi:http/service` imports rejects it. Tested with `wasmtime serve` 47 and Spin 4.2, and with `wash dev` 2.10 by hand.':
         'Jeszcze nieobsługiwane: żądania wychodzące (`wasi:http/client`), strumieniowane treści żądań i odpowiedzi, nagłówki końcowe (trailers), wątki, kod Rust oraz pliki danych i środowisko zależności takich jak PROJ, GDAL i OpenSSL, których żaden host nie przekazuje komponentowi. Komponent importuje też interfejsy środowiska, zakończenia i terminala z `wasi:cli`, więc host, który oferuje tylko importy `wasi:http/service`, go odrzuca. Przetestowane z `wasmtime serve` 47 i Spin 4.2 oraz ręcznie z `wash dev` 2.10.',
     '[examples/cloud-cloudflare-worker](https://github.com/crossbind/crossbind/tree/main/examples/cloud-cloudflare-worker) is a complete Worker; [e2e/cloud-wasi-http](https://github.com/crossbind/crossbind/tree/main/e2e/cloud-wasi-http) builds a component and tests it under `wasmtime serve` and Spin.':

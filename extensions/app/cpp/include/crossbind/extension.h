@@ -18,10 +18,8 @@
 #include <TargetConditionals.h>
 #endif
 
-// The newest version of the contract between crossbind and its extensions this host is built for, which an extension's
-// crossbind.extension.js names: one written for several tells them apart with it, as #if CROSSBIND_EXTENSION_CONTRACT >=
-// 12 does.
-#define CROSSBIND_EXTENSION_CONTRACT 11
+// Extensions supporting several host versions can select native code with #if CROSSBIND_EXTENSION_CONTRACT >= 13.
+#define CROSSBIND_EXTENSION_CONTRACT 13
 
 namespace crossbind {
 
@@ -563,7 +561,7 @@ private:
 // then takes as well: what the extension starts as the app runs, it starts in onStart. The registry lives as long as the
 // entry runs: what a function keeps of it, as its options, it keeps a copy of.
 //
-// An extension takes roles of the host's own, which its crossbind.extension.js names in replaces: those of the host's
+// An extension takes roles of the host's own, which the app:part names in roles: those of the host's
 // menu, menu, tray and notification, of its page-navigation, page-navigation and page-authentication, and of each other
 // host's extension its own name, as dialog or page-downloads. The host's extension that held a role an app's extension
 // takes keeps its others.

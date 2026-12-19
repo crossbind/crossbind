@@ -7,11 +7,11 @@ export default {
         { type: 'h2', id: 'the-host-s-own-extensions', text: 'The host\'s own extensions' },
         {
             type: 'p',
-            text: 'Each is a package of the repository\'s `extensions/`, `@crossbind/extension-<name>`, among the dependencies of `@crossbind/extension-app`, as crossbind\'s stores and installers are: an app has them by having the host, and crossbind finds them through it, as `pnpm` shows them to the host alone. The host\'s `package.json` is the one list of them, with its `js/app.js` and `app.d.ts`, which put together what each gives the page. Each says the rest of itself in its own `crossbind.extension.js`: `holds`, the roles it holds where they are more than its name; `reads`, the options of the app it reads, by their paths in `app({ … })`, where it reads any; and `fromApp`, which takes them, or its call\'s, and leaves out of an app one that has nothing to do there. An app sets one\'s options by installing its package and listing it with them, as `crossbind add @crossbind/extension-shell` lists `shell()`, whose call then takes `{ openPath: [\'logs\'] }`: the one listed takes the place of the host\'s, saying nothing, as it is the same.',
+            text: 'Each is a package of the repository\'s `extensions/`, `@crossbind/extension-<name>`, among the dependencies of `@crossbind/extension-app`, as crossbind\'s stores and installers are: an app has them by having the host, and crossbind finds them through it, as `pnpm` shows them to the host alone. The host\'s `package.json` is the one list of them, with its `js/app.js` and `app.d.ts`, which put together what each gives the page. Each says the rest of itself in its own `crossbind.extension.js`: `holds`, the roles it holds where they are more than its name; `reads`, the options of the app it reads, by their paths in `app({ … })`, where it reads any; and `app:part.options`, which takes them, or its call\'s, and leaves out of an app one that has nothing to do there. An app sets one\'s options by installing its package and listing it with them, as `crossbind add @crossbind/extension-shell` lists `shell()`, whose call then takes `{ openPath: [\'logs\'] }`: the one listed takes the place of the host\'s, saying nothing, as it is the same.',
         },
         {
             type: 'p',
-            text: 'The page calls them through `crossbind/app`, whose functions serve any extension that holds their role. An app\'s bundler plugin takes it from the host: `crossbind/app/core`\'s functions, with what each package\'s `page.js` gives. A TypeScript page reads its types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s.',
+            text: 'The page calls them through `@crossbind/extension-app/page`, whose functions serve any extension that holds their role. An app\'s bundler plugin takes it from the host: the functions in `@crossbind/core-app-page`, with what each package\'s `page.js` gives. A TypeScript page reads its types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s.',
         },
         {
             type: 'p',
@@ -29,19 +29,19 @@ export default { without: ['menu', 'power'] };`,
         },
         {
             type: 'p',
-            text: 'Each of the host\'s own extensions holds roles, which an app\'s extension takes with `replaces`: `menu` holds `menu`, `tray` and `notification`, `page-navigation` holds `page-navigation` and `page-authentication`, and each other one the role of its own name. The extension that takes a role takes its calls and hooks, and answers them as the host\'s does: by the same names, with the options the page\'s `crossbind/app` sends, and with the results [The app\'s functions](/reference/js/app/#the-app-s-functions) gives. The host\'s extension leaves it the functions of that role, whose names start with the role\'s and a dot, and the hooks of the page\'s requests the role takes, and goes on with its other roles; one left with none is not built in. An app\'s `acme-tray` takes `tray.set` and `tray.remove`, and the host\'s `menu` goes on with the menus and the notifications:',
+            text: 'Each of the host\'s own extensions holds roles, which an app\'s extension takes with `roles`: `menu` holds `menu`, `tray` and `notification`, `page-navigation` holds `page-navigation` and `page-authentication`, and each other one the role of its own name. The extension that takes a role takes its calls and hooks, and answers them as the host\'s does: by the same names, with the options the page\'s `@crossbind/extension-app/page` sends, and with the results [The app\'s functions](/reference/js/app/#the-app-s-functions) gives. The host\'s extension leaves it the functions of that role, whose names start with the role\'s and a dot, and the hooks of the page\'s requests the role takes, and goes on with its other roles; one left with none is not built in. An app\'s `acme-tray` takes `tray.set` and `tray.remove`, and the host\'s `menu` goes on with the menus and the notifications:',
         },
         {
             type: 'code',
             file: 'JavaScript',
             code: `// crossbind.extension.js
 export default function acmeTray() {
-    return { name: 'acme-tray', contract: 11, replaces: 'tray', root: import.meta.dirname, app: { sources: ['tray.cpp'] } };
+    return { name: 'acme-tray', contract: 13, root: import.meta.dirname, gives: { 'app:part': { roles: ['tray'], sources: ['tray.cpp'] } } };
 }`,
         },
         {
             type: 'p',
-            text: 'Windows shows a notification as a balloon of a tray icon, so where an app\'s extension takes `tray` alone, the host\'s `notification.show()` shows an icon of the app\'s of its own beside that extension\'s until the notification goes; one that takes both shows them from its own. Two extensions that take one role stop the build, and one that takes several takes each, as `[\'page-navigation\', \'page-downloads\']`. An extension in a role\'s place gets its own options alone, as its call takes them or its `fromApp` gives them, and the host\'s `fromApp` does not run, so that the app\'s options the host\'s read, as `app({ urlSchemes })` is `links`\', are its own to read, and it reads the app\'s id with `appId()`.',
+            text: 'Windows shows a notification as a balloon of a tray icon, so where an app\'s extension takes `tray` alone, the host\'s `notification.show()` shows an icon of the app\'s of its own beside that extension\'s until the notification goes; one that takes both shows them from its own. Two extensions that take one role stop the build, and one that takes several takes each, as `[\'page-navigation\', \'page-downloads\']`. An extension in a role\'s place gets its own options alone, as its call takes them or its `app:part.options` gives them, and the host\'s `app:part.options` does not run, so that the app\'s options the host\'s read, as `app({ urlSchemes })` is `links`\', are its own to read, and it reads the app\'s id with `appId()`.',
         },
         {
             type: 'p',
@@ -91,12 +91,12 @@ export default function acmeTray() {
         { type: 'h2', id: 'the-page-side', text: 'The page side' },
         {
             type: 'p',
-            text: '`invoke(name, options)` from `crossbind/app` calls one of the app\'s functions by its name, with options of JSON values and bytes, and resolves with its result or rejects with why it failed. An extension\'s package wraps its functions in its own, which check their arguments as the page gives them, and types them:',
+            text: '`invoke(name, options)` from `@crossbind/extension-app/page` calls one of the app\'s functions by its name, with options of JSON values and bytes, and resolves with its result or rejects with why it failed. An extension\'s package wraps its functions in its own, which check their arguments as the page gives them, and types them:',
         },
         {
             type: 'code',
             file: 'JavaScript',
-            code: `import { invoke } from 'crossbind/app';
+            code: `import { invoke } from '@crossbind/extension-app/page';
 
 export const writeText = async (text) => {
     if (typeof text !== 'string') throw new TypeError('crossbind: clipboard.writeText takes a string.');

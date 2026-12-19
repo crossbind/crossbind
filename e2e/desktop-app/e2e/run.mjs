@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import config from '../crossbind.config.mjs';
 import {
-    AGAIN_FILE, FIRST_ARGS, FIRST_FILES, LAUNCH_ARGS, LAUNCH_URL, NOTIFICATION, OPENED_FILE, PHONE_FILES, PHONE_LINKS, PHONE_URL, PROBE_SCHEME,
+    AGAIN_FILE, APP_ID, FIRST_ARGS, FIRST_FILES, LAUNCH_ARGS, LAUNCH_URL, NOTIFICATION, OPENED_FILE, PHONE_FILES, PHONE_LINKS, PHONE_URL, PROBE_SCHEME,
     PROBE_URLS, REACH_PORT, TRASHED_FILE, TRAY,
 } from './launch.mjs';
 import { UPDATE_PORT, signUpdate } from './updates.mjs';
@@ -273,9 +273,8 @@ public static class Probe {
 `;
 
 const root = resolve(import.meta.dirname, '..');
-const { name } = config.general;
-// The app's id: app({ id })'s default, which the e2e app keeps.
-const id = `dev.crossbind.${name}`;
+const { name } = config;
+const id = APP_ID;
 const platform = process.env.CROSSBIND_APP_PLATFORM;
 const env = { CROSSBIND_APP_CONSOLE: '1' };
 if (process.platform === 'win32' && !platform) env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = `--remote-debugging-port=${DEVTOOLS_PORT}`;
@@ -309,7 +308,7 @@ const APP_GROUP = `group.${id}`;
 // with it in their entitlements, as the app has.
 function checkAppExtensions() {
     if (platform !== 'ios') return;
-    const project = `${root}/dist/${name}-ios`;
+    const project = `${root}/release/${name}-ios`;
     const wrong = Object.entries(APP_EXTENSIONS).filter(([target, { point, isGrouped }]) => !has(`${project}/targets/${target}/Info.plist`, `<string>${point}</string>`)
         || (isGrouped && !has(`${project}/targets/${target}/${target}.entitlements`, `<string>${APP_GROUP}</string>`)));
     if (wrong.length > 0 || !has(`${project}/${name}.entitlements`, `<string>${APP_GROUP}</string>`)) {
@@ -340,7 +339,7 @@ function groupProblem(device) {
 
 // The build gave the app the icon app({ icon }) names.
 function checkIcon() {
-    const app = `${root}/dist/${name}`;
+    const app = `${root}/release/${name}`;
     const checks = {
         ios: () => has(`${app}-ios/Assets.xcassets/AppIcon.appiconset/icon.png`),
         android: () => has(`${app}-android/app/src/main/res/mipmap-anydpi/ic_launcher.xml`),
@@ -362,8 +361,8 @@ function checkIcon() {
 function checkUrlSchemes() {
     const schemes = [appSettings.urlSchemes[0], PROBE_SCHEME];
     const declared = {
-        darwin: [`${root}/dist/${name}.app/Contents/Info.plist`, (scheme) => `<string>${scheme}</string>`],
-        ios: [`${root}/dist/${name}-ios/Info.plist`, (scheme) => `<string>${scheme}</string>`],
+        darwin: [`${root}/release/${name}.app/Contents/Info.plist`, (scheme) => `<string>${scheme}</string>`],
+        ios: [`${root}/release/${name}-ios/Info.plist`, (scheme) => `<string>${scheme}</string>`],
         linux: process.argv.includes('--installed') ? [`/usr/share/applications/${name}.desktop`, (scheme) => `x-scheme-handler/${scheme};`] : null,
     }[platform ?? process.platform];
     if (declared && !schemes.every((scheme) => has(declared[0], declared[1](scheme)))) {
@@ -376,7 +375,7 @@ function checkUrlSchemes() {
 // of app({ links }) in its entitlements, and a Linux app's Debian package in its desktop entry and its MIME package; an
 // Android app is opened on a file and a link of each, and a desktop app launched with files.
 function checkFileTypes() {
-    const app = `${root}/dist/${name}`;
+    const app = `${root}/release/${name}`;
     const endings = ['cbe2e', 'cbprobe'];
     const checks = {
         darwin: () => endings.every((ending) => has(`${app}.app/Contents/Info.plist`, `<string>${ending}</string>`)),
@@ -398,7 +397,7 @@ function checkFileTypes() {
 // The build gave the app app({ copyright }) and app({ category }) where the system shows them: a macOS app's Info.plist, a
 // Windows executable's details and, once its Debian package installed it, a Linux app's menu entry.
 function checkMetadata() {
-    const app = `${root}/dist/${name}`;
+    const app = `${root}/release/${name}`;
     const checks = {
         darwin: () => has(`${app}.app/Contents/Info.plist`, '<key>NSHumanReadableCopyright</key>')
             && has(`${app}.app/Contents/Info.plist`, `<string>public.app-category.${appSettings.category}</string>`),
@@ -425,11 +424,11 @@ function checkDepends() {
 }
 
 function checkInstallers() {
-    const app = `${root}/dist/${name}`;
+    const app = `${root}/release/${name}`;
     const note = { darwin: `${app}.app.probe.json`, linux: `${app}-linux-${process.arch}.probe.json`, win32: `${app}-win32-${process.arch}.probe.json` }[platform ?? process.platform];
     if (!note) return;
     const made = existsSync(note) ? JSON.parse(readFileSync(note, 'utf8')) : null;
-    if (made?.name !== (appSettings.name ?? name) || made?.arch !== process.arch) {
+    if (made?.name !== (appSettings.name ?? name) || ![made?.arch].flat().includes(process.arch)) {
         console.error(`FAIL: the probe's installer made no note of the ${platform ?? process.platform} app at ${note}: ${JSON.stringify(made)}.`);
         process.exit(1);
     }
@@ -438,7 +437,7 @@ function checkInstallers() {
 // Whether the macOS app runs in the App Sandbox, as app({ macos: { sandbox } }) builds it: its signature claims it.
 function isSandboxed() {
     if (platform || process.platform !== 'darwin') return false;
-    const claims = execFileSync('codesign', ['-d', '--entitlements', '-', '--xml', `${root}/dist/${name}.app`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    const claims = execFileSync('codesign', ['-d', '--entitlements', '-', '--xml', `${root}/release/${name}.app`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
     return claims.includes('com.apple.security.app-sandbox');
 }
 
@@ -471,20 +470,17 @@ function warmPowerShell() {
 
 async function open() {
     if (platform) {
-        const project = `${root}/dist/${name}-${platform}`;
+        const project = `${root}/release/${name}-${platform}`;
         if (!existsSync(project)) missing(project);
-        const { default: openInSimulator, buildForSimulator } = await import('@crossbind/extension-app/src/actions/iosSimulator.js');
-        const { buildApk } = await import('@crossbind/extension-app/src/actions/androidGradle.js');
-        const { default: openOnDevice } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
-        if (platform !== 'ios') return openOnDevice(buildApk(project), { env });
-        const built = buildForSimulator(project);
-        return { ...openInSimulator(built, { env }), built };
+        const { default: openOnPhone } = await import('@crossbind/extension-app/src/actions/openOnPhone.js');
+        const opened = await openOnPhone(root, platform, { env });
+        return platform === 'ios' ? { ...opened, built: opened.file } : opened;
     }
     // A macOS app is a bundle; a Linux or Windows app a directory named after its platform and arch.
     const { executable, close } = process.argv.includes('--msix') ? msixApp() : process.argv.includes('--installed') ? installedApp() : {
         executable: process.platform === 'darwin'
-            ? `${root}/dist/${name}.app/Contents/MacOS/${name}`
-            : `${root}/dist/${name}-${process.platform}-${process.arch}/${name}${process.platform === 'win32' ? '.exe' : ''}`,
+            ? `${root}/release/${name}.app/Contents/MacOS/${name}`
+            : `${root}/release/${name}-${process.platform}-${process.arch}/${name}${process.platform === 'win32' ? '.exe' : ''}`,
         close: () => {},
     };
     // An MSIX package's alias is a reparse point that only Windows' process creation follows: its launch tells.
@@ -504,7 +500,7 @@ async function open() {
 // programs.
 function installedApp() {
     if (process.platform === 'darwin') {
-        const image = `${root}/dist/${name}.dmg`;
+        const image = `${root}/release/${name}-darwin.dmg`;
         if (!existsSync(image)) missing(image);
         const mount = mkdtempSync(join(tmpdir(), 'crossbind-dmg-'));
         execFileSync('hdiutil', ['attach', '-quiet', '-nobrowse', '-readonly', '-mountpoint', mount, image]);
@@ -591,12 +587,14 @@ function networkAddress() {
 // It serves the page and the fetch's checks of e2e/endpoint.mjs as well, which it does not show.
 const reached = [];
 const fetchCounts = {};
-// The page the endpoint serves the probe's origins: the built page at dist's top, which a runner that took the desktop app
-// from another job lacks, else the page the desktop app carries.
+// The page the endpoint serves the probe's origins: the built page at release's top, which a runner that took the desktop
+// app from another job lacks, else the page the app carries: a phone's project, or the desktop app.
 function servedPage() {
-    const top = join(root, 'dist');
+    const top = join(root, 'release');
     if (existsSync(join(top, 'index.html'))) return top;
-    return join(top, process.platform === 'darwin' ? `${name}.app/Contents/Resources` : `${name}-${process.platform}-${process.arch}/resources`, 'page');
+    const carried = { ios: `${name}-ios/app`, android: `${name}-android/app/src/main/assets/app` }[platform]
+        ?? (process.platform === 'darwin' ? `${name}.app/Contents/Resources` : `${name}-${process.platform}-${process.arch}/resources`);
+    return join(top, carried, 'page');
 }
 function serveReach() {
     const page = servedPage();
@@ -701,7 +699,7 @@ function launchAgain() {
     if (isLaunchedAgain || !executable || !LAUNCH_AGAIN.test(out)) return;
     isLaunchedAgain = true;
     try {
-        const cwd = realpathSync.native(join(root, 'dist'));
+        const cwd = realpathSync.native(join(root, 'release'));
         const args = [...LAUNCH_ARGS, PROBE_URLS.again, AGAIN_FILE, `--cwd=${cwd}`];
         const again = spawn(executable, args, { cwd, env: { ...process.env, ...env }, stdio: ['ignore', 'ignore', 'pipe'] });
         const timeout = setTimeout(() => {
@@ -738,7 +736,7 @@ let isFileOpened = false;
 function openFile() {
     if (isFileOpened || !executable || process.platform !== 'darwin' || !OPEN_FILE.test(out)) return;
     isFileOpened = true;
-    const file = join(root, 'dist', OPENED_FILE);
+    const file = join(root, 'release', OPENED_FILE);
     writeFileSync(file, 'crossbind e2e');
     const bundle = executable.slice(0, executable.lastIndexOf('.app/') + '.app'.length);
     const opened = spawnSync('open', ['-a', bundle, file], { encoding: 'utf8', timeout: ASKED_TIMEOUT_MS });
@@ -766,14 +764,13 @@ let isLinkOpened = false;
 function openLink() {
     if (isLinkOpened || platform !== 'android' || !OPEN_LINK.test(out)) return;
     isLinkOpened = true;
-    const appPackage = `dev.crossbind.${name.replace(/[^A-Za-z0-9.]/g, '_')}`;
-    const pkg = `-p ${appPackage}`;
+    const pkg = `-p ${id}`;
     const file = (named, type, provider = 'files') => `-t ${type} -d 'content://dev.crossbind.e2e.probe.${provider}/${named}'`;
     const opens = [
         `-d '${PHONE_URL}'`, `${pkg} -d '${PHONE_LINKS.page}'`,
         // Neither reaches the page: a file: address, which the activity is started with by its name, as its filters take
         // none, and a file of a provider of the app's own that no other app may read.
-        `-n ${appPackage}/dev.crossbind.app.CrossbindActivity -t application/x-crossbind-e2e -d 'file:///proc/self/cmdline'`,
+        `-n ${id}/dev.crossbind.app.CrossbindActivity -t application/x-crossbind-e2e -d 'file:///proc/self/cmdline'`,
         file(PHONE_FILES.refused, 'application/x-crossbind-e2e', 'private'),
         file(PHONE_FILES.page, 'application/x-crossbind-e2e'),
         `${pkg} -d '${PHONE_LINKS.probe}'`, file(PHONE_FILES.probe, 'application/x-crossbind-probe'), file(PHONE_FILES.bare, 'application/x-crossbind-probe'),

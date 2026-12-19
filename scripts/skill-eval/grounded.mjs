@@ -1,5 +1,5 @@
 // Whether an answer keeps to what exists: the `crossbind` commands, the `@crossbind/*` packages, the names a page
-// imports from `crossbind/app` and `crossbind/licenses`, and the create-crossbind templates. The vocabulary comes from
+// imports from `@crossbind/extension-app/page` and `crossbind/licenses`, and the create-crossbind templates. The vocabulary comes from
 // the documents an installed skill carries, the command line's own source and the workspace's packages.
 
 import { spawnSync } from 'node:child_process';
@@ -9,8 +9,8 @@ import path from 'node:path';
 import { skillFiles } from '../../landing/src/agent-skills.js';
 
 // The commands that take a command of their own as their next word.
-const PARENT_COMMANDS = new Set(['app', 'config', 'docker', 'runner']);
-const IMPORT_MODULES = ['crossbind/app', 'crossbind/licenses'];
+const PARENT_COMMANDS = new Set(['app', 'config', 'docker-exec', 'remote', 'key']);
+const IMPORT_MODULES = ['@crossbind/extension-app/page', 'crossbind/licenses'];
 
 const FENCE = /```[^\n]*\n([\s\S]*?)```/g;
 const SPAN = /`([^`\n]+)`/g;
@@ -20,7 +20,7 @@ const COMMAND = /(?:^\s*(?:\$ )?|&&\s*|;\s*|\bnpx |\bpnpm (?:exec |dlx )?|\byarn
 const PACKAGE = /@crossbind\/([a-z0-9][a-z0-9-]*)/g;
 // What comes right before a name the answer says is not there, as "there's no existing `@crossbind/extension-lz4`".
 const NEGATED = /\b(?:no|not)\s+(?:existing\s+|such\s+)?[`'"*]*$/i;
-const NAMED_IMPORT = /import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*['"](crossbind\/(?:app|licenses))['"]/g;
+const NAMED_IMPORT = /import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*['"](@crossbind\/extension-app\/page|crossbind\/licenses)['"]/g;
 const TEMPLATE = /npm create crossbind(?:@[\w.-]+)?\s+--\s+(?:<[^>]*>|[^\s<]\S*)\s+([^\n#&|;)]+)/g;
 const SOURCE_COMMAND = /\b(program|command[A-Z][A-Za-z]*)\.command\('([a-z][a-z-]*)'/g;
 
@@ -81,11 +81,11 @@ export function buildVocabulary(root) {
         commandsOf(text).forEach(take);
         for (const { name, module } of importsOf(text)) imports.get(module).add(name);
     }
-    for (const file of ['bin.js', 'program.js']) {
+    for (const file of ['bin.js', 'program.js', 'publish/commands.js']) {
         const source = fs.readFileSync(path.join(root, 'core', 'crossbind', 'src', file), 'utf8');
         for (const [, owner, name] of source.matchAll(SOURCE_COMMAND)) {
             const parent = owner.slice('command'.length).toLowerCase();
-            // A third word, as `upload` in `app key upload`, goes unchecked.
+            // A third word, as `android` in `key create android`, goes unchecked.
             if (owner === 'program') take([name]);
             else if (PARENT_COMMANDS.has(parent)) take([parent, name]);
         }

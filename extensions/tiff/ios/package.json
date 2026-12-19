@@ -17,9 +17,9 @@
         "react-native"
     ],
     "scripts": {
-        "build": "crossbind build -p ios",
+        "build": "crossbind build",
         "clear": "rm -rf .crossbind dist *.xcframework",
-        "prepublishOnly": "crossbind build -p ios"
+        "prepublishOnly": "crossbind build"
     },
     "dependencies": {
         "@crossbind/extension-tiff": "workspace:^",

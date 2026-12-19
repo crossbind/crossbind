@@ -1,15 +1,15 @@
-// crossbind/app's types as an app's page has them, with what crossbind's own extensions give it, which a TypeScript app
+// The app page's types as an app's page has them, with what crossbind's own extensions give it, which a TypeScript app
 // reads with /// <reference types="@crossbind/extension-app/app" />, as vite/client's are read.
-declare module 'crossbind/app' {
+declare module '@crossbind/extension-app/page' {
     import type { app as files } from '@crossbind/extension-files/page';
     import type { app as links } from '@crossbind/extension-links/page';
-    import type { app as ownApp } from 'crossbind/app/core';
-    // Each adds the events it sends to those of crossbind/app/core.
+    import type { app as ownApp } from '@crossbind/core-app-page';
+    // Each adds the events it sends to those of @crossbind/core-app-page.
     import type {} from '@crossbind/extension-instance/page';
     import type {} from '@crossbind/extension-page-drops/page';
     import type {} from '@crossbind/extension-power/page';
 
-    export * from 'crossbind/app/core';
+    export * from '@crossbind/core-app-page';
     export * from '@crossbind/extension-back/page';
     export * from '@crossbind/extension-dialog/page';
     export * from '@crossbind/extension-menu/page';
@@ -26,7 +26,7 @@ declare module 'crossbind/app' {
 // the others' code. Each declaration is as @types/node's, which it merges with where the page has them.
 declare namespace NodeJS {
     interface ProcessEnv {
-        readonly CROSSBIND_APP_PLATFORM?: 'macos' | 'windows' | 'linux' | 'ios' | 'android';
+        readonly CROSSBIND_PLATFORM?: 'macos' | 'windows' | 'linux' | 'ios' | 'android';
     }
     interface Process {
         env: ProcessEnv;

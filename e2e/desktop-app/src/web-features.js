@@ -1,7 +1,7 @@
 // What the web view gives a page, as a web build there would use it, printed for e2e/run.mjs to show: at the app's own
 // origin asserted nowhere, as the platforms differ and the loop's time differs by machine, and at a project's by
 // src/served-origins.js.
-import { device, invoke } from 'crossbind/app';
+import { device, invoke } from '@crossbind/extension-app/page';
 import { REACH_PORT } from '../e2e/launch.mjs';
 
 const ANSWER_TIMEOUT_MS = 5000;

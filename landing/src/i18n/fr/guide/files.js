@@ -9,8 +9,8 @@ export default {
         'Le système de fichiers d’origine privé (OPFS)\u00a0: les fichiers survivent à un rechargement. Il faut l’option `fs.opfs` activée (par défaut dans les builds `mt`), le module dans un worker et un navigateur qui le prend en charge.',
     "Memory: files last for the tab's session. Always there.":
         'La mémoire\u00a0: les fichiers durent le temps de la session de l’onglet. Toujours disponible.',
-    '`<app>` is `general.name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
-        '`<app>` est la valeur `general.name` de `crossbind.config.js`. Les navigateurs ne donnent à OPFS son accès synchrone aux fichiers que dans les workers, donc\u00a0:',
+    '`<app>` is `name` from `crossbind.config.js`. Browsers give OPFS its synchronous file access only in workers, so:':
+        '`<app>` est la valeur `name` de `crossbind.config.js`. Les navigateurs ne donnent à OPFS son accès synchrone aux fichiers que dans les workers, donc\u00a0:',
     'OPFS requires useWorker: true': 'OPFS exige useWorker: true',
     'Mounting `/opfs/...` on the page thread throws. Where the browser has no OPFS, or blocks it, the path falls back to `/memfs/` and the reason is logged: writes keep working but no longer persist.':
         'Monter `/opfs/...` sur le thread de la page lève une exception. Là où le navigateur n’a pas OPFS, ou le bloque, le chemin se replie sur `/memfs/` et la raison est écrite dans le journal\u00a0: les écritures fonctionnent toujours, mais ne persistent plus.',

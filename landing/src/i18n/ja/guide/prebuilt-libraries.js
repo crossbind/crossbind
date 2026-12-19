@@ -19,8 +19,8 @@ export default {
         'wasm32 のライブラリ（`st` と `mt`）。ブラウザー、Node.js、エッジ向け。',
     'arm64-v8a and x86_64 libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
         'arm64-v8a と x86_64 のライブラリ。[アプリ](/guide/apps/)と [React Native](/guide/react-native/) 向け。',
-    'Device and simulator libraries as an xcframework, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
-        'デバイスとシミュレーターのライブラリを xcframework にしたもの。[アプリ](/guide/apps/)と [React Native](/guide/react-native/) 向け。',
+    'Device and simulator libraries, for [Apps](/guide/apps/) and [React Native](/guide/react-native/).':
+        'デバイスとシミュレーターのライブラリ。[アプリ](/guide/apps/)と [React Native](/guide/react-native/) 向け。',
     'arm64 and x64 libraries, for [Apps](/guide/apps/) (all but `-linuxmusl`), [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
         'arm64 と x64 のライブラリ。[アプリ](/guide/apps/)（`-linuxmusl` を除く）、[Node.js のアドオン](/guide/node/#addon)、[Electron](/guide/electron/)、[ネイティブの実行可能ファイル](/guide/executables/#native)向け。',
     '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':

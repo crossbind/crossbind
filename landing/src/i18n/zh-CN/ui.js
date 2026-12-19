@@ -265,6 +265,7 @@ export default {
     Search: '搜索',
     'Search packages': '搜索包',
     'Where packages come from': '包的来源',
+    'Choose one source for zlib. Remove {id} first.': 'zlib 只能选择一个来源。请先删除 {id}。',
     'Add {name}': '添加 {name}',
     'No {source} package matches.': '没有匹配的 {source} 包。',
     'A project uses {count} packages at most.': '一个项目最多使用 {count} 个包。',

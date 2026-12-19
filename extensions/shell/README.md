@@ -10,10 +10,12 @@ npx crossbind add @crossbind/extension-shell
 ```
 
 ```js
-import shell from '@crossbind/extension-shell/crossbind.extension.js';
+import shell from '@crossbind/extension-shell';
 
 export default {
-    target: { runtimeEnv: 'app' },
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
     extensions: [shell({ openPath: ['logs', 'picked'] })],
 };
 ```
@@ -21,7 +23,7 @@ export default {
 ## Use
 
 ```js
-import { shell } from 'crossbind/app';
+import { shell } from '@crossbind/extension-app/page';
 
 await shell.openExternal('https://crossbind.dev');
 await shell.revealInFolder(path);

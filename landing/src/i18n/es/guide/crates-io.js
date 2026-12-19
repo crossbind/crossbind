@@ -14,8 +14,8 @@ export default {
     'Import it': 'Impórtalo',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         'El prefijo distingue un crate de un paquete de npm con el mismo nombre, como hace `node:`. Un solo `initNative()` expone todos los módulos. Importar un crate que `cargo({ … })` no declara hace fallar la compilación.',
-    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        'En un navegador el módulo se ejecuta por defecto en un worker, así que cada llamada devuelve una promesa ([Navegador](/guide/browser/#runtime)). Node.js sin empaquetador resuelve las importaciones `cargo:` mediante los hooks que escribe `crossbind build -e node` ([Node.js](/guide/node/)).',
+    'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -o node` writes ([Node.js](/guide/node/)).':
+        'En un navegador el módulo se ejecuta por defecto en un worker, así que cada llamada devuelve una promesa ([Navegador](/guide/browser/#runtime)). Node.js sin empaquetador resuelve las importaciones `cargo:` mediante los hooks que escribe `crossbind build -o node` ([Node.js](/guide/node/)).',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
         'Dos crates pueden exportar el mismo nombre, como `semver::Version` y `uuid::Version`. Importa cada uno desde su módulo `cargo:` y renómbralo con `as`; en el objeto del módulo con el que se resuelve `initNative()`, tienen nombres con prefijo.',
     'One module at a time': 'Un módulo a la vez',

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { ANDROID_API_LEVEL, appLinkParts, state } from '../crossbind.js';
+import { appLinkParts, appConfig, host } from '../crossbind.js';
 import { HERMES } from '../utils/hermes.js';
 import resolveAppHostRoot from '../utils/resolveAppHost.js';
 import { SIGNING } from './androidGradle.js';
@@ -210,7 +210,7 @@ android {
     defaultConfig {
         applicationId ${groovyString(id)}
         // The module's libraries are built against this API level.
-        minSdk ${ANDROID_API_LEVEL}
+        minSdk ${host().minimum('android')}
         targetSdk ${TARGET_SDK}
         versionCode ${version.code}
         versionName ${groovyString(version.name)}
@@ -286,7 +286,7 @@ export default function writeGradleProject(to, {
     parts, id, label, version, icons = null, urlSchemes = [], fileTypes = [], links = [], shortcutItems = [], background = null, darkBackground = null,
     permissions = [], java = [], extensionPermissions = [], manifests = [], resources = [], maven = [], cleartext = false,
 }) {
-    const { name } = state.config.general;
+    const { name } = appConfig().general;
     if (parts.length === 0) throw new Error(`crossbind: no part of the Android app ${name} is built, so there is no Gradle project to write.`);
     // What the extensions add is read before the project goes, which a manifest crossbind refuses then leaves as it was.
     const added = manifests.map(({ name: extension, file }) => manifestParts(extension, file));

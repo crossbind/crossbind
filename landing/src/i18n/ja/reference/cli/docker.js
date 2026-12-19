@@ -1,22 +1,13 @@
 // The reference's "crossbind docker" page (src/reference/pages/cli/docker.js) in Japanese, keyed by its English.
 export default {
-    'crossbind docker': 'crossbind docker',
-    docker: 'docker',
-    'Manages the long-lived toolchain containers RUNNER=DOCKER_EXEC runs steps in.':
-        'RUNNER=DOCKER_EXEC が手順を実行する、長時間動作するツールチェーンのコンテナーを管理します。',
-    '`crossbind docker` manages the toolchain containers `RUNNER=DOCKER_EXEC` runs build steps in.':
-        '`crossbind docker` は、`RUNNER=DOCKER_EXEC` がビルドの手順を実行するツールチェーンのコンテナーを管理します。',
-    'One container per toolchain image and project. `[image]` is `web` (the default), `android`, `android-app`, `linux` or `windows`.':
-        'ツールチェーンのイメージとプロジェクトごとに 1 つのコンテナー。`[image]` は `web`（既定）、`android`、`android-app`、`linux`、`windows` のいずれかです。',
-    Command: 'コマンド',
-    Does: '内容',
-    'creates the long-lived container that `RUNNER=DOCKER_EXEC` runs steps in':
-        '`RUNNER=DOCKER_EXEC` が手順を実行する、長期間動くコンテナーを作成する',
-    'starts it': '起動する',
-    'stops it': '停止する',
-    'removes it': '削除する',
-    'runs one program in the web image as a build step would, in `.crossbind/build`':
-        'ビルドの手順と同じように、web のイメージの中でプログラムを 1 つ `.crossbind/build` で実行する',
-    'The default, `RUNNER=DOCKER_RUN`, needs none of these: it starts a fresh container of the pinned image for every step.':
-        '既定の `RUNNER=DOCKER_RUN` では、どれも必要ありません：手順ごとに、固定したイメージの新しいコンテナーを起動します。',
+    'crossbind docker-exec': 'crossbind docker-exec',
+    'docker-exec': 'docker-exec',
+    'Reuse a Docker container across builds in a workspace.': 'ワークスペース内のビルド間で Docker コンテナーを再利用します。',
+    'Reuse a Docker container across builds in a workspace. Select the runner with `CROSSBIND_RUNNER=docker-exec`.':
+        'ワークスペース内のビルド間で Docker コンテナーを再利用します。ランナーは `CROSSBIND_RUNNER=docker-exec` で選択します。',
+    'The first build starts the container and leaves it available. A stopped container with the same name can block a later build. Remove it when no builds are running.':
+        '最初のビルドがコンテナーを起動し、使える状態のまま残します。同じ名前の停止したコンテナーがあると、後のビルドが妨げられることがあります。ビルドが実行されていないときに削除してください。',
+    'Show the commands for reusable containers.': '再利用できるコンテナー用のコマンドを表示します。',
+    'Remove the containers owned by this workspace. This can interrupt a running build in another project in the same workspace.':
+        'このワークスペースが所有するコンテナーを削除します。同じワークスペースにある別のプロジェクトの実行中のビルドが中断されることがあります。',
 };

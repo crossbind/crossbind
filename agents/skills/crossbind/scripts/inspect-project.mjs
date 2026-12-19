@@ -196,14 +196,18 @@ function detectFramework(root, pkg, dependencies) {
     }
 
     const buildScript = String(pkg?.scripts?.build ?? '');
-    const runtimeMatch = buildScript.match(/(?:-e|--runtime-env)\s+(browser|edge|node)\b/);
+    // Inspect literals without importing or executing the project's configuration.
+    const file = firstExistingFile(root, CROSSBIND_CONFIG_FILES);
+    const script = buildScript.match(/(?:-o|--output|-e|--runtime-env)\s+(browser|edge|node-addon|node)\b/);
+    const runtimeMatch = script ?? (file && fs.readFileSync(path.join(root, file), 'utf8')
+        .match(/^\s*output:\s*['"](browser|edge|node-addon|node)['"]/m));
     if (runtimeMatch) {
-        const runtime = runtimeMatch[1];
+        const runtime = runtimeMatch[1] === 'node-addon' ? 'node' : runtimeMatch[1];
         const framework = runtime === 'node' ? 'nodejs' : runtime === 'edge' ? 'cloudflare-worker' : 'vanilla';
         return {
             framework,
             confidence: runtime === 'edge' ? 'medium' : 'high',
-            evidence: [{ kind: 'script', value: `crossbind build -e ${runtime}` }],
+            evidence: [script ? { kind: 'script', value: buildScript } : { kind: 'file', value: file }],
             targets: [runtime],
         };
     }

@@ -6,7 +6,7 @@
 
 - Smallest working example of “I have a tiny C++ project and want other examples or E2E fixtures to consume it.”
 - Used by browser, Node and React Native examples and fixtures as a workspace dependency.
-- Reference for `crossbind.config.js` shape with `export.type: 'cmake'`.
+- Reference for the library descriptor exported by `index.js`.
 
 ## Layout
 
@@ -14,8 +14,8 @@
 examples/lib-prebuilt-matrix/
 ├── src/native/                           ← C++ source (matrix multiplier)
 ├── playground/                           ← optional standalone test
-├── crossbind.config.js                       ← export.type cmake, base + output paths
-├── crossbind-example-lib-prebuilt-matrix.podspec  ← iOS package manifest
+├── crossbind.config.js                   ← outputs and platforms
+├── index.js                              ← library descriptor, headers and archive name
 ├── dist/                                 ← generated package output; do not hand-edit
 ├── package.json
 └── README.md
@@ -27,7 +27,7 @@ examples/lib-prebuilt-matrix/
 
 Two reasons:
 1. The matrix-multiplier C++ is application-owned demonstration code, not a versioned upstream dependency.
-2. Demonstrates the inline alternative to packaging: the user's own C++ wrapped in a `crossbind.config.js` and exported as a workspace dep.
+2. Demonstrates the inline alternative to packaging: the user's own C++ described in `index.js` and exported as a workspace dep.
 
 If you're looking at how a real prebuilt package is shaped, see `extensions/zlib/` instead — that's the canonical for a new library family.
 
@@ -41,7 +41,7 @@ pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build
 pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build:wasm
 pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build:android
 pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build:ios          # macOS only
-pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build:desktop      # darwin on macOS; linux, linuxmusl, win32 in Docker
+pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build:desktop      # macos locally, linux, linuxmusl and windows in Docker
 ```
 
 The desktop archives are what `examples/backend-nodejs-native`, `examples/desktop-electron` and `examples/native-executable` link. `build:desktop` also builds the package's own Node-API addons, which `node/napi` loads (`examples/backend-nodejs-standalone`); `node/wasm` and `edge/wasm` load its WebAssembly builds. The release train builds the archives on the runners of their platforms and the addons on its node runners.

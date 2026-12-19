@@ -184,7 +184,7 @@ jobs:
         env:
             # The leg's crate imports are resolved with cargo metadata, which runs in the image unless the runner
             # is LOCAL.
-            CROSSBIND_RUNNER: LOCAL
+            CROSSBIND_RUNNER: local
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
             - name: Install pnpm
@@ -221,6 +221,9 @@ jobs:
               with:
                   path: ~/.crossbind/cache/hermes
                   key: ${{ steps.hermes.outputs.cache-primary-key }}
+            # A release Mac app holds both Apple silicon and Intel; the runner's Rust has the first alone.
+            - name: Add Rust's Intel Mac target
+              run: rustup target add x86_64-apple-darwin
             - name: Restore the bridge tools
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
@@ -283,7 +286,8 @@ jobs:
             deployment: false
         timeout-minutes: 60
         env:
-            CROSSBIND_RUNNER: LOCAL
+            CROSSBIND_RUNNER: local
+            CROSSBIND_PLATFORM: ios
             CROSSBIND_APP_PLATFORM: ios
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -373,7 +377,8 @@ jobs:
             deployment: false
         timeout-minutes: 60
         env:
-            CROSSBIND_RUNNER: LOCAL
+            CROSSBIND_RUNNER: local
+            CROSSBIND_PLATFORM: ios
             CROSSBIND_APP_PLATFORM: ios
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -446,7 +451,7 @@ jobs:
                   name: preview-pill-ios
                   if-no-files-found: ignore
                   overwrite: true
-                  path: e2e/app-projects/dist/indicator/
+                  path: e2e/app-projects/release/indicator/
                   retention-days: 7
             # sccache finishes the cache writes it still holds as it stops, and reports what the job took from the cache.
             - name: Stop the compiler cache
@@ -525,7 +530,7 @@ jobs:
               # server.
               run: |
                   sudo apt-get update
-                  sudo apt-get install -y --no-install-recommends ./e2e/desktop-app/dist/crossbind-e2e-desktop-app-linux-x64.deb dbus python3-gi xdotool x11-utils
+                  sudo apt-get install -y --no-install-recommends ./e2e/desktop-app/release/crossbind-e2e-desktop-app-linux-x64.deb dbus python3-gi xdotool x11-utils
             - name: Run the conformance suite in the app and in the installed app
               # WebKitGTK runs without its sandbox and GPU compositing, as in the containers the app was measured in.
               env:
@@ -557,6 +562,7 @@ jobs:
             deployment: false
         timeout-minutes: 60
         env:
+            CROSSBIND_PLATFORM: windows
             CROSSBIND_APP_PLATFORM: windows
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -599,7 +605,7 @@ jobs:
               # A file of their name in the app's folder, as in one it was downloaded to, would otherwise run inside it.
               run: |
                   image="ghcr.io/crossbind/windows@$(node -p "require('./core/crossbind/src/assets/toolchain-digests.json').images.windows.index")"
-                  for exe in e2e/desktop-app/dist/crossbind-e2e-desktop-app-win32-*/crossbind-e2e-desktop-app.exe; do
+                  for exe in e2e/desktop-app/release/crossbind-e2e-desktop-app-win32-*/crossbind-e2e-desktop-app.exe; do
                       docker run --rm --entrypoint /opt/llvm-mingw/bin/llvm-readobj -v "$PWD:/w" -w /w "$image" --coff-load-config "$exe" \
                           | grep -q 'DependentLoadFlags: 0x800' || { echo "$exe looks for its DLLs in its own folder first"; exit 1; }
                   done
@@ -611,11 +617,11 @@ jobs:
                   # A re-run of this job uploads under the same name again.
                   overwrite: true
                   path: |
-                      e2e/desktop-app/dist/crossbind-e2e-desktop-app-win32-x64/
-                      e2e/desktop-app/dist/crossbind-e2e-desktop-app-win32-arm64/
-                      e2e/desktop-app/dist/crossbind-e2e-desktop-app-win32-*-setup.exe
-                      e2e/desktop-app/dist/crossbind-e2e-desktop-app-win32-*.msix
-                      e2e/desktop-app/dist/crossbind-e2e-desktop-app-win32-*.probe.json
+                      e2e/desktop-app/release/crossbind-e2e-desktop-app-win32-x64/
+                      e2e/desktop-app/release/crossbind-e2e-desktop-app-win32-arm64/
+                      e2e/desktop-app/release/crossbind-e2e-desktop-app-win32-*-setup.exe
+                      e2e/desktop-app/release/crossbind-e2e-desktop-app-win32-*.msix
+                      e2e/desktop-app/release/crossbind-e2e-desktop-app-win32-*.probe.json
                   retention-days: 1
             - name: Keep e2e/app-page-requests for the runners that open it
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -624,8 +630,8 @@ jobs:
                   if-no-files-found: error
                   overwrite: true
                   path: |
-                      e2e/app-page-requests/dist/crossbind-e2e-app-page-requests-win32-x64/
-                      e2e/app-page-requests/dist/crossbind-e2e-app-page-requests-win32-arm64/
+                      e2e/app-page-requests/release/crossbind-e2e-app-page-requests-win32-x64/
+                      e2e/app-page-requests/release/crossbind-e2e-app-page-requests-win32-arm64/
                   retention-days: 1
             - name: Keep the app that opens previews for the runners that open it
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -634,8 +640,8 @@ jobs:
                   if-no-files-found: error
                   overwrite: true
                   path: |
-                      e2e/app-projects/dist/crossbind-e2e-app-projects-win32-x64/
-                      e2e/app-projects/dist/crossbind-e2e-app-projects-win32-arm64/
+                      e2e/app-projects/release/crossbind-e2e-app-projects-win32-x64/
+                      e2e/app-projects/release/crossbind-e2e-app-projects-win32-arm64/
                   retention-days: 1
     app-windows-run:
         # Each Windows runner opens the app built for it, on its own WebView2 Runtime. The checkout's directory has a
@@ -680,10 +686,10 @@ jobs:
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   name: windows-app
-                  path: ünicode/e2e/desktop-app/dist
+                  path: ünicode/e2e/desktop-app/release
             - name: Trust the key the build signed with, so that the app's updater holds an update to the app's signer
               run: |
-                  $certificate = (Get-AuthenticodeSignature e2e\desktop-app\dist\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}\crossbind-e2e-desktop-app.exe).SignerCertificate
+                  $certificate = (Get-AuthenticodeSignature e2e\desktop-app\release\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}\crossbind-e2e-desktop-app.exe).SignerCertificate
                   if (-not $certificate) { throw 'the app carries no signature' }
                   $store = [System.Security.Cryptography.X509Certificates.X509Store]::new('Root', 'LocalMachine')
                   $store.Open('ReadWrite')
@@ -704,19 +710,19 @@ jobs:
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   name: windows-projects
-                  path: ünicode/e2e/app-projects/dist
+                  path: ünicode/e2e/app-projects/release
             - name: Open the previews of made-up accounts in it, against a stand-in for crossbind cloud
               run: node e2e/app-projects/e2e/run.mjs
             - name: Restore e2e/app-page-requests
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   name: windows-page-requests
-                  path: ünicode/e2e/app-page-requests/dist
+                  path: ünicode/e2e/app-page-requests/release
             - name: Answer the host's own page dialogs as the app's user would
               run: node e2e/app-page-requests/e2e/run.mjs
             - name: Check that the profile moved to the app's own local folder
               run: |
-                  if (-not (Test-Path "$env:LOCALAPPDATA\dev.crossbind.crossbind-e2e-desktop-app\WebView2\crossbind-profile")) { throw 'the profile of a release before did not move' }
+                  if (-not (Test-Path "$env:LOCALAPPDATA\dev.crossbind.e2e.desktopapp\WebView2\crossbind-profile")) { throw 'the profile of a release before did not move' }
                   if (Test-Path "$env:APPDATA\crossbind-e2e-desktop-app.exe") { throw 'the profile of a release before stayed in the roaming folder' }
             - name: Check what the setup program asks of the WebView2 bootstrapper before running it
               # The command installer.nsi runs, with the system's own PowerShell, which its 32-bit setup program finds
@@ -730,7 +736,7 @@ jobs:
                   $bootstrapper = "$env:RUNNER_TEMP\MicrosoftEdgeWebview2Setup.exe"
                   Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $bootstrapper -MaximumRetryCount 3 -RetryIntervalSec 5
                   Set-Content -Path "$env:RUNNER_TEMP\unsigned.exe" -Value 'not a program'
-                  $expected = @{ $bootstrapper = 0; "$env:RUNNER_TEMP\unsigned.exe" = 1; "$PWD\e2e\desktop-app\dist\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}\crossbind-e2e-desktop-app.exe" = 1 }
+                  $expected = @{ $bootstrapper = 0; "$env:RUNNER_TEMP\unsigned.exe" = 1; "$PWD\e2e\desktop-app\release\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}\crossbind-e2e-desktop-app.exe" = 1 }
                   foreach ($file in $expected.Keys) {
                       $env:CROSSBIND_WEBVIEW2_BOOTSTRAPPER = $file
                       $check = Start-Process -FilePath $program -ArgumentList $arguments -NoNewWindow -Wait -PassThru
@@ -738,15 +744,15 @@ jobs:
                   }
             - name: Install the app with its setup program, whose Settings entry names package.json's author as the publisher
               run: |
-                  $setup = Start-Process -Wait -PassThru -FilePath e2e\desktop-app\dist\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}-setup.exe -ArgumentList /S
+                  $setup = Start-Process -Wait -PassThru -FilePath e2e\desktop-app\release\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}-setup.exe -ArgumentList /S
                   if ($setup.ExitCode -ne 0) { throw "the setup program exited with $($setup.ExitCode)" }
-                  $entry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\dev.crossbind.crossbind-e2e-desktop-app'
+                  $entry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\dev.crossbind.e2e.desktopapp'
                   $publisher = (Get-ItemProperty -LiteralPath $entry).Publisher
                   if ($publisher -ne 'crossbind e2e') { throw "the Settings entry names '$publisher' as the publisher, not package.json's author by name" }
             - name: Check that the app, its setup program and its uninstaller carry the build's signature
               run: |
-                  $files = "e2e\desktop-app\dist\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}\crossbind-e2e-desktop-app.exe",
-                      "e2e\desktop-app\dist\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}-setup.exe",
+                  $files = "e2e\desktop-app\release\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}\crossbind-e2e-desktop-app.exe",
+                      "e2e\desktop-app\release\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}-setup.exe",
                       "$env:LOCALAPPDATA\Programs\crossbind-e2e-desktop-app\uninstall.exe"
                   foreach ($file in $files) {
                       # The runner trusts the throwaway key, so a sound signature by it is valid, as the updater asks.
@@ -771,7 +777,7 @@ jobs:
                   Set-Item -LiteralPath "$dropped\shell\open\command" -Value "`"$exe`" `"%1`""
                   Set-Item -LiteralPath "$foreign\shell\open\command" -Value '"C:\elsewhere\app.exe" "%1"'
                   $running = Start-Process -PassThru -FilePath $exe
-                  $setup = Start-Process -PassThru -FilePath e2e\desktop-app\dist\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}-setup.exe -ArgumentList "/S /UPDATE /D=$app"
+                  $setup = Start-Process -PassThru -FilePath e2e\desktop-app\release\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}-setup.exe -ArgumentList "/S /UPDATE /D=$app"
                   # PowerShell reads a process's exit code through a handle it took while the process ran.
                   $null = $setup.Handle
                   Start-Sleep -Seconds 3
@@ -794,7 +800,7 @@ jobs:
               run: |
                   $app = "$env:LOCALAPPDATA\Programs\crossbind-e2e-desktop-app"
                   $shortcut = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\crossbind-e2e-desktop-app.lnk"
-                  $entry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\dev.crossbind.crossbind-e2e-desktop-app'
+                  $entry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\dev.crossbind.e2e.desktopapp'
                   $scheme = 'HKCU:\Software\Classes\crossbind-e2e'
                   # The probe extension's scheme, which the setup program registers beside the app's.
                   $probe = 'HKCU:\Software\Classes\crossbind-probe'
@@ -838,16 +844,18 @@ jobs:
                   node-version-file: .nvmrc
                   architecture: ${{ matrix.arch }}
             - name: Install the conformance kit
-              run: pnpm install --frozen-lockfile --prod --filter "@crossbind/e2e-desktop-app..."
+              # Not --prod: the run imports the app's config, whose workspace extensions find crossbind among their own
+              # devDependencies.
+              run: pnpm install --frozen-lockfile --filter "@crossbind/e2e-desktop-app..."
             - name: Restore the app
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   name: windows-app
-                  path: e2e/desktop-app/dist
+                  path: e2e/desktop-app/release
             - name: Trust the key the build signed with, as a user who installs a package handed out does
               run: |
                   # The build signs the app's executable with the same key.
-                  $certificate = (Get-AuthenticodeSignature e2e\desktop-app\dist\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}\crossbind-e2e-desktop-app.exe).SignerCertificate
+                  $certificate = (Get-AuthenticodeSignature e2e\desktop-app\release\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}\crossbind-e2e-desktop-app.exe).SignerCertificate
                   if (-not $certificate) { throw 'the app carries no signature' }
                   $store = [System.Security.Cryptography.X509Certificates.X509Store]::new('TrustedPeople', 'LocalMachine')
                   $store.Open('ReadWrite')
@@ -855,8 +863,8 @@ jobs:
                   $store.Close()
             - name: Install the package, which names the build's key as its publisher
               run: |
-                  Add-AppxPackage -Path e2e\desktop-app\dist\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}.msix
-                  $package = Get-AppxPackage dev.crossbind.crossbind-e2e-desktop-app
+                  Add-AppxPackage -Path e2e\desktop-app\release\crossbind-e2e-desktop-app-win32-${{ matrix.arch }}.msix
+                  $package = Get-AppxPackage dev.crossbind.e2e.desktopapp
                   if ($package.Status -ne 'Ok') { throw "the package is $($package.Status)" }
                   if ($package.Publisher -ne 'CN=crossbind e2e') { throw "the package names $($package.Publisher) as its publisher, not the build's key" }
                   if ($package.Architecture -ne '${{ matrix.arch }}') { throw "the package is for $($package.Architecture)" }
@@ -884,6 +892,7 @@ jobs:
             deployment: false
         timeout-minutes: 60
         env:
+            CROSSBIND_PLATFORM: android
             CROSSBIND_APP_PLATFORM: android
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -936,5 +945,5 @@ jobs:
                   name: preview-pill-android
                   if-no-files-found: ignore
                   overwrite: true
-                  path: e2e/app-projects/dist/indicator/
+                  path: e2e/app-projects/release/indicator/
                   retention-days: 7

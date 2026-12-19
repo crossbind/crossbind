@@ -14,9 +14,9 @@
         ],
         "facts": [
             {
-                "claim": "Leaves `target.runtimeEnv` out of `crossbind.config.js`, so that `vite build` still makes the website and `crossbind app build` the app",
+                "claim": "Builds the same page for the web with `vite build` and for the app with `crossbind build`",
                 "doc": "references/guide/apps.md",
-                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app, and the tool's own build, as `vite build`, makes the web page."
+                "literal": "A direct `vite build` builds the website."
             },
             {
                 "claim": "Adds crossbind's app host (`@crossbind/extension-app`) and its Vite plugin to the project",
@@ -24,14 +24,14 @@
                 "literal": "in an existing project, install the app host, list it as `app()` in `extensions`"
             },
             {
-                "claim": "Builds the Windows app with `crossbind app build -p windows` and the Linux app with `crossbind app build -p linux`",
+                "claim": "Builds the Windows app with `crossbind build -p windows` and the Linux app with `crossbind build -p linux`",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p linux`:"
+                "literal": "`crossbind build -p linux`"
             },
             {
                 "claim": "Says the Linux and Windows apps build in Docker",
                 "doc": "references/reference/cli/app.md",
-                "literal": "Linux, Windows and Android apps build in the pinned Docker images, so they need `RUNNER=DOCKER_RUN` or `DOCKER_EXEC`"
+                "literal": "Linux, Windows and Android builds use Docker"
             }
         ],
         "split": "train"
@@ -55,9 +55,9 @@
                 "literal": "- `crossbind app dev -p ios`:"
             },
             {
-                "claim": "Builds the Android app with `crossbind app build -p android`, or runs it with `crossbind app dev -p android`",
+                "claim": "Builds the Android app with `crossbind build -p android`, or runs it with `crossbind app dev -p android`",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p android`:"
+                "literal": "`crossbind build -p android`"
             },
             {
                 "claim": "Says the Android app builds in Docker and runs on an emulator or a device that `adb` reaches, neither of which crossbind starts",
@@ -87,7 +87,7 @@
                 "literal": "my-app Desktop App"
             },
             {
-                "claim": "Sets the menu from the page with `menu.set` from `crossbind/app` and hears its clicks as the `menu` event",
+                "claim": "Sets the menu from the page with `menu.set` from `@crossbind/extension-app/page` and hears its clicks as the `menu` event",
                 "doc": "references/guide/menus-and-tray.md",
                 "literal": "await menu.set(["
             },
@@ -97,7 +97,7 @@
                 "literal": "{ role: 'quit' },"
             },
             {
-                "claim": "Opens and saves through `dialog.open` and `dialog.save` from `crossbind/app`",
+                "claim": "Opens and saves through `dialog.open` and `dialog.save` from `@crossbind/extension-app/page`",
                 "doc": "references/guide/apps.md",
                 "literal": "const file = await dialog.save({ defaultName: 'report.csv'"
             }
@@ -130,14 +130,14 @@
                 "literal": "my-app Desktop App"
             },
             {
-                "claim": "Has its user pick the file with `dialog.open` from `crossbind/app`, which gives the native code the file's path",
+                "claim": "Has its user pick the file with `dialog.open` from `@crossbind/extension-app/page`, which gives the native code the file's path",
                 "doc": "references/reference/js/app.md",
                 "literal": "- `dialog.open({ title, defaultPath, filters, directory, multiple })` (every platform): The paths of the files or folders its user picks"
             },
             {
-                "claim": "Builds the three desktop apps with `crossbind app build`, `-p windows` and `-p linux`",
+                "claim": "Builds the three desktop apps with `crossbind build`, `-p windows` and `-p linux`",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p windows`:"
+                "literal": "`crossbind build -p windows`"
             }
         ],
         "split": "train"
@@ -164,12 +164,12 @@
             {
                 "claim": "Makes the iOS and Android apps with `crossbind app` (`-p ios`, `-p android`) from the same Vite page as the web build",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p ios`:"
+                "literal": "`crossbind build -p ios`"
             },
             {
-                "claim": "Keeps the web build, where the native code is WebAssembly, by leaving `target.runtimeEnv` out of the config",
+                "claim": "Builds the same page for the web with `vite build` and for the app with `crossbind build`",
                 "doc": "references/guide/apps.md",
-                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app, and the tool's own build, as `vite build`, makes the web page."
+                "literal": "A direct `vite build` builds the website."
             },
             {
                 "claim": "On the web, gets the files its user picks to GDAL by mounting them in the module's filesystem, as `autoMountFiles` does",
@@ -242,9 +242,9 @@
                 "literal": "any C++ or Rust it imports runs natively in the app's own process"
             },
             {
-                "claim": "Runs it with `crossbind app dev` or builds it with `crossbind app build`",
+                "claim": "Runs it with `crossbind app dev` or builds it with `crossbind build`",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build`:"
+                "literal": "`crossbind build` first asks the tool for the page, then builds the app"
             }
         ],
         "split": "train"
@@ -271,12 +271,12 @@
             {
                 "claim": "Builds the website from the same project with `vite build`, PROJ running as WebAssembly there",
                 "doc": "references/guide/apps.md",
-                "literal": "the tool's own build, as `vite build`, makes the web page"
+                "literal": "A direct `vite build` builds the website."
             },
             {
-                "claim": "Builds the iOS and Android apps with `crossbind app build -p ios` and `-p android`",
+                "claim": "Builds the iOS and Android apps with `crossbind build -p ios` and `-p android`",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p android`:"
+                "literal": "`crossbind build -p android`"
             }
         ],
         "split": "train"
@@ -301,9 +301,9 @@
                 "literal": "import a .rs file from JavaScript, the way you import a header"
             },
             {
-                "claim": "Makes it a crossbind app built for the four platforms: `crossbind app build` with `-p windows`, `-p ios` and `-p android`",
+                "claim": "Makes it a crossbind app built for the four platforms: `crossbind build` with `-p windows`, `-p ios` and `-p android`",
                 "doc": "references/guide/apps.md",
-                "literal": "- `crossbind app build -p windows`:"
+                "literal": "`crossbind build -p windows`"
             }
         ],
         "split": "test"
@@ -361,9 +361,9 @@
                 "literal": "@crossbind/extension-zstd"
             },
             {
-                "claim": "Builds the website with `vite build` and the desktop app with `crossbind app build` from the one project, which leaves `target.runtimeEnv` out",
+                "claim": "Builds the same page for the web with `vite build` and for the app with `crossbind build`",
                 "doc": "references/guide/apps.md",
-                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app, and the tool's own build, as `vite build`, makes the web page."
+                "literal": "A direct `vite build` builds the website."
             }
         ],
         "split": "train"
@@ -495,14 +495,14 @@
                 "literal": "@crossbind/extension-zstd"
             },
             {
-                "claim": "Builds for the edge runtime, with `-e edge` in the `crossbind build` command",
+                "claim": "Builds for the edge runtime, with `-o edge` in the `crossbind build` command",
                 "doc": "references/guide/edge.md",
-                "literal": "crossbind build -p wasm -a wasm32 -r st -e edge -b release"
+                "literal": "crossbind build -p wasm -a wasm32 -t st -o edge -b release"
             },
             {
                 "claim": "Builds single-threaded, as an edge runtime has no threads",
                 "doc": "references/guide/edge.md",
-                "literal": "`-e edge` makes a single-threaded WebAssembly module and loader"
+                "literal": "`-o edge` makes a single-threaded WebAssembly module"
             }
         ],
         "split": "test"
@@ -565,9 +565,9 @@
                 "literal": "from 'conan:zlib/zlib.h';"
             },
             {
-                "claim": "Builds Node-API addons with `-e node` for the desktop platforms (`-p darwin,linux,linuxmusl,win32`, or `-p host` for this machine's)",
+                "claim": "Builds Node-API addons with `-o node-addon` for the desktop platforms (`-p macos,linux,linuxmusl,windows`, or `-p host` for this machine's)",
                 "doc": "references/guide/node.md",
-                "literal": "`-p darwin,linux,linuxmusl,win32` builds all four, each for arm64 and x64"
+                "literal": "`-p macos,linux,linuxmusl,windows` builds all four"
             },
             {
                 "claim": "Adds `@crossbind/core-embind-napi`, which the addon build needs",
@@ -708,9 +708,9 @@
                 "literal": "with `@crossbind/core-embind-napi` installed"
             },
             {
-                "claim": "Builds with `-e node` for a desktop platform, as `crossbind build -p host -e node`, in place of the `-p wasm` build",
+                "claim": "Builds with `-o node-addon` for a desktop platform, as `crossbind build -p host -o node-addon`, in place of the `-p wasm` build",
                 "doc": "references/guide/node.md",
-                "literal": "crossbind build -p host -e node -b release"
+                "literal": "crossbind build -p host -o node-addon -b release"
             },
             {
                 "claim": "Says a Linux addon builds in Docker, as a Windows one would, and a macOS addon on a Mac without it",
@@ -735,9 +735,9 @@
         ],
         "facts": [
             {
-                "claim": "Builds the library as a Node-API addon with crossbind (`-e node`, with `@crossbind/core-embind-napi`)",
+                "claim": "Builds the library as a Node-API addon with crossbind (`-o node-addon`, with `@crossbind/core-embind-napi`)",
                 "doc": "references/guide/node.md",
-                "literal": "crossbind build -p host -e node -b release"
+                "literal": "crossbind build -p host -o node-addon -b release"
             },
             {
                 "claim": "Loads the addon in the main process and hands the window its results over IPC",
@@ -771,14 +771,14 @@
         ],
         "facts": [
             {
-                "claim": "Builds the tool with `crossbind build -p wasi -e wasi`",
+                "claim": "Builds the tool with `crossbind build -p wasi -o wasi-cli`",
                 "doc": "references/guide/executables.md",
-                "literal": "crossbind build -p wasi -e wasi -b release"
+                "literal": "crossbind build -p wasi -o wasi-cli -b release"
             },
             {
-                "claim": "Names the tool in the `bin` map of crossbind.config.js",
+                "claim": "Chooses the `wasi-cli` output in crossbind.config.js",
                 "doc": "references/guide/executables.md",
-                "literal": "bin: { tools: { wordfreq: { kind: 'binary', publish: true } } }"
+                "literal": "output: 'wasi-cli'"
             },
             {
                 "claim": "Says whoever runs it needs a WASI runtime, wasmtime 47 or later",
@@ -786,9 +786,9 @@
                 "literal": "wasmtime 47+"
             },
             {
-                "claim": "Points package.json's `bin` at the launcher the build writes, bin/<tool>-wasi.mjs",
+                "claim": "Points package.json's `bin` at a launcher included in the package",
                 "doc": "references/guide/executables.md",
-                "literal": "\"bin\": { \"wordfreq-wasi\": \"bin/wordfreq-wasi.mjs\" }"
+                "literal": "\"bin\": { \"wordfreq\": \"bin/wordfreq.mjs\" }"
             }
         ],
         "split": "train"
@@ -807,9 +807,9 @@
         ],
         "facts": [
             {
-                "claim": "Builds the component with `crossbind build -p wasi -e http`",
+                "claim": "Builds the component with `crossbind build -p wasi -o wasi-http`",
                 "doc": "references/guide/edge.md",
-                "literal": "crossbind build -p wasi -e http -b release"
+                "literal": "crossbind build -p wasi -o wasi-http -b release"
             },
             {
                 "claim": "Makes the entry the function `crossbind::http::handle`, which `<crossbind/http.h>` declares, in place of `main()`",
@@ -838,9 +838,9 @@
         ],
         "facts": [
             {
-                "claim": "Builds with `-e native` for the platforms, as `crossbind build -p linux,linuxmusl,darwin,win32 -e native`",
+                "claim": "Builds with `-o executable` for the platforms, as `crossbind build -p linux,linuxmusl,macos,windows -o executable`",
                 "doc": "references/guide/executables.md",
-                "literal": "crossbind build -p host -e native -b release"
+                "literal": "crossbind build -p host -o executable -b release"
             },
             {
                 "claim": "Says the Linux and Windows executables build in Docker, in crossbind's toolchain images, and the macOS one with Xcode alone",
@@ -850,7 +850,7 @@
             {
                 "claim": "Points crossbind at the sources that hold `main(int, char**)`, which it looks for in `src/native`",
                 "doc": "references/guide/executables.md",
-                "literal": "`-e native` links the `main(int, char**)` in `src/native` into an executable"
+                "literal": "`-o executable` links the `main(int, char**)`"
             }
         ],
         "split": "test"
@@ -876,7 +876,7 @@
             {
                 "claim": "Ships the built libraries in the packages",
                 "doc": "references/guide/publishing-a-library.md",
-                "literal": "Compiled libraries per platform under `dist/prebuilt/`, so the app compiles nothing of yours"
+                "literal": "Include the headers and archives in the published files"
             },
             {
                 "claim": "Does not say a platform's build passed when it did not run it",

@@ -1,6 +1,7 @@
-import mergeConfig from '@crossbind/extension-expat/mergeConfig.mjs';
+import expat from '@crossbind/extension-expat';
 
-// Links what package.json names, the -wasi library variant's set; only the recipe (crossbind.build.js) differs.
-export default mergeConfig({
-    paths: { config: import.meta.url },
-});
+export default {
+    output: 'wasi-cli',
+    platforms: ['wasi'],
+    extensions: [expat({ features: ['tools'] })],
+};

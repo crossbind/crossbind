@@ -1,7 +1,7 @@
-import mergeConfig from '@crossbind/extension-gdal/mergeConfig.mjs';
+import gdal from '@crossbind/extension-gdal';
 
-// gdal-wasi's links, as package.json names them, with BUILD_APPS flipped in crossbind.build.js: upstream produces
-// bin/gdal.
-export default mergeConfig({
-    paths: { config: import.meta.url },
-});
+export default {
+    output: 'wasi-cli',
+    platforms: ['wasi'],
+    extensions: [gdal({ features: ['tools'] })],
+};

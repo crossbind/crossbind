@@ -1,8 +1,11 @@
+import './hostFixture.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
 import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+
+vi.mock('../../../extensions/docker/pull.js', () => ({ pullImage: vi.fn() }));
 
 // docker answers as it would, or as a test's answer says; each Gradle run leaves the outputs its tasks make.
 const calls = [];
@@ -24,16 +27,13 @@ const spawnSync = vi.fn((program, args, options) => {
     return { status: 0, stdout: '', stderr: '' };
 });
 vi.mock('node:child_process', async (importOriginal) => ({ ...await importOriginal(), spawnSync }));
-vi.mock('../src/utils/pullDockerImage.js', () => ({ default: vi.fn(), getDockerImage: () => 'android-app-image' }));
+vi.mock('../src/utils/pullDockerImage.js', async original => ({ ...await original(), default: vi.fn(), getDockerImage: () => 'android-app-image' }));
 vi.mock('../src/utils/getOsUserAndGroupId.js', () => ({ default: () => '1000:1000' }));
-// The keychain keeps the passwords of the keys this map names.
-const secrets = new Map();
-vi.mock('../src/utils/keychain.js', () => ({ readSecret: (key) => secrets.get(key) ?? null }));
 
 let base;
 let home;
 const state = { config: { paths: {} }, targets: [] };
-vi.mock('../src/state/index.js', () => ({ default: state }));
+vi.mock('./projectFixture.js', () => ({ default: state }));
 vi.mock('node:os', async (importOriginal) => {
     const real = await importOriginal();
     // Modules read it as they load, before a test sets one.
@@ -41,7 +41,7 @@ vi.mock('node:os', async (importOriginal) => {
 });
 
 const {
-    SIGNING, buildApk, machineUploadKey, packageAndroidRelease, releaseSigning, uploadKeyEnv,
+    SIGNING, buildApk, packageAndroidRelease, releaseSigning,
 } = await import('../../../extensions/app/src/actions/androidGradle.js');
 const { getContentHash } = await import('../src/utils/hash.js');
 const { removeSecretFiles } = await import('../../../extensions/app/src/utils/secretFile.js');
@@ -57,7 +57,6 @@ beforeEach(() => {
     state.config.paths.base = base;
     state.config.paths.project = path.join(base, 'apps', 'demo');
     state.config.system = {};
-    secrets.clear();
     calls.length = 0;
     envs.length = 0;
     answer = () => null;
@@ -266,11 +265,10 @@ describe('the debug APK of a development session', () => {
 
 describe("this machine's upload key", () => {
     test("signs a release whose environment names no key, with the password the keychain keeps", () => {
-        state.config.system = { ANDROID_KEYSTORE: keystore, ANDROID_KEY_ALIAS: 'upload' };
-        secrets.set(keystore, 'kept-4711');
+        const settings = { ANDROID_KEYSTORE: keystore, ANDROID_KEY_ALIAS: 'upload', ANDROID_KEYSTORE_PASSWORD: 'kept-4711' };
         const project = path.join(base, 'dist', 'demo-android');
 
-        packageAndroidRelease(project);
+        packageAndroidRelease(project, settings);
 
         expect(runs()[0]).toContain(`${keystore}:/tmp/crossbind/keystore:ro`);
         expect(runs()[0]).toEqual(expect.arrayContaining([SIGNING.alias, SIGNING.password]));
@@ -279,16 +277,9 @@ describe("this machine's upload key", () => {
         expect(fs.existsSync(`${project}.aab`)).toBe(true);
     });
 
-    test("gives way to the environment's own key, and stops without its password", () => {
-        const system = { ANDROID_KEYSTORE: keystore, ANDROID_KEY_ALIAS: 'upload' };
-        expect(machineUploadKey({ [SIGNING.keystore]: '/elsewhere/own.jks' }, system)).toBeNull();
-        expect(machineUploadKey({}, { ANDROID_KEYSTORE: '' })).toBeNull();
-        expect(machineUploadKey({}, system)).toEqual({ keystore, alias: 'upload', password: null });
-        expect(machineUploadKey({ [SIGNING.password]: 'given' }, system).password).toBe('given');
-        expect(() => uploadKeyEnv({ keystore, alias: 'upload', password: null }))
-            .toThrow(`this machine's upload key, ${keystore}, needs its password: set ${SIGNING.password}, or build on a terminal, which asks for it`);
-        expect(uploadKeyEnv({ keystore, alias: 'upload', password: 'p' }))
-            .toEqual({ [SIGNING.keystore]: keystore, [SIGNING.alias]: 'upload', [SIGNING.password]: 'p' });
+    test('stops when the supplied upload key has no password', () => {
+        expect(() => packageAndroidRelease(upath.join(base, 'demo'), { ANDROID_KEYSTORE: keystore, ANDROID_KEY_ALIAS: 'upload' }))
+            .toThrow(SIGNING.password);
     });
 });
 

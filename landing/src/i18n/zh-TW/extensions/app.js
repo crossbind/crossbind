@@ -5,11 +5,11 @@ export default {
         '應用程式宿主：專案的頁面在系統 WebView 中執行，繫結在 Hermes 中以原生方式執行，成為 macOS、Linux、Windows、iOS 和 Android 應用程式。',
     npm: 'npm',
     Source: '來源',
-    "That installs it with the app's package manager and lists `app()` in the app's `crossbind.config.js`, whose options are the app's settings; `target: { runtimeEnv: 'app' }` makes the project an app:":
-        "這會用應用程式的套件管理工具安裝它，並在應用程式的 `crossbind.config.js` 中列出 `app()`，其選項就是應用程式的設定；`target: { runtimeEnv: 'app' }` 讓專案成為應用程式：",
+    "That installs it with the app's package manager and lists `app()` in the app's `crossbind.config.js`, whose options are the app's settings; `output: 'app'` makes the project an app:":
+        "這會用應用程式的套件管理工具安裝它，並在應用程式的 `crossbind.config.js` 中列出 `app()`，其選項就是應用程式的設定；`output: 'app'` 讓專案成為應用程式：",
     Use: '用法',
-    "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
-        '`crossbind app dev` 在工具的開發伺服器上開啟應用程式，`crossbind app build` 則為本機或 `-p` 指定的平台建置它：macOS、Linux 或 Windows 應用程式，iOS 的 Xcode 專案，或 Android APK。頁面匯入 `crossbind/app` 來使用應用程式自己的函式和事件。',
+    "`crossbind app dev` opens the app on the tool's dev server, and `crossbind build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `@crossbind/extension-app/page` for the app's own functions and events.":
+        '`crossbind app dev` 在工具的開發伺服器上開啟應用程式，`crossbind build` 則為本機或 `-p` 指定的平台建置它：macOS、Linux 或 Windows 應用程式，iOS 的 Xcode 專案，或 Android APK。頁面匯入 `@crossbind/extension-app/page` 來使用應用程式自己的函式和事件。',
     Options: '選項',
     "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
         '`app({ … })` 接收應用程式的設定，每項都是選用的：名稱、id、圖示和視窗，開啟它的連結和檔案，它對裝置說明的理由，它的安裝程式和商店。[參考文件](/reference/app/window/)介紹了每一項。',

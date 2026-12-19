@@ -1,9 +1,6 @@
 {
     "name": "@crossbind/example-lib-source",
     "version": "2.0.0-beta.88",
-    "crossbind": {
-        "extension": "./crossbind.extension.js"
-    },
     "description": "crossbind sample library: simple source library",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/examples/lib-source#readme",
     "repository": "https://github.com/crossbind/crossbind.git",
@@ -13,6 +10,8 @@
         "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
+        "crossbind-extension",
         "crossbind-sample"
-    ]
+    ],
+    "main": "./index.js"
 }

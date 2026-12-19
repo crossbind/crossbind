@@ -1,0 +1,25 @@
+{
+    "name": "@crossbind/extension-node",
+    "version": "2.0.0-beta.88",
+    "description": "The node output for crossbind.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/node#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "node.cpp"
+    ],
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "output",
+        "node"
+    ],
+    "dependencies": {
+        "@crossbind/extension-wasm": "workspace:*"
+    }
+}

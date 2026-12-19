@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { EXEC_MAX_BUFFER, logger, state } from '../crossbind.js';
+import { EXEC_MAX_BUFFER, appConfig, host } from '../crossbind.js';
 
 let hasToldNoWindow = false;
 // A Simulator that has just booted may refuse an app's first launch though bootstatus says it booted: simctl answers
@@ -23,7 +23,7 @@ function byNewerIos(a, b) {
 
 // The Simulator an app opens in: one already booted, or else an iPhone of the newest iOS, booted for it, which isNew
 // says.
-function simulator() {
+export function simulator() {
     const { devices } = JSON.parse(tool('xcrun', ['simctl', 'list', 'devices', 'available', '--json']));
     const all = Object.entries(devices)
         .filter(([runtime]) => runtime.includes('.SimRuntime.iOS-'))
@@ -49,10 +49,19 @@ function launchOnceReady(device, bundleId, env) {
     }
 }
 
+export const bundleIdOf = (app) => tool('plutil', ['-extract', 'CFBundleIdentifier', 'raw', '-o', '-', `${app}/Info.plist`]).trim();
+
+export const endInSimulator = (device, id) => spawnSync('xcrun', ['simctl', 'terminate', device, id]);
+
+// Removes the app of `id`, with its data, where the Simulator has it.
+export function removeFromSimulator(device, id) {
+    if (spawnSync('xcrun', ['simctl', 'get_app_container', device, id]).status === 0) tool('xcrun', ['simctl', 'uninstall', device, id]);
+}
+
 // Builds an iOS app's Xcode project for the Simulator, and returns the app.
 export function buildForSimulator(project, configuration = 'Release') {
-    const { name } = state.config.general;
-    const products = `${state.config.paths.build}/xcode`;
+    const { name } = appConfig().general;
+    const products = `${appConfig().paths.build}/xcode`;
     tool('xcodebuild', ['-project', `${project}/${name}.xcodeproj`, '-configuration', configuration, '-sdk', 'iphonesimulator',
         `SYMROOT=${products}`, '-quiet', 'build']);
     return `${products}/${configuration}-iphonesimulator/${name}.app`;
@@ -60,15 +69,15 @@ export function buildForSimulator(project, configuration = 'Release') {
 
 // Opens a Simulator build of an iOS app, with `env` in its environment, in the Simulator of the device returned. The
 // process returned carries the app's output and ends with the app; close() ends the app.
-export default function openInSimulator(app, { env = {}, show = false, stdio = 'pipe' } = {}) {
-    const { device, isNew } = simulator();
+export default function openInSimulator(app, { env = {}, show = false, stdio = 'pipe', on = simulator() } = {}) {
+    const { device, isNew } = on;
     // Simulator.app only shows the device, which runs the app without it as well.
     if (show && spawnSync('open', ['-b', 'com.apple.iphonesimulator']).status !== 0 && !hasToldNoWindow) {
         hasToldNoWindow = true;
-        logger.info('crossbind: Simulator.app is not installed, so the Simulator shows no window; the app runs in it all the same.');
+        host().logger.info('crossbind: Simulator.app is not installed, so the Simulator shows no window; the app runs in it all the same.');
     }
     tool('xcrun', ['simctl', 'install', device, app]);
-    const bundleId = tool('plutil', ['-extract', 'CFBundleIdentifier', 'raw', '-o', '-', `${app}/Info.plist`]).trim();
+    const bundleId = bundleIdOf(app);
     const childEnv = { ...process.env };
     Object.entries(env).forEach(([key, value]) => {
         childEnv[`SIMCTL_CHILD_${key}`] = value;
@@ -76,5 +85,5 @@ export default function openInSimulator(app, { env = {}, show = false, stdio = '
     // On a Simulator booted just now the app launches first until it is taken; its launch with the console opens it anew.
     if (isNew) launchOnceReady(device, bundleId, childEnv);
     const child = spawn('xcrun', ['simctl', 'launch', '--console-pty', '--terminate-running-process', device, bundleId], { env: childEnv, stdio });
-    return { child, device, close: () => spawnSync('xcrun', ['simctl', 'terminate', device, bundleId]) };
+    return { child, device, close: () => endInSimulator(device, bundleId) };
 }

@@ -3,8 +3,8 @@ export default {
     'App windows': '應用程式視窗',
     "Size an app's first window, open more windows of its pages, and draw a window without a frame, from crossbind.config.js and the page.":
         '透過 crossbind.config.js 和頁面設定應用程式第一個視窗的大小、開啟更多顯示其頁面的視窗，以及繪製無邊框視窗。',
-    "An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app's own pages, through `windows` in `crossbind/app`, and a window without a frame draws its own title bar.":
-        '應用程式啟動時會開啟一個視窗，由 `app({ window })` 設定其大小。桌面頁面可以透過 `crossbind/app` 中的 `windows` 開啟更多視窗，每個視窗顯示應用程式自己的一個頁面；無邊框視窗則自行繪製標題列。',
+    "An app opens with one window, which `app({ window })` sizes. A desktop page opens more, each with one of the app's own pages, through `windows` in `@crossbind/extension-app/page`, and a window without a frame draws its own title bar.":
+        '應用程式啟動時會開啟一個視窗，由 `app({ window })` 設定其大小。桌面頁面可以透過 `@crossbind/extension-app/page` 中的 `windows` 開啟更多視窗，每個視窗顯示應用程式自己的一個頁面；無邊框視窗則自行繪製標題列。',
     'The first window': '第一個視窗',
     "`app({ name })` is the window's title, and `app({ window })` sizes it and colors what shows before the page paints:":
         '`app({ name })` 是視窗的標題，`app({ window })` 設定視窗的大小，以及頁面繪製之前顯示的顏色：',
