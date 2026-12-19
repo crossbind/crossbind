@@ -31,10 +31,22 @@ test('Linux jobs cover each example with a build or production test once', () =>
     assert.deepEqual(selected.filter(runs).sort(), fs.globSync('examples/*/package.json', { cwd: root }).filter(runs).sort());
 });
 
-test('the Windows jobs run every step of the local Windows build', () => {
+test('the Windows jobs cover each local example build and zlib package once', () => {
     const { scripts } = JSON.parse(read('package.json'));
-    const jobs = matrix('build-windows', 'script');
-    assert.equal(jobs.map((script) => `pnpm run ${script}`).join(' && '), scripts['ci:windows:build']);
+    const windows = workflow('build-windows');
+    const examples = [...windows.matchAll(/examples: (build:examples:lib:\w+)/g)].map((match) => match[1]);
+    assert.equal([...examples, 'ci:linux:build:port'].map((script) => `pnpm run ${script}`).join(' && '), scripts['ci:windows:build']);
+
+    const [include, ...exclude] = [...scripts['ci:linux:build:port'].matchAll(/--filter="?!?([^" ]+)/g)].map((match) => match[1]);
+    const packages = fs.globSync('extensions/zlib/*/package.json', { cwd: root }).filter((file) => {
+        const { name, scripts } = JSON.parse(read(file));
+        return scripts?.build && path.matchesGlob(name, include) && !exclude.some((pattern) => path.matchesGlob(name, pattern));
+    });
+    const groups = [...windows.matchAll(/zlib: '([^']+)'/g)].map((match) => match[1]);
+    const selected = groups.flatMap((group) => fs.globSync(`extensions/zlib/${group}/package.json`, { cwd: root }));
+    assert.deepEqual(selected.sort(), packages.sort());
+    assert.ok(windows.includes('pnpm run ${{ matrix.examples }}'));
+    assert.ok(windows.includes("pnpm --filter='./extensions/zlib/${{ matrix.zlib }}' --fail-if-no-match run build"));
 });
 
 test('each app tool runs on macOS with its Vite reference', () => {
