@@ -7,6 +7,19 @@ import { createServer } from 'node:http';
 // can read all that a page got.
 export const STEP_MS = 60000;
 
+// app open returns as soon as it spawns simctl. The native page hook signals
+// that WebKit has started the page. Its POST can arrive after the JS report.
+export async function appPageLoaded(endpoint, from, loadMs, simulatorStartMs) {
+    const sinceLaunch = (matches, ms, what) => endpoint.notes.slice(from).find(matches) ?? endpoint.waitForNote(matches, ms, what);
+    const loaded = (note) => note.role === 'app' && note.loaded;
+    if (simulatorStartMs !== undefined) {
+        const started = (note) => note.role === 'app' && (note.event === 'page' || note.loaded);
+        const first = await sinceLaunch(started, simulatorStartMs, "the start of the app's page in the Simulator");
+        if (first.loaded) return first;
+    }
+    return sinceLaunch(loaded, loadMs, "the app's page");
+}
+
 // preview.ended() drains what arrived before the app asked. A later end is pushed to
 // its listener, whose report can reach the endpoint before or after the load report.
 export async function previewEnds(endpoint, from, held, ms, what) {
