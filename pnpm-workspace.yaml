@@ -10,6 +10,7 @@ packages:
   - '!**/test/**'
 allowBuilds:
   '@swc/core': true
+  browser-tabs-lock: false
   core-js: false
   electron-winstaller: false
   esbuild: true
