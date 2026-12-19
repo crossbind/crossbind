@@ -47,6 +47,13 @@ describe("Hermes' dSYM", () => {
         expect(await Promise.all(download.mock.results.map(async ({ value }) => (await value).isNew))).toEqual([true, false, false]);
     });
 
+    test('tells the logger it is given, as a step outside a command does', async () => {
+        const told = [];
+        await resolveHermesDsym('ios', { info: (line) => told.push(line) });
+        expect(told).toEqual([expect.stringContaining(`downloading the dSYM of Hermes ${HERMES.version} once`)]);
+        expect(said).toEqual([]);
+    });
+
     test("downloads the archive again for a macOS app where the cache kept an iOS device's alone", async () => {
         const dir = upath.join(home, '.crossbind', 'cache', 'hermes', `${HERMES.version}-dsym`);
         fs.mkdirSync(`${dir}/source/iphoneos/hermesvm.framework.dSYM`, { recursive: true });
