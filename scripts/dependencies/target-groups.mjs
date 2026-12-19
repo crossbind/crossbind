@@ -1,7 +1,6 @@
 // Built-ins only: the dependency PR's changes job reads these before it installs any package.
 
-// A pull request validates each group on its own runner, so a package is built once per group however many
-// changed families need it. Longest first, by measured build time: max-parallel's slots then free up together.
+// A group's jobs share their build outputs. Each changed package is packed on the runner that built it.
 export const TARGET_GROUPS = {
     linux: {
         wasm: ['wasm'],

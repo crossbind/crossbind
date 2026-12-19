@@ -45,6 +45,19 @@ jobs:
     build:
         needs: tested
         if: needs.tested.outputs.tested != 'true'
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - suite: web
+                      examples: './examples/{web-*,cloud-*,backend-nodejs-wasm,lib-*}'
+                    - suite: desktop
+                      examples: './examples/desktop-*'
+                    - suite: node
+                      examples: './examples/{backend-nodejs-native,backend-nodejs-standalone,native-executable}'
+                    - suite: ports
+        env:
+            EXAMPLES: ${{ matrix.examples }}
         runs-on: ubuntu-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -69,38 +82,62 @@ jobs:
                   write-key-id: ${{ secrets.SCCACHE_R2_WRITE_KEY_ID }}
                   write-secret: ${{ secrets.SCCACHE_R2_WRITE_SECRET }}
                   endpoint: ${{ vars.SCCACHE_R2_ENDPOINT }}
-            - name: Build for Linux
-              run: pnpm run ci:linux:build
+            - name: Build the examples and their prebuilt library
+              if: matrix.suite != 'ports'
+              run: |
+                  if [ "${{ matrix.suite }}" != web ]; then
+                      pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build:desktop
+                  fi
+                  pnpm --filter="$EXAMPLES" run build
+                  if [ "${{ matrix.suite }}" != web ]; then
+                      pnpm --filter="$EXAMPLES" run build:desktop
+                  fi
+            - name: Build the zlib packages for the hygiene, WASI and native checks
+              if: matrix.suite == 'ports'
+              run: pnpm run ci:linux:build:port
             - name: Publish hygiene (K1)
+              if: matrix.suite == 'ports'
               run: pnpm run check:publish
             - name: Install Playwright Browsers
+              if: matrix.suite == 'web' || matrix.suite == 'desktop'
               run: pnpm exec playwright install --with-deps
             - name: Install WebKitGTK, which the desktop app sample runs on
+              if: matrix.suite == 'desktop'
               run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-0
-            - name: Run Playwright tests
+            - name: Run the production tests
+              if: matrix.suite != 'ports'
               # The full fixtures and their port dependencies run in test-e2e-fixtures.yml.
               # The Electron and app samples open a window, which needs a display even when it shows nothing.
               # WebKitGTK runs without its sandbox and GPU compositing, as in the containers the app was measured in.
               env:
                   WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
                   WEBKIT_DISABLE_COMPOSITING_MODE: '1'
-              run: xvfb-run -a pnpm run ci:linux:e2e
+              run: |
+                  if [ "${{ matrix.suite }}" = node ]; then
+                      pnpm -r --workspace-concurrency=1 --filter="$EXAMPLES" e2e:prod
+                  else
+                      xvfb-run -a pnpm -r --workspace-concurrency=1 --filter="$EXAMPLES" e2e:prod
+                  fi
             - name: Install wasi-sdk (wasi e2e toolchain)
+              if: matrix.suite == 'ports'
               run: |
                   curl -sSfL https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz -o "$RUNNER_TEMP/wasi-sdk.tar.gz"
                   echo "b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4  $RUNNER_TEMP/wasi-sdk.tar.gz" | sha256sum -c -
                   tar -xzf "$RUNNER_TEMP/wasi-sdk.tar.gz" -C "$RUNNER_TEMP"
             - name: Install wasmtime (wasi e2e runtime)
+              if: matrix.suite == 'ports'
               run: |
                   curl -sSfL https://github.com/bytecodealliance/wasmtime/releases/download/v47.0.2/wasmtime-v47.0.2-x86_64-linux.tar.xz -o "$RUNNER_TEMP/wasmtime.tar.xz"
                   echo "9ec85751649139711b6a5061c4f48a41412bf9b1ab98a08b9924ca73f22ca575  $RUNNER_TEMP/wasmtime.tar.xz" | sha256sum -c -
                   tar -xJf "$RUNNER_TEMP/wasmtime.tar.xz" -C "$RUNNER_TEMP"
                   echo "$RUNNER_TEMP/wasmtime-v47.0.2-x86_64-linux" >> "$GITHUB_PATH"
             - name: Run wasi e2e
+              if: matrix.suite == 'ports'
               # The build step already produced the prebuilt via docker (zero-config); this recompiles the probe with the runner sdk and runs it under wasmtime.
               env:
                   CROSSBIND_WASI_SDK_PATH: ${{ runner.temp }}/wasi-sdk-34.0-x86_64-linux
               run: pnpm run ci:linux:e2e:wasi
             - name: Run native e2e
+              if: matrix.suite == 'ports'
               # Links the zlib archive with a stock toolchain, then runs the native executables on Debian 10, Alpine and Debian 13.
               run: pnpm run ci:linux:e2e:native

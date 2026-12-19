@@ -48,6 +48,10 @@ jobs:
     build:
         needs: tested
         if: needs.tested.outputs.tested != 'true'
+        strategy:
+            fail-fast: false
+            matrix:
+                script: [build:examples:lib:wasm, build:examples:lib:android, ci:linux:build:port]
         runs-on: windows-2025
         timeout-minutes: 60
         defaults:
@@ -98,4 +102,4 @@ jobs:
             - name: Install dependencies
               run: pnpm install
             - name: Build for Windows
-              run: pnpm run ci:windows:build
+              run: pnpm run ${{ matrix.script }}

@@ -54,6 +54,7 @@ on:
             - core/app-page/**
             - core/crossbind/src/**
             - scripts/site/build-example-demos.mjs
+            - scripts/ci/app-samples.mjs
             - e2e/app-preview/**
             - e2e/app-projects/e2e/cloud.mjs
             - e2e/app-projects/e2e/questions.mjs
@@ -110,6 +111,7 @@ on:
             - core/app-page/**
             - core/crossbind/src/**
             - scripts/site/build-example-demos.mjs
+            - scripts/ci/app-samples.mjs
             - e2e/app-preview/**
             - e2e/app-projects/e2e/cloud.mjs
             - e2e/app-projects/e2e/questions.mjs
@@ -139,9 +141,13 @@ jobs:
             pull-requests: read
         with:
             workflow: test-crossbind-app.yml
-    samples:
+    sample-parts:
         needs: tested
         if: needs.tested.outputs.tested != 'true'
+        strategy:
+            fail-fast: false
+            matrix:
+                shard: [1, 2, 3, 4, 5, 6]
         runs-on: ubuntu-latest
         timeout-minutes: 30
         steps:
@@ -156,7 +162,39 @@ jobs:
             - name: Install dependencies
               run: pnpm install
             - name: Build the samples' WebAssembly in the pinned web image
-              run: pnpm --filter=@crossbind/app run samples
+              run: node scripts/ci/app-samples.mjs ${{ strategy.job-index }} ${{ strategy.job-total }}
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: crossbind-sample-part-${{ matrix.shard }}
+                  if-no-files-found: error
+                  overwrite: true
+                  path: |
+                      app/public/samples/
+                      app/samples-licenses/
+                      app/sample-part-*.json
+                  retention-days: 1
+    samples:
+        needs: sample-parts
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - name: Install pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - name: Use Node.js
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: 'pnpm'
+            - name: Install dependencies
+              run: pnpm install
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  pattern: crossbind-sample-part-*
+                  merge-multiple: true
+                  path: app
+            - name: Assemble and verify the samples and licenses
+              run: node scripts/ci/app-samples.mjs assemble
             # After the samples, whose licenses a test reads.
             - name: Run the page's tests
               run: pnpm --filter=@crossbind/app run test
@@ -252,6 +290,10 @@ jobs:
               run: sccache --stop-server || echo "No sccache server ran in this job."
     ios:
         needs: [samples, bridge-tools]
+        strategy:
+            fail-fast: false
+            matrix:
+                projects: ${{ fromJSON(inputs.without_projects && '["off"]' || '["on","off"]') }}
         runs-on: macos-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -263,6 +305,7 @@ jobs:
             CROSSBIND_PLATFORM: ios
             CROSSBIND_APP_PLATFORM: ios
             CROSSBIND_APP_E2E: '1'
+            CROSSBIND_APP_PROJECTS: ${{ matrix.projects == 'off' && 'off' || '' }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
             # crossbind opens the app in a Simulator already booted, so it boots while the app builds.
@@ -320,21 +363,11 @@ jobs:
               run: pnpm --filter=@crossbind/app run build
             - name: Run its page's flow in the Simulator
               run: node app/e2e/run.mjs --shots app/shots
-            - name: Build the app without Projects as its run's test build
-              if: ${{ !inputs.without_projects }}
-              env:
-                  CROSSBIND_APP_PROJECTS: 'off'
-              run: pnpm --filter=@crossbind/app run build
-            - name: Run its page's flow in the Simulator, without Projects
-              if: ${{ !inputs.without_projects }}
-              env:
-                  CROSSBIND_APP_PROJECTS: 'off'
-              run: node app/e2e/run.mjs --shots app/shots/without-projects
             - name: Keep the screenshots of its screens
               if: ${{ always() }}
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
-                  name: crossbind-app-ios
+                  name: crossbind-app-ios${{ matrix.projects == 'off' && '-without-projects' || '' }}
                   if-no-files-found: ignore
                   overwrite: true
                   path: app/shots/

@@ -29,8 +29,7 @@ versions into another manually maintained inventory.
 
 The planner performs read-only upstream checks and emits at most four independent proposals per
 run. It prioritizes a checked security fix, then patch, digest, minor, source and major updates.
-Additional proposals wait for the next daily run. At most two expensive candidates validate at
-once.
+Additional proposals wait for the next daily run. The proposals validate in parallel.
 
 For each proposal the reusable candidate workflow:
 
@@ -54,10 +53,10 @@ The PR remains draft and is never auto-merged. Merging a dependency PR does not 
 Public package versions and the release channel are chosen later through the npm release train.
 `validate-dependency-pr.yml` repeats the affected native-family or complete toolchain gate on the
 actual PR head, including Dependabot's Debian digest PRs, so branch protection sees the result.
-It runs one job per target group (`wasm`, `wasi`, `linux`, `linuxmusl`, `android`, `win32` and
-`base` on Linux, `ios` and `darwin` on macOS), and each job builds every package the changed
-families need once: a release train that touches every family compiles each library once per group,
-not once for every family that depends on it. The toolchain gate builds, smoke-tests and scans each
+Each target group (`wasm`, `wasi`, `linux`, `linuxmusl`, `android`, `win32` and `base` on Linux,
+`ios` and `darwin` on macOS) runs independently. Within a group, jobs build independent branches
+in parallel and pass their libraries to jobs that need them. Each package builds once per group.
+Only changed families are packed. The toolchain gate builds, smoke-tests and scans each
 image in its own job, and each job first builds the base image its image starts from. When a PR
 changes only the image consumers listed in `scripts/dependencies/changed-units.mjs` (the runner, platform definitions and `build-linux.yml`), no image is built: `gate:pinned-local-sysroot` and `check:release:web` run
 against the pinned images, which are the images that code uses after the merge.

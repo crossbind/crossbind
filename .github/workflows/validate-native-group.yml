@@ -1,0 +1,111 @@
+name: Validate a native target group
+on:
+    workflow_call:
+        inputs:
+            platform:
+                type: string
+                required: true
+            group:
+                type: string
+                required: true
+            families:
+                type: string
+                required: true
+            plan:
+                type: string
+                required: true
+            cache:
+                type: string
+                required: true
+
+permissions:
+    contents: read
+    actions: read
+
+env:
+    PLATFORM: ${{ inputs.platform }}
+    GROUP: ${{ inputs.group }}
+    FAMILIES: ${{ inputs.families }}
+
+# Each target has its own barriers. A single branch runs the original gate without any artifact transfers.
+jobs:
+    branches:
+        strategy:
+            fail-fast: false
+            matrix:
+                shard: ${{ fromJSON(inputs.plan).branches }}
+        runs-on: ${{ inputs.platform == 'macos' && 'macos-15' || 'ubuntu-24.04' }}
+        steps: &validate
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            # From the release shard that builds the group's targets (classifyBuild, scripts/release/workspace-release.mjs).
+            - name: Set up the compiler cache, from what the last release left
+              uses: ./.github/actions/setup-sccache
+              with:
+                  dir: ${{ runner.temp }}/sccache
+                  size: 4G
+                  artifact: ${{ inputs.cache }}
+                  token: ${{ github.token }}
+            - name: Restore this target's dependencies from this run
+              if: github.job != 'branches'
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  pattern: native-${{ inputs.group }}-${{ github.job == 'shared' && 'branches' || 'shared' }}-*
+                  path: ${{ runner.temp }}/native
+                  merge-multiple: true
+            - name: Build dependencies first and pack the changed packages
+              env:
+                  SHARD: ${{ matrix.shard }}
+              run: |
+                  if [ -d "$RUNNER_TEMP/native" ]; then
+                      for archive in "$RUNNER_TEMP"/native/*.tar; do tar -xf "$archive"; done
+                  fi
+                  node scripts/dependencies/validate-native-family.mjs --families "$FAMILIES" --platform "$PLATFORM" --group "$GROUP" --shard "$SHARD"
+            # Only the libraries can feed a later build. Keep symlinks and modes across runners.
+            - name: Collect the libraries for the next jobs
+              id: collect
+              if: (github.job == 'branches' && fromJSON(inputs.plan).shared[0] != null) || (github.job == 'shared' && fromJSON(inputs.plan).consumers[0] != null)
+              run: |
+                  if ls -d extensions/*/"$GROUP"/dist >/dev/null 2>&1; then
+                      tar -cf "$RUNNER_TEMP/$GITHUB_JOB-${{ strategy.job-index }}.tar" extensions/*/"$GROUP"/dist
+                      echo "built=true" >> "$GITHUB_OUTPUT"
+                  fi
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              if: steps.collect.outputs.built == 'true'
+              with:
+                  name: native-${{ inputs.group }}-${{ github.job }}-${{ strategy.job-index }}
+                  path: ${{ runner.temp }}/${{ github.job }}-${{ strategy.job-index }}.tar
+                  if-no-files-found: error
+                  overwrite: true
+                  retention-days: 1
+            # sccache finishes the cache writes it still holds as it stops.
+            - name: Stop the compiler cache
+              if: ${{ always() && runner.os == 'macOS' && env.CROSSBIND_SCCACHE == '1' }}
+              run: sccache --stop-server || echo "No sccache server ran in this job."
+
+    shared:
+        needs: branches
+        if: fromJSON(inputs.plan).shared[0] != null
+        strategy:
+            fail-fast: false
+            matrix:
+                shard: ${{ fromJSON(inputs.plan).shared }}
+        runs-on: ${{ inputs.platform == 'macos' && 'macos-15' || 'ubuntu-24.04' }}
+        steps: *validate
+
+    consumers:
+        needs: shared
+        if: fromJSON(inputs.plan).consumers[0] != null
+        strategy:
+            fail-fast: false
+            matrix:
+                shard: ${{ fromJSON(inputs.plan).consumers }}
+        runs-on: ${{ inputs.platform == 'macos' && 'macos-15' || 'ubuntu-24.04' }}
+        steps: *validate

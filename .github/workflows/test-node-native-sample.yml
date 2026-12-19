@@ -56,6 +56,10 @@ jobs:
         uses: ./.github/workflows/build-bridge-tools.yml
     build:
         needs: bridge-tools
+        strategy:
+            fail-fast: false
+            matrix:
+                suite: [node, electron, macos, ios]
         runs-on: macos-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -65,6 +69,7 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
             # crossbind opens examples/desktop-app in a Simulator already booted, so it boots while the job builds.
             - name: Boot an iPhone Simulator of the newest iOS
+              if: matrix.suite == 'ios'
               uses: ./.github/actions/boot-simulator
             - name: Install pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -85,17 +90,18 @@ jobs:
                   endpoint: ${{ vars.SCCACHE_R2_ENDPOINT }}
             # Fetched once per version and kept: React Native's Maven repository has served Hermes at a crawl.
             - name: Restore Hermes
+              if: matrix.suite == 'macos' || matrix.suite == 'ios'
               id: hermes
               uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: ~/.crossbind/cache/hermes
                   key: hermes-${{ runner.os }}-${{ hashFiles('extensions/app/src/utils/hermes.js') }}
             - name: Fetch Hermes
-              if: steps.hermes.outputs.cache-hit != 'true'
+              if: (matrix.suite == 'macos' || matrix.suite == 'ios') && steps.hermes.outputs.cache-hit != 'true'
               timeout-minutes: 15
               run: node --input-type=module -e "await (await import('./extensions/app/src/utils/hermes.js')).default()"
             - name: Save Hermes
-              if: steps.hermes.outputs.cache-hit != 'true'
+              if: (matrix.suite == 'macos' || matrix.suite == 'ios') && steps.hermes.outputs.cache-hit != 'true'
               uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: ~/.crossbind/cache/hermes
@@ -106,32 +112,41 @@ jobs:
                   name: bridge-tools
                   path: tooling/bridge-tools/dist
             - name: Build examples/lib-prebuilt-matrix
+              if: matrix.suite != 'ios'
               run: pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build:darwin
             - name: Build examples/backend-nodejs-native
+              if: matrix.suite == 'node'
               run: pnpm --filter=@crossbind/example-backend-nodejs-native run build
             - name: Run the addon from CommonJS and ESM
+              if: matrix.suite == 'node'
               run: pnpm --filter=@crossbind/example-backend-nodejs-native run e2e:prod
             # An executable has no bindings, so it builds with Xcode alone.
             - name: Build and run examples/native-executable
+              if: matrix.suite == 'node'
               run: |
                   pnpm --filter=@crossbind/example-native-executable run build
                   pnpm --filter=@crossbind/example-native-executable run e2e:prod
             - name: Build examples/desktop-electron and run it from its sources and packaged
+              if: matrix.suite == 'electron'
               run: |
                   pnpm --filter=@crossbind/example-desktop-electron run build
                   pnpm --filter=@crossbind/example-desktop-electron run e2e:dev
                   pnpm --filter=@crossbind/example-desktop-electron run e2e:prod
             - name: Build examples/desktop-app and run the packaged app
+              if: matrix.suite == 'macos'
               run: |
                   pnpm --filter=@crossbind/example-desktop-app run build
                   pnpm --filter=@crossbind/example-desktop-app run e2e:prod
             # simctl boot returns while the device is still booting, which crossbind would boot again.
             - name: Wait for the Simulator to finish booting
+              if: matrix.suite == 'ios'
               run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b
             # A library builds as one, without the app's platform, as the Android job's does.
             - name: Build examples/lib-prebuilt-matrix for iOS
+              if: matrix.suite == 'ios'
               run: pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build:ios
             - name: Build examples/desktop-app for iOS and run it in the Simulator
+              if: matrix.suite == 'ios'
               env:
                   CROSSBIND_PLATFORM: ios
                   CROSSBIND_APP_PLATFORM: ios

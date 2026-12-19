@@ -6,6 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { compareVersions, decodeProposal, encodeProposal } from '../dependency-lib.mjs';
+import { nativeShards } from '../native-plan.mjs';
 import { changedDependencyUnits } from '../changed-units.mjs';
 import {
     createDependencyPlan,
@@ -252,7 +253,12 @@ test('the native validation CLI runs one target group and refuses unknown, unsaf
             'extensions/zstd/wasm pack',
         ]);
         fixture.resetCalls();
+        const group = ['--families', 'curl,zstd', '--platform', 'linux', '--group', 'wasm', '--shard'];
+        assert.equal(cli(...group, '@crossbind/extension-zlib-wasm').status, 0);
+        assert.deepEqual(fixture.calls(), ['extensions/zlib/wasm run', 'extensions/curl/wasm run', 'extensions/curl/wasm pack']);
+        fixture.resetCalls();
         for (const [args, message] of [
+            [[...group, 'unknown'], /Unknown or empty native shard/],
             [['--families', 'zlib', '--platform', 'linux', '--group', '__proto__'], /Unknown linux target group: __proto__/],
             [['--families', 'zlib', '--platform', 'constructor', '--group', 'wasm'], /Unsupported native validation platform: constructor/],
             [['--families', '../extensions/zlib', '--platform', 'linux', '--group', 'wasm'], /native family is not safe/],
@@ -281,10 +287,17 @@ test('the dependency PR workflow hands changed-units outputs and target groups t
         const block = job(`native-${platform}`);
         assert.match(block, new RegExp(`\\n {8}if: \\$\\{\\{ needs\\.changes\\.outputs\\.${platform}_group_count != '0' \\}\\}\\n`));
         assert.match(block, new RegExp(`\\n {12}matrix: \\$\\{\\{ fromJSON\\(needs\\.changes\\.outputs\\.${platform}_groups\\) \\}\\}\\n`));
-        assert.match(block, /\n {18}FAMILIES: \$\{\{ needs\.changes\.outputs\.families \}\}\n/);
-        assert.match(block, /\n {18}GROUP: \$\{\{ matrix\.group \}\}\n/);
-        assert.match(block, new RegExp(`--families "\\$FAMILIES" --platform ${platform} --group "\\$GROUP"\\n`));
+        assert.match(block, /uses: \.\/\.github\/workflows\/validate-native-group\.yml/);
+        assert.match(block, /families: \$\{\{ needs\.changes\.outputs\.families \}\}/);
+        assert.match(block, /plan: \$\{\{ matrix\.plan \}\}/);
+        assert.match(block, /group: \$\{\{ matrix\.group \}\}/);
+        assert.ok(block.includes(`platform: ${platform}\n`));
     }
+    const group = fs.readFileSync(path.join(ROOT, '.github/workflows/validate-native-group.yml'), 'utf8');
+    for (const wave of ['branches', 'shared', 'consumers']) {
+        assert.ok(workflowJob(group, wave).includes(`shard: \${{ fromJSON(inputs.plan).${wave} }}`));
+    }
+    assert.match(group, /--families "\$FAMILIES" --platform "\$PLATFORM" --group "\$GROUP" --shard "\$SHARD"/);
 });
 
 test("each Linux group's compiler cache comes from the release shard that builds its first target", () => {
@@ -310,7 +323,28 @@ test('on the real ports tree every target group builds each package once, depend
     const builtBy = new Map();
     for (const [platform, groups] of Object.entries(TARGET_GROUPS)) {
         for (const [group, targets] of Object.entries(groups)) {
-            const builds = nativeValidationSteps(families, targets, ROOT).filter((step) => step.type === 'build');
+            const steps = nativeValidationSteps(families, targets, ROOT);
+            const { waves, byShard } = nativeShards(steps);
+            const scheduled = new Set();
+            for (const wave of Object.values(waves)) {
+                const completed = new Set(scheduled);
+                for (const shard of wave) {
+                    const local = new Set(completed);
+                    for (const step of byShard.get(shard)) {
+                        assert.ok(!scheduled.has(step), `duplicate ${step.name}`);
+                        for (const dependency of step.requires) {
+                            const build = steps.find((other) => other.type === 'build' && other.name === dependency);
+                            if (build) assert.ok(local.has(build), `${step.name} needs ${dependency} on this runner or an earlier wave`);
+                        }
+                        scheduled.add(step);
+                        local.add(step);
+                    }
+                }
+            }
+            assert.deepEqual(scheduled, new Set(steps));
+            if (group !== 'base') assert.ok(waves.branches.length > 1);
+            if (group === 'wasi') assert.ok(waves.consumers.length > 1);
+            const builds = steps.filter((step) => step.type === 'build');
             const position = new Map(builds.map((step, index) => [step.name, index]));
             assert.equal(position.size, builds.length, `${platform}/${group} builds a package twice`);
             for (const [index, step] of builds.entries()) {
@@ -1034,7 +1068,7 @@ test('daily workflows keep write authority after validation and pin every action
     const dependabot = fs.readFileSync(path.join(ROOT, '.github/dependabot.yml'), 'utf8');
     assert.match(watch, /schedule:[\s\S]*cron: '43 2 \* \* \*'/);
     assert.match(watch, /dry_run:[\s\S]*default: true/);
-    assert.match(watch, /max-parallel: 2/);
+    assert.doesNotMatch(watch, /max-parallel:/);
     assert.ok(candidate.indexOf('validate-linux:') < candidate.indexOf('id: app-token'));
     assert.match(candidate, /actions\/create-github-app-token@[0-9a-f]{40}/);
     assert.match(candidate, /existing_tree.*expected_tree/s);
@@ -1045,11 +1079,10 @@ test('daily workflows keep write authority after validation and pin every action
     assert.doesNotMatch(watch, /secrets: inherit/);
     assert.match(watch, /report\.notices/);
     assert.match(scan, /published toolchain image scan failed/);
-    assert.match(pullRequestValidation, /validate-native-family\.mjs/);
     assert.match(pullRequestValidation, /for script in \$BUILDS; do pnpm --dir tooling\/docker run "\$script"; done/);
     assert.match(pullRequestValidation, /CROSSBIND_IMAGE_WEB: crossbind\/web:dev-amd64/);
     assert.match(pullRequestValidation, /pnpm run check:release:web/);
-    assert.match(pullRequestValidation, /native-linux:[\s\S]*?max-parallel: 4\n[\s\S]*?native-macos:[\s\S]*?max-parallel: 2\n/);
+    assert.doesNotMatch(pullRequestValidation, /max-parallel:/);
     assert.match(dependabot, /package-ecosystem: npm/);
     assert.match(dependabot, /package-ecosystem: github-actions/);
     assert.match(dependabot, /package-ecosystem: docker/);

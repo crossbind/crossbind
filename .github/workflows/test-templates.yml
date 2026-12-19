@@ -11,6 +11,10 @@ jobs:
     # builds them and runs their e2e: the workspace samples resolve through workspace links, which hide what a
     # standalone install gets. Weekly, to bound the cost.
     web:
+        strategy:
+            fail-fast: false
+            matrix:
+                template: [web-vanilla, web-react-rspack, web-react-vite, web-vue-vite, web-svelte-vite]
         runs-on: ubuntu-latest
         timeout-minutes: 120
         steps:
@@ -25,12 +29,12 @@ jobs:
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
             - name: Scaffold, build and test the web templates
-              run: node scripts/e2e-templates.js --source local --filter web --json
+              run: node scripts/e2e-templates.js --source local --only ${{ matrix.template }} --json
             - name: Keep the logs
               if: always()
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
-                  name: e2e-templates
+                  name: e2e-templates-${{ matrix.template }}
                   path: tmp/e2e-templates/logs
                   if-no-files-found: ignore
     # Installs the Expo template as published and opens it on a simulator. `expo` floats in a new project, and a patch

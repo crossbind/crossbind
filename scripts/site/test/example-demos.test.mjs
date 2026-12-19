@@ -19,6 +19,21 @@ import {
     sampleSourceHash,
     treeHash,
 } from '../build-example-demos.mjs';
+import { APP_LIST } from '../../../landing/src/apps/appList.js';
+import { demoShards } from '../demo-shards.mjs';
+
+test('parallel jobs build every demo once and capture each app with the module its page loads', () => {
+    for (const count of [1, 7, 16]) {
+        const shards = demoShards(count);
+        assert.equal(shards.length, count);
+        assert.deepEqual(shards.flatMap((shard) => shard.demos).sort(), DEMOS.map((demo) => demo.id).sort());
+        assert.deepEqual(shards.flatMap((shard) => shard.apps).sort(), APP_LIST.map((app) => app.id).sort());
+        for (const { demos, apps } of shards) {
+            assert.ok(demos.length > 1);
+            for (const id of apps) assert.ok(demos.includes(`lib-${APP_LIST.find((app) => app.id === id).family}`));
+        }
+    }
+});
 
 const snapshot = { version: '2.0.0-beta.56' };
 const sourcesOf = (demo) => (demo.kind === 'sample' ? { sources: sampleSourceHash(demo.id.replace(/^sample-/, '')) } : {});

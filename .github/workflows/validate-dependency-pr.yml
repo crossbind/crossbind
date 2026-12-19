@@ -34,6 +34,7 @@ on:
             - .github/dependabot.yml
             - .github/workflows/dependency-*.yml
             - .github/workflows/validate-dependency-pr.yml
+            - .github/workflows/validate-native-group.yml
             - .github/actions/setup-trivy/**
 
 permissions:
@@ -80,77 +81,40 @@ jobs:
               run: pnpm run check:dependency-automation
 
     native-linux:
+        name: native-linux (${{ matrix.group }})
         needs: changes
         if: ${{ needs.changes.outputs.linux_group_count != '0' }}
         strategy:
             fail-fast: false
-            max-parallel: 4
             matrix: ${{ fromJSON(needs.changes.outputs.linux_groups) }}
-        runs-on: ubuntu-24.04
         permissions:
             contents: read
             actions: read
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-              with:
-                  persist-credentials: false
-            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-              with:
-                  node-version-file: .nvmrc
-                  cache: pnpm
-            - run: pnpm install --frozen-lockfile
-            # From the release shard that builds the group's targets (classifyBuild, scripts/release/workspace-release.mjs).
-            - name: Set up the compiler cache, from what the last release left
-              uses: ./.github/actions/setup-sccache
-              with:
-                  dir: ${{ runner.temp }}/sccache
-                  size: 4G
-                  artifact: release-sccache-${{ fromJSON('{"wasm":"wasm","wasi":"wasi","linux":"linux-native","linuxmusl":"linux-native","android":"android","win32":"win32-native","base":"linux"}')[matrix.group] }}
-                  token: ${{ github.token }}
-            - name: Build each package of the changed native families once for one target group, then pack them
-              env:
-                  FAMILIES: ${{ needs.changes.outputs.families }}
-                  GROUP: ${{ matrix.group }}
-              run: node scripts/dependencies/validate-native-family.mjs --families "$FAMILIES" --platform linux --group "$GROUP"
+        uses: ./.github/workflows/validate-native-group.yml
+        with:
+            platform: linux
+            group: ${{ matrix.group }}
+            families: ${{ needs.changes.outputs.families }}
+            plan: ${{ matrix.plan }}
+            cache: release-sccache-${{ fromJSON('{"wasm":"wasm","wasi":"wasi","linux":"linux-native","linuxmusl":"linux-native","android":"android","win32":"win32-native","base":"linux"}')[matrix.group] }}
 
     native-macos:
+        name: native-macos (${{ matrix.group }})
         needs: changes
         if: ${{ needs.changes.outputs.macos_group_count != '0' }}
         strategy:
             fail-fast: false
-            max-parallel: 2
             matrix: ${{ fromJSON(needs.changes.outputs.macos_groups) }}
-        runs-on: macos-15
         permissions:
             contents: read
             actions: read
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-              with:
-                  persist-credentials: false
-            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-              with:
-                  node-version-file: .nvmrc
-                  cache: pnpm
-            - run: pnpm install --frozen-lockfile
-            - name: Set up the compiler cache, from what the last release left
-              uses: ./.github/actions/setup-sccache
-              with:
-                  dir: ${{ runner.temp }}/sccache
-                  size: 4G
-                  artifact: release-sccache-macos
-                  token: ${{ github.token }}
-            - name: Build each package of the changed native families once for one target group, then pack them
-              env:
-                  FAMILIES: ${{ needs.changes.outputs.families }}
-                  GROUP: ${{ matrix.group }}
-              run: node scripts/dependencies/validate-native-family.mjs --families "$FAMILIES" --platform macos --group "$GROUP"
-            # sccache finishes the cache writes it still holds as it stops.
-            - name: Stop the compiler cache
-              if: ${{ always() && env.CROSSBIND_SCCACHE == '1' }}
-              run: sccache --stop-server || echo "No sccache server ran in this job."
+        uses: ./.github/workflows/validate-native-group.yml
+        with:
+            platform: macos
+            group: ${{ matrix.group }}
+            families: ${{ needs.changes.outputs.families }}
+            plan: ${{ matrix.plan }}
+            cache: release-sccache-macos
 
     # One job per image, so the slow ones build side by side; each builds the base it starts from, and the Rust tool
     # image that its smoke mounts as a build does.
