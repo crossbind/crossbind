@@ -1,3 +1,4 @@
+import { mobileCatalog } from '../../../extensions/mobile.js';
 import list from './list.js';
 import activities from './activities.js';
 import app from './app.js';
@@ -45,8 +46,53 @@ import webpack from './webpack.js';
 import zip from './zip.js';
 
 // The /extensions/ page and each extension's page in Chinese (China), by its path; a page is here once all of it is.
+export const mobile = mobileCatalog({
+    'secure-storage': '安全存储 · Keychain, Android Keystore',
+    'biometrics': '生物识别验证',
+    'firebase-app-check': 'Firebase App Check · 应用验证',
+    'google-ump': 'Google UMP · 广告同意',
+    'in-app-review': '应用内商店评分请求',
+    'local-notifications': '本地通知和定时提醒',
+    'haptics': '触觉反馈',
+    'share': '系统分享菜单',
+    'adapty': 'Adapty · 付费墙和订阅',
+    'applovin-max': 'AppLovin MAX · 插页式广告',
+    'branch': 'Branch · 推荐链接',
+    'clerk': 'Clerk · 登录和用户账户',
+    'intercom': 'Intercom · 客户支持',
+    'livekit': 'LiveKit · 音视频房间',
+    'mapbox': 'Mapbox · 交互式地图',
+    'meta': 'Meta · 应用事件',
+    'revenuecat-ui': 'RevenueCat UI · 付费墙和客户中心',
+    'supabase': 'Supabase · 身份验证、数据库和实时数据',
+    'posthog': 'PostHog · 产品分析',
+    'mixpanel': 'Mixpanel · 事件分析',
+    'amplitude': 'Amplitude · 产品分析',
+    'adjust': 'Adjust · 广告系列归因',
+    'firebase-firestore': 'Cloud Firestore · 文档存储',
+    'firebase-storage': 'Cloud Storage for Firebase · 文件存储',
+    'firebase-functions': 'Cloud Functions for Firebase · 可调用函数',
+    'firebase-performance': 'Firebase Performance · 自定义跟踪记录',
+    'revenuecat': 'RevenueCat · 订阅和应用内购买',
+    'firebase': 'Firebase · 默认应用配置',
+    'firebase-auth': 'Firebase Auth · 电子邮件登录和匿名登录',
+    'firebase-messaging': 'Firebase Cloud Messaging · 通知权限、令牌和主题',
+    'firebase-analytics': 'Firebase Analytics · 事件和用户标识符',
+    'firebase-crashlytics': 'Firebase Crashlytics · 崩溃报告和非致命错误',
+    'firebase-remote-config': 'Firebase Remote Config · 远程配置',
+    'sentry': 'Sentry · 错误报告',
+    'onesignal': 'OneSignal · 推送通知',
+    'google-sign-in': 'Google Sign-In · 使用 Google 账号登录',
+    'admob': 'AdMob · 插页式广告',
+    'stripe': 'Stripe · 使用 PaymentSheet 付款',
+    'superwall': 'Superwall · 付费墙展示位置',
+    'appsflyer': 'AppsFlyer · 广告系列归因和事件',
+    'apple-sign-in': 'Sign in with Apple · 使用 Apple 账户登录',
+}, clipboard);
+
 export default {
-    '/extensions/': list,
+    '/extensions/': { ...list, ...mobile.list },
+    ...mobile.pages,
     '/extensions/activities/': activities,
     '/extensions/app/': app,
     '/extensions/app-store/': appStore,

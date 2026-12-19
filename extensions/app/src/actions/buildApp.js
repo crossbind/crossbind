@@ -393,6 +393,7 @@ export function publishApp(target, { to = appOutputPath(target), page = null, gr
         const privacy = mergedPrivacy(ownPrivacy, extensions.privacy);
         writeXcodeProject(to, {
             ...options, privacy, entitlements: mergedEntitlements(extensions.entitlements), plist: extensions.plist, targets: extensions.targets,
+            swiftPackages: extensions.swiftPackages, xcodeSources: extensions.xcodeSources,
             appGroup: appGroupOf('ios', extensions), isDevelopment: target.buildType === 'debug',
         });
         if (target.buildType === 'release') warnUnreasonedApis(to, privacy);
@@ -407,7 +408,7 @@ export function publishApp(target, { to = appOutputPath(target), page = null, gr
         const extensions = extensionsOf('android');
         writeGradleProject(to, {
             ...options, java: extensions.java, extensionPermissions: extensions.permissions, manifests: extensions.manifests, resources: extensions.resources, maven: extensions.maven,
-            cleartext: extensions.cleartext,
+            cleartext: extensions.cleartext, strings: extensions.strings,
         });
     } else if (path.resolve(to) !== path.resolve(built)) {
         replaceApp(to, built, appLayout(target).executable);

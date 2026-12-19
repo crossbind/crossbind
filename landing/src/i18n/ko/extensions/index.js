@@ -1,3 +1,4 @@
+import { mobileCatalog } from '../../../extensions/mobile.js';
 import list from './list.js';
 import activities from './activities.js';
 import app from './app.js';
@@ -45,8 +46,53 @@ import webpack from './webpack.js';
 import zip from './zip.js';
 
 // The /extensions/ page and each extension's page in Korean, by its path; a page is here once all of it is.
+export const mobile = mobileCatalog({
+    'secure-storage': '보안 저장소 · Keychain, Android Keystore',
+    'biometrics': '생체 인증',
+    'firebase-app-check': 'Firebase App Check · 앱 확인',
+    'google-ump': 'Google UMP · 광고 동의',
+    'in-app-review': '앱 내 스토어 평가 요청',
+    'local-notifications': '로컬 알림 및 예약된 미리 알림',
+    'haptics': '햅틱 피드백',
+    'share': '시스템 공유 메뉴',
+    'adapty': 'Adapty · 페이월 및 구독',
+    'applovin-max': 'AppLovin MAX · 전면 광고',
+    'branch': 'Branch · 추천 링크',
+    'clerk': 'Clerk · 로그인 및 사용자 계정',
+    'intercom': 'Intercom · 고객 지원',
+    'livekit': 'LiveKit · 음성 및 영상 채팅방',
+    'mapbox': 'Mapbox · 대화형 지도',
+    'meta': 'Meta · 앱 이벤트',
+    'revenuecat-ui': 'RevenueCat UI · 페이월 및 고객 센터',
+    'supabase': 'Supabase · 인증, 데이터베이스 및 실시간 업데이트',
+    'posthog': 'PostHog · 제품 분석',
+    'mixpanel': 'Mixpanel · 이벤트 분석',
+    'amplitude': 'Amplitude · 제품 분석',
+    'adjust': 'Adjust · 캠페인 기여 분석',
+    'firebase-firestore': 'Cloud Firestore · 문서 저장소',
+    'firebase-storage': 'Cloud Storage for Firebase · 파일 저장소',
+    'firebase-functions': 'Cloud Functions for Firebase · 호출 가능 함수',
+    'firebase-performance': 'Firebase Performance · 맞춤 트레이스',
+    'revenuecat': 'RevenueCat · 구독 및 인앱 구매',
+    'firebase': 'Firebase · 기본 앱 구성',
+    'firebase-auth': 'Firebase Auth · 이메일 및 익명 로그인',
+    'firebase-messaging': 'Firebase Cloud Messaging · 알림 권한, 토큰 및 주제',
+    'firebase-analytics': 'Firebase Analytics · 이벤트 및 사용자 ID',
+    'firebase-crashlytics': 'Firebase Crashlytics · 비정상 종료 보고서 및 심각하지 않은 오류',
+    'firebase-remote-config': 'Firebase Remote Config · 원격 구성',
+    'sentry': 'Sentry · 오류 보고',
+    'onesignal': 'OneSignal · 푸시 알림',
+    'google-sign-in': 'Google Sign-In · Google 계정으로 로그인',
+    'admob': 'AdMob · 전면 광고',
+    'stripe': 'Stripe · PaymentSheet 결제',
+    'superwall': 'Superwall · 페이월 위치',
+    'appsflyer': 'AppsFlyer · 캠페인 기여 분석 및 이벤트',
+    'apple-sign-in': 'Sign in with Apple · Apple 계정으로 로그인',
+}, clipboard);
+
 export default {
-    '/extensions/': list,
+    '/extensions/': { ...list, ...mobile.list },
+    ...mobile.pages,
     '/extensions/activities/': activities,
     '/extensions/app/': app,
     '/extensions/app-store/': appStore,

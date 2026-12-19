@@ -1,3 +1,4 @@
+import { mobileCatalog } from '../../../extensions/mobile.js';
 import list from './list.js';
 import activities from './activities.js';
 import app from './app.js';
@@ -45,8 +46,53 @@ import webpack from './webpack.js';
 import zip from './zip.js';
 
 // The /extensions/ page and each extension's page in Italian, by its path; a page is here once all of it is.
+export const mobile = mobileCatalog({
+    'secure-storage': 'Archiviazione sicura · Keychain, Android Keystore',
+    'biometrics': 'Autenticazione biometrica',
+    'firebase-app-check': 'Firebase App Check · Verifica dell’app',
+    'google-ump': 'Google UMP · Consenso pubblicitario',
+    'in-app-review': 'Richieste di valutazione nello store',
+    'local-notifications': 'Notifiche locali e promemoria programmati',
+    'haptics': 'Feedback aptico',
+    'share': 'Menu di condivisione di sistema',
+    'adapty': 'Adapty · Paywall e abbonamenti',
+    'applovin-max': 'AppLovin MAX · Annunci interstitial',
+    'branch': 'Branch · Link di invito',
+    'clerk': 'Clerk · Accesso e account utente',
+    'intercom': 'Intercom · Assistenza clienti',
+    'livekit': 'LiveKit · Stanze audio e video',
+    'mapbox': 'Mapbox · Mappe interattive',
+    'meta': 'Meta · Eventi dell’app',
+    'revenuecat-ui': 'RevenueCat UI · Paywall e area clienti',
+    'supabase': 'Supabase · Autenticazione, database e dati in tempo reale',
+    'posthog': 'PostHog · Analisi di prodotto',
+    'mixpanel': 'Mixpanel · Analisi degli eventi',
+    'amplitude': 'Amplitude · Analisi di prodotto',
+    'adjust': 'Adjust · Attribuzione delle campagne',
+    'firebase-firestore': 'Cloud Firestore · Archiviazione di documenti',
+    'firebase-storage': 'Cloud Storage for Firebase · Archiviazione di file',
+    'firebase-functions': 'Cloud Functions for Firebase · Funzioni richiamabili',
+    'firebase-performance': 'Firebase Performance · Tracce personalizzate',
+    'revenuecat': 'RevenueCat · Abbonamenti e acquisti in-app',
+    'firebase': 'Firebase · Configurazione dell’app predefinita',
+    'firebase-auth': 'Firebase Auth · Accesso tramite email e anonimo',
+    'firebase-messaging': 'Firebase Cloud Messaging · Permessi per le notifiche, token e argomenti',
+    'firebase-analytics': 'Firebase Analytics · Eventi e identificativi utente',
+    'firebase-crashlytics': 'Firebase Crashlytics · Segnalazioni di arresti anomali ed errori non fatali',
+    'firebase-remote-config': 'Firebase Remote Config · Configurazione remota',
+    'sentry': 'Sentry · Segnalazione degli errori',
+    'onesignal': 'OneSignal · Notifiche push',
+    'google-sign-in': 'Google Sign-In · Accesso con Google',
+    'admob': 'AdMob · Annunci interstitial',
+    'stripe': 'Stripe · Pagamento con PaymentSheet',
+    'superwall': 'Superwall · Posizioni dei paywall',
+    'appsflyer': 'AppsFlyer · Attribuzione delle campagne ed eventi',
+    'apple-sign-in': 'Sign in with Apple · Accesso con Apple',
+}, clipboard);
+
 export default {
-    '/extensions/': list,
+    '/extensions/': { ...list, ...mobile.list },
+    ...mobile.pages,
     '/extensions/activities/': activities,
     '/extensions/app/': app,
     '/extensions/app-store/': appStore,

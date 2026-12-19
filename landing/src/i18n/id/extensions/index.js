@@ -1,3 +1,4 @@
+import { mobileCatalog } from '../../../extensions/mobile.js';
 import list from './list.js';
 import activities from './activities.js';
 import app from './app.js';
@@ -45,8 +46,53 @@ import webpack from './webpack.js';
 import zip from './zip.js';
 
 // The /extensions/ page and each extension's page in Indonesian, by its path; a page is here once all of it is.
+export const mobile = mobileCatalog({
+    'secure-storage': 'Penyimpanan aman · Keychain, Android Keystore',
+    'biometrics': 'Autentikasi biometrik',
+    'firebase-app-check': 'Firebase App Check · Verifikasi aplikasi',
+    'google-ump': 'Google UMP · Persetujuan iklan',
+    'in-app-review': 'Permintaan ulasan di toko aplikasi',
+    'local-notifications': 'Notifikasi lokal dan pengingat terjadwal',
+    'haptics': 'Umpan balik haptik',
+    'share': 'Menu berbagi sistem',
+    'adapty': 'Adapty · Layar langganan dan paket berlangganan',
+    'applovin-max': 'AppLovin MAX · Iklan interstisial',
+    'branch': 'Branch · Tautan rujukan',
+    'clerk': 'Clerk · Masuk dan akun pengguna',
+    'intercom': 'Intercom · Dukungan pelanggan',
+    'livekit': 'LiveKit · Ruang audio dan video',
+    'mapbox': 'Mapbox · Peta interaktif',
+    'meta': 'Meta · Peristiwa aplikasi',
+    'revenuecat-ui': 'RevenueCat UI · Layar langganan dan pusat pelanggan',
+    'supabase': 'Supabase · Autentikasi, basis data, dan data waktu nyata',
+    'posthog': 'PostHog · Analisis produk',
+    'mixpanel': 'Mixpanel · Analisis peristiwa',
+    'amplitude': 'Amplitude · Analisis produk',
+    'adjust': 'Adjust · Atribusi kampanye',
+    'firebase-firestore': 'Cloud Firestore · Penyimpanan dokumen',
+    'firebase-storage': 'Cloud Storage for Firebase · Penyimpanan berkas',
+    'firebase-functions': 'Cloud Functions for Firebase · Fungsi yang dapat dipanggil',
+    'firebase-performance': 'Firebase Performance · Trace kustom',
+    'revenuecat': 'RevenueCat · Langganan dan pembelian dalam aplikasi',
+    'firebase': 'Firebase · Konfigurasi aplikasi default',
+    'firebase-auth': 'Firebase Auth · Login dengan email dan anonim',
+    'firebase-messaging': 'Firebase Cloud Messaging · Izin notifikasi, token, dan topik',
+    'firebase-analytics': 'Firebase Analytics · Peristiwa dan ID pengguna',
+    'firebase-crashlytics': 'Firebase Crashlytics · Laporan kerusakan dan kesalahan nonfatal',
+    'firebase-remote-config': 'Firebase Remote Config · Konfigurasi jarak jauh',
+    'sentry': 'Sentry · Pelaporan kesalahan',
+    'onesignal': 'OneSignal · Notifikasi push',
+    'google-sign-in': 'Google Sign-In · Login dengan Google',
+    'admob': 'AdMob · Iklan interstisial',
+    'stripe': 'Stripe · Pembayaran dengan PaymentSheet',
+    'superwall': 'Superwall · Penempatan paywall',
+    'appsflyer': 'AppsFlyer · Atribusi kampanye dan peristiwa',
+    'apple-sign-in': 'Sign in with Apple · Login dengan Apple',
+}, clipboard);
+
 export default {
-    '/extensions/': list,
+    '/extensions/': { ...list, ...mobile.list },
+    ...mobile.pages,
     '/extensions/activities/': activities,
     '/extensions/app/': app,
     '/extensions/app-store/': appStore,

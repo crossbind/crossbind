@@ -1,3 +1,4 @@
+import { mobileCatalog } from '../../../extensions/mobile.js';
 import list from './list.js';
 import activities from './activities.js';
 import app from './app.js';
@@ -45,8 +46,53 @@ import webpack from './webpack.js';
 import zip from './zip.js';
 
 // The /extensions/ page and each extension's page in Brazilian Portuguese, by its path; a page is here once all of it is.
+export const mobile = mobileCatalog({
+    'secure-storage': 'Armazenamento seguro · Keychain, Android Keystore',
+    'biometrics': 'Autenticação biométrica',
+    'firebase-app-check': 'Firebase App Check · Verificação do app',
+    'google-ump': 'Google UMP · Consentimento para anúncios',
+    'in-app-review': 'Solicitações de avaliação na loja',
+    'local-notifications': 'Notificações locais e lembretes agendados',
+    'haptics': 'Resposta tátil',
+    'share': 'Menu de compartilhamento do sistema',
+    'adapty': 'Adapty · Telas de assinatura e assinaturas',
+    'applovin-max': 'AppLovin MAX · Anúncios intersticiais',
+    'branch': 'Branch · Links de indicação',
+    'clerk': 'Clerk · Login e contas de usuário',
+    'intercom': 'Intercom · Suporte ao cliente',
+    'livekit': 'LiveKit · Salas de áudio e vídeo',
+    'mapbox': 'Mapbox · Mapas interativos',
+    'meta': 'Meta · Eventos do aplicativo',
+    'revenuecat-ui': 'RevenueCat UI · Telas de assinatura e central do cliente',
+    'supabase': 'Supabase · Autenticação, banco de dados e dados em tempo real',
+    'posthog': 'PostHog · Análise de produto',
+    'mixpanel': 'Mixpanel · Análise de eventos',
+    'amplitude': 'Amplitude · Análise de produto',
+    'adjust': 'Adjust · Atribuição de campanhas',
+    'firebase-firestore': 'Cloud Firestore · Armazenamento de documentos',
+    'firebase-storage': 'Cloud Storage for Firebase · Armazenamento de arquivos',
+    'firebase-functions': 'Cloud Functions for Firebase · Funções chamáveis',
+    'firebase-performance': 'Firebase Performance · Rastreamentos personalizados',
+    'revenuecat': 'RevenueCat · Assinaturas e compras no app',
+    'firebase': 'Firebase · Configuração do app padrão',
+    'firebase-auth': 'Firebase Auth · Login por e-mail e anônimo',
+    'firebase-messaging': 'Firebase Cloud Messaging · Permissões de notificação, tokens e tópicos',
+    'firebase-analytics': 'Firebase Analytics · Eventos e identificadores de usuário',
+    'firebase-crashlytics': 'Firebase Crashlytics · Relatórios de falhas e erros não fatais',
+    'firebase-remote-config': 'Firebase Remote Config · Configuração remota',
+    'sentry': 'Sentry · Relatórios de erros',
+    'onesignal': 'OneSignal · Notificações push',
+    'google-sign-in': 'Google Sign-In · Login com o Google',
+    'admob': 'AdMob · Anúncios intersticiais',
+    'stripe': 'Stripe · Pagamento com PaymentSheet',
+    'superwall': 'Superwall · Posições das telas de assinatura',
+    'appsflyer': 'AppsFlyer · Atribuição de campanhas e eventos',
+    'apple-sign-in': 'Sign in with Apple · Login com a Apple',
+}, clipboard);
+
 export default {
-    '/extensions/': list,
+    '/extensions/': { ...list, ...mobile.list },
+    ...mobile.pages,
     '/extensions/activities/': activities,
     '/extensions/app/': app,
     '/extensions/app-store/': appStore,

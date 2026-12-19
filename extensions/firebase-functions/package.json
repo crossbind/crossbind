@@ -1,0 +1,42 @@
+{
+    "name": "@crossbind/extension-firebase-functions",
+    "version": "2.0.0-beta.88",
+    "description": "crossbind app extension: Cloud Functions for Firebase · Callable functions.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/firebase-functions#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js",
+        "./page": {
+            "types": "./page.d.ts",
+            "default": "./page.js"
+        }
+    },
+    "files": [
+        "index.js",
+        "native",
+        "page.d.ts",
+        "page.js"
+    ],
+    "crossbind": {
+        "category": "system"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "system",
+        "firebase-functions",
+        "app"
+    ],
+    "dependencies": {
+        "@crossbind/core-mobile": "workspace:^",
+        "@crossbind/extension-firebase": "workspace:^"
+    }
+}

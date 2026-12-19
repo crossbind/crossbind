@@ -1,3 +1,4 @@
+import { mobileCatalog } from '../../../extensions/mobile.js';
 import list from './list.js';
 import activities from './activities.js';
 import app from './app.js';
@@ -45,8 +46,53 @@ import webpack from './webpack.js';
 import zip from './zip.js';
 
 // The /extensions/ page and each extension's page in Arabic, by its path; a page is here once all of it is.
+export const mobile = mobileCatalog({
+    'secure-storage': 'التخزين الآمن · Keychain, Android Keystore',
+    'biometrics': 'المصادقة البيومترية على الجهاز',
+    'firebase-app-check': 'Firebase App Check · التحقق من التطبيق',
+    'google-ump': 'Google UMP · الموافقة على الإعلانات',
+    'in-app-review': 'طلب تقييم التطبيق في المتجر',
+    'local-notifications': 'إشعارات محلية وتذكيرات مجدولة',
+    'haptics': 'استجابة لمسية',
+    'share': 'قائمة المشاركة في النظام',
+    'adapty': 'Adapty · شاشات الاشتراك والاشتراكات',
+    'applovin-max': 'AppLovin MAX · إعلانات بينية',
+    'branch': 'Branch · روابط الإحالة',
+    'clerk': 'Clerk · تسجيل الدخول وحسابات المستخدمين',
+    'intercom': 'Intercom · دعم العملاء',
+    'livekit': 'LiveKit · غرف الصوت والفيديو',
+    'mapbox': 'Mapbox · خرائط تفاعلية',
+    'meta': 'Meta · أحداث التطبيق',
+    'revenuecat-ui': 'RevenueCat UI · شاشات الاشتراك ومركز العملاء',
+    'supabase': 'Supabase · المصادقة وقاعدة البيانات والبيانات الفورية',
+    'posthog': 'PostHog · تحليلات المنتج',
+    'mixpanel': 'Mixpanel · تحليلات الأحداث',
+    'amplitude': 'Amplitude · تحليلات المنتج',
+    'adjust': 'Adjust · إسناد الحملات',
+    'firebase-firestore': 'Cloud Firestore · تخزين المستندات',
+    'firebase-storage': 'Cloud Storage for Firebase · تخزين الملفات',
+    'firebase-functions': 'Cloud Functions for Firebase · الدوال القابلة للاستدعاء',
+    'firebase-performance': 'Firebase Performance · تتبّعات مخصّصة',
+    'revenuecat': 'RevenueCat · الاشتراكات والمشتريات داخل التطبيق',
+    'firebase': 'Firebase · إعداد التطبيق الافتراضي',
+    'firebase-auth': 'Firebase Auth · تسجيل الدخول بالبريد الإلكتروني أو بدون هوية',
+    'firebase-messaging': 'Firebase Cloud Messaging · أذونات الإشعارات والرموز والمواضيع',
+    'firebase-analytics': 'Firebase Analytics · الأحداث ومعرّفات المستخدمين',
+    'firebase-crashlytics': 'Firebase Crashlytics · تقارير الأعطال والأخطاء غير الفادحة',
+    'firebase-remote-config': 'Firebase Remote Config · الإعداد عن بُعد',
+    'sentry': 'Sentry · تقارير الأخطاء',
+    'onesignal': 'OneSignal · الإشعارات الفورية',
+    'google-sign-in': 'Google Sign-In · تسجيل الدخول باستخدام Google',
+    'admob': 'AdMob · الإعلانات البينية',
+    'stripe': 'Stripe · الدفع باستخدام PaymentSheet',
+    'superwall': 'Superwall · مواضع شاشات الاشتراك',
+    'appsflyer': 'AppsFlyer · إسناد الحملات والأحداث',
+    'apple-sign-in': 'Sign in with Apple · تسجيل الدخول باستخدام Apple',
+}, clipboard);
+
 export default {
-    '/extensions/': list,
+    '/extensions/': { ...list, ...mobile.list },
+    ...mobile.pages,
     '/extensions/activities/': activities,
     '/extensions/app/': app,
     '/extensions/app-store/': appStore,

@@ -1,3 +1,4 @@
+import { mobileCatalog } from '../../../extensions/mobile.js';
 import list from './list.js';
 import activities from './activities.js';
 import app from './app.js';
@@ -45,8 +46,53 @@ import webpack from './webpack.js';
 import zip from './zip.js';
 
 // The /extensions/ page and each extension's page in Chinese (Taiwan), by its path; a page is here once all of it is.
+export const mobile = mobileCatalog({
+    'secure-storage': '安全儲存 · Keychain, Android Keystore',
+    'biometrics': '生物辨識驗證',
+    'firebase-app-check': 'Firebase App Check · 應用程式驗證',
+    'google-ump': 'Google UMP · 廣告同意',
+    'in-app-review': '應用程式內商店評分要求',
+    'local-notifications': '本機通知和排程提醒',
+    'haptics': '觸覺回饋',
+    'share': '系統分享選單',
+    'adapty': 'Adapty · 付費牆與訂閱',
+    'applovin-max': 'AppLovin MAX · 插頁式廣告',
+    'branch': 'Branch · 推薦連結',
+    'clerk': 'Clerk · 登入與使用者帳戶',
+    'intercom': 'Intercom · 客戶支援',
+    'livekit': 'LiveKit · 音訊和視訊聊天室',
+    'mapbox': 'Mapbox · 互動式地圖',
+    'meta': 'Meta · 應用程式事件',
+    'revenuecat-ui': 'RevenueCat UI · 付費牆與客戶中心',
+    'supabase': 'Supabase · 身分驗證、資料庫與即時資料',
+    'posthog': 'PostHog · 產品分析',
+    'mixpanel': 'Mixpanel · 事件分析',
+    'amplitude': 'Amplitude · 產品分析',
+    'adjust': 'Adjust · 廣告活動歸因',
+    'firebase-firestore': 'Cloud Firestore · 文件儲存',
+    'firebase-storage': 'Cloud Storage for Firebase · 檔案儲存',
+    'firebase-functions': 'Cloud Functions for Firebase · 可呼叫函式',
+    'firebase-performance': 'Firebase Performance · 自訂追蹤記錄',
+    'revenuecat': 'RevenueCat · 訂閱與 App 內購買',
+    'firebase': 'Firebase · 預設應用程式設定',
+    'firebase-auth': 'Firebase Auth · 電子郵件登入與匿名登入',
+    'firebase-messaging': 'Firebase Cloud Messaging · 通知權限、權杖與主題',
+    'firebase-analytics': 'Firebase Analytics · 事件與使用者識別碼',
+    'firebase-crashlytics': 'Firebase Crashlytics · 當機報告與非致命錯誤',
+    'firebase-remote-config': 'Firebase Remote Config · 遠端設定',
+    'sentry': 'Sentry · 錯誤回報',
+    'onesignal': 'OneSignal · 推播通知',
+    'google-sign-in': 'Google Sign-In · 使用 Google 帳戶登入',
+    'admob': 'AdMob · 插頁式廣告',
+    'stripe': 'Stripe · 使用 PaymentSheet 付款',
+    'superwall': 'Superwall · 付費牆顯示位置',
+    'appsflyer': 'AppsFlyer · 廣告活動歸因與事件',
+    'apple-sign-in': 'Sign in with Apple · 使用 Apple 帳號登入',
+}, clipboard);
+
 export default {
-    '/extensions/': list,
+    '/extensions/': { ...list, ...mobile.list },
+    ...mobile.pages,
     '/extensions/activities/': activities,
     '/extensions/app/': app,
     '/extensions/app-store/': appStore,

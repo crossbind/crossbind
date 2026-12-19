@@ -1,0 +1,31 @@
+{
+    "name": "@crossbind/core-mobile",
+    "version": "2.0.0-beta.88",
+    "description": "Shared app extension support for mobile SDKs.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/core/mobile#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "keywords": [
+        "crossbind-extension"
+    ],
+    "exports": {
+        ".": "./index.js",
+        "./page": "./page.js"
+    },
+    "files": [
+        "index.js",
+        "page.js",
+        "Mobile.swift",
+        "verification.xml"
+    ],
+    "dependencies": {
+        "@crossbind/core-app-page": "workspace:^"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    }
+}
