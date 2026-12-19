@@ -24,7 +24,7 @@ import { checkIndicator } from './indicator.mjs';
 import { checkPermissions } from './permissions.mjs';
 import { checkPickers } from './pickers.mjs';
 import { deviceLog } from './device-log.mjs';
-import { serveEndpoint } from './endpoint.mjs';
+import { appPageLoaded, serveEndpoint } from './endpoint.mjs';
 import {
     CLOUD, CLOUD_PORT, ENDPOINT_PORT, SNAPSHOTS_PORT,
 } from './steps.mjs';
@@ -276,8 +276,7 @@ async function launch(args = []) {
     child.stderr?.on('data', device.take);
     opened.onExit = (code) => setTimeout(() => finish(`the app exited with ${code}`), SETTLE_MS);
     child.once('exit', opened.onExit);
-    const loaded = (note) => note.role === 'app' && note.loaded;
-    return endpoint.notes.slice(from).find(loaded) ?? endpoint.waitForNote(loaded, LOAD_MS, "the app's page");
+    return appPageLoaded(endpoint, from, LOAD_MS, platform === 'ios' ? START_MS : undefined);
 }
 
 // The app ended and opened again, which reads its sign-in from the system's store.

@@ -1,7 +1,28 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { newKey, standInSource, unreachableSource } from '../../../e2e/app-projects/e2e/cloud.mjs';
-import { previewEnds } from '../../../e2e/app-projects/e2e/endpoint.mjs';
+import { appPageLoaded, previewEnds } from '../../../e2e/app-projects/e2e/endpoint.mjs';
+
+test('Simulator startup and page load have separate clocks and ignore earlier launches', async () => {
+    const page = { role: 'app', event: 'page' };
+    const loaded = { role: 'app', loaded: 'crossbind://app' };
+    const waits = [];
+    const endpoint = {
+        notes: [loaded, { ...page, role: 'project' }],
+        async waitForNote(matches, ms) {
+            waits.push(ms);
+            const note = waits.length === 1 ? page : loaded;
+            assert.ok(matches(note));
+            this.notes.push(note);
+            return note;
+        },
+    };
+    assert.equal(await appPageLoaded(endpoint, 1, 20, 30), loaded);
+    assert.deepEqual(waits, [30, 20]);
+    // The JS report may itself be the first sign of startup.
+    assert.equal(await appPageLoaded(endpoint, 3, 20, 30), loaded);
+    assert.deepEqual(waits, [30, 20]);
+});
 
 test('a preview end can be held or arrive on either side of the app load report', async () => {
     const ended = { message: 'Sign in' };
