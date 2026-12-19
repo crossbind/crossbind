@@ -7,7 +7,7 @@ import { targetPathOf } from './utils/targets.js';
 import addPublishing, { buildProject } from './publish/commands.js';
 import { assemble, assemblyOf } from './publish/distribution.js';
 import loadConfig, { projectOf } from './config/loadConfig.js';
-import { buildOutput, assembleOutputs } from './build/output.js';
+import { buildOutput, assembleOutputs, writeInto } from './build/output.js';
 import fs from 'node:fs';
 import addCommands from './run/extensionCommands.js';
 import { Option } from 'commander';
@@ -211,6 +211,7 @@ async function compile(jobs, plans, system, rebuildDeps, bindImports) {
         }
     }
     await assembleOutputs(pending, useConfig, plans);
+    const placing = new Map();
     for (const plan of products) {
         const config = plan.config;
         useConfig(config);
@@ -236,6 +237,15 @@ async function compile(jobs, plans, system, rebuildDeps, bindImports) {
                 if (!built) throw new Error(`crossbind: no output for ${plan.output.name} on ${plan.platform}.`);
             }
         }
+        // An output that writes a folder of the project assembles once all its builds are done and the folder is written.
+        if (plan.output.into) placing.set(plan, { assembly, host });
+        else plan.files = await assemble(plan, assembly, host);
+    }
+    const placed = new Set();
+    for (const [plan, { assembly, host }] of placing) {
+        useConfig(plan.config);
+        if (!placed.has(plan.output.name)) await writeInto(plan.config, plan.output.name, system);
+        placed.add(plan.output.name);
         plan.files = await assemble(plan, assembly, host);
     }
 }

@@ -44,16 +44,21 @@ function whole(work, from) {
     return { file, digest };
 }
 
+// What publish last made in a work folder, if anything readable.
+export function recordOf(work) {
+    try {
+        return JSON.parse(fs.readFileSync(work + '/.crossbind-output.json', 'utf8'));
+    } catch (error) {
+        if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error;
+        return undefined;
+    }
+}
+
 // Track leaves, so publishing a directory never replaces other outputs in it.
 export async function publish({ work, outDir, inputs, stageOnly = false }, make) {
     fs.mkdirSync(work, { recursive: true });
     const stamp = work + '/.crossbind-output.json';
-    let previous;
-    try {
-        previous = JSON.parse(fs.readFileSync(stamp, 'utf8'));
-    } catch (error) {
-        if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error;
-    }
+    const previous = recordOf(work);
     // A product that is already assembled needs only the previous list of owned files.
     const key = inputs === undefined ? null : hash(inputs);
     const valid = ({ file, digest, meta }) => (stageOnly || meta) ? fingerprint(file) === digest : fs.statSync(file, { throwIfNoEntry: false })?.isFile() && getFileHash(file) === digest;
