@@ -117,13 +117,18 @@ export async function forBuild(groups, machine, useConfig) {
     return plans;
 }
 
+const workNames = (output, target) => [output.name, target.machine.name, target.buildType, ...(output.build ? [target.threading] : [])];
+
+// Where one machine's build of a product keeps its files, which the output's folder step reads too.
+export const productWork = (config, output, target) => upath.join(config.paths.build, 'distribution', ...workNames(output, target));
+
 // Keep the product context and each machine's files until assembly. Upload uses
 // these same work files without first publishing them into the project's outDir.
 export function assemblyOf(plan, machine) {
     const { output, jobs } = plan;
     const context = { ...base(plan, machine), page: plan.page, product: plan.product, outDir: plan.config.paths.output };
     const targets = jobs.map(job => {
-        const work = workAt(plan.config, output.name, job.machine.name, job.buildType, ...(output.build ? [job.threading] : []));
+        const work = workAt(plan.config, ...workNames(output, job));
         // Assemble-only hosts can run platform tools (for example a Windows packager).
         // A build starts on the host until the native driver supplies its platform tools.
         const service = services(job.config, machine, work, output.build ? undefined : job.target);

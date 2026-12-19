@@ -29,8 +29,11 @@ import { nativeFiles } from '../utils/nativeSourceStamp.js';
 import { declaredSources, importSchemesOf } from '../utils/packageSources.js';
 import { languageOfFile, languages } from '../utils/languages.js';
 import logger from '../utils/logger.js';
+import hostPlatform from '../utils/hostPlatform.js';
+import { productWork } from '../publish/distribution.js';
+import { services } from '../publish/services.js';
 import { linkInputs, tools } from './link.js';
-import { destination, fingerprint, hash, publish } from './files.js';
+import { destination, fingerprint, hash, publish, recordOf } from './files.js';
 
 function contextOf(config, { extension, given }) {
     const { paths, general, package: manifest, system } = config;
@@ -143,10 +146,14 @@ function programFiles(config, target) {
     }));
 }
 
-// A shell may supply a build step that only handles its own files. It can run
-// without a compiler or platform image until the project adds native inputs.
-function hasNativeBuild(config, spec, contexts) {
-    return spec.binding || contexts.some(item => item.compiles) || config.library || config.allDependencies.length > 0
+const extensionsOf = spec => [spec.extension, ...spec.providers, ...spec.adapters.map(adapter => adapter.extension)];
+const codeOfAll = (config, extensions) => extensions.map(extension => [extension.name, extension.options, codeOf(extension, config.paths.output),
+    extension.root ? undefined : extension]);
+
+// A shell may supply a build step that only handles its own files. It can run without a compiler or platform image until
+// the project adds native inputs, and so can an output that would compile them in its own tree.
+function hasNativeBuild(config, spec) {
+    return spec.binding || config.library || config.allDependencies.length > 0
         || spec.adapters.some(adapter => adapter.sources.length || adapter.linkFlags.length)
         || declaredSources(config).length || config.paths.cmake !== config.paths.cliCMakeListsTxt || nativeFiles(config).length > 0;
 }
@@ -165,8 +172,8 @@ export async function buildOutput(config, pending, params, { rebuildOption, bind
     }
     for (const [spec, targets] of groups) {
         const base = contextOf(config, spec);
-        const extensions = [spec.extension, ...spec.providers, ...spec.adapters.map(adapter => adapter.extension)];
-        const code = extensions.map(extension => [extension.name, extension.options, codeOf(extension, paths.output), extension.root ? undefined : extension]);
+        const extensions = extensionsOf(spec);
+        const code = codeOfAll(config, extensions);
         const root = paths.build + (pageBridges ? '/page/outputs/' : '/outputs/') + spec.name;
         const contexts = await Promise.all(targets.map(async target => {
             const item = assembly
@@ -187,7 +194,7 @@ export async function buildOutput(config, pending, params, { rebuildOption, bind
         const packaged = available && available.some(item => item.package);
         config.outputRoots = [...new Set([...(config.outputRoots ?? []), ...extensions.map(item => item.root), platformFor(config, targets[0]).extension.root,
             ...contexts.flatMap(item => item.inputs)].filter(Boolean))];
-        const native = !assembly || hasNativeBuild(config, spec, contexts);
+        const native = !assembly || hasNativeBuild(config, spec);
         if (native && !programsOnly && spec.build && !packaged) {
             await buildDependencies(config, { targetParams: params, rebuildOption });
             if (contexts.some(item => !item.compiles)) buildLib(config, params);
@@ -281,5 +288,57 @@ export async function assembleOutputs(pending, useConfig, plans = []) {
                 .map(({ file, arch, to, meta }) => ({ file, arch, name: to, ...meta }));
         }
         if (bound) entryOf(config, await spec.entry?.({ ...base, targets: contexts }), bound, spec.name, manifest);
+    }
+}
+
+const within = (parent, child) => child === parent || child.startsWith(parent + '/');
+const OWNED = new Set(['node_modules', '.git', '.crossbind']);
+
+// A folder of the project, reached through no link, that neither a package manager, git nor crossbind keeps.
+function folderOf(config, spec) {
+    const { folder } = spec.into;
+    const { project, output, build } = config.paths;
+    const wrong = cause => new Error(`crossbind: ${spec.name}.into.folder must be a folder of the project, reached through no link and outside `
+        + `node_modules, .git, .crossbind and the output folder, not ${folder}.`, { cause });
+    let dir;
+    try {
+        dir = destination(project, folder);
+    } catch (error) {
+        throw wrong(error);
+    }
+    if (OWNED.has(upath.toUnix(folder).split('/')[0]) || within(dir, output) || within(output, dir) || within(build, dir)) throw wrong();
+    return dir;
+}
+
+// After all of a run's builds, a product's step writes its folder of the project once. It sees every target of the
+// config as its assembly would, with what the target's latest build made: in this run, in an earlier one, or nothing.
+export async function writeInto(config, name, machine) {
+    const { paths } = config;
+    const outputs = outputsOf(config.extensions);
+    const groups = new Map();
+    for (const target of config.targets.filter(one => one.output === name)) {
+        const spec = outputFor(outputs, targetOf(target, config));
+        if (spec?.into) groups.set(spec, [...groups.get(spec) ?? [], target]);
+    }
+    for (const [spec, targets] of groups) {
+        const base = contextOf(config, spec);
+        const items = await Promise.all(targets.map(async target => {
+            const item = { ...base, ...targetOf(target, config) };
+            const work = productWork(config, spec, item);
+            const record = recordOf(work);
+            const isBuilt = Array.isArray(record?.files) && record.files.every(({ file, digest }) => fingerprint(file) === digest);
+            return {
+                ...item, work, data: getData(config, 'data', target), inputs: await ask(spec.inputs, item) ?? [],
+                files: isBuilt ? record.made ?? [] : [], digests: isBuilt ? record.files.map(file => file.digest) : [],
+            };
+        }));
+        const data = Object.assign({}, ...items.map(item => item.data));
+        const work = upath.join(paths.build, 'into', spec.name);
+        // The targets' names count: one added to the config has nothing built, and the folder lists it all the same.
+        const key = [codeOfAll(config, extensionsOf(spec)), targets.map((target, i) => [target.path, items[i].files, items[i].digests]),
+            stamps([...new Set(items.flatMap(item => item.inputs)), ...Object.keys(data)], paths.output), hostPlatform()];
+        const { run } = services(config, machine, work);
+        const given = items.map(({ inputs, digests, ...item }) => item);
+        await publish({ work, outDir: folderOf(config, spec), inputs: key }, () => spec.into.files({ ...base, work, targets: given, data, run }));
     }
 }

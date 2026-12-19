@@ -3,7 +3,7 @@ import upath from 'upath';
 import { crossbindExtensions } from '../utils/crossbindExtensions.js';
 
 const fields = new Set(['runsOn', 'build', 'assemble', 'binding', 'entry', 'programs', 'bundled', 'inputs', 'compileFlags', 'image',
-    'compiles', 'packaged', 'forms', 'product', 'page']);
+    'compiles', 'packaged', 'forms', 'product', 'page', 'into']);
 
 export function outputsOf(extensions = []) {
     const all = new Map([...crossbindExtensions(), ...extensions].map(item => [item.name, item]));
@@ -22,6 +22,12 @@ export function outputsOf(extensions = []) {
                         throw new Error(`crossbind: ${name}.page must be true or give a glue file.`);
                     }
                     if (!spec.assemble) throw new Error(`crossbind: ${name} needs assemble to include the page.`);
+                }
+                if (spec.into !== undefined) {
+                    if (typeof spec.into?.folder !== 'string' || typeof spec.into.files !== 'function' || Object.keys(spec.into).length !== 2) {
+                        throw new Error(`crossbind: ${name}.into must give a folder and files.`);
+                    }
+                    if (!spec.product && !spec.page) throw new Error(`crossbind: ${name}.into needs a product or a page.`);
                 }
                 const providers = extensions.filter(item => extension.opens?.some(key => Object.hasOwn(item.gives ?? {}, key)));
                 const given = Object.fromEntries((extension.opens ?? []).map(key => [key, providers

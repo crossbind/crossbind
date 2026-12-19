@@ -46,6 +46,17 @@ test('two ways to make a file must not overlap and an adapter must have a consum
     expect(() => outputsOf([{ outputs: { broken: { runsOn: () => true } } }])).toThrow(/assemble/);
 });
 
+test('a folder of the project is written by an output with a product or a page, from a folder and its files', () => {
+    const files = () => ({});
+    const of = (into, fields = { product: {} }) => () => outputsOf([{ name: 'shell', outputs: { shell: { ...output, ...fields, into } } }]);
+    expect(of({ folder: 'plugins/shell', files })).not.toThrow();
+    expect(of({ folder: 'plugins/shell', files }, { page: true, assemble: () => ({}) })).not.toThrow();
+    expect(of({ folder: 'plugins/shell', files }, {})).toThrow('crossbind: shell.into needs a product or a page.');
+    for (const into of ['plugins/shell', { folder: 'plugins/shell' }, { files }, { folder: 'plugins/shell', files, also: true }]) {
+        expect(of(into)).toThrow('crossbind: shell.into must give a folder and files.');
+    }
+});
+
 test('a cache hit restores a missing file and leaves the other output alone', async () => {
     const work = root + '/build';
     const outDir = root + '/dist';
