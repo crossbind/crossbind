@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { APP_SAMPLES } from '../../../app/scripts/samples.mjs';
+import { projectChecks } from '../../../e2e/app-projects/e2e/suites.mjs';
 import { assembleSamples, sampleBatch } from '../app-samples.mjs';
 
 const root = path.resolve(import.meta.dirname, '../../..');
@@ -40,6 +41,18 @@ test('each app tool runs on macOS with its Vite reference', () => {
     const tools = fs.globSync('e2e/app-tools/*/crossbind.config.*', { cwd: root }).map((file) => path.basename(path.dirname(file)));
     const jobs = matrix('test-node-addon-conformance', 'suite').filter((suite) => !['desktop', 'minimal', 'projects'].includes(suite));
     assert.deepEqual(['vite', ...jobs].sort(), tools.sort());
+});
+
+test('Android runs every projects check once and keeps the snapshot with its live session', () => {
+    const android = workflow('test-node-addon-conformance').split('\n    app-android:\n')[1];
+    const groups = [...android.matchAll(/- suite: projects\n +group: (\w+)/g)].map((match) => match[1]);
+    const expected = ['sessions', 'consents', 'indicator', 'permissions', 'clearing', 'pickers', 'back', 'taken', 'keyboard', 'snapshot'].sort();
+    assert.deepEqual(groups.flatMap(projectChecks).sort(), expected);
+    assert.deepEqual(projectChecks().sort(), expected);
+    assert.deepEqual(projectChecks('sessions'), ['sessions', 'snapshot']);
+    assert.throws(() => projectChecks('unknown'), /Unknown projects suite/);
+    assert.match(android, /CROSSBIND_PROJECTS_SUITE: \$\{\{ matrix.group \}\}/);
+    assert.match(android, /if: always\(\) && matrix.group == 'indicator'/);
 });
 
 test('the weekly jobs cover every web template in the create-app manifest', () => {
