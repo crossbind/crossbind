@@ -579,6 +579,12 @@ export default async function buildApp(target, { bridges = [], force = false } =
             arch: target.arch, name, root: appHostRoot, version: host().minimum('ios'), team: appConfig().system?.XCODE_DEVELOPMENT_TEAM,
         }) : []),
     ], platformPrefix, target);
+    // Apple make compares whole seconds and ageObjects backdates rebuilt archives. A changed
+    // host must link again even when its archives look as old as the previous executable.
+    // The running app uses a separate copy in its bundle.
+    if (target.platform === 'darwin' && (isChanged || force)) {
+        fs.rmSync(path.join(workDir, path.basename(appLayout(target).executable)), { force: true });
+    }
     host().run(null, ['cmake', '--build', '.', '-j', String(cpuCount)], platformPrefix, target, { exclusive: true });
     host().notices(target);
 

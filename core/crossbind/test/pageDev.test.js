@@ -115,6 +115,46 @@ test.each(['dev', 'serve'])('%s keeps the last whole page across two failed buil
     }
 }, 20000);
 
+// A tool such as esbuild writes to its own folder, already there from a production build.
+// Hold the build beyond the watcher's settle time before the session learns which folder it used.
+function launchWithPageFolder(env = {}) {
+    writeFiles(root, {
+        'www/index.html': 'old',
+        'make.js': `import fs from 'node:fs';
+import page from '${plugin}';
+page.into('www');
+const text = fs.readFileSync('src/page.txt', 'utf8');
+fs.writeFileSync('www/index.html', text);
+if (text === 'one') {
+    if (process.env.EDIT_SOURCE) fs.writeFileSync('src/page.txt', 'two');
+    await new Promise(resolve => setTimeout(resolve, 500));
+}
+page.written('www');`,
+    });
+    launch(env);
+}
+
+test.each(['dev', 'serve'])('%s ignores output written before the page tool reports its folder', async mode => {
+    launchWithPageFolder({ SERVE: mode === 'serve' ? '1' : '' });
+    const url = await address();
+    const text = async () => (await fetch(url)).text();
+    await new Promise(resolve => setTimeout(resolve, 900));
+    expect(await text()).toContain('/_crossbind/reload.js?pair=1');
+    writeFiles(root, { 'src/page.txt': 'two' });
+    await until(async () => expect(await text()).toContain('two'));
+    expect(await text()).toContain('/_crossbind/reload.js?pair=2');
+}, 20000);
+
+test('a source edit alongside the first page output still triggers a rebuild', async () => {
+    launchWithPageFolder({ EDIT_SOURCE: '1' });
+    const url = await address();
+    await until(async () => {
+        const text = await (await fetch(url)).text();
+        expect(text).toContain('two');
+        expect(text).toContain('/_crossbind/reload.js?pair=2');
+    });
+}, 20000);
+
 test('an edit of the native code with the page opens the app anew on the new page, which the app that ran never loads', async () => {
     writeFiles(root, { 'src/native/sample.txt': 'one' });
     launch();
