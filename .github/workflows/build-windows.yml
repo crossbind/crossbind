@@ -46,14 +46,26 @@ jobs:
         with:
             workflow: build-windows.yml
     build:
+        name: build (${{ matrix.image }})
         needs: tested
         if: needs.tested.outputs.tested != 'true'
         strategy:
             fail-fast: false
             matrix:
-                script: [build:examples:lib:wasm, build:examples:lib:android, ci:linux:build:port]
+                # Keep one toolchain image per runner. The examples and zlib share its download.
+                include:
+                    - image: web
+                      examples: build:examples:lib:wasm
+                      zlib: '{wasm,wasi}'
+                    - image: android
+                      examples: build:examples:lib:android
+                      zlib: 'android'
+                    - image: linux
+                      zlib: '{linux,linuxmusl}'
+                    - image: windows
+                      zlib: 'win32'
         runs-on: windows-2025
-        timeout-minutes: 60
+        timeout-minutes: 20
         defaults:
             run:
                 shell: pwsh
@@ -101,5 +113,8 @@ jobs:
                   cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
-            - name: Build for Windows
-              run: pnpm run ${{ matrix.script }}
+            - name: Build the example libraries
+              if: matrix.examples
+              run: pnpm run ${{ matrix.examples }}
+            - name: Build zlib
+              run: pnpm --filter='./extensions/zlib/${{ matrix.zlib }}' --fail-if-no-match run build

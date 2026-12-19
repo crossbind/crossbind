@@ -4,6 +4,7 @@ on:
         workflows:
             - build linux
             - build macos
+            - build windows
             - test core
             - test node native sample
             - test conan node addons
