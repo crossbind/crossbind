@@ -15,7 +15,9 @@ const ADDED = ['activities', 'app-store', 'github', 'google-play', 'microsoft-st
 // What a project lists itself: those, the app host, which makes it an app, and as its page imports it, for its native
 // module, as a React Native app does, for the packages it declares, as cargo and conan, for the language it is
 // written in, as cpp and rust, or for the engine it is made with, as godot.
-const OPTIONAL = [...ADDED, 'app', 'cargo', 'clipboard', 'conan', 'cpp', 'godot', 'native-ui', 'preview', 'react-native', 'react-native-ios', 'rust'];
+const MOBILE = Object.keys(JSON.parse(fs.readFileSync(upath.join(REPOSITORY, 'e2e/mobile-services/package.json'), 'utf8')).dependencies)
+    .filter(name => name.startsWith(OWN_PACKAGE) && name !== OWN_PACKAGE + 'app').map(name => name.slice(OWN_PACKAGE.length));
+const OPTIONAL = [...ADDED, ...MOBILE, 'app', 'cargo', 'clipboard', 'conan', 'cpp', 'godot', 'native-ui', 'preview', 'react-native', 'react-native-ios', 'rust'];
 
 const filesIn = (dir) => fs.readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.name !== 'node_modules')
@@ -85,14 +87,16 @@ describe("crossbind's own extensions", () => {
     });
 
     // An import holds no = ( ) or ;, so a declaration's text cannot run on to a `from '…'` in a comment below it.
-    test.each([...own, ...ofTheCore, ...ADDED])("%s uses only the public kit, page and runtime APIs and declared dependencies", (name) => {
+    test.each([...own, ...ofTheCore, ...ADDED, ...MOBILE])("%s uses only the public kit, page and runtime APIs and declared dependencies", (name) => {
         const dir = path.join(REPOSITORY, 'extensions', name);
         const manifest = JSON.parse(fs.readFileSync(upath.join(dir, 'package.json'), 'utf8'));
         const external = Object.keys(manifest.dependencies ?? {}).filter(key => !key.startsWith('@crossbind/') || key === ACCOUNT || key === PAGE_API);
         const outside = filesIn(dir).filter((file) => file.endsWith('.js')).flatMap((file) => [...fs.readFileSync(file, 'utf8')
             .matchAll(/^\s*(?:import|export)\b[^'"=();]*?from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/gm)]
             .map((match) => match[1] ?? match[2])
-            .filter((specifier) => !specifier.startsWith('node:') && specifier !== SHARED && specifier !== 'crossbind/kit' && !external.includes(specifier) && !isSibling(specifier, manifest)
+            .filter((specifier) => !specifier.startsWith('node:') && specifier !== SHARED && specifier !== 'crossbind/kit' && !external.includes(specifier)
+                && !external.some(key => !key.startsWith('@crossbind/') && specifier.startsWith(key + '/')) && !isSibling(specifier, manifest)
+                && !(manifest.dependencies?.['@crossbind/core-mobile'] && ['@crossbind/core-mobile', '@crossbind/core-mobile/page'].includes(specifier))
                 && !(specifier.startsWith('.') && path.resolve(path.dirname(file), specifier).startsWith(`${dir}${path.sep}`)))
             .map((specifier) => `${path.relative(dir, file)}: ${specifier}`));
         expect(outside).toEqual([]);

@@ -1,3 +1,4 @@
+import { mobileCatalog } from '../../../extensions/mobile.js';
 import list from './list.js';
 import activities from './activities.js';
 import app from './app.js';
@@ -45,8 +46,53 @@ import webpack from './webpack.js';
 import zip from './zip.js';
 
 // The /extensions/ page and each extension's page in Vietnamese, by its path; a page is here once all of it is.
+export const mobile = mobileCatalog({
+    'secure-storage': 'Lưu trữ an toàn · Keychain, Android Keystore',
+    'biometrics': 'Xác thực sinh trắc học',
+    'firebase-app-check': 'Firebase App Check · Xác minh ứng dụng',
+    'google-ump': 'Google UMP · Sự đồng ý về quảng cáo',
+    'in-app-review': 'Yêu cầu đánh giá trên cửa hàng',
+    'local-notifications': 'Thông báo cục bộ và lời nhắc theo lịch',
+    'haptics': 'Phản hồi xúc giác',
+    'share': 'Trình đơn chia sẻ của hệ thống',
+    'adapty': 'Adapty · Màn hình đăng ký và gói thuê bao',
+    'applovin-max': 'AppLovin MAX · Quảng cáo xen kẽ',
+    'branch': 'Branch · Liên kết giới thiệu',
+    'clerk': 'Clerk · Đăng nhập và tài khoản người dùng',
+    'intercom': 'Intercom · Hỗ trợ khách hàng',
+    'livekit': 'LiveKit · Phòng âm thanh và video',
+    'mapbox': 'Mapbox · Bản đồ tương tác',
+    'meta': 'Meta · Sự kiện ứng dụng',
+    'revenuecat-ui': 'RevenueCat UI · Màn hình đăng ký và trung tâm khách hàng',
+    'supabase': 'Supabase · Xác thực, cơ sở dữ liệu và dữ liệu thời gian thực',
+    'posthog': 'PostHog · Phân tích sản phẩm',
+    'mixpanel': 'Mixpanel · Phân tích sự kiện',
+    'amplitude': 'Amplitude · Phân tích sản phẩm',
+    'adjust': 'Adjust · Phân bổ chiến dịch',
+    'firebase-firestore': 'Cloud Firestore · Lưu trữ tài liệu',
+    'firebase-storage': 'Cloud Storage for Firebase · Lưu trữ đối tượng',
+    'firebase-functions': 'Cloud Functions for Firebase · Hàm có thể gọi',
+    'firebase-performance': 'Firebase Performance · Dấu vết tùy chỉnh',
+    'revenuecat': 'RevenueCat · Gói đăng ký và mua hàng trong ứng dụng',
+    'firebase': 'Firebase · Cấu hình ứng dụng mặc định',
+    'firebase-auth': 'Firebase Auth · Đăng nhập bằng email và ẩn danh',
+    'firebase-messaging': 'Firebase Cloud Messaging · Quyền thông báo, mã thông báo và chủ đề',
+    'firebase-analytics': 'Firebase Analytics · Sự kiện và mã người dùng',
+    'firebase-crashlytics': 'Firebase Crashlytics · Báo cáo sự cố và lỗi không nghiêm trọng',
+    'firebase-remote-config': 'Firebase Remote Config · Cấu hình từ xa',
+    'sentry': 'Sentry · Báo cáo lỗi',
+    'onesignal': 'OneSignal · Thông báo đẩy',
+    'google-sign-in': 'Google Sign-In · Đăng nhập bằng Google',
+    'admob': 'AdMob · Quảng cáo xen kẽ',
+    'stripe': 'Stripe · Thanh toán bằng PaymentSheet',
+    'superwall': 'Superwall · Vị trí màn hình trả phí',
+    'appsflyer': 'AppsFlyer · Phân bổ chiến dịch và sự kiện',
+    'apple-sign-in': 'Sign in with Apple · Đăng nhập bằng Apple',
+}, clipboard);
+
 export default {
-    '/extensions/': list,
+    '/extensions/': { ...list, ...mobile.list },
+    ...mobile.pages,
     '/extensions/activities/': activities,
     '/extensions/app/': app,
     '/extensions/app-store/': appStore,

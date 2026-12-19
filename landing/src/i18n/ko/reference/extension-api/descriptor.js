@@ -21,6 +21,8 @@ export default {
         '`roles`에는 부분이 구현하는 역할을 설정하세요. 어떤 부분이 macOS에서만 `tray`를 맡으면 다른 플랫폼은 호스트의 트레이를 유지합니다. `app:part.options`는 JSON 값으로 설정하거나 `{ platform, app, project }`의 함수에서 반환하세요. 네이티브 진입점은 `registry.options()`로 이를 읽습니다. 앱을 업데이트하는 부분은 `update`를 제공합니다. `crossbind licenses`가 포함할 수 있도록 서드파티 코드를 `bundled`에 나열하세요.',
     'Put shared files under `sources` and platform-specific files under `macos`, `linux`, `windows`, `ios` or `android`. A platform may add `frameworks`, `libraries`, `plist`, `entitlements`, `manifest` and `maven` as appropriate. See [mobile parts](/reference/extension-api/mobile/), [native code](/reference/extension-api/native/) and [page requests](/reference/extension-api/page/).':
         '공유 파일은 `sources` 아래에, 플랫폼별 파일은 `macos`, `linux`, `windows`, `ios`, `android` 아래에 두세요. 플랫폼은 필요에 따라 `frameworks`, `libraries`, `plist`, `entitlements`, `manifest`, `maven`을 추가할 수 있습니다. [모바일 부분](/reference/extension-api/mobile/), [네이티브 코드](/reference/extension-api/native/), [페이지 요청](/reference/extension-api/page/)을 참고하세요.',
+    'In `app:part`, use `ios.swiftPackages` for Swift products pinned to an exact version, `ios.xcodeSources` for Swift files compiled in the app target and `android.strings` for public identifiers in Android resources.':
+        '`app:part`에서 버전을 정확히 고정한 Swift 제품에는 `ios.swiftPackages`, 앱 타깃에서 컴파일하는 Swift 파일에는 `ios.xcodeSources`, Android 리소스의 공개 식별자에는 `android.strings`를 사용합니다.',
     'Other contributions': '기타 기여',
     '[Archives, recipes and package sources](/reference/extension-api/libraries/).':
         '[아카이브, 레시피, 패키지 소스](/reference/extension-api/libraries/).',

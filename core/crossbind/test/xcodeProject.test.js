@@ -55,6 +55,28 @@ describe('property lists', () => {
 });
 
 describe('an iOS app\'s Xcode project', () => {
+    test('links each Swift product once and checks version conflicts before writing', ({ onTestFinished }) => {
+        const root = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-xcode-'));
+        onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
+        const to = upath.join(root, 'demo-ios');
+        const source = upath.join(root, 'Adapter.swift');
+        fs.writeFileSync(source, 'import DemoSDK');
+        const sdk = { url: 'https://github.com/example/sdk.git', version: '2.0.1', product: 'DemoSDK' };
+        const options = {
+            parts: [part(root, 'iphonesimulator')], identity: { id: 'com.example.demo', team: '' }, label: 'Demo', version: '1.0',
+            swiftPackages: [sdk, sdk, { ...sdk, product: 'DemoUI' }], xcodeSources: [source],
+        };
+        writeXcodeProject(to, options);
+        const file = upath.join(to, 'demo.xcodeproj', 'project.pbxproj');
+        const project = fs.readFileSync(file, 'utf8');
+        expect(project.match(/XCRemoteSwiftPackageReference/g)).toHaveLength(1);
+        expect(project.match(/XCSwiftPackageProductDependency/g)).toHaveLength(2);
+        expect(project).toContain('"kind" = "exactVersion";');
+        expect(fs.readFileSync(upath.join(to, 'Extension0.swift'), 'utf8')).toBe('import DemoSDK');
+        expect(() => writeXcodeProject(to, { ...options, swiftPackages: [sdk, { ...sdk, version: '3.0.0' }] })).toThrow('conflicting');
+        expect(fs.readFileSync(file, 'utf8')).toBe(project);
+    });
+
     test('links each SDK\'s archives from beside the project, signed by the app\'s team', () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-xcode-'));
         const to = path.join(root, 'with space', 'demo-ios');

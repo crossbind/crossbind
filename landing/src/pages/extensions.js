@@ -3,6 +3,7 @@ import extensionPages from '../../generated/extension-pages.js';
 import packagesCatalog from '../../generated/packages-catalog.js';
 import { EXTENSIONS_URL } from '../data.js';
 import { CATEGORY_GROUPS, OTHER } from '../extensions/categories.js';
+import { mobileSummaries } from '../extensions/mobile.js';
 import { guideHref } from '../guide/nav.js';
 import { fill, msg } from '../i18n/index.js';
 import { LIBRARIES_INTRO, LIBRARY_ROWS, WASI_TOOLS_BLOCKS } from '../ports/pages.js';
@@ -66,6 +67,7 @@ export const EXTENSION_ROWS = [
     row('clipboard', "The system clipboard's text, read and written whenever the system lets an app", { isAdded: true }),
     row('power', 'Tells a desktop page when the system sleeps and wakes'),
     row('back', "Android's Back, which a page takes while it shows what Back closes"),
+    ...Object.entries(mobileSummaries).map(([name, summary]) => row(name, summary, { isAdded: true })),
     row('links', 'URL schemes and, on a phone, the https links of your sites'),
     row('files', 'The files the system opens the app with'),
     row('instance', 'Keeps a desktop app to one instance, handing later launches to the one running'),

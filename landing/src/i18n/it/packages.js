@@ -1,7 +1,10 @@
+import { mobile } from './extensions/index.js';
+
 // What crossbind's own packages say of themselves (each package.json's description, as the guide shows it) in Italian,
 // keyed by the English. Pages fill them into their own sentences, so a package published in a later release reads in
 // Italian from the start; test/i18n.test.mjs holds them to the packages.
 export default {
+    ...mobile.packages,
     'Handoff on iOS and macOS, for the user activities the page sets and continues.':
         'Handoff su iOS e macOS, per le attività utente che la pagina imposta e riprende.',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':

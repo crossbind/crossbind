@@ -183,7 +183,7 @@ function writeAssets(catalog, icon, background, darkBackground) {
 export default function writeXcodeProject(to, {
     parts, identity, label, version, build = version, icon = null, urlSchemes = [], fileTypes = [], links = [], activityTypes = [], shortcutItems = [],
     background = null, darkBackground = null, usage = {}, encryption = null, multipleWindows = false, privacy = {}, entitlements = {}, plist = [], targets = [],
-    appGroup = null, isDevelopment = false,
+    appGroup = null, isDevelopment = false, swiftPackages = [], xcodeSources = [],
 }) {
     const { name } = appConfig().general;
     if (parts.length === 0) throw new Error(`crossbind: no part of the iOS app ${name} is built, so there is no Xcode project to write.`);
@@ -199,6 +199,11 @@ export default function writeXcodeProject(to, {
     const domains = links.map((link) => `applinks:${appLinkParts(link).host}`);
     const joinedTo = (given, key, values) => (values.length > 0 ? { ...given, [key]: [...new Set([...(given[key] ?? []), ...values])] } : given);
     const signed = joinedTo(joinedTo(entitlements, ASSOCIATED_DOMAINS, domains), APP_GROUPS, group ? [group] : []);
+    const versions = new Map();
+    for (const { url, version } of swiftPackages) {
+        if (versions.has(url) && versions.get(url) !== version) throw new Error(`crossbind: conflicting Swift package versions for ${url}.`);
+        versions.set(url, version);
+    }
     fs.rmSync(to, { recursive: true, force: true });
     fs.mkdirSync(`${to}/${name}.xcodeproj`, { recursive: true });
     const linkFlags = {};
@@ -207,7 +212,7 @@ export default function writeXcodeProject(to, {
         // The quotes keep a project path with spaces in one argument.
         const args = JSON.parse(fs.readFileSync(`${dir}/link.json`, 'utf8'))
             .map((arg) => arg.replace(/\{lib\}\/(.+)$/, `"$(PROJECT_DIR)/lib/${sdk}/$1"`));
-        linkFlags[`OTHER_LDFLAGS[sdk=${sdk}*]`] = [...args, ...SYSTEM_LIBS];
+        linkFlags[`OTHER_LDFLAGS[sdk=${sdk}*]`] = [...args, ...SYSTEM_LIBS, ...(swiftPackages.length ? ['-ObjC'] : [])];
     });
     fs.cpSync(`${parts[0].dir}/app`, `${to}/app`, { recursive: true });
     const frameworks = parts.flatMap(({ dir }) => ['-framework', `${dir}/hermesvm.framework`]);
@@ -222,6 +227,7 @@ export default function writeXcodeProject(to, {
     const hasEntitlements = Object.keys(signed).length > 0;
     if (hasEntitlements) fs.writeFileSync(`${to}/${name}.entitlements`, xmlPlist(signed));
     const targetSettings = {
+        ...(xcodeSources.length ? { SWIFT_VERSION: '5.0' } : {}),
         ...(icon ? { ASSETCATALOG_COMPILER_APPICON_NAME: 'AppIcon' } : {}),
         PRODUCT_NAME: name,
         PRODUCT_BUNDLE_IDENTIFIER: identity.id,
@@ -235,8 +241,43 @@ export default function writeXcodeProject(to, {
         ...linkFlags,
     };
     const added = writeTargets(to, targets, { project: ID.project, identity, label, version, build, appGroup });
+    const project = objects(name, targetSettings, Boolean(icon || background), hasPrivacy, added);
+    if (swiftPackages.length || xcodeSources.length) addSwift(project, to, swiftPackages, xcodeSources);
     fs.writeFileSync(`${to}/${name}.xcodeproj/project.pbxproj`, textPlist({
-        archiveVersion: 1, classes: {}, objectVersion: 56, objects: objects(name, targetSettings, Boolean(icon || background), hasPrivacy, added), rootObject: ID.project,
+        archiveVersion: 1, classes: {}, objectVersion: 56, objects: project, rootObject: ID.project,
     }));
     return to;
+}
+
+// SDK imports need the package search paths of Xcode's application target. The C++ entry
+// remains in the host archive and calls the Swift adapter through its C entry point.
+function addSwift(project, to, packages, sources) {
+    let number = 0;
+    const add = (object) => {
+        const id = `CF${(++number).toString(16).padStart(22, '0')}`;
+        project[id] = object;
+        return id;
+    };
+    const repositories = new Map();
+    const products = new Set();
+    project[ID.target].packageProductDependencies = [];
+    for (const { url, version, product } of packages) {
+        if (!repositories.has(url)) repositories.set(url, add({
+            isa: 'XCRemoteSwiftPackageReference', repositoryURL: url, requirement: { kind: 'exactVersion', version },
+        }));
+        const key = `${url}#${product}`;
+        if (products.has(key)) continue;
+        products.add(key);
+        const productRef = add({ isa: 'XCSwiftPackageProductDependency', package: repositories.get(url), productName: product });
+        project[ID.target].packageProductDependencies.push(productRef);
+        project[ID.frameworks].files.push(add({ isa: 'PBXBuildFile', productRef }));
+    }
+    project[ID.project].packageReferences = [...repositories.values()];
+    sources.forEach((file, index) => {
+        const path = `Extension${index}.swift`;
+        fs.copyFileSync(file, `${to}/${path}`);
+        const fileRef = add({ isa: 'PBXFileReference', lastKnownFileType: 'sourcecode.swift', path, sourceTree: '<group>' });
+        project[ID.mainGroup].children.push(fileRef);
+        project[ID.sources].files.push(add({ isa: 'PBXBuildFile', fileRef }));
+    });
 }

@@ -15,10 +15,10 @@ const COMPILED = ['sources', 'includes', 'defines'];
 // permissions it asks for, a manifest of its own, the resources the app takes and whether the app sends plain http.
 const PLATFORM_PARTS = {
     macos: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist'],
-    ios: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist', 'privacy', 'targets'],
+    ios: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist', 'privacy', 'targets', 'swiftPackages', 'xcodeSources'],
     linux: [...COMPILED, 'files', 'libraries', 'packages', 'depends'],
     windows: [...COMPILED, 'files', 'libraries'],
-    android: [...COMPILED, 'files', 'libraries', 'java', 'class', 'permissions', 'manifest', 'resources', 'maven', 'verification', 'cleartext'],
+    android: [...COMPILED, 'files', 'libraries', 'java', 'class', 'permissions', 'manifest', 'resources', 'maven', 'verification', 'cleartext', 'strings'],
 };
 // An Android permission, as its manifest names it.
 const PERMISSION = /^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*)+$/;
@@ -70,7 +70,7 @@ function checkedFiles(where, root, files) {
 function checkedSources(where, root, sources, pattern) {
     if (!Array.isArray(sources)) throw new Error(`crossbind: ${where} is no list of source files.`);
     return sources.map((file) => {
-        const kinds = { [SOURCE]: 'C or C++ source', [APPLE_SOURCE]: 'C, C++, Objective-C, Objective-C++ or Swift source' }[pattern] ?? 'C, C++, Objective-C, Objective-C++ or Swift source, nor a header';
+        const kinds = { [/\.swift$/]: 'Swift source', [SOURCE]: 'C or C++ source', [APPLE_SOURCE]: 'C, C++, Objective-C, Objective-C++ or Swift source' }[pattern] ?? 'C, C++, Objective-C, Objective-C++ or Swift source, nor a header';
         if (!pattern.test(String(file))) throw new Error(`crossbind: ${where} names ${file}, which is no ${kinds}.`);
         return ownPath(where, root, file);
     });
@@ -238,6 +238,22 @@ function checkedTargets(where, root, targets) {
     });
 }
 
+// Package products and their Swift adapters compile together in the app's Xcode target.
+function checkedSwiftPackages(where, packages) {
+    if (!Array.isArray(packages)) throw new Error(`crossbind: ${where} takes a list of Swift packages.`);
+    return packages.map((entry, index) => {
+        const at = `${where}[${index}]`;
+        if (!isObject(entry) || typeof entry.url !== 'string' || !/^https:\/\/[\w.-]+\/[\w.-]+(?:\/[\w.-]+)+$/.test(entry.url)
+            || entry.url.split('/').some((part) => part === '..' || part === '.')
+            || typeof entry.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(entry.version)
+            || Object.keys(entry).some((key) => !['url', 'product', 'version'].includes(key))
+            || typeof entry.product !== 'string' || !/^[A-Za-z][\w-]*$/.test(entry.product)) {
+            throw new Error(`crossbind: ${at} takes an HTTPS repository url, an exact version and a product.`);
+        }
+        return { url: entry.url, version: entry.version, product: entry.product };
+    });
+}
+
 function checkedPlatform(where, root, platform, part) {
     if (!isObject(part)) throw new Error(`crossbind: ${where} is no object.`);
     const allowed = PLATFORM_PARTS[platform];
@@ -256,6 +272,15 @@ function checkedPlatform(where, root, platform, part) {
         if (key === 'permissions') return [key, checkedPermissions(at, value)];
         if (key === 'packages') return [key, checkedPackages(at, value)];
         if (key === 'depends') return [key, checkedDepends(at, value)];
+        if (key === 'swiftPackages') return [key, checkedSwiftPackages(at, value)];
+        if (key === 'xcodeSources') return [key, checkedSources(at, root, value, /\.swift$/)];
+        if (key === 'strings') {
+            if (!isObject(value) || Object.entries(value).some(([name, item]) => !/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/.test(name)
+                || typeof item !== 'string' || !/^[\w.:~+-]+$/.test(item))) {
+                throw new Error(`crossbind: ${at} takes Android string names with plain identifier values.`);
+            }
+            return [key, value];
+        }
         if (key === 'maven') return [key, checkedMaven(at, value)];
         if (key === 'verification') return [key, ownPath(at, root, value)];
         if (key === 'cleartext') {
@@ -409,6 +434,11 @@ export function extensionPart(extensions, platform) {
         maven: extensions.filter((extension) => own(extension).maven).map((extension) => ({
             name: extension.name, coordinates: own(extension).maven, verification: path.join(extension.root, own(extension).verification),
         })),
+        ...(platform === 'ios' ? {
+            swiftPackages: extensions.flatMap((extension) => own(extension).swiftPackages ?? []),
+            xcodeSources: unique(extensions.flatMap((extension) => (own(extension).xcodeSources ?? []).map((file) => path.join(extension.root, file)))),
+        } : {}),
+        ...(platform === 'android' ? { strings: mergedKeys('Android string', owned('strings')) } : {}),
         entitlements: owned('entitlements'),
         plist: owned('plist'),
         privacy: owned('privacy'),

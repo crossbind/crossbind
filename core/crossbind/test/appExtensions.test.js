@@ -88,7 +88,7 @@ describe('an extension', () => {
     test('adds parts of the platforms an app builds for alone, each of what that platform takes', () => {
         expect(check({ web: {} })).toThrow("crossbind: dialog's app takes sources, includes, defines, files, urlSchemes, fileTypes, links, activityTypes, shortcutItems, licenses and macos, ios, linux, windows, android; web is none of them.");
         expect(check({ linux: { frameworks: ['Gtk'] } })).toThrow("crossbind: dialog's app.linux takes sources, includes, defines, files, libraries, packages, depends; frameworks is none of them.");
-        expect(check({ android: { entitlements: {} } })).toThrow("crossbind: dialog's app.android takes sources, includes, defines, files, libraries, java, class, permissions, manifest, resources, maven, verification, cleartext; entitlements is none of them.");
+        expect(check({ android: { entitlements: {} } })).toThrow("crossbind: dialog's app.android takes sources, includes, defines, files, libraries, java, class, permissions, manifest, resources, maven, verification, cleartext, strings; entitlements is none of them.");
     });
 
     test("carries files and folders of its own, every platform's and each one's, which keep their places, and no link", () => {

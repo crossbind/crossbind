@@ -1,0 +1,41 @@
+{
+    "name": "@crossbind/extension-mapbox",
+    "version": "2.0.0-beta.88",
+    "description": "crossbind app extension: Mapbox · Interactive maps.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/mapbox#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js",
+        "./page": {
+            "types": "./page.d.ts",
+            "default": "./page.js"
+        }
+    },
+    "files": [
+        "index.js",
+        "page.d.ts",
+        "page.js"
+    ],
+    "crossbind": {
+        "category": "system"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "system",
+        "mapbox",
+        "app"
+    ],
+    "dependencies": {
+        "@types/geojson": "7946.0.16",
+        "mapbox-gl": "3.37.0"
+    }
+}

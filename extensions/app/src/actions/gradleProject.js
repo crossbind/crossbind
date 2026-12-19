@@ -284,7 +284,7 @@ ${libraries.map((library) => `    implementation '${library}'\n`).join('')}}
 // class in it the activity calls.
 export default function writeGradleProject(to, {
     parts, id, label, version, icons = null, urlSchemes = [], fileTypes = [], links = [], shortcutItems = [], background = null, darkBackground = null,
-    permissions = [], java = [], extensionPermissions = [], manifests = [], resources = [], maven = [], cleartext = false,
+    permissions = [], java = [], extensionPermissions = [], manifests = [], resources = [], maven = [], cleartext = false, strings = {},
 }) {
     const { name } = appConfig().general;
     if (parts.length === 0) throw new Error(`crossbind: no part of the Android app ${name} is built, so there is no Gradle project to write.`);
@@ -302,8 +302,37 @@ export default function writeGradleProject(to, {
     fs.cpSync(path.join(resolveAppHostRoot(), 'android'), to, { recursive: true });
     if (verification) fs.writeFileSync(path.join(to, 'gradle', 'verification-metadata.xml'), verification);
     const main = path.join(to, 'app', 'src', 'main');
+    const libraries = [...new Set(maven.flatMap(({ coordinates }) => coordinates))];
     const manifest = path.join(main, 'AndroidManifest.xml');
-    const text = fs.readFileSync(manifest, 'utf8');
+    let text = fs.readFileSync(manifest, 'utf8');
+    // Both AARs claim the same two application attributes. Preserve both sets of exclusions
+    // for cloud backup and device transfer when the manifest merger cannot pick one.
+    if (libraries.some((id) => id.startsWith('io.adapty:android-sdk:'))
+        && libraries.some((id) => id.startsWith('com.appsflyer:af-android-sdk:'))) {
+        const exclusions = [
+            '<exclude domain="sharedpref" path="AdaptySDKPrefs.xml"/>',
+            '<exclude domain="sharedpref" path="appsflyer-data"/>',
+            '<exclude domain="sharedpref" path="appsflyer-purchase-data"/>',
+            '<exclude domain="database" path="afpurchases.db"/>',
+        ].join('\n');
+        const xml = path.join(main, 'res', 'xml');
+        fs.writeFileSync(path.join(xml, 'crossbind_backup.xml'), `<full-backup-content>
+${exclusions}
+</full-backup-content>
+`);
+        fs.writeFileSync(path.join(xml, 'crossbind_extraction.xml'), `<data-extraction-rules>
+    <cloud-backup>
+${exclusions}
+    </cloud-backup>
+    <device-transfer>
+${exclusions}
+    </device-transfer>
+</data-extraction-rules>
+`);
+        text = text.replace('<application ', `<application android:fullBackupContent="@xml/crossbind_backup"
+        android:dataExtractionRules="@xml/crossbind_extraction"
+        tools:replace="android:fullBackupContent,android:dataExtractionRules" `);
+    }
     if (!text.includes(ACTIVITY_END) || !text.includes(INTERNET) || !text.includes(APPLICATION_END)) {
         throw new Error(`crossbind: ${manifest}, from the app host, has no activity or permissions to give app({ urlSchemes }) and app({ permissions }): update @crossbind/extension-app to match crossbind.`);
     }
@@ -350,6 +379,10 @@ export default function writeGradleProject(to, {
         fs.writeFileSync(path.join(main, 'res', 'values-night', 'background.xml'), darkBackgroundValues(darkBackground));
     }
     fs.writeFileSync(path.join(main, 'res', 'values', 'permissions.xml'), permissionValues(permissions));
+    if (Object.keys(strings).length) {
+        const items = Object.entries(strings).map(([key, value]) => `    <string name="${key}" translatable="false">${value}</string>`);
+        fs.writeFileSync(path.join(main, 'res', 'values', 'extension_ids.xml'), ['<resources>', ...items, '</resources>', ''].join('\n'));
+    }
     if (cleartext) fs.writeFileSync(path.join(main, 'res', 'xml', 'network_security_config.xml'), CLEARTEXT_CONFIG);
     if (shortcutItems.length > 0) {
         fs.mkdirSync(path.join(main, 'res', 'xml'), { recursive: true });
@@ -370,7 +403,7 @@ export default function writeGradleProject(to, {
         id, label, version, abis: parts.map(({ arch }) => arch), icon: icons ? '@mipmap/ic_launcher' : '@android:drawable/sym_def_app_icon',
         launchMode: urlSchemes.length + fileTypes.length + links.length + shortcutItems.length > 0 ? 'singleTask' : 'standard',
         theme: background ? '@style/CrossbindBackground' : DAY_NIGHT,
-        libraries: [...new Set(maven.flatMap(({ coordinates }) => coordinates))],
+        libraries,
     }));
     return to;
 }

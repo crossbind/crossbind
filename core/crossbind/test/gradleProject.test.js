@@ -21,6 +21,18 @@ function part(root, arch) {
 }
 
 describe("an Android app's Gradle project", () => {
+    test('writes Android extension IDs as non-translatable resources', ({ onTestFinished }) => {
+        const root = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-'));
+        onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
+        const to = upath.join(root, 'demo-android');
+        writeGradleProject(to, {
+            parts: [part(root, 'arm64-v8a')], id: 'com.example.demo', label: 'Demo',
+            version: { name: '1', code: 1 }, strings: { demo_id: 'ca-app-pub-123~123' },
+        });
+        expect(fs.readFileSync(upath.join(to, 'app/src/main/res/values/extension_ids.xml'), 'utf8'))
+            .toContain('<string name="demo_id" translatable="false">ca-app-pub-123~123</string>');
+    });
+
     test("packages each ABI's libraries and the app's files, under the app's id, name and version", () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-gradle-'));
         const to = path.join(root, 'with space', 'demo-app-android');
@@ -284,6 +296,38 @@ describe("an Android app's Gradle project", () => {
         expect(merged).toContain('<component group="com.example" name="demo-library" version="1.0.0">');
         expect(merged).toContain('<component group="androidx.webkit" name="webkit"');
         fs.rmSync(root, { recursive: true, force: true });
+    });
+
+    test('combines Adapty and AppsFlyer backup exclusions only when both libraries are present', () => {
+        const root = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-'));
+        const to = upath.join(root, 'demo-android');
+        const main = upath.join(to, 'app/src/main');
+        const manifest = () => fs.readFileSync(upath.join(main, 'AndroidManifest.xml'), 'utf8');
+        const build = (names) => writeGradleProject(to, {
+            parts: [part(root, 'arm64-v8a')], id: 'com.example.demo', label: 'Demo', version: { name: '1', code: 1 },
+            maven: names.map((name) => {
+                const dir = upath.resolve(import.meta.dirname, '../../../extensions', name, 'native');
+                const verification = upath.join(dir, 'verification.xml');
+                const [, group, artifact, version] = fs.readFileSync(verification, 'utf8')
+                    .match(/<component group="([^"]+)" name="([^"]+)" version="([^"]+)">/);
+                return { name, verification, coordinates: [[group, artifact, version].join(':')] };
+            }),
+        });
+        try {
+            for (const name of ['adapty', 'appsflyer']) {
+                build([name]);
+                expect(manifest()).not.toContain('android:fullBackupContent');
+            }
+            build(['appsflyer', 'adapty']);
+            expect(manifest()).toContain('tools:replace="android:fullBackupContent,android:dataExtractionRules"');
+            const rules = (file) => fs.readFileSync(upath.join(main, 'res/xml', file), 'utf8');
+            for (const file of ['AdaptySDKPrefs.xml', 'appsflyer-data', 'appsflyer-purchase-data', 'afpurchases.db']) {
+                expect(rules('crossbind_backup.xml')).toContain(`path="${file}"`);
+                expect(rules('crossbind_extraction.xml').split(`path="${file}"`)).toHaveLength(3);
+            }
+        } finally {
+            fs.rmSync(root, { recursive: true, force: true });
+        }
     });
 
     test("takes each extension's Java beside the activity, which calls its class and knows the holder of each role, and refuses one that brings a file the project has", () => {

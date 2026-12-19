@@ -1,0 +1,40 @@
+{
+    "name": "@crossbind/extension-livekit",
+    "version": "2.0.0-beta.88",
+    "description": "crossbind app extension: LiveKit · Audio and video rooms.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/livekit#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js",
+        "./page": {
+            "types": "./page.d.ts",
+            "default": "./page.js"
+        }
+    },
+    "files": [
+        "index.js",
+        "page.d.ts",
+        "page.js"
+    ],
+    "crossbind": {
+        "category": "system"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "system",
+        "livekit",
+        "app"
+    ],
+    "dependencies": {
+        "livekit-client": "2.26.3"
+    }
+}

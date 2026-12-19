@@ -1,3 +1,4 @@
+import { mobileCatalog } from '../../../extensions/mobile.js';
 import list from './list.js';
 import activities from './activities.js';
 import app from './app.js';
@@ -45,8 +46,53 @@ import webpack from './webpack.js';
 import zip from './zip.js';
 
 // The /extensions/ page and each extension's page in Russian, by its path; a page is here once all of it is.
+export const mobile = mobileCatalog({
+    'secure-storage': 'Защищённое хранилище · Keychain, Android Keystore',
+    'biometrics': 'Биометрическая аутентификация',
+    'firebase-app-check': 'Firebase App Check · Проверка приложения',
+    'google-ump': 'Google UMP · Согласие на рекламу',
+    'in-app-review': 'Запрос оценки в магазине',
+    'local-notifications': 'Локальные уведомления и напоминания по расписанию',
+    'haptics': 'Тактильный отклик',
+    'share': 'Системное меню «Поделиться»',
+    'adapty': 'Adapty · Экраны подписки и подписки',
+    'applovin-max': 'AppLovin MAX · Межстраничная реклама',
+    'branch': 'Branch · Реферальные ссылки',
+    'clerk': 'Clerk · Вход и учётные записи',
+    'intercom': 'Intercom · Поддержка клиентов',
+    'livekit': 'LiveKit · Аудио- и видеокомнаты',
+    'mapbox': 'Mapbox · Интерактивные карты',
+    'meta': 'Meta · События приложения',
+    'revenuecat-ui': 'RevenueCat UI · Экраны подписки и центр поддержки клиентов',
+    'supabase': 'Supabase · Аутентификация, база данных и обновления в реальном времени',
+    'posthog': 'PostHog · Продуктовая аналитика',
+    'mixpanel': 'Mixpanel · Анализ событий',
+    'amplitude': 'Amplitude · Продуктовая аналитика',
+    'adjust': 'Adjust · Атрибуция кампаний',
+    'firebase-firestore': 'Cloud Firestore · Хранение документов',
+    'firebase-storage': 'Cloud Storage for Firebase · Хранение файлов',
+    'firebase-functions': 'Cloud Functions for Firebase · Вызываемые функции',
+    'firebase-performance': 'Firebase Performance · Пользовательские трассировки',
+    'revenuecat': 'RevenueCat · Подписки и покупки в приложении',
+    'firebase': 'Firebase · Настройка приложения по умолчанию',
+    'firebase-auth': 'Firebase Auth · Вход по почте и анонимный вход',
+    'firebase-messaging': 'Firebase Cloud Messaging · Разрешения на уведомления, токены и темы',
+    'firebase-analytics': 'Firebase Analytics · События и идентификаторы пользователей',
+    'firebase-crashlytics': 'Firebase Crashlytics · Отчёты о сбоях и некритические ошибки',
+    'firebase-remote-config': 'Firebase Remote Config · Удалённая настройка',
+    'sentry': 'Sentry · Отчёты об ошибках',
+    'onesignal': 'OneSignal · Пуш-уведомления',
+    'google-sign-in': 'Google Sign-In · Вход через Google',
+    'admob': 'AdMob · Межстраничная реклама',
+    'stripe': 'Stripe · Оплата через PaymentSheet',
+    'superwall': 'Superwall · Размещение экранов подписки',
+    'appsflyer': 'AppsFlyer · Атрибуция кампаний и события',
+    'apple-sign-in': 'Sign in with Apple · Вход через Apple',
+}, clipboard);
+
 export default {
-    '/extensions/': list,
+    '/extensions/': { ...list, ...mobile.list },
+    ...mobile.pages,
     '/extensions/activities/': activities,
     '/extensions/app/': app,
     '/extensions/app-store/': appStore,

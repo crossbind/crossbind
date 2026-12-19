@@ -1,3 +1,4 @@
+import { mobileCatalog } from '../../../extensions/mobile.js';
 import list from './list.js';
 import activities from './activities.js';
 import app from './app.js';
@@ -45,8 +46,53 @@ import webpack from './webpack.js';
 import zip from './zip.js';
 
 // The /extensions/ page and each extension's page in Turkish, by its path; a page is here once all of it is.
+export const mobile = mobileCatalog({
+    'secure-storage': 'Güvenli depolama · Keychain, Android Keystore',
+    'biometrics': 'Biyometri · Cihazda kimlik doğrulama',
+    'firebase-app-check': 'Firebase App Check · Uygulama doğrulama',
+    'google-ump': 'Google UMP · Reklam izni',
+    'in-app-review': 'Uygulama içi değerlendirme · Mağaza puanı isteme',
+    'local-notifications': 'Yerel bildirimler · Zamanlanmış hatırlatmalar',
+    'haptics': 'Dokunsal geri bildirim',
+    'share': 'Paylaşım · Sistem paylaşım menüsü',
+    'adapty': 'Adapty · Ödeme ekranları ve abonelikler',
+    'applovin-max': 'AppLovin MAX · Geçiş reklamları',
+    'branch': 'Branch · Yönlendirme bağlantıları',
+    'clerk': 'Clerk · Oturum açma ve kullanıcı hesapları',
+    'intercom': 'Intercom · Müşteri desteği',
+    'livekit': 'LiveKit · Sesli ve görüntülü odalar',
+    'mapbox': 'Mapbox · Etkileşimli haritalar',
+    'meta': 'Meta · Uygulama olayları',
+    'revenuecat-ui': 'RevenueCat UI · Ödeme ekranları ve Müşteri Merkezi',
+    'supabase': 'Supabase · Kimlik doğrulama, veritabanı ve gerçek zamanlı veriler',
+    'posthog': 'PostHog · Ürün analizi',
+    'mixpanel': 'Mixpanel · Olay analizi',
+    'amplitude': 'Amplitude · Ürün analizi',
+    'adjust': 'Adjust · Kampanya ilişkilendirme',
+    'firebase-firestore': 'Cloud Firestore · Belge depolama',
+    'firebase-storage': 'Cloud Storage for Firebase · Dosya depolama',
+    'firebase-functions': 'Cloud Functions for Firebase · Çağrılabilir işlevler',
+    'firebase-performance': 'Firebase Performance · Özel performans izleri',
+    'revenuecat': 'RevenueCat · Abonelikler ve uygulama içi satın almalar',
+    'firebase': 'Firebase · Varsayılan uygulama ayarları',
+    'firebase-auth': 'Firebase Auth · E-postayla ve anonim giriş',
+    'firebase-messaging': 'Firebase Cloud Messaging · Bildirim izinleri, belirteçler ve konular',
+    'firebase-analytics': 'Firebase Analytics · Olaylar ve kullanıcı kimlikleri',
+    'firebase-crashlytics': 'Firebase Crashlytics · Çökme raporları ve kurtarılabilir hatalar',
+    'firebase-remote-config': 'Firebase Remote Config · Uzaktan yapılandırma',
+    'sentry': 'Sentry · Hata raporlama',
+    'onesignal': 'OneSignal · Anlık bildirimler',
+    'google-sign-in': 'Google Sign-In · Google hesabıyla giriş',
+    'admob': 'AdMob · Geçiş reklamları',
+    'stripe': 'Stripe · PaymentSheet ile ödeme',
+    'superwall': 'Superwall · Ödeme duvarı konumları',
+    'appsflyer': 'AppsFlyer · Kampanya ilişkilendirmesi ve olaylar',
+    'apple-sign-in': 'Sign in with Apple · Apple hesabıyla giriş',
+}, clipboard);
+
 export default {
-    '/extensions/': list,
+    '/extensions/': { ...list, ...mobile.list },
+    ...mobile.pages,
     '/extensions/activities/': activities,
     '/extensions/app/': app,
     '/extensions/app-store/': appStore,
