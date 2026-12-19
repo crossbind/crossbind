@@ -46,6 +46,7 @@ export default function getCmakeParameters(config, target, options = {}) {
     // An app's own code can tell it is one, to reach <crossbind/app.h>.
     const cmakeCompileOptions = [...new Set([...getData(config, 'compileFlags', target), ...appCompileOptions(config, target), ...options.compileFlags ?? [], ...target.outputFlags ?? []])];
 
+    const depends = dependParams.getCmakeDependsPathAndName(target);
     params.push(...[
         `-DPROJECT_NAME=${options.name || (options.buildSource ? sourceArchiveName(config, target) : config.general.name)}`,
         `-DPROJECT_TARGET_PLATFORM=${target.platform}`,
@@ -60,8 +61,9 @@ export default function getCmakeParameters(config, target, options = {}) {
         `-DHEADER_GLOB=${headerGlob.join(';')}`,
         ...(vendor.length ? [`-DCROSSBIND_ARCHIVES=${vendor.flatMap(dep => Object.values(dep.libs)).join(';')}`] : []),
         `-DHEADER_DIR=${headerDirs.join(';')}`,
-        `-DDEPENDS_CMAKE_PATHS=${dependParams.getCmakeDependsPathAndName(target).pathsOfCmakeDepends.join(';')}`,
-        `-DDEPENDS_CMAKE_NAMES=${dependParams.getCmakeDependsPathAndName(target).nameOfCmakeDepends.join(';')}`,
+        `-DDEPENDS_CMAKE_PATHS=${depends.pathsOfCmakeDepends.join(';')}`,
+        `-DDEPENDS_CMAKE_NAMES=${depends.nameOfCmakeDepends.join(';')}`,
+        `-DDEPENDS_ARCHIVE_NAMES=${(depends.archiveNames ?? []).join(';')}`,
         `-DBRIDGE_DIR=${config.paths.build}/bridge`,
         `-DBUILD_TYPE=${buildType}`,
         `-DBUILD_${otherBuildType}_LIBS=OFF`,

@@ -11,7 +11,7 @@ import { defaultRouteAddress } from '@crossbind/extension-app/src/utils/previewA
 import { previewRefusal } from '@crossbind/extension-app/src/utils/previewModule.js';
 import config from '../crossbind.config.mjs';
 import {
-    ACCOUNTS, CLI_TOKEN, COMPILED, gateToken, newId, newKey, sessionAnswer, standInCloud, standInSource,
+    ACCOUNTS, CLI_TOKEN, COMPILED, gateToken, newId, newKey, sessionAnswer, standInCloud, standInSource, unreachableSource,
 } from './cloud.mjs';
 import { registeredFunctions } from './function-names.mjs';
 import { projectChecks } from './suites.mjs';
@@ -371,7 +371,7 @@ function heardOf(session, from) {
     const source = sources.find((each) => session.addresses.includes(each.address));
     return {
         cloud: after(cloud.calls, (call) => call.call === `GET /v1/sessions/${session.id}`),
-        source: source ? after(source.asked, (asked) => asked.path === '/__crossbind/session') : null,
+        source: source?.asked ? after(source.asked, (asked) => asked.path === '/__crossbind/session') : null,
     };
 }
 
@@ -402,9 +402,8 @@ const UNSHOWN = ['e2e\u0007project', 'e2e\u202Eproject', 'n'.repeat(65)];
 // stop before any connection, of which a source of the run's own on the loopback, at two of the table's addresses,
 // and the sources of the names' are never asked.
 async function stoppingSessions(address) {
-    const closed = await standInSource(address, { key: newKey(), answer: () => null });
-    const unreachableAt = closed.address;
-    closed.close();
+    const offline = await unreachableSource(address);
+    sources.push(offline);
     const loopback = await standInSource('127.0.0.1', { key: newKey(), answer: () => null });
     sources.push(loopback);
     const loopbackPort = loopback.address.split(':').pop();
@@ -433,7 +432,7 @@ async function stoppingSessions(address) {
         unread: `the server at ${at('unread')} sent a session this app cannot read: run crossbind app preview again`,
         none: `${at('none')} is no crossbind preview: run crossbind app preview in the project`,
     };
-    const unreachable = cloud.list(ACCOUNTS.main, { source: 'dev', addresses: [unreachableAt] });
+    const unreachable = cloud.list(ACCOUNTS.main, { source: 'dev', addresses: [offline.address] });
     return {
         stops, words, unreachable, loopback,
     };

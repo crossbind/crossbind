@@ -7,6 +7,7 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createServer as tcpServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -390,6 +391,14 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
             rmSync(home, { recursive: true, force: true });
         },
     };
+}
+
+// Keep the port reserved while the other sources start. A connection that closes
+// without an HTTP response exercises the transport failure on every platform.
+export async function unreachableSource(address) {
+    const server = tcpServer(socket => socket.destroy());
+    const port = await listen(server, 0, address);
+    return { address: `${address.includes(':') ? `[${address}]` : address}:${port}`, close: () => server.close() };
 }
 
 // A server at the run machine's address on its network, as a session's source: it answers the session's check as it

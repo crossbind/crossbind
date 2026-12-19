@@ -60,6 +60,17 @@ describe('getCmakeDependsPathAndName', () => {
         expect(pathsOfCmakeDepends).toEqual(['/virtual/zlib/dist/prebuilt']);
     });
 
+    test('only a library can also link by its first declared archive name', () => {
+        const library = dep('paper', 'cmake', { enabled: true, cmakeDir: '/paper/dist/prebuilt' });
+        library.library = {};
+        library.export.libName = ['sheet', 'ink'];
+        const source = dep('book', 'cmake', { enabled: true, cmakeDir: '/book' });
+        source.export.libName = ['other'];
+        const depends = calculateDependencyParameters(app([library, source])).getCmakeDependsPathAndName(target);
+        expect(depends.nameOfCmakeDepends).toEqual(['paper', 'book']);
+        expect(depends.archiveNames).toEqual(['sheet', 'book']);
+    });
+
     // A config's depends are reckoned as it loads, before the project's state chooses its languages.
     test("links a language's package while no language is chosen yet, as its type names the language", () => {
         const chosen = languages();

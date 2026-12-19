@@ -23,7 +23,7 @@ for attempt in 1 2 3; do
     if grep -Eiq 'dependency verification failed|checksum.*(mismatch|failed|does not match)|signature.*(invalid|failed)|PKIX path building failed' "$log"; then
         exit "$status"
     fi
-    if ! grep -Eiq '(received status code|HTTP(/[0-9.]+)?)[ :]+(429|5[0-9]{2})|timed? out|connection (reset|refused|closed)|temporary failure in name resolution|unknownhostexception|could not resolve host|network is unreachable' "$log"; then
+    if ! grep -Eiq '(received status code|HTTP(/[0-9.]+)?)[ :]+(429|5[0-9]{2})|timed? out|connection (reset|refused|closed)|temporary failure in name resolution|unknownhostexception|could not resolve host|network is unreachable|Android Emulator: Premature EOF' "$log"; then
         exit "$status"
     fi
     [ "$attempt" -lt 3 ] || exit "$status"

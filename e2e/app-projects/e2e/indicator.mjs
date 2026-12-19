@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { deviceNow } from './device-log.mjs';
-import { STEP_MS } from './endpoint.mjs';
+import { previewEnds, STEP_MS } from './endpoint.mjs';
 import { questionsOn, storeOn } from './questions.mjs';
 
 // What shows that a preview is one, and what leaves it, as e2e/run.mjs checks it on each platform: the indicator read as
@@ -310,7 +310,7 @@ export async function checkIndicator(run) {
     const down = (what) => until(() => indicators.read('app'), isDown, what);
     // An end that brings the app's page back: the indicator up as that page starts and down after it, and what the page
     // found held of preview.ended.
-    async function ended(what, end) {
+    async function ended(what, end, { expectEvent = false } = {}) {
         const from = endpoint.notes.length;
         const back = appLoaded(`the app's page after ${what}`);
         await end();
@@ -318,7 +318,7 @@ export async function checkIndicator(run) {
         const page = await startedSince(from, 'app', `the app's page's start after ${what}`);
         expect(page?.indicator?.up === true, `the indicator was down as the app's page started after ${what}: ${JSON.stringify(pagesSince(from))}`);
         await down(`the indicator after ${what}`);
-        return home.ended;
+        return expectEvent ? previewEnds(endpoint, from, home.ended, SHOWN_MS, `preview.ended after ${what}`) : home.ended;
     }
     const readingsOf = (session) => cloud.calls.filter((call) => call.host === 'api' && call.call === `GET /v1/sessions/${session.id}`).length;
     const served = async (origin) => step('app', { do: 'served', origin }).catch(() => null);
@@ -756,11 +756,17 @@ export async function checkIndicator(run) {
     // app's dark color shows, under iOS's light status bar.
     async function appBackground() {
         if (isDesktop) {
-            const behind = await step('app', { do: 'behind' });
+            const read = () => step('app', { do: 'behind' });
+            // GetPixel reads the desktop, including anything covering this point of the app.
+            if (platform === 'windows') await questions.front();
+            const behind = platform === 'windows'
+                ? await until(read, value => value.visible && APP_LIGHT.every((channel, at) => Math.abs(channel - value.seen[at]) <= PIXEL_SLACK),
+                    "the app's background after closing the preview")
+                : await read();
             const isAppColor = platform !== 'macos'
                 ? behind.drawn[3] === 1 && APP_LIGHT.every((channel, at) => Math.abs(channel - behind.drawn[at]) <= PIXEL_SLACK)
                 : behind.drawn[3] === 0;
-            expect(isAppColor, `the app's page after a preview has a background the web view drew, ${behind.drawn}, over the window's ${behind.window}`);
+            expect(isAppColor, `the app's page after a preview has the wrong web view background: ${JSON.stringify(behind)}`);
             return behind;
         }
         const folder = join(import.meta.dirname, '..', 'release', 'indicator');
@@ -871,13 +877,13 @@ export async function checkIndicator(run) {
         // 401 signs the app out, the preview ending with its words.
         await openSession(snapshot.session, snapshot.origin);
         cloud.revokeApps();
-        const signedOut = await ended('Reload as the app was signed out', () => indicators.press('project', 'Reload'));
-        expect(signedOut.some((each) => each.message === signedOutWords), `a 401 at Reload held ${JSON.stringify(signedOut)}`);
+        const signedOut = await ended('Reload as the app was signed out', () => indicators.press('project', 'Reload'), { expectEvent: true });
+        expect(signedOut.length === 1 && signedOut[0].message === signedOutWords, `a 401 at Reload delivered ${JSON.stringify(signedOut)}`);
         await run.signIn();
         // The session gone: Reload ends the preview with its words.
         await openSession(snapshot.session, snapshot.origin);
         cloud.remove(snapshot.session.id);
-        const gone = await ended('Reload of a snapshot gone', () => indicators.press('project', 'Reload'));
+        const gone = await ended('Reload of a snapshot gone', () => indicators.press('project', 'Reload'), { expectEvent: true });
         expect(gone.length === 1 && gone[0].message === GONE, `a snapshot gone held ${JSON.stringify(gone)}`);
         out.gone = gone[0].message;
         // Rule 12: Close preview as an end of the extension's own comes, another snapshot's gone: one end, with its

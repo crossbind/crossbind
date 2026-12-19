@@ -4,7 +4,8 @@ import { splitNames, prepare } from '../config/commands.js';
 import { resolvePlatform } from '../config/targets.js';
 import { crossbindExtensions } from '../utils/crossbindExtensions.js';
 import { machine } from './settings.js';
-import { configure, manageKey } from './keys.js';
+import { addConfig } from './config.js';
+import { manageKey } from './keys.js';
 import { keep, services, workAt } from './services.js';
 import { stop } from './terminal.js';
 import { groupsOf, common, forBuild, measure, askFor, pack, apart, publishProducts } from './distribution.js';
@@ -12,11 +13,6 @@ import { planStores, checkExtensions, titleOf, told, versionsOf, isOnePlace, num
 
 export const available = configs => [...new Map([...crossbindExtensions(), ...configs.flatMap(config => config.extensions)]
     .map(item => [item.name, item])).values()];
-
-export function addConfig(program, extensions) {
-    program.command('config [action] [name] [value]').allowUnknownOption().description('show machine settings, set one or delete it')
-        .action((action, name, value) => configure(machine(extensions), action, name, value));
-}
 
 export function percentage(value) {
     if (!/^\d+(\.\d{1,2})?%?$/.test(value) || !(parseFloat(value) > 0 && parseFloat(value) <= 100)) stop('--rollout takes a percentage above 0 through 100 with up to two decimals.');

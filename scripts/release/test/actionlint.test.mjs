@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -276,6 +277,10 @@ test('the unpublished toolchain image train uses the reviewed stable versions', 
         .split('\n')
         .filter((line) => line && !line.startsWith('#'));
     assert.ok(muslSysrootPackages.length > 0);
+    const notice = fs.readFileSync(path.join(dockerDirectory, 'musl-COPYRIGHT'));
+    const digest = createHash('sha256').update(notice).digest('hex');
+    assert.ok(linux.includes(`${digest}  musl-COPYRIGHT`));
+    assert.match(linux, /^COPY --chmod=644 musl-COPYRIGHT \/opt\/licenses\/linux-sysroot\/musl\/musl-COPYRIGHT$/m);
     for (const line of muslSysrootPackages) assert.match(line, /^(x86_64|aarch64) v[0-9.]+\/main\/\1\/\S+\.apk [0-9a-f]{64}$/);
     assert.match(linux, /^FROM --platform=\$BUILDPLATFORM debian:trixie-slim@sha256:[0-9a-f]{64} AS sysroots$/m);
     assert.match(linux, /^ARG LLVM_SHA256=[0-9a-f]{64}$/m);

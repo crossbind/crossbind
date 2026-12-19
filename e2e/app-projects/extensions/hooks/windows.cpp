@@ -230,6 +230,19 @@ void behind(Call call) {
         }
         POINT at{bounds.left + static_cast<LONG>(x * scale), bounds.top + static_cast<LONG>(y * scale)};
         ClientToScreen(window, &at);
+        const bool visible = GetAncestor(WindowFromPoint(at), GA_ROOT) == window;
+        ICoreWebView2Controller2 *colors = nullptr;
+        COREWEBVIEW2_COLOR background{};
+        if (FAILED(controller->QueryInterface(IID_ICoreWebView2Controller2, reinterpret_cast<void **>(&colors))) || !colors) {
+            call.reject("crossbind e2e: the web view has no background controller");
+            return;
+        }
+        const HRESULT result = colors->get_DefaultBackgroundColor(&background);
+        colors->Release();
+        if (FAILED(result)) {
+            call.reject("crossbind e2e: could not read the web view background");
+            return;
+        }
         HDC screen = GetDC(nullptr);
         const COLORREF pixel = GetPixel(screen, at.x, at.y);
         ReleaseDC(nullptr, screen);
@@ -238,6 +251,8 @@ void behind(Call call) {
             return;
         }
         const Value::Array seen{static_cast<double>(GetRValue(pixel)), static_cast<double>(GetGValue(pixel)), static_cast<double>(GetBValue(pixel))};
-        call.resolve(Value::Object{{"seen", seen}, {"drawn", Value::Array{seen[0], seen[1], seen[2], 1.0}}, {"window", Value()}});
+        const Value::Array drawn{static_cast<double>(background.R), static_cast<double>(background.G),
+                                 static_cast<double>(background.B), background.A / 255.0};
+        call.resolve(Value::Object{{"seen", seen}, {"drawn", drawn}, {"visible", visible}, {"window", Value()}});
     });
 }

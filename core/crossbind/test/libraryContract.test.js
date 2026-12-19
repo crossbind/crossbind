@@ -281,16 +281,18 @@ test.runIf(major > 3 || (major === '3' && minor >= 28))('CMake explains a prebui
     const source = upath.resolve(import.meta.dirname, '../src/assets/cmake');
     writeFiles(root, {
         'lib/CMakeLists.txt': 'add_library(oldname INTERFACE)\n',
+        'other/CMakeLists.txt': 'add_library(other INTERFACE)\nadd_library(unrelated INTERFACE)\n',
         'source.cpp': 'int value() { return 42; }\n',
     });
-    const configure = name => spawnSync('cmake', [
+    const configure = (name, archive = name) => spawnSync('cmake', [
         '-S', source, '-B', root + '/build', '-DPROJECT_NAME=probe', '-DBUILD_TYPE=STATIC',
         '-DPROJECT_TARGET_HOST=probe-x64-mt-release', '-DEXTERNAL_NATIVE_GLOB=' + root + '/source.cpp',
-        '-DDEPENDS_CMAKE_PATHS=' + root + '/lib', '-DDEPENDS_CMAKE_NAMES=' + name,
+        `-DDEPENDS_CMAKE_PATHS=${root}/other;${root}/lib`, `-DDEPENDS_CMAKE_NAMES=other;${name}`,
+        `-DDEPENDS_ARCHIVE_NAMES=other;${archive}`,
     ], { cwd: root, encoding: 'utf8' });
-    const mismatch = configure('newname');
+    const mismatch = configure('newname', 'unrelated');
     expect(mismatch.status).not.toBe(0);
     expect(mismatch.stderr.replace(/\s+/g, ' ')).toContain("did not define target 'newname'. Rebuild the library for probe-x64-mt-release");
-    const match = configure('oldname');
+    const match = configure('newname', 'oldname');
     expect(match.status, match.stderr).toBe(0);
 }, 90000);
