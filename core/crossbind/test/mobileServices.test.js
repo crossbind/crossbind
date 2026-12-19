@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import upath from 'upath';
 import { afterEach, expect, test, vi } from 'vitest';
+import { registeredFunctions } from '../../../e2e/app-projects/e2e/function-names.mjs';
 import config from '../../../e2e/mobile-services/crossbind.config.js';
 import { extensionPart, withPart } from '../../../extensions/app/src/utils/appExtensions.js';
 import { partsFor, partsOf } from '../../../extensions/app/src/product/parts.js';
@@ -134,6 +135,16 @@ test.each(config.extensions.slice(1).map(item => [item.name, item]))('%s loads a
     } else {
         await expect(page[method]({})).rejects.toThrow(TypeError);
         expect(app).not.toHaveBeenCalled();
+    }
+});
+
+test('the preview sweep sees every mobile method and listener exposed to a page', () => {
+    const extensions = config.extensions.slice(1);
+    const names = registeredFunctions(fixture, { extensions });
+    for (const { name, root } of extensions) {
+        const page = fs.readFileSync(upath.join(root, 'page.js'), 'utf8');
+        const methods = [...page.matchAll(/(?:method|listener)\('([^']+)'/g)].map(match => match[1]);
+        expect(names.filter(key => key.startsWith(name + '.'))).toEqual(methods.sort());
     }
 });
 

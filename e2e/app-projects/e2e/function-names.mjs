@@ -7,6 +7,24 @@ const NAMED = /"([a-z][a-z0-9-]*\.[a-z][A-Za-z0-9]*)"/g;
 const REGISTERED = /(?:\.|->)function\(\s*([^,]+?)\s*,/g;
 const BUFFER_JOB = /(?<!\bvoid )\bregisterBufferJob\s*\(\s*[^,]+,\s*([^,]+?)\s*,/g;
 
+// iOS supplies a table to mobile.h. Android registers each entry in the same kind of
+// table directly. Fail on computed entries so a new method cannot escape the preview sweep.
+const MOBILE_IOS = /crossbind::mobile::(?:bind|watch)\s*\(\s*registry\s*,\s*([^,]+),\s*(\{[^}]*\})/g;
+const MOBILE_ANDROID = /for\s*\(auto method\s*:\s*(\{[^}]*\})\s*\)\s*\{\s*registry\.function\(std::string\("([a-z][a-z0-9-]*)\."\)\s*\+\s*method\s*,/g;
+
+function readMobile(text, path, names) {
+    function add(prefix, methods) {
+        if (!/^"[a-z][a-z0-9-]*"$/.test(prefix) || !/^\{\s*"[a-z][A-Za-z0-9]*"(?:\s*,\s*"[a-z][A-Za-z0-9]*")*\s*\}$/.test(methods)) {
+            throw new Error(path + ' registers mobile functions without literal names');
+        }
+        for (const [, method] of methods.matchAll(/"(\w+)"/g)) names.add(prefix.slice(1, -1) + '.' + method);
+        return '';
+    }
+    const rest = text.replace(MOBILE_IOS, (_, prefix, methods) => add(prefix, methods));
+    if (/crossbind::mobile::(?:bind|watch)\s*\(/.test(rest)) throw new Error(path + ' has an unreadable mobile registration');
+    return rest.replace(MOBILE_ANDROID, (_, methods, prefix) => add('"' + prefix + '"', methods));
+}
+
 // A package's own packages stay unopened. Their links may lead back to the folder itself.
 const filesBelow = (folder, under = '') => readdirSync(join(folder, under))
     .filter((name) => name !== 'node_modules')
@@ -16,7 +34,7 @@ const filesBelow = (folder, under = '') => readdirSync(join(folder, under))
     });
 
 // Both preview sweeps include names written in tables as well as direct registrations.
-// Only the host's registerBufferJob helper builds names from suffixes. Read those from
+// The host's registerBufferJob helper builds names from suffixes. Read those from
 // its implementation, then expand them for each literal job name registered by the app.
 export function registeredFunctions(root, config) {
     const host = dirname(createRequire(join(root, 'package.json')).resolve('@crossbind/extension-app/package.json'));
@@ -33,7 +51,8 @@ export function registeredFunctions(root, config) {
             const path = join(folder, file);
             const text = readFileSync(path, 'utf8');
             for (const [, name] of text.matchAll(NAMED)) names.add(name);
-            for (const [, argument] of text.matchAll(REGISTERED)) {
+            for (const [, argument] of readMobile(text, path, names).matchAll(REGISTERED)) {
+                if (path === join(host, 'cpp', 'include', 'crossbind', 'mobile.h') && argument === 'name + "." + method') continue;
                 if (/^("[^"]*"|[A-Za-z_]\w*)$/.test(argument)) continue;
                 const suffix = /^name\s*\+\s*"(\.[a-z][A-Za-z0-9]*)"$/.exec(argument);
                 if (!suffix || path !== join(host, 'cpp', 'src', 'jobs.cpp')) {
