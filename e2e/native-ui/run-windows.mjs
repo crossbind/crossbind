@@ -2,13 +2,13 @@
 // outside the packages, and never substitute the runner's ABI for the app's.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { createServer } from 'node:http';
 import { once } from 'node:events';
-import { mkdir, writeFile, readFile, stat } from 'node:fs/promises';
+import { mkdir, writeFile, stat } from 'node:fs/promises';
 import { cpus } from 'node:os';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
+import { createDebugServer } from './debug-server.mjs';
 
 const arch = process.argv[2];
 assert.equal(process.platform, 'win32');
@@ -81,23 +81,7 @@ async function desktop() {
     if (process.argv.includes('--debug-host')) {
         const root = resolve(packaged, 'resources/page');
         let pages = 0;
-        const server = createServer(async (req, res) => {
-            const path = req.url.split('?')[0];
-            const file = path === '/' ? 'index.html' : path.slice(1);
-            if (!/^[a-zA-Z0-9_/.-]+$/.test(file) || file.split('/').some(part => !part || part.startsWith('.'))) {
-                res.writeHead(400).end();
-                return;
-            }
-            try {
-                const data = await readFile(resolve(root, file));
-                if (file === 'index.html') pages++;
-                const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png' };
-                res.writeHead(200, { 'Content-Type': types[file.split('.').pop()] ?? 'application/octet-stream',
-                    'Cache-Control': 'no-store' }).end(data);
-            } catch {
-                res.writeHead(404).end();
-            }
-        });
+        const server = await createDebugServer(root, () => { pages++; });
         server.listen(0, '127.0.0.1');
         await once(server, 'listening');
         try {

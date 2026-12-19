@@ -74,11 +74,14 @@ jobs:
             - name: Binding fixture correctness
               if: matrix.os == 'ubuntu-latest'
               run: pnpm --filter @crossbind/e2e-binding-bench test:smoke
+            - name: Install WebKit for the native UI tests
+              if: matrix.os == 'ubuntu-latest'
+              run: pnpm exec playwright install --with-deps webkit
             - name: Native UI renderer and fixture models
               if: matrix.os == 'ubuntu-latest'
               run: |
                   pnpm --filter @crossbind/extension-native-ui test
-                  node --test e2e/native-ui/{pressure,stack,timing,virtual-list}.test.js e2e/native-ui/tasks/model.test.js e2e/native-ui/chat/test/*.test.js
+                  node --test e2e/native-ui/{debug-server,pressure,stack,timing,virtual-list}.test.js e2e/native-ui/tasks/model.test.js e2e/native-ui/chat/test/*.test.js
             - name: License SPDX check
               if: matrix.os == 'ubuntu-latest'
               working-directory: e2e/web-vanilla
