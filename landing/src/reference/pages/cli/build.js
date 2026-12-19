@@ -14,6 +14,7 @@ export default {
                 { name: '`-a, --arch`', text: 'Choose architectures, such as `arm64` or `x64`.' },
                 { name: '`-t, --threading`', text: 'Choose `st` for single-threaded or `mt` for multithreaded code where the output supports both.' },
                 { name: '`-b, --build-type`', text: 'Select `debug` or `release`.' },
+                { name: '`--stage-package <directory>`', text: 'Save a release in a new directory without uploading. Set `CROSSBIND_BUILD_NUMBER` and choose `-p android` or `-p ios`.' },
                 { name: '`--rebuild-deps`', text: 'Build dependencies from source. [Clear these builds](/reference/cli/clean-deps/) to use prebuilt archives again.' },
                 { name: '`--bind-imports`', text: 'Include JavaScript imports in a browser build when the page resolves them itself. Node always includes imports.' },
             ],

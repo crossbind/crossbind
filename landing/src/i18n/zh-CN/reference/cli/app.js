@@ -1,5 +1,11 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Chinese (China), keyed by its English.
 export default {
+    'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
+        '上传用 `--stage-package` 保存的目录，无需重新构建。指定一个商店和一个平台。',
+    'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':
+        '如果最近测试的构建版本号不同，`release` 将停止。使用 `store --send` 单独提交 Google Play 商店详情更改。',
+    'Use `store` to check this build in Google Play production or App Store review.':
+        '使用 `store` 查看此构建在 Google Play 正式版渠道的状态或 App Store 审核状态。',
     'crossbind app': 'crossbind app',
     app: 'app',
     'Run an app during development or share a preview.': '在开发期间运行应用，或分享预览。',

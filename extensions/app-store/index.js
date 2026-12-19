@@ -60,7 +60,7 @@ async function release(context) {
     const { product: { id, encryption }, log } = context;
     const isPhased = context.rollout !== null;
     log(`crossbind: handing ${id} ${appleVersion(context)} for ${name} to App Review, with the newest build of it App Store Connect has processed.`);
-    const { build, listed, settled } = await releaseVersion(call, { appId: appStoreId, versionString: appleVersion(context), listings, settings, isPhased, usesEncryption: encryption, platform: api });
+    const { build, listed, settled } = await releaseVersion(call, { appId: appStoreId, versionString: appleVersion(context), listings, settings, isPhased, usesEncryption: encryption, platform: api, expectedBuild: context.expectedBuild });
     saySent(context, context.session.platform, listings, { listed, settled });
     const phases = isPhased ? ', to go out in phases over 7 days once approved' : '';
     log(`crossbind: ${id} ${appleVersion(context)} (build ${build}) for ${name} went to App Review${phases}; Apple mails as the review goes.`);
@@ -72,9 +72,10 @@ const UNREASONED = "App Store Connect refuses an iOS app that calls required rea
 
 // Uploads the archive of an iOS app, once it shows what required reason API the app calls.
 async function uploadIos(context) {
-    const { archivedBinary, archivedPrivacy, archivedTargets } = await import('./src/archive.js');
+    const { archivedBinary, archivedPrivacy, archivedTargets, assertArchiveIdentity } = await import('./src/archive.js');
     const { unreasonedApis } = await import('./src/kit.js');
     const { files: [{ file: archive }], work } = context;
+    if (context.packageNumber) assertArchiveIdentity(archive, context.product.id, appleVersion(context), context.packageNumber);
     const target = archivedTargets(archive).map(({ name, binary, privacy }) => ({ name, unreasoned: unreasonedApis(binary, privacy) }))
         .find(({ unreasoned }) => unreasoned.length > 0);
     if (target) throw unreasonedTargetError(target);
@@ -105,7 +106,7 @@ async function send(context, archive, platform) {
     await untilDone(inside(context), () => uploadArchive(inside(context), archive, { team, key, isBuildManaged: number === null, facts, platform }));
     const app = `${id} ${appleVersion(context)}${number === null ? '' : ` (build ${number})`}${isMac ? ' for macOS' : ''}${number === null ? ', numbered by Xcode after the builds App Store Connect has of it,' : ''}`;
     log(`crossbind: ${app} is on App Store Connect. TestFlight hands it ${isMac ? 'to Mac testers' : 'out'} once Apple has processed it, usually within 5 to 30 minutes, and Apple mails when it has; crossbind release app-store then hands it to App Review.`);
-    return {};
+    return { published: { appId: id, version: appleVersion(context), build: number } };
 }
 
 // Whether the project's settings give App Store Connect anything.
@@ -156,7 +157,9 @@ async function check(context) {
 }
 
 // What App Store Connect has of the app on the platform.
-async function state({ session: { call, appStoreId, platform }, product: { id } }) {
+async function state(context) {
+    const { statusBuild, session: { call, appStoreId, platform }, product: { id } } = context;
+    if (statusBuild) return appStoreState(call, appStoreId, { version: appleVersion(context), number: statusBuild });
     const lines = (await appStoreState(call, appStoreId)).filter((line) => line.startsWith(platform.name));
     return lines.length > 0 ? lines : [`no version or build of ${id} for ${platform.name} yet`];
 }
@@ -174,7 +177,7 @@ export default function appStore() {
         publisher: {
             store: 'App Store Connect',
             takes: {
-                ios: { form: 'xcarchive', needs: NEEDS },
+                ios: { form: 'xcarchive', numbered: true, needs: NEEDS },
                 macos: {
                     form: 'app',
                     beside: ['symbols'],

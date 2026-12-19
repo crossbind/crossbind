@@ -3,7 +3,7 @@ import { byPlatform, takenBy, inWords, packagersFor } from './packagers.js';
 
 const MAX_NUMBER = 2100000000;
 const NEED = ['why', 'is', 'atLeast', 'isOptional'];
-const TERMS = ['form', 'beside', 'needs'];
+const TERMS = ['form', 'beside', 'needs', 'numbered'];
 export const PACKAGER = ['from', 'makes', 'needs', 'inputs', 'check', 'make', 'bundled'];
 export const PUBLISHER = ['store', 'takes', 'options', 'check', 'upload', 'release', 'canStage', 'send', 'state', 'guide'];
 // What a store or a packager may ask of what it gets. A word means the same to whoever says it and whoever reads it.
@@ -47,6 +47,10 @@ export function checkExtensions(extensions) {
             Object.entries(publisher.takes).forEach(([platform, terms], at, { length }) => {
                 if (['any', 'project'].includes(platform) && length > 1) stop(`${name} takes ${platform === 'any' ? "any platform's files" : 'the project'} and says more beside it: in takes, ${platform} stands alone.`);
                 onlyOf(name, `takes.${platform}`, terms, platform === 'project' ? ['needs'] : TERMS);
+                if (terms.numbered !== undefined && (terms.numbered !== true || !['android', 'ios'].includes(platform)
+                    || terms.form !== (platform === 'android' ? 'aab' : 'xcarchive'))) {
+                    stop(name + ' supports numbered packages only for Android bundles and iOS archives.');
+                }
                 checkedNeeds(name, terms.needs);
             });
         }

@@ -3,9 +3,11 @@ import { Option } from 'commander';
 import { splitNames, prepare } from '../config/commands.js';
 import { resolvePlatform } from '../config/targets.js';
 import { crossbindExtensions } from '../utils/crossbindExtensions.js';
+import { info } from '../utils/logger.js';
 import { machine } from './settings.js';
 import { configure, manageKey } from './keys.js';
 import { keep, services, workAt } from './services.js';
+import { savePackage, openPackage, withPackageCopy } from './staged.js';
 import { stop } from './terminal.js';
 import { groupsOf, common, forBuild, measure, askFor, pack, apart, publishProducts } from './distribution.js';
 import { planStores, checkExtensions, titleOf, told, versionsOf, isOnePlace, numberGiven, checkedNumber } from './plan.js';
@@ -24,11 +26,11 @@ export function percentage(value) {
 }
 
 function storeContext(place, command, machine) {
-    const [{ config, store, platform, options, rollout, session }] = place;
+    const [{ config, store, platform, options, rollout, session, expectedBuild, statusBuild, staged }] = place;
     const platformName = isOnePlace(store) ? null : platform;
     const work = workAt(config, 'stores', store.name, platformName ?? 'all');
     return { ...services(config, machine, work), command, ...(platformName ? { platform } : {}), options, root: store.root,
-        product: common(place.map(plan => plan.product)), rollout, session };
+        product: common(place.map(plan => plan.product)), rollout, session, expectedBuild, statusBuild, packageNumber: staged?.number };
 }
 
 const GUIDE = ['uploads', 'sends', 'releases', 'problems', 'where', 'steps'];
@@ -114,7 +116,7 @@ async function filesAt(place, system, build) {
     return { files: apart(files, titleOf(place[0].store)) };
 }
 
-async function check(place, command, system, build, line, options) {
+async function check(place, command, system, build, line, options, work) {
     const [{ store }] = place;
     const known = store.publisher.options ?? {};
     for (const key of Object.keys(options)) if (!Object.hasOwn(known, key)) stop(store.name + ' takes no --' + key + '.');
@@ -123,47 +125,80 @@ async function check(place, command, system, build, line, options) {
         build.use(plan.config);
         plan.options = Object.fromEntries(Object.entries(known).map(([name, spec]) => [name, options[name] ?? spec.default]));
         plan.rollout = line.rollout === 100 ? null : line.rollout ?? null;
-        const lacks = await measure(plan, system, command === 'upload');
+        if (line.stagePackage) plan.number = numberGiven();
+        plan.expectedBuild = line.expectedBuild;
+        plan.statusBuild = line.statusBuild;
+        const lacks = await measure(plan, system, command === 'upload' && !line.fromPackage);
         if (command === 'guide') continue;
-        for (const need of plan.unmet) if (await askFor(plan, system, need)) return true;
+        if (command !== 'state' && !line.fromPackage) {
+            for (const need of plan.unmet) if (await askFor(plan, system, need)) return true;
+        }
         missing.push(...lacks.map(item => item.line));
     }
     if (command === 'guide') return false;
     missing.push(...versionsOf(place));
     if (missing.length) throw new Error([...new Set(missing)].join('\n'));
+    if (line.stagePackage) return false;
+    if (line.fromPackage) place[0].staged = await openPackage(line.fromPackage, place[0], work);
     const context = storeContext(place, command, system);
+    if (command === 'state') context.terminal = null;
     const result = await store.publisher.check?.(context) ?? {};
     if (Object.keys(result.settings ?? {}).length || Object.keys(result.options ?? {}).length) {
+        if (command === 'state') stop('configure the store before checking a numbered release.');
         const written = await keep(system, store, result, context);
         if (!written && Object.keys(result.options ?? {}).length) stop('set the requested options before continuing.');
         return true;
     }
     if (result.missing?.length) throw new Error(result.missing.join('\n'));
-    const number = numberGiven() ?? checkedNumber(result.number ?? null, store.name);
+    const number = place[0].staged?.number ?? numberGiven() ?? checkedNumber(result.number ?? null, store.name);
     for (const plan of place) Object.assign(plan, { number, session: result.session });
     return false;
 }
 
-async function publishTo(config, command, names, line, build) {
-    const { platform, output, arch, threading, rollout, send, ...options } = line;
+export function stagePackage(config, line, build, rebuildDeps) {
+    if (!numberGiven()) stop('--stage-package requires CROSSBIND_BUILD_NUMBER.');
+    return publishTo(config, 'upload', undefined, line, build, { rebuildDeps });
+}
+
+function buildNumber(value) {
+    if (!/^[1-9]\d*$/.test(value)) stop('expected a positive build number.');
+    return checkedNumber(Number(value), 'the command');
+}
+
+async function publishTo(config, command, names, line, build, { work, rebuildDeps } = {}) {
+    const { platform, output, arch, threading, rollout, send, stagePackage, fromPackage, expectedBuild, statusBuild, ...options } = line;
+    if (send && statusBuild) stop('--status-build cannot be combined with --send.');
+    if (stagePackage === '' || fromPackage === '') stop('give a package directory.');
+    const numbered = stagePackage || fromPackage || expectedBuild || statusBuild;
+    if (numbered && (platform?.length !== 1 || !['android', 'ios'].includes(platform[0]) || (!stagePackage && names?.length !== 1))) {
+        stop('choose one mobile store and platform with -p android or -p ios.');
+    }
     if (send) command = 'send';
+    if (statusBuild) command = 'state';
     const explicit = { platform: platform?.map(resolvePlatform), output, arch, threading };
     let system;
     let places;
     for (let round = 0; ; round++) {
         if (round === 20) stop('the store keeps asking for settings.');
         if (round) config = await build.reload(config);
-        const jobs = await prepare(config, { ...explicit, buildType: ['release'] });
+        const jobs = await prepare(config, { ...explicit, buildType: ['release'], rebuildDeps }, { building: Boolean(stagePackage) });
         const extensions = available(jobs.map(job => job.config));
         checkExtensions(extensions);
         system ??= machine(extensions);
         const stores = extensions.filter(item => item.publisher?.takes);
+        if (stagePackage) {
+            names = stores.filter(store => store.publisher.takes[platform[0]]?.numbered).map(store => store.name);
+            if (names.length !== 1) stop('--stage-package requires one numbered publisher for ' + platform[0] + '.');
+        }
         places = planStores(groupsOf(jobs), stores, {
             command, names, configNames: build.project(config).config.stores, explicit, rollout: rollout === 100 ? undefined : rollout,
         });
+        if (numbered && (places.length !== 1 || places[0].length !== 1 || !places[0][0].store.publisher.takes[platform[0]]?.numbered)) {
+            stop('choose one publisher that supports numbered packages for ' + platform[0] + '.');
+        }
         let changed = false;
         for (const place of places) {
-            if (await check(place, command, system, build, line, options)) { changed = true; break; }
+            if (await check(place, command, system, build, line, options, work)) { changed = true; break; }
         }
         if (!changed) break;
     }
@@ -171,7 +206,23 @@ async function publishTo(config, command, names, line, build) {
         for (const place of places) await shownStore(place, system);
         return;
     }
-    if (command === 'upload') assertPage(build.words, places.flat());
+    if (statusBuild) {
+        const [place] = places;
+        const lines = await place[0].store.publisher.state(storeContext(place, command, system));
+        if (!Array.isArray(lines) || lines.length !== 1 || typeof lines[0] !== 'string' || !/^[a-zA-Z_]{2,64}$/.test(lines[0])) {
+            stop('no unique store release for build ' + statusBuild + '.');
+        }
+        info('crossbind store state ' + lines[0]);
+        return;
+    }
+    if (command === 'upload' && !fromPackage) assertPage(build.words, places.flat());
+    if (stagePackage) {
+        const [place] = places;
+        const { files } = await filesAt(place, system, build);
+        await savePackage(stagePackage, place[0], files);
+        info('crossbind: staged build ' + place[0].number + ' in ' + stagePackage);
+        return;
+    }
     if (command === 'upload') for (const place of places) {
         const { product } = storeContext(place, command, system);
         const [{ store }] = place;
@@ -183,9 +234,16 @@ async function publishTo(config, command, names, line, build) {
         const [{ store, number }] = place;
         if (command !== 'upload') return store.publisher[command](storeContext(place, command, system));
         for (let tries = 1; ; tries++) {
-            const files = await filesAt(place, system, build);
+            const files = place[0].staged ?? await filesAt(place, system, build);
             const answer = await store.publisher.upload({ ...storeContext(place, command, system), number, ...files });
-            if (!answer?.needs) return;
+            if (!answer?.needs) {
+                if (fromPackage) {
+                    if (!answer?.published) stop('the store did not confirm the staged upload.');
+                    info('crossbind staged upload ' + JSON.stringify(answer.published));
+                }
+                return;
+            }
+            if (fromPackage) stop('the staged package needs changes. Fix ' + Object.keys(answer.needs).join(', ') + ' and stage a new build.');
             const plan = place.find(one => one.output.product) ?? place[0];
             for (const [fact, why] of Object.entries(answer.needs)) {
                 const need = { fact, ...why };
@@ -208,16 +266,22 @@ export default function addPublishing(program, config, build) {
         const cli = program.command(command + ' [stores]').option('-p, --platform <platform>', 'choose platforms', splitNames)
             .option('-o, --output <output>', 'choose outputs', splitNames).option('-a, --arch <arch>', 'choose machines', splitNames)
             .option('-t, --threading <threading>', 'choose threading', splitNames);
-        if (command === 'release') cli.option('--rollout <percent>', 'staged rollout', percentage);
-        if (command === 'store') cli.option('--send', 'send store listing');
+        if (command === 'release') cli.option('--rollout <percent>', 'staged rollout', percentage)
+            .option('--expected-build <number>', 'require the latest tested build to match (Google Play listing sent separately)', buildNumber);
+        if (command === 'store') cli.option('--send', 'send store listing')
+            .option('--status-build <number>', 'check one store release by build number', buildNumber);
         if (command === 'upload') {
-            const known = new Set();
+            cli.option('--from-package <directory>', 'upload a staged release without rebuilding');
+            const known = new Set(['from-package', 'stage-package', 'expected-build', 'status-build']);
             for (const { publisher } of extensions) for (const [name, field] of Object.entries(publisher?.options ?? {})) {
                 if (known.has(name)) continue;
                 known.add(name);
                 cli.addOption(new Option('--' + name + (field.isFlag ? '' : ' <value>'), field.help));
             }
         }
-        cli.action((stores, line) => publishTo(config, command === 'store' ? 'guide' : command, stores && splitNames(stores), line, build));
+        cli.action((stores, line) => {
+            const run = work => publishTo(config, command === 'store' ? 'guide' : command, stores && splitNames(stores), line, build, { work });
+            return line.fromPackage ? withPackageCopy(run) : run();
+        });
     }
 }

@@ -3,15 +3,15 @@ import os from 'node:os';
 import upath from 'upath';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import appStore from '../../../extensions/app-store/index.js';
-import { releaseVersion } from '../../store-kit/index.js';
-import { archivedTargets, uploadArchive } from '../../../extensions/app-store/src/archive.js';
+import { appStoreState, releaseVersion } from '../../store-kit/index.js';
+import { archivedTargets, assertArchiveIdentity, uploadArchive } from '../../../extensions/app-store/src/archive.js';
 import { unreasonedApis } from '../../../extensions/app-store/src/kit.js';
 
 vi.mock('../../store-kit/index.js', async original => ({
-    ...await original(), releaseVersion: vi.fn(), untilDone: (_, action) => action(),
+    ...await original(), appStoreState: vi.fn(), releaseVersion: vi.fn(), untilDone: (_, action) => action(),
 }));
 vi.mock('../../../extensions/app-store/src/archive.js', () => ({
-    archivedBinary: () => 'app', archivedPrivacy: () => ({}), archivedTargets: vi.fn(), uploadArchive: vi.fn(),
+    assertArchiveIdentity: vi.fn(), archivedBinary: () => 'app', archivedPrivacy: () => ({}), archivedTargets: vi.fn(), uploadArchive: vi.fn(),
 }));
 vi.mock('../../../extensions/app-store/src/kit.js', () => ({ unreasonedApis: vi.fn(), appStoreKey: () => null }));
 
@@ -57,4 +57,23 @@ test.each([null, 12.5])('App Review gets the numeric version and the phased choi
     expect(releaseVersion).toHaveBeenCalledWith(context.session.call, expect.objectContaining({
         appId: '123', platform: 'IOS', isPhased: rollout !== null, usesEncryption: false, versionString: '1.2.3',
     }));
+});
+
+test('a staged upload checks the archived app itself before Xcode can send it', async () => {
+    const staged = { ...context, packageNumber: 42, number: 42 };
+    assertArchiveIdentity.mockImplementationOnce(() => { throw new Error('wrong build'); });
+    await expect(publisher.upload(staged)).rejects.toThrow('wrong build');
+    expect(assertArchiveIdentity).toHaveBeenCalledWith('demo.xcarchive', context.product.id, '1.2.3', 42);
+    expect(uploadArchive).not.toHaveBeenCalled();
+    await expect(publisher.upload(staged)).resolves.toEqual({ published: { appId: context.product.id, version: '1.2.3', build: 42 } });
+    expect(uploadArchive).toHaveBeenCalledWith(expect.any(Object), 'demo.xcarchive', expect.objectContaining({ isBuildManaged: false }));
+});
+
+test('review and state use the selected iOS build and numeric version', async () => {
+    releaseVersion.mockResolvedValue({ build: 42, listed: [], settled: [] });
+    await publisher.release({ ...context, rollout: null, expectedBuild: 42 });
+    expect(releaseVersion).toHaveBeenCalledWith(context.session.call, expect.objectContaining({ expectedBuild: 42, versionString: '1.2.3' }));
+    appStoreState.mockResolvedValue(['IN_REVIEW']);
+    expect(await publisher.state({ ...context, statusBuild: 42 })).toEqual(['IN_REVIEW']);
+    expect(appStoreState).toHaveBeenCalledWith(context.session.call, '123', { number: 42, version: '1.2.3' });
 });

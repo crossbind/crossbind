@@ -1,5 +1,7 @@
 // The reference's "crossbind build" page (src/reference/pages/cli/build.js) in Polish, keyed by its English.
 export default {
+    'Save a release in a new directory without uploading. Set `CROSSBIND_BUILD_NUMBER` and choose `-p android` or `-p ios`.':
+        'Zapisz wydanie w nowym katalogu bez wysyłania. Ustaw `CROSSBIND_BUILD_NUMBER` i wybierz `-p android` lub `-p ios`.',
     'crossbind build': 'crossbind build',
     build: 'build',
     'Build the outputs and platforms selected by the command or the project.':
