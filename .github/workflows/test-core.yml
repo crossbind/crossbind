@@ -9,6 +9,8 @@ on:
             - core/account/**
             - core/app-page/**
             - core/store-kit/**
+            - e2e/binding-bench/**
+            - e2e/native-ui/**
             - extensions/**
             - .nvmrc
             - releases/npm/node-floor.version
@@ -22,6 +24,8 @@ on:
             - core/account/**
             - core/app-page/**
             - core/store-kit/**
+            - e2e/binding-bench/**
+            - e2e/native-ui/**
             - extensions/**
             - .nvmrc
             - releases/npm/node-floor.version
@@ -67,6 +71,14 @@ jobs:
             - name: Unit tests
               if: matrix.os == 'windows-latest'
               run: pnpm --filter crossbind test
+            - name: Binding fixture correctness
+              if: matrix.os == 'ubuntu-latest'
+              run: pnpm --filter @crossbind/e2e-binding-bench test:smoke
+            - name: Native UI renderer and fixture models
+              if: matrix.os == 'ubuntu-latest'
+              run: |
+                  pnpm --filter @crossbind/extension-native-ui test
+                  node --test e2e/native-ui/{pressure,stack,timing,virtual-list}.test.js e2e/native-ui/tasks/model.test.js e2e/native-ui/chat/test/*.test.js
             - name: License SPDX check
               if: matrix.os == 'ubuntu-latest'
               working-directory: e2e/web-vanilla

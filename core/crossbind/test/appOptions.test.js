@@ -1,3 +1,4 @@
+import { checkedAppKeys } from '../../../extensions/app/src/utils/appKeys.js';
 import { describe, expect, test } from 'vitest';
 import {
     appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor, appDisplayName, appEncryption, appHeader, appId, appPermissions, appPrivacy,
@@ -5,6 +6,28 @@ import {
 } from '../../../extensions/app/src/utils/appOptions.js';
 
 const config = (app = {}, version = '1.2.3') => ({ general: { name: 'demo-app' }, app, package: { version } });
+
+describe('the shared job queue', () => {
+    const policy = { workers: 2, maxOutstanding: 4, bufferBudgetBytes: 33554432 };
+    test.each(['android', 'ios', 'darwin', 'linux', 'win32'])('writes only explicit limits for %s', platform => {
+        const app = checkedAppKeys({ jobs: policy }, []);
+        const header = appHeader(config(app), platform);
+        expect(header).toContain('#define CROSSBIND_APP_JOB_WORKERS 2\n');
+        expect(header).toContain('#define CROSSBIND_APP_JOB_LIMIT 4\n');
+        expect(header).toContain('#define CROSSBIND_APP_BUFFER_BUDGET 33554432\n');
+        expect(appHeader(config(), platform)).not.toMatch(/JOB_WORKERS|JOB_LIMIT|BUFFER_BUDGET/);
+    });
+    test('rejects unknown, incomplete and unsafe settings before generation', () => {
+        for (const jobs of [null, false, [], {}, { ...policy, extra: 1 }, { ...policy, workers: 5 }]) {
+            expect(() => checkedAppKeys({ jobs }, [])).toThrow('jobs');
+        }
+        for (const key of Object.keys(policy)) {
+            for (const value of [0, -1, 0.5, '2', true, undefined, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+                expect(() => appHeader(config({ jobs: { ...policy, [key]: value } }), 'ios')).toThrow(key);
+            }
+        }
+    });
+});
 
 describe("an app's id", () => {
     test("is app({ id }), else one made from the project's name", () => {

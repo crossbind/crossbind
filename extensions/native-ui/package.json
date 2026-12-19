@@ -1,0 +1,34 @@
+{
+    "name": "@crossbind/extension-native-ui",
+    "private": true,
+    "version": "2.0.0-beta.88",
+    "license": "MIT",
+    "keywords": ["crossbind-extension", "crossbind", "app", "native-ui"],
+    "type": "module",
+    "exports": {
+        ".": "./index.js",
+        "./page": { "types": "./page.d.ts", "default": "./page.js" },
+        "./react": { "types": "./react.d.ts", "default": "./react.js" },
+        "./vue": { "types": "./vue.d.ts", "default": "./vue.js" },
+        "./svelte": { "types": "./svelte.d.ts", "svelte": "./svelte.js", "default": "./svelte.js" },
+        "./jsx-runtime": { "types": "./jsx-runtime.d.ts", "default": "./jsx-runtime.js" },
+        "./jsx-dev-runtime": { "types": "./jsx-runtime.d.ts", "default": "./jsx-runtime.js" },
+        "./motion.css": "./motion.css"
+    },
+    "crossbind": { "category": "system" },
+    "scripts": { "test": "node --test test/*.test.js" },
+    "peerDependencies": { "crossbind": "workspace:^", "react": "^19.0.0", "svelte": "^5.0.0", "vue": "^3.5.0" },
+    "peerDependenciesMeta": {
+        "react": { "optional": true },
+        "svelte": { "optional": true },
+        "vue": { "optional": true }
+    },
+    "dependencies": { "@crossbind/core-app-page": "workspace:^" },
+    "devDependencies": {
+        "@types/react": "^19.3.0",
+        "crossbind": "workspace:^",
+        "react": "^19.3.0",
+        "svelte": "^5.57.1",
+        "vue": "^3.5.43"
+    }
+}

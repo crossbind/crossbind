@@ -46,7 +46,7 @@ describe("@crossbind/extension-app/page as an app's page imports it", () => {
     });
 
     test('leaves @crossbind/core-app-page with none of the functions of an extension', () => {
-        expect(Object.keys(coreApi).sort()).toEqual(['app', 'checkedOptions', 'device', 'events', 'invoke', 'routeUrl', 'windows']);
+        expect(Object.keys(coreApi).sort()).toEqual(['app', 'checkedOptions', 'createNativeJobQueue', 'device', 'events', 'invoke', 'openNativeBuffer', 'routeUrl', 'runNative', 'runNativeBatch', 'snapshotNativeInput', 'windows']);
         expect(Object.keys(coreApi.app).sort()).toEqual(['launchArgs', 'paths', 'quit', 'relaunch', 'requestQuit']);
     });
 });

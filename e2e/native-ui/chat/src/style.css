@@ -1,0 +1,76 @@
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #efe7dd; }
+body { font: 17px/1.25 -apple-system, system-ui, sans-serif; color: #111b21; }
+button { border: 0; padding: 0; background: none; font: inherit; color: #007aff; }
+svg { fill: none; stroke: #007aff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: #efe7dd url(/wallpaper.png) center / cover; }
+
+header { display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 4px) 12px 6px 8px; background: #f6f6f6; border-bottom: .5px solid #c6c6c8; }
+header img { width: 36px; height: 36px; border-radius: 18px; object-fit: cover; }
+header div { flex: 1; min-width: 0; }
+header b { display: block; font-weight: 600; line-height: 20px; }
+header small { display: block; font-size: 12px; color: #8e8e93; }
+header svg { width: 26px; height: 20px; margin: 0 6px; }
+#back { display: flex; align-items: center; min-height: 44px; }
+#back svg { width: 12px; }
+
+#transcript { flex: 1; min-height: 0; display: flex; flex-direction: column-reverse; overflow: hidden auto; padding-bottom: 8px; }
+.page { flex: none; }
+.page.active { transform: translateZ(0); }
+
+.day { display: flex; justify-content: center; padding: 10px 0 6px; }
+.day span { padding: 4px 10px; border-radius: 8px; background: #ffffffe6; font-size: 12px; font-weight: 500; color: #54656f; }
+.day span::first-letter { text-transform: uppercase; }
+.row { display: flex; padding: 2px 14px 0; }
+.row.first { padding-top: 8px; }
+.day + .row { padding-top: 4px; }
+.mine { justify-content: flex-end; }
+.bubble { position: relative; max-width: 78%; border-radius: 8px; background: #fff; box-shadow: 0 1px .5px #0b141a22; }
+.mine .bubble { background: #d9fdd3; }
+.last .bubble::after { content: ''; position: absolute; bottom: 0; width: 10px; height: 14px; background: inherit; }
+.mine.last .bubble::after { right: -7px; clip-path: path('M0 0v14h10C5 12 3 8 2 0z'); }
+.theirs.last .bubble::after { left: -7px; clip-path: path('M10 0v14H0c5-2 7-6 8-14z'); }
+p { padding: 6px 9px 7px; white-space: pre-wrap; overflow-wrap: anywhere; }
+p i { display: inline-block; width: 42px; height: 1px; }
+.mine p i { width: 62px; }
+time { position: absolute; right: 9px; bottom: 5px; display: flex; gap: 3px; align-items: center; font-size: 11px; line-height: 13px; color: #667781; }
+.ticks { width: 16px; height: 11px; stroke: #53bdeb; stroke-width: 1.4; }
+.photo .bubble { padding: 3px; }
+.photo img { display: block; border-radius: 6px; object-fit: cover; }
+.photo p { width: 252px; padding: 5px 5px 6px; font-size: 16px; }
+.bare time { bottom: 8px; color: #fff; text-shadow: 0 1px 2px #0006; }
+.voice .bubble { display: flex; align-items: center; gap: 8px; width: 250px; padding: 8px 10px 20px 8px; }
+.voice small { position: absolute; left: 46px; bottom: 5px; font-size: 11px; color: #667781; }
+.play { width: 28px; height: 28px; fill: #8696a0; stroke: none; }
+.wave { width: 150px; height: 24px; fill: #b4bdc3; stroke: none; }
+.mine .wave { fill: #96b59a; }
+
+#composer { display: flex; align-items: center; gap: 10px; padding: 6px 10px max(6px, env(safe-area-inset-bottom)); background: #f6f6f6; border-top: .5px solid #c6c6c8; }
+#composer svg { width: 24px; height: 24px; display: block; }
+#composer input { flex: 1; min-width: 0; padding: 7px 12px; border: 1px solid #d1d1d6; border-radius: 18px; background: #fff; font: inherit; outline: 0; }
+
+.screen[hidden] { display: none; }
+#chats { background: #fff; }
+#chats .large { padding-left: 16px; background: #fff; border: 0; }
+#chats h1 { font-size: 34px; line-height: 41px; }
+#chats ul { flex: 1; min-height: 0; overflow: hidden auto; padding: 0; list-style: none; }
+#chats li { display: flex; align-items: center; gap: 12px; padding: 8px 16px; }
+#chats li:active { background: #e5e5ea; }
+#chats li img { width: 52px; height: 52px; border-radius: 26px; object-fit: cover; }
+#chats li div { flex: 1; align-self: stretch; padding-top: 4px; border-bottom: .5px solid #e5e5ea; }
+#chats li b { display: block; font-weight: 600; }
+#chats li small { font-size: 15px; color: #8e8e93; }
+
+
+#more { display: grid; place-items: center; min-width: 44px; min-height: 44px; font-size: 22px; }
+#composer button { min-width: 40px; min-height: 36px; display: grid; place-items: center; }
+#composer { gap: 4px; padding-inline: 4px; }
+#composer input { min-height: 36px; }
+html[data-keyboard] #composer { padding-bottom: 6px; }
+/* In landscape the keyboard can leave less room than the two bars need. */
+#chat { container-type: size; }
+@container (height < 150px) {
+    html[data-keyboard] #chat > header { display: none; }
+}
+#chats button { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; color: inherit; }

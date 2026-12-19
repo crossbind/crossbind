@@ -1,5 +1,11 @@
 // The guide's "Writing an extension" page (src/guide/pages/writing-an-extension.js) in Russian, keyed by its English.
 export default {
+    'Process bytes on a worker':
+        'Обработка байтов в рабочем потоке',
+    'Set the shared limits in the app config, then rebuild. The extension checks for cancellation between blocks.':
+        'Задайте общие ограничения в конфигурации и пересоберите приложение. Между блоками расширение проверяет запросы на отмену.',
+    '[Native jobs](/reference/extension-api/host/#native-jobs)':
+        '[Нативные задачи](/reference/extension-api/host/#native-jobs)',
     'Writing an extension': 'Написание расширения',
     'Give an app a native function its host lacks, as a package any crossbind app lists: its shape, its steps and its checks.':
         'Дайте приложению нативную функцию, которой нет у его хоста, в виде пакета, который может указать любое приложение crossbind: его структура, шаги и проверки.',

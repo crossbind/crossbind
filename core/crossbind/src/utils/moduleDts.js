@@ -19,7 +19,13 @@ export default function emitModuleDts(model, exportNames, mode = 'sync') {
         if (cls.ctor) out.push(`    constructor(${cls.ctor.args.map((a) => `${a.name}: ${a.type}`).join(', ')});`);
         else out.push('    private constructor();');
         for (const field of cls.fields ?? []) {
-            out.push(`    ${field.name}: ${field.type};`);
+            if (mode === 'promise') {
+                // Remote property reads are awaitable proxies. Assignments still take plain values.
+                out.push(`    get ${field.name}(): PromiseLike<${field.type}>;`);
+                out.push(`    set ${field.name}(value: ${field.type});`);
+            } else {
+                out.push(`    ${field.name}: ${field.type};`);
+            }
         }
         for (const method of cls.methods) {
             out.push(`    ${method.isStatic ? 'static ' : ''}${method.name}(${method.args.map((a) => `${a.name}: ${a.type}`).join(', ')}): ${wrap(method.ret)};`);

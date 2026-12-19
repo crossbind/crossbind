@@ -1,5 +1,11 @@
 // The guide's "Writing an extension" page (src/guide/pages/writing-an-extension.js) in Korean, keyed by its English.
 export default {
+    'Process bytes on a worker':
+        '작업 스레드에서 바이트 처리하기',
+    'Set the shared limits in the app config, then rebuild. The extension checks for cancellation between blocks.':
+        '앱 설정에서 공통 한도를 지정한 뒤 다시 빌드합니다. 확장 프로그램은 블록 사이에서 취소 요청을 확인합니다.',
+    '[Native jobs](/reference/extension-api/host/#native-jobs)':
+        '[네이티브 작업](/reference/extension-api/host/#native-jobs)',
     'Writing an extension': '확장 작성',
     'Give an app a native function its host lacks, as a package any crossbind app lists: its shape, its steps and its checks.':
         '앱의 호스트에 없는 네이티브 함수를, 어떤 crossbind 앱이든 나열할 수 있는 패키지로 제공합니다. 패키지의 구조, 단계, 확인 방법을 다룹니다.',

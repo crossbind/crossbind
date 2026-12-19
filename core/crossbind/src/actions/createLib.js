@@ -1,20 +1,18 @@
-import { fingerprint as inputFingerprint } from '../build/files.js';
-import { compilerKey, platformSpec, publicPlatform, toolchainFor, linkProbe } from '../config/platforms.js';
+import { libraryFlags } from './libraryFlags.js';
+import { platformSpec, publicPlatform, toolchainFor, linkProbe } from '../config/platforms.js';
 import { runRecipe } from './recipe.js';
 import os from 'node:os';
 import fs from 'node:fs';
-import getData from './getData.js';
 import run from './run.js';
 import getCmakeParameters from './getCmakeParameters.js';
 import { languageOfPackage } from '../utils/languages.js';
 import { roleOf } from '../utils/languageRoles.js';
 import logger from '../utils/logger.js';
 import {
-    appApiHeader, appCompileOptions, compilesAsApp, stageAppApiInclude,
+    compilesAsApp, stageAppApiInclude,
 } from '../utils/appApiHeader.js';
-import { getFilesFingerprint, getContentHash } from '../utils/hash.js';
+import { getFilesFingerprint } from '../utils/hash.js';
 import { withDependencyBridges } from '../utils/dependencyBridges.js';
-import { packageSourceInputsOf } from '../utils/packageSources.js';
 import { nativeSourceDirs, nativeSourceStampChanged, writeNativeSourceStamp } from '../utils/nativeSourceStamp.js';
 import resetCMakeCacheForSource from '../utils/resetCMakeCacheForSource.js';
 
@@ -55,24 +53,7 @@ export default function createLib(config, target, fileType, options = {}) {
     const fingerprintChanged = fingerprint !== null
         && (!fs.existsSync(fingerprintFile) || fs.readFileSync(fingerprintFile, { encoding: 'utf8' }) !== fingerprint);
 
-    // Only link options that affect compilation belong in the archive key.
-    const flags = getData(config, 'linkFlags', target);
-    const binding = spec.binding?.(flags);
-    const compileOptions = [...getData(config, 'compileFlags', target), ...options.compileFlags ?? [], ...target.outputFlags ?? []];
-    const flagsFingerprintFile = `${libdir}/crossbind-emccflags.fingerprint`;
-    const packageInputs = packageSourceInputsOf(config);
-    const compileInputs = [...compileOptions, ...binding?.flags ?? []];
-    const keyInputs = packageInputs ? [compileInputs, packageInputs] : compileInputs;
-    const archiveKind = target.libType && target.libType !== (spec.libTypes?.[0] ?? 'static') ? target.libType : null;
-    // An app's own code compiles against <crossbind/app.h>, with the options of an app.
-    const appApi = compilesAsApp(config, target) ? [getFilesFingerprint([appApiHeader(config)]), ...appCompileOptions(config, target)] : null;
-    // The library is named after the project, so the same folder built under another name misses this cache too.
-    const projectName = config.general?.name ?? null;
-    const inputs = (target.compileInputs ?? []).map(file => inputFingerprint(file, config.paths.output));
-    const extraKeys = [...inputs, archiveKind, appApi, projectName, config.system && compilerKey(config, target)].filter(Boolean);
-    const flagsFingerprint = getContentHash(JSON.stringify(extraKeys.length ? [keyInputs, ...extraKeys] : keyInputs));
-    const flagsChanged = !fs.existsSync(flagsFingerprintFile)
-        || fs.readFileSync(flagsFingerprintFile, { encoding: 'utf8' }) !== flagsFingerprint;
+    const { binding, flagsChanged, flagsFingerprint, flagsFingerprintFile } = libraryFlags(config, target, libdir, spec, options);
 
     // A language's package builds with the language's own build and stages its archive like any other prebuilt; the
     // normal prebuilt-link machinery then links it for every platform (no SWIG bridge). Runs BEFORE the existence
@@ -119,7 +100,9 @@ export default function createLib(config, target, fileType, options = {}) {
     const t0 = performance.now();
     const cmakeDir = config.paths.cmakeDir;
 
-    if (!options.bypassCmake || sourcesChanged) {
+    // CMake reads the environment only on first configure. Refresh it when the provider derives binding flags from link options.
+    const refreshFlags = flagsChanged && typeof spec.binding === 'function';
+    if (!options.bypassCmake || sourcesChanged || refreshFlags) {
         const probe = linkProbe(tools, target, buildPath, (program, args) => run(config, program, args, platformPrefix, target));
         if (probe) buildParams.push(probe.cmake);
         resetCMakeCacheForSource(config, buildPath, cmakeDir, target);
@@ -127,6 +110,7 @@ export default function createLib(config, target, fileType, options = {}) {
             'cmake', cmakeDir,
             `-DCMAKE_BUILD_TYPE=${buildType}`,
             `-DCMAKE_INSTALL_PREFIX=${libdir}`,
+            ...(refreshFlags ? ['-UCMAKE_C_FLAGS', '-UCMAKE_CXX_FLAGS'] : []),
             ...buildParams,
         ], platformPrefix, target, buildEnv);
     }

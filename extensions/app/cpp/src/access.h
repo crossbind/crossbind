@@ -24,6 +24,14 @@ struct RegistryAccess {
         return object.state_;
     }
 
+    // Only consume a top-level byte reply the host owns outright. Extensions
+    // may keep immutable copies, including inside arrays and objects.
+    static Value::Bytes takeBytes(Value value) {
+        auto &bytes = std::get<std::shared_ptr<Value::Bytes>>(value.data_);
+        if (bytes.use_count() == 1) return std::move(*bytes);
+        return *bytes;
+    }
+
     // The host's registry of its own functions, and that of one extension's entry.
     static Registry host() { return Registry(); }
     static Registry of(std::string extension, Value options, std::vector<std::string> roles, std::vector<std::string> given) {

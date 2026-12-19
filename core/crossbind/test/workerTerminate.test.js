@@ -82,6 +82,34 @@ afterEach(() => {
 });
 
 describe('terminate', () => {
+    test('a callback that could not be cloned leaves no call waiting for termination', async () => {
+        const module = await adapter.initWithWorker(CONFIG, {});
+        const fn = vi.fn();
+        const errors = vi.spyOn(Comlink.transferHandlers.get('throw'), 'deserialize');
+        try {
+            for (let i = 0; i < 3; ++i) {
+                await expect(module.answer(fn)).rejects.toMatchObject({ name: 'DataCloneError' });
+            }
+            expect(errors.mock.calls.filter(([item]) => item.value.name === 'DataCloneError')).toHaveLength(3);
+        } finally {
+            errors.mockRestore();
+        }
+        expect(fn).not.toHaveBeenCalled();
+        expect(await module.answer()).toBe(42);
+        // No requests remain, so closing the channel should synthesize no errors.
+        const aborted = [];
+        vi.stubGlobal('DOMException', class extends DOMException {
+            constructor(message, name) {
+                super(message, name);
+                if (name === 'AbortError') aborted.push(this);
+            }
+        });
+        adapter.terminate();
+        expect(aborted).toHaveLength(0);
+        const next = await adapter.initWithWorker(CONFIG, {});
+        expect(await next.answer()).toBe(42);
+    });
+
     test('rejects a call the worker has not answered', async () => {
         const module = await adapter.initWithWorker(CONFIG, {});
         const job = module.never();
@@ -99,6 +127,22 @@ describe('terminate', () => {
 
         await expect(module.answer()).rejects.toMatchObject(TERMINATED);
         await expect(box.isDeleted()).rejects.toMatchObject(TERMINATED);
+    });
+
+    test('rejects a stale argument even when the new worker ignores it', async () => {
+        const first = await adapter.initWithWorker(CONFIG, {});
+        const old = await first.makeBox();
+        adapter.terminate();
+
+        const next = await adapter.initWithWorker(CONFIG, {});
+        const current = await next.makeBox();
+        // A stale proxy cannot be cloned as ordinary data or sent as a current object id.
+        await expect(next.answer(old)).rejects.toMatchObject({ name: 'DataCloneError' });
+        await expect(next.answer([old])).rejects.toMatchObject({ name: 'DataCloneError' });
+        await expect(next.answer([current, old])).rejects.toMatchObject({ name: 'DataCloneError' });
+        expect(await next.answer(current)).toBe(42);
+        expect(await next.answer([current])).toBe(42);
+        expect(await current.isDeleted()).toBe(false);
     });
 
     test('rejects an init the worker has not finished', async () => {

@@ -1,5 +1,11 @@
 // The guide's "Writing an extension" page (src/guide/pages/writing-an-extension.js) in Turkish, keyed by its English.
 export default {
+    'Process bytes on a worker':
+        'Baytları bir işçi iş parçacığında işle',
+    'Set the shared limits in the app config, then rebuild. The extension checks for cancellation between blocks.':
+        'Ortak sınırları uygulama ayarlarında belirleyip yeniden derle. Uzantı her bloktan sonra iptal isteğini denetler.',
+    '[Native jobs](/reference/extension-api/host/#native-jobs)':
+        '[Yerel işler](/reference/extension-api/host/#native-jobs)',
     'Writing an extension': 'Uzantı yazmak',
     'Give an app a native function its host lacks, as a package any crossbind app lists: its shape, its steps and its checks.':
         "Bir uygulamaya, host'unda olmayan native bir fonksiyonu, herhangi bir crossbind uygulamasının listeleyebileceği bir paket olarak verin: biçimi, adımları ve denetimleri.",

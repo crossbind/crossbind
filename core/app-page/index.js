@@ -192,6 +192,205 @@ export const invoke = async (name, options = {}, { onMessage, signal } = {}) => 
     return host(name, options, { onMessage, signal });
 };
 
+function jobName(method, name) {
+    if (typeof name !== 'string' || !name) throw new TypeError(`crossbind: ${method} takes a registered job name.`);
+}
+
+function jobView(method, bytes) {
+    if (!(bytes instanceof Uint8Array || bytes instanceof ArrayBuffer) || !bytes.byteLength) {
+        throw new TypeError(`crossbind: ${method} takes a nonempty Uint8Array or ArrayBuffer.`);
+    }
+    return bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes;
+}
+
+// Only the page API holds the copy. Never cache a caller's mutable view by identity.
+const snapshots = new WeakMap();
+
+export function snapshotNativeInput(bytes) {
+    const input = new Uint8Array(jobView('snapshotNativeInput', bytes));
+    const snapshot = Object.freeze({ byteLength: input.byteLength });
+    snapshots.set(snapshot, input);
+    return snapshot;
+}
+
+function submitInput(name, view, signal, owned = false) {
+    // A signal keeps the pre-send cancellation window. Older hosts and asynchronous
+    // transports need a private snapshot before invoke yields to the transport.
+    if (signal === undefined) {
+        const pending = hostOf('app', name).tryInputFrame?.(name, view, owned);
+        if (pending !== undefined) return pending;
+    }
+    return invoke(name, { input: owned ? view : new Uint8Array(view) }, { signal });
+}
+
+export async function runNative(name, bytes, { signal } = {}) {
+    jobName('runNative', name);
+    if (signal?.aborted) throw signal.reason;
+    const snapshot = snapshots.get(bytes);
+    return submitInput(name + '.run', snapshot ?? jobView('runNative', bytes), signal, snapshot !== undefined);
+}
+
+function packBatch(inputs, checkSize) {
+    if (!Array.isArray(inputs) || !inputs.length) throw new TypeError('crossbind: runNativeBatch takes a nonempty array.');
+    const views = Array.from(inputs, bytes => snapshots.get(bytes) ?? jobView('runNativeBatch', bytes));
+    const lengths = views.map(view => view.byteLength);
+    const size = lengths.reduce((total, n) => total + n, 0);
+    checkSize?.(size);
+    const input = new Uint8Array(size);
+    let offset = 0;
+    for (const view of views) {
+        input.set(view, offset);
+        offset += view.byteLength;
+    }
+    return { input, lengths };
+}
+
+export async function runNativeBatch(name, inputs, { signal } = {}) {
+    jobName('runNativeBatch', name);
+    if (signal?.aborted) throw signal.reason;
+    return invoke(name + '.batch', packBatch(inputs), { signal });
+}
+
+// Each producer chooses how much work it is prepared to hold on the page.
+// The host still enforces its own limits across all producers.
+export function createNativeJobQueue(options) {
+    const { concurrency, maxPending, maxPendingBytes } = checkedOptions('createNativeJobQueue', options, {
+        concurrency: 'number', maxPending: 'number', maxPendingBytes: 'number',
+    });
+    for (const [key, value] of Object.entries({ concurrency, maxPending, maxPendingBytes })) {
+        if (!Number.isSafeInteger(value) || value < (key === 'concurrency' ? 1 : 0)) {
+            throw new RangeError(`crossbind: invalid createNativeJobQueue limit ${key}.`);
+        }
+    }
+    const waiting = new Set();
+    let active = 0;
+    let pendingBytes = 0;
+
+    function checkSize(size) {
+        if (active < concurrency) return;
+        if (waiting.size >= maxPending) throw new Error('QUEUE_FULL');
+        if (size > maxPendingBytes - pendingBytes) throw new Error('MEMORY_LIMIT');
+    }
+
+    function remove(job) {
+        waiting.delete(job);
+        pendingBytes -= job.input.byteLength;
+        job.signal?.removeEventListener('abort', job.abort);
+    }
+
+    async function send({ name, input, lengths, signal }, owned) {
+        if (lengths) return invoke(name + '.batch', { input, lengths }, { signal });
+        return submitInput(name + '.run', input, signal, owned);
+    }
+
+    function next() {
+        const job = waiting.values().next().value;
+        if (!job) {
+            active--;
+            return;
+        }
+        remove(job);
+        job.resolve(send(job, true).finally(next));
+    }
+
+    function schedule(name, bytes, signal, batch) {
+        const method = batch ? 'runNativeBatch' : 'runNative';
+        jobName(method, name);
+        if (signal !== undefined && !(signal instanceof AbortSignal)) throw new TypeError(`crossbind: ${method} takes signal as an AbortSignal.`);
+        if (signal?.aborted) throw signal.reason;
+        const snapshot = batch ? undefined : snapshots.get(bytes);
+        const job = batch ? packBatch(bytes, checkSize) : { input: snapshot ?? jobView(method, bytes) };
+        // Reading an array element can run user code before the listener is attached.
+        if (signal?.aborted) throw signal.reason;
+        job.name = name;
+        job.signal = signal;
+        if (active < concurrency) {
+            active++;
+            return send(job, snapshot !== undefined).finally(next);
+        }
+        // Charge every waiting call for its full input, even when calls share
+        // a snapshot. Only a mutable single still needs to be copied here.
+        if (!batch) {
+            checkSize(job.input.byteLength);
+            if (!snapshot) job.input = new Uint8Array(job.input);
+        }
+        return new Promise((resolve, reject) => {
+            job.resolve = resolve;
+            job.abort = () => {
+                remove(job);
+                reject(signal.reason);
+            };
+            signal?.addEventListener('abort', job.abort, { once: true });
+            waiting.add(job);
+            pendingBytes += job.input.byteLength;
+        });
+    }
+
+    return Object.freeze({
+        async run(name, bytes, { signal } = {}) { return schedule(name, bytes, signal, false); },
+        async runBatch(name, inputs, { signal } = {}) { return schedule(name, inputs, signal, true); },
+    });
+}
+
+// A page only gets an opaque key. The host checks the page and operation again on each call.
+// Explicit disposal is deterministic. The host also releases outstanding keys when the page goes.
+export async function openNativeBuffer(name, bytes) {
+    jobName('openNativeBuffer', name);
+    const view = jobView('openNativeBuffer', bytes);
+    const byteLength = view.byteLength;
+    const key = await submitInput(name + '.open', view);
+    if (typeof key !== 'string' || !key) throw new Error('BUFFER_UNAVAILABLE');
+    let state = 'ready';
+    const requireReady = () => {
+        if (state !== 'ready') throw new Error('BUFFER_UNAVAILABLE');
+    };
+    const request = (method, options) => invoke(name + '.' + method, { key }, options);
+    return Object.freeze({
+        byteLength,
+        get state() { return state; },
+        async copy() {
+            requireReady();
+            return request('copy');
+        },
+        async dispose() {
+            if (state === 'moved' || state === 'disposed') return;
+            requireReady();
+            state = 'pending';
+            try {
+                await request('dispose');
+                state = 'disposed';
+            } catch (error) {
+                state = 'ready';
+                throw error;
+            }
+        },
+        async move({ signal } = {}) {
+            requireReady();
+            if (signal?.aborted) throw signal.reason;
+            state = 'pending';
+            try {
+                const result = await request('move', {
+                    signal,
+                    onMessage: message => { if (message === 'moved') state = 'moved'; },
+                });
+                state = 'moved';
+                return result;
+            } catch (error) {
+                // A rejection can come either before admission or from the worker. Never
+                // interpret a message string as permission to reuse an input.
+                if (state === 'pending') {
+                    try {
+                        state = await request('available') ? 'ready' : 'moved';
+                    } catch {
+                        state = 'disposed';
+                    }
+                }
+                throw error;
+            }
+        },
+    });
+}
+
 const EXTENSION_NAME = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 // A part of a path the URL would resolve away, escaped or not, to another extension's or the page's own.
 const DOT_PART = /^(\.|%2e){1,2}$/i;

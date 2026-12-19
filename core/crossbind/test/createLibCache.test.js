@@ -137,6 +137,18 @@ describe('createLib cache', () => {
         expect(build()).toBe(true);
     });
 
+    test('refreshes CMake’s cached environment when JSPI is enabled or disabled', () => {
+        expect(build()).toBe(true);
+        for (const flags of [['-sJSPI'], []]) {
+            getData.mockImplementation(kind => kind === 'linkFlags' ? flags : []);
+            expect(build({ bypassCmake: true })).toBe(true);
+            const configure = run.mock.calls.find(([, args]) => args[0] === 'cmake');
+            expect(configure?.[1]).toEqual(expect.arrayContaining(['-UCMAKE_C_FLAGS', '-UCMAKE_CXX_FLAGS']));
+            expect(configure[4].params.includes('CXXFLAGS=-DCROSSBIND_JSPI')).toBe(flags.length > 0);
+            expect(build()).toBe(false);
+        }
+    });
+
     test('rebuilds when a header the sources compile against changes', () => {
         build({ inputs: [header] });
         fs.writeFileSync(header, '// runtime v2');

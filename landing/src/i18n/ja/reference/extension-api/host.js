@@ -1,5 +1,15 @@
 // The reference's "The host's own extensions and the page side" page (src/reference/pages/extension-api/host.js) in Japanese, keyed by its English.
 export default {
+    'Native jobs':
+        'ネイティブジョブ',
+    'All three limits must be positive integers. The job limit includes queued work, running jobs and pending replies. The byte budget covers native inputs.':
+        '3つの上限はすべて正の整数です。ジョブ数には待機中と実行中のジョブ、および送信待ちの応答が含まれます。バイト数の上限はネイティブ入力に適用されます。',
+    'A batch runs in order as one job. Cancellation stops further work. Completed changes remain. A worker may keep its slot until it returns.':
+        'バッチは1つのジョブとして順番に実行されます。キャンセルすると後続の処理は停止し、完了した変更は残ります。ワーカーは処理を終えるまで枠を占有することがあります。',
+    'The page queue limits simultaneous calls, waiting calls and waiting bytes. Host limits still apply. Dispose of unused native buffers.':
+        'ページのキューは同時呼び出し数、待機中の呼び出し数、待機中のバイト数を制限します。ホストの上限も適用されます。使わないネイティブバッファは解放してください。',
+    '[Process bytes on a worker](/guide/writing-an-extension/#buffer-job)':
+        '[ワーカースレッドでバイト列を処理する](/guide/writing-an-extension/#buffer-job)',
     "The host's own extensions and the page side": 'ホスト自身の拡張機能とページ側',
     "The extensions the app host brings, and an extension's JavaScript on the page.":
         'アプリのホストが持ち込む拡張機能と、ページ上の拡張機能の JavaScript。',

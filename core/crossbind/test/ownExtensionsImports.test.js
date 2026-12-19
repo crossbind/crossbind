@@ -15,7 +15,7 @@ const ADDED = ['activities', 'app-store', 'github', 'google-play', 'microsoft-st
 // What a project lists itself: those, the app host, which makes it an app, and as its page imports it, for its native
 // module, as a React Native app does, for the packages it declares, as cargo and conan, or for the language it is
 // written in, as cpp and rust.
-const OPTIONAL = [...ADDED, 'app', 'cargo', 'clipboard', 'conan', 'cpp', 'preview', 'react-native', 'react-native-ios', 'rust'];
+const OPTIONAL = [...ADDED, 'app', 'cargo', 'clipboard', 'conan', 'cpp', 'native-ui', 'preview', 'react-native', 'react-native-ios', 'rust'];
 
 const filesIn = (dir) => fs.readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.name !== 'node_modules')

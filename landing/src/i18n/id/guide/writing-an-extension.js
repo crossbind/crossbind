@@ -1,5 +1,11 @@
 // The guide's "Writing an extension" page (src/guide/pages/writing-an-extension.js) in Indonesian, keyed by its English.
 export default {
+    'Process bytes on a worker':
+        'Memproses byte di thread pekerja',
+    'Set the shared limits in the app config, then rebuild. The extension checks for cancellation between blocks.':
+        'Tetapkan batas bersama dalam konfigurasi aplikasi, lalu bangun ulang. Ekstensi memeriksa permintaan pembatalan di antara blok.',
+    '[Native jobs](/reference/extension-api/host/#native-jobs)':
+        '[Tugas native](/reference/extension-api/host/#native-jobs)',
     'Writing an extension': 'Menulis ekstensi',
     'Give an app a native function its host lacks, as a package any crossbind app lists: its shape, its steps and its checks.':
         'Beri aplikasi fungsi native yang tidak dimiliki host aplikasi tersebut, sebagai paket yang dapat dicantumkan aplikasi crossbind mana pun: bentuknya, langkah-langkahnya, dan pemeriksaannya.',

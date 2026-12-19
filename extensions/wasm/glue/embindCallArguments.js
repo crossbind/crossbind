@@ -12,8 +12,41 @@ const SHARED = /var argsWired\s*=\s*new Array\(expectedArgCount\);\s*var invoker
 const PER_CALL = '$1$2var argsWired=new Array(expectedArgCount);var invokerFuncArgs=[];var destructors=[];';
 const SEPARATED = /(?:var invokerFn\s*=\s*|return createNamedFunction\(humanName,\s*)function\s*\(\.\.\.args\)\s*\{\s*(?:checkArgCount\([^;]*\);\s*)?var argsWired\s*=/;
 
+// Only the known release path can skip building the two argument arrays. Debug
+// checks, Asyncify, receivers and calls with cleanup keep the regular invoker.
+// Generate the three small bodies at build time, without dynamic code in the app.
+const RELEASE_ENTRY = 'var returns=!argTypes[0].isVoid;var expectedArgCount=argCount-2;';
+const RELEASE_BODY = 'return createNamedFunction(humanName,function(...args){var argsWired=new Array(expectedArgCount);'
+    + 'var invokerFuncArgs=[];var destructors=[];var sp;if(useStackFrame)sp=stackSave();';
+const SMALL_CALLS = 'if(argTypes[1]===null&&!isAsync&&!argsNeedStack&&!needsDestructorStack&&expectedArgCount<=2'
+    + '&&(expectedArgCount<1||argTypes[2].destructorFunction===null)&&(expectedArgCount<2||argTypes[3].destructorFunction===null)){'
+    + [0, 1, 2].map((count) => {
+        // One destructor list per invocation, shared only between its conversions.
+        // Keep the original function length (0), name and to/fromWireType receivers.
+        const args = Array.from({ length: count }, (_, i) => `,argTypes[${i + 2}].toWireType(d,arguments[${i}])`);
+        return `if(expectedArgCount===${count})return createNamedFunction(humanName,function(){`
+            + (count ? 'var d=[];' : '') + `var v=cppInvokerFunc(cppTargetFunc${args.join('')});`
+            + 'if(returns)return argTypes[0].fromWireType(v)})';
+    }).join(';') + '}';
+
+function specializeSmallCalls(text) {
+    const start = text.indexOf('function craftInvokerFunction(humanName,argTypes,classType,cppInvokerFunc,cppTargetFunc,isAsync){');
+    if (start < 0) return text;
+    const entry = text.indexOf(RELEASE_ENTRY + RELEASE_BODY, start);
+    if (entry < 0) return text;
+    // JSPI uses Asyncify elsewhere in the module. Only specialize the two
+    // known return paths, neither of which can unwind a synchronous call.
+    const end = text.indexOf('})}', entry);
+    if (end < 0) return text;
+    const body = text.slice(start, end);
+    if (!body.includes('var argsNeedStack=argsUseStackAlloc(argTypes);') || body.includes('Asyncify')
+        || !(body.endsWith('fromWireType(rv)}(rv)') || body.endsWith('fromWireType(rv)}if(isAsync)return rv.then(onDone);return onDone(rv)'))) return text;
+    const at = entry + RELEASE_ENTRY.length;
+    return text.slice(0, at) + SMALL_CALLS + text.slice(at);
+}
+
 // Returns the rewritten glue and whether it still holds an invoker this rewrite does not recognise.
 export function separateCallArguments(glue) {
-    const text = glue.replace(SHARED, PER_CALL);
+    const text = specializeSmallCalls(glue.replace(SHARED, PER_CALL));
     return { text, missed: text.includes('argsWired') && !SEPARATED.test(text) };
 }

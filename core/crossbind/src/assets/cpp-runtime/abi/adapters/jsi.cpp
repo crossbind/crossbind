@@ -26,6 +26,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <optional>
 #include <string>
 #include <typeinfo>
@@ -51,6 +52,15 @@ namespace emscripten { namespace internal {
 void _embind_register_jsiValue(TYPEID jsiValueType, const char* name);
 } }
 // embind-jsi's TYPEID is `const void*` (wire.h) - identical to our CrossbindTid, so no conversion.
+
+// Rust gives the adapter ownership of [u32 length][UTF-8]. JSI copies
+// these bytes synchronously, including embedded NULs. Release on throw too.
+static jsi::String takeWireString(jsi::Runtime& rt, uint8_t* w) {
+    std::unique_ptr<uint8_t, decltype(&std::free)> owner(w, &std::free);
+    uint32_t len;
+    std::memcpy(&len, w, 4);
+    return jsi::String::createFromUtf8(rt, w + 4, len);
+}
 
 extern "C" {
 const void* crossbind_tid_int() { return &typeid(int); }
@@ -93,12 +103,9 @@ void crossbind_embind_register_optional(const void* opt, const void* /*inner: ad
 const void* crossbind_tid_emval() { return &typeid(emscripten::val); }
 
 void* crossbind_emval_json_to_handle(uint8_t* w) {
-    uint32_t len;
-    std::memcpy(&len, w, 4);
-    std::string s((const char*)(w + 4), len);
-    std::free(w);
+    auto s = takeWireString(*jsRuntime, w);
     auto r = jsRuntime->global().getPropertyAsFunction(*jsRuntime, "__crossbind_json_to_handle")
-        .call(*jsRuntime, jsi::String::createFromUtf8(*jsRuntime, s));
+        .call(*jsRuntime, s);
     // Fork emval handles are BigInt end-to-end (Emval.toHandle returns 1n/2n/allocator BigInts).
     return (void*)(uintptr_t)r.asBigInt(*jsRuntime).asUint64(*jsRuntime);
 }
@@ -126,11 +133,7 @@ static uint64_t crossbindHandleOf(const jsi::Value& v) {
     return v.asBigInt(*jsRuntime).asUint64(*jsRuntime);
 }
 static jsi::String crossbindKeyFromWire(uint8_t* w) {
-    uint32_t len;
-    std::memcpy(&len, w, 4);
-    std::string k((const char*)(w + 4), len);
-    std::free(w);
-    return jsi::String::createFromUtf8(*jsRuntime, k);
+    return takeWireString(*jsRuntime, w);
 }
 static uint8_t* crossbindWireFromString(const std::string& s) {
     uint8_t* w = (uint8_t*)std::malloc(4 + s.size());
@@ -335,12 +338,7 @@ extern "C" void crossbind_embind_raise_error(uint8_t* w) {
 // buffer (the consumer owns it). embind-jsi's std::string fromWireType passes a jsi::String through.
 static jsi::Value wireStringToJsi(jsi::Runtime& rt, uint64_t w) {
     if (!w) return jsi::Value(jsi::String::createFromUtf8(rt, ""));
-    uint8_t* buf = (uint8_t*)(uintptr_t)w;
-    uint32_t len;
-    std::memcpy(&len, buf, 4);
-    std::string str((const char*)(buf + 4), (size_t)len);
-    std::free(buf);
-    return jsi::Value(jsi::String::createFromUtf8(rt, str));
+    return jsi::Value(takeWireString(rt, (uint8_t*)(uintptr_t)w));
 }
 
 // Where a typed array argument's elements are: the crate's ViewWire.
@@ -389,13 +387,8 @@ static uint64_t readArg(jsi::Runtime& rt, const jsi::Value& v, char c, ViewWire&
     if (c == 's') {
         // embind-jsi passes std::string args as a jsi::String; build the crate's [u32 len][bytes]
         // wire buffer here (freed by the caller after dispatch - the crate's from_wire only copies).
-        if (!v.isString()) return 0;
-        std::string str = v.getString(rt).utf8(rt);
-        uint32_t len = (uint32_t)str.size();
-        uint8_t* buf = (uint8_t*)std::malloc(4 + (size_t)len);
-        std::memcpy(buf, &len, 4);
-        std::memcpy(buf + 4, str.data(), len);
-        return (uint64_t)(uintptr_t)buf;
+        if (!v.isString()) throw jsi::JSError(rt, "a string parameter requires a string");
+        return (uint64_t)(uintptr_t)crossbindWireFromString(v.getString(rt).utf8(rt));
     }
     if (c == 'd') {
         // The native crate carries a double as its bit pattern in a u64 slot (see WireType for f64),
@@ -457,8 +450,26 @@ static jsi::Value callInvoker(jsi::Runtime& rt, const std::string& sig, void* in
     ViewWire views[8];
     int base = 0;
     if (prepend) { s[0] = ctx; base = 1; }
-    // A call with fewer JS args than the signature must not read past the argument array.
-    for (int j = base; j < total && j < 8; ++j) s[j] = (size_t)(j - base) < count ? readArg(rt, a[j - base], sig[1 + j], views[j]) : 0;
+    // A later conversion can throw after earlier parameters allocated wire cells.
+    // The slots start at zero, so cleanup also works on a partially filled call.
+    struct Arguments {
+        uint64_t* slots;
+        const std::string& sig;
+        int base, total;
+        ~Arguments() { clear(); }
+        void clear() {
+            for (; base < total && base < 8; ++base) {
+                switch (sig[1 + base]) {
+                    case 's': case 'S': case 'I': case 'D': case 'B': case 'J': case 'U':
+                        std::free((void*)(uintptr_t)slots[base]);
+                }
+            }
+        }
+    } args{s, sig, base, total};
+    for (int j = base; j < total && j < 8; ++j) {
+        if ((size_t)(j - base) < count) s[j] = readArg(rt, a[j - base], sig[1 + j], views[j]);
+        else if (sig[1 + j] == 's') throw jsi::JSError(rt, "missing string parameter");
+    }
 
     uint64_t r = 0;
     if (ret == 'v') {
@@ -487,12 +498,8 @@ static jsi::Value callInvoker(jsi::Runtime& rt, const std::string& sig, void* in
         }
     }
 
-    // The consumer owns each incoming std::string arg buffer and optional arg cell; free them
-    // now that the crate has copied.
-    for (int j = base; j < total && j < 8; ++j) {
-        const char cj = sig[1 + j];
-        if (cj == 's' || cj == 'S' || cj == 'I' || cj == 'D' || cj == 'B' || cj == 'J' || cj == 'U') std::free((void*)(uintptr_t)s[j]);
-    }
+    // Release input storage before allocating a JS result, even on large round trips.
+    args.clear();
 
     // A shim raised (Result::Err): drop the sentinel return and surface a real JS exception.
     // The error is BUILT IN JS, not thrown from here: Hermes re-wraps a C++ exception escaping a

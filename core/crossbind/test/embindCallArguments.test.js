@@ -140,10 +140,10 @@ function craft(glue, argTypes, cppInvokerFunc, isAsync) {
                 destructors.pop()(ptr);
             }
         },
-        (name, fn) => fn,
+        (name, fn) => Object.defineProperty(fn, 'name', { value: name }),
         () => 0,
         () => {},
-        () => false,
+        (types) => types.slice(1).some(type => type?.argStackAlloc),
         () => 0,
         () => {},
     );
@@ -151,6 +151,70 @@ function craft(glue, argTypes, cppInvokerFunc, isAsync) {
 }
 
 describe('separateCallArguments', () => {
+    test.each([0, 1, 2])('specializes %i clean release arguments with the same converters and arity', (count) => {
+        const seen = [];
+        const number = {
+            destructorFunction: null,
+            toWireType(list, value) {
+                expect(this).toBe(number);
+                seen.push(list);
+                if (typeof value !== 'number') throw new TypeError('number required');
+                return value + 1;
+            },
+        };
+        const result = { fromWireType(value) { expect(this).toBe(result); return value * 3; } };
+        const types = [result, null, ...Array(count).fill(number)];
+        const fn = craft(separateCallArguments(RELEASE_6013).text, types, (target, ...values) => {
+            expect(target).toBe(0);
+            return values.reduce((sum, n) => sum + n, 1);
+        }, false);
+        expect(fn.name).toBe('f');
+        expect(fn.length).toBe(0);
+        expect(fn.toString()).not.toContain('argsWired');
+        expect(fn(2, 2, 'ignored')).toBe(3 + 9 * count);
+        expect(fn(1, 1)).toBe(3 + 6 * count);
+        if (count) {
+            expect(seen[0]).toBe(seen[count - 1]);
+            expect(seen[0]).not.toBe(seen[count]);
+            expect(() => fn()).toThrow('number required');
+        }
+    });
+
+    test('clean calls can reenter during conversion, discard void results and propagate throws', () => {
+        const lists = [];
+        const values = [];
+        const input = { destructorFunction: null, toWireType(list, n) {
+            lists.push(list);
+            if (n === 2) fn(1);
+            return n;
+        } };
+        const fn = craft(separateCallArguments(RELEASE_6013).text, [{ isVoid: true }, null, input], (_, n) => {
+            if (n < 0) throw Error('native failure');
+            return values.push(n);
+        }, false);
+        expect(() => fn(-1)).toThrow('native failure');
+        expect(fn(2)).toBeUndefined();
+        expect(values).toEqual([1, 2]);
+        expect(new Set(lists).size).toBe(3);
+    });
+
+    test('keeps the general invoker for async, stack, cleanup, receiver, larger and unrecognized calls', () => {
+        const arg = { destructorFunction: null };
+        const text = separateCallArguments(RELEASE_6013).text;
+        for (const [types, async] of [
+            [[null, arg], true], [[null, { ...arg, argStackAlloc: true }], false],
+            [[null, { destructorFunction() {} }], false], [[null, {}], false],
+            [[arg, arg], false], [[null, arg, arg, arg], false],
+        ]) {
+            expect(craft(text, [RETURNS_STRING, ...types], () => {}, async).toString()).toContain('argsWired');
+        }
+        expect(separateCallArguments('var Asyncify={};' + RELEASE_6013).text).toContain('if(expectedArgCount===');
+        for (const glue of [DEBUG, RELEASE, RELEASE_6013.replace('if(isAsync)', 'if(Asyncify.currData)'),
+            RELEASE_6013.replace('var sp;', 'var changed,sp;'), RELEASE_6013.replace('return onDone(rv)', 'return other(rv)')]) {
+            expect(separateCallArguments(glue).text).not.toContain('if(expectedArgCount===');
+        }
+    });
+
     test.each(GLUES)('in a %s glue, two pending calls of one async function free their own arguments', async (_, glue) => {
         const heap = makeHeap();
         const text = stringParameter(heap);

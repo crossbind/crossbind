@@ -1,5 +1,15 @@
 // The reference's "The host's own extensions and the page side" page (src/reference/pages/extension-api/host.js) in Korean, keyed by its English.
 export default {
+    'Native jobs':
+        '네이티브 작업',
+    'All three limits must be positive integers. The job limit includes queued work, running jobs and pending replies. The byte budget covers native inputs.':
+        '세 한도는 모두 양의 정수여야 합니다. 작업 수에는 대기 중인 작업, 실행 중인 작업, 전송 대기 중인 응답이 포함됩니다. 바이트 한도는 네이티브 입력에 적용됩니다.',
+    'A batch runs in order as one job. Cancellation stops further work. Completed changes remain. A worker may keep its slot until it returns.':
+        '배치는 하나의 작업으로 순서대로 실행됩니다. 취소하면 이후 작업이 중단되고 완료한 변경 사항은 유지됩니다. 작업 스레드는 반환할 때까지 자리를 차지할 수 있습니다.',
+    'The page queue limits simultaneous calls, waiting calls and waiting bytes. Host limits still apply. Dispose of unused native buffers.':
+        '페이지 대기열은 동시 호출 수, 대기 중인 호출 수와 바이트 수를 제한합니다. 호스트 한도도 적용됩니다. 사용하지 않는 네이티브 버퍼는 해제하세요.',
+    '[Process bytes on a worker](/guide/writing-an-extension/#buffer-job)':
+        '[작업 스레드에서 바이트 처리하기](/guide/writing-an-extension/#buffer-job)',
     "The host's own extensions and the page side": '호스트 자체 확장과 페이지 쪽',
     "The extensions the app host brings, and an extension's JavaScript on the page.":
         '앱 호스트가 가져오는 확장과, 페이지에서 쓰는 확장의 JavaScript.',
