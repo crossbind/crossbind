@@ -408,6 +408,10 @@ describe('assertHttps', () => {
         expect(() => assertHttps('https://download.osgeo.org/proj/proj-9.8.1.tar.gz')).not.toThrow();
     });
 
+    test('returns the URL it checked, which the request then takes', () => {
+        expect(assertHttps('https://download.osgeo.org/proj/proj-9.8.1.tar.gz').href).toBe('https://download.osgeo.org/proj/proj-9.8.1.tar.gz');
+    });
+
     test('accepts loopback, which is how fixtures are served', () => {
         expect(() => assertHttps('http://127.0.0.1:8080/pkg.tar.gz')).not.toThrow();
         expect(() => assertHttps('http://localhost:8080/pkg.tar.gz')).not.toThrow();
