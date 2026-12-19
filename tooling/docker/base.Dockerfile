@@ -7,7 +7,7 @@
 
 FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS node
 
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS os
+FROM debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747 AS os
 
 # A digest-pinned base keeps the package versions it shipped with, so patched ones are pulled in
 # explicitly; --with-new-pkgs lets a security fix bring a new dependency without removing anything.
