@@ -73,6 +73,8 @@ export default {
         '包住 Next.js 設定的 crossbind(nextConfig)，適用 Turbopack 或 webpack',
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'React Native 和 Expo 應用程式：它們的原生模組、建置，以及 Expo 設定中的 "plugins": ["crossbind"]',
+    "A Godot project's C++ as a GDExtension, and its export handed to crossbind's installers and stores":
+        '作為 GDExtension 的 Godot 專案 C++ 程式碼，以及交給 crossbind 安裝程式和應用程式商店的匯出',
     '[{name}]({href}): {shown}': '[{name}]({href})：{shown}',
     'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
         '你可以替換其中任何一個、拿掉某一個，或自己撰寫：[指南](/guide/using-extensions/)說明了做法。每個擴充功能都帶有 npm 關鍵字 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)，這些也不例外；crossbind 不會審查其他人發布的擴充功能。',

@@ -1,0 +1,36 @@
+{
+    "name": "@crossbind/extension-godot",
+    "version": "2.0.0-beta.88",
+    "description": "crossbind extension: a Godot project's C++ as a GDExtension, and its export handed to crossbind's installers and stores.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/godot#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "src",
+        "addons",
+        "cpp",
+        "third_party"
+    ],
+    "crossbind": {
+        "category": "integrations"
+    },
+    "dependencies": {
+        "@crossbind/extension-macos": "workspace:^"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "integration",
+        "godot",
+        "game",
+        "app"
+    ]
+}

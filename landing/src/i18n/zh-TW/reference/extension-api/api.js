@@ -13,6 +13,10 @@ export default {
         '`{ name, form, arch }` 這樣的物件會把該項目作為一個整體發布，並保留符號連結。現有目錄中的無關檔案會阻止取代。macOS 應用程式這類自成一體的 bundle 請選擇這種方式。',
     'The output’s `product` describes properties such as the app identity. The [publisher](/reference/extension-api/publishers/) receives shared properties once and platform-specific values on each file.':
         '輸出的 `product` 描述應用程式身分等屬性。[發布器](/reference/extension-api/publishers/)只接收一次共用屬性，並在每個檔案上接收平台專用的值。',
+    'An output with a `product` or a `page` can write a folder of the project, such as a game engine’s plugin folder. `into.folder` names it relative to the project. It lies outside `node_modules`, `.git`, `.crossbind` and the output directory, and no symbolic link leads to it.':
+        '帶有 `product` 或 `page` 的輸出可以寫入專案的一個資料夾，例如遊戲引擎的外掛資料夾。`into.folder` 以相對於專案的路徑指定該資料夾。它位於 `node_modules`、`.git`、`.crossbind` 和輸出目錄之外，且不經過任何符號連結。',
+    'The core calls `into.files` once, after all of a run’s builds and before `assemble`. The call receives every target of the config as `targets`, each with the files of its latest build: from this run, from an earlier one, or none. `into.files` returns a map from files to their paths in the folder. The core writes them in that order and skips those already in place. It removes a file it wrote earlier, unchanged since, that the map no longer names.':
+        '核心在一次執行的所有建置完成之後、`assemble` 之前，呼叫 `into.files` 一次。該呼叫透過 `targets` 收到設定中的每個目標，每個目標都帶有其最新建置的檔案：來自本次執行、來自先前的執行，或者沒有檔案。`into.files` 傳回從檔案到其在資料夾中路徑的對應。核心依此順序寫入這些檔案，並略過已就位的檔案。對於它先前寫入且此後未更動的檔案，如果對應不再列出，核心會將其刪除。',
     Diagnostics: '診斷',
     'Use `crossbind doctor` to check the project. A custom command receives its declared arguments and options. Use the supplied `run` service for programs and `settings` for machine settings. Shared build utilities are available from [crossbind/kit](/reference/config/crossbind-build/#tools-and-vendored-copies).':
         '用 `crossbind doctor` 檢查專案。自訂指令會接收它宣告的參數和選項。執行程式請使用提供的 `run` 服務，本機設定請使用 `settings`。共用的建置工具函式可從 [crossbind/kit](/reference/config/crossbind-build/#tools-and-vendored-copies) 取得。',

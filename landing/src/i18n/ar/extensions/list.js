@@ -63,12 +63,12 @@ export default {
         'Navigator.geolocation على macOS، الذي يتركه WKWebView',
     'Package sources': 'مصادر الحزم',
     'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
-        'حزم C و C++\u200e من ConanCenter، تُبنى كل منها بسلسلة أدوات الهدف الذي تُربط به',
+        'حزم C و C++\u200e\u200e من ConanCenter، تُبنى كل منها بسلسلة أدوات الهدف الذي تُربط به',
     "Crates from crates.io, which a project's Rust uses and imports with the cargo: prefix":
         'حزم crate من crates.io، يستخدمها كود Rust في المشروع ويستوردها بالبادئة cargo:',
     Languages: 'اللغات',
     'C and C++ headers, as crossbind binds them through SWIG, with the settings a library gives its own':
-        'ملفات رأس C و C++\u200e كما يتيحها crossbind لكود JavaScript عبر SWIG، مع الإعدادات التي تعطيها مكتبة لملفاتها',
+        'ملفات رأس C و C++\u200e\u200e كما يتيحها crossbind لكود JavaScript عبر SWIG، مع الإعدادات التي تعطيها مكتبة لملفاتها',
     'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages':
         'لغة Rust كما يتيحها crossbind في JavaScript: ملفات \u200e.rs، وحزم crate التي يعلنها cargo، واستيرادات cargo:، وحزم cargo',
     Integrations: 'التكاملات',
@@ -88,6 +88,8 @@ export default {
         'crossbind(nextConfig)\u200e حول إعدادات Next.js، مع Turbopack أو webpack',
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'تطبيقات React Native و Expo: وحدتها الأصلية، وبناؤها، و \u200e"plugins": ["crossbind"]\u200e في إعدادات Expo',
+    "A Godot project's C++ as a GDExtension, and its export handed to crossbind's installers and stores":
+        'كود C++\u200e لمشروع Godot على هيئة GDExtension، وتصديره مسلَّمًا إلى مثبِّتات crossbind ومتاجره',
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
     'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
         'يمكنك استبدال أي منها، أو استبعاد أحدها، أو كتابة ملحقك الخاص: ويوضح [الدليل](/guide/using-extensions/) الطريقة. ويحمل كل ملحق الكلمة المفتاحية [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) على npm، ومنها هذه الملحقات؛ ولا يراجع crossbind الملحقات التي ينشرها الآخرون.',
@@ -95,11 +97,11 @@ export default {
     Tools: 'الأدوات',
     Other: 'أخرى',
     "crossbind's prebuilt C and C++ libraries and its extensions: an app's menus, dialogs, installers, updates and store uploads, and the tools a project builds with.":
-        'مكتبات C و C++\u200e المبنية مسبقًا من crossbind وملحقاته: قوائم التطبيق، ومربعات الحوار، والمثبِّتات، والتحديثات، والرفع إلى المتاجر، والأدوات التي يُبنى بها المشروع.',
+        'مكتبات C و C++\u200e\u200e المبنية مسبقًا من crossbind وملحقاته: قوائم التطبيق، ومربعات الحوار، والمثبِّتات، والتحديثات، والرفع إلى المتاجر، والأدوات التي يُبنى بها المشروع.',
     "Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with. crossbind's own come first under each heading.":
-        'مكتبات C و C++\u200e مبنية مسبقًا، وما يحتاج إليه التطبيق خارج صفحته، وطريقة توزيعه، والأدوات التي يُبنى بها المشروع. وتأتي حزم crossbind نفسه أولًا تحت كل عنوان.',
+        'مكتبات C و C++\u200e\u200e مبنية مسبقًا، وما يحتاج إليه التطبيق خارج صفحته، وطريقة توزيعه، والأدوات التي يُبنى بها المشروع. وتأتي حزم crossbind نفسه أولًا تحت كل عنوان.',
     'Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with.':
-        'مكتبات C و C++\u200e مبنية مسبقًا، وما يحتاج إليه التطبيق خارج صفحته، وطريقة توزيعه، والأدوات التي يُبنى بها المشروع.',
+        'مكتبات C و C++\u200e\u200e مبنية مسبقًا، وما يحتاج إليه التطبيق خارج صفحته، وطريقة توزيعه، والأدوات التي يُبنى بها المشروع.',
     Community: 'المجتمع',
     'Published by someone other than crossbind, which does not review it':
         'نشرها طرف غير crossbind، ولا يراجعها crossbind',
@@ -135,12 +137,12 @@ export default {
         other: '{count} ملحق',
     },
     '{count} prebuilt C and C++ libraries': {
-        zero: '{count} مكتبة C و C++\u200e مبنية مسبقًا',
-        one: 'مكتبة C و C++\u200e واحدة مبنية مسبقًا ({count})',
-        two: 'مكتبتا C و C++\u200e مبنيتان مسبقًا ({count})',
-        few: '{count} مكتبات C و C++\u200e مبنية مسبقًا',
-        many: '{count} مكتبةً C و C++\u200e مبنية مسبقًا',
-        other: '{count} مكتبة C و C++\u200e مبنية مسبقًا',
+        zero: '{count} مكتبة C و C++\u200e\u200e مبنية مسبقًا',
+        one: 'مكتبة C و C++\u200e\u200e واحدة مبنية مسبقًا ({count})',
+        two: 'مكتبتا C و C++\u200e\u200e مبنيتان مسبقًا ({count})',
+        few: '{count} مكتبات C و C++\u200e\u200e مبنية مسبقًا',
+        many: '{count} مكتبةً C و C++\u200e\u200e مبنية مسبقًا',
+        other: '{count} مكتبة C و C++\u200e\u200e مبنية مسبقًا',
     },
     '{count} platforms': {
         zero: '{count} منصة',

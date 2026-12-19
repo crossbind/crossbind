@@ -13,6 +13,10 @@ export default {
         '`{ name, form, arch }` 这样的对象会把该项作为一个整体发布，并保留符号链接。已有目录中的无关文件会阻止替换。macOS 应用这类自包含的 bundle 请选择这种方式。',
     'The output’s `product` describes properties such as the app identity. The [publisher](/reference/extension-api/publishers/) receives shared properties once and platform-specific values on each file.':
         '输出的 `product` 描述应用标识等属性。[发布器](/reference/extension-api/publishers/)只接收一次共享属性，并在每个文件上接收平台专用的值。',
+    'An output with a `product` or a `page` can write a folder of the project, such as a game engine’s plugin folder. `into.folder` names it relative to the project. It lies outside `node_modules`, `.git`, `.crossbind` and the output directory, and no symbolic link leads to it.':
+        '带有 `product` 或 `page` 的输出可以写入项目的一个文件夹，例如游戏引擎的插件文件夹。`into.folder` 以相对于项目的路径指定该文件夹。它位于 `node_modules`、`.git`、`.crossbind` 和输出目录之外，且不经过任何符号链接。',
+    'The core calls `into.files` once, after all of a run’s builds and before `assemble`. The call receives every target of the config as `targets`, each with the files of its latest build: from this run, from an earlier one, or none. `into.files` returns a map from files to their paths in the folder. The core writes them in that order and skips those already in place. It removes a file it wrote earlier, unchanged since, that the map no longer names.':
+        '核心在一次运行的所有构建完成之后、`assemble` 之前，调用 `into.files` 一次。该调用通过 `targets` 收到配置中的每个目标，每个目标都带有其最新构建的文件：来自本次运行、来自之前的运行，或者没有文件。`into.files` 返回从文件到其在文件夹中路径的映射。核心按此顺序写入这些文件，并跳过已就位的文件。对于它之前写入且此后未改动的文件，如果映射不再列出，核心会将其删除。',
     Diagnostics: '诊断',
     'Use `crossbind doctor` to check the project. A custom command receives its declared arguments and options. Use the supplied `run` service for programs and `settings` for machine settings. Shared build utilities are available from [crossbind/kit](/reference/config/crossbind-build/#tools-and-vendored-copies).':
         '用 `crossbind doctor` 检查项目。自定义命令会接收它声明的参数和选项。运行程序请使用提供的 `run` 服务，本机设置请使用 `settings`。共享的构建工具函数可从 [crossbind/kit](/reference/config/crossbind-build/#tools-and-vendored-copies) 获取。',
