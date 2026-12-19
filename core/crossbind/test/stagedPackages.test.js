@@ -4,6 +4,7 @@ import os from 'node:os';
 import upath from 'upath';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { openPackage, savePackage, withPackageCopy } from '../src/publish/staged.js';
+import appStore from '../../../extensions/app-store/index.js';
 
 let cwd;
 beforeEach(() => {
@@ -24,7 +25,7 @@ const output = {
     },
 };
 const publisher = {
-    takes: { android: { form: 'aab', numbered: true, beside: ['symbols'] } },
+    takes: { android: { form: 'aab', numbered: { aab: { name: 'saved.aab' }, symbols: { name: 'symbols.zip' } }, beside: ['symbols'] } },
     check({ packageNumber, command }) {
         if (command === 'upload' && packageNumber !== 42) throw new Error('unexpected store check');
         return { number: 55 };
@@ -63,14 +64,14 @@ test('the CLI builds once without store access and uploads those bytes with thei
     expect(sent.stdout).toContain('upload 42 release-42 symbols');
     expect(sent.stdout).toContain('crossbind staged upload {"build":42}');
     expect(cli(upload, '43').stderr).toContain('mismatch: number');
-    fs.appendFileSync(upath.join(cwd, 'saved/app.aab'), 'modified');
+    fs.appendFileSync(upath.join(cwd, 'saved/saved.aab'), 'modified');
     expect(cli(upload).stderr).toContain('staged package changed');
 });
 
 test('invalid staging settings are refused before the build starts', () => {
     expect(cli(stage + ' -b debug', '42').status).not.toBe(0);
-    expect(cli('build --stage-package saved', '42').stderr).toContain('one mobile store');
-    expect(cli(stage + ' -p ios', '42').stderr).toContain('one mobile store');
+    expect(cli('build --stage-package saved', '42').stderr).toContain('one store and one platform');
+    expect(cli(stage + ' -p ios', '42').stderr).toContain('one store and one platform');
     expect(cli(stage, '-1').status).not.toBe(0);
     expect(fs.existsSync(upath.join(cwd, 'built'))).toBe(false);
 });
@@ -99,7 +100,7 @@ test('numbered release and status are scoped to a single store and never build',
 });
 
 test('iOS archives are pinned to the project and team, checked recursively and isolated from later changes', async () => {
-    const plan = { platform: 'ios', store: { name: 'app-store' }, form: 'xcarchive', number: 42,
+    const plan = { platform: 'ios', store: appStore(), form: 'xcarchive', number: 42,
         product: { id: 'dev.example.demo', team: 'A', version: '1.2.3' } };
     const file = upath.join(cwd, 'build.xcarchive');
     fs.mkdirSync(upath.join(file, 'Products'), { recursive: true });

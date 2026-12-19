@@ -29,6 +29,22 @@ function checkedNeeds(by, needs = {}) {
     return needs;
 }
 
+function checkNumbered(by, platform, { form, beside = [], numbered }) {
+    if (numbered === undefined) return;
+    if (platform === 'any' || typeof form !== 'string' || !numbered || !Object.hasOwn(numbered, form)) {
+        stop(by + ' must name a platform and its main form for numbered packages.');
+    }
+    const names = new Set(['package.json']);
+    for (const [key, entry] of Object.entries(numbered)) {
+        const name = entry?.name;
+        if ((key !== form && !beside.includes(key)) || typeof name !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(name)
+            || name.endsWith('.') || names.has(name.toLowerCase()) || (entry.directory !== undefined && typeof entry.directory !== 'boolean')) {
+            stop(by + ' has an invalid numbered package entry for ' + key + '.');
+        }
+        names.add(name.toLowerCase());
+    }
+}
+
 const lacking = (by, what, given, needed) => {
     const missing = needed.filter((key) => given[key] === undefined);
     if (missing.length) stop(`${by}'s ${what} has no ${inWords(missing, 'and no')}.`);
@@ -47,10 +63,7 @@ export function checkExtensions(extensions) {
             Object.entries(publisher.takes).forEach(([platform, terms], at, { length }) => {
                 if (['any', 'project'].includes(platform) && length > 1) stop(`${name} takes ${platform === 'any' ? "any platform's files" : 'the project'} and says more beside it: in takes, ${platform} stands alone.`);
                 onlyOf(name, `takes.${platform}`, terms, platform === 'project' ? ['needs'] : TERMS);
-                if (terms.numbered !== undefined && (terms.numbered !== true || !['android', 'ios'].includes(platform)
-                    || terms.form !== (platform === 'android' ? 'aab' : 'xcarchive'))) {
-                    stop(name + ' supports numbered packages only for Android bundles and iOS archives.');
-                }
+                checkNumbered(name, platform, terms);
                 checkedNeeds(name, terms.needs);
             });
         }
