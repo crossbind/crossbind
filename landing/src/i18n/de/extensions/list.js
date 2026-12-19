@@ -92,6 +92,8 @@ export default {
         'crossbind(nextConfig) um eine Next.js-Konfiguration, unter Turbopack oder webpack',
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'React-Native- und Expo-Apps: ihr natives Modul, ihre Builds und "plugins": ["crossbind"] in der Konfiguration von Expo',
+    "A Godot project's C++ as a GDExtension, and its export handed to crossbind's installers and stores":
+        'Das C++ eines Godot-Projekts als GDExtension und sein Export, übergeben an die Installer und Stores von crossbind',
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
     'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
         'Du kannst jede davon ersetzen, eine weglassen oder eine eigene schreiben: [Der Leitfaden](/guide/using-extensions/) zeigt, wie. Jede Erweiterung trägt das npm-Schlüsselwort [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), auch diese; crossbind prüft die, die andere veröffentlichen, nicht.',

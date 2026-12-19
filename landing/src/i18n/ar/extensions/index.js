@@ -13,6 +13,7 @@ import dmg from './dmg.js';
 import esbuild from './esbuild.js';
 import files from './files.js';
 import github from './github.js';
+import godot from './godot.js';
 import googlePlay from './google-play.js';
 import instance from './instance.js';
 import links from './links.js';
@@ -60,6 +61,7 @@ export default {
     '/extensions/esbuild/': esbuild,
     '/extensions/files/': files,
     '/extensions/github/': github,
+    '/extensions/godot/': godot,
     '/extensions/google-play/': googlePlay,
     '/extensions/instance/': instance,
     '/extensions/links/': links,

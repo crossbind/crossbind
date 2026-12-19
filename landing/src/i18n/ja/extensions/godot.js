@@ -1,0 +1,24 @@
+// The godot extension's page, its README (extensions/godot/README.md), in Japanese, keyed by its English.
+export default {
+    godot: 'godot',
+    "A Godot project's app, with its C++ as a GDExtension: Godot's editor exports it with the project's export preset, and crossbind hands it to its installers and stores.":
+        'Godot プロジェクトのアプリと、GDExtension としてのその C++ です。Godot のエディターがプロジェクトのエクスポートプリセットでアプリをエクスポートし、crossbind がそれをインストーラーやストアに渡します。',
+    npm: 'npm',
+    Source: 'ソース',
+    Install: 'インストール',
+    "After each install it puts a `.gdignore` in `node_modules`, so that Godot's editor, opened before the first build, does not import the packages' files or load a GDExtension it finds there. A build writes it too.":
+        'インストールのたびに `node_modules` に `.gdignore` を置きます。これにより、最初のビルドより前に開いた Godot のエディターが、パッケージのファイルをインポートしたり、そこで見つけた GDExtension を読み込んだりしません。ビルドもこのファイルを書き込みます。',
+    Use: '使い方',
+    "The build exports with Godot's editor of this machine, of the project's Godot version and with its export templates: the one `crossbind config set GODOT /path/to/Godot.app` names, else `godot` on the PATH, else `/Applications/Godot.app`. It exports with the platform's only export preset; `godot({ presets: { macos: 'Name' } })` names one where there are more. Where nothing changed, nothing is exported again.":
+        "ビルドは、このマシンの Godot のエディターで、プロジェクトの Godot バージョンとそのエクスポートテンプレートを使ってエクスポートします。エディターは `crossbind config set GODOT /path/to/Godot.app` で指定したもの、なければ PATH 上の `godot`、それもなければ `/Applications/Godot.app` です。プラットフォームのエクスポートプリセットが 1 つだけならそれを使い、複数ある場合は `godot({ presets: { macos: 'Name' } })` で 1 つを指定します。何も変わっていなければ、何も再エクスポートしません。",
+    "Before it exports, the build writes the project's `addons/crossbind`: crossbind's plugin and, for a game with C++, its libraries in `bin/`, which a `.gitignore` there keeps out of git. What crossbind sets over the preset, a build number and what a store asks of the app, the plugin gives Godot: commit its files and enable crossbind in Godot's Project > Project Settings > Plugins. Godot's editor turns off an enabled plugin that a clone lacks.":
+        'エクスポートの前に、ビルドはプロジェクトの `addons/crossbind` を書き込みます。中身は crossbind のプラグインと、C++ を持つゲームではそのライブラリです。ライブラリは `bin/` に入り、そこにある `.gitignore` が git の対象から外します。crossbind がプリセットの上に設定するもの、つまりビルド番号とストアがアプリに求めるものは、プラグインが Godot に渡します。プラグインのファイルをコミットし、Godot の Project > Project Settings > Plugins で crossbind を有効にしてください。Godot のエディターは、クローンに欠けている有効なプラグインを無効にします。',
+    'C++': 'C++',
+    "The project's C++ in `src/native`, or the folders `nativeDir` names, becomes a GDExtension, with godot-cpp of this package and the crossbind packages the project depends on. crossbind's entry calls the project's two functions at each level from `SCENE` up:":
+        '`src/native`、または `nativeDir` で指定したフォルダーにあるプロジェクトの C++ は、このパッケージの godot-cpp と、プロジェクトが依存する crossbind のパッケージとともに、GDExtension になります。crossbind のエントリーポイントは、`SCENE` 以上の各レベルでプロジェクトの 2 つの関数を呼び出します：',
+    "The build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.":
+        'ビルドはこのマシンの CMake と Xcode を使い、godot-cpp は Python 3.4 以降でバインディングを生成します。プロジェクトの Godot は 4.3 以降です。Godot のエディターが開いている間は、デバッグビルドがエディター内のライブラリを再読み込みします。',
+    Platforms: 'プラットフォーム',
+    "macOS. Godot's export templates hold a universal program, so a macOS build is for both kinds of Mac.":
+        'macOS。Godot のエクスポートテンプレートにはユニバーサルなプログラムが含まれるため、macOS のビルドは両方の種類の Mac で動きます。',
+};
