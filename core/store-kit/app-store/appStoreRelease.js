@@ -79,7 +79,7 @@ export async function assertReviewable(call, appId, versionString, platform = 'I
 // with its answer to whether it uses encryption, usesEncryption's where the upload gave none, as App Review takes no
 // build without one. One not processed, or none, stops the release: App Review gets what the testers could have.
 async function testedBuild(call, {
-    appId, versionString, usesEncryption, platform,
+    appId, versionString, usesEncryption, platform, expectedBuild,
 }) {
     const { data: [build] } = await call('GET', query('/builds', {
         'filter[app]': appId, 'filter[preReleaseVersion.version]': versionString, 'filter[preReleaseVersion.platform]': platform, sort: '-uploadedDate', limit: '1',
@@ -88,6 +88,9 @@ async function testedBuild(call, {
         throw new Error(`crossbind: App Store Connect has no ${PLATFORM_NAMES[platform]} build of ${versionString}: crossbind upload app-store puts one on TestFlight, and once Apple has processed it, crossbind release app-store hands it to App Review.`);
     }
     const { version, processingState: state, usesNonExemptEncryption: answer = null } = build.attributes;
+    if (expectedBuild !== undefined && String(version) !== String(expectedBuild)) {
+        throw new Error('crossbind: the tested build differs from the approved build. Review the new build first.');
+    }
     if (state === 'PROCESSING') {
         throw new Error(`crossbind: App Store Connect is still processing build ${version} of ${versionString}, usually for 5 to 30 minutes: release it once Apple mails that it has.`);
     }
@@ -423,7 +426,17 @@ const wordsOf = (states, state) => states[state] ?? state.toLowerCase().replaceA
 
 // What App Store Connect has of the app on each platform it is on: its latest versions, as their states read, and its
 // newest build, processed or not.
-export async function appStoreState(call, appId) {
+export async function appStoreState(call, appId, pinned) {
+    if (pinned) {
+        const { data: versions } = await call('GET', query(`/apps/${appId}/appStoreVersions`, {
+            'filter[platform]': 'IOS', 'filter[versionString]': pinned.version,
+        }));
+        if (versions.length !== 1) return [];
+        const [version] = versions;
+        const { data: build } = await call('GET', `/appStoreVersions/${version.id}/build`);
+        if (!build || String(build.attributes.version) !== String(pinned.number)) return [];
+        return [version.attributes.appVersionState];
+    }
     const lines = [];
     for (const [platform, name] of Object.entries(PLATFORM_NAMES)) {
         const { data: versions } = await call('GET', query(`/apps/${appId}/appStoreVersions`, { 'filter[platform]': platform, limit: '3' }));
@@ -445,11 +458,11 @@ export async function appStoreState(call, appId) {
 // testers have and the project's listing and settings, with no build, to go out in phases over 7 days once approved where
 // isPhased says so. Gives the build's number, the locales whose listing changed and the settings that did.
 export async function releaseVersion(call, {
-    appId, versionString, listings, settings, isPhased, usesEncryption = null, platform = 'IOS',
+    appId, versionString, listings, settings, isPhased, usesEncryption = null, platform = 'IOS', expectedBuild,
 }) {
     await assertReviewable(call, appId, versionString, platform);
     const build = await testedBuild(call, {
-        appId, versionString, usesEncryption, platform,
+        appId, versionString, usesEncryption, platform, expectedBuild,
     });
     const { version, listed, settled } = await preparePage(call, {
         appId, versionString, listings, settings, platform, afterwards: ', so the version went to no review: once it has, release again.',

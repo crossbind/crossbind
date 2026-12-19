@@ -49,3 +49,27 @@ test.each([[null, null], [12.5, 0.125], [0.01, 0.0001]])('release converts %s pe
     await publisher.release({ ...context, rollout });
     expect(api.promoteRelease).toHaveBeenCalledWith(product.id, credentials, { status, userFraction });
 });
+
+test('numbered uploads never reuse or renumber an existing version code', async () => {
+    api.highestVersionCode.mockResolvedValue(42);
+    await expect(publisher.check({ ...context, packageNumber: 42 })).rejects.toThrow('higher than 42');
+    api.uploadBundle.mockResolvedValue({ versionCode: 43, status: 'completed' });
+    await publisher.upload({ ...context, packageNumber: 43, files: [{ form: 'aab', file: 'saved.aab' }] });
+    expect(api.uploadBundle).toHaveBeenCalledWith(product.id, credentials, expect.objectContaining({ expectedBuild: 43 }));
+});
+
+test('numbered status only includes the matching production release', async () => {
+    const release = { versionCodes: ['42'], status: 'completed' };
+    api.playTracks.mockResolvedValue([
+        { track: 'internal', releases: [release] },
+        { track: 'production', releases: [release, { ...release, versionCodes: ['43'] }] },
+    ]);
+    expect(await publisher.state({ ...context, statusBuild: 42 })).toEqual(['completed']);
+    expect(await publisher.state({ ...context, statusBuild: 44 })).toEqual([]);
+});
+
+test('a pinned release passes its approval to Play without sending the listing', async () => {
+    api.promoteRelease.mockResolvedValue({ status: 'completed', versionCode: 42, from: 'internal' });
+    await publisher.release({ ...context, rollout: null, expectedBuild: 42, session: { credentials, page: {} } });
+    expect(api.promoteRelease).toHaveBeenCalledWith(product.id, credentials, expect.objectContaining({ expectedBuild: 42 }));
+});

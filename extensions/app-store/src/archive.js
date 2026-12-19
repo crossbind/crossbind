@@ -14,6 +14,16 @@ const archivedApp = (archive) => {
 
 export const archivedBinary = (archive) => `${archivedApp(archive)}/${path.basename(archivedApp(archive), '.app')}`;
 
+export function assertArchiveIdentity(archive, id, version, number) {
+    const file = path.join(archivedApp(archive), 'Info.plist');
+    const result = spawnSync('plutil', ['-convert', 'json', '-o', '-', file], { encoding: 'utf8' });
+    if (result.status !== 0) throw new Error('crossbind: cannot read the staged app’s Info.plist.');
+    const info = JSON.parse(result.stdout);
+    if (info.CFBundleIdentifier !== id || info.CFBundleShortVersionString !== version || String(info.CFBundleVersion) !== String(number)) {
+        throw new Error('crossbind: the staged iOS app has a different bundle ID, version or build number.');
+    }
+}
+
 // The reasons the privacy manifest of an archived bundle gives, by category: what App Store Connect reads, whatever the
 // config the build read said.
 function privacyOf(bundle) {

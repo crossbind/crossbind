@@ -215,6 +215,16 @@ describe("an app's edit on Google Play", () => {
         expect(request.init.headers.authorization).toBe('Bearer ci-token');
     });
 
+    test('an unexpected version code cancels the upload before the track changes', async () => {
+        const aab = upath.join(dir, 'app.aab');
+        fs.writeFileSync(aab, 'bundle');
+        await expect(uploadBundle('dev.example.app', credentials(), {
+            aab, track: 'internal', status: 'completed', expectedBuild: 42,
+        })).rejects.toThrow('unexpected build number');
+        expect(requests.at(-1).route).toBe('DELETE /edits/E1');
+        expect(requests.some(({ route }) => route.includes(':commit') || route.startsWith('PUT '))).toBe(false);
+    });
+
     test("uploads a bundle and releases it on a track, the bundle's bytes as they are", async () => {
         const aab = path.join(dir, 'app.aab');
         fs.writeFileSync(aab, Buffer.from([0x50, 0x4b, 0x03, 0x04, 0xff]));
@@ -440,6 +450,14 @@ describe('a release on Google Play put out on production', () => {
         ],
     };
     const productionOf = () => requests.filter(({ route }) => route === 'PUT /edits/E1/tracks/production').map(({ init }) => JSON.parse(init.body).releases[0]);
+
+    test('a pinned promotion rejects a newer or multi-bundle release before production changes', async () => {
+        for (const versionCodes of [['8'], ['6', '7']]) {
+            answers['GET /edits/E1/tracks'] = () => json(200, { tracks: [{ track: 'internal', releases: [{ status: 'completed', versionCodes }] }] });
+            await expect(promoteRelease('dev.example.app', credentials(), { status: 'completed', expectedBuild: '7' })).rejects.toThrow('approved build');
+            expect(productionOf()).toEqual([]);
+        }
+    });
 
     test("is the newest release the testing tracks have out to testers, with its name and notes, at the share given", async () => {
         answers['GET /edits/E1/tracks'] = () => json(200, tested);

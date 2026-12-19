@@ -4,7 +4,7 @@ import { pagesFor } from './page/build.js';
 import { runToEnd, running } from './page/session.js';
 import { createNativeBridges } from './actions/nativeBridges.js';
 import { targetPathOf } from './utils/targets.js';
-import addPublishing, { buildProject } from './publish/commands.js';
+import addPublishing, { buildProject, stagePackage } from './publish/commands.js';
 import { assemble, assemblyOf } from './publish/distribution.js';
 import loadConfig, { projectOf } from './config/loadConfig.js';
 import { buildOutput, assembleOutputs, writeInto } from './build/output.js';
@@ -50,10 +50,15 @@ program.command('build')
     .addOption(new Option('-t, --threading <threading>', 'threading where there is a choice (st, mt)').argParser(splitNames))
     .addOption(new Option('-b, --build-type <buildType>', 'target build type').argParser(createListParser(buildTypes)))
     .addOption(new Option('-o, --output <output>', 'what to build, such as browser,node or executable (set the folder with outDir)').argParser(splitNames))
+    .option('--stage-package <directory>', 'save one Android or iOS release for upload using CROSSBIND_BUILD_NUMBER')
     .option('--rebuild-deps [list]', 'rebuild dependencies from source instead of using prebuilt (all, or a comma-separated list of names)')
     .option('--bind-imports', "also bind what the app's JavaScript imports into browser binaries (node binaries always do), for a page that resolves those imports itself")
     .action(async (options) => {
-        const { rebuildDeps, bindImports } = options;
+        const { rebuildDeps, bindImports, stagePackage: directory, buildType, ...targets } = options;
+        if (directory !== undefined) {
+            if (buildType && (buildType.length !== 1 || buildType[0] !== 'release')) throw new Error('crossbind: --stage-package requires a release build.');
+            return stagePackage(config, { ...targets, stagePackage: directory }, driver(rebuildDeps, bindImports), rebuildDeps);
+        }
         const jobs = await prepare(config, options, { building: true });
         await buildProject(jobs, driver(rebuildDeps, bindImports));
     });

@@ -1,5 +1,11 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Russian, keyed by its English.
 export default {
+    'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
+        'Загрузите каталог, сохранённый с помощью `--stage-package`, без повторной сборки. Укажите один магазин и одну платформу.',
+    'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':
+        'Если номер последней протестированной сборки отличается, `release` останавливается. Изменения страницы Google Play отправьте отдельно через `store --send`.',
+    'Use `store` to check this build in Google Play production or App Store review.':
+        'Используйте `store`, чтобы проверить статус этой сборки в рабочем канале Google Play или на проверке в App Store.',
     'crossbind app': 'crossbind app',
     app: 'app',
     'Run an app during development or share a preview.':

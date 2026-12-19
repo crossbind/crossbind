@@ -1,5 +1,11 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Korean, keyed by its English.
 export default {
+    'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
+        '`--stage-package`로 저장한 디렉터리를 다시 빌드하지 않고 업로드합니다. 스토어와 플랫폼을 하나씩 지정하세요.',
+    'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':
+        '마지막으로 테스트한 빌드 번호가 다르면 `release`가 중단됩니다. Google Play 등록정보 변경 사항은 `store --send`로 따로 보내세요.',
+    'Use `store` to check this build in Google Play production or App Store review.':
+        '`store`로 이 빌드의 Google Play 프로덕션 트랙 상태 또는 App Store 심사 상태를 확인하세요.',
     'crossbind app': 'crossbind app',
     app: 'app',
     'Run an app during development or share a preview.': '개발 중에 앱을 실행하거나 미리 보기를 공유합니다.',
