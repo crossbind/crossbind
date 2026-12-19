@@ -1,0 +1,24 @@
+// The godot extension's page, its README (extensions/godot/README.md), in Korean, keyed by its English.
+export default {
+    godot: 'godot',
+    "A Godot project's app, with its C++ as a GDExtension: Godot's editor exports it with the project's export preset, and crossbind hands it to its installers and stores.":
+        'Godot 프로젝트의 앱과, GDExtension인 그 C++입니다. Godot 에디터가 프로젝트의 내보내기 프리셋으로 앱을 내보내고, crossbind가 이를 설치 프로그램과 스토어에 넘깁니다.',
+    npm: 'npm',
+    Source: '소스',
+    Install: '설치',
+    "After each install it puts a `.gdignore` in `node_modules`, so that Godot's editor, opened before the first build, does not import the packages' files or load a GDExtension it finds there. A build writes it too.":
+        '설치할 때마다 `node_modules`에 `.gdignore`를 둡니다. 그래서 첫 빌드 전에 연 Godot 에디터가 패키지의 파일을 가져오거나 거기서 찾은 GDExtension을 불러오지 않습니다. 빌드도 이 파일을 씁니다.',
+    Use: '사용',
+    "The build exports with Godot's editor of this machine, of the project's Godot version and with its export templates: the one `crossbind config set GODOT /path/to/Godot.app` names, else `godot` on the PATH, else `/Applications/Godot.app`. It exports with the platform's only export preset; `godot({ presets: { macos: 'Name' } })` names one where there are more. Where nothing changed, nothing is exported again.":
+        "빌드는 이 머신의 Godot 에디터로, 프로젝트의 Godot 버전과 그 내보내기 템플릿을 써서 내보냅니다. 에디터는 `crossbind config set GODOT /path/to/Godot.app`가 가리키는 것, 없으면 PATH의 `godot`, 그것도 없으면 `/Applications/Godot.app`입니다. 플랫폼의 내보내기 프리셋이 하나뿐이면 그것으로 내보내고, 여럿이면 `godot({ presets: { macos: 'Name' } })`로 하나를 지정합니다. 아무것도 바뀌지 않았으면 아무것도 다시 내보내지 않습니다.",
+    "Before it exports, the build writes the project's `addons/crossbind`: crossbind's plugin and, for a game with C++, its libraries in `bin/`, which a `.gitignore` there keeps out of git. What crossbind sets over the preset, a build number and what a store asks of the app, the plugin gives Godot: commit its files and enable crossbind in Godot's Project > Project Settings > Plugins. Godot's editor turns off an enabled plugin that a clone lacks.":
+        '내보내기 전에 빌드는 프로젝트의 `addons/crossbind`를 씁니다. crossbind의 플러그인과, C++가 있는 게임이라면 그 라이브러리가 `bin/`에 들어가며, 그곳의 `.gitignore`가 이를 git에서 뺍니다. crossbind가 프리셋 위에 설정하는 것, 즉 빌드 번호와 스토어가 앱에 요구하는 것은 플러그인이 Godot에 넘깁니다. 플러그인의 파일을 커밋하고 Godot의 Project > Project Settings > Plugins에서 crossbind를 켜세요. Godot 에디터는 클론에 없는 켜진 플러그인을 끕니다.',
+    'C++': 'C++',
+    "The project's C++ in `src/native`, or the folders `nativeDir` names, becomes a GDExtension, with godot-cpp of this package and the crossbind packages the project depends on. crossbind's entry calls the project's two functions at each level from `SCENE` up:":
+        '`src/native`나 `nativeDir`가 가리키는 폴더에 있는 프로젝트의 C++는 이 패키지의 godot-cpp, 그리고 프로젝트가 의존하는 crossbind 패키지와 함께 GDExtension이 됩니다. crossbind의 진입점은 `SCENE`부터 위로 각 레벨에서 프로젝트의 두 함수를 호출합니다.',
+    "The build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.":
+        '빌드는 이 머신의 CMake와 Xcode를 쓰고, godot-cpp는 Python 3.4 이상으로 바인딩을 생성합니다. 프로젝트의 Godot는 4.3 이상입니다. Godot 에디터가 열려 있는 동안 디버그 빌드는 에디터 안의 라이브러리를 다시 불러옵니다.',
+    Platforms: '플랫폼',
+    "macOS. Godot's export templates hold a universal program, so a macOS build is for both kinds of Mac.":
+        'macOS. Godot의 내보내기 템플릿에는 유니버설 프로그램이 들어 있어서, macOS 빌드는 두 종류의 Mac 모두에서 실행됩니다.',
+};

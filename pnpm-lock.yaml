@@ -4842,6 +4842,15 @@ importers:
 
   extensions/github: {}
 
+  extensions/godot:
+    dependencies:
+      '@crossbind/extension-macos':
+        specifier: workspace:^
+        version: link:../macos
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/google-play:
     dependencies:
       '@crossbind/core-store-kit':

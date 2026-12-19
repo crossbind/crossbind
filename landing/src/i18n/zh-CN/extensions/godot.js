@@ -1,0 +1,24 @@
+// The godot extension's page, its README (extensions/godot/README.md), in Chinese (China), keyed by its English.
+export default {
+    godot: 'godot',
+    "A Godot project's app, with its C++ as a GDExtension: Godot's editor exports it with the project's export preset, and crossbind hands it to its installers and stores.":
+        'Godot 项目的应用，以及作为 GDExtension 的 C++ 代码：Godot 编辑器用项目的导出预设导出应用，crossbind 再把它交给自己的安装程序和应用商店。',
+    npm: 'npm',
+    Source: '来源',
+    Install: '安装',
+    "After each install it puts a `.gdignore` in `node_modules`, so that Godot's editor, opened before the first build, does not import the packages' files or load a GDExtension it finds there. A build writes it too.":
+        '每次安装后，它会在 `node_modules` 中放一个 `.gdignore`，这样在首次构建前打开的 Godot 编辑器就不会导入包的文件，也不会加载在那里找到的 GDExtension。构建也会写入它。',
+    Use: '用法',
+    "The build exports with Godot's editor of this machine, of the project's Godot version and with its export templates: the one `crossbind config set GODOT /path/to/Godot.app` names, else `godot` on the PATH, else `/Applications/Godot.app`. It exports with the platform's only export preset; `godot({ presets: { macos: 'Name' } })` names one where there are more. Where nothing changed, nothing is exported again.":
+        "构建使用本机的 Godot 编辑器、项目的 Godot 版本及其导出模板进行导出：编辑器是 `crossbind config set GODOT /path/to/Godot.app` 指定的那个，否则是 PATH 中的 `godot`，再否则是 `/Applications/Godot.app`。它使用平台唯一的导出预设进行导出；有多个时，用 `godot({ presets: { macos: 'Name' } })` 指定一个。没有任何变化时，不会重新导出任何内容。",
+    "Before it exports, the build writes the project's `addons/crossbind`: crossbind's plugin and, for a game with C++, its libraries in `bin/`, which a `.gitignore` there keeps out of git. What crossbind sets over the preset, a build number and what a store asks of the app, the plugin gives Godot: commit its files and enable crossbind in Godot's Project > Project Settings > Plugins. Godot's editor turns off an enabled plugin that a clone lacks.":
+        '导出之前，构建会写入项目的 `addons/crossbind`：crossbind 的插件，以及带有 C++ 的游戏放在 `bin/` 中的库，那里的 `.gitignore` 会让它们不进入 git。crossbind 在预设之上设置的内容，即构建号和应用商店对应用的要求，由插件交给 Godot：请提交插件的文件，并在 Godot 的 Project > Project Settings > Plugins 中启用 crossbind。Godot 编辑器会关闭克隆中缺失的已启用插件。',
+    'C++': 'C++',
+    "The project's C++ in `src/native`, or the folders `nativeDir` names, becomes a GDExtension, with godot-cpp of this package and the crossbind packages the project depends on. crossbind's entry calls the project's two functions at each level from `SCENE` up:":
+        '项目在 `src/native` 或 `nativeDir` 指定的文件夹中的 C++ 代码，会与本包中的 godot-cpp 以及项目所依赖的 crossbind 包一起成为一个 GDExtension。crossbind 的入口会在 `SCENE` 及以上的每个级别调用项目的两个函数：',
+    "The build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.":
+        '构建使用本机的 CMake 和 Xcode，godot-cpp 使用 Python 3.4 或更高版本生成其绑定。项目的 Godot 版本为 4.3 或更高。Godot 编辑器打开时，调试构建会在其中重新加载库。',
+    Platforms: '平台',
+    "macOS. Godot's export templates hold a universal program, so a macOS build is for both kinds of Mac.":
+        'macOS。Godot 的导出模板包含一个通用程序，因此 macOS 构建同时适用于两种 Mac。',
+};
