@@ -13,7 +13,7 @@
     },
     "dependencies": {
         "@crossbind/conformance": "workspace:^",
-        "ws": "8.23.2",
+        "ws": "8.23.3",
         "xhr2": "^0.2.1"
     },
     "devDependencies": {
