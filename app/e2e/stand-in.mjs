@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -7,6 +7,7 @@ import { defaultRouteAddress } from '@crossbind/extension-app/src/utils/previewA
 import {
     ACCOUNTS, LOOPBACK_RETURN, newId, sessionAnswer, standInCloud, standInSource,
 } from '../../e2e/app-projects/e2e/cloud.mjs';
+import { registeredFunctions } from '../../e2e/app-projects/e2e/function-names.mjs';
 import { linkOf as linkFor } from './links.mjs';
 import { CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT } from './test-build.mjs';
 
@@ -45,9 +46,6 @@ const OPEN = {
 };
 const OPEN_ON_A_PHONE = { 'clipboard.readText': (answer) => answer === `answered ${JSON.stringify(CLIPBOARD_TEXT)}` };
 const ABSENT = (name) => `Error: crossbind: an app has no function ${name}`;
-const SOURCE = /\.(c|cc|cpp|h|hpp|m|mm)$/;
-const NAMED = /"([a-z][a-z0-9-]*\.[a-z][A-Za-z0-9]*)"/g;
-const REGISTERED = /(?:\.|->)function\(\s*([^,]+?)\s*,/g;
 
 const sleep = (ms) => new Promise((done) => { setTimeout(done, ms); });
 async function until(test, ms, what) {
@@ -63,35 +61,8 @@ function endTree(child) {
     else child.kill('SIGTERM');
 }
 
-// The files below a folder, a package's own packages left unopened.
-const filesBelow = (folder, under = '') => readdirSync(join(folder, under))
-    .filter((name) => name !== 'node_modules')
-    .flatMap((name) => {
-        const file = join(under, name);
-        return statSync(join(folder, file), { throwIfNoEntry: false })?.isDirectory() ? filesBelow(folder, file) : [file];
-    });
-
-// Every function the app may register, as the names its sources write: those of the host and of crossbind's own
-// extensions, and those of each extension its config lists, as the projects fixture's run reads them for its own set.
-// A registration whose name is neither a literal nor a plain name, which this reading would miss, stops the run.
 export function functionNames(config) {
-    const host = dirname(createRequire(join(APP, 'package.json')).resolve('@crossbind/extension-app/package.json'));
-    const fromHost = createRequire(join(host, 'package.json'));
-    const own = Object.keys(JSON.parse(readFileSync(join(host, 'package.json'), 'utf8')).dependencies ?? {})
-        .filter((name) => name.startsWith('@crossbind/extension-'))
-        .map((name) => dirname(fromHost.resolve(name)));
-    const names = new Set();
-    for (const folder of [join(host, 'cpp'), ...own, ...config.extensions.map((extension) => extension.root)]) {
-        for (const file of filesBelow(folder)) {
-            if (!SOURCE.test(file)) continue;
-            const text = readFileSync(join(folder, file), 'utf8');
-            for (const [, name] of text.matchAll(NAMED)) names.add(name);
-            for (const [, argument] of text.matchAll(REGISTERED)) {
-                if (!/^("[^"]*"|[A-Za-z_]\w*)$/.test(argument)) throw new Error(`${join(folder, file)} registers a function named ${argument}, which the run does not read`);
-            }
-        }
-    }
-    return [...names].sort();
+    return registeredFunctions(APP, config);
 }
 
 // What the sweep found: each name the app has, answered as 6.1 says or refused by the host for the role; each it has not.
