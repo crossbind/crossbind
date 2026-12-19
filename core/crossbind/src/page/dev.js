@@ -130,7 +130,7 @@ function roundsOf({ config, paths, project }, round, ignored, onConfigError) {
     const run = () => {
         if (isClosed) return running;
         if (running) { isWaiting = true; return running; }
-        running = round(step).catch(async (error) => {
+        running = round(step, () => isWaiting).catch(async (error) => {
             if (await isOver()) return;
             report(error);
             if (fromConfig(error)) await onConfigError(1);
@@ -199,16 +199,20 @@ export async function dev(context, { output: name, platform, arch, form, port, h
         const closed = (code) => { if (app === opened) end(code); };
         opened.ended.then(closed, (error) => { report(error); closed(1); });
     }
-    const rounds = roundsOf(context, async (step) => {
-        // The page in the app that runs shows its edits, whatever becomes of the native build after it.
+    const rounds = roundsOf(context, async (step, isEdited) => {
         await step(served?.make());
-        served?.reload();
         const key = nativeSourceStamp(nativeSourceDirs(group.config));
-        if (app && key === last) return;
+        // The page goes into the app that runs only with the native code that app has: it may call what is new.
+        if (app && key === last) {
+            served?.reload();
+            return;
+        }
         await step(build.compile(jobs, [plan], system, true));
         const made = plan.files.find(one => one.form === form)?.file ?? stop(`${name} gave no ${form} of its debug build.`);
         // Its package is ready before the app that runs gives way. One that fails leaves that app open.
         const file = await step(prepare?.({ file: made, run, ...about })) ?? made;
+        // Edits made meanwhile make a newer page, which the next round opens the app on, once.
+        if (app && isEdited()) return;
         change = changeTo(file, key);
         await change;
     }, served?.ignored ?? [], end);

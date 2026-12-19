@@ -29,8 +29,14 @@ const command = {
         }
         return dev({
             output: 'kiosk', platform: 'wasm', arch: 'wasm32', form: 'kiosk', host: '127.0.0.1', port: 0,
-            open({ url }) {
+            async prepare({ file }) {
+                console.log('PREPARE');
+                while (fs.existsSync('.hold')) await new Promise((resolve) => { setTimeout(resolve, 30); });
+                return file;
+            },
+            async open({ url }) {
                 console.log('OPEN ' + url);
+                console.log('PAGE ' + await (await fetch(url)).text());
                 let finish;
                 let timer;
                 const ended = new Promise((resolve, reject) => {
@@ -107,6 +113,35 @@ test.each(['dev', 'serve'])('%s keeps the last whole page across two failed buil
         expect(await ended, log).toBe(3);
         expect(log).toContain('CLOSED');
     }
+}, 20000);
+
+test('an edit of the native code with the page opens the app anew on the new page, which the app that ran never loads', async () => {
+    writeFiles(root, { 'src/native/sample.txt': 'one' });
+    launch();
+    const url = await address();
+    const events = await fetch(url + '_crossbind/events?pair=1');
+    const reader = events.body.getReader();
+    try {
+        await reader.read();
+        writeFiles(root, { 'src/native/sample.txt': 'two', 'src/page.txt': 'two' });
+        await until(() => expect(log).toContain('PAGE two'));
+        const next = await Promise.race([reader.read(), new Promise((resolve) => { setTimeout(resolve, 300, 'none'); })]);
+        expect(next).toBe('none');
+        expect(log.match(/OPEN /g)).toHaveLength(2);
+    } finally { await reader.cancel(); }
+}, 20000);
+
+test('a page edited while the native code builds goes into the app that opens anew, which opens once', async () => {
+    writeFiles(root, { 'src/native/sample.txt': 'one' });
+    launch();
+    await address();
+    writeFiles(root, { '.hold': '', 'src/native/sample.txt': 'two' });
+    await until(() => expect(log.match(/PREPARE/g)).toHaveLength(2));
+    writeFiles(root, { 'src/page.txt': 'three' });
+    await new Promise((resolve) => { setTimeout(resolve, 1000); });
+    fs.rmSync(upath.join(root, '.hold'));
+    await until(() => expect(log).toContain('PAGE three'));
+    expect(log.match(/OPEN /g)).toHaveLength(2);
 }, 20000);
 
 test('an error thrown by the config ends dev instead of waiting on a stale config', async () => {
