@@ -42,11 +42,13 @@ env:
 # landing/, and resolves the rest from live npm, so any filter narrow enough to be useful would
 # miss a source.
 jobs:
-    # Everything the deploy does except the upload, so a pull request proves the pipeline still
-    # runs on a runner. The job declares no environment, so it cannot read the Cloudflare
-    # credentials even when the pull request edits this file.
-    verify:
+    # Only the pull request splits the demos across runners. The deploy keeps its own caches and credentials.
+    demos:
         if: github.event_name == 'pull_request'
+        strategy:
+            fail-fast: false
+            matrix:
+                shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -79,15 +81,53 @@ jobs:
                   path: ${{ env.REPO_DEMOS }}
                   key: landing-repo-demos
                   restore-keys: landing-repo-demos-
-            # The demos are gitignored and the deploy gate refuses a snapshot without them.
-            - name: Build the live example demos
-              run: pnpm --filter @crossbind/landing run demos
-            # The Examples page shows every library app at work, captured from the demos just built; the gate
-            # refuses a site without those pictures too.
-            - name: Capture the app pictures
-              run: pnpm --filter @crossbind/landing run previews
+            - name: Select the demos and the apps that use them
+              id: select
+              run: node scripts/site/demo-shards.mjs ${{ strategy.job-index }} ${{ strategy.job-total }}
+            - name: Build and smoke-test the live demos
               env:
+                  DEMOS: ${{ steps.select.outputs.demos }}
+              run: pnpm --filter @crossbind/landing run demos --only "$DEMOS"
+            - name: Capture the app pictures
+              if: steps.select.outputs.apps != ''
+              env:
+                  APPS: ${{ steps.select.outputs.apps }}
                   GH_TOKEN: ${{ github.token }}
+              run: pnpm --filter @crossbind/landing run previews --reuse --only "$APPS"
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: landing-demos-${{ matrix.shard }}
+                  path: ${{ steps.select.outputs.paths }}
+                  include-hidden-files: true
+                  if-no-files-found: error
+                  overwrite: true
+                  retention-days: 1
+
+    verify:
+        if: github.event_name == 'pull_request'
+        needs: demos
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  # /packages/ reads every release from the tags and the history between them.
+                  fetch-depth: 0
+            - name: Install pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - name: Use Node.js
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: 'pnpm'
+            - name: Install dependencies
+              run: pnpm install
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  pattern: landing-demos-*
+                  merge-multiple: true
+                  path: landing/public/examples
+            - name: Assemble the full manifest and reject missing or stale demos
+              run: pnpm --filter @crossbind/landing run demos --reuse-only
             - name: Build and gate the site
               run: pnpm --filter @crossbind/landing run check:deploy
               env:

@@ -40,7 +40,6 @@ jobs:
         timeout-minutes: 90
         strategy:
             fail-fast: false
-            max-parallel: 3
             matrix:
                 fixture:
                     - backend-nodejs

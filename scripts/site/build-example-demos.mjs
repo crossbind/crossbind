@@ -495,7 +495,7 @@ export function assertDemosMatchSnapshot(manifest, snapshot, { distRoot = null }
     return manifest;
 }
 
-export async function buildExampleDemos({ channel, only = null } = {}) {
+export async function buildExampleDemos({ channel, only = null, reuseOnly = false } = {}) {
     const distTag = channelDistTag(channel);
     const suffix = distTagSuffix(channel);
     const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-demos-'));
@@ -516,6 +516,7 @@ export async function buildExampleDemos({ channel, only = null } = {}) {
             built.push(reused);
             continue;
         }
+        if (reuseOnly) throw new Error(`${demo.id}: missing or stale demo from the parallel build.`);
         const project = path.join(workspace, demo.id);
         if (demo.kind === 'source') {
             const source = demo.source ?? demo.id;
@@ -577,12 +578,16 @@ async function writeSampleLicenses(project, file) {
 // hash. The licenses of what each carries go to `licensesRoot`/<sample>.json, which the app's build reads. `others`
 // are the app's own, { id, dir }, built beside them.
 export async function buildSampleModules(root, licensesRoot, others = []) {
+    return buildSampleBatch(root, licensesRoot, [...SAMPLE_LIST, ...others]);
+}
+
+export async function buildSampleBatch(root, licensesRoot, batch, manifest = path.join(root, 'samples.json')) {
     const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-samples-'));
     const modules = sampleModules(workspace);
     fs.rmSync(root, { recursive: true, force: true });
     fs.rmSync(licensesRoot, { recursive: true, force: true });
     const samples = [];
-    for (const { id, dir } of [...SAMPLE_LIST, ...others]) {
+    for (const { id, dir } of batch) {
         log(`sample-${id}: building a playground sample with this repository's crossbind`);
         const project = path.join(workspace, id);
         const dist = path.join(root, id);
@@ -591,7 +596,7 @@ export async function buildSampleModules(root, licensesRoot, others = []) {
         const licenses = await writeSampleLicenses(project, path.join(licensesRoot, `${id}.json`));
         samples.push({ id, sources: sampleSourceHash(id, dir), bytes, licenses });
     }
-    fs.writeFileSync(path.join(root, 'samples.json'), `${JSON.stringify({ samples }, null, 2)}\n`);
+    fs.writeFileSync(manifest, `${JSON.stringify({ samples }, null, 2)}\n`);
     fs.rmSync(workspace, { recursive: true, force: true });
     return samples;
 }
@@ -606,7 +611,7 @@ async function main(argv) {
     if (!channel && configFile) channel = (await import(pathToFileURL(path.resolve(configFile)).href)).default.channel;
     if (!channel) throw new Error('Pass --channel <beta|rc|stable> or --config <release.config.js>.');
     const only = valueOf('--only')?.split(',');
-    const manifest = await buildExampleDemos({ channel, only });
+    const manifest = await buildExampleDemos({ channel, only, reuseOnly: argv.includes('--reuse-only') });
     log(`Wrote ${path.join(DEMOS_ROOT, MANIFEST_NAME)}: ${manifest.demos.length} demos.`);
 }
 

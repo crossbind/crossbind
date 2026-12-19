@@ -81,6 +81,10 @@ jobs:
     validate:
         needs: tested
         if: needs.tested.outputs.tested != 'true'
+        strategy:
+            fail-fast: false
+            matrix:
+                suite: [release, site, hygiene, toolchain]
         runs-on: ubuntu-24.04
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -97,26 +101,34 @@ jobs:
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
             - name: Validate release code and workflow semantics
+              if: matrix.suite == 'release'
               run: pnpm run check:release
             - name: Build the site from the offline release fixture
+              if: matrix.suite == 'site'
               env:
                   CROSSBIND_SITE_RELEASE_FIXTURE: ${{ github.workspace }}/scripts/release/test/fixtures/site-release/beta.json
               run: pnpm --filter @crossbind/landing build
             - name: Refuse to deploy a fixture-built site
+              if: matrix.suite == 'site'
               run: |
                   if node scripts/release/check-site-snapshot.mjs landing/dist/release-snapshot.json; then
                       echo 'the deploy gate accepted a fixture build' >&2
                       exit 1
                   fi
             - name: Check site links, anchors, redirects and routes
+              if: matrix.suite == 'site'
               run: node scripts/site/check-site-links.mjs landing/dist
             - name: Validate site scripts
+              if: matrix.suite == 'site'
               run: pnpm run check:site
             - name: Verify repository publish hygiene
+              if: matrix.suite == 'hygiene'
               env:
                   NPM_CONFIG_CACHE: ${{ runner.temp }}/npm-cache
               run: pnpm run check:publish
             - name: Gate pinned toolchains and a representative Web build
+              if: matrix.suite == 'toolchain'
               run: pnpm run check:release:toolchain
             - name: Build and consume the canonical crossbind npm tarball
+              if: matrix.suite == 'release'
               run: node scripts/release/package-crossbind.mjs

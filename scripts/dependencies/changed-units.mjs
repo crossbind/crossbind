@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { nativeShards, nativeValidationSteps } from './native-plan.mjs';
 import { TARGET_GROUPS } from './target-groups.mjs';
 import { isFamily } from '../lib/ports.js';
 
@@ -49,7 +50,10 @@ export function changedDependencyUnits(files, root = ROOT) {
             .filter(([, targets]) =>
                 families.some((family) => targets.some((target) => fs.existsSync(path.join(root, 'extensions', family, target, 'package.json')))),
             )
-            .map(([group]) => ({ group })),
+            .map(([group, targets]) => {
+                const { waves } = nativeShards(nativeValidationSteps(families, targets, root));
+                return { group, plan: JSON.stringify(waves) };
+            }),
     });
     return {
         toolchain: toolchainMode(files),

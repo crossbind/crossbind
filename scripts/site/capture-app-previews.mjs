@@ -195,13 +195,13 @@ async function captureTheme(browser, converter, siteUrl, apps, theme) {
     return failed;
 }
 
-export async function captureAppPreviews({ baseUrl, only } = {}) {
+export async function captureAppPreviews({ baseUrl, only, reuse = false } = {}) {
     const unknown = (only ?? []).filter((id) => !APP_LIST.some((app) => app.id === id));
     if (unknown.length) throw new Error(`there is no app ${unknown.join(', ')}.`);
-    // Only a full capture of this checkout's own site can vouch for every picture.
-    const fingerprint = only || baseUrl ? null : previewsFingerprint();
-    if (fingerprint && previewsUpToDate(fingerprint)) return { captured: 0, kept: APP_LIST.length * PREVIEW_THEMES.length, failed: [] };
     const apps = only ? APP_LIST.filter((app) => only.includes(app.id)) : APP_LIST;
+    // PR shards can reuse a full capture from main. Only a full capture can write a new record.
+    const fingerprint = baseUrl || (only && !reuse) ? null : previewsFingerprint();
+    if (fingerprint && previewsUpToDate(fingerprint)) return { captured: 0, kept: apps.length * PREVIEW_THEMES.length, failed: [] };
     const site = baseUrl ? { url: baseUrl, close: async () => {} } : await startSite();
     try {
         const browser = await launchBrowser();
@@ -209,7 +209,7 @@ export async function captureAppPreviews({ baseUrl, only } = {}) {
             const converter = await browser.newPage();
             const failed = [];
             for (const theme of PREVIEW_THEMES) failed.push(...(await captureTheme(browser, converter, site.url, apps, theme)));
-            if (fingerprint && !failed.length) fs.writeFileSync(previewsRecord(), `${JSON.stringify({ fingerprint })}\n`);
+            if (!only && fingerprint && !failed.length) fs.writeFileSync(previewsRecord(), `${JSON.stringify({ fingerprint })}\n`);
             return { captured: apps.length * PREVIEW_THEMES.length - failed.length, kept: 0, failed };
         } finally {
             await browser.close();
@@ -224,7 +224,11 @@ async function main(argv) {
         const index = argv.indexOf(flag);
         return index === -1 ? undefined : argv[index + 1];
     };
-    const { captured, kept, failed } = await captureAppPreviews({ baseUrl: valueOf('--base-url'), only: valueOf('--only')?.split(',') });
+    const { captured, kept, failed } = await captureAppPreviews({
+        baseUrl: valueOf('--base-url'),
+        only: valueOf('--only')?.split(','),
+        reuse: argv.includes('--reuse'),
+    });
     log(kept ? `Kept the ${kept} app pictures: nothing they are taken from changed.` : `Captured ${captured} app pictures.`);
     if (failed.length) throw new Error(`no picture of ${failed.join(', ')}.`);
 }

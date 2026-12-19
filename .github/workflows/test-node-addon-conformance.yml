@@ -71,6 +71,10 @@ jobs:
     build:
         needs: tested
         if: needs.tested.outputs.tested != 'true'
+        strategy:
+            fail-fast: false
+            matrix:
+                fixture: [backend-nodejs-native, language-toy]
         runs-on: ubuntu-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -99,8 +103,9 @@ jobs:
             - name: Build the Linux and Windows addons
               # C++ and Rust alike: the kit's Rust packages and the crates the suite imports build in the
               # linux and windows images too; and a made-up language a project lists, on wasm as well.
-              run: pnpm run ci:linux:build:conformance
+              run: pnpm --filter=@crossbind/e2e-${{ matrix.fixture }} run build
             - name: Keep the addons for the runners that load them
+              if: matrix.fixture == 'backend-nodejs-native'
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: node-addon-conformance
@@ -120,6 +125,7 @@ jobs:
                       e2e/backend-nodejs-native/.crossbind/build/interface/
                   retention-days: 1
             - name: Keep the made-up language's outputs for the runners that load them
+              if: matrix.fixture == 'language-toy'
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: node-addon-conformance-language-toy
@@ -174,7 +180,12 @@ jobs:
     app:
         # The app leg makes its bridges with bridge-tools, with no Docker, SWIG or emscripten to fall back on; the bridges
         # job checks they are the addon's.
+        # Each tool run also builds and runs Vite as its license reference (e2e/app-tools/run.mjs).
         needs: bridge-tools
+        strategy:
+            fail-fast: false
+            matrix:
+                suite: [desktop, projects, minimal, rsbuild, rspack, webpack, next, rollup, rolldown, esbuild, bun]
         runs-on: macos-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -223,6 +234,7 @@ jobs:
                   key: ${{ steps.hermes.outputs.cache-primary-key }}
             # A release Mac app holds both Apple silicon and Intel; the runner's Rust has the first alone.
             - name: Add Rust's Intel Mac target
+              if: matrix.suite == 'desktop'
               run: rustup target add x86_64-apple-darwin
             - name: Restore the bridge tools
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -238,10 +250,12 @@ jobs:
                   done
                   echo "$RUNNER_TEMP/stand-ins" >> "$GITHUB_PATH"
             - name: Build the app and run the conformance suite in it
+              if: matrix.suite == 'desktop'
               run: |
                   pnpm --filter=@crossbind/e2e-desktop-app run build
                   pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod
             - name: Keep its bridges for the bridges job
+              if: matrix.suite == 'desktop'
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: node-addon-conformance-bridges-macos
@@ -254,23 +268,32 @@ jobs:
                       e2e/desktop-app/.crossbind/build/bridge/*.i.cpp.exports.json
                   retention-days: 1
             - name: Run the conformance suite in the app as its disk image holds it
+              if: matrix.suite == 'desktop'
               run: node e2e/desktop-app/e2e/run.mjs --installed
             - name: Build an app that opens its account's previews as the crossbind app does
+              if: matrix.suite == 'projects'
               run: pnpm --filter=@crossbind/e2e-app-projects run build
             - name: Open the previews of made-up accounts in it, against a stand-in for crossbind cloud
+              if: matrix.suite == 'projects'
               run: pnpm --filter=@crossbind/e2e-app-projects run e2e
             # The e2e app above has app.updater, whose extension links what an app without it would lack.
             - name: Build an app without the host's optional extensions
+              if: matrix.suite == 'minimal'
               run: pnpm --filter=@crossbind/e2e-app-page-requests run build
             - name: Build an app with none of crossbind's own extensions
+              if: matrix.suite == 'minimal'
               run: pnpm --filter=@crossbind/e2e-app-bare run build
             # One of the apps below builds with Bun.
             - name: Install Bun
+              if: matrix.suite == 'bun'
               uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
               with:
                   bun-version: 1.4.5
-            - name: Build apps with each tool crossbind integrates, and run each built and on its dev server where it has one
-              run: pnpm --filter=@crossbind/e2e-app-tools run e2e
+            - name: Check the tool's production build and development server against Vite
+              if: matrix.suite != 'desktop' && matrix.suite != 'projects' && matrix.suite != 'minimal'
+              env:
+                  TOOL: ${{ matrix.suite }}
+              run: pnpm --filter=@crossbind/e2e-app-tools run e2e "$TOOL"
             # sccache finishes the cache writes it still holds as it stops, and reports what the job took from the cache.
             - name: Stop the compiler cache
               if: ${{ always() && env.CROSSBIND_SCCACHE == '1' }}
@@ -367,9 +390,12 @@ jobs:
               if: ${{ always() && env.CROSSBIND_SCCACHE == '1' }}
               run: sccache --stop-server || echo "No sccache server ran in this job."
     app-bare-ios:
-        # An app with none of crossbind's own extensions builds and links for iOS. The app that opens its account's previews
-        # runs here too, in the Simulator, rather than in app-ios, the run's longest job.
+        # Only the preview app needs a booted Simulator. The bare app just builds and links.
         needs: bridge-tools
+        strategy:
+            fail-fast: false
+            matrix:
+                suite: [bare, projects]
         runs-on: macos-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -384,6 +410,7 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
             # crossbind opens the app in a Simulator already booted, so it boots while the app builds.
             - name: Boot an iPhone Simulator of the newest iOS
+              if: matrix.suite == 'projects'
               uses: ./.github/actions/boot-simulator
             - name: Install pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -433,19 +460,23 @@ jobs:
                   done
                   echo "$RUNNER_TEMP/stand-ins" >> "$GITHUB_PATH"
             - name: Build and link the app
+              if: matrix.suite == 'bare'
               run: |
                   pnpm --filter=@crossbind/e2e-app-bare run build
                   pnpm --filter=@crossbind/e2e-app-bare run link:ios
             # simctl boot returns while the device is still booting, which crossbind would boot again.
             - name: Wait for the Simulator to finish booting
+              if: matrix.suite == 'projects'
               run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b
             - name: Build an app that opens its account's previews as the crossbind app does
+              if: matrix.suite == 'projects'
               run: pnpm --filter=@crossbind/e2e-app-projects run build
             - name: Open the previews of made-up accounts in it in the Simulator, against a stand-in for crossbind cloud
+              if: matrix.suite == 'projects'
               run: pnpm --filter=@crossbind/e2e-app-projects run e2e
             # The project's page painted whole under the preview's pill, which the run's check reads.
             - name: Keep the screenshot of the preview's pill
-              if: ${{ always() }}
+              if: always() && matrix.suite == 'projects'
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: preview-pill-ios
@@ -491,6 +522,10 @@ jobs:
         if: needs.tested.outputs.tested != 'true'
         # The app builds in crossbind's linux image, as the addons do, against the Hermes and the WebKitGTK headers and
         # libraries the image carries, and runs on the runner's own WebKitGTK.
+        strategy:
+            fail-fast: false
+            matrix:
+                suite: [desktop, projects, minimal]
         runs-on: ubuntu-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -517,21 +552,32 @@ jobs:
                   write-secret: ${{ secrets.SCCACHE_R2_WRITE_SECRET }}
                   endpoint: ${{ vars.SCCACHE_R2_ENDPOINT }}
             - name: Build the app
+              if: matrix.suite == 'desktop'
               run: pnpm --filter=@crossbind/e2e-desktop-app run build
             # The app's own page-dialogs and page-permissions take the place of the host's, which this app keeps.
             - name: Build e2e/app-page-requests
+              if: matrix.suite == 'minimal'
               run: pnpm --filter=@crossbind/e2e-app-page-requests run build
             - name: Build an app with none of crossbind's own extensions
+              if: matrix.suite == 'minimal'
               run: pnpm --filter=@crossbind/e2e-app-bare run build
             - name: Build an app that opens its account's previews as the crossbind app does
+              if: matrix.suite == 'projects'
               run: pnpm --filter=@crossbind/e2e-app-projects run build
             - name: Install the app's Debian package, whose dependencies bring the WebKitGTK it runs on
+              if: matrix.suite == 'desktop'
               # The run starts a session bus of its own, on which e2e/tray-host.py plays a tray and a notification
               # server.
               run: |
                   sudo apt-get update
                   sudo apt-get install -y --no-install-recommends ./e2e/desktop-app/release/crossbind-e2e-desktop-app-linux-x64.deb dbus python3-gi xdotool x11-utils
+            - name: Install WebKitGTK and the test tools for the unpackaged apps
+              if: matrix.suite != 'desktop'
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-0 libgtk-3-0 dbus python3-gi xdotool x11-utils
             - name: Run the conformance suite in the app and in the installed app
+              if: matrix.suite == 'desktop'
               # WebKitGTK runs without its sandbox and GPU compositing, as in the containers the app was measured in.
               env:
                   WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
@@ -540,12 +586,14 @@ jobs:
                   xvfb-run -a pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod
                   xvfb-run -a node e2e/desktop-app/e2e/run.mjs --installed
             - name: Open the previews of made-up accounts in an app, against a stand-in for crossbind cloud
+              if: matrix.suite == 'projects'
               # No keyring runs here: the app keeps its token for the run alone, which the run holds it to.
               env:
                   WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
                   WEBKIT_DISABLE_COMPOSITING_MODE: '1'
               run: xvfb-run -a pnpm --filter=@crossbind/e2e-app-projects run e2e
             - name: Answer the host's own page dialogs as the app's user would
+              if: matrix.suite == 'minimal'
               env:
                   WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
                   WEBKIT_DISABLE_COMPOSITING_MODE: '1'
@@ -555,6 +603,10 @@ jobs:
         if: needs.tested.outputs.tested != 'true'
         # A hosted Windows runner cannot run crossbind's windows image, a Linux one, so this runner builds the app in it,
         # against the Hermes and the WebView2 SDK headers the image carries.
+        strategy:
+            fail-fast: false
+            matrix:
+                suite: [desktop, projects, minimal]
         runs-on: ubuntu-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -584,10 +636,12 @@ jobs:
                   write-secret: ${{ secrets.SCCACHE_R2_WRITE_SECRET }}
                   endpoint: ${{ vars.SCCACHE_R2_ENDPOINT }}
             - name: Make a throwaway key, with which the build signs the app and its setup program
+              if: matrix.suite == 'desktop'
               run: >-
                   keytool -genkeypair -alias "crossbind e2e" -keyalg RSA -keysize 2048 -validity 2 -dname "CN=crossbind e2e"
                   -ext EKU=codeSigning -keystore "$RUNNER_TEMP/e2e.p12" -storetype PKCS12 -storepass e2e-pass
             - name: Build the app
+              if: matrix.suite == 'desktop'
               env:
                   CROSSBIND_WINDOWS_SIGNING_STORETYPE: PKCS12
                   CROSSBIND_WINDOWS_SIGNING_KEYSTORE: ${{ runner.temp }}/e2e.p12
@@ -596,12 +650,16 @@ jobs:
               run: pnpm --filter=@crossbind/e2e-desktop-app run build
             # The app's own page-dialogs and page-permissions take the place of the host's, which this app keeps.
             - name: Build e2e/app-page-requests
+              if: matrix.suite == 'minimal'
               run: pnpm --filter=@crossbind/e2e-app-page-requests run build
             - name: Build an app with none of crossbind's own extensions
+              if: matrix.suite == 'minimal'
               run: pnpm --filter=@crossbind/e2e-app-bare run build
             - name: Build an app that opens its account's previews as the crossbind app does
+              if: matrix.suite == 'projects'
               run: pnpm --filter=@crossbind/e2e-app-projects run build
             - name: Check that the app loads the system DLLs it imports from System32 alone
+              if: matrix.suite == 'desktop'
               # A file of their name in the app's folder, as in one it was downloaded to, would otherwise run inside it.
               run: |
                   image="ghcr.io/crossbind/windows@$(node -p "require('./core/crossbind/src/assets/toolchain-digests.json').images.windows.index")"
@@ -610,6 +668,7 @@ jobs:
                           | grep -q 'DependentLoadFlags: 0x800' || { echo "$exe looks for its DLLs in its own folder first"; exit 1; }
                   done
             - name: Keep the app for the runners that open it
+              if: matrix.suite == 'desktop'
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: windows-app
@@ -624,6 +683,7 @@ jobs:
                       e2e/desktop-app/release/crossbind-e2e-desktop-app-win32-*.probe.json
                   retention-days: 1
             - name: Keep e2e/app-page-requests for the runners that open it
+              if: matrix.suite == 'minimal'
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: windows-page-requests
@@ -634,6 +694,7 @@ jobs:
                       e2e/app-page-requests/release/crossbind-e2e-app-page-requests-win32-arm64/
                   retention-days: 1
             - name: Keep the app that opens previews for the runners that open it
+              if: matrix.suite == 'projects'
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: windows-projects
@@ -885,6 +946,10 @@ jobs:
         if: needs.tested.outputs.tested != 'true'
         # The Android app's host and Rust build in crossbind's android-app image, its bridges in the web image, and Gradle
         # packages the app in the android-app image too; it runs on an emulator.
+        strategy:
+            fail-fast: false
+            matrix:
+                suite: [desktop, projects, bare]
         runs-on: ubuntu-latest
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
@@ -914,17 +979,22 @@ jobs:
                   write-secret: ${{ secrets.SCCACHE_R2_WRITE_SECRET }}
                   endpoint: ${{ vars.SCCACHE_R2_ENDPOINT }}
             - name: Build the app
+              if: matrix.suite == 'desktop'
               run: pnpm --filter=@crossbind/e2e-desktop-app run build
             - name: Build an app with none of crossbind's own extensions
+              if: matrix.suite == 'bare'
               run: pnpm --filter=@crossbind/e2e-app-bare run build
             - name: Build an app that opens its account's previews as the crossbind app does
+              if: matrix.suite == 'projects'
               run: pnpm --filter=@crossbind/e2e-app-projects run build
             - name: Enable KVM
+              if: matrix.suite != 'bare'
               run: |
                   echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
                   sudo udevadm control --reload-rules
                   sudo udevadm trigger --name-match=kvm
             - name: Run the conformance suite in the app on an emulator
+              if: matrix.suite != 'bare'
               uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
               with:
                   api-level: 36
@@ -933,13 +1003,10 @@ jobs:
                   # A front camera, which a project's page reaches only where the device has one.
                   emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front emulated
                   disable-animations: true
-                  # Then the previews of made-up accounts in an app, against a stand-in for crossbind cloud.
-                  script: |
-                      pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod
-                      pnpm --filter=@crossbind/e2e-app-projects run e2e
+                  script: ${{ matrix.suite == 'desktop' && 'pnpm --filter=@crossbind/e2e-desktop-app run e2e:prod' || 'pnpm --filter=@crossbind/e2e-app-projects run e2e' }}
             # The project's page painted whole under the preview's pill, which the run's check reads.
             - name: Keep the screenshot of the preview's pill
-              if: ${{ always() }}
+              if: always() && matrix.suite == 'projects'
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: preview-pill-android
