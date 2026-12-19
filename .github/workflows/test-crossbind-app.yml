@@ -56,6 +56,7 @@ on:
             - scripts/site/build-example-demos.mjs
             - e2e/app-preview/**
             - e2e/app-projects/e2e/cloud.mjs
+            - e2e/app-projects/e2e/function-names.mjs
             - e2e/app-projects/e2e/questions.mjs
             - e2e/app-projects/e2e/foreground.mjs
             - .nvmrc
@@ -112,6 +113,7 @@ on:
             - scripts/site/build-example-demos.mjs
             - e2e/app-preview/**
             - e2e/app-projects/e2e/cloud.mjs
+            - e2e/app-projects/e2e/function-names.mjs
             - e2e/app-projects/e2e/questions.mjs
             - e2e/app-projects/e2e/foreground.mjs
             - .nvmrc

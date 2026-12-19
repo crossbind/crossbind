@@ -1,7 +1,7 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import {
-    existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync,
+    existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { request } from 'node:http';
 import { createRequire } from 'node:module';
@@ -13,6 +13,7 @@ import config from '../crossbind.config.mjs';
 import {
     ACCOUNTS, CLI_TOKEN, COMPILED, gateToken, newId, newKey, sessionAnswer, standInCloud, standInSource,
 } from './cloud.mjs';
+import { registeredFunctions } from './function-names.mjs';
 import { checkBack } from './back.mjs';
 import { checkKeyboard } from './keyboard.mjs';
 import { checkTaken } from './taken.mjs';
@@ -59,9 +60,6 @@ const OPEN = {
 };
 // Where the system tells its user of a read, the clipboard's read is a project's too.
 const OPEN_ON_A_PHONE = { 'clipboard.readText': (answer) => answer === `answered ${JSON.stringify(CLIPBOARD_TEXT)}` };
-const SOURCE = /\.(c|cc|cpp|h|hpp|m|mm)$/;
-const NAMED = /"([a-z][a-z0-9-]*\.[a-z][A-Za-z0-9]*)"/g;
-const REGISTERED = /(?:\.|->)function\(\s*([^,]+?)\s*,/g;
 const HOOKS = 'e2e-hooks.';
 // What a preview refuses through the project's @crossbind/extension-app/page, one of each kind: a function that belongs to the built
 // app, one that would end the preview, one of a name refused whole, a file dialog, and a notification.
@@ -744,37 +742,8 @@ async function storageOf(role, mark) {
 const holds = (storage, mark) => storage.seen[mark].database && storage.seen[mark].file !== false;
 const holdsNone = (storage, mark) => !storage.seen[mark].database && storage.seen[mark].file !== true;
 
-// The files below a folder, by their paths in it, a package's own packages left unopened: their links may lead back to
-// the folder itself.
-const filesBelow = (folder, under = '') => readdirSync(join(folder, under))
-    .filter((name) => name !== 'node_modules')
-    .flatMap((name) => {
-        const file = join(under, name);
-        return statSync(join(folder, file), { throwIfNoEntry: false })?.isDirectory() ? filesBelow(folder, file) : [file];
-    });
-
-// Every function the app may register, as the names its sources write: each string literal shaped <prefix>.<member> in
-// each C, C++ and Objective-C++ source of the host and of each extension the app has, crossbind's own and those its
-// config lists, so that one a helper or a table registers is among them. A registration whose name is neither a
-// literal nor a plain name, which this reading would miss, stops the run.
 function functionNames() {
-    const host = dirname(createRequire(join(root, 'package.json')).resolve('@crossbind/extension-app/package.json'));
-    const fromHost = createRequire(join(host, 'package.json'));
-    const own = Object.keys(JSON.parse(readFileSync(join(host, 'package.json'), 'utf8')).dependencies ?? {})
-        .filter((name) => name.startsWith('@crossbind/extension-'))
-        .map((name) => dirname(fromHost.resolve(name)));
-    const names = new Set();
-    for (const folder of [join(host, 'cpp'), ...own, ...config.extensions.map((extension) => extension.root)]) {
-        for (const file of filesBelow(folder)) {
-            if (!SOURCE.test(file)) continue;
-            const text = readFileSync(join(folder, file), 'utf8');
-            for (const [, name] of text.matchAll(NAMED)) names.add(name);
-            for (const [, argument] of text.matchAll(REGISTERED)) {
-                expect(/^("[^"]*"|[A-Za-z_]\w*)$/.test(argument), `${join(folder, file)} registers a function named ${argument}, which the run does not read`);
-            }
-        }
-    }
-    return [...names].filter((name) => !name.startsWith(HOOKS)).sort();
+    return registeredFunctions(root, config).filter((name) => !name.startsWith(HOOKS));
 }
 
 // Rule 1 of the roles: the project's page calls every function the app may register itself, past its @crossbind/extension-app/page;
