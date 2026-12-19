@@ -119,7 +119,11 @@ function roundsOf({ config, paths, project }, round, ignored, onConfigError) {
     });
     const native = nativeSourceDirs(config);
     let running = null;
-    let isWaiting = false;
+    // A tool may write files before its first build reports the output folder. Keep the paths
+    // until we know which writes were generated and which edits still need a build.
+    const pending = new Set();
+    const isSource = file => !ignored.some(dir => isInside(dir, file));
+    const isEdited = () => [...pending].some(isSource);
     let isClosed = false;
     const isOver = async () => { await heard(); return isClosed; };
     const step = async (work) => {
@@ -128,22 +132,26 @@ function roundsOf({ config, paths, project }, round, ignored, onConfigError) {
         return made;
     };
     const run = () => {
-        if (isClosed) return running;
-        if (running) { isWaiting = true; return running; }
-        running = round(step, () => isWaiting).catch(async (error) => {
+        if (isClosed || running) return running;
+        running = round(step, isEdited).catch(async (error) => {
             if (await isOver()) return;
             report(error);
             if (fromConfig(error)) await onConfigError(1);
         }).finally(() => {
             running = null;
-            if (isWaiting) { isWaiting = false; run(); }
+            const again = isEdited();
+            pending.clear();
+            if (again) run();
         });
         return running;
     };
     const watching = watchEdits({
         project: project.root, native, settleMs: SETTLE_MS,
         ignored: [paths.output, paths.build, paths.cache].filter(Boolean),
-        onEdits: (files) => files.some((file) => !ignored.some((dir) => isInside(dir, file))) && run(),
+        onEdits(files) {
+            if (running) files.forEach(file => pending.add(file));
+            else if (files.some(isSource)) run();
+        },
     });
     return { run, close() { isClosed = true; watching.close(); } };
 }
