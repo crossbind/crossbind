@@ -247,7 +247,9 @@ let builtForDevice = null;
 // arguments given, as a link the system hands it as it starts. Its page says so once it loaded.
 async function launch(args = []) {
     const env = { CROSSBIND_APP_CONSOLE: '1', ...(isWindows ? { WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${DEVTOOLS_PORT}` } : {}) };
-    const loaded = endpoint.waitForNote((note) => note.role === 'app' && note.loaded, LOAD_MS, "the app's page");
+    // Opening on a phone can build and install the app. Start the page timeout after that
+    // work, keeping any load the page reported before the launch command returned.
+    const from = endpoint.notes.length;
     if (platform) {
         const built = `${root}/release/${name}-${platform}`;
         if (!existsSync(built)) missing(built);
@@ -274,7 +276,8 @@ async function launch(args = []) {
     child.stderr?.on('data', device.take);
     opened.onExit = (code) => setTimeout(() => finish(`the app exited with ${code}`), SETTLE_MS);
     child.once('exit', opened.onExit);
-    return loaded;
+    const loaded = (note) => note.role === 'app' && note.loaded;
+    return endpoint.notes.slice(from).find(loaded) ?? endpoint.waitForNote(loaded, LOAD_MS, "the app's page");
 }
 
 // The app ended and opened again, which reads its sign-in from the system's store.
