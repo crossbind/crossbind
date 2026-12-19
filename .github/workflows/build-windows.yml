@@ -65,7 +65,7 @@ jobs:
                     - image: windows
                       zlib: 'win32'
         runs-on: windows-2025
-        timeout-minutes: 20
+        timeout-minutes: 60
         defaults:
             run:
                 shell: pwsh
@@ -88,11 +88,14 @@ jobs:
                   Add-LocalGroupMember -Group docker-users -Member $env:USERNAME -ErrorAction SilentlyContinue
                   'C:\Program Files\Docker\Docker\resources\bin' | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
             - name: Start Docker Desktop and wait for its Linux engine
+              # Bound a stalled docker info call too. Leave the last minute for diagnostics.
+              timeout-minutes: 5
               run: |
                   $docker = 'C:\Program Files\Docker\Docker\resources\bin\docker.exe'
                   $start = Get-Date
+                  $waitMinutes = 4
                   Start-Process 'C:\Program Files\Docker\Docker\Docker Desktop.exe'
-                  while (((Get-Date) - $start).TotalMinutes -lt 10) {
+                  while (((Get-Date) - $start).TotalMinutes -lt $waitMinutes) {
                       $engine = & $docker info --format '{{.OSType}} {{.ServerVersion}}' 2>$null
                       if ($LASTEXITCODE -eq 0 -and "$engine" -like 'linux*') {
                           "engine $engine after $([int]((Get-Date) - $start).TotalSeconds) s, its disk $((Get-ChildItem D:\DockerDesktop -Recurse -Filter '*.vhdx').FullName)"
@@ -103,7 +106,7 @@ jobs:
                   wsl --list --verbose
                   Get-ChildItem "$env:LOCALAPPDATA\Docker\log" -Recurse -Filter '*.log' -ErrorAction SilentlyContinue |
                       Sort-Object LastWriteTime | Select-Object -Last 6 | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 40 }
-                  throw 'Docker Desktop gave no Linux engine in 10 minutes'
+                  throw "Docker Desktop gave no Linux engine in $waitMinutes minutes"
             - name: Install pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
             - name: Use Node.js
