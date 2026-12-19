@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <link rel="preload" as="fetch" href="/messages.json" crossorigin>
+    <title>Chat</title>
+    <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+    <section id="chat" class="screen">
+        <header>
+            <button id="back" aria-label="Retour"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8"/></svg>12</button>
+            <img src="/photos/photo_09.jpg" alt="">
+            <div><b>Camille</b><small>en ligne</small></div>
+            <button id="more" aria-label="Options">•••</button>
+        </header>
+        <main id="transcript"></main>
+        <form id="composer" autocomplete="off">
+            <button type="button" id="attach" aria-label="Ajouter"><svg viewBox="0 0 22 22"><path d="M11 2v18M2 11h18"/></svg></button>
+            <input name="text" aria-label="Message" enterkeyhint="send" disabled>
+            <button aria-label="Envoyer"><svg viewBox="0 0 22 22"><path d="M2 11 20 3l-5 17-4-7z"/></svg></button>
+        </form>
+    </section>
+    <section id="chats" class="screen" hidden></section>
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>

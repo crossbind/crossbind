@@ -63,6 +63,19 @@ export function concatenate(views) {
     return body;
 }
 
+// Short argument lists from rest parameters or the wire need no recursive
+// copy when JSON preserves every value. Tagged numbers still use pack.
+export function isScalarList(args) {
+    if (!Array.isArray(args) || args.length > 8) return false;
+    for (let i = 0; i < args.length; ++i) {
+        const value = args[i];
+        if (typeof value === 'number') {
+            if (!Number.isFinite(value) || (value === 0 && Object.is(value, -0))) return false;
+        } else if (value !== null && typeof value !== 'boolean' && typeof value !== 'string') return false;
+    }
+    return true;
+}
+
 // `hook` sees every value first and may replace it with a tagged one of its own: a handle, an enum, an attachment.
 export function pack(value, hook) {
     if (hook) {

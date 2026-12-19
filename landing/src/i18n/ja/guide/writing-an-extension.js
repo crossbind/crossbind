@@ -1,5 +1,11 @@
 // The guide's "Writing an extension" page (src/guide/pages/writing-an-extension.js) in Japanese, keyed by its English.
 export default {
+    'Process bytes on a worker':
+        'ワーカースレッドでバイト列を処理する',
+    'Set the shared limits in the app config, then rebuild. The extension checks for cancellation between blocks.':
+        'アプリの設定で共通の上限を指定し、再ビルドします。拡張機能はブロックの処理の合間にキャンセル要求を確認します。',
+    '[Native jobs](/reference/extension-api/host/#native-jobs)':
+        '[ネイティブジョブ](/reference/extension-api/host/#native-jobs)',
     'Writing an extension': '拡張機能の作成',
     'Give an app a native function its host lacks, as a package any crossbind app lists: its shape, its steps and its checks.':
         'ホストにないネイティブ関数を、どの crossbind アプリでも登録できるパッケージとしてアプリに与えます：その形、手順、確認。',

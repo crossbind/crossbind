@@ -193,6 +193,17 @@ describe('emitModuleDts', () => {
         expect(matrixBlock).toContain('    delete(): void;');
     });
 
+    test('remote fields are awaitable on read and take plain values on assignment', () => {
+        const model = parseCppSurface('struct Entry { int count; bool ready; std::string label; };', () => {});
+        const local = emitModuleDts(model, ['Entry']);
+        const remote = emitModuleDts(model, ['Entry'], 'promise');
+        for (const [field, type] of [['count', 'number'], ['ready', 'boolean'], ['label', 'string']]) {
+            expect(local).toContain(`    ${field}: ${type};`);
+            expect(remote).toContain(`    get ${field}(): PromiseLike<${type}>;`);
+            expect(remote).toContain(`    set ${field}(value: ${type});`);
+        }
+    });
+
     test('promise mode wraps method returns but never constructors', () => {
         const model = parseCppSurface(HEADER, () => {});
         const dts = emitModuleDts(model, ['Matrix'], 'promise');

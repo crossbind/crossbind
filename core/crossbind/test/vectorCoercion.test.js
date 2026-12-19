@@ -138,6 +138,45 @@ describe('wrapModuleForCoercion (direct / non-worker mode)', () => {
         expect(created[0].deleted).toBe(true);
     });
 
+    test('unwraps receivers and arguments without changing the caller’s argument list', () => {
+        const fn = () => 1;
+        const wrappedFn = wrapWithVectorCoercion(fn);
+        m.inspect = function (...args) { return [this, ...args]; };
+        const args = Object.freeze([7, null, M, wrappedFn, false, -0, 3n, m.HEAPU8]);
+        const result = Reflect.apply(M.inspect, M, args);
+        expect(result[0]).toBe(m);
+        expect(result[3]).toBe(m);
+        expect(result[4]).toBe(fn);
+        expect(result.slice(5)).toEqual([false, -0, 3n, m.HEAPU8]);
+        expect(args[2]).toBe(M);
+        expect(args[3]).toBe(wrappedFn);
+    });
+
+    test('does not replay a failed call unless it can convert a vector', () => {
+        const failure = new Error('failed once');
+        let calls = 0;
+        m.fail = () => { calls++; throw failure; };
+        expect(() => M.fail([1, 2])).toThrow(failure);
+        expect(calls).toBe(1);
+        expect(created).toHaveLength(0);
+    });
+
+    test('holds the converted argument through rejection and retries exactly once', async () => {
+        const failure = new Error('failed asynchronously');
+        let calls = 0;
+        m.reject = function (names) {
+            calls++;
+            this.joinNames(names);
+            return Promise.reject(failure);
+        };
+        const pending = M.reject(['a']);
+        expect(created).toHaveLength(1);
+        expect(created[0].deleted).toBe(false);
+        await expect(pending).rejects.toBe(failure);
+        expect(calls).toBe(2);
+        expect(created[0].deleted).toBe(true);
+    });
+
     test('passes a real vector argument through a module method untouched', () => {
         const vec = m.toVector(m.VectorString, ['x']);
         created.length = 0;

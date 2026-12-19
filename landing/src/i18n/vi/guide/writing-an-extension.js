@@ -1,5 +1,11 @@
 // The guide's "Writing an extension" page (src/guide/pages/writing-an-extension.js) in Vietnamese, keyed by its English.
 export default {
+    'Process bytes on a worker':
+        'Xử lý byte trên luồng nền',
+    'Set the shared limits in the app config, then rebuild. The extension checks for cancellation between blocks.':
+        'Đặt các giới hạn chung trong cấu hình rồi dựng lại ứng dụng. Tiện ích mở rộng kiểm tra yêu cầu hủy giữa các khối.',
+    '[Native jobs](/reference/extension-api/host/#native-jobs)':
+        '[Tác vụ gốc](/reference/extension-api/host/#native-jobs)',
     'Writing an extension': 'Viết extension',
     'Give an app a native function its host lacks, as a package any crossbind app lists: its shape, its steps and its checks.':
         'Cung cấp cho ứng dụng một hàm native mà host của nó không có, dưới dạng một package mà ứng dụng crossbind nào cũng khai báo được: cấu trúc, các bước và các bước kiểm tra.',

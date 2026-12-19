@@ -1,4 +1,11 @@
 #include "host_core.h"
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+#ifdef __ANDROID__
+#include "android/frame_spare.h"
+#include "crossbind/jobs.h"
+#endif
 
 #include <emscripten/bind.h>
 
@@ -10,6 +17,7 @@
 #include <filesystem>
 #include <fstream>
 #include <future>
+#include <limits>
 #include <random>
 #include <sstream>
 
@@ -88,14 +96,18 @@ struct EarlyEvent {
 std::mutex earlyMutex;
 std::vector<EarlyEvent> earlyEvents;
 
-// 128 random bits, as hex.
 constexpr size_t TOKEN_LENGTH = 32;
+}  // namespace
+
+// 128 random bits, as hex.
 std::string randomToken() {
     std::random_device random;
     char token[33];
     std::snprintf(token, sizeof token, "%08x%08x%08x%08x", random(), random(), random(), random());
     return token;
 }
+
+namespace {
 
 void setFunction(jsi::Runtime &rt, const char *name, unsigned params, jsi::HostFunctionType fn) {
     rt.global().setProperty(rt, name, jsi::Function::createFromHostFunction(rt, jsi::PropNameID::forAscii(rt, name), params, std::move(fn)));
@@ -152,16 +164,25 @@ const std::map<std::string, std::string> MIME_TYPES{
     {"zip", "application/zip"},
 };
 
+// A page can redeem this once. No ArrayBuffer ever borrows the vector we
+// move to the scheme response. Dropping the page also drops its handles.
+struct ByteResult final : jsi::NativeState {
+    explicit ByteResult(Value value) : value(std::move(value)) {}
+    Value value;
+};
+
+jsi::Value byteView(jsi::Runtime &rt, Value::Bytes bytes) {
+    jsi::ArrayBuffer buffer(rt, std::make_shared<VectorBuffer>(std::move(bytes)));
+    return rt.global().getPropertyAsFunction(rt, "Uint8Array").callAsConstructor(rt, std::move(buffer));
+}
+
 // A Value as the module's JavaScript holds it, its bytes a Uint8Array.
 jsi::Value jsiOf(jsi::Runtime &rt, const Value &value) {
     if (value.isNull()) return jsi::Value::null();
     if (value.isBool()) return jsi::Value(value.asBool());
     if (value.isNumber()) return jsi::Value(value.asNumber());
     if (value.isString()) return jsi::Value(rt, jsi::String::createFromUtf8(rt, validUtf8(value.asString())));
-    if (value.isBytes()) {
-        jsi::ArrayBuffer buffer(rt, std::make_shared<VectorBuffer>(value.asBytes()));
-        return rt.global().getPropertyAsFunction(rt, "Uint8Array").callAsConstructor(rt, std::move(buffer));
-    }
+    if (value.isBytes()) return byteView(rt, value.asBytes());
     if (value.isArray()) {
         const Value::Array &items = value.asArray();
         jsi::Array array(rt, items.size());
@@ -171,6 +192,63 @@ jsi::Value jsiOf(jsi::Runtime &rt, const Value &value) {
     jsi::Object object(rt);
     for (const auto &[name, member] : value.asObject()) object.setProperty(rt, jsi::PropNameID::forUtf8(rt, validUtf8(name)), jsiOf(rt, member));
     return jsi::Value(rt, object);
+}
+
+// Direct frame replies keep both sides of the request live at once.
+// macOS still benefits at 1.5 MiB for both one and many parts. Larger
+// grouped replies raise peak memory, so fetch those separately.
+#if defined(__APPLE__) && TARGET_OS_OSX
+constexpr size_t maxDirectBytes = 1536 * 1024;
+#else
+constexpr size_t maxDirectBytes = 1024 * 1024;
+#endif
+
+struct ByteGroup {
+    Value::Bytes bytes;
+    bool framed;
+};
+
+// Large arrays of byte results can ride one page-owned result handle.
+// Leave mixed arrays, small replies and sizes outside the transport range
+// to the ordinary codec. Do not consume immutable values shared by jobs.
+std::optional<ByteGroup> groupedBytes(const Value::Array &items, bool direct) {
+    // Fetching the body separately and restoring independent buffers can
+    // outweigh inline encoding for small batches. Leave room for the port header.
+    constexpr size_t threshold = 64 * 1024;
+    constexpr size_t maxPayload = std::numeric_limits<int>::max() - 4;
+    size_t total = 0;
+    for (const auto &item : items) {
+        if (!item.isBytes()) return std::nullopt;
+        const auto size = item.asBytes().size();
+        if (size > maxPayload - total) return std::nullopt;
+        total += size;
+    }
+    if (total < threshold) return std::nullopt;
+    direct = direct && total <= maxDirectBytes;
+    Value::Bytes bytes;
+    if (direct) {
+        // The page needs each length before it can restore independent views.
+        // Use little-endian uint32s, as on the Android message port.
+        if ((maxPayload - total) / 4 <= items.size()) return std::nullopt;
+        bytes.reserve(total + 4 * (1 + items.size()));
+        const auto append = [&](size_t n) {
+            for (unsigned shift = 0; shift < 32; shift += 8) bytes.push_back(static_cast<uint8_t>(n >> shift));
+        };
+        append(items.size());
+        for (const auto &item : items) append(item.asBytes().size());
+    } else {
+        bytes.reserve(total);
+    }
+    for (const auto &item : items) {
+        const auto &part = item.asBytes();
+        bytes.insert(bytes.end(), part.begin(), part.end());
+    }
+    return ByteGroup{std::move(bytes), direct};
+}
+
+jsi::Value jsiOf(jsi::Runtime &rt, Value &&value) {
+    if (value.isBytes()) return byteView(rt, RegistryAccess::takeBytes(std::move(value)));
+    return jsiOf(rt, value);
 }
 
 // A path as a URL has it, its %XX escapes undone, as a URL's parser does, which leaves a "%" before anything else as it
@@ -207,6 +285,10 @@ SchemeResponse binaryCall(jsi::Runtime &rt, const std::string &function, SchemeR
                      .call(rt, jsi::String::createFromUtf8(rt, request.query), std::move(body), static_cast<double>(page));
     if (reply.isString()) return SchemeResponse{200, "application/json", bytesOf(reply.asString(rt).utf8(rt))};
     auto view = reply.asObject(rt);
+    if (view.hasNativeState<ByteResult>(rt)) {
+        auto result = view.getNativeState<ByteResult>(rt);
+        return SchemeResponse{200, "application/octet-stream", RegistryAccess::takeBytes(std::move(result->value))};
+    }
     auto buffer = view.getProperty(rt, "buffer").asObject(rt).getArrayBuffer(rt);
     const auto offset = static_cast<size_t>(view.getProperty(rt, "byteOffset").asNumber());
     const auto length = static_cast<size_t>(view.getProperty(rt, "byteLength").asNumber());
@@ -340,6 +422,13 @@ void JsThread::run(const Task &task, bool drains) {
     }
 }
 
+Value::Bytes Core::Reply::takeFrame() {
+    if (!frame) throw std::invalid_argument("crossbind: no frame body for this call");
+    auto bytes = std::move(*frame);
+    frame.reset();
+    return bytes;
+}
+
 void Core::installHostFunctions(jsi::Runtime &rt) {
     setFunction(rt, "__host_log", 2, [](jsi::Runtime &rt, const jsi::Value &, const jsi::Value *args, size_t) {
         const std::string level = args[0].asString(rt).utf8(rt);
@@ -369,13 +458,18 @@ void Core::installHostFunctions(jsi::Runtime &rt) {
     setFunction(rt, "__host_page_function", 2, [this](jsi::Runtime &rt, const jsi::Value &, const jsi::Value *args, size_t) {
         return pageFunction(rt, static_cast<long long>(args[0].asNumber()), static_cast<long long>(args[1].asNumber()));
     });
-    // A call of the page to one of the app's functions: its reply's call, the function's name, its options, the page's id
-    // of it and whether the page takes its messages.
-    setFunction(rt, "__app_call", 5, [this](jsi::Runtime &rt, const jsi::Value &, const jsi::Value *args, size_t) {
+    // Only materialize the body in Hermes for frames whose JS decoder needs it.
+    setFunction(rt, "__host_frame_buffer", 1, [this](jsi::Runtime &rt, const jsi::Value &, const jsi::Value *args, size_t) {
+        auto bytes = replies_.at(args[0].asString(rt).utf8(rt)).takeFrame();
+        return jsi::Value(rt, jsi::ArrayBuffer(rt, std::make_shared<VectorBuffer>(std::move(bytes))));
+    });
+    // The optional sixth argument is the host bundle's identity marker for a whole-frame attachment.
+    setFunction(rt, "__app_call", 5, [this](jsi::Runtime &rt, const jsi::Value &, const jsi::Value *args, size_t count) {
         std::string call = args[0].asString(rt).utf8(rt);
         if (replies_.count(call) > 0) {
             callApp(rt, std::move(call), args[1].asString(rt).utf8(rt), args[2], static_cast<long long>(args[3].asNumber()),
-                args[4].isBool() && args[4].getBool());
+                args[4].isBool() && args[4].getBool(), count > 5 && args[5].isObject() ? &args[5] : nullptr,
+                count > 6 && args[6].isBool() && args[6].getBool());
         }
         return jsi::Value::undefined();
     });
@@ -424,7 +518,8 @@ std::optional<uint64_t> Core::windowOfPage(long long page) const {
     return std::nullopt;
 }
 
-void Core::callApp(jsi::Runtime &rt, std::string call, const std::string &name, const jsi::Value &options, long long id, bool wantsMessages) {
+void Core::callApp(jsi::Runtime &rt, std::string call, const std::string &name, const jsi::Value &options, long long id, bool wantsMessages,
+    const jsi::Value *marker, bool byteGroups) {
     const uint64_t window = replies_.at(call).window;
     const long long page = channels_[window].page;
     // Whether the page that made the call still shows: a reload or the window's close let it go.
@@ -435,8 +530,11 @@ void Core::callApp(jsi::Runtime &rt, std::string call, const std::string &name, 
     PageCall answers;
     // The JS thread encodes the result as the page decodes it, after the messages before it have joined the pushes. A
     // failure tells their count too, as the page takes them before it.
-    answers.answer = [this, call, window, page, id, isShown](Failure failure, Value result, double sent) {
-        js_.post([this, call, window, page, id, isShown, failure = std::move(failure), result = std::move(result), sent](jsi::Runtime &rt) {
+    answers.answer = [this, call, window, page, id, isShown, byteGroups](Failure failure, Value result, double sent, std::shared_ptr<void> slot) {
+        js_.post([this, call, window, page, id, isShown, byteGroups, failure = std::move(failure), result = std::move(result), sent,
+                     slot = std::move(slot)](jsi::Runtime &rt) mutable {
+            // The module has taken the reply. A continuation can now submit another job.
+            slot.reset();
             if (!isShown()) {
                 reply(call, errorReply("crossbind: the page that made the call went away"));
                 return;
@@ -447,8 +545,43 @@ void Core::callApp(jsi::Runtime &rt, std::string call, const std::string &name, 
                 return;
             }
             try {
-                rt.global().getPropertyAsFunction(rt, "__crossbind_answered")
-                    .call(rt, jsi::String::createFromUtf8(rt, call), jsiOf(rt, result), sent, static_cast<double>(page));
+                const auto pending = replies_.find(call);
+                if (pending == replies_.end()) return;
+                const bool direct = pending->second.direct && !sent;
+                const auto sendBytes = [&](Value::Bytes bytes) {
+                    auto respond = std::move(pending->second.direct);
+                    replies_.erase(pending);
+                    respond(SchemeResponse{200, "application/octet-stream", std::move(bytes)});
+                };
+                auto answer = rt.global().getPropertyAsFunction(rt, "__crossbind_answered");
+                if (byteGroups && result.isArray()) {
+                    const auto &items = result.asArray();
+                    if (auto group = groupedBytes(items, direct)) {
+                        if (group->framed) {
+                            // The envelope owns every byte. Drop our references to
+                            // the worker's parts before entering the transport.
+                            result = Value{};
+                            return sendBytes(std::move(group->bytes));
+                        }
+                        jsi::Array lengths(rt, items.size());
+                        for (size_t i = 0; i < items.size(); ++i)
+                            lengths.setValueAtIndex(rt, i, static_cast<double>(items[i].asBytes().size()));
+                        jsi::Object handle(rt);
+                        handle.setNativeState(rt, std::make_shared<ByteResult>(Value(std::move(group->bytes))));
+                        answer.call(rt, jsi::String::createFromUtf8(rt, call), std::move(handle), sent, static_cast<double>(page), true,
+                            std::move(lengths));
+                        return;
+                    }
+                }
+                if (result.isBytes() && result.asBytes().size() >= answer.getProperty(rt, "bigResultBytes").asNumber()) {
+                    if (direct && !byteGroups && result.asBytes().size() <= maxDirectBytes)
+                        return sendBytes(RegistryAccess::takeBytes(std::move(result)));
+                    jsi::Object handle(rt);
+                    handle.setNativeState(rt, std::make_shared<ByteResult>(std::move(result)));
+                    answer.call(rt, jsi::String::createFromUtf8(rt, call), std::move(handle), sent, static_cast<double>(page), true);
+                } else {
+                    answer.call(rt, jsi::String::createFromUtf8(rt, call), jsiOf(rt, std::move(result)), sent, static_cast<double>(page));
+                }
             } catch (const std::exception &error) {
                 reply(call, countedReply(errorReply(error.what()), sent));
             }
@@ -457,11 +590,11 @@ void Core::callApp(jsi::Runtime &rt, std::string call, const std::string &name, 
     if (wantsMessages) {
         // A message the page cannot be given still counts, as null.
         answers.message = [this, page, id, isShown](Value message) {
-            js_.post([this, page, id, isShown, message = std::move(message)](jsi::Runtime &rt) {
+            js_.post([this, page, id, isShown, message = std::move(message)](jsi::Runtime &rt) mutable {
                 if (!isShown()) return;
                 const jsi::Function deliver = rt.global().getPropertyAsFunction(rt, "__crossbind_message");
                 try {
-                    deliver.call(rt, static_cast<double>(page), static_cast<double>(id), jsiOf(rt, message));
+                    deliver.call(rt, static_cast<double>(page), static_cast<double>(id), jsiOf(rt, std::move(message)));
                 } catch (const std::exception &error) {
                     std::fprintf(stderr, "crossbind: a message of the call %lld reached the page as null: %s\n", id, error.what());
                     deliver.call(rt, static_cast<double>(page), static_cast<double>(id), jsi::Value::null());
@@ -473,7 +606,9 @@ void Core::callApp(jsi::Runtime &rt, std::string call, const std::string &name, 
     answers.window = window;
     answers.role = channels_[window].role;
     answers.label = channels_[window].label;
-    std::shared_ptr<StateOf<Call>> state = pageCall(rt, name, options, std::move(answers));
+    // Release the temporary Value before dispatch so a single input can transfer its storage.
+    auto state = pageCall(rt, name, options, std::move(answers),
+        {marker, marker ? Value(replies_.at(call).takeFrame()) : Value()});
     if (!state) return;
     Channel &channel = channels_[window];
     if (channel.cancelledEarly.erase(id) > 0) {
@@ -684,11 +819,17 @@ void Core::serveCall(SchemeRequest request, SchemeRespond respond, const std::st
 // A frame answers once its message has, which a call of the app's functions does later. On the JS thread.
 void Core::serveFrame(jsi::Runtime &rt, uint64_t window, SchemeRequest request, SchemeRespond respond) {
     const std::string call = std::to_string(nextReply_++);
-    replies_.emplace(call, Reply{[respond](const std::string &text) { respond(SchemeResponse{200, "application/json", bytesOf(text)}); }, window});
+#ifdef __ANDROID__
+    if (request.body.size() >= FrameSpare::minimum && request.body.size() <= NativeBuffer::budgetBytes() / 4
+        && frameSpare.observe(request.body.size()))
+        js_.postAfter(FrameSpare::lifetime.count(), [](jsi::Runtime &) { frameSpare.expire(); });
+#endif
+    const double length = static_cast<double>(request.body.size());
+    replies_.emplace(call, Reply{[respond](const std::string &text) { respond(SchemeResponse{200, "application/json", bytesOf(text)}); },
+        window, std::move(request.body), request.query.find("&reply=bytes&") != std::string::npos ? respond : SchemeRespond{}});
     try {
-        jsi::ArrayBuffer body(rt, std::make_shared<VectorBuffer>(std::move(request.body)));
         rt.global().getPropertyAsFunction(rt, "__crossbind_frame")
-            .call(rt, jsi::String::createFromUtf8(rt, call), jsi::String::createFromUtf8(rt, request.query), std::move(body),
+            .call(rt, jsi::String::createFromUtf8(rt, call), jsi::String::createFromUtf8(rt, request.query), length,
                 static_cast<double>(channels_[window].page), jsi::String::createFromUtf8(rt, channels_[window].role));
     } catch (const std::exception &error) {
         if (replies_.erase(call) > 0) respond(SchemeResponse{500, "text/plain", bytesOf(error.what())});

@@ -104,11 +104,13 @@ void respond(WebKitURISchemeRequest *request, SchemeResponse response) {
     WebKitURISchemeResponse *answer = webkit_uri_scheme_response_new(stream, length);
     webkit_uri_scheme_response_set_status(answer, static_cast<guint>(response.status), nullptr);
     webkit_uri_scheme_response_set_content_type(answer, response.mime.c_str());
-    if (!response.headers.empty()) {
-        SoupMessageHeaders *headers = soup_message_headers_new(SOUP_MESSAGE_HEADERS_RESPONSE);
-        for (const auto &[name, value] : response.headers) soup_message_headers_append(headers, name.c_str(), value.c_str());
-        webkit_uri_scheme_response_set_http_headers(answer, headers);
-    }
+    // WebKitGTK's MIME type alone is not a Fetch response header. The
+    // page uses Content-Type to distinguish binary frame replies from JSON.
+    SoupMessageHeaders *headers = soup_message_headers_new(SOUP_MESSAGE_HEADERS_RESPONSE);
+    for (const auto &[name, value] : response.headers) soup_message_headers_append(headers, name.c_str(), value.c_str());
+    if (!response.mime.empty() && !soup_message_headers_get_one(headers, "Content-Type"))
+        soup_message_headers_append(headers, "Content-Type", response.mime.c_str());
+    webkit_uri_scheme_response_set_http_headers(answer, headers);
     webkit_uri_scheme_request_finish_with_response(request, answer);
     g_object_unref(answer);
     g_object_unref(stream);

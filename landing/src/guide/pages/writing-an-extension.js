@@ -75,6 +75,44 @@ export default {
             ],
         },
 
+        { type: 'h2', id: 'buffer-job', text: 'Process bytes on a worker' },
+        { type: 'p', text: 'Set the shared limits in the app config, then rebuild. The extension checks for cancellation between blocks.' },
+        {
+            type: 'code',
+            file: 'crossbind.config.js',
+            code: `app({ jobs: { workers: 2, maxOutstanding: 4, bufferBudgetBytes: 33554432 } })`,
+        },
+        {
+            type: 'code',
+            file: 'C++',
+            code: `#include "crossbind/jobs.h"
+
+void crossbind_extension_reader(crossbind::Registry &registry) {
+    crossbind::registerBufferJob(registry, "reader.count",
+        [](crossbind::NativeBuffer input, const std::atomic<bool> &stop) -> crossbind::Value {
+            double count = 0;
+            auto bytes = input.bytes();
+            for (std::size_t i = 0; i < bytes.size(); ++i) {
+                if (i % 4096 == 0 && stop.load()) return {};
+                if (bytes[i]) ++count;
+            }
+            return count;
+        });
+}`,
+        },
+        {
+            type: 'code',
+            file: 'JavaScript',
+            code: `import { runNative } from '@crossbind/extension-app/page';
+
+const count = await runNative('reader.count', new Uint8Array([0, 8, 9]));
+console.log(count); // 2`,
+        },
+        {
+            type: 'p',
+            text: '[Native jobs](/reference/extension-api/host/#native-jobs)',
+        },
+
         { type: 'h2', id: 'beyond', text: 'Beyond functions' },
         {
             type: 'p',

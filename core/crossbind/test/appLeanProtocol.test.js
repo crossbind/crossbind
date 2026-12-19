@@ -63,6 +63,8 @@ const fakeModule = {
     Point,
     Color: { Red: new ColorValue(0), Green: new ColorValue(1) },
     add: (a, b) => a + b,
+    echoArgs: (...args) => args,
+    nested: { offset: 5, shifted(value) { return this.offset + value; } },
     big: (n) => n * 2n,
     xOf: (point) => point.x,
     anchorOf: (x, clones) => new Anchor(new Point(x), clones),
@@ -141,6 +143,28 @@ describe('the lean protocol of an app', () => {
         expect(sent.every((text) => text.startsWith(TOKEN))).toBe(true);
     });
 
+    test('preserves scalar and tagged arguments on both sides of the short argument path', async () => {
+        for (const size of [0, 1, 2, 7, 8, 9, 32]) {
+            const args = Array.from({ length: size }, (_, i) => [null, 'ş', false, 42][i % 4]);
+            expect(await m.echoArgs(...args)).toEqual(args);
+        }
+        for (const value of [undefined, -0, NaN, Infinity, -Infinity, 12n, [3n], { nested: [undefined] }]) {
+            expect(await m.echoArgs(1, value, 2)).toEqual([1, value, 2]);
+        }
+        expect(await m.nested.shifted(37)).toBe(42);
+    });
+
+    test('sends short JSON argument lists unchanged and still rejects symbols before dispatch', async () => {
+        const args = [null, false, true, 42, 0, -1.25, 'İstanbul 🧭', '\\n"'];
+        expect(await m.echoArgs(...args)).toEqual(args);
+        expect(sent.at(-1)).toBe(TOKEN + JSON.stringify(['call', 0, ['echoArgs'], args]));
+        const before = sent.length;
+        await expect(m.echoArgs(...args.slice(1), Symbol('end'))).rejects.toMatchObject({ name: 'DataCloneError' });
+        expect(sent).toHaveLength(before);
+        expect(await m.echoArgs(-0, ...args.slice(1))).toEqual([-0, ...args.slice(1)]);
+        expect(await m.echoArgs(...args.slice(1), undefined)).toEqual([...args.slice(1), undefined]);
+    });
+
     test('calls a function on the host and hands back what it returns', async () => {
         expect(await m.add(2, 3)).toBe(5);
         expect(await m.big(21n)).toBe(42n);
@@ -192,6 +216,94 @@ describe('the lean protocol of an app', () => {
         expect(await m.add(1, 2)).toBe(3);
     });
 
+    test('hands one idle attachment directly to a snapshotting transport, including its exact offset', async () => {
+        const input = new Uint16Array([21, 1, 2, 3, 4, 42]).subarray(1, 5);
+        let range;
+        const client = await connect({
+            ...transport,
+            snapshotsFrame: true,
+            frame(query, body) {
+                range = [body.buffer, body.byteOffset, body.byteLength];
+                return transport.frame(query, body);
+            },
+        });
+        const answer = client.sum(input);
+        expect(range[0]).toBe(input.buffer);
+        expect(range.slice(1)).toEqual([2, 8]);
+        input.fill(0);
+        structuredClone(input.buffer, { transfer: [input.buffer] });
+        await expect(answer).resolves.toBe(10);
+    });
+
+    test('holds reentrant messages and snapshots queued frames even if their source is detached', async () => {
+        const order = [];
+        let release, nested;
+        const wait = new Promise((resolve) => { release = resolve; });
+        const client = await connect({
+            ...transport,
+            snapshotsFrame: true,
+            send(text) {
+                order.push('send');
+                return transport.send(text);
+            },
+            frame(query, body) {
+                order.push('frame');
+                const answer = transport.frame(query, body);
+                if (order.length > 1) return answer;
+                nested = client.add(1, 2);
+                return wait.then(() => answer);
+            },
+        });
+        const input = new Uint8Array(10).fill(1);
+        const first = client.sum(input);
+        input.fill(2);
+        const second = client.sum(input);
+        input.fill(0);
+        structuredClone(input.buffer, { transfer: [input.buffer] });
+        await Promise.resolve();
+        expect(order).toEqual(['frame']);
+        release();
+        expect(await Promise.all([first, nested, second])).toEqual([10, 3, 20]);
+        expect(order).toEqual(['frame', 'send', 'frame']);
+    });
+
+    test('keeps a private snapshot for deferred transports, multiple views and non-fixed storage', async () => {
+        for (const [snapshotsFrame, buffer, count] of [
+            [false, new ArrayBuffer(8), 1],
+            [true, new ArrayBuffer(8), 2],
+            [true, new SharedArrayBuffer(8), 1],
+            [true, new ArrayBuffer(8, { maxByteLength: 16 }), 1],
+        ]) {
+            const view = new Uint8Array(buffer).fill(3);
+            let snapshot;
+            const client = await connect({
+                ...transport,
+                snapshotsFrame,
+                frame(query, body) {
+                    snapshot = body;
+                    return transport.frame(query, body);
+                },
+            });
+            const pendingSum = client.sum(...Array(count).fill(view));
+            view.fill(4);
+            expect(await pendingSum).toBe(24);
+            expect(snapshot.buffer).not.toBe(buffer);
+            expect(snapshot).toEqual(new Uint8Array(8 * count).fill(3));
+        }
+    });
+
+    test('releases the ordering barrier after a synchronous frame failure', async () => {
+        const client = await connect({
+            ...transport,
+            snapshotsFrame: true,
+            frame() { throw new Error('sync failure'); },
+        });
+        const first = client.sum(new Uint8Array(8));
+        const next = client.add(2, 3);
+        await expect(first).rejects.toThrow('sync failure');
+        expect(await next).toBe(5);
+    });
+
     test('sends a large byte array with the frame that carries it, and asks for a large result', async () => {
         requests.length = 0;
         const bytes = Uint8Array.from({ length: 64 }, (_, i) => i);
@@ -203,6 +315,34 @@ describe('the lean protocol of an app', () => {
         expect(filled.length).toBe(8192);
         expect(filled.every((byte) => byte === 7)).toBe(true);
         expect(requests).toEqual(['frame', 'result']);
+    });
+
+    test('redeems native bytes once on the owning page and forgets them on reload', async () => {
+        const owner = page + 5000;
+        const handle = {};
+        const answer = lengths => new Promise((resolve) => {
+            const call = String(nextCall);
+            nextCall += 1;
+            pending.set(call, text => resolve(JSON.parse(text)));
+            globalThis.__crossbind_answered(call, handle, 3, owner, true, lengths);
+        });
+        expect(globalThis.__crossbind_answered.bigResultBytes).toBe(4096);
+        const [status, big, count] = await answer();
+        expect([status, big.k, count]).toEqual([0, 'Uint8Array', 3]);
+        const take = (id, from) => globalThis.__crossbind_result(`id=${id}`, new ArrayBuffer(0), from);
+        expect(() => take(big.v, page)).toThrow(/no result/);
+        expect(take(big.v, owner)).toBe(handle);
+        expect(() => take(big.v, owner)).toThrow(/no result/);
+        expect(big).not.toHaveProperty('lengths');
+        const [, group] = await answer([65535, 0, 1]);
+        expect(group.lengths).toEqual([65535, 0, 1]);
+        expect(() => take(group.v, page)).toThrow(/no result/);
+        expect(take(group.v, owner)).toBe(handle);
+        expect(() => take(group.v, owner)).toThrow(/no result/);
+        const [, lost] = await answer([65536]);
+        globalThis.__crossbind_gone(owner);
+        expect(() => take(lost.v, owner)).toThrow(/no result/);
+        globalThis.__crossbind_gone(owner);
     });
 
     test("hands a page's large result to that page alone", async () => {
@@ -228,6 +368,50 @@ describe('the lean protocol of an app', () => {
         await transport.send(TOKEN + JSON.stringify(['release', 0, [], [[handle.v]]]));
 
         expect(point.freed).toBe(true);
+    });
+
+    test('deduplicates releases and holds an object shared by two pages until the last page goes', async () => {
+        const first = page + 6000;
+        const second = page + 6001;
+        const shared = new Point(22);
+        let drops = 0;
+        shared.delete = () => { drops++; shared.freed = true; };
+        fakeModule.sharedPoint = () => shared;
+        try {
+            const get = async from => JSON.parse(await sendAs(from, TOKEN + '["call",0,["sharedPoint"],[]]'))[1].v;
+            const a = await get(first);
+            const b = await get(first);
+            const c = await get(second);
+            await sendAs(first, TOKEN + JSON.stringify(['release', 0, [], [[a, c, a, b]]]));
+            globalThis.__crossbind_gone(first);
+            expect(drops).toBe(0);
+            expect(JSON.parse(await sendAs(second, TOKEN + JSON.stringify(['get', c, ['x'], []])))).toEqual([0, 22]);
+            globalThis.__crossbind_gone(second);
+            globalThis.__crossbind_gone(second);
+            expect(drops).toBe(1);
+        } finally {
+            delete fakeModule.sharedPoint;
+            globalThis.__crossbind_gone(first);
+            globalThis.__crossbind_gone(second);
+        }
+    });
+
+    test.each(['release', 'close'])('drains the rest of a page after a destructor fails during %s', async mode => {
+        const from = page + 6100;
+        const make = async () => JSON.parse(await sendAs(from, TOKEN + '["new",0,["Point"],[9]]'))[1].v;
+        const ids = [await make(), await make(), await make()];
+        const [one, two, three] = points.slice(-3);
+        one.delete = () => { throw Error('first failure'); };
+        two.delete = () => { throw Error('second failure'); };
+        if (mode === 'release') {
+            const reply = JSON.parse(await sendAs(from, TOKEN + JSON.stringify(['release', 0, [], [ids]])));
+            expect(reply[0]).toBe(1);
+            expect(reply[1].message).toContain('first failure');
+        } else {
+            expect(() => globalThis.__crossbind_gone(from)).toThrow('first failure');
+        }
+        expect(three.freed).toBe(true);
+        expect(() => globalThis.__crossbind_gone(from)).not.toThrow();
     });
 
     test('frees the clone of its owner a raw pointer holds once the page releases the pointer', async () => {
@@ -489,6 +673,216 @@ describe('what the host pushes to the page', () => {
         expect(status).toBe(1);
         expect(JSON.stringify(error)).toContain('events.held takes the name of an event');
         await listenAgain();
+    });
+
+    const askForRuns = () => sendAs(page, TOKEN + JSON.stringify(['events', 0, [], ['numbers']]));
+    const askForTuples = () => sendAs(page, TOKEN + JSON.stringify(['events', 0, [], ['numbers', 'tuples']]));
+
+    async function listenForTuples() {
+        await listenWithoutRequest();
+        emit('tick', '0');
+        await askForTuples();
+    }
+
+    test('keeps tuple runs separate across changes of arity, id, event and drop', async () => {
+        await listenForTuples();
+        const call = globalThis.__crossbind_called;
+        call(page, 2, 0, 1);
+        call(page, 2, 2, 3);
+        call(page, 2, 4, 5, 6);
+        call(page, 2, 7, 8, 9);
+        call(page, 3, 10, 11, 12);
+        emit('tick', '1');
+        call(page, 3, 13, 14, 15);
+        globalThis.__crossbind_dropped(page, 3, 1);
+        call(page, 2, 16);
+        call(page, 2, 17);
+        expect(JSON.parse(await askForTuples())).toEqual([0, [
+            ['tuples', 2, [0, 1, 2, 3], 2], ['tuples', 2, [4, 5, 6, 7, 8, 9], 3],
+            ['cb', 3, [10, 11, 12]], ['event', 'tick', 1], ['cb', 3, [13, 14, 15]],
+            ['drop', 3, 1], ['numbers', 2, [16, 17]],
+        ]]);
+    });
+
+    test('bounds each numeric run at whole calls even when the width does not divide 256', async () => {
+        await listenForTuples();
+        const expected = [];
+        for (let width = 2; width <= 8; ++width) {
+            const count = Math.floor(256 / width);
+            const values = Array.from({ length: (count + 2) * width }, (_, i) => i / 8);
+            values[0] = Number.MIN_VALUE;
+            values[1] = Number.MAX_VALUE;
+            for (let i = 0; i < values.length; i += width) {
+                globalThis.__crossbind_called(page, 7, ...values.slice(i, i + width));
+            }
+            expected.push(['tuples', 7, values.slice(0, count * width), width],
+                ['tuples', 7, values.slice(count * width), width]);
+        }
+        expect(JSON.parse(await askForTuples())).toEqual([0, expected]);
+    });
+
+    test('expands queued tuples if another poll only understands one-number runs', async () => {
+        await listenForTuples();
+        const expected = Array.from({ length: 100 }, (_, i) => ['cb', 3, [i, i / 8, -i - 1]]);
+        for (const [, id, args] of expected) globalThis.__crossbind_called(page, id, ...args);
+        expect(JSON.parse(await askForRuns())).toEqual([0, expected]);
+    });
+
+    test('splits a tuple run at the original call boundary in a full reply', async () => {
+        await listenForTuples();
+        const expected = Array.from({ length: 5 }, (_, i) => ['cb', 42, [i, i / 16, i + 1]]);
+        const used = expected.slice(0, 3).reduce((n, call) => n + JSON.stringify(call).length,
+            JSON.stringify(['cb', 5, ['']]).length);
+        globalThis.__crossbind_called(page, 5, 'x'.repeat(4 * 1024 * 1024 - used));
+        for (const [, id, args] of expected) globalThis.__crossbind_called(page, id, ...args);
+        const [, first] = JSON.parse(await askForTuples());
+        expect(first.slice(1)).toEqual(expected.slice(0, 3));
+        expect(JSON.parse(await askForPushes())).toEqual([0, expected.slice(3)]);
+    });
+
+    test('only packs consecutive calls on polls that accept numeric runs', async () => {
+        await listenWithoutRequest();
+        const values = Array.from({ length: 258 }, (_, i) => i / 16);
+        for (const n of values) globalThis.__crossbind_called(page, 3, n);
+        emit('tick', '7');
+        globalThis.__crossbind_called(page, 3, -2);
+        globalThis.__crossbind_called(page, 4, Number.MIN_VALUE);
+        globalThis.__crossbind_called(page, 4, Number.MAX_VALUE);
+        globalThis.__crossbind_called(page, 4, 1, 2);
+        globalThis.__crossbind_message(page, 4, 42);
+        globalThis.__crossbind_dropped(page, 4, 1);
+        expect(JSON.parse(await askForRuns())).toEqual([0, [
+            ['numbers', 3, values.slice(0, 256)], ['numbers', 3, values.slice(256)], ['event', 'tick', 7],
+            ['cb', 3, [-2]], ['numbers', 4, [Number.MIN_VALUE, Number.MAX_VALUE]],
+            ['cb', 4, [1, 2]], ['msg', 4, 42], ['drop', 4, 1],
+        ]]);
+        // A different script can take over the next request on the same page.
+        for (const n of [1, 2]) globalThis.__crossbind_called(page, 3, n);
+        expect(JSON.parse(await askForPushes())).toEqual([0, [['cb', 3, [1]], ['cb', 3, [2]]]]);
+    });
+
+    test('the compact reply keeps the old text budget even when more runs would fit', async () => {
+        await listenWithoutRequest();
+        const id = Number.MAX_SAFE_INTEGER;
+        const numbers = Array.from({ length: 257 }, (_, i) => ['cb', id, [i / 16]]);
+        const size = numbers.slice(0, 256).reduce((n, item) => n + JSON.stringify(item).length,
+            JSON.stringify(['cb', 5, ['']]).length);
+        globalThis.__crossbind_called(page, 5, 'x'.repeat(4 * 1024 * 1024 - size));
+        for (const [, key, [n]] of numbers) globalThis.__crossbind_called(page, key, n);
+        const [, first] = JSON.parse(await askForRuns());
+        expect(first.slice(1)).toEqual([['numbers', id, numbers.slice(0, 256).map(item => item[2][0])]]);
+        expect(JSON.parse(await askForPushes())).toEqual([0, numbers.slice(256)]);
+    });
+
+    test('replays consecutive numeric calls with their original wire shape, id and order', async () => {
+        await listenWithoutRequest();
+        const expected = [];
+        const sendNumbers = (id, values) => {
+            for (const n of values) {
+                globalThis.__crossbind_called(page, id, n);
+                expected.push(['cb', id, [n]]);
+            }
+        };
+        sendNumbers(7, Array.from({ length: 513 }, (_, i) => i / 16));
+        sendNumbers(Number.MAX_SAFE_INTEGER, [0, -2, Number.MIN_VALUE, Number.MAX_VALUE, 1e-7, 1e21]);
+        emit('tick', '17');
+        expected.push(['event', 'tick', 17]);
+        sendNumbers(7, [20, 20]);
+        globalThis.__crossbind_message(page, 7, 21);
+        expected.push(['msg', 7, 21]);
+        sendNumbers(7, [22, 23]);
+        globalThis.__crossbind_dropped(page, 7, 1);
+        expected.push(['drop', 7, 1]);
+        expect(await askForPushes()).toBe(JSON.stringify([0, expected]));
+    });
+
+    test('keeps the same callback id on two pages independent through a reload', async () => {
+        await listenWithoutRequest();
+        const other = page + 1000;
+        try {
+            for (let n = 1; n <= 300; n += 1) {
+                globalThis.__crossbind_called(page, 7, n);
+                globalThis.__crossbind_called(other, 7, -n);
+            }
+            reload();
+            globalThis.__crossbind_called(page, 7, 301);
+            expect(JSON.parse(await askForPushes())).toEqual([0, [['cb', 7, [301]]]]);
+            const [, entries] = JSON.parse(await askForPushes(other));
+            expect(entries).toEqual(Array.from({ length: 300 }, (_, i) => ['cb', 7, [-i - 1]]));
+        } finally {
+            globalThis.__crossbind_gone(other);
+        }
+    });
+
+    test('splits a numeric sequence at the same text limit as independent calls', async () => {
+        await listenWithoutRequest();
+        const overhead = JSON.stringify(['cb', 5, ['']]).length;
+        const numbers = Array.from({ length: 257 }, (_, i) => ['cb', 7, [i]]);
+        const size = numbers.slice(0, 3).reduce((n, item) => n + JSON.stringify(item).length, overhead);
+        globalThis.__crossbind_called(page, 5, 'x'.repeat(4 * 1024 * 1024 - size));
+        for (const [, id, [n]] of numbers) globalThis.__crossbind_called(page, id, n);
+        const [, first] = JSON.parse(await askForPushes());
+        expect(first.slice(1)).toEqual(numbers.slice(0, 3));
+        expect(JSON.parse(await askForPushes())).toEqual([0, numbers.slice(3)]);
+    });
+
+    test('keeps callbacks and messages in place across repeated overflow and a new poll', async () => {
+        await listenWithoutRequest();
+        const expected = [];
+        for (let i = 0; i < 7000; i += 1) {
+            if (i % 4 === 0) {
+                globalThis.__crossbind_called(page, 7, i);
+                expected.push(['cb', 7, [i]]);
+            }
+            if (i % 7 === 0) {
+                globalThis.__crossbind_message(page, 8, i);
+                expected.push(['msg', 8, i]);
+            }
+            emit('tick', String(i));
+            if (i >= 6000) expected.push(['event', 'tick', i]);
+        }
+        globalThis.__crossbind_dropped(page, 7, 1);
+        expected.push(['drop', 7, 1]);
+        expect(JSON.parse(await askForPushes())).toEqual([0, expected]);
+        for (let i = 0; i <= 1000; i += 1) emit('tick', String(i));
+        const [, next] = JSON.parse(await askForPushes());
+        expect(next).toHaveLength(1000);
+        expect(next[0]).toEqual(['event', 'tick', 1]);
+    });
+
+    test('a reload recovers evicted and still queued held events once each', async () => {
+        await listenWithoutRequest();
+        await askForHeld('open-url');
+        globalThis.__crossbind_called(page, 8, 1);
+        hold('open-url', '1');
+        for (let i = 0; i < 1000; i += 1) emit('tick', String(i));
+        hold('open-url', '2');
+        reload();
+        expect(JSON.parse(await askForHeld('open-url'))).toEqual([0, [1, 2]]);
+        expect(JSON.parse(await askForHeld('open-url'))).toEqual([0, []]);
+        await listenAgain();
+    });
+
+    test('counts only events in the delivered prefix when a callback splits a poll', async () => {
+        await listenWithoutRequest();
+        for (let i = 0; i < 1001; i += 1) emit('tick', String(i));
+        emit('tick', '-1');
+        globalThis.__crossbind_called(page, 7, 'x'.repeat(4 * 1024 * 1024));
+        globalThis.__crossbind_called(page, 7, 11);
+        emit('tick', '0');
+        const [, first] = JSON.parse(await askForPushes());
+        expect(first).toHaveLength(1000);
+        expect(first[0]).toEqual(['event', 'tick', 3]);
+        expect(first.at(-2)).toEqual(['event', 'tick', -1]);
+        expect(first.at(-1).slice(0, 2)).toEqual(['cb', 7]);
+        for (let i = 1; i <= 1000; i += 1) emit('tick', String(i));
+        globalThis.__crossbind_dropped(page, 7, 1);
+        const [, rest] = JSON.parse(await askForPushes());
+        expect(rest).toHaveLength(1002);
+        expect(rest[0]).toEqual(['cb', 7, [11]]);
+        expect(rest[1]).toEqual(['event', 'tick', 1]);
+        expect(rest.at(-2)).toEqual(['event', 'tick', 1000]);
+        expect(rest.at(-1)).toEqual(['drop', 7, 1]);
     });
 
     test('keeps the latest events for a page that asks no more, up to a limit', async () => {

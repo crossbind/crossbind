@@ -1,5 +1,11 @@
 // The guide's "Writing an extension" page (src/guide/pages/writing-an-extension.js) in Chinese (China), keyed by its English.
 export default {
+    'Process bytes on a worker':
+        '在工作线程上处理字节',
+    'Set the shared limits in the app config, then rebuild. The extension checks for cancellation between blocks.':
+        '在应用配置中设置共享上限，然后重新构建。扩展会在处理各数据块的间隙检查取消请求。',
+    '[Native jobs](/reference/extension-api/host/#native-jobs)':
+        '[原生任务](/reference/extension-api/host/#native-jobs)',
     'Writing an extension': '编写扩展',
     'Give an app a native function its host lacks, as a package any crossbind app lists: its shape, its steps and its checks.':
         '以任何 crossbind 应用都能列出的包的形式，为应用提供其宿主缺少的原生函数：它的结构、步骤和检查。',

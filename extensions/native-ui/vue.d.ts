@@ -1,0 +1,22 @@
+import type { DefineComponent, HTMLAttributes } from 'vue';
+export type { NativeStyle, NativeColor, NativeTextStyle, NativeAccessibility, NativeButtonAccessibility } from './renderer.js';
+import type * as props from './template.js';
+
+export const NativeView: DefineComponent<props.NativeViewProps & Pick<HTMLAttributes, 'style' | 'class'>>;
+export const Stack: DefineComponent<props.StackProps>;
+export const Text: DefineComponent<props.TextProps>;
+export const Image: DefineComponent<props.ImageProps>;
+export const Button: DefineComponent<props.ButtonProps>;
+export const Switch: DefineComponent<props.SwitchProps>;
+export const TextInput: DefineComponent<props.TextInputProps>;
+export const ScrollView: DefineComponent<props.ScrollViewProps>;
+export const Slider: DefineComponent<props.SliderProps>;
+export const ProgressView: DefineComponent<props.ProgressViewProps>;
+export const Picker: DefineComponent<props.PickerProps>;
+export const DatePicker: DefineComponent<props.DatePickerProps>;
+export const SegmentedControl: DefineComponent<props.SegmentedControlProps>;
+export const Stepper: DefineComponent<props.StepperProps>;
+export const SearchBar: DefineComponent<props.SearchBarProps>;
+export const Menu: DefineComponent<props.MenuProps>;
+export const ContextMenu: DefineComponent<props.ContextMenuProps>;
+export const ActivityIndicator: DefineComponent<props.ActivityIndicatorProps>;

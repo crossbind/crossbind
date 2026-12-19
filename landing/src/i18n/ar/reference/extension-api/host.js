@@ -1,5 +1,15 @@
 // The reference's "The host's own extensions and the page side" page (src/reference/pages/extension-api/host.js) in Arabic, keyed by its English.
 export default {
+    'Native jobs':
+        'المهام الأصلية',
+    'All three limits must be positive integers. The job limit includes queued work, running jobs and pending replies. The byte budget covers native inputs.':
+        'يجب أن تكون الحدود الثلاثة أعدادًا صحيحة موجبة. يشمل حد المهام ما ينتظر في الطابور وما يجري تنفيذه والردود المعلقة. ميزانية البايتات مخصصة للمدخلات الأصلية.',
+    'A batch runs in order as one job. Cancellation stops further work. Completed changes remain. A worker may keep its slot until it returns.':
+        'تُنفّذ الدفعة بالترتيب كمهمة واحدة. يوقف الإلغاء العمل اللاحق وتبقى التغييرات المكتملة. قد يحتفظ خيط العمل بمكانه حتى ينتهي.',
+    'The page queue limits simultaneous calls, waiting calls and waiting bytes. Host limits still apply. Dispose of unused native buffers.':
+        'يحد طابور الصفحة من عدد الاستدعاءات المتزامنة والاستدعاءات المنتظرة والبايتات المنتظرة. تظل حدود المضيف سارية. حرّر المخازن المؤقتة الأصلية غير المستخدمة.',
+    '[Process bytes on a worker](/guide/writing-an-extension/#buffer-job)':
+        '[معالجة البايتات في خيط عمل](/guide/writing-an-extension/#buffer-job)',
     "The host's own extensions and the page side": 'ملحقات المضيف نفسه وجانب الصفحة',
     "The extensions the app host brings, and an extension's JavaScript on the page.":
         'الملحقات التي يجلبها مضيف التطبيق، وكود JavaScript الخاص بالملحق في الصفحة.',

@@ -1,0 +1,18 @@
+name: NativeUI
+options: { bundleIdPrefix: dev.crossbind.nativeui, deploymentTarget: { iOS: "17.0" } }
+targets:
+  Harness:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings: { GENERATE_INFOPLIST_FILE: YES, INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES }
+  Interactions:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{ target: Harness }]
+    settings: { TEST_TARGET_NAME: Harness, GENERATE_INFOPLIST_FILE: YES }
+schemes:
+  NativeUI:
+    build: { targets: { Harness: all, Interactions: [test] } }
+    test: { targets: [Interactions] }

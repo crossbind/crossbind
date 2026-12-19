@@ -1,4 +1,5 @@
 /* global WorkerGlobalScope */
+import { createHandleLifetime } from './handle-lifetime.js';
 import * as Comlink from 'comlink';
 import { mergeDeep, placeOf } from '../core.js';
 import {
@@ -16,7 +17,7 @@ const isWorkerScope = typeof WorkerGlobalScope !== 'undefined'
 // Worker-side registry: id -> original embind object
 // Main-thread registry: handle -> id
 const embindRegistry = new Map();
-const embindProxyIds = new WeakMap();
+let embindProxyIds = new WeakMap();
 let nextEmbindId = 1;
 
 // The objects the worker hands out are reached through the module's channel, so writes to them keep their order
@@ -24,57 +25,16 @@ let nextEmbindId = 1;
 const HANDLES = '__crossbindHandles';
 let remoteModule = null;
 
-// How many ids name each object, as a raw pointer handed out twice is one object.
-const holders = new WeakMap();
+const lifetime = createHandleLifetime();
 
 function registerEmbindObject(obj) {
-    const id = nextEmbindId++;
-    embindRegistry.set(id, obj);
-    holders.set(obj, (holders.get(obj) ?? 0) + 1);
-    return id;
+    return lifetime.register(embindRegistry, nextEmbindId++, obj);
 }
 
-// What JavaScript owns: an object behind a smart pointer, or a copy embind made of a returned value or an object
-// JavaScript constructed, which utils/embindObjectLifetime.js marks. A raw pointer stays its library's.
-const ownsObject = (obj) => {
-    const $$ = obj?.$$;
-    return Boolean($$ && ($$.smartPtr || $$.count?.owned));
-};
-
-// The module's own objects, its globals above all, live as long as the module, so letting go of a handle to one
-// frees nothing.
-const moduleObjects = new WeakSet();
-
-// A pointer a member handed out holds a clone of the handle of the object it points into
-// (utils/embindPointerOwners.js), which goes once no handle shares the pointer's count.
-const releaseOwner = (obj) => {
-    const count = obj?.$$?.count;
-    if (!count?.owner || count.value > (obj.isDeleted() ? 0 : 1)) return;
-    const { owner } = count;
-    count.owner = undefined;
-    if (!owner.isDeleted()) owner.delete();
-};
-
-const freeIfOwned = (obj) => {
-    if (ownsObject(obj) && !moduleObjects.has(obj) && !obj.isDeleted()) obj.delete();
-    releaseOwner(obj);
-};
-
-// The worker side of a handle the main thread no longer reaches: its id goes, and the object with the last id.
 const RELEASE = '__crossbindRelease';
 
 function releaseEmbindObjects(ids) {
-    for (const id of ids) {
-        const obj = embindRegistry.get(id);
-        if (!embindRegistry.delete(id)) continue;
-        const left = holders.get(obj) - 1;
-        if (left > 0) {
-            holders.set(obj, left);
-        } else {
-            holders.delete(obj);
-            freeIfOwned(obj);
-        }
-    }
+    lifetime.release(embindRegistry, ids);
 }
 
 // Comlink answers every member with a remote one: JSON.stringify and String() called toJSON and Symbol.toPrimitive
@@ -106,7 +66,12 @@ let handleWatcher = null;
 
 function handleFor(id) {
     const handle = new Proxy(remoteModule[HANDLES][id], {
-        get: (target, prop) => (Object.hasOwn(LOCAL_MEMBERS, prop) ? LOCAL_MEMBERS[prop] : target[prop]),
+        get(target, prop) {
+            // Comlink tests this symbol before cloning an unrecognized argument.
+            // A remote member proxy would incorrectly mark a stale handle as a new proxy.
+            if (prop === Comlink.proxyMarker) return undefined;
+            return Object.hasOwn(LOCAL_MEMBERS, prop) ? LOCAL_MEMBERS[prop] : target[prop];
+        },
     });
     embindProxyIds.set(handle, id);
     handleWatcher?.register(handle, id);
@@ -194,7 +159,7 @@ Comlink.transferHandlers.set('embindVector', {
                 : elem;
         }
         // The main thread gets the array alone, so nothing can reach a vector the call handed over any more.
-        freeIfOwned(unwrapCoercionProxy(obj));
+        lifetime.freeIfOwned(unwrapCoercionProxy(obj));
         return [elements, []];
     },
     deserialize(elements) {
@@ -319,10 +284,11 @@ function answered(port) {
     const waiting = new Set();
     const listeners = new Set();
     let isClosed = false;
-    const refuse = (id) => {
-        const value = { isError: false, value: new DOMException(TERMINATED, 'AbortError') };
+    const reject = (id, error) => {
+        const value = { isError: false, value: error };
         listeners.forEach((listener) => listener({ data: { id, type: 'HANDLER', name: 'throw', value } }));
     };
+    const refuse = (id) => reject(id, new DOMException(TERMINATED, 'AbortError'));
     port.addEventListener('message', (event) => {
         if (isClosed) return;
         waiting.delete(event.data?.id);
@@ -343,7 +309,14 @@ function answered(port) {
                 return;
             }
             waiting.add(message.id);
-            port.postMessage(message, transfer);
+            try {
+                port.postMessage(message, transfer);
+            } catch (error) {
+                // A failed clone gets no reply. Comlink registered its resolver
+                // before sending, so settle it through the same channel too.
+                waiting.delete(message.id);
+                reject(message.id, error);
+            }
         },
     };
 }
@@ -356,7 +329,7 @@ export function moduleRoot(m) {
     });
     Object.defineProperty(m, RELEASE, { value: releaseEmbindObjects, configurable: true });
     Object.values(m).forEach((value) => {
-        if (value !== null && typeof value === 'object') moduleObjects.add(value);
+        if (value !== null && typeof value === 'object') lifetime.moduleObjects.add(value);
     });
     return wrapWithVectorCoercion(m);
 }
@@ -450,6 +423,9 @@ function terminate() {
     if (_worker) {
         _worker.terminate();
         _worker = null;
+        // A new worker can reuse every numeric id. Old proxies must fail
+        // structured cloning instead of being serialized as its handles.
+        embindProxyIds = new WeakMap();
         openChannels.forEach((close) => close());
         openChannels.clear();
     }

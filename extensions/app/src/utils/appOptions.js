@@ -1,3 +1,4 @@
+import { checkedJobs } from './appKeys.js';
 import { withPart } from './appExtensions.js';
 // The app's settings, app({ … }) in crossbind.config.js: what a user sees of an app, its name and, on the desktop, its
 // window, and where its page opens files.
@@ -428,6 +429,12 @@ export function appHeader(config, platform, appGroup = null) {
         ...(dark ? [`#define CROSSBIND_APP_BACKGROUND_COLOR_DARK 0x${dark.slice(1).toLowerCase()}`] : []),
         ...PERMISSIONS.map((name) => `#define CROSSBIND_APP_PERMISSION_${name.toUpperCase()} ${name in permissions ? 1 : 0}`),
     ];
+    const jobs = checkedJobs(config.app.jobs);
+    if (jobs) page.push(
+        `#define CROSSBIND_APP_JOB_WORKERS ${jobs.workers}`,
+        `#define CROSSBIND_APP_JOB_LIMIT ${jobs.maxOutstanding}`,
+        `#define CROSSBIND_APP_BUFFER_BUDGET ${jobs.bufferBudgetBytes}`,
+    );
     const windows = platform === 'ios' && iosMultipleWindows(config) ? ['#define CROSSBIND_APP_IOS_MULTIPLE_WINDOWS 1'] : [];
     const group = platform === 'ios' && appGroup ? [`#define CROSSBIND_APP_GROUP "${appGroup}"`] : [];
     if (!DESKTOP.includes(platform)) return [comment, ...page, ...windows, ...group, id, name, ''].join('\n');

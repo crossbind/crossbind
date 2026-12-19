@@ -118,5 +118,52 @@ const file = await invoke('reader.read', { path }, {
             type: 'p',
             text: '`routeUrl(extension, path)` names a URL an extension\'s route serves, as `routeUrl(\'media\', \'/clips/intro.mp4\')`, with the path as a URL holds it: escaped where it must be, with a query of its own after a `?`, and without a part `.` or `..`, which the URL would resolve to another extension\'s or the page\'s own. It needs no `initNative()`.',
         },
+        { type: 'h2', id: 'native-jobs', text: 'Native jobs' },
+        { type: 'p', text: 'All three limits must be positive integers. The job limit includes queued work, running jobs and pending replies. The byte budget covers native inputs.' },
+        {
+            type: 'code',
+            file: 'crossbind.config.js',
+            code: `app({ jobs: {
+    workers: 2,
+    maxOutstanding: 4, // >= workers
+    bufferBudgetBytes: 32 * 1024 * 1024,
+} })`,
+        },
+        { type: 'p', text: 'A batch runs in order as one job. Cancellation stops further work. Completed changes remain. A worker may keep its slot until it returns.' },
+        {
+            type: 'code',
+            file: 'JavaScript',
+            code: `import {
+    runNative, runNativeBatch, snapshotNativeInput,
+    createNativeJobQueue, openNativeBuffer,
+} from '@crossbind/extension-app/page';
+
+const bytes = new Uint8Array([0, 8, 9]);
+const input = snapshotNativeInput(bytes);
+const { signal } = new AbortController();
+await runNative('reader.count', input, { signal }); // 2
+await runNativeBatch('reader.count', [input, bytes], { signal }); // [2, 2]`,
+        },
+        { type: 'p', text: 'The page queue limits simultaneous calls, waiting calls and waiting bytes. Host limits still apply. Dispose of unused native buffers.' },
+        {
+            type: 'code',
+            file: 'JavaScript',
+            code: `const queue = createNativeJobQueue({
+    concurrency: 2,
+    maxPending: 4, // QUEUE_FULL
+    maxPendingBytes: 1024 * 1024, // MEMORY_LIMIT
+});
+await queue.run('reader.count', input);
+await queue.runBatch('reader.count', [bytes, input]);
+
+const buffer = await openNativeBuffer('reader.count', bytes);
+try {
+    const copy = await buffer.copy();
+    await buffer.move({ signal });
+} finally {
+    await buffer.dispose();
+}`,
+        },
+        { type: 'p', text: '[Process bytes on a worker](/guide/writing-an-extension/#buffer-job)' },
     ],
 };

@@ -16,6 +16,7 @@
 #include <atomic>
 #include <cstring>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 #include <ApiLoaders/JSRuntimeApi.h>
@@ -53,13 +54,14 @@ ProcessResolver processResolver;
 #define NODE_API(func) reinterpret_cast<decltype(&::func)>(processResolver.getFuncPtr(#func))
 
 struct EnvState {
-    napi_env env = nullptr;
     ProcessResolver resolver;
     JSRuntimeApi api{&resolver};
     std::unique_ptr<facebook::jsi::Runtime> runtime;
 };
 
-std::atomic<napi_env> owner{nullptr};
+// A resident addon's generated registration tables survive environment
+// teardown. Clearing the JSI pointer cannot make those tables fresh again.
+std::atomic_flag claimed = ATOMIC_FLAG_INIT;
 
 // Native values can outlive the runtime they point into (thread-local ones are destroyed inside
 // exit()); with no current runtime their release becomes a no-op instead of a call into a dead one.
@@ -70,8 +72,6 @@ void forgetRuntime(EnvState *state) {
     if (emscripten::jsRuntime == state->runtime.get()) {
         emscripten::jsRuntime = nullptr;
     }
-    napi_env finished = state->env;
-    owner.compare_exchange_strong(finished, nullptr);
 }
 
 std::string readString(napi_env env, napi_value value) {
@@ -92,44 +92,46 @@ napi_value Start(napi_env env, napi_callback_info info) {
     if (existing != nullptr) {
         return nullptr;
     }
-    // The same environment may retry after a start that failed before it took ownership.
-    napi_env current = nullptr;
-    if (!owner.compare_exchange_strong(current, env) && current != env) {
+    if (claimed.test_and_set()) {
         NODE_API(napi_throw_error)(env, nullptr,
-            "crossbind: the native addon already runs in another Node environment; "
+            "crossbind: the native addon was already started in another Node environment; "
             "worker_threads are not supported yet");
         return nullptr;
     }
 
-    size_t argc = 2;
-    napi_value argv[2];
-    NODE_API(napi_get_cb_info)(env, info, &argc, argv, nullptr, nullptr);
-    const std::string dataPath = argc > 0 ? readString(env, argv[0]) : std::string();
-    napi_valuetype scopeType = napi_undefined;
-    if (argc > 1) NODE_API(napi_typeof)(env, argv[1], &scopeType);
-    napi_value scope = scopeType == napi_object ? argv[1] : nullptr;
-
     // An exception must not unwind through Node-API, which would end the process.
+    bool registered = false;
     try {
+        size_t argc = 2;
+        napi_value argv[2];
+        NODE_API(napi_get_cb_info)(env, info, &argc, argv, nullptr, nullptr);
+        const std::string dataPath = argc > 0 ? readString(env, argv[0]) : std::string();
+        napi_valuetype scopeType = napi_undefined;
+        if (argc > 1) NODE_API(napi_typeof)(env, argv[1], &scopeType);
+        napi_value scope = scopeType == napi_object ? argv[1] : nullptr;
+
         auto state = std::make_unique<EnvState>();
-        state->env = env;
         JSRuntimeApi::setCurrent(&state->api);
         state->runtime = Microsoft::NodeApiJsi::makeNodeApiJsiRuntime(env, &state->api, [] {}, scope);
         // The environment owns it before any binding registers: registered functions point into it,
         // so it has to outlive a registration that fails halfway.
-        EnvState *owned = state.release();
-        NODE_API(napi_set_instance_data)(
-            env, owned,
+        const auto status = NODE_API(napi_set_instance_data)(
+            env, state.get(),
             [](napi_env, void *data, void *) {
                 auto *finished = static_cast<EnvState *>(data);
                 forgetRuntime(finished);
                 delete finished;
             },
             nullptr);
+        if (status != napi_ok) throw std::runtime_error("crossbind: cannot store the native addon state");
+        EnvState *owned = state.release();
+        registered = true;
         emscripten::internal::_embind_initialize_bindings(*owned->runtime, dataPath);
     } catch (const std::exception &error) {
+        if (!registered) claimed.clear();
         NODE_API(napi_throw_error)(env, nullptr, error.what());
     } catch (...) {
+        if (!registered) claimed.clear();
         NODE_API(napi_throw_error)(env, nullptr, "crossbind: the native module failed to start");
     }
     return nullptr;

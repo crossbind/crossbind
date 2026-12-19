@@ -15,7 +15,7 @@ const TARGET = {
 const holder = { config: null };
 vi.mock('./projectFixture.js', () => ({ default: { get config() { return holder.config; } } }));
 vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn() }));
-vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => [TARGET] }));
+vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => holder.targets }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn(), cachedStep: vi.fn() } }));
 
 const { default: createLib } = await import('../src/actions/createLib.js');
@@ -45,7 +45,8 @@ beforeEach(() => {
         },
         dependencies: [],
     };
-    createLib.mockClear();
+    holder.targets = [TARGET];
+    createLib.mockReset();
 });
 
 afterEach(() => {
@@ -68,6 +69,42 @@ describe('buildLib and the project\'s own native sources', () => {
         buildLib(holder.config, {});
 
         expect(createLib).not.toHaveBeenCalled();
+    });
+
+    test('checks the installed wasm compile flags even when native sources are unchanged', () => {
+        age(header(), 60);
+        writeNativeSourceStamp(upath.dirname(lib()), holder.config.paths.native);
+        fs.writeFileSync(upath.join(upath.dirname(lib()), '../crossbind-emccflags.fingerprint'), 'previous flags');
+        createLib.mockReturnValue(true);
+
+        buildLib(holder.config, {});
+
+        expect(createLib).toHaveBeenCalledWith(holder.config, TARGET, 'Source', expect.objectContaining({ force: false }));
+    });
+
+    test('forces a changed source once per archive, still checking each environment’s compile flags', () => {
+        const other = { ...TARGET, path: 'wasm-wasm32-mt-release' };
+        holder.targets = [TARGET, other, TARGET].map((target, i) => ({ ...target, runtimeEnv: ['browser', 'edge', 'node'][i] }));
+        const otherLib = lib().replace(TARGET.path, other.path);
+        fs.mkdirSync(upath.dirname(otherLib), { recursive: true });
+        fs.writeFileSync(otherLib, 'other archive');
+        createLib.mockReturnValue(true);
+        const forced = () => createLib.mock.calls.map(([, target, , options]) => [target.runtimeEnv, options.force]);
+        const expected = [['browser', true], ['edge', true], ['node', false]];
+        buildLib(holder.config, {});
+        expect(forced()).toEqual(expected);
+
+        createLib.mockClear();
+        fs.writeFileSync(header(), 'inline int answer() { return 123; }');
+        buildLib(holder.config, {});
+        expect(forced()).toEqual(expected);
+    });
+
+    test('a skipped source does not satisfy the next environment sharing its path', () => {
+        holder.targets = [TARGET, { ...TARGET, runtimeEnv: 'node' }];
+        createLib.mockReturnValueOnce(false).mockReturnValueOnce(true);
+        buildLib(holder.config, {});
+        expect(createLib.mock.calls.map(([, , , options]) => options.force)).toEqual([true, true]);
     });
 
     test('rebuilds once after editing a header outside the native source folder', () => {

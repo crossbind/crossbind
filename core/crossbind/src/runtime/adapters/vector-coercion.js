@@ -37,7 +37,9 @@ export function unwrapCoercionProxy(value) {
 // Vector class while a plain-array argument remains, the first remaining array is converted
 // with Module.toVector and the invocation retried. Each retry converts exactly one array, so
 // the array count strictly decreases and the loop always terminates.
-function retryWithCoercion(invoke, args) {
+// Enter only after the first call fails. A successful call needs neither
+// a copy of the argument list nor storage for temporary vectors.
+function retryWithCoercion(invoke, args, rawError) {
     const temp = [];
     const cleanup = () => {
         for (const v of temp) {
@@ -48,30 +50,31 @@ function retryWithCoercion(invoke, args) {
     };
     const current = args.slice();
     for (;;) {
+        const e = decodeCppException(rawError);
+        const match = EXPECTED_VECTOR_RE.exec(String((e && e.message) || e));
+        const VectorClass = match && coercionModule ? coercionModule[match[1]] : undefined;
+        const index = current.findIndex((a) => Array.isArray(a));
+        if (typeof VectorClass !== 'function' || index < 0) {
+            cleanup();
+            throw e;
+        }
+        let vector;
+        try {
+            vector = coercionModule.toVector(VectorClass, current[index]);
+        } catch (convError) {
+            cleanup();
+            throw e;
+        }
+        temp.push(vector);
+        current[index] = vector;
         let result;
         try {
             result = invoke(current);
-        } catch (rawError) {
-            const e = decodeCppException(rawError);
-            const match = EXPECTED_VECTOR_RE.exec(String((e && e.message) || e));
-            const VectorClass = match && coercionModule ? coercionModule[match[1]] : undefined;
-            const index = current.findIndex((a) => Array.isArray(a));
-            if (typeof VectorClass !== 'function' || index < 0) {
-                cleanup();
-                throw e;
-            }
-            let vector;
-            try {
-                vector = coercionModule.toVector(VectorClass, current[index]);
-            } catch (convError) {
-                cleanup();
-                throw e;
-            }
-            temp.push(vector);
-            current[index] = vector;
+        } catch (nextError) {
+            rawError = nextError;
             continue;
         }
-        if (temp.length && result && typeof result.then === 'function') {
+        if (result && typeof result.then === 'function') {
             // Async (JSPI-style) binding: arguments were already converted synchronously,
             // but hold the temporaries until it settles.
             return result.then(
@@ -91,11 +94,19 @@ function retryWithCoercion(invoke, args) {
 }
 
 export function callWithVectorCoercion(fn, thisArg, args) {
-    return retryWithCoercion((current) => Reflect.apply(fn, thisArg, current), args);
+    try {
+        return Reflect.apply(fn, thisArg, args);
+    } catch (error) {
+        return retryWithCoercion((current) => Reflect.apply(fn, thisArg, current), args, error);
+    }
 }
 
 export function constructWithVectorCoercion(Class, args, newTarget) {
-    return retryWithCoercion((current) => Reflect.construct(Class, current, newTarget || Class), args);
+    try {
+        return Reflect.construct(Class, args, newTarget || Class);
+    } catch (error) {
+        return retryWithCoercion((current) => Reflect.construct(Class, current, newTarget || Class), args, error);
+    }
 }
 
 // Deep wrapper (WORKER mode): every method reached through the wrapped object - at any depth
@@ -189,11 +200,15 @@ export function wrapModuleForCoercion(m) {
             if (!wrapped) {
                 wrapped = new Proxy(member, {
                     apply(fn, thisArg, args) {
-                        return callWithVectorCoercion(
-                            fn,
-                            unwrapCoercionProxy(thisArg),
-                            args.map(unwrapCoercionProxy),
-                        );
+                        // The apply trap receives a fresh argument array. Only
+                        // objects and functions can be coercion proxies.
+                        for (let i = 0; i < args.length; i++) {
+                            const value = args[i];
+                            if (typeof value === 'object' || typeof value === 'function') {
+                                args[i] = unwrapCoercionProxy(value);
+                            }
+                        }
+                        return callWithVectorCoercion(fn, unwrapCoercionProxy(thisArg), args);
                     },
                     construct(Class, args) {
                         return constructWithVectorCoercion(Class, args.map(unwrapCoercionProxy));

@@ -520,7 +520,7 @@ export function buildChecks(s) {
     section(list, 'extras', 'no header import on this leg (variadic functions, macros and mutable globals bind only for the names an app imports)', (s.extras || s.extrasWhole) && (() => extrasChecks({ add }, s.extras ?? s.extrasWhole, { byName: Boolean(s.extras) })));
     section(list, 'rustKit', 'no Rust kit surface wired on this leg', s.rustKit && (() => {
         rustNumberChecks({ add, todo, skip }, s.rustKit);
-        rustStringChecks({ add, todo }, s.rustKit);
+        rustStringChecks({ add, todo }, s.rustKit, { jsi: Boolean(s.caps?.jsiNative) });
         rustCollectionChecks({ add, todo }, s.rustKit);
         rustTypeChecks({ add, todo, skip }, s.rustKit);
         rustErrorChecks({ add, todo }, s.rustKit);

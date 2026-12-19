@@ -1,5 +1,15 @@
 // The reference's "The host's own extensions and the page side" page (src/reference/pages/extension-api/host.js) in Indonesian, keyed by its English.
 export default {
+    'Native jobs':
+        'Tugas native',
+    'All three limits must be positive integers. The job limit includes queued work, running jobs and pending replies. The byte budget covers native inputs.':
+        'Ketiga batas harus berupa bilangan bulat positif. Batas tugas mencakup tugas dalam antrean, tugas yang berjalan, dan balasan yang tertunda. Anggaran byte mencakup masukan native.',
+    'A batch runs in order as one job. Cancellation stops further work. Completed changes remain. A worker may keep its slot until it returns.':
+        'Satu batch berjalan berurutan sebagai satu tugas. Pembatalan menghentikan pekerjaan selanjutnya. Perubahan yang sudah selesai tetap berlaku. Pekerja dapat menempati slotnya hingga selesai.',
+    'The page queue limits simultaneous calls, waiting calls and waiting bytes. Host limits still apply. Dispose of unused native buffers.':
+        'Antrean halaman membatasi panggilan serentak, panggilan yang menunggu, dan byte yang menunggu. Batas host tetap berlaku. Bebaskan buffer native yang tidak digunakan.',
+    '[Process bytes on a worker](/guide/writing-an-extension/#buffer-job)':
+        '[Memproses byte di thread pekerja](/guide/writing-an-extension/#buffer-job)',
     "The host's own extensions and the page side": 'Ekstensi bawaan host dan sisi halaman',
     "The extensions the app host brings, and an extension's JavaScript on the page.":
         'Ekstensi yang dibawa host aplikasi, dan JavaScript milik ekstensi di halaman.',

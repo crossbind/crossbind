@@ -1,0 +1,21 @@
+{
+    "name": "@crossbind/e2e-native-ui",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "license": "MIT",
+    "scripts": { "build": "crossbind build" },
+    "devDependencies": {
+        "@crossbind/core-app-page": "workspace:^",
+        "@crossbind/extension-app": "workspace:^",
+        "@crossbind/extension-native-ui": "workspace:^",
+        "@sveltejs/vite-plugin-svelte": "^7.3.0",
+        "@vitejs/plugin-vue": "^6.0.9",
+        "crossbind": "workspace:^",
+        "react": "^19.3.0",
+        "react-dom": "^19.3.0",
+        "svelte": "^5.57.1",
+        "vite": "^8.2.1",
+        "vue": "^3.5.43"
+    }
+}

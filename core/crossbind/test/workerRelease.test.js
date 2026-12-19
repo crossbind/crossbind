@@ -186,4 +186,44 @@ describe('a handle the main thread no longer reaches', () => {
         await vi.waitFor(() => expect(deleted).toHaveLength(2));
         expect(messages.filter((message) => message.endsWith('__crossbindRelease'))).toHaveLength(1);
     });
+
+    test('forgets borrowed clones without deleting a raw pointer or releasing its owner early', async () => {
+        const first = pointerInto(1);
+        const second = new Box({ ...first.$$ });
+        m.first = () => first;
+        m.second = () => second;
+        const a = watchOf(await remote.first());
+        const b = watchOf(await remote.second());
+        await remote.__crossbindRelease([a.id, a.id]);
+        expect(deleted).toEqual([]);
+        const again = watchOf(await remote.first());
+        await remote.__crossbindRelease([b.id]);
+        expect(deleted).toEqual([]);
+        await remote.__crossbindRelease([again.id]);
+        expect(deleted).toEqual(owners);
+        expect(first.$$.count.value).toBe(2);
+        expect(first.isDeleted() || second.isDeleted()).toBe(false);
+    });
+
+    test('drains a release batch and reports the first destructor failure', async () => {
+        const boxes = [await remote.makeBox(), await remote.makeBox(), await remote.makeBox()];
+        const ids = boxes.map(box => watchOf(box).id);
+        const [a, b, c] = ids.map(id => m.__crossbindHandles[id]);
+        a.delete = () => { throw Error('first failure'); };
+        b.delete = () => { throw Error('second failure'); };
+        await expect(remote.__crossbindRelease(ids)).rejects.toThrow('first failure');
+        expect(ids.every(forgotten)).toBe(true);
+        expect(c.isDeleted()).toBe(true);
+    });
+
+    test('releases a nested owner chain without deleting either borrowed member', async () => {
+        const middle = pointerInto(0);
+        const leaf = new Box(borrowed());
+        leaf.$$.count.owner = middle;
+        m.leaf = () => leaf;
+        const { id } = watchOf(await remote.leaf());
+        await remote.__crossbindRelease([id]);
+        expect(deleted).toEqual(owners);
+        expect(leaf.isDeleted() || middle.isDeleted()).toBe(false);
+    });
 });

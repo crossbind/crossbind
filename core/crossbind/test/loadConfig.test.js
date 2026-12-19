@@ -315,7 +315,7 @@ describe('extensions', () => {
         const fillApp = (options) => appExtension(options).options;
         const app = {
             category: 'utilities', copyright: '2026 Example', encryption: false, fileTypes: [], files: [], icon: 'icon.png',
-            id: 'com.example.app', ios: {}, links: [], macos: {}, name: 'App', permissions: {}, privacy: {}, team: 'ABCDE12345',
+            id: 'com.example.app', ios: {}, jobs: { workers: 2, maxOutstanding: 4, bufferBudgetBytes: 33554432 }, links: [], macos: {}, name: 'App', permissions: {}, privacy: {}, team: 'ABCDE12345',
             urlSchemes: [], window: {},
         };
         expect(fillApp(app)).toEqual(app);

@@ -126,6 +126,43 @@ describe('the page of an Android app', () => {
         expect(seen).toContain('message');
     });
 
+    test('ignores a second text or byte answer after its port request has settled', async () => {
+        const send = vi.spyOn(pagePort, 'postMessage');
+        try {
+            expect(await m.add(13, 29)).toBe(42);
+            const request = send.mock.calls.find(([text]) => typeof text === 'string' && text.includes('"add"'))[0];
+            const id = request.slice(0, request.indexOf('|'));
+            const frame = new ArrayBuffer(4);
+            new DataView(frame).setUint32(0, Number(id), true);
+            expect(() => pagePort.onmessage({ data: id + '|!late' })).not.toThrow();
+            expect(() => pagePort.onmessage({ data: frame })).not.toThrow();
+            expect(await m.add(5, 6)).toBe(11);
+        } finally {
+            send.mockRestore();
+        }
+    });
+
+    test('malformed envelopes cannot consume a pending answer', async () => {
+        const post = pagePort.postMessage.bind(pagePort);
+        let injected = false;
+        const send = vi.spyOn(pagePort, 'postMessage').mockImplementation((text, ...args) => {
+            if (typeof text === 'string' && text.includes('"add"')) {
+                const id = text.slice(0, text.indexOf('|'));
+                for (const data of [null, new ArrayBuffer(3), id + 'x', '0' + id + '|[0,0]', id + 'e0|[0,0]']) {
+                    pagePort.onmessage({ data });
+                }
+                injected = true;
+            }
+            return post(text, ...args);
+        });
+        try {
+            expect(await m.add(20, 22)).toBe(42);
+            expect(injected).toBe(true);
+        } finally {
+            send.mockRestore();
+        }
+    });
+
     test('sends a large byte array in one frame, and takes a large result as one buffer', async () => {
         seen.length = 0;
         const bytes = Uint8Array.from({ length: 20000 }, (_, i) => i % 256);
@@ -137,6 +174,15 @@ describe('the page of an Android app', () => {
         expect(filled.length).toBe(8192);
         expect(filled.every((byte) => byte === 7)).toBe(true);
         expect(seen).toEqual(['frame', 'message', 'result']);
+    });
+
+    test('copies a mutable subrange into the port frame before returning to the caller', async () => {
+        const bytes = new Uint8Array(16386).fill(9);
+        const input = bytes.subarray(1, 16385).fill(3);
+        const answer = m.sum(input);
+        input.fill(0);
+        structuredClone(bytes.buffer, { transfer: [bytes.buffer] });
+        expect(await answer).toBe(16384 * 3);
     });
 
     test('matches each answer to its own call when calls run at once', async () => {
@@ -189,6 +235,54 @@ describe('the page of an Android app', () => {
         expect(big.length).toBe(8192);
         expect(big.every((byte) => byte === 9)).toBe(true);
         expect(seen).toEqual(['message', 'frame', 'message', 'result']);
+    });
+
+    test('one result carries unequal and empty byte parts as independently owned views', async () => {
+        const groups = [];
+        globalThis.__app_call = (call, name, options, id, wants, marker, supported) => {
+            groups.push(supported);
+            if (call === 'old') return;
+            const bytes = Uint8Array.of(9, 7, 8, 2, 1);
+            globalThis.__crossbind_answered(call, bytes, 0, PAGE, true, [1, 0, 4]);
+        };
+        globalThis.__crossbind_receive('old', JSON.stringify(['app', 17, ['probe.batch'], [{}, 0]]), PAGE, 'app');
+        seen.length = 0;
+        const parts = await globalThis.Crossbind.app('probe.batch', { input: new Uint8Array(20000) });
+        expect(groups).toEqual([false, true]);
+        expect(seen).toEqual(['frame', 'result']);
+        expect(parts.map(x => [...x])).toEqual([[9], [], [7, 8, 2, 1]]);
+        expect(parts.map(x => x.buffer.byteLength)).toEqual([1, 0, 4]);
+        structuredClone(parts[0], { transfer: [parts[0].buffer] });
+        expect([...parts[2]]).toEqual([7, 8, 2, 1]);
+    });
+
+    test('rejects inconsistent partition metadata after redeeming the handle once', async () => {
+        for (const lengths of [[], {}, [1, -1], [0.5, 1.5], ['2'], [1], [3]]) {
+            globalThis.__app_call = call => globalThis.__crossbind_answered(call, new Uint8Array(2), 0, PAGE, true, lengths);
+            seen.length = 0;
+            await expect(globalThis.Crossbind.app('probe.batch', {})).rejects.toThrow(/batch length/);
+            expect(seen).toEqual(['message', 'result']);
+        }
+        // A previous host still returns the ordinary array.
+        globalThis.__app_call = call => globalThis.__crossbind_answered(call, [Uint8Array.of(5), 3], 0, PAGE);
+        await expect(globalThis.Crossbind.app('probe.batch', {})).resolves.toEqual([Uint8Array.of(5), 3]);
+    });
+
+    test('redeems a late grouped result once even after cancellation', async () => {
+        let answer;
+        globalThis.__app_cancel = () => {};
+        globalThis.__app_call = call => {
+            answer = () => globalThis.__crossbind_answered(call, new Uint8Array(65536), 0, PAGE, true, [1, 65535]);
+        };
+        seen.length = 0;
+        const controller = new AbortController();
+        const pending = globalThis.Crossbind.app('probe.batch', {}, { signal: controller.signal });
+        await until(() => Boolean(answer));
+        controller.abort();
+        answer();
+        await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+        await until(() => seen.includes('result'));
+        expect(seen.filter(s => s === 'result')).toHaveLength(1);
     });
 
     test("hands onMessage a call's messages in order, all of them before the call resolves, those after its answer too", async () => {
@@ -303,6 +397,22 @@ describe('what the host pushes to the page', () => {
         expect(got).toEqual([42]);
     });
 
+    test('preserves scalar and tagged arguments in order across the short callback boundary', async () => {
+        const got = [];
+        const cases = [
+            [], [0], [true, null, false, 'π🎵'], Array.from({ length: 8 }, (_, i) => i - 4),
+            Array.from({ length: 9 }, (_, i) => i),
+            [1], [2], [-0], [0], [NaN], [Infinity], [-Infinity], [2.5], [2.5],
+            [1, NaN, Infinity, -Infinity], [undefined, 7n, { nested: [-0] }, new Uint8Array([3, 1])],
+        ];
+        await m.keep((...args) => got.push(args));
+        const held = kept.at(-1);
+        for (const args of cases) held(...args);
+        collect(held);
+        await until(() => got.length === cases.length);
+        expect(got).toStrictEqual(cases);
+    });
+
     test('gives the module the same function each time the page passes one while the module holds it', async () => {
         const got = [];
         const fn = (x) => got.push(x);
@@ -396,6 +506,62 @@ describe('what the host pushes to the page', () => {
 
         expect(got).toEqual(['second 1', 'first 2']);
         m = next;
+    });
+
+    test('preserves retained argument lists, tagged values and reentry across tuple runs', async () => {
+        const got = [];
+        const errors = [];
+        let nested;
+        const spy = vi.spyOn(globalThis, 'queueMicrotask').mockImplementation(task => errors.push(task));
+        const expected = [[0]];
+        for (let width = 2; width <= 9; ++width) {
+            for (let i = 0; i < 132; ++i) {
+                expected.push(Array.from({ length: width }, (_, j) => i + j / 16));
+            }
+            expected.push([1, -0], [2, NaN], [3, Infinity], [4, 'π'], [5, null], [6, { width }]);
+        }
+        try {
+            await m.keep((...args) => {
+                got.push(args);
+                if (got.length === 8) throw Error('bad tuple');
+                if (got.length === 9) nested = m.add(21, 21);
+            });
+            const held = kept.at(-1);
+            for (const args of expected) held(...args);
+            collect(held);
+            await until(() => got.length === expected.length);
+            expect(await nested).toBe(42);
+            expect(got).toStrictEqual(expected);
+        } finally {
+            spy.mockRestore();
+        }
+        expect(errors).toHaveLength(1);
+        expect(errors[0]).toThrow('bad tuple');
+    });
+
+    test('a failed numeric callback does not skip its neighbors or a reentrant request', async () => {
+        const errors = [];
+        const got = [];
+        let nested;
+        const spy = vi.spyOn(globalThis, 'queueMicrotask').mockImplementation(task => errors.push(task));
+        try {
+            await m.keep((...args) => {
+                got.push(args);
+                if (args[0] === 10) throw Error('ten');
+                if (args[0] === 11) nested = m.add(20, 22);
+            });
+            const held = kept.at(-1);
+            for (let i = 0; i < 519; ++i) held(i);
+            collect(held);
+            await until(() => got.length === 519);
+            expect(await nested).toBe(42);
+            expect(got).toEqual(Array.from({ length: 519 }, (_, i) => [i]));
+            expect(messages).toContain(TOKEN + '["events",0,[],["numbers","tuples"]]');
+        } finally {
+            spy.mockRestore();
+        }
+        expect(errors).toHaveLength(1);
+        expect(errors[0]).toThrow('ten');
     });
 
     test('goes on running the functions the page passed after one of them throws, which the page hears of', async () => {

@@ -1,5 +1,15 @@
 // The reference's "The host's own extensions and the page side" page (src/reference/pages/extension-api/host.js) in Turkish, keyed by its English.
 export default {
+    'Native jobs':
+        'Yerel işler',
+    'All three limits must be positive integers. The job limit includes queued work, running jobs and pending replies. The byte budget covers native inputs.':
+        'Üç sınır da pozitif tam sayı olmalı. İş sınırı sıradaki işleri, çalışanları ve yanıtı bekleyenleri kapsar. Bayt bütçesi yerel girdiler içindir.',
+    'A batch runs in order as one job. Cancellation stops further work. Completed changes remain. A worker may keep its slot until it returns.':
+        'Bir gruptaki işlemler tek iş içinde sırayla çalışır. İptal sonraki işlemleri durdurur. Tamamlanan değişiklikler korunur. İşçi dönene kadar yerini tutabilir.',
+    'The page queue limits simultaneous calls, waiting calls and waiting bytes. Host limits still apply. Dispose of unused native buffers.':
+        'Sayfa kuyruğu eşzamanlı çağrıları, bekleyen çağrıları ve bekleyen baytları sınırlar. Ana uygulamanın sınırları geçerlidir. Kullanılmayan yerel tamponları serbest bırak.',
+    '[Process bytes on a worker](/guide/writing-an-extension/#buffer-job)':
+        '[Baytları bir işçi iş parçacığında işle](/guide/writing-an-extension/#buffer-job)',
     "The host's own extensions and the page side": "Host'un kendi uzantıları ve sayfa tarafı",
     "The extensions the app host brings, and an extension's JavaScript on the page.":
         "Uygulama host'unun getirdiği uzantılar ve bir uzantının sayfadaki JavaScript'i.",

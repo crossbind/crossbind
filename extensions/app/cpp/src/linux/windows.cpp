@@ -178,7 +178,12 @@ void readyWindow(void *native, void *webView, uint64_t id, const app::WindowOpti
     else if (options.minWidth > 0 || options.minHeight > 0) gtk_widget_set_size_request(state.webView, options.minWidth, options.minHeight);
     state.box = GTK_BOX(gtk_box_new(GTK_ORIENTATION_VERTICAL, 0));
     gtk_box_pack_end(state.box, state.webView, TRUE, TRUE, 0);
-    gtk_container_add(GTK_CONTAINER(state.window), GTK_WIDGET(state.box));
+    // Keep WebKit's direct GtkBox parent for menu and preview extensions.
+    // Page overlays must not contribute to the minimum size of the window.
+    auto *overlay = gtk_overlay_new();
+    gtk_container_add(GTK_CONTAINER(overlay), GTK_WIDGET(state.box));
+    gtk_container_add(GTK_CONTAINER(state.window), overlay);
+    gtk_widget_show(overlay);
     gtk_widget_show(state.webView);
     gtk_widget_show(GTK_WIDGET(state.box));
     g_signal_connect(state.box, "add", G_CALLBACK(childAdded), &state);

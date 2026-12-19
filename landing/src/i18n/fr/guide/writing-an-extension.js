@@ -1,5 +1,11 @@
 // The guide's "Writing an extension" page (src/guide/pages/writing-an-extension.js) in French, keyed by its English.
 export default {
+    'Process bytes on a worker':
+        'Traiter les octets dans un thread de travail',
+    'Set the shared limits in the app config, then rebuild. The extension checks for cancellation between blocks.':
+        'Fixez les limites communes dans la configuration et recompilez l’application. L’extension vérifie entre les blocs si une annulation a été demandée.',
+    '[Native jobs](/reference/extension-api/host/#native-jobs)':
+        '[Tâches natives](/reference/extension-api/host/#native-jobs)',
     'Writing an extension': 'Écrire une extension',
     'Give an app a native function its host lacks, as a package any crossbind app lists: its shape, its steps and its checks.':
         'Donnez à une app une fonction native que son hôte n’a pas, sous forme de paquet que toute app crossbind peut lister\u00a0: sa forme, ses étapes et ses vérifications.',

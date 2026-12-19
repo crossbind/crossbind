@@ -1,5 +1,11 @@
 // The guide's "Writing an extension" page (src/guide/pages/writing-an-extension.js) in Arabic, keyed by its English.
 export default {
+    'Process bytes on a worker':
+        'معالجة البايتات في خيط عمل',
+    'Set the shared limits in the app config, then rebuild. The extension checks for cancellation between blocks.':
+        'اضبط الحدود المشتركة في إعدادات التطبيق ثم أعد بناءه. تتحقق الإضافة من طلبات الإلغاء بين الكتل.',
+    '[Native jobs](/reference/extension-api/host/#native-jobs)':
+        '[المهام الأصلية](/reference/extension-api/host/#native-jobs)',
     'Writing an extension': 'كتابة ملحق',
     'Give an app a native function its host lacks, as a package any crossbind app lists: its shape, its steps and its checks.':
         'منح التطبيق دالة أصلية يفتقدها مضيفه، كحزمة يمكن لأي تطبيق crossbind إدراجها: شكلها وخطواتها وفحوصها.',

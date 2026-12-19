@@ -1,5 +1,15 @@
 // The reference's "The host's own extensions and the page side" page (src/reference/pages/extension-api/host.js) in Italian, keyed by its English.
 export default {
+    'Native jobs':
+        'Attività native',
+    'All three limits must be positive integers. The job limit includes queued work, running jobs and pending replies. The byte budget covers native inputs.':
+        'I tre limiti devono essere interi positivi. Il limite delle attività comprende quelle in coda, quelle in corso e le risposte in attesa. Il budget in byte copre gli input nativi.',
+    'A batch runs in order as one job. Cancellation stops further work. Completed changes remain. A worker may keep its slot until it returns.':
+        'Un gruppo viene eseguito in ordine come una sola attività. L’annullamento interrompe il lavoro successivo. Le modifiche completate restano valide. Il thread può occupare il posto fino al ritorno.',
+    'The page queue limits simultaneous calls, waiting calls and waiting bytes. Host limits still apply. Dispose of unused native buffers.':
+        'La coda della pagina limita le chiamate simultanee, quelle in attesa e i byte in attesa. Restano validi i limiti dell’host. Libera i buffer nativi inutilizzati.',
+    '[Process bytes on a worker](/guide/writing-an-extension/#buffer-job)':
+        '[Elaborare byte in un thread di lavoro](/guide/writing-an-extension/#buffer-job)',
     "The host's own extensions and the page side": 'Le estensioni proprie dell’host e il lato della pagina',
     "The extensions the app host brings, and an extension's JavaScript on the page.":
         'Le estensioni che porta l’host dell’app, e il JavaScript di un’estensione nella pagina.',

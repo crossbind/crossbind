@@ -1,5 +1,15 @@
 // The reference's "The host's own extensions and the page side" page (src/reference/pages/extension-api/host.js) in Vietnamese, keyed by its English.
 export default {
+    'Native jobs':
+        'Tác vụ gốc',
+    'All three limits must be positive integers. The job limit includes queued work, running jobs and pending replies. The byte budget covers native inputs.':
+        'Cả ba giới hạn phải là số nguyên dương. Giới hạn tác vụ tính cả tác vụ đang chờ, tác vụ đang chạy và phản hồi chưa gửi. Ngân sách byte dành cho dữ liệu đầu vào gốc.',
+    'A batch runs in order as one job. Cancellation stops further work. Completed changes remain. A worker may keep its slot until it returns.':
+        'Một lô chạy lần lượt như một tác vụ duy nhất. Việc hủy dừng các bước tiếp theo. Các thay đổi đã hoàn tất vẫn được giữ lại. Luồng có thể giữ chỗ đến khi trả về.',
+    'The page queue limits simultaneous calls, waiting calls and waiting bytes. Host limits still apply. Dispose of unused native buffers.':
+        'Hàng đợi của trang giới hạn số lệnh gọi đồng thời, số lệnh gọi đang chờ và số byte đang chờ. Giới hạn của máy chủ vẫn có hiệu lực. Hãy giải phóng các bộ đệm gốc không dùng đến.',
+    '[Process bytes on a worker](/guide/writing-an-extension/#buffer-job)':
+        '[Xử lý byte trên luồng nền](/guide/writing-an-extension/#buffer-job)',
     "The host's own extensions and the page side": 'Các extension riêng của host và phía trang',
     "The extensions the app host brings, and an extension's JavaScript on the page.":
         'Các extension mà host của ứng dụng mang theo, và JavaScript của một extension trên trang.',

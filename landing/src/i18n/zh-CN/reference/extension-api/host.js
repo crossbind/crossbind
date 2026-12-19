@@ -1,5 +1,15 @@
 // The reference's "The host's own extensions and the page side" page (src/reference/pages/extension-api/host.js) in Chinese (China), keyed by its English.
 export default {
+    'Native jobs':
+        '原生任务',
+    'All three limits must be positive integers. The job limit includes queued work, running jobs and pending replies. The byte budget covers native inputs.':
+        '三个上限都必须是正整数。任务数包括排队中的任务、运行中的任务和待发送的回复。字节预算用于原生输入。',
+    'A batch runs in order as one job. Cancellation stops further work. Completed changes remain. A worker may keep its slot until it returns.':
+        '同一批次作为一个任务按顺序执行。取消会停止后续操作，已完成的更改会保留。工作线程可能会占用名额直到返回。',
+    'The page queue limits simultaneous calls, waiting calls and waiting bytes. Host limits still apply. Dispose of unused native buffers.':
+        '页面队列限制并发调用数、等待中的调用数和字节数。主机的限制仍然有效。请释放未使用的原生缓冲区。',
+    '[Process bytes on a worker](/guide/writing-an-extension/#buffer-job)':
+        '[在工作线程上处理字节](/guide/writing-an-extension/#buffer-job)',
     "The host's own extensions and the page side": '宿主自带的扩展与页面端',
     "The extensions the app host brings, and an extension's JavaScript on the page.": '应用宿主带来的扩展，以及扩展在页面上的 JavaScript。',
     'The extensions every app has through its host, and the JavaScript an extension gives the page.':

@@ -1,3 +1,4 @@
+import { installedBindingFlagsChanged } from './libraryFlags.js';
 import { archiveOf, checkArchive, ownPrebuilt } from '../config/library.js';
 import fs from 'node:fs';
 import createLib from './createLib.js';
@@ -31,6 +32,7 @@ function buildArchives(config, targetParams, options) {
     // files, and a renamed or removed module must disappear from the installed tree.
     const shipped = languages().flatMap(language => language.shippedFiles().map(file => ({ file, dir: language.prebuiltDir(file) })));
     const filesKey = config.library && getFilesFingerprint(shipped.map(item => item.file));
+    const rebuilt = new Set();
     targets.forEach((target) => {
         // A language's package re-enters the build unconditionally: its build is the incremental cache, and the
         // existence-only skip below would keep serving a stale staged staticlib after source edits.
@@ -41,7 +43,8 @@ function buildArchives(config, targetParams, options) {
         const sourceFingerprint = filesKey ? getContentHash(`${source}:${filesKey}`) : source;
         const sourceChanged = isSourceFingerprintStale(libdir, sourceFingerprint);
         const nativeChanged = isNativeSourceNewerThan(config, `${libdir}/lib`);
-        if (language || sourceChanged || nativeChanged || !fs.existsSync(`${libdir}/lib`)) {
+        if (language || sourceChanged || nativeChanged || !fs.existsSync(`${libdir}/lib`)
+            || installedBindingFlagsChanged(config, target, libdir)) {
             if (sourceChanged) {
                 for (const stale of staleTargetDirectories({
                     buildPath: config.paths.build,
@@ -52,7 +55,8 @@ function buildArchives(config, targetParams, options) {
             // createLib caches on existence too, so re-entering is not enough: a stale stamp means
             // the lib on disk came from a different upstream release, and a newer native source means
             // it predates an edit; either way it has to be rebuilt.
-            createLib(config, target, 'Source', { buildSource: true, ...(recipe && { recipe }), force: sourceChanged || nativeChanged });
+            const force = sourceChanged || (nativeChanged && !rebuilt.has(target.path));
+            if (createLib(config, target, 'Source', { buildSource: true, ...(recipe && { recipe }), force })) rebuilt.add(target.path);
 
             for (const { file, dir } of shipped) {
                 fs.mkdirSync(`${libdir}/${dir}`, { recursive: true });

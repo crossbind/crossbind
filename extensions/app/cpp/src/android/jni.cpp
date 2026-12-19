@@ -6,6 +6,7 @@
 #include <unistd.h>
 
 #include "app.h"
+#include "frame_spare.h"
 #include "page_requests.h"
 
 #include <algorithm>
@@ -368,10 +369,13 @@ extern "C" JNIEXPORT void JNICALL Java_dev_crossbind_app_CrossbindActivity_nativ
 // The byte arrays of one message, answered as a crossbind:// POST to /b/frame is on the other platforms.
 extern "C" JNIEXPORT void JNICALL Java_dev_crossbind_app_CrossbindActivity_nativeFrame(JNIEnv *env, jclass, jint call, jstring query,
     jbyteArray frame, jint bodyOffset) {
-    std::vector<uint8_t> body(static_cast<size_t>(env->GetArrayLength(frame) - bodyOffset));
+    const auto length = static_cast<size_t>(env->GetArrayLength(frame) - bodyOffset);
+    auto body = app::frameSpare.take(length);
+    if (body.empty()) body.resize(length);
     env->GetByteArrayRegion(frame, bodyOffset, static_cast<jsize>(body.size()), reinterpret_cast<jbyte *>(body.data()));
     core->serve(SchemeRequest{"POST", "/b/frame", asciiOf(env, query), std::move(body)}, [call](SchemeResponse response) {
-        answer(call, response.status == 200, std::string(response.body.begin(), response.body.end()));
+        if (response.status == 200 && response.mime == "application/octet-stream") answerBytes(call, response.body);
+        else answer(call, response.status == 200, std::string(response.body.begin(), response.body.end()));
     });
 }
 
