@@ -27,8 +27,6 @@ export async function createBackup(appId) {
     return { recovery, backup: bytes(encode(file)) };
 }
 
-export const fingerprint = async (cert) => hex(await sha(bytes(encode(pki.certificateToAsn1(cert)))));
-
 export function openBackup(appId, backup, recovery) {
     if (backup.byteLength > 16384 || !/^[a-f0-9]{32}$/.test(recovery)) throw new Error('Invalid backup.');
     const store = pkcs12.pkcs12FromAsn1(asn1.fromDer(raw(backup)), recovery);
@@ -37,7 +35,10 @@ export function openBackup(appId, backup, recovery) {
     const key = bag(pki.oids.pkcs8ShroudedKeyBag).key;
     if (cert.subject.getField('CN').value !== appId || key.n.bitLength() < 2048 || !key.n.equals(cert.publicKey.n)
         || !cert.verify(cert) || cert.validity.notAfter < new Date()) throw new Error('Wrong upload key.');
-    return { cert, key };
+    // The browser pins only the SHA-256 digest of the public X.509 certificate.
+    const publicDer = encode(pki.certificateToAsn1(cert));
+    const fingerprint = md.sha256.create().update(publicDer).digest().toHex();
+    return { cert, key, fingerprint };
 }
 
 // Android App Bundles use JAR signing. Hash the exact folded sections,

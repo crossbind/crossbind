@@ -43,7 +43,7 @@ section{align-self:start}
 @media(max-width:760px){main{max-width:360px;display:flex;flex-direction:column}}
 </style><script>${themeScript}</script><body>${header(null)}
 <main><div><h1>Store screenshots</h1><p>Interact with this sample, then capture each view. Check every image before uploading. Avoid personal data.</p>
-<button id="capture" class="primary">Capture screen</button><p role="status"></p></div><div id="stage"><iframe title="App" width="360" height="640" sandbox="allow-scripts" referrerpolicy="no-referrer" srcdoc="${escapedPage(files, capture).replace('__CB_SEED__','%5B%5D')}"></iframe></div>
+<button id="capture" class="primary">Capture screen</button><p role="status"></p></div><div id="stage"><iframe title="App" width="360" height="640" sandbox="allow-scripts" referrerpolicy="no-referrer" srcdoc="${escapedPage(files, capture)}"></iframe></div>
 <section></section></main>
 <script>
 const frame=document.querySelector('iframe'),statusLine=document.querySelector('[role=status]'),list=document.querySelector('section');
