@@ -1,5 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in French, keyed by its English: its rows and what search reads.
 export default {
+    "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Contrôles, formulaires et listes natifs pour les pages des applications avec des adaptateurs React, Vue et Svelte",
     Extensions: 'Extensions',
     Publishing: 'Publication',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':

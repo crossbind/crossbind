@@ -2670,6 +2670,21 @@ importers:
         specifier: workspace:^
         version: link:../../core/crossbind
 
+  examples/native-ui:
+    devDependencies:
+      '@crossbind/extension-app':
+        specifier: workspace:^
+        version: link:../../extensions/app
+      '@crossbind/extension-native-ui':
+        specifier: workspace:^
+        version: link:../../extensions/native-ui
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+      vite:
+        specifier: ^8.3.3
+        version: 8.4.2(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
+
   examples/web-react-rspack:
     dependencies:
       react:

@@ -28,6 +28,8 @@ on:
             - examples/native-executable/**
             - examples/desktop-electron/**
             - examples/desktop-app/**
+            - examples/native-ui/**
+            - e2e/native-ui/**
             - tooling/bridge-tools/**
             - .nvmrc
             - .github/workflows/test-node-native-sample.yml
@@ -137,6 +139,11 @@ jobs:
               run: |
                   pnpm --filter=@crossbind/example-desktop-app run build
                   pnpm --filter=@crossbind/example-desktop-app run e2e:prod
+            - name: Check native choices and forms on AppKit
+              if: matrix.suite == 'macos'
+              run: |
+                  pnpm --filter @crossbind/e2e-native-ui run build -p macos
+                  node e2e/native-ui/run-sheet.mjs
             # simctl boot returns while the device is still booting, which crossbind would boot again.
             - name: Wait for the Simulator to finish booting
               if: matrix.suite == 'ios'

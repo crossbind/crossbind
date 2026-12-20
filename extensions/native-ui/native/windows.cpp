@@ -3,6 +3,7 @@
 #endif
 #include "desktop-tree.h"
 #include "desktop-list.h"
+#include "desktop-form.h"
 #include <cstdio>
 #include <windows.h>
 #include <commctrl.h>
@@ -152,11 +153,14 @@ void mount(Call call) {
     call.send(nullptr);
 }
 #include "win-anchors.h"
+#include "win-sheet.h"
 }  // namespace
 
 void crossbind_extension_native_ui(crossbind::Registry &registry) {
     nativeui::install(registry, [](const std::string &method, Call call) {
         if (method == "controls") crossbind::onMainThread([call] { mount(call); });
+        else if (method == "sheet" || method == "list" || method == "actions" || nativeui::isSheetUpdate(method, call.options()))
+            crossbind::onMainThread([call] { showSheet(call); });
         else if (method == "mount" || method == "resize" || method == "update" || method == "dismiss")
             crossbind::onMainThread([method, call] { pageCommand(method, call); });
         else call.reject("native-ui: unsupported Windows control");

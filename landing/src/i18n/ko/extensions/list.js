@@ -1,5 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in Korean, keyed by its English: its rows and what search reads.
 export default {
+    "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "앱 페이지용 네이티브 컨트롤, 양식, 목록 및 React, Vue, Svelte 어댑터",
     Extensions: '확장',
     Publishing: '게시',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':

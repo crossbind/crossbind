@@ -1,5 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in Indonesian, keyed by its English: its rows and what search reads.
 export default {
+    "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Kontrol, formulir, dan daftar native untuk halaman aplikasi dengan adaptor React, Vue, dan Svelte",
     Extensions: 'Ekstensi',
     Publishing: 'Penerbitan',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':

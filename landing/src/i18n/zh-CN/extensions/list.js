@@ -1,5 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in Chinese (China), keyed by its English: its rows and what search reads.
 export default {
+    "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "应用页面的原生控件、表单和列表，以及 React、Vue 和 Svelte 适配器",
     Extensions: '扩展',
     Publishing: '发布',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':

@@ -5,6 +5,7 @@ import { mobile } from './extensions/index.js';
 // Vietnamese from the start; test/i18n.test.mjs holds them to the packages.
 export default {
     ...mobile.packages,
+    "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters.": "Điều khiển, biểu mẫu và danh sách gốc cho trang ứng dụng cùng bộ điều hợp React, Vue và Svelte.",
     'Handoff on iOS and macOS, for the user activities the page sets and continues.':
         'Handoff trên iOS và macOS, cho các user activity mà trang đặt và tiếp tục.',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':

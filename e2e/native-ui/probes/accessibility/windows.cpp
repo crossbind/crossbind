@@ -43,9 +43,44 @@ BOOL CALLBACK collect(HWND child, LPARAM data) {
     if (!lstrcmpiW(name, L"Button") || !lstrcmpiW(name, L"Static")) c.byTitle[readText(child)] = child;
     return TRUE;
 }
+void inspectSheet(HWND parent, const std::string &action, crossbind::Call call) {
+    using crossbind::Value;
+    HWND dialog = GetWindow(parent, GW_ENABLEDPOPUP);
+    if (!dialog || dialog == parent || GetWindow(dialog, GW_OWNER) != parent)
+        return call.resolve(Value::Object{{"open", false}, {"alive", !IsWindowEnabled(parent)}});
+    Controls controls;
+    EnumChildWindows(dialog, collect, LPARAM(&controls));
+    auto &buttons = controls.byTitle;
+    auto field = [&](const wchar_t *name) -> HWND {
+        return buttons[name] ? GetWindow(buttons[name], GW_HWNDNEXT) : nullptr;
+    };
+    auto name = field(L"Folder name"), alias = field(L"Alias"), save = buttons[L"Save"];
+    bool edit = action == "sheet:edit" || action == "sheet:taken" || action == "sheet:filter";
+    if (edit) {
+        auto input = action == "sheet:filter" ? controls.edit : name;
+        if (!input) return call.reject("Missing sheet input");
+        SetWindowTextW(input, action == "sheet:filter" ? L"10000" : action == "sheet:taken" ? L"Taken" : L"Folder 🧩");
+    }
+    Value result = Value::Object{
+        {"open", true}, {"alive", true}, {"visible", bool(IsWindowVisible(dialog))}, {"edited", edit},
+        {"rows", controls.list ? int(SendMessageW(controls.list, LB_GETCOUNT, 0, 0)) : 0},
+        {"input", bool(name)}, {"enabled", save && IsWindowEnabled(save)}, {"aliasHidden", !alias},
+        {"alias", utf8(readText(alias))}, {"message", buttons[L"Already taken"] ? "Already taken" : ""},
+    };
+    const auto *button = action == "sheet:choose" ? L"Select" : action == "sheet:cancel" ? L"Cancel" :
+        action == "sheet:toggle" ? L"Shared" : action == "sheet:save" ? L"Save" : nullptr;
+    if (button) {
+        if (!buttons[button] || !IsWindowEnabled(buttons[button])) return call.reject("Missing sheet button");
+        SendMessageW(buttons[button], BM_CLICK, 0, 0);
+    }
+    call.resolve(result);
+}
+
 void inspect(crossbind::Call call) {
     auto window = crossbind::windowOf(call.page().windowId());
     if (!window || window->page().id() != call.page().id()) return call.reject("Page closed");
+    if (call.options()["action"].asString("").rfind("sheet:", 0) == 0)
+        return inspectSheet(static_cast<HWND>(window->native()), call.options()["action"].asString(), call);
     auto *controller = static_cast<ICoreWebView2Controller *>(window->webView());
     HWND parent = nullptr;
     RECT web{};

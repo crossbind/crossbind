@@ -1,0 +1,21 @@
+{
+    "name": "@crossbind/example-native-ui",
+    "private": true,
+    "version": "0.0.0",
+    "description": "Field notes with native lists, actions and a validated form.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/examples/native-ui#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "scripts": {
+        "dev": "crossbind app dev",
+        "build": "crossbind build"
+    },
+    "devDependencies": {
+        "@crossbind/extension-app": "workspace:^",
+        "@crossbind/extension-native-ui": "workspace:^",
+        "crossbind": "workspace:^",
+        "vite": "^8.2.1"
+    },
+    "keywords": ["crossbind-sample", "app", "native-ui", "vite"]
+}

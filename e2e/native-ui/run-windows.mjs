@@ -64,7 +64,7 @@ async function desktop() {
     await save('package', { arch, exeBytes: (await stat(resolve(packaged, 'crossbind-e2e-native-ui.exe'))).size });
 
     for (const [flag, name] of [['toolbar', 'Toolbar'], ['jobs', 'Jobs'], ['windows', 'Windows'],
-        ['tasks', 'Tasks'], ['tasks-restore', 'Tasks'], ['uia', 'UIA']]) {
+        ['sheet', 'Sheet'], ['tasks', 'Tasks'], ['tasks-restore', 'Tasks'], ['uia', 'UIA']]) {
         try {
             const runs = flag === 'jobs' ? 5 : 1;
             for (let i = 0; i < runs; ++i) {

@@ -47,7 +47,7 @@ $('#search-sheet').onclick = async () => status(await sheet.present({
 function folderSummary(name, count) {
     return {
         type: 'row', children: [
-            ...(device.platform === 'macos' ? [] : [{ type: 'image', src: avatar, radius: 12 }]),
+            ...(['ios', 'android'].includes(device.platform) ? [{ type: 'image', src: avatar, radius: 12 }] : []),
             { type: 'column', children: [
                 { type: 'text', text: name, bold: true },
                 { type: 'text', text: 'Selected documents' },
@@ -313,13 +313,7 @@ async function run() {
     if (desktop) {
         $('#inline').hidden = false;
         $('#accessibility').parentElement.hidden = true;
-        for (const item of document.querySelectorAll('#open-tasks, #actions-row, #sheet, #sheets, #list, #tools, #examples, input, #hide')) item.hidden = true;
-        $('#open-tasks').hidden = false;
-        $('#list').hidden = false;
-        if (device.platform === 'macos') {
-            $('#sheet').hidden = false;
-            $('#sheets').hidden = false;
-        }
+        for (const item of document.querySelectorAll('#tools, #examples, input, #hide')) item.hidden = true;
     }
     // Start the app channel and the module together. The first frame doesn't need the module.
     const connected = globalThis.Crossbind.initNative().then(() => performance.now());
@@ -469,11 +463,11 @@ async function run() {
             error(reason);
         }
         await app.quit();
-    } else if (args.includes('--test-mac-sheet')) {
+    } else if (args.includes('--test-mac-sheet') || args.includes('--test-sheet')) {
         try {
             const { checkSheet } = await import('./probes/accessibility/desktop-sheet.js');
             await checkSheet();
-            status('AppKit sheet passed');
+            status(args.includes('--test-mac-sheet') ? 'AppKit sheet passed' : 'Sheet passed');
         } catch (reason) {
             error(reason);
         }

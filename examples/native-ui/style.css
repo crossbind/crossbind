@@ -1,0 +1,16 @@
+body { margin: 0; background: #f6f3e8; color: #213d34; font: 1rem/1.5 "Avenir Next", "Segoe UI", sans-serif; }
+main { margin: auto; max-width: 42rem; padding: clamp(1rem, 5vw, 4rem); }
+header, nav, li button { display: flex; align-items: center; gap: .5rem; }
+header { border-top: 3px solid; padding-top: .6rem; justify-content: space-between; }
+header, small { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; font-weight: 700; }
+h1 { font: italic clamp(3rem, 11vw, 6rem)/1 Georgia, serif; letter-spacing: -.05em; margin: .45em 0; }
+nav { flex-wrap: wrap; }
+button { color: inherit; background: transparent; font: inherit; cursor: pointer; }
+nav button { border: 1px solid; border-radius: 2em; padding: .65em 1em; }
+#new { background: #213d34; color: #fff; margin-right: auto; }
+button:hover { background: #e7e6d6; }
+button:focus-visible { outline: 3px solid #ad4016; outline-offset: 2px; }
+ol { padding: 0; list-style: none; border-top: 1px solid; }
+li button { width: 100%; padding: 1.1em .25em; border: none; border-bottom: 1px solid #b3bdad; text-align: left; overflow-wrap: anywhere; }
+small { margin-left: auto; color: #a43b12; }
+[role=status] { color: #a43b12; }

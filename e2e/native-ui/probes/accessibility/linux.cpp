@@ -252,6 +252,8 @@ void inspectTree(Controls &found, const std::string &action, crossbind::Call cal
     if (tracked) g_object_unref(tracked);
 }
 
+void inspectSheet(GtkWidget *dialog, const std::string &action, crossbind::Call call);
+
 void inspectDesktop(crossbind::Call call) {
     auto host = crossbind::windowOf(call.page().windowId());
     if (!host || host->page().id() != call.page().id()) return call.reject("Page closed");
@@ -264,6 +266,8 @@ void inspectDesktop(crossbind::Call call) {
         if (item->data != gtk_widget_get_parent(web)) collect(GTK_WIDGET(item->data), found);
     g_list_free(children);
     const auto action = call.options()["action"].asString("");
+    if (action.rfind("sheet:", 0) == 0)
+        return inspectSheet(GTK_WIDGET(g_object_get_data(G_OBJECT(host->native()), "cb-ui-choices")), action, call);
     auto click = [&](const char *name) {
         auto *widget = found[name];
         if (GTK_IS_BUTTON(widget) && gtk_widget_is_sensitive(widget)) gtk_button_clicked(GTK_BUTTON(widget));
@@ -350,6 +354,48 @@ static GtkWidget *findWidget(GtkWidget *root, GType type) {
     g_list_free(children);
     return match;
 }
+
+namespace {
+void inspectSheet(GtkWidget *dialog, const std::string &action, crossbind::Call call) {
+    using crossbind::Value;
+    static GWeakRef tracked{};
+    if (!dialog) {
+        auto alive = g_weak_ref_get(&tracked);
+        if (alive) g_object_unref(alive);
+        return call.resolve(Value::Object{{"open", false}, {"alive", bool(alive)}});
+    }
+    g_weak_ref_set(&tracked, dialog);
+    Controls controls;
+    collect(dialog, controls);
+    auto *tree = GTK_TREE_VIEW(findWidget(dialog, GTK_TYPE_TREE_VIEW));
+    auto *name = controls["Folder name"], *alias = controls["Alias"], *save = controls["Save"];
+    bool edit = action == "sheet:edit" || action == "sheet:taken" || action == "sheet:filter";
+    if (edit) {
+        auto *input = action == "sheet:filter" ? findWidget(dialog, GTK_TYPE_SEARCH_ENTRY) : name;
+        if (!GTK_IS_ENTRY(input)) return call.reject("Missing sheet input");
+        gtk_entry_set_text(GTK_ENTRY(input), action == "sheet:filter" ? "10000" : action == "sheet:taken" ? "Taken" : "Folder 🧩");
+    }
+    auto *model = tree ? gtk_tree_view_get_model(tree) : nullptr;
+    Value result = Value::Object{
+        {"open", true}, {"alive", true}, {"visible", bool(gtk_widget_get_mapped(dialog))},
+        {"rows", model ? gtk_tree_model_iter_n_children(model, nullptr) : 0}, {"edited", edit},
+        {"input", bool(name)}, {"enabled", save && gtk_widget_is_sensitive(save)}, {"aliasHidden", !alias},
+        {"alias", alias ? gtk_entry_get_text(GTK_ENTRY(alias)) : ""}, {"message", controls["Already taken"] ? "Already taken" : ""},
+    };
+    if (action == "sheet:choose") {
+        GtkTreeIter iter;
+        if (!model || !gtk_tree_model_get_iter_first(model, &iter)) return call.reject("Missing sheet choice");
+        gtk_tree_selection_select_iter(gtk_tree_view_get_selection(tree), &iter);
+        gtk_dialog_response(GTK_DIALOG(dialog), GTK_RESPONSE_ACCEPT);
+    } else if (action == "sheet:cancel") gtk_dialog_response(GTK_DIALOG(dialog), GTK_RESPONSE_CANCEL);
+    else if (action == "sheet:toggle" || action == "sheet:save") {
+        auto *target = action == "sheet:toggle" ? controls["Shared"] : save;
+        if (!GTK_IS_BUTTON(target) || !gtk_widget_is_sensitive(target)) return call.reject("Missing sheet button");
+        gtk_button_clicked(GTK_BUTTON(target));
+    }
+    call.resolve(result);
+}
+}  // namespace
 
 void crossbind_extension_a11yprobe(crossbind::Registry &registry) {
     registry.function("a11yprobe.desktop", [](crossbind::Call call) {

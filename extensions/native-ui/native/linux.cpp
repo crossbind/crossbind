@@ -1,5 +1,6 @@
 #include "desktop-tree.h"
 #include "desktop-list.h"
+#include "desktop-form.h"
 #include "crossbind/app.h"
 #include <filesystem>
 #include <fcntl.h>
@@ -70,6 +71,8 @@ void respond(GtkDialog *dialog, int response, gpointer data) {
     call.resolve(result);
 }
 
+void buildSheet(Call call, GtkWidget *dialog, GtkWidget *content);
+
 // Never nest gtk_dialog_run inside the host event loop. A page cancellation
 // must still be able to release the window while it is waiting for a choice.
 void choose(Call call) {
@@ -78,20 +81,25 @@ void choose(Call call) {
     GtkWindow *parent = GTK_WINDOW(host->native());
     if (g_object_get_data(G_OBJECT(parent), "cb-ui-choices")) return call.reject("native-ui: chooser already open");
     const auto &opts = call.options();
+    const bool sheet = call.name() == "native-ui.sheet";
+    const bool form = sheet && !opts["content"].isNull();
+    if (form && nativeui::hasSheetImage(opts)) return call.reject("native-ui: unsupported row image");
     GtkWidget *dialog = gtk_dialog_new_with_buttons(opts["title"].asString().c_str(), parent,
         GtkDialogFlags(GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT),
-        "_Cancel", GTK_RESPONSE_CANCEL, "_Select", GTK_RESPONSE_ACCEPT, nullptr);
+        "_Cancel", GTK_RESPONSE_CANCEL, nullptr);
     g_object_set_data(G_OBJECT(parent), "cb-ui-choices", dialog);
     g_signal_connect_object(dialog, "destroy", G_CALLBACK(+[](GtkWidget *widget, gpointer host) {
         if (g_object_get_data(G_OBJECT(host), "cb-ui-choices") == widget)
             g_object_set_data(G_OBJECT(host), "cb-ui-choices", nullptr);
     }), parent, GConnectFlags(0));
-    gtk_window_set_default_size(GTK_WINDOW(dialog), 420, 480);
-    gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_ACCEPT);
+    gtk_window_set_default_size(GTK_WINDOW(dialog), 420, sheet ? (nativeui::SheetOptions(opts).startLarge ? 580 : 380) : 480);
     GtkWidget *content = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
     gtk_container_set_border_width(GTK_CONTAINER(content), 10);
+    if (form) return buildSheet(call, dialog, content);
+    gtk_dialog_add_button(GTK_DIALOG(dialog), "_Select", GTK_RESPONSE_ACCEPT);
+    gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_ACCEPT);
     GtkWidget *search = gtk_search_entry_new();
-    gtk_entry_set_placeholder_text(GTK_ENTRY(search), "Search");
+    gtk_entry_set_placeholder_text(GTK_ENTRY(search), sheet ? opts["searchPlaceholder"].asString("Search").c_str() : "Search");
     gtk_box_pack_start(GTK_BOX(content), search, FALSE, FALSE, 4);
     GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_UINT);
     unsigned index = 0;
@@ -153,6 +161,14 @@ GtkWidget *makeBar(Call call, const Value &options, bool side = false) {
 }
 
 #include "gtk-anchors.h"
+#include "gtk-sheet.h"
+
+void buildSheet(Call call, GtkWidget *dialog, GtkWidget *content) {
+    auto *sheet = new GtkSheet(call, dialog);
+    g_object_set_data_full(G_OBJECT(dialog), "cb-form", sheet, [](gpointer data) { delete static_cast<GtkSheet *>(data); });
+    sheet->build(content);
+    releaseOnCancel(call, dialog);
+}
 
 void mount(Call call) {
     auto window = crossbind::windowOf(call.page().windowId());
@@ -195,7 +211,10 @@ void mount(Call call) {
 
 void crossbind_extension_native_ui(crossbind::Registry &registry) {
     nativeui::install(registry, [](const std::string &method, Call call) {
-        if (method == "list" || method == "actions") return crossbind::onMainThread([call] { choose(call); });
+        if (method == "list" || method == "actions" || method == "sheet")
+            return crossbind::onMainThread([call] { choose(call); });
+        if (nativeui::isSheetUpdate(method, call.options()))
+            return crossbind::onMainThread([call] { updateSheet(call); });
         if (method == "mount" || method == "update" || method == "resize" || method == "dismiss")
             return crossbind::onMainThread([method, call] { pageCommand(method, call); });
         if (method != "controls") return call.reject("native-ui: unsupported GTK control");
