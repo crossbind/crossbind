@@ -1,5 +1,5 @@
 name: test site
-# No path filter: the site's tests read the docs, the extensions, the cloud's worker, the release scripts and the
+# No path filter: the site's tests read the docs, the extensions, the Cloud contracts, the release scripts and the
 # repository's own files, and @crossbind/learn's read the compiler's, so any filter narrow enough to be useful would
 # miss a source.
 on:

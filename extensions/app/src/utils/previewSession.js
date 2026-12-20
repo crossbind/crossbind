@@ -17,7 +17,7 @@ const KEY_BYTES = 32;
 const BASE64URL_32 = /^[A-Za-z0-9_-]{43}$/;
 // A range of protocols an app takes, as it asks for a session: least-most.
 const PROTOCOLS = /^(\d{1,6})-(\d{1,6})$/;
-// What crossbind cloud lists a project by on the account's list (tooling/cloud/worker/project-sessions.js).
+// What crossbind cloud lists a project by on the account's list.
 const LISTED_NAME = /^[\p{L}\p{N} ._@/-]{1,64}$/u;
 
 export const newPreviewKey = () => crypto.randomBytes(KEY_BYTES).toString('base64url');

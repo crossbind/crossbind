@@ -74,11 +74,6 @@ jobs:
         timeout-minutes: 15
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-              with:
-                  sparse-checkout-cone-mode: false
-                  sparse-checkout: |
-                      /*
-                      !/tooling/cloud/
             - name: Install pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
             - name: Use Node.js
@@ -89,22 +84,17 @@ jobs:
             - name: Install without the managed Worker
               run: |
                   test ! -e tooling/cloud
-                  pnpm install --frozen-lockfile --filter . --filter @crossbind/signing-kit --filter @crossbind/playground \
-                      --filter @crossbind/cloud-contracts --filter @crossbind/learn --filter "@crossbind/extension-app..." \
+                  pnpm install --frozen-lockfile --filter . --filter @crossbind/playground \
+                      --filter @crossbind/learn --filter "@crossbind/extension-app..." \
                       --filter "crossbind..." --filter "@crossbind/extension-rust..."
-            - name: Signing kit
-              run: pnpm --filter @crossbind/signing-kit test
             - name: Playground compiler
               run: pnpm --filter @crossbind/playground test
-            - name: Cloud contracts
-              run: pnpm --filter @crossbind/cloud-contracts test
             - name: Shared Learn modules and demo inputs
               run: |
                   pnpm --filter @crossbind/learn test
                   node --test scripts/site/test/example-demos.test.mjs
             - name: Self-hosted runner
               run: pnpm --filter crossbind exec vitest run test/runner test/remote
-    # The Worker, its panel, and the accounts database.
     unit:
         needs: tested
         if: needs.tested.outputs.tested != 'true'
@@ -119,12 +109,9 @@ jobs:
               with:
                   node-version-file: .nvmrc
                   cache: 'pnpm'
-            - name: Install dependencies
-              # crossbind with its own extensions and theirs, which crossbind loads.
-              run: pnpm install --frozen-lockfile --filter . --filter @crossbind/cloud --filter @crossbind/signing-kit --filter "@crossbind/extension-app..." --filter "crossbind..."
-            - name: Unit tests
-              run: pnpm --filter @crossbind/cloud test
-            - name: Install the test browser
-              run: pnpm exec playwright install --with-deps chromium
-            - name: Check account and Cloud flows against local D1 and R2
-              run: pnpm --filter @crossbind/cloud check:local
+            - name: Install contract and signing tests
+              run: pnpm install --frozen-lockfile --filter . --filter @crossbind/cloud-contracts --filter @crossbind/signing-kit
+            - name: Signing kit
+              run: pnpm --filter @crossbind/signing-kit test
+            - name: Cloud contracts
+              run: pnpm --filter @crossbind/cloud-contracts test

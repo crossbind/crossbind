@@ -29,7 +29,6 @@ crossbind/
 │   ├── create-app/                   ← create-crossbind scaffolder (templates built from examples/)
 │   ├── docker/                       ← pinned build image
 │   ├── bridge-tools/                 ← the image's SWIG as WebAssembly + em++'s headers: macOS and iOS bridges on a Mac without Docker
-│   ├── cloud/                        ← managed Worker, panel, storage, build images and integration tests
 │   ├── cloud-contracts/              ← public API, MCP, account and privacy contracts
 │   ├── playground/                   ← shared compiler, native template and package assembly
 │   ├── signing-kit/                  ← browser signing kit, Android shell and shared app formats

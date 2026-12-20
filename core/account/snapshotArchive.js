@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import paths from 'node:path';
 
 // A web build as one ustar archive, which crossbind app preview --cloud streams to crossbind cloud
-// (tooling/cloud/worker/snapshots.js): each regular file a header, its bytes and their padding, then the archive's end.
+// with a header for each regular file, its bytes and padding, then the archive's end.
 // Each file is read as the archive is sent, never the build whole.
 
 const BLOCK = 512;

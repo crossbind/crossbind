@@ -1,4 +1,4 @@
-// /playground/: C++ and Rust written in the page, with packages, compiled by the playground service (tooling/cloud)
+// /playground/: C++ and Rust written in the page, with packages, compiled by the playground service
 // and run in the visitor's own browser. PlaygroundPage.jsx is the interactive part, and its console shows `intro`; the
 // lede and blocks are what search and llms.txt see. The daily limits live in the service's configuration and the page
 // shows the live numbers, so the text here names none.

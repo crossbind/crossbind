@@ -1,7 +1,4 @@
-// A push runs the unit tests CI runs, of every package whose tests a workflow runs, and is not sent while one fails.
-// Which of them a change can break its packages do not say: a package's tests also read others by path, as the cloud's
-// read crossbind's sources and the extensions, which no manifest of theirs names. They run on the work tree, so it
-// pushes the commit checked out there.
+// Some tests read other packages by path. Run every suite selected by CI against the commit being pushed.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { runAsScript } from '../ci/github-api.mjs';
 import { spawnCommandSync } from '../lib/command.mjs';
@@ -10,7 +7,6 @@ import { spawnCommandSync } from '../lib/command.mjs';
 export const CI_TESTED = Object.freeze([
     'crossbind',
     '@crossbind/app',
-    '@crossbind/cloud',
     '@crossbind/learn',
     '@crossbind/landing',
     '@crossbind/playground',
