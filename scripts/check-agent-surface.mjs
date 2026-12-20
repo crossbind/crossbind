@@ -79,7 +79,7 @@ const currentSurface = [
 const excludedDirectories = new Set(['docs/adr', 'docs/research']);
 // Dependency trees and build output are not authored surfaces; extensions/ carries thousands of both.
 const excludedDirectoryNames = new Set(['node_modules', 'dist', '.crossbind']);
-const forbiddenContent = /@crossbind\/mcp|mcpServers|crossbind_(?:recommend|list_ports|detect_framework|get_api_reference|scaffold_port|build_port|check_native_versions|doctor|cloud_build_port)|9 MCP tools/i;
+const forbiddenContent = /@crossbind\/mcp|crossbind_(?:recommend|list_ports|detect_framework|get_api_reference|scaffold_port|build_port|check_native_versions|doctor|cloud_build_port)|9 MCP tools/i;
 const removedDocumentationRoutes = /crossbind\.dev\/docs\/agent|crossbind\.dev\/llms/i;
 const obsoleteRepositoryLanguage = /crossbind-package|sub-arches?|coming via MCP|Sprint \d+|build:(?:packages|samples|playgrounds)|ports\/<[^>]+>-(?:wasm|android|ios|wasi|standalone-wasi)/i;
 
@@ -102,7 +102,9 @@ function textFiles(target) {
 for (const surface of currentSurface) {
     for (const file of textFiles(path.join(ROOT, surface))) {
         const content = fs.readFileSync(file, 'utf8');
-        if (forbiddenContent.test(content)) failures.push(`removed MCP surface remains in ${path.relative(ROOT, file)}`);
+        // The Cloud guide documents Cursor's remote server setting. Its URL-only example is checked in landing/test/mcp.test.mjs.
+        const clientConfig = /mcpServers/i.test(content) && file !== path.join(ROOT, 'landing/src/guide/pages/mcp.js');
+        if (clientConfig || forbiddenContent.test(content)) failures.push(`removed MCP surface remains in ${path.relative(ROOT, file)}`);
         if (removedDocumentationRoutes.test(content)) failures.push(`dead documentation route referenced in ${path.relative(ROOT, file)}`);
         if (obsoleteRepositoryLanguage.test(content)) failures.push(`obsolete repository terminology remains in ${path.relative(ROOT, file)}`);
     }
