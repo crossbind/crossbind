@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Supabase · Live notebook</title>
+    <style>
+        body { --accent: #91e2b4; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+        #host { overflow-wrap: anywhere; }
+        #rows { padding: 0; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Supabase</span></header>
+    <main>
+        <h1>Live notebook</h1>
+        <fieldset id="panel" disabled>
+            <p>Connect to a test project, sign in and read the notes your account can access.</p>
+            <section class="hero">
+                <small>Supabase session</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="32" cy="10" rx="20" ry="7"/><path d="M12 10v25c0 9 40 9 40 0V10M12 22c0 9 40 9 40 0m7-5 5 5-5 5"/>
+                </svg>
+                <strong id="state">Disconnected</strong>
+            </section>
+            <section id="setup">
+                <h2>Project settings</h2>
+                <label>Project URL<input id="url" type="url" placeholder="https://example.supabase.co" autocapitalize="none" spellcheck="false"></label>
+                <label>Publishable key<input id="key" placeholder="sb_publishable_…" autocapitalize="none" spellcheck="false"></label>
+                <button id="connect" class="primary">Connect project</button>
+            </section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Account</h2>
+                    <p id="host"></p>
+                    <div id="guest">
+                        <p>Use an existing test account. Sessions use native secure storage.</p>
+                        <label>Test email<input id="email" type="email" autocapitalize="none" autocomplete="off"></label>
+                        <label>Password<input id="password" type="password" autocomplete="off"></label>
+                        <button id="signIn" class="primary">Sign in</button>
+                    </div>
+                    <button id="signOut" hidden>Sign out on this device</button>
+                </section>
+                <section id="notes" hidden>
+                    <h2>Notes</h2>
+                    <p>Read up to ten rows from public.notes. Listen for changes while editing in another client.</p>
+                    <button id="read" class="primary">Read notes</button>
+                    <ul id="rows"></ul>
+                    <button id="watch">Start listening</button>
+                    <p id="stream">Listener off</p>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

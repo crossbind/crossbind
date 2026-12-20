@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Adjust · Campaign lab</title>
+    <style>
+        body { --accent: #ffd28d; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+        .choice { display: flex; gap: .7rem; align-items: center; min-height: 3rem; }
+        .choice input { margin: 0; width: 1.4rem; min-height: 1.4rem; flex-shrink: 0; }
+        #production:checked { accent-color: #972d22; }
+        .choice:has(:checked) + button { background: #972d22; color: white; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Adjust</span></header>
+    <main>
+        <h1>Campaign lab</h1>
+        <fieldset id="panel" disabled>
+            <p>Use a test app and its event token. Starting Adjust may send device and attribution data.</p>
+            <section class="hero">
+                <small>Environment</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="32" cy="25" r="19"/><circle cx="32" cy="25" r="11"/><path d="M32 25 54 3M48 9V3m0 6h7"/>
+                </svg>
+                <strong id="state">Sandbox</strong>
+            </section>
+            <section id="setup">
+                <h2>App settings</h2>
+                <label>App token<input id="key" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+                <label class="choice"><input type="checkbox" id="production">Use production and send real attribution data</label>
+                <button id="connect" class="primary">Start in sandbox</button>
+            </section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Data collection</h2>
+                    <p id="collection">SDK initialized</p>
+                    <div class="row"><button id="enable">Enable</button><button id="disable">Disable</button></div>
+                </section>
+                <section>
+                    <h2>Test conversion</h2>
+                    <label>Event token<input id="event" autocapitalize="none" spellcheck="false"></label>
+                    <button id="send" class="primary">Track event</button>
+                    <p>Events submitted here <b id="count">0</b></p>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+header span { text-align: right; }
+.hero small { padding-right: 4.5rem; }
+.hero strong { overflow-wrap: anywhere; }
+textarea, pre {
+    padding: .9rem; border-radius: .6rem; border: 1px solid var(--rule); color: inherit;
+    font: 1rem/1.5 var(--mono); width: 100%; margin: .5rem 0 0; background: var(--paper);
+}
+textarea { resize: vertical; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 15rem; overflow: auto; }
+#workspace .row { flex-wrap: wrap; }
+#workspace .row button { flex: 1 1 7rem; }
+#workspace .row h2 { flex-basis: 100%; }
+.danger { color: #982e23; }
+#workspace .danger.primary { background: #982e23; color: white; }
+#workspace input[readonly] { font-family: var(--mono); }
+#workspace input[type=checkbox] { width: 1.4rem; min-height: 1.4rem; margin: 0 .6rem 0 0; vertical-align: middle; }
+#workspace p { overflow-wrap: anywhere; }

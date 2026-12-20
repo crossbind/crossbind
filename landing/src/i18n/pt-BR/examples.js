@@ -1,5 +1,6 @@
 // The Examples page (src/pages/examples.js) in Brazilian Portuguese, keyed by its English; its controls are in ui.js.
 export default {
+    'Mobile · Services': 'Celular · Serviços',
     Examples: 'Exemplos',
     '{apps} apps on {libraries} open-source C and C++ libraries running in the browser, each with its code, and a start for every create-crossbind template: web, Node.js, mobile, desktop, edge, executables, libraries and app extensions.':
         '{apps} apps sobre {libraries} bibliotecas C e C++ de código aberto rodando no navegador, cada um com seu código, e um ponto de partida para cada modelo do create-crossbind: web, Node.js, celular, desktop, edge, executáveis, bibliotecas e extensões de apps.',

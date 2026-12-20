@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Firebase Functions · Call a function</title>
+    <style>
+        body { --accent: #c0e0f7; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Firebase Functions</span></header>
+    <main>
+        <h1>Call a function</h1>
+        <fieldset id="panel" disabled>
+            <p>Send a JSON object to a callable function in your test project. Only invoke functions you control.</p>
+            <section class="hero">
+                <small>Last request</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <path d="m21 13-12 11 12 11M51 13l12 11-12 11M42 5 30 43"/>
+                </svg>
+                <strong id="state">Ready to compose</strong>
+            </section>
+            <section id="setup"></section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Callable endpoint</h2>
+                    <label>Function name<input id="name" placeholder="echo" autocapitalize="none" spellcheck="false"></label>
+                    <label>Region<input id="region" value="us-central1" autocapitalize="none"></label>
+                    <label>JSON data<textarea id="data" rows="4" spellcheck="false" autocapitalize="none">{"message":"Hello from crossbind"}</textarea></label>
+                    <button class="primary" id="call">Send request</button>
+                </section>
+                <section>
+                    <h2>Response</h2>
+                    <pre id="result">No response yet</pre>
+                    <button id="clearResult">Clear response</button>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

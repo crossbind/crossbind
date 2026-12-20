@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Intercom · Support inbox</title>
+    <style>
+        body { --accent: #a5c7ff; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Intercom</span></header>
+    <main>
+        <h1>Support inbox</h1>
+        <fieldset id="panel" disabled>
+            <section class="hero">
+                <small>Messenger</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 5h44v26H24l-10 8v-8H8zM53 16h11v22h-6v6l-8-6H33v-7M18 14h24M18 21h16"/>
+                </svg>
+                <strong id="state">Offline</strong>
+            </section>
+            <section id="setup">
+                <label>App ID<input id="appId" autocapitalize="none"></label>
+                <label>Mobile SDK key for this platform<input type="password" id="apiKey" autocomplete="off"></label>
+                <button class="primary" id="initialize">Connect workspace</button>
+            </section>
+            <section id="loginPanel" hidden>
+                <h2>Choose a visitor</h2>
+                <button class="primary" id="guest">Continue as guest</button>
+                <label>Test user ID<input id="userId" autocapitalize="none"></label>
+                <label>User JWT from your server<input id="jwt" type="password" autocomplete="off"></label>
+                <button id="login">Sign in as user</button>
+            </section>
+            <section id="inbox" hidden>
+                <button class="primary" id="present">Open Messenger</button>
+                <button id="logout">Log out</button>
+            </section>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

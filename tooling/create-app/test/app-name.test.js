@@ -45,6 +45,15 @@ test('an app is named after its project folder', () => {
     assert.equal(appName('My App'), 'My App');
 });
 
+test('the mobile services project uses one app ID on both platforms', async (t) => {
+    const project = scaffold(t, 'mobile-services');
+    await nameDesktopApp(project, 'member-tools');
+    const config = await configOf(project);
+    assert.equal(appId(config), 'dev.crossbind.membertools');
+    assert.equal(androidAppId(config), 'dev.crossbind.membertools');
+    assert.deepEqual(config.platforms, ['ios', 'android']);
+});
+
 test('the scaffolded desktop app shows its project\'s name and takes its id from it', async (t) => {
     const project = scaffold(t, 'desktop-app');
 

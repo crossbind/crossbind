@@ -1,4 +1,6 @@
 import TEMPLATE_MANIFEST from '../../../tooling/create-app/src/manifest.json' with { type: 'json' };
+import packagesCatalog from '../../generated/packages-catalog.js';
+import { mobileSummaries } from '../extensions/mobile.js';
 import { APP_LIST, appHref } from '../apps/appList.js';
 import { libraryHref, REPO_URL } from '../data.js';
 import { fill, msg } from '../i18n/index.js';
@@ -62,25 +64,39 @@ const TEMPLATE_DIRS = { lib: 'my-lib', extension: 'my-extension' };
 const CREATOR_REF = `create-crossbind@${RELEASE.companions['create-crossbind'].version}`;
 const quoted = (word) => (/\s/.test(word) ? `"${word}"` : word);
 
-// The command names its template the way create-crossbind's own usage does; the source is the tag the published
-// creator was cut from, so it is what the command writes. `title` names a template outside its group's tab.
+// Until the generator and all the services ship, show how to run the app in the repository.
+export function servicesPublished(catalog = packagesCatalog) {
+    const published = new Set(catalog.packages.filter(pkg => pkg.version).map(pkg => pkg.name));
+    return catalog.creatorTemplates.includes('mobile-services')
+        && ['app', ...Object.keys(mobileSummaries)].every(name => published.has('@crossbind/extension-' + name));
+}
+
 export const TEMPLATE_GROUPS = GROUP_LABELS.map(([group, label]) => ({
     id: slug(label),
     label,
     templates: TEMPLATE_MANIFEST.filter((template) => template.group === group).map((template) => {
+        const workspace = template.key === 'mobile-services' && !servicesPublished();
         const name = [template.framework === label ? null : template.framework, template.label].filter(Boolean).join(' · ');
         return {
             key: template.key,
             label: name,
             title: name === label ? name : `${label} · ${name}`,
             command: `npm create crossbind${RELEASE.distTagSuffix} -- ${TEMPLATE_DIRS[template.kind] ?? 'my-app'} ${[template.group, template.framework, template.label].filter(Boolean).map(quoted).join(' ')}`,
-            source: `${REPO_URL}/tree/${CREATOR_REF}/${template.source}`,
+            source: `${REPO_URL}/tree/${workspace ? 'main' : CREATOR_REF}/${template.source}`,
+            workspace,
         };
     }),
 })).filter((group) => group.templates.length > 0);
 
+export const commandsFor = (template) => (template.workspace
+    ? ['ios', 'android'].map((platform) => `pnpm --dir examples/${template.key} run ${platform}`)
+    : [template.command]);
+
 // The template the page opens on: the most common start.
 export const DEFAULT_TEMPLATE = 'web-react-vite';
+
+const mobileServices = TEMPLATE_GROUPS.find(group => group.id === 'mobile').templates.find(entry => entry.key === 'mobile-services');
+export const serviceTemplateFor = name => Object.hasOwn(mobileSummaries, name) ? mobileServices : undefined;
 
 // How many apps are live is the site build's, so the sentences that count them are templates.
 const counts = { apps: APP_COUNT, libraries: LIBRARY_COUNT };
@@ -103,7 +119,8 @@ export default {
         { type: 'h2', id: 'start', text: 'Start a project' },
         {
             type: 'ul',
-            items: TEMPLATE_GROUPS.flatMap((group) => group.templates.map(({ title, command, source }) => fill('{title}: `{command}` ([source]({source}))', { title, command, source }, ['title']))),
+            items: TEMPLATE_GROUPS.flatMap((group) => group.templates.flatMap((entry) =>
+                commandsFor(entry).map((command) => fill('{title}: `{command}` ([source]({source}))', { title: entry.title, command, source: entry.source }, ['title'])))),
         },
     ],
 };

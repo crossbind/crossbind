@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>OneSignal · Push alerts</title>
+    <style>
+        body { --accent: #ffbca7; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>OneSignal</span></header>
+    <main>
+        <h1>Push alerts</h1>
+        <fieldset id="panel" disabled>
+            <section class="hero">
+                <small>Notification permission</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 34h36l-5-8v-9a13 13 0 0 0-26 0v9zM31 39q5 9 10 0M12 9q-6 7-5 14M60 9q6 7 5 14"/>
+                </svg>
+                <strong id="state">Not requested</strong>
+            </section>
+            <section id="setup">
+                <label>OneSignal app ID<input id="appId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocapitalize="none"></label>
+                <button class="primary" id="initialize">Start OneSignal</button>
+            </section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Permission</h2>
+                    <p>Use device settings to change an earlier decision.</p>
+                    <button class="primary" id="permission">Request notifications</button>
+                </section>
+                <section>
+                    <h2>Subscriber identity</h2>
+                    <label>External ID<input id="externalId" value="reader-01"></label>
+                    <div class="row"><button id="login">Log in</button><button id="logout">Log out</button></div>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

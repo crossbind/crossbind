@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Superwall · Campaign trigger</title>
+    <style>
+        body { --accent: #d2bfff; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Superwall</span></header>
+    <main>
+        <h1>Campaign trigger</h1>
+        <fieldset id="panel" disabled>
+            <p>Use a test project and store sandbox account. Campaign rules decide whether a placement opens a paywall.</p>
+            <section class="hero">
+                <small>Placements registered</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 42V5c14-8 29 10 44 0v23c-15 10-30-8-44 0M25 16h21m-6-5 6 5-6 5"/>
+                </svg>
+                <strong id="state">0</strong>
+            </section>
+            <section id="setup">
+                <h2>Test project</h2>
+                <label>Public SDK key<input id="key" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+                <button class="primary" id="connect">Configure Superwall</button>
+            </section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Audience</h2>
+                    <p id="identity">No ID set here</p>
+                    <label>Fictional user ID<input id="user" placeholder="tester-01" autocapitalize="none" spellcheck="false"></label>
+                    <div class="row"><button id="identify">Identify</button><button id="reset">Reset identity</button></div>
+                </section>
+                <section>
+                    <h2>Placement</h2>
+                    <label>Campaign placement<input id="placement" placeholder="campaign_trigger" autocapitalize="none" spellcheck="false"></label>
+                    <button class="primary" id="register">Register placement</button>
+                    <p>The counter tracks SDK requests. A purchase on a production store account may incur a charge.</p>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 // The Examples page (src/pages/examples.js) in Vietnamese, keyed by its English; its controls are in ui.js.
 export default {
+    'Mobile · Services': 'Di động · Dịch vụ',
     Examples: 'Ví dụ',
     '{apps} apps on {libraries} open-source C and C++ libraries running in the browser, each with its code, and a start for every create-crossbind template: web, Node.js, mobile, desktop, edge, executables, libraries and app extensions.':
         '{apps} ứng dụng trên {libraries} thư viện C và C++ mã nguồn mở chạy trong trình duyệt, mỗi ứng dụng kèm code của nó, và một điểm khởi đầu cho mỗi template create-crossbind: web, Node.js, di động, desktop, edge, file thực thi, thư viện và extension cho ứng dụng.',

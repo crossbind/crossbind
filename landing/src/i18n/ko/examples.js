@@ -1,5 +1,6 @@
 // The Examples page (src/pages/examples.js) in Korean, keyed by its English; its controls are in ui.js.
 export default {
+    'Mobile · Services': '모바일 · 서비스',
     Examples: '예시',
     '{apps} apps on {libraries} open-source C and C++ libraries running in the browser, each with its code, and a start for every create-crossbind template: web, Node.js, mobile, desktop, edge, executables, libraries and app extensions.':
         '오픈 소스 C 및 C++ 라이브러리 {libraries}개로 만든 앱 {apps}개가 브라우저에서 실행되며 각각 코드도 함께 볼 수 있습니다. 웹, Node.js, 모바일, 데스크톱, 에지, 실행 파일, 라이브러리, 앱 확장까지 모든 create-crossbind 템플릿의 시작점도 있습니다.',

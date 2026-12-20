@@ -11,7 +11,7 @@ import {
     DEFAULT_LANGUAGE, isTranslated, LANGUAGES, localizePath, msg, pathIn, sectionLabel, splitLanguage, translate,
 } from '../i18n/index.js';
 import AGENT_PAGE from '../pages/agent.js';
-import EXAMPLES_PAGE, { TEMPLATE_GROUPS } from '../pages/examples.js';
+import EXAMPLES_PAGE, { commandsFor, TEMPLATE_GROUPS } from '../pages/examples.js';
 import EXTENSIONS_PAGE, { EXTENSION_PAGES } from '../pages/extensions.js';
 import LICENSE_PAGE from '../pages/license.js';
 import PACKAGES_PAGE, { PACKAGE_PAGES } from '../pages/packages.js';
@@ -68,7 +68,8 @@ function entry(source, lang) {
 const exampleEntries = (lang) => TEMPLATE_GROUPS.flatMap((group) => group.templates.map((template) => {
     const demo = DEMOS.get(template.key);
     const live = demo ? `; ${translate(lang, 'live at {url}', { url: `${SITE}${localizePath(lang, demo.href)}` })}` : '';
-    return `- [${translate(lang, template.title)}](${template.source}): \`${template.command}\`${live}`;
+    const commands = commandsFor(template).map((command) => `\`${command}\``).join(', ');
+    return `- [${translate(lang, template.title)}](${template.source}): ${commands}${live}`;
 }));
 
 // /llms.txt, and /tr/llms.txt in each other language: the index. A title, the home page's summary, the facts an agent

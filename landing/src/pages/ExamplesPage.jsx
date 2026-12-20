@@ -4,7 +4,7 @@ import CommandChip from '../components/CommandChip.jsx';
 import Tabs from '../components/Tabs.jsx';
 import { DEMOS } from '../demos.js';
 import { useI18n } from '../i18n/context.jsx';
-import { APP_GROUPS, DEFAULT_TEMPLATE, TEMPLATE_GROUPS } from './examples.js';
+import { APP_GROUPS, commandsFor, DEFAULT_TEMPLATE, TEMPLATE_GROUPS } from './examples.js';
 
 // /examples/ (pages/examples.js): every library app as a card with a picture of what it shows, which opens the app's
 // own page, then the command for each create-crossbind template.
@@ -56,8 +56,8 @@ function StartProject({ tokens }) {
                     </div>
                 )}
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 18px' }}>
-                    <div style={{ flex: '1 1 420px', minWidth: 0 }}>
-                        <CommandChip tokens={tokens} command={template.command} />
+                    <div style={{ flex: '1 1 420px', minWidth: 0, display: 'grid', gap: 8 }}>
+                        {commandsFor(template).map((command) => <CommandChip key={command} tokens={tokens} command={command} />)}
                     </div>
                     <a href={template.source} className="tap-target" style={link}>{t('Source on GitHub →')}</a>
                     {demo && <a href={demo.href} className="tap-target" style={link}>{t('See it run →')}</a>}

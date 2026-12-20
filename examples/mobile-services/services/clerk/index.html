@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Clerk · Account desk</title>
+    <style>
+        body { --accent: #c4baff; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Clerk</span></header>
+    <main>
+        <h1>Account desk</h1>
+        <fieldset id="panel" disabled>
+            <p>Connect a Clerk test instance and use its account screens on this device.</p>
+            <section class="hero">
+                <small>Clerk session</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="36" cy="16" r="10"/><path d="M15 42c0-20 42-20 42 0H15ZM9 13h8m-4-4v8m42 3h8m-4-4v8"/>
+                </svg>
+                <strong id="state">Disconnected</strong>
+            </section>
+            <section id="setup">
+                <h2>Test instance</h2>
+                <label>Publishable key<input id="key" placeholder="pk_test_…" autocapitalize="none" spellcheck="false"></label>
+                <button class="primary" id="connect">Connect to Clerk</button>
+            </section>
+            <section id="account" hidden>
+                <h2>Account</h2>
+                <div id="guest">
+                    <button class="primary" id="signIn">Sign in</button>
+                    <button id="signUp">Create an account</button>
+                </div>
+                <div id="member" hidden>
+                    <button class="primary" id="profile">Manage profile</button>
+                    <button id="token">Check session token</button>
+                    <button id="signOut">Sign out</button>
+                </div>
+                <p>Use test accounts. The session indicator follows changes in Clerk.</p>
+            </section>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

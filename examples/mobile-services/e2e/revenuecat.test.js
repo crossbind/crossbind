@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { parseHTML } from 'linkedom';
+import { build } from 'vite';
+import * as sdk from '@crossbind/extension-revenuecat/page';
+import { launch } from './test.mjs';
+
+test('test purchases, account changes and live access updates', async (t) => {
+    let stream;
+    let offerings = [];
+    const { calls, click, el, coverage, window } = await launch(t, build, parseHTML, sdk, 'services/revenuecat', (name, options, channel) => {
+        if (name === 'revenuecat.getOfferings') return offerings;
+        if (name === 'revenuecat.onCustomerInfoChanged') stream = channel;
+        return { activeEntitlements: name === 'revenuecat.purchase' ? ['Studio'] : [] };
+    });
+    el('key').value = 'sk_invalid';
+    await click('configure');
+    assert.equal(calls.length, 0);
+    el('key').value = 'test_project';
+    await click('configure');
+    assert.match(el('empty').textContent, /No packages/);
+    offerings = [{ id: 'monthly', productId: 'studio', price: '$3' }];
+    await click('refresh');
+    await click(el('offers').firstElementChild);
+    assert.deepEqual(calls.at(-1), { name: 'revenuecat.purchase', options: { packageId: 'monthly' } });
+    assert.equal(el('access').textContent, 'Studio');
+    await click('restore');
+    await click('info');
+    el('user').value = 'tester';
+    await click('login');
+    assert.deepEqual(calls.at(-1).options, { appUserId: 'tester' });
+    await click('logout');
+    await click('watch');
+    stream.onMessage({ activeEntitlements: ['Pro'] });
+    assert.equal(el('access').textContent, 'Pro');
+    await click('watch');
+    assert.ok(stream.signal.aborted);
+    stream.onMessage({ activeEntitlements: [] });
+    assert.equal(el('access').textContent, 'Pro');
+    await click('watch');
+    window.dispatchEvent(new window.Event('pagehide'));
+    assert.ok(stream.signal.aborted);
+    coverage();
+});

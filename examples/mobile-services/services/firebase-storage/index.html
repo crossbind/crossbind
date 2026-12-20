@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Firebase Storage · Cloud files</title>
+    <style>
+        body { --accent: #d2d4ff; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Firebase Storage</span></header>
+    <main>
+        <h1>Cloud files</h1>
+        <fieldset id="panel" disabled>
+            <p>Send a short UTF-8 text file to a test bucket. Each upload creates a new file in the demo folder.</p>
+            <section class="hero">
+                <small>Current file</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <path d="M4 38V8h24l7 7h33v23zM36 35V19m-7 7 7-7 7 7"/>
+                </svg>
+                <strong id="state">Nothing uploaded</strong>
+            </section>
+            <section id="setup"></section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Upload a text file</h2>
+                    <label>Bucket hostname<input id="bucket" placeholder="project.firebasestorage.app" autocapitalize="none" spellcheck="false"></label>
+                    <label>File contents<textarea id="text" rows="3" maxlength="16000">Hello from crossbind</textarea></label>
+                    <button class="primary" id="upload">Upload text</button>
+                </section>
+                <section id="object" hidden>
+                    <h2>Uploaded file</h2>
+                    <p id="location"></p>
+                    <button id="url">Get download URL</button>
+                    <div id="link" hidden>
+                        <label>Private download link<input id="address" readonly></label>
+                        <button id="hide">Hide link</button>
+                    </div>
+                    <button id="delete" class="danger">Delete this upload</button>
+                    <div id="confirm" hidden>
+                        <p>Remove this file from the bucket?</p>
+                        <div class="row"><button class="danger primary" id="erase">Remove file</button><button id="cancel">Keep file</button></div>
+                    </div>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

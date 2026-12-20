@@ -1,5 +1,6 @@
 // The Examples page (src/pages/examples.js) in Arabic, keyed by its English; its controls are in ui.js.
 export default {
+    'Mobile · Services': 'الأجهزة المحمولة · الخدمات',
     Examples: 'أمثلة',
     '{apps} apps on {libraries} open-source C and C++ libraries running in the browser, each with its code, and a start for every create-crossbind template: web, Node.js, mobile, desktop, edge, executables, libraries and app extensions.':
         'تطبيقات عددها {apps} مبنية على مكتبات C و C++\u200e مفتوحة المصدر عددها {libraries}، تعمل في المتصفح ومع كل منها الكود الخاص به، ونقطة بداية لكل قالب من قوالب create-crossbind: الويب و Node.js والأجهزة المحمولة وسطح المكتب والحافة والملفات التنفيذية والمكتبات وملحقات التطبيقات.',

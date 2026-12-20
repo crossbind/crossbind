@@ -1,5 +1,6 @@
 // The Examples page (src/pages/examples.js) in Japanese, keyed by its English; its controls are in ui.js.
 export default {
+    'Mobile · Services': 'モバイル · サービス',
     Examples: 'サンプル',
     '{apps} apps on {libraries} open-source C and C++ libraries running in the browser, each with its code, and a start for every create-crossbind template: web, Node.js, mobile, desktop, edge, executables, libraries and app extensions.':
         'オープンソースの C と C++ のライブラリ {libraries} 個を使い、ブラウザーで動く {apps} 個のアプリをコード付きで紹介します。create-crossbind のすべてのテンプレート（Web、Node.js、モバイル、デスクトップ、エッジ、実行可能ファイル、ライブラリ、アプリの拡張機能）の始め方も載せています。',

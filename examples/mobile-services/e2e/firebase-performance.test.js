@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { parseHTML } from 'linkedom';
+import { build } from 'vite';
+import * as sdk from '@crossbind/extension-firebase-performance/page';
+import { connectProject, launch } from './test.mjs';
+
+test('Trace timer connects a test project and exercises the page API', async (t) => {
+    const demo = await launch(t, build, parseHTML, sdk, 'services/firebase-performance', () => false);
+    await connectProject(demo);
+    await demo.click('disable');
+    assert.deepEqual(demo.calls.at(-1).options, { enabled: false });
+    await demo.click('enable');
+    assert.deepEqual(demo.calls.at(-1).options, { enabled: true });
+    const { click, el, calls } = demo;
+    await click('start');
+    assert.ok(el('start').hidden);
+    el('amount').value = '1.5';
+    await click('add');
+    assert.equal(calls.at(-1).name, 'firebase-performance.startTrace');
+    el('amount').value = '3';
+    await click('add');
+    await click('add');
+    assert.deepEqual(calls.at(-1).options, { name: 'demo_import', metric: 'items_imported', value: 3 });
+    assert.match(el('total').textContent, /6$/);
+    await click('stop');
+    assert.deepEqual(calls.at(-1).options, { name: 'demo_import' });
+    assert.ok(el('running').hidden);
+    assert.match(el('state').textContent, / s$/);
+    demo.coverage();
+});

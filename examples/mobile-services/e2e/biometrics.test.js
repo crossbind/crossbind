@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { parseHTML } from 'linkedom';
+import { build } from 'vite';
+import * as sdk from '@crossbind/extension-biometrics/page';
+import { launch } from './test.mjs';
+
+test('only a successful biometric check reveals the seat', async (t) => {
+    let available = false;
+    let confirmed = false;
+    const { el, calls, click, coverage, window } = await launch(t, build, parseHTML, sdk, 'services/biometrics', (name) => {
+        if (name === 'biometrics.isAvailable') return available;
+        if (confirmed === null) throw new Error('Device error');
+        return confirmed;
+    });
+    await click('check');
+    assert.ok(el('gate').hidden);
+    available = true;
+    await click('check');
+    el('reason').value = ' ';
+    await click('unlock');
+    assert.equal(calls.length, 2);
+    el('reason').value = 'Show my ticket';
+    await click('unlock');
+    assert.deepEqual(calls.at(-1).options, { reason: 'Show my ticket' });
+    assert.equal(el('state').textContent, 'Ticket locked');
+    confirmed = null;
+    await click('unlock');
+    assert.match(el('status').textContent, /failed/);
+    assert.equal(el('state').textContent, 'Ticket locked');
+    confirmed = true;
+    await click('unlock');
+    assert.match(el('state').textContent, /Seat 12/);
+    await click('lock');
+    assert.equal(el('state').textContent, 'Ticket locked');
+    await click('unlock');
+    window.dispatchEvent(new window.Event('pagehide'));
+    assert.equal(el('state').textContent, 'Ticket locked');
+    coverage();
+});

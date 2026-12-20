@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Firebase Auth · Your account</title>
+    <style>
+        body { --accent: #ffd676; --ink: #312618; --paper: #fffaf1; --rule: #ded3bf; }
+        .hero { border-radius: .4rem 2rem .4rem .4rem; }
+        #uid { text-transform: none; letter-spacing: 0; margin-top: .4rem; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Firebase Auth</span></header>
+    <main>
+        <h1>Your account</h1>
+        <fieldset id="panel" disabled>
+            <p>Try a guest session or sign in with a test email address.</p>
+            <section class="hero">
+                <small>Current user</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="47" cy="24" r="22"/><circle cx="47" cy="16" r="8"/><path d="M31 39q16-24 32 0"/>
+                </svg>
+                <strong id="profile">Disconnected</strong>
+                <small id="uid"></small>
+            </section>
+            <section id="setup">
+                <h2>Connect a Firebase test project</h2>
+                <label>Platform app ID<input id="appId" placeholder="Use the ID for this device"></label>
+                <label>Project ID<input id="projectId" autocapitalize="none"></label>
+                <label>Sender ID<input id="senderId" inputmode="numeric"></label>
+                <label>API key<input id="apiKey" autocapitalize="none" spellcheck="false"></label>
+                <button class="primary" id="initialize">Connect project</button>
+            </section>
+            <section id="account" hidden>
+                <div id="credentials">
+                    <h2>Sign in</h2>
+                    <label>Email<input id="email" type="email" autocomplete="username"></label>
+                    <label>Password<input id="password" type="password" autocomplete="off"></label>
+                    <div class="row">
+                        <button class="primary" id="signIn">Sign in</button>
+                        <button id="createUser">Create account</button>
+                    </div>
+                    <button id="guest">Continue as guest</button>
+                </div>
+                <div id="session" hidden>
+                    <h2>Session</h2>
+                    <button id="token" class="primary">Request ID token</button>
+                    <button id="signOut">Sign out</button>
+                </div>
+                <button id="refresh">Refresh user</button>
+            </section>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

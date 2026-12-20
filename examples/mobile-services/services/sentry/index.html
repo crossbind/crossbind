@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Sentry · Issue desk</title>
+    <style>
+        body { --accent: #ffadaf; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+        #eventId { display: block; overflow-wrap: anywhere; margin: .7rem 0; font: 1rem var(--mono); }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Sentry</span></header>
+    <main>
+        <h1>Issue desk</h1>
+        <fieldset id="panel" disabled>
+            <p>Use a test project. Starting Sentry may send diagnostic data. Use fictional messages without personal information.</p>
+            <section class="hero">
+                <small>Latest capture</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 40 36 5l28 35H8ZM36 18v10m0 5v1"/>
+                </svg>
+                <strong id="state">No events yet</strong>
+            </section>
+            <section id="setup">
+                <h2>Test project</h2>
+                <label>Public DSN<input id="dsn" type="url" placeholder="https://key@host/project" autocapitalize="none" spellcheck="false"></label>
+                <button id="connect" class="primary">Start Sentry</button>
+            </section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Report an issue</h2>
+                    <label>Sample text<input id="message" value="Sample image decoder failed"></label>
+                    <button id="messageButton" class="primary">Capture message</button>
+                    <button id="exceptionButton">Capture handled exception</button>
+                    <p>The exception is reported without crashing the app.</p>
+                </section>
+                <section id="result" hidden>
+                    <h2>Event ID</h2>
+                    <code id="eventId"></code>
+                    <p>Look up this ID in Sentry to check delivery.</p>
+                    <button id="dismiss">Clear result</button>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

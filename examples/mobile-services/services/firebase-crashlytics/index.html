@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Firebase Crashlytics · Error reports</title>
+    <style>
+        body { --accent: #ffb39b; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Firebase Crashlytics</span></header>
+    <main>
+        <h1>Error reports</h1>
+        <fieldset id="panel" disabled>
+            <p>Add a breadcrumb and record a nonfatal error in a test project. Keep personal data out of reports.</p>
+            <section class="hero">
+                <small>Last action</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <path d="M36 4 65 43H7zM36 17v12m0 4v4"/>
+                </svg>
+                <strong id="state">No reports yet</strong>
+            </section>
+            <section id="setup"></section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Reproduce a failed sync</h2>
+                    <label>Breadcrumb<input id="note" value="Started demo sync"></label>
+                    <button id="log">Add log entry</button>
+                    <label>Error message<input id="message" value="Demo sync timed out"></label>
+                    <button id="record" class="primary">Record nonfatal error</button>
+                </section>
+                <section>
+                    <label>Test user ID<input id="user" placeholder="tester-01" autocapitalize="none" spellcheck="false"></label>
+                    <button id="identify">Set user ID</button>
+                </section>
+                <section>
+                    <h2 id="collection">Collection settings</h2>
+                    <div class="row"><button id="enable">Enable</button><button id="disable">Disable</button></div>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

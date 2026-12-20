@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Mobile services · crossbind</title>
+    <link rel="stylesheet" href="./ui/style.css">
+    <link rel="stylesheet" href="./directory.css">
+</head>
+<body>
+    <header><b>crossbind</b><span id="platform">Mobile</span></header>
+    <main>
+        <h1>Services</h1>
+        <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input id="search" type="search" aria-label="Search services" placeholder="Search services or features" autocomplete="off">
+        </label>
+        <nav id="categories" aria-label="Categories"></nav>
+        <div class="row"><h2 id="heading">All services</h2><output id="count" aria-live="polite"></output></div>
+        <div id="list"></div>
+        <div id="empty" hidden>
+            <p>No matching services.</p>
+            <button id="reset">Show all services</button>
+        </div>
+    </main>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

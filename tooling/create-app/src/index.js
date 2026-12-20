@@ -172,7 +172,7 @@ async function main() {
         if (fs.existsSync(readmePath)) {
             await fsp.writeFile(readmePath, renameInReadme(await fsp.readFile(readmePath, 'utf8'), templateName, pkg.name));
         }
-        if (entry.key === 'desktop-app') await nameDesktopApp(cwd, appName(name));
+        if (entry.key === 'desktop-app' || entry.key === 'mobile-services') await nameDesktopApp(cwd, appName(name));
         if (entry.key === 'desktop-electron') await nameElectronApp(cwd, appName(name));
         if (entry.key === 'mobile-reactnative-expo') await nameExpoApp(cwd, appName(name));
     }

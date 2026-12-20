@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>LiveKit · Room call</title>
+    <style>
+        body { --accent: #d5baf9; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+        .row label { display: flex; gap: .4rem; align-items: center; }
+        input[type=checkbox] { width: 1.3rem; min-height: 1.3rem; margin: 0; }
+        video { width: 100%; max-height: 38vh; border-radius: .8rem; background: var(--ink); }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>LiveKit</span></header>
+    <main>
+        <h1>Room call</h1>
+        <fieldset id="panel" disabled>
+            <section class="hero">
+                <small>LiveKit room</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="10" width="39" height="28" rx="7"/><path d="M44 20 64 9v30L44 28zM18 19v10M25 15v18M32 20v8"/>
+                </svg>
+                <strong id="state">Disconnected</strong>
+            </section>
+            <section id="setup">
+                <label>Room server<input id="url" type="url" placeholder="wss://…" autocapitalize="none"></label>
+                <label>Participant token<input type="password" id="token" autocomplete="off"></label>
+                <p>Choose what to share when joining.</p>
+                <div class="row">
+                    <label><input type="checkbox" id="microphone">Microphone</label>
+                    <label><input type="checkbox" id="camera">Camera</label>
+                </div>
+                <button class="primary" id="join">Join room</button>
+            </section>
+            <section id="call" hidden>
+                <div id="tracks"></div>
+                <button id="audio">Enable playback</button>
+                <button class="primary" id="leave">Leave room</button>
+            </section>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

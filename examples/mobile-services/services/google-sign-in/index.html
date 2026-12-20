@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Google Sign-In · Account picker</title>
+    <style>
+        body { --accent: #a8d8ff; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Google Sign-In</span></header>
+    <main>
+        <h1>Account picker</h1>
+        <fieldset id="panel" disabled>
+            <p>Choose a Google test account. The credential stays out of the activity log.</p>
+            <section class="hero">
+                <small>Google identity</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="32" cy="24" r="20"/><circle cx="32" cy="19" r="7"/><path d="M18 38q14-20 28 0m5-4 5 5 9-11"/>
+                </svg>
+                <strong id="state">Ready to start</strong>
+            </section>
+            <section>
+                <h2>OAuth client</h2>
+                <div id="ios" hidden>
+                    <label>iOS client ID<input id="client" readonly></label>
+                    <p>Set VITE_GOOGLE_IOS_CLIENT_ID in .env.local and rebuild to register the return URL.</p>
+                </div>
+                <label><span id="serverLabel">Web client ID</span><input id="server" autocapitalize="none" spellcheck="false" placeholder="…apps.googleusercontent.com"></label>
+                <button class="primary" id="signIn">Sign in with Google</button>
+                <button id="signOut">Sign out</button>
+                <p>Receiving an ID token does not establish a verified server session.</p>
+            </section>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

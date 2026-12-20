@@ -59,6 +59,14 @@
         "nativeFolders": false
     },
     {
+        "key": "mobile-services",
+        "group": "Mobile",
+        "framework": null,
+        "label": "Services",
+        "kind": "app",
+        "source": "examples/mobile-services"
+    },
+    {
         "key": "desktop-app",
         "group": "Desktop",
         "framework": null,

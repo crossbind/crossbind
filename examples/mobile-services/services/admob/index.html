@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>AdMob · Test break</title>
+    <style>
+        body { --accent: #b7dbff; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+        #unit { display: block; padding: .75rem 0; font: .9rem var(--mono); overflow-wrap: anywhere; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>AdMob</span></header>
+    <main>
+        <h1>Test break</h1>
+        <fieldset id="panel" disabled>
+            <p>Try a full-screen ad using Google’s demo unit for this device. No account or live ad unit is needed.</p>
+            <section class="hero">
+                <small>Ads dismissed</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="6" width="54" height="36" rx="5"/><path d="M30 16v16l14-8ZM51 12l6 6m0-6-6 6"/>
+                </svg>
+                <strong id="state">0</strong>
+            </section>
+            <section>
+                <h2 id="platform">Demo interstitial</h2>
+                <code id="unit"></code>
+                <button id="initialize" class="primary">Start Google Mobile Ads</button>
+                <button id="show" class="primary" hidden>Show test ad</button>
+                <p>Close the ad to return here. The counter advances after dismissal.</p>
+            </section>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

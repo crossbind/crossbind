@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Firebase Firestore · Shared note</title>
+    <style>
+        body { --accent: #b0d9fc; }
+        .hero strong { white-space: pre-wrap; max-height: 12rem; overflow: auto; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Firebase Firestore</span></header>
+    <main>
+        <h1>Shared note</h1>
+        <fieldset id="panel" disabled>
+            <p>Save a test note and follow changes from another device. Use the same note ID on both devices.</p>
+            <section class="hero">
+                <small>Cloud copy</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <path d="m6 14 30-11 30 11-30 11zM6 23l30 11 30-11M6 32l30 11 30-11"/>
+                </svg>
+                <strong id="state">No note loaded</strong>
+            </section>
+            <section id="setup"></section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Note editor</h2>
+                    <label>Note ID<input id="note" autocapitalize="none" spellcheck="false" maxlength="60"></label>
+                    <label>Draft<textarea id="draft" rows="3" maxlength="4000">Pick up the prints</textarea></label>
+                    <button id="save" class="primary">Save draft</button>
+                    <div class="row"><button id="load">Read note</button><button id="watch">Listen live</button></div>
+                    <button id="edit" hidden>Copy cloud text to draft</button>
+                    <button id="delete" class="danger" hidden>Delete saved note</button>
+                    <div id="confirm" hidden>
+                        <p>Delete the saved demo document?</p>
+                        <div class="row"><button class="danger primary" id="erase">Delete now</button><button id="cancel">Keep note</button></div>
+                    </div>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>AppLovin MAX · Ad preview</title>
+    <style>
+        body { --accent: #f7bc8d; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+        .choice { display: flex; align-items: center; gap: .75rem; min-height: 3rem; }
+        .choice input { width: 1.4rem; min-height: 1.4rem; margin: 0; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>AppLovin MAX</span></header>
+    <main>
+        <h1>Ad preview</h1>
+        <fieldset id="panel" disabled>
+            <p>Use a MAX test device and a test app. This extension cannot enable or verify test mode for you.</p>
+            <section class="hero">
+                <small>Ads dismissed</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="19" y="4" width="34" height="40" rx="5"/><path d="M25 10h22v22H25zM33 38h6M30 25l5-7 4 4 4-5"/>
+                </svg>
+                <strong id="state">0</strong>
+            </section>
+            <section id="setup">
+                <h2>Test device</h2>
+                <label>SDK key<input id="key" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+                <label class="choice"><input id="ready" type="checkbox">I enabled MAX test mode for this device.</label>
+                <button id="connect" class="primary">Initialize MAX</button>
+            </section>
+            <section id="workspace" hidden>
+                <h2>Interstitial</h2>
+                <label>Ad unit ID<input id="unit" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+                <button id="show" class="primary">Show interstitial</button>
+                <p>Dismiss the ad to return. Avoid interacting with live ads.</p>
+            </section>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

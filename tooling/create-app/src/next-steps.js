@@ -11,6 +11,7 @@ export function runSteps(entry, scripts, pm) {
 
     if (entry.group === 'Mobile') {
         const launch = `${pm} run ios   # or: ${pm} run android`;
+        if (entry.key === 'mobile-services') return [launch];
         if (entry.key === 'mobile-reactnative-expo') return [binCommand(pm, 'expo prebuild'), launch];
         return ['cd ios && pod install && cd ..', launch];
     }

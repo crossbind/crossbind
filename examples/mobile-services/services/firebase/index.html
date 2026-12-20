@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Firebase · Project check</title>
+    <style>
+        body { --accent: #ffc772; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Firebase</span></header>
+    <main>
+        <h1>Project check</h1>
+        <fieldset id="panel" disabled>
+            <p>Check whether the default Firebase app is ready on this device.</p>
+            <section class="hero">
+                <small>Default app</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <path d="M19 41 25 5l11 18 8-14 11 32H19L49 18M19 41l17-18"/>
+                </svg>
+                <strong id="state">Waiting for setup</strong>
+            </section>
+            <section id="setup"></section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Configuration</h2>
+                    <p id="project"></p>
+                    <button id="check" class="primary">Check initialization</button>
+                    <p>This checks the local SDK. Test network access in a service demo.</p>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Firebase Performance · Trace timer</title>
+    <style>
+        body { --accent: #ade4be; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Firebase Performance</span></header>
+    <main>
+        <h1>Trace timer</h1>
+        <fieldset id="panel" disabled>
+            <p>Measure a test run and count the work completed during it.</p>
+            <section class="hero">
+                <small>Trace status</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <circle cx="36" cy="27" r="17"/><path d="M36 10V4m-6 0h12m-6 23 10-9M50 14l5-5"/>
+                </svg>
+                <strong id="state">Idle</strong>
+            </section>
+            <section id="setup"></section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Custom trace</h2>
+                    <label>Trace name<input id="name" value="demo_import" autocapitalize="none"></label>
+                    <button id="start" class="primary">Start trace</button>
+                    <div id="running" hidden>
+                        <label>Metric name<input id="metric" value="items_imported" autocapitalize="none"></label>
+                        <label>Increment by<input id="amount" value="1" type="number" step="1"></label>
+                        <button id="add">Increment metric</button>
+                        <p id="total"></p>
+                        <button id="stop" class="primary">Stop trace</button>
+                    </div>
+                </section>
+                <section>
+                    <h2 id="collection">Collection settings</h2>
+                    <div class="row"><button id="enable">Enable</button><button id="disable">Disable</button></div>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

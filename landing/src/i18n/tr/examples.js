@@ -1,5 +1,6 @@
 // The Examples page (src/pages/examples.js) in Turkish, keyed by its English; its controls are in ui.js.
 export default {
+    'Mobile · Services': 'Mobil · Servisler',
     Examples: 'Örnekler',
     '{apps} apps on {libraries} open-source C and C++ libraries running in the browser, each with its code, and a start for every create-crossbind template: web, Node.js, mobile, desktop, edge, executables, libraries and app extensions.':
         'Tarayıcıda çalışan, {libraries} açık kaynak C ve C++ kütüphanesi üzerine kurulu {apps} uygulama, her biri koduyla; bir de her create-crossbind şablonu için bir başlangıç: web, Node.js, mobil, masaüstü, edge, programlar, kütüphaneler ve uygulama uzantıları.',
