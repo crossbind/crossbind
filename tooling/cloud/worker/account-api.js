@@ -1,3 +1,4 @@
+import { DEVICE_CODE, MAX_BODY_BYTES, MAX_DEVICE_CODE_LENGTH, POLL_WORDS, VERIFIER } from '../../cloud-contracts/account.js';
 import {
     ACCOUNT_BLOCKED, dayWords, hashOf, nameOf, userKey,
 } from './accounts.js';
@@ -20,22 +21,9 @@ import {
 // The API of `crossbind login`, `logout`, `usage` and `app preview`, of the crossbind app, and the account's own, under
 // /v1. No browser calls it: it sends no CORS headers and reads no cookies, only the token in the Authorization header.
 
-const MAX_BODY_BYTES = 1024;
-const MAX_DEVICE_CODE_LENGTH = 128;
-const DEVICE_CODE = /^[A-Za-z0-9_-]{43}$/;
-// A PKCE verifier: 43 to 128 of RFC 7636's unreserved characters.
-const VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;
 // The key of everyone's starts at a Cloudflare location: one key, so that a flood reaches the quota's exact count at a
 // bounded rate from each location.
 const EVERYONE = 'everyone';
-// RFC 8628 3.5's errors of a device's poll, in words a device can show.
-const POLL_WORDS = Object.freeze({
-    invalid_grant: 'No sign-in has this code; start again.',
-    expired_token: 'The code expired; start again.',
-    authorization_pending: 'The code waits to be approved on the page.',
-    access_denied: 'This sign-in was denied or has ended; start again.',
-    matching_required: 'The code is approved: send the number the page shows.',
-});
 const MISMATCH = 'The number did not match, and the code no longer works; start again.';
 // The kinds of token a route takes (tokens.kind): builds and usage take the CLI's alone, the account itself any.
 const CLI_ONLY = Object.freeze(['cli']);

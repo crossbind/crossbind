@@ -12,7 +12,7 @@ import { compilerImages } from '../../../core/crossbind/scripts/compiler.mjs';
 import rust from '../../../extensions/rust/src/marks.js';
 import { rustTool } from '../../../extensions/rust/src/rustTool.js';
 import { RUNNER_IMAGES } from '../worker/runner-api.js';
-import { IMAGE_PLATFORMS, deployCli, packModules } from './node-modules.mjs';
+import { IMAGE_PLATFORMS, deployCli, packModules } from '../../playground/scripts/node-modules.mjs';
 
 const PACKAGE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_DIR = path.resolve(PACKAGE_DIR, '../..');
@@ -47,7 +47,7 @@ const dockerfile = fs.readFileSync(path.join(PACKAGE_DIR, 'Dockerfile'), 'utf8')
     .replace(/^ARG BASE_IMAGE$/m, `ARG BASE_IMAGE=${baseImage}`)
     .replace(/^ARG RUST_TOOL$/m, `ARG RUST_TOOL=${tool}`);
 fs.writeFileSync(path.join(CONTEXT, 'Dockerfile'), dockerfile);
-fs.cpSync(path.join(PACKAGE_DIR, 'compiler'), path.join(CONTEXT, 'compiler'), { recursive: true });
+fs.cpSync(path.join(REPO_DIR, 'tooling/playground/compiler'), path.join(CONTEXT, 'compiler'), { recursive: true });
 // Both unpacked here, so the image build fetches nothing and runs no install script.
 deployCli(CLI_CONTEXT, IMAGE_PLATFORMS);
 packModules(MODULES_CONTEXT, { platforms: IMAGE_PLATFORMS });

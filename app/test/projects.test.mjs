@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_PACKAGES } from '../../tooling/cloud/compiler/validate.js';
+import { MAX_PACKAGES } from '../../tooling/playground/compiler/validate.js';
 import {
     FULL_WORDS, checkingWords, cloudHostOf, compilingOf, leftWords, openLines, projectsState, rowLine,
 } from '../src/projects.js';

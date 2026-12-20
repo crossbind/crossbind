@@ -9,7 +9,7 @@ import { Row, Rows } from '../Rows.jsx';
 import { words } from '../words.js';
 
 const { start: text } = words;
-// The server's starter apps (worker/starters.js), each with its mark.
+// The server's starter apps (signing-kit/shared/starters.js), each with its mark.
 const STARTERS = [
     { id: 'take-five', mark: '5', background: '#143d34', color: '#eff4e6' },
     { id: 'reading-log', mark: 'R', background: '#1d1b2e', color: '#f0b35a' },

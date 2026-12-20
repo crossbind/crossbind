@@ -1,3 +1,4 @@
+import { handoffView } from '../../cloud-contracts/handoff.js';
 import { head, header } from './design.js';
 import { generateAuthenticationOptions } from '@simplewebauthn/server';
 import { DAY, freePlan } from './plans.js';
@@ -15,12 +16,10 @@ const select = "SELECT id,project,version,digest,binding,state,created,expires F
 const active = "state IN ('pending','reviewed')";
 
 function view(context, job) {
-    const { binding, ...rest } = job;
+    const { binding, ...details } = job;
     const destination = JSON.parse(binding);
     const valid = job.expires > nowOf(context) && destination.kit === kitOf(context.env);
-    if (job.state !== 'canceled' && !valid) rest.state = 'expired';
-    const approvalUrl = ['pending', 'reviewed'].includes(rest.state) ? cloudOrigin(new URL(context.request.url).origin) + '/handoff/' + job.id : undefined;
-    return { ...rest, destination, approvalUrl };
+    return handoffView(details, destination, valid, cloudOrigin(new URL(context.request.url).origin));
 }
 
 const APPROVED = "SELECT 1 FROM app_jobs WHERE project=?1 AND target='handoff' AND approved_by IS NOT NULL";

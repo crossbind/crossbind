@@ -1,4 +1,4 @@
-// What each package the playground offers says of itself (tooling/cloud/compiler/packages.js), in Brazilian Portuguese.
+// What each package the playground offers says of itself (tooling/playground/compiler/packages.js), in Brazilian Portuguese.
 export default {
     'A streaming XML parser': 'Um parser XML por streaming',
     'Character set conversion': 'Conversão de conjuntos de caracteres',

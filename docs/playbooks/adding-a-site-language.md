@@ -232,7 +232,7 @@ commit (`releasing-crossbind.md`).
   Deutsch · Español · Français · Italiano · Polski · Português (Brasil) · Tiếng Việt · Türkçe · Русский · العربية ·
   한국어 · 日本語 · 简体中文 · 繁體中文).
   And in `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
-- `tooling/cloud/worker/returns.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
+- `tooling/cloud-contracts/account.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
   comes back to it.
 - `landing/public/<code>/404.html`: its title, sentence and link in the language.
 - The share image, once the site is prepared (`pnpm --filter @crossbind/landing dev` or `build`):
@@ -278,6 +278,6 @@ page is held to its left edge as well.
 ## 7. Ship
 
 - crossbind cloud first: a page in the language sends a sign-in back to `playground-<code>`, which an older cloud
-  does not know, so deploy `tooling/cloud` with the new `PLAYGROUND_LANGUAGES` before the site.
+  does not know, so deploy the Worker with the new `PLAYGROUND_LANGUAGES` before the site.
 - One pull request for the language. From then on, a change to the site's English, and every release note, changes
   every language in the same commit.

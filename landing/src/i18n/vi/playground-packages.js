@@ -1,4 +1,4 @@
-// What each package the playground offers says of itself (tooling/cloud/compiler/packages.js), in Vietnamese.
+// What each package the playground offers says of itself (tooling/playground/compiler/packages.js), in Vietnamese.
 export default {
     'A streaming XML parser': 'Parser XML dạng streaming',
     'Character set conversion': 'Chuyển đổi bảng mã ký tự',

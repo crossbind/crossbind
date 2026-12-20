@@ -1,0 +1,16 @@
+{
+    "name": "@crossbind/signing-kit",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "test": "node --test test/*.test.js"
+    },
+    "dependencies": {
+        "fflate": "0.8.4",
+        "node-forge": "1.4.4"
+    },
+    "devDependencies": {
+        "esbuild": "^0.28.2"
+    }
+}

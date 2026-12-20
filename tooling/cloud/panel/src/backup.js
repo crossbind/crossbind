@@ -1,4 +1,4 @@
-import { names } from '../../worker/app-source.js';
+import { names } from '../../../signing-kit/shared/app-source.js';
 import { words } from './words.js';
 
 const { backup: text } = words.projectSettings;

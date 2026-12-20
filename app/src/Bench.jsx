@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { configSource } from '../../tooling/cloud/compiler/packages.js';
+import { configSource } from '../../tooling/playground/compiler/packages.js';
 import Editor, { fitHeight } from '@crossbind/learn/src/Editor.jsx';
 import { ConsoleLines } from '@crossbind/learn/src/output.jsx';
 import { canRunPrebuilt } from '@crossbind/learn/src/prebuilt.js';

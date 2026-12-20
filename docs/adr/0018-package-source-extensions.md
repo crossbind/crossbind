@@ -2,7 +2,7 @@
 
 - **Status:** Proposed; its `packages` key and Conan as a dependency of `crossbind` superseded by ADR-0019
 - **Date:** 2026-11-10
-- **Affects:** `core/crossbind/src/utils/{packageSources,packageSourceImport,packageSourceInstall,packageSourceApi,packageSourceStage,runPackageSource,targetToolchain}.js`, `src/state/{attach,refresh}PackageSources.js`, `src/actions/preparePackageSources.js`, `extensions/conan/`, the extension contract (version 2), `packages.<name>` and `<name>:` imports, `tooling/cloud/scripts/node-modules.mjs`
+- **Affects:** `core/crossbind/src/utils/{packageSources,packageSourceImport,packageSourceInstall,packageSourceApi,packageSourceStage,runPackageSource,targetToolchain}.js`, `src/state/{attach,refresh}PackageSources.js`, `src/actions/preparePackageSources.js`, `extensions/conan/`, the extension contract (version 2), `packages.<name>` and `<name>:` imports, `tooling/playground/scripts/node-modules.mjs`
 
 ## Context
 
@@ -52,7 +52,7 @@ first to hold it.
   wrote is the source's to get right. The api gives `work.read()`, which follows no link, and the core takes the
   control characters out of a failure that is not its own.
 - **Negative** — `crossbind` depends on a package of the workspace, which every install and deploy of the CLI has to
-  bring: it is published with the core, and `tooling/cloud/scripts/node-modules.mjs` lays it into the compiler image.
+  bring: it is published with the core, and `tooling/playground/scripts/node-modules.mjs` lays it into the compiler image.
 - **Negative** — crossbind downloads no tool. A source other than Conan takes an image of the project's own that has
   its tool, or the machine's under `RUNNER=LOCAL` and for iOS and macOS.
 - **Negative** — A project that declares `conanDependencies` rewrites it as `packages.conan` before it builds again;

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { SITE_ROUTES } from '../src/site-pages.js';
 import { ACCOUNT_URL, API_URL, loginUrl } from '../src/playground/client.js';
 import PLAYGROUND_PAGE from '../src/pages/playground.js';
-import { LIMITS } from '../../tooling/cloud/compiler/sandbox.js';
+import { LIMITS } from '../../tooling/playground/compiler/sandbox.js';
 import { sampleProject } from '../../scripts/site/build-example-demos.mjs';
 
 const html = readFileSync(new URL('../../tooling/learn/src/sandbox.html', import.meta.url), 'utf8');

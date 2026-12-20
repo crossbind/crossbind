@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import Editor from '../../../../../learn/src/Editor.jsx';
-import { names } from '../../../../worker/app-source.js';
+import { names } from '../../../../../signing-kit/shared/app-source.js';
 import Changes from '../../Changes.jsx';
 import Phone from '../../Phone.jsx';
 import { makerOf } from '../../people.js';

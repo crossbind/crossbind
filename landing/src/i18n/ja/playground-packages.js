@@ -1,4 +1,4 @@
-// What each package the playground offers says of itself (tooling/cloud/compiler/packages.js), in Japanese.
+// What each package the playground offers says of itself (tooling/playground/compiler/packages.js), in Japanese.
 export default {
     'A streaming XML parser': 'ストリーミング XML パーサー',
     'Character set conversion': '文字セットの変換',

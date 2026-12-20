@@ -1,3 +1,4 @@
+import { roles } from '../../cloud-contracts/access.js';
 import { accessOf, forbidden, isOperator, list, missing, workspaceList } from './access.js';
 import { appRoute, coversOf } from './app-pages.js';
 import { studio } from './studio.js';
@@ -16,7 +17,6 @@ import { randomToken } from './session.js';
 const ok = (data) => jsonResponse(200, data);
 // Bound unredeemed links independently of membership. Accepted links never consume this budget.
 const MAX_PENDING_INVITES = 100;
-const roles = ['admin', 'developer', 'viewer'];
 const nameOf = (body) => {
     requireCloud(typeof body.name === 'string' && /^[\p{L}\p{N} ._-]{1,64}$/u.test(body.name) && body.name.trim());
     return body.name.trim();

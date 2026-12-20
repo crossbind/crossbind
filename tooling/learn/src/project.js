@@ -1,5 +1,5 @@
-import { PACKAGES, conflictingPackage } from '../../cloud/compiler/packages.js';
-import { FILE_NAME, MAX_FILES, MAX_PACKAGES } from '../../cloud/compiler/validate.js';
+import { PACKAGES, conflictingPackage } from '../../playground/compiler/packages.js';
+import { FILE_NAME, MAX_FILES, MAX_PACKAGES } from '../../playground/compiler/validate.js';
 import { importSpecifiers } from './modules.js';
 import { ENGLISH } from './text.js';
 

@@ -1,5 +1,5 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
-import { isolatedDocument } from '../../worker/app-source.js';
+import { isolatedDocument } from '../../shared/app-source.js';
 
 // Only read the fixed crossbind shell, never an uploaded archive. Preserve all
 // unrelated AAPT2 fields, including those added by a newer Android toolchain.

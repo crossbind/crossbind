@@ -1,4 +1,4 @@
-import { openApi } from './openapi.js';
+import { openApi } from '../../cloud-contracts/openapi.js';
 import { apiOrigin } from './origins.js';
 import { jsonResponse, SECURITY_HEADERS } from './http.js';
 

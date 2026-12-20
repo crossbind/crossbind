@@ -1,4 +1,4 @@
-// What each package the playground offers says of itself (tooling/cloud/compiler/packages.js), in Arabic.
+// What each package the playground offers says of itself (tooling/playground/compiler/packages.js), in Arabic.
 export default {
     'A streaming XML parser': 'محلل XML متدفق',
     'Character set conversion': 'تحويل مجموعات المحارف',

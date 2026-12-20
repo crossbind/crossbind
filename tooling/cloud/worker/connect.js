@@ -7,12 +7,11 @@ import { apiOrigin, cloudOrigin } from './origins.js';
 import {
     clearCookie, FRESH_MS, randomToken, readCookie, readSession, SESSION_COOKIE, sessionCookie, toBase64Url,
 } from './session.js';
+import {
+    authorizationServer, callback, client, grants, protectedResource, registration, studioScopes,
+} from '../../cloud-contracts/access.js';
 
 const flow = '__Host-cb_connect';
-const callback = 'https://chatgpt.com/connector_platform_oauth_redirect';
-const client = 'crossbind-chatgpt';
-export const studioScopes = ['apps:read', 'apps:write', 'apps:create', 'apps:build'];
-const grants = ['authorization_code', 'refresh_token'];
 const redirect = (location, cookie) => new Response(null, {
     status: 303, headers: { ...SECURITY_HEADERS, location, ...cookie && { 'set-cookie': cookie } },
 });
@@ -108,21 +107,18 @@ export async function connect(context) {
     const get = request.method === 'GET';
     const post = request.method === 'POST';
     if (get && ['/.well-known/oauth-protected-resource/mcp', '/.well-known/oauth-protected-resource'].includes(path)) {
-        return jsonResponse(200, { resource, authorization_servers: [origin], scopes_supported: studioScopes, bearer_methods_supported: ['header'] });
+        return jsonResponse(200, protectedResource(origin, resource));
     }
-    if (get && path === '/.well-known/oauth-authorization-server') return jsonResponse(200, {
-        issuer: origin, authorization_endpoint: cloudOrigin(host) + '/oauth/authorize', token_endpoint: origin + '/oauth/token',
-        registration_endpoint: origin + '/oauth/register', revocation_endpoint: origin + '/oauth/revoke',
-        response_types_supported: ['code'], grant_types_supported: grants, scopes_supported: studioScopes,
-        code_challenge_methods_supported: ['S256'], token_endpoint_auth_methods_supported: ['none'], authorization_response_iss_parameter_supported: true,
-    });
+    if (get && path === '/.well-known/oauth-authorization-server') {
+        return jsonResponse(200, authorizationServer(origin, cloudOrigin(host)));
+    }
     if (post && path === '/oauth/register') {
         const data = await bodyOf(request);
         // Public client. Registration is idempotent and cannot add redirect destinations.
         if (!Array.isArray(data.redirect_uris) || data.redirect_uris.length !== 1 || data.redirect_uris[0] !== callback) {
             return jsonResponse(400, { error: 'invalid_redirect_uri' });
         }
-        return jsonResponse(201, { client_id: client, redirect_uris: [callback], token_endpoint_auth_method: 'none', grant_types: grants, response_types: ['code'], scope: studioScopes.join(' ') });
+        return jsonResponse(201, registration());
     }
     if (get && path === '/oauth/authorize') {
         const p = Object.fromEntries(searchParams);

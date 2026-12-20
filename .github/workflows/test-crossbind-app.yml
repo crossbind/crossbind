@@ -48,7 +48,7 @@ on:
             - extensions/windows/**
             - extensions/zip/**
             - tooling/learn/**
-            - tooling/cloud/compiler/**
+            - tooling/playground/**
             - extensions/app/**
             - core/account/**
             - core/app-page/**
@@ -106,7 +106,7 @@ on:
             - extensions/windows/**
             - extensions/zip/**
             - tooling/learn/**
-            - tooling/cloud/compiler/**
+            - tooling/playground/**
             - extensions/app/**
             - core/account/**
             - core/app-page/**

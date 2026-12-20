@@ -1,4 +1,4 @@
-// What each package the playground offers says of itself (tooling/cloud/compiler/packages.js), in Korean.
+// What each package the playground offers says of itself (tooling/playground/compiler/packages.js), in Korean.
 export default {
     'A streaming XML parser': '스트리밍 XML 파서',
     'Character set conversion': '문자 집합 변환',

@@ -7,8 +7,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { scriptsOf } from '../../tooling/learn/src/project.js';
 import { SAMPLE_LIST } from '../../tooling/learn/src/sampleList.js';
 import { SANDBOX_URL } from '../../tooling/learn/src/sandbox.js';
-import { configSource, packagesFor, projectManifest } from '../../tooling/cloud/compiler/packages.js';
-import { deployCli, packModules } from '../../tooling/cloud/scripts/node-modules.mjs';
+import { configSource, packagesFor, projectManifest } from '../../tooling/playground/compiler/packages.js';
+import { deployCli, packModules } from '../../tooling/playground/scripts/node-modules.mjs';
 import { channelDistTag, distTagSuffix } from '../release/resolve-site-release.mjs';
 import { execCommand } from '../lib/command.mjs';
 import { readNativeVersions } from './native-versions.mjs';
@@ -212,7 +212,7 @@ async function buildSource(project, id, out) {
 const SAMPLES_ROOT = path.join(REPOSITORY_ROOT, 'tooling', 'learn', 'src', 'samples');
 // The playground compiler's template: what every compile starts from, with the locks that pin its Conan recipes and
 // crates. A sample with no native file and no package runs the template's C++, as tooling/learn/src/samples.js does.
-const COMPILER_TEMPLATE = path.join(REPOSITORY_ROOT, 'tooling', 'cloud', 'compiler', 'template');
+const COMPILER_TEMPLATE = path.join(REPOSITORY_ROOT, 'tooling', 'playground', 'compiler', 'template');
 const SAMPLE_PAGE = path.join(REPOSITORY_ROOT, 'landing', 'demos', 'sample', 'index.html');
 // The playground's own runner, beside each sample's page, so the page runs the sample as the playground does: its
 // sandbox.js and every module that imports.
@@ -274,8 +274,8 @@ const SAMPLE_INPUTS = [
     'extensions/rust',
     'extensions/vite',
     'extensions/webpack',
-    'tooling/cloud/compiler',
-    'tooling/cloud/scripts/node-modules.mjs',
+    'tooling/playground/compiler',
+    'tooling/playground/scripts/node-modules.mjs',
     'landing/demos/sample',
     ...RUNNER_FILES,
     'tooling/learn/src/project.js',
@@ -328,7 +328,7 @@ export function removeDroppedDemos(root = DEMOS_ROOT) {
         .forEach((name) => fs.rmSync(path.join(root, name), { recursive: true, force: true }));
 }
 
-// The sample in the compiler's template as a compile writes it (tooling/cloud/compiler/compile.js), with crossbind and
+// The sample in the compiler's template as a compile writes it (tooling/playground/compiler/compile.js), with crossbind and
 // the packages in node_modules: inside the project, which is all a build's container sees.
 function writeSampleProject(sample, project, { cli, modules }, dir) {
     const { files, packages } = sampleProject(sample, dir);

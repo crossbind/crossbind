@@ -28,7 +28,7 @@ export function statusText(phase, session, prebuilt, i18n) {
     return t('{remaining} of {limit} compiles left today', { remaining: session.remaining, limit: session.limit });
 }
 
-// Signing in from the playground returns to the playground page (tooling/cloud/worker/oauth.js), so a page elsewhere
+// Signing in from the playground returns to the playground page (tooling/cloud-contracts/account.js), so a page elsewhere
 // (`away`) sends the visitor there to do it. The account's page offers each way in.
 function SignInLink({ tokens, away }) {
     const { lang, t, href } = useI18n();
