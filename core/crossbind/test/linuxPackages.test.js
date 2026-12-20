@@ -17,7 +17,7 @@ const SHA = '971297916405f1f184ec0ee5f18734b448a80b45813fe40ff2e00b77609689e7';
 const FILE = 'libzstd-dev_1.4.8+dfsg-3build1_amd64.deb';
 
 describe("a Linux extension's packages", () => {
-    test("come from Launchpad, those of the target's architecture alone", () => {
+    test("selects only the target architecture and keeps a Launchpad URL for every package", () => {
         expect(packageUrl(FILE)).toBe(`https://launchpad.net/ubuntu/+archive/primary/+files/${FILE}`);
         const lines = [`amd64 ${FILE} ${SHA}`, `arm64 libzstd-dev_1.4.8+dfsg-3build1_arm64.deb ${SHA}`];
         expect(packagesFor({ arch: 'x64' }, lines)).toEqual([{ file: FILE, sha256: SHA }]);
@@ -25,21 +25,24 @@ describe("a Linux extension's packages", () => {
     });
 
     test.each([
-        ['arm64', 'arm64', 'ports.ubuntu.com/ubuntu-ports'],
-        ['x64', 'amd64', 'archive.ubuntu.com/ubuntu'],
-    ])('fetches libsecret for %s from Ubuntu and verifies the same pin on fallback', async (arch, debArch, archive) => {
-        const file = `libsecret-1-dev_0.20.5-2_${debArch}.deb`;
+        ['arm64', 'arm64', 'libsecret-1-dev_0.20.5-2_arm64.deb', 'libs/libsecret'],
+        ['x64', 'amd64', 'libcairo2_1.16.0-5ubuntu2.1_amd64.deb', 'c/cairo'],
+        ['arm64', 'arm64', 'libgdk-pixbuf-2.0-0_2.42.8+dfsg-1ubuntu0.5_arm64.deb', 'g/gdk-pixbuf'],
+    ])('fetches %s (%s) %s from Ubuntu and verifies the same pin on fallback', async (arch, debArch, file, pool) => {
         const sha = crypto.createHash('sha256').update('deb').digest('hex');
         const compiled = [{ name: 'probe', packages: [`${debArch} ${file} ${sha}`] }];
         const workDir = tempRoot();
         const unpack = vi.fn();
         const fetch = vi.spyOn(globalThis, 'fetch')
             .mockResolvedValueOnce(new Response(null, { status: 404 }))
+            .mockResolvedValueOnce(new Response(null, { status: 404 }))
             .mockResolvedValueOnce(new Response('deb'));
         try {
             await unpackPackages({ arch }, compiled, { workDir, cache: workDir, unpack });
+            const archive = arch === 'arm64' ? 'ports.ubuntu.com/ubuntu-ports' : 'archive.ubuntu.com/ubuntu';
             expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
-                `https://${archive}/pool/main/libs/libsecret/${file}`, packageUrl(file),
+                `https://${archive}/pool/main/${pool}/${file}`,
+                `https://snapshot.ubuntu.com/ubuntu/20261019T000000Z/pool/main/${pool}/${file}`, packageUrl(file),
             ]);
             expect(unpack).toHaveBeenCalledTimes(1);
         } finally {
@@ -70,11 +73,14 @@ describe("a Linux extension's packages", () => {
         expect(sysroots[0].libDir).toBe(path.join(own, 'usr', 'lib', 'x86_64-linux-gnu'));
         await expect(unpackPackages({ arch: 'arm64' }, compiled, { cache, workDir, unpack }))
             .rejects.toThrow('crossbind: the extension probe lists Linux packages, but none of arm64, which an arm64 app takes.');
-        const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('wrong package'));
+        const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('wrong package'));
         try {
             await expect(unpackPackages({ arch: 'x64' }, [{ name: 'probe', packages: [`amd64 ${FILE} ${SHA}`] }], { cache, workDir, unpack }))
                 .rejects.toThrow('crossbind: source integrity check failed');
-            expect(fetch).toHaveBeenCalledTimes(1);
+            expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
+                `https://archive.ubuntu.com/ubuntu/pool/main/libz/libzstd/${FILE}`,
+                `https://snapshot.ubuntu.com/ubuntu/20261019T000000Z/pool/main/libz/libzstd/${FILE}`, packageUrl(FILE),
+            ]);
             expect(unpacked).toHaveLength(1);
         } finally {
             fetch.mockRestore();

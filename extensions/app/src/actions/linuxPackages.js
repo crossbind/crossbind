@@ -12,13 +12,22 @@ const MULTIARCH = { x64: 'x86_64-linux-gnu', arm64: 'aarch64-linux-gnu' };
 
 export const packageUrl = (file) => `https://launchpad.net/ubuntu/+archive/primary/+files/${file}`;
 
-// The preview extension's libsecret binaries share a source package in Ubuntu's
-// main pool. Keep Launchpad for versions that have rotated out of the pool.
+// Ubuntu groups binary packages by source. Use the Linux image's snapshot
+// since some pinned updates have rotated out of the live pool.
+const POOLS = new Map([
+    ['libsecret-1-dev', 'libs/libsecret'], ['libsecret-1-0', 'libs/libsecret'],
+    ['libzstd-dev', 'libz/libzstd'], ['libzstd1', 'libz/libzstd'],
+    ['libcairo2-dev', 'c/cairo'], ['libcairo2', 'c/cairo'],
+    ['libgdk-pixbuf-2.0-dev', 'g/gdk-pixbuf'], ['libgdk-pixbuf-2.0-0', 'g/gdk-pixbuf'],
+]);
+
 function packageSources(file) {
     const launchpad = packageUrl(file);
-    if (!/^libsecret-1-(?:dev|0)_/.test(file)) return [launchpad];
+    const pool = POOLS.get(file.split('_')[0]);
+    if (!pool) return [launchpad];
     const archive = file.endsWith('_arm64.deb') ? 'ports.ubuntu.com/ubuntu-ports' : 'archive.ubuntu.com/ubuntu';
-    return [`https://${archive}/pool/main/libs/libsecret/${file}`, launchpad];
+    const pathInPool = `pool/main/${pool}/${file}`;
+    return [`https://${archive}/${pathInPool}`, `https://snapshot.ubuntu.com/ubuntu/20261019T000000Z/${pathInPool}`, launchpad];
 }
 
 // The packages of the target's architecture among the lines an extension lists.
