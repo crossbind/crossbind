@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { onlyLostRunners, windowsTimeouts } from '../lost-runners.mjs';
+import { buildTimeouts, onlyLostRunners } from '../lost-runners.mjs';
 
 const REPOSITORY = 'crossbind/crossbind';
 const RUN = 46513101941;
@@ -43,7 +43,8 @@ test('an attempt that stopped no job runs no more', async () => {
 
 const TIMEOUT = 'The job has exceeded the maximum execution time of 12m0s';
 const cancelled = job(2, 'build (linux)', 'cancelled', 4);
-const timeouts = (jobs, annotations) => windowsTimeouts({ api: github(jobs, annotations, 1), repository: REPOSITORY, run: RUN });
+const timeouts = (jobs, annotations, workflow = 'build windows') =>
+    buildTimeouts({ api: github(jobs, annotations, 1), repository: REPOSITORY, run: RUN, workflow });
 
 test('a Windows job timeout can leave Docker startup in progress and the job cancelled', async () => {
     const frozen = { ...cancelled, steps: [{ name: 'Start Docker Desktop and wait for its Linux engine', status: 'in_progress' }] };
@@ -54,9 +55,22 @@ test('multiple Windows jobs can time out together', async () => {
     assert.deepEqual(await timeouts([cancelled, job(3, 'build (android)', 'timed_out', 4)], { 2: [TIMEOUT] }), [2, 3]);
 });
 
+test('only the iOS sample build qualifies for its timeout retry', async () => {
+    const ios = 'test ios sample';
+    const build = job(3, 'build', 'cancelled', 12);
+    const annotations = { 3: [CAPACITY, 'The job has exceeded the maximum execution time of 30m0s'] };
+    assert.deepEqual(await timeouts([job(1, 'bridge-tools / build', 'success'), build], annotations, ios), [3]);
+    assert.deepEqual(await timeouts([job(3, 'build', 'timed_out', 12)], {}, ios), [3]);
+    assert.deepEqual(await timeouts([job(1, 'bridge-tools / build', 'timed_out')], {}, ios), []);
+    assert.deepEqual(await timeouts([build], annotations, 'build windows'), []);
+    assert.deepEqual(await timeouts([build], annotations, 'build macos'), []);
+    assert.deepEqual(await timeouts([cancelled], { 2: [TIMEOUT] }, ios), []);
+});
+
 test('manual and superseded cancellations never qualify, even alongside a timeout', async () => {
     for (const messages of [[], ['The operation was canceled.'], ['Canceling since a higher priority waiting request exists']]) {
         assert.deepEqual(await timeouts([cancelled], { 2: messages }), []);
+        assert.deepEqual(await timeouts([job(2, 'build', 'cancelled', 12)], { 2: messages }, 'test ios sample'), []);
         assert.deepEqual(await timeouts([job(1, 'build (web)', 'timed_out', 4), cancelled], { 2: messages }), []);
     }
 });

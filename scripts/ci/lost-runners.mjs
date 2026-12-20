@@ -17,10 +17,12 @@ async function stoppedJobs({ api, repository, run, attempt }) {
 
 // A frozen VM leaves the last step in progress. Only retry a cancelled run if every stopped job
 // hit its job limit, so a manual cancellation can never be swept up in a multi-job retry.
-export async function windowsTimeouts({ api, repository, run }) {
+export async function buildTimeouts({ api, repository, run, workflow }) {
     const stopped = await stoppedJobs({ api, repository, run, attempt: 1 });
     for (const job of stopped) {
-        if (!job.name.startsWith('build (')) return [];
+        const windows = workflow === 'build windows' && job.name.startsWith('build (');
+        const ios = workflow === 'test ios sample' && job.name === 'build';
+        if (!windows && !ios) return [];
         if (job.conclusion === 'timed_out') continue;
         if (job.conclusion !== 'cancelled') return [];
         const annotations = await api(`repos/${repository}/check-runs/${job.id}/annotations`);
@@ -52,8 +54,8 @@ runAsScript(import.meta.url, async () => {
         attempt: idOption('--attempt'),
     };
     if (options.attempt === 1) {
-        const jobs = await windowsTimeouts(options);
-        console.log(jobs.length ? `Windows jobs that timed out: ${jobs.join(', ')}` : 'No Windows timeout retry.');
+        const jobs = await buildTimeouts({ ...options, workflow: option('--workflow-name') });
+        console.log(jobs.length ? `Builds that timed out: ${jobs.join(', ')}` : 'No build timeout retry.');
         if (jobs.length === 1) setOutput('job', jobs[0]);
         setOutput('rerun', String(jobs.length > 0));
         return;

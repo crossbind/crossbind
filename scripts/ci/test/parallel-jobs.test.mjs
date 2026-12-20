@@ -31,6 +31,18 @@ test('Linux jobs cover each example with a build or production test once', () =>
     assert.deepEqual(selected.filter(runs).sort(), fs.globSync('examples/*/package.json', { cwd: root }).filter(runs).sort());
 });
 
+test('the iOS sample runs its local E2E commands in order with separate time limits', () => {
+    const { scripts } = JSON.parse(read('examples/mobile-reactnative-cli/package.json'));
+    const [build, ...steps] = workflow('test-ios-sample').split('\n            - name: ');
+    assert.match(build, /runs-on: macos-latest\n +timeout-minutes: 30\n/);
+    const pods = steps.find((step) => step.startsWith('Pod install\n'));
+    assert.match(pods, /timeout-minutes: 8\n/);
+    const sample = steps.filter((step) => step.includes('working-directory: examples/mobile-reactnative-cli\n'));
+    assert.equal(sample.map((step) => step.match(/npm run [\w:]+/)[0]).join(' && '), scripts['e2e:ios']);
+    assert.match(sample[0], /timeout-minutes: 15\n/);
+    assert.match(sample[1], /timeout-minutes: 7\n/);
+});
+
 test('the Windows jobs cover each local example build and zlib package once', () => {
     const { scripts } = JSON.parse(read('package.json'));
     const windows = workflow('build-windows');
