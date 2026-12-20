@@ -7,6 +7,7 @@ import { spawnCommandSync } from '../lib/command.mjs';
 export const CI_TESTED = Object.freeze([
     'crossbind',
     '@crossbind/app',
+    '@crossbind/example-mobile-services',
     '@crossbind/learn',
     '@crossbind/landing',
     '@crossbind/playground',
