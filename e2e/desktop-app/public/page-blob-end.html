@@ -22,8 +22,11 @@
         console.error(`CONFORMANCE ERR: ${location.origin}: page-blob-end.html could not import /__crossbind/app.js, ${error?.message ?? error}`);
         return;
     }
-    const blobDocument = async (callAtMs, stayedMs) => {
+    const blobDocument = async (callAtMs, stayedMs, signalLoad) => {
         setTimeout(() => console.error(`CONFORMANCE ERR: ${location.origin}: a blob document stayed shown past its origin's end`), stayedMs);
+        if (signalLoad) {
+            addEventListener('load', () => fetch(`${location.origin}/__e2e/blob-loaded`), { once: true });
+        }
         if (!globalThis.__crossbind_token) return;
         const own = await import(`${location.origin}/__crossbind/app.js`);
         await new Promise((resolve) => { setTimeout(resolve, callAtMs); });
@@ -33,9 +36,10 @@
             console.log(`PAGE GETS served-blob-end-call ${JSON.stringify(String(error?.message ?? error))}`);
         }
     };
-    const script = `(${blobDocument})(${END_AFTER_MS + 500}, ${STAYED_MS});`;
-    // On WebKit, end when the blob commits. Android keeps its timed hold to test a call during teardown.
-    await api.invoke('probe.endOrigin', { name: 'e2e-blob-end', afterBlobCommit: true, afterMs: END_AFTER_MS, holdFirstMs: HELD_MS });
+    const signalLoad = ['macos', 'ios'].includes(api.device.platform);
+    const script = `(${blobDocument})(${END_AFTER_MS + 500}, ${STAYED_MS}, ${signalLoad});`;
+    // Android keeps its timed hold to test a call during teardown.
+    if (!signalLoad) await api.invoke('probe.endOrigin', { name: 'e2e-blob-end', afterMs: END_AFTER_MS, holdFirstMs: HELD_MS });
     location.href = URL.createObjectURL(new Blob([`<!doctype html><title>blob end</title><script>${script}<\/script>`], { type: 'text/html' }));
 })();
 </script>
