@@ -11,8 +11,8 @@ const TOKEN_COLOR = {
     number: 'codeAccent',
 };
 
-// Elements, not markup: a page whose policy refuses inline styles takes the colours (tooling/cloud/panel), and the text
-// needs no escaping. A line that did not change is not drawn again, so that typing in a long file stays quick.
+// Render tokens as elements so pages with a strict CSP can use the same styles.
+// Unchanged lines skip rendering to keep typing responsive in long files.
 const Line = memo(({ line, tokens }) => {
     const found = [...line.matchAll(TOKEN)];
     const parts = found.flatMap((match, i) => {

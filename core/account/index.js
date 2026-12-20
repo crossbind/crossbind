@@ -13,8 +13,7 @@ export function cloudRunner(settings) {
     return { url, token };
 }
 
-// `crossbind login`, `logout` and `usage`, and crossbind app preview's account and session, against
-// tooling/cloud/worker/account-api.js.
+// Cloud account API for login, logout, usage and app preview sessions.
 
 const TOKEN_PATTERN = /^cbt_[A-Za-z0-9_-]{43}$/;
 const MAX_NAME_LENGTH = 64;
@@ -31,7 +30,7 @@ const MONTH_NAMES = Object.freeze(['January', 'February', 'March', 'April', 'May
 const NOT_SIGNED_IN = 'crossbind: crossbind app preview opens on your devices through your crossbind account: run crossbind login first.';
 const NO_SNAPSHOT = 'crossbind: crossbind cloud sent no snapshot.';
 const SNAPSHOT_ID = /^[A-Za-z0-9_-]{22}$/;
-// The cloud lists a dev session ten minutes after its last renewal (tooling/cloud/worker/project-sessions.js).
+// The cloud lists a dev session ten minutes after its last renewal.
 export const RENEW_MS = 5 * 60 * 1000;
 // A renewal or the removal waits this long for the cloud, so that a preview never stops on it.
 const SESSION_CALL_MS = 10 * 1000;
@@ -185,7 +184,7 @@ export async function previewAccount({ url, file = CREDENTIALS_FILE, fetcher = f
 
 const reasonOf = (error) => error.message.replace(/^crossbind: /, '');
 
-// crossbind app preview's session on its account's list (tooling/cloud/worker/project-sessions.js): registered at once,
+// crossbind app preview's session on its account's list: registered at once,
 // which a refusal stops, then renewed every RENEW_MS, and removed by stop(). A renewal or the removal that fails says
 // so and stops nothing: the cloud lists the session again at the next renewal, and drops it ten minutes after the last.
 export async function listSession({
@@ -220,7 +219,7 @@ export async function listSession({
     };
 }
 
-// The id of the account's snapshot of the project (tooling/cloud/worker/snapshots.js), made or found again.
+// The id of the account's snapshot of the project, made or found again.
 async function snapshotOf({
     url, token, project, protocol, fetcher,
 }) {

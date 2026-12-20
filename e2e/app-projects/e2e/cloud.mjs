@@ -18,8 +18,7 @@ export const ACCOUNTS = Object.freeze({
 });
 export const CLI_TOKEN = `cbt_${'e'.repeat(43)}`;
 export const COMPILED = Object.freeze({ loader: 'export default {};', wasm: 'AGFzbQEAAAA=', imports: [], log: '' });
-// The app's sign-in as crossbind cloud checks it (tooling/cloud/worker/app-sign-in.js): a challenge, a state and a code
-// of 43 characters of base64url, a verifier as RFC 7636 has it, and the app's two ways back.
+// The app uses a 43-character base64url challenge, state and code, an RFC 7636 verifier and two redirect URIs.
 const DRAWN = /^[A-Za-z0-9_-]{43}$/;
 const VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;
 const SCHEME_RETURN = 'dev.crossbind.app://signed-in';

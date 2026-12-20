@@ -22,7 +22,7 @@ import { useSession } from './useSession.js';
 import { shortName } from './workspace.jsx';
 
 // /playground/: a project of files and packages, the open file and the console. @crossbind/learn's useRunner.js runs
-// main.js against the sample's prebuilt module, or against one the playground compiler (tooling/cloud) builds from the
+// main.js against the sample's prebuilt module, or against one the playground compiler (tooling/playground) builds from the
 // edited project. All of it lives here once; the modern and the Turbo look only draw it. The first render matches the
 // prerendered page: the drafts, the linked sample, the sign-in result and the session load afterwards.
 
