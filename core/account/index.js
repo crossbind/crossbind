@@ -1,5 +1,5 @@
 import {
-    CREDENTIALS_FILE, cloudCredentials, cloudUrl, readCredentials, writeCredentials,
+    CREDENTIALS_FILE, cloudCredentials, cloudUrl, issuerFor, readCredentials, writeCredentials,
 } from './credentials.js';
 import { archiveLength, archiveStream, webBuildFiles } from './snapshotArchive.js';
 
@@ -42,7 +42,7 @@ const paceOf = (seconds, fallback) => Math.max(MIN_INTERVAL_SECONDS, Number.isFi
 
 // `body` goes as JSON; `archive`, { stream, length }, as a snapshot's archive of that length, sent as it is read.
 async function call(fetcher, url, route, {
-    method = 'GET', token, body, archive, signal,
+    method = 'GET', token, body, form, archive, signal,
 } = {}) {
     let response;
     try {
@@ -51,10 +51,11 @@ async function call(fetcher, url, route, {
             method,
             headers: {
                 ...(token ? { authorization: `Bearer ${token}` } : {}),
+                ...(form ? { 'content-type': 'application/x-www-form-urlencoded' } : {}),
                 ...(body ? { 'content-type': 'application/json' } : {}),
                 ...(archive ? { 'content-type': 'application/x-tar', 'content-length': String(archive.length) } : {}),
             },
-            body: archive ? archive.stream : body && JSON.stringify(body),
+            body: form ? new URLSearchParams(form).toString() : archive ? archive.stream : body && JSON.stringify(body),
             ...(archive ? { duplex: 'half' } : {}),
             redirect: 'error',
             signal,
@@ -110,10 +111,14 @@ export async function login({
     url, version, file = CREDENTIALS_FILE, fetcher = fetch, sleep = wait, now = Date.now, print = console.log, ask, isTerminal,
 }) {
     if (!isTerminal()) throw new Error('crossbind: crossbind login asks for a number: run it in a terminal.');
-    const device = await call(fetcher, url, '/v1/device/authorize', { method: 'POST', body: { client: 'cli', version } });
+    const issuer = issuerFor(url);
+    const client = { client_id: 'crossbind-cli', resource: url };
+    const device = issuer
+        ? await call(fetcher, issuer, '/oauth/device_authorization', { method: 'POST', form: { ...client, version } })
+        : await call(fetcher, url, '/v1/device/authorize', { method: 'POST', body: { client: 'cli', version } });
     if (!device.ok) throw refused(device);
     const { device_code: deviceCode, user_code: userCode, verification_uri: page } = device.body;
-    if (URL.parse(page)?.origin !== url || typeof userCode !== 'string' || typeof deviceCode !== 'string') {
+    if ((issuer ? page !== issuer + '/device' : URL.parse(page)?.origin !== url) || typeof userCode !== 'string' || typeof deviceCode !== 'string') {
         throw new Error(`crossbind: crossbind cloud sent a sign-in page that is not its own, at ${url}.`);
     }
     print(`crossbind: open ${printable(page)} and enter the code ${printable(userCode)} to sign in with Apple, Google or GitHub.`);
@@ -123,7 +128,12 @@ export async function login({
     // Polls at the pace asked until the code is approved; the number is then sent at once, after its question.
     for (let waits = true; now() < deadline;) {
         if (waits) await sleep(pace * 1000);
-        const answer = await call(fetcher, url, '/v1/device/token', { method: 'POST', body: match === undefined ? { device_code: deviceCode } : { device_code: deviceCode, match } });
+        const body = { device_code: deviceCode, ...(match !== undefined && { match }) };
+        const answer = issuer
+            ? await call(fetcher, issuer, '/oauth/token', {
+                method: 'POST', form: { ...client, grant_type: 'urn:ietf:params:oauth:grant-type:device_code', ...body },
+            })
+            : await call(fetcher, url, '/v1/device/token', { method: 'POST', body });
         if (answer.ok) return keep(answer, { url, file, fetcher, print });
         const { error } = answer.body;
         if (error === 'matching_required' && match === undefined) {

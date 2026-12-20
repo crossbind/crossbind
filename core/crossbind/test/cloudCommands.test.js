@@ -11,12 +11,15 @@ import {
     DEFAULT_CLOUD_URL, cloudUrl, cloudCredentials, deleteAccount, listSession, login, logout, fetchUsage, previewAccount, removeSnapshot, uploadSnapshot, usageLines, RENEW_MS,
 } from '@crossbind/core-account';
 
+const AUTH = 'https://auth.crossbind.dev';
+const client = { client_id: 'crossbind-cli', resource: 'https://api.crossbind.dev' };
+const poll = { ...client, grant_type: 'urn:ietf:params:oauth:grant-type:device_code' };
 const URL_ = 'https://api.crossbind.dev';
 const TOKEN = `cbt_${'a'.repeat(43)}`;
 const VERSION = '2.0.0-beta.80';
 const DEVICE_CODE = 'D'.repeat(43);
 const DEVICE = {
-    device_code: DEVICE_CODE, user_code: 'NPCC-CNQN', verification_uri: `${URL_}/device`, expires_in: 600, interval: 5,
+    device_code: DEVICE_CODE, user_code: 'NPCC-CNQN', verification_uri: `${AUTH}/device`, expires_in: 600, interval: 5,
 };
 const SIGNED_IN = { access_token: TOKEN, token_type: 'Bearer', account: { id: '1099511627777', name: 'octocat' } };
 const QUESTION = 'crossbind: once you approve, the page shows a number: type it here (one try): ';
@@ -32,7 +35,8 @@ const USAGE = {
 function server(answers) {
     const calls = [];
     const fetcher = async (url, init = {}) => {
-        calls.push({ url, method: init.method ?? 'GET', headers: init.headers ?? {}, body: init.body && JSON.parse(init.body) });
+        calls.push({ url, method: init.method ?? 'GET', headers: init.headers ?? {}, body: init.headers?.['content-type'] === 'application/x-www-form-urlencoded'
+            ? Object.fromEntries(new URLSearchParams(init.body)) : init.body && JSON.parse(init.body) });
         const [status, body] = answers.shift();
         return new Response(body === undefined ? null : JSON.stringify(body), { status });
     };
@@ -133,13 +137,13 @@ describe('crossbind login', () => {
         const result = await login(at(fetcher, { ...person, sleep: async (ms) => { waits.push(ms); }, print: (line) => printed.push(line) }));
 
         expect(result).toEqual({ login: 'octocat' });
-        expect(printed).toEqual([`crossbind: open ${URL_}/device and enter the code NPCC-CNQN to sign in with Apple, Google or GitHub.`]);
+        expect(printed).toEqual([`crossbind: open ${AUTH}/device and enter the code NPCC-CNQN to sign in with Apple, Google or GitHub.`]);
         expect(person.questions).toEqual([QUESTION]);
         // The number goes at once, as its person typed it: no wait after the question.
         expect(waits).toEqual([5000, 5000]);
-        expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([`POST ${URL_}/v1/device/authorize`, ...Array(3).fill(`POST ${URL_}/v1/device/token`)]);
+        expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([`POST ${AUTH}/oauth/device_authorization`, ...Array(3).fill(`POST ${AUTH}/oauth/token`)]);
         expect(calls.map((call) => call.body)).toEqual([
-            { client: 'cli', version: VERSION }, { device_code: DEVICE_CODE }, { device_code: DEVICE_CODE }, { device_code: DEVICE_CODE, match: 47 },
+            { ...client, version: VERSION }, { ...poll, device_code: DEVICE_CODE }, { ...poll, device_code: DEVICE_CODE }, { ...poll, device_code: DEVICE_CODE, match: '47' },
         ]);
         expect(saved()).toEqual({
             'https://staging.example.dev': { token: 'cbt_other', login: 'someone' }, [URL_]: { token: TOKEN, login: 'octocat' },
@@ -154,7 +158,7 @@ describe('crossbind login', () => {
         await login(at(fetcher, person));
 
         expect(person.questions).toEqual([QUESTION, ...Array(3).fill('crossbind: type the two digits the page shows: ')]);
-        expect(calls.slice(1).map((call) => call.body)).toEqual([{ device_code: DEVICE_CODE }, { device_code: DEVICE_CODE, match: 47 }]);
+        expect(calls.slice(1).map((call) => call.body)).toEqual([{ ...poll, device_code: DEVICE_CODE }, { ...poll, device_code: DEVICE_CODE, match: '47' }]);
     });
 
     test('stops with the words the cloud gives, a wrong number included, and keeps nothing', async () => {

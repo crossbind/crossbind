@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { TEST_CLOUD, TEST_ID } from '../e2e/test-build.mjs';
 
 const APP = new URL('..', import.meta.url);
-const PRODUCTION = { api: 'https://api.crossbind.dev', snapshots: 'https://snapshots.crossbind.dev' };
+const PRODUCTION = { api: 'https://api.crossbind.dev', snapshots: 'https://snapshots.crossbind.run' };
 
 // The config as a build reads it, in a process of its own with the environment given.
 function configIn(env) {

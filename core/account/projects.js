@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { cloudCredentials, cloudUrl, DEFAULT_CLOUD_URL } from './credentials.js';
+import { cloudCredentials, cloudUrl, issuerFor, DEFAULT_CLOUD_URL } from './credentials.js';
 import { archiveLength, archiveStream, webBuildFiles } from './snapshotArchive.js';
 
 const part = (value, label) => {
@@ -31,7 +31,13 @@ async function exchange(url, env, fetcher) {
         redirect: 'error', headers: { authorization: 'Bearer ' + env.ACTIONS_ID_TOKEN_REQUEST_TOKEN },
     }));
     if (typeof issued.value !== 'string') throw new Error('crossbind: GitHub did not issue a job identity.');
-    const answer = await resultOf(await fetcher(audience, {
+    const issuer = issuerFor(url);
+    const answer = await resultOf(await fetcher(issuer ? issuer + '/oauth/token' : audience, issuer ? {
+        method: 'POST', redirect: 'error', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+            grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', grant_id: grant, resource: url, assertion: issued.value,
+        }).toString(),
+    } : {
         method: 'POST', redirect: 'error', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ assertion: issued.value }),
     }));
     if (!/^cbo_[\w-]{43}$/.test(answer.access_token)) throw new Error('crossbind: OIDC exchange failed.');
