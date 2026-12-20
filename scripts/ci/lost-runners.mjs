@@ -10,10 +10,28 @@ function idOption(name) {
     return Number(value);
 }
 
+async function stoppedJobs({ api, repository, run, attempt }) {
+    const { jobs } = await api(`repos/${repository}/actions/runs/${run}/attempts/${attempt}/jobs?per_page=100`);
+    return jobs.filter((job) => STOPPED.has(job.conclusion));
+}
+
+// A frozen VM leaves the last step in progress. Only retry a cancelled run if every stopped job
+// hit its job limit, so a manual cancellation can never be swept up in a multi-job retry.
+export async function windowsTimeouts({ api, repository, run }) {
+    const stopped = await stoppedJobs({ api, repository, run, attempt: 1 });
+    for (const job of stopped) {
+        if (!job.name.startsWith('build (')) return [];
+        if (job.conclusion === 'timed_out') continue;
+        if (job.conclusion !== 'cancelled') return [];
+        const annotations = await api(`repos/${repository}/check-runs/${job.id}/annotations`);
+        if (!annotations.some(({ message }) => /^The job has exceeded the maximum execution time of \d+m\d+s\.?$/.test(message))) return [];
+    }
+    return stopped.map((job) => job.id);
+}
+
 // Whether no runner took any job the attempt stopped: a rerun then tests nothing a second time.
 export async function onlyLostRunners({ api, repository, run, attempt }) {
-    const { jobs } = await api(`repos/${repository}/actions/runs/${run}/attempts/${attempt}/jobs?per_page=100`);
-    const stopped = jobs.filter((job) => STOPPED.has(job.conclusion));
+    const stopped = await stoppedJobs({ api, repository, run, attempt });
     if (stopped.length === 0) return { lost: false, reason: `attempt ${attempt} of run ${run} stopped no job` };
     const ran = stopped.find((job) => job.steps.length > 0);
     if (ran) return { lost: false, reason: `${ran.name} ran and ended in ${ran.conclusion}` };
@@ -27,12 +45,20 @@ export async function onlyLostRunners({ api, repository, run, attempt }) {
 }
 
 runAsScript(import.meta.url, async () => {
-    const { lost, reason } = await onlyLostRunners({
+    const options = {
         api: githubApi(),
         repository: option('--repository'),
         run: idOption('--run'),
         attempt: idOption('--attempt'),
-    });
+    };
+    if (options.attempt === 1) {
+        const jobs = await windowsTimeouts(options);
+        console.log(jobs.length ? `Windows jobs that timed out: ${jobs.join(', ')}` : 'No Windows timeout retry.');
+        if (jobs.length === 1) setOutput('job', jobs[0]);
+        setOutput('rerun', String(jobs.length > 0));
+        return;
+    }
+    const { lost, reason } = await onlyLostRunners(options);
     console.log(reason);
-    setOutput('lost', String(lost));
+    setOutput('rerun', String(lost));
 });
