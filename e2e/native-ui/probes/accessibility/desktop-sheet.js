@@ -12,10 +12,10 @@ async function until(label, test, action) {
     } while (performance.now() < end);
     throw Error(label + ' ' + JSON.stringify(state));
 }
-const closed = () => until('sheet released', s => !s.open && !s.alive);
+const closed = stage => until('sheet released ' + stage, s => !s.open && !s.alive);
 
 async function exercise() {
-    await closed();
+    await closed('before opening');
     const items = Array.from({ length: 10000 }, (_, i) => ({ id: String(i), title: 'Folder ' + (i + 1) }));
     const chosen = list.open({ title: 'Folders', items });
     await until('choices', s => s.visible && s.rows === items.length);
@@ -23,12 +23,12 @@ async function exercise() {
     await until('filtered', s => s.rows === 1);
     await probe('choose');
     if (await chosen !== '9999') throw Error('Wrong filtered choice');
-    await closed();
+    await closed('after list selection');
     const cancel = actions.show({ title: 'Move', items: items.slice(0, 2) });
     await until('actions', s => s.rows === 2);
     await probe('cancel');
     if (await cancel !== null) throw Error('Cancel returned a value');
-    await closed();
+    await closed('after action cancellation');
 
     const search = sheet.present({ title: 'Folders', items, searchPlaceholder: 'Search', initialDetent: 'large' });
     await until('sheet choices', s => s.visible && s.rows === items.length);
@@ -36,7 +36,7 @@ async function exercise() {
     await until('filtered sheet', s => s.rows === 1);
     await probe('choose');
     if (await search !== '9999') throw Error('Wrong filtered sheet choice');
-    await closed();
+    await closed('after sheet selection');
 
     const edits = [];
     const result = sheet.present({
@@ -66,14 +66,14 @@ async function exercise() {
     const saved = await result;
     if (saved?.action !== 'save' || saved.values.name !== 'Folder 🧩' || !saved.values.share ||
         saved.values.alias !== saved.values.name || !edits.includes('share')) throw Error('Wrong submission');
-    await closed();
+    await closed('after form submission');
     const controller = new AbortController();
     const aborted = sheet.present({ title: 'Abort', items: items.slice(0, 3), signal: controller.signal })
         .then(() => 'resolved', error => error.name);
     await until('abortable', s => s.rows === 3);
     controller.abort();
     if (await aborted !== 'AbortError') throw Error('Missing abort');
-    await closed();
+    await closed('after abort');
 }
 
 export async function checkSheet() {

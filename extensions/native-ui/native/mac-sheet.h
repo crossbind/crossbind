@@ -261,6 +261,8 @@
         if (!panel || !panel->pending) return;
         panel->closing = YES;
         panel->search.delegate = nil;
+        [panel->search abortEditing];
+        panel.initialFirstResponder = nil;
         panel->choices.delegate = nil;
         panel->choices.dataSource = nil;
         for (NSControl *control in panel->fields.allValues) if ([control isKindOfClass:NSTextField.class]) {
@@ -271,6 +273,9 @@
         }
         auto request = *panel->pending;
         panel->pending.reset();
+        // endSheet detaches the panel. Close this single-use window as well.
+        [panel makeFirstResponder:nil];
+        [panel close];
         request.resolve(panel->result);
     }];
     call.onCancel([weak] {
