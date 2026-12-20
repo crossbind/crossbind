@@ -1,5 +1,9 @@
 // The reference's "Packaging and testing" page (src/reference/pages/extension-api/packaging.js) in Japanese, keyed by its English.
 export default {
+    Group: 'グループ',
+    'Extension categories': '拡張機能のカテゴリー',
+    'Choose one `crossbind.category` ID for the feature your extension exposes. The catalog derives the group from that ID. Community packages with a missing or unknown ID appear under Other. Add search terms to npm `keywords`.':
+        '拡張機能が提供する機能に合った `crossbind.category` の ID を 1 つ選びます。カタログはこの ID からグループを決めます。ID がないか不明なコミュニティパッケージは「その他」に表示されます。検索語は npm の `keywords` に追加します。',
     'Packaging and testing': 'パッケージングとテスト',
     "What an extension's package holds, and how to test it.": '拡張機能のパッケージに含まれるものと、そのテスト方法。',
     "What an extension's package holds, and how it is tested.": '拡張機能のパッケージに含まれるものと、そのテストの方法。',

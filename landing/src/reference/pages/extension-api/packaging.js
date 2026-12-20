@@ -1,4 +1,5 @@
 import { CREATE_COMMAND } from '../../../data.js';
+import { CATEGORY_GROUPS } from '../../../extensions/categories.js';
 import { fill } from '../../../i18n/index.js';
 
 export default {
@@ -31,6 +32,24 @@ export default {
         {
             type: 'p',
             text: fill('`{create} -- <name> Extension` scaffolds one, `crossbind-extension-<name>`, from `examples/app-extension`.', { create: CREATE_COMMAND }),
+        },
+
+        { type: 'h2', id: 'categories', text: 'Extension categories' },
+        {
+            type: 'p',
+            text: 'Choose one `crossbind.category` ID for the feature your extension exposes. The catalog derives the group from that ID. Community packages with a missing or unknown ID appear under Other. Add search terms to npm `keywords`.',
+        },
+        {
+            type: 'code', file: 'package.json',
+            code: `{
+    "crossbind": { "category": "payments" },
+    "keywords": ["crossbind-extension", "payments", "checkout"]
+}`,
+        },
+        {
+            type: 'table',
+            head: ['Group', 'Categories'],
+            rows: CATEGORY_GROUPS.map(({ label, categories }) => [label, categories.map(({ id }) => '`' + id + '`').join(', ')]),
         },
 
         { type: 'h2', id: 'testing', text: 'Testing' },

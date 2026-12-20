@@ -92,6 +92,7 @@ export async function readExtensionPages(root = REPOSITORY_ROOT) {
                 package: manifest.name,
                 homepage: manifest.homepage,
                 license: manifest.license,
+                keywords: manifest.keywords ?? [],
                 category,
                 lede: lede.text,
                 blocks: rest,

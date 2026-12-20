@@ -20,7 +20,7 @@
         "page.js"
     ],
     "crossbind": {
-        "category": "system"
+        "category": "authentication"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"
@@ -31,8 +31,12 @@
     "keywords": [
         "crossbind-extension",
         "crossbind",
-        "system",
         "apple-sign-in",
+        "authentication",
+        "auth",
+        "apple",
+        "sign-in",
+        "login",
         "app"
     ],
     "dependencies": {

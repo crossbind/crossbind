@@ -1540,13 +1540,17 @@ button {
     margin-top: 32px;
 }
 
-.registry-filter-toggle {
+.registry-filter-toggle,
+.registry-active {
     display: none;
 }
 
 .registry-filters {
     position: sticky;
     top: calc(var(--nav-h) + 24px);
+    max-height: calc(100dvh - var(--nav-h) - 40px);
+    overflow-y: auto;
+    padding-inline-end: 6px;
 }
 
 .registry-facet {
@@ -1565,6 +1569,68 @@ button {
     text-transform: uppercase;
 }
 
+.registry-category {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+    border-radius: 6px;
+    outline-offset: -2px;
+}
+
+.registry-category:hover,
+.registry-category[aria-pressed="true"] {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.registry-category[aria-pressed="true"],
+.registry-category[aria-expanded="true"] {
+    font-weight: 600;
+}
+
+.registry-category::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin-inline-start: 5px;
+    border: 1.5px solid transparent;
+    box-sizing: border-box;
+}
+
+.registry-category[aria-expanded]::before {
+    border-block-start-color: currentColor;
+    border-inline-end-color: currentColor;
+    transform: rotate(45deg);
+}
+
+.registry-category[aria-expanded]:dir(rtl)::before {
+    transform: rotate(-45deg);
+}
+
+.registry-category[aria-expanded="true"]::before {
+    transform: rotate(135deg);
+}
+
+.registry-category[aria-expanded="true"]:dir(rtl)::before {
+    transform: rotate(-135deg);
+}
+
+.registry-category[aria-pressed="true"]:not([aria-expanded])::before {
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.registry-children {
+    margin: 3px 0;
+    margin-inline-start: 8px;
+    padding-inline-start: 6px;
+    border-inline-start: 1px solid;
+}
+
+.registry-category,
 .registry-choice {
     display: flex;
     align-items: center;
@@ -1582,6 +1648,7 @@ button {
 
 .registry-count {
     margin-inline-start: auto;
+    padding-inline-end: 5px;
     font-size: 12px;
 }
 
@@ -1630,6 +1697,7 @@ button {
 }
 
 .registry-name {
+    overflow-wrap: anywhere;
     font-size: 18px;
     font-weight: 650;
     letter-spacing: -0.3px;
@@ -1673,6 +1741,7 @@ button {
 }
 
 .registry-place {
+    overflow-wrap: anywhere;
     margin-top: 4px;
 }
 
@@ -1953,6 +2022,44 @@ button {
     .registry-filters {
         display: none;
         position: static;
+        max-height: none;
+        overflow: visible;
+        padding: 0;
+    }
+
+    .registry-category,
+    .registry-choice {
+        min-height: 44px;
+        box-sizing: border-box;
+    }
+
+    .registry-active {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 16px;
+    }
+
+    .registry-active button {
+        font: inherit;
+        font-size: 13px;
+        color: inherit;
+        overflow-wrap: anywhere;
+        background: color-mix(in srgb, currentColor 8%, transparent);
+        border: 0;
+        border-radius: 6px;
+        padding: 8px 10px;
+        cursor: pointer;
+    }
+
+    .registry-active button:last-child {
+        background: transparent;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .registry-bar {
+        flex-wrap: wrap;
     }
 
     .registry-filters[data-open] {

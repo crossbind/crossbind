@@ -37,8 +37,8 @@ export default {
     'On the Extensions page': 'في صفحة الملحقات',
     'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
         'تسرد [صفحة الملحقات](/extensions/) كل حزمة يجدها npm بالكلمة المفتاحية `crossbind-extension` ويأخذ أحدث إصداراتها `crossbind` كتبعية نظيرة (peer)، كما يقدّمها npm وقت بناء الموقع: اسمها ووصفها ومستودعها، دون شيء من ملف README ودون شيء من شيفرتها. ووسمها على npm بأنها متروكة (deprecated) يزيلها من الصفحة.',
-    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
-        'اذكر في ملف `package.json` الخاص بها، في `crossbind.category`، العنوان الذي تندرج تحته: `geo` أو `image` أو `database` أو `crypto` أو `network` أو `text` أو `compression` للمكتبة، و `system` أو `links` أو `webview` لما يفعله التطبيق، و `publishing` أو `installers` لطريقة توزيعه، و `integrations` أو `languages` أو `sources` للأداة. وأي قيمة أخرى تندرج تحت «أخرى».',
+    'In `package.json`, set `crossbind.category` to an ID from the [Extension categories](/reference/extension-api/packaging/#categories) table.':
+        'في `package.json`، عيّن قيمة `crossbind.category` إلى أحد المعرّفات في جدول [فئات الإضافات](/reference/extension-api/packaging/#categories).',
     '**Community** marks every package crossbind did not publish, which crossbind does not review.':
         '**المجتمع** وسمٌ لكل حزمة لم ينشرها crossbind، ولا يراجعها crossbind.',
     '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':

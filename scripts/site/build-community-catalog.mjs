@@ -115,6 +115,9 @@ export function communityRow(name, packument, { siteVersion, blocklist = [] }) {
             category,
             name,
             summary: summaryOf(manifest.description),
+            keywords: Array.isArray(manifest.keywords)
+                ? manifest.keywords.slice(0, 32).filter((word) => typeof word === 'string' && word.length <= 64)
+                : [],
             href: `https://www.npmjs.com/package/${name}`,
             links: repository ? [{ type: 'repository', href: repository }] : [],
             marks,

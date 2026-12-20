@@ -37,8 +37,8 @@ export default {
     'On the Extensions page': '在扩展页面上',
     'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
         '[扩展页面](/extensions/)列出 npm 通过关键字 `crossbind-extension` 找到、且最新版本将 `crossbind` 作为 peer 依赖的每个包，内容与构建网站时 npm 提供的一致：名称、描述和仓库，不含 README，也不含任何代码。在 npm 上将其标记为弃用（deprecate）后，它会从页面上移除。',
-    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
-        '在其 `package.json` 中用 `crossbind.category` 写明它所属的标题：库用 `geo`、`image`、`database`、`crypto`、`network`、`text` 或 `compression`，应用功能用 `system`、`links` 或 `webview`，应用分发用 `publishing` 或 `installers`，工具用 `integrations`、`languages` 或 `sources`。其他任何值都归入“其他”。',
+    'In `package.json`, set `crossbind.category` to an ID from the [Extension categories](/reference/extension-api/packaging/#categories) table.':
+        '在 `package.json` 中，将 `crossbind.category` 设为[扩展类别](/reference/extension-api/packaging/#categories)表中的一个 ID。',
     '**Community** marks every package crossbind did not publish, which crossbind does not review.':
         '**社区**标记所有不是 crossbind 发布的包，crossbind 不会审核它们。',
     '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':

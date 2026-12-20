@@ -115,6 +115,7 @@ export async function readPortsTree(root = REPOSITORY_ROOT) {
             name: DISPLAY_NAMES[family] ?? family,
             npm: portName(family),
             category,
+            keywords: base.keywords ?? [],
             summary: meta.summary,
             nativeVersion: base.nativeVersion,
             license: base.license ?? null,

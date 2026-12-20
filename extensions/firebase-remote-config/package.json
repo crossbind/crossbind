@@ -20,7 +20,7 @@
         "page.js"
     ],
     "crossbind": {
-        "category": "system"
+        "category": "backend"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"
@@ -31,8 +31,11 @@
     "keywords": [
         "crossbind-extension",
         "crossbind",
-        "system",
         "firebase-remote-config",
+        "backend",
+        "firebase",
+        "remote-config",
+        "settings",
         "app"
     ],
     "dependencies": {

@@ -20,7 +20,7 @@
         "page.js"
     ],
     "crossbind": {
-        "category": "system"
+        "category": "advertising"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"
@@ -31,8 +31,11 @@
     "keywords": [
         "crossbind-extension",
         "crossbind",
-        "system",
         "google-ump",
+        "advertising",
+        "ads",
+        "consent",
+        "privacy",
         "app"
     ],
     "dependencies": {

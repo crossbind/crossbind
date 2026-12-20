@@ -20,7 +20,7 @@
         "page.js"
     ],
     "crossbind": {
-        "category": "system"
+        "category": "backend"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"
@@ -31,8 +31,11 @@
     "keywords": [
         "crossbind-extension",
         "crossbind",
-        "system",
         "firebase-app-check",
+        "backend",
+        "firebase",
+        "app-check",
+        "verification",
         "app"
     ],
     "dependencies": {

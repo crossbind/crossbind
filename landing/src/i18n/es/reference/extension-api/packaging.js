@@ -1,5 +1,9 @@
 // The reference's "Packaging and testing" page (src/reference/pages/extension-api/packaging.js) in Spanish, keyed by its English.
 export default {
+    Group: 'Grupo',
+    'Extension categories': 'Categorías de extensiones',
+    'Choose one `crossbind.category` ID for the feature your extension exposes. The catalog derives the group from that ID. Community packages with a missing or unknown ID appear under Other. Add search terms to npm `keywords`.':
+        'Elige un solo ID de `crossbind.category` para la función de tu extensión. El catálogo deduce el grupo de ese ID. Los paquetes de la comunidad sin un ID válido aparecen en Otros. Añade términos de búsqueda a `keywords` en npm.',
     'Packaging and testing': 'Empaquetado y pruebas',
     "What an extension's package holds, and how to test it.":
         'Lo que contiene el paquete de una extensión, y cómo probarlo.',

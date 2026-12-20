@@ -1,5 +1,9 @@
 // The reference's "Packaging and testing" page (src/reference/pages/extension-api/packaging.js) in Korean, keyed by its English.
 export default {
+    Group: '그룹',
+    'Extension categories': '확장 카테고리',
+    'Choose one `crossbind.category` ID for the feature your extension exposes. The catalog derives the group from that ID. Community packages with a missing or unknown ID appear under Other. Add search terms to npm `keywords`.':
+        '확장이 제공하는 기능에 맞는 `crossbind.category` ID를 하나 선택하세요. 카탈로그는 이 ID로 그룹을 결정합니다. ID가 없거나 알 수 없는 커뮤니티 패키지는 기타에 표시됩니다. npm의 `keywords`에 검색어를 추가하세요.',
     'Packaging and testing': '패키징과 테스트',
     "What an extension's package holds, and how to test it.": '확장의 패키지에 담기는 것과 테스트 방법.',
     "What an extension's package holds, and how it is tested.": '확장의 패키지에 담기는 것과 패키지를 테스트하는 방법입니다.',

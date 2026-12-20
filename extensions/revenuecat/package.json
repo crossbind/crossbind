@@ -20,7 +20,7 @@
         "page.js"
     ],
     "crossbind": {
-        "category": "system"
+        "category": "payments"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"
@@ -31,8 +31,11 @@
     "keywords": [
         "crossbind-extension",
         "crossbind",
-        "system",
         "revenuecat",
+        "payments",
+        "subscriptions",
+        "in-app-purchases",
+        "iap",
         "app"
     ],
     "dependencies": {
