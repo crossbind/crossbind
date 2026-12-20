@@ -358,6 +358,30 @@ static void inspectTasks(NSView *page, const std::string &action, crossbind::Cal
 
 // Test-only. Inspect AppKit objects in this page, without system accessibility permissions.
 void crossbind_extension_a11yprobe(crossbind::Registry &registry) {
+    registry.function("a11yprobe.toolbar", [](crossbind::Call call) {
+        crossbind::onMainThread([call] {
+            auto host = crossbind::windowOf(call.page().windowId());
+            if (!host || host->page().id() != call.page().id()) return call.reject("Page closed");
+            NSView *page = (__bridge NSView *)host->webView();
+            NSView *parent = page.superview;
+            if (!parent) return call.reject("No AppKit parent");
+            [parent layoutSubtreeIfNeeded];
+            NSMutableDictionary *controls = [NSMutableDictionary dictionary];
+            for (NSView *child in parent.subviews) if (child != page) taskViews(child, controls);
+            NSButton *tab = controls[@"Saved"], *action = controls[@"Edit"];
+            if (!tab && !action && NSEqualRects(page.frame, parent.bounds)) return call.resolve("absent");
+            if (![tab isKindOfClass:NSButton.class] || ![action isKindOfClass:NSButton.class]) return call.resolve("pending");
+            for (NSButton *button in @[tab, action]) {
+                NSRect frame = [button convertRect:button.bounds toView:parent];
+                if (NSIsEmptyRect(frame) || NSMaxX(frame) > NSMinX(page.frame)) return call.resolve("pending");
+            }
+            if (call.options()["click"].asBool(false)) {
+                [tab performClick:nil];
+                [action performClick:nil];
+            }
+            call.resolve("mapped");
+        });
+    });
     registry.function("a11yprobe.desktop", [](crossbind::Call call) {
         crossbind::onMainThread([call] {
             auto host = crossbind::windowOf(call.page().windowId());
