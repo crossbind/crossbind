@@ -23,6 +23,7 @@ import { deviceProblems } from './device-checks.mjs';
 import { ownPids } from './copies.mjs';
 import { listenForWays } from './listener.mjs';
 import { LINK_SCHEME } from './links.mjs';
+import { captureWindow } from './mac-window.mjs';
 import { waysTable } from './probe.mjs';
 import { standIn } from './stand-in.mjs';
 import {
@@ -255,13 +256,6 @@ function turnTheme(theme) {
     if (platform === 'android') execFileSync(adb, ['shell', 'cmd', 'uimode', 'night', theme === 'dark' ? 'yes' : 'no']);
 }
 
-// macOS: the app's window, by the window server's list, which needs no permission to read.
-const WINDOW_OF = (pid) => `ObjC.import('CoreGraphics');
-const list = $.CGWindowListCopyWindowInfo(0, 0);
-const windows = Array.from({ length: $.CFArrayGetCount(list) }, (_, at) => ObjC.deepUnwrap(ObjC.castRefToObject($.CFArrayGetValueAtIndex(list, at))));
-const found = windows.find((window) => window.kCGWindowOwnerPID === ${pid} && window.kCGWindowLayer === 0 && window.kCGWindowIsOnscreen);
-found ? String(found.kCGWindowNumber) : ''`;
-
 // Where a screenshot of the name goes, an earlier one removed.
 function shotFile(name) {
     mkdirSync(shotsDir, { recursive: true });
@@ -282,14 +276,14 @@ async function screenshot({ name }) {
     // A command that does not end fails the shot by its name, where the page would wait out the run's deadline, with
     // what tells its cause; the shot is not taken again, which would hide it.
     const take = (command, args, options) => execAsync(command, args, { ...options, timeout: SHOT_MS }).catch((error) => {
-        throw new Error(error.killed ? `the screenshot ${name} did not end in ${SHOT_MS / 1000} s, ${pastDeadline(name, startedAt)}` : error.message);
+        if (!error.killed) throw error;
+        throw new Error(`the screenshot ${name} did not end in ${SHOT_MS / 1000} s, ${pastDeadline(name, startedAt)}`);
     });
     if (isPhone) {
         const { stdout } = await take(...phoneShot(file), { encoding: 'buffer', maxBuffer: 64 * MB });
         if (platform === 'android') writeFileSync(file, stdout);
     } else if (process.platform === 'darwin') {
-        const window = (await take('osascript', ['-l', 'JavaScript', '-e', WINDOW_OF(opened.child.pid)], { encoding: 'utf8' })).stdout.trim();
-        if (window) await take('screencapture', ['-o', '-x', `-l${window}`, file]);
+        await captureWindow(opened.child.pid, file, take);
     }
     if (existsSync(file)) shotsTaken.push(name);
 }
