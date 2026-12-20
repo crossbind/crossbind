@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>RevenueCat UI · Member lounge</title>
+    <style>
+        body { --accent: #ffb597; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>RevenueCat UI</span></header>
+    <main>
+        <h1>Member lounge</h1>
+        <fieldset id="panel" disabled>
+            <p>Open RevenueCat’s native subscription screens with a Test Store project. Listen for customer changes to see updated access.</p>
+            <section class="hero">
+                <small>Latest entitlements</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="8" y="6" width="56" height="36" rx="6"/><path d="M8 17h56M16 32h14M47 27l4 4 8-9"/>
+                </svg>
+                <strong id="state">No updates yet</strong>
+            </section>
+            <section id="setup">
+                <h2>Test Store</h2>
+                <label>Public Test Store key<input id="key" placeholder="test_…" autocapitalize="none" spellcheck="false" autocomplete="off"></label>
+                <label>Test user ID (optional)<input id="user" autocapitalize="none" spellcheck="false"></label>
+                <button class="primary" id="connect">Connect RevenueCat</button>
+            </section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Customer updates</h2>
+                    <p id="listener">Listener off</p>
+                    <button id="watch">Start listening</button>
+                </section>
+                <section>
+                    <h2>Subscription screens</h2>
+                    <button class="primary" id="paywall">Open paywall</button>
+                    <button id="center">Open Customer Center</button>
+                    <p>Opening a screen does not confirm a purchase. Check the latest entitlements above.</p>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

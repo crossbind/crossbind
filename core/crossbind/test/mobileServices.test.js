@@ -110,6 +110,12 @@ const probes = {
     superwall: ['register', { placement: 'demo' }],
 };
 
+test('the services app covers the same extensions as the combined fixture', async () => {
+    const { default: demo } = await import('../../../examples/mobile-services/crossbind.config.js');
+    const names = project => project.extensions.map(item => item.name).sort();
+    expect(names(demo)).toEqual(names(config));
+});
+
 test.each(config.extensions.slice(1).map(item => [item.name, item]))('%s loads alone and exposes its page API', async (name, item) => {
     const pkg = '@crossbind/extension-' + name;
     const descriptor = await import(pathToFileURL(resolve(pkg)).href);
@@ -125,6 +131,10 @@ test.each(config.extensions.slice(1).map(item => [item.name, item]))('%s loads a
     if (name === 'admob') expect(verification).toContain('name="user-messaging-platform"');
     // Superwall likewise resolves Play Review without the in-app-review extension.
     if (name === 'superwall') expect(verification).toContain('group="com.google.android.play" name="review"');
+    // Standalone apps resolve versions that the combined fixture can upgrade away.
+    if (name === 'intercom') expect(verification).toContain('name="guava-parent-33.3.1-android.pom"');
+    if (name === 'revenuecat-ui') expect(verification).toContain('name="savedstate-android" version="1.3.1"');
+    if (name === 'stripe') expect(verification).toContain('name="runtime-annotation-android" version="1.9.0"');
     expect(ios.native.some(entry => entry.name === name)).toBe(native);
     expect(android.native.some(entry => entry.name === name)).toBe(native && name !== 'apple-sign-in');
     const app = vi.fn().mockResolvedValue('reply');

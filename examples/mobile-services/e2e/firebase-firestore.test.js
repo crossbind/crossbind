@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { parseHTML } from 'linkedom';
+import { build } from 'vite';
+import * as sdk from '@crossbind/extension-firebase-firestore/page';
+import { connectProject, launch } from './test.mjs';
+
+test('Shared note connects a test project and exercises the page API', async (t) => {
+    let watch;
+    const demo = await launch(t, build, parseHTML, sdk, 'services/firebase-firestore', (name, options, channel) => {
+        if (name.endsWith('.onDocument')) watch = channel;
+        if (name.endsWith('.getDocument')) return null;
+        return false;
+    });
+    await connectProject(demo);
+    const { el, click, calls, window } = demo;
+    el('note').value = 'private/doc';
+    await click('save');
+    assert.equal(calls.length, 2);
+    el('note').value = 'sample';
+    await click('load');
+    assert.equal(el('state').textContent, 'No note found');
+    await click('save');
+    assert.deepEqual(calls.at(-1).options, { path: 'crossbind-demo-notes/sample', data: { text: 'Pick up the prints' }, merge: true });
+    await click('watch');
+    watch.onMessage({ text: 'Second device' });
+    assert.equal(el('state').textContent, 'Second device');
+    assert.equal(el('draft').value, 'Pick up the prints');
+    await click('edit');
+    assert.equal(el('draft').value, 'Second device');
+    await click('delete');
+    await click('cancel');
+    assert.equal(calls.at(-1).name, 'firebase-firestore.onDocument');
+    await click('delete');
+    await click('erase');
+    assert.deepEqual(calls.at(-1).options, { path: 'crossbind-demo-notes/sample' });
+    assert.ok(watch.signal.aborted);
+    assert.ok(el('delete').hidden);
+    await click('watch');
+    el('note').dispatchEvent(new window.Event('input'));
+    assert.ok(watch.signal.aborted);
+    demo.coverage();
+});

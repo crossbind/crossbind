@@ -1,0 +1,7 @@
+textarea {
+    font: 400 .94rem/1.5 var(--mono); color: inherit; width: 100%; resize: vertical;
+    margin-top: .55rem; padding: .85rem; border: 1px solid var(--rule); border-radius: .65rem; background: var(--paper);
+}
+#identity { font: 700 .8rem/1.4 var(--mono); text-align: right; }
+#workspace .row { flex-wrap: wrap; }
+#workspace .row button { flex: 1 1 7rem; }

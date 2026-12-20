@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Biometrics · Ticket gate</title>
+    <style>
+        body { --accent: #a6e5cb; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Biometrics</span></header>
+    <main>
+        <h1>Ticket gate</h1>
+        <fieldset id="panel" disabled>
+            <p>Use your device’s biometric prompt to reveal a sample seat number.</p>
+            <section class="hero">
+                <small>Evening show</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 17V6h11m20 0h11v11m0 14v11H46m-20 0H15V31M28 16v5m16-5v5M36 16v11h-3m-4 5q7 6 14 0"/>
+                </svg>
+                <strong id="state">Ticket locked</strong>
+            </section>
+            <section>
+                <h2>Device check</h2>
+                <p id="availability">Check for an enrolled face or fingerprint.</p>
+                <button id="check">Check availability</button>
+            </section>
+            <section id="gate" hidden>
+                <label>Prompt message<input id="reason" maxlength="80" value="Reveal my seat number"></label>
+                <button id="unlock" class="primary">Unlock ticket</button>
+            </section>
+            <button id="lock" hidden>Lock ticket</button>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Branch · Referral desk</title>
+    <style>
+        body { --accent: #91e4cb; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+        pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Branch</span></header>
+    <main>
+        <h1>Referral desk</h1>
+        <fieldset id="panel" disabled>
+            <section class="hero">
+                <small>Latest session</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="14" cy="24" r="6"/><path d="M20 24h8c11 0 6-15 19-15h8M28 24c11 0 6 15 19 15h8"/><circle cx="61" cy="9" r="6"/><circle cx="61" cy="39" r="6"/>
+                </svg>
+                <strong id="state">No session</strong>
+            </section>
+            <section id="setup">
+                <label>Branch key<input type="password" id="key" placeholder="key_test_…" autocomplete="off"></label>
+                <button class="primary" id="initialize">Start session</button>
+            </section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Inspect a link</h2>
+                    <label>Referral URL<input type="url" id="url" placeholder="https://example.app.link/…"></label>
+                    <button class="primary" id="handle">Open referral</button>
+                    <details><summary>Returned parameters</summary><pre id="params"></pre></details>
+                </section>
+                <section>
+                    <h2>Identity</h2>
+                    <label>Test user ID<input id="userId" value="reader-01"></label>
+                    <div class="row"><button id="identify">Set identity</button><button id="logout">Log out</button></div>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

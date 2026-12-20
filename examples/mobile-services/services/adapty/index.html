@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Adapty · Plan explorer</title>
+    <style>
+        body { --accent: #b8cdff; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+        #products button, #selection { overflow-wrap: anywhere; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Adapty</span></header>
+    <main>
+        <h1>Plan explorer</h1>
+        <fieldset id="panel" disabled>
+            <p>Use a test app and a store sandbox account. A public SDK key alone does not put the store in sandbox mode.</p>
+            <section class="hero">
+                <small>Active access levels</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 16 36 4l28 12-28 12ZM8 24l28 12 28-12M8 32l28 12 28-12"/>
+                </svg>
+                <strong id="state">Not checked</strong>
+            </section>
+            <section id="setup">
+                <h2>Test project</h2>
+                <label>Public SDK key<input id="key" placeholder="public_live…" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+                <label>Test user ID (optional)<input id="user" autocapitalize="none" spellcheck="false"></label>
+                <button class="primary" id="connect">Configure Adapty</button>
+            </section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Customer profile</h2>
+                    <button id="profile">Refresh access</button>
+                    <button id="restore">Restore purchases</button>
+                </section>
+                <section>
+                    <h2>Store products</h2>
+                    <label>Placement ID<input id="placement" placeholder="welcome" autocapitalize="none" spellcheck="false"></label>
+                    <button id="load" class="primary">Load products</button>
+                    <p id="summary"></p>
+                    <div id="products"></div>
+                </section>
+                <section id="review" hidden>
+                    <h2>Review purchase</h2>
+                    <p id="selection"></p>
+                    <p>Confirm you are using the store sandbox. A production account could be charged.</p>
+                    <button id="buy" class="primary">Continue to store</button>
+                    <button id="cancel">Cancel</button>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

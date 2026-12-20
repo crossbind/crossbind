@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Firebase App Check · App verification</title>
+    <style>
+        body { --accent: #c2d6ff; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Firebase App Check</span></header>
+    <main>
+        <h1>App verification</h1>
+        <fieldset id="panel" disabled>
+            <p>Request a proof of app identity using App Attest on iOS or Play Integrity on Android.</p>
+            <section class="hero">
+                <small>Attestation</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <path d="M36 3 55 10v11q0 14-19 24Q17 35 17 21V10zM25 22l7 7 14-14"/>
+                </svg>
+                <strong id="state">No token yet</strong>
+            </section>
+            <section id="setup"></section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Verify this installation</h2>
+                    <p>Use a registered device and a configured provider. The token stays hidden.</p>
+                    <button id="get" class="primary">Request token</button>
+                    <button id="refresh">Force refresh</button>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

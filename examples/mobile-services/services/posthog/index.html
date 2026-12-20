@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>PostHog · Search events</title>
+    <style>
+        body { --accent: #ffbc88; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>PostHog</span></header>
+    <main>
+        <h1>Search events</h1>
+        <fieldset id="panel" disabled>
+            <p>Try PostHog with a test project and fictional data. Starting the SDK may send device and session information.</p>
+            <section class="hero">
+                <small>Events submitted</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M46 31l13 12M49 20a16 16 0 1 1-32 0 16 16 0 1 1 32 0ZM26 20h14m-14 6h8"/>
+                </svg>
+                <strong id="state">0</strong>
+            </section>
+            <section id="setup">
+                <h2>Test project</h2>
+                <label>Project token<input id="key" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+                <label>HTTPS host (optional)<input type="url" id="host" placeholder="https://us.i.posthog.com" autocapitalize="none" spellcheck="false"></label>
+                <button class="primary" id="connect">Start PostHog</button>
+            </section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>Sample event</h2>
+                    <label>Event name<input id="event" value="search_completed" autocapitalize="none" spellcheck="false"></label>
+                    <label>Properties (optional JSON)<textarea id="properties" rows="3" autocapitalize="none" spellcheck="false">{"category":"books","results":8}</textarea></label>
+                    <p>Use strings and numbers. Leave blank to send just the event name.</p>
+                    <button class="primary" id="send">Capture event</button>
+                    <button id="flush">Flush queued events</button>
+                </section>
+                <section>
+                    <div class="row"><h2>Identity</h2><span id="identity">No ID set here</span></div>
+                    <label>Fictional user ID<input id="user" placeholder="tester-01" autocapitalize="none" spellcheck="false"></label>
+                    <div class="row"><button id="identify">Set user ID</button><button id="reset">Reset identity</button></div>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

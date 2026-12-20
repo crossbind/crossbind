@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>In-App Review · Finish line</title>
+    <style>
+        body { --accent: #c5ed65; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+        [aria-pressed] { text-align: left; }
+        [aria-pressed]::before { content: "○"; margin-right: .8rem; }
+        [aria-pressed="true"] { background: var(--accent); border-color: transparent; }
+        [aria-pressed="true"]::before { content: "✓"; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>In-App Review</span></header>
+    <main>
+        <h1>Finish line</h1>
+        <fieldset id="panel" disabled>
+            <p>Try the store review flow after completing a short sample task.</p>
+            <section class="hero">
+                <small>Daily checklist</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 44V5c14-9 26 9 41 0v23c-15 9-27-9-41 0M29 15l6 6 10-10"/>
+                </svg>
+                <strong id="state">0 of 3 done</strong>
+            </section>
+            <section>
+                <h2>Pack for a walk</h2>
+                <p>Complete the list to request a review once per session. The store decides whether a prompt appears.</p>
+                <button id="water" aria-pressed="false">Water bottle</button>
+                <button id="keys" aria-pressed="false">Keys</button>
+                <button id="map" aria-pressed="false">Trail map</button>
+            </section>
+            <section id="result" hidden>
+                <h2 id="outcome">Ready to go</h2>
+                <p id="detail"></p>
+            </section>
+            <button id="reset">Reset checklist</button>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Firebase Remote Config · Release controls</title>
+    <style>
+        body { --accent: #f7d2a3; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Firebase Remote Config</span></header>
+    <main>
+        <h1>Release controls</h1>
+        <fieldset id="panel" disabled>
+            <p>Try a remote welcome message, a feature flag and a numeric limit. Edit the keys to match your test project.</p>
+            <section class="hero">
+                <small>Latest fetch</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <path d="M6 12h12m10 0h38M6 24h37m10 0h13M6 36h21m10 0h29"/><circle cx="23" cy="12" r="5"/><circle cx="48" cy="24" r="5"/><circle cx="32" cy="36" r="5"/>
+                </svg>
+                <strong id="state">Not fetched</strong>
+            </section>
+            <section id="setup"></section>
+            <div id="workspace" hidden>
+                <section>
+                    <button id="fetch" class="primary">Fetch and activate</button>
+                    <p>Read the active values below before or after fetching.</p>
+                </section>
+                <section>
+                    <h2>Welcome message</h2>
+                    <label>String key<input id="textKey" value="welcome_message" autocapitalize="none"></label>
+                    <button id="text">Read string</button>
+                    <pre id="textResult">Unread</pre>
+                </section>
+                <section>
+                    <h2>Beta access</h2>
+                    <label>Boolean key<input id="flagKey" value="beta_enabled" autocapitalize="none"></label>
+                    <button id="flag">Read flag</button>
+                    <pre id="flagResult">Unread</pre>
+                </section>
+                <section>
+                    <h2>Daily limit</h2>
+                    <label>Number key<input id="limitKey" value="daily_limit" autocapitalize="none"></label>
+                    <button id="limit">Read number</button>
+                    <pre id="limitResult">Unread</pre>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 // The Examples page (src/pages/examples.js) in Chinese (Taiwan), keyed by its English; its controls are in ui.js.
 export default {
+    'Mobile · Services': '行動裝置 · 服務',
     Examples: '範例',
     '{apps} apps on {libraries} open-source C and C++ libraries running in the browser, each with its code, and a start for every create-crossbind template: web, Node.js, mobile, desktop, edge, executables, libraries and app extensions.':
         '在瀏覽器中執行的 {apps} 個應用程式，建立在 {libraries} 個開源 C 和 C++ 函式庫之上，每個都附有程式碼；還有每個 create-crossbind 範本的起始專案：Web、Node.js、行動裝置、桌面、邊緣、執行檔、函式庫和應用程式擴充功能。',

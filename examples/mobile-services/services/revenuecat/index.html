@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>RevenueCat · Membership</title>
+    <style>
+        body { --accent: #ffad9b; --paper: #fbf6f4; --ink: #411c23; --rule: #decace; }
+        .hero { border-radius: 1rem 1rem 1rem 0; }
+        #offers button { text-align: left; overflow-wrap: anywhere; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>RevenueCat</span></header>
+    <main>
+        <h1>Membership</h1>
+        <fieldset id="panel" disabled>
+            <p>Explore plans and restore access with a RevenueCat Test Store project.</p>
+            <section class="hero">
+                <small>Active entitlements</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+                    <ellipse cx="36" cy="24" rx="33" ry="11" transform="rotate(-32 36 24)"/>
+                    <ellipse cx="36" cy="24" rx="33" ry="11" transform="rotate(32 36 24)"/>
+                    <circle cx="36" cy="24" r="5" fill="currentColor"/>
+                </svg>
+                <strong id="access">Not connected</strong>
+            </section>
+            <section id="setup">
+                <h2>Test Store</h2>
+                <label>Public SDK key<input id="key" placeholder="test_…" autocapitalize="none" spellcheck="false"></label>
+                <button id="configure" class="primary">Connect RevenueCat</button>
+            </section>
+            <div id="membership" hidden>
+                <section>
+                    <h2>Available plans</h2>
+                    <p id="empty">Load the current offering to see its packages.</p>
+                    <div id="offers"></div>
+                    <button id="refresh">Refresh plans</button>
+                    <button id="restore">Restore purchases</button>
+                </section>
+                <section>
+                    <h2>Customer</h2>
+                    <label>Test user ID<input id="user" autocapitalize="none" spellcheck="false"></label>
+                    <div class="row"><button id="login">Log in</button><button id="logout">Log out</button></div>
+                    <button id="info">Refresh access</button>
+                    <button id="watch">Listen for changes</button>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

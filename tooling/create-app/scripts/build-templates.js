@@ -83,6 +83,7 @@ export function makeFilter(entry) {
     return (src) => {
         if (workspaceOnly.has(src)) return false;
         const base = path.basename(src);
+        if (entry.key === 'mobile-services' && base.startsWith('.env') && base !== '.env.example') return false;
         if (skipDirs.has(base)) return false;
         if (skipFiles.has(base)) return false;
         if (base.endsWith('.xcframework')) return false;

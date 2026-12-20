@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Firebase Messaging · Push inbox</title>
+    <style>
+        body { --accent: #aadbe0; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Firebase Messaging</span></header>
+    <main>
+        <h1>Push inbox</h1>
+        <fieldset id="panel" disabled>
+            <p>Request notification access, join a test topic and watch the messages this device receives or opens.</p>
+            <section class="hero">
+                <small>Permission</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <path d="M10 35h52l-9-12v-4a17 17 0 0 0-34 0v4zM29 39q7 12 14 0"/>
+                </svg>
+                <strong id="state">Not requested</strong>
+            </section>
+            <section id="setup"></section>
+            <div id="workspace" hidden>
+                <section>
+                    <h2>This device</h2>
+                    <button id="permission" class="primary">Request permission</button>
+                    <button id="token">Get registration token</button>
+                    <div id="registration" hidden>
+                        <label>Private device token<input id="deviceToken" readonly></label>
+                        <button id="hide">Hide token</button>
+                    </div>
+                </section>
+                <section>
+                    <h2>Test topic</h2>
+                    <label>Topic name<input id="topic" value="crossbind_demo" autocapitalize="none" spellcheck="false"></label>
+                    <div class="row"><button id="join">Subscribe</button><button id="leave">Unsubscribe</button></div>
+                </section>
+                <section>
+                    <h2>Incoming events</h2>
+                    <button id="watch" class="primary">Start listening</button>
+                    <p id="last">No messages yet</p>
+                    <pre id="payload" hidden></pre>
+                    <button id="clearMessage">Clear message</button>
+                </section>
+            </div>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

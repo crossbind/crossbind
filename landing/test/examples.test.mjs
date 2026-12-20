@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import TEMPLATE_MANIFEST from '../../tooling/create-app/src/manifest.json' with { type: 'json' };
 import { DEMOS as HOSTED_DEMOS } from '../../scripts/site/build-example-demos.mjs';
 import { APP_LIST } from '../src/apps/appList.js';
+import { mobileSummaries } from '../src/extensions/mobile.js';
 import EXAMPLES_PAGE, {
-    APP_GROUPS, DEFAULT_TEMPLATE, examplePages, groupApps, TEMPLATE_GROUPS,
+    APP_GROUPS, commandsFor, DEFAULT_TEMPLATE, examplePages, groupApps, servicesPublished, serviceTemplateFor, TEMPLATE_GROUPS,
 } from '../src/pages/examples.js';
 import { RELEASE } from '../src/release.js';
 
@@ -30,6 +31,27 @@ test('each command picks its template the way create-crossbind reads its argumen
         assert.equal(dir, { lib: 'my-lib', extension: 'my-extension' }[picked[0].kind] ?? 'my-app', template.command);
         assert.ok(template.source.endsWith(`/${picked[0].source}`), template.source);
     }
+});
+
+test('all service pages share one mobile template', () => {
+    const demo = serviceTemplateFor('haptics');
+    for (const name of Object.keys(mobileSummaries)) assert.equal(serviceTemplateFor(name), demo);
+    assert.equal(demo.key, 'mobile-services');
+    assert.deepEqual(words(demo.command).slice(-2), ['Mobile', 'Services']);
+    if (demo.workspace) {
+        assert.deepEqual(commandsFor(demo), ['ios', 'android'].map(platform => 'pnpm --dir examples/mobile-services run ' + platform));
+        assert.ok(demo.source.endsWith('/tree/main/examples/mobile-services'));
+    } else assert.deepEqual(commandsFor(demo), [demo.command]);
+    assert.equal(serviceTemplateFor('desktop-app'), undefined);
+});
+
+test('npm creation needs the template and all its service packages', () => {
+    const creatorTemplates = ['mobile-services'];
+    const packages = ['app', ...Object.keys(mobileSummaries)].map(name => ({ name: '@crossbind/extension-' + name, version: '2.0.0' }));
+    assert.equal(servicesPublished({ creatorTemplates, packages }), true);
+    assert.equal(servicesPublished({ creatorTemplates: [], packages }), false);
+    assert.equal(servicesPublished({ creatorTemplates, packages: packages.slice(1) }), false);
+    assert.equal(servicesPublished({ creatorTemplates, packages: packages.slice(0, -1) }), false);
 });
 
 test('every library app is in exactly one category', () => {

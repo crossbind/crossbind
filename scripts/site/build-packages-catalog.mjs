@@ -147,7 +147,12 @@ export async function buildPackagesCatalog({ root = REPOSITORY_ROOT, distTag, fi
     assertTagged(packages, tags, distTag);
     const unpublished = packages.filter(({ version }) => !version).map(({ name }) => name);
     if (unpublished.length) log(`Not on npm ${distTag}: ${unpublished.join(', ')}`);
-    return { schemaVersion: 2, source: fixture ? 'fixture' : 'live', distTag, packages, histories };
+    // Check the generator's tagged manifest before offering a new service template on the site.
+    const creator = packages.find(({ name }) => name === 'create-crossbind');
+    const creatorTemplates = creator?.version
+        ? JSON.parse(git('show', `refs/tags/create-crossbind@${creator.version}:tooling/create-app/src/manifest.json`)).map(({ key }) => key)
+        : [];
+    return { schemaVersion: 2, source: fixture ? 'fixture' : 'live', distTag, packages, histories, creatorTemplates };
 }
 
 export function renderPackagesModule(catalog) {

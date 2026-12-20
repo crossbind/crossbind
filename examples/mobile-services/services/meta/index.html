@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Meta · App events</title>
+    <style>
+        body { --accent: #b0d7ff; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Meta</span></header>
+    <main>
+        <h1>App events</h1>
+        <fieldset id="panel" disabled>
+            <section class="hero">
+                <small>Events logged this session</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 41h62M12 34V23h9v11zM31 34V6h9v28zM50 34V15h9v19z"/>
+                </svg>
+                <strong id="state">0 events</strong>
+            </section>
+            <section id="setup">
+                <label>Meta app ID<input id="appId" inputmode="numeric"></label>
+                <label>Client token<input type="password" id="clientToken" autocomplete="off"></label>
+                <button class="primary" id="initialize">Initialize events</button>
+            </section>
+            <section id="workspace" hidden>
+                <h2>Custom event</h2>
+                <label>Event name<input id="name" value="tutorial_completed" autocapitalize="none"></label>
+                <label>Optional parameters as JSON<input id="params" value='{"step":3,"screen":"intro"}' autocapitalize="none" spellcheck="false"></label>
+                <p>Use text and numbers only. Leave out personal data.</p>
+                <button class="primary" id="logEvent">Log event</button>
+                <button id="flush">Flush events</button>
+            </section>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

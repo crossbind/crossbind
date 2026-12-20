@@ -36,6 +36,8 @@ test("a template's own commands run with the project's package manager", () => {
 
 test("the next steps run a project's own bin with its package manager", async () => {
     const { runSteps } = await import('../src/next-steps.js');
+    const services = MANIFEST.find((entry) => entry.key === 'mobile-services');
+    assert.deepEqual(runSteps(services, {}, 'pnpm'), ['pnpm run ios   # or: pnpm run android']);
     const expo = MANIFEST.find((entry) => entry.key === 'mobile-reactnative-expo');
     assert.deepEqual(runSteps(expo, {}, 'pnpm'), ['pnpm exec expo prebuild', 'pnpm run ios   # or: pnpm run android']);
     assert.deepEqual(runSteps(expo, {}, 'npm'), ['npx expo prebuild', 'npm run ios   # or: npm run android']);

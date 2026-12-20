@@ -1,5 +1,6 @@
 // The Examples page (src/pages/examples.js) in Indonesian, keyed by its English; its controls are in ui.js.
 export default {
+    'Mobile · Services': 'Seluler · Layanan',
     Examples: 'Contoh',
     '{apps} apps on {libraries} open-source C and C++ libraries running in the browser, each with its code, and a start for every create-crossbind template: web, Node.js, mobile, desktop, edge, executables, libraries and app extensions.':
         '{apps} aplikasi yang dibangun di atas {libraries} pustaka C dan C++ sumber terbuka dan berjalan di browser, masing-masing beserta kodenya, serta titik awal untuk setiap templat create-crossbind: web, Node.js, seluler, desktop, edge, program native, pustaka, dan ekstensi aplikasi.',

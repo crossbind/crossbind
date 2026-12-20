@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Apple Sign-In · Identity check</title>
+    <style>
+        body { --accent: #d9d9ed; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Apple Sign-In</span></header>
+    <main>
+        <h1>Identity check</h1>
+        <fieldset id="panel" disabled>
+            <p>Request a credential from Apple on iOS. Each attempt starts with a fresh nonce and state.</p>
+            <section class="hero">
+                <small>Apple credential</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="7" width="54" height="34" rx="6"/><circle cx="25" cy="20" r="5"/><path d="M16 33q9-14 18 0m7-14h14M41 26h9"/>
+                </svg>
+                <strong id="state">Ready to start</strong>
+            </section>
+            <section>
+                <h2>One-time request</h2>
+                <button class="primary" id="signIn">Sign in with Apple</button>
+                <div id="result" hidden>
+                    <p>State matched. Received a user identifier, ID token and authorization code. Values discarded.</p>
+                    <button id="clearResult">Clear result</button>
+                </div>
+                <p>This demo stops before server verification. It does not create an app session.</p>
+            </section>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

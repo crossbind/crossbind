@@ -66,3 +66,14 @@ test('a packaged app stays out of its template', () => {
     const electron = entryOf('desktop-electron');
     assert.equal(makeFilter(electron)(path.join(REPO_ROOT, electron.source, 'out')), false);
 });
+
+test('one mobile services template includes setup examples and excludes local settings', () => {
+    const entry = entryOf('mobile-services');
+    assert.equal(entry.group, 'Mobile');
+    assert.equal(entry.framework, null);
+    assert.equal(entry.label, 'Services');
+    assert.equal(MANIFEST.some(item => item.key.startsWith('service-')), false);
+    const keep = makeFilter(entry);
+    assert.equal(keep('.env.example'), true);
+    for (const file of ['.env', '.env.local', '.env.production', '.env.test.local']) assert.equal(keep(file), false);
+});

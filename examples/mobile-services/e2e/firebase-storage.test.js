@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { parseHTML } from 'linkedom';
+import { build } from 'vite';
+import * as sdk from '@crossbind/extension-firebase-storage/page';
+import { connectProject, launch } from './test.mjs';
+
+test('Cloud files connects a test project and exercises the page API', async (t) => {
+    const demo = await launch(t, build, parseHTML, sdk, 'services/firebase-storage', (name) => name.endsWith('getDownloadURL') ? 'https://example.test/private' : false);
+    await connectProject(demo);
+    const { el, click, calls } = demo;
+    el('bucket').value = 'gs://invalid';
+    await click('upload');
+    assert.equal(calls.length, 2);
+    el('bucket').value = 'demo.example';
+    el('text').value = 'Günlük ✓';
+    await click('upload');
+    const { path, base64 } = calls.at(-1).options;
+    assert.match(path, /^crossbind-demo\/note-.*\.txt$/);
+    assert.equal(Buffer.from(base64, 'base64').toString(), 'Günlük ✓');
+    await click('url');
+    assert.equal(el('address').value, 'https://example.test/private');
+    assert.ok(!el('log').textContent.includes('https://example.test/private'));
+    await click('hide');
+    assert.equal(el('address').value, '');
+    await click('delete');
+    await click('cancel');
+    assert.ok(el('confirm').hidden);
+    await click('delete');
+    await click('erase');
+    assert.deepEqual(calls.at(-1).options, { bucket: 'demo.example', path });
+    assert.ok(el('object').hidden);
+    demo.coverage();
+});

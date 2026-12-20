@@ -1,5 +1,6 @@
 // The Examples page (src/pages/examples.js) in Russian, keyed by its English; its controls are in ui.js.
 export default {
+    'Mobile · Services': 'Мобильные · Сервисы',
     Examples: 'Примеры',
     '{apps} apps on {libraries} open-source C and C++ libraries running in the browser, each with its code, and a start for every create-crossbind template: web, Node.js, mobile, desktop, edge, executables, libraries and app extensions.':
         'Приложения на библиотеках C и C++ с открытым исходным кодом, работающие в браузере, каждое со своим кодом (приложений\u00a0— {apps}, библиотек\u00a0— {libraries}), и стартовый проект для каждого шаблона create-crossbind: веб, Node.js, мобильные, десктоп, edge, исполняемые файлы, библиотеки и расширения приложений.',

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Secure Storage · Pocket vault</title>
+    <style>
+        body { --accent: #beb9ff; }
+        header span { text-align: right; }
+        .hero small { padding-right: 4.5rem; }
+        #state { white-space: pre-wrap; }
+        #erase { color: #982e23; }
+    </style>
+</head>
+<body>
+    <header><a href="../../index.html">Services</a><span>Secure Storage</span></header>
+    <main>
+        <h1>Pocket vault</h1>
+        <fieldset id="panel" disabled>
+            <p>Save a sample value on this device. Use fictional data only.</p>
+            <section class="hero">
+                <small>Local storage</small>
+                <svg viewBox="0 0 72 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="14" y="4" width="44" height="40" rx="6"/><circle cx="37" cy="24" r="12"/><circle cx="37" cy="24" r="3"/><path d="M37 21v-7m-3 12-6 4m12-4 6 4M14 14h4m-4 20h4"/>
+                </svg>
+                <strong id="state">No lookup yet</strong>
+            </section>
+            <section>
+                <label>Sample key<input id="key" value="locker" autocapitalize="none" spellcheck="false"></label>
+                <label>New value<input id="entry" type="password" autocomplete="off" placeholder="Sample text or an empty string"></label>
+                <button class="primary" id="save">Save or replace</button>
+                <button id="read">Read value</button>
+                <div id="found" hidden>
+                    <button id="hide">Hide value</button>
+                    <button id="remove">Remove value…</button>
+                    <div id="confirm" hidden>
+                        <p>Delete this sample from the device?</p>
+                        <div class="row"><button id="cancel">Keep</button><button id="erase">Delete</button></div>
+                    </div>
+                </div>
+            </section>
+        </fieldset>
+    </main>
+    <aside>
+        <div class="row"><h2>Activity</h2><button id="clear">Clear</button></div>
+        <ol id="log"></ol>
+    </aside>
+    <footer><output id="status" role="status">Connecting to device…</output></footer>
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

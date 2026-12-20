@@ -1,5 +1,6 @@
 // The Examples page (src/pages/examples.js) in Polish, keyed by its English; its controls are in ui.js.
 export default {
+    'Mobile · Services': 'Urządzenia mobilne · Usługi',
     Examples: 'Przykłady',
     '{apps} apps on {libraries} open-source C and C++ libraries running in the browser, each with its code, and a start for every create-crossbind template: web, Node.js, mobile, desktop, edge, executables, libraries and app extensions.':
         'Aplikacje oparte na otwartoźródłowych bibliotekach C i C++, działające w przeglądarce, każda ze swoim kodem (aplikacje: {apps}, biblioteki: {libraries}), oraz punkt wyjścia dla każdego szablonu create-crossbind: web, Node.js, urządzenia mobilne, komputery, edge, programy, biblioteki i rozszerzenia aplikacji.',

@@ -74,6 +74,9 @@ jobs:
                   cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
+            - name: Exercise the mobile service demos and check their page API coverage
+              if: matrix.suite == 'web'
+              run: pnpm --filter @crossbind/example-mobile-services test
             - name: Set up the compiler cache
               uses: ./.github/actions/setup-sccache
               with:
