@@ -34,11 +34,6 @@ constexpr unsigned PATTERN = 251;
 
 std::mutex originsMutex;
 std::map<std::string, crossbind::Origin> origins;
-#if defined(__APPLE__)
-// Both the call and onPage run on the module thread. WebKit can still be
-// navigating to the blob when a timer started by the previous page expires.
-std::map<uint64_t, crossbind::Origin> endOnCommit;
-#endif
 std::map<std::string, int> handled;
 // The requests of each origin's handler by their paths.
 std::map<std::pair<std::string, std::string>, int> handledPaths;
@@ -74,6 +69,19 @@ void proxy(const std::string &name, const std::string &source, const std::string
         handled[name] += 1;
         handledPaths[{name, request.path()}] += 1;
     }
+    // A WebKit blob has no bridge token. It tells its own origin that it
+    // finished loading with a request, before the host ends the origin.
+    if (name == "e2e-blob-end" && request.path() == "/__e2e/blob-loaded") {
+        std::optional<crossbind::Origin> ending;
+        {
+            std::lock_guard<std::mutex> lock(originsMutex);
+            auto found = origins.extract(name);
+            if (!found.empty()) ending = found.mapped();
+        }
+        request.respond(200, TEXT, "ok");
+        if (ending) ending->end();
+        return;
+    }
     // A Content-Length that is no number of bytes, which respond() passes on for no answer.
     if (request.path() == "/__e2e/head-length") {
         request.respond(200, {{"Content-Length", "-5"}});
@@ -105,13 +113,6 @@ void proxy(const std::string &name, const std::string &source, const std::string
 }
 
 void addOriginFunctions(crossbind::Registry &registry) {
-#if defined(__APPLE__)
-    registry.onPage([](const crossbind::Page &page) {
-        if (page.role() != "project") return;
-        auto pending = endOnCommit.extract(page.windowId());
-        if (!pending.empty()) pending.mapped().end();
-    });
-#endif
     // Serves an origin of the role project under this name, whose handler is the proxy of the source given, the run's
     // endpoint's page by default, with a preview's gate token and a label where they are given, and gives its URL.
     registry.function("probe.serveOrigin", [](Call call) {
@@ -144,13 +145,6 @@ void addOriginFunctions(crossbind::Registry &registry) {
             call.reject("crossbind: the probe serves no origin " + name);
             return;
         }
-#if defined(__APPLE__)
-        if (call.options()["afterBlobCommit"].asBool(false)) {
-            endOnCommit.insert_or_assign(call.page().windowId(), *ending);
-            call.resolve();
-            return;
-        }
-#endif
         if (afterMs <= 0) {
             ending->end();
 #if defined(__ANDROID__)
