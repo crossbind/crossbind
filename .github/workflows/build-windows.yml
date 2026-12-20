@@ -1,7 +1,7 @@
 name: build windows
 # A Windows developer's build: crossbind on Windows runs its Linux toolchain images in Docker Desktop on WSL 2. GitHub
-# does not support WSL 2 on its hosted Windows runners, yet windows-2025 runs it; should an image update take it away,
-# the job fails at Docker Desktop's start and shows its logs.
+# does not support nested virtualization on its hosted runners. WSL 2 can freeze the entire VM at startup
+# (actions/runner-images#14938), so the job needs its own timeout even with a limit on the startup step.
 on:
     workflow_dispatch:
     push:
@@ -65,7 +65,7 @@ jobs:
                     - image: windows
                       zlib: 'win32'
         runs-on: windows-2025
-        timeout-minutes: 60
+        timeout-minutes: 12
         defaults:
             run:
                 shell: pwsh
