@@ -38,6 +38,6 @@
     ],
     "dependencies": {
         "@types/geojson": "7946.0.16",
-        "mapbox-gl": "3.37.0"
+        "mapbox-gl": "3.37.1"
     }
 }

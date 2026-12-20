@@ -38,6 +38,6 @@
         "app"
     ],
     "dependencies": {
-        "@clerk/clerk-js": "6.50.4"
+        "@clerk/clerk-js": "6.50.6"
     }
 }

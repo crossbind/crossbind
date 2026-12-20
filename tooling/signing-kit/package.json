@@ -8,7 +8,7 @@
     },
     "dependencies": {
         "fflate": "0.8.4",
-        "node-forge": "1.4.4"
+        "node-forge": "1.4.5"
     },
     "devDependencies": {
         "esbuild": "^0.28.2"
