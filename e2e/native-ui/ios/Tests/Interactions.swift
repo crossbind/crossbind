@@ -502,10 +502,12 @@ final class Interactions: XCTestCase {
         XCTAssertTrue(table.cells.staticTexts["Folder 1"].wait(for: \.isHittable, toEqual: true, timeout: 5))
         let mediumY = bar.frame.minY
         XCTAssertGreaterThan(mediumY, app.frame.height * 0.3)
-        table.swipeUp()
+        // End both drags at rest. A fling during expansion can leave XCTest
+        // waiting for animation completion after the sheet reopens for search.
+        let expand = table.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+        expand.press(forDuration: 0.05, thenDragTo: expand.withOffset(CGVector(dx: 0, dy: -mediumY * 0.8)),
+                     withVelocity: .slow, thenHoldForDuration: 0.2)
         XCTAssertLessThan(bar.frame.minY, mediumY * 0.6)
-        // Scroll the expanded table without a second fling. On device that fling
-        // can leave XCTest waiting for animations when the sheet reopens.
         let from = table.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72))
         let to = table.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
         from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.2)
