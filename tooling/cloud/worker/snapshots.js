@@ -1,3 +1,6 @@
+import {
+    BLOCK, GATE_HEADER, isPlainPath, MAX_SNAPSHOT_BYTES, MAX_SNAPSHOT_FILES, MAX_SNAPSHOTS_PER_ACCOUNT, OWN_PATHS, SESSION_PATH,
+} from '../../cloud-contracts/snapshots.js';
 import { nameOf, userKey } from './accounts.js';
 import {
     BodyTooLarge, SECURITY_HEADERS, jsonResponse, log, readLimited,
@@ -15,15 +18,12 @@ import { fromBase64Url, randomToken, toBase64Url } from './session.js';
 
 // A snapshot lives this long after its last upload.
 export const SNAPSHOT_DAYS = 30;
-export const MAX_SNAPSHOT_BYTES = 50 * 1024 * 1024;
-export const MAX_SNAPSHOT_FILES = 500;
-export const MAX_SNAPSHOTS_PER_ACCOUNT = 3;
+export { isPlainPath, MAX_SNAPSHOT_BYTES, MAX_SNAPSHOT_FILES, MAX_SNAPSHOTS_PER_ACCOUNT };
 // A snapshot just made, or one that ended and is asked for again, waits this long for an upload, and counts among the
 // account's meanwhile.
 const FIRST_UPLOAD_MS = 3600 * 1000;
 // The archive past its files' bytes: a header of 512 bytes and at most 511 of padding a file, and its end.
 const ARCHIVE_ROOM = 1024 * 1024;
-const BLOCK = 512;
 const PREFIX = 'snapshots/';
 const MAX_BODY_BYTES = 1024;
 // R2 deletes at most this many keys a call.
@@ -37,13 +37,6 @@ const INDEX = 'index.json';
 // This isolate's: an upload's index never changes, so a kept one is as good as R2's.
 const ISOLATE_INDEXES = new Map();
 const DAY_MS = 24 * 3600 * 1000;
-// A path of plain names, which a URL writes as it is; none of them . or .., and none under __crossbind/, whose paths
-// this host and the crossbind app answer themselves.
-const PLAIN_PATH = /^([A-Za-z0-9_@.+-]+\/)*[A-Za-z0-9_@.+-]+$/;
-const OWN_PATHS = '__crossbind/';
-const SESSION_PATH = '__crossbind/session';
-// What the crossbind app's proxy adds to every request: an HMAC of the pairing key, as the dev server's gate takes it.
-const GATE_HEADER = 'x-crossbind-preview';
 const BASE64URL_32 = /^[A-Za-z0-9_-]{43}$/;
 // One byte range, as a media element asks it: its first and last bytes, or its last bytes alone.
 const ONE_RANGE = /^bytes=(\d*)-(\d*)$/i;
@@ -98,9 +91,6 @@ class Refused extends Error {
         this.status = status;
     }
 }
-
-export const isPlainPath = (path) => typeof path === 'string' && PLAIN_PATH.test(path) && !path.startsWith(OWN_PATHS)
-    && path.split('/').every((name) => name !== '.' && name !== '..');
 
 // The one byte range a GET asks of a file of `size` bytes (RFC 9110 14.1.2): { start, end }, both of them in it; 'past'
 // for one that begins past the file's end; null for none, for several, which the file whole answers, for one out of its

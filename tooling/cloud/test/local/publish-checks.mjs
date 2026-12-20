@@ -1,5 +1,5 @@
 // An app from its Publish page to a signed bundle, in a real browser (run.mjs). With the pinned kit (CROSSBIND_ANDROID_KIT)
-// the bundle is signed, and an update after it; the kit built from scripts/android has no shell and stops before signing.
+// the bundle is signed, and an update after it; the kit built from signing-kit/scripts/android has no shell and stops before signing.
 import fs from 'node:fs';
 import path from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';

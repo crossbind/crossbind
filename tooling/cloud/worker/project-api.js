@@ -1,4 +1,4 @@
-import { InvalidRequest, MAX_BODY_BYTES, validateRequest } from '../compiler/validate.js';
+import { InvalidRequest, MAX_BODY_BYTES, validateRequest } from '../../playground/compiler/validate.js';
 import { hashOf } from './accounts.js';
 import { bodyOf, CloudError, nowOf, requireCloud } from './cloud-http.js';
 import { jsonResponse, SECURITY_HEADERS } from './http.js';

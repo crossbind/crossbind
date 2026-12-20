@@ -1,4 +1,4 @@
-// What each package the playground offers says of itself (tooling/cloud/compiler/packages.js), in Turkish.
+// What each package the playground offers says of itself (tooling/playground/compiler/packages.js), in Turkish.
 export default {
     'A streaming XML parser': 'Akış tabanlı bir XML ayrıştırıcı',
     'Character set conversion': 'Karakter kümesi dönüşümü',

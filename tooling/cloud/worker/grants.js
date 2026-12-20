@@ -1,3 +1,4 @@
+import { scopes, WORKFLOW } from '../../cloud-contracts/access.js';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { hashOf } from './accounts.js';
 import { bodyOf, nowOf, requireCloud } from './cloud-http.js';
@@ -8,9 +9,8 @@ import { randomToken } from './session.js';
 
 const issuer = 'https://token.actions.githubusercontent.com';
 const signingKeys = createRemoteJWKSet(new URL(issuer + '/.well-known/jwks'));
-export const scopes = ['usage:read', 'builds:read', 'builds:write', 'artifacts:read', 'snapshots:read', 'snapshots:write'];
 
-const WORKFLOW = /^[\w.-]+\/[\w.-]+\/\.github\/workflows\/[\w.-]+\.ya?ml@refs\/heads\/[\w./-]+$/;
+export { scopes };
 
 // A public repository's numeric ID and its name as GitHub writes it, which the workflow's token carries. Read with the
 // OAuth app's own credentials, at its 5,000 requests an hour; a private repository's ID is typed instead.

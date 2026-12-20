@@ -5,9 +5,9 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MAX_BODY_BYTES, MAX_SOURCE_BYTES } from '../compiler/validate.js';
+import { MAX_BODY_BYTES, MAX_SOURCE_BYTES } from '../../playground/compiler/validate.js';
 
-const TEMPLATE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../compiler/template/src/native');
+const TEMPLATE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../playground/compiler/template/src/native');
 const CONTAINER = 'crossbind-playground-attack';
 const PORT = 18080;
 const BASE_URL = `http://127.0.0.1:${PORT}`;

@@ -1,4 +1,4 @@
-import { MAX_PACKAGES } from '../../tooling/cloud/compiler/validate.js';
+import { MAX_PACKAGES } from '../../tooling/playground/compiler/validate.js';
 
 // What the account's parts of the page show, from the account the page knows and what the extension answered: Projects'
 // state, a session's line under its name, the Open sheet's lines, and how a bench compiles. Plain data, so Node tests it.

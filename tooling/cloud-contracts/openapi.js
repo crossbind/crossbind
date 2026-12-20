@@ -1,5 +1,6 @@
-import { appTools } from './studio.js';
-import { MAX_FILES, MAX_PACKAGES } from '../compiler/validate.js';
+import { roles } from './access.js';
+import { appTools } from './mcp.js';
+import { MAX_FILES, MAX_PACKAGES } from '../playground/compiler/validate.js';
 
 const string = { type: 'string' };
 const integer = { type: 'integer' };
@@ -13,7 +14,7 @@ const period = { starts: integer, ends: integer };
 const schemas = {
     Error: object({ error: string, requestId: string, reason: string }, ['error']),
     Workspace: object({ id: string, project: string, name: string, plan: { enum: ['free'] }, kind: { enum: ['personal', 'team'] }, accountType: { enum: ['personal', 'organization'] },
-        role: { enum: ['owner', 'admin', 'developer', 'viewer'] } }, ['id']),
+        role: { enum: ['owner', ...roles] } }, ['id']),
     Project: object({ id: string, name: string, workspace: string, created_at: integer }, ['id', 'name']),
     Usage: object({
         account: object({

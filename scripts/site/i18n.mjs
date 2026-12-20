@@ -438,7 +438,7 @@ async function status(code) {
     const complete = catalogs.filter(({ lacking, unused }) => !lacking.length && !unused.length).length;
     const sections = sectionsToTranslate(code);
     const { LANGUAGES } = await import(pathToFileURL(path.join(I18N, 'index.js')).href);
-    const { PLAYGROUND_LANGUAGES } = await import(pathToFileURL(path.join(REPOSITORY_ROOT, 'tooling', 'cloud', 'worker', 'returns.js')).href);
+    const { PLAYGROUND_LANGUAGES } = await import(pathToFileURL(path.join(REPOSITORY_ROOT, 'tooling', 'cloud-contracts', 'account.js')).href);
     const loaders = fs.readFileSync(path.join(I18N, 'index.js'), 'utf8');
     const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null);
     const glossary = read(path.join(I18N, code, 'GLOSSARY.md'));
@@ -450,7 +450,7 @@ async function status(code) {
         [`public/${code}/og.png (node scripts/site/render-share-image.mjs ${code})`, fs.existsSync(path.join(LANDING, 'public', code, 'og.png'))],
         ['LANGUAGES in landing/src/i18n/index.js', LANGUAGES.some((language) => language.code === code)],
         ['LOADERS in landing/src/i18n/index.js', new RegExp(`['"]?${code}['"]?: \\(\\) => import\\('\\./${code}/index\\.js'\\)`).test(loaders)],
-        ['PLAYGROUND_LANGUAGES in tooling/cloud/worker/returns.js', PLAYGROUND_LANGUAGES.includes(code)],
+        ['PLAYGROUND_LANGUAGES in tooling/cloud-contracts/account.js', PLAYGROUND_LANGUAGES.includes(code)],
     ];
     const lines = [
         `${code} (${nameOf(code)}) against ${REFERENCE}:`,

@@ -1,7 +1,7 @@
 import { SAMPLE_LIST } from '@crossbind/learn/src/sampleList.js';
 import { tutorialSections } from '@crossbind/learn/src/sections.js';
 import { tutorialSteps } from '@crossbind/learn/src/tutorial.js';
-import { hasHeaders, hasRustSource } from '../../tooling/cloud/compiler/packages.js';
+import { hasHeaders, hasRustSource } from '../../tooling/playground/compiler/packages.js';
 import { DEVICE_STEPS } from './device.js';
 import { APP_NAME } from './name.js';
 

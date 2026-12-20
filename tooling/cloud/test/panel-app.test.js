@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { screenshotPage } from '../worker/screens.js';
-import { appSource } from '../worker/app-source.js';
+import { appSource } from '../../signing-kit/shared/app-source.js';
 import { hashOf } from '../worker/accounts.js';
 import { now, setClock } from '../panel/src/clock.js';
 import { readBackup, writeBackup } from '../panel/src/backup.js';

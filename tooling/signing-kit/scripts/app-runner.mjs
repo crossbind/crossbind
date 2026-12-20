@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { assemble, prepareShell } from './android/bundle.js';
-import { starter } from '../worker/starters.js';
+import { starter } from '../shared/starters.js';
 
 const shell = prepareShell(fs.readFileSync(process.argv[2]));
 assemble(shell, { appId: 'dev.example.test', number: 1, version: '1.0.1', name: 'Test', files: starter });

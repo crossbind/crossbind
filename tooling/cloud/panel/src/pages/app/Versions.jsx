@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { names } from '../../../../worker/app-source.js';
+import { names } from '../../../../../signing-kit/shared/app-source.js';
 import { readSource, studio } from '../../api.js';
 import Changes from '../../Changes.jsx';
 import { ago } from '../../format.js';

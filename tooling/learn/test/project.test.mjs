@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_FILES, MAX_PACKAGES, validateRequest } from '../../cloud/compiler/validate.js';
-import { PACKAGES } from '../../cloud/compiler/packages.js';
+import { MAX_FILES, MAX_PACKAGES, validateRequest } from '../../playground/compiler/validate.js';
+import { PACKAGES } from '../../playground/compiler/packages.js';
 import { sampleProject } from '../../../scripts/site/build-example-demos.mjs';
 import { ImportError, importSpecifiers, prepareModules } from '../src/modules.js';
 import {

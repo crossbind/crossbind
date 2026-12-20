@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SAMPLE_LIST } from '@crossbind/learn/src/sampleList.js';
-import { packagesFor } from '../../tooling/cloud/compiler/packages.js';
+import { packagesFor } from '../../tooling/playground/compiler/packages.js';
 import { sampleLicenses, samplesProblem, withSampleLicenses } from '../scripts/samples.mjs';
 
 // The name crossbind licenses gives a package: a port's upstream name where its package carries one, else the port's

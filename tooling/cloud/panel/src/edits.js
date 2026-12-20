@@ -1,4 +1,4 @@
-import { names } from '../../worker/app-source.js';
+import { names } from '../../../signing-kit/shared/app-source.js';
 
 // A draft is the files its person changed, over the version they began from: { base, files }. The rest of the app stays the
 // saved version's, so a draft kept over another's save takes back nothing its person never touched.

@@ -1,10 +1,11 @@
+import { errors } from '../../cloud-contracts/playground.js';
 import { designAsset } from './design.js';
 import { connect } from './connect.js';
 import { appFrame, FRAME_PATH } from './app-frame.js';
 import { isOpenRead } from './app-pages.js';
 import { appPreview } from './studio.js';
 import { handoff } from './delivery.js';
-import { validateRequest, InvalidRequest, MAX_BODY_BYTES } from '../compiler/validate.js';
+import { validateRequest, InvalidRequest, MAX_BODY_BYTES } from '../../playground/compiler/validate.js';
 import { authenticate, handleAccountRequest } from './account-api.js';
 import { handleAccountPage, isAccountPath } from './account-page.js';
 import { userKey } from './accounts.js';
@@ -99,13 +100,13 @@ async function tokenCallerOf({
 }
 
 async function readCompileBody(request, respond) {
-    if (!(request.headers.get('content-type') ?? '').startsWith('application/json')) return { error: respond(415, { error: 'Send JSON.' }) };
+    if (!(request.headers.get('content-type') ?? '').startsWith('application/json')) return { error: respond(415, { error: errors.jsonRequired }) };
     try {
         const body = JSON.parse(await readLimited(request, MAX_BODY_BYTES));
         return { project: validateRequest({ files: body?.files, packages: body?.packages }), turnstile: body?.turnstile };
     } catch (error) {
         if (error instanceof BodyTooLarge) return { error: respond(413, { error: `The body is over ${MAX_BODY_BYTES} bytes.` }) };
-        if (error instanceof SyntaxError) return { error: respond(400, { error: 'The body is not JSON.' }) };
+        if (error instanceof SyntaxError) return { error: respond(400, { error: errors.invalidJson }) };
         if (error instanceof InvalidRequest) return { error: respond(400, { error: error.message }) };
         throw error;
     }
@@ -120,16 +121,16 @@ async function runCompile({ project, caller, cacheRequest, reservation }, { deps
     } catch (error) {
         // The container went away during the compile, which the compile itself may have caused: it stays counted.
         log({ event: 'compiler-lost', who: caller.key, message: error.message });
-        return respond(503, { error: 'The compiler is restarting; try again in a moment.' });
+        return respond(503, { error: errors.restarting });
     }
     if (response.status === 503) {
         // Turned away before it started (busy, or the container not up yet): the compile is given back.
         await deps.quota.refund({ key: caller.key });
-        return respond(503, { error: 'The compiler is busy; try again in a moment.' });
+        return respond(503, { error: errors.busy });
     }
     const failed = (event) => {
         log({ ...event, who: caller.key });
-        return respond(502, { error: 'The compiler failed; try again later.' });
+        return respond(502, { error: errors.failed });
     };
     if (!response.ok) return failed({ event: 'compiler-error', status: response.status });
     if (Number(response.headers.get('content-length')) > MAX_COMPILER_ANSWER_BYTES) return failed({ event: 'compiler-answer-too-large' });
@@ -157,7 +158,7 @@ async function countAndCompile(project, caller, context) {
     if (!reservation.ok) {
         const ownLimit = reservation.reason === 'quota';
         return respond(429, {
-            error: ownLimit ? `That was today's last compile (${caller.limit} a day).` : 'The playground has run out of compiles for today; it opens again tomorrow.',
+            error: ownLimit ? `That was today's last compile (${caller.limit} a day).` : errors.dailyLimit,
             reason: reservation.reason,
             login: ownLimit && !caller.user,
         });
@@ -169,9 +170,9 @@ async function countAndCompile(project, caller, context) {
 // compiles from the playground's origin alone, signed in by its cookie or as a visitor; the crossbind app by its token.
 async function compileRoute(context) {
     const { request, env, deps, settings, corsOrigin, respond } = context;
-    if (!settings.enabled) return respond(503, { error: 'The playground is paused; the examples on this page still run.' });
+    if (!settings.enabled) return respond(503, { error: errors.paused });
     const byToken = request.headers.has('authorization');
-    if (!byToken && !corsOrigin) return respond(403, { error: 'Compiles are accepted from the playground page only.' });
+    if (!byToken && !corsOrigin) return respond(403, { error: errors.origin });
     const { project, turnstile, error } = await readCompileBody(request, respond);
     if (error) return error;
     if (byToken) {
@@ -181,11 +182,11 @@ async function compileRoute(context) {
     const caller = await callerOf(context);
     // Accounts are blocked in D1; a blocked network still compiles for whoever signs in, who can be blocked in turn.
     const standing = caller.session ? caller.standing : { exists: true, blocked: settings.blockedNetworks.has(context.network) };
-    if (!standing.exists) return respond(401, { error: 'This account was deleted; sign in again to make a new one.', login: true });
-    if (standing.blocked) return respond(403, { error: 'This account or network may not compile here.' });
-    if (caller.session && !caller.user) return respond(401, { error: 'This account was signed out everywhere; sign in again.', login: true });
+    if (!standing.exists) return respond(401, { error: errors.deleted, login: true });
+    if (standing.blocked) return respond(403, { error: errors.blocked });
+    if (caller.session && !caller.user) return respond(401, { error: errors.signedOut, login: true });
     if (!caller.user && !(await verifyTurnstile(turnstile, { secret: env.TURNSTILE_SECRET, ip: caller.ip, hostnames: settings.turnstileHostnames, fetcher: deps.fetcher }))) {
-        return respond(403, { error: 'The browser check did not pass; reload the page and try again.', turnstile: true });
+        return respond(403, { error: errors.browserCheck, turnstile: true });
     }
     return countAndCompile(project, caller, context);
 }
@@ -208,7 +209,7 @@ async function sessionRoute(context) {
 const signedOut = (corsOrigin) => withCors(new Response(null, { status: 204, headers: { ...SECURITY_HEADERS, 'set-cookie': clearCookie(SESSION_COOKIE) } }), corsOrigin);
 
 function logoutRoute({ corsOrigin, respond }) {
-    if (!corsOrigin) return respond(403, { error: 'Sign out from the playground page.' });
+    if (!corsOrigin) return respond(403, { error: errors.signOutOrigin });
     return signedOut(corsOrigin);
 }
 
@@ -243,7 +244,7 @@ export async function handleRequest(request, env, deps) {
     const url = new URL(request.url);
     // Over plain http a token, or the gate's, and its answer cross in the clear: refused before anything else, the local
     // run's loopback hosts apart, where wrangler dev answers on this machine alone.
-    if (url.protocol === 'http:' && !LOOPBACK_HOSTS.has(url.hostname)) return jsonResponse(403, { error: 'crossbind cloud answers over https alone.' });
+    if (url.protocol === 'http:' && !LOOPBACK_HOSTS.has(url.hostname)) return jsonResponse(403, { error: errors.https });
     if (request.method === 'GET' && url.pathname.startsWith('/ui/')) return designAsset(url.pathname.slice(4), deps.fonts, deps.favicon);
     const settings = settingsOf(env);
     const { hostname, pathname } = url;
@@ -267,7 +268,7 @@ export async function handleRequest(request, env, deps) {
     // Before anything that costs: a session, an account, the quota, GitHub or the compiler. The small reads an open panel
     // goes on making have a limiter of their own, so that they never use up what a save needs.
     const limiter = request.method === 'GET' && isOpenRead(pathname) ? deps.limits.panel : deps.limits.api;
-    if (!(await limiter.limit({ key: network })).success) return respond(429, { error: 'Too many requests from this network; try again in a minute.' });
+    if (!(await limiter.limit({ key: network })).success) return respond(429, { error: errors.rateLimit });
     if (pathname.startsWith('/account/auth/')) return cloudResponse(context, passwordless);
     if (pathname.startsWith('/oauth/') || pathname.startsWith('/.well-known/oauth-') || ['/connect', '/connect/consent'].includes(pathname)) {
         return cloudResponse(context, connect);
@@ -281,8 +282,8 @@ export async function handleRequest(request, env, deps) {
     if (pathname === '/dashboard' || pathname.startsWith('/dashboard/')) return cloudResponse(context, dashboard);
     if (pathname.startsWith('/v1/')) return handleAccountRequest(context);
     if (isAccountPath(pathname)) return handleAccountPage(context);
-    if (!pathname.startsWith(`/${PREFIX}/`)) return respond(404, { error: 'Not found.' });
+    if (!pathname.startsWith(`/${PREFIX}/`)) return respond(404, { error: errors.notFound });
     if (request.method === 'OPTIONS') return preflight(context);
     const route = PLAYGROUND_ROUTES[`${request.method} ${pathname.slice(PREFIX.length + 1)}`];
-    return route ? route(context) : respond(404, { error: 'Not found.' });
+    return route ? route(context) : respond(404, { error: errors.notFound });
 }

@@ -1,6 +1,6 @@
 import { local } from './storage.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { appSource } from '../../worker/app-source.js';
+import { appSource } from '../../../signing-kit/shared/app-source.js';
 import { holds } from './holds.js';
 import { release } from './release.js';
 

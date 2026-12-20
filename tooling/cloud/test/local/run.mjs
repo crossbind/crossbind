@@ -41,7 +41,7 @@ const PACKAGE_DIR = path.resolve(HERE, '../..');
 // Supply the actual pinned kit to also download and verify an AAB.
 const realKit = process.env.CROSSBIND_ANDROID_KIT;
 const kit = realKit ? fs.readFileSync(realKit) : (await build({
-    entryPoints: [path.join(PACKAGE_DIR, 'scripts/android/client.js')],
+    entryPoints: [path.join(PACKAGE_DIR, '../signing-kit/scripts/android/client.js')],
     bundle: true, platform: 'browser', write: false, define: { ANDROID_SHELL: '""' },
 })).outputFiles[0].contents;
 const kitHash = createHash('sha256').update(kit).digest('hex');

@@ -19,14 +19,6 @@ export const MATCH_FROM = 10;
 export const MATCH_TO = 99;
 const MAX_CODE_DRAWS = 3;
 const MAX_TYPED_LENGTH = 32;
-const PLATFORMS = Object.freeze({
-    ios: 'iOS', ipados: 'iPadOS', android: 'Android', macos: 'macOS', windows: 'Windows', linux: 'Linux',
-});
-// A release's version, a prerelease's too ("2.0.0-beta.79"), and a system's ("27.1", "10.0.26100").
-const VERSION = /^\d{1,4}\.\d{1,4}\.\d{1,4}(-[a-z]{1,8}\.\d{1,4})?$/;
-const SYSTEM_VERSION = /^\d{1,5}(\.\d{1,5}){0,2}$/;
-// The fields each client sends, and no other: nothing of a start is free text.
-const FIELDS = Object.freeze({ cli: ['client', 'version'], app: ['client', 'os', 'platform', 'version'] });
 const TYPED = new RegExp(`^[${CODE_LETTERS}]{${CODE_LENGTH}}$`);
 
 // Values below `count` drawn evenly from random bytes: a byte at or past the last whole multiple of `count` is drawn
@@ -55,16 +47,7 @@ export function typedCode(text) {
     return TYPED.test(code) ? code : null;
 }
 
-// What asked, in words made from its checked fields alone and never from a name its person gave the device: "crossbind
-// app 1.0.0 on iOS 27.1" or "crossbind CLI 2.0.0-beta.79". Null for a body out of its form.
-export function deviceLabel(body) {
-    if (body === null || typeof body !== 'object' || Array.isArray(body) || !Object.hasOwn(FIELDS, body.client)) return null;
-    if (Object.keys(body).sort().join() !== FIELDS[body.client].join()) return null;
-    if (typeof body.version !== 'string' || !VERSION.test(body.version)) return null;
-    if (body.client === 'cli') return `crossbind CLI ${body.version}`;
-    if (typeof body.platform !== 'string' || !Object.hasOwn(PLATFORMS, body.platform) || typeof body.os !== 'string' || !SYSTEM_VERSION.test(body.os)) return null;
-    return `crossbind app ${body.version} on ${PLATFORMS[body.platform]} ${body.os}`;
-}
+export { deviceLabel } from '../../cloud-contracts/account.js';
 
 // The device's country as Cloudflare reads it from its address, when it names one: XX is Cloudflare's unknown.
 export function countryOf(request) {

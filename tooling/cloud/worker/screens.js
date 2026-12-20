@@ -1,5 +1,5 @@
 import { offlineCSS, header, themeScript } from './design.js';
-import { escapedPage } from './app-source.js';
+import { escapedPage } from '../../signing-kit/shared/app-source.js';
 
 // Runs in the opaque preview frame. No model-authored HTML crosses into
 // the dashboard, signing page or screenshot controls.

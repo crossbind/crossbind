@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { configSource } from '../../../tooling/cloud/compiler/packages.js';
+import { configSource } from '../../../tooling/playground/compiler/packages.js';
 import PrevNext from '../components/PrevNext.jsx';
 import { NavMenu } from '../components/menu.jsx';
 import SideSwitch from '../components/SideSwitch.jsx';

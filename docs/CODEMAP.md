@@ -29,7 +29,10 @@ crossbind/
 │   ├── create-app/                   ← create-crossbind scaffolder (templates built from examples/)
 │   ├── docker/                       ← pinned build image
 │   ├── bridge-tools/                 ← the image's SWIG as WebAssembly + em++'s headers: macOS and iOS bridges on a Mac without Docker
-│   ├── cloud/                        ← crossbind cloud on api.crossbind.dev: the playground compiler, the accounts `crossbind login` signs in to, a runner per user and image
+│   ├── cloud/                        ← managed Worker, panel, storage, build images and integration tests
+│   ├── cloud-contracts/              ← public API, MCP, account and privacy contracts
+│   ├── playground/                   ← shared compiler, native template and package assembly
+│   ├── signing-kit/                  ← browser signing kit, Android shell and shared app formats
 │   ├── learn/                        ← the tutorial and the playground that crossbind.dev and the crossbind app share
 │   ├── mta-sts/                      ← crossbind.dev's MTA-STS mail policy on mta-sts.crossbind.dev, a Worker deployed by hand; its README has the DNS records
 │   └── typescript-config/            ← shared tsconfig

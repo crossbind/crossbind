@@ -16,12 +16,13 @@ import {
 import { RELEASE } from '../src/release.js';
 import { searchGuide } from '../src/guide/search.js';
 import { findSitePage, SITE_PAGES, SITE_ROUTES } from '../src/site-pages.js';
-import { PACKAGES } from '../../tooling/cloud/compiler/packages.js';
+import { PACKAGES } from '../../tooling/playground/compiler/packages.js';
 import { SAMPLE_LIST } from '../../tooling/learn/src/sampleList.js';
 import { APP_LIST } from '../src/apps/appList.js';
 import { examplePages } from '../src/pages/examples.js';
 import portsCatalog from '../generated/ports-catalog.js';
-import { PLAYGROUND_LANGUAGES } from '../../tooling/cloud/worker/returns.js';
+import { PLAYGROUND_LANGUAGES } from '../../tooling/cloud-contracts/account.js';
+import { errors } from '../../tooling/cloud-contracts/playground.js';
 // What a translation has to carry over unchanged, as scripts/site/i18n.mjs checks before it writes one: placeholders,
 // inline code and link targets. And the counts' nouns the site marks, and a literal's string, as the tool reads them.
 import { keptParts, pluralsIn, siteSources, unquote } from '../../scripts/site/i18n.mjs';
@@ -35,15 +36,13 @@ const SAMPLE_TITLE_MAX = 21;
 // Every source file but the catalogs themselves, the site's and @crossbind/learn's, but for the samples, which are code.
 const SOURCES = siteSources();
 
-// What the playground service can answer the page with, as written: the single-quoted message an `error:` gives in
-// its API (a one-line template literal names a number, and stays English) and what its compiler says of a project it
-// will not take.
+// The public service catalog and the compiler's literal validation errors.
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const unescape = (body) => body.replace(/\\(.)/g, '$1');
+const validation = read('../../tooling/playground/compiler/validate.js');
 const SERVICE_MESSAGES = [...new Set([
-    ...[...read('../../tooling/cloud/worker/api.js').replace(/`(?:\\.|[^`\\\n])*`/g, '``').matchAll(/\berror: [^'\n]*'((?:\\.|[^'\\\n])*)'/g)],
-    ...[...read('../../tooling/cloud/compiler/validate.js').matchAll(/new InvalidRequest\('((?:\\.|[^'\\\n])*)'\)/g)],
-].map(([, body]) => unescape(body)))];
+    ...Object.values(errors),
+    ...[...validation.matchAll(/new InvalidRequest\('((?:\\.|[^'\\\n])*)'\)/g)].map(([, body]) => body.replace(/\\(.)/g, '$1')),
+])];
 
 // What the site marks for translation: t('…'), msg('…') and fill('…') with a plain literal, and translate(lang, '…');
 // the head's strings are built from constants, so they come in by name. A marked string holds whether or not this

@@ -1,4 +1,4 @@
-import { offlinePolicy } from './app-source.js';
+import { offlinePolicy } from '../../signing-kit/shared/app-source.js';
 import { SECURITY_HEADERS } from './http.js';
 import { siteFor } from './origins.js';
 

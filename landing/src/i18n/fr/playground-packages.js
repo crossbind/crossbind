@@ -1,4 +1,4 @@
-// What each package the playground offers says of itself (tooling/cloud/compiler/packages.js), in French.
+// What each package the playground offers says of itself (tooling/playground/compiler/packages.js), in French.
 export default {
     'A streaming XML parser': 'Un analyseur XML en flux',
     'Character set conversion': 'Conversion de jeux de caractères',

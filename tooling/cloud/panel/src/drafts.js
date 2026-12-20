@@ -1,4 +1,4 @@
-import { names } from '../../worker/app-source.js';
+import { names } from '../../../signing-kit/shared/app-source.js';
 import { isOver } from './edits.js';
 
 // The edits a person has not saved, kept in their browser from the first keystroke, so that a reload, another page or an

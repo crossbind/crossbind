@@ -1,4 +1,4 @@
-import { PACKAGES, conflictingPackage } from '../../tooling/cloud/compiler/packages.js';
+import { PACKAGES, conflictingPackage } from '../../tooling/playground/compiler/packages.js';
 import { canAddPackage, usageOf } from '@crossbind/learn/src/project.js';
 import { FULL_WORDS } from './projects.js';
 

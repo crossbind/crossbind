@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from 'fflate';
-import { listingOf } from '../../worker/listing.js';
+import { listingOf } from '../../shared/listing.js';
 
 function canvas(width, height = width) {
     const surface = document.createElement('canvas');

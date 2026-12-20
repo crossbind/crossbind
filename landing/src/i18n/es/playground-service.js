@@ -1,5 +1,5 @@
-// What the playground service answers with (tooling/cloud/worker/api.js) and what its compiler says of a project it
-// will not take (tooling/cloud/compiler/validate.js), in Spanish, keyed by the English they send. A message that names
+// What the playground service answers with (tooling/cloud-contracts/playground.js) and what its compiler says of a project it
+// will not take (tooling/playground/compiler/validate.js), in Spanish, keyed by the English they send. A message that names
 // a number stays English.
 export default {
     'Send JSON.': 'Envía JSON.',

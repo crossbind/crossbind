@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { PACKAGES, conflictingPackage } from '../../../tooling/cloud/compiler/packages.js';
-import { MAX_PACKAGES } from '../../../tooling/cloud/compiler/validate.js';
+import { PACKAGES, conflictingPackage } from '../../../tooling/playground/compiler/packages.js';
+import { MAX_PACKAGES } from '../../../tooling/playground/compiler/validate.js';
 import Tabs from '../components/Tabs.jsx';
 import { TURBO, TitlePart, turboTokens } from '../components/turbo.jsx';
 import { useI18n } from '../i18n/context.jsx';
@@ -10,7 +10,7 @@ import { PORTS } from '../ports/catalog.js';
 import { SOURCE_LABELS } from './ProjectPanel.jsx';
 import { canAddPackage, usageOf } from '../../../tooling/learn/src/project.js';
 
-// The packages a project may use (tooling/cloud/compiler/packages.js), by where they come from. Adding one that
+// The packages a project may use (tooling/playground/compiler/packages.js), by where they come from. Adding one that
 // main.js imports writes its import into main.js; one the C++ includes shows the #include to copy. A package leaves
 // the project from the side panel. The Turbo look draws this as a Turbo Vision dialog; what it does is the same.
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { listingOf } from '../worker/listing.js';
+import { listingOf } from '../shared/listing.js';
 
 const page = (body, head = '') => ({ 'index.html': `<!doctype html><html><head>${head}</head><body>${body}</body></html>` });
 

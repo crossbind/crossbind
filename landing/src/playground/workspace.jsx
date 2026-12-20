@@ -1,4 +1,4 @@
-import { configSource } from '../../../tooling/cloud/compiler/packages.js';
+import { configSource } from '../../../tooling/playground/compiler/packages.js';
 import Editor from '../../../tooling/learn/src/Editor.jsx';
 import { useI18n } from '../i18n/context.jsx';
 import { msg } from '../i18n/index.js';

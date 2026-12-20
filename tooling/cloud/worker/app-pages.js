@@ -2,7 +2,7 @@ import { accessOf, list, missing } from './access.js';
 import { nameOf } from './accounts.js';
 import { nowOf } from './cloud-http.js';
 import { jsonResponse } from './http.js';
-import { listingOf } from './listing.js';
+import { listingOf } from '../../signing-kit/shared/listing.js';
 import { studioUsage } from './plans.js';
 import { sourceOf } from './studio.js';
 

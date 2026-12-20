@@ -12,7 +12,7 @@ import { words } from '../../words.js';
 
 const { publish: text, app: appWords, conflict } = words;
 const CONSOLE = 'https://play.google.com/console/';
-// The store page's texts and Google Play's lengths of them (worker/listing.js).
+// The store page's texts and Google Play's lengths of them (signing-kit/shared/listing.js).
 const TEXTS = [['title', 30], ['short', 80], ['description', 4000], ['notes', 500]];
 const LONG = { description: 6, notes: 3 };
 const MARK = '[A-Za-z0-9]{1,3}';

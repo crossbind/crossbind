@@ -1,4 +1,4 @@
-// What each package the playground offers says of itself (tooling/cloud/compiler/packages.js), in Chinese (Taiwan).
+// What each package the playground offers says of itself (tooling/playground/compiler/packages.js), in Chinese (Taiwan).
 export default {
     'A streaming XML parser': '串流式 XML 解析器',
     'Character set conversion': '字元集轉換',

@@ -1,7 +1,7 @@
 // Publish's five steps, and which is open: the first one not done. Upload is never done, as Google Play tells crossbind
 // nothing.
 const STEPS = ['store', 'appId', 'key', 'sign', 'upload'];
-// What the signing page keeps in this browser once it signed: the key's certificate, by app ID (scripts/android/client.js).
+// What the signing page keeps in this browser once it signed: the key's certificate, by app ID (signing-kit/scripts/android/client.js).
 const PIN = 'crossbind.upload.';
 
 export function pinOf(storage, appId) {
@@ -35,7 +35,7 @@ export function stepsOf({ stored, publish, version, pin, isSigned }) {
 
 export const openStep = (steps) => steps.find((step) => !step.isDone).id;
 
-// The ink of the icon's letters on its colour, as the signing page draws the icon (scripts/android/branding.js).
+// The ink of the icon's letters on its colour, as the signing page draws the icon (signing-kit/scripts/android/branding.js).
 const LIGHT = 146000;
 export function inkOn(color) {
     const [r, g, b] = color.slice(1).match(/../g).map((part) => parseInt(part, 16));

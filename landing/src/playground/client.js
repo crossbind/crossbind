@@ -28,7 +28,7 @@ export const signOut = () => fetch(`${API_URL}/logout`, { method: 'POST', creden
 // Signing in starts on crossbind cloud's own account page, which offers Apple, Google and GitHub and comes back here
 // signed in; the account is deleted on that page too.
 const CLOUD_URL = new URL(API_URL).origin;
-// A sign-in comes back to the playground it started on, in its language (tooling/cloud/worker/returns.js).
+// A sign-in comes back to the playground it started on, in its language (tooling/cloud-contracts/account.js).
 export const loginUrl = (lang) => `${CLOUD_URL}/login?next=${lang === DEFAULT_LANGUAGE ? 'playground' : `playground-${lang}`}`;
 export const ACCOUNT_URL = `${CLOUD_URL}/login`;
 

@@ -1,3 +1,4 @@
+import { accountPaths } from '../../cloud-contracts/account.js';
 import { isOperator, workspaceList } from './access.js';
 import { head, header, row } from './design.js';
 import {
@@ -773,7 +774,7 @@ const ROUTES = Object.freeze({
     'POST /account/unlink': fromThePage(freshlySignedIn(unlinkRoute)),
 });
 
-export const isAccountPath = (pathname) => ['/login', '/account', '/device', '/account.css', '/account.js', '/app/sign-in'].includes(pathname) || pathname.startsWith('/account/');
+export const isAccountPath = (pathname) => accountPaths.includes(pathname) || pathname.startsWith('/account/');
 
 // context: the request, env and deps of worker/api.js.
 export function handleAccountPage(context) {
