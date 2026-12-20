@@ -19,6 +19,7 @@ const EXPECTED_REFERENCE = {
     'web-svelte-vite': 'guide/vite.md',
     'mobile-reactnative-cli': 'guide/react-native.md',
     'mobile-reactnative-expo': 'guide/react-native.md',
+    'mobile-services': 'guide/apps.md',
     'desktop-app': 'guide/apps.md',
     'desktop-electron': 'guide/node.md',
     'backend-nodejs-wasm': 'guide/node.md',
