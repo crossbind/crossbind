@@ -53,7 +53,7 @@ test('makes an account of crossbind\'s own at a GitHub account\'s first sign-in,
 
     assert.deepEqual([first, again], [signedInAs(OWN[0], 'octocat'), signedInAs(OWN[0], 'octocat-renamed')]);
     assert.deepEqual(await rows(db, 'SELECT * FROM users'), [{
-        id: OWN[0], login: 'octocat-renamed', created_at: '2026-10-08T12:00:00.000Z', last_login_at: '2026-10-08T12:01:00.000Z', blocked: 0, signed_out_at: null,
+        id: OWN[0], login: 'octocat-renamed', created_at: '2026-10-08T12:00:00.000Z', last_login_at: '2026-10-08T12:01:00.000Z', blocked: 0, signed_out_at: null, name: null,
     }]);
     assert.deepEqual(await rows(db, 'SELECT * FROM identities'), [{
         provider: 'github', subject: '583231', user_id: OWN[0], created_at: '2026-10-08T12:00:00.000Z', unlinked_at: null, github_created_at: null,
@@ -93,10 +93,10 @@ test('reports a blocked account at sign-in and when asked', async () => {
 
     assert.deepEqual(await accounts.signIn(github), signedInAs(octocat.id, 'octocat', true));
     assert.deepEqual(await accounts.standing('583231'), {
-        exists: true, blocked: true, login: 'octocat', name: 'octocat', signedOutAt: null, createdAt: AT, github: true, githubCreatedAt: null,
+        exists: true, blocked: true, login: 'octocat', name: 'octocat', ownName: null, signedOutAt: null, createdAt: AT, github: true, githubCreatedAt: null,
     });
     assert.deepEqual(await accounts.standing('1'), {
-        exists: false, blocked: false, login: '', name: '', signedOutAt: null, createdAt: null, github: false, githubCreatedAt: null,
+        exists: false, blocked: false, login: '', name: '', ownName: null, signedOutAt: null, createdAt: null, github: false, githubCreatedAt: null,
     });
 });
 

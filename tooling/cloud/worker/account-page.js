@@ -1,5 +1,7 @@
+import { isOperator, workspaceList } from './access.js';
+import { head, header, row } from './design.js';
 import {
-    ACCOUNT_BLOCKED, DEVICE_REF_LENGTH, dayWords, nameOf, userKey,
+    ACCOUNT_BLOCKED, DEVICE_REF_LENGTH, MAX_ACCOUNT_NAME, accountName, dayWords, nameOf, userKey,
 } from './accounts.js';
 import {
     backToTheApp, readAppSignIn, startAppSignIn, WAYS_BACK,
@@ -8,13 +10,16 @@ import { typedCode } from './devices.js';
 import {
     BodyTooLarge, SECURITY_HEADERS, jsonResponse, log, readLimited,
 } from './http.js';
+import { signInArt } from './sign-in-art.js';
+import { signInCSS } from './sign-in-style.js';
+import { SIGN_IN_SCRIPT, tools } from './sign-in-tools.js';
 import { LOGOS } from './logos.js';
 import {
     returnPage, signedInPage, signInProviders, startLogin,
 } from './oauth.js';
 import { isReturn } from './returns.js';
 import {
-    clearCookie, noticeCookie, readNotice, readPending, readSignedIn, sessionCookie, signSession, NOTICE_COOKIE, PENDING_COOKIE, SESSION_COOKIE, SESSION_TTL_MS,
+    clearCookie, emailReady, noticeCookie, readNotice, readPending, readSignedIn, sessionCookie, signSession, FRESH_MS, NOTICE_COOKIE, PENDING_COOKIE, SESSION_COOKIE, SESSION_TTL_MS,
 } from './session.js';
 import { deleteAccountWithSnapshots } from './snapshots.js';
 
@@ -35,7 +40,7 @@ const DEVICE_REF = new RegExp(`^[0-9a-f]{${DEVICE_REF_LENGTH}}$`);
 const FORM_TARGETS = Object.freeze(["'self'", 'https://github.com', 'https://appleid.apple.com', 'https://accounts.google.com']);
 const pageHeaders = (env, { isApp = false } = {}) => ({
     'content-type': 'text/html; charset=utf-8',
-    'content-security-policy': `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action ${[...FORM_TARGETS, ...(isApp ? WAYS_BACK : []), URL.parse(env.PLAYGROUND_URL ?? '')?.origin].filter(Boolean).join(' ')}; frame-ancestors 'none'; base-uri 'none'`,
+    'content-security-policy': `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action ${[...FORM_TARGETS, ...(isApp ? WAYS_BACK : []), URL.parse(env.PLAYGROUND_URL ?? '')?.origin].filter(Boolean).join(' ')}; frame-ancestors 'none'; base-uri 'none'`,
     'referrer-policy': 'same-origin',
     'x-content-type-options': 'nosniff',
     'cache-control': 'no-store',
@@ -50,10 +55,11 @@ const NOTICES = Object.freeze({
     'signed-out-everywhere': 'Every device and every browser is signed out of the account, this one included.',
     waited: 'That sign-in waited over ten minutes for an answer; sign in again.',
     deleted: 'Your crossbind account is deleted, and every device is signed out of it.',
+    named: 'The account’s name is saved.',
 });
 
 const PROVIDER_NAMES = Object.freeze({ apple: 'Apple', google: 'Google', github: 'GitHub' });
-const IDENTITY_WORDS = Object.freeze({ apple: 'Apple ID', google: 'Google account', github: 'GitHub account' });
+const IDENTITY_WORDS = Object.freeze({ email: 'email address', apple: 'Apple ID', google: 'Google account', github: 'GitHub account' });
 const AN_IDENTITY = Object.freeze({ apple: 'an Apple ID', google: 'a Google account', github: 'a GitHub account' });
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_NOTICE_NAME = 80;
@@ -94,6 +100,22 @@ if (shown) {
     history.replaceState(null, '', location.pathname + location.search);
 }
 
+// Signing out takes the edits the panel keeps in this browser (panel/src/drafts.js), as its own menu does.
+const self = document.querySelector('[data-self]');
+if (self && location.pathname === '/login' && !document.querySelector('.question')) {
+    history.replaceState(null, '', '/account' + location.hash);
+}
+for (const form of document.querySelectorAll('main [action^="/account/logout"], main [action="/account/delete"]')) {
+    form.addEventListener('submit', (event) => {
+        let storage;
+        try { storage = window.localStorage; } catch { return; }
+        const drafts = Object.keys(storage).filter((key) => key.startsWith('crossbind.cloud.draft.' + self.dataset.self + '.'));
+        if (drafts.length === 0) return;
+        if (confirm('Edits you have not saved in ' + (drafts.length === 1 ? 'a project' : drafts.length + ' projects') + ' are deleted from this browser. Go on?')) drafts.forEach((key) => storage.removeItem(key));
+        else event.preventDefault();
+    });
+}
+
 const entry = document.getElementById('device-code');
 if (entry) {
     const asked = document.getElementById('device-asked');
@@ -115,14 +137,14 @@ if (entry) {
             return region;
         }
     };
-    // A request whose cookie no longer counts reloads the page, which then offers to sign in.
+    // A request whose cookie no longer counts, or is too old to approve, reloads the page, which then offers to sign in.
     const send = async (path, body) => {
         const answer = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-        if (answer.status === 401) {
+        const read = await answer.json().catch(() => ({}));
+        if (answer.status === 401 || read.confirm) {
             location.reload();
             return null;
         }
-        const read = await answer.json().catch(() => ({}));
         if (!answer.ok) say(read.error || 'That did not work; try again.');
         return answer.ok ? read : null;
     };
@@ -151,43 +173,81 @@ if (entry) {
 }
 `;
 
-// The sign-in buttons are of one size, each in its brand's colours: Google's and its font as its branding guidelines
-// give them, Apple's black or white with the title at 43% of the height, as Apple's guidelines ask.
-const STYLE = `:root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
-[hidden] { display: none !important; }
-body { margin: 0; }
-main { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem; }
-h1 { font-size: 1.5rem; }
-h2 { font-size: 1.15rem; margin-top: 2rem; }
-.notice { padding: 0.5rem 0.75rem; border-left: 3px solid; }
-.question { padding: 0 1rem 0.5rem; border: 1px solid; border-radius: 6px; }
-.devices, .sign-ins { list-style: none; padding: 0; }
-.devices li, .sign-ins li { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: center; padding: 0.5rem 0; }
-.when { opacity: 0.75; font-size: 0.9rem; }
-form { margin: 0.5rem 0; }
-.devices form, .sign-ins form { margin: 0; }
-button, .button { font: inherit; padding: 0.3rem 0.8rem; color: inherit; background: none; border: 1px solid; border-radius: 6px; cursor: pointer; text-decoration: none; }
-.device-code { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-.device-code label { flex-basis: 100%; }
-.device-code input { font: inherit; padding: 0.3rem 0.5rem; width: 10rem; color: inherit; background: none; border: 1px solid; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.1em; }
-.providers { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; margin: 1rem 0; }
-.providers form { margin: 0; }
-.signin { display: inline-flex; align-items: center; justify-content: center; gap: 12px; box-sizing: border-box; width: 17rem; max-width: 100%; height: 40px; padding: 0 12px; border: 1px solid; border-radius: 4px; font: 500 14px/20px system-ui, sans-serif; text-decoration: none; cursor: pointer; }
-.signin .logo { width: 20px; height: 20px; flex: none; }
-.signin.apple { gap: 3px; color: #fff; background: #000; border-width: 0; font-size: 17px; }
-.signin.apple .logo { width: auto; height: 100%; }
-.signin.apple .on-white { display: none; }
-.signin.google { color: #1f1f1f; background: #fff; border-color: #747775; font-family: Roboto, arial, sans-serif; letter-spacing: 0.25px; }
-.signin.github { color: #fff; background: #24292f; border-color: #24292f; }
-.continue { font-weight: 600; padding: 0.5rem 1.25rem; }
-@media (prefers-color-scheme: dark) {
-    .signin.apple { color: #000; background: #fff; }
-    .signin.apple .on-black { display: none; }
-    .signin.apple .on-white { display: block; }
-    .signin.google { color: #e3e3e3; background: #131314; border-color: #8e918f; }
-    .signin.github { border-color: #8b949e; }
-}
+const STYLE = `
+.question{padding:4px 22px 20px;background:var(--band);border:1px solid var(--border);border-radius:14px;margin:20px 0}
+.question h2{border:0;margin:0;padding-top:18px}
+.question form{margin:10px 0}
+.devices,.sign-ins{list-style:none;padding:0;margin:14px 0}
+.devices li,.sign-ins li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}
+.when{font-size:13px;color:var(--textMuted)}
+.flow :is(.devices,.sign-ins) form{margin:0 0 0 auto}
+.devices button,.sign-ins button{min-height:36px;padding:0 14px}
+.device-code{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.flow .device-code label{flex-basis:100%;margin:0}
+.device-code input{flex:1 1 10rem;text-transform:uppercase;letter-spacing:.12em;font-family:var(--mono)}
+.providers{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0}
+.flow .providers form{margin:0}
+.compact>p{font-size:15px}
+[data-auth]{display:grid;gap:10px}
+[data-auth] button,[data-auth] input{width:100%}
+.flow [data-auth] form,.flow [data-auth] label{margin:0}
+[data-auth] form{display:grid;gap:12px}
+[data-auth] [role=status]{margin:0}
+[data-auth] [role=status]:empty{display:none}
+.not-you{margin-top:28px}
+.not-you button{min-height:0;padding:0;border-color:transparent;background:none;color:var(--textDim);font-weight:500}
+.not-you button:hover{border-color:transparent;background:none;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+[data-auth] .quiet{justify-self:center;width:auto;margin-top:4px;border-color:transparent;background:none;color:var(--textDim);font-weight:500}
+[data-auth] .quiet:hover{border-color:transparent;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.signin{position:relative;display:block;width:100%;height:44px;padding:0 48px;border:1px solid #747775;border-radius:10px;background:#fff;color:#1f1f1f;font:500 16px/42px var(--sans);text-align:center;white-space:nowrap;text-decoration:none;cursor:pointer;transition:box-shadow .15s}
+.signin:hover{box-shadow:0 0 0 1px #747775}
+.signin .logo{position:absolute;top:11px;left:13px;width:20px;height:20px}
+.signin.apple{overflow:hidden;border:0;color:#000;line-height:44px}
+.signin.apple::after{content:'';position:absolute;inset:0;border:1px solid #000;border-radius:inherit;pointer-events:none}
+.signin.apple:hover{box-shadow:0 0 0 1px #000}
+.signin.apple .logo{top:0;left:4px;width:auto;height:44px}
+[data-theme=dark] .signin{color:#fff;background:#000;border-color:#545965}
+html:not([data-theme=dark]) .signin.apple .on-black,[data-theme=dark] .signin.apple .on-white{display:none}
+[data-theme=dark] .signin.apple::after{border-color:#545965}
+[data-theme=dark] .signin.apple:hover{box-shadow:0 0 0 1px var(--textMuted)}
+.compact h1{text-wrap:balance}
+${signInCSS}
+#account-navigation{display:contents}
+.flow .top form,.flow .top p{margin:0}
+.flow .top summary{font-weight:400}
+.flow .top .account summary{font-weight:600}
+.flow .top .menu-panel form button{margin:0}
+#account-navigation dialog h2{margin:0;padding:0;border:0}
+#account-navigation dialog form,#account-navigation dialog label{margin:0}
+.wide .personal{margin:18px 0 22px}
+.wide .personal a{flex:0 1 auto}
+.flow main.wide{width:auto;margin:0;padding:44px var(--content-x) 96px}
+.wide h1{margin-bottom:6px}
+.wide .lead{margin:0 0 30px;font-size:14px}
+.wide .row{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:20px 56px;align-items:start;padding:28px 0;border-top:1px solid var(--border)}
+.wide .row h2{margin:0;padding:0;border:0}
+.wide .row p{margin:6px 0 0;font-size:14px}
+.wide .row>div+div{display:grid;gap:14px;justify-items:start;min-width:0}
+.wide .row>div+div>:is(ul,p){justify-self:stretch;margin:0}
+.wide .row>div+div>:is(form,label,.line){margin:0;width:100%;max-width:420px}
+.wide .row li:first-child{border-top:0;padding-top:0}
+.wide [data-auth]{display:block}
+.wide [data-auth] button{width:auto;justify-self:start}
+.wide [data-auth] [role=status]:not(:empty){margin:0 0 20px}
+.wide .line{display:flex;flex-wrap:wrap;gap:10px}
+.wide .line form{margin:0}
+.wide .line>button+button{margin-left:0}
+.wide .line input{flex:1 1 200px;width:auto}
+.passkeys{list-style:none;padding:0;margin:0}
+.passkeys li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.passkeys button{min-height:36px;padding:0 14px;margin-left:auto}
+@media(max-width:760px){.wide .row{grid-template-columns:minmax(0,1fr);padding:24px 0}
+.flow main.wide{padding-top:28px}
+.wide .personal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr)}
+.wide .personal a{white-space:normal;text-align:center;padding-inline:6px}
+.wide .row button{min-height:44px}}
 `;
+const NAV = '<nav aria-label="Account"><a href="/">Projects</a><a href="/usage">Usage</a><a href="/members">Members</a><a href="/settings">Settings</a></nav>';
 
 const escape = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 const day = (time) => time.slice(0, 10);
@@ -209,73 +269,91 @@ function signInsPart(env, providers, login) {
     });
     const links = signInProviders(env).filter((provider) => !providers.includes(provider))
         .map((provider) => `<form method="post" action="/account/link/${provider}"><button type="submit">Link ${AN_IDENTITY[provider]}</button></form>`);
-    return `<h2>Sign-ins</h2>
-<p>Each signs in to this account. The last one cannot be unlinked.</p>
-<ul class="sign-ins">\n${linked.join('\n')}\n</ul>${links.length === 0 ? '' : `\n${links.join('\n')}`}`;
+    return row('Sign-ins', 'Use any linked account to sign in. Keep at least one sign-in method.',
+        `<ul class="sign-ins">\n${linked.join('\n')}\n</ul>${links.length === 0 ? '' : `\n${links.join('\n')}`}`);
+}
+
+// The name the account goes by in its teams: the one its person sets, else the one it had, which the field shows.
+function namePart(user, login, ownName) {
+    const had = nameOf({ id: user.id, login });
+    return row('Name', `Your display name on your personal account and in every organization. Leave blank to use ${escape(had)}.`,
+        `<form method="post" action="/account/name"><div class="line"><input name="name" value="${escape(ownName ?? '')}" placeholder="${escape(had)}" maxlength="${MAX_ACCOUNT_NAME}" autocomplete="name" aria-label="Name">
+<button type="submit">Save</button></div></form>`);
 }
 
 function signedInPart(env, {
-    user, devices, providers, login,
+    user, devices, providers, login, ownName, methods,
 }) {
     const list = devices.length === 0 ? '<p>No device is signed in.</p>' : `<ul class="devices">\n${devices.map(device).join('\n')}\n</ul>`;
-    return `<p>Signed in as <strong>${escape(user.name)}</strong>.</p>
+    return `<p class="lead" data-self="${user.id}">Signed in as <strong>${escape(user.name)}</strong>.</p>
+${namePart(user, login, ownName)}
+${signInsPart(env, providers, login)}${methods}
+${row('Devices', 'Computers and apps signed in with crossbind login.', list)}
+${row('Sign out', 'End this browser session or sign out on all devices.', `<div class="line">
 <form method="post" action="/account/logout"><button type="submit">Sign out</button></form>
-${signInsPart(env, providers, login)}
-<h2>Devices</h2>
-<p>The machines signed in with crossbind login, and the crossbind app on each device.</p>
-${list}
-<h2>Sign out everywhere</h2>
-<p>Signs out every device and every browser, this one included.</p>
-<form method="post" action="/account/logout-everywhere"><button type="submit">Sign out everywhere</button></form>
-<h2>Delete account</h2>
-<p>Deletes the account and signs out every device and browser at once. <a href="https://crossbind.dev/privacy/#delete">What stays after it</a>.</p>
-<form method="post" action="/account/delete"><label><input type="checkbox" name="confirm" value="yes" required> Delete my crossbind account</label>
-<button type="submit">Delete account</button></form>`;
+<form method="post" action="/account/logout-everywhere"><button type="submit">Sign out everywhere</button></form></div>`)}
+${row('Delete account', 'Deletes the account and signs out every device and browser at once. <a href="https://crossbind.dev/privacy/#delete">What stays after it</a>.',
+        `<form method="post" action="/account/delete"><label><input type="checkbox" name="confirm" value="yes" required> Delete my crossbind account</label>
+<button type="submit">Delete account</button></form>`)}`;
 }
 
 // Each provider's sign-in button, in oauth.js's order. On the crossbind app's page they are forms, which no other page
 // can post (RFC 8252 8.6); elsewhere links, whose `next` names where the sign-in returns: the account's page, the device
 // page or the playground.
 function signInButton(provider, { next = 'account', isApp = false }) {
-    const inside = `${LOGOS[provider] ?? ''}<span>Sign in with ${PROVIDER_NAMES[provider]}</span>`;
+    const inside = `${LOGOS[provider] ?? ''}<span>Continue with ${PROVIDER_NAMES[provider]}</span>`;
     if (isApp) return `<form method="post" action="/account/login/${provider}"><button type="submit" class="signin ${provider}">${inside}</button></form>`;
     return `<a class="signin ${provider}" href="/account/login/${provider}${next === 'account' ? '' : `?next=${next}`}">${inside}</a>`;
 }
 
 const signInButtons = (providers, options = {}) => (providers.length === 0
-    ? '<p>Signing in is not set up.</p>'
+    ? (emailReady(options.env ?? {}) ? '' : '<p>Signing in is not set up.</p>')
     : `<div class="providers">\n${providers.map((provider) => signInButton(provider, options)).join('\n')}\n</div>`);
 
 // A first sign-in's question (oauth.js): no account is made until its person says so. Signed out, the other answers are
 // to sign in with another provider, which comes back here; signed in, it is to link the identity to this account.
-function questionPart(env, pending, { signedIn, isApp = false }) {
+function questionPart(env, pending, { signedIn, isApp = false, next = 'account' }) {
     const identity = IDENTITY_WORDS[pending.provider];
-    const others = signInProviders(env).filter((provider) => provider !== pending.provider);
+    const providers = signInProviders(env);
+    const others = providers.filter((provider) => provider !== pending.provider);
+    // Linking needs the account page first. With just one provider, offer to retry that provider.
+    const retry = !isApp && !others.length && providers.length === 1;
+    const alternatives = retry ? signInButtons(providers, { next })
+        : others.length ? `<p>Sign in to your existing account to link this ${identity}.</p>${signInButtons(others, { isApp })}` : '';
     const answers = signedIn
         ? ['<form method="post" action="/account/link-pending"><button type="submit">Link it to this account</button></form>',
             '<form method="post" action="/account/new"><button type="submit">Make a new account with it</button></form>']
         : ['<form method="post" action="/account/new"><button type="submit">Make a new account</button></form>',
-            ...(others.length === 0 ? [] : [`<p>Or sign in to the crossbind account you have, to link this ${identity} to it:</p>`, signInButtons(others, { isApp })])];
+            alternatives];
+    answers.push(`<form method="post" action="/account/cancel-pending"><button type="submit">${signedIn ? 'Cancel' : 'Back to sign in'}</button></form>`);
     return `<section class="question">
-<h2>${signedIn ? `Link this ${identity}?` : 'A new crossbind account?'}</h2>
+${signedIn ? `<h2>Link this ${identity}?</h2>` : ''}
 <p>No crossbind account signs in with this ${identity} yet.</p>
 ${answers.join('\n')}
 </section>`;
 }
 
-const signedOutPart = (env, next) => `<p>Sign in to see the devices signed in to your crossbind account, sign them out, or delete the account.</p>\n${signInButtons(signInProviders(env), { next })}`;
+function optionsOf(methods, buttons) {
+    return `<div class="sign-options">
+${methods}
+${buttons && methods ? '<div class="sign-divider">or</div>' : ''}
+${buttons}
+</div>`;
+}
+
+const signInOptions = (env, next, methods) => optionsOf(methods, signInButtons(signInProviders(env), { next, env, isApp: next === 'app' }));
 
 // The crossbind app's page (app-sign-in.js): signed in, Continue as the account, or sign in with another; signed out,
 // sign in. A first sign-in's question comes first, as on the account's page. Without the app's sign-in in this browser,
 // as after its half hour, it says to start again.
-function appPart(env, { asked, user, pending }) {
+function appPart(env, { asked, user, pending, methods }) {
     if (!asked) return '<p>This sign-in has ended. Start it again in the crossbind app.</p>';
     const question = pending ? questionPart(env, pending, { signedIn: Boolean(user), isApp: true }) : '';
-    const providers = signInButtons(signInProviders(env), { isApp: true });
+    const providers = signInOptions(env, 'app', methods);
     if (!user) return question || `<p>Sign in to use crossbind cloud in the crossbind app.</p>\n${providers}`;
     return `${question}
 <p>Signed in as <strong>${escape(user.name)}</strong>.</p>
-<form method="post" action="/account/app/continue"><button type="submit" class="continue">Continue as ${escape(user.name)}</button></form>
+<form method="post" action="/account/app/continue"><button type="submit" class="primary">Continue as ${escape(user.name)}</button></form>
 <h2>Use another account</h2>
 ${providers}`;
 }
@@ -283,22 +361,44 @@ ${providers}`;
 // The device page's part while signed in: the code typed, then what asked with Approve and Deny, then the number or the
 // denial, which the script shows. A form posted, never a link, so that no code reaches an address.
 function deviceSignedInPart(user) {
-    return `<p>Signed in as <strong>${escape(user.name)}</strong>.</p>
-<form method="post" action="/account/logout"><input type="hidden" name="next" value="device"><button type="submit">Sign out</button></form>
+    return `<p data-self="${user.id}">Signed in as <strong>${escape(user.name)}</strong>.</p>
 <form method="post" id="device-code" class="device-code">
 <label for="user-code">Enter the code your device shows</label>
 <input id="user-code" name="user_code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" required>
-<button type="submit">Continue</button>
+<button type="submit" class="primary">Continue</button>
 </form>
 <section id="device-asked" class="question" hidden>
 <p id="device-words"></p>
 <p>Approve only a code you started yourself, on a device in front of you.</p>
-<button type="button" value="approve">Approve</button> <button type="button" value="deny">Deny</button>
+<button type="button" value="approve" class="primary">Approve</button> <button type="button" value="deny">Deny</button>
 </section>
-<p id="device-said" class="notice" role="status" hidden></p>`;
+<p id="device-said" class="notice" role="status" hidden></p>
+<form method="post" action="/account/logout" class="not-you"><input type="hidden" name="next" value="device"><button type="submit">Not you? Sign out</button></form>`;
 }
 
-function frame({ title, main, said }) {
+// The panel's real header on signed-in pages. The server keeps native form submission, even without JavaScript.
+export async function accountNavigation({ env, request }, user, current) {
+    const menu = header('/', NAV);
+    const tabs = current === 'consent' ? '' : `<nav class="sections personal" aria-label="Personal settings">
+<a href="/account"${current === 'account' ? ' aria-current="page"' : ''}>Profile &amp; security</a>
+<a href="/connect"${current === 'assistants' ? ' aria-current="page"' : ''}>Connected assistants</a></nav>`;
+    if (!env.PANEL || !env.DB) return { menu, tabs };
+    const [manifest, rows] = await Promise.all([
+        env.PANEL.fetch(new Request(new URL('/manifest.json', request.url))),
+        workspaceList(env.DB, user.id),
+    ]);
+    if (!manifest.ok || !rows.length) return { menu, tabs };
+    const entry = (await manifest.json())['index.html'];
+    const assets = entry.css.map((path) => `<link rel="stylesheet" href="/${escape(path)}">`).join('')
+        + `<script type="module" src="/${escape(entry.file)}"></script>`;
+    const shell = {
+        self: { id: user.id, name: user.name }, operator: isOperator(env, user),
+        workspaces: rows.map(({ id, name, kind, role, plan }) => ({ id, name, kind, role, plan })),
+    };
+    return { assets, tabs, menu: `<div id="account-navigation" data-page="${current}" data-shell="${escape(JSON.stringify(shell))}">${menu}</div>` };
+}
+
+export function frame({ title, main, said, compact = false, wide = false, navigation, entry = false, heading = title }) {
     const shown = Object.entries(NOTICES).map(([key, words]) => `<p class="notice" data-notice="${key}" hidden>${escape(words)}</p>`);
     if (said) shown.unshift(`<p class="notice" role="status">${escape(said)}</p>`);
     return `<!doctype html>
@@ -306,31 +406,40 @@ function frame({ title, main, said }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title}</title>
+<title>${/crossbind/.test(title) ? title : `${title} · crossbind Cloud`}</title>
+${head()}
+${navigation?.assets ?? ''}
 <link rel="stylesheet" href="/account.css">
 <script src="/account.js" defer></script>
 </head>
-<body>
-<main>
-<h1>${title}</h1>
+<body class="flow">
+${navigation?.menu ?? header('/')}
+${entry ? '<div class="sign-layout">' : ''}
+<main${compact ? ' class="compact"' : wide ? ' class="wide"' : ''}>
+<h1>${navigation?.tabs ? 'Account' : heading}</h1>
+${navigation?.tabs ?? ''}
 ${shown.join('\n')}
 ${main}
 </main>
+${entry ? signInArt + '</div>' : ''}
 </body>
 </html>
 `;
 }
 
 function page(env, {
-    user, devices, providers, login, said, next, pending,
+    user, devices, providers, login, ownName, said, next, pending, methods, navigation,
 }) {
     return frame({
-        title: 'crossbind account',
+        title: user ? 'Account' : 'Sign in to crossbind Cloud',
+        heading: user ? 'Account' : pending ? 'Create an account?' : 'Sign in to Cloud',
+        compact: !user, entry: !user,
+        wide: Boolean(user), navigation,
         said,
-        main: `${pending ? questionPart(env, pending, { signedIn: Boolean(user) }) : ''}
+        main: `${pending ? questionPart(env, pending, { signedIn: Boolean(user), next }) : ''}
 ${user ? signedInPart(env, {
-        user, devices, providers, login,
-    }) : signedOutPart(env, next)}`,
+        user, devices, providers, login, ownName, methods,
+    }) : pending ? '' : signInOptions(env, next, methods)}`,
     });
 }
 
@@ -365,6 +474,7 @@ const nextOf = (request) => {
 async function loginPage({ request, env, deps }) {
     const now = (deps.now ?? Date.now)();
     const { user, standing } = await readSignedIn(request, env.SESSION_SECRET, deps.accounts, now);
+    if (!user && new URL(request.url).pathname === '/account') return seeOther(request, '/login');
     const waiting = await readPending(request, env.SESSION_SECRET, now);
     const pending = waiting && Object.hasOwn(IDENTITY_WORDS, waiting.provider) ? waiting : null;
     const notice = readNotice(request);
@@ -373,13 +483,20 @@ async function loginPage({ request, env, deps }) {
     const headers = new Headers(pageHeaders(env, { isApp: next === 'app' }));
     if (notice) headers.append('set-cookie', clearCookie(NOTICE_COOKIE));
     if (next === 'app') {
-        const main = appPart(env, { asked: readAppSignIn(request), user, pending });
-        return new Response(frame({ title: 'Sign in to the crossbind app', said, main }), { headers });
+        const asked = readAppSignIn(request);
+        const methods = asked && !pending ? await tools(env, next, escape) : '';
+        const main = appPart(env, { asked, user, pending, methods });
+        return new Response(frame({
+            title: 'Sign in to the crossbind app', heading: asked && !user && pending ? 'Create an account?' : undefined,
+            said, main, compact: !user, entry: asked && !user,
+        }), { headers });
     }
-    const devices = user ? await deps.accounts.devices(user.id) : [];
-    const providers = user ? await deps.accounts.providersOf(user.id) : [];
+    const [devices, providers, navigation] = user ? await Promise.all([
+        deps.accounts.devices(user.id), deps.accounts.providersOf(user.id), accountNavigation({ env, request, deps }, user, 'account'),
+    ]) : [[], [], undefined];
     return new Response(page(env, {
-        user, devices, providers, login: standing?.login, said, next, pending,
+        user, devices, providers, login: standing?.login, ownName: standing?.ownName, said, next, pending, navigation,
+        methods: pending ? '' : await tools(env, next, escape, user, providers),
     }), { headers });
 }
 
@@ -403,6 +520,40 @@ const signedIn = (route, page = '/login') => async (context) => {
     return user ? route(context, user) : seeOther(context.request, page);
 };
 
+// What changes how the account signs in, or deletes it, takes a sign-in of the last 15 minutes: a cookie that is older,
+// as one a stolen browser holds, is sent to sign in again.
+const freshlySignedIn = (route) => async (context) => {
+    const { request, env, deps } = context;
+    const now = (deps.now ?? Date.now)();
+    const { session, user } = await readSignedIn(request, env.SESSION_SECRET, deps.accounts, now);
+    if (!user) return seeOther(request, '/login');
+    return now - session.madeAt <= FRESH_MS ? route(context, user) : seeOther(request, '/account/confirm');
+};
+
+// What needs a sign-in of the last 15 minutes, by where its confirmation returns, and where that is.
+const CONFIRMS = Object.freeze({
+    account: { what: 'Changing how you sign in, or deleting the account, needs', then: 'then do it once more', page: '/login' },
+    device: { what: 'Approving a device needs', then: 'and the device page comes back', page: '/device' },
+    connect: { what: 'Connecting ChatGPT needs', then: 'and its question comes back', page: '/connect/consent' },
+});
+
+// Where an older sign-in is sent: the account's own ways in, each of which signs in afresh and returns to the page that
+// sent it. The email form is offered to an account that has an address alone.
+async function confirmPage({ request, env, deps }) {
+    const now = (deps.now ?? Date.now)();
+    const { session, user } = await readSignedIn(request, env.SESSION_SECRET, deps.accounts, now);
+    const next = Object.hasOwn(CONFIRMS, nextOf(request)) ? nextOf(request) : 'account';
+    if (!user) return seeOther(request, '/login');
+    if (now - session.madeAt <= FRESH_MS) return seeOther(request, CONFIRMS[next].page);
+    const providers = await deps.accounts.providersOf(user.id);
+    const buttons = signInButtons(signInProviders(env).filter((provider) => providers.includes(provider)), { env, next });
+    const methods = await tools(env, next, escape, null, providers.includes('email') ? [] : ['email']);
+    const main = `<p>${CONFIRMS[next].what} a sign-in within the last 15 minutes. Sign in again as <strong>${escape(user.name)}</strong>, ${CONFIRMS[next].then}.</p>
+${optionsOf(methods, buttons)}
+<p><a href="/account">Back to the account</a></p>`;
+    return new Response(frame({ title: 'Confirm it’s you', main, compact: true }), { headers: pageHeaders(env) });
+}
+
 const APP_PAGE = '/login?next=app';
 
 // The app's page's form of each provider, while this browser holds the app's sign-in; a page left open past its half
@@ -419,9 +570,16 @@ async function continueRoute({ request, deps }, user) {
 
 // A request of the device page's script whose cookie no longer counts: the script then reloads the page, which offers
 // to sign in.
-const signedInScript = (route) => async (context) => {
-    const user = await signedInUser(context);
-    return user ? route(context, user) : jsonResponse(401, { error: 'Sign in to approve a device.' });
+// The device page's steps, of a sign-in of the last 15 minutes, as its page is: an older one is to confirm it first.
+const freshlySignedInScript = (route) => async (context) => {
+    const { request, env, deps } = context;
+    const now = (deps.now ?? Date.now)();
+    const { session, user } = await readSignedIn(request, env.SESSION_SECRET, deps.accounts, now);
+    if (!user) return jsonResponse(401, { error: 'Sign in to approve a device.' });
+    if (now - session.madeAt > FRESH_MS) {
+        return jsonResponse(403, { confirm: true, error: 'Confirm it’s you: approving a device needs a sign-in within the last 15 minutes.' });
+    }
+    return route(context, user);
 };
 
 // Signs this browser out, and from the device page comes back to it: a name of the two, never an address.
@@ -434,9 +592,11 @@ async function logoutRoute({ request }) {
 // The device page (worker/devices.js): signed out, a sign-in of each provider that comes back to it; signed in, the code
 // to enter. It takes no code from its address, and the sign-in it offers is a device's own (RFC 8628 5.4).
 async function devicePage({ request, env, deps }) {
-    const { user } = await readSignedIn(request, env.SESSION_SECRET, deps.accounts, (deps.now ?? Date.now)());
-    const main = user ? deviceSignedInPart(user) : `<p>Sign in to approve a device.</p>\n${signInButtons(signInProviders(env), { next: 'device' })}`;
-    return new Response(frame({ title: 'Approve a device', main }), { headers: pageHeaders(env) });
+    const now = (deps.now ?? Date.now)();
+    const { session, user } = await readSignedIn(request, env.SESSION_SECRET, deps.accounts, now);
+    if (user && now - session.madeAt > FRESH_MS) return seeOther(request, '/account/confirm?next=device');
+    const main = user ? deviceSignedInPart(user) : `<p>Sign in to approve a device.</p>\n${signInOptions(env, 'device', await tools(env, 'device', escape))}`;
+    return new Response(frame({ title: 'Approve a device', main, compact: !user, entry: !user }), { headers: pageHeaders(env) });
 }
 
 // A code entered on the device page, to look up or to approve: ten a minute for an account and for a network, which
@@ -493,6 +653,15 @@ async function revokeRoute({ request, deps }, user) {
     return seeOther(request, '/login');
 }
 
+async function nameRoute({ request, deps }, user) {
+    const { form, error } = await readForm(request);
+    if (error) return error;
+    const name = accountName(form.get('name') ?? '');
+    if (name === undefined) return jsonResponse(400, { error: `A name has at most ${MAX_ACCOUNT_NAME} characters, and no control characters.` });
+    await deps.accounts.rename(user.id, name);
+    return seeOther(request, '/login#named');
+}
+
 async function everywhereRoute({ request, deps }, user) {
     await deps.accounts.signOutEverywhere(user.id);
     await deps.snapshots.rekey(user.id);
@@ -504,9 +673,16 @@ async function deleteRoute({ request, deps }, user) {
     const { form, error } = await readForm(request);
     if (error) return error;
     if (form.get('confirm') !== 'yes') return jsonResponse(400, { error: 'Tick the box to delete the account.' });
-    await deleteAccountWithSnapshots(deps, user.id);
+    const conflict = await deleteAccountWithSnapshots(deps, user.id);
+    if (conflict) return conflict;
     log({ event: 'account-deleted', who: userKey(user.id) });
     return seeOther(request, '/login#deleted', [clearCookie(SESSION_COOKIE)]);
+}
+
+// Dismiss only the pending identity. The original destination stays with this sign-in.
+async function cancelPendingRoute({ request, env, deps }) {
+    const pending = await readPending(request, env.SESSION_SECRET, (deps.now ?? Date.now)());
+    return redirectAfterPost(returnPage(new URL(request.url).origin, pending?.next ?? 'account'), [clearCookie(PENDING_COOKIE)]);
 }
 
 // "Make a new account": the identity a first sign-in confirmed, from its sealed cookie, gets an account of its own
@@ -568,9 +744,11 @@ async function linkPendingRoute({ request, env, deps }, user) {
 
 const ROUTES = Object.freeze({
     'GET /login': loginPage,
+    'GET /account': loginPage,
     'GET /device': devicePage,
+    'GET /account/confirm': confirmPage,
     'GET /account.css': () => asset(STYLE, 'text/css; charset=utf-8'),
-    'GET /account.js': () => asset(SCRIPT, 'text/javascript; charset=utf-8'),
+    'GET /account.js': () => asset(SCRIPT + '\n;' + SIGN_IN_SCRIPT, 'text/javascript; charset=utf-8'),
     'GET /account/login/github': signInRoute('github'),
     'GET /account/login/apple': signInRoute('apple'),
     'GET /account/login/google': signInRoute('google'),
@@ -580,20 +758,22 @@ const ROUTES = Object.freeze({
     'POST /account/login/github': fromThePage(appSignInRoute('github')),
     'POST /account/app/continue': fromThePage(signedIn(continueRoute, APP_PAGE)),
     'POST /account/logout': fromThePage(logoutRoute),
-    'POST /account/device/lookup': fromThePage(signedInScript(lookupRoute)),
-    'POST /account/device/approve': fromThePage(signedInScript(approveRoute)),
+    'POST /account/device/lookup': fromThePage(freshlySignedInScript(lookupRoute)),
+    'POST /account/device/approve': fromThePage(freshlySignedInScript(approveRoute)),
     'POST /account/tokens/revoke': fromThePage(signedIn(revokeRoute)),
+    'POST /account/name': fromThePage(signedIn(nameRoute)),
     'POST /account/logout-everywhere': fromThePage(signedIn(everywhereRoute)),
-    'POST /account/delete': fromThePage(signedIn(deleteRoute)),
+    'POST /account/delete': fromThePage(freshlySignedIn(deleteRoute)),
     'POST /account/new': fromThePage(newAccountRoute),
-    'POST /account/link/github': fromThePage(signedIn(linkRoute('github'))),
-    'POST /account/link/apple': fromThePage(signedIn(linkRoute('apple'))),
-    'POST /account/link/google': fromThePage(signedIn(linkRoute('google'))),
-    'POST /account/link-pending': fromThePage(signedIn(linkPendingRoute)),
-    'POST /account/unlink': fromThePage(signedIn(unlinkRoute)),
+    'POST /account/cancel-pending': fromThePage(cancelPendingRoute),
+    'POST /account/link/github': fromThePage(freshlySignedIn(linkRoute('github'))),
+    'POST /account/link/apple': fromThePage(freshlySignedIn(linkRoute('apple'))),
+    'POST /account/link/google': fromThePage(freshlySignedIn(linkRoute('google'))),
+    'POST /account/link-pending': fromThePage(freshlySignedIn(linkPendingRoute)),
+    'POST /account/unlink': fromThePage(freshlySignedIn(unlinkRoute)),
 });
 
-export const isAccountPath = (pathname) => ['/login', '/device', '/account.css', '/account.js', '/app/sign-in'].includes(pathname) || pathname.startsWith('/account/');
+export const isAccountPath = (pathname) => ['/login', '/account', '/device', '/account.css', '/account.js', '/app/sign-in'].includes(pathname) || pathname.startsWith('/account/');
 
 // context: the request, env and deps of worker/api.js.
 export function handleAccountPage(context) {

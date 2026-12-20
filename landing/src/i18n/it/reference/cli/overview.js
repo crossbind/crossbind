@@ -31,4 +31,5 @@ export default {
     'Sign out of crossbind cloud.': 'Esce da crossbind cloud.',
     'See cloud usage.': 'Mostra l’uso del cloud.',
     'Manage the cloud account.': 'Gestisce l’account del cloud.',
+    'Manage [cloud projects and builds](/reference/cli/account/).': 'Gestisci [progetti e build nel cloud](/reference/cli/account/).',
 };

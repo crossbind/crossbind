@@ -1,13 +1,16 @@
 import { authenticate } from './account-api.js';
-import { buildsOpenOn, dayWords, userKey } from './accounts.js';
+import { dayWords, userKey } from './accounts.js';
 import { bearerToken, jsonResponse, log } from './http.js';
 import { minAccountDays } from './oauth.js';
+import { runnerOf, runnerPlan } from './capacity.js';
+import { personalLimits } from './plans.js';
 
 // /runner/<image>/v1/*: crossbind cloud's runners, one per user and toolchain image (worker/runner.js), for builds
 // under RUNNER=cloud signed in with `crossbind login`. The caller's token stays here; the runner learns whose
 // build it is from USER_HEADER, which only this Worker can set.
 
 export const RUNNER_IMAGES = Object.freeze(['web', 'android', 'linux', 'windows']);
+export const TEAM_HEADER = 'x-crossbind-team';
 export const USER_HEADER = 'x-crossbind-user';
 // A runner stops this long after its last request: the next step of a build finds it up, and the wait counts against
 // the user's month.
@@ -44,6 +47,12 @@ export async function handleRunnerRequest(context) {
     const { request, deps, settings } = context;
     const { pathname, search } = new URL(request.url);
     const [, , image, ...rest] = pathname.split('/');
+    let team = null;
+    if (rest[0] === 'workspaces') {
+        team = rest[1];
+        if (!/^[a-f0-9-]{36}$/.test(team ?? '')) return jsonResponse(404, { error: 'Unknown workspace.' });
+        rest.splice(0, 2);
+    }
     const route = `/${rest.join('/')}`;
     if (!RUNNER_IMAGES.includes(image) || !route.startsWith('/v1/')) return jsonResponse(404, { error: 'Not found.' });
     if (!settings.cloudBuildsEnabled) {
@@ -51,15 +60,19 @@ export async function handleRunnerRequest(context) {
     }
     const { user, answer } = await callerOf(context);
     if (answer) return answer;
-    const opensOn = buildsOpenOn(user, minAccountDays(context.env), (deps.now ?? Date.now)());
+    const at = (deps.now ?? Date.now)();
+    const plan = team ? await runnerPlan(context.env, user.id, team, at) : personalLimits(context.env, user, at);
+    if (!plan) return jsonResponse(403, { error: 'This workspace does not allow this build.' });
+    const { opensOn } = plan;
     if (opensOn) {
         return jsonResponse(403, { error: `Cloud builds open to this account on ${dayWords(opensOn)}, or as soon as a GitHub account at least ${minAccountDays(context.env)} days old is linked; build with CROSSBIND_RUNNER=docker meanwhile.` });
     }
     const headers = new Headers(FORWARDED_HEADERS.filter((name) => request.headers.has(name)).map((name) => [name, request.headers.get(name)]));
     headers.set(USER_HEADER, user.id);
+    if (team) headers.set(TEAM_HEADER, team);
     const hasBody = !['GET', 'HEAD'].includes(request.method);
     try {
-        return await deps.runner(image, user.id).fetch(new Request(`http://runner${route}${search}`, {
+        return await deps.runner(image, runnerOf(user.id, team)).fetch(new Request(`http://runner${route}${search}`, {
             method: request.method, headers, body: hasBody ? request.body : undefined, duplex: 'half',
         }));
     } catch (error) {

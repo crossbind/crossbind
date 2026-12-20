@@ -4,6 +4,7 @@ import { Command } from 'commander';
 import {
     cloudUrl, deleteAccount as deleteCloudAccount, fetchUsage, login as loginToCloud, logout as logoutOfCloud, usageLines,
 } from '@crossbind/core-account';
+import { addCloudCommands } from './actions/cloudProjects.js';
 import { askLine, hasTerminal } from './utils/ask.js';
 import loadSystemConfig from './utils/systemConfig.js';
 
@@ -33,6 +34,7 @@ export const createProgram = () => new Command()
     .showHelpAfterError();
 
 export function addSystemCommands(program) {
+    addCloudCommands(program, loadSystemConfig);
     program.command('login')
         .description('sign in to crossbind cloud with Apple, Google or GitHub, on its device page')
         .action(async () => {

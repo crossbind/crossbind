@@ -15,4 +15,12 @@ export default {
         '删除账号并让所有机器退出登录。不加 `--yes` 时，它不会删除任何内容。',
     'They talk to `CLOUD_URL`: `https://api.crossbind.dev` unless `~/.crossbind/config.json` or `CROSSBIND_CLOUD_URL` names another. Limits, and what the cloud keeps: [Remote builds](/guide/remote-builds/#cloud).':
         '它们与 `CLOUD_URL` 通信：默认为 `https://api.crossbind.dev`，除非 `~/.crossbind/config.json` 或 `CROSSBIND_CLOUD_URL` 指定了其他地址。限制以及云端保存的内容：[远程构建](/guide/remote-builds/#cloud)。',
+    "List workspaces, view usage and list or create projects.":
+        "列出工作区、查看用量并列出或创建项目。",
+    "Build a Playground JSON file, list builds and read logs or results. Reuse the same key for retries.":
+        "构建 Playground JSON 文件，列出构建并查看日志或结果。重试时请使用相同的键。",
+    "List shared previews or upload a web build for project members.":
+        "列出共享预览或为项目成员上传网页构建。",
+    "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
+        "选择工作区和项目。使用 CI 时，设置 `CROSSBIND_API_KEY`，或向 GitHub Actions 工作流授予 `id-token: write` 并设置 `CROSSBIND_OIDC_GRANT`。",
 };

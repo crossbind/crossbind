@@ -6,10 +6,10 @@ import { STATE_COOKIE } from '../worker/oauth.js';
 import { PENDING_COOKIE, SESSION_COOKIE, signSession } from '../worker/session.js';
 import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
 import {
-    APPLE_ENV, OTHER_SUB, SUB, apple, both, codeFor, github,
+    providerKeys, APPLE_ENV, OTHER_SUB, SUB, apple, both, codeFor, github,
 } from './support/providers.mjs';
+import { CLOUD, hostOf } from './support/hosts.mjs';
 
-const API = 'https://api.crossbind.dev';
 const SITE = 'https://crossbind.dev';
 const NOW = Date.parse('2026-11-20T10:00:00Z');
 const MINUTE = 60 * 1000;
@@ -32,13 +32,14 @@ function setup({ person = DEV, ageDays = 400 } = {}) {
     const draws = OWN[Symbol.iterator]();
     const accounts = createAccounts(db, () => now, () => draws.next().value);
     const deps = {
+        providerKeys,
         limits: { api: { limit: async () => ({ success: true }) } },
         accounts,
         quota: { remaining: async ({ limit }) => limit },
         fetcher: both(github({ now: NOW, person, ageDays }), apple({ now: NOW, subject: SUB }).fetcher),
         now: () => now,
     };
-    const send = (method, path, { origin, cookie, form } = {}) => handleRequest(new Request(`${API}${path}`, {
+    const send = (method, path, { origin, cookie, form } = {}) => handleRequest(new Request(`${hostOf(path)}${path}`, {
         method,
         headers: {
             ...(origin === undefined ? {} : { origin }),
@@ -67,7 +68,7 @@ function browser(send) {
     return {
         jar,
         get: async (path) => take(await send('GET', path, { cookie: cookie() })),
-        post: async (path, form = {}, origin = API) => take(await send('POST', path, { cookie: cookie(), form, origin })),
+        post: async (path, form = {}, origin = CLOUD) => take(await send('POST', path, { cookie: cookie(), form, origin })),
         // The provider's answer at the callback the start named.
         answer(started) {
             const asked = new URL(started.headers.get('location'));
@@ -113,12 +114,28 @@ test('asks a first sign-in with GitHub or with Apple before it makes an account,
     const withApple = await second.signIn('apple', '?next=playground');
     const pending = withGitHub.headers.getSetCookie().find((cookie) => cookie.startsWith(`${PENDING_COOKIE}=`));
 
-    assert.deepEqual([withGitHub.headers.get('location'), withApple.headers.get('location')], [`${API}/login`, `${API}/login?next=playground`]);
+    assert.deepEqual([withGitHub.headers.get('location'), withApple.headers.get('location')], [`${CLOUD}/login`, `${CLOUD}/login?next=playground`]);
     assert.ok(![first, second].some((person) => person.jar.has(SESSION_COOKIE)));
     assert.match(pending, /; Max-Age=600; Path=\/; Secure; HttpOnly; SameSite=Lax$/);
     assert.ok((await pageOf(first)).includes(QUESTION('GitHub account')));
     assert.ok((await pageOf(second)).includes(QUESTION('Apple ID')));
     assert.deepEqual(await rows(db, 'SELECT (SELECT count(1) FROM users) AS users, (SELECT count(1) FROM identities) AS identities'), [{ users: 0, identities: 0 }]);
+});
+
+test('back to sign in forgets the unconfirmed identity and keeps the original destination', async () => {
+    const { db, send } = setup();
+    const person = browser(send);
+    await person.signIn('github', '?next=dashboard');
+    const page = await pageOf(person);
+    assert.ok(page.includes('action="/account/cancel-pending"'));
+    assert.ok(page.includes('href="/account/login/apple"'));
+    const denied = await send('POST', '/account/cancel-pending', { origin: SITE });
+    assert.equal(denied.status, 403);
+    const cancelled = await person.post('/account/cancel-pending');
+    assert.deepEqual([cancelled.status, cancelled.headers.get('location')], [303, `${CLOUD}/login?next=dashboard`]);
+    assert.equal(person.jar.has(PENDING_COOKIE), false);
+    assert.equal((await pageOf(person)).includes('class="question"'), false);
+    assert.deepEqual(await rows(db, 'SELECT id FROM users'), []);
 });
 
 test('a first sign-in started on a translated playground goes back to it once the account is made', async () => {
@@ -128,7 +145,7 @@ test('a first sign-in started on a translated playground goes back to it once th
     const asked = await person.signIn('github', '?next=playground-tr');
     const made = await person.post('/account/new');
 
-    assert.equal(asked.headers.get('location'), `${API}/login?next=playground-tr`);
+    assert.equal(asked.headers.get('location'), `${CLOUD}/login?next=playground-tr`);
     assert.deepEqual([made.status, made.headers.get('location')], [303, `${SITE}/tr/playground/#login=ok`]);
 });
 
@@ -141,13 +158,13 @@ test('makes the account on "Make a new account", signs it in, and goes where the
     const madeWithGitHub = await first.post('/account/new');
     const madeWithApple = await second.post('/account/new');
 
-    assert.deepEqual([madeWithGitHub.status, madeWithGitHub.headers.get('location')], [303, `${API}/login#login=ok`]);
+    assert.deepEqual([madeWithGitHub.status, madeWithGitHub.headers.get('location')], [303, `${CLOUD}/login#login=ok`]);
     assert.deepEqual([madeWithApple.status, madeWithApple.headers.get('location')], [303, `${SITE}/playground/#login=ok`]);
     assert.ok([first, second].every((person) => person.jar.has(SESSION_COOKIE) && !person.jar.has(PENDING_COOKIE)));
     assert.deepEqual(await rows(db, 'SELECT id, login FROM users ORDER BY id'), [{ id: OWN[0], login: 'made_up_dev' }, { id: OWN[1], login: '' }]);
     assert.deepEqual(await rows(db, 'SELECT provider, user_id FROM identities ORDER BY user_id'), [{ provider: 'github', user_id: OWN[0] }, { provider: 'apple', user_id: OWN[1] }]);
     const page = await pageOf(first);
-    assert.ok(page.includes('Signed in as <strong>made_up_dev</strong>.') && !page.includes('A new crossbind account?'));
+    assert.ok(page.includes('Signed in as <strong>made_up_dev</strong>.') && !page.includes('Create an account?'));
 });
 
 test('makes no account from a pending cookie it did not seal, one over ten minutes old, or none: the page says the question waited', async () => {
@@ -167,14 +184,14 @@ test('makes no account from a pending cookie it did not seal, one over ten minut
     advance(10 * MINUTE + 1);
 
     const answers = [
-        await send('POST', '/account/new', { origin: API }),
-        await send('POST', '/account/new', { origin: API, cookie: `${PENDING_COOKIE}=${handMade}.${'A'.repeat(43)}` }),
-        await send('POST', '/account/new', { origin: API, cookie: `${PENDING_COOKIE}=${asSession}` }),
+        await send('POST', '/account/new', { origin: CLOUD }),
+        await send('POST', '/account/new', { origin: CLOUD, cookie: `${PENDING_COOKIE}=${handMade}.${'A'.repeat(43)}` }),
+        await send('POST', '/account/new', { origin: CLOUD, cookie: `${PENDING_COOKIE}=${asSession}` }),
         await late.post('/account/new'),
     ];
 
     assert.deepEqual(answers.map((response) => [response.status, response.headers.get('location'), response.headers.getSetCookie().some((cookie) => cookie.startsWith(`${SESSION_COOKIE}=`))]),
-        Array(4).fill([303, `${API}/login#waited`, false]));
+        Array(4).fill([303, `${CLOUD}/login#waited`, false]));
     assert.deepEqual(await rows(db, 'SELECT id FROM users'), [{ id: 583231 }]);
 });
 
@@ -187,7 +204,7 @@ test('signs a pending identity in to the account it has by now, and makes no sec
 
     const answer = await waiting.post('/account/new');
 
-    assert.equal(answer.headers.get('location'), `${API}/login#login=ok`);
+    assert.equal(answer.headers.get('location'), `${CLOUD}/login#login=ok`);
     assert.deepEqual(await rows(db, 'SELECT id FROM users'), [{ id: OWN[0] }]);
     assert.ok((await pageOf(waiting)).includes('Signed in as <strong>made_up_dev</strong>.'));
 });
@@ -209,10 +226,10 @@ test('links an Apple ID to an account signed in with GitHub, from a form of its 
     assert.ok(before.includes('<li><span>GitHub account <strong>made_up_dev</strong></span></li>'));
     assert.ok(before.includes('<form method="post" action="/account/link/apple"><button type="submit">Link an Apple ID</button></form>'));
     assert.deepEqual([started.status, new URL(started.headers.get('location')).origin, next, provider, purpose], [302, 'https://appleid.apple.com', 'account', 'apple', `link:${OWN[0]}`]);
-    assert.deepEqual([landed.status, landed.headers.get('location')], [302, `${API}/login`]);
+    assert.deepEqual([landed.status, landed.headers.get('location')], [302, `${CLOUD}/login`]);
     assert.equal(notice, 'The Apple ID is linked: it signs in to this account too.');
     assert.deepEqual(await rows(db, 'SELECT provider, user_id FROM identities ORDER BY provider'), [{ provider: 'apple', user_id: OWN[0] }, { provider: 'github', user_id: OWN[0] }]);
-    assert.equal(signedIn.headers.get('location'), `${API}/login#login=ok`);
+    assert.equal(signedIn.headers.get('location'), `${CLOUD}/login#login=ok`);
     const after = await pageOf(other);
     assert.ok(after.includes('Signed in as <strong>made_up_dev</strong>.') && after.includes('<input type="hidden" name="provider" value="apple"><button type="submit">Unlink</button>'));
 });
@@ -226,7 +243,7 @@ test('starts a link signed in alone, and answers it with a redirect: no address 
     const refused = await signedOut.post('/account/link/apple');
     const started = await person.post('/account/link/apple');
 
-    assert.deepEqual([refused.status, refused.headers.get('location')], [303, `${API}/login`]);
+    assert.deepEqual([refused.status, refused.headers.get('location')], [303, `${CLOUD}/login`]);
     assert.deepEqual([started.status, started.headers.get('content-type'), await started.text()], [302, null, '']);
     assert.ok(!signedOut.jar.has(STATE_COOKIE) && person.jar.has(STATE_COOKIE));
 });
@@ -300,7 +317,7 @@ test('makes a GitHub account younger than 30 days a new account at its first sig
     await person.link('github');
     const madeThreeDaysAgo = new Date(NOW - 3 * 24 * 3600 * 1000).toISOString();
 
-    assert.equal(made.headers.get('location'), `${API}/login#login=ok`);
+    assert.equal(made.headers.get('location'), `${CLOUD}/login#login=ok`);
     assert.equal(await noticeOf(person), 'The GitHub account is linked: it signs in to this account too.');
     for (const { db, accounts } of [madeOnPage, linkedOnPage]) {
         assert.deepEqual(await rows(db, "SELECT user_id, github_created_at FROM identities WHERE provider = 'github'"), [{ user_id: OWN[0], github_created_at: madeThreeDaysAgo }]);
@@ -329,7 +346,7 @@ test('unlinks from the page, never the last: free at once, or held until the 1st
     await holding.link('github');
     const back = await noticeOf(holding);
 
-    assert.deepEqual([unlinked.status, unlinked.headers.get('location')], [303, `${API}/login`]);
+    assert.deepEqual([unlinked.status, unlinked.headers.get('location')], [303, `${CLOUD}/login`]);
     assert.equal(freed, 'The GitHub account is unlinked: it no longer signs in to this account.');
     assert.ok((await pageOf(freeing)).includes(`Signed in as <strong>crossbind account …${String(OWN[0]).slice(-4)}</strong>.`));
     assert.deepEqual([last.status, (await last.json()).error], [409, 'This is the only way into your account: link another first, or delete the account.']);
@@ -356,11 +373,11 @@ test('links the identity a first sign-in confirmed once its person signs in with
     const notice = await noticeOf(person);
     const none = await person.post('/account/link-pending');
 
-    assert.ok(asked.includes('<p>Or sign in to the crossbind account you have, to link this Apple ID to it:</p>') && asked.includes('<a class="signin github" href="/account/login/github">'));
+    assert.ok(asked.includes('<p>Sign in to your existing account to link this Apple ID.</p>') && asked.includes('<a class="signin github" href="/account/login/github">'));
     assert.ok(linking.includes('Signed in as <strong>made_up_dev</strong>.') && linking.includes('<h2>Link this Apple ID?</h2>'));
-    assert.deepEqual([linked.status, linked.headers.get('location'), person.jar.has(PENDING_COOKIE)], [303, `${API}/login`, false]);
+    assert.deepEqual([linked.status, linked.headers.get('location'), person.jar.has(PENDING_COOKIE)], [303, `${CLOUD}/login`, false]);
     assert.equal(notice, 'The Apple ID is linked: it signs in to this account too.');
-    assert.equal(none.headers.get('location'), `${API}/login#waited`);
+    assert.equal(none.headers.get('location'), `${CLOUD}/login#waited`);
     assert.deepEqual(await rows(db, 'SELECT provider, user_id FROM identities ORDER BY provider'), [{ provider: 'apple', user_id: OWN[0] }, { provider: 'github', user_id: OWN[0] }]);
 });
 

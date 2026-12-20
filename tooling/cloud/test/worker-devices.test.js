@@ -10,8 +10,8 @@ import { createQuota } from '../worker/quota.js';
 import { signSession, SESSION_COOKIE } from '../worker/session.js';
 import { memoryStorage } from '../scripts/memory-storage.mjs';
 import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
+import { API, CLOUD, hostOf } from './support/hosts.mjs';
 
-const API = 'https://api.crossbind.dev';
 const NOW = Date.parse('2026-11-21T10:00:00Z');
 const MINUTE = 60 * 1000;
 const env = {
@@ -66,7 +66,7 @@ function setup({ limits = {} } = {}) {
     const call = (method, path, {
         body, origin, cookie, token, country, network = '203.0.113.7',
     } = {}) => {
-        const request = new Request(`${API}${path}`, {
+        const request = new Request(`${hostOf(path)}${path}`, {
             method,
             headers: {
                 'cf-connecting-ip': network,
@@ -97,7 +97,7 @@ const otherThan = (match) => (match === MATCH_TO ? MATCH_FROM : match + 1);
 // A device's start, approved on the page by `user`: the start's answer and the number the page showed.
 async function approved(context, user, device = CLI) {
     const started = await start(context, device);
-    const page = await context.call('POST', '/account/device/approve', { origin: API, cookie: await cookieOf(user), body: { user_code: started.user_code, approve: true } });
+    const page = await context.call('POST', '/account/device/approve', { origin: CLOUD, cookie: await cookieOf(user), body: { user_code: started.user_code, approve: true } });
     return { started, match: (await page.json()).match };
 }
 
@@ -221,7 +221,7 @@ test('keeps a device waiting until its code is approved, then asks for the numbe
     const started = await start(context);
 
     const waiting = await read(await poll(context, started.device_code));
-    const page = await read(await context.call('POST', '/account/device/approve', { origin: API, cookie: await cookieOf(user), body: { user_code: started.user_code, approve: true } }));
+    const page = await read(await context.call('POST', '/account/device/approve', { origin: CLOUD, cookie: await cookieOf(user), body: { user_code: started.user_code, approve: true } }));
     const asking = await read(await poll(context, started.device_code));
     const signed = await read(await poll(context, started.device_code, page.body.match));
     const again = await read(await poll(context, started.device_code, page.body.match));
@@ -318,7 +318,7 @@ test('ends a code after ten minutes, approved or not, for the device and the pag
 
     context.advance(10 * MINUTE);
     const answers = [await read(await poll(context, waiting.device_code)), await read(await poll(context, started.device_code, match))];
-    const looked = await context.call('POST', '/account/device/lookup', { origin: API, cookie: await cookieOf(user), body: { user_code: waiting.user_code } });
+    const looked = await context.call('POST', '/account/device/lookup', { origin: CLOUD, cookie: await cookieOf(user), body: { user_code: waiting.user_code } });
 
     assert.deepEqual(answers, Array(2).fill({ status: 400, body: { error: 'expired_token', error_description: 'The code expired; start again.' } }));
     assert.equal(looked.status, 404);
@@ -427,7 +427,7 @@ test('logs a device\'s sign-in by the account\'s id and the kind alone: no code,
     const { user } = await context.accounts.signIn(dev);
     const lines = t.mock.method(console, 'log', () => {});
     const started = await start(context, CLI, { country: 'TR' });
-    const page = await (await context.call('POST', '/account/device/approve', { origin: API, cookie: await cookieOf(user), body: { user_code: started.user_code, approve: true } })).json();
+    const page = await (await context.call('POST', '/account/device/approve', { origin: CLOUD, cookie: await cookieOf(user), body: { user_code: started.user_code, approve: true } })).json();
     const signed = await (await poll(context, started.device_code, page.match)).json();
 
     const logged = lines.mock.calls.map((each) => each.arguments[0]);

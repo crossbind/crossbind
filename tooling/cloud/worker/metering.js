@@ -15,12 +15,22 @@ export function createMeter({
     };
 
     async function flush() {
-        const segment = await storage.get('segment');
+        let segment = await storage.get('segment');
         if (!segment) return { exhausted: false };
         const at = now();
-        await accounts.addBuildSeconds(segment.userId, at, image, Math.max(0, at - segment.since) / 1000);
-        await storage.put({ segment: { ...segment, since: at } });
-        return { exhausted: spentOn(await accounts.buildBudget(segment.userId, at)) !== null };
+        // Persist the exact interval before D1. Replay it verbatim after a lost acknowledgement.
+        while (segment.until || segment.since < at) {
+            if (!segment.until) {
+                segment = { ...segment, run: segment.run ?? crypto.randomUUID(), until: at };
+                await storage.put({ segment });
+            }
+            await accounts.recordSegment(segment, image);
+            segment = { run: segment.run, userId: segment.userId, team: segment.team ?? null, since: segment.until };
+            await storage.put({ segment });
+        }
+        const budget = await accounts.buildBudget(segment.userId, at);
+        if (segment.team) budget.mine = 0; // The lease renewal checks the shared organization quota.
+        return { exhausted: spentOn(budget) !== null };
     }
 
     return {
@@ -29,8 +39,8 @@ export function createMeter({
             return reason ? { ok: false, reason } : { ok: true };
         },
 
-        async begin(userId) {
-            await storage.put({ segment: { userId, since: now() } });
+        async begin(userId, team = null) {
+            await storage.put({ segment: { userId, team, since: now(), run: crypto.randomUUID() } });
         },
 
         flush,

@@ -2,7 +2,10 @@ import { isReturn } from './returns.js';
 
 export const SESSION_COOKIE = '__Host-pg_session';
 export const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;
+// What changes how an account signs in, deletes it or hands out its keys asks for a sign-in this recent.
+export const FRESH_MS = 15 * 60000;
 
+export const emailReady = (env) => Boolean(env.EMAIL_FROM && env.EMAIL && env.SESSION_SECRET);
 const MIN_SECRET_LENGTH = 32;
 const utf8 = new TextEncoder();
 
@@ -57,10 +60,10 @@ async function unseal(name, sealed, secret) {
 // was to return. Sealed: anyone can set a cookie in their own browser, and an identity written there by hand would make
 // or sign in to its account.
 export async function pendingCookie({
-    provider, subject, login, githubCreatedAt,
+    provider, subject, login, githubCreatedAt, name,
 }, next, secret, now = Date.now()) {
     const value = await seal(PENDING_COOKIE, {
-        provider, subject, login, githubCreatedAt, next, exp: now + PENDING_TTL_SECONDS * 1000,
+        provider, subject, login, githubCreatedAt, name, next, exp: now + PENDING_TTL_SECONDS * 1000,
     }, secret);
     return sessionCookie(PENDING_COOKIE, value, PENDING_TTL_SECONDS);
 }
@@ -73,6 +76,7 @@ export async function readPending(request, secret, now = Date.now()) {
         subject: pending.subject,
         login: pending.login,
         ...(typeof pending.githubCreatedAt === 'string' ? { githubCreatedAt: pending.githubCreatedAt } : {}),
+        ...(typeof pending.name === 'string' ? { name: pending.name } : {}),
         next: isReturn(pending.next) ? pending.next : 'account',
     };
 }

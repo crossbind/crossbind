@@ -3,9 +3,15 @@
 import assert from 'node:assert/strict';
 import { createHash, webcrypto } from 'node:crypto';
 
+import { exportPKCS8, generateKeyPair, SignJWT } from 'jose';
+
+const pair = await generateKeyPair('RS256');
+export const providerKeys = { apple: pair.publicKey, google: pair.publicKey };
+const signedToken = (claims) => new SignJWT(claims).setProtectedHeader({ alg: 'RS256' }).sign(pair.privateKey);
+
 const DAY_MS = 24 * 3600 * 1000;
 export const KEYS = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
-const PEM = `-----BEGIN PRIVATE KEY-----\n${Buffer.from(await webcrypto.subtle.exportKey('pkcs8', KEYS.privateKey)).toString('base64').match(/.{1,64}/g).join('\n')}\n-----END PRIVATE KEY-----\n`;
+const PEM = await exportPKCS8(KEYS.privateKey);
 export const APPLE_ENV = Object.freeze({
     APPLE_SERVICES_ID: 'dev.made-up.signin', APPLE_TEAM_ID: 'MADEUPTEAM', APPLE_KEY_ID: 'MADEUPKEY1', APPLE_PRIVATE_KEY: PEM,
 });
@@ -39,9 +45,8 @@ export function apple({
         const payload = {
             iss: 'https://appleid.apple.com', aud: APPLE_ENV.APPLE_SERVICES_ID, exp: Math.floor(now / 1000) + 600, iat: Math.floor(now / 1000), sub: subject, nonce, ...extra, ...claims,
         };
-        const idToken = [{ alg: 'RS256', kid: 'made-up' }, payload].map((part) => Buffer.from(JSON.stringify(part)).toString('base64url')).join('.');
         return Response.json({
-            access_token: 'made-up-access-token', token_type: 'Bearer', expires_in: 3600, id_token: `${idToken}.made-up-signature`, ...(refresh ? { refresh_token: refresh } : {}),
+            access_token: 'made-up-access-token', token_type: 'Bearer', expires_in: 3600, id_token: await signedToken(payload), ...(refresh ? { refresh_token: refresh } : {}),
         });
     };
     return { fetcher, calls };
@@ -80,9 +85,8 @@ export function google({
         const payload = {
             iss: 'https://accounts.google.com', azp: GOOGLE_ENV.GOOGLE_CLIENT_ID, aud: GOOGLE_ENV.GOOGLE_CLIENT_ID, sub: subject, iat: Math.floor(now / 1000), exp: Math.floor(now / 1000) + 3600, ...claims,
         };
-        const idToken = [{ alg: 'RS256', kid: 'made-up', typ: 'JWT' }, payload].map((part) => Buffer.from(JSON.stringify(part)).toString('base64url')).join('.');
         return Response.json({
-            access_token: 'made-up-google-access-token', expires_in: 3599, scope: 'openid', token_type: 'Bearer', id_token: `${idToken}.made-up-signature`,
+            access_token: 'made-up-google-access-token', expires_in: 3599, scope: 'openid', token_type: 'Bearer', id_token: await signedToken(payload),
         });
     };
     return { fetcher, calls };

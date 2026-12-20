@@ -2,6 +2,7 @@ import { nameOf, userKey } from './accounts.js';
 import {
     BodyTooLarge, SECURITY_HEADERS, jsonResponse, log, readLimited,
 } from './http.js';
+import { freePlan } from './plans.js';
 import { isProject, isProtocol, isSessionId } from './project-sessions.js';
 import { fromBase64Url, randomToken, toBase64Url } from './session.js';
 
@@ -247,7 +248,7 @@ export function createSnapshots(db, bucket, now = () => Date.now(), indexes = IS
         // The account's snapshot of a project, made with an id and a key of the cloud's, drawn at random, or found again
         // by the project's id: { id }, or { error: 'full' } where it would make one more than MAX_SNAPSHOTS_PER_ACCOUNT
         // live. One statement counts and writes, so that snapshots asked for at once stop at the count.
-        async start(userId, { projectId, projectName, protocol }) {
+        async start(userId, { projectId, projectName, protocol }, maximum = MAX_SNAPSHOTS_PER_ACCOUNT) {
             const at = now();
             const row = await db.prepare(`INSERT INTO sessions (id, user_id, source, project_id, project_name, addresses, protocol, key, created_at, expires_at)
                 SELECT ?1, ?2, 'snapshot', ?3, ?4, '[]', ?5, ?6, ?7, ?8
@@ -255,7 +256,7 @@ export function createSnapshots(db, bucket, now = () => Date.now(), indexes = IS
                 ON CONFLICT (user_id, project_id) WHERE source = 'snapshot' DO UPDATE SET project_name = excluded.project_name,
                 protocol = excluded.protocol, expires_at = max(sessions.expires_at, excluded.expires_at)
                 RETURNING id`)
-                .bind(randomId(16), userId, projectId, projectName, protocol, randomToken(), timestamp(at), timestamp(at + FIRST_UPLOAD_MS), MAX_SNAPSHOTS_PER_ACCOUNT)
+                .bind(randomId(16), userId, projectId, projectName, protocol, randomToken(), timestamp(at), timestamp(at + FIRST_UPLOAD_MS), maximum)
                 .first();
             return row ? { id: row.id } : { error: 'full' };
         },
@@ -288,7 +289,7 @@ export function createSnapshots(db, bucket, now = () => Date.now(), indexes = IS
                 return new Refused(503, 'crossbind cloud could not take this upload; try again in a moment.');
             };
             const input = byteReader(body);
-            const { readable, writable } = new FixedLengthStream(declared);
+            const { readable, writable } = new globalThis.FixedLengthStream(declared);
             const writer = writable.getWriter();
             const putting = bucket.put(keys[0], readable);
             // A put that fails ends the writes waiting on it.
@@ -334,7 +335,7 @@ export function createSnapshots(db, bucket, now = () => Date.now(), indexes = IS
 
         // A live snapshot with its upload in, of an account not blocked, for the host: what its gate and its session need.
         served(id) {
-            return db.prepare(`SELECT sessions.id, sessions.user_id, sessions.project_name, sessions.protocol, sessions.key, sessions.upload, sessions.version, users.login
+            return db.prepare(`SELECT sessions.id, sessions.user_id, sessions.project_name, sessions.protocol, sessions.key, sessions.upload, sessions.version, COALESCE(users.name, users.login) AS login
                 FROM sessions JOIN users ON users.id = sessions.user_id
                 WHERE sessions.id = ? AND sessions.source = 'snapshot' AND sessions.upload IS NOT NULL AND sessions.expires_at > ? AND users.blocked = 0`)
                 .bind(id, timestamp(now())).first();
@@ -403,7 +404,8 @@ export function createSnapshots(db, bucket, now = () => Date.now(), indexes = IS
 // are read first. What a failure here leaves, the daily prune takes.
 export async function deleteAccountWithSnapshots({ accounts, snapshots }, userId) {
     const ids = await snapshots.idsOf(userId);
-    await accounts.deleteAccount(userId);
+    const conflict = await accounts.deleteAccount(userId);
+    if (conflict) return jsonResponse(409, { error: conflict });
     try {
         await snapshots.removeFiles(ids);
     } catch (error) {
@@ -422,13 +424,16 @@ async function readProject(request) {
 }
 
 // POST /v1/snapshots, crossbind app preview --cloud's first call: the snapshot's id, made or found again.
-export async function startSnapshotRoute({ request, deps, settings }, user) {
+export async function startSnapshotRoute({ request, deps, settings, managed = false, env = {} }, user) {
     if (!settings.snapshotsEnabled) return jsonResponse(503, { error: PAUSED });
     const project = await readProject(request);
     if (!project) return jsonResponse(400, { error: 'Send {"project": {"id", "name"}, "protocol"}.' });
-    const started = await deps.snapshots.start(user.id, project);
+    const { snapshots } = freePlan(env);
+    // The public API only accepts base64url ids. Keep managed slots in a separate namespace.
+    if (managed) project.projectId = 'cloud:' + project.projectId;
+    const started = await deps.snapshots.start(user.id, project, snapshots);
     if (started.error) {
-        return jsonResponse(429, { error: `This account keeps ${MAX_SNAPSHOTS_PER_ACCOUNT} snapshots, as many as it may: each ends ${SNAPSHOT_DAYS} days after its last upload.` });
+        return jsonResponse(429, { error: `This account keeps ${snapshots} snapshots, as many as it may: each ends ${SNAPSHOT_DAYS} days after its last upload.` });
     }
     return jsonResponse(200, { id: started.id });
 }
@@ -447,7 +452,7 @@ async function countUpload({ deps, settings }, user) {
 // PUT /v1/snapshots/<id>: the web build as one ustar archive with its length; ten a minute for an account, and
 // SNAPSHOT_UPLOADS_DAILY a day for it and GLOBAL_SNAPSHOT_UPLOADS_DAILY for everyone.
 export async function uploadSnapshotRoute({
-    request, deps, settings, sessionId,
+    request, deps, settings, sessionId, env = {},
 }, user) {
     if (!settings.snapshotsEnabled) return jsonResponse(503, { error: PAUSED });
     if (!isSessionId(sessionId)) return jsonResponse(404, { error: NO_SNAPSHOT });
@@ -456,8 +461,9 @@ export async function uploadSnapshotRoute({
     if (!/^\d{1,12}$/.test(declared)) return jsonResponse(411, { error: 'Send the archive with its Content-Length.' });
     if (Number(declared) > MAX_SNAPSHOT_BYTES + ARCHIVE_ROOM) return jsonResponse(413, { error: TOO_BIG });
     try {
+        const { uploads } = freePlan(env);
         const uploaded = await deps.snapshots.receive(user.id, sessionId, request.body, {
-            declared: Number(declared), totalBytes: settings.snapshotsTotalBytes, count: () => countUpload({ deps, settings }, user), waitUntil: deps.waitUntil,
+            declared: Number(declared), totalBytes: settings.snapshotsTotalBytes, count: () => countUpload({ deps, settings: { ...settings, snapshotUploadsDaily: uploads } }, user), waitUntil: deps.waitUntil,
         });
         log({
             event: 'snapshot-uploaded', who: userKey(user.id), files: uploaded.files, bytes: uploaded.bytes, version: uploaded.version,

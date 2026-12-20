@@ -32,4 +32,5 @@ export default {
     'Sign out of crossbind cloud.': 'crossbind cloud oturumunu kapatır.',
     'See cloud usage.': 'Bulut kullanımını gösterir.',
     'Manage the cloud account.': 'Bulut hesabını yönetir.',
+    'Manage [cloud projects and builds](/reference/cli/account/).': '[Bulut projelerini ve derlemelerini](/reference/cli/account/) yönetir.',
 };

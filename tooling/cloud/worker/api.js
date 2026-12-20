@@ -1,13 +1,28 @@
+import { designAsset } from './design.js';
+import { connect } from './connect.js';
+import { appFrame, FRAME_PATH } from './app-frame.js';
+import { isOpenRead } from './app-pages.js';
+import { appPreview } from './studio.js';
+import { handoff } from './delivery.js';
 import { validateRequest, InvalidRequest, MAX_BODY_BYTES } from '../compiler/validate.js';
 import { authenticate, handleAccountRequest } from './account-api.js';
 import { handleAccountPage, isAccountPath } from './account-page.js';
-import { buildsOpenOn, userKey } from './accounts.js';
+import { userKey } from './accounts.js';
+import { cloudResponse } from './cloud-http.js';
+import { dashboard } from './dashboard.js';
+import { answerForHost } from './hosts.js';
+import { mcp } from './mcp.js';
+import { exchange } from './grants.js';
+import { passwordless } from './passwordless.js';
+import { personalLimits } from './plans.js';
+import { workspaceRoutes } from './workspaces.js';
 import {
     BodyTooLarge, SECURITY_HEADERS, jsonResponse, log, networkOf, readLimited,
 } from './http.js';
-import { finishLogin, minAccountDays, signInProviders } from './oauth.js';
+import { finishLogin, signInProviders } from './oauth.js';
+import { verifyIdToken } from './id-token.js';
 import { handleRunnerRequest } from './runner-api.js';
-import { readSignedIn, clearCookie, SESSION_COOKIE } from './session.js';
+import { emailReady, readSignedIn, clearCookie, SESSION_COOKIE } from './session.js';
 import { settingsOf } from './settings.js';
 import { handleSnapshotHost } from './snapshots.js';
 
@@ -61,26 +76,26 @@ async function callerOf({
 }) {
     const at = (deps.now ?? Date.now)();
     const { session, standing, user } = await readSignedIn(request, env.SESSION_SECRET, deps.accounts, at);
-    const isNew = user !== null && buildsOpenOn(standing, minAccountDays(env), at) !== null;
+    const limit = user ? personalLimits(env, standing, at).daily : settings.anonymousDaily;
     return {
         session,
         standing,
         user,
         ip,
         key: user ? userKey(user.id) : `ip:${network}`,
-        limit: (user ? (isNew ? settings.newAccountDaily : settings.userDaily) : settings.anonymousDaily),
+        limit,
     };
 }
 
 // The crossbind app's compile: held to its token and not to the Origin, and counted for its account as the cookie's is,
 // without the browser check. Any other kind of token compiles nothing.
 async function tokenCallerOf({
-    request, env, deps, settings,
+    request, env, deps,
 }) {
     const { user, answer } = await authenticate(request, deps.accounts, { kinds: COMPILING_KINDS });
     if (answer) return { answer };
-    const isNew = buildsOpenOn(user, minAccountDays(env), (deps.now ?? Date.now)()) !== null;
-    return { caller: { user, key: userKey(user.id), limit: isNew ? settings.newAccountDaily : settings.userDaily } };
+    const { daily } = personalLimits(env, user, (deps.now ?? Date.now)());
+    return { caller: { user, key: userKey(user.id), limit: daily } };
 }
 
 async function readCompileBody(request, respond) {
@@ -125,7 +140,7 @@ async function runCompile({ project, caller, cacheRequest, reservation }, { deps
         return failed({ event: 'compiler-answer-unreadable', message: error.message });
     }
     log({ event: 'compile', who: caller.key, ok: result.ok, reason: result.reason, ms: result.ms });
-    if (isCacheable(result)) {
+    if (deps.cache && isCacheable(result)) {
         const seconds = result.ok ? CACHE_SECONDS : FAILURE_CACHE_SECONDS;
         deps.waitUntil(deps.cache?.put(cacheRequest, Response.json(result, { headers: { 'cache-control': `public, max-age=${seconds}` } })));
     }
@@ -185,7 +200,7 @@ async function sessionRoute(context) {
         user: caller.user ? { name: caller.user.name } : null,
         limit: caller.limit,
         remaining: await deps.quota.remaining({ key: caller.key, limit: caller.limit }),
-        canSignIn: signInProviders(env).length > 0,
+        canSignIn: signInProviders(env).length > 0 || emailReady(env),
         turnstileSiteKey: env.TURNSTILE_SITE_KEY ?? null,
     });
 }
@@ -199,6 +214,7 @@ function logoutRoute({ corsOrigin, respond }) {
 
 // A provider sends the browser back here, to the callback it lists for this origin.
 const callback = (provider) => ({ request, env, deps }) => finishLogin(request, env, {
+    verifyToken: (token) => verifyIdToken(provider, token, (deps.now ?? Date.now)(), deps.providerKeys),
     provider, fetcher: deps.fetcher, accounts: deps.accounts, appCodes: deps.appCodes, now: (deps.now ?? Date.now)(),
 });
 
@@ -228,6 +244,7 @@ export async function handleRequest(request, env, deps) {
     // Over plain http a token, or the gate's, and its answer cross in the clear: refused before anything else, the local
     // run's loopback hosts apart, where wrangler dev answers on this machine alone.
     if (url.protocol === 'http:' && !LOOPBACK_HOSTS.has(url.hostname)) return jsonResponse(403, { error: 'crossbind cloud answers over https alone.' });
+    if (request.method === 'GET' && url.pathname.startsWith('/ui/')) return designAsset(url.pathname.slice(4), deps.fonts, deps.favicon);
     const settings = settingsOf(env);
     const { hostname, pathname } = url;
     const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
@@ -238,12 +255,30 @@ export async function handleRequest(request, env, deps) {
     const context = {
         request, env, deps, settings, corsOrigin, respond, ip, network,
     };
+    const hosted = answerForHost(context, url);
+    if (hosted) return hosted;
     // The snapshot host answers snapshots alone, under a limiter of its own, and the API's host none (worker/snapshots.js).
-    if (settings.snapshotsHost && hostname === settings.snapshotsHost) return handleSnapshotHost(context);
+    if (settings.snapshotsHost && hostname === settings.snapshotsHost) {
+        if (pathname === FRAME_PATH && request.method === 'GET') return appFrame(context);
+        return pathname.startsWith('/app-preview/') ? cloudResponse(context, appPreview) : handleSnapshotHost(context);
+    }
     // A build talks to its runner far more often than a person to the rest; worker/runner-api.js picks its limiter.
     if (pathname.startsWith('/runner/')) return handleRunnerRequest(context);
-    // Before anything that costs: a session, an account, the quota, GitHub or the compiler.
-    if (!(await deps.limits.api.limit({ key: network })).success) return respond(429, { error: 'Too many requests from this network; try again in a minute.' });
+    // Before anything that costs: a session, an account, the quota, GitHub or the compiler. The small reads an open panel
+    // goes on making have a limiter of their own, so that they never use up what a save needs.
+    const limiter = request.method === 'GET' && isOpenRead(pathname) ? deps.limits.panel : deps.limits.api;
+    if (!(await limiter.limit({ key: network })).success) return respond(429, { error: 'Too many requests from this network; try again in a minute.' });
+    if (pathname.startsWith('/account/auth/')) return cloudResponse(context, passwordless);
+    if (pathname.startsWith('/oauth/') || pathname.startsWith('/.well-known/oauth-') || ['/connect', '/connect/consent'].includes(pathname)) {
+        return cloudResponse(context, connect);
+    }
+    if (pathname.startsWith('/handoff/')) return cloudResponse(context, handoff);
+    if (pathname === '/mcp') return cloudResponse({ ...context, compile: countAndCompile, respond: jsonResponse }, mcp);
+    if (pathname.startsWith('/v1/oidc/')) return cloudResponse(context, (ctx) => exchange(ctx, pathname.slice(9)));
+    if (pathname.startsWith('/dashboard/api/') || /^\/v1\/workspaces(?:\/|$)/.test(pathname)) {
+        return cloudResponse({ ...context, compile: countAndCompile, respond: jsonResponse }, workspaceRoutes);
+    }
+    if (pathname === '/dashboard' || pathname.startsWith('/dashboard/')) return cloudResponse(context, dashboard);
     if (pathname.startsWith('/v1/')) return handleAccountRequest(context);
     if (isAccountPath(pathname)) return handleAccountPage(context);
     if (!pathname.startsWith(`/${PREFIX}/`)) return respond(404, { error: 'Not found.' });

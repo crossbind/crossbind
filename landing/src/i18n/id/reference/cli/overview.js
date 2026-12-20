@@ -31,4 +31,5 @@ export default {
     'Sign out of crossbind cloud.': 'Keluar dari crossbind cloud.',
     'See cloud usage.': 'Melihat penggunaan cloud.',
     'Manage the cloud account.': 'Mengelola akun cloud.',
+    'Manage [cloud projects and builds](/reference/cli/account/).': 'Kelola [proyek dan build cloud](/reference/cli/account/).',
 };

@@ -1,7 +1,8 @@
-import { fromBase64Url, toBase64Url } from './session.js';
+import { toBase64Url } from './session.js';
 
-// Sign in with Google, as Google's OpenID Connect has it for a web server: the scope `openid` alone, so Google hands
-// over its id for the person, `sub`, which is all that is read: no name, no email, and no token kept. Its two values
+// Sign in with Google, as Google's OpenID Connect has it for a web server: the scopes `openid` and `profile`, so Google
+// hands over its id for the person, `sub`, and the name its person goes by, which names an account that has none: no
+// email, no picture, and no token kept. Its two values
 // are secrets, as GitHub's are: the OAuth client's id and secret.
 
 const AUTHORIZE_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -21,7 +22,7 @@ export async function googleAuthorizeUrl(env, redirectUri, state, verifier) {
         client_id: env.GOOGLE_CLIENT_ID,
         redirect_uri: redirectUri,
         response_type: 'code',
-        scope: 'openid',
+        scope: 'openid profile',
         state,
         code_challenge: toBase64Url(await crypto.subtle.digest('SHA-256', utf8.encode(verifier))),
         code_challenge_method: 'S256',
@@ -31,19 +32,9 @@ export async function googleAuthorizeUrl(env, redirectUri, state, verifier) {
 }
 
 // Nothing of Google's answer reaches a log line: a message here never quotes it.
-function claimsOf(idToken) {
-    try {
-        return JSON.parse(new TextDecoder().decode(fromBase64Url(idToken.split('.')[1])));
-    } catch {
-        throw new Error('Google sent no id_token that reads');
-    }
-}
-
-// Google's id for the person whose code this is. The code is exchanged at Google's token endpoint over TLS, so the
-// id_token's signature is not checked (OpenID Connect Core 3.1.3.7); its claims are: Google's issuer, this client, and
-// not expired. The access token that comes with it, of `openid` alone, is left to expire within the hour.
+// In addition to the signature, verify issuer, audience and expiry for this client.
 export async function googleIdentity(env, {
-    code, secret, redirectUri, fetcher, now,
+    code, secret, redirectUri, fetcher, now, verifyToken,
 }) {
     const response = await fetcher(TOKEN_URL, {
         method: 'POST',
@@ -53,8 +44,8 @@ export async function googleIdentity(env, {
         }).toString(),
     });
     if (!response.ok) throw new Error(`Google answered ${response.status}`);
-    const claims = claimsOf((await response.json().catch(() => ({}))).id_token);
-    if (!ISSUERS.includes(claims.iss) || claims.aud !== env.GOOGLE_CLIENT_ID || !(claims.exp * 1000 > now)) throw new Error('Google\'s id_token is not for this sign-in');
+    const claims = await verifyToken((await response.json().catch(() => ({}))).id_token);
+    if ((claims.azp && claims.azp !== env.GOOGLE_CLIENT_ID) || !ISSUERS.includes(claims.iss) || claims.aud !== env.GOOGLE_CLIENT_ID || !(claims.exp * 1000 > now)) throw new Error('Google\'s id_token is not for this sign-in');
     if (typeof claims.sub !== 'string' || claims.sub.length === 0 || claims.sub.length > MAX_SUBJECT_LENGTH) throw new Error('Google sent no user');
-    return { identity: { provider: 'google', subject: claims.sub, login: '' } };
+    return { identity: { provider: 'google', subject: claims.sub, login: '', ...(typeof claims.name === 'string' ? { name: claims.name } : {}) } };
 }

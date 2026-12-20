@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PAGES = new URL('../src/reference/pages/cli/', import.meta.url);
 // The commands a page other than their own gives; npm create crossbind is a package of its own.
-const PAGE_OF = { login: 'account', logout: 'account', usage: 'account', 'docker-exec': 'docker', remote: 'runner', key: 'app', upload: 'app', store: 'app', release: 'app' };
+const PAGE_OF = { login: 'account', logout: 'account', usage: 'account', cloud: 'account', 'docker-exec': 'docker', remote: 'runner', key: 'app', upload: 'app', store: 'app', release: 'app' };
 const NOT_COMMANDS = ['overview', 'create-crossbind'];
 
 // crossbind's commands as commander holds them, read in an app project, so that crossbind app's are among them, with a

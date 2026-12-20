@@ -12,6 +12,7 @@
     "files": [
         "index.js",
         "credentials.js",
+        "projects.js",
         "snapshotArchive.js"
     ],
     "keywords": [

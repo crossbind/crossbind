@@ -25,6 +25,7 @@ export default {
                 { name: '`login`', text: '[Sign in](/reference/cli/account/) to crossbind cloud.' },
                 { name: '`logout`', text: 'Sign out of crossbind cloud.' },
                 { name: '`usage`', text: 'See cloud usage.' },
+                { name: '`cloud`', text: 'Manage [cloud projects and builds](/reference/cli/account/).' },
                 { name: '`account`', text: 'Manage the cloud account.' },
             ],
         },

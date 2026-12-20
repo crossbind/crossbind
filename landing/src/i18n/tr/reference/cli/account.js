@@ -15,4 +15,12 @@ export default {
         'Hesabı siler ve her makinede oturumu kapatır. `--yes` olmadan hiçbir şey silmez.',
     'They talk to `CLOUD_URL`: `https://api.crossbind.dev` unless `~/.crossbind/config.json` or `CROSSBIND_CLOUD_URL` names another. Limits, and what the cloud keeps: [Remote builds](/guide/remote-builds/#cloud).':
         "Bunlar `CLOUD_URL` ile konuşur: `~/.crossbind/config.json` ya da `CROSSBIND_CLOUD_URL` başka bir adres belirtmedikçe `https://api.crossbind.dev`. Sınırlar ve cloud'un neler tuttuğu: [Uzak derlemeler](/guide/remote-builds/#cloud).",
+    "List workspaces, view usage and list or create projects.":
+        "Çalışma alanlarını listeleyin, kullanımı görün ve projeleri listeleyin veya oluşturun.",
+    "Build a Playground JSON file, list builds and read logs or results. Reuse the same key for retries.":
+        "Playground JSON dosyasını derleyin, derlemeleri listeleyin ve günlükleri veya sonuçları okuyun. Tekrar denerken aynı anahtarı kullanın.",
+    "List shared previews or upload a web build for project members.":
+        "Paylaşılan önizlemeleri listeleyin veya proje üyeleri için web derlemesi yükleyin.",
+    "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
+        "Çalışma alanını ve projeyi seçin. CI için `CROSSBIND_API_KEY` ayarlayın veya GitHub Actions iş akışına `id-token: write` izni verip `CROSSBIND_OIDC_GRANT` ayarlayın.",
 };

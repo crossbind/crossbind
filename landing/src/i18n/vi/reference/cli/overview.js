@@ -31,4 +31,5 @@ export default {
     'Sign out of crossbind cloud.': 'Đăng xuất khỏi crossbind cloud.',
     'See cloud usage.': 'Xem mức sử dụng cloud.',
     'Manage the cloud account.': 'Quản lý tài khoản cloud.',
+    'Manage [cloud projects and builds](/reference/cli/account/).': 'Quản lý [dự án và bản dựng trên đám mây](/reference/cli/account/).',
 };

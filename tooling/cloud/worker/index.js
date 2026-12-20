@@ -1,8 +1,13 @@
 import { DurableObject } from 'cloudflare:workers';
 import { createAccounts } from './accounts.js';
+import { fonts } from './brand-fonts.js';
+import favicon from '../../../landing/public/favicon.svg';
 import { handleRequest } from './api.js';
 import { createAppCodes } from './app-sign-in.js';
 import { createDeviceCodes } from './devices.js';
+import { pruneInvitations } from './members.js';
+import { DAY } from './plans.js';
+import { pruneArtifacts } from './project-api.js';
 import { createProjectSessions } from './project-sessions.js';
 import { createQuota } from './quota.js';
 import { createSnapshots } from './snapshots.js';
@@ -115,6 +120,7 @@ export class PlaygroundQuota extends DurableObject {
 export default {
     fetch(request, env, ctx) {
         return handleRequest(request, env, {
+            fonts, favicon,
             limits: {
                 api: env.API_LIMITER,
                 login: env.LOGIN_LIMITER,
@@ -123,6 +129,7 @@ export default {
                 poll: env.POLL_LIMITER,
                 code: env.CODE_LIMITER,
                 snapshot: env.SNAPSHOT_LIMITER,
+                panel: env.PANEL_LIMITER,
                 upload: env.UPLOAD_LIMITER,
             },
             accounts: createAccounts(env.DB),
@@ -145,7 +152,18 @@ export default {
     // sessions past their life (worker/project-sessions.js), and the snapshots' files no live snapshot names
     // (worker/snapshots.js).
     scheduled(controller, env, ctx) {
+        const at = controller.scheduledTime ?? Date.now();
+        ctx.waitUntil(pruneArtifacts(env, at));
+        if (controller.cron === '*/15 * * * *') return;
         ctx.waitUntil(Promise.all([
+            env.DB.batch([
+                ...['studio_requests', 'studio_connections', 'app_previews', 'challenges', 'mail_budgets', 'api_grants', 'ci_sessions', 'runner_leases'].map((table) => env.DB.prepare('DELETE FROM ' + table + ' WHERE expires<=?').bind(at)),
+                pruneInvitations(env.DB, at),
+                env.DB.prepare('DELETE FROM studio_usage WHERE day<?').bind(Math.floor(at / DAY) - 30),
+                env.DB.prepare("DELETE FROM app_jobs WHERE target='handoff' AND expires<?").bind(at - 30 * DAY),
+                env.DB.prepare('DELETE FROM usage_events WHERE ended<?').bind(at - 120 * DAY),
+                env.DB.prepare('DELETE FROM audit_events WHERE at<?').bind(at - 90 * DAY),
+            ]),
             createAccounts(env.DB).prune(),
             createDeviceCodes(env.DB).prune(),
             createAppCodes(env.DB).prune(),

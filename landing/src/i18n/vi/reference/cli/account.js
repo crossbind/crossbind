@@ -15,4 +15,12 @@ export default {
         'Xóa tài khoản và đăng xuất mọi máy. Không có `--yes` thì nó không xóa gì.',
     'They talk to `CLOUD_URL`: `https://api.crossbind.dev` unless `~/.crossbind/config.json` or `CROSSBIND_CLOUD_URL` names another. Limits, and what the cloud keeps: [Remote builds](/guide/remote-builds/#cloud).':
         'Chúng làm việc với `CLOUD_URL`: `https://api.crossbind.dev` trừ khi `~/.crossbind/config.json` hoặc `CROSSBIND_CLOUD_URL` chỉ định địa chỉ khác. Giới hạn, và những gì cloud lưu giữ: [Build từ xa](/guide/remote-builds/#cloud).',
+    "List workspaces, view usage and list or create projects.":
+        "Liệt kê không gian làm việc, xem mức sử dụng và liệt kê hoặc tạo dự án.",
+    "Build a Playground JSON file, list builds and read logs or results. Reuse the same key for retries.":
+        "Biên dịch tệp JSON từ Playground, liệt kê bản dựng và đọc nhật ký hoặc kết quả. Dùng lại cùng khóa khi thử lại.",
+    "List shared previews or upload a web build for project members.":
+        "Liệt kê bản xem trước đã chia sẻ hoặc tải bản dựng web lên cho thành viên dự án.",
+    "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
+        "Chọn không gian và dự án. Với CI, đặt `CROSSBIND_API_KEY` hoặc cấp `id-token: write` cho quy trình GitHub Actions và đặt `CROSSBIND_OIDC_GRANT`.",
 };

@@ -21,13 +21,30 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 import { chromium } from '@playwright/test';
 import { login as cliLogin } from '../../../../core/account/index.js';
 import { halfBlocks, qrMatrix } from '../../../../extensions/app/src/utils/qrMatrix.js';
 import { execCommandSync, spawnCommand } from '../../../../scripts/lib/command.mjs';
+import { appChecks } from './app-checks.mjs';
+import { confirmChecks } from './confirm-checks.mjs';
+import { editChecks, galleryChecks } from './edit-checks.mjs';
+import { libraryChecks } from './library-checks.mjs';
+import { memberChecks } from './member-checks.mjs';
+import { panelChecks } from './panel-checks.mjs';
+import { publishChecks } from './publish-checks.mjs';
+import { workspaceChecks } from './workspace-checks.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGE_DIR = path.resolve(HERE, '../..');
+// CI exercises browser key custody without requiring the Android SDK.
+// Supply the actual pinned kit to also download and verify an AAB.
+const realKit = process.env.CROSSBIND_ANDROID_KIT;
+const kit = realKit ? fs.readFileSync(realKit) : (await build({
+    entryPoints: [path.join(PACKAGE_DIR, 'scripts/android/client.js')],
+    bundle: true, platform: 'browser', write: false, define: { ANDROID_SHELL: '""' },
+})).outputFiles[0].contents;
+const kitHash = createHash('sha256').update(kit).digest('hex');
 const CONFIG = path.join(HERE, 'wrangler.jsonc');
 const CLI = path.resolve(PACKAGE_DIR, '../../core/crossbind/src/cli.js');
 // The GitHub account the stand-in answers for, Apple's Services ID and Google's client (wrangler.jsonc).
@@ -68,7 +85,7 @@ const SNAPSHOTS = `http://127.0.0.1:${apiPort}`;
 // cookie with its requests, and the Worker takes it for the playground (ALLOWED_ORIGINS) and for nothing of the account.
 const SITE = `http://localhost:${sitePort}`;
 const PLAYGROUND = `${SITE}/playground/`;
-const POLICY = `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self' https://github.com https://appleid.apple.com https://accounts.google.com ${SITE}; frame-ancestors 'none'; base-uri 'none'`;
+const POLICY = `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self' https://github.com https://appleid.apple.com https://accounts.google.com ${SITE}; frame-ancestors 'none'; base-uri 'none'`;
 // Apple's key for this run alone, and the public key its stand-in checks the client secret with.
 const APPLE_KEYS = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
 const [APPLE_PRIVATE_KEY, APPLE_PUBLIC_KEY] = [
@@ -145,7 +162,7 @@ async function newBrowser(browser) {
 
 async function signIn(page) {
     await page.goto(`${API}/login`);
-    await page.click('a:has-text("Sign in with GitHub")');
+    await page.click('a:has-text("Continue with GitHub")');
     const notice = await (await page.waitForSelector('[data-notice]:not([hidden])')).getAttribute('data-notice');
     if (notice !== 'login=ok') throw new Error(`signing in ended with ${notice} at ${page.url()}`);
 }
@@ -512,7 +529,7 @@ async function runDevice(browser, page) {
         const fresh = await newBrowser(browser);
         try {
             await fresh.goto(`${API}/device`);
-            await fresh.click('a:has-text("Sign in with GitHub")');
+            await fresh.click('a:has-text("Continue with GitHub")');
             await fresh.waitForSelector('[data-notice="login=ok"]:not([hidden])', { timeout: STEP_MS });
             return { ok: fresh.url() === `${API}/device` && (await fresh.textContent('main')).includes(`Signed in as ${NAME}`), detail: fresh.url() };
         } finally {
@@ -522,40 +539,46 @@ async function runDevice(browser, page) {
     return cliToken;
 }
 
-// Apple's rules for a custom Sign in with Apple button with a logo and a title (Human Interface Guidelines, Sign in with
-// Apple), measured as Chromium draws `where`, light and dark.
+// The Cloud links and the app's POST buttons share a stack of labelled provider buttons.
 async function appleButtonChecks(page, where) {
     const measure = () => page.evaluate(() => [...document.querySelectorAll('.signin')].map((button) => {
         const logo = [...button.querySelectorAll('.logo')].find((each) => getComputedStyle(each).display !== 'none');
-        const title = button.querySelector('span');
-        const range = document.createRange();
-        range.selectNodeContents(title);
+        const label = button.querySelector('span');
+        const text = document.createRange();
+        text.selectNodeContents(label);
         return {
+            title: text.getBoundingClientRect().toJSON(), clipped: getComputedStyle(label).clipPath !== 'none',
             provider: button.classList[1], box: button.getBoundingClientRect().toJSON(), logo: logo.getBoundingClientRect().toJSON(),
-            ground: logo.querySelector('rect')?.getAttribute('fill'), title: range.getBoundingClientRect().toJSON(),
-            fontSize: parseFloat(getComputedStyle(title).fontSize), color: getComputedStyle(title).color, background: getComputedStyle(button).backgroundColor,
+            ground: logo.querySelector('rect')?.getAttribute('fill'), color: getComputedStyle(button).color, background: getComputedStyle(button).backgroundColor,
+            outline: getComputedStyle(button, '::after').borderTopColor,
         };
     }));
-    const middle = ({ top, bottom }) => (top + bottom) / 2;
-    const [apple, ...others] = await measure();
-    const { box, logo, title } = apple;
-    check(`${where}: Apple's button comes first, as wide and tall as the others, and a tenth of its height from the next`,
-        apple.provider === 'apple' && others.every((other) => Math.abs(other.box.width - box.width) < 0.5 && Math.abs(other.box.height - box.height) < 0.5)
-            && [apple, ...others].slice(1).every((next, index) => next.box.top - [apple, ...others][index].box.bottom >= box.height / 10),
-        JSON.stringify([apple, ...others].map((each) => [each.provider, each.box.width, each.box.height])));
-    check(`${where}: its logo file is as tall as the button and whole, its title 43% of that height, and both on the button's middle`,
-        Math.abs(logo.height - box.height) < 0.5 && Math.abs(logo.top - box.top) < 0.5 && Math.abs(logo.width / logo.height - 39 / 44) < 0.01
-            && Math.abs(apple.fontSize - box.height * 0.43) <= 0.5 && Math.abs(middle(title) - middle(box)) < 1.5,
-        `logo ${logo.width}x${logo.height}, button ${box.width}x${box.height}, title ${apple.fontSize}px at ${middle(title) - middle(box)}`);
-    check(`${where}: its title ends at least 8% of its width before its right edge`, box.right - title.right >= box.width * 0.08, `${box.right - title.right}px`);
-    check(`${where}: its logo and title are white on black, the logo file white on black`,
-        apple.color === 'rgb(255, 255, 255)' && apple.background === 'rgb(0, 0, 0)' && apple.ground === '#000000', `${apple.color} on ${apple.background}, ${apple.ground}`);
-    await page.emulateMedia({ colorScheme: 'dark' });
-    const [dark] = await measure();
-    await page.emulateMedia({ colorScheme: 'light' });
-    check(`${where}: in a dark page they are black on white, the logo file black on white and as tall as the button`,
-        dark.color === 'rgb(0, 0, 0)' && dark.background === 'rgb(255, 255, 255)' && dark.ground === '#FFFFFF' && Math.abs(dark.logo.height - dark.box.height) < 0.5,
-        `${dark.color} on ${dark.background}, ${dark.ground}, logo ${dark.logo.height}px`);
+    const buttons = await measure();
+    const [apple] = buttons;
+    const { box, logo } = apple;
+    check(`${where}: Apple, Google and GitHub have separate, full-width rows`,
+        buttons.map((item) => item.provider).join() === 'apple,google,github' && Math.abs(box.width - await page.locator('.providers').evaluate((node) => node.getBoundingClientRect().width)) < 1 && box.height >= 44
+        && buttons.every((other, index) => Math.abs(other.box.width - box.width) < 0.5 && other.box.height === box.height
+            && other.box.left === box.left && (!index || other.box.top - buttons[index - 1].box.bottom >= box.height / 10)), JSON.stringify(buttons));
+    const role = await page.locator('a.signin').count() ? 'link' : 'button';
+    for (const name of ['Apple', 'Google', 'GitHub']) {
+        check(`${where}: ${name} has an accessible sign-in label`, await page.getByRole(role, { name: 'Continue with ' + name, exact: true }).isVisible());
+    }
+    const labelsFit = (items) => items.every((item) => !item.clipped && item.title.width > 0 && item.title.height > 0
+        && item.logo.width > 0 && item.logo.height > 0 && item.logo.left >= item.box.left && item.logo.right + 8 <= item.title.left
+        && item.title.right <= item.box.right - 8 && item.title.top >= item.box.top && item.title.bottom <= item.box.bottom
+        && Math.abs(item.title.left + item.title.right - item.box.left - item.box.right) < 2
+        && Math.abs(item.logo.top + item.logo.bottom - item.box.top - item.box.bottom) < 2);
+    check(`${where}: logos sit to the left of visible centred labels`, labelsFit(buttons));
+    check(`${where}: Apple uses its full black logo on white within a black outline`,
+        apple.color === 'rgb(0, 0, 0)' && apple.background === 'rgb(255, 255, 255)' && apple.outline === 'rgb(0, 0, 0)' && apple.ground === '#FFFFFF'
+        && Math.abs(logo.height - box.height) < 0.5 && Math.abs(logo.width / logo.height - 39 / 44) < 0.01);
+    await page.click('[data-theme-toggle]');
+    const dark = await measure();
+    await page.click('[data-theme-toggle]');
+    check(`${where}: dark buttons have readable labels and Apple's white logo on black`,
+        labelsFit(dark) && dark.every((item) => item.color === 'rgb(255, 255, 255)' && item.background === 'rgb(0, 0, 0)')
+        && dark[0].ground === '#000000' && dark[0].logo.height === dark[0].box.height);
 }
 
 async function run(browser) {
@@ -564,8 +587,8 @@ async function run(browser) {
     const headers = first.headers();
     check('/login comes from the Worker with its policy', first.status() === 200 && headers['content-security-policy'] === POLICY
         && headers['referrer-policy'] === 'same-origin' && headers['x-content-type-options'] === 'nosniff' && headers['cache-control'] === 'no-store', headers['content-security-policy']);
-    check('signed out, it offers to sign in with Apple, Google and GitHub', await page.isVisible('a:has-text("Sign in with Apple")') && await page.isVisible('a:has-text("Sign in with Google")')
-        && await page.isVisible('a:has-text("Sign in with GitHub")'));
+    check('signed out, it offers to sign in with Apple, Google and GitHub', await page.isVisible('a:has-text("Continue with Apple")') && await page.isVisible('a:has-text("Continue with Google")')
+        && await page.isVisible('a:has-text("Continue with GitHub")'));
     await appleButtonChecks(page, '/login');
 
     const [kept, revoked] = [await cliSignIn(), await cliSignIn()];
@@ -573,7 +596,7 @@ async function run(browser) {
 
     await signIn(page);
     check('signed in through the stand-in for GitHub: the notice shown, the address cleared, the name and both devices listed',
-        page.url() === `${API}/login` && await signedIn(page) && await devices(page) === 2, `${page.url()}, ${await devices(page)} devices`);
+        page.url() === `${API}/account` && await signedIn(page) && await devices(page) === 2, `${page.url()}, ${await devices(page)} devices`);
 
     await page.click(`li:has(input[value="${refOf(revoked)}"]) button`);
     await page.waitForFunction(() => document.querySelectorAll('.devices li').length === 1);
@@ -604,7 +627,7 @@ async function run(browser) {
 
     await signIn(page);
     await page.click('button:has-text("Delete account")');
-    const heldUnticked = page.url() === `${API}/login` && await signedIn(page);
+    const heldUnticked = page.url() === `${API}/account` && await signedIn(page);
     await page.check('input[name="confirm"]');
     await page.click('button:has-text("Delete account")');
     await page.waitForSelector('[data-notice="deleted"]:not([hidden])');
@@ -612,7 +635,7 @@ async function run(browser) {
 
     // The GitHub account's crossbind account is gone with no build seconds, so the GitHub account is new again.
     await page.goto(`${API}/login?next=playground`);
-    await page.click('a:has-text("Sign in with GitHub")');
+    await page.click('a:has-text("Continue with GitHub")');
     await page.waitForSelector('.question');
     const question = await page.textContent('.question');
     await Promise.all([page.waitForURL((url) => url.href.startsWith(PLAYGROUND)), page.click('button:has-text("Make a new account")')]);
@@ -630,8 +653,8 @@ async function run(browser) {
     const apple = asked.apple.every((each) => each.searchParams.get('client_id') === SERVICES_ID && each.searchParams.get('redirect_uri') === `${API}/playground/callback/apple`
         && each.searchParams.get('response_type') === 'code' && each.searchParams.get('response_mode') === 'query' && /^[A-Za-z0-9_-]{43}$/.test(each.searchParams.get('nonce') ?? '') && !each.searchParams.has('scope'));
     const google = asked.google.every((each) => each.searchParams.get('client_id') === GOOGLE_CLIENT_ID && each.searchParams.get('redirect_uri') === `${API}/playground/callback/google`
-        && each.searchParams.get('response_type') === 'code' && each.searchParams.get('scope') === 'openid' && each.searchParams.get('code_challenge_method') === 'S256' && each.searchParams.get('prompt') === 'select_account');
-    check('every sign-in and link went to its provider\'s page with the callback it lists and no scope but Google\'s openid, GitHub\'s and Google\'s with PKCE and Apple\'s in query mode with a nonce; each of Apple\'s codes was exchanged with a client secret its stand-in verified, and each refresh token revoked',
+        && each.searchParams.get('response_type') === 'code' && each.searchParams.get('scope') === 'openid profile' && each.searchParams.get('code_challenge_method') === 'S256' && each.searchParams.get('prompt') === 'select_account');
+    check('every sign-in and link went to its provider\'s page with the callback it lists and no scope but Google\'s openid and profile, GitHub\'s and Google\'s with PKCE and Apple\'s in query mode with a nonce; each of Apple\'s codes was exchanged with a client secret its stand-in verified, and each refresh token revoked',
         github && apple && google && asked.apple.length > 0 && asked.google.length > 0 && seen.secrets === asked.apple.length && seen.refused === 0 && new Set(seen.revoked).size === asked.apple.length,
         `${asked.github.length} to GitHub, ${asked.apple.length} to Apple, ${asked.google.length} to Google, ${seen.secrets} secrets verified, ${seen.revoked.length} revoked`);
 }
@@ -686,13 +709,13 @@ async function runApp(browser) {
         await step('signed out, the app\'s page signs in with GitHub\'s form and goes straight back to the app', async () => {
             const done = await appSignIn(await pageOf(), async (shown) => {
                 await appleButtonChecks(shown, "the app's page");
-                return shown.click('button:has-text("Sign in with GitHub")');
+                return shown.click('button:has-text("Continue with GitHub")');
             });
             return { ok: done.ok && done.account.name === NAME, detail: JSON.stringify(done.account) };
         });
         await step('a first sign-in with Google asks on the app\'s page, and Make a new account goes back to the app with the new account', async () => {
             const done = await appSignIn(await pageOf(), async (shown) => {
-                await shown.click('button:has-text("Sign in with Google")');
+                await shown.click('button:has-text("Continue with Google")');
                 const question = await (await shown.waitForSelector('.question', { timeout: STEP_MS })).textContent();
                 await shown.click('button:has-text("Make a new account")');
                 return question;
@@ -713,7 +736,7 @@ async function runApp(browser) {
 async function runApple(browser, owner) {
     const apple = await newBrowser(browser);
     await apple.goto(`${API}/login`);
-    await apple.click('a:has-text("Sign in with Apple")');
+    await apple.click('a:has-text("Continue with Apple")');
     await apple.waitForSelector('.question');
     const question = await apple.textContent('.question');
     await submit(apple, 'button:has-text("Make a new account")');
@@ -757,9 +780,9 @@ async function runApple(browser, owner) {
     const unlinked = await submit(apple, 'li:has-text("Apple ID") button:has-text("Unlink")');
     const other = await newBrowser(browser);
     await other.goto(`${API}/login`);
-    await other.click('a:has-text("Sign in with Apple")');
+    await other.click('a:has-text("Continue with Apple")');
     await other.waitForSelector('.question');
-    await submit(other, '.question a:has-text("Sign in with GitHub")');
+    await submit(other, '.question a:has-text("Continue with GitHub")');
     const offered = await other.isVisible('text=Link this Apple ID?');
     const linkedBack = await submit(other, 'button:has-text("Link it to this account")');
     check('an Apple ID unlinked with no build seconds is free at once: its next sign-in asks again, and the question\'s other answer, GitHub\'s sign-in, links it to the account',
@@ -770,7 +793,7 @@ async function runApple(browser, owner) {
     const held = await submit(apple, 'li:has-text("GitHub account") button:has-text("Unlink")');
     const elsewhere = await newBrowser(browser);
     await elsewhere.goto(`${API}/login`);
-    const refused = await submit(elsewhere, 'a:has-text("Sign in with GitHub")');
+    const refused = await submit(elsewhere, 'a:has-text("Continue with GitHub")');
     const day = firstOfNextMonth();
     check(`with build seconds this month, the unlinked GitHub account is held until ${day}: workerd words the day as Node's locale does`,
         held === `The GitHub account is unlinked. As this account has cloud build minutes this month, it signs in to nothing until ${day}, and can be linked back here before then.`
@@ -780,12 +803,223 @@ async function runApple(browser, owner) {
     check('the held GitHub account links back to the account it left', back === 'The GitHub account is linked: it signs in to this account too.', back);
 }
 
+// Exercise the actual WebAuthn ceremony in a browser. Credentials never leave this context.
+async function cloudChecks(browser) {
+    const page = await newBrowser(browser);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('WebAuthn.enable');
+    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: {
+        protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true,
+        isUserVerified: true, automaticPresenceSimulation: true,
+    } });
+    const inspect = async (name, target = page) => {
+        await target.evaluate(() => document.fonts.ready.then(() => true));
+        const fits = await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+        if (!fits) throw new Error(name + ' exceeds the viewport.');
+        if (realKit) await target.screenshot({ path: '.build/android/' + name + '.png', fullPage: true });
+    };
+    page.setDefaultTimeout(10000);
+    page.on('pageerror', (error) => process.stdout.write('Browser error ' + error.message + '\n'));
+    await page.goto(API + '/login');
+    await inspect('login');
+    await page.click('[data-key=authenticate]');
+    await page.waitForSelector('[data-auth] [role=status].failed');
+    check('an empty authenticator offers another sign-in and no former API passkey',
+        await page.isEnabled('[data-key=authenticate]') && await page.isEditable('[data-auth] input[name=email]')
+        && await page.locator('[data-key=legacy]').count() === 0 && (await page.textContent('[data-auth] [role=status]')).includes('Account'));
+    const sameSignIn = async () => page.locator('.compact .sign-options [data-auth] + .sign-divider + .providers').count();
+    const loginLayout = await sameSignIn();
+    await page.goto(API + '/device');
+    check('device approval uses the same sign-in layout', loginLayout === 1 && await sameSignIn() === 1);
+    await page.goto(API + '/login');
+    await page.click('[data-theme-toggle]');
+    await page.reload();
+    check('the Cloud theme survives a reload and uses the site font', await page.evaluate(() =>
+        document.documentElement.dataset.theme === 'dark' && [...document.fonts].some((face) => face.family === 'Geist Sans' && face.status === 'loaded')));
+    await page.setViewportSize({ width: 375, height: 812 });
+    await inspect('login-dark-mobile');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.click('a.github');
+    await page.waitForSelector('input[name=label], .question');
+    if (await page.isVisible('.question')) await submit(page, 'button:has-text("Make a new account")');
+    await page.waitForSelector('.top .workspace');
+    await inspect('account');
+    check('the account header shows the same name as the signed-in account and omits Docs',
+        await page.textContent('.account-name') === await page.textContent('[data-self] strong')
+        && await page.locator('.top a:has-text("Docs")').count() === 0);
+    // A WebAuthn browser that predates the JSON convenience methods.
+    await page.addInitScript((origin) => {
+        if (window !== window.top || location.origin !== origin || !sessionStorage.getItem('test-without-webauthn-json')) return;
+        delete PublicKeyCredential.parseCreationOptionsFromJSON;
+        delete PublicKeyCredential.parseRequestOptionsFromJSON;
+        delete PublicKeyCredential.prototype.toJSON;
+    }, API);
+    await page.evaluate(() => sessionStorage.setItem('test-without-webauthn-json', '1'));
+    await page.reload();
+    await page.fill('input[name=label]', 'Test laptop');
+    await page.click('[data-key=register]');
+    await page.waitForSelector('[data-remove], [data-auth] [role=status]:not(:empty)');
+    check('registers a discoverable passkey with user verification', await page.isVisible('[data-remove]'), await page.textContent('[data-auth] [role=status]'));
+    await page.context().clearCookies();
+    await page.goto(API + '/login');
+    await page.click('[data-key=authenticate]');
+    await page.waitForSelector('[data-remove], [data-auth] [role=status]:not(:empty)');
+    check('a passkey signs in even without WebAuthn JSON helpers', await page.isVisible('[data-remove]'));
+    await page.evaluate(() => sessionStorage.removeItem('test-without-webauthn-json'));
+    await page.reload();
+    await page.waitForSelector('.top .workspace');
+    await inspect('account-key');
+    await page.setViewportSize({ width: 375, height: 812 });
+    await inspect('account-phone');
+    for (const width of [320, 375, 768, 1121, 1440]) {
+        await page.setViewportSize({ width, height: 812 });
+        const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth
+            && [...document.querySelectorAll('.personal a, .top nav a')].every((node) => {
+                const box = node.getBoundingClientRect();
+                const css = getComputedStyle(node);
+                return box.left >= 0 && box.right <= innerWidth && box.height >= (innerWidth <= 1120 ? 44 : 40)
+                    && parseFloat(css.paddingLeft) > 0 && parseFloat(css.paddingRight) > 0 && node.scrollWidth <= node.clientWidth;
+            }));
+        check(`account links fit with padding at ${width}px`, fits);
+    }
+    await page.setViewportSize({ width: 375, height: 812 });
+    check('account management uses the panel menus and its own current section',
+        new URL(page.url()).pathname === '/account' && await page.isVisible('.account.active > summary')
+        && await page.isVisible('.personal [aria-current=page][href="/account"]'));
+    await page.click('.personal a[href="/connect"]');
+    await page.waitForSelector('.top .workspace');
+    check('personal connections keep the account menu and mark the selected tab',
+        await page.isVisible('.personal [aria-current=page][href="/connect"]') && await page.isVisible('.account.active > summary'));
+    await inspect('assistants-phone');
+    await page.click('.account summary');
+    await page.click('.account a[href="/account"]');
+    await page.waitForSelector('.top .workspace');
+    await page.click('.top nav a[href="/settings"]');
+    await page.waitForSelector('h1:has-text("Account settings")');
+    await page.click('.account summary');
+    await page.click('.account a[href="/account"]');
+    await page.waitForSelector('.top .workspace');
+    check('Account returns through the same avatar from workspace settings', new URL(page.url()).pathname === '/account');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.context().clearCookies();
+    await page.goto(API + '/');
+    await page.waitForURL((url) => url.pathname === '/login' && url.searchParams.get('next') === 'dashboard');
+    await page.click('[data-key=authenticate]');
+    await page.waitForSelector('.workspace, [data-auth] [role=status]:not(:empty)');
+    check('signed out, the panel asks for a sign-in, and a passkey opens it', await page.isVisible('.workspace'));
+    await panelChecks(page, { origin: API, check });
+    await appChecks(page, { origin: API, check, inspect });
+    await editChecks(page, { origin: API, check });
+    await galleryChecks(page, { origin: API, check });
+    await publishChecks(page, { origin: API, check, kit, isRealKit: Boolean(realKit), folder: path.join(PACKAGE_DIR, '.build/android'), inspect });
+    await libraryChecks(page, { origin: API, check, inspect });
+    await confirmChecks(page, { origin: API, check, inspect });
+    await workspaceChecks(page, { origin: API, check, inspect });
+    await memberChecks(page, { origin: API, check, inspect });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const old = await page.request.get(API + '/dashboard', { maxRedirects: 0 });
+    check('the old panel\'s address leads to the panel', old.status() === 302 && old.headers().location === '/', String(old.status()));
+    await page.goto(API + '/');
+    await page.click('.account summary');
+    const isHidden = !await page.isVisible('.menu-panel a:has-text("Operations")');
+    await page.request.post(API + '/__standin/operator');
+    await page.reload();
+    await page.click('.account summary');
+    await page.click('.menu-panel a:has-text("Operations")');
+    await page.waitForSelector('h1:has-text("Operations")');
+    const totals = await page.textContent('.row:has(h2:has-text("Totals")) .items');
+    check('an operator opens Operations from the account menu, and nobody else sees it there', isHidden && totals.includes('Accounts')
+        && await page.isVisible('h2:has-text("Runner time")'), totals);
+    await inspect('operations');
+    const callback = 'https://chatgpt.com/connector_platform_oauth_redirect';
+    const verifier = 'a'.repeat(64);
+    const clientId = 'crossbind-chatgpt';
+    const authParams = new URLSearchParams({
+        response_type: 'code', client_id: clientId, redirect_uri: callback, resource: API + '/mcp', state: 'local',
+        code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256',
+    });
+    let redirect;
+    await page.route(API + '/connect/consent', async (route) => {
+        if (route.request().method() !== 'POST') return route.continue();
+        const res = await route.fetch({ maxRedirects: 0 });
+        if (res.status() !== 303) console.log('FAIL OAuth consent', res.status(), await res.text());
+        redirect = res.headers().location;
+        return route.fulfill({ status: 200, contentType: 'text/plain', body: 'done' });
+    });
+    await page.goto(API + '/oauth/authorize?' + authParams);
+    await inspect('consent');
+    await page.check('input[name="apps:create"]');
+    await page.click('button[value=allow]');
+    await page.waitForSelector('body:has-text("done")');
+    if (!redirect?.startsWith(callback + '?')) throw new Error('Invalid OAuth redirect.');
+    const params = new URL(redirect).searchParams;
+    const exchange = await page.request.post(API + '/oauth/token', { form: {
+        grant_type: 'authorization_code', client_id: clientId, redirect_uri: callback, code: params.get('code'), code_verifier: verifier,
+    } });
+    const access = await exchange.json();
+    check('workspace consent limits the OAuth token to selected tools', params.get('iss') === API && access.scope === 'apps:read apps:create');
+    await page.goto(API + '/settings');
+    const assistants = '.row:has(h2:has-text("Connected assistants"))';
+    const listed = await (await page.waitForSelector(`${assistants} li`)).textContent();
+    check('Settings lists the assistant connected to the workspace and what it may do', listed.includes('ChatGPT') && listed.includes('Makes projects'), listed);
+    await page.click(`${assistants} a[href="/connect"]`);
+    await page.click('button:has-text("Disconnect")');
+    await page.waitForSelector('h2:has-text("No active connections")');
+    await page.goto(API + '/settings');
+    check('a connection ended elsewhere leaves Settings', await page.waitForSelector(`${assistants} p:has-text("None.")`).then(() => true, () => false));
+    await page.goto(API + '/login');
+    await Promise.all([
+        page.waitForEvent('domcontentloaded'),
+        page.click('[data-remove]'),
+    ]);
+    check('removes a passkey without removing the linked provider',
+        await page.locator('[data-remove]').count() === 0 && await page.isVisible('input[name=label]') && await page.isVisible('.sign-ins li'));
+    await page.context().clearCookies();
+    await page.goto(API + '/login');
+    const viewport = page.viewportSize();
+    await page.setViewportSize({ width: 320, height: 640 });
+    check('email and passkey are directly available before the provider row on a narrow screen',
+        await page.isVisible('[data-auth] input[name=email]') && await page.isVisible('[data-auth] form ~ [data-key=authenticate]')
+        && await page.isHidden('.cloud-art') && await page.locator('input[type=password]').count() === 0
+        && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth
+            && document.querySelector('.providers').getBoundingClientRect().bottom <= innerHeight));
+    check('every provider label fits next to its logo on a narrow screen', await page.locator('.signin').evaluateAll((buttons) =>
+        buttons.length === 3 && buttons.every((button) => {
+            const label = button.querySelector('span').getBoundingClientRect();
+            const logo = [...button.querySelectorAll('.logo')].find((node) => node.getBoundingClientRect().width > 0);
+            return label.width > 1 && label.left > logo.getBoundingClientRect().right && label.right < button.getBoundingClientRect().right;
+        })));
+    await inspect('login-compact');
+    await page.setViewportSize(viewport);
+    await page.route('**/account/auth/email/start', (route) => route.fulfill({ json: {} }), { times: 1 });
+    await page.fill('[data-auth] input[name=email]', 'typo@example.test');
+    await page.click('[data-auth] button[type=submit]');
+    await page.fill('[data-auth] input[name=code]', '123');
+    check('only the code and email correction remain during verification', await page.isHidden('.providers')
+        && await page.isHidden('[data-key=authenticate]') && !await page.isEditable('[data-auth] input[name=email]'));
+    await page.click('[data-auth] [data-change]');
+    check('changing the email restores all alternatives', await page.isVisible('.providers') && await page.isVisible('[data-key=authenticate]'));
+    check('a mistyped address can be corrected and clears the old code', await page.isEditable('[data-auth] input[name=email]')
+        && await page.isHidden('[data-auth] input[name=code]') && !await page.inputValue('[data-auth] input[name=code]'));
+    await page.fill('[data-auth] input[name=email]', 'test@example.test');
+    await page.click('[data-auth] button[type=submit]');
+    await page.waitForSelector('[data-auth] input[name=code]:enabled');
+    const { mailCode } = await (await page.request.get(API + '/__standin/mail')).json();
+    await page.fill('[data-auth] input[name=code]', mailCode);
+    await page.click('[data-auth] button[type=submit]');
+    await page.waitForSelector('.question');
+    await submit(page, 'button:has-text("Make a new account")');
+    check('a one-time code creates an account after confirmation', await page.isVisible('input[name=label]'));
+    await page.context().close();
+}
+
 const output = [];
 let browser;
 let dev;
 try {
+    execCommandSync('pnpm', ['run', 'build:panel'], { cwd: PACKAGE_DIR, stdio: 'inherit' });
     execCommandSync('pnpm', wranglerArgs(['d1', 'migrations', 'apply', 'DB', '--local']), { cwd: PACKAGE_DIR, env: wranglerEnv, stdio: 'inherit' });
-    dev = spawnCommand('pnpm', wranglerArgs(['dev', '--port', String(apiPort), '--var', `ALLOWED_ORIGINS:${SITE}`, '--var', `PLAYGROUND_URL:${PLAYGROUND}`,
+    dev = spawnCommand('pnpm', wranglerArgs(['dev', '--port', String(apiPort), '--var', `ANDROID_KIT:${kitHash}`, '--var', `ALLOWED_ORIGINS:${SITE}`, '--var', `PLAYGROUND_URL:${PLAYGROUND}`,
         '--var', `APPLE_PRIVATE_KEY:${APPLE_PRIVATE_KEY}`, '--var', `STANDIN_APPLE_PUBLIC_KEY:${APPLE_PUBLIC_KEY}`]), {
         cwd: PACKAGE_DIR, env: wranglerEnv, stdio: ['ignore', 'pipe', 'pipe'], detached: true,
     });
@@ -794,7 +1028,8 @@ try {
     await new Promise((resolve) => { site.listen(sitePort, '127.0.0.1', resolve); });
     await ready(output);
     browser = await chromium.launch({ args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1'] });
-    await run(browser);
+    if (!process.argv.includes('--platform-only')) await run(browser);
+    await cloudChecks(browser);
 } finally {
     await browser?.close();
     site.close();

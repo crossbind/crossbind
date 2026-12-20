@@ -8,10 +8,10 @@ import { STATE_COOKIE } from '../worker/oauth.js';
 import { NOTICE_COOKIE, PENDING_COOKIE, SESSION_COOKIE } from '../worker/session.js';
 import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
 import {
-    APPLE_ENV, KEYS, SUB, apple as appleAt, codeFor, jsonOf,
+    providerKeys, APPLE_ENV, KEYS, SUB, apple as appleAt, codeFor, jsonOf,
 } from './support/providers.mjs';
+import { API, CLOUD, hostOf } from './support/hosts.mjs';
 
-const API = 'https://api.crossbind.dev';
 const SITE = 'https://crossbind.dev';
 const NOW = Date.parse('2026-11-20T10:00:00Z');
 const env = {
@@ -30,9 +30,10 @@ function setup({ fetcher = apple().fetcher, environment = env } = {}) {
     const db = sqliteD1();
     const accounts = createAccounts(db, () => NOW, () => OWN_IDS_FROM + 1643);
     const deps = {
+        providerKeys,
         limits: { api: { limit: async () => ({ success: true }) } }, accounts, quota: { remaining: async ({ limit }) => limit }, fetcher, now: () => NOW,
     };
-    const send = (path, { cookie } = {}) => handleRequest(new Request(`${API}${path}`, { headers: cookie ? { cookie } : {} }), environment, deps);
+    const send = (path, { cookie } = {}) => handleRequest(new Request(`${hostOf(path)}${path}`, { headers: cookie ? { cookie } : {} }), environment, deps);
     return { db, accounts, send };
 }
 
@@ -42,7 +43,7 @@ const cookiesOf = (response) => Object.fromEntries(response.headers.getSetCookie
 async function signIn(send, { start = '/account/login/apple', answer = (asked) => ({ code: codeFor(asked), state: asked.searchParams.get('state') }) } = {}) {
     const started = await send(start);
     const asked = new URL(started.headers.get('location'));
-    const back = new URL(`${API}/playground/callback/apple`);
+    const back = new URL(`${CLOUD}/playground/callback/apple`);
     Object.entries(answer(asked)).forEach(([key, value]) => back.searchParams.set(key, value));
     const response = await send(`${back.pathname}${back.search}`, { cookie: `${STATE_COOKIE}=${cookiesOf(started)[STATE_COOKIE]}` });
     return { started, asked, response };
@@ -57,9 +58,9 @@ test('answers 503 while Signing in with Apple is not set up, and the page offers
     const both = await (await send('/login?next=playground')).text();
 
     assert.deepEqual([refused.status, (await refused.json()).error], [503, 'Signing in with Apple is not set up.']);
-    assert.ok(!without.includes('/account/login/apple') && without.includes('Sign in with GitHub'));
+    assert.ok(!without.includes('/account/login/apple') && without.includes('Continue with GitHub'));
     const apple = both.indexOf('<a class="signin apple" href="/account/login/apple?next=playground">');
-    assert.ok(apple > 0 && apple < both.indexOf('<a class="signin github" href="/account/login/github?next=playground">') && both.includes('<span>Sign in with Apple</span>'), 'Apple first, then GitHub');
+    assert.ok(apple > 0 && apple < both.indexOf('<a class="signin github" href="/account/login/github?next=playground">') && both.includes('<span>Continue with Apple</span>'), 'Apple first, then GitHub');
 });
 
 test('sends the browser to Apple asking for no scope, in query mode, with the callback Apple lists, a state it remembers and the nonce of a secret it keeps', async () => {
@@ -96,7 +97,7 @@ test('exchanges the code with a client secret of five minutes signed by the key,
     const [header, claims, signature] = calls.token[0].client_secret.split('.');
     const verified = await webcrypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, KEYS.publicKey, fromBase64Url(signature), Buffer.from(`${header}.${claims}`));
 
-    assert.equal(response.headers.get('location'), `${API}/login#login=ok`);
+    assert.equal(response.headers.get('location'), `${CLOUD}/login#login=ok`);
     assert.ok(cookiesOf(response)[SESSION_COOKIE]);
     assert.deepEqual({ ...calls.token[0], client_secret: 'checked below' }, {
         client_id: 'dev.made-up.signin', client_secret: 'checked below', code: calls.token[0].code, grant_type: 'authorization_code', redirect_uri: `${API}/playground/callback/apple`,
@@ -121,13 +122,13 @@ test('asks before it makes an account for an Apple ID crossbind does not know, t
     const { db, send } = setup();
 
     const { response } = await signIn(send);
-    const made = await handleRequest(new Request(`${API}/account/new`, { method: 'POST', headers: { origin: API, cookie: `${PENDING_COOKIE}=${cookiesOf(response)[PENDING_COOKIE]}` } }), env, {
+    const made = await handleRequest(new Request(`${CLOUD}/account/new`, { method: 'POST', headers: { origin: CLOUD, cookie: `${PENDING_COOKIE}=${cookiesOf(response)[PENDING_COOKIE]}` } }), env, {
         limits: { api: { limit: async () => ({ success: true }) } }, accounts: createAccounts(db, () => NOW, () => OWN_IDS_FROM + 1643), now: () => NOW,
     });
     const page = await (await send('/login', { cookie: `${SESSION_COOKIE}=${cookiesOf(made)[SESSION_COOKIE]}` })).text();
 
-    assert.deepEqual([response.headers.get('location'), cookiesOf(response)[SESSION_COOKIE]], [`${API}/login`, undefined]);
-    assert.deepEqual([made.status, made.headers.get('location')], [303, `${API}/login#login=ok`]);
+    assert.deepEqual([response.headers.get('location'), cookiesOf(response)[SESSION_COOKIE]], [`${CLOUD}/login`, undefined]);
+    assert.deepEqual([made.status, made.headers.get('location')], [303, `${CLOUD}/login#login=ok`]);
     assert.deepEqual((await db.prepare('SELECT id, login FROM users').all()).results, [{ id: OWN_IDS_FROM + 1643, login: '' }]);
     assert.deepEqual((await db.prepare('SELECT provider, subject FROM identities').all()).results, [{ provider: 'apple', subject: SUB }]);
     assert.ok(page.includes(`Signed in as <strong>crossbind account …${String(OWN_IDS_FROM + 1643).slice(-4)}</strong>.`));
@@ -156,11 +157,11 @@ test('signs nobody in on an answer that is not this sign-in\'s, and revokes what
     }
 
     const failed = (revoked) => ({
-        location: `${API}/login#login=failed`, session: false, accounts: 0, revoked,
+        location: `${CLOUD}/login#login=failed`, session: false, accounts: 0, revoked,
     });
     assert.deepEqual(outcomes, {
         'Apple\'s cancel': {
-            location: `${API}/login#login=cancelled`, session: false, accounts: 0, revoked: 0,
+            location: `${CLOUD}/login#login=cancelled`, session: false, accounts: 0, revoked: 0,
         },
         'another state': failed(0),
         'another nonce': failed(1),
@@ -190,7 +191,7 @@ test('takes no state of a GitHub sign-in at Apple\'s callback, nor one of Apple\
     const atApple = await send(`/playground/callback/apple?code=${code}&state=${stateOf(github)}`, { cookie: `${STATE_COOKIE}=${cookiesOf(github)[STATE_COOKIE]}` });
     const atGitHub = await send(`/playground/callback/github?code=made-up&state=${stateOf(appleStart)}`, { cookie: `${STATE_COOKIE}=${cookiesOf(appleStart)[STATE_COOKIE]}` });
 
-    assert.deepEqual([atApple, atGitHub].map((response) => response.headers.get('location')), [`${API}/login#login=failed`, `${API}/login#login=failed`]);
+    assert.deepEqual([atApple, atGitHub].map((response) => response.headers.get('location')), [`${CLOUD}/login#login=failed`, `${CLOUD}/login#login=failed`]);
     assert.equal(await db.prepare('SELECT count(1) AS n FROM users').first('n'), 0);
 });
 
@@ -207,8 +208,8 @@ test('signs in when Apple refuses the revoke, logging its status alone, and neve
     const { response } = await signIn(ok.send);
     const { response: refused } = await signIn(lying.send);
 
-    assert.equal(response.headers.get('location'), `${API}/login#login=ok`);
-    assert.equal(refused.headers.get('location'), `${API}/login#login=failed`);
+    assert.equal(response.headers.get('location'), `${CLOUD}/login#login=ok`);
+    assert.equal(refused.headers.get('location'), `${CLOUD}/login#login=failed`);
     const logged = lines.mock.calls.map((each) => each.arguments[0]);
     assert.deepEqual(logged.map((line) => JSON.parse(line)), [
         { event: 'apple-revoke-failed', status: 503 },
@@ -235,7 +236,7 @@ test('shows a held Apple ID the day it signs in again, once, from the notice its
         await forge({ said: 'toString', provider: 'apple' }),
     ].join('\n');
 
-    assert.deepEqual([response.headers.get('location'), cookiesOf(response)[SESSION_COOKIE]], [`${API}/login`, undefined]);
+    assert.deepEqual([response.headers.get('location'), cookiesOf(response)[SESSION_COOKIE]], [`${CLOUD}/login`, undefined]);
     assert.ok((await shown.text()).includes('<p class="notice" role="status">This Apple ID was unlinked from a crossbind account this month: it signs in again from 1 December 2026, and can be linked back to that account now.</p>'));
     assert.ok(shown.headers.getSetCookie().includes(`${NOTICE_COOKIE}=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Lax`));
     assert.ok(!forged.includes('role="status"') && !forged.includes('<b>'));

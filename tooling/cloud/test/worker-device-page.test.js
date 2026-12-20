@@ -8,8 +8,8 @@ import { signSession, SESSION_COOKIE } from '../worker/session.js';
 import { memoryStorage } from '../scripts/memory-storage.mjs';
 import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
 import { APPLE_ENV, codeFor, github } from './support/providers.mjs';
+import { CLOUD, hostOf } from './support/hosts.mjs';
 
-const API = 'https://api.crossbind.dev';
 const SITE = 'https://crossbind.dev';
 const NOW = Date.parse('2026-11-21T10:00:00Z');
 const MINUTE = 60 * 1000;
@@ -21,7 +21,7 @@ const env = {
     ALLOWED_ORIGINS: SITE,
     MIN_GITHUB_ACCOUNT_DAYS: '30',
 };
-const POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self' https://github.com https://appleid.apple.com https://accounts.google.com https://crossbind.dev; frame-ancestors 'none'; base-uri 'none'";
+const POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self' https://github.com https://appleid.apple.com https://accounts.google.com https://crossbind.dev; frame-ancestors 'none'; base-uri 'none'";
 const CLI = { client: 'cli', version: '2.0.0-beta.79' };
 // Made-up GitHub accounts: ids of ten digits, and names with an underscore, which no GitHub login has.
 const dev = { provider: 'github', subject: '8000000001', login: 'made_up_dev' };
@@ -56,7 +56,7 @@ function setup({ environment = env } = {}) {
     const send = (method, path, {
         origin, cookie, json, form, country, network = '203.0.113.7',
     } = {}) => {
-        const request = new Request(`${API}${path}`, {
+        const request = new Request(`${hostOf(path)}${path}`, {
             method,
             headers: {
                 'cf-connecting-ip': network,
@@ -82,10 +82,10 @@ const cookieOf = async (user, madeAt = NOW) => `${SESSION_COOKIE}=${await signSe
 const start = async (send, options = {}) => (await send('POST', '/v1/device/authorize', { json: CLI, ...options })).json();
 // The two steps of the page's script, as it sends them: JSON, from the page's own origin, with the browser's cookie.
 const lookUp = (send, cookie, userCode, options = {}) => send('POST', '/account/device/lookup', {
-    origin: API, cookie, json: { user_code: userCode }, ...options,
+    origin: CLOUD, cookie, json: { user_code: userCode }, ...options,
 });
 const decide = (send, cookie, userCode, approve, options = {}) => send('POST', '/account/device/approve', {
-    origin: API, cookie, json: { user_code: userCode, approve }, ...options,
+    origin: CLOUD, cookie, json: { user_code: userCode, approve }, ...options,
 });
 // A code of the letters a user code takes, other than the one given.
 const anotherCode = (code) => (code === 'BCDF-GHJK' ? 'CDFG-HJKL' : 'BCDF-GHJK');
@@ -107,7 +107,7 @@ test('serves /device with the account\'s pages\' policy, and to a browser signed
         'x-content-type-options': 'nosniff',
         'cache-control': 'no-store',
     });
-    assert.ok(html.includes('<title>Approve a device</title>') && html.includes('<p>Sign in to approve a device.</p>'));
+    assert.ok(html.includes('<title>Approve a device · crossbind Cloud</title>') && html.includes('<p>Sign in to approve a device.</p>'));
     assert.ok(html.includes('<a class="signin github" href="/account/login/github?next=device">') && !html.includes('device-code'));
     const apple = both.indexOf('<a class="signin apple" href="/account/login/apple?next=device">');
     assert.ok(apple > 0 && apple < both.indexOf('<a class="signin github" href="/account/login/github?next=device">'), 'Apple first, then GitHub');
@@ -126,7 +126,9 @@ test('asks a signed-in browser for the code its device shows, names the account,
     assert.ok(html.includes('<label for="user-code">Enter the code your device shows</label>'));
     assert.ok(html.includes('<input id="user-code" name="user_code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" required>'));
     assert.ok(html.includes('<p>Approve only a code you started yourself, on a device in front of you.</p>'));
-    assert.ok(html.includes('<form method="post" action="/account/logout"><input type="hidden" name="next" value="device"><button type="submit">Sign out</button></form>'));
+    // Signing out is the quiet way out for another person, after what the page is for.
+    const out = html.indexOf('<form method="post" action="/account/logout" class="not-you"><input type="hidden" name="next" value="device"><button type="submit">Not you? Sign out</button></form>');
+    assert.ok(out > html.indexOf('id="device-code"'), 'the sign-out after the code');
     assert.ok(!html.includes('BCDF'), 'a code in the address reaches the page');
     // The script's part for this page writes what it is answered as text, never as markup, and reads no code from the
     // address.
@@ -138,11 +140,11 @@ test('asks a signed-in browser for the code its device shows, names the account,
 test('signs this browser out from the device page, and back to it', async () => {
     const { send } = setup();
 
-    const fromDevice = await send('POST', '/account/logout', { origin: API, form: { next: 'device' } });
-    const elsewhere = await send('POST', '/account/logout', { origin: API, form: { next: 'https://evil.example/' } });
+    const fromDevice = await send('POST', '/account/logout', { origin: CLOUD, form: { next: 'device' } });
+    const elsewhere = await send('POST', '/account/logout', { origin: CLOUD, form: { next: 'https://evil.example/' } });
 
-    assert.deepEqual([fromDevice.status, fromDevice.headers.get('location')], [303, `${API}/device`]);
-    assert.deepEqual([elsewhere.status, elsewhere.headers.get('location')], [303, `${API}/login`]);
+    assert.deepEqual([fromDevice.status, fromDevice.headers.get('location')], [303, `${CLOUD}/device`]);
+    assert.deepEqual([elsewhere.status, elsewhere.headers.get('location')], [303, `${CLOUD}/login`]);
     assert.ok(fromDevice.headers.getSetCookie().some((cookie) => cookie.startsWith(`${SESSION_COOKIE}=; Max-Age=0`)));
 });
 
@@ -167,15 +169,15 @@ test('brings a sign-in started on the device page back to it, and a first one, a
 
     const first = await signIn();
     const question = await (await send('GET', '/login?next=device', { cookie: cookie() })).text();
-    const made = take(await send('POST', '/account/new', { origin: API, cookie: cookie(), form: {} }));
+    const made = take(await send('POST', '/account/new', { origin: CLOUD, cookie: cookie(), form: {} }));
     jar.delete(SESSION_COOKIE);
     const again = await signIn();
 
-    assert.equal(first.headers.get('location'), `${API}/login?next=device`);
+    assert.equal(first.headers.get('location'), `${CLOUD}/login?next=device`);
     assert.ok(question.includes('No crossbind account signs in with this GitHub account yet.'));
     assert.ok(question.includes('<a class="signin github" href="/account/login/github?next=device">'));
-    assert.equal(made.headers.get('location'), `${API}/device#login=ok`);
-    assert.equal(again.headers.get('location'), `${API}/device#login=ok`);
+    assert.equal(made.headers.get('location'), `${CLOUD}/device#login=ok`);
+    assert.equal(again.headers.get('location'), `${CLOUD}/device#login=ok`);
 });
 
 test('looks a code up for a signed-in account: what asked, from where and when, typed in any case, with or without its dash', async () => {
@@ -226,7 +228,7 @@ test('answers 401 to a browser signed out or signed out everywhere since, 400 to
 
     const signedOut = await read(await lookUp(send, undefined, started.user_code));
     const outOfForm = [];
-    for (const json of malformed) outOfForm.push(await read(await send('POST', '/account/device/lookup', { origin: API, cookie, json })));
+    for (const json of malformed) outOfForm.push(await read(await send('POST', '/account/device/lookup', { origin: CLOUD, cookie, json })));
     const noAnswer = await read(await decide(send, cookie, started.user_code, 'yes'));
     const unknown = await read(await lookUp(send, cookie, anotherCode(started.user_code)));
     await accounts.signOutEverywhere(user.id);
@@ -237,6 +239,27 @@ test('answers 401 to a browser signed out or signed out everywhere since, 400 to
     assert.deepEqual(noAnswer, { status: 400, body: { error: 'Approve or deny the code on the device page.' } });
     assert.deepEqual(unknown, { status: 404, body: { error: NO_DEVICE } });
     assert.deepEqual(everywhere, Array(2).fill({ status: 401, body: { error: 'Sign in to approve a device.' } }));
+});
+
+test('approves with a sign-in of the last 15 minutes alone: the page sends an older one to confirm, which comes back to it, and the steps answer 403', async () => {
+    const { db, accounts, send } = setup();
+    const { user } = await accounts.signIn(dev);
+    const older = await cookieOf(user, NOW - 16 * MINUTE);
+    const started = await start(send);
+
+    const page = await send('GET', '/device', { cookie: older });
+    const steps = [await read(await lookUp(send, older, started.user_code)), await read(await decide(send, older, started.user_code, true))];
+    const confirm = await (await send('GET', '/account/confirm?next=device', { cookie: older })).text();
+    const fresh = await send('GET', '/account/confirm?next=device', { cookie: await cookieOf(user) });
+    const elsewhere = await send('GET', '/account/confirm?next=https://evil.example', { cookie: await cookieOf(user) });
+
+    assert.deepEqual([page.status, page.headers.get('location')], [303, `${CLOUD}/account/confirm?next=device`]);
+    assert.deepEqual(steps, Array(2).fill({ status: 403, body: { confirm: true, error: 'Confirm it’s you: approving a device needs a sign-in within the last 15 minutes.' } }));
+    assert.ok(confirm.includes('Approving a device needs a sign-in within the last 15 minutes.'), confirm);
+    assert.ok(confirm.includes('href="/account/login/github?next=device"') && confirm.includes('<a href="/account">Back to the account</a>'), confirm);
+    assert.deepEqual([fresh.status, fresh.headers.get('location')], [303, `${CLOUD}/device`]);
+    assert.deepEqual([elsewhere.status, elsewhere.headers.get('location')], [303, `${CLOUD}/login`]);
+    assert.deepEqual(await rows(db, 'SELECT user_id FROM device_codes'), [{ user_id: null }]);
 });
 
 test('takes ten codes entered a minute for an account and for a network, a lookup and an approval alike', async () => {

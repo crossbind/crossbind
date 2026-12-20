@@ -229,6 +229,8 @@ test('keeps with an identity the moment GitHub made a young GitHub account, none
 
     await db.prepare(migration(YOUNG_GITHUB)).run();
     await identity('000123.made0up0apple0id.0002', 2);
+    // The account's own name, which today's code reads, is 0015's.
+    await db.prepare('ALTER TABLE users ADD COLUMN name TEXT').run();
     const accounts = createAccounts(db, () => NOW);
     const { user } = await accounts.signIn({
         provider: 'github', subject: dev.id, login: dev.login, githubCreatedAt: '2026-11-18T09:30:00.000Z',
@@ -236,6 +238,7 @@ test('keeps with an identity the moment GitHub made a young GitHub account, none
     const kept = await rows(db, 'SELECT subject, github_created_at FROM identities ORDER BY subject');
     const standing = await accounts.standing(user.id);
     await db.prepare('ALTER TABLE identities DROP COLUMN github_created_at').run();
+    await db.prepare('ALTER TABLE users DROP COLUMN name').run();
 
     assert.deepEqual(kept, [
         { subject: '000123.made0up0apple0id.0001', github_created_at: null },
@@ -246,16 +249,31 @@ test('keeps with an identity the moment GitHub made a young GitHub account, none
     assert.deepEqual(await rows(db, SCHEMA), await rows(before, SCHEMA));
 });
 
+test('Cloud backfills one private workspace per existing account, without replacing credentials', async () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec('PRAGMA foreign_keys = ON');
+    for (const file of fs.readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql') && f < '0006').sort()) db.exec(migration(file));
+    db.exec(`INSERT INTO users(id,login,created_at,last_login_at) VALUES(1,'Alice','2026','2026'),(2,'Bob','2026','2026');
+        INSERT INTO tokens(hash,user_id,created_at,last_used_at) VALUES('old',1,'2026','2026');`);
+    db.exec(migration('0006_cloud.sql'));
+    db.exec("INSERT INTO users(id,login,created_at,last_login_at) VALUES(3,'Carla','2026','2026')");
+    assert.deepEqual(rowsOf(db, `SELECT w.owner FROM workspaces w JOIN memberships m ON m.workspace=w.id
+        WHERE m.role='owner' AND m.user_id=w.owner AND w.kind='personal' ORDER BY w.owner`), [{ owner: 1 }, { owner: 2 }, { owner: 3 }]);
+    assert.deepEqual(rowsOf(db, 'SELECT hash,user_id FROM tokens'), [{ hash: 'old', user_id: 1 }]);
+    assert.deepEqual(rowsOf(db, 'PRAGMA foreign_key_check'), []);
+    db.close();
+});
+
 test('keeps the crossbind app\'s sign-in codes in a table of their own, which an account takes with its row, and only adds: the code before it deletes an account on it as before', async () => {
     const db = sqliteD1(':memory:', BEFORE_APP_CODES);
     const before = sqliteD1(':memory:', BEFORE_APP_CODES);
-    const accounts = createAccounts(db, () => NOW);
     await rowAlone(db, dev).run();
 
     await db.prepare(migration(APP_CODES)).run();
     await createAppCodes(db, () => NOW).issue(dev.id, 'c'.repeat(43));
     const kept = await rows(db, 'SELECT user_id, challenge FROM app_codes');
-    await accounts.deleteAccount(dev.id);
+    // The delete statement used before 0005. Current account deletion also touches 0006 tables.
+    await db.prepare('DELETE FROM users WHERE id = ? AND blocked = 0').bind(dev.id).run();
     const left = await rows(db, 'SELECT user_id FROM app_codes');
     await db.prepare('DROP TABLE app_codes').run();
 

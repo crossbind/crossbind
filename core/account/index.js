@@ -3,6 +3,7 @@ import {
 } from './credentials.js';
 import { archiveLength, archiveStream, webBuildFiles } from './snapshotArchive.js';
 
+export { cloudClient } from './projects.js';
 export { DEFAULT_CLOUD_URL, cloudCredentials, cloudUrl } from './credentials.js';
 
 export function cloudRunner(settings) {

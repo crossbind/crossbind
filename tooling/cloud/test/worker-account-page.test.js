@@ -8,8 +8,8 @@ import { signSession, SESSION_COOKIE } from '../worker/session.js';
 import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
 import { createSnapshots } from '../worker/snapshots.js';
 import { memoryBucket } from './support/bucket.mjs';
+import { API, CLOUD, hostOf } from './support/hosts.mjs';
 
-const API = 'https://api.crossbind.dev';
 const SITE = 'https://crossbind.dev';
 const NOW = Date.parse('2026-11-20T10:00:00Z');
 const MINUTE = 60 * 1000;
@@ -26,7 +26,7 @@ const env = {
 // Made-up GitHub accounts: ids of ten digits, and names with an underscore, which no GitHub login has.
 const dev = { provider: 'github', subject: '8000000001', login: 'made_up_dev' };
 const two = { provider: 'github', subject: '8000000002', login: 'made_up_two' };
-const POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self' https://github.com https://appleid.apple.com https://accounts.google.com https://crossbind.dev; frame-ancestors 'none'; base-uri 'none'";
+const POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self' https://github.com https://appleid.apple.com https://accounts.google.com https://crossbind.dev; frame-ancestors 'none'; base-uri 'none'";
 
 function setup({ environment = env } = {}) {
     let now = NOW;
@@ -40,7 +40,7 @@ function setup({ environment = env } = {}) {
         fetcher: async (url) => { throw new Error(`nothing outside is reached: ${url}`); },
         now: () => now,
     };
-    const send = (method, path, { origin, cookie, form } = {}) => handleRequest(new Request(`${API}${path}`, {
+    const send = (method, path, { origin, cookie, form } = {}) => handleRequest(new Request(`${hostOf(path)}${path}`, {
         method,
         headers: {
             ...(origin === undefined ? {} : { origin }),
@@ -77,7 +77,7 @@ test('serves the account\'s page with its policy, and to a browser signed out a 
         'x-content-type-options': 'nosniff',
         'cache-control': 'no-store',
     });
-    assert.ok(html.includes('<a class="signin github" href="/account/login/github">') && html.includes('<span>Sign in with GitHub</span></a>'));
+    assert.ok(html.includes('<a class="signin github" href="/account/login/github">') && html.includes('<span>Continue with GitHub</span></a>'));
     assert.ok(!html.includes('Signed in as') && !html.includes('<form'));
     assert.ok(html.includes('<link rel="stylesheet" href="/account.css">') && html.includes('<script src="/account.js" defer></script>'));
     assert.ok(!html.includes('<script>') && !html.includes('<style') && !html.includes('style='), 'nothing inline, which the policy would block');
@@ -108,6 +108,20 @@ test('shows a signed-in account its name and devices, each with a form that sign
     assert.ok(idleHtml.includes('Signed in as <strong>made_up_two</strong>.') && idleHtml.includes('<p>No device is signed in.</p>'));
 });
 
+test('draws a signed-in account in the panel\'s frame, its parts as rows, and a browser signed out the narrow sign-in', async () => {
+    const { accounts, send } = setup();
+    const { user } = await accounts.signIn(dev);
+
+    const html = await (await send('GET', '/login', { cookie: await cookieOf(user, NOW) })).text();
+    const out = await (await send('GET', '/login')).text();
+
+    const sections = ['/', '/usage', '/members', '/settings'].map((path) => `href="${path}"`);
+    assert.ok(html.includes('<nav aria-label="Account">') && sections.every((link) => html.includes(link)) && html.includes('<main class="wide">'));
+    assert.deepEqual([...html.matchAll(/<section class="row"><div><h2>([^<]+)<\/h2>/g)].map(([, title]) => title),
+        ['Name', 'Sign-ins', 'Devices', 'Sign out', 'Delete account'], 'Passkeys and Email need the database, which this page is not given');
+    assert.ok(!out.includes('<nav') && out.includes('<main class="compact">') && !out.includes('class="row"'));
+});
+
 test('renders a notice for each result a sign-in or a form sends the page back with, hidden until the address names it', async () => {
     const { send } = setup();
 
@@ -121,6 +135,7 @@ test('renders a notice for each result a sign-in or a form sends the page back w
         ['signed-out-everywhere', 'Every device and every browser is signed out of the account, this one included.'],
         ['waited', 'That sign-in waited over ten minutes for an answer; sign in again.'],
         ['deleted', 'Your crossbind account is deleted, and every device is signed out of it.'],
+        ['named', 'The account’s name is saved.'],
     ]);
 });
 
@@ -132,6 +147,7 @@ test('takes a form from the account\'s own page alone: crossbind.dev, another si
     const forms = {
         '/account/logout': {},
         '/account/tokens/revoke': { ref: refOf(token) },
+        '/account/name': { name: 'Ada' },
         '/account/logout-everywhere': {},
         '/account/delete': { confirm: 'yes' },
         '/account/new': {},
@@ -152,10 +168,10 @@ test('takes a form from the account\'s own page alone: crossbind.dev, another si
         }
     }
 
-    assert.equal(answers.length, 45);
+    assert.equal(answers.length, 50);
     assert.deepEqual(answers.filter((answer) => answer.status !== 403 || answer.cookie !== null || answer.error !== 'This is accepted from the account\'s page only.'), []);
     assert.deepEqual(await accounts.standing(user.id), {
-        exists: true, blocked: false, login: 'made_up_dev', name: 'made_up_dev', signedOutAt: null, createdAt: new Date(NOW).toISOString(), github: true, githubCreatedAt: null,
+        exists: true, blocked: false, login: 'made_up_dev', name: 'made_up_dev', ownName: null, signedOutAt: null, createdAt: new Date(NOW).toISOString(), github: true, githubCreatedAt: null,
     });
     assert.equal((await accounts.userOfToken(token)).login, 'made_up_dev');
     assert.equal(await signsIn(send, cookie), true);
@@ -167,11 +183,11 @@ test('signs a device out from the page\'s form, and no device of another account
     const { user: other } = await accounts.signIn(two);
     const [revoked, kept, theirs] = [await accounts.issueToken(user.id), await accounts.issueToken(user.id), await accounts.issueToken(other.id)];
     const cookie = await cookieOf(user, NOW);
-    const revoke = (ref) => send('POST', '/account/tokens/revoke', { origin: API, cookie, form: { ref } });
+    const revoke = (ref) => send('POST', '/account/tokens/revoke', { origin: CLOUD, cookie, form: { ref } });
 
     const answers = [await revoke(refOf(theirs)), await revoke(refOf(revoked)), await revoke('not-a-device')];
 
-    assert.deepEqual(answers.map((response) => [response.status, response.headers.get('location')]), [[303, `${API}/login`], [303, `${API}/login`], [400, null]]);
+    assert.deepEqual(answers.map((response) => [response.status, response.headers.get('location')]), [[303, `${CLOUD}/login`], [303, `${CLOUD}/login`], [400, null]]);
     assert.deepEqual(await Promise.all([revoked, kept, theirs].map(async (token) => (await accounts.userOfToken(token))?.login ?? null)), [null, 'made_up_dev', 'made_up_two']);
     assert.equal(await signsIn(send, cookie), true);
 });
@@ -184,12 +200,12 @@ test('signs out everywhere from the page: every token, this browser and every co
     const here = await cookieOf(user, NOW);
     advance(MINUTE);
 
-    const response = await send('POST', '/account/logout-everywhere', { origin: API, cookie: here });
+    const response = await send('POST', '/account/logout-everywhere', { origin: CLOUD, cookie: here });
     advance(MINUTE);
     const later = await cookieOf(user, NOW + 2 * MINUTE);
     const session = async (cookie) => (await (await send('GET', '/playground/session', { origin: SITE, cookie })).json()).user;
 
-    assert.deepEqual([response.status, response.headers.get('location'), clearsCookie(response)], [303, `${API}/login#signed-out-everywhere`, true]);
+    assert.deepEqual([response.status, response.headers.get('location'), clearsCookie(response)], [303, `${CLOUD}/login#signed-out-everywhere`, true]);
     assert.deepEqual([await signsIn(send, earlier), await signsIn(send, here), await signsIn(send, later)], [false, false, true]);
     assert.deepEqual([await session(here), await session(later)], [null, { name: 'made_up_dev' }]);
     assert.equal(await accounts.userOfToken(token), null);
@@ -200,46 +216,93 @@ test('deletes the account from its page once its box is ticked, and signs this b
     const { user } = await accounts.signIn(dev);
     const token = await accounts.issueToken(user.id);
     const cookie = await cookieOf(user, NOW);
-    const remove = (form) => send('POST', '/account/delete', { origin: API, cookie, form });
+    const remove = (form) => send('POST', '/account/delete', { origin: CLOUD, cookie, form });
 
     const unticked = await remove({});
     const keptAfterIt = (await accounts.standing(user.id)).exists;
     const response = await remove({ confirm: 'yes' });
 
     assert.deepEqual([unticked.status, (await unticked.json()).error, keptAfterIt], [400, 'Tick the box to delete the account.', true]);
-    assert.deepEqual([response.status, response.headers.get('location'), clearsCookie(response)], [303, `${API}/login#deleted`, true]);
+    assert.deepEqual([response.status, response.headers.get('location'), clearsCookie(response)], [303, `${CLOUD}/login#deleted`, true]);
     assert.equal(await db.prepare('SELECT count(1) AS users FROM users').first('users'), 0);
     assert.equal(await accounts.userOfToken(token), null);
     assert.equal(await signsIn(send, cookie), false);
+});
+
+test('a sign-in older than 15 minutes deletes nothing and changes no sign-in: it is sent to confirm it, and a fresh one is let through', async () => {
+    const { accounts, send } = setup();
+    const { user } = await accounts.signIn(dev);
+    const stale = await cookieOf(user, NOW - 16 * MINUTE);
+    const fresh = await cookieOf(user, NOW - MINUTE);
+    const post = (path, cookie, form = {}) => send('POST', path, { origin: CLOUD, cookie, form });
+    const tried = [['/account/delete', { confirm: 'yes' }], ['/account/unlink', { provider: 'github' }], ['/account/link/github', {}], ['/account/link-pending', {}]];
+
+    const answers = [];
+    for (const [path, form] of tried) {
+        const response = await post(path, stale, form);
+        answers.push([path, response.status, response.headers.get('location')]);
+    }
+    const page = await send('GET', '/account/confirm', { cookie: stale });
+    const html = await page.text();
+    const away = [await send('GET', '/account/confirm', { cookie: fresh }), await send('GET', '/account/confirm')].map((r) => [r.status, r.headers.get('location')]);
+    const linking = await post('/account/link/github', fresh);
+
+    assert.deepEqual(answers, tried.map(([path]) => [path, 303, `${CLOUD}/account/confirm`]));
+    assert.equal((await accounts.standing(user.id)).exists, true);
+    assert.deepEqual(await accounts.providersOf(user.id), ['github']);
+    assert.equal(page.status, 200);
+    assert.ok(html.includes('<h1>Confirm it’s you</h1>') && html.includes('<a class="signin github" href="/account/login/github">'), html);
+    assert.deepEqual(away, [[303, `${CLOUD}/login`], [303, `${CLOUD}/login`]]);
+    assert.match(linking.headers.get('location'), /^https:\/\/github\.com\/login\/oauth\/authorize\?/);
+});
+
+test('names the account from its page: the name is trimmed, kept to 60 letters, and an empty one goes back to the name it had', async () => {
+    const { accounts, send } = setup();
+    const { user } = await accounts.signIn(dev);
+    const cookie = await cookieOf(user, NOW);
+    const name = (value) => send('POST', '/account/name', { origin: CLOUD, cookie, form: { name: value } });
+
+    const page = await (await send('GET', '/login', { cookie })).text();
+    const saved = await name('  Ada   Lovelace ');
+    const named = await (await send('GET', '/login', { cookie })).text();
+    const refused = [await name('x'.repeat(61)), await name('Ada\u0007')].map((r) => r.status);
+    const shown = (await accounts.standing(user.id)).name;
+    await name('');
+
+    assert.ok(page.includes('<form method="post" action="/account/name">') && page.includes('placeholder="made_up_dev"'), page);
+    assert.deepEqual([saved.status, saved.headers.get('location')], [303, `${CLOUD}/login#named`]);
+    assert.ok(named.includes('Signed in as <strong>Ada Lovelace</strong>.') && named.includes('value="Ada Lovelace"'));
+    assert.deepEqual([refused, shown], [[400, 400], 'Ada Lovelace']);
+    assert.equal((await accounts.standing(user.id)).name, 'made_up_dev');
 });
 
 test('sends a form posted without a cookie that counts back to the page, and changes nothing', async () => {
     const { accounts, send } = setup();
     const { user } = await accounts.signIn(dev);
     const token = await accounts.issueToken(user.id);
-    const forms = [['/account/tokens/revoke', { ref: refOf(token) }], ['/account/logout-everywhere', {}], ['/account/delete', { confirm: 'yes' }]];
+    const forms = [['/account/tokens/revoke', { ref: refOf(token) }], ['/account/name', { name: 'Ada' }], ['/account/logout-everywhere', {}], ['/account/delete', { confirm: 'yes' }]];
 
     const answers = [];
     for (const [path, form] of forms) {
         for (const cookie of [undefined, `${SESSION_COOKIE}=made.up`]) {
-            const response = await send('POST', path, { origin: API, cookie, form });
+            const response = await send('POST', path, { origin: CLOUD, cookie, form });
             answers.push([response.status, response.headers.get('location')]);
         }
     }
 
-    assert.deepEqual(answers, Array(6).fill([303, `${API}/login`]));
+    assert.deepEqual(answers, Array(8).fill([303, `${CLOUD}/login`]));
     assert.equal((await accounts.userOfToken(token)).login, 'made_up_dev');
     assert.deepEqual(await accounts.standing(user.id), {
-        exists: true, blocked: false, login: 'made_up_dev', name: 'made_up_dev', signedOutAt: null, createdAt: new Date(NOW).toISOString(), github: true, githubCreatedAt: null,
+        exists: true, blocked: false, login: 'made_up_dev', name: 'made_up_dev', ownName: null, signedOutAt: null, createdAt: new Date(NOW).toISOString(), github: true, githubCreatedAt: null,
     });
 });
 
 test('signs this browser out from the page', async () => {
     const { send } = setup();
 
-    const response = await send('POST', '/account/logout', { origin: API });
+    const response = await send('POST', '/account/logout', { origin: CLOUD });
 
-    assert.deepEqual([response.status, response.headers.get('location'), clearsCookie(response)], [303, `${API}/login`, true]);
+    assert.deepEqual([response.status, response.headers.get('location'), clearsCookie(response)], [303, `${CLOUD}/login`, true]);
 });
 
 test('starts a sign-in with GitHub from a link, through the callback GitHub knows, back to the account\'s page or to the playground alone', async () => {
@@ -271,10 +334,10 @@ test('logs what the page did by the account\'s id alone: no token, device refere
     const cookie = await cookieOf(user, NOW);
     const lines = t.mock.method(console, 'log', () => {});
 
-    await send('POST', '/account/tokens/revoke', { origin: API, cookie, form: { ref: refOf(token) } });
-    await send('POST', '/account/logout-everywhere', { origin: API, cookie });
+    await send('POST', '/account/tokens/revoke', { origin: CLOUD, cookie, form: { ref: refOf(token) } });
+    await send('POST', '/account/logout-everywhere', { origin: CLOUD, cookie });
     advance(MINUTE);
-    await send('POST', '/account/delete', { origin: API, cookie: await cookieOf(user, NOW + MINUTE), form: { confirm: 'yes' } });
+    await send('POST', '/account/delete', { origin: CLOUD, cookie: await cookieOf(user, NOW + MINUTE), form: { confirm: 'yes' } });
 
     const logged = lines.mock.calls.map((each) => each.arguments[0]);
     assert.deepEqual(logged.map((line) => JSON.parse(line)), [
@@ -292,8 +355,8 @@ test('answers 404 to any other path or method under /account/, a preflight inclu
         await send('GET', '/account/delete'),
         await send('OPTIONS', '/account/delete', { origin: SITE }),
         await send('GET', '/account/login/gitlab'),
-        await send('POST', '/account/link/gitlab', { origin: API }),
-        await send('POST', '/login', { origin: API }),
+        await send('POST', '/account/link/gitlab', { origin: CLOUD }),
+        await send('POST', '/login', { origin: CLOUD }),
     ];
 
     assert.deepEqual(answers.map((response) => [response.status, response.headers.get('access-control-allow-origin')]), Array(5).fill([404, null]));
@@ -303,7 +366,7 @@ test('refuses a form body too large to be one of the page\'s', async () => {
     const { accounts, send } = setup();
     const { user } = await accounts.signIn(dev);
 
-    const response = await send('POST', '/account/tokens/revoke', { origin: API, cookie: await cookieOf(user, NOW), form: { ref: 'a'.repeat(2048) } });
+    const response = await send('POST', '/account/tokens/revoke', { origin: CLOUD, cookie: await cookieOf(user, NOW), form: { ref: 'a'.repeat(2048) } });
 
     assert.equal(response.status, 413);
 });

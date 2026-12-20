@@ -15,4 +15,12 @@ export default {
         'Supprime le compte et déconnecte toutes les machines. Sans `--yes`, rien n’est supprimé.',
     'They talk to `CLOUD_URL`: `https://api.crossbind.dev` unless `~/.crossbind/config.json` or `CROSSBIND_CLOUD_URL` names another. Limits, and what the cloud keeps: [Remote builds](/guide/remote-builds/#cloud).':
         'Elles communiquent avec `CLOUD_URL`\u00a0: `https://api.crossbind.dev`, sauf si `~/.crossbind/config.json` ou `CROSSBIND_CLOUD_URL` en désigne une autre. Les limites, et ce que conserve le cloud\u00a0: [Builds distants](/guide/remote-builds/#cloud).',
+    "List workspaces, view usage and list or create projects.":
+        "Listez les espaces, consultez la consommation et listez ou créez des projets.",
+    "Build a Playground JSON file, list builds and read logs or results. Reuse the same key for retries.":
+        "Compilez un JSON du Playground, listez les compilations et consultez journaux ou résultats. Réutilisez la clé à chaque nouvelle tentative.",
+    "List shared previews or upload a web build for project members.":
+        "Listez les aperçus partagés ou envoyez une compilation web aux membres du projet.",
+    "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
+        "Choisissez un espace et un projet. Pour la CI, définissez `CROSSBIND_API_KEY` ou accordez `id-token: write` au workflow GitHub Actions et définissez `CROSSBIND_OIDC_GRANT`.",
 };
