@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { SITE_ROUTES } from '../src/site-pages.js';
+import { ACCOUNT_URL, API_URL, loginUrl } from '../src/playground/client.js';
 import PLAYGROUND_PAGE from '../src/pages/playground.js';
 import { LIMITS } from '../../tooling/cloud/compiler/sandbox.js';
 import { sampleProject } from '../../scripts/site/build-example-demos.mjs';
@@ -119,9 +120,11 @@ test('/device and /device/ lead to the device page on crossbind cloud', () => {
 test('the playground signs in on crossbind cloud\'s account page, which offers each way in and comes back to it, and deletes the account there', () => {
     const client = source('../src/playground/client.js');
 
-    assert.ok(client.includes("export const loginUrl = (lang) => `${CLOUD_URL}/login?next=${lang === DEFAULT_LANGUAGE ? 'playground' : `playground-${lang}`}`;"));
+    assert.equal(API_URL, 'https://cloud.crossbind.dev/playground');
+    assert.equal(ACCOUNT_URL, 'https://cloud.crossbind.dev/login');
+    assert.equal(loginUrl('en'), 'https://cloud.crossbind.dev/login?next=playground');
+    assert.equal(loginUrl('tr'), 'https://cloud.crossbind.dev/login?next=playground-tr');
     assert.ok(source('../src/playground/parts.jsx').includes("{away ? t('Sign in on the playground') : t('Sign in')}"));
-    assert.ok(client.includes('export const ACCOUNT_URL = `${CLOUD_URL}/login`;'));
     assert.ok(!client.includes('delete-account'));
     assert.match(source('../src/playground/parts.jsx'), /<a href=\{ACCOUNT_URL\}[^>]*>\{t\('Delete account'\)\}<\/a>/);
 });
