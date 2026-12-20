@@ -4,8 +4,9 @@ export const names = ['index.html', 'style.css', 'main.js'];
 export const offlinePolicy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; form-action 'none'; base-uri 'none'";
 
 // The sandbox receives a snapshot, never a reference to the outer storage.
-const store = `(function(){
-    const entries=new Map(JSON.parse(decodeURIComponent("__CB_SEED__")));
+// A capture always starts empty. Only live previews need a slot for saved state.
+const store = (empty) => `(function(){
+    const entries=new Map(JSON.parse(decodeURIComponent("${empty ? '%5B%5D' : '__CB_SEED__'}")));
     window.cbStore=Object.freeze({
         get(key){return entries.has(key)?JSON.parse(entries.get(key)):null},
         set(key,value){
@@ -22,7 +23,7 @@ const store = `(function(){
 
 export function appSource(files, capture = '') {
     return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="${offlinePolicy}"><script>${store}</script><style>${files['style.css']}</style></head>
+<meta http-equiv="Content-Security-Policy" content="${offlinePolicy}"><script>${store(Boolean(capture))}</script><style>${files['style.css']}</style></head>
 <body>${files['index.html']}<script>${files['main.js']}</script>${capture}</body></html>`;
 }
 

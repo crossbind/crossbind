@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { screenshotPage } from '../worker/screens.js';
 import { appSource } from '../worker/app-source.js';
 import { hashOf } from '../worker/accounts.js';
 import { now, setClock } from '../panel/src/clock.js';
@@ -16,6 +17,16 @@ import { left, monthEnds } from '../panel/src/format.js';
 import { createLine } from '../panel/src/line.js';
 
 const FILES = { 'index.html': '<h1>Hi</h1>\n<p>there</p>', 'style.css': 'p{color:red}\n', 'main.js': 'let a=1;\nb();' };
+
+test('screenshots start with empty storage and preserve seed markers in app content', () => {
+    const files = { ...FILES, 'index.html': '<b>__CB_SEED__</b>', 'main.js': 'const label = "__CB_SEED__";' };
+    const html = screenshotPage(files);
+    assert.ok(html.includes('decodeURIComponent(&quot;%5B%5D&quot;)'));
+    assert.ok(html.includes('&lt;b>__CB_SEED__&lt;/b>'));
+    assert.ok(html.includes('const label = &quot;__CB_SEED__&quot;;'));
+    assert.ok(appSource(files).includes('decodeURIComponent("__CB_SEED__")'));
+});
+
 function storage() {
     const kept = new Map();
     return {

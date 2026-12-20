@@ -2,7 +2,7 @@
 import { strToU8 } from 'fflate';
 import { assemble } from './bundle.js';
 import { brandFor, readIcon } from './branding.js';
-import { createBackup, fingerprint, hex, openBackup, sha, signBundle } from './sign.js';
+import { createBackup, hex, openBackup, sha, signBundle } from './sign.js';
 
 const el = (id) => document.getElementById(id);
 const status = document.querySelector('[role=status]');
@@ -93,19 +93,20 @@ function enableSigning(job) {
         output.replaceChildren('Signing…');
         try {
             const key = openBackup(job.appId, await file.arrayBuffer(), recovery);
-            const cert = await fingerprint(key.cert);
+            const { fingerprint } = key;
+            if (!/^[a-f0-9]{64}$/.test(fingerprint)) throw new Error('Invalid certificate fingerprint.');
             const expected = localStorage.getItem(pin);
-            if (expected && cert !== expected) {
+            if (expected && fingerprint !== expected) {
                 output.textContent = 'This device previously signed the app with a different certificate. Restore the original backup.';
                 sign.disabled = false;
                 return;
             }
             const data = await signBundle(assemble(shell(), { ...job, brand }), key);
-            localStorage.setItem(pin, cert);
+            localStorage.setItem(pin, fingerprint);
             create.hidden = true;
             el('backup').replaceChildren();
             el('icon').disabled = true;
-            el('fingerprint').textContent = 'Upload certificate SHA-256 ' + cert;
+            el('fingerprint').textContent = 'Upload certificate SHA-256 ' + fingerprint;
             output.replaceChildren();
             download(output, 'Save signed Android bundle', job.appId + '-' + job.number + '.aab', data);
             output.append('Bundle SHA-256 ', hex(await sha(data)));
