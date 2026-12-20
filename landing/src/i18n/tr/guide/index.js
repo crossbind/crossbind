@@ -3,6 +3,7 @@ import quickStart from './quick-start.js';
 import howItWorks from './how-it-works.js';
 import usingExtensions from './using-extensions.js';
 import integrations from './integrations.js';
+import mcp from './mcp.js';
 import cpp from './cpp.js';
 import rust from './rust.js';
 import prebuiltLibraries from './prebuilt-libraries.js';
@@ -55,6 +56,7 @@ export default {
     '/guide/how-it-works/': howItWorks,
     '/guide/using-extensions/': usingExtensions,
     '/guide/integrations/': integrations,
+    '/guide/mcp/': mcp,
     '/guide/cpp/': cpp,
     '/guide/rust/': rust,
     '/guide/prebuilt-libraries/': prebuiltLibraries,

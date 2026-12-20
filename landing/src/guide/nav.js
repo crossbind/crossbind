@@ -21,6 +21,7 @@ import installers from './pages/installers.js';
 import integrations from './pages/integrations.js';
 import introduction from './pages/introduction.js';
 import licenses from './pages/licenses.js';
+import mcp from './pages/mcp.js';
 import menusAndTray from './pages/menus-and-tray.js';
 import metro from './pages/metro.js';
 import migration from './pages/migration.js';
@@ -58,7 +59,7 @@ export const GUIDE_BASE = '/guide';
 export const GUIDE = bookOf('guide', GUIDE_BASE, [
     {
         label: 'Get started',
-        pages: [introduction, quickStart, howItWorks, usingExtensions, integrations],
+        pages: [introduction, quickStart, howItWorks, usingExtensions, integrations, mcp],
         links: [{ title: 'Agent setup', href: AGENT_URL }],
     },
     { label: 'Native code', pages: [cpp, rust, prebuiltLibraries, cratesIo, conan, objectLifetime, customBindings] },
