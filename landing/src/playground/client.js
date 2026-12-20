@@ -1,7 +1,7 @@
 import { DEFAULT_LANGUAGE } from '../i18n/index.js';
 
-// The playground API (tooling/cloud/worker). VITE_PLAYGROUND_API points the dev server at `wrangler dev`.
-export const API_URL = import.meta.env.VITE_PLAYGROUND_API ?? 'https://api.crossbind.dev/playground';
+// The session cookie is host-only. Send browser requests to the host that handles sign-in.
+export const API_URL = import.meta.env?.VITE_PLAYGROUND_API ?? 'https://cloud.crossbind.dev/playground';
 
 const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
