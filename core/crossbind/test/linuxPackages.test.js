@@ -24,6 +24,29 @@ describe("a Linux extension's packages", () => {
         expect(packagesFor({ arch: 'arm64' }, lines)).toEqual([{ file: 'libzstd-dev_1.4.8+dfsg-3build1_arm64.deb', sha256: SHA }]);
     });
 
+    test.each([
+        ['arm64', 'arm64', 'ports.ubuntu.com/ubuntu-ports'],
+        ['x64', 'amd64', 'archive.ubuntu.com/ubuntu'],
+    ])('fetches libsecret for %s from Ubuntu and verifies the same pin on fallback', async (arch, debArch, archive) => {
+        const file = `libsecret-1-dev_0.20.5-2_${debArch}.deb`;
+        const sha = crypto.createHash('sha256').update('deb').digest('hex');
+        const compiled = [{ name: 'probe', packages: [`${debArch} ${file} ${sha}`] }];
+        const workDir = tempRoot();
+        const unpack = vi.fn();
+        const fetch = vi.spyOn(globalThis, 'fetch')
+            .mockResolvedValueOnce(new Response(null, { status: 404 }))
+            .mockResolvedValueOnce(new Response('deb'));
+        try {
+            await unpackPackages({ arch }, compiled, { workDir, cache: workDir, unpack });
+            expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
+                `https://${archive}/pool/main/libs/libsecret/${file}`, packageUrl(file),
+            ]);
+            expect(unpack).toHaveBeenCalledTimes(1);
+        } finally {
+            fetch.mockRestore();
+        }
+    });
+
     test("unpack into the extension's own sysroot, checked against their SHA-256, whose headers and libraries the build takes", async () => {
         const root = tempRoot();
         const cache = path.join(root, 'cache');
