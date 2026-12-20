@@ -1,5 +1,5 @@
 /* global ANDROID_SHELL */
-import { strToU8 } from 'fflate';
+import { approvedRevision } from './approval.js';
 import { assemble } from './bundle.js';
 import { brandFor, readIcon } from './branding.js';
 import { createBackup, hex, openBackup, sha, signBundle } from './sign.js';
@@ -123,11 +123,7 @@ approve.disabled = false;
 approve.onclick = async () => {
     approve.disabled = true;
     try {
-        const { options } = await post({ start: true });
-        const credential = await navigator.credentials.get({ publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options) });
-        const job = await post({ credential: credential.toJSON() });
-        if (hex(await sha(strToU8(JSON.stringify(job.files)))) !== job.digest) throw new Error('Revision mismatch.');
-        enableSigning(job);
+        enableSigning(await approvedRevision(approve.dataset, post));
     } catch (e) {
         status.textContent = e.message;
         approve.disabled = false;
