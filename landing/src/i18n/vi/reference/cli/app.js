@@ -1,5 +1,11 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Vietnamese, keyed by its English.
 export default {
+    'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
+        'Tải thư mục đã lưu bằng `--stage-package` lên mà không cần dựng lại. Chỉ định một cửa hàng và một nền tảng.',
+    'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':
+        'Nếu bản dựng được thử nghiệm gần nhất có số khác, `release` sẽ dừng. Gửi riêng các thay đổi của trang Google Play bằng `store --send`.',
+    'Use `store` to check this build in Google Play production or App Store review.':
+        'Dùng `store` để xem trạng thái bản dựng này trên kênh phát hành chính thức của Google Play hoặc trong quá trình xét duyệt của App Store.',
     'crossbind app': 'crossbind app',
     app: 'app',
     'Run an app during development or share a preview.':

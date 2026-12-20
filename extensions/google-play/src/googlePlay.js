@@ -254,7 +254,7 @@ async function updateDetails(call, editUrl, details) {
 // app never released takes a draft alone, which its first rollout in Play Console makes live, so its release becomes
 // one. Play's listing stays as it is, as sendListing alone changes it.
 export async function uploadBundle(appId, credentials, {
-    aab, symbols = null, track, status, userFraction = null, notes = [],
+    aab, symbols = null, track, status, userFraction = null, notes = [], expectedBuild,
 }) {
     const call = await playCaller(appId, credentials, [PRODUCTION.test(track) ? PRODUCTION_RIGHTS : TESTING_RIGHTS]);
     const edits = `${API}/${appId}/edits`;
@@ -262,6 +262,9 @@ export async function uploadBundle(appId, credentials, {
     const uploadUrl = `${UPLOAD}/${appId}/edits/${edit.id}`;
     try {
         const { versionCode } = await call('POST', `${uploadUrl}/bundles?uploadType=media`, fs.readFileSync(aab));
+        if (expectedBuild !== undefined && String(versionCode) !== String(expectedBuild)) {
+            throw new Error('crossbind: Google Play returned an unexpected build number.');
+        }
         if (symbols) {
             await call('POST', `${uploadUrl}/apks/${versionCode}/deobfuscationFiles/nativeCode?uploadType=media`, fs.readFileSync(symbols));
         }
@@ -314,7 +317,7 @@ export async function sendListing(appId, credentials, { listings = [], details =
 // versionCode, with its name and notes, to the share of users userFraction gives while in progress. An app never
 // released takes a draft alone, which Play Console rolls out, so its release becomes one. Gives its versionCode, its
 // name, the track it came from and the status it took.
-export async function promoteRelease(appId, credentials, { status, userFraction = null }) {
+export async function promoteRelease(appId, credentials, { status, userFraction = null, expectedBuild }) {
     const call = await playCaller(appId, credentials, [PRODUCTION_RIGHTS]);
     const editUrl = `${API}/${appId}/edits/${(await call('POST', `${API}/${appId}/edits`, {})).id}`;
     try {
@@ -327,6 +330,9 @@ export async function promoteRelease(appId, credentials, { status, userFraction 
             throw new Error(`crossbind: Google Play's testing tracks have no release of ${appId} out to testers: crossbind upload google-play puts one there, and Play Console rolls a draft out.`);
         }
         const { versionCodes, name, releaseNotes } = newest.release;
+        if (expectedBuild !== undefined && (versionCodes.length !== 1 || String(versionCodes[0]) !== String(expectedBuild))) {
+            throw new Error('crossbind: the tested release differs from the approved build. Review the new build first.');
+        }
         const promote = async (releaseStatus) => {
             const share = releaseStatus === 'inProgress' ? { userFraction } : {};
             const named = name ? { name } : {};

@@ -3,7 +3,7 @@ import { byPlatform, takenBy, inWords, packagersFor } from './packagers.js';
 
 const MAX_NUMBER = 2100000000;
 const NEED = ['why', 'is', 'atLeast', 'isOptional'];
-const TERMS = ['form', 'beside', 'needs'];
+const TERMS = ['form', 'beside', 'needs', 'numbered'];
 export const PACKAGER = ['from', 'makes', 'needs', 'inputs', 'check', 'make', 'bundled'];
 export const PUBLISHER = ['store', 'takes', 'options', 'check', 'upload', 'release', 'canStage', 'send', 'state', 'guide'];
 // What a store or a packager may ask of what it gets. A word means the same to whoever says it and whoever reads it.
@@ -29,6 +29,22 @@ function checkedNeeds(by, needs = {}) {
     return needs;
 }
 
+function checkNumbered(by, platform, { form, beside = [], numbered }) {
+    if (numbered === undefined) return;
+    if (platform === 'any' || typeof form !== 'string' || !numbered || !Object.hasOwn(numbered, form)) {
+        stop(by + ' must name a platform and its main form for numbered packages.');
+    }
+    const names = new Set(['package.json']);
+    for (const [key, entry] of Object.entries(numbered)) {
+        const name = entry?.name;
+        if ((key !== form && !beside.includes(key)) || typeof name !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(name)
+            || name.endsWith('.') || names.has(name.toLowerCase()) || (entry.directory !== undefined && typeof entry.directory !== 'boolean')) {
+            stop(by + ' has an invalid numbered package entry for ' + key + '.');
+        }
+        names.add(name.toLowerCase());
+    }
+}
+
 const lacking = (by, what, given, needed) => {
     const missing = needed.filter((key) => given[key] === undefined);
     if (missing.length) stop(`${by}'s ${what} has no ${inWords(missing, 'and no')}.`);
@@ -47,6 +63,7 @@ export function checkExtensions(extensions) {
             Object.entries(publisher.takes).forEach(([platform, terms], at, { length }) => {
                 if (['any', 'project'].includes(platform) && length > 1) stop(`${name} takes ${platform === 'any' ? "any platform's files" : 'the project'} and says more beside it: in takes, ${platform} stands alone.`);
                 onlyOf(name, `takes.${platform}`, terms, platform === 'project' ? ['needs'] : TERMS);
+                checkNumbered(name, platform, terms);
                 checkedNeeds(name, terms.needs);
             });
         }

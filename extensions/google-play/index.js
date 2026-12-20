@@ -85,7 +85,7 @@ async function check(context) {
     if (isUpload && PRODUCTION.test(track)) {
         throw new Error(`crossbind: --track ${track} puts the bundle out to everyone, which crossbind release does once testers have had it: upload to a testing track, internal, alpha, beta or one of your own.`);
     }
-    const page = ['release', 'send'].includes(command) ? pageOf(project.root) : null;
+    const page = !context.expectedBuild && ['release', 'send'].includes(command) ? pageOf(project.root) : null;
     if (command === 'send' && !page) return { session: { page } };
     const missing = page?.problems ?? [];
     const credentials = playCredentials(settings) ?? await keptSignIn(settings);
@@ -98,6 +98,9 @@ async function check(context) {
     const notes = readPlayNotes(project.root);
     try {
         const highest = await withPlayConsole(context, credentials, (current) => highestVersionCode(id, current));
+        if (context.packageNumber !== undefined && context.packageNumber <= highest) {
+            throw new Error('crossbind: the staged versionCode must be higher than ' + highest + '. Stage a new build.');
+        }
         return { session: { credentials, notes }, number: Math.max(number ?? 1, highest + 1) };
     } catch (error) {
         if (!terminal || !isOtherAccounts(error, credentials)) throw error;
@@ -127,6 +130,7 @@ export default function googlePlay() {
             takes: {
                 android: {
                     form: 'aab',
+                    numbered: { aab: { name: 'app.aab' }, symbols: { name: 'symbols.zip' } },
                     beside: ['symbols'],
                     needs: {
                         id: { why: 'Google Play knows an app by its package name, and keeps it for good' },
@@ -138,27 +142,30 @@ export default function googlePlay() {
             options: { track: { help: 'the testing track the bundle goes on: internal, alpha, beta or one of your own', default: 'internal' } },
             check,
 
-            async upload({ options: { track }, product: { id, version }, session: { credentials, notes }, files, log }) {
+            async upload({ packageNumber, options: { track }, product: { id, version }, session: { credentials, notes }, files, log }) {
                 const { aab, symbols } = Object.fromEntries(files.map(({ form, file }) => [form, file]));
                 log(`crossbind: uploading the bundle${symbols ? ' and its native debug symbols' : ''} to Google Play.`);
-                const released = await uploadBundle(id, credentials, { aab, symbols, track, status: 'completed', notes });
+                const released = await uploadBundle(id, credentials, { aab, symbols, track, status: 'completed', notes, expectedBuild: packageNumber });
                 const app = `${id} ${version} (versionCode ${released.versionCode})`;
+                const result = { published: { appId: id, track, versionCode: released.versionCode, status: released.status } };
                 if (released.status !== 'draft') {
                     log(`crossbind: ${app} is out to the testers of Google Play's ${track} track; crossbind release google-play puts it out to everyone.`);
-                    return;
+                    return result;
                 }
                 log(`crossbind: ${app} is a draft on Google Play's ${track} track.`);
                 log("crossbind: Play takes drafts alone until an app's first release is out: roll it out once in Play Console, under Test and release, and later uploads go out to testers by themselves.");
+                return result;
             },
 
             // Puts out on production the newest release the testing tracks have out to testers, with no build, after
             // the page store/google-play holds, to the share of users --rollout gives at first.
             async release(context) {
                 const { rollout: share, product: { id }, session: { credentials, page }, log } = context;
-                if (page) await sendPage(context);
+                if (context.expectedBuild) log('crossbind: releasing only the approved build. Use crossbind store google-play --send separately for listing changes.');
+                else if (page) await sendPage(context);
                 const status = share === null ? 'completed' : 'inProgress';
                 const userFraction = share === null ? null : Number((share / 100).toFixed(4));
-                const promoted = await withPlayConsole(context, credentials, (current) => promoteRelease(id, current, { status, userFraction }));
+                const promoted = await withPlayConsole(context, credentials, (current) => promoteRelease(id, current, { status, userFraction, expectedBuild: context.expectedBuild }));
                 const app = `${id} versionCode ${promoted.versionCode}${promoted.name ? ` (${promoted.name})` : ''}, from the ${promoted.from} track,`;
                 if (promoted.status === 'inProgress') {
                     log(`crossbind: ${app} is out to ${share}% of the users of Google Play's production track: Play Console raises the share, under Test and release.`);
@@ -172,8 +179,13 @@ export default function googlePlay() {
             send: sendPage,
 
             // What each track of Google Play has of the app.
-            async state({ product: { id }, session: { credentials } }) {
+            async state({ statusBuild, product: { id }, session: { credentials } }) {
                 const released = (await playTracks(id, credentials)).filter(({ releases = [] }) => releases.length > 0);
+                if (statusBuild) {
+                    return released.filter(({ track }) => track === 'production')
+                        .flatMap(({ releases }) => releases.filter(one => one.versionCodes?.some(code => String(code) === String(statusBuild)))
+                            .map(one => one.status));
+                }
                 if (released.length === 0) return [`no release of ${id} yet`];
                 return released.flatMap(({ track, releases }) => releases.map((one) => releaseLine(track, one)));
             },

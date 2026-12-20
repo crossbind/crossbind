@@ -1,5 +1,11 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Turkish, keyed by its English.
 export default {
+    'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
+        '`--stage-package` ile kaydettiğiniz dizini yeniden derlemeden yükleyin. Tek bir mağaza ve platform belirtin.',
+    'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':
+        'Test edilen son derlemenin numarası farklıysa `release` durur. Google Play mağaza sayfası değişikliklerini `store --send` ile ayrıca gönderin.',
+    'Use `store` to check this build in Google Play production or App Store review.':
+        'Bu derlemenin Google Play üretim kanalındaki veya App Store incelemesindeki durumunu `store` ile sorgulayın.',
     'crossbind app': 'crossbind app',
     app: 'app',
     'Run an app during development or share a preview.':

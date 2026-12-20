@@ -30,6 +30,20 @@ const prepared = (state) => ({
     included: [{ type: 'reviewSubmissionItems', id: 'X1', attributes: { state } }],
 });
 
+test('a public review state belongs to the exact attached build', async () => {
+    answers['GET /apps/A1/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.2.3'] = { data: [{ id: 'V1', attributes: { appVersionState: 'IN_REVIEW' } }] };
+    answers['GET /appStoreVersions/V1/build'] = { data: build('B2', 'VALID') };
+    expect(await appStoreState(call, 'A1', { version: '1.2.3', number: '42' })).toEqual(['IN_REVIEW']);
+    expect(await appStoreState(call, 'A1', { version: '1.2.3', number: '41' })).toEqual([]);
+    answers['GET /apps/A1/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.2.3'].data.push({ id: 'V2' });
+    expect(await appStoreState(call, 'A1', { version: '1.2.3', number: '42' })).toEqual([]);
+});
+
+test('a pinned review submission stops before any change if TestFlight has a later build', async () => {
+    await expect(release({ expectedBuild: '41' })).rejects.toThrow('approved build');
+    expect(keys().every((key) => key.startsWith('GET '))).toBe(true);
+});
+
 let calls;
 let answers;
 let builds;

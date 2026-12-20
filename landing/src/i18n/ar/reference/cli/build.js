@@ -1,5 +1,7 @@
 // The reference's "crossbind build" page (src/reference/pages/cli/build.js) in Arabic, keyed by its English.
 export default {
+    'Save a release in a new directory without uploading. Set `CROSSBIND_BUILD_NUMBER` and choose `-p android` or `-p ios`.':
+        'احفظ الإصدار في مجلد جديد دون رفعه. اضبط `CROSSBIND_BUILD_NUMBER` واختر `-p android` أو `-p ios`.',
     'crossbind build': 'crossbind build',
     build: 'build',
     'Build the outputs and platforms selected by the command or the project.':
