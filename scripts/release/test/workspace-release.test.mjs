@@ -67,10 +67,13 @@ function fixtureRepository(packages, { trainVersion } = {}) {
 
 test('the real workspace is classified into publishable Linux, macOS and assembled packages', () => {
     const packages = discoverPublishablePackages(ROOT);
-    assert.equal(packages.length, 419);
+    assert.equal(packages.length, 420);
     assert.ok(packages.some(({ name }) => name === '@crossbind/core-mobile'));
     assert.ok(packages.find(({ name }) => name === '@crossbind/extension-firebase').publishLocalDependencies.includes('@crossbind/core-mobile'));
     assert.ok(packages.some(({ name }) => name === '@crossbind/core-app-page'));
+    const nativeUI = packages.find(({ name }) => name === '@crossbind/extension-native-ui');
+    assert.ok(nativeUI.publishLocalDependencies.includes('@crossbind/core-app-page'));
+    assert.ok(!packages.some(({ name }) => name === '@crossbind/example-native-ui'));
     assert.ok(packages.some(({ name }) => name === '@crossbind/core-account'));
     assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-standalone-napi').buildKind, 'node');
     assert.equal(packages.find((candidate) => candidate.name === '@crossbind/example-lib-prebuilt-matrix').buildKind, 'multi-platform');
