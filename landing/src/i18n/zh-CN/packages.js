@@ -5,6 +5,7 @@ import { mobile } from './extensions/index.js';
 // Chinese (China) from the start; test/i18n.test.mjs holds them to the packages.
 export default {
     ...mobile.packages,
+    "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters.": "应用页面的原生控件、表单和列表，以及 React、Vue 和 Svelte 适配器。",
     'Handoff on iOS and macOS, for the user activities the page sets and continues.':
         'iOS 和 macOS 上的接力（Handoff），用于页面设置和继续的用户活动。',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':

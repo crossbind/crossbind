@@ -1,5 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in Russian, keyed by its English: its rows and what search reads.
 export default {
+    "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Нативные элементы управления, формы и списки для страниц приложения с адаптерами для React, Vue и Svelte",
     Extensions: 'Расширения',
     Publishing: 'Публикация',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':

@@ -6,6 +6,7 @@ import appStore from './app-store.js';
 import back from './back.js';
 import cargo from './cargo.js';
 import clipboard from './clipboard.js';
+import nativeUI from './native-ui.js';
 import conan from './conan.js';
 import cpp from './cpp.js';
 import deb from './deb.js';
@@ -99,6 +100,7 @@ export default {
     '/extensions/back/': back,
     '/extensions/cargo/': cargo,
     '/extensions/clipboard/': clipboard,
+    '/extensions/native-ui/': nativeUI,
     '/extensions/conan/': conan,
     '/extensions/cpp/': cpp,
     '/extensions/deb/': deb,

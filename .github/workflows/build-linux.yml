@@ -52,7 +52,7 @@ jobs:
                     - suite: web
                       examples: './examples/{web-*,cloud-*,backend-nodejs-wasm,lib-*}'
                     - suite: desktop
-                      examples: './examples/desktop-*'
+                      examples: './examples/{desktop-*,native-ui}'
                     - suite: node
                       examples: './examples/{backend-nodejs-native,backend-nodejs-standalone,native-executable}'
                     - suite: ports
@@ -104,6 +104,13 @@ jobs:
             - name: Install WebKitGTK, which the desktop app sample runs on
               if: matrix.suite == 'desktop'
               run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-0
+            - name: Check native choices and forms on GTK
+              if: matrix.suite == 'desktop'
+              env:
+                  WEBKIT_DISABLE_COMPOSITING_MODE: '1'
+              run: |
+                  pnpm --filter @crossbind/e2e-native-ui run build -p linux -a x64
+                  xvfb-run -a node e2e/native-ui/run-sheet.mjs
             - name: Run the production tests
               if: matrix.suite != 'ports'
               # The full fixtures and their port dependencies run in test-e2e-fixtures.yml.

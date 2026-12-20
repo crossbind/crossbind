@@ -5,6 +5,7 @@ import { mobile } from './extensions/index.js';
 // Russian from the start; test/i18n.test.mjs holds them to the packages.
 export default {
     ...mobile.packages,
+    "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters.": "Нативные элементы управления, формы и списки для страниц приложения с адаптерами для React, Vue и Svelte.",
     'Handoff on iOS and macOS, for the user activities the page sets and continues.':
         'Handoff на iOS и macOS для пользовательских активностей, которые страница задаёт и продолжает.',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':

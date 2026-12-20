@@ -32,6 +32,7 @@ import jsInitNative from './js/init-native.js';
 import jsModule from './js/module.js';
 import jsTypescript from './js/typescript.js';
 import jsApp from './js/app.js';
+import jsNativeUI from './js/native-ui.js';
 import bindingsCpp from './bindings/cpp.js';
 import bindingsRust from './bindings/rust.js';
 import bindingsSwig from './bindings/swig.js';
@@ -86,6 +87,7 @@ export default {
     '/reference/js/module/': jsModule,
     '/reference/js/typescript/': jsTypescript,
     '/reference/js/app/': jsApp,
+    '/reference/js/native-ui/': jsNativeUI,
     '/reference/bindings/cpp/': bindingsCpp,
     '/reference/bindings/rust/': bindingsRust,
     '/reference/bindings/swig/': bindingsSwig,

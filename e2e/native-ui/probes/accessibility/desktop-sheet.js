@@ -30,6 +30,14 @@ async function exercise() {
     if (await cancel !== null) throw Error('Cancel returned a value');
     await closed();
 
+    const search = sheet.present({ title: 'Folders', items, searchPlaceholder: 'Search', initialDetent: 'large' });
+    await until('sheet choices', s => s.visible && s.rows === items.length);
+    await until('sheet search', s => s.edited, 'filter');
+    await until('filtered sheet', s => s.rows === 1);
+    await probe('choose');
+    if (await search !== '9999') throw Error('Wrong filtered sheet choice');
+    await closed();
+
     const edits = [];
     const result = sheet.present({
         title: 'New folder',

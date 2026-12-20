@@ -33,6 +33,7 @@ import apps from './apps.js';
 import windows from './windows.js';
 import menusAndTray from './menus-and-tray.js';
 import nativeFunctions from './native-functions.js';
+import nativeUI from './native-ui.js';
 import installers from './installers.js';
 import updates from './updates.js';
 import appStore from './app-store.js';
@@ -85,6 +86,7 @@ export default {
     '/guide/windows/': windows,
     '/guide/menus-and-tray/': menusAndTray,
     '/guide/native-functions/': nativeFunctions,
+    '/guide/native-ui/': nativeUI,
     '/guide/installers/': installers,
     '/guide/updates/': updates,
     '/guide/app-store/': appStore,

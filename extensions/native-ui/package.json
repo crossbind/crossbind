@@ -1,12 +1,14 @@
 {
     "name": "@crossbind/extension-native-ui",
-    "private": true,
+    "description": "crossbind app extension: native controls, forms and lists for app pages, with React, Vue and Svelte adapters.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/native-ui#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
     "version": "2.0.0-beta.88",
     "license": "MIT",
-    "keywords": ["crossbind-extension", "crossbind", "app", "native-ui"],
+    "keywords": ["crossbind-extension", "crossbind", "system", "app", "native-ui"],
     "type": "module",
     "exports": {
-        ".": "./index.js",
+        ".": { "types": "./index.d.ts", "default": "./index.js" },
         "./page": { "types": "./page.d.ts", "default": "./page.js" },
         "./react": { "types": "./react.d.ts", "default": "./react.js" },
         "./vue": { "types": "./vue.d.ts", "default": "./vue.js" },
@@ -15,6 +17,7 @@
         "./jsx-dev-runtime": { "types": "./jsx-runtime.d.ts", "default": "./jsx-runtime.js" },
         "./motion.css": "./motion.css"
     },
+    "files": ["*.js", "*.d.ts", "motion.css", "native", "svelte"],
     "crossbind": { "category": "system" },
     "scripts": { "test": "node --test test/*.test.js" },
     "peerDependencies": { "crossbind": "workspace:^", "react": "^19.0.0", "svelte": "^5.0.0", "vue": "^3.5.0" },

@@ -25,6 +25,7 @@ import menusAndTray from './pages/menus-and-tray.js';
 import metro from './pages/metro.js';
 import migration from './pages/migration.js';
 import nativeFunctions from './pages/native-functions.js';
+import nativeUI from './pages/native-ui.js';
 import nextjs from './pages/nextjs.js';
 import node from './pages/node.js';
 import objectLifetime from './pages/object-lifetime.js';
@@ -66,7 +67,7 @@ export const GUIDE = bookOf('guide', GUIDE_BASE, [
     { label: 'Tools', pages: [vite, webpackRspack, rollup, rsbuild, esbuildBun, nextjs, metro] },
     { label: 'Files and threads', pages: [files, dataFiles, threads] },
     { label: 'Build', pages: [performance, customizingABuild, remoteBuilds] },
-    { label: 'Apps', pages: [apps, windows, menusAndTray, nativeFunctions] },
+    { label: 'Apps', pages: [apps, windows, menusAndTray, nativeFunctions, nativeUI] },
     { label: 'Distribute', pages: [installers, updates, appStore, googlePlay, githubReleases, wingetMicrosoftStore, licenses] },
     { label: 'Extending', pages: [writingAnExtension, publishingALibrary] },
     { label: 'Help', pages: [troubleshooting, migration] },

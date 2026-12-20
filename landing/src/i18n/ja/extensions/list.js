@@ -1,5 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in Japanese, keyed by its English: its rows and what search reads.
 export default {
+    "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "アプリページ用のネイティブコントロール、フォーム、リストと React、Vue、Svelte のアダプター",
     Extensions: '拡張機能',
     Publishing: '公開',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
