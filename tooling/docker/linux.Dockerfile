@@ -148,15 +148,23 @@ RUN set -eu; \
 
 # What a Linux app's host compiles and links against: WebKitGTK and the libraries its headers name, from the Ubuntu
 # 22.04 packages webkitgtk-sysroot.txt pins by the SHA-256 of the Packages index. The app only links against them; the
-# system's own load at run time. Nothing under usr/share is read. Launchpad now and then answers with an error, so each
-# package is fetched with retries, in a stage of its own that the Hermes build does not wait for.
+# system's own load at run time. Try the live pool and the snapshot before
+# Launchpad's longer retries. Every source must meet the same digest.
 FROM sysroots AS webkitgtk
 
 COPY webkitgtk-sysroot.txt /tmp/webkitgtk-sysroot.txt
 RUN set -eu; \
-    grep -v -e '^#' -e '^$' /tmp/webkitgtk-sysroot.txt | while read -r arch file sha256; do \
-        case "${arch}" in amd64) triple=x86_64-linux-gnu;; arm64) triple=aarch64-linux-gnu;; *) exit 1;; esac; \
-        crossbind-download "https://launchpad.net/ubuntu/+archive/primary/+files/${file}" "/tmp/${file}"; \
+    fetch_deb() { wget -nv --tries=1 --dns-timeout=5 --connect-timeout=4 --read-timeout=60 -O "/tmp/${file}" "$1"; }; \
+    grep -v -e '^#' -e '^$' /tmp/webkitgtk-sysroot.txt | while read -r arch pool sha256; do \
+        case "${arch}" in \
+            amd64) triple=x86_64-linux-gnu; archive=https://archive.ubuntu.com/ubuntu;; \
+            arm64) triple=aarch64-linux-gnu; archive=https://ports.ubuntu.com/ubuntu-ports;; \
+            *) exit 1;; \
+        esac; \
+        file="${pool##*/}"; \
+        fetch_deb "${archive}/pool/${pool}" || \
+            fetch_deb "https://snapshot.ubuntu.com/ubuntu/20261019T000000Z/pool/${pool}" || \
+            crossbind-download "https://launchpad.net/ubuntu/+archive/primary/+files/${file}" "/tmp/${file}"; \
         echo "${sha256}  /tmp/${file}" | sha256sum -c -; \
         mkdir -p "/opt/crossbind/webkitgtk/${triple}"; \
         dpkg-deb -x "/tmp/${file}" "/opt/crossbind/webkitgtk/${triple}"; \

@@ -317,7 +317,9 @@ test('the unpublished toolchain image train uses the reviewed stable versions', 
         .split('\n')
         .filter((line) => line && !line.startsWith('#'));
     assert.ok(webkitgtkPackages.length > 0);
-    for (const line of webkitgtkPackages) assert.match(line, /^(amd64|arm64) \S+\.deb [0-9a-f]{64}$/);
+    for (const line of webkitgtkPackages) assert.match(line, /^(amd64|arm64) (main|universe)\/\w+\/[\w.+-]+\/[\w.+-]+\.deb [0-9a-f]{64}$/);
+    assert.ok(linux.includes('https://snapshot.ubuntu.com/ubuntu/20261019T000000Z/pool/${pool}'));
+    assert.ok(linux.includes('https://launchpad.net/ubuntu/+archive/primary/+files/${file}'));
     assert.match(linux, /echo "\$\{sha256\} {2}\/tmp\/\$\{file\}" \| sha256sum -c -/);
     // The CLI finds the images' Hermes under the version it pins, and reports its origin by these sha256s.
     const hermes = fs.readFileSync(path.join(ROOT, 'extensions/app/src/utils/hermes.js'), 'utf8');
