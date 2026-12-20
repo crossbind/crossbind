@@ -2,7 +2,8 @@ import { Container } from '@cloudflare/containers';
 import { createAccounts, userKey } from './accounts.js';
 import { jsonResponse, log } from './http.js';
 import { createMeter } from './metering.js';
-import { RUNNER_IDLE_SECONDS, USER_HEADER } from './runner-api.js';
+import { release, reserve, runnerOf, runnerPlan } from './capacity.js';
+import { RUNNER_IDLE_SECONDS, TEAM_HEADER, USER_HEADER } from './runner-api.js';
 import { settingsOf } from './settings.js';
 
 const RUNNER_PORT = 8787;
@@ -44,6 +45,7 @@ function downloadsOnly(request) {
 const isStep = (request) => request.method === 'POST' && new URL(request.url).pathname === '/v1/exec';
 
 function spent(reason, settings) {
+    if (reason === 'reserved') return jsonResponse(429, { error: 'No unreserved build time remains. Check usage or retry when another runner finishes.' });
     if (reason === 'quota') {
         const minutes = Math.round(settings.buildSecondsMonthly / 60);
         return jsonResponse(429, { error: `This month's ${minutes} cloud build minutes are used up; they come back on the 1st (UTC). crossbind usage shows them.` });
@@ -73,14 +75,16 @@ class CloudRunner extends Container {
             storage: this.ctx.storage,
             accounts: createAccounts(this.env.DB),
             image: this.constructor.image,
-            limits: { userSeconds: settings.buildSecondsMonthly, globalSeconds: settings.globalBuildSeconds, globalDailySeconds: settings.globalDailySeconds },
+            limits: { period: settings.period, userSeconds: settings.buildSecondsMonthly, globalSeconds: settings.globalBuildSeconds, globalDailySeconds: settings.globalDailySeconds },
         });
     }
 
     async fetch(request) {
         const userId = request.headers.get(USER_HEADER);
+        const team = request.headers.get(TEAM_HEADER);
+        const runnerId = runnerOf(userId, team);
         // The Worker names this object after the user it serves; a request naming anyone else did not come from it.
-        if (!userId || !this.ctx.id.equals(this.env[this.constructor.binding].idFromName(userId))) {
+        if (!userId || !this.ctx.id.equals(this.env[this.constructor.binding].idFromName(runnerId))) {
             return jsonResponse(403, { error: 'This runner serves another account.' });
         }
         const secret = this.env.RUNNER_SECRET;
@@ -94,7 +98,20 @@ class CloudRunner extends Container {
         if (!running || isStep(request)) {
             let allowed;
             try {
-                allowed = await this.meter(settings).mayStart(userId);
+                const at = Date.now();
+                if (!running) {
+                    // A stop may have lost its D1 acknowledgement. Retry only its frozen time interval.
+                    const leftover = await this.ctx.storage.get('segment');
+                    if (leftover?.until) await createAccounts(this.env.DB).recordSegment(leftover, this.constructor.image);
+                }
+                const plan = await runnerPlan(this.env, userId, team, at);
+                if (!plan) return jsonResponse(403, { error: 'Organization access has ended.' });
+                settings.buildSecondsMonthly = plan.seconds;
+                settings.period = plan.period;
+                allowed = plan.period ? { ok: true } : await this.meter(settings).mayStart(userId);
+                if (allowed.ok && !await reserve(this.env.DB, userId, team, this.constructor.image, plan, settings, at)) {
+                    allowed = { ok: false, reason: 'reserved' };
+                }
             } catch (error) {
                 log({ event: 'runner-budget-unreadable', who: userKey(userId), message: error.message });
                 return jsonResponse(503, { error: 'crossbind cloud cannot read your build minutes right now; try again in a moment.' });
@@ -104,18 +121,20 @@ class CloudRunner extends Container {
                 return spent(allowed.reason, settings);
             }
         }
-        const token = await runnerToken(secret, this.constructor.image, userId);
+        const token = await runnerToken(secret, this.constructor.image, runnerId);
         if (!running) {
-            // What an earlier run left, after a stop that went unrecorded, is neither counted nor ticked on.
+            // An abandoned segment without a stop timestamp cannot be charged through the downtime.
             await this.ctx.storage.delete(['run', 'segment']);
-            await this.ctx.storage.put({ user: userId });
+            await this.ctx.storage.put({ user: userId, team });
             this.envVars = { CROSSBIND_RUNNER_TOKEN: token };
         }
         const headers = new Headers(request.headers);
         headers.delete(USER_HEADER);
+        headers.delete(TEAM_HEADER);
         headers.set('authorization', `Bearer ${token}`);
         const response = await this.containerFetch(new Request(request, { headers }), RUNNER_PORT);
         if (response.status === 503 && !this.container.running) {
+            await release(this.env.DB, userId, team, this.constructor.image);
             return jsonResponse(503, { error: `crossbind cloud has no ${this.constructor.image} runner free right now; try again in a few minutes.` });
         }
         return response;
@@ -126,10 +145,10 @@ class CloudRunner extends Container {
     async onStart() {
         try {
             const run = {
-                id: crypto.randomUUID(), userId: await this.ctx.storage.get('user'), startedAt: Date.now(), failures: 0,
+                id: crypto.randomUUID(), userId: await this.ctx.storage.get('user'), team: await this.ctx.storage.get('team'), startedAt: Date.now(), failures: 0,
             };
             await this.ctx.storage.put({ run });
-            await this.meter().begin(run.userId);
+            await this.meter().begin(run.userId, run.team);
             await this.schedule(METER_EVERY_SECONDS, 'meterTick', { runId: run.id });
         } catch (error) {
             log({ event: 'runner-unmetered', stage: 'start', message: error.message });
@@ -159,11 +178,16 @@ class CloudRunner extends Container {
     // Null while the run may go on.
     async reasonToStop(run) {
         const settings = settingsOf(this.env);
-        if (Date.now() - run.startedAt > (settings.buildSecondsMonthly + RUN_SLACK_SECONDS) * 1000) return 'run-limit';
         try {
+            const at = Date.now();
+            const plan = await runnerPlan(this.env, run.userId, run.team, at);
+            if (!plan) return 'membership';
+            settings.period = plan.period;
+            settings.buildSecondsMonthly = plan.seconds;
+            if (Date.now() - run.startedAt > (settings.buildSecondsMonthly + RUN_SLACK_SECONDS) * 1000) return 'run-limit';
             const { exhausted } = await this.meter(settings).flush();
             await this.ctx.storage.put({ run: { ...run, failures: 0 } });
-            if (exhausted) return 'allowance';
+            if (exhausted || !await reserve(this.env.DB, run.userId, run.team, this.constructor.image, plan, settings, at)) return 'allowance';
             if (!settings.cloudBuildsEnabled) return 'paused';
             const { exists, blocked } = await createAccounts(this.env.DB).standing(run.userId);
             if (!exists) return 'deleted';
@@ -184,10 +208,12 @@ class CloudRunner extends Container {
 
     async onStop() {
         try {
+            const run = await this.ctx.storage.get('run');
             await this.ctx.storage.delete(['run']);
             await this.meter().end();
+            if (run) await release(this.env.DB, run.userId, run.team, this.constructor.image);
         } catch (error) {
-            // The last minute goes uncounted; the next start opens a run of its own.
+            // A frozen interval remains in storage for idempotent replay before the next start.
             log({ event: 'runner-meter-failed', stage: 'stop', message: error.message });
         }
     }

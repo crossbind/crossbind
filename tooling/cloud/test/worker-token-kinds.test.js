@@ -12,11 +12,11 @@ import { memoryStorage } from '../scripts/memory-storage.mjs';
 import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
 import { createSnapshots } from '../worker/snapshots.js';
 import { memoryBucket } from './support/bucket.mjs';
+import { CLOUD, hostOf } from './support/hosts.mjs';
 
 // Each kind of token on each route that takes a token, the runners and the app's compile included: the design's table
 // of who may do what, with tokens made by the sign-ins themselves.
 
-const API = 'https://api.crossbind.dev';
 const NOW = Date.parse('2026-11-21T10:00:00Z');
 const env = {
     SESSION_SECRET: 'a-session-secret-of-at-least-32-characters',
@@ -72,7 +72,7 @@ function setup() {
     };
     const send = (method, path, {
         token, origin, cookie, body,
-    } = {}) => handleRequest(new Request(`${API}${path}`, {
+    } = {}) => handleRequest(new Request(`${hostOf(path)}${path}`, {
         method,
         headers: {
             'cf-connecting-ip': '203.0.113.7',
@@ -100,12 +100,12 @@ async function signedInToken({ accounts, send }, kind) {
             code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', state: randomBytes(32).toString('base64url'), redirect_uri: 'dev.crossbind.app://signed-in',
         });
         const held = (await send('GET', `/app/sign-in?${asked}`)).headers.getSetCookie()[0].split(';')[0];
-        const back = await send('POST', '/account/app/continue', { origin: API, cookie: `${cookie}; ${held}` });
+        const back = await send('POST', '/account/app/continue', { origin: CLOUD, cookie: `${cookie}; ${held}` });
         const code = new URL(back.headers.get('location')).searchParams.get('code');
         return (await (await send('POST', '/v1/app/token', { body: { code, code_verifier: verifier, ...DEVICES.app } })).json()).access_token;
     }
     const started = await (await send('POST', '/v1/device/authorize', { body: DEVICES.cli })).json();
-    const approved = await send('POST', '/account/device/approve', { origin: API, cookie, body: { user_code: started.user_code, approve: true } });
+    const approved = await send('POST', '/account/device/approve', { origin: CLOUD, cookie, body: { user_code: started.user_code, approve: true } });
     const { match } = await approved.json();
     return (await (await send('POST', '/v1/device/token', { body: { device_code: started.device_code, match } })).json()).access_token;
 }
@@ -113,7 +113,7 @@ async function signedInToken({ accounts, send }, kind) {
 // A session no route has registered: a kind that may read or remove it gets 404.
 const SESSION = '/v1/sessions/IRVUB8Fpwuh0lT_7NkiJ8Q';
 const DEV_SESSION = {
-    source: 'dev', project: { id: 'mWW-UyZhfd1-czxo9qk5Aw', name: 'made-up-app' }, addresses: ['192.168.1.6:5173'], protocol: 1, key: 'GheN2aAnJDjAj-qTuiyNWPEy-yOsSHLE15uyL80No6o',
+    source: 'dev', project: { id: 'mWW-UyZhfd1-czxo9qk5Aw', name: 'made-up-app' }, addresses: ['192.168.1.6:5173'], protocol: 1, key: randomBytes(32).toString('base64url'),
 };
 
 // A snapshot no route has made: the CLI's upload to it gets 404, and so does a removal of a kind that may remove one.

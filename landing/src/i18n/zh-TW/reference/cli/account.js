@@ -15,4 +15,12 @@ export default {
         '刪除帳號，並讓所有機器登出。不加 `--yes` 時，它不會刪除任何內容。',
     'They talk to `CLOUD_URL`: `https://api.crossbind.dev` unless `~/.crossbind/config.json` or `CROSSBIND_CLOUD_URL` names another. Limits, and what the cloud keeps: [Remote builds](/guide/remote-builds/#cloud).':
         '它們會與 `CLOUD_URL` 通訊：預設為 `https://api.crossbind.dev`，除非 `~/.crossbind/config.json` 或 `CROSSBIND_CLOUD_URL` 指定了其他位址。限制以及雲端保存的內容：[遠端建置](/guide/remote-builds/#cloud)。',
+    "List workspaces, view usage and list or create projects.":
+        "列出工作區、查看用量並列出或建立專案。",
+    "Build a Playground JSON file, list builds and read logs or results. Reuse the same key for retries.":
+        "建置 Playground JSON 檔案，列出建置並查看記錄或結果。重試時請使用相同的鍵。",
+    "List shared previews or upload a web build for project members.":
+        "列出共用預覽或為專案成員上傳網頁建置。",
+    "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
+        "選擇工作區和專案。使用 CI 時，設定 `CROSSBIND_API_KEY`，或授予 GitHub Actions 工作流程 `id-token: write` 並設定 `CROSSBIND_OIDC_GRANT`。",
 };

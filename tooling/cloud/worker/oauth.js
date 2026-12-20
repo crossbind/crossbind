@@ -1,3 +1,4 @@
+import { apiOrigin, cloudOrigin } from './origins.js';
 import { nameOf, userKey } from './accounts.js';
 import { appleAuthorizeUrl, appleIdentity, isAppleConfigured } from './apple.js';
 import { backToTheApp } from './app-sign-in.js';
@@ -6,7 +7,7 @@ import { log } from './http.js';
 import {
     signSession, sessionCookie, clearCookie, noticeCookie, pendingCookie, readCookie, readPending, readSignedIn, randomToken, toBase64Url, SESSION_COOKIE, SESSION_TTL_MS,
 } from './session.js';
-import { isPlaygroundReturn, isReturn, playgroundPage } from './returns.js';
+import { isHandoff, isPlaygroundReturn, isReturn, playgroundPage } from './returns.js';
 import { numberOr } from './settings.js';
 
 export const STATE_COOKIE = '__Host-pg_oauth';
@@ -102,13 +103,17 @@ const PROVIDERS = Object.freeze({
 
 export const signInProviders = (env) => Object.keys(PROVIDERS).filter((provider) => PROVIDERS[provider].configured(env));
 
-const callbackUrl = (request, provider) => `${new URL(request.url).origin}/playground/callback/${provider}`;
+const callbackUrl = (request, provider) => `${apiOrigin(new URL(request.url).origin)}/playground/callback/${provider}`;
 
 // Where a sign-in returns, by the name its start keeps (returns.js): signed in, to the account's page, the device page or
 // the crossbind app's page on this origin, or to the configured playground page in the language the sign-in started
 // from; with anything else, to the account's page, which says what happened and keeps the name for the sign-ins it offers.
 export function signedInPage(origin, next, env) {
     if (isPlaygroundReturn(next)) return playgroundPage(next, env.PLAYGROUND_URL);
+    if (isHandoff(next)) return origin + '/handoff/' + next.slice(8);
+    if (next === 'assistants') return origin + '/connect';
+    if (next === 'connect') return origin + '/connect/consent';
+    if (next === 'dashboard') return cloudOrigin(origin) + '/';
     if (next === 'device') return `${origin}/device`;
     return next === 'app' ? `${origin}/login?next=app` : `${origin}/login`;
 }
@@ -147,7 +152,7 @@ async function linkBack(request, env, {
 // offers to sign in again. A first sign-in with an identity crossbind does not know makes no account: the page asks its
 // person first. A sign-in for the app goes to its page instead while such an identity waits there to be linked.
 export async function finishLogin(request, env, {
-    provider = 'github', fetcher = fetch, now = Date.now(), accounts, appCodes,
+    provider = 'github', fetcher = fetch, now = Date.now(), accounts, appCodes, verifyToken,
 }) {
     const [expected, secret, kept, started = 'github', purpose = 'signin'] = readCookie(request, STATE_COOKIE)?.split('.') ?? [];
     const { origin } = new URL(request.url);
@@ -161,7 +166,7 @@ export async function finishLogin(request, env, {
     if (!state || state !== expected || !secret || started !== provider) return back('failed');
     try {
         const found = await PROVIDERS[provider].identity(env, {
-            code: params.get('code') ?? '', secret, redirectUri: callbackUrl(request, provider), fetcher, now,
+            code: params.get('code') ?? '', secret, redirectUri: callbackUrl(request, provider), fetcher, now, verifyToken,
         });
         if (purpose.startsWith('link:')) {
             return await linkBack(request, env, {

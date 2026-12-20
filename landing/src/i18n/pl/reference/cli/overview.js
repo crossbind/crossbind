@@ -32,4 +32,5 @@ export default {
     'Sign out of crossbind cloud.': 'Wylogowuje z usługi crossbind cloud.',
     'See cloud usage.': 'Pokazuje użycie chmury.',
     'Manage the cloud account.': 'Zarządza kontem w chmurze.',
+    'Manage [cloud projects and builds](/reference/cli/account/).': 'Zarządzaj [projektami i kompilacjami w chmurze](/reference/cli/account/).',
 };

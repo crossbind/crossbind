@@ -83,5 +83,6 @@ test('counts time into the month and the day it passes in', async () => {
     advance(60 * SECOND);
     await meter.end();
 
-    assert.deepEqual(await accounts.buildBudget('583231', START + toNovember), { mine: 60, everyone: 60, today: 60 });
+    assert.deepEqual(await accounts.buildBudget('583231', START + toNovember), { mine: 30, everyone: 30, today: 30 });
+    assert.deepEqual(await accounts.buildSeconds('583231', '2026-10'), { web: toNovember / SECOND });
 });

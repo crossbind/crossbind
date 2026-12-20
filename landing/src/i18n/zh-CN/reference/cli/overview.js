@@ -24,4 +24,5 @@ export default {
     'Sign out of crossbind cloud.': '从 crossbind cloud 退出登录。',
     'See cloud usage.': '查看云用量。',
     'Manage the cloud account.': '管理云账号。',
+    'Manage [cloud projects and builds](/reference/cli/account/).': '管理[云项目和构建](/reference/cli/account/)。',
 };

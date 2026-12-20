@@ -1,5 +1,5 @@
 import {
-    ACCOUNT_BLOCKED, buildsOpenOn, dayWords, hashOf, nameOf, userKey,
+    ACCOUNT_BLOCKED, dayWords, hashOf, nameOf, userKey,
 } from './accounts.js';
 import {
     countryOf, deviceLabel, shownCode, DEVICE_CODE_SECONDS, MATCH_FROM, MATCH_TO, POLL_SECONDS, STARTS_PER_MINUTE,
@@ -8,8 +8,10 @@ import {
     BodyTooLarge, SECURITY_HEADERS, bearerToken, jsonResponse, log, readLimited,
 } from './http.js';
 import {
-    isDeviceLoginConfigured, minAccountDays, pollDeviceCode, requestDeviceCode, signInProviders,
+    isDeviceLoginConfigured, pollDeviceCode, requestDeviceCode, signInProviders,
 } from './oauth.js';
+import { emailReady } from './session.js';
+import { personalLimits } from './plans.js';
 import { devSessionOf, isSessionId, MAX_SESSIONS_PER_ACCOUNT } from './project-sessions.js';
 import {
     deleteAccountWithSnapshots, removeSnapshotRoute, startSnapshotRoute, uploadSnapshotRoute,
@@ -130,7 +132,7 @@ async function readJson(request) {
 async function deviceAuthorizeRoute({
     request, env, deps, network,
 }) {
-    if (signInProviders(env).length === 0) return oauthError(503, 'temporarily_unavailable', 'Signing in is not set up.');
+    if (signInProviders(env).length === 0 && !emailReady(env)) return oauthError(503, 'temporarily_unavailable', 'Signing in is not set up.');
     if (!(await deps.limits.login.limit({ key: network })).success) return oauthError(429, 'slow_down', 'Too many sign-ins from this network; try again in a minute.');
     const body = await readJson(request);
     if (body?.client === 'app') return oauthError(400, 'invalid_request', 'Update the crossbind app to sign in.');
@@ -191,17 +193,16 @@ async function appTokenRoute({ request, deps }) {
 }
 
 // A new account has no build minutes until `opensOn` (accounts.js buildsOpenOn), and the playground's day of a new one.
-async function usageRoute({ env, deps, settings }, user) {
+async function usageRoute({ env, deps }, user) {
     const at = now(deps);
     const month = new Date(at).toISOString().slice(0, 7);
+    const { opensOn, daily, seconds } = personalLimits(env, user, at);
     const byImage = await deps.accounts.buildSeconds(user.id, month);
-    const opensOn = buildsOpenOn(user, minAccountDays(env), at);
-    const daily = opensOn ? settings.newAccountDaily : settings.userDaily;
     return jsonResponse(200, {
         login: nameOf(user),
         builds: {
             month,
-            limitSeconds: opensOn ? 0 : settings.buildSecondsMonthly,
+            limitSeconds: seconds,
             usedSeconds: Object.values(byImage).reduce((sum, seconds) => sum + seconds, 0),
             byImage,
             ...(opensOn ? { opensOn } : {}),
@@ -282,7 +283,8 @@ const ROUTES = Object.freeze({
     }, { kinds: EVERY_KIND }),
     // A blocked account may delete itself too; what stays of it keeps the block (worker/accounts.js).
     'DELETE /v1/account': authenticated(async ({ deps }, user) => {
-        await deleteAccountWithSnapshots(deps, user.id);
+        const conflict = await deleteAccountWithSnapshots(deps, user.id);
+        if (conflict) return conflict;
         log({ event: 'account-deleted', who: userKey(user.id) });
         return noContent();
     }, { allowBlocked: true, kinds: EVERY_KIND }),

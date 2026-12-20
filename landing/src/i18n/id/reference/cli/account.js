@@ -15,4 +15,12 @@ export default {
         'Menghapus akun dan mengeluarkan setiap mesin dari akun. Tanpa `--yes`, perintah ini tidak menghapus apa pun.',
     'They talk to `CLOUD_URL`: `https://api.crossbind.dev` unless `~/.crossbind/config.json` or `CROSSBIND_CLOUD_URL` names another. Limits, and what the cloud keeps: [Remote builds](/guide/remote-builds/#cloud).':
         'Perintah-perintah ini berkomunikasi dengan `CLOUD_URL`: `https://api.crossbind.dev`, kecuali `~/.crossbind/config.json` atau `CROSSBIND_CLOUD_URL` menyebutkan alamat lain. Batasan, dan apa yang disimpan cloud: [Build jarak jauh](/guide/remote-builds/#cloud).',
+    "List workspaces, view usage and list or create projects.":
+        "Lihat ruang kerja, penggunaan dan daftar proyek atau buat proyek.",
+    "Build a Playground JSON file, list builds and read logs or results. Reuse the same key for retries.":
+        "Kompilasi JSON Playground, lihat daftar build dan baca log atau hasil. Gunakan kunci yang sama saat mencoba lagi.",
+    "List shared previews or upload a web build for project members.":
+        "Lihat pratinjau bersama atau unggah build web untuk anggota proyek.",
+    "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
+        "Pilih ruang kerja dan proyek. Untuk CI, setel `CROSSBIND_API_KEY` atau beri alur GitHub Actions izin `id-token: write` dan setel `CROSSBIND_OIDC_GRANT`.",
 };

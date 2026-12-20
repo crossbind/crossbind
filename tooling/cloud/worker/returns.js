@@ -4,9 +4,10 @@
 // lists the site's languages). Never an address a request gives.
 export const PLAYGROUND_LANGUAGES = Object.freeze(['ar', 'de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW']);
 
-const RETURNS = new Set(['account', 'device', 'app', 'playground', ...PLAYGROUND_LANGUAGES.map((code) => `playground-${code}`)]);
+const RETURNS = new Set(['account', 'device', 'app', 'dashboard', 'connect', 'assistants', 'playground', ...PLAYGROUND_LANGUAGES.map((code) => `playground-${code}`)]);
 
-export const isReturn = (next) => RETURNS.has(next);
+export const isHandoff = (next) => typeof next === 'string' && /^handoff-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(next);
+export const isReturn = (next) => RETURNS.has(next) || isHandoff(next);
 
 export const isPlaygroundReturn = (next) => isReturn(next) && next.startsWith('playground');
 

@@ -24,7 +24,39 @@ export default {
                     name: '`account delete --yes`',
                     text: 'Deletes the account and signs out every machine. Without `--yes` it deletes nothing.',
                 },
+                {
+                    name: '`cloud`, `cloud workspaces`, `cloud usage`, `cloud projects`, `cloud create <name>`',
+                    text: 'List workspaces, view usage and list or create projects.',
+                },
+                {
+                    name: '`cloud compile <file> [--key <id>]`, `cloud builds`, `cloud logs <id>`, `cloud artifact <id>`',
+                    text: 'Build a Playground JSON file, list builds and read logs or results. Reuse the same key for retries.',
+                },
+                {
+                    name: '`cloud previews`, `cloud upload <directory>`',
+                    text: 'List shared previews or upload a web build for project members.',
+                },
+                {
+                    name: '`--workspace <id>`, `--project <id>`',
+                    text: 'Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.',
+                },
             ],
+        },
+        {
+            type: 'code',
+            file: 'shell',
+            code: `crossbind login
+crossbind cloud workspaces
+export CROSSBIND_WORKSPACE="<workspace-id>"
+crossbind cloud create demo
+export CROSSBIND_PROJECT="<project-id>"
+crossbind cloud compile project.json --key build-001
+crossbind cloud artifact "<build-id>" > result.json`,
+        },
+        {
+            type: 'code',
+            file: 'project.json',
+            code: '{"files":{"main.js":"export default 1;","native/test.h":"int add(int, int);"}}',
         },
         {
             type: 'p',

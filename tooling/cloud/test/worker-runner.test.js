@@ -271,6 +271,17 @@ test('destroys a runner that cannot be metered for three minutes running', async
     assert.deepEqual([upAfterTwo, h.container.running], [true, false]);
 });
 
+test('recovers a pending final interval before starting without counting idle downtime', async () => {
+    const h = setup();
+    await h.settled();
+    const pending = { run: 'earlier', userId: '42', since: now - 120000, until: now - 90000 };
+    h.storage.set('segment', pending);
+    assert.equal(await ask(h), 200);
+    assert.equal(await used(h), 30);
+    await h.accounts.recordSegment(pending, 'web');
+    assert.equal(await used(h), 30);
+});
+
 test('starts the container with a runner token of its own, never the caller\'s', async () => {
     const h = setup();
     await h.settled();

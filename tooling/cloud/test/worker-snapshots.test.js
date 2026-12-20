@@ -17,12 +17,12 @@ import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
 import { archiveOf, memoryBucket } from './support/bucket.mjs';
 import { gateToken, provenText } from '../../../extensions/app/src/utils/previewSession.js';
 import { archiveLength, archiveStream, webBuildFiles } from '../../../core/account/snapshotArchive.js';
+import { API, CLOUD, hostOf } from './support/hosts.mjs';
 
 // Snapshots crossbind app preview --cloud uploads: the CLI's token makes one and uploads to it as a stream, the cloud
 // keeps it within its caps in a bucket, lists it for the account's crossbind app, and serves it from a host of its own to
 // the device that holds its key alone.
 
-const API = 'https://api.crossbind.dev';
 const HOST = 'https://snapshots.crossbind.dev';
 const NOW = Date.parse('2026-11-21T10:00:00Z');
 const MINUTE = 60 * 1000;
@@ -123,9 +123,9 @@ function setup({
             Object.assign(headers, { 'content-type': 'application/json', 'content-length': String(Buffer.byteLength(sent)) });
         } else if (form !== undefined) {
             sent = new URLSearchParams(form).toString();
-            Object.assign(headers, { 'content-type': 'application/x-www-form-urlencoded', origin: API, cookie });
+            Object.assign(headers, { 'content-type': 'application/x-www-form-urlencoded', origin: CLOUD, cookie });
         }
-        return answerOf(await handleRequest(new Request(`${API}${path}`, {
+        return answerOf(await handleRequest(new Request(`${hostOf(path)}${path}`, {
             method, headers, body: sent, duplex: 'half',
         }), environment, deps));
     };

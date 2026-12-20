@@ -15,4 +15,12 @@ export default {
         'アカウントを削除し、すべてのマシンをサインアウトします。`--yes` がなければ何も削除しません。',
     'They talk to `CLOUD_URL`: `https://api.crossbind.dev` unless `~/.crossbind/config.json` or `CROSSBIND_CLOUD_URL` names another. Limits, and what the cloud keeps: [Remote builds](/guide/remote-builds/#cloud).':
         'これらは `CLOUD_URL` と通信します：`~/.crossbind/config.json` や `CROSSBIND_CLOUD_URL` が別のものを指定しない限り `https://api.crossbind.dev` です。上限と、クラウドが保存するもの：[リモートビルド](/guide/remote-builds/#cloud)。',
+    "List workspaces, view usage and list or create projects.":
+        "ワークスペースと使用量を確認し、プロジェクトを一覧表示または作成します。",
+    "Build a Playground JSON file, list builds and read logs or results. Reuse the same key for retries.":
+        "Playground の JSON をビルドし、一覧とログや結果を確認します。再試行には同じキーを使います。",
+    "List shared previews or upload a web build for project members.":
+        "共有プレビューの一覧を表示するか、プロジェクトのメンバー向けにウェブビルドをアップロードします。",
+    "Select the workspace and project. For CI, set `CROSSBIND_API_KEY` or grant a GitHub Actions workflow `id-token: write` and set `CROSSBIND_OIDC_GRANT`.":
+        "ワークスペースとプロジェクトを選びます。CI では `CROSSBIND_API_KEY` を設定するか、GitHub Actions に `id-token: write` を許可して `CROSSBIND_OIDC_GRANT` を設定します。",
 };

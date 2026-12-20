@@ -9,10 +9,10 @@ import {
 } from '../worker/session.js';
 import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
 import {
-    APPLE_ENV, GOOGLE_ENV, GOOGLE_SUB, codeFor, github, google as googleAt,
+    providerKeys, APPLE_ENV, GOOGLE_ENV, GOOGLE_SUB, codeFor, github, google as googleAt,
 } from './support/providers.mjs';
+import { API, CLOUD, hostOf } from './support/hosts.mjs';
 
-const API = 'https://api.crossbind.dev';
 const SITE = 'https://crossbind.dev';
 const NOW = Date.parse('2026-12-07T10:00:00Z');
 const env = {
@@ -34,11 +34,12 @@ function setup({ fetcher = google().fetcher, environment = env } = {}) {
     const db = sqliteD1();
     const accounts = createAccounts(db, () => NOW, () => OWN_IDS_FROM + 1643);
     const deps = {
+        providerKeys,
         limits: { api: { limit: async () => ({ success: true }) } }, accounts, quota: { remaining: async ({ limit }) => limit }, fetcher, now: () => NOW,
     };
     const send = (path, {
         method = 'GET', cookie, origin, form,
-    } = {}) => handleRequest(new Request(`${API}${path}`, {
+    } = {}) => handleRequest(new Request(`${hostOf(path)}${path}`, {
         method,
         headers: {
             ...(cookie ? { cookie } : {}), ...(origin ? { origin } : {}), ...(form ? { 'content-type': 'application/x-www-form-urlencoded' } : {}),
@@ -61,7 +62,7 @@ async function backFrom(send, started, {
     cookie, answer = (asked) => ({ code: codeFor(asked), state: asked.searchParams.get('state') }),
 } = {}) {
     const asked = new URL(started.headers.get('location'));
-    const back = new URL(`${API}/playground/callback/google`);
+    const back = new URL(`${CLOUD}/playground/callback/google`);
     Object.entries(answer(asked)).forEach(([key, value]) => back.searchParams.set(key, value));
     const response = await send(`${back.pathname}${back.search}`, { cookie: [stateCookieOf(started), cookie].filter(Boolean).join('; ') });
     return { asked, response };
@@ -82,12 +83,12 @@ test('answers 503 while Signing in with Google is not set up, and the page offer
     const places = ['apple', 'google', 'github'].map((provider) => all.indexOf(`href="/account/login/${provider}?next=playground"`));
 
     assert.deepEqual([refused.status, (await refused.json()).error], [503, 'Signing in with Google is not set up.']);
-    assert.ok(!without.includes('/account/login/google') && without.includes('Sign in with Apple') && without.includes('Sign in with GitHub'));
+    assert.ok(!without.includes('/account/login/google') && without.includes('Continue with Apple') && without.includes('Continue with GitHub'));
     assert.ok(places[0] > 0 && places[0] < places[1] && places[1] < places[2], `${places}`);
-    assert.ok(all.includes('Sign in with Google'));
+    assert.ok(all.includes('Continue with Google'));
 });
 
-test('sends the browser to Google asking for openid alone, with the callback Google lists, a state it remembers, the challenge of a verifier it keeps and the account chooser', async () => {
+test('sends the browser to Google asking for openid and the profile\'s name, with the callback Google lists, a state it remembers, the challenge of a verifier it keeps and the account chooser', async () => {
     const { send } = setup();
 
     const started = await send('/account/login/google?next=playground');
@@ -100,7 +101,7 @@ test('sends the browser to Google asking for openid alone, with the callback Goo
         client_id: 'made-up.apps.googleusercontent.com',
         redirect_uri: `${API}/playground/callback/google`,
         response_type: 'code',
-        scope: 'openid',
+        scope: 'openid profile',
         state,
         code_challenge: s256(secret),
         code_challenge_method: 'S256',
@@ -119,7 +120,7 @@ test('exchanges the code with the client secret and the verifier, keeps no token
 
     const { started, response } = await signIn(send);
 
-    assert.equal(response.headers.get('location'), `${API}/login#login=ok`);
+    assert.equal(response.headers.get('location'), `${CLOUD}/login#login=ok`);
     assert.ok(cookiesOf(response)[SESSION_COOKIE]);
     assert.deepEqual(calls.token, [{
         client_id: 'made-up.apps.googleusercontent.com',
@@ -141,19 +142,44 @@ test('asks before it makes an account for a Google account crossbind does not kn
     const { response } = await signIn(send);
     const pending = `${PENDING_COOKIE}=${cookiesOf(response)[PENDING_COOKIE]}`;
     const asked = await (await send('/login', { cookie: pending })).text();
-    const made = await send('/account/new', { method: 'POST', origin: API, cookie: pending });
+    const made = await send('/account/new', { method: 'POST', origin: CLOUD, cookie: pending });
     const page = await (await send('/login', { cookie: `${SESSION_COOKIE}=${cookiesOf(made)[SESSION_COOKIE]}` })).text();
 
-    assert.deepEqual([response.headers.get('location'), cookiesOf(response)[SESSION_COOKIE]], [`${API}/login`, undefined]);
+    assert.deepEqual([response.headers.get('location'), cookiesOf(response)[SESSION_COOKIE]], [`${CLOUD}/login`, undefined]);
     assert.ok(asked.includes('No crossbind account signs in with this Google account yet.'));
     const apple = asked.indexOf('<a class="signin apple" href="/account/login/apple">');
-    assert.ok(asked.includes('<p>Or sign in to the crossbind account you have, to link this Google account to it:</p>'));
+    assert.ok(asked.includes('<p>Sign in to your existing account to link this Google account.</p>'));
     assert.ok(apple > 0 && apple < asked.indexOf('<a class="signin github" href="/account/login/github">'), 'Apple first, then GitHub');
     assert.ok(asked.includes('href="/account/login/apple"') && asked.includes('href="/account/login/github"'));
-    assert.deepEqual([made.status, made.headers.get('location')], [303, `${API}/login#login=ok`]);
+    assert.deepEqual([made.status, made.headers.get('location')], [303, `${CLOUD}/login#login=ok`]);
     assert.deepEqual((await db.prepare('SELECT id, login FROM users').all()).results, [{ id: OWN_IDS_FROM + 1643, login: '' }]);
     assert.deepEqual((await db.prepare('SELECT provider, subject FROM identities').all()).results, [{ provider: 'google', subject: GOOGLE_SUB }]);
     assert.ok(page.includes(`Signed in as <strong>crossbind account …${String(OWN_IDS_FROM + 1643).slice(-4)}</strong>.`));
+});
+
+test('a Google account\'s name names the account it makes, and one it signs in to that has no name; a GitHub name or one its person set stays', async () => {
+    const { db, accounts, send } = setup({ fetcher: google({ claims: { name: '  Ada   Lovelace ' } }).fetcher });
+    const { response } = await signIn(send);
+    const pending = `${PENDING_COOKIE}=${cookiesOf(response)[PENDING_COOKIE]}`;
+    const made = await send('/account/new', { method: 'POST', origin: CLOUD, cookie: pending });
+    const id = String(OWN_IDS_FROM + 1643);
+    const page = await (await send('/login', { cookie: `${SESSION_COOKIE}=${cookiesOf(made)[SESSION_COOKIE]}` })).text();
+    const named = (await accounts.standing(id)).name;
+
+    await db.prepare('UPDATE users SET name=NULL WHERE id=?').bind(id).run();
+    await signIn(send);
+    const signedIn = (await accounts.standing(id)).name;
+    await accounts.rename(id, 'Grace');
+    await signIn(send);
+    const kept = (await accounts.standing(id)).name;
+    const other = setup({ fetcher: google({ claims: { name: 'Ada Lovelace' } }).fetcher });
+    await madeUpDev(other.db);
+    await other.db.prepare("INSERT INTO identities (provider, subject, user_id, created_at) VALUES ('google', ?1, 583231, ?2)").bind(GOOGLE_SUB, at).run();
+    await signIn(other.send);
+
+    assert.equal(named, 'Ada Lovelace');
+    assert.ok(page.includes('Signed in as <strong>Ada Lovelace</strong>.'));
+    assert.deepEqual([signedIn, kept, (await other.accounts.standing('583231')).name], ['Ada Lovelace', 'Grace', 'made_up_dev']);
 });
 
 test('signs nobody in on an answer that is not this sign-in\'s, and takes Google\'s issuer with or without its scheme', async () => {
@@ -181,10 +207,10 @@ test('signs nobody in on an answer that is not this sign-in\'s, and takes Google
     }
 
     const failed = {
-        location: `${API}/login#login=failed`, signedIn: false, asked: false, accounts: 0,
+        location: `${CLOUD}/login#login=failed`, signedIn: false, asked: false, accounts: 0,
     };
     assert.deepEqual(outcomes, {
-        'Google\'s cancel': { ...failed, location: `${API}/login#login=cancelled` },
+        'Google\'s cancel': { ...failed, location: `${CLOUD}/login#login=cancelled` },
         'another state': failed,
         'another verifier': failed,
         'Google\'s 500': failed,
@@ -194,7 +220,7 @@ test('signs nobody in on an answer that is not this sign-in\'s, and takes Google
         'no user': failed,
         'an id over 255 characters': failed,
         'the issuer without its scheme': {
-            location: `${API}/login`, signedIn: false, asked: true, accounts: 0,
+            location: `${CLOUD}/login`, signedIn: false, asked: true, accounts: 0,
         },
     });
 });
@@ -211,7 +237,7 @@ test('takes no state of a GitHub sign-in at Google\'s callback, nor one of Googl
     const atGoogle = await send(`/playground/callback/google?code=${code(githubStart)}&state=${asked(githubStart).searchParams.get('state')}`, { cookie: stateCookieOf(githubStart) });
     const atGitHub = await send(`/playground/callback/github?code=${code(googleStart)}&state=${asked(googleStart).searchParams.get('state')}`, { cookie: stateCookieOf(googleStart) });
 
-    assert.deepEqual([atGoogle, atGitHub].map((response) => response.headers.get('location')), [`${API}/login#login=failed`, `${API}/login#login=failed`]);
+    assert.deepEqual([atGoogle, atGitHub].map((response) => response.headers.get('location')), [`${CLOUD}/login#login=failed`, `${CLOUD}/login#login=failed`]);
     assert.equal(await db.prepare('SELECT count(1) AS n FROM users').first('n'), 0);
 });
 
@@ -221,15 +247,15 @@ test('links a Google account from the account\'s page, lists it among the sign-i
     const session = await sessionOf('583231', 'made_up_dev');
     const offered = await (await send('/login', { cookie: session })).text();
 
-    const started = await send('/account/link/google', { method: 'POST', origin: API, cookie: session });
+    const started = await send('/account/link/google', { method: 'POST', origin: CLOUD, cookie: session });
     const { response } = await backFrom(send, started, { cookie: session });
     const page = await (await send('/login', { cookie: `${session}; ${NOTICE_COOKIE}=${cookiesOf(response)[NOTICE_COOKIE]}` })).text();
     const unlinked = await send('/account/unlink', {
-        method: 'POST', origin: API, cookie: session, form: { provider: 'google' },
+        method: 'POST', origin: CLOUD, cookie: session, form: { provider: 'google' },
     });
 
     assert.ok(offered.includes('<form method="post" action="/account/link/google"><button type="submit">Link a Google account</button></form>'));
-    assert.equal(response.headers.get('location'), `${API}/login`);
+    assert.equal(response.headers.get('location'), `${CLOUD}/login`);
     assert.ok(page.includes('The Google account is linked: it signs in to this account too.'));
     assert.ok(page.includes('<span>Google account</span>') && page.includes('<input type="hidden" name="provider" value="google">'));
     assert.equal(unlinked.status, 303);
@@ -242,7 +268,7 @@ test('links no second Google account to an account that has one, and says so', a
     await db.prepare("INSERT INTO identities (provider, subject, user_id, created_at) VALUES ('google', ?1, 583231, ?2)").bind(GOOGLE_SUB, at).run();
     const session = await sessionOf('583231', 'made_up_dev');
 
-    const started = await send('/account/link/google', { method: 'POST', origin: API, cookie: session });
+    const started = await send('/account/link/google', { method: 'POST', origin: CLOUD, cookie: session });
     const { response } = await backFrom(send, started, { cookie: session });
     const page = await (await send('/login', { cookie: `${session}; ${NOTICE_COOKIE}=${cookiesOf(response)[NOTICE_COOKIE]}` })).text();
 
@@ -261,8 +287,8 @@ test('never logs Google\'s id, a token or a code, and says why a sign-in failed'
     const { response } = await signIn(send);
     const { response: refused } = await signIn(lying.send);
 
-    assert.equal(response.headers.get('location'), `${API}/login#login=ok`);
-    assert.equal(refused.headers.get('location'), `${API}/login#login=failed`);
+    assert.equal(response.headers.get('location'), `${CLOUD}/login#login=ok`);
+    assert.equal(refused.headers.get('location'), `${CLOUD}/login#login=failed`);
     const logged = lines.mock.calls.map((each) => each.arguments[0]);
     assert.deepEqual(logged.map((line) => JSON.parse(line)), [{ event: 'login-failed', provider: 'google', message: 'Google\'s id_token is not for this sign-in' }]);
     assert.ok(![GOOGLE_SUB, 'made-up-google-access-token', ok.calls.token[0].code].some((secret) => logged.join('\n').includes(secret)));

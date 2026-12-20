@@ -2,24 +2,34 @@
 // `crossbind login` signs in to, a runner per user and toolchain image for builds under RUNNER=cloud, and the snapshots
 // crossbind app preview --cloud uploads, kept in R2 and served to the account's devices from snapshots.crossbind.dev.
 // `pnpm run deploy` (or `deploy:staging`) assembles the image contexts first and migrates the accounts database (D1)
-// after. Secrets, set with `wrangler secret put [--env staging]`: SESSION_SECRET and RUNNER_SECRET (32+ random
+// before routing traffic. Secrets, set with `wrangler secret put [--env staging]`: SESSION_SECRET and RUNNER_SECRET (32+ random
 // characters each), TURNSTILE_SECRET, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET (a GitHub OAuth app with the device flow
 // enabled), for Sign in with Apple, off until all four are set: APPLE_SERVICES_ID, APPLE_TEAM_ID, APPLE_KEY_ID and
 // APPLE_PRIVATE_KEY (the key's .p8 whole), and for Sign in with Google, off until both are set: GOOGLE_CLIENT_ID and
 // GOOGLE_CLIENT_SECRET (a Google OAuth client of the Web application type).
 {
     "name": "crossbind-cloud",
+    "rules": [{ "type": "Data", "globs": ["**/*.woff2", "**/favicon.svg"], "fallthrough": true }],
     "main": "worker/index.js",
     "compatibility_date": "2026-09-01",
+    // The panel's files (panel/, built by scripts/deploy.mjs), which the Worker alone serves, with its own headers
+    // (worker/panel.js); staging inherits them.
+    "assets": { "directory": "./.build/panel", "binding": "PANEL", "run_worker_first": true, "html_handling": "none", "not_found_handling": "none" },
     "workers_dev": false,
     "routes": [
         { "pattern": "api.crossbind.dev", "custom_domain": true },
+        { "pattern": "cloud.crossbind.dev", "custom_domain": true },
         { "pattern": "snapshots.crossbind.dev", "custom_domain": true }
     ],
-    "observability": { "enabled": true },
+    "observability": {
+        "enabled": true,
+        "logs": { "enabled": true, "invocation_logs": false },
+        "traces": { "enabled": true, "head_sampling_rate": 0.01, "persist": false }
+    },
     // Daily: drops the tokens, build seconds and deleted accounts' records the accounts keep only for a while, and the
     // snapshots' files no live snapshot names.
-    "triggers": { "crons": ["17 3 * * *"] },
+    "triggers": { "crons": ["17 3 * * *", "*/15 * * * *"] },
+    "send_email": [{ "name": "EMAIL" }],
     // max_instances caps the bill: how many compiles, and how many builds per image, run at once.
     "containers": [
         {
@@ -67,9 +77,12 @@
         { "name": "CODE_LIMITER", "namespace_id": "1105", "simple": { "limit": 10, "period": 60 } },
         { "name": "STARTS_LIMITER", "namespace_id": "1106", "simple": { "limit": 300, "period": 60 } },
         { "name": "SNAPSHOT_LIMITER", "namespace_id": "1107", "simple": { "limit": 3000, "period": 60 } },
-        { "name": "UPLOAD_LIMITER", "namespace_id": "1108", "simple": { "limit": 10, "period": 60 } }
+        { "name": "UPLOAD_LIMITER", "namespace_id": "1108", "simple": { "limit": 10, "period": 60 } },
+        { "name": "PANEL_LIMITER", "namespace_id": "1109", "simple": { "limit": 600, "period": 60 } }
     ],
     "vars": {
+        "EMAIL_FROM": "",
+        "CLOUD_ADMINS": "",
         "PLAYGROUND_ENABLED": "true",
         "CLOUD_BUILDS_ENABLED": "true",
         "ALLOWED_ORIGINS": "https://crossbind.dev",
@@ -99,9 +112,11 @@
             "workers_dev": false,
             "routes": [
                 { "pattern": "api-staging.crossbind.dev", "custom_domain": true },
+                { "pattern": "cloud-staging.crossbind.dev", "custom_domain": true },
                 { "pattern": "snapshots-staging.crossbind.dev", "custom_domain": true }
             ],
-            "triggers": { "crons": ["17 3 * * *"] },
+            "triggers": { "crons": ["17 3 * * *", "*/15 * * * *"] },
+            "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["login@mail-staging.crossbind.dev"] }],
             "containers": [
                 {
                     "class_name": "PlaygroundCompiler",
@@ -142,9 +157,12 @@
                 { "name": "CODE_LIMITER", "namespace_id": "1205", "simple": { "limit": 10, "period": 60 } },
                 { "name": "STARTS_LIMITER", "namespace_id": "1206", "simple": { "limit": 300, "period": 60 } },
                 { "name": "SNAPSHOT_LIMITER", "namespace_id": "1207", "simple": { "limit": 3000, "period": 60 } },
-                { "name": "UPLOAD_LIMITER", "namespace_id": "1208", "simple": { "limit": 10, "period": 60 } }
+                { "name": "UPLOAD_LIMITER", "namespace_id": "1208", "simple": { "limit": 10, "period": 60 } },
+                { "name": "PANEL_LIMITER", "namespace_id": "1209", "simple": { "limit": 600, "period": 60 } }
             ],
             "vars": {
+                "EMAIL_FROM": "login@mail-staging.crossbind.dev",
+                "CLOUD_ADMINS": "",
                 "PLAYGROUND_ENABLED": "true",
                 "CLOUD_BUILDS_ENABLED": "true",
                 "ALLOWED_ORIGINS": "http://localhost:5173",
@@ -162,6 +180,7 @@
                 "BLOCKED_NETWORKS": "",
                 "SNAPSHOTS_ENABLED": "true",
                 "SNAPSHOTS_HOST": "snapshots-staging.crossbind.dev",
+                "ANDROID_KIT": "7737f1f4757d53d9e7fb54518c64b82e6653969d4534943d59013243120f94c5",
                 "SNAPSHOTS_TOTAL_GB": "1",
                 "SNAPSHOT_UPLOADS_DAILY": "50",
                 "GLOBAL_SNAPSHOT_UPLOADS_DAILY": "1000"

@@ -8,10 +8,10 @@ import { STATE_COOKIE } from '../worker/oauth.js';
 import { signSession, PENDING_COOKIE, SESSION_COOKIE } from '../worker/session.js';
 import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
 import {
-    APPLE_ENV, GOOGLE_ENV, codeFor, github, google,
+    providerKeys, APPLE_ENV, GOOGLE_ENV, codeFor, github, google,
 } from './support/providers.mjs';
+import { CLOUD, hostOf } from './support/hosts.mjs';
 
-const API = 'https://api.crossbind.dev';
 const SITE = 'https://crossbind.dev';
 const NOW = Date.parse('2026-12-07T10:00:00Z');
 const MINUTE = 60 * 1000;
@@ -42,11 +42,12 @@ function setup() {
     const accounts = createAccounts(db, () => now, () => OWN_IDS_FROM + 1643);
     const appCodes = createAppCodes(db, () => now);
     const deps = {
+        providerKeys,
         limits: { api: { limit: async () => ({ success: true }) } }, accounts, appCodes, quota: { remaining: async ({ limit }) => limit }, fetcher: providers, now: () => now,
     };
     const send = (path, {
         method = 'GET', cookie, origin, form, json, token,
-    } = {}) => handleRequest(new Request(`${API}${path}`, {
+    } = {}) => handleRequest(new Request(`${hostOf(path)}${path}`, {
         method,
         headers: {
             ...(cookie ? { cookie } : {}),
@@ -81,7 +82,7 @@ function browserOf(send) {
         visit: async (path) => take(await send(path, { cookie: cookie() })),
         // A form of the page, posted from the page.
         post: async (path, form) => take(await send(path, {
-            method: 'POST', origin: API, form, cookie: cookie(),
+            method: 'POST', origin: CLOUD, form, cookie: cookie(),
         })),
     };
 }
@@ -143,7 +144,7 @@ test('starts the app\'s sign-in only with its challenge, its state and a way bac
 
     for (const response of Object.values(started)) {
         assert.equal(response.status, 302);
-        assert.equal(response.headers.get('location'), `${API}/login?next=app`);
+        assert.equal(response.headers.get('location'), `${CLOUD}/login?next=app`);
         assert.match(response.headers.getSetCookie()[0], /^__Host-pg_app=[^;]+; Max-Age=1800; Path=\/; Secure; HttpOnly; SameSite=Lax$/);
     }
     assert.deepEqual(answers, Object.fromEntries(Object.keys(refused).map((name) => [name, [400, 0]])));
@@ -188,7 +189,7 @@ test('starts a provider\'s sign-in for the app from its page\'s form alone, neve
 
     assert.deepEqual([navigated.status, (await navigated.json()).error], [400, 'The crossbind app signs in from its own page.']);
     assert.deepEqual([elsewhere.status, unnamed.status], [403, 403]);
-    assert.deepEqual([stale.status, stale.headers.get('location')], [303, `${API}/login?next=app`], 'a page left open past its half hour comes back to say so');
+    assert.deepEqual([stale.status, stale.headers.get('location')], [303, `${CLOUD}/login?next=app`], 'a page left open past its half hour comes back to say so');
     assert.equal(posted.status, 302);
     assert.ok(posted.headers.get('location').startsWith('https://github.com/login/oauth/authorize?'));
     assert.deepEqual([next, provider], ['app', 'github']);
@@ -239,7 +240,7 @@ test('continues as the account the browser is signed in to with one tap on the a
     const ended = await browser.post('/account/app/continue', {});
 
     assert.ok(html.includes('<p>Signed in as <strong>made_up_dev</strong>.</p>'));
-    assert.ok(html.includes('<form method="post" action="/account/app/continue"><button type="submit" class="continue">Continue as made_up_dev</button></form>'));
+    assert.ok(html.includes('<form method="post" action="/account/app/continue"><button type="submit" class="primary">Continue as made_up_dev</button></form>'));
     assert.ok(html.indexOf('Use another account') < html.indexOf('<form method="post" action="/account/login/apple">'));
     assert.equal(elsewhere.status, 403);
     assert.equal(back.status, 303);
@@ -247,7 +248,7 @@ test('continues as the account the browser is signed in to with one tap on the a
     assert.equal(backOf(back).searchParams.get('state'), state);
     assert.equal(token.status, 200);
     assert.deepEqual((await db.prepare('SELECT label FROM tokens').all()).results, [{ label: 'crossbind app 1.0.0 on Linux 6.8' }]);
-    assert.deepEqual([ended.status, ended.headers.get('location')], [303, `${API}/login?next=app`]);
+    assert.deepEqual([ended.status, ended.headers.get('location')], [303, `${CLOUD}/login?next=app`]);
 });
 
 test('asks a first sign-in before it makes an account, offering the other providers as forms of the page, then goes back to the app with the new account', async () => {
@@ -261,9 +262,9 @@ test('asks a first sign-in before it makes an account, offering the other provid
     const made = await browser.post('/account/new', {});
     const token = await (await tokenFor(send, backOf(made).searchParams.get('code'), verifier)).json();
 
-    assert.deepEqual([asked.status, asked.headers.get('location')], [302, `${API}/login?next=app`]);
-    assert.ok(html.includes('<h2>A new crossbind account?</h2>') && html.includes('No crossbind account signs in with this Google account yet.'));
-    assert.ok(html.includes('Or sign in to the crossbind account you have, to link this Google account to it:'));
+    assert.deepEqual([asked.status, asked.headers.get('location')], [302, `${CLOUD}/login?next=app`]);
+    assert.ok(html.includes('<h1>Create an account?</h1>') && html.includes('No crossbind account signs in with this Google account yet.'));
+    assert.ok(html.includes('Sign in to your existing account to link this Google account.'));
     assert.ok(html.includes('<form method="post" action="/account/login/apple">') && html.includes('<form method="post" action="/account/login/github">'));
     assert.ok(!html.includes('<form method="post" action="/account/login/google">') && !html.includes('href="/account/login/'));
     assert.equal(made.status, 303);
@@ -304,7 +305,7 @@ test('signed out, links a first sign-in to the account its person signs in to fr
     const linked = await browser.post('/account/link-pending', {});
     const token = await (await tokenFor(send, backOf(linked).searchParams.get('code'), verifier)).json();
 
-    assert.equal(signedIn.headers.get('location'), `${API}/login?next=app#login=ok`, 'the Google account waits to be linked, so the page asks first');
+    assert.equal(signedIn.headers.get('location'), `${CLOUD}/login?next=app#login=ok`, 'the Google account waits to be linked, so the page asks first');
     assert.ok(html.includes('<h2>Link this Google account?</h2>') && html.includes('Continue as made_up_dev'));
     assert.equal(`${backOf(linked).protocol}//${backOf(linked).host}${backOf(linked).pathname}`, SCHEME);
     assert.deepEqual(token.account, { id: '583231', name: 'made_up_dev' });
@@ -333,9 +334,9 @@ test('sends no code back where the provider says no, the account is blocked, or 
     await blocked.visit(appSignIn().start);
     const refused = await answer(blocked, await blocked.post('/account/login/github', {}), 'github');
 
-    assert.equal(cancel.headers.get('location'), `${API}/login?next=app#login=cancelled`);
-    assert.equal(refused.headers.get('location'), `${API}/login?next=app#login=blocked`);
-    assert.equal(lateBack.headers.get('location'), `${API}/login?next=app#login=ok`);
+    assert.equal(cancel.headers.get('location'), `${CLOUD}/login?next=app#login=cancelled`);
+    assert.equal(refused.headers.get('location'), `${CLOUD}/login?next=app#login=blocked`);
+    assert.equal(lateBack.headers.get('location'), `${CLOUD}/login?next=app#login=ok`);
     assert.ok(lateText.includes('This sign-in has ended. Start it again in the crossbind app.'));
     assert.equal(await db.prepare('SELECT count(1) AS n FROM app_codes').first('n'), 0);
 });

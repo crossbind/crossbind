@@ -40,15 +40,6 @@ export async function clientSecret(env, now) {
     return `${unsigned}.${toBase64Url(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, utf8.encode(unsigned)))}`;
 }
 
-// Nothing of Apple's answer reaches a log line: a message here never quotes it.
-function claimsOf(idToken) {
-    try {
-        return JSON.parse(new TextDecoder().decode(fromBase64Url(idToken.split('.')[1])));
-    } catch {
-        throw new Error('Apple sent no id_token that reads');
-    }
-}
-
 async function revoke(env, client, token, fetcher) {
     try {
         const response = await fetcher(REVOKE_URL, form({
@@ -60,11 +51,9 @@ async function revoke(env, client, token, fetcher) {
     }
 }
 
-// Apple's id for the person whose code this is. The code is exchanged at Apple's token endpoint over TLS, so the
-// id_token's signature is not checked (OpenID Connect Core 3.1.3.7); its claims are: Apple's issuer, this Services ID,
-// not expired, and the nonce of this browser's secret. The refresh token is revoked whatever the claims say.
+// In addition to the signature, verify issuer, audience and expiry for this client.
 export async function appleIdentity(env, {
-    code, secret, redirectUri, fetcher, now,
+    code, secret, redirectUri, fetcher, now, verifyToken,
 }) {
     const client = await clientSecret(env, now);
     const response = await fetcher(TOKEN_URL, form({
@@ -73,7 +62,7 @@ export async function appleIdentity(env, {
     if (!response.ok) throw new Error(`Apple answered ${response.status}`);
     const tokens = await response.json().catch(() => ({}));
     try {
-        const claims = claimsOf(tokens.id_token);
+        const claims = await verifyToken(tokens.id_token);
         if (claims.iss !== APPLE_ORIGIN || claims.aud !== env.APPLE_SERVICES_ID || !(claims.exp * 1000 > now) || claims.nonce !== await nonceOf(secret)) {
             throw new Error('Apple\'s id_token is not for this sign-in');
         }

@@ -7,6 +7,7 @@ import {
 import {
     readNotice, readSession, NOTICE_COOKIE, SESSION_COOKIE,
 } from '../worker/session.js';
+import { API, CLOUD } from './support/hosts.mjs';
 
 const NOW = Date.parse('2026-10-07T12:00:00Z');
 const DAY = 24 * 3600 * 1000;
@@ -17,7 +18,6 @@ const env = {
     PLAYGROUND_URL: 'https://crossbind.dev/playground/',
     MIN_GITHUB_ACCOUNT_DAYS: '30',
 };
-const API = 'https://api.crossbind.dev';
 const DEVICE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code';
 
 const setCookies = (response) => response.headers.getSetCookie();
@@ -27,7 +27,7 @@ const stateFrom = (response) => setCookies(response).find((c) => c.startsWith(`$
 function callback({
     state, cookieState = state, verifier = 'v1', next, query = {},
 }) {
-    const url = new URL(`${API}/playground/callback/github`);
+    const url = new URL(`${CLOUD}/playground/callback/github`);
     Object.entries({ code: 'the-code', state, ...query }).forEach(([k, v]) => url.searchParams.set(k, v));
     return new Request(url, { headers: { cookie: `${STATE_COOKIE}=${cookieState}.${verifier}${next === undefined ? '' : `.${next}`}` } });
 }
@@ -72,7 +72,7 @@ function accountsWith({ blocked = false, freeFrom } = {}) {
 const finish = (request, { fetcher = github(400), accounts = accountsWith(), environment = env } = {}) => finishLogin(request, environment, { fetcher, now: NOW, accounts });
 
 test('sends the browser to GitHub with no scope, a state it remembers and the challenge of a verifier it keeps', async () => {
-    const response = await startLogin(new Request(`${API}/playground/login/github`), env);
+    const response = await startLogin(new Request(`${CLOUD}/playground/login/github`), env);
     const location = new URL(response.headers.get('location'));
     const [state, verifier] = stateFrom(response).split('.');
 
@@ -96,13 +96,13 @@ test('signs the GitHub account in to its account, whose id the session holds, an
     assert.equal(response.headers.get('location'), 'https://crossbind.dev/playground/#login=ok');
     assert.deepEqual(accounts.signedIn, [{ provider: 'github', subject: '583231', login: 'octocat' }]);
     const session = setCookies(response).find((c) => c.startsWith(`${SESSION_COOKIE}=`)).split(';')[0];
-    assert.deepEqual(await readSession(new Request(API, { headers: { cookie: session } }), env.SESSION_SECRET, NOW), { id: ACCOUNT_ID, name: 'octocat', madeAt: NOW });
+    assert.deepEqual(await readSession(new Request(CLOUD, { headers: { cookie: session } }), env.SESSION_SECRET, NOW), { id: ACCOUNT_ID, name: 'octocat', madeAt: NOW });
     assert.ok(setCookies(response).some((c) => c.startsWith(`${STATE_COOKIE}=; Max-Age=0`)));
 });
 
 test('returns to the account\'s page or the playground, as its start chose, and to the playground from a start of before', async () => {
     const kept = [];
-    for (const start of [() => startLogin(new Request(`${API}/account/login/github`), env, { next: 'account' }), () => startLogin(new Request(`${API}/playground/login/github`), env)]) {
+    for (const start of [() => startLogin(new Request(`${CLOUD}/account/login/github`), env, { next: 'account' }), () => startLogin(new Request(`${CLOUD}/playground/login/github`), env)]) {
         kept.push(stateFrom(await start()).split('.')[2]);
     }
     const back = async (options) => (await finish(callback({ state: 's1', ...options }))).headers.get('location');
@@ -118,17 +118,17 @@ test('returns to the account\'s page or the playground, as its start chose, and 
 
     assert.deepEqual(kept, ['account', 'playground']);
     assert.deepEqual(outcomes, [
-        `${API}/login#login=ok`,
-        `${API}/login#login=cancelled`,
+        `${CLOUD}/login#login=ok`,
+        `${CLOUD}/login#login=cancelled`,
         'https://crossbind.dev/playground/#login=ok',
-        `${API}/login?next=playground#login=cancelled`,
+        `${CLOUD}/login?next=playground#login=cancelled`,
         'https://crossbind.dev/playground/#login=ok',
         'https://crossbind.dev/playground/#login=ok',
     ]);
 });
 
 test('binds GitHub\'s code to the browser that asked for it: with another verifier, or none, it signs nobody in', async () => {
-    const started = await startLogin(new Request(`${API}/playground/login/github`), env);
+    const started = await startLogin(new Request(`${CLOUD}/playground/login/github`), env);
     const [state, verifier] = stateFrom(started).split('.');
     const challenge = new URL(started.headers.get('location')).searchParams.get('code_challenge');
     // GitHub keeps the challenge with the code it issues, and gives a token for the verifier that made it alone.
@@ -145,7 +145,7 @@ test('binds GitHub\'s code to the browser that asked for it: with another verifi
         outcomes.push((await finish(callback({ state, verifier: each }), { fetcher: pkce, accounts })).headers.get('location'));
     }
 
-    assert.deepEqual(outcomes, ['https://crossbind.dev/playground/#login=ok', ...['failed', 'failed'].map((result) => `${API}/login?next=playground#login=${result}`)]);
+    assert.deepEqual(outcomes, ['https://crossbind.dev/playground/#login=ok', ...['failed', 'failed'].map((result) => `${CLOUD}/login?next=playground#login=${result}`)]);
     assert.deepEqual(sent, [verifier, 'another-browser-s-verifier']);
     assert.equal(accounts.signedIn.length, 1);
 });
@@ -172,7 +172,7 @@ test('sends a sign-in back to the playground it started from, in its language, a
         'https://crossbind.dev/zh-CN/playground/#login=ok',
         'https://crossbind.dev/zh-TW/playground/#login=ok',
         'https://crossbind.dev/playground/#login=ok',
-        `${API}/login?next=playground-tr#login=cancelled`,
+        `${CLOUD}/login?next=playground-tr#login=cancelled`,
     ]);
 });
 
@@ -198,7 +198,7 @@ test('signs nothing in where GitHub sends no moment its account was made', async
 
     const response = await finish(callback({ state: 's1' }), { fetcher: undated, accounts });
 
-    assert.equal(response.headers.get('location'), `${API}/login?next=playground#login=failed`);
+    assert.equal(response.headers.get('location'), `${CLOUD}/login?next=playground#login=failed`);
     assert.equal(accounts.signedIn.length, 0);
 });
 
@@ -207,7 +207,7 @@ test('turns away a blocked account without a session, and logs the account\'s id
 
     const response = await finish(callback({ state: 's1' }), { accounts: accountsWith({ blocked: true }) });
 
-    assert.equal(response.headers.get('location'), `${API}/login?next=playground#login=blocked`);
+    assert.equal(response.headers.get('location'), `${CLOUD}/login?next=playground#login=blocked`);
     assert.ok(!setCookies(response).some((c) => c.startsWith(`${SESSION_COOKIE}=`)));
     assert.deepEqual(lines.mock.calls.map((each) => JSON.parse(each.arguments[0])), [{ event: 'blocked-sign-in', who: `user:${ACCOUNT_ID}` }]);
 });
@@ -216,28 +216,28 @@ test('signs an identity that is held in to nothing', async () => {
     const response = await finish(callback({ state: 's1' }), { accounts: accountsWith({ freeFrom: '2026-11-01' }) });
     const notice = setCookies(response).find((c) => c.startsWith(`${NOTICE_COOKIE}=`)).split(';')[0];
 
-    assert.equal(response.headers.get('location'), `${API}/login?next=playground`);
-    assert.deepEqual(readNotice(new Request(API, { headers: { cookie: notice } })), { said: 'held', provider: 'github', day: '2026-11-01' });
+    assert.equal(response.headers.get('location'), `${CLOUD}/login?next=playground`);
+    assert.deepEqual(readNotice(new Request(CLOUD, { headers: { cookie: notice } })), { said: 'held', provider: 'github', day: '2026-11-01' });
     assert.ok(!setCookies(response).some((c) => c.startsWith(`${SESSION_COOKIE}=`)));
 });
 
 test('refuses a callback whose state does not match the one it set', async () => {
     const forged = await finish(callback({ state: 'attacker', cookieState: 's1' }));
-    const missing = await finish(new Request(`${API}/playground/callback/github?code=c&state=s1`));
+    const missing = await finish(new Request(`${CLOUD}/playground/callback/github?code=c&state=s1`));
 
-    assert.equal(forged.headers.get('location'), `${API}/login?next=playground#login=failed`);
-    assert.equal(missing.headers.get('location'), `${API}/login?next=playground#login=failed`);
+    assert.equal(forged.headers.get('location'), `${CLOUD}/login?next=playground#login=failed`);
+    assert.equal(missing.headers.get('location'), `${CLOUD}/login?next=playground#login=failed`);
 });
 
 test('reports a login the user cancelled at GitHub', async () => {
     const response = await finish(callback({ state: 's1', query: { error: 'access_denied' } }));
 
-    assert.equal(response.headers.get('location'), `${API}/login?next=playground#login=cancelled`);
+    assert.equal(response.headers.get('location'), `${CLOUD}/login?next=playground#login=cancelled`);
 });
 
 test('answers 503 while GitHub sign-in is not set up', async () => {
-    assert.equal((await startLogin(new Request(`${API}/playground/login/github`), { ...env, GITHUB_CLIENT_SECRET: '' })).status, 503);
-    assert.equal((await startLogin(new Request(`${API}/playground/login/github`), { ...env, SESSION_SECRET: undefined })).status, 503);
+    assert.equal((await startLogin(new Request(`${CLOUD}/playground/login/github`), { ...env, GITHUB_CLIENT_SECRET: '' })).status, 503);
+    assert.equal((await startLogin(new Request(`${CLOUD}/playground/login/github`), { ...env, SESSION_SECRET: undefined })).status, 503);
 });
 
 test('asks GitHub for a device code with the client id alone, so the CLI sign-in gets no scope', async () => {

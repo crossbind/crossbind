@@ -51,8 +51,11 @@ test('names how long a device\'s sign-in code works, and that the daily prune de
     const wrangler = readFileSync(new URL('../../tooling/cloud/wrangler.jsonc', import.meta.url), 'utf8');
     const crons = [...wrangler.matchAll(/"crons": \[([^\]]*)\]/g)].map(([, list]) => list);
     assert.equal(DEVICE_CODE_SECONDS, 10 * 60);
-    // Production's trigger and staging's, each once a day: a minute and an hour, every day.
-    assert.deepEqual(crons, ['"17 3 * * *"', '"17 3 * * *"']);
+    const scheduled = readFileSync(new URL('../../tooling/cloud/worker/index.js', import.meta.url), 'utf8');
+    assert.ok(scheduled.includes('createDeviceCodes(env.DB).prune()'));
+    assert.ok(scheduled.includes('pruneArtifacts(env, at)'));
+    // Both environments prune daily and also clean up build artifacts every 15 minutes.
+    assert.deepEqual(crons, ['"17 3 * * *", "*/15 * * * *"', '"17 3 * * *", "*/15 * * * *"']);
     assert.ok(text.includes('The code works for ten minutes') && text.includes('is deleted within a day'));
     assert.ok(text.includes('It works ten minutes, and is deleted within a day'));
 });
@@ -71,7 +74,7 @@ test('names how long a preview\'s session stays listed once it ends without stop
     const scheduled = readFileSync(new URL('../../tooling/cloud/worker/index.js', import.meta.url), 'utf8');
     const crons = [...wrangler.matchAll(/"crons": \[([^\]]*)\]/g)].map(([, list]) => list);
     assert.equal(DEV_SESSION_SECONDS, 10 * 60);
-    assert.deepEqual(crons, ['"17 3 * * *"', '"17 3 * * *"']);
+    assert.deepEqual(crons, ['"17 3 * * *", "*/15 * * * *"', '"17 3 * * *", "*/15 * * * *"']);
     assert.ok(scheduled.includes('createProjectSessions(env.DB).prune()'));
     assert.ok(text.includes('leaves your devices\' list within ten minutes, and is deleted within a day'));
     assert.ok(text.includes('within ten minutes if it ends without stopping, and deleted within a day'));

@@ -26,7 +26,9 @@ const MAX_SIGN_IN_ATTEMPTS = 3;
 const hex = (bytes) => [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 // A token, or a device's sign-in code, is kept as this alone.
 export const hashOf = async (token) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)));
-const userOf = (row) => ({ id: String(row.id), login: row.login, blocked: row.blocked === 1 });
+const userOf = (row) => ({
+    id: String(row.id), login: row.login, ...(row.name ? { name: row.name } : {}), blocked: row.blocked === 1,
+});
 // The month (YYYY-MM) and the day (YYYY-MM-DD) of a moment, in UTC.
 const periodsOf = (at) => {
     const day = new Date(at).toISOString().slice(0, 10);
@@ -50,9 +52,21 @@ export const ACCOUNT_BLOCKED = 'This account may not use crossbind cloud.';
 // The key a signed-in user's daily playground compiles count under (worker/quota.js).
 export const userKey = (id) => `user:${id}`;
 
-// The name an account goes by: its GitHub name while a GitHub account is linked, else "crossbind account …1643", the
-// last four digits of its id.
-export const nameOf = ({ id, login }) => login || `crossbind account …${String(id).slice(-4)}`;
+// The name an account goes by: the one its person set, or a Google sign-in brought, else its GitHub name while a GitHub
+// account is linked, else "crossbind account …1643", the last four digits of its id.
+export const nameOf = ({ id, login, name }) => name || login || `crossbind account …${String(id).slice(-4)}`;
+
+export const MAX_ACCOUNT_NAME = 60;
+// A name as an account keeps it: its spaces folded, no control or direction character, which would let it pass for
+// another's, and at most MAX_ACCOUNT_NAME characters. Undefined for one that cannot be kept, null for an empty one.
+export function accountName(text) {
+    if (typeof text !== 'string') return undefined;
+    const name = text.replace(/\s+/g, ' ').trim();
+    if (/[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(name) || [...name].length > MAX_ACCOUNT_NAME) return undefined;
+    return name || null;
+}
+// A provider's name for its person, cut to fit, or none.
+const broughtName = (text) => accountName(typeof text === 'string' ? [...text.trim()].slice(0, MAX_ACCOUNT_NAME).join('') : undefined) ?? null;
 
 export const isTokenShaped = (token) => typeof token === 'string' && TOKEN_PATTERN.test(token);
 
@@ -94,7 +108,7 @@ export function createAccounts(db, now = () => Date.now(), drawId = randomAccoun
     // that a deleted account's identities or seconds still name is taken too. Null when the id drawn was taken, or
     // when the identity's account was made meanwhile.
     async function createAccount({
-        provider, subject, login, githubCreatedAt,
+        provider, subject, login, githubCreatedAt, name,
     }) {
         const id = drawId();
         const named = await db.prepare(`SELECT EXISTS (SELECT 1 FROM identities WHERE user_id = ?1)
@@ -103,7 +117,7 @@ export function createAccounts(db, now = () => Date.now(), drawId = randomAccoun
         const at = timestamp();
         try {
             const [made] = await db.batch([
-                db.prepare('INSERT INTO users (id, login, created_at, last_login_at) VALUES (?1, ?2, ?3, ?3) RETURNING id, login, blocked').bind(id, login, at),
+                db.prepare('INSERT INTO users (id, login, name, created_at, last_login_at) VALUES (?1, ?2, ?4, ?3, ?3) RETURNING id, login, name, blocked').bind(id, login, at, broughtName(name)),
                 db.prepare('INSERT INTO identities (provider, subject, user_id, created_at, github_created_at) VALUES (?, ?, ?, ?, ?)').bind(provider, subject, id, at, githubCreatedAt ?? null),
             ]);
             return userOf(made.results[0]);
@@ -121,18 +135,19 @@ export function createAccounts(db, now = () => Date.now(), drawId = randomAccoun
         // spent: while its seconds stay, so do its identities (migrations/0002's triggers). Never looked up by a
         // GitHub id.
         async signIn({
-            provider, subject, login, githubCreatedAt,
+            provider, subject, login, githubCreatedAt, name,
         }, { create = true } = {}) {
             for (let attempt = 0; attempt < MAX_SIGN_IN_ATTEMPTS; attempt += 1) {
                 const identity = await db.prepare('SELECT user_id, unlinked_at FROM identities WHERE provider = ? AND subject = ?').bind(provider, subject).first();
                 if (identity?.unlinked_at === null) {
                     // A blocked account's row stays as it is: the sign-in it refuses writes nothing to it. The GitHub name
-                    // comes from a GitHub sign-in alone: Apple's and Google's bring none.
+                    // comes from a GitHub sign-in alone; Google's name names an account that has neither it nor a name.
                     const row = await db.prepare(`INSERT INTO users (id, login, created_at, last_login_at) VALUES (?1, ?2, ?3, ?3)
                         ON CONFLICT (id) DO UPDATE SET login = CASE WHEN ?4 = 'github' THEN excluded.login ELSE users.login END,
+                        name = CASE WHEN users.name IS NULL AND users.login = '' THEN ?5 ELSE users.name END,
                         last_login_at = excluded.last_login_at WHERE users.blocked = 0
-                        RETURNING id, login, blocked`).bind(identity.user_id, login, timestamp(), provider).first()
-                        ?? await db.prepare('SELECT id, login, blocked FROM users WHERE id = ?').bind(identity.user_id).first();
+                        RETURNING id, login, name, blocked`).bind(identity.user_id, login, timestamp(), provider, broughtName(name)).first()
+                        ?? await db.prepare('SELECT id, login, name, blocked FROM users WHERE id = ?').bind(identity.user_id).first();
                     return { user: userOf(row) };
                 }
                 if (identity) {
@@ -141,7 +156,7 @@ export function createAccounts(db, now = () => Date.now(), drawId = randomAccoun
                 }
                 if (!create) return { unknown: true };
                 const user = await createAccount({
-                    provider, subject, login, githubCreatedAt,
+                    provider, subject, login, githubCreatedAt, name,
                 });
                 if (user) return { user };
             }
@@ -152,12 +167,13 @@ export function createAccounts(db, now = () => Date.now(), drawId = randomAccoun
         // GitHub name and the name it goes by, when it last signed out everywhere (no cookie made before then counts),
         // and when it was made and whether a GitHub account is linked, with when GitHub made a young one (buildsOpenOn).
         async standing(id) {
-            const row = await db.prepare(`SELECT login, blocked, signed_out_at, created_at, ${LINKED_GITHUB} AS github, ${GITHUB_CREATED} AS github_created_at FROM users WHERE id = ?`).bind(id).first();
+            const row = await db.prepare(`SELECT login, name, blocked, signed_out_at, created_at, ${LINKED_GITHUB} AS github, ${GITHUB_CREATED} AS github_created_at FROM users WHERE id = ?`).bind(id).first();
             return {
                 exists: row !== null,
                 blocked: row?.blocked === 1,
                 login: row?.login ?? '',
-                name: row ? nameOf({ id, login: row.login }) : '',
+                name: row ? nameOf({ id, login: row.login, name: row.name }) : '',
+                ownName: row?.name ?? null,
                 signedOutAt: row?.signed_out_at ?? null,
                 createdAt: row?.created_at ?? null,
                 github: row?.github === 1,
@@ -170,7 +186,13 @@ export function createAccounts(db, now = () => Date.now(), drawId = randomAccoun
         // deleting it would lift the block. Its identities go with the row, or with the last of those seconds
         // (migrations/0002's triggers).
         async deleteAccount(id) {
+            const owned = await db.prepare("SELECT 1 FROM workspaces WHERE owner=? AND kind='team' LIMIT 1").bind(id).first();
+            if (owned) return 'Delete your organizations in the dashboard first.';
             await db.batch([
+                db.prepare('DELETE FROM workspaces WHERE owner=?').bind(id),
+                db.prepare('DELETE FROM memberships WHERE user_id=?').bind(id),
+                db.prepare('DELETE FROM passkeys WHERE user_id=?').bind(id),
+                db.prepare('DELETE FROM challenges WHERE user_id=?').bind(id),
                 db.prepare('DELETE FROM tokens WHERE user_id = ?').bind(id),
                 db.prepare('DELETE FROM build_usage WHERE user_id = ? AND month < ?').bind(id, periodsOf(now()).month),
                 db.prepare("UPDATE users SET login = '' WHERE id = ? AND blocked = 1").bind(id),
@@ -185,7 +207,7 @@ export function createAccounts(db, now = () => Date.now(), drawId = randomAccoun
         // stays. Linking GitHub writes the account's GitHub name, and ends its first 30 days without one, unless that
         // GitHub account is younger than that itself (buildsOpenOn).
         async link(userId, {
-            provider, subject, login, githubCreatedAt,
+            provider, subject, login, githubCreatedAt, name,
         }) {
             const row = await db.prepare(`SELECT identities.user_id, identities.unlinked_at, users.id IS NOT NULL AS live, users.login, users.blocked
                 FROM identities LEFT JOIN users ON users.id = identities.user_id WHERE provider = ? AND subject = ?`).bind(provider, subject).first();
@@ -211,12 +233,19 @@ export function createAccounts(db, now = () => Date.now(), drawId = randomAccoun
                         OR unlinked_at < ?4)`).bind(provider, subject, userId, periodsOf(now()).month),
                     db.prepare('INSERT INTO identities (provider, subject, user_id, created_at, github_created_at) VALUES (?, ?, ?, ?, ?)').bind(provider, subject, userId, timestamp(), githubCreatedAt ?? null),
                     ...(provider === 'github' ? [db.prepare('UPDATE users SET login = ? WHERE id = ?').bind(login, userId)] : []),
+                    db.prepare("UPDATE users SET name = ? WHERE id = ? AND name IS NULL AND login = '' AND ? IS NOT NULL").bind(broughtName(name), userId, broughtName(name)),
                 ]);
             } catch (error) {
                 if (/UNIQUE constraint failed: identities\./.test(error.message)) return { outcome: 'failed' };
                 throw error;
             }
             return { outcome: 'linked' };
+        },
+
+        // The name its person gives the account on its page; an empty one, accountName's null, takes it back to the name
+        // it had.
+        async rename(userId, name) {
+            await db.prepare('UPDATE users SET name = ? WHERE id = ?').bind(name, userId).run();
         },
 
         // The providers an account signs in with, for its page.
@@ -271,7 +300,7 @@ export function createAccounts(db, now = () => Date.now(), drawId = randomAccoun
         async userOfToken(token) {
             if (!isTokenShaped(token)) return null;
             const hash = await hashOf(token);
-            const row = await db.prepare(`SELECT users.id, users.login, users.blocked, users.created_at, ${LINKED_GITHUB} AS github, ${GITHUB_CREATED} AS github_created_at,
+            const row = await db.prepare(`SELECT users.id, users.login, users.name, users.blocked, users.created_at, ${LINKED_GITHUB} AS github, ${GITHUB_CREATED} AS github_created_at,
                 tokens.last_used_at, tokens.kind FROM tokens JOIN users ON users.id = tokens.user_id WHERE tokens.hash = ?`).bind(hash).first();
             if (!row) return null;
             const idle = now() - Date.parse(row.last_used_at);
@@ -327,7 +356,17 @@ export function createAccounts(db, now = () => Date.now(), drawId = randomAccoun
             ]);
         },
 
-        // The seconds spent in the month of `at` by a user and by everyone, and on its day by everyone.
+        async recordSegment({ run, userId, since, until, team = null }, image) {
+            const parts = [];
+            for (let start = since; start < until;) {
+                const end = Math.min(until, (Math.floor(start / DAY_MS) + 1) * DAY_MS);
+                parts.push(db.prepare('INSERT INTO usage_events VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(run,started) DO NOTHING')
+                    .bind(run, start, end, userId, image, (end - start) / 1000, periodsOf(start).day, team));
+                start = end;
+            }
+            if (parts.length) await db.batch(parts);
+        },
+
         async buildBudget(userId, at) {
             const { month, day } = periodsOf(at);
             const row = await db.prepare(`SELECT

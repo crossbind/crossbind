@@ -48,7 +48,7 @@ const unlimited = { limit: async () => ({ success: true }) };
 const db = sqliteD1();
 const deps = {
     limits: {
-        api: unlimited, login: unlimited, starts: unlimited, poll: unlimited, code: unlimited,
+        api: unlimited, login: unlimited, starts: unlimited, poll: unlimited, code: unlimited, panel: unlimited,
     },
     accounts: createAccounts(db),
     devices: createDeviceCodes(db),
