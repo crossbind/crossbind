@@ -68,11 +68,18 @@ test('the CLI builds once without store access and uploads those bytes with thei
     expect(cli(upload).stderr).toContain('staged package changed');
 });
 
-test('invalid staging settings are refused before the build starts', () => {
-    expect(cli(stage + ' -b debug', '42').status).not.toBe(0);
-    expect(cli('build --stage-package saved', '42').stderr).toContain('one store and one platform');
-    expect(cli(stage + ' -p ios', '42').stderr).toContain('one store and one platform');
-    expect(cli(stage, '-1').status).not.toBe(0);
+// Each independent CLI invocation gets a fresh project and its own deadline.
+// Seven sequential Node startups alone can exhaust a test's 5 s on Windows.
+test.each([
+    [stage + ' -b debug', '42'],
+    ['build --stage-package saved', '42', 'one store and one platform'],
+    [stage + ' -p ios', '42', 'one store and one platform'],
+    [stage, '-1'],
+    [stage, '', 'CROSSBIND_BUILD_NUMBER'],
+])('rejects %s with build number "%s" before building', (args, number, message) => {
+    const result = cli(args, number);
+    expect(result.status).not.toBe(0);
+    if (message) expect(result.stderr).toContain(message);
     expect(fs.existsSync(upath.join(cwd, 'built'))).toBe(false);
 });
 
@@ -86,16 +93,25 @@ test('an upload refuses extra files, missing symbols and a package for another s
     expect(cli(upload).stderr).toContain('mismatch: store');
 });
 
-test('numbered release and status are scoped to a single store and never build', () => {
-    expect(cli('release market -p android --expected-build 42').stdout).toContain('release 42');
-    expect(cli('store market -p android --status-build 42').stdout).toContain('crossbind store state approved');
-    const absent = cli('store market -p android --status-build 43');
-    expect(absent.status).not.toBe(0);
-    expect(absent.stderr).toContain('no unique store release');
-    expect(cli('store market -p android --status-build 42 --send').stderr).toContain('cannot be combined');
-    expect(cli('release market -p android --expected-build 0').status).not.toBe(0);
-    expect(cli('release -p android --expected-build 42').status).not.toBe(0);
-    expect(cli(stage).stderr).toContain('CROSSBIND_BUILD_NUMBER');
+test.each([
+    ['release market -p android --expected-build 42', 'release 42'],
+    ['store market -p android --status-build 42', 'crossbind store state approved'],
+])('runs %s for a single store without building', (args, message) => {
+    const result = cli(args);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain(message);
+    expect(fs.existsSync(upath.join(cwd, 'built'))).toBe(false);
+});
+
+test.each([
+    ['store market -p android --status-build 43', 'no unique store release'],
+    ['store market -p android --status-build 42 --send', 'cannot be combined'],
+    ['release market -p android --expected-build 0'],
+    ['release -p android --expected-build 42'],
+])('rejects %s without building', (args, message) => {
+    const result = cli(args);
+    expect(result.status).not.toBe(0);
+    if (message) expect(result.stderr).toContain(message);
     expect(fs.existsSync(upath.join(cwd, 'built'))).toBe(false);
 });
 
