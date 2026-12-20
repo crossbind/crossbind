@@ -1,5 +1,9 @@
 // The reference's "Packaging and testing" page (src/reference/pages/extension-api/packaging.js) in Indonesian, keyed by its English.
 export default {
+    Group: 'Grup',
+    'Extension categories': 'Kategori ekstensi',
+    'Choose one `crossbind.category` ID for the feature your extension exposes. The catalog derives the group from that ID. Community packages with a missing or unknown ID appear under Other. Add search terms to npm `keywords`.':
+        'Pilih satu ID `crossbind.category` sesuai fungsi ekstensi. Katalog menentukan grup berdasarkan ID itu. Paket komunitas tanpa ID yang dikenali muncul di Lainnya. Tambahkan istilah pencarian ke `keywords` di npm.',
     'Packaging and testing': 'Pengemasan dan pengujian',
     "What an extension's package holds, and how to test it.": 'Isi paket ekstensi, dan cara mengujinya.',
     "What an extension's package holds, and how it is tested.": 'Isi paket ekstensi, dan cara pengujiannya.',

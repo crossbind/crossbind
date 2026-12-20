@@ -10,7 +10,8 @@ import CATALOG, {
     CATALOG_GROUPS, catalogEntryOf, COMMUNITY_ROWS, EXTENSION_PAGES, EXTENSION_ROWS,
 } from '../src/pages/extensions.js';
 import packagesCatalog from '../generated/packages-catalog.js';
-import { platformsOfTargets } from '../src/extensions/registry.js';
+import { filtersOf, platformsOfTargets } from '../src/extensions/registry.js';
+import packaging from '../src/reference/pages/extension-api/packaging.js';
 import { pageDocument } from '../src/llms/documents.js';
 import { PORTS } from '../src/ports/catalog.js';
 import { LIBRARY_ROWS, PORT_PAGES } from '../src/ports/pages.js';
@@ -41,9 +42,12 @@ test('the catalog and the guide page are pages of the site, each linking to the 
     assert.match(GUIDE_PAGE.lede, /\(\/extensions\/\)/);
 });
 
-test("the site's bar opens each of the catalog's four groups from its Extensions menu, before the playground", () => {
+test("the site's bar opens each catalog group from its Extensions menu, before the playground", () => {
     assert.match(read('landing/src/components/Nav.jsx'), /\{ id: 'extensions', label: msg\('Extensions'\), prefix: '\/extensions', Menu: ExtensionsMenu \},\n\s+\{ id: 'playground'/);
     assert.deepEqual(EXTENSION_GROUP_LINKS.map(({ href }) => href), CATEGORY_GROUPS.map(({ id }) => `/extensions/#${id}`));
+    for (const { href, id } of EXTENSION_GROUP_LINKS) {
+        assert.equal(filtersOf(new URL(href, 'https://crossbind.dev'), CATALOG_GROUPS).group, id);
+    }
     assert.deepEqual(CATALOG_GROUPS.map(({ id }) => id).filter((id) => id !== 'other'), CATEGORY_GROUPS.map(({ id }) => id));
 });
 
@@ -129,7 +133,7 @@ test("every row's package has the keyword of its category, by which npm finds th
         publishing: ['publishing'], installers: ['installer'], system: ['system', 'host'], links: ['launch'], webview: ['page'], sources: ['package-source'], languages: ['language'], integrations: ['integration'],
     };
     for (const { id, category } of ROWS) {
-        assert.ok(keywords[category].some((keyword) => manifestOf(id).keywords.includes(keyword)), `${id} has no keyword of ${category}`);
+        assert.ok((keywords[category] ?? [category]).some((keyword) => manifestOf(id).keywords.includes(keyword)), `${id} has no keyword of ${category}`);
     }
 });
 
@@ -145,13 +149,46 @@ test('every row of ours sits under the category its package.json names, and ever
 
 test('the groups come as the categories list them, libraries first, each category under its group with every row it has', () => {
     const others = COMMUNITY_ROWS.some(({ category }) => category === 'other') ? ['other'] : [];
-    assert.deepEqual(CATALOG_GROUPS.map(({ id }) => id), ['libraries', 'app', 'shipping', 'tools', ...others]);
+    assert.deepEqual(CATALOG_GROUPS.map(({ id }) => id), ['libraries', 'app', 'services', 'shipping', 'tools', ...others]);
     for (const group of CATALOG_GROUPS.filter(({ id }) => id !== 'other')) {
         const listed = CATEGORY_GROUPS.find(({ id }) => id === group.id).categories.map(({ id }) => id);
         assert.deepEqual(group.categories.map(({ id }) => id), listed.filter((id) => group.categories.some((category) => category.id === id)), group.id);
     }
     const shown = CATALOG_GROUPS.flatMap((group) => [...group.categories.flatMap((category) => category.rows), ...group.rows].map(({ href }) => href));
     assert.deepEqual(shown.toSorted(), [...LIBRARY_ROWS, ...ROWS, ...COMMUNITY_ROWS].map(({ href }) => href).toSorted());
+});
+
+test('each category has a unique URL key and the packaging reference lists it under its group', () => {
+    assert.equal(new Set(CATEGORY_IDS).size, CATEGORY_IDS.length);
+    const start = packaging.blocks.findIndex(({ id }) => id === 'categories');
+    assert.ok(start >= 0);
+    const table = packaging.blocks.slice(start).find(({ type }) => type === 'table');
+    assert.deepEqual(table.rows.map(([label, values]) => [label, values.replaceAll('`', '').split(', ')]),
+        CATEGORY_GROUPS.map(({ label, categories }) => [label, categories.map(({ id }) => id)]));
+    for (const { id, categories } of CATALOG_GROUPS) {
+        for (const category of categories) {
+            const url = new URL('https://crossbind.dev/extensions/?category=' + category.id);
+            assert.equal(filtersOf(url, CATALOG_GROUPS).group, id);
+        }
+    }
+});
+
+test('service integrations keep their app role and searchable package keywords', () => {
+    const services = CATALOG_GROUPS.find(({ id }) => id === 'services');
+    const rows = services.categories.flatMap(({ rows }) => rows).filter(({ kind }) => kind === 'extension');
+    assert.equal(rows.length, 35);
+    for (const row of rows) {
+        assert.equal(row.role, 'app', row.id);
+        assert.deepEqual(row.keywords, manifestOf(row.id).keywords);
+        assert.ok(!row.keywords.includes('system'), row.id);
+    }
+    assert.ok(rowsOf('analytics').includes('meta'));
+    assert.ok(rowsOf('communication').includes('livekit'));
+    assert.ok(rowsOf('payments').includes('stripe'));
+    assert.ok(rowsOf('system').includes('local-notifications'));
+    for (const row of LIBRARY_ROWS) {
+        assert.deepEqual(row.keywords, JSON.parse(read(`extensions/${row.id}/base/package.json`)).keywords);
+    }
 });
 
 // A page's head says what its row on /extensions/ says, so a page is found under the group and category its row is in.

@@ -1,6 +1,6 @@
 import { msg } from '../i18n/index.js';
 
-// What a package on /extensions/ names in its package.json as crossbind.category, in four groups and in the order the
+// What a package on /extensions/ names in its package.json as crossbind.category, in groups and in the order the
 // page takes them. A community package naming none of these goes under Other; one of ours must name one. Node reads
 // this file too (scripts/site), so it holds no JSX.
 
@@ -25,6 +25,21 @@ export const CATEGORY_GROUPS = [
             { id: 'system', label: msg('System') },
             { id: 'links', label: msg('Links, files and shortcuts') },
             { id: 'webview', label: msg('Page behavior') },
+        ],
+    },
+    {
+        id: 'services',
+        label: msg('Services'),
+        categories: [
+            { id: 'advertising', label: msg('Advertising') },
+            { id: 'analytics', label: msg('Analytics') },
+            { id: 'attribution', label: msg('Attribution') },
+            { id: 'authentication', label: msg('Authentication') },
+            { id: 'backend', label: msg('Backend') },
+            { id: 'communication', label: msg('Communication') },
+            { id: 'maps', label: msg('Maps') },
+            { id: 'monitoring', label: msg('Monitoring') },
+            { id: 'payments', label: msg('Payments and subscriptions') },
         ],
     },
     {

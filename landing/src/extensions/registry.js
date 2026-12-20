@@ -21,7 +21,15 @@ export const ROLES = {
 // The roles that work while a project builds, on no platform of their own.
 export const BUILD_ROLES = ['integration', 'language', 'source'];
 
-export const NO_FILTERS = Object.freeze({ query: '', group: 'all', platforms: [], install: [] });
+export const NO_FILTERS = Object.freeze({ query: '', group: 'all', category: '', platforms: [], install: [], sort: 'category' });
+
+// Index localized copy and stable identifiers together. Keywords never define navigation.
+export function searchText(row, lang, t) {
+    const keywords = (row.keywords ?? []).filter((word) => word !== 'crossbind' && word !== 'crossbind-extension');
+    const platforms = PLATFORMS.filter(({ id }) => row.platforms?.includes(id)).map(({ label }) => label);
+    return [row.name, row.package, row.summary, row.place, row.category, t(ROLES[row.role]), ...platforms, ...keywords]
+        .join(' ').toLocaleLowerCase(lang);
+}
 
 const installOf = (row) => (row.install ? 'add' : 'included');
 const termsOf = (query, lang) => query.toLocaleLowerCase(lang).split(/\s+/).filter(Boolean);
@@ -29,12 +37,10 @@ const termsOf = (query, lang) => query.toLocaleLowerCase(lang).split(/\s+/).filt
 const TESTS = {
     query: (filters, textOf, lang) => {
         const terms = termsOf(filters.query, lang);
-        return (row) => {
-            const text = textOf(row).toLocaleLowerCase(lang);
-            return terms.every((term) => text.includes(term));
-        };
+        return (row) => terms.every((term) => textOf(row).includes(term));
     },
-    group: (filters) => (row) => filters.group === 'all' || row.group === filters.group,
+    group: (filters) => (row) => (filters.group === 'all' || row.group === filters.group)
+        && (!filters.category || row.category === filters.category),
     platforms: (filters) => (row) => filters.platforms.every((platform) => row.platforms?.includes(platform)),
     install: (filters) => (row) => filters.install.length === 0 || filters.install.includes(installOf(row)),
 };
@@ -51,13 +57,15 @@ const countBy = (rows, keys, matches) => Object.fromEntries(keys.map((key) => [k
 
 // What each choice of a filter would show, with the others as they are: a group's rows, a platform's with those already
 // picked, an install's of either kind.
-export function facetCounts(rows, filters, textOf, lang, groups) {
+export function facetCounts(rows, filters, textOf, lang, groups, shown = filterRows(rows, filters, textOf, lang)) {
     const byGroup = filterRows(rows, filters, textOf, lang, 'group');
-    const byPlatform = filterRows(rows, filters, textOf, lang);
     const byInstall = filterRows(rows, filters, textOf, lang, 'install');
+    const category = {};
+    for (const row of byGroup) category[row.category] = (category[row.category] ?? 0) + 1;
     return {
+        category,
         group: { all: byGroup.length, ...countBy(byGroup, groups, (row, group) => row.group === group) },
-        platform: countBy(byPlatform, PLATFORMS.map(({ id }) => id), (row, platform) => Boolean(row.platforms?.includes(platform))),
+        platform: countBy(shown, PLATFORMS.map(({ id }) => id), (row, platform) => Boolean(row.platforms?.includes(platform))),
         install: countBy(byInstall, ['add', 'included'], (row, install) => installOf(row) === install),
     };
 }
@@ -67,3 +75,40 @@ export const sortRows = (rows, sort, collator) => (sort === 'name' ? rows.toSort
 
 // The group an address's #hash names, as the site's Extensions menu links them, or all of them.
 export const groupOfHash = (hash, groups) => (groups.includes(hash.slice(1)) ? hash.slice(1) : 'all');
+
+// A category identifies its parent. A legacy menu anchor overrides a previous category.
+export function filtersOf(url, groups) {
+    const params = url.searchParams;
+    const ids = groups.map(({ id }) => id);
+    const anchor = groupOfHash(url.hash, ids);
+    const category = params.get('category');
+    const parent = groups.find((group) => group.categories.some(({ id }) => id === category));
+    const group = params.get('group');
+    const choices = (key, allowed) => [...new Set((params.get(key) ?? '').split(',').filter((id) => allowed.includes(id)))];
+    return {
+        group: anchor !== 'all' ? anchor : parent?.id ?? (ids.includes(group) ? group : 'all'),
+        category: anchor === 'all' && parent ? category : '',
+        query: params.get('q') ?? '',
+        platforms: choices('platform', PLATFORMS.map(({ id }) => id)),
+        install: choices('install', ['add', 'included']),
+        sort: params.get('sort') === 'name' ? 'name' : 'category',
+    };
+}
+
+export function registryAddress(url, filters) {
+    const params = new URLSearchParams(url.search);
+    const fields = {
+        group: !filters.category && filters.group !== 'all' ? filters.group : '',
+        category: filters.category,
+        platform: filters.platforms.join(','),
+        install: filters.install.join(','),
+        q: filters.query,
+        sort: filters.sort === 'category' ? '' : filters.sort,
+    };
+    for (const [key, value] of Object.entries(fields)) {
+        if (value) params.set(key, value);
+        else params.delete(key);
+    }
+    const query = params.toString().replaceAll('%2C', ',');
+    return url.pathname + (query ? '?' + query : '');
+}

@@ -20,7 +20,7 @@
         "page.js"
     ],
     "crossbind": {
-        "category": "system"
+        "category": "communication"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"
@@ -31,8 +31,13 @@
     "keywords": [
         "crossbind-extension",
         "crossbind",
-        "system",
         "firebase-messaging",
+        "communication",
+        "firebase",
+        "messaging",
+        "push",
+        "notifications",
+        "fcm",
         "app"
     ],
     "dependencies": {

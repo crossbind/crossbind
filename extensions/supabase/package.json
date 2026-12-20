@@ -19,7 +19,7 @@
         "page.js"
     ],
     "crossbind": {
-        "category": "system"
+        "category": "backend"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"
@@ -30,8 +30,12 @@
     "keywords": [
         "crossbind-extension",
         "crossbind",
-        "system",
         "supabase",
+        "backend",
+        "auth",
+        "authentication",
+        "database",
+        "realtime",
         "app"
     ],
     "dependencies": {

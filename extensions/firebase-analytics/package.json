@@ -20,7 +20,7 @@
         "page.js"
     ],
     "crossbind": {
-        "category": "system"
+        "category": "analytics"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"
@@ -31,8 +31,11 @@
     "keywords": [
         "crossbind-extension",
         "crossbind",
-        "system",
         "firebase-analytics",
+        "analytics",
+        "firebase",
+        "events",
+        "user-id",
         "app"
     ],
     "dependencies": {

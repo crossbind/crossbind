@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
 import RegistryCard from '../extensions/RegistryCard.jsx';
-import RegistryFilters from '../extensions/RegistryFilters.jsx';
+import RegistryFilters, { activeChoices } from '../extensions/RegistryFilters.jsx';
 import {
-    NO_FILTERS, PLATFORMS, ROLES, facetCounts, filterRows, groupOfHash, sortRows,
+    NO_FILTERS, PLATFORMS, facetCounts, filterRows, filtersOf, registryAddress, searchText, sortRows,
 } from '../extensions/registry.js';
 import { useI18n } from '../i18n/context.jsx';
 import { plural, translateCount } from '../i18n/index.js';
@@ -32,14 +32,35 @@ function SearchIcon() {
     );
 }
 
-// The group the address names, on load and as the site's Extensions menu changes it, which a pick writes back.
-function useGroupHash(groupIds, setFilters) {
+// Start with the complete static catalog, then restore deep links and browser history.
+function useRegistryFilters(groups) {
+    const [filters, setFilters] = useState(NO_FILTERS);
     useEffect(() => {
-        const fromHash = () => setFilters((current) => ({ ...current, group: groupOfHash(window.location.hash, groupIds) }));
-        fromHash();
-        window.addEventListener('hashchange', fromHash);
-        return () => window.removeEventListener('hashchange', fromHash);
-    }, []);
+        const restore = () => {
+            const url = new URL(window.location.href);
+            const next = filtersOf(url, groups);
+            if (groups.some(({ id }) => url.hash === '#' + id)) {
+                window.history.replaceState(null, '', registryAddress(url, next));
+            }
+            setFilters(next);
+        };
+        restore();
+        window.addEventListener('hashchange', restore);
+        window.addEventListener('popstate', restore);
+        return () => {
+            window.removeEventListener('hashchange', restore);
+            window.removeEventListener('popstate', restore);
+        };
+    }, [groups]);
+    const pick = (next, replace = false) => {
+        const address = registryAddress(window.location, next);
+        if (address !== window.location.pathname + window.location.search + window.location.hash) {
+            if (replace) window.history.replaceState(null, '', address);
+            else window.history.pushState(null, '', address);
+        }
+        setFilters(next);
+    };
+    return [filters, pick];
 }
 
 // "/" puts the cursor in the search, as a registry's does, unless the reader is typing elsewhere.
@@ -58,29 +79,20 @@ function useSlashToSearch(ref) {
 
 export default function ExtensionsPage({ tokens, page }) {
     const { lang, t } = useI18n();
-    const rows = useMemo(() => rowsOf(page.groups), [page]);
-    const groups = page.groups.map(({ id, label }) => ({ id, label }));
+    const groups = page.groups;
+    const rows = useMemo(() => rowsOf(groups).map((row) => ({ ...row, search: searchText(row, lang, t) })), [groups, lang]);
     const groupIds = groups.map(({ id }) => id);
     const collator = useMemo(() => new Intl.Collator(lang), [lang]);
-    const [filters, setFilters] = useState(NO_FILTERS);
-    const [sort, setSort] = useState('category');
+    const [filters, pick] = useRegistryFilters(groups);
     const [isFilterOpen, setFilterOpen] = useState(false);
     const search = useRef(null);
-    useGroupHash(groupIds, setFilters);
     useSlashToSearch(search);
 
-    const textOf = (row) => [row.name, row.package, row.summary, row.place, t(ROLES[row.role]), ...PLATFORMS.filter(({ id }) => row.platforms?.includes(id)).map(({ label }) => label)].join(' ');
-    const shown = sortRows(filterRows(rows, filters, textOf, lang), sort, collator);
-    const counts = facetCounts(rows, filters, textOf, lang, groupIds);
+    const textOf = (row) => row.search;
+    const shown = sortRows(filterRows(rows, filters, textOf, lang), filters.sort, collator);
+    const counts = facetCounts(rows, filters, textOf, lang, groupIds, shown);
+    const choices = activeChoices(groups, filters, t);
     const count = (forms, value) => translateCount(lang, value, forms, { count: value });
-
-    const pick = (next) => {
-        if (next.group !== filters.group) {
-            const { pathname, search: query } = window.location;
-            window.history.replaceState(null, '', next.group === 'all' ? `${pathname}${query}` : `#${next.group}`);
-        }
-        setFilters(next);
-    };
 
     return (
         <main id="content">
@@ -100,7 +112,7 @@ export default function ExtensionsPage({ tokens, page }) {
                         ref={search}
                         type="search"
                         value={filters.query}
-                        onInput={(event) => pick({ ...filters, query: event.target.value })}
+                        onInput={(event) => pick({ ...filters, query: event.target.value }, true)}
                         placeholder={t('Search extensions by name, category or platform')}
                         aria-label={t('Search extensions by name, category or platform')}
                         style={{ color: tokens.text }}
@@ -110,17 +122,27 @@ export default function ExtensionsPage({ tokens, page }) {
 
                 <div className="registry">
                     <button type="button" className="registry-filter-toggle" aria-expanded={isFilterOpen} aria-controls="registry-filters" onClick={() => setFilterOpen(!isFilterOpen)} style={{ border: `1px solid ${tokens.borderStrong}`, color: tokens.text }}>
-                        {t('Filters')}
+                        {t('Filters')}{choices.length > 0 && ` (${choices.length})`}
                     </button>
                     <aside id="registry-filters" className="registry-filters" data-open={isFilterOpen ? 'true' : undefined}>
                         <RegistryFilters tokens={tokens} groups={groups} filters={filters} counts={counts} onChange={pick} />
                     </aside>
                     <section className="registry-results">
+                        {choices.length > 0 && (
+                            <div className="registry-active" style={{ color: tokens.accentText }}>
+                                {choices.map(({ id, label, clear }) => (
+                                    <button key={id} type="button" aria-label={t('Remove {label} filter', { label })} onClick={() => pick({ ...filters, ...clear })}>
+                                        <bdi>{label}</bdi> <span aria-hidden="true">×</span>
+                                    </button>
+                                ))}
+                                <button type="button" onClick={() => pick(NO_FILTERS)}>{t('Clear filters')}</button>
+                            </div>
+                        )}
                         <div className="registry-bar" style={{ borderBottom: `1px solid ${tokens.border}`, color: tokens.textDim }}>
                             <span aria-live="polite">{count(EXTENSIONS, shown.length)}</span>
                             <label className="registry-sort">
                                 {t('Sort by')}
-                                <select value={sort} onChange={(event) => setSort(event.target.value)} style={{ color: tokens.text }}>
+                                <select value={filters.sort} onChange={(event) => pick({ ...filters, sort: event.target.value })} style={{ color: tokens.text }}>
                                     <option value="category">{t('Category')}</option>
                                     <option value="name">{t('Name')}</option>
                                 </select>

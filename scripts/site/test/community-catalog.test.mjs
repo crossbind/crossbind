@@ -57,6 +57,13 @@ test('a repository becomes an https link, from a URL, git+https:// or github:own
     }
 });
 
+test('community search only imports bounded plain keyword strings', () => {
+    const keywords = ['remote', null, 2, {}, 'x'.repeat(65), ...Array(40).fill('cloud')];
+    const { row } = communityRow('x', packumentOf({ ...peer, keywords }), { siteVersion: '2.0.0' });
+    assert.deepEqual(row.keywords, ['remote', ...Array(27).fill('cloud')]);
+    assert.equal(row.category, 'other');
+});
+
 test('a package is listed with crossbind as its peer, under the category it names or Other, its words as written', () => {
     const { row } = communityRow(
         'crossbind-extension-share',
@@ -68,6 +75,7 @@ test('a package is listed with crossbind as its peer, under the category it name
         verbatim: true,
         id: 'crossbind-extension-share',
         category: 'system',
+        keywords: [],
         name: 'crossbind-extension-share',
         summary: 'Shares [a link](javascript:x)',
         href: 'https://www.npmjs.com/package/crossbind-extension-share',

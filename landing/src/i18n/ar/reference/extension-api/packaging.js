@@ -1,5 +1,9 @@
 // The reference's "Packaging and testing" page (src/reference/pages/extension-api/packaging.js) in Arabic, keyed by its English.
 export default {
+    Group: 'المجموعة',
+    'Extension categories': 'فئات الإضافات',
+    'Choose one `crossbind.category` ID for the feature your extension exposes. The catalog derives the group from that ID. Community packages with a missing or unknown ID appear under Other. Add search terms to npm `keywords`.':
+        'اختر معرّف `crossbind.category` واحدًا لوظيفة الإضافة. يحدّد الدليل المجموعة بناءً على هذا المعرّف. تظهر حزم المجتمع التي تفتقر إلى معرّف معروف ضمن «أخرى». أضف كلمات البحث إلى `keywords` في npm.',
     'Packaging and testing': 'التحزيم والاختبار',
     "What an extension's package holds, and how to test it.": 'ما تحويه حزمة الملحق، وكيفية اختبارها.',
     "What an extension's package holds, and how it is tested.": 'ما تحويه حزمة الملحق، وكيف تُختبر.',

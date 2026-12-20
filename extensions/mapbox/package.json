@@ -19,7 +19,7 @@
         "page.js"
     ],
     "crossbind": {
-        "category": "system"
+        "category": "maps"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"
@@ -30,8 +30,10 @@
     "keywords": [
         "crossbind-extension",
         "crossbind",
-        "system",
         "mapbox",
+        "maps",
+        "interactive-maps",
+        "map",
         "app"
     ],
     "dependencies": {

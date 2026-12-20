@@ -1,5 +1,9 @@
 // The reference's "Packaging and testing" page (src/reference/pages/extension-api/packaging.js) in Vietnamese, keyed by its English.
 export default {
+    Group: 'Nhóm',
+    'Extension categories': 'Danh mục tiện ích mở rộng',
+    'Choose one `crossbind.category` ID for the feature your extension exposes. The catalog derives the group from that ID. Community packages with a missing or unknown ID appear under Other. Add search terms to npm `keywords`.':
+        'Chọn một mã `crossbind.category` cho chức năng của tiện ích mở rộng. Danh mục xác định nhóm từ mã này. Các gói cộng đồng có mã không hợp lệ hoặc thiếu mã sẽ nằm trong nhóm Khác. Thêm từ khóa tìm kiếm vào `keywords` trên npm.',
     'Packaging and testing': 'Đóng gói và kiểm thử',
     "What an extension's package holds, and how to test it.": 'Package của một extension chứa gì, và cách kiểm thử nó.',
     "What an extension's package holds, and how it is tested.":

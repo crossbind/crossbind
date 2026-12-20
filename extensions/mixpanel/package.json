@@ -20,7 +20,7 @@
         "page.js"
     ],
     "crossbind": {
-        "category": "system"
+        "category": "analytics"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"
@@ -31,8 +31,10 @@
     "keywords": [
         "crossbind-extension",
         "crossbind",
-        "system",
         "mixpanel",
+        "analytics",
+        "events",
+        "tracking",
         "app"
     ],
     "dependencies": {

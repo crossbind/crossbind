@@ -19,7 +19,7 @@
         "page.js"
     ],
     "crossbind": {
-        "category": "system"
+        "category": "communication"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"
@@ -30,8 +30,11 @@
     "keywords": [
         "crossbind-extension",
         "crossbind",
-        "system",
         "livekit",
+        "communication",
+        "audio",
+        "video",
+        "rooms",
         "app"
     ],
     "dependencies": {

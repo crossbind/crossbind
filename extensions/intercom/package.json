@@ -20,7 +20,7 @@
         "page.js"
     ],
     "crossbind": {
-        "category": "system"
+        "category": "communication"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"
@@ -31,8 +31,10 @@
     "keywords": [
         "crossbind-extension",
         "crossbind",
-        "system",
         "intercom",
+        "communication",
+        "customer-support",
+        "chat",
         "app"
     ],
     "dependencies": {

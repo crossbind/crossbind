@@ -3,7 +3,7 @@ import { msg, plural } from '../i18n/index.js';
 import { PORTS } from '../ports/catalog.js';
 import { CATEGORY_GROUPS } from './categories.js';
 
-// The header's Extensions menu: the catalog's four groups (categories.js), each opening its part of /extensions/ with a
+// The header's Extensions menu: the catalog's groups (categories.js), each opening its part of /extensions/ with a
 // line of what it holds. The libraries' line names three of the catalog's libraries and counts the rest; the tools'
 // names three extensions of the Tools group (test/extensions-page.test.mjs).
 export const FEATURED_LIBRARIES = ['gdal', 'sqlite3', 'openssl'];

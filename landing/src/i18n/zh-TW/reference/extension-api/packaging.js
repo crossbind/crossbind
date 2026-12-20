@@ -1,5 +1,9 @@
 // The reference's "Packaging and testing" page (src/reference/pages/extension-api/packaging.js) in Chinese (Taiwan), keyed by its English.
 export default {
+    Group: '群組',
+    'Extension categories': '擴充功能類別',
+    'Choose one `crossbind.category` ID for the feature your extension exposes. The catalog derives the group from that ID. Community packages with a missing or unknown ID appear under Other. Add search terms to npm `keywords`.':
+        '依照擴充功能提供的功能選擇一個 `crossbind.category` ID。目錄會根據該 ID 決定群組。沒有 ID 或 ID 無法辨識的社群套件會列在「其他」下。請將搜尋字詞加入 npm 的 `keywords`。',
     'Packaging and testing': '封裝與測試',
     "What an extension's package holds, and how to test it.": '擴充功能的套件包含哪些內容，以及如何測試它。',
     "What an extension's package holds, and how it is tested.": '擴充功能的套件包含哪些內容，以及測試它的方式。',

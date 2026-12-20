@@ -143,6 +143,7 @@ export const LIBRARY_ROWS = PORTS.map((port) => ({
     role: 'library',
     id: port.family,
     category: port.category,
+    keywords: port.keywords,
     name: port.name,
     package: port.npm,
     summary: port.summary,

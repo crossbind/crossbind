@@ -42,6 +42,7 @@ test("an extension's page is its README: the line under its title, then its sect
             homepage: 'https://example.com/dialog',
             license: 'MIT',
             category: 'system',
+            keywords: [],
             role: 'app',
             platforms: ['macos', 'ios', 'linux', 'windows', 'android'],
             includedBy: null,

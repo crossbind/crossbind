@@ -1,5 +1,9 @@
 // The reference's "Packaging and testing" page (src/reference/pages/extension-api/packaging.js) in Turkish, keyed by its English.
 export default {
+    Group: 'Grup',
+    'Extension categories': 'Uzantı kategorileri',
+    'Choose one `crossbind.category` ID for the feature your extension exposes. The catalog derives the group from that ID. Community packages with a missing or unknown ID appear under Other. Add search terms to npm `keywords`.':
+        'Uzantının sunduğu özellik için tek bir `crossbind.category` kimliği seçin. Katalog grubu bu kimlikten belirler. Kimliği eksik veya tanınmayan topluluk paketleri Diğer altında görünür. Arama terimlerini npm `keywords` alanına ekleyin.',
     'Packaging and testing': 'Paketleme ve test',
     "What an extension's package holds, and how to test it.":
         'Bir uzantının paketinin içerdikleri ve nasıl test edileceği.',

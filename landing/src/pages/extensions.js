@@ -9,7 +9,7 @@ import { fill, msg } from '../i18n/index.js';
 import { LIBRARIES_INTRO, LIBRARY_ROWS, WASI_TOOLS_BLOCKS } from '../ports/pages.js';
 import { RELEASE } from '../release.js';
 
-// /extensions/: crossbind's libraries and extensions, under the four groups and their categories of
+// /extensions/: crossbind's libraries and extensions, under the groups and their categories of
 // extensions/categories.js, each row opening its page: a library's at /extensions/<family>/ (ports/pages.js), an
 // extension's its README (scripts/site/build-extension-pages.mjs), whose package.json names its category. Only an
 // extension's one-line summary is written here: the test checks that every package of the repository has a row and a
@@ -33,6 +33,7 @@ const row = (name, summary, { isAdded = false } = {}) => {
         role: extension.role,
         id: name,
         category: extension.category,
+        keywords: extension.keywords,
         name,
         package: extension.package,
         summary,
