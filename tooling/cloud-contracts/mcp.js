@@ -75,5 +75,8 @@ export const appTools = [
     define('get_handoff', 'Find an existing Android handoff by source revision.', 'read', { app, version }),
 ];
 
-export const assistantTools = appTools.map((entry) =>
-    ['start_preview', 'stop_preview'].includes(entry.tool.name) ? { ...entry, scope: 'apps:share' } : entry);
+export const assistantTools = appTools.map((entry) => {
+    if (!['start_preview', 'stop_preview'].includes(entry.tool.name)) return entry;
+    const scope = 'apps:share';
+    return { ...entry, scope, tool: { ...entry.tool, securitySchemes: [{ type: 'oauth2', scopes: [scope] }] } };
+});

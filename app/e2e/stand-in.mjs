@@ -271,6 +271,10 @@ export async function standIn({
             if (!LOOPBACK_RETURN.test(back ?? '')) return { answers: null };
             return { answers: await fetch(back).then(() => true, () => false) };
         },
+        signInCounts: () => ({
+            starts: cloud.calls.filter((each) => each.host === 'api' && each.call.startsWith('GET /app/sign-in?')).length,
+            trades: callsOf('POST /v1/app/token'),
+        }),
         calls: ({ call }) => ({ count: callsOf(call) }),
         unreachable: ({ call, isUnreachable = true }) => cloud.unreachable(call, isUnreachable),
         compiles: answerCompiles,
