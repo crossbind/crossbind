@@ -8,8 +8,14 @@ import { spawnCommandSync } from '../lib/command.mjs';
 
 // The packages whose `test` a workflow runs; the others' are not kept to pass.
 export const CI_TESTED = Object.freeze([
-    'crossbind', '@crossbind/app', '@crossbind/cloud', '@crossbind/learn', '@crossbind/landing',
-    '@crossbind/playground', '@crossbind/signing-kit', '@crossbind/cloud-contracts',
+    'crossbind',
+    '@crossbind/app',
+    '@crossbind/cloud',
+    '@crossbind/learn',
+    '@crossbind/landing',
+    '@crossbind/playground',
+    '@crossbind/signing-kit',
+    '@crossbind/cloud-contracts',
 ]);
 const SITE_FIXTURE = 'scripts/release/test/fixtures/site-release/beta.json';
 const NO_COMMIT = /^0+$/;
