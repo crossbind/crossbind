@@ -262,6 +262,7 @@
         panel->closing = YES;
         panel->search.delegate = nil;
         [panel->search abortEditing];
+        panel->search.stringValue = @"";
         panel.initialFirstResponder = nil;
         panel->choices.delegate = nil;
         panel->choices.dataSource = nil;
@@ -273,10 +274,24 @@
         }
         auto request = *panel->pending;
         panel->pending.reset();
-        // endSheet detaches the panel. Close this single-use window as well.
+        // AppKit can retain a closed panel. Release the page's data and controls
+        // at dismissal, independently of the window's lifetime.
         [panel makeFirstResponder:nil];
         [panel close];
-        request.resolve(panel->result);
+        panel.title = @"";
+        panel.contentView = nil;
+        panel->scroll = nil;
+        panel->body = nil;
+        panel->fields = nil;
+        panel->commands = nil;
+        panel->required = nil;
+        panel->message = nil;
+        panel->search = nil;
+        panel->choices = nil;
+        panel->accept = nil;
+        std::vector<size_t>().swap(panel->filtered);
+        panel->submission.reset();
+        request.resolve(std::move(panel->result));
     }];
     call.onCancel([weak] {
         crossbind::onMainThread([weak] { [weak finish:Value{}]; });
