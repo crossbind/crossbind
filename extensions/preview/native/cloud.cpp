@@ -43,12 +43,19 @@ bool isOnThisMachine() { return config().api.rfind("http://127.0.0.1:", 0) == 0 
 // A sign-in under way: its call, the verifier its challenge is of and the state it drew, both before its page is
 // given; its page; whether a sheet of the system's may show it; whether its code is being traded; and on Windows and Linux
 // what closes the port its return comes to.
+std::string authOrigin() {
+    if (config().api == "https://api.crossbind.dev") return "https://auth.crossbind.dev";
+    if (config().api == "https://api-staging.crossbind.dev") return "https://auth-staging.crossbind.dev";
+    return {};
+}
+
 struct SignIn {
     explicit SignIn(Call call) : call(std::move(call)), verifier(toBase64url(randomBytes(DRAWN_BYTES))), state(toBase64url(randomBytes(DRAWN_BYTES))) {}
 
     const Call call;
     const std::string verifier;
     const std::string state;
+    std::string redirect;
     std::mutex mutex;
     std::condition_variable changed;
     bool isEnded = false;
@@ -105,7 +112,12 @@ void trade(const std::shared_ptr<SignIn> &attempt, const Returned &returned, std
     if (refused) return told(*refused);
     const Value::Object body{{"code", returned.code}, {"code_verifier", attempt->verifier}, {"client", "app"}, {"version", config().version},
         {"platform", config().platform}, {"os", config().system}};
-    askCloud("POST", "/v1/app/token", "", Value(body).json(), [attempt, told](Failure failure, int status, Value answer) {
+    const bool managed = !authOrigin().empty();
+    const std::string form = "grant_type=authorization_code&client_id=crossbind-app&code=" + escapedValue(returned.code)
+        + "&code_verifier=" + escapedValue(attempt->verifier) + "&redirect_uri=" + escapedValue(attempt->redirect)
+        + "&resource=" + escapedValue(config().api) + "&version=" + escapedValue(config().version)
+        + "&platform=" + escapedValue(config().platform) + "&os=" + escapedValue(config().system);
+    askCloud("POST", managed ? "/oauth/token" : "/v1/app/token", "", managed ? form : Value(body).json(), [attempt, told](Failure failure, int status, Value answer) {
         const auto failed = [&attempt, &told](const std::string &words) {
             told(words);
             failSignIn(attempt, words);
@@ -131,7 +143,7 @@ void trade(const std::shared_ptr<SignIn> &attempt, const Returned &returned, std
 // A return that carries the sign-in's state, as the app drew it for this sign-in alone: its proof.
 std::optional<Returned> returnOf(const std::shared_ptr<SignIn> &attempt, const std::string &query) {
     std::optional<Returned> returned = returnedOf(query);
-    if (!returned || !isSameSecret(returned->state, attempt->state)) return std::nullopt;
+    if (!returned || !isSameSecret(returned->state, attempt->state) || returned->issuer != escapedValue(authOrigin())) return std::nullopt;
     return returned;
 }
 
@@ -199,11 +211,15 @@ void startSignIn(Call call) {
 #endif
     sha256(attempt->verifier, [attempt, back](Failure failure, std::string digest) {
         if (failure) return failSignIn(attempt, "crossbind could not start the sign-in: " + *failure);
-        const std::string page = config().api + "/app/sign-in?code_challenge_method=S256&code_challenge=" + toBase64url(digest) + "&state="
+        const std::string issuer = authOrigin();
+        const std::string start = issuer.empty() ? config().api + "/app/sign-in?"
+            : issuer + "/oauth/authorize?client_id=crossbind-app&response_type=code&resource=" + escapedValue(config().api) + "&";
+        const std::string page = start + "code_challenge_method=S256&code_challenge=" + toBase64url(digest) + "&state="
                                  + attempt->state + "&redirect_uri=" + escapedValue(back);
         {
             std::lock_guard<std::mutex> lock(attempt->mutex);
             if (attempt->isEnded) return;
+            attempt->redirect = back;
             attempt->page = page;
         }
         attempt->call.send(Value::Object{{"page", page}});
@@ -413,9 +429,10 @@ void askCloud(const std::string &method, const std::string &path, const std::str
     std::function<void(Failure failure, int status, Value answer)> done) {
     crossbind::Request::Headers headers{{"Accept", "application/json"}};
     if (!token.empty()) headers.emplace_back("Authorization", "Bearer " + token);
-    if (!body.empty()) headers.emplace_back("Content-Type", "application/json");
+    const bool oauth = path == "/oauth/token";
+    if (!body.empty()) headers.emplace_back("Content-Type", oauth ? "application/x-www-form-urlencoded" : "application/json");
     try {
-        crossbind::fetch(method, config().api + path, headers, body, [done](Failure failure, crossbind::FetchResponse response) {
+        crossbind::fetch(method, (oauth ? authOrigin() : config().api) + path, headers, body, [done](Failure failure, crossbind::FetchResponse response) {
             if (failure) {
                 done(failure, 0, {});
                 return;

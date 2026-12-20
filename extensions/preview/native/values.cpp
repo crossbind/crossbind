@@ -464,6 +464,7 @@ std::string escapedValue(const std::string &value) {
 std::optional<Returned> returnedOf(std::string_view query) {
     std::optional<std::string> code;
     std::optional<std::string> state;
+    std::optional<std::string> issuer;
     for (std::size_t from = 0; from <= query.size();) {
         const std::size_t amp = query.find('&', from);
         const std::string_view part = query.substr(from, amp == std::string_view::npos ? std::string_view::npos : amp - from);
@@ -474,12 +475,15 @@ std::optional<Returned> returnedOf(std::string_view query) {
         } else if (part.substr(0, 6) == "state=") {
             if (state) return std::nullopt;
             state = std::string(part.substr(6));
+        } else if (part.substr(0, 4) == "iss=") {
+            if (issuer) return std::nullopt;
+            issuer = std::string(part.substr(4));
         }
         if (amp == std::string_view::npos) break;
         from = amp + 1;
     }
     if (!code || !state || !isDrawn(*code) || !isDrawn(*state)) return std::nullopt;
-    return Returned{*code, *state};
+    return Returned{*code, *state, issuer.value_or("")};
 }
 
 std::optional<std::string> signedInQuery(const std::string &url) {

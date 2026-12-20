@@ -6,6 +6,13 @@ import path from 'node:path';
 // Where crossbind cloud is, and this machine's sign-in to it (`crossbind login`), kept per cloud address.
 
 export const DEFAULT_CLOUD_URL = 'https://api.crossbind.dev';
+// Only the two managed APIs have a separate trusted issuer.
+export function issuerFor(url) {
+    if (url === DEFAULT_CLOUD_URL) return 'https://auth.crossbind.dev';
+    if (url === 'https://api-staging.crossbind.dev') return 'https://auth-staging.crossbind.dev';
+    return null;
+}
+
 export const CREDENTIALS_FILE = path.join(os.homedir(), '.crossbind', 'credentials.json');
 const URL_VARIABLE = 'CROSSBIND_CLOUD_URL';
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);

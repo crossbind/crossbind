@@ -4,8 +4,8 @@ export * from './index.js';
 // The clouds a build asks, each with its snapshot host: crossbind cloud's own two, and one on this machine's loopback,
 // as CI's stand-in and the cloud's local run serve, which names its snapshot host itself.
 const CLOUDS = Object.freeze({
-    production: { api: 'https://api.crossbind.dev', snapshots: 'https://snapshots.crossbind.dev' },
-    staging: { api: 'https://api-staging.crossbind.dev', snapshots: 'https://snapshots-staging.crossbind.dev' },
+    production: { api: 'https://api.crossbind.dev', snapshots: 'https://snapshots.crossbind.run' },
+    staging: { api: 'https://api-staging.crossbind.dev', snapshots: 'https://snapshots-staging.crossbind.run' },
 });
 const LOOPBACK = /^http:\/\/(127\.0\.0\.1|localhost):[1-9]\d{0,4}$/;
 // Ubuntu 22.04's libsecret, its headers and its library for each architecture, as its Packages index pins them.

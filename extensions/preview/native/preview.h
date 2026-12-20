@@ -263,6 +263,7 @@ std::string escapedValue(const std::string &value);
 struct Returned {
     std::string code;
     std::string state;
+    std::string issuer;
 };
 // The return a query carries, code=…&state=… in either order, each as the cloud draws it; none for any other query.
 std::optional<Returned> returnedOf(std::string_view query);

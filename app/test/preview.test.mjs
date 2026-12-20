@@ -7,8 +7,8 @@ import preview from '@crossbind/extension-preview';
 import { ACCOUNT_FUNCTIONS, PROJECTS_FUNCTIONS } from '../e2e/functions.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.resolve('@crossbind/extension-preview')));
-const PRODUCTION = { api: 'https://api.crossbind.dev', snapshots: 'https://snapshots.crossbind.dev' };
-const STAGING = { api: 'https://api-staging.crossbind.dev', snapshots: 'https://snapshots-staging.crossbind.dev' };
+const PRODUCTION = { api: 'https://api.crossbind.dev', snapshots: 'https://snapshots.crossbind.run' };
+const STAGING = { api: 'https://api-staging.crossbind.dev', snapshots: 'https://snapshots-staging.crossbind.run' };
 const LOOPBACK = { cloud: 'http://127.0.0.1:8686', snapshots: 'http://127.0.0.1:8687' };
 const ON_THIS_MACHINE = { api: LOOPBACK.cloud, snapshots: LOOPBACK.snapshots };
 

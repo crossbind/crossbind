@@ -34,7 +34,10 @@ test('an Actions identity is exchanged for a scoped token and is never passed to
     } });
     await client.workspaces();
     expect(new URL(calls[0].address).searchParams.get('audience')).toBe(url + '/v1/oidc/deployment');
-    expect(calls[1].options.body).toBe('{"assertion":"assertion"}');
+    expect(calls[1].address).toBe('https://auth.crossbind.dev/oauth/token');
+    expect(Object.fromEntries(new URLSearchParams(calls[1].options.body))).toEqual({
+        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', grant_id: 'deployment', resource: url, assertion: 'assertion',
+    });
     expect(calls[2].options.headers.authorization).toBe('Bearer cbo_' + 'b'.repeat(43));
     expect(calls.every((call) => call.options.redirect === 'error')).toBe(true);
     await expect(cloudClient({ env: { ...ci, ACTIONS_ID_TOKEN_REQUEST_URL: 'https://elsewhere.test' } })).rejects.toThrow('GitHub Actions');
