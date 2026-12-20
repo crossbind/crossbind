@@ -6,7 +6,8 @@ import * as sdk from '@crossbind/extension-firebase-storage/page';
 import { connectProject, launch } from './test.mjs';
 
 test('Cloud files connects a test project and exercises the page API', async (t) => {
-    const demo = await launch(t, build, parseHTML, sdk, 'services/firebase-storage', (name) => name.endsWith('getDownloadURL') ? 'https://example.test/private' : false);
+    const downloadURL = 'https://example.test/private?token=storage-test-token';
+    const demo = await launch(t, build, parseHTML, sdk, 'services/firebase-storage', (name) => name.endsWith('getDownloadURL') ? downloadURL : false);
     await connectProject(demo);
     const { el, click, calls } = demo;
     el('bucket').value = 'gs://invalid';
@@ -19,8 +20,8 @@ test('Cloud files connects a test project and exercises the page API', async (t)
     assert.match(path, /^crossbind-demo\/note-.*\.txt$/);
     assert.equal(Buffer.from(base64, 'base64').toString(), 'Günlük ✓');
     await click('url');
-    assert.equal(el('address').value, 'https://example.test/private');
-    assert.ok(!el('log').textContent.includes('https://example.test/private'));
+    assert.equal(el('address').value, downloadURL);
+    assert.doesNotMatch(el('log').textContent, /https?:\/\/|storage-test-token/i);
     await click('hide');
     assert.equal(el('address').value, '');
     await click('delete');
