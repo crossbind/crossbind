@@ -31,6 +31,7 @@ tooling/create-app/templates/
 
 # dependencies
 node_modules
+.pnpm-store/
 
 # IDEs and editors
 /.idea
