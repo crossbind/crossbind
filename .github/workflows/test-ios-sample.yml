@@ -52,6 +52,7 @@ jobs:
     build:
         needs: bridge-tools
         runs-on: macos-latest
+        timeout-minutes: 30
         # main's pushes alone reach the ci-cache environment, whose secrets write the compiler cache; it records no deployment.
         environment:
             name: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'ci-cache' || '' }}
@@ -123,6 +124,7 @@ jobs:
             - name: Build examples/lib-prebuilt-matrix
               run: pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build:ios
             - name: Pod install
+              timeout-minutes: 8
               # CocoaPods resolves paths through the symlink thicket a pnpm workspace creates and
               # intermittently dies on "pathname contains null byte" - its own issue list calls that one
               # "sometimes". Retrying costs a minute; letting a known flake fail the release path costs a
@@ -149,13 +151,31 @@ jobs:
                   done
                   echo "pod install could not use the prebuilt React Native artifacts three times - check Maven Central, this is not a flake"
                   exit 1
-            - name: E2E IOS
-              # The playground under e2e/ needs the full port matrix and its own pods; CI builds the
-              # sample, the same boundary ci:linux:e2e draws.
+            # Run the sample's e2e:ios commands separately so a stalled build and a stuck driver are distinguishable.
+            - name: Build and launch the React Native sample in the Simulator
+              timeout-minutes: 15
+              working-directory: examples/mobile-reactnative-cli
+              run: npm run run:ios
+            - name: Check the sample with Maestro
+              id: maestro
+              timeout-minutes: 7
+              working-directory: examples/mobile-reactnative-cli
               env:
                   # Simulator boot on hosted runners regularly exceeds Maestro's default driver timeout.
                   MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000'
-              run: pnpm run ci:ios:e2e
+              shell: bash
+              run: |
+                  set -o pipefail
+                  mkdir -p "$HOME/.maestro/tests"
+                  npm run maestro:ios 2>&1 | tee "$HOME/.maestro/tests/console.log"
+            - name: Keep Maestro logs and screenshots on failure
+              if: failure() && steps.maestro.outcome == 'failure'
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: ios-sample-maestro-${{ github.run_attempt }}
+                  path: ~/.maestro/tests/
+                  include-hidden-files: true
+                  retention-days: 7
             # sccache finishes the cache writes it still holds as it stops, and reports what the job took from the cache.
             - name: Stop the compiler cache
               if: ${{ always() && env.CROSSBIND_SCCACHE == '1' }}
