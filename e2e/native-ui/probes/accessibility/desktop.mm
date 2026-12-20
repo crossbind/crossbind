@@ -284,9 +284,15 @@ static void taskViews(NSView *view, NSMutableDictionary *controls) {
 }
 
 static void inspectSheet(NSView *page, const std::string &action, crossbind::Call call) {
-    static __weak NSWindow *tracked;
+    // A closed NSPanel can outlive its content on macOS 26. Check the content
+    // on every dismissal and catch windows accumulating across presentations.
+    static __weak NSView *content;
+    static NSHashTable<NSWindow *> *panels = [NSHashTable weakObjectsHashTable];
     NSWindow *panel = page.window.attachedSheet;
-    if (panel) tracked = panel;
+    if (panel) {
+        content = panel.contentView;
+        [panels addObject:panel];
+    }
     NSMutableDictionary *controls = [NSMutableDictionary dictionary];
     if (panel) taskViews(panel.contentView, controls);
     NSTextField *name = controls[@"Folder name"], *alias = controls[@"Alias"], *message = controls[@"Validation"];
@@ -309,8 +315,12 @@ static void inspectSheet(NSView *page, const std::string &action, crossbind::Cal
     if (action == "sheet:save") [submit performClick:nil];
     if (action == "sheet:choose") [(NSButton *)controls[@"Choose"] performClick:nil];
     if (action == "sheet:cancel") [panel cancelOperation:nil];
+    NSArray<NSWindow *> *remaining = panels.allObjects;
+    NSWindow *last = remaining.firstObject;
+    bool alive = content || remaining.count > 1 || last.isVisible || last.sheetParent || last.title.length;
     call.resolve(crossbind::Value::Object{
-        {"open", panel != nil}, {"alive", tracked != nil}, {"rows", int(table.numberOfRows)},
+        {"open", panel != nil}, {"alive", alive}, {"rows", int(table.numberOfRows)},
+        {"contentAlive", content != nil}, {"panels", int(remaining.count)},
         {"visible", bool(panel.isVisible)}, {"key", bool(panel.isKeyWindow)}, {"edited", bool(edited)},
         {"responder", NSStringFromClass(panel.firstResponder.class).UTF8String ?: ""}, {"search", controls[@"Search"] != nil},
         {"enabled", submit.enabled == YES}, {"input", name != nil}, {"aliasHidden", alias == nil || alias.hidden == YES},
