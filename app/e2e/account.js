@@ -144,11 +144,15 @@ async function signIns({ projects: hasProjects }) {
     await toRun('approve', { account: 'empty', isEnded: true });
     await press('button', SIGN_IN);
     const shown = await up(SIGN_IN);
-    const refused = await waitFor(() => textIn(shown, '.say.warn'), SHEET_MS, 'the refusal of a code that had ended');
+    const refused = await waitFor(() => textIn(sheet(SIGN_IN), '.say.warn'), SHEET_MS, 'the refusal of a code that had ended')
+        .catch(async (error) => {
+            const { starts, trades } = await toRun('signInCounts', {});
+            throw new Error(`${error.message} (local starts ${starts}, token exchanges ${trades}, sheet replaced ${shown !== sheet(SIGN_IN)})`);
+        });
     await shot('signin-refused');
     // Start again, which no account is approved for: its page waits, as its user's does until they sign in, and the
     // sheet with it. Cancel ends the sign-in, and on Windows and Linux its loopback with it.
-    await press('button', 'Start again', shown);
+    await press('button', 'Start again', sheet(SIGN_IN));
     const waiting = await waitFor(() => !textIn(sheet(SIGN_IN), '.say.warn') && textIn(sheet(SIGN_IN), '.say'), SHEET_MS, 'the sheet that waits');
     await shot('signin-waiting');
     await press('button', 'Cancel', sheet(SIGN_IN));

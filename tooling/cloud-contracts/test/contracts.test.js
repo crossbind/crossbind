@@ -1,9 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { authorizationServer, protectedResource, registration, roles, scopes, studioScopes } from '../access.js';
+import { assistantScopes, authMetadata, authorizationServer, protectedResource, registration, roles, scopes, studioScopes } from '../access.js';
 import { DEVICE_CODE, POLL_WORDS, VERIFIER, deviceLabel } from '../account.js';
 import { handoffView } from '../handoff.js';
-import { assistantScopes, authMetadata } from '../access.js';
 import { appTools, assistantTools, tools, versions } from '../mcp.js';
 import { isPlainPath } from '../snapshots.js';
 import { openApi } from '../openapi.js';
@@ -91,6 +90,7 @@ test('managed OAuth unifies grants and separates sharing from editing', () => {
     assert.ok(metadata.grant_types_supported.includes('urn:ietf:params:oauth:grant-type:jwt-bearer'));
     for (const { tool, scope } of assistantTools) {
         assert.ok(assistantScopes.includes(scope));
+        assert.deepEqual(tool.securitySchemes, [{ type: 'oauth2', scopes: [scope] }]);
         assert.equal(scope === 'apps:share', ['start_preview', 'stop_preview'].includes(tool.name));
     }
 });
