@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inspectWorkspaceTarball, packWorkspacePackage } from './package-artifact.mjs';
 import { MULTI_PLATFORM_RUNNERS, findBuildManifests, validateWorkspaceReleasePlan, writeAggregateDistCMake } from './workspace-release.mjs';
-import { NODE_RUNNER_BUILDS, differentBridges } from './node-packages.mjs';
+import { NODE_RUNNER_BUILDS, differentBridges, macosBridgeProjects } from './node-packages.mjs';
 import { appendGitHubOutput, writeJson } from './release-lib.mjs';
 
 const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -49,7 +49,10 @@ const missingRunners = [...requiredRunners].filter((runner) => !inputs.some((inp
 if (missingRunners.length) throw new Error(`Missing required platform build manifest(s): ${missingRunners.join(', ')}.`);
 if (valueOf('--node-bridges') || valueOf('--node-macos-bridges')) {
     if (!valueOf('--node-bridges') || !valueOf('--node-macos-bridges')) throw new Error('--node-bridges and --node-macos-bridges go together.');
-    const projects = [...plan.buildOrderByRunner['node-macos'], ...plan.multiPlatform].map((name) => workspace[name].path);
+    const projects = [
+        ...macosBridgeProjects(plan),
+        ...plan.multiPlatform.map((name) => ({ linux: workspace[name].path, macos: workspace[name].path })),
+    ];
     const different = differentBridges(path.resolve(valueOf('--node-bridges')), path.resolve(valueOf('--node-macos-bridges')), projects);
     if (different.length) throw new Error(`The macOS addons bound bridges other than the Linux job's: ${different.slice(0, 5).join(', ')}`);
 }

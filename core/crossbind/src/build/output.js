@@ -5,6 +5,7 @@ import { readSettings } from '../run/runner.js';
 import { codeOf } from '../config/packages.js';
 import { ask, archiveOf } from '../config/library.js';
 import { outputFor, outputsOf } from '../config/outputs.js';
+import loadConfig, { projectOf } from '../config/loadConfig.js';
 import { targetOf } from '../config/targets.js';
 import { computeInputStamp } from '../utils/inputStamp.js';
 import { languageInputs } from '../utils/languageInputs.js';
@@ -150,6 +151,26 @@ const extensionsOf = spec => [spec.extension, ...spec.providers, ...spec.adapter
 const codeOfAll = (config, extensions) => extensions.map(extension => [extension.name, extension.options, codeOf(extension, config.paths.output),
     extension.root ? undefined : extension]);
 
+// A loader also serves optional addons built on other runners. Read each platform's library
+// settings from its own dependency graph, without requiring its archives on this machine.
+async function loaderTargets(config, outputs, spec, base, jobs) {
+    const configs = new Map(jobs.map(job => [job.platform, job.config]));
+    const available = [];
+    for (const target of config.targets) {
+        const item = targetOf(target, config);
+        if (outputFor(outputs, item) !== spec) continue;
+        item.package = spec.packaged({ ...base, ...item });
+        if (item.package && !configs.has(item.platform)) {
+            configs.set(item.platform, await loadConfig(config.paths.project, undefined, {
+                platform: item.platform, source: projectOf(config).config,
+            }));
+        }
+        item.env = getData(configs.get(item.platform) ?? config, 'env', target);
+        available.push(item);
+    }
+    return available;
+}
+
 // A shell may supply a build step that only handles its own files. It can run without a compiler or platform image until
 // the project adds native inputs, and so can an output that would compile them in its own tree.
 function hasNativeBuild(config, spec) {
@@ -189,8 +210,7 @@ export async function buildOutput(config, pending, params, { rebuildOption, bind
             target.compileInputs = target.outputFlags?.length ? item.inputs : [];
             return item;
         }));
-        const available = spec.packaged && config.targets.filter(target => outputFor(outputs, targetOf(target, config)) === spec)
-            .map(target => ({ ...targetOf(target, config), package: spec.packaged({ ...base, ...targetOf(target, config) }), env: getData(config, 'env', target) }));
+        const available = spec.packaged && await loaderTargets(config, outputs, spec, base, jobs);
         const packaged = available && available.some(item => item.package);
         config.outputRoots = [...new Set([...(config.outputRoots ?? []), ...extensions.map(item => item.root), platformFor(config, targets[0]).extension.root,
             ...contexts.flatMap(item => item.inputs)].filter(Boolean))];

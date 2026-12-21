@@ -199,6 +199,43 @@ test('a train with standalone Node-API packages builds the platform packages the
     fs.rmSync(root, { recursive: true, force: true });
 });
 
+test('the Linux Node job generates bindings once without trying to build the macOS addon', async (t) => {
+    const version = '2.0.0-beta.2';
+    const {
+        variants,
+        node: [bindings, darwin],
+    } = nodeFamily('zlib', { variantVersion: version, nodeVersion: version });
+    bindings.manifest.optionalDependencies = { [darwin.name]: version };
+    bindings.manifest.devDependencies = Object.fromEntries(variants.map(({ name }) => [name, version]));
+    bindings.manifest.scripts = { build: 'node build.cjs' };
+    const root = fixtureRepository([...variants, bindings, darwin]);
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    fs.mkdirSync(path.join(root, 'extensions/zlib/linux/dist/prebuilt/linux-x64-mt-release/lib'), { recursive: true });
+    fs.writeFileSync(
+        path.join(root, bindings.path, 'build.cjs'),
+        "require('node:fs').appendFileSync('targets', process.env.CROSSBIND_PLATFORM || 'all')",
+    );
+    const plan = await buildWorkspaceReleasePlan({
+        root,
+        channel: 'beta',
+        gitCommit: COMMIT,
+        registry: { status: async () => ({ channelVersion: '2.0.0-beta.1' }) },
+    });
+    fs.writeFileSync(path.join(root, 'plan.json'), JSON.stringify(plan));
+    execFileSync(process.execPath, [
+        path.join(ROOT, 'scripts/release/build-workspace-artifacts.mjs'),
+        '--root',
+        root,
+        '--runner',
+        'node',
+        '--node-platform',
+        'linux',
+        '--plan',
+        path.join(root, 'plan.json'),
+    ]);
+    assert.equal(fs.readFileSync(path.join(root, bindings.path, 'targets'), 'utf8'), 'linux');
+});
+
 test('a train refuses standalone Node-API packages without the platform packages they link from its tarballs', async () => {
     const { variants, node } = nodeFamily('zlib', { variantVersion: '2.0.0-beta.1', nodeVersion: '2.0.0-beta.2' });
     const root = fixtureRepository([...variants, ...node], { trainVersion: '2.0.0-beta.2' });
