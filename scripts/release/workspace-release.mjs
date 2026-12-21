@@ -24,6 +24,8 @@ const WORKSPACE_LAYOUT = [
 
 const RUNTIME_DEPENDENCY_FIELDS = ['dependencies', 'optionalDependencies'];
 const RELEASE_DEPENDENCY_FIELDS = [...RUNTIME_DEPENDENCY_FIELDS, 'peerDependencies'];
+// create-crossbind also embeds the build tools each generated project installs.
+const TEMPLATE_DEPENDENCY_FIELDS = [...RELEASE_DEPENDENCY_FIELDS, 'devDependencies'];
 
 function readJson(file) {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -88,7 +90,7 @@ export function discoverPublishablePackages(root = process.cwd()) {
         const templateManifest = readJson(path.join(root, generator.path, 'src', 'manifest.json'));
         for (const entry of templateManifest) {
             const sourceManifest = readJson(path.join(root, entry.source, 'package.json'));
-            for (const field of RELEASE_DEPENDENCY_FIELDS) {
+            for (const field of TEMPLATE_DEPENDENCY_FIELDS) {
                 for (const [name, range] of Object.entries(sourceManifest[field] ?? {})) {
                     if (!byName.has(name)) continue;
                     generator.localDependencies[name] = { range, field: `template.${entry.key}.${field}` };

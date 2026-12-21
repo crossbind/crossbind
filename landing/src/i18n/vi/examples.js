@@ -19,6 +19,7 @@ export default {
     'Mobile · React Native · Native CLI': 'Di động · React Native · Native CLI',
     'Mobile · React Native · Expo': 'Di động · React Native · Expo',
     'Desktop · App': 'Desktop · Ứng dụng',
+    'Desktop · Native UI': 'Desktop · Native UI',
     'Desktop · Electron': 'Desktop · Electron',
     'Edge · Cloudflare Worker': 'Edge · Cloudflare Worker',
     Executable: 'File thực thi',

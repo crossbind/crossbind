@@ -426,6 +426,9 @@ test('a full common-version train builds generated-template dependencies before 
     });
     assert.equal(plan.trainVersion, '2.0.0-beta.2');
     assert.equal(plan.packageCount, 2);
+    const generator = plan.packages.find((candidate) => candidate.name === 'create-crossbind');
+    assert.deepEqual(generator.publishLocalDependencies, ['@crossbind/plugin-vite']);
+    assert.equal(generator.localDependencies['@crossbind/plugin-vite'].field, 'template.web-react-vite.devDependencies');
     assert.ok(plan.publishOrder.indexOf('@crossbind/plugin-vite') < plan.publishOrder.indexOf('create-crossbind'));
     assert.ok(plan.buildOrderByRunner.linux.indexOf('@crossbind/plugin-vite') < plan.buildOrderByRunner.linux.indexOf('create-crossbind'));
 });

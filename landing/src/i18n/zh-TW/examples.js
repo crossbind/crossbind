@@ -19,6 +19,7 @@ export default {
     'Mobile · React Native · Native CLI': '行動裝置 · React Native · Native CLI',
     'Mobile · React Native · Expo': '行動裝置 · React Native · Expo',
     'Desktop · App': '桌面 · App',
+    'Desktop · Native UI': '桌面 · Native UI',
     'Desktop · Electron': '桌面 · Electron',
     'Edge · Cloudflare Worker': '邊緣 · Cloudflare Worker',
     Executable: '執行檔',
