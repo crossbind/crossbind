@@ -51,6 +51,7 @@ test('a client gets Markdown when it names text/markdown at least as high as HTM
 
 const PAGE_HTML = '<!doctype html><title>page</title>';
 const FILES = {
+    '/index.md': '# crossbind\n',
     '/guide/quick-start.md': '# Quick start\n',
     '/tr/guide/quick-start.md': '# Hızlı başlangıç\n',
     '/tr.md': '# crossbind\n',
@@ -103,6 +104,14 @@ test('a page that moved answers a Markdown client with the redirect a browser ge
         assert.equal(response.headers.get('location'), `${SITE}/extensions/`, accept);
         assert.ok(varies(response), accept);
     }
+});
+
+test('the Markdown home page exposes both catalogs alongside OpenAPI', async () => {
+    const response = await onRequest(pagesContext('/', { accept: 'text/markdown' }).context);
+    const links = response.headers.get('link');
+    assert.ok(links.includes('</openapi.json>; rel="service-desc"'));
+    assert.ok(links.includes('</.well-known/api-catalog>; rel="api-catalog"'));
+    assert.ok(links.includes('</.well-known/ai-catalog.json>; rel="ai-catalog"'));
 });
 
 test('a HEAD request for Markdown gets the twin\'s headers', async () => {

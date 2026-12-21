@@ -20,6 +20,7 @@ import { RELEASE } from './release.js';
 export const BRAND = 'crossbind';
 
 export const SITE = 'https://crossbind.dev';
+export const MCP_URL = 'https://mcp.crossbind.dev/mcp';
 
 // The landing page's own title and description. index.html carries the same title as the
 // dev-server fallback; the build's prerender step writes these into every page's <head>

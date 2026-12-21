@@ -4,10 +4,12 @@
 /agent/prompt.md
   Content-Type: text/markdown; charset=utf-8
 
-# Where an agent that reads the home page finds what the site offers it (RFC 8288): the documentation index, and the
-# skill index `npx skills add crossbind.dev` reads (src/agent-skills.js).
+# Agents discover documentation, skills, APIs and the Cloud MCP server from the home page (RFC 8288).
 /
-  Link: </llms.txt>; rel="describedby"; type="text/plain", </.well-known/agent-skills/index.json>; rel="describedby"; type="application/json", </.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </.well-known/agent-skills/index.json>; rel="describedby"; type="application/json", </.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json", </.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/ai-catalog+json"
+
+/.well-known/ai-catalog.json
+  Content-Type: application/ai-catalog+json
 
 /.well-known/api-catalog
   Content-Type: application/linkset+json

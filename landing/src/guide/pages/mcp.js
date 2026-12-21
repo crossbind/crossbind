@@ -1,4 +1,4 @@
-const server = 'https://mcp.crossbind.dev/mcp';
+import { MCP_URL as server } from '../../data.js';
 
 export default {
     slug: 'mcp',

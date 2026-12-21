@@ -37,7 +37,11 @@ test('the HTML, ARD and API catalog lead to the installed skill and the actual G
     assert.equal(skill.url, SITE + json('/.well-known/agent-skills/index.json').skills[0].url);
     for (const entry of manifest.entries) {
         assert.match(entry.identifier, /^urn:air:crossbind\.dev:/);
-        assert.ok(entry.displayName && files.has(new URL(entry.url).pathname));
+        assert.ok(entry.displayName);
+        const url = new URL(entry.url);
+        if (entry.type === 'application/mcp-server-card+json') continue;
+        assert.equal(url.origin, SITE);
+        assert.ok(files.has(url.pathname));
     }
     const [service] = json('/.well-known/api-catalog').linkset;
     assert.equal(service['service-desc'][0].href, api.url);
@@ -46,7 +50,24 @@ test('the HTML, ARD and API catalog lead to the installed skill and the actual G
     assert.equal(paths['/.well-known/search'].get.operationId, 'searchDocs');
     assert.ok(html.includes(`name="agent:endpoint" content="${SITE}/.well-known/search?q={query}"`));
     assert.ok(html.includes(`name="agent:documentation" content="${api.url}"`));
-    assert.match(readFileSync(new URL('../public/_headers', import.meta.url), 'utf8'), /\/\.well-known\/api-catalog\n  Content-Type: application\/linkset\+json/);
+    assert.ok(readFileSync(new URL('../public/_headers', import.meta.url), 'utf8').includes('/.well-known/api-catalog\n  Content-Type: application/linkset+json'));
+});
+
+test('both catalogs lead to the same MCP card and keep OAuth metadata on the resource and issuer hosts', () => {
+    const { entries } = json('/.well-known/ai-catalog.json');
+    const cards = entries.filter((entry) => entry.type === 'application/mcp-server-card+json');
+    assert.equal(cards.length, 1);
+    const [card] = cards;
+    assert.equal(card.identifier, 'urn:air:crossbind.dev:mcp:cloud');
+    assert.equal(card.url, 'https://mcp.crossbind.dev/mcp/server-card');
+    assert.ok(!('data' in card));
+    const { linkset } = json('/.well-known/api-catalog');
+    const mcp = linkset.find(({ anchor }) => anchor === 'https://mcp.crossbind.dev/mcp');
+    assert.deepEqual(mcp['service-desc'], [{ href: card.url, type: card.type }]);
+    assert.equal(mcp['service-doc'][0].href, SITE + '/guide/mcp/');
+    assert.equal(mcp.describedby[0].href, 'https://mcp.crossbind.dev/.well-known/oauth-protected-resource/mcp');
+    const auth = linkset.find(({ anchor }) => anchor === 'https://auth.crossbind.dev');
+    assert.equal(auth['service-desc'][0].href, auth.anchor + '/.well-known/oauth-authorization-server');
 });
 
 test('libraries follow the release channel and the platform filter, including unpublished variants', () => {

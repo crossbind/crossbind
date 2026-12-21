@@ -55,5 +55,9 @@ export async function onRequest({ request, env, next }) {
     const twin = READS.has(request.method) && prefersMarkdown(request.headers.get('accept')) ? await twinOf(request, env) : null;
     const response = varyByAccept(twin ?? await next());
     if (twin) response.headers.append('Link', '</openapi.json>; rel="service-desc"; type="application/json"');
+    if (twin && pathname === '/') {
+        response.headers.append('Link', '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"');
+        response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/ai-catalog+json"');
+    }
     return response;
 }
