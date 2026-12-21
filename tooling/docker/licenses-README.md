@@ -10,14 +10,14 @@ release ships no texts of its own.
 
 Rust is not in these images. It is a tool image of its own, which a build mounts beside the image:
 `rust-web`, `rust-android`, `rust-linux` and `rust-windows`, each built on `rust`. Its texts travel in
-it, under `/toolchain/share/doc/rust/`: the exact Rust 1.99.1 distribution installed by rustup from the
+it, under `/toolchain/share/doc/rust/`: the exact Rust 1.100.1 distribution installed by rustup from the
 digest-pinned bootstrap image (`COPYRIGHT.html` and `COPYRIGHT-library.html` plus the `licenses/` texts
 they reference). `rust-web`'s wasm sysroots are rebuilt from the same pinned Rust release. A build
 copies the standard library's notice beside what it links.
 
 | Image       | Component                                      | File(s) here                                                    | Origin                                                                                                                                                |
 | ----------- | ---------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| base        | Node.js                                        | `node-LICENSE`                                                  | copied from the digest-pinned `node:26.14.0-trixie-slim` image                                                                                        |
+| base        | Node.js                                        | `node-LICENSE`                                                  | copied from the digest-pinned `node:26.15.1-trixie-slim` image                                                                                        |
 | base        | swig (crossbind fork)                          | `swig-LICENSE*`                                                 | built from crossbind/swig @ `d1ad8a01`; only the binary ships, so the texts are copied out of the build stage                                         |
 | base        | Conan and its Python packages                  | `conan/<package>-<version>/`                                    | copied from the `.dist-info` of each wheel `conan-requirements.txt` pins by SHA-256; the Python they run on is Debian's (apt row)                     |
 | base        | sccache                                        | `sccache-LICENSE`                                               | copied from the sha256-pinned mozilla/sccache 0.19.0 static musl release (Apache-2.0)                                                                 |
@@ -30,7 +30,7 @@ copies the standard library's notice beside what it links.
 | android     | Android NDK                                    | `ndk-NOTICE`, `ndk-NOTICE.toolchain`                            | copied from the NDK root; the NDK is additionally governed by the Android SDK license terms accepted at image build time                              |
 | android-app | OpenJDK 21                                     | not duplicated                                                  | Debian convention: `/usr/share/doc/openjdk-21-*/copyright` (apt row)                                                                                  |
 | android-app | Android SDK platform 36 and build tools 36.0.0 | `android-platform-NOTICE.txt`, `android-build-tools-NOTICE.txt` | copied from the checked `platform-36_r02` and `build-tools_r36` archives, governed by the Android SDK license terms as the NDK is                     |
-| android-app | Gradle                                         | `gradle-LICENSE`, `gradle-NOTICE`                               | copied from the sha256-checked Gradle 9.8.1 distribution                                                                                              |
+| android-app | Gradle                                         | `gradle-LICENSE`, `gradle-NOTICE`                               | copied from the sha256-checked Gradle 9.9.4 distribution                                                                                              |
 | android-app | Maven artifacts of the Gradle cache            | not duplicated                                                  | each artifact's POM in `/opt/gradle-ro-cache` names its license                                                                                       |
 | android-app | Hermes                                         | `hermes-LICENSE`                                                | fetched (sha256-pinned) from facebook/hermes @ `hermes-v250829098.0.17`                                                                               |
 | linux       | glibc 2.28 sysroots (Debian 10)                | `linux-sysroot/<triple>/*-copyright`                            | copied from the sha256-pinned Debian 10 packages the sysroots are extracted from (`linux-sysroot.txt`)                                                |

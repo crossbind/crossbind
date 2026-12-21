@@ -5,9 +5,9 @@
 # images. Rust is a tool image of its own (rust.Dockerfile), which a build mounts beside the image.
 # The runtime layout - PATH, Node version, CARGO_HOME, cache permissions - is ours to guarantee.
 
-FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS node
+FROM node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS node
 
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS os
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS os
 
 # A digest-pinned base keeps the package versions it shipped with, so patched ones are pulled in
 # explicitly; --with-new-pkgs lets a security fix bring a new dependency without removing anything.
