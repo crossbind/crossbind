@@ -25,8 +25,7 @@ concurrency:
     cancel-in-progress: true
 
 # The demos main's deploy keeps for later runs, in two caches: the ones installed from npm change with a release or
-# their own sources, the samples and app pictures built from this repository with most commits. Each demo's record
-# says whether its files can be kept.
+# their own sources. The samples and app pictures share an archive, but a sample rebuild does not invalidate pictures.
 env:
     # The wildcard names each entry: actions/cache archives a listed directory whole, so only a named entry can be left out.
     NPM_DEMOS: |
@@ -64,10 +63,6 @@ jobs:
                   cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
-            # The demo build opens every template in a real browser to check that its WebAssembly
-            # module answers; a runner has no browser until Playwright downloads one.
-            - name: Install the smoke-test browser
-              run: pnpm exec playwright install --with-deps chromium
             # A pull request starts from the newest demos main's deploy kept and builds only those its changes reach.
             - name: Restore the demos built from npm
               uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -84,12 +79,14 @@ jobs:
             - name: Select the demos and the apps that use them
               id: select
               run: node scripts/site/demo-shards.mjs ${{ strategy.job-index }} ${{ strategy.job-total }}
-            - name: Build and smoke-test the live demos
+            - name: Prepare the live demos and check the cached app pictures
+              id: prepare
               env:
                   DEMOS: ${{ steps.select.outputs.demos }}
-              run: pnpm --filter @crossbind/landing run demos --only "$DEMOS"
+                  APPS: ${{ steps.select.outputs.apps }}
+              run: node scripts/ci/landing-demos.mjs
             - name: Capture the app pictures
-              if: steps.select.outputs.apps != ''
+              if: steps.prepare.outputs.capture == 'true'
               env:
                   APPS: ${{ steps.select.outputs.apps }}
                   GH_TOKEN: ${{ github.token }}
@@ -154,8 +151,6 @@ jobs:
                   cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
-            - name: Install the smoke-test browser
-              run: pnpm exec playwright install --with-deps chromium
             - name: Restore the demos built from npm
               id: npm-demos
               uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -170,8 +165,9 @@ jobs:
                   path: ${{ env.REPO_DEMOS }}
                   key: landing-repo-demos
                   restore-keys: landing-repo-demos-
-            - name: Build the live example demos
-              run: pnpm --filter @crossbind/landing run demos
+            - name: Prepare the live demos and check the cached app pictures
+              id: prepare
+              run: node scripts/ci/landing-demos.mjs
             # Saved as soon as they change, and from a failed build too: a newer push cancels this run, and the next one
             # should not build them again.
             - name: Keep the demos built from npm
@@ -183,12 +179,16 @@ jobs:
                   path: ${{ env.NPM_DEMOS }}
                   key: landing-npm-demos-${{ hashFiles('landing/public/examples/*/demo.json', '!landing/public/examples/sample-*/demo.json') }}
             - name: Capture the app pictures
+              id: capture
+              if: steps.prepare.outputs.capture == 'true'
               run: pnpm --filter @crossbind/landing run previews
               env:
                   GH_TOKEN: ${{ github.token }}
+            # A failed capture may have overwritten some pictures without updating previews.json.
             - name: Keep the samples and app pictures
               if: >-
-                  ${{ !cancelled() && steps.repo-demos.outputs.cache-matched-key != format('landing-repo-demos-{0}',
+                  ${{ !cancelled() && steps.capture.outcome != 'failure' &&
+                  steps.repo-demos.outputs.cache-matched-key != format('landing-repo-demos-{0}',
                   hashFiles('landing/public/examples/sample-*/demo.json', 'landing/public/examples/apps/previews.json')) }}
               uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:

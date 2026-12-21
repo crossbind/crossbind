@@ -5,15 +5,14 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { APP_LIST, appHref, PREVIEW_HEIGHT, PREVIEW_THEMES, PREVIEW_WIDTH, previewOf } from '../../landing/src/apps/appList.js';
-import { DEMOS, DEMOS_ROOT, RECORD_NAME, treeHash } from './build-example-demos.mjs';
+import { RECORD_NAME, REPOSITORY_ROOT, treeHash } from './build-example-demos.mjs';
 
 // The pictures on /examples/: every library app run once on its own page in each theme, its output saved as the WebP
 // its card shows. `pnpm run previews` runs this under prepare-site, which it needs to start the landing dev
 // server, once `pnpm run demos` has built the modules the apps load; the deploy check (assertAppPreviews) refuses a
 // site that lacks a picture. --base-url points it at a site that is already running, --only at some of the apps.
-// A full capture is skipped while every picture is there and its record names what they are taken from.
+// A picture can be kept while its app and the library module it runs are unchanged.
 
-const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LANDING = path.join(REPOSITORY_ROOT, 'landing');
 const PUBLIC_DIR = path.join(LANDING, 'public');
 const VIEWPORT = { width: 1400, height: 1000 };
@@ -41,9 +40,14 @@ export function previewArea(width, height, frameWidth, frameHeight) {
     return { width, height: shown, drawnHeight: shown * scale };
 }
 
+function hasPicture(root, href) {
+    const file = fs.statSync(path.join(root, href), { throwIfNoEntry: false });
+    return file?.isFile() && file.size > 0;
+}
+
 // The pictures of the apps that are missing under root: public/ before a build, dist/ after it.
 export const missingPreviews = (root) =>
-    APP_LIST.flatMap((app) => PREVIEW_THEMES.map((theme) => previewOf(app.id, theme))).filter((href) => !fs.existsSync(path.join(root, href)));
+    APP_LIST.flatMap((app) => PREVIEW_THEMES.map((theme) => previewOf(app.id, theme))).filter((href) => !hasPicture(root, href));
 
 export function assertAppPreviews(distRoot) {
     const missing = missingPreviews(distRoot);
@@ -54,25 +58,72 @@ export function assertAppPreviews(distRoot) {
     return APP_LIST.length;
 }
 
-// What the pictures show besides the library modules: the site's own files and this capture.
-const PREVIEW_INPUTS = ['landing', ':(exclude)landing/demos', 'scripts/site/capture-app-previews.mjs'];
+// Only the output inside AppCard is pictured, in English. Edits to the guide, other pages, translations
+// and tests should not send every app back through the browser.
+const SHARED_INPUTS = [
+    'scripts/site/capture-app-previews.mjs',
+    'landing/src/apps/appList.js',
+    'landing/src/apps/AppCard.jsx',
+    'landing/src/apps/controls.jsx',
+    'landing/src/apps/registry.jsx',
+    'landing/src/pages/ExamplePage.jsx',
+    'landing/src/pages/examples.js',
+    'landing/src/live/runtime.js',
+    'landing/src/demos.js',
+    'landing/src/i18n/context.jsx',
+    'landing/src/i18n/index.js',
+    'landing/src/theme.js',
+    'landing/src/fonts.css',
+    'landing/src/styles.css',
+    'tooling/learn/src/inline.jsx',
+];
 
 // Beside the pictures previewOf names: what they were taken from.
 export const previewsRecord = (publicDir = PUBLIC_DIR) => path.join(publicDir, 'examples', 'apps', 'previews.json');
 
-// The site and the library modules its apps run, as their build records name them.
-export function previewsFingerprint(demosRoot = DEMOS_ROOT) {
-    const hash = crypto.createHash('sha256').update(`${treeHash(PREVIEW_INPUTS)}\0`);
-    for (const demo of DEMOS.filter((entry) => entry.kind === 'source')) {
-        const record = path.join(demosRoot, demo.id, RECORD_NAME);
-        hash.update(`${demo.id}\0${fs.existsSync(record) ? fs.readFileSync(record, 'utf8') : ''}\0`);
+// Each family shares one module and one JSX entry, sometimes with a directory of its own.
+// A PR shard only needs the records of the modules it built.
+function previewFingerprints(apps, root, publicDir) {
+    const shared = treeHash(SHARED_INPUTS, root);
+    const fingerprints = {};
+    for (const family of new Set(apps.map((app) => app.family))) {
+        const record = path.join(publicDir, 'examples', `lib-${family}`, RECORD_NAME);
+        if (!fs.existsSync(record)) continue;
+        const source = `landing/src/apps/${family}`;
+        const code = treeHash([`${source}.jsx`, source], root);
+        fingerprints[family] = crypto.createHash('sha256').update(shared).update(code).update(fs.readFileSync(record)).digest('hex');
     }
-    return hash.digest('hex');
+    return fingerprints;
 }
 
-export function previewsUpToDate(fingerprint, publicDir = PUBLIC_DIR) {
-    const record = previewsRecord(publicDir);
-    return !missingPreviews(publicDir).length && fs.existsSync(record) && JSON.parse(fs.readFileSync(record, 'utf8')).fingerprint === fingerprint;
+function readFingerprints(publicDir) {
+    try {
+        return JSON.parse(fs.readFileSync(previewsRecord(publicDir), 'utf8'))?.fingerprints ?? {};
+    } catch (error) {
+        if (error.code === 'ENOENT' || error instanceof SyntaxError) return {};
+        throw error;
+    }
+}
+
+// CI checks this before prepare-site resolves the live catalogs. A manual --only or --base-url
+// still forces a capture. Only a complete local run can replace the record.
+export function planAppPreviews({ baseUrl, only, reuse = false } = {}, root = REPOSITORY_ROOT) {
+    const unknown = (only ?? []).filter((id) => !APP_LIST.some((app) => app.id === id));
+    if (unknown.length) throw new Error(`there is no app ${unknown.join(', ')}.`);
+    const apps = only ? APP_LIST.filter((app) => only.includes(app.id)) : APP_LIST;
+    const publicDir = path.join(root, 'landing', 'public');
+    const check = !baseUrl && (!only || reuse);
+    const fingerprints = check ? previewFingerprints(apps, root, publicDir) : {};
+    const previous = check ? readFingerprints(publicDir) : {};
+    const batches = PREVIEW_THEMES.map((theme) => ({
+        theme,
+        apps: apps.filter(({ id, family }) => {
+            if (!fingerprints[family] || fingerprints[family] !== previous[family]) return true;
+            return !hasPicture(publicDir, previewOf(id, theme));
+        }),
+    })).filter((batch) => batch.apps.length);
+    const pending = batches.reduce((count, batch) => count + batch.apps.length, 0);
+    return { batches, pending, kept: apps.length * PREVIEW_THEMES.length - pending, fingerprints };
 }
 
 // No file watching: an edit during the capture would reload the page under it.
@@ -195,22 +246,19 @@ async function captureTheme(browser, converter, siteUrl, apps, theme) {
     return failed;
 }
 
-export async function captureAppPreviews({ baseUrl, only, reuse = false } = {}) {
-    const unknown = (only ?? []).filter((id) => !APP_LIST.some((app) => app.id === id));
-    if (unknown.length) throw new Error(`there is no app ${unknown.join(', ')}.`);
-    const apps = only ? APP_LIST.filter((app) => only.includes(app.id)) : APP_LIST;
-    // PR shards can reuse a full capture from main. Only a full capture can write a new record.
-    const fingerprint = baseUrl || (only && !reuse) ? null : previewsFingerprint();
-    if (fingerprint && previewsUpToDate(fingerprint)) return { captured: 0, kept: apps.length * PREVIEW_THEMES.length, failed: [] };
+export async function captureAppPreviews(options = {}) {
+    const { baseUrl, only } = options;
+    const { batches, pending, kept, fingerprints } = planAppPreviews(options);
+    if (!pending) return { captured: 0, kept, failed: [] };
     const site = baseUrl ? { url: baseUrl, close: async () => {} } : await startSite();
     try {
         const browser = await launchBrowser();
         try {
             const converter = await browser.newPage();
             const failed = [];
-            for (const theme of PREVIEW_THEMES) failed.push(...(await captureTheme(browser, converter, site.url, apps, theme)));
-            if (!only && fingerprint && !failed.length) fs.writeFileSync(previewsRecord(), `${JSON.stringify({ fingerprint })}\n`);
-            return { captured: apps.length * PREVIEW_THEMES.length - failed.length, kept: 0, failed };
+            for (const { theme, apps } of batches) failed.push(...(await captureTheme(browser, converter, site.url, apps, theme)));
+            if (!only && !baseUrl && !failed.length) fs.writeFileSync(previewsRecord(), `${JSON.stringify({ fingerprints })}\n`);
+            return { captured: pending - failed.length, kept, failed };
         } finally {
             await browser.close();
         }
@@ -229,7 +277,7 @@ async function main(argv) {
         only: valueOf('--only')?.split(','),
         reuse: argv.includes('--reuse'),
     });
-    log(kept ? `Kept the ${kept} app pictures: nothing they are taken from changed.` : `Captured ${captured} app pictures.`);
+    log(`Captured ${captured} app pictures, kept ${kept}.`);
     if (failed.length) throw new Error(`no picture of ${failed.join(', ')}.`);
 }
 
