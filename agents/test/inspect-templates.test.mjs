@@ -21,6 +21,7 @@ const EXPECTED_REFERENCE = {
     'mobile-reactnative-expo': 'guide/react-native.md',
     'mobile-services': 'guide/apps.md',
     'desktop-app': 'guide/apps.md',
+    'native-ui': 'guide/apps.md',
     'desktop-electron': 'guide/node.md',
     'backend-nodejs-wasm': 'guide/node.md',
     'backend-nodejs-native': 'guide/node.md',
