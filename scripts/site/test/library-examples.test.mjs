@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
+import { DEMOS, REPOSITORY_ROOT } from '../build-example-demos.mjs';
 import { buildLibraryExamples, declaredClasses, directSnippet, headerExports, usageSnippet } from '../build-library-examples.mjs';
 
 const owners = new Map([
@@ -95,6 +97,31 @@ test('an example without its expected output never reaches the site', async () =
         await assert.rejects(buildLibraryExamples({ demosDir: demos }), /only checked examples reach the site/);
     } finally {
         fs.rmSync(demos, { recursive: true, force: true });
+    }
+});
+
+// Importing real port descriptors needs the site job's full workspace install.
+test('library demos load the public extension entry and select the output in the config', async (t) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-demo-configs-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const scope = path.join(root, 'node_modules', '@crossbind');
+    fs.mkdirSync(scope, { recursive: true });
+    for (const { id } of DEMOS.filter((demo) => demo.kind === 'source' && !demo.source)) {
+        const family = id.slice('lib-'.length);
+        const name = `extension-${family}`;
+        fs.symlinkSync(path.join(REPOSITORY_ROOT, 'extensions', family, 'base'), path.join(scope, name), 'junction');
+        for (const variant of ['', 'direct', 'wasi']) {
+            const dir = path.join(REPOSITORY_ROOT, 'landing', 'demos', id, variant);
+            const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+            const file = path.join(root, `${id}-${variant}.mjs`);
+            fs.copyFileSync(path.join(dir, 'crossbind.config.js'), file);
+            const { default: config } = await import(pathToFileURL(file).href);
+            assert.ok(manifest.dependencies[`@crossbind/${name}`], dir);
+            assert.equal(config.extensions[0].name, family, dir);
+            assert.equal(config.output, variant === 'wasi' ? 'wasi-cli' : 'browser', dir);
+            assert.deepEqual(config.platforms, [variant === 'wasi' ? 'wasi' : 'wasm'], dir);
+            assert.equal(manifest.scripts.build, variant === 'direct' ? 'vite build' : 'crossbind build', dir);
+        }
     }
 });
 
