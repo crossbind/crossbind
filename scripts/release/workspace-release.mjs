@@ -234,7 +234,7 @@ export function compareSupportedVersions(left, right) {
     return Math.sign(a.prerelease[1] - b.prerelease[1]);
 }
 
-function topologicalOrder(packages, selectedNames) {
+function topologicalOrder(packages, selectedNames, dependenciesOf = (candidate) => candidate.publishLocalDependencies) {
     const byName = new Map(packages.map((candidate) => [candidate.name, candidate]));
     const selected = new Set(selectedNames);
     const remaining = new Set(selectedNames);
@@ -242,12 +242,7 @@ function topologicalOrder(packages, selectedNames) {
     const result = [];
     while (remaining.size) {
         const ready = [...remaining]
-            .filter((name) =>
-                byName
-                    .get(name)
-                    .publishLocalDependencies.filter((dependency) => selected.has(dependency))
-                    .every((dependency) => complete.has(dependency)),
-            )
+            .filter((name) => dependenciesOf(byName.get(name)).every((dependency) => !selected.has(dependency) || complete.has(dependency)))
             .sort((left, right) => {
                 if (left === 'crossbind') return -1;
                 if (right === 'crossbind') return 1;
@@ -277,14 +272,13 @@ export function publishLevels(plan) {
     return levels;
 }
 
-function dependencyClosure(packages, candidateNames, { publish = false } = {}) {
+function dependencyClosure(packages, candidateNames, dependenciesOf = (candidate) => candidate.runtimeLocalDependencies) {
     const byName = new Map(packages.map((candidate) => [candidate.name, candidate]));
     const closure = new Set(candidateNames);
     const pending = [...candidateNames];
     while (pending.length) {
         const current = byName.get(pending.pop());
-        const dependencies = publish ? current.publishLocalDependencies : current.runtimeLocalDependencies;
-        for (const dependency of dependencies) {
+        for (const dependency of dependenciesOf(current)) {
             if (!closure.has(dependency)) {
                 closure.add(dependency);
                 pending.push(dependency);
@@ -292,6 +286,20 @@ function dependencyClosure(packages, candidateNames, { publish = false } = {}) {
         }
     }
     return closure;
+}
+
+// Standalone WASI commands link archives from devDependencies. Build those archives in the same job
+// even when they are already published. The Node jobs receive their native inputs from other runners.
+function orderedBuildClosure(packages, selectedNames) {
+    const builders = new Map(
+        packages.filter((candidate) => candidate.manifest.scripts?.prepublishOnly).map((candidate) => [candidate.name, candidate.buildKind]),
+    );
+    const prerequisites = (candidate) => {
+        if (!builders.has(candidate.name)) return [];
+        return Object.keys(candidate.manifest.devDependencies ?? {}).filter((name) => builders.get(name) === candidate.buildKind);
+    };
+    const closure = dependencyClosure(packages, selectedNames, (candidate) => candidate.runtimeLocalDependencies.concat(prerequisites(candidate)));
+    return topologicalOrder(packages, closure, (candidate) => candidate.publishLocalDependencies.concat(prerequisites(candidate)));
 }
 
 // crossbind's semver, which npm's own caret rule is.
@@ -610,7 +618,7 @@ export async function buildWorkspaceReleasePlan({
         for (const name of stableEntrypoints) {
             if (!byName.has(name)) throw new Error(`${STABLE_ENTRYPOINTS_SOURCE}: unknown publishable package ${name}.`);
         }
-        const stableClosure = dependencyClosure(packages, stableEntrypoints, { publish: true });
+        const stableClosure = dependencyClosure(packages, stableEntrypoints, (candidate) => candidate.publishLocalDependencies);
         for (const name of stableClosure) {
             const candidate = byName.get(name);
             if (candidate.policy.prerelease) {
@@ -623,8 +631,7 @@ export async function buildWorkspaceReleasePlan({
     }
 
     const publishOrder = topologicalOrder(packages, candidateNames);
-    const buildClosure = dependencyClosure(packages, candidateNames);
-    const orderedClosure = topologicalOrder(packages, buildClosure);
+    const orderedClosure = orderedBuildClosure(packages, candidateNames);
     const byName = new Map(packages.map((candidate) => [candidate.name, candidate]));
     const buildOrderByRunner = Object.fromEntries(
         RUNNERS.map((runner) => [
@@ -712,8 +719,7 @@ export function validateWorkspaceReleasePlan(plan, { root } = {}) {
             }
         }
         const expectedPublishOrder = topologicalOrder(canonical, names);
-        const closure = dependencyClosure(canonical, names);
-        const expectedClosure = topologicalOrder(canonical, closure);
+        const expectedClosure = orderedBuildClosure(canonical, names);
         const byName = new Map(canonical.map((candidate) => [candidate.name, candidate]));
         const expectedBuildOrder = Object.fromEntries(
             RUNNERS.map((runner) => [
