@@ -1,5 +1,29 @@
 # @crossbind/docker
 
+## Image family 1.0.27
+
+### Minor Changes
+
+- Updated the Rust tool images and WebAssembly sysroots from 1.99.1 to 1.100.1. The multithreaded
+  sysroot build now handles Cargo's new directory layout. Windows builds link the synchronization
+  library required by Rust's standard library on both x64 and arm64.
+- Updated Gradle in `android-app` from 9.8.1 to 9.9.4. Its distribution ships Guava 33.7.2,
+  which fixes CVE-2026-102554. The Android and Kotlin Gradle plugins still carry affected copies.
+
+### Patch Changes
+
+- Updated Node.js from 26.14.0 to 26.15.1 in `base` and all five images built on it. This fixes
+  [CVE-2026-143945](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability),
+  a critical memory corruption vulnerability in `JSON.parse()`.
+- Refreshed the `debian:trixie-slim` digest in `base` and the stage that builds the `linux` sysroots.
+  Rebuilding `base` addresses the 49 HIGH findings per platform in the
+  [20 December scan of 1.0.26](https://github.com/crossbind/crossbind/actions/runs/50606563914).
+  Debian fixed CVE-2026-136270 in glibc `2.41-12+deb13u6` and CVE-2026-150246 in shadow
+  `1:4.17.5-0+deb13u1`. The other 43 findings concern `linux-libc-dev`, updated to `6.12.122-1`.
+  This package supplies kernel headers. The host provides the running kernel.
+- Fixed the permissions on the `linux` image's musl license directory so builds running as the
+  host user can copy the notices into Linux musl packages.
+
 ## Image family 1.0.26
 
 ### Minor Changes

@@ -40,7 +40,7 @@ describe('rustStdLibsFor', () => {
     test('names the system libraries Rust std links against in a Linux or Windows addon', () => {
         expect(rustStdLibsFor({ platform: 'linux', arch: 'x64' })).toEqual(['-lgcc_s', '-lutil', '-lrt', '-lpthread', '-lm', '-ldl']);
         expect(rustStdLibsFor({ platform: 'linuxmusl', arch: 'arm64' })).toEqual(['-lgcc_s']);
-        expect(rustStdLibsFor({ platform: 'win32', arch: 'arm64' })).toEqual(['-lkernel32', '-lntdll', '-luserenv', '-lws2_32', '-ldbghelp', '-lunwind']);
+        expect(rustStdLibsFor({ platform: 'win32', arch: 'arm64' })).toEqual(['-lkernel32', '-lntdll', '-luserenv', '-lws2_32', '-ldbghelp', '-lsynchronization', '-lunwind']);
     });
 
     test('adds nothing where the platform toolchain links them already', () => {

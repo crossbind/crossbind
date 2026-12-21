@@ -27,7 +27,7 @@ export function cargoTripleFor(target) {
 const RUST_STD_LIBS = {
     linux: ['-lgcc_s', '-lutil', '-lrt', '-lpthread', '-lm', '-ldl'],
     linuxmusl: ['-lgcc_s'],
-    win32: ['-lkernel32', '-lntdll', '-luserenv', '-lws2_32', '-ldbghelp', '-lunwind'],
+    win32: ['-lkernel32', '-lntdll', '-luserenv', '-lws2_32', '-ldbghelp', '-lsynchronization', '-lunwind'],
 };
 
 export function rustStdLibsFor(target) {

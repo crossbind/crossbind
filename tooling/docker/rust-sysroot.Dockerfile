@@ -6,7 +6,7 @@
 #
 # The official point-release Docker tag can lag Rust itself. Bootstrap from the last digest-pinned
 # image and let its rustup install the exact stable toolchain without self-updating rustup.
-ARG RUST_VERSION=1.99.1
+ARG RUST_VERSION=1.100.1
 FROM rust:1.98.1-slim@sha256:4cd829461bd5c4d511c32e269da9cb8929223b666519d8004e35fc8d1d771ab7 AS builder
 
 ARG RUST_VERSION
@@ -41,7 +41,8 @@ RUN set -eu; \
     cp -a "${src}/." "${OUT}/st/lib/rustlib/${RUST_TARGET}/"
 
 # MT: std rebuilt with the shared-memory features. RUSTC_BOOTSTRAP is scoped to this command -
-# never an ENV - so no final image can inherit it.
+# never an ENV - so no final image can inherit it. Cargo 1.100 changed its intermediate
+# directories. This isolated seed has no dependencies except the standard library.
 WORKDIR /tmp/mt-seed
 RUN set -eu; \
     printf '[package]\nname = "mt-seed"\nversion = "0.0.0"\nedition = "2021"\n[lib]\ncrate-type = ["rlib"]\n' > Cargo.toml; \
@@ -49,8 +50,8 @@ RUN set -eu; \
     CARGO_ENCODED_RUSTFLAGS="-Ctarget-feature=${MT_FEATURES}$(printf '\037')-Cpanic=${PANIC}" RUSTC_BOOTSTRAP=1 \
       cargo build -Z build-std=std,panic_abort --target "${RUST_TARGET}" --release; \
     mkdir -p "${OUT}/mt/lib/rustlib/${RUST_TARGET}/lib"; \
-    find "target/${RUST_TARGET}/release/deps" -name '*.rlib' ! -name 'libmt_seed-*' \
-      -exec cp {} "${OUT}/mt/lib/rustlib/${RUST_TARGET}/lib/" \;
+    find target -type f -name '*.rlib' ! -name 'libmt_seed*.rlib' \
+      -exec cp -t "${OUT}/mt/lib/rustlib/${RUST_TARGET}/lib/" {} +
 
 # The manifest is the contract the CLI verifies before it trusts either tree.
 RUN set -eu; \

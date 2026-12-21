@@ -11,7 +11,7 @@ ARG BASE_IMAGE=crossbind/base:dev
 
 # The sysroots and libc++ are the same bytes for both image leaves, so they are assembled once on
 # the build platform.
-FROM --platform=$BUILDPLATFORM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS sysroots
+FROM --platform=$BUILDPLATFORM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS sysroots
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates \
@@ -64,7 +64,9 @@ RUN set -eu; \
 ARG ALPINE_MIRROR=https://dl-cdn.alpinelinux.org/alpine
 COPY linuxmusl-sysroot.txt /tmp/linuxmusl-sysroot.txt
 COPY --chmod=644 musl-COPYRIGHT /opt/licenses/linux-sysroot/musl/musl-COPYRIGHT
+# BuildKit can apply the file mode to the directory it creates. The build user needs to traverse it.
 RUN set -eu; \
+    chmod 0755 /opt/licenses/linux-sysroot/musl; \
     grep -v -e '^#' -e '^$' /tmp/linuxmusl-sysroot.txt | while read -r arch path sha256; do \
         root="/opt/crossbind/sysroots/${arch}-alpine-linux-musl"; \
         apk="/tmp/$(basename "${path}")"; \

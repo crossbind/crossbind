@@ -226,6 +226,7 @@ const LINUX_SCRIPT = `${BASE_SCRIPT}
 nasm -v
 test -f /opt/licenses/linux-sysroot/libcxx-LICENSE.TXT
 test -f /opt/licenses/linux-sysroot/musl/musl-COPYRIGHT
+test -r /opt/licenses/linux-sysroot/musl/musl-COPYRIGHT
 cd /tmp && printf '#include <string>\nextern "C" int crossbind_probe(){return static_cast<int>(std::string("ok").size());}\n' > addon.cpp
 printf '#include <string>\nextern "C" int crossbind_probe(){thread_local std::string value("ok");return static_cast<int>(value.size());}\n' > tls.cpp
 for triple in x86_64-linux-gnu aarch64-linux-gnu; do
@@ -313,7 +314,7 @@ for pair in x86_64-pc-windows-gnullvm:x86_64-w64-mingw32 aarch64-pc-windows-gnul
   triple="\${pair#*:}"
   test -d "${RUST_TOOL}/toolchain/lib/rustlib/\${rust}"
   rustc --target "\${rust}" --crate-type staticlib -O probe.rs -o "lib\${rust}.a"
-  "/opt/llvm-mingw/bin/\${triple}-clang++" -shared -static rust.cpp "lib\${rust}.a" -lkernel32 -lntdll -luserenv -lws2_32 -ldbghelp -lunwind -o "\${rust}.dll"
+  "/opt/llvm-mingw/bin/\${triple}-clang++" -shared -static rust.cpp "lib\${rust}.a" -lkernel32 -lntdll -luserenv -lws2_32 -ldbghelp -lsynchronization -lunwind -o "\${rust}.dll"
   imports=$(/opt/llvm-mingw/bin/llvm-objdump -p "\${rust}.dll" | sed -n 's/^ *DLL Name: //p')
   test -z "$(echo "\${imports}" | grep -v -i -e '^api-ms-win-' -e '^kernel32\\.dll$' -e '^ntdll\\.dll$' -e '^userenv\\.dll$' -e '^ws2_32\\.dll$' -e '^dbghelp\\.dll$' -e '^bcryptprimitives\\.dll$')"
   echo "\${rust} std links into an addon that imports only system DLLs"

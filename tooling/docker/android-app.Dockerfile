@@ -44,8 +44,8 @@ RUN set -eu; \
     cp "${ANDROID_HOME}/build-tools/${BUILD_TOOLS}/NOTICE.txt" /opt/licenses/android-build-tools-NOTICE.txt
 
 # Published by services.gradle.org next to the distribution.
-ARG GRADLE_VERSION=9.8.1
-ARG GRADLE_SHA256=dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f
+ARG GRADLE_VERSION=9.9.4
+ARG GRADLE_SHA256=b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b
 RUN set -eu; \
     crossbind-download "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" /tmp/gradle.zip; \
     echo "${GRADLE_SHA256}  /tmp/gradle.zip" | sha256sum -c -; \

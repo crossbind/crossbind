@@ -8,7 +8,7 @@
 # FROM it by digest, as the platform images are FROM base, so Docker downloads and keeps that layer once however many
 # of them a machine has. rust-web adds the wasm sysroots of the rust-sysroot image, the same bytes RUNNER=local reads.
 
-ARG RUST_VERSION=1.99.1
+ARG RUST_VERSION=1.100.1
 ARG RUST_IMAGE=crossbind/rust:dev
 ARG RUST_SYSROOT_IMAGE=crossbind/rust-sysroot:dev
 
