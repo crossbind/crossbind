@@ -7,6 +7,6 @@ export default {
     platforms: ['macos', 'linux', 'linuxmusl', 'windows'],
     extensions: [
         geotiff(),
-        cpp({ bindings: { headers: ['@crossbind/extension-geotiff'] } }),
+        cpp({ bindings: { headers: ['@crossbind/extension-geotiff', '@crossbind/extension-tiff'] } }),
     ],
 };

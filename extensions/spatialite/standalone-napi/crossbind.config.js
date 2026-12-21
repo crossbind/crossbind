@@ -7,6 +7,6 @@ export default {
     platforms: ['macos', 'linux', 'linuxmusl', 'windows'],
     extensions: [
         spatialite(),
-        cpp({ bindings: { headers: ['@crossbind/extension-spatialite'] } }),
+        cpp({ bindings: { headers: ['@crossbind/extension-spatialite', '@crossbind/extension-sqlite3'] } }),
     ],
 };

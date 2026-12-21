@@ -9,7 +9,8 @@ import { listFamilies } from '../../scripts/lib/ports.js';
 import { scaffoldNodePackages } from '../../scripts/scaffold-node-packages.mjs';
 import { parseArguments, scaffoldPort } from '../../scripts/scaffold-port.mjs';
 
-const CPP = path.join(import.meta.dirname, '..', '..', 'extensions', 'cpp');
+const EXTENSIONS = path.resolve(import.meta.dirname, '../../extensions');
+const CPP = path.join(EXTENSIONS, 'cpp');
 
 test('parses port options independently of argument order', () => {
     assert.deepEqual(parseArguments(['--force', 'demo', '--lib', 'demo_core', '--license', 'Apache-2.0']), {
@@ -65,6 +66,34 @@ test('scaffolds a neutral port family without carrying zlib metadata', async (t)
     await scaffoldNodePackages('demo-lib', { root });
     const readme = fs.readFileSync(path.join(destination, 'standalone-napi', 'README.md'), 'utf8');
     assert.match(readme, /Headers: `demo-lib\.h`/);
+});
+
+test('standalone Node packages keep the APIs needed to work with their image and database handles', async (t) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-scaffold-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+    const scope = path.join(root, 'node_modules', '@crossbind');
+    fs.mkdirSync(scope, { recursive: true });
+    fs.symlinkSync(CPP, path.join(scope, 'extension-cpp'), 'junction');
+    for (const [family, dependency, header] of [
+        ['geotiff', 'tiff', 'tiffio.h'],
+        ['spatialite', 'sqlite3', 'sqlite3.h'],
+    ]) {
+        for (const name of [family, dependency]) {
+            const dir = path.join(root, 'extensions', name);
+            fs.mkdirSync(dir, { recursive: true });
+            fs.symlinkSync(path.join(EXTENSIONS, name, 'base'), path.join(dir, 'base'), 'junction');
+        }
+        fs.symlinkSync(path.join(EXTENSIONS, family, 'base'), path.join(scope, `extension-${family}`), 'junction');
+        await scaffoldNodePackages(family, { root });
+        for (const source of [EXTENSIONS, path.join(root, 'extensions')]) {
+            const dir = path.join(source, family, 'standalone-napi');
+            const { default: config } = await import(pathToFileURL(path.join(dir, 'crossbind.config.js')).href);
+            const cpp = config.extensions.find(({ name }) => name === 'cpp');
+            assert.deepEqual(cpp.options.bindings.headers, [`@crossbind/extension-${family}`, `@crossbind/extension-${dependency}`]);
+            assert.ok(fs.readFileSync(path.join(dir, 'README.md'), 'utf8').includes(`\`${header}\``));
+        }
+    }
 });
 
 // A root with one of crossbind's other extensions in extensions/, as the repository has them beside the families.
