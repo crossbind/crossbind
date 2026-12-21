@@ -93,7 +93,7 @@
             // CRS detective.
             const detective = await new m.CrsDetective();
             const versions = JSON.parse(await detective.versions());
-            check('app detective registry', [versions.proj, versions.epsg, versions.epsgDate, versions.crs], [nativeVersions.proj, 'v13.102', '2026-08-27', { EPSG: 7468, ESRI: 1642, IAU_2015: 2201, IGNF: 864, NKG: 2, OGC: 4, PROJ: 4 }]);
+            check('app detective registry', [versions.proj, versions.epsg, versions.epsgDate, versions.crs], [nativeVersions.proj, 'v13.108', '2026-11-30', { EPSG: 8946, ESRI: 1642, IAU_2015: 2201, IGNF: 864, NKG: 2, OGC: 4, PROJ: 4 }]);
             const prj = JSON.parse(await detective.inspect(PRJ));
             check('app detective .prj', [prj.identified[0].code, prj.identified[0].confidence, prj.areaFrom, prj.area.west, prj.area.south, prj.area.east, prj.area.north, prj.axes.map((axis) => `${axis.abbreviation} ${axis.direction}`).join(', '), prj.datum, prj.ellipsoid.name, prj.ellipsoid.semiMajor, prj.ellipsoid.inverseFlattening.toFixed(9)], ['EPSG:32635', 100, 'EPSG:32635', 24, 0, 30, 84, 'E east, N north', 'World Geodetic System 1984', 'WGS 84', 6378137, '298.257223563']);
             const nad = JSON.parse(await detective.operations('EPSG:4267', 'EPSG:4269'));

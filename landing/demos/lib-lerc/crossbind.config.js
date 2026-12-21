@@ -1,7 +1,8 @@
-import lerc from '@crossbind/extension-lerc/crossbind.extension.js';
+import lerc from '@crossbind/extension-lerc';
 
 export default {
-    general: { name: 'lercapps' },
+    name: 'lercapps',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [lerc()],
-    paths: { config: import.meta.url },
 };

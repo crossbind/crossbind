@@ -106,8 +106,8 @@ export default {
     'The obsolete RFC 850 format, with a two-digit year': 'Przestarzały format RFC 850 z dwucyfrowym rokiem',
     "C's asctime format, which has no zone: curl takes GMT":
         'Format asctime z języka C, bez strefy: curl przyjmuje GMT',
-    'A date servers send to delete a cookie. curl reads a two-digit 70 as 2070, RFC 6265 as 1970':
-        'Data, którą serwery wysyłają, aby usunąć plik cookie. curl odczytuje dwucyfrowe 70 jako 2070, a RFC 6265 jako 1970',
+    'A date servers send to delete a cookie. curl reads the two-digit year 70 as 1970':
+        'Data, którą serwery wysyłają, aby usunąć plik cookie. curl odczytuje dwucyfrowy rok 70 jako 1970',
     'A zone written as its name: curl knows CEST, UTC+2': 'Strefa zapisana nazwą: curl zna CEST, UTC+2',
     'An offset after GMT: curl reads the time as plain GMT': 'Przesunięcie po GMT: curl odczytuje czas jako zwykły GMT',
     'ISO 8601, which curl_getdate does not read': 'ISO 8601, którego curl_getdate nie odczytuje',

@@ -1,8 +1,8 @@
-import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
+import gdal from '@crossbind/extension-gdal';
 
 export default {
-    general: { name: 'gdal-tool' },
+    name: 'gdal-tool',
+    output: 'wasi-cli',
+    platforms: ['wasi'],
     extensions: [gdal()],
-    // The program and the GDAL and PROJ data it reads land in dist/.
-    paths: { config: import.meta.url, output: 'dist' },
 };

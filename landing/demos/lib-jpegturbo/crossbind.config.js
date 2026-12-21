@@ -1,7 +1,8 @@
-import jpegturbo from '@crossbind/extension-jpegturbo/crossbind.extension.js';
+import jpegturbo from '@crossbind/extension-jpegturbo';
 
 export default {
-    general: { name: 'jpegapps' },
+    name: 'jpegapps',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [jpegturbo()],
-    paths: { config: import.meta.url },
 };

@@ -1,8 +1,9 @@
-import iconv from '@crossbind/extension-iconv/crossbind.extension.js';
+import iconv from '@crossbind/extension-iconv';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
-    general: { name: 'iconvdirect' },
+    name: 'iconvdirect',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [iconv()],
-    paths: { config: import.meta.url },
 };

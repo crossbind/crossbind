@@ -1,8 +1,8 @@
-import proj from '@crossbind/extension-proj/crossbind.extension.js';
+import proj from '@crossbind/extension-proj';
 
 export default {
-    general: { name: 'proj-tool' },
+    name: 'proj-tool',
+    output: 'wasi-cli',
+    platforms: ['wasi'],
     extensions: [proj()],
-    // The program and the proj.db it reads land in dist/.
-    paths: { config: import.meta.url, output: 'dist' },
 };

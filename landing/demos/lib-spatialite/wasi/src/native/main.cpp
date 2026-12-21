@@ -4,7 +4,7 @@
 // SpatiaLite's functions are registered on the connection, so the SQL can create geometry columns,
 // measure and transform. Rows print as the sqlite3 shell prints them, columns joined by |, with any
 // geometry written as WKT, and a summary line follows. ST_Transform needs PROJ's proj.db: point
-// PROJ_DATA at the folder the build writes to .crossbind/build/data/proj.
+// PROJ_DATA at the folder the build writes to dist/data/proj.
 #include <sqlite3.h>
 #include <spatialite.h>
 

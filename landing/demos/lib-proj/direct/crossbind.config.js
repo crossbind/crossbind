@@ -1,8 +1,9 @@
-import proj from '@crossbind/extension-proj/crossbind.extension.js';
+import proj from '@crossbind/extension-proj';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
-    general: { name: 'projdirect' },
+    name: 'projdirect',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [proj()],
-    paths: { config: import.meta.url },
 };

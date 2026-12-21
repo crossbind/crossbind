@@ -17,6 +17,7 @@ import {
     removeDroppedDemos,
     reusableEntry,
     sampleSourceHash,
+    stageSourceDemo,
     treeHash,
 } from '../build-example-demos.mjs';
 import { APP_LIST } from '../../../landing/src/apps/appList.js';
@@ -156,6 +157,50 @@ test('every JavaScript-only module under landing/demos is built, from its own di
         assert.equal(demo.id, demo.source.replace('/', '-'));
         assert.equal(demo.kind, 'source');
         assert.match(demo.expect, /^=> \d+\/\d+ checks passed$/);
+    }
+});
+
+test('library demos load the public extension entry and select the output in the config', async (t) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-demo-configs-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const scope = path.join(root, 'node_modules', '@crossbind');
+    fs.mkdirSync(scope, { recursive: true });
+    for (const { id } of DEMOS.filter((demo) => demo.kind === 'source' && !demo.source)) {
+        const family = id.slice('lib-'.length);
+        const name = `extension-${family}`;
+        fs.symlinkSync(path.join(REPOSITORY_ROOT, 'extensions', family, 'base'), path.join(scope, name), 'junction');
+        for (const variant of ['', 'direct', 'wasi']) {
+            const dir = path.join(REPOSITORY_ROOT, 'landing', 'demos', id, variant);
+            const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+            const file = path.join(root, `${id}-${variant}.mjs`);
+            fs.copyFileSync(path.join(dir, 'crossbind.config.js'), file);
+            const { default: config } = await import(pathToFileURL(file).href);
+            assert.ok(manifest.dependencies[`@crossbind/${name}`], dir);
+            assert.equal(config.extensions[0].name, family, dir);
+            assert.equal(config.output, variant === 'wasi' ? 'wasi-cli' : 'browser', dir);
+            assert.deepEqual(config.platforms, [variant === 'wasi' ? 'wasi' : 'wasm'], dir);
+            assert.equal(manifest.scripts.build, variant === 'direct' ? 'vite build' : 'crossbind build', dir);
+        }
+    }
+});
+
+test('library demos stage the named browser module from CLI and Vite builds', (t) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-source-demos-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    for (const [id, directory] of [
+        ['lib-zstd', 'dist'],
+        ['lib-zstd-direct', '.crossbind/build'],
+    ]) {
+        const project = path.join(root, id);
+        const build = path.join(project, directory);
+        const out = path.join(root, 'site', id);
+        fs.mkdirSync(build, { recursive: true });
+        fs.writeFileSync(path.join(project, 'index.html'), "initNative({ path: './dist' })");
+        const files = ['demo.browser.js', 'demo.browser.wasm', 'demo.browser.data.txt'];
+        for (const file of files) fs.writeFileSync(path.join(build, file), file);
+        const artifact = stageSourceDemo(project, id, out);
+        assert.equal(artifact.script, `/examples/${id}/dist/demo.browser.js`);
+        for (const file of files) assert.equal(fs.readFileSync(path.join(out, 'dist', file), 'utf8'), file);
     }
 });
 

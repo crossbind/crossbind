@@ -1,8 +1,9 @@
-import tiff from '@crossbind/extension-tiff/crossbind.extension.js';
+import tiff from '@crossbind/extension-tiff';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
-    general: { name: 'tiffdirect' },
+    name: 'tiffdirect',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [tiff()],
-    paths: { config: import.meta.url },
 };

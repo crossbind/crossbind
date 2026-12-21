@@ -188,6 +188,10 @@ async function buildVanilla(project, id, out) {
 // page, and report where the artifact landed so the home page can load it directly.
 async function buildSource(project, id, out) {
     await run('npm', ['run', 'build'], project);
+    return stageSourceDemo(project, id, out);
+}
+
+export function stageSourceDemo(project, id, out) {
     fs.mkdirSync(path.join(out, 'dist'), { recursive: true });
     fs.copyFileSync(path.join(project, 'index.html'), path.join(out, 'index.html'));
     if (!patchFile(path.join(out, 'index.html'), [["path: './dist'", `path: '/examples/${id}/dist'`]])) {
@@ -198,7 +202,9 @@ async function buildSource(project, id, out) {
     if (fs.existsSync(path.join(project, 'examples'))) copyDir(path.join(project, 'examples'), path.join(out, 'examples'));
     const nativeVersions = readNativeVersions(project);
     fs.writeFileSync(path.join(out, 'native-versions.js'), `export default ${JSON.stringify(nativeVersions)};\n`);
-    const build = path.join(project, '.crossbind', 'build');
+    // The CLI writes to dist. Vite renames the module in dist, so direct demos take the
+    // original named files their HTML loads from the plugin's build directory.
+    const build = id.endsWith('-direct') ? path.join(project, '.crossbind', 'build') : path.join(project, 'dist');
     // Libraries with runtime data (PROJ's proj.db, GDAL's tables) preload a `.data.txt` next to the wasm.
     const artifacts = fs.readdirSync(build).filter((name) => /\.browser\.(js|wasm|data\.txt)$/.test(name));
     for (const name of artifacts) fs.copyFileSync(path.join(build, name), path.join(out, 'dist', name));

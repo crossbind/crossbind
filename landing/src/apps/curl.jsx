@@ -390,7 +390,7 @@ const DATES = [
     { text: 'Sun, 06 Nov 1994 08:49:37 GMT', note: msg('The format HTTP servers send (RFC 9110)') },
     { text: 'Sunday, 06-Nov-94 08:49:37 GMT', note: msg('The obsolete RFC 850 format, with a two-digit year') },
     { text: 'Sun Nov  6 08:49:37 1994', note: msg("C's asctime format, which has no zone: curl takes GMT") },
-    { text: 'Thu, 01-Jan-70 00:00:01 GMT', note: msg('A date servers send to delete a cookie. curl reads a two-digit 70 as 2070, RFC 6265 as 1970') },
+    { text: 'Thu, 01-Jan-70 00:00:01 GMT', note: msg('A date servers send to delete a cookie. curl reads the two-digit year 70 as 1970') },
     { text: 'Sun, 06 Nov 1994 08:49:37 CEST', note: msg('A zone written as its name: curl knows CEST, UTC+2') },
     { text: 'Sun, 06 Nov 1994 08:49:37 GMT+0100', note: msg('An offset after GMT: curl reads the time as plain GMT') },
     { text: '1994-11-06T08:49:37Z', note: msg('ISO 8601, which curl_getdate does not read') },
@@ -429,7 +429,7 @@ const DATES_USAGE = `const m = await initNative();
 await m.HttpDates.seconds('Sun Nov  6 08:49:37 1994');     // 784111777: GMT
 Date.parse('Sun Nov  6 08:49:37 1994') / 1000;             // local time
 
-await m.HttpDates.iso('Thu, 01-Jan-70 00:00:01 GMT');      // '2070-01-01T00:00:01Z'`;
+await m.HttpDates.iso('Thu, 01-Jan-70 00:00:01 GMT');      // '1970-01-01T00:00:01Z'`;
 
 export function DateLab({ tokens, load }) {
     const { lang, t } = useI18n();
