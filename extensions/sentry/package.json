@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-sentry",
-    "version": "2.0.0-beta.88",
+    "version": "2.0.0-beta.89",
     "description": "crossbind app extension: Sentry · Error reporting.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/sentry#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

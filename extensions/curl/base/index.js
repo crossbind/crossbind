@@ -75,7 +75,7 @@ export default (options) => ({
         programs: ({ features }) => (features.tools ? ['curl'] : []),
         recipe: {
             source: ({ version }) => `https://curl.se/download/curl-${version}.tar.gz`,
-            sha256: 'e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49',
+            sha256: '879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4',
             edits: ({ platform }) => (platform === 'wasm' ? FETCH_EDITS : []),
             copyToSource: ({ platform }) => (platform === 'wasm' ? {
                 'assets/crossbind_fetch.c': 'lib/crossbind_fetch.c',

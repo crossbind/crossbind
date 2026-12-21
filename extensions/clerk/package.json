@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-clerk",
-    "version": "2.0.0-beta.88",
+    "version": "2.0.0-beta.89",
     "description": "crossbind app extension: Clerk · Sign-in and user accounts.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/clerk#readme",
     "repository": "https://github.com/crossbind/crossbind.git",
@@ -38,6 +38,6 @@
         "app"
     ],
     "dependencies": {
-        "@clerk/clerk-js": "6.50.4"
+        "@clerk/clerk-js": "6.50.6"
     }
 }

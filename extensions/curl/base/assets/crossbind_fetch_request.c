@@ -469,17 +469,17 @@ static CURLcode fetch_agent_header(struct Curl_easy *data,
 static CURLcode fetch_headers(struct Curl_easy *data,
                               struct fetch_request *req)
 {
-  struct curl_slist *h;
-  size_t count = FETCH_DEFAULT_HEADERS;
+  const struct Curl_frzn_strs *headers = data->set.a.headers;
+  const size_t count = Curl_frzn_strs_count(headers);
+  size_t i;
   CURLcode result = CURLE_OK;
 
-  for(h = data->set.headers; h; h = h->next)
-    count++;
-  req->headers = curlx_calloc(count * 2 + 1, sizeof(char *));
+  req->headers = curlx_calloc((count + FETCH_DEFAULT_HEADERS) * 2 + 1,
+                              sizeof(char *));
   if(!req->headers)
     return CURLE_OUT_OF_MEMORY;
-  for(h = data->set.headers; h && !result; h = h->next)
-    result = fetch_custom_header(data, req, h->data);
+  for(i = 0; i < count && !result; ++i)
+    result = fetch_custom_header(data, req, Curl_frzn_strs_get_str(headers, i));
   if(!result && data->set.method == HTTPREQ_POST &&
      !Curl_checkheaders(data, STRCONST("Content-Type")))
     result = fetch_add_header(data, req, STRCONST("Content-Type"),

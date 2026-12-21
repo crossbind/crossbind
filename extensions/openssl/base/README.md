@@ -216,7 +216,7 @@ Each one runs in your browser on [crossbind.dev/extensions/openssl](https://cros
 Setup for every platform: [crossbind.dev/extensions/openssl](https://crossbind.dev/extensions/openssl/#install). The same page has [a command-line program](https://crossbind.dev/extensions/openssl/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`: file digests in `sha256sum`'s format, a `sha256sum -c` style check and webhook HMACs.
 
 ## What this build includes
-- OpenSSL 4.0.2 as two static libraries, `libssl` and `libcrypto`, built with OpenSSL's own `Configure` and `no-apps no-docs no-tests no-shared`.
+- OpenSSL 4.1.1 as two static libraries, `libssl` and `libcrypto`, built with OpenSSL's own `Configure` and `no-apps no-docs no-tests no-shared`.
 - What the apps and examples above run in the browser, checked on every site build: TLS 1.3 and TLS 1.2; the key exchange groups `X25519MLKEM768` (OpenSSL's default), `MLKEM768`, `X25519` and P-256; Encrypted Client Hello; Ed25519, ECDSA, RSA and ML-DSA-65 keys, signatures and certificates; X.509 certificates, certificate requests and PKCS#12; AES-256-GCM; SHA-2, SHA-3, BLAKE2 and HMAC.
 - The legacy provider, which has RC2, the cipher of old PKCS#12 files, is compiled in and off until `OSSL_PROVIDER_load(NULL, "legacy")`. Loading any provider by name stops OpenSSL from loading its default provider on its own, so load `"default"` explicitly as well.
 - No CA certificates in the browser: the WebAssembly package carries Mozilla's bundle as of 15 July 2025 (143 roots, `ssl/certs/cacert.pem`), but only the Android, iOS, macOS, Linux, Windows and WASI builds declare it as runtime data, and those set `CURL_CA_BUNDLE` to it. A browser app that verifies public certificates brings its own roots.

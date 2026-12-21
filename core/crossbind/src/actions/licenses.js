@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import loadJs from '../utils/loadJs.js';
+import loadJson from '../utils/loadJson.js';
 import { extensionPackage } from '../utils/extensions.js';
 import { isCopyleft } from '../utils/licenseReport.js';
 import familyManifestOf from '../utils/familyManifest.js';
@@ -31,8 +32,16 @@ function shippedLicenseFile(...dirs) {
         .find((file) => file && !DERIVED_LICENSE.test(fs.readFileSync(file, 'utf8')));
 }
 
-// License texts come from any extracted upstream source tree of the family (variants share the tarball).
-function findSourceDir(familyDir) {
+function findSourceDir(familyDir, build, target) {
+    // Recipes keep an extracted tree per set of edits. Read the one the selected target built.
+    if (build && target?.path) {
+        const tree = loadJson(path.join(build, 'sources.json'))?.[target.path];
+        if (typeof tree === 'string' && /^[a-f0-9]{64}$/.test(tree)) {
+            const source = path.join(build, 'sources', tree);
+            if (fs.existsSync(source)) return source;
+        }
+    }
+    // Older variants share one extracted source tree.
     const parent = path.dirname(familyDir);
     for (const entry of fs.readdirSync(parent)) {
         const src = path.join(parent, entry, '.crossbind', 'build', 'source');
@@ -169,13 +178,15 @@ function outputRows(outputs) {
 }
 
 async function buildRow(node, target) {
-    const recipe = await loadJs(node.paths.project, 'crossbind.build');
+    const recipe = node.library ? node.build : await loadJs(node.paths.project, 'crossbind.build');
     const manifest = node.package || null;
     const nativeVersion = node.library?.version ?? manifest?.nativeVersion ?? null;
     let sourceUrl = null;
     if (recipe?.getURL && nativeVersion) {
         try {
-            sourceUrl = recipe.getURL(nativeVersion);
+            const source = recipe.getURL(nativeVersion);
+            // A library recipe can also point to a local directory. Keep that path out of published notices.
+            if (!node.library || /^https?:\/\//.test(source)) sourceUrl = source;
         } catch (e) {
             sourceUrl = null;
         }
@@ -191,7 +202,7 @@ async function buildRow(node, target) {
     let licenseText;
     if (upstream) {
         license = upstream.selected || upstream.declared;
-        const sourceDir = findSourceDir(family.dir);
+        const sourceDir = findSourceDir(family.dir, node.paths.build, target);
         const fromSource = sourceDir ? readLicenseTexts(upstream.files, (file) => path.join(sourceDir, file)) : null;
         const isComplete = Boolean(fromSource) && !fromSource.includes(MISSING_TEXT);
         // An installed package has no extracted source, and some upstreams name no license file; the package

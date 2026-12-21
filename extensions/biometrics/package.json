@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-biometrics",
-    "version": "2.0.0-beta.88",
+    "version": "2.0.0-beta.89",
     "description": "crossbind app extension: Biometrics · Device authentication.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/biometrics#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

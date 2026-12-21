@@ -30,7 +30,7 @@ export default (options) => ({
         programs: ({ features }) => (features.tools ? ['cjpeg', 'djpeg', 'jpegtran'] : []),
         recipe: {
             source: ({ version }) => `https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/${version}/libjpeg-turbo-${version}.tar.gz`,
-            sha256: 'c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f',
+            sha256: '6d47c2b56790451c118a7a5d6a905c7a0f0ca51ba7adeaf5321f576d95ed385a',
             // TurboJPEG embeds zlib for PNG. Its Z_PREFIX list misses the error table, which collides with a project's zlib.
             edits: [{
                 files: ['src/spng/zlib/zconf.h'], find: '#  define Z_PREFIX_SET',

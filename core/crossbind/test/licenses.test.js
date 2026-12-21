@@ -236,7 +236,7 @@ describe('collectLicenseRows', () => {
         await expect(collectLicenseRows(state.config)).rejects.toThrow(/the conan packages zlib are not installed for what conan\(\{ … \}\) declares now[\s\S]*Build the project first/);
     });
 
-    test('reads the license a package ships when no upstream source was extracted', async () => {
+    test('reads the selected target’s upstream license and falls back to the shipped text without a source tree', async () => {
         const project = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-installed-license-'));
         const familyDir = upath.join(project, 'node_modules', '@crossbind', 'extension-demo');
         fs.mkdirSync(familyDir, { recursive: true });
@@ -258,6 +258,17 @@ describe('collectLicenseRows', () => {
         expect(row.license).toBe('MIT');
         expect(row.licenseText).toContain('demo license text');
         expect(row.licenseText).not.toContain('missing');
+
+        const build = upath.join(project, '.crossbind', 'build');
+        const tree = 'a'.repeat(64);
+        const source = upath.join(build, 'sources', tree);
+        fs.mkdirSync(source, { recursive: true });
+        fs.writeFileSync(upath.join(source, 'COPYING'), 'full upstream notices');
+        fs.writeFileSync(upath.join(build, 'sources.json'), JSON.stringify({ 'linux-x64-mt-release': tree }));
+        state.config.allDependencies[0].paths.build = build;
+        state.config.targets = [{ platform: 'linux', path: 'linux-x64-mt-release' }];
+        const [built] = await collectLicenseRows(state.config, 'linux');
+        expect(built.licenseText).toContain('full upstream notices');
         fs.rmSync(project, { recursive: true, force: true });
     });
 
@@ -318,8 +329,13 @@ describe('collectLicenseRows', () => {
         const rows = await collectLicenseRows(state.config, 'linux');
 
         expect(rows.find((row) => row.name === 'zlib')).toMatchObject({ license: 'Zlib', nativeVersion: '1.4.0', isPort: true });
-        expect(rows.find((row) => row.name === 'gdal')).toMatchObject({ license: 'MIT', nativeVersion: '3.12.0' });
-        expect(rows.find((row) => row.name === 'giflib')).toMatchObject({ license: 'MIT', nativeVersion: '5.2.2' });
+        expect(rows.find((row) => row.name === 'gdal')).toMatchObject({
+            license: 'MIT', nativeVersion: '3.12.0', sourceUrl: recipe.source, sha256: recipe.sha256,
+        });
+        expect(rows.find((row) => row.name === 'giflib')).toMatchObject({ license: 'MIT', nativeVersion: '5.2.2', sourceUrl: recipe.source });
+        recipe.source = './native';
+        const local = await collectLicenseRows(state.config, 'linux');
+        expect(local.find((row) => row.name === 'gdal')).toMatchObject({ sourceUrl: null, sha256: null });
         fs.rmSync(root, { recursive: true, force: true });
     });
 

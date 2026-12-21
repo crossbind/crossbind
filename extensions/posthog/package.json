@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-posthog",
-    "version": "2.0.0-beta.88",
+    "version": "2.0.0-beta.89",
     "description": "crossbind app extension: PostHog · Product analytics.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/posthog#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

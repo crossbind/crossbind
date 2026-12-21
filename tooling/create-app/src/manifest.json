@@ -75,6 +75,14 @@
         "source": "examples/desktop-app"
     },
     {
+        "key": "native-ui",
+        "group": "Desktop",
+        "framework": null,
+        "label": "Native UI",
+        "kind": "app",
+        "source": "examples/native-ui"
+    },
+    {
         "key": "desktop-electron",
         "group": "Desktop",
         "framework": null,

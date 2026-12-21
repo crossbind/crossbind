@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-amplitude",
-    "version": "2.0.0-beta.88",
+    "version": "2.0.0-beta.89",
     "description": "crossbind app extension: Amplitude · Product analytics.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/amplitude#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

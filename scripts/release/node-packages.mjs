@@ -246,7 +246,7 @@ function addonProblems(dir, { main, os: [platformOs], cpu: [arch] }) {
 function bindingsProblems(dir) {
     const entry = path.join(dir, 'dist', 'node', 'napi.mjs');
     if (!fs.existsSync(entry)) return ['dist/node/napi.mjs is missing; the build did not write the bindings'];
-    const loader = /createRequire\(import\.meta\.url\)\('([^']+)'\)/.exec(fs.readFileSync(entry, 'utf8'))?.[1];
+    const loader = /createRequire\(import\.meta\.url\)\((['"])([^'"]+)\1\)/.exec(fs.readFileSync(entry, 'utf8'))?.[2];
     return [
         ...(fs.existsSync(path.join(dir, 'dist', 'node', 'napi.d.mts')) ? [] : ['dist/node/napi.d.mts is missing']),
         ...(loader && fs.existsSync(path.join(dir, 'dist', 'node', loader)) ? [] : [`dist/node/napi.mjs requires ${loader}, which is missing`]),

@@ -3,6 +3,37 @@
 <!-- release-notes:start -->
 <!-- Generated from releases/crossbind/<version>.md by scripts/release/render-changelog.mjs. Edit the note, then run `pnpm changelog`. -->
 
+## 2.0.0-beta.89
+
+Build native forms with JavaScript and try mobile services on iOS and Android. Extensions now require contract 13.
+
+### Highlights
+
+- Add `nativeUI()` alongside `app()` to open a native form from your page. The mobile services example shows how to
+  integrate sign-in and in-app purchases.
+- The prebuilt libraries include curl 8.24.0, libjpeg-turbo 3.2.2, PROJ 9.9.1 and SQLite 3.55.0. Builds use toolchain
+  images 1.0.27.
+
+### Breaking changes
+
+The build rejects extensions that only support earlier contracts. The `crossbind/app` and `crossbind/app/core` entry
+points are gone.
+
+### Migration notes
+
+- Upgrade `crossbind` and its extensions together. In `crossbind.config.js`, import each extension from its package
+  root. In your page, import app functions from `@crossbind/extension-app/page`.
+- If you maintain an extension, update its [descriptor](https://crossbind.dev/reference/extension-api/descriptor/) for
+  `contract: 13` and set `root` to the absolute path of its directory.
+
+### Fixes
+
+License reports now find the upstream license text when a library has a separate source directory for each target.
+
+### Known limitations
+
+The SQLite shell on WASI cannot run `-runtests` because it cannot start child processes.
+
 ## 2.0.0-beta.88
 
 C and C++ headers bind through @crossbind/extension-cpp and the app host is @crossbind/extension-app, each listed in extensions; every library package takes the extension- prefix; toolchain images 1.0.26.

@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-lerc",
-    "version": "2.0.0-beta.88",
+    "version": "2.0.0-beta.89",
     "nativeVersion": "4.3.1",
     "description": "This package provides the LERC (Limited Error Raster Compression) library compiled with crossbind, enabling seamless usage of LERC raster compression in JavaScript, WebAssembly and React Native projects.",
     "homepage": "https://crossbind.dev/extensions/lerc/",

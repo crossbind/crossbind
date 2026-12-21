@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 
 const pkgDir = resolve(import.meta.dirname, '..');
 const own = join(pkgDir, 'dist');
-const commands = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8')).bin;
+const { bin: commands, nativeVersion } = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
 
 try {
     execFileSync('wasmtime', ['--version'], { stdio: 'ignore' });
@@ -59,8 +59,13 @@ const ppm = (w, h) => {
 try {
     const out = toolIn('sqlite3', [':memory:'], 'select 40+2;\n');
     expect(out.trim().endsWith('42'), 'sqlite3 select 40+2', out);
-    const options = toolIn('sqlite3', [':memory:'], "select sqlite_compileoption_used('OMIT_LOAD_EXTENSION'), sqlite_compileoption_used('THREADSAFE=1');\n");
-    expect(options.trim().endsWith('0|1'), 'sqlite3 keeps extension loading and thread safety, as the library does', options);
+    const options = toolIn('sqlite3', [':memory:'], `select sqlite_version(),
+        sqlite_compileoption_used('OMIT_LOAD_EXTENSION'),
+        sqlite_compileoption_used('THREADSAFE=1'),
+        sqlite_compileoption_used('ENABLE_FTS5');\n`);
+    expect(options.trim().endsWith(`${nativeVersion}|0|1|0`), 'pinned SQLite with extension loading and thread safety, without FTS5', options);
+    const tests = toolFail('sqlite3', ['-runtests', '/work/test.sql']);
+    expect(tests.includes('-runtests is unavailable on WASI'), 'sqlite3 rejects subprocess tests on WASI', tests);
     const load = toolAny('sqlite3', [':memory:', '.load /work/none']);
     expect(/dlopen not implemented/.test(load), 'sqlite3 .load fails at dlopen', load);
     console.log('sqlite3-standalone-wasi: PASS (in-memory select = 42; THREADSAFE=1; .load fails at dlopen)');

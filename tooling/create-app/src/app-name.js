@@ -16,7 +16,10 @@ export async function nameDesktopApp(dir, name) {
     const config = await fsp.readFile(configPath, 'utf8');
     const templateName = config.match(/name:\s*'([^']*)'/)[1];
     const templateId = config.match(/id:\s*'([^']*)'/)[1];
-    const named = config.replace(`name: '${templateName}'`, () => `name: ${quoted(name)}`);
+    // The native UI sample also sets the display name in app(), which takes precedence over the project name.
+    const named = config
+        .replace(/(\bapp\(\{[^{}]*?\bname:\s*)'[^']*'/, (_, prefix) => prefix + quoted(name))
+        .replace(`name: '${templateName}'`, () => `name: ${quoted(name)}`);
     await fsp.writeFile(configPath, named.replace(`id: '${templateId}'`, () => `id: 'dev.crossbind.${idPart(name)}'`));
     const readmePath = path.join(dir, 'README.md');
     await fsp.writeFile(readmePath, (await fsp.readFile(readmePath, 'utf8')).replaceAll(templateName, () => name));

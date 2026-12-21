@@ -30,6 +30,10 @@ overrides:
   'brace-expansion@5': '^5.0.12'
   'compression@1': '^1.8.2'
   'cross-spawn@7': '^7.1.0'
+  # node-html-parser 6 uses css-select 5, which asks for css-what 6. The three selector
+  # parsing fixes landed in 8.1.0. css-select still uses parse, SelectorType and AttributeAction.
+  # Remove this when the prerender plugin's parser uses a newer css-select.
+  'css-select@5>css-what': '^8.1.0'
   'dompurify@3': '^3.4.13'
   'fast-uri@3': '^3.1.9'
   'glob@13': '^14.0.6'
@@ -48,7 +52,7 @@ overrides:
   # the published packages accept.
   '@expo/config-plugins': '~59.0.0'
   metro: '^0.88.2'
-  react-native: '0.89.0'
+  react-native: '0.89.1'
   'minimatch@11': '^11.0.10'
   # app-builder-lib 26, @expo/fingerprint 0.21, eslint 10.11, @eslint/config-array 0.23 and typescript-estree 8.70 ask
   # for minimatch 10, @electron/universal 2 for 9, and no 9.x or 10.x release fixes GHSA-c859-jr93-m5j4. They call
@@ -61,6 +65,10 @@ overrides:
   'on-headers@1': '^1.1.0'
   'postcss@8': '^8.5.26'
   'qs@6': '^6.15.2'
+  'semver@5': '^5.7.3'
+  'semver@6': '^6.3.2'
+  # app-builder-lib 26 requests ~7.7.3, which excludes the fix for GHSA-rfgr-cjwv-66j6.
+  'app-builder-lib@26>semver': '^7.8.6'
   serialize-javascript: '^7.0.5'
   sharp: '^0.35.4'
   shell-quote: '^1.10.0'

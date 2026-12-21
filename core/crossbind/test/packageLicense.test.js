@@ -182,10 +182,12 @@ describe('shippedRows', () => {
         { name: 'gdal3js', isPort: false },
         { name: 'gdal', isPort: true, shipsData: true },
         { name: 'geos', isPort: true, shipsData: false },
+        { name: 'mingw-w64-runtime', isNoticeRequired: true },
+        { name: 'node-api-jsi' },
     ];
 
     test('an addon package covers every component its addon links', () => {
-        expect(shippedRows(rows, { addonFile: 'dist/x.node' })).toHaveLength(4);
+        expect(shippedRows(rows, { addonFile: 'dist/x.node' })).toEqual(rows);
     });
 
     test("a package without an addon covers the runtime, the project's code and the data it ships", () => {

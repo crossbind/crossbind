@@ -5,7 +5,7 @@
       "npm": "@crossbind/extension-curl",
       "category": "network",
       "summary": "HTTP, HTTPS and file-transfer client library",
-      "nativeVersion": "8.23.0",
+      "nativeVersion": "8.24.0",
       "license": "curl",
       "homepage": "https://crossbind.dev/extensions/curl/",
       "targets": [
@@ -170,7 +170,7 @@
       "npm": "@crossbind/extension-jpegturbo",
       "category": "image",
       "summary": "JPEG image codec",
-      "nativeVersion": "3.2.1",
+      "nativeVersion": "3.2.2",
       "license": "IJG AND BSD-3-Clause AND Zlib",
       "homepage": "https://crossbind.dev/extensions/jpegturbo/",
       "targets": [
@@ -238,7 +238,7 @@
       "npm": "@crossbind/extension-proj",
       "category": "geo",
       "summary": "Coordinate reference-system transformations",
-      "nativeVersion": "9.9.0",
+      "nativeVersion": "9.9.1",
       "license": "MIT",
       "homepage": "https://crossbind.dev/extensions/proj/",
       "targets": [
@@ -286,7 +286,7 @@
       "npm": "@crossbind/extension-sqlite3",
       "category": "database",
       "summary": "Embedded relational database",
-      "nativeVersion": "3.54.1",
+      "nativeVersion": "3.55.0",
       "license": "blessing",
       "homepage": "https://crossbind.dev/extensions/sqlite3/",
       "targets": [

@@ -1,7 +1,7 @@
 {
     "name": "@crossbind/extension-proj-standalone-wasi",
-    "version": "2.0.0-beta.88",
-    "nativeVersion": "9.9.0",
+    "version": "2.0.0-beta.89",
+    "nativeVersion": "9.9.1",
     "description": "The PROJ CLIs (proj + cs2cs/cct/geod/gie/projinfo via multicall) as a WASI command component.",
     "homepage": "https://crossbind.dev/extensions/proj/",
     "repository": "https://github.com/crossbind/crossbind.git",
@@ -40,16 +40,16 @@
         "provenance": {
             "recipe": {
                 "name": "@crossbind/extension-proj",
-                "version": "2.0.0-beta.88",
-                "nativeVersion": "9.9.0"
+                "version": "2.0.0-beta.89",
+                "nativeVersion": "9.9.1"
             },
             "source": {
-                "url": "https://download.osgeo.org/proj/proj-9.9.0.tar.gz",
-                "sha256": "791a0610547eeabb17006cfd49cdbd2034f3240f47ed5e88a1031811f4e2bcf3"
+                "url": "https://download.osgeo.org/proj/proj-9.9.1.tar.gz",
+                "sha256": "26b62002f5ab5c8b0ea77172b7dcff32e01a69b080e473f3a3b8bf2de5e23fc6"
             },
             "environment": {
                 "builder": "docker",
-                "dockerImage": "ghcr.io/crossbind/web@sha256:a6e874b23aa0d2097285544d4d0b611c1ce3185aabecde73414de8df9e010d38"
+                "dockerImage": "ghcr.io/crossbind/web@sha256:642b09f2711f03d3bff3c64858dced0e2e395eed4279d1f4eb59e76a9a14ac47"
             },
             "sbom": "dist/sbom.cdx.json"
         }

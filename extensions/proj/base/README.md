@@ -148,7 +148,7 @@ Each one runs in your browser on [crossbind.dev/extensions/proj](https://crossbi
 Setup for every platform: [crossbind.dev/extensions/proj](https://crossbind.dev/extensions/proj/#install). The same page has [a command-line program](https://crossbind.dev/extensions/proj/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
-- PROJ 9.9.0 as a static library, `libproj`, with its C API (`proj.h`), the geodesic library (`geodesic.h`) and the C++ API headers. SQLite 3.53.4 reads its database and libtiff 4.7.2 its GeoTIFF grid files.
+- PROJ 9.9.1 as a static library, `libproj`, with its C API (`proj.h`), the geodesic library (`geodesic.h`) and the C++ API headers. SQLite 3.55.0 reads its database and libtiff 4.7.2 its GeoTIFF grid files.
 - PROJ's data, `share/proj`: 16 files, 10,690,537 bytes. `proj.db` is 10,551,296 of them: EPSG v13.102 of 2026-08-27, ESRI (ArcGIS Pro 3.6), IGNF 3.1.0 and NKG 1.0.w, with 7,468 current EPSG CRSs and 4,717 from other authorities. The WebAssembly build preloads all 16 files with the module.
 - No transformation grids and no network: grid files do not ship, and downloading them from cdn.proj.org is compiled out (`-DENABLE_CURL=OFF`). A datum shift that needs a grid falls back to a less accurate path. From NAD27 to NAD83, 9 of the 10 operations EPSG knows need a grid; at 118.2°W 45.2°N PROJ runs NAD27 to WGS 84 (6) + Inverse of NAD83 to WGS 84 (1), accurate to 11 m by EPSG's figures, where the CONUS grid gives 0.15 m. Helmert shifts, such as ETRS89 and CH1903+ to WGS 84, are unaffected.
 - The module behind the examples and apps is about 6 MB of WebAssembly, plus the data.

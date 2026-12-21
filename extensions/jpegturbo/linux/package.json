@@ -1,7 +1,7 @@
 {
     "name": "@crossbind/extension-jpegturbo-linux",
-    "version": "2.0.0-beta.88",
-    "nativeVersion": "3.2.1",
+    "version": "2.0.0-beta.89",
+    "nativeVersion": "3.2.2",
     "description": "Linux build of the precompiled libjpeg-turbo (JPEG) library, built with crossbind. Use it together with the main package @crossbind/extension-jpegturbo.",
     "homepage": "https://crossbind.dev/extensions/jpegturbo/",
     "repository": "https://github.com/crossbind/crossbind.git",
