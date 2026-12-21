@@ -1,8 +1,9 @@
-import geotiff from '@crossbind/extension-geotiff/crossbind.extension.js';
+import geotiff from '@crossbind/extension-geotiff';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
-    general: { name: 'geotiffdirect' },
+    name: 'geotiffdirect',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [geotiff()],
-    paths: { config: import.meta.url },
 };

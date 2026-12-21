@@ -1,8 +1,9 @@
-import spatialite from '@crossbind/extension-spatialite/crossbind.extension.js';
+import spatialite from '@crossbind/extension-spatialite';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
-    general: { name: 'spatialitedirect' },
+    name: 'spatialitedirect',
+    output: 'browser',
+    platforms: ['wasm'],
     extensions: [spatialite()],
-    paths: { config: import.meta.url },
 };

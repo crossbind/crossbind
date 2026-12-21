@@ -148,8 +148,8 @@
             // Date lab: seconds since 1970 in UTC, -1 where curl reads no date.
             const seconds = [];
             for (const date of DATES) seconds.push(await m.HttpDates.seconds(date));
-            check('app dates seconds', seconds, [784111777, 784111777, 784111777, 3155760001, 784104577, 784111777, -1, 1772452800]);
-            check('app dates iso', [await m.HttpDates.iso(DATES[3]), await m.HttpDates.iso(DATES[7])], ['2070-01-01T00:00:01Z', '2026-03-02T12:00:00Z']);
+            check('app dates seconds', seconds, [784111777, 784111777, 784111777, 1, 784104577, 784111777, -1, 1772452800]);
+            check('app dates iso', [await m.HttpDates.iso(DATES[3]), await m.HttpDates.iso(DATES[7])], ['1970-01-01T00:00:01Z', '2026-03-02T12:00:00Z']);
 
             const passed = checks.filter(Boolean).length;
             show(`curl ${version} => ${passed}/${checks.length} checks passed`);

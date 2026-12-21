@@ -103,8 +103,8 @@ export default {
     'The format HTTP servers send (RFC 9110)': 'HTTP 서버가 보내는 형식(RFC 9110)',
     'The obsolete RFC 850 format, with a two-digit year': '두 자리 연도를 쓰는 폐기된 RFC 850 형식',
     "C's asctime format, which has no zone: curl takes GMT": '시간대가 없는 C의 asctime 형식: curl은 GMT로 간주함',
-    'A date servers send to delete a cookie. curl reads a two-digit 70 as 2070, RFC 6265 as 1970':
-        '서버가 쿠키를 지울 때 보내는 날짜. curl은 두 자리 연도 70을 2070년으로, RFC 6265는 1970년으로 읽음',
+    'A date servers send to delete a cookie. curl reads the two-digit year 70 as 1970':
+        '서버가 쿠키를 지울 때 보내는 날짜. curl은 두 자리 연도 70을 1970년으로 읽음',
     'A zone written as its name: curl knows CEST, UTC+2': '이름으로 쓴 시간대: curl은 CEST를 UTC+2로 인식함',
     'An offset after GMT: curl reads the time as plain GMT': 'GMT 뒤에 붙은 오프셋: curl은 시간을 오프셋 없는 GMT로 읽음',
     'ISO 8601, which curl_getdate does not read': 'curl_getdate가 읽지 못하는 ISO 8601',

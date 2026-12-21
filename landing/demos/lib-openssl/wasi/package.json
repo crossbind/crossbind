@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "crossbind build -p wasi -e wasi -b release"
+        "build": "crossbind build"
     },
     "dependencies": {
         "@crossbind/extension-openssl": "beta",

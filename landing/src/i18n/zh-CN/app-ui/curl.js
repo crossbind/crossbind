@@ -102,8 +102,8 @@ export default {
     'The format HTTP servers send (RFC 9110)': 'HTTP 服务器发送的格式（RFC 9110）',
     'The obsolete RFC 850 format, with a two-digit year': '已废弃的 RFC 850 格式，使用两位数年份',
     "C's asctime format, which has no zone: curl takes GMT": 'C 的 asctime 格式，不含时区：curl 按 GMT 处理',
-    'A date servers send to delete a cookie. curl reads a two-digit 70 as 2070, RFC 6265 as 1970':
-        '服务器为删除 cookie 而发送的日期。curl 把两位数的 70 读作 2070 年，RFC 6265 则读作 1970 年',
+    'A date servers send to delete a cookie. curl reads the two-digit year 70 as 1970':
+        '服务器为删除 cookie 而发送的日期。curl 将两位数的年份 70 读作 1970 年',
     'A zone written as its name: curl knows CEST, UTC+2': '用名称表示的时区：curl 认识 CEST，即 UTC+2',
     'An offset after GMT: curl reads the time as plain GMT': 'GMT 后带偏移量：curl 直接把时间当作 GMT 读取',
     'ISO 8601, which curl_getdate does not read': 'ISO 8601，curl_getdate 不读取这种格式',

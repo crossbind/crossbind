@@ -103,8 +103,8 @@ export default {
     'The format HTTP servers send (RFC 9110)': 'Формат, который отправляют серверы HTTP (RFC 9110)',
     'The obsolete RFC 850 format, with a two-digit year': 'Устаревший формат RFC 850 с двузначным годом',
     "C's asctime format, which has no zone: curl takes GMT": 'Формат asctime из C, в котором нет пояса: curl берёт GMT',
-    'A date servers send to delete a cookie. curl reads a two-digit 70 as 2070, RFC 6265 as 1970':
-        'Дата, которую серверы отправляют, чтобы удалить cookie. curl читает двузначное 70 как 2070, RFC 6265\u00a0— как 1970',
+    'A date servers send to delete a cookie. curl reads the two-digit year 70 as 1970':
+        'Дата, которую серверы отправляют, чтобы удалить cookie. curl понимает двузначное обозначение года 70 как 1970 год',
     'A zone written as its name: curl knows CEST, UTC+2': 'Пояс, записанный названием: curl знает CEST, UTC+2',
     'An offset after GMT: curl reads the time as plain GMT': 'Смещение после GMT: curl читает время как обычное GMT',
     'ISO 8601, which curl_getdate does not read': 'ISO 8601, который curl_getdate не читает',

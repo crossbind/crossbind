@@ -103,8 +103,8 @@ export default {
     'The format HTTP servers send (RFC 9110)': 'HTTP サーバーが送る形式（RFC 9110）',
     'The obsolete RFC 850 format, with a two-digit year': '2 桁の年を使う、廃止された RFC 850 の形式',
     "C's asctime format, which has no zone: curl takes GMT": 'タイムゾーンのない C の asctime 形式：curl は GMT とみなします',
-    'A date servers send to delete a cookie. curl reads a two-digit 70 as 2070, RFC 6265 as 1970':
-        'サーバーが Cookie を削除するために送る日付。2 桁の 70 を、curl は 2070 年、RFC 6265 は 1970 年と読みます',
+    'A date servers send to delete a cookie. curl reads the two-digit year 70 as 1970':
+        'サーバーが Cookie を削除するために送る日付。curl は 2 桁の年 70 を 1970 年と読みます',
     'A zone written as its name: curl knows CEST, UTC+2': '名前で書かれたタイムゾーン：curl は CEST（UTC+2）を知っています',
     'An offset after GMT: curl reads the time as plain GMT': 'GMT の後のオフセット：curl は時刻を単なる GMT として読みます',
     'ISO 8601, which curl_getdate does not read': 'curl_getdate が読まない ISO 8601',

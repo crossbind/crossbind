@@ -83,7 +83,8 @@ export default {
     'The format HTTP servers send (RFC 9110)': 'HTTP sunucularının gönderdiği biçim (RFC 9110)',
     'The obsolete RFC 850 format, with a two-digit year': 'İki basamaklı yılıyla eskimiş RFC 850 biçimi',
     "C's asctime format, which has no zone: curl takes GMT": 'Saat dilimi olmayan C asctime biçimi: curl GMT varsayar',
-    'A date servers send to delete a cookie. curl reads a two-digit 70 as 2070, RFC 6265 as 1970': "Sunucuların bir çerezi silmek için gönderdiği bir tarih. curl iki basamaklı 70'i 2070, RFC 6265 ise 1970 olarak okur",
+    'A date servers send to delete a cookie. curl reads the two-digit year 70 as 1970':
+        'Sunucuların çerez silmek için gönderdiği bir tarih. curl iki basamaklı yıl değeri 70’i 1970 olarak okur',
     'A zone written as its name: curl knows CEST, UTC+2': "Adıyla yazılmış bir saat dilimi: curl CEST'i, yani UTC+2'yi bilir",
     'An offset after GMT: curl reads the time as plain GMT': "GMT'den sonra bir fark: curl saati düz GMT olarak okur",
     'ISO 8601, which curl_getdate does not read': "curl_getdate'in okumadığı ISO 8601",
