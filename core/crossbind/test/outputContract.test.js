@@ -243,6 +243,27 @@ test.each([false, true])('the native loader keeps target environments separate a
     expect(loader).toContain('demo.{platform}-{arch}.node');
 });
 
+test('a bindings build on Linux keeps the library environment of optional addons built elsewhere', () => {
+    writeFiles(root, {
+        'package.json': {
+            name: 'demo', type: 'module', dependencies: { paper: '1.0.0' },
+            optionalDependencies: { 'demo-linux-x64': '1', 'demo-darwin-arm64': '1' },
+        },
+        'crossbind.config.mjs': `import paper from 'paper';
+            export default { platforms: ['linux', 'macos'], output: 'node-addon', extensions: [paper()] };`,
+        'node_modules/paper/package.json': { name: 'paper', version: '1.0.0', type: 'module', exports: './index.js', keywords: ['crossbind-extension'] },
+        'node_modules/paper/index.js': `export default () => ({
+            name: 'paper', contract: 13, root: import.meta.dirname,
+            library: { env: ({ platform, arch }) => ({ PAPER_DATA: 'paper-' + platform + '-' + arch }) },
+        });`,
+        'node_modules/paper/dist/prebuilt/linux-x64-mt-release/lib/libpaper.a': '',
+    });
+    execFileSync(process.execPath, [upath.resolve(import.meta.dirname, '../src/cli.js'), 'build', '-p', 'linux', '-a', 'x64'], { cwd: root });
+    const loader = fs.readFileSync(root + '/dist/demo.native.cjs', 'utf8');
+    expect(loader).toContain('paper-linux-x64');
+    expect(loader).toContain('paper-macos-arm64');
+});
+
 test('the loader ships one copy of shared addon data and keeps data unique to a machine', async () => {
     const spec = (await import('../../../extensions/node-addon/index.js')).default().outputs['node-addon'];
     const project = { name: 'demo', packageName: 'demo', root };

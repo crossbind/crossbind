@@ -9,6 +9,7 @@ import {
     bridgeStateDigest,
     changedBridgeState,
     differentBridges,
+    macosBridgeProjects,
     mergeStagedMulti,
     missingDists,
     nodePlatformOf,
@@ -354,7 +355,16 @@ test('a node runner stages the addons it built of the multi-platform library, an
     fs.rmSync(work, { recursive: true, force: true });
 });
 
-test('differentBridges names every bridge or interface of the macOS projects that the Linux job made otherwise', () => {
+test('a macOS addon uses its Linux bindings as the reference even in an addon-only train', () => {
+    const addon = '@crossbind/extension-geos-standalone-napi-darwin-arm64';
+    const bindings = '@crossbind/extension-geos-standalone-napi';
+    const plan = { workspacePackages: { ...workspace }, buildOrderByRunner: { node: [], 'node-macos': [addon] } };
+    assert.deepEqual(macosBridgeProjects(plan), [{ linux: pathOf(bindings), macos: pathOf(addon) }]);
+    delete plan.workspacePackages[bindings];
+    assert.throws(() => macosBridgeProjects(plan), /no Node bindings package/);
+});
+
+test('differentBridges compares each macOS addon with the Linux bindings and reports changes under the addon', () => {
     const made = (files) => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-bridges-'));
         for (const [file, content] of Object.entries(files)) {
@@ -363,15 +373,18 @@ test('differentBridges names every bridge or interface of the macOS projects tha
         }
         return dir;
     };
-    const darwin = 'extensions/zlib/standalone-napi/darwin-arm64/.crossbind/build';
+    const bindings = 'extensions/zlib/standalone-napi';
+    const addon = 'extensions/zlib/standalone-napi-darwin-arm64';
+    const darwin = `${addon}/.crossbind/build`;
+    const reference = `${bindings}/.crossbind/build`;
     const linuxOnly = 'extensions/zlib/standalone-napi/linux-x64/.crossbind/build';
     const linux = made({
-        [`${darwin}/interface/zlib.h.i`]: 'interface',
-        [`${darwin}/bridge/zlib.h.i.cpp`]: 'bridge',
-        [`${darwin}/bridge/zlib.h.i.cpp.exports.json`]: '["deflate"]',
-        [`${darwin}/bridge/gone.h.i.cpp`]: 'only the Linux job made it',
+        [`${reference}/interface/zlib.h.i`]: 'interface',
+        [`${reference}/bridge/zlib.h.i.cpp`]: 'bridge',
+        [`${reference}/bridge/zlib.h.i.cpp.exports.json`]: '["deflate"]',
+        [`${reference}/bridge/gone.h.i.cpp`]: 'only the Linux job made it',
         [`${linuxOnly}/bridge/zlib.h.i.cpp`]: 'a project the macOS job does not build',
-        [`${darwin.replace('/build', '')}/cache.json`]: '{"root":"/home/runner"}',
+        [`${reference.replace('/build', '')}/cache.json`]: '{"root":"/home/runner"}',
     });
     const macos = made({
         [`${darwin}/interface/zlib.h.i`]: 'interface',
@@ -380,12 +393,13 @@ test('differentBridges names every bridge or interface of the macOS projects tha
         [`${darwin}/bridge/swigview.txt`]: 'not a bridge',
         [`${darwin.replace('/build', '')}/cache.json`]: '{"root":"/Users/runner"}',
     });
-    const projects = ['extensions/zlib/standalone-napi/darwin-arm64'];
+    const projects = [{ linux: bindings, macos: addon }];
     assert.deepEqual(differentBridges(linux, macos, projects), [`${darwin}/bridge/gone.h.i.cpp`, `${darwin}/bridge/zlib.h.i.cpp.exports.json`]);
-    assert.deepEqual(differentBridges(linux, linux, projects), []);
+    assert.deepEqual(differentBridges(linux, linux, [{ linux: bindings, macos: bindings }]), []);
     // A project the macOS job made no bridge for at all is caught too.
     const empty = made({ [`${darwin.replace('/build', '')}/cache.json`]: '{}' });
-    assert.deepEqual(differentBridges(linux, empty, projects).length, 4);
+    assert.equal(differentBridges(linux, empty, projects).length, 4);
+    assert.throws(() => differentBridges(empty, empty, projects), /no generated bridges/);
 });
 
 test('nodePlatformOf names the node platform an addon package builds for, and none for the bindings', () => {

@@ -150,18 +150,36 @@ export function multiPlatformBuildArgs(platform) {
     return ['build', '-p', buildLayout.platform(platform), ...(output ? ['-o', output] : [])];
 }
 
-// Each runner's dist/prebuilt/CMakeLists.txt names only the hosts it built, so a merged package needs one
-// that names every host on disk.
+// buildLib fills library.cmake with a host list and one ordered linker input list per host.
+// Recover the common template so that any other difference between runners still fails the release.
+function distCMakeTemplate(source, declarations) {
+    const content = fs.readFileSync(source, 'utf8');
+    const hosts = /^set\(MY_LIST "([^"]*)"\)$/m.exec(content);
+    if (!hosts) throw new Error(`${source}: cannot locate the generated host list.`);
+    const template = content.replace(hosts[0], 'set(MY_LIST "___PROJECT_HOST___")');
+    if (!template.includes('CROSSBIND_FILES_')) return template;
+
+    const pending = new Set(hosts[1].split(';'));
+    const lines = [];
+    for (const [line, host] of template.matchAll(/^ {4}set\(CROSSBIND_FILES_([\w.-]+) "[\w.+;-]*"\)$/gm)) {
+        if (!pending.delete(host)) throw new Error(`${source}: unexpected library declaration for ${host}.`);
+        if (declarations.has(host) && declarations.get(host) !== line) throw new Error(`${source}: conflicting library lists for ${host}.`);
+        declarations.set(host, line);
+        lines.push(line);
+    }
+    if (pending.size) throw new Error(`${source}: missing library declarations for ${[...pending].join(', ')}.`);
+    const block = lines.join('\n');
+    if (!template.includes(block)) throw new Error(`${source}: expected a single block of library declarations.`);
+    return template.replace(block, '___PROJECT_FILES___');
+}
+
 export function writeAggregateDistCMake(packageRoot, sources) {
     if (!sources.length) throw new Error(`${packageRoot}: platform builds did not produce dist/prebuilt/CMakeLists.txt.`);
-    const hostPattern = /^set\(MY_LIST "[^"]*"\)$/m;
-    const canonical = fs.readFileSync(sources[0], 'utf8');
-    if (!hostPattern.test(canonical)) throw new Error(`${sources[0]}: cannot locate the generated host list.`);
-    const normalized = canonical.replace(hostPattern, 'set(MY_LIST "<assembled-hosts>")');
+    const declarations = new Map();
+    const template = distCMakeTemplate(sources[0], declarations);
     for (const source of sources.slice(1)) {
-        const candidate = fs.readFileSync(source, 'utf8');
-        if (!hostPattern.test(candidate) || candidate.replace(hostPattern, 'set(MY_LIST "<assembled-hosts>")') !== normalized) {
-            throw new Error(`${source}: generated CMake content conflicts beyond its platform host list.`);
+        if (distCMakeTemplate(source, declarations) !== template) {
+            throw new Error(`${source}: generated CMake content conflicts beyond its platform host and library lists.`);
         }
     }
     const prebuilt = path.join(packageRoot, 'dist', 'prebuilt');
@@ -171,7 +189,13 @@ export function writeAggregateDistCMake(packageRoot, sources) {
         .map((entry) => entry.name)
         .sort();
     if (!hosts.length) throw new Error(`${prebuilt}: assembled package has no native library targets.`);
-    fs.writeFileSync(path.join(prebuilt, 'CMakeLists.txt'), canonical.replace(hostPattern, `set(MY_LIST "${hosts.join(';')}")`));
+    if (declarations.size && (declarations.size !== hosts.length || hosts.some((host) => !declarations.has(host)))) {
+        throw new Error(`${prebuilt}: library declarations do not match the assembled targets.`);
+    }
+    const content = template
+        .replace('___PROJECT_HOST___', hosts.join(';'))
+        .replace('___PROJECT_FILES___', () => hosts.map((host) => declarations.get(host)).join('\n'));
+    fs.writeFileSync(path.join(prebuilt, 'CMakeLists.txt'), content);
 }
 
 export function classifyBuild(candidate) {

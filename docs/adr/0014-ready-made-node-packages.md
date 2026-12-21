@@ -69,11 +69,11 @@ for darwin, linux, linuxmusl and win32 on arm64 and x64.
   relink it with a modified library. The `license` field is committed; `LICENSE` and the SBOM are
   build outputs (vendored copies' texts and the windows image's notices come from the build).
 - **Train.** A `node` job per platform (linux, linuxmusl, win32) builds that platform's addon packages
-  after the Linux shards, from the platform packages those shards packed; the linux one also builds the
-  packages of the bindings and runs the macOS addon packages' darwin build, which generates their bridges
-  without linking. A `node-macos` job builds the macOS addon packages beside them, making their bridges with bridge-tools
-  from the same linux packages' headers, and the assemble job fails the train when any of them
-  differs from the linux `node` job's. The plan refuses a train that publishes a standalone Node-API package without the
+  after the Linux shards, from the platform packages those shards packed. The linux job also generates each
+  family's JavaScript bindings from Linux headers, including bindings needed only for comparison.
+  A `node-macos` job builds the macOS addon packages with bridge-tools from the same headers.
+  Assembly rejects any difference between a macOS addon's bridges and its bindings package's bridges.
+  The plan refuses a train that publishes a standalone Node-API package without the
   platform packages it links. `prepack` refuses a package a build did not fill. Before anything is
   published, `verify_node` installs the exact tarballs from a local registry on all eight targets
   with Node.js 24 and 22 and runs every family's check, one package per app and all in one process.

@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { inspectWorkspaceTarball } from '../package-artifact.mjs';
+import { writeAggregateDistCMake } from '../workspace-release.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const COMMIT = '1234567890abcdef1234567890abcdef12345678';
@@ -114,6 +115,38 @@ test('Linux build and assembly preserve one exact pnpm workspace tarball', () =>
     assert.equal(inspected.manifest.name, candidate.name);
 });
 
+// Use the template that buildLib.js fills in for a library, including the archive list for each host.
+function libraryCMake(targets) {
+    return fs
+        .readFileSync(path.join(ROOT, 'core/crossbind/src/assets/cmake/library.cmake'), 'utf8')
+        .replace('___PROJECT_HOST___', targets.join(';'))
+        .replace('___PROJECT_NAME___', 'matrix')
+        .replace('___PROJECT_FILES___', targets.map((target) => `    set(CROSSBIND_FILES_${target} "${libraryFiles(target)}")`).join('\n'));
+}
+
+function libraryFiles(target) {
+    return target.startsWith('android-') ? 'libmatrix.so' : 'libmatrix.a;libhelper.a';
+}
+
+test('merging library CMake rejects inconsistent archives, missing declarations and changes to shared code', (t) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-aggregate-cmake-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const host = 'linux-x64-mt-release';
+    const lib = path.join(root, 'dist/prebuilt', host, 'lib');
+    fs.mkdirSync(lib, { recursive: true });
+    for (const name of libraryFiles(host).split(';')) fs.writeFileSync(path.join(lib, name), '');
+    const first = path.join(root, 'first.cmake');
+    const second = path.join(root, 'second.cmake');
+    const cmake = libraryCMake([host]);
+    fs.writeFileSync(first, cmake);
+    fs.writeFileSync(second, cmake.replace(libraryFiles(host), 'libhelper.a;libmatrix.a'));
+    assert.throws(() => writeAggregateDistCMake(root, [first, second]), /conflicting.*linux-x64-mt-release/);
+    fs.writeFileSync(second, cmake.replace(/^ {4}set\(CROSSBIND_FILES_.*$/m, ''));
+    assert.throws(() => writeAggregateDistCMake(root, [second]), /missing.*linux-x64-mt-release/);
+    fs.writeFileSync(second, cmake.replace('INTERFACE', 'STATIC'));
+    assert.throws(() => writeAggregateDistCMake(root, [first, second]), /generated CMake content conflicts/);
+});
+
 // A multi-platform library as each runner stages it; nodeInputs are the node runners' jobs, each with the files it stages.
 function assembleMultiPlatform(nodeInputs) {
     const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-workspace-multi-'));
@@ -195,9 +228,9 @@ function assembleMultiPlatform(nodeInputs) {
         const prebuilt = path.join(runnerRoot, 'multi', runner, packagePath, 'dist', 'prebuilt');
         for (const target of runnerTargets) {
             fs.mkdirSync(path.join(prebuilt, target, 'lib'), { recursive: true });
-            fs.writeFileSync(path.join(prebuilt, target, 'lib', 'libfixture.a'), `${runner} ${target}`);
+            for (const name of libraryFiles(target).split(';')) fs.writeFileSync(path.join(prebuilt, target, 'lib', name), `${runner} ${target}`);
         }
-        fs.writeFileSync(path.join(prebuilt, 'CMakeLists.txt'), `set(MY_LIST "${runnerTargets.join(';')}")\nset(FIXTURE true)\n`);
+        fs.writeFileSync(path.join(prebuilt, 'CMakeLists.txt'), libraryCMake(runnerTargets));
     }
     for (const { directory, runner, platform, files } of nodeInputs) {
         const runnerRoot = path.join(inputs, directory);
@@ -241,9 +274,17 @@ test('multi-platform assembly merges exact outputs and regenerates one determini
     const tarball = path.join(assembled, 'tarballs', manifest.artifacts[0].filename);
     const cmake = execFileSync('tar', ['-xOf', tarball, 'package/dist/prebuilt/CMakeLists.txt'], { encoding: 'utf8' });
     assert.equal(
-        cmake.split('\n')[0],
-        'set(MY_LIST "android-arm64-v8a-mt-release;darwin-arm64-mt-release;ios-iphoneos-mt-release;linux-x64-mt-release;' +
-            'linuxmusl-x64-mt-release;wasi-wasm32-st-release;wasm-wasm32-st-release;win32-x64-mt-release")',
+        cmake,
+        libraryCMake([
+            'android-arm64-v8a-mt-release',
+            'darwin-arm64-mt-release',
+            'ios-iphoneos-mt-release',
+            'linux-x64-mt-release',
+            'linuxmusl-x64-mt-release',
+            'wasi-wasm32-st-release',
+            'wasm-wasm32-st-release',
+            'win32-x64-mt-release',
+        ]),
     );
     // Windows' tar ends each line of its list with CRLF.
     const packed = execFileSync('tar', ['-tzf', tarball], { encoding: 'utf8' }).split(/\r?\n/);

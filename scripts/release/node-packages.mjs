@@ -155,17 +155,34 @@ export function changedBridgeState(before, after) {
     return [...new Set([...before.keys(), ...after.keys()])].filter((file) => before.get(file) !== after.get(file));
 }
 
-const MADE_BRIDGE = /^(.+)\/\.crossbind\/build\/(?:interface\/[^/]+\.i|bridge\/[^/]+\.i\.cpp(?:\.exports\.json)?)$/;
+// A standalone addon must bind the same interfaces as the JS package that loads it. Look up the
+// owner in the whole workspace, since a partial train may only be rebuilding the addon.
+export function macosBridgeProjects(plan) {
+    const bindings = new Map();
+    for (const candidate of Object.values(plan.workspacePackages)) {
+        if (candidate.buildKind !== 'node') continue;
+        for (const name of candidate.runtimeLocalDependencies) {
+            if (plan.workspacePackages[name]?.buildKind !== 'node-macos') continue;
+            if (bindings.has(name)) throw new Error(`${name} has multiple Node bindings packages.`);
+            bindings.set(name, candidate.path);
+        }
+    }
+    return plan.buildOrderByRunner['node-macos'].map((name) => {
+        if (!bindings.has(name)) throw new Error(`${name} has no Node bindings package.`);
+        return { linux: bindings.get(name), macos: plan.workspacePackages[name].path };
+    });
+}
 
-// The bridges and interfaces the macOS addons made with bridge-tools that differ from the Linux job's for the same
-// projects: every addon of a package must bind the bridges its bindings were made from.
+const MADE_BRIDGE = /^(?:interface\/[^/]+\.i|bridge\/[^/]+\.i\.cpp(?:\.exports\.json)?)$/;
+
 export function differentBridges(linuxDir, macosDir, projects) {
-    const wanted = new Set(projects.map((project) => project.split(path.sep).join('/')));
-    const made = (dir) =>
-        new Map(
+    const made = (root, project) => {
+        const dir = path.join(root, project, '.crossbind/build');
+        if (!fs.existsSync(dir)) return new Map();
+        return new Map(
             filesUnder(dir)
                 .map((file) => file.split(path.sep).join('/'))
-                .filter((file) => wanted.has(MADE_BRIDGE.exec(file)?.[1]))
+                .filter((file) => MADE_BRIDGE.test(file))
                 .map((file) => [
                     file,
                     crypto
@@ -174,9 +191,15 @@ export function differentBridges(linuxDir, macosDir, projects) {
                         .digest('hex'),
                 ]),
         );
-    const macos = made(macosDir);
-    const linux = made(linuxDir);
-    return [...new Set([...macos.keys(), ...linux.keys()])].filter((file) => macos.get(file) !== linux.get(file)).sort();
+    };
+    return projects
+        .flatMap(({ linux, macos }) => {
+            const expected = made(linuxDir, linux);
+            const actual = made(macosDir, macos);
+            if (!expected.size && !actual.size) throw new Error(`${macos}: no generated bridges to compare with ${linux}.`);
+            return changedBridgeState(expected, actual).map((file) => `${macos}/.crossbind/build/${file}`);
+        })
+        .sort();
 }
 
 // The packages an addon links come from the tarballs the other runners packed, so it links exactly what

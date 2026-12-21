@@ -11,6 +11,7 @@ import {
     NODE_RUNNER_BUILDS,
     bridgeStateDigest,
     changedBridgeState,
+    macosBridgeProjects,
     mergeStagedMulti,
     missingDists,
     nodePlatformOf,
@@ -44,9 +45,10 @@ if (nodePlatform && (runner !== 'node' || !NODE_RUNNER_BUILDS.node.platforms.inc
     throw new Error(`--node-platform takes one of ${NODE_RUNNER_BUILDS.node.platforms.join(', ')}, with --runner node.`);
 }
 const isFirstNodePlatform = !nodePlatform || nodePlatform === NODE_RUNNER_BUILDS.node.platforms[0];
+const platformOf = (name) => nodePlatformOf(JSON.parse(fs.readFileSync(path.join(root, workspace[name].path, 'package.json'), 'utf8')));
 const inShard = (name) => {
     if (!nodePlatform) return true;
-    const platform = nodePlatformOf(JSON.parse(fs.readFileSync(path.join(root, workspace[name].path, 'package.json'), 'utf8')));
+    const platform = platformOf(name);
     return platform ? platform === nodePlatform : isFirstNodePlatform;
 };
 const buildOrder = plan.buildOrderByRunner[runner].filter(inShard);
@@ -91,26 +93,29 @@ if (nodeBuild) {
     });
     // Each standalone package builds itself: an addon package its addon, the package of the bindings their loader.
     const packagePaths = buildOrder.map((name) => workspace[name].path);
-    // A macOS addon package compiles the bridges the Linux job generates, which a darwin build there does without linking.
-    const bridgeOnlyPaths = runner === 'node' && isFirstNodePlatform ? plan.buildOrderByRunner['node-macos'].map((name) => workspace[name].path) : [];
-    // The multi-platform library ships its own addons, whose bridges travel to the macOS runner like a package's. The first
-    // platform's job builds all of its node addons, so its loader knows each of them.
+    // Linux makes the JS bindings once per family. The macOS runner builds both Darwin addons independently.
+    const bindings = new Set(buildOrder.filter((name) => !platformOf(name)).map((name) => workspace[name].path));
+    if (runner === 'node' && isFirstNodePlatform) {
+        for (const { linux } of macosBridgeProjects(plan)) bindings.add(linux);
+    }
+    const projects = [...new Set([...packagePaths, ...bindings])];
+    // The first Linux job builds the multi-platform library's Linux and Windows addons and its loader.
     const multiPaths = isFirstNodePlatform ? plan.multiPlatform.map((name) => workspace[name].path) : [];
-    const bridgePaths = [...packagePaths, ...bridgeOnlyPaths, ...multiPaths];
+    const bridgePaths = [...projects, ...multiPaths];
     unpackDists({ root, tarballs: variantTarballs(inputs, workspace, nodeBuild.dists) });
     mergeStagedMulti({ root, inputs, workspace });
-    const missing = missingDists(root, packagePaths, nodePlatform ? [nodePlatform] : nodeBuild.dists, (name) => workspace[name]?.path);
+    const missing = missingDists(root, projects, nodePlatform ? [nodePlatform] : nodeBuild.dists, (name) => workspace[name]?.path);
     if (missing.length) throw new Error(`[${runner}] no package of this train brought the archives for ${missing.join(', ')}.`);
     if (valueOf('--bridges')) restoreBridgeState({ root, inputDir: path.resolve(valueOf('--bridges')) });
     const handedOver = valueOf('--bridges') ? bridgeStateDigest(root, bridgePaths) : null;
-    const run = (dir, args) => {
+    const run = (dir, args, env = process.env) => {
         process.stdout.write(`[${runner}] ${path.relative(root, dir)}: ${args.join(' ')}\n`);
-        execCommandSync('pnpm', ['--dir', dir, ...args], { cwd: root, stdio: 'inherit' });
+        execCommandSync('pnpm', ['--dir', dir, ...args], { cwd: root, stdio: 'inherit', env });
     };
-    for (const packagePath of packagePaths) run(path.join(root, packagePath), ['run', 'build']);
-    for (const packagePath of bridgeOnlyPaths) {
-        const { cpu } = JSON.parse(fs.readFileSync(path.join(root, packagePath, 'package.json'), 'utf8'));
-        run(path.join(root, packagePath), ['exec', 'crossbind', 'build', '-p', 'macos', '-a', cpu[0], '-o', 'node-addon', '-b', 'release']);
+    for (const packagePath of projects) {
+        // The loader lists every optional addon even when its bindings are generated from Linux headers alone.
+        const env = bindings.has(packagePath) ? { ...process.env, CROSSBIND_PLATFORM: 'linux' } : process.env;
+        run(path.join(root, packagePath), ['run', 'build'], env);
     }
     for (const packagePath of multiPaths) {
         run(path.join(root, packagePath), [

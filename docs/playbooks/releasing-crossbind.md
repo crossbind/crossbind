@@ -77,10 +77,10 @@ No package is published while another selected artifact is still building:
    merges them and refuses conflicting files.
 5. The standalone Node-API packages (ADR-0014) build after the Linux shards, from the platform
    packages those shards packed, and the example library's addons from its own sources:
-   Ubuntu builds the Linux and Windows addon packages and the packages of the bindings, each
-   with its own build, and generates the bridges of the macOS addon packages, which macOS
-   builds without running SWIG. A train that publishes them publishes
-   the packages they link too; the plan refuses one that does not.
+   Ubuntu builds the Linux and Windows addons and generates each family's JavaScript bindings
+   from Linux headers. macOS builds both Darwin addons with bridge-tools. Assembly compares
+   each addon's bridges with the corresponding bindings from Ubuntu. The plan requires every
+   platform package the addons link to be in the train.
 6. The coordinator verifies that exactly one tarball exists for every selected package.
 7. The standalone Node-API packages are installed from those exact tarballs on all eight addon
    targets with every Node.js version in `.nvmrc` and `releases/npm/node-22.version`, and each
