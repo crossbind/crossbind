@@ -43,13 +43,17 @@ test('robots.txt lets every crawler search, answer from and train on the site, a
     );
 });
 
-test('the home page links the documentation index and the skill index as descriptions of the site', () => {
-    const home = read('../public/_headers').match(/^\/\n((?: {2}.+\n)+)/m)?.[1];
+test('the home page links the documentation, skills and both discovery catalogs', () => {
+    const headers = read('../public/_headers');
+    const home = headers.match(/^\/\n((?: {2}.+\n)+)/m)?.[1];
     assert.ok(home, '_headers has no rule for /');
-    assert.match(
-        home,
-        /^ {2}Link: <\/llms\.txt>; rel="describedby"; type="text\/plain", <\/\.well-known\/agent-skills\/index\.json>; rel="describedby"; type="application\/json", <\/\.well-known\/api-catalog>; rel="api-catalog"; type="application\/linkset\+json"$/m,
-    );
+    assert.deepEqual(home.trim().match(/^Link: (.+)$/)?.[1].split(', '), [
+        '</llms.txt>; rel="describedby"; type="text/plain"',
+        '</.well-known/agent-skills/index.json>; rel="describedby"; type="application/json"',
+        '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
+        '</.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/ai-catalog+json"',
+    ]);
+    assert.ok(headers.includes('/.well-known/ai-catalog.json\n  Content-Type: application/ai-catalog+json'));
 });
 
 test('the skill index lists the repository skill as an archive the Skills CLI accepts, whose digest is its bytes', () => {

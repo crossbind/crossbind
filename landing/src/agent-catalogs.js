@@ -1,7 +1,7 @@
 import { LIBRARIES_PATH, PLATFORM_IDS } from './agent-libraries.js';
 import { indexPath, QUERY_LIMIT, SEARCH_PATH } from './agent-search.js';
 import { agentSkillFiles } from './agent-skills.js';
-import { BRAND, libraryHref, SITE } from './data.js';
+import { BRAND, libraryHref, MCP_URL, SITE } from './data.js';
 import { platformsOfTargets } from './extensions/registry.js';
 import { searchIndex } from './guide/search.js';
 import { DEFAULT_LANGUAGE, LANGUAGES } from './i18n/index.js';
@@ -10,6 +10,8 @@ import { RELEASE } from './release.js';
 
 const host = new URL(SITE).hostname;
 const openApiUrl = `${SITE}/openapi.json`;
+const serverCard = { href: `${MCP_URL}/server-card`, type: 'application/mcp-server-card+json' };
+const issuer = 'https://auth.crossbind.dev';
 
 function manifest(archive) {
     return {
@@ -29,6 +31,12 @@ function manifest(archive) {
                 type: 'application/vnd.oai.openapi+json',
                 url: openApiUrl,
                 representativeQueries: ['Which libraries support WASI?', 'Find the OPFS guide'],
+            },
+            {
+                identifier: `urn:air:${host}:mcp:cloud`,
+                displayName: 'crossbind Cloud',
+                type: serverCard.type,
+                url: serverCard.href,
             },
         ],
     };
@@ -123,10 +131,22 @@ export function* discoveryFiles() {
     yield* skill;
     yield json('/.well-known/ai-catalog.json', manifest(skill.find(({ path }) => path.endsWith('.tar.gz')).path));
     yield json('/.well-known/api-catalog', {
-        linkset: [{
-            anchor: `${SITE}/`,
-            'service-desc': [{ href: openApiUrl, type: 'application/json' }],
-        }],
+        linkset: [
+            {
+                anchor: `${SITE}/`,
+                'service-desc': [{ href: openApiUrl, type: 'application/json' }],
+            },
+            {
+                anchor: MCP_URL,
+                'service-desc': [serverCard],
+                'service-doc': [{ href: `${SITE}/guide/mcp/`, type: 'text/html' }],
+                describedby: [{ href: new URL('/.well-known/oauth-protected-resource/mcp', MCP_URL).href, type: 'application/json' }],
+            },
+            {
+                anchor: issuer,
+                'service-desc': [{ href: `${issuer}/.well-known/oauth-authorization-server`, type: 'application/json' }],
+            },
+        ],
     });
     yield json('/openapi.json', openApi);
     yield json(LIBRARIES_PATH, { distTag: RELEASE.distTag, libraries: PORTS.map(libraryEntry) });
