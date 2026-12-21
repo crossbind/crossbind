@@ -14,6 +14,6 @@ import * as geotiff from '@crossbind/extension-geotiff-standalone-napi';
 await geotiff.initNative();
 ```
 
-Headers: `geotiff.h`, `geotiffio.h`, `xtiffio.h`, `geo_normalize.h`, `geokeys.h`, `geovalues.h`, `geotiff_crossbind.h`.
+Headers: `geotiff.h`, `geotiffio.h`, `xtiffio.h`, `geo_normalize.h`, `geokeys.h`, `geovalues.h`, `geotiff_crossbind.h`, `tiffio.h`, `tiff.h`, `tiffvers.h`, `tiffio_crossbind.h`.
 
 Built with [crossbind](https://crossbind.dev) from [@crossbind/extension-geotiff](https://www.npmjs.com/package/@crossbind/extension-geotiff).

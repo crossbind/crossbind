@@ -27,6 +27,12 @@ const ADDON_TARGETS = [
 ];
 const PLATFORM_KEYWORDS = new Set(['webassembly', 'wasm', 'android', 'ios', 'react-native']);
 const NODE_TARGET = 'standalone-napi';
+// GeoTIFF reads and writes TIFF images. SpatiaLite opens and queries SQLite connections.
+// Bind those APIs in the same addon so the handles belong to the same library instance.
+const COMPANION_HEADERS = new Map([
+    ['geotiff', 'tiff'],
+    ['spatialite', 'sqlite3'],
+]);
 // Refuses to pack a package the build did not fill.
 const PREPACK = 'node ../../../scripts/check-node-package.mjs';
 // The oldest Node.js the release train verifies the packages with (releases/npm/node-22.version) that
@@ -108,7 +114,8 @@ export default { ...bindings, platforms: ['${os}'], arch: '${arch}' };
 `;
 }
 
-function nodeConfig(family) {
+function nodeConfig(family, bindings) {
+    const headers = bindings.map((name) => `'${portName(name)}'`).join(', ');
     return `import ${identifierOf(family)} from '${portName(family)}';
 import cpp from '@crossbind/extension-cpp';
 
@@ -118,7 +125,7 @@ export default {
     platforms: ['macos', 'linux', 'linuxmusl', 'windows'],
     extensions: [
         ${identifierOf(family)}(),
-        cpp({ bindings: { headers: ['${portName(family)}'] } }),
+        cpp({ bindings: { headers: [${headers}] } }),
     ],
 };
 `;
@@ -173,11 +180,13 @@ function writePackage(dir, files, force) {
 export async function scaffoldNodePackages(family, { force = false, root = ROOT } = {}) {
     if (!fs.existsSync(familyDir(root, family))) throw new Error(`unknown port family: ${family}`);
     const base = JSON.parse(fs.readFileSync(path.join(portDir(root, family), 'package.json'), 'utf8'));
-    const headers = await publicHeadersOf(root, family);
+    const companion = COMPANION_HEADERS.get(family);
+    const bindings = companion ? [family, companion] : [family];
+    const headers = (await Promise.all(bindings.map((name) => publicHeadersOf(root, name)))).flat();
     // LICENSE and the SBOM come from each build: `crossbind licenses --package` derives them.
     writePackage(portDir(root, family, NODE_TARGET), {
         'package.json': nodeManifest(family, base),
-        'crossbind.config.js': nodeConfig(family),
+        'crossbind.config.js': nodeConfig(family, bindings),
         'README.md': nodeReadme(family, headers),
     }, force);
     ADDON_TARGETS.forEach((target) => writePackage(portDir(root, family, targetOf(target)), {

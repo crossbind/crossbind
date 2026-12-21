@@ -14,6 +14,6 @@ import * as spatialite from '@crossbind/extension-spatialite-standalone-napi';
 await spatialite.initNative();
 ```
 
-Headers: `spatialite.h`.
+Headers: `spatialite.h`, `sqlite3.h`.
 
 Built with [crossbind](https://crossbind.dev) from [@crossbind/extension-spatialite](https://www.npmjs.com/package/@crossbind/extension-spatialite).
