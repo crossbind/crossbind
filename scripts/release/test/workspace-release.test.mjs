@@ -18,6 +18,7 @@ import {
     MULTI_PLATFORM_BUILDS,
     multiPlatformBuildArgs,
     publishLevels,
+    validateWorkspaceReleasePlan,
 } from '../workspace-release.mjs';
 import { setWorkspaceVersion } from '../set-workspace-version.mjs';
 
@@ -395,6 +396,67 @@ test('one train cannot publish packages with different target versions', async (
         }),
         /Every package selected for one train must use its common target version/,
     );
+});
+
+test('the WASI job builds local archives before the standalone commands that link them', async (t) => {
+    // Exercise the actual WASI manifests together even when the repository is preparing a partial train.
+    const packages = discoverPublishablePackages(ROOT).filter((candidate) => candidate.buildKind === 'wasi');
+    const version = '2.0.0-beta.1';
+    const root = fixtureRepository(packages.map(({ path, name, manifest }) => ({ path, name, version, manifest: { ...manifest, version } })));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const plan = await buildWorkspaceReleasePlan({
+        root,
+        channel: 'beta',
+        gitCommit: COMMIT,
+        registry: { status: async () => ({ channelVersion: null, exactVersion: null }) },
+    });
+    const order = plan.buildOrderByRunner.wasi;
+    const command = '@crossbind/extension-curl-standalone-wasi';
+    const archive = '@crossbind/extension-openssl-wasi';
+    assert.ok(order.includes(command) && order.includes(archive));
+    for (const candidate of packages) {
+        for (const dependency of Object.keys(candidate.manifest.devDependencies ?? {})) {
+            if (plan.workspacePackages[dependency]?.buildKind !== 'wasi') continue;
+            assert.ok(
+                order.indexOf(dependency) >= 0 && order.indexOf(dependency) < order.indexOf(candidate.name),
+                `${dependency} before ${candidate.name}`,
+            );
+        }
+    }
+    validateWorkspaceReleasePlan(plan, { root });
+    plan.buildOrderByRunner.wasi = [command, ...order.filter((name) => name !== command)];
+    assert.throws(() => validateWorkspaceReleasePlan(plan, { root }), /dependency or platform order/);
+});
+
+test('a command-only train rebuilds its WASI archives without publishing them', async (t) => {
+    const command = '@crossbind/extension-curl-standalone-wasi';
+    const archive = '@crossbind/extension-openssl-wasi';
+    const root = fixtureRepository([
+        {
+            path: 'extensions/curl/standalone-wasi',
+            name: command,
+            version: '2.0.0-beta.2',
+            manifest: { scripts: { prepublishOnly: 'crossbind build -p wasi -b release' }, devDependencies: { [archive]: 'workspace:^' } },
+        },
+        {
+            path: 'extensions/openssl/wasi',
+            name: archive,
+            version: '2.0.0-beta.1',
+            manifest: { scripts: { prepublishOnly: 'crossbind build' } },
+        },
+    ]);
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const plan = await buildWorkspaceReleasePlan({
+        root,
+        channel: 'beta',
+        gitCommit: COMMIT,
+        changedSince: () => false,
+        registry: registryWith({ [command]: { channelVersion: null, exactVersion: null } }),
+    });
+    assert.deepEqual(plan.buildOrderByRunner.wasi, [archive, command]);
+    assert.deepEqual(plan.publishOrder, [command]);
+    assert.deepEqual(plan.packages[0].publishLocalDependencies, []);
+    validateWorkspaceReleasePlan(plan, { root });
 });
 
 test('a full common-version train builds generated-template dependencies before create-crossbind', async () => {
