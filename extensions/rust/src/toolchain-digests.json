@@ -1,52 +1,52 @@
 {
-    "version": "1.0.26",
+    "version": "1.0.27",
     "registry": "ghcr.io/crossbind",
     "toolchains": {
-        "rust": "1.99.1"
+        "rust": "1.100.1"
     },
     "builtFor": {
         "emscripten": "6.0.13"
     },
     "images": {
         "rust-sysroot": {
-            "index": "sha256:4d2f829dd680aab2f9ed8c493294f83b018967e9f9daa7d04f848b5a9f7d0460",
+            "index": "sha256:fbf147a7471f126ff30fc2ea5c7092568de1f15090181eb18fefa7bf60073188",
             "platforms": {
-                "linux/amd64": "sha256:c09ee48aa16b92ef8035c84e1abfca128036e7c394d0454034ca1ec3c5c70401",
-                "linux/arm64": "sha256:632581ea911342c10bae87f816de2aaf316e6743049d80b3feb665cb75337abc"
+                "linux/arm64": "sha256:b3c27a9629f67f7dff5d27bfd2a6befd037f366aa8d1801a9db8c4caa1eb9cbf",
+                "linux/amd64": "sha256:75c4da2280e26a1386fd002b9b5aff25744fe013c98a37ba1c7c7eb4980e8115"
             }
         },
         "rust": {
-            "index": "sha256:26f55d942e6c2244848aa772e2b04f132e9d5b54d378255d3b6c9bf680614c02",
+            "index": "sha256:671165d81c02f049703e0ab53027515d8de5f1dbf25f262ed07d48b260f6ca47",
             "platforms": {
-                "linux/amd64": "sha256:454645dc4448d6ec42db277f20fe92d6051674a885d50428f5b0a780e4c0764a",
-                "linux/arm64": "sha256:8e487f3b376e00651fffa70d70872dabed204d27ce2823e70e2d4d387ec80141"
+                "linux/amd64": "sha256:8c5d4a4ea3689a4b5090278311befb82881e1415db9759d27156d3f4c528a42f",
+                "linux/arm64": "sha256:b4e9c3766a635ca661f5b7ce335a0bb531c9c82e26d94dac1e7df2faae8c4731"
             }
         },
         "rust-web": {
-            "index": "sha256:a2170ff87e6f11a8cd017018c4f877063ba57850acd4fc8747c42367db0ea438",
+            "index": "sha256:b6b4ef2a291a1443912cd979cb42e5674dfc3787d4ef23c90181ca4e1bb03eb1",
             "platforms": {
-                "linux/arm64": "sha256:036e098d4ffd9f93673ef0c895f32bfac57688a4c896ec3204a181b6790dbacb",
-                "linux/amd64": "sha256:4dc149b37f74a338ad80b4f2648d3647f17c512161817a7176dd883b7ed72fcd"
+                "linux/arm64": "sha256:20025f4dd5a409ce8180e3030852bebdf646ca41d91343117373b0334eaff7b1",
+                "linux/amd64": "sha256:914f150f8745cec6b76bc3bf5827f8d483e471f292fbcd679a4b7f66a51982ce"
             }
         },
         "rust-android": {
-            "index": "sha256:a74f448556a5d2e179b02c7d5a34bdcbbd6d97d5af38c2c670580875403f7a13",
+            "index": "sha256:1d55e3105040c9df8b14129b7e21cce076bd8ba026508ae9388651110e7d1faa",
             "platforms": {
-                "linux/amd64": "sha256:11d028818c0fe919258885dac6c32ad95ef1f69608ccd408337d4120bd697cac"
+                "linux/amd64": "sha256:b55f1c33dca365a2dfa771be13ca72d4bfcfebfa9a10dfdb1cab9859d18c26b7"
             }
         },
         "rust-linux": {
-            "index": "sha256:5ec3332efb4f90fc5a59a7f6d07f16f56e3e2d723f128320c1b9f6f033572cca",
+            "index": "sha256:7ad9750d288f22833c93e9f0b8448f7364d72c1ce71ba4647142ab0a818d679e",
             "platforms": {
-                "linux/arm64": "sha256:baf65dff313688c6fad6bcfb2f5174dc2739dadd0504b07bca090fcfb995f563",
-                "linux/amd64": "sha256:c52bbdc69bf5962b05ee94cc33f454110aba01a7747832fa79f222bbb2ce8780"
+                "linux/amd64": "sha256:9083c035080335ee4ebfa4874998a984b379c4afe4af5662f7a779823081b99f",
+                "linux/arm64": "sha256:35330eac3769979b3d4fadaa104a47db3f40dc6ddd840ca4d4c1d9d70928309d"
             }
         },
         "rust-windows": {
-            "index": "sha256:732909b864a894ac4fb4bb4939c1ddaff12015e5652e022c4a1c36c39986907c",
+            "index": "sha256:0ed8e5ef97b5921453821b141712df827daa45bdfaa8c753f9526fa6fd743168",
             "platforms": {
-                "linux/amd64": "sha256:c224904332c5f6e3300374e5c56e7dc27dcb20a715b9c9735e012ce5c5b3ae75",
-                "linux/arm64": "sha256:6af660d4742fb6326882f03321dfcec98791dc363d5a07d0edb117baa732dadd"
+                "linux/amd64": "sha256:eaa8f434d7d879a03ea403765de66c688dc2ae8048fcb1a4f8d39a0b41b0ad7c",
+                "linux/arm64": "sha256:3ece82dcccc58084c26090af35564fc1c0277f71d63c8ba81f0f35cdc43e0f6a"
             }
         }
     }
