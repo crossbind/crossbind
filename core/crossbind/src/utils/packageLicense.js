@@ -24,7 +24,8 @@ function assertTexts(name, rows) {
 // What a Node-API package's license covers: an addon package what its addon links; a package without an addon crossbind's
 // JavaScript runtime, the bindings of the project's own code and the data of the libraries that declare some.
 export function shippedRows(rows, { addonFile }) {
-    return addonFile ? rows : rows.filter((row) => row.isRuntime || !row.isPort || row.shipsData);
+    // Only project rows explicitly say isPort: false. Linked toolchain components omit the field.
+    return addonFile ? rows : rows.filter((row) => row.isRuntime || row.isPort === false || row.shipsData);
 }
 
 export function nodePackageLicense({ name, version, repository, projectPath, addonFile = null, sourceTag = null, rows }) {

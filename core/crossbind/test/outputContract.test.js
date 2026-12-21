@@ -243,6 +243,23 @@ test.each([false, true])('the native loader keeps target environments separate a
     expect(loader).toContain('demo.{platform}-{arch}.node');
 });
 
+test('the loader ships one copy of shared addon data and keeps data unique to a machine', async () => {
+    const spec = (await import('../../../extensions/node-addon/index.js')).default().outputs['node-addon'];
+    const project = { name: 'demo', packageName: 'demo', root };
+    const targets = ['linux-arm64', 'linux-x64'].map(name => ({
+        machine: { name }, package: 'demo-' + name, buildType: 'release', files: [],
+        data: { [name + '/proj']: 'proj', [name + '/extra']: name },
+    }));
+    const data = Object.assign({}, ...targets.map(target => target.data));
+    const files = await spec.assemble({ project, targets, work: root, data });
+    expect(files).toEqual({
+        'demo.native.cjs': 'demo.native.cjs',
+        'linux-arm64/proj': 'data/proj',
+        'linux-arm64/extra': 'data/linux-arm64',
+        'linux-x64/extra': 'data/linux-x64',
+    });
+});
+
 test('staging preserves unnamed files on cache hits and checks their contents before assembly', async () => {
     const step = { work: root + '/work', outDir: root + '/release', inputs: ['v1'], stageOnly: true };
     const make = vi.fn(() => {

@@ -86,7 +86,17 @@ const addon = {
             ]);
             files.push(loader);
         }
-        return Object.fromEntries([...files.map((file) => [file, file]), ...Object.entries(data).map(([from, to]) => [from, `data/${to}`])]);
+        // Each platform package can supply the same data tree (proj.db, CA certificates).
+        // Use the first target for each destination, keeping conflicts within that target visible.
+        const owners = new Map();
+        for (const target of targets) {
+            if (!target.package) continue;
+            for (const to of Object.values(target.data ?? {})) {
+                if (!owners.has(to)) owners.set(to, target.data);
+            }
+        }
+        const shared = Object.entries(data).filter(([from, to]) => !owners.has(to) || owners.get(to)[from] === to);
+        return Object.fromEntries([...files.map((file) => [file, file]), ...shared.map(([from, to]) => [from, `data/${to}`])]);
     },
     entry: (context) => {
         const loader = loaderOf(context, context.targets.find(({ buildType }) => buildType === 'release') ?? context.targets[0]);

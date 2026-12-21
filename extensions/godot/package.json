@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-godot",
-    "version": "2.0.0-beta.88",
+    "version": "2.0.0-beta.89",
     "description": "crossbind extension: a Godot project's C++ as a GDExtension, and its export handed to crossbind's installers and stores.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/godot#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

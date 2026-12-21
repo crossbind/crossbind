@@ -1,7 +1,7 @@
 {
     "name": "@crossbind/extension-curl-darwin",
-    "version": "2.0.0-beta.88",
-    "nativeVersion": "8.23.0",
+    "version": "2.0.0-beta.89",
+    "nativeVersion": "8.24.0",
     "description": "macOS build of the precompiled libcurl (CURL) library, built with crossbind. Use it together with the main package @crossbind/extension-curl.",
     "homepage": "https://crossbind.dev/extensions/curl/",
     "repository": "https://github.com/crossbind/crossbind.git",

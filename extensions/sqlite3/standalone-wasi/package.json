@@ -1,7 +1,7 @@
 {
     "name": "@crossbind/extension-sqlite3-standalone-wasi",
-    "version": "2.0.0-beta.88",
-    "nativeVersion": "3.54.1",
+    "version": "2.0.0-beta.89",
+    "nativeVersion": "3.55.0",
     "description": "The sqlite3 shell prebuilt as a WASI (wasm32-wasip3) command component (experimental).",
     "homepage": "https://crossbind.dev/extensions/sqlite3/",
     "repository": "https://github.com/crossbind/crossbind.git",
@@ -33,26 +33,16 @@
         "provenance": {
             "recipe": {
                 "name": "@crossbind/extension-sqlite3",
-                "version": "2.0.0-beta.53",
-                "nativeVersion": "3.54.1"
+                "version": "2.0.0-beta.89",
+                "nativeVersion": "3.55.0"
             },
             "source": {
-                "url": "https://www.sqlite.org/2026/sqlite-autoconf-3530400.tar.gz",
-                "sha256": "0e9483900e92cd5de8fd48d16bf9200145a61f7fd5be542a5ac81d8a9516eb9c"
+                "url": "https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz",
+                "sha256": "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8"
             },
             "environment": {
-                "builder": "host",
-                "dockerImage": "ghcr.io/crossbind/web@sha256:c1d1d81a4775871cd90c8ac980e0a5f87cb7890822117f77be1c8345f51b1f47",
-                "hostPlatform": "darwin-arm64",
-                "toolchain": {
-                    "name": "wasi-sdk",
-                    "version": "34.0-rc.3+m",
-                    "wasi-libc": "2e6fb9d8ee0c",
-                    "llvm": "7196f931f212",
-                    "llvm-version": "23.1.0",
-                    "config": "f992bcc08219",
-                    "clangSha256": "82a4a3fa013d14978f98452bb76213a3212ee4f5d7937e493ab40724061be570"
-                }
+                "builder": "docker",
+                "dockerImage": "ghcr.io/crossbind/web@sha256:642b09f2711f03d3bff3c64858dced0e2e395eed4279d1f4eb59e76a9a14ac47"
             },
             "sbom": "dist/sbom.cdx.json"
         }

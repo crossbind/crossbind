@@ -7,7 +7,7 @@ Effective license expression (also package.json "license"):
     (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) AND (Apache-2.0 WITH LLVM-exception) AND (BSD-3-Clause OR GPL-2.0-only)
 
 The machine-readable component inventory ships inside this package:
-dist/prebuilt/wasi-wasm32-st-release/sbom.cdx.json (and the same sections as this
+dist/sbom.cdx.json (and the same sections as this
 file in THIRD-PARTY-LICENSES.md next to it). The reproducible build recipe
 is recorded in package.json "crossbind.provenance".
 
@@ -18,22 +18,20 @@ is not legal advice; the compliance assessment is yours.
 
 ## llvm-runtimes — Apache-2.0 WITH LLVM-exception
 
-- native version: 23.1.0
-- source: https://github.com/llvm/llvm-project/tree/7196f931f212
-- note: libc++, libc++abi, compiler-rt and libunwind statically linked by wasi-sdk 34.0-rc.3+m; license text: https://github.com/llvm/llvm-project/blob/7196f931f212/LICENSE.TXT
+- source: https://github.com/llvm/llvm-project/tree/main
+- note: libc++, libc++abi, compiler-rt and libunwind statically linked by the wasi-sdk of ghcr.io/crossbind/web@sha256:642b09f2711f03d3bff3c64858dced0e2e395eed4279d1f4eb59e76a9a14ac47; license text: https://github.com/llvm/llvm-project/blob/main/LICENSE.TXT
 
 ## wasi-libc — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
 
-- native version: 2e6fb9d8ee0c
-- source: https://github.com/WebAssembly/wasi-libc/tree/2e6fb9d8ee0c
+- source: https://github.com/WebAssembly/wasi-libc/tree/main
 - no license election recorded; the declared expression applies (texts linked above)
-- note: C runtime statically linked by wasi-sdk 34.0-rc.3+m; license texts: https://github.com/WebAssembly/wasi-libc/blob/2e6fb9d8ee0c/LICENSE-APACHE-LLVM , .../LICENSE-APACHE , .../LICENSE-MIT (musl and cloudlibc portions are documented there)
+- note: C runtime statically linked by the wasi-sdk of ghcr.io/crossbind/web@sha256:642b09f2711f03d3bff3c64858dced0e2e395eed4279d1f4eb59e76a9a14ac47; license texts: https://github.com/WebAssembly/wasi-libc/blob/main/LICENSE-APACHE-LLVM , .../LICENSE-APACHE , .../LICENSE-MIT (musl and cloudlibc portions are documented there)
 
 ## zstd — BSD-3-Clause OR GPL-2.0-only
 
-- package: @crossbind/extension-zstd-standalone-wasi@2.0.0-beta.53
-- native version: 1.5.7
-- source: https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz (sha256: eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3)
+- package: @crossbind/extension-zstd-standalone-wasi@2.0.0-beta.89
+- native version: 1.6.0
+- source: https://github.com/facebook/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz (sha256: 2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8)
 - no license election recorded; the declared expression applies and all texts are included
 
 ```

@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-tiff-standalone-wasi",
-    "version": "2.0.0-beta.88",
+    "version": "2.0.0-beta.89",
     "nativeVersion": "4.7.2",
     "description": "libtiff command-line tools prebuilt as WASI (wasm32-wasip3) command components.",
     "homepage": "https://crossbind.dev/extensions/tiff/",
@@ -55,7 +55,7 @@
         "provenance": {
             "recipe": {
                 "name": "@crossbind/extension-tiff",
-                "version": "2.0.0-beta.88",
+                "version": "2.0.0-beta.89",
                 "nativeVersion": "4.7.2"
             },
             "source": {
@@ -64,7 +64,7 @@
             },
             "environment": {
                 "builder": "docker",
-                "dockerImage": "ghcr.io/crossbind/web@sha256:a6e874b23aa0d2097285544d4d0b611c1ce3185aabecde73414de8df9e010d38"
+                "dockerImage": "ghcr.io/crossbind/web@sha256:642b09f2711f03d3bff3c64858dced0e2e395eed4279d1f4eb59e76a9a14ac47"
             },
             "sbom": "dist/sbom.cdx.json"
         }

@@ -42,7 +42,7 @@ export default (options) => ({
         programs: ({ features }) => (features.tools ? ['sqlite3'] : []),
         recipe: {
             source: ({ version }) => `https://www.sqlite.org/${RELEASE_YEAR}/sqlite-autoconf-${archiveOf(version)}.tar.gz`,
-            sha256: '926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e',
+            sha256: '1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8',
             edits: ({ platform, libType, features }) => [
                 // Its Makefile leaves the shell out on this one condition alone.
                 ...(features.tools ? [] : [
@@ -51,6 +51,16 @@ export default (options) => ({
                 ]),
                 // sqlite3.h leaves extension loading out of every __wasi__ build, and a linked extension then never gets its API.
                 ...(platform === 'wasi' ? [{ files: ['sqlite3.h', 'sqlite3.c'], find: '#  define SQLITE_OMIT_LOAD_EXTENSION\n', replace: '' }] : []),
+                // SQLite 3.55's -runtests calls popen and pclose even with SQLITE_OMIT_POPEN. WASI cannot start child processes.
+                ...(platform === 'wasi' && features.tools ? [
+                    { files: ['shell.c'], find: /^ +" +-runtests SCRIPT\.\.\..*\n/gm, replace: '' },
+                    { files: ['shell.c'], find: /^static void runShellSubprocess\([\s\S]*?^\}\n/gm, replace: '' },
+                    {
+                        files: ['shell.c'],
+                        find: /^ {2}if\( bTestMode \)\{[\s\S]*?^ {2}\}$/gm,
+                        replace: '  if( bTestMode ){\n    eputz("-runtests is unavailable on WASI\\n");\n    rc = 1;\n    goto shell_main_exit;\n  }',
+                    },
+                ] : []),
                 ...(libType === 'shared' ? [{
                     files: ['Makefile.in'],
                     find: 'install-dll-unix-generic: install-dll-out-implib',

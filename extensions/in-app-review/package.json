@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-in-app-review",
-    "version": "2.0.0-beta.88",
+    "version": "2.0.0-beta.89",
     "description": "crossbind app extension: In-app reviews · Store rating requests.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/in-app-review#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

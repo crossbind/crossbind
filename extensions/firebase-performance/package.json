@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-firebase-performance",
-    "version": "2.0.0-beta.88",
+    "version": "2.0.0-beta.89",
     "description": "crossbind app extension: Firebase Performance · Custom traces.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/firebase-performance#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

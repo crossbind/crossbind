@@ -120,7 +120,7 @@ Each one runs in your browser on [crossbind.dev/extensions/curl](https://crossbi
 Setup for every platform: [crossbind.dev/extensions/curl](https://crossbind.dev/extensions/curl/#install). The same page has [a command-line program](https://crossbind.dev/extensions/curl/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
-- libcurl 8.22.0 with OpenSSL 4.0.2 for TLS (`curl_version()` reports `libcurl/8.22.0 OpenSSL/4.0.2`): a static library for WebAssembly, iOS, macOS, Linux, Windows and WASI, a shared one for Android.
+- libcurl 8.24.0 with OpenSSL 4.1.1 for TLS (`curl_version()` reports `libcurl/8.24.0 OpenSSL/4.1.1`): a static library for WebAssembly, iOS, macOS, Linux, Windows and WASI, a shared one for Android.
 - WebAssembly, Android and iOS: the protocols dict, file, ftp, ftps, gopher, gophers, http, https, imap, imaps, mqtt, mqtts, pop3, pop3s, rtsp, smtp, smtps, telnet, tftp, ws and wss, and the features alt-svc, AsynchDNS, HSTS, HTTPS-proxy, Largefile, SSL, threadsafe and UnixSockets. Android and iOS add libz, for gzip and deflate.
 - WASI: HTTP and HTTPS only, with alt-svc, HSTS, HTTPS-proxy, Largefile, SSL and threadsafe. No CA bundle is built in; point `CURLOPT_CAINFO` at one.
 - Android, iOS, macOS, Linux and Windows: the `CURL_CA_BUNDLE` environment variable names the CA certificates `@crossbind/extension-openssl` ships. Programs that read it, such as GDAL, verify against them; libcurl itself does not, so pass its value as `CURLOPT_CAINFO`. An app can name other certificates in its own `env` setting. A value already in the environment, or one passed to `initNative({ env })`, wins over both, and child processes inherit it.

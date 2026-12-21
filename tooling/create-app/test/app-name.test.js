@@ -69,6 +69,16 @@ test('the scaffolded desktop app shows its project\'s name and takes its id from
     assert.deepEqual(filesHolding(project, 'dev.crossbind.example.desktopapp'), []);
 });
 
+test('the native UI template replaces the sample display name and bundle id', async (t) => {
+    const project = scaffold(t, 'native-ui');
+    await nameDesktopApp(project, 'my-notes');
+    const config = await configOf(project);
+    assert.equal(config.name, 'my-notes');
+    assert.equal(appDisplayName(config), 'my-notes');
+    assert.equal(appId(config), 'dev.crossbind.mynotes');
+    assert.deepEqual(config.platforms, ['host']);
+});
+
 test('a desktop app name with a quotation mark of its own stays a string of the config', async (t) => {
     const project = scaffold(t, 'desktop-app');
 

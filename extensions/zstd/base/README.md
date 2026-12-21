@@ -97,7 +97,7 @@ await initNative();
 const text = 'crossbind '.repeat(100);
 const frame = await Zstd.compress(text, 19);
 const bytes = Uint8Array.from(frame, (c) => c.charCodeAt(0));
-console.log(await Zstd.version(), bytes.length, [...bytes.slice(0, 4)].map((b) => b.toString(16)).join(' ')); // 1.5.7 27 28 b5 2f fd
+console.log(await Zstd.version(), bytes.length, [...bytes.slice(0, 4)].map((b) => b.toString(16)).join(' ')); // 1.6.0 27 28 b5 2f fd
 console.log((await Zstd.decompress(frame)) === text); // true
 ```
 
@@ -115,7 +115,7 @@ Each one runs in your browser on [crossbind.dev/extensions/zstd](https://crossbi
 Setup for every platform: [crossbind.dev/extensions/zstd](https://crossbind.dev/extensions/zstd/#install). The same page has [a command-line program](https://crossbind.dev/extensions/zstd/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
-- zstd 1.5.7 as a static library, with the dictionary builder (`ZDICT_*`) compiled in.
+- zstd 1.6.0 as a static library, with the dictionary builder (`ZDICT_*`) compiled in.
 - No multithreaded compression: setting `ZSTD_c_nbWorkers` above 0 returns `Unsupported parameter`.
 - No legacy formats: frames written by zstd before v0.8 are rejected.
 - On `wasm32` the largest window is 1 GiB (`windowLog` 30), which covers `zstd --long=30` frames.

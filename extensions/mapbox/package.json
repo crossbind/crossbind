@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-mapbox",
-    "version": "2.0.0-beta.88",
+    "version": "2.0.0-beta.89",
     "description": "crossbind app extension: Mapbox · Interactive maps.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/mapbox#readme",
     "repository": "https://github.com/crossbind/crossbind.git",
@@ -38,6 +38,6 @@
     ],
     "dependencies": {
         "@types/geojson": "7946.0.16",
-        "mapbox-gl": "3.37.0"
+        "mapbox-gl": "3.37.1"
     }
 }

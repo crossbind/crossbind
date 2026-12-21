@@ -306,6 +306,9 @@ test('a bindings package needs its entry with the types and the loader it boots'
     const noLoader = packageDir(manifest, { 'dist/node/napi.mjs': entry, 'dist/node/napi.d.mts': 'export {};', ...licenseFiles(manifest.name) });
 
     assert.deepEqual(nodePackageProblems(complete), []);
+    // The output writes the path with JSON.stringify. Older entries used single quotes.
+    fs.writeFileSync(path.join(complete, 'dist/node/napi.mjs'), entry.replaceAll("'", '"'));
+    assert.deepEqual(nodePackageProblems(complete), []);
     assert.match(nodePackageProblems(empty).join('\n'), /dist\/node\/napi\.mjs is missing/);
     assert.match(nodePackageProblems(untyped).join('\n'), /napi\.d\.mts/);
     assert.match(nodePackageProblems(noLoader).join('\n'), /zlib-standalone-napi\.native\.cjs/);

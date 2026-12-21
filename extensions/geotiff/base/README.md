@@ -179,7 +179,7 @@ Each one runs in your browser on [crossbind.dev/extensions/geotiff](https://cros
 Setup for every platform: [crossbind.dev/extensions/geotiff](https://crossbind.dev/extensions/geotiff/#install). The same page has [a command-line program](https://crossbind.dev/extensions/geotiff/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
-- libgeotiff 1.7.4 as the static library `libgeotiff`, linked against libtiff 4.7.2 and PROJ 9.9.0 from their own crossbind packages. libtiff's C++ stream API, which the examples use, ships as `libtiffxx`.
+- libgeotiff 1.7.4 as the static library `libgeotiff`, linked against libtiff 4.7.2 and PROJ 9.9.1 from their own crossbind packages. libtiff's C++ stream API, which the examples use, ships as `libtiffxx`.
 - In the WebAssembly build, libtiff writes and reads Deflate, LZW, JPEG, ZSTD and LERC: the apps above use all five, and GDAL, or tifffile for LERC, reads their files back.
 - PROJ's data: `GTIFGetDefn` and the EPSG name lookups read `proj.db`, so every WebAssembly build that uses this package preloads PROJ's `share/proj` (about 10.7 MB, nearly all of it `proj.db`) as a `.data.txt` file next to the module. The module behind the examples and apps is about 6.1 MB of WebAssembly, plus that data file.
 - libgeotiff's own `listgeo`, `geotifcp` and `applygeo` tools are not in the library packages; `@crossbind/extension-geotiff-standalone-wasi` ships them as WASI commands.

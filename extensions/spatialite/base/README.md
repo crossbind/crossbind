@@ -138,7 +138,7 @@ Each one runs in your browser on [crossbind.dev/extensions/spatialite](https://c
 Setup for every platform: [crossbind.dev/extensions/spatialite](https://crossbind.dev/extensions/spatialite/#install). The same page has [a command-line program](https://crossbind.dev/extensions/spatialite/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
-- SpatiaLite 5.1.0 with GEOS 3.15.0, PROJ 9.9.0 and SQLite 3.53.4, as `spatialite_version()`, `geos_version()`, `proj_version()` and `sqlite_version()` report them in the WebAssembly build.
+- SpatiaLite 5.1.0 with GEOS 3.15.1, PROJ 9.9.1 and SQLite 3.55.0, as `spatialite_version()`, `geos_version()`, `proj_version()` and `sqlite_version()` report them in the WebAssembly build.
 - No RTTOPO and no GCP module (`--disable-rttopo --disable-gcp`). SpatiaLite's `configure` warns that either one makes the library GPL-only, so this build keeps the choice between its three licences. `ST_MakeValid`, `ST_Split`, `ST_Subdivide`, `CreateTopology` and the rest of the RTTOPO functions do not exist ("no such function"), and `ST_Area` takes no ellipsoid flag. `GeosMakeValid` repairs geometries instead: a self-crossing bowtie becomes two triangles of 25 square units each.
 - The EPSG dataset compiled in: `InitSpatialMetaData(1)` fills `spatial_ref_sys` with 6,559 reference systems without reading a file.
 - `ST_Transform` runs PROJ, which reads `proj.db`. The WebAssembly build preloads PROJ's data folder, 10,690,537 bytes, next to the module. A WASI build copies it to its output folder's `data/proj`, which the program needs mounted, with `PROJ_DATA` pointing at it; without it `ST_Transform` fails with `proj_create: no database context specified`.

@@ -35,7 +35,7 @@ File databases live under the preopened directory (`--dir=.::/work`).
 
 ## What's inside
 
-`bin/sqlite3` exactly as SQLite's build produces it, statically linked. Single-threaded. crossbind's wasi runtime stubs (the dlopen family, `tmpfile`, plus `getsockname`/`getpeername` shadows) ride along in every executable link.
+The statically linked SQLite shell runs on a single thread. WASI cannot start child processes, so the shell rejects `-runtests`. You can still run SQL scripts with `.read`. The executable includes crossbind's WASI runtime stubs for the dlopen family, `tmpfile`, `getsockname` and `getpeername`.
 
 
 ## License

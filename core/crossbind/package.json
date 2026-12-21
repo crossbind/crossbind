@@ -1,6 +1,6 @@
 {
     "name": "crossbind",
-    "version": "2.0.0-beta.88",
+    "version": "2.0.0-beta.89",
     "license": "MIT",
     "homepage": "https://crossbind.dev",
     "repository": "https://github.com/crossbind/crossbind.git",
@@ -81,7 +81,7 @@
         "picocolors": "^1.1.1",
         "pngjs": "^7.0.0",
         "rollup": "^4.63.4",
-        "semver": "^7.8.5",
+        "semver": "^7.8.6",
         "spdx-expression-parse": "^5.0.0",
         "upath": "^3.0.8"
     },

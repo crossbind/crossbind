@@ -169,7 +169,7 @@ const blob = await LercCodec.encode(toText(new Uint8Array(heights.buffer)), widt
 const decoded = new Float32Array(toBytes(await LercCodec.decode(blob)).buffer);
 let worst = 0;
 for (let i = 0; i < heights.length; i += 1) worst = Math.max(worst, Math.abs(decoded[i] - heights[i]));
-console.log(`LERC ${await LercCodec.version()}: ${heights.byteLength} B of float32 heights -> ${blob.length} B`); // LERC 4.2.0: 262144 B of float32 heights -> 94775 B
+console.log(`LERC ${await LercCodec.version()}: ${heights.byteLength} B of float32 heights -> ${blob.length} B`); // LERC 4.3.1: 262144 B of float32 heights -> 94775 B
 console.log(`largest error ${worst.toFixed(4)} m, within 1 cm: ${worst <= 0.01}`); // largest error 0.0099 m, within 1 cm: true
 ```
 
@@ -188,11 +188,10 @@ Each one runs in your browser on [crossbind.dev/extensions/lerc](https://crossbi
 Setup for every platform: [crossbind.dev/extensions/lerc](https://crossbind.dev/extensions/lerc/#install). The same page has [a command-line program](https://crossbind.dev/extensions/lerc/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
-- LERC 4.2.0 with all 12 functions of `Lerc_c_api.h`: encoding as well as decoding, the `_4D` variants with NoData values, and `lerc_encodeForVersion` for older decoders.
+- LERC 4.3.1 with all 12 functions of `Lerc_c_api.h`: encoding as well as decoding, the `_4D` variants with NoData values, and `lerc_encodeForVersion` for older decoders.
 - Validity masks and several bands per blob. The examples and apps check float32, uint16 and uint8 data.
 - Lossless float compression: with a `maxZError` of 0, float32 comes back bit for bit.
 - The legacy Lerc1 decoder: Esri's `world.lerc1` test blob and an ArcGIS Terrain 3D tile decode to the same values as a native build of the same source.
-- Lossless float blobs are not byte-reproducible: LERC 4.2.0 leaves four bytes after each Huffman-coded byte plane uninitialized (`fpl_EsriHuffman.cpp`). Decoding ignores them, but two encodes of the same data can differ in those bytes and in the checksum, so do not compare such blobs by hash.
 
 ## Supported platforms
 This is the main package; the binaries ship in one package per platform:

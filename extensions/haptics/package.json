@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-haptics",
-    "version": "2.0.0-beta.88",
+    "version": "2.0.0-beta.89",
     "description": "crossbind app extension: Haptics · Touch feedback.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/haptics#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

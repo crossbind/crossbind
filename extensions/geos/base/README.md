@@ -144,7 +144,7 @@ await initNative();
 const parcel = 'POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0))';
 const floodZone = 'POLYGON ((5 5, 15 5, 15 15, 5 15, 5 5))';
 const flooded = await Overlay.intersection(parcel, floodZone);
-console.log(await Overlay.version()); // 3.15.0-CAPI-1.21.0
+console.log(await Overlay.version()); // 3.15.1-CAPI-1.21.2
 console.log(flooded, await Overlay.area(flooded)); // POLYGON ((5 5, 5 10, 10 10, 10 5, 5 5)) 25
 console.log(await Overlay.area(await Overlay.unite(parcel, floodZone)), await Overlay.area(await Overlay.difference(parcel, floodZone))); // 175 75
 ```
@@ -164,7 +164,7 @@ Each one runs in your browser on [crossbind.dev/extensions/geos](https://crossbi
 Setup for every platform: [crossbind.dev/extensions/geos](https://crossbind.dev/extensions/geos/#install). The same page has [a command-line program](https://crossbind.dev/extensions/geos/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
-- GEOS 3.15.0 (C API 1.21.0) as two static libraries: `libgeos_c`, the stable C API the examples use, and `libgeos`, the C++ library behind it.
+- GEOS 3.15.1 (C API 1.21.2) as two static libraries: `libgeos_c`, the stable C API the examples use, and `libgeos`, the C++ library behind it.
 - The C API the apps above run: overlays, prepared predicates and DE-9IM, buffers and offset curves, validity checks and both repair methods, coverage simplification and validation, Delaunay and Voronoi, hulls, and WKT and GeoJSON output.
 - No data files: a GEOS module is its `.wasm` and loader alone. The one behind the examples and apps is about 1.6 MB of WebAssembly.
 - GEOS's own `geosop` tool is not in the library packages; `@crossbind/extension-geos-standalone-wasi` ships it as a WASI command.

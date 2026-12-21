@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-firebase-analytics",
-    "version": "2.0.0-beta.88",
+    "version": "2.0.0-beta.89",
     "description": "crossbind app extension: Firebase Analytics · Events and user identifiers.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/firebase-analytics#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

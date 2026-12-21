@@ -144,7 +144,7 @@ Then call it from JavaScript:
 import { initNative, XmlTree } from './native/xml_tree.h';
 
 await initNative();
-console.log('Expat', await XmlTree.version()); // Expat 2.8.5
+console.log('Expat', await XmlTree.version()); // Expat 2.11.0
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <catalog>
     <book id="1" lang="en"><title>Dune</title><price currency="EUR">9.99</price></book>
@@ -182,7 +182,7 @@ Each one runs in your browser on [crossbind.dev/extensions/expat](https://crossb
 Setup for every platform: [crossbind.dev/extensions/expat](https://crossbind.dev/extensions/expat/#install). The same page has [a command-line program](https://crossbind.dev/extensions/expat/#wasi-program) built with `crossbind build -p wasi -o wasi-cli`.
 
 ## What this build includes
-- Expat 2.8.5 as a static library, built with upstream's CMake defaults: DTD and general entity support (`XML_DTD`, `XML_GE`), namespaces (`XML_NS`) and 1,024 bytes of context (`XML_CONTEXT_BYTES`). The API speaks UTF-8.
+- Expat 2.11.0 as a static library, built with upstream's CMake defaults: DTD and general entity support (`XML_DTD`, `XML_GE`), namespaces (`XML_NS`) and 1,024 bytes of context (`XML_CONTEXT_BYTES`). The API speaks UTF-8.
 - Upstream's protections at their defaults. Entity expansion may reach at most 100 times the input once 8 MiB has been processed. Allocations may reach at most 100 times the input once 64 MiB has been allocated.
 - `expat.h` declares the setters for those limits (`XML_SetBillionLaughsAttackProtection*`, `XML_SetAllocTracker*`) only when `XML_DTD` is defined or `XML_GE` is 1, and it does not include the build's `expat_config.h`. Define `XML_GE` as 1 before including it, as the attack-limit example does; the library has them compiled in.
 - The built-in encodings: UTF-8, UTF-16, ISO-8859-1 and US-ASCII. A document declaring any other, such as `windows-1252` or `Shift_JIS`, fails with `unknown encoding` unless you set `XML_SetUnknownEncodingHandler`.
