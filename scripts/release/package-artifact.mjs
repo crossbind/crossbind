@@ -34,16 +34,18 @@ export function inspectWorkspaceTarball({ tarball, expectedName, expectedVersion
     return { tarball: absolute, integrity: sha512Integrity(absolute), manifest };
 }
 
-// A target whose libraries an ignore file leaves out is published all the same, and links nothing.
-function assertLibrariesPacked({ packageDirectory, name, files = [] }) {
+// A target whose libraries an ignore file leaves out is published all the same, and links nothing. A package whose own
+// `files` leaves out all of dist/prebuilt ships what it built from them alone, as a ready-made command does.
+function assertLibrariesPacked({ packageDirectory, manifest, files = [] }) {
     const packed = new Set(files.map((file) => file.path));
+    if (manifest.files && !files.some((file) => file.path.startsWith('dist/prebuilt/'))) return;
     const prebuilt = path.join(packageDirectory, 'dist', 'prebuilt');
     for (const target of fs.existsSync(prebuilt) ? fs.readdirSync(prebuilt) : []) {
         const folder = path.join(prebuilt, target, 'lib');
         const libraries = fs.existsSync(folder) ? fs.readdirSync(folder, { withFileTypes: true }).filter((entry) => !entry.isDirectory()) : [];
         const lib = `dist/prebuilt/${target}/lib`;
         if (libraries.length && !libraries.some((entry) => packed.has(`${lib}/${entry.name}`))) {
-            throw new Error(`${name}: the tarball has no library of ${lib}; see the package's .npmignore and files.`);
+            throw new Error(`${manifest.name}: the tarball has no library of ${lib}; see the package's .npmignore and files.`);
         }
     }
 }
@@ -62,8 +64,9 @@ export function packWorkspacePackage({ root, packagePath, expectedName, expected
     if (packed?.name !== expectedName || packed?.version !== expectedVersion || !packed?.filename) {
         throw new Error(`pnpm pack returned an unexpected result for ${expectedName}@${expectedVersion}: ${JSON.stringify(packed)}`);
     }
-    assertLibrariesPacked({ packageDirectory, name: expectedName, files: packed.files });
-    return { ...inspectWorkspaceTarball({ tarball: packed.filename, expectedName, expectedVersion, run }), pack: packed };
+    const inspected = inspectWorkspaceTarball({ tarball: packed.filename, expectedName, expectedVersion, run });
+    assertLibrariesPacked({ packageDirectory, manifest: inspected.manifest, files: packed.files });
+    return { ...inspected, pack: packed };
 }
 
 export function inspectCrossbindTarball(tarball) {

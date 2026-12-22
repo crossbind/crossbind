@@ -127,6 +127,33 @@ test('a package whose ignore file leaves out a library it built is not released'
     }
 });
 
+test('a ready-made command is released without the library it was built from', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-package-artifact-test-'));
+    const manifest = { name: '@crossbind/extension-demo-standalone-wasi', version: '9.9.9-beta.41' };
+    const target = 'dist/prebuilt/wasi-wasm32-st-release';
+    const pack = (files) => {
+        fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ ...manifest, files }));
+        return packWorkspacePackage({
+            root,
+            packagePath: '.',
+            expectedName: manifest.name,
+            expectedVersion: manifest.version,
+            artifactDirectory: path.join(root, 'artifacts'),
+        });
+    };
+    try {
+        for (const file of ['dist/demo.wasm', `${target}/lib/libdemo.a`, `${target}/include/demo.h`]) {
+            fs.mkdirSync(path.join(root, path.dirname(file)), { recursive: true });
+            fs.writeFileSync(path.join(root, file), 'built');
+        }
+        const packed = pack(['dist/*.wasm']).pack.files.map((file) => file.path);
+        assert.deepEqual(packed.sort(), ['dist/demo.wasm', 'package.json']);
+        assert.throws(() => pack(['dist/*.wasm', `${target}/include`]), new RegExp(`extension-demo-standalone-wasi.*${target}/lib`));
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
+
 test('crossbind is packed with the packages of the workspace it depends on beside it', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-package-artifact-test-'));
     const artifactDirectory = path.join(root, 'artifacts');
