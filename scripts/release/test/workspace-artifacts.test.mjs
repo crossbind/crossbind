@@ -5,7 +5,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { inspectWorkspaceTarball } from '../package-artifact.mjs';
+import { inspectWorkspaceTarball, readApprovedTrain } from '../package-artifact.mjs';
 import { writeAggregateDistCMake } from '../workspace-release.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -105,7 +105,10 @@ test('Linux build and assembly preserve one exact pnpm workspace tarball', () =>
         ],
         { cwd: ROOT, encoding: 'utf8' },
     );
-    const manifest = JSON.parse(fs.readFileSync(path.join(assembled, 'workspace-release-artifacts.json'), 'utf8'));
+    const manifest = readApprovedTrain(assembled, planPath);
+    const changedPlan = path.join(fixture, 'different-plan.json');
+    fs.writeFileSync(changedPlan, JSON.stringify({ ...plan, publishOrder: [] }));
+    assert.throws(() => readApprovedTrain(assembled, changedPlan), /does not match the approved plan/);
     assert.equal(manifest.artifacts.length, 1);
     const artifact = manifest.artifacts[0];
     const inspected = inspectWorkspaceTarball({

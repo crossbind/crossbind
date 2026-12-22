@@ -100,7 +100,8 @@ No package is published while another selected artifact is still building:
 
 An early approval reserves an Ubuntu runner while it waits. Every 20 seconds it reads the jobs of
 the current run attempt. A failed check, a missing or ambiguous result, a different commit or a
-three-hour wait stops publication. If a build fails while approval is still pending, reject the
+three-hour wait stops publication. A [publish-only retry](#recovery-and-idempotency) can reuse the
+verified train for seven days. If a build fails while approval is still pending, reject the
 deployment or cancel the run to release the concurrency group.
 
 A dry run builds, assembles and verifies the same packages without requesting approval or publishing.
@@ -286,8 +287,20 @@ reviewed separately from a routine version bump.
 
 ## Recovery and idempotency
 
-Use **Re-run all jobs** at the same commit. A retry of the publish job alone has no verification
-in its own attempt and stops before any write. Never delete or overwrite release data to make a rerun pass.
+Use **Re-run failed jobs** on the original run and review the `npm-release` approval again.
+
+- If a build or verification job runs again, publication waits for that attempt's verification.
+- If only **Publish exact npm tarballs** failed, the retry reuses the assembled train retained for seven
+  days. It follows consecutive failed publication attempts back to the most recent attempt with checks,
+  stopping at the attempt that produced this plan. Those checks must have succeeded for this run and
+  commit. A newer failed verification blocks reuse of an older success.
+- The job downloads the exact verified artifact ID, checks the archive digest and compares the SHA-512
+  of the plan and every tarball with the assembled manifest before any write. The publish steps start
+  again and reconcile npm, git tags and the GitHub Release with the states below.
+
+If the train has expired or the required intermediate artifacts are gone, use **Re-run all jobs** at
+the same commit. A rebuild that differs from an existing npm package fails the integrity check.
+Never delete or overwrite release data to make a rerun pass.
 
 | Existing state                                             | Rerun behavior                                                         |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
