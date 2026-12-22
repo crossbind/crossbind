@@ -45,6 +45,12 @@ runs:
                   rsync -a ~/simulator-snapshot/data/ "$DATA/"
               fi
               xcrun simctl boot "$UDID"
+              # Work no test needs, which filled the runner's memory until the whole machine stood still for up to a
+              # minute: the analysis of photos, the widgets, and four services that end as they start and that launchd
+              # starts again every 10 seconds.
+              for service in mediaanalysisd chronod facetimemessagestored managedappdistributiond mlhostd proactiveeventtrackerd; do
+                  xcrun simctl spawn "$UDID" launchctl bootout "user/$(id -u)/com.apple.$service" || echo "$service was not turned off"
+              done
               echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
         - name: Keep the device's data once its first boot settles
           if: inputs.save == 'true' && steps.snapshot.outputs.cache-hit != 'true'

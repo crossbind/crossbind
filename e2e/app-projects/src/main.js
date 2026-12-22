@@ -25,15 +25,20 @@ async function ask(path, body) {
 }
 
 // The sign-in in one pass, and the account the app is signed in to then: with sheet, its page opens in the system's sheet
-// of iOS and macOS; else it goes to the run, which opens it as the system's browser would.
+// of iOS and macOS; else it goes to the run, which opens it as the system's browser would. A page refused ends it.
 async function signIn({ sheet = false } = {}) {
     const messages = [];
+    const refused = new AbortController();
     const signedIn = await outcome(preview.signIn({
+        signal: refused.signal,
         onMessage: (message) => {
             messages.push(message);
             if (!message.page) return;
             const opened = sheet ? preview.openSignInPage() : note({ event: 'sign-in page', page: message.page });
-            opened.catch((error) => messages.push({ refused: failure(error) }));
+            opened.catch((error) => {
+                messages.push({ refused: failure(error) });
+                refused.abort();
+            });
         },
     }));
     return { messages, signedIn, after: await preview.account() };

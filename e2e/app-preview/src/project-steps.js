@@ -436,7 +436,6 @@ export async function runSteps(invoke, api) {
         fileInput: async () => fileInput((body) => ask('/report', body)),
         pickerUp: () => invoke('e2e-hooks.pickerUp'),
         dismissPicker: () => invoke('e2e-hooks.dismissPicker'),
-        noteLater: ({ ms, tag }) => invoke('e2e-hooks.noteLater', { ms, tag }),
         // Whether the page heard the preview's end, which it keeps where its next page reads it.
         listenEnded: async () => {
             api.events.on('preview.ended', () => localStorage.setItem('e2e-heard-ended', 'yes'));
@@ -482,7 +481,11 @@ export async function runSteps(invoke, api) {
     }
     await ask('/report', { loaded: location.origin, path: location.pathname, length: history.length });
     for (;;) {
-        const step = await ask('/next');
+        // An app in the background for over a minute finds its request out of time as it returns.
+        const step = await ask('/next').catch((error) => {
+            if (!/took over/.test(error.message)) throw error;
+            return { do: 'wait' };
+        });
         if (step.do === 'wait') continue;
         // A press of the preview's menu that reloads or ends the page, which comes once the page has reported it: the
         // page asks for no next step, which another page would get.

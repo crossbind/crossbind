@@ -158,10 +158,8 @@ void pressIndicator(crossbind::Call call);
 void noteFirstPages(const std::string &endpoint, const crossbind::Window &window);
 #endif
 #if defined(__APPLE__)
-// A script run in the page as its user's click would run it; the indicator and the app's alerts noted later; and a file
-// input's picker read and closed.
+// A script run in the page as its user's click would run it; and a file input's picker read and closed.
 void gesture(crossbind::Call call);
-void noteLater(const std::string &endpoint, crossbind::Call call);
 void pickerUp(crossbind::Call call);
 void dismissPicker(crossbind::Call call);
 #endif
@@ -251,7 +249,6 @@ void crossbind_extension_e2e_hooks(crossbind::Registry &registry) {
 #if defined(__APPLE__)
     registry.function("e2e-hooks.pressAfterEnd", PAGES, pressAfterEnd);
     registry.function("e2e-hooks.gesture", PAGES, gesture);
-    registry.function("e2e-hooks.noteLater", PAGES, [endpoint](Call call) { noteLater(endpoint, call); });
     registry.function("e2e-hooks.pickerUp", PAGES, pickerUp);
     registry.function("e2e-hooks.dismissPicker", PAGES, dismissPicker);
 #endif

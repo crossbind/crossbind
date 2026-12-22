@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { newKey, standInSource, unreachableSource } from '../../../e2e/app-projects/e2e/cloud.mjs';
 import { appPageLoaded, previewEnds } from '../../../e2e/app-projects/e2e/endpoint.mjs';
+import { tool } from '../../../e2e/app-projects/e2e/tools.mjs';
+import { runSteps } from '../../../e2e/app-preview/src/project-steps.js';
 
 test('Simulator startup and page load have separate clocks and ignore earlier launches', async () => {
     const page = { role: 'app', event: 'page' };
@@ -56,4 +58,34 @@ test('the offline preview address stays reserved while other sources start', asy
     assert.notEqual(offline.address, online.address);
     await assert.rejects(fetch(`http://${offline.address}/__crossbind/session`), /fetch failed/);
     assert.equal(online.asked.length, 0);
+});
+
+test('a tool runs beside the run, and says why it failed or that it did not end', async () => {
+    const node = (code, ms) => tool(process.execPath, ['-e', code], ms);
+    let isAnswering = false;
+    setTimeout(() => {
+        isAnswering = true;
+    }, 10);
+    assert.equal(await node('setTimeout(() => console.log("done"), 200)'), 'done');
+    assert.ok(isAnswering);
+    await assert.rejects(node('console.error("no device is booted"); process.exit(3)'), /failed: no device is booted$/);
+    await assert.rejects(node('setInterval(() => {}, 1000)', 300), /did not end in 0\.3 s$/);
+});
+
+test('a project page asks for its next step again once a request ran out of time, and ends on any other failure', async (t) => {
+    Object.assign(globalThis, { location: { origin: 'https://project', pathname: '/' }, history: { length: 1 } });
+    t.after(() => ['location', 'history', 'crossbindE2e'].forEach((name) => delete globalThis[name]));
+    const asked = [];
+    const answering =
+        (...nexts) =>
+        async (name, { path }) => {
+            asked.push(path);
+            const next = path === '/next' ? nexts.shift() : null;
+            if (next instanceof Error) throw next;
+            return { status: 200, text: JSON.stringify(next) };
+        };
+    const late = new Error('crossbind: the answer took over 60 s');
+    await runSteps(answering(late, late, { do: 'stop', id: 1 }), {});
+    assert.deepEqual(asked.slice(-4), ['/next', '/next', '/next', '/report']);
+    await assert.rejects(runSteps(answering(new Error('Connection refused')), {}), /Connection refused/);
 });
