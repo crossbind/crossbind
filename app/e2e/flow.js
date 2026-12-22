@@ -13,7 +13,7 @@ import {
     NAVIGATIONS, navigationCode, pageTries, probeCode,
 } from './probe.mjs';
 import {
-    CONTROL_MS, RUN_MS, STATUS_BAR, area, closePage, control, discardEdits, find, go, learnList, nameOf, offTheApp, openStep, pick, press, runShown, say, sleep, toRun, type, waitFor,
+    CONTROL_MS, RUN_MS, STATUS_BAR, area, closePage, control, discardEdits, find, go, learnList, nameOf, offTheApp, openStep, pick, press, runOnce, runShown, say, sleep, toRun, type, waitFor,
 } from './page.js';
 
 const KEY = 'crossbind.app.e2e';
@@ -90,8 +90,7 @@ async function checkPlace() {
     view.scrollTo(0, view.scrollHeight / 2);
     const left = view.scrollTop;
     const row = [...view.querySelectorAll('button.row')].find((each) => each.getBoundingClientRect().top > view.getBoundingClientRect().top);
-    await press('button', nameOf(row));
-    await control('button', '‹ Learn');
+    await openStep(nameOf(row));
     const opened = area().scrollTop;
     await closePage('Learn');
     say('PLACE', { left, opened, back: area().scrollTop });
@@ -130,9 +129,10 @@ async function checkPlayground() {
     await toRun('front');
     say('FRAME', await runShown());
     const navigations = {};
+    // A frame that goes leaves its run to be stopped at its 20 s, which says no more a second time.
     for (const navigation of NAVIGATIONS) {
         await type('main.js', `${imports}\nawait initNative();\n${navigationCode(navigation)}`);
-        navigations[navigation.name] = (await runShown()).lines.map((line) => line.text);
+        navigations[navigation.name] = (await runOnce()).lines.map((line) => line.text);
     }
     say('NAVIGATIONS', navigations);
     say('TRIES', await pageTries({ peerHost: PEER_HOST }));
@@ -254,6 +254,8 @@ async function checkResetWhileRunning(where) {
 // Settings' Licenses as its user meets it: each row, its name and what it says under it, and the row of Rust's own
 // library closed, with no text on the page, until its user opens it, its text there once it is open and gone once closed.
 async function checkLicenses() {
+    await go('Settings');
+    // Settings chosen again right before: the page opened after it stays.
     await go('Settings');
     await press('button', 'Licenses');
     const rows = await waitFor(() => {

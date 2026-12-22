@@ -9,7 +9,7 @@ import { preview } from '@crossbind/extension-preview/page';
 import { PROJECTS_FUNCTIONS } from './functions.js';
 import { IS_PHONE } from '../src/phone.js';
 import {
-    area, closePage, control, discardEdits, find, go, nameOf, openStep, pick, press, runShown, say, sheet, sleep, toRun, type, waitFor,
+    area, closePage, control, discardEdits, find, go, nameOf, openStep, pick, pollFor, press, runShown, say, sheet, sleep, toRun, type, waitFor,
 } from './page.js';
 
 const SHEET_MS = 30000;
@@ -85,9 +85,8 @@ export function browseByRun() {
 // The sign-in's codes the run's stand-in took, as the app trades each for its token; and a wait for one more.
 const trades = async () => (await toRun('calls', { call: 'POST /v1/app/token' })).count;
 async function traded(before) {
-    for (const until = performance.now() + SHEET_MS; (await trades()) <= before; await sleep(TRADE_POLL_MS)) {
-        if (performance.now() > until) throw new Error(`the sign-in traded no code in ${SHEET_MS / 1000} s`);
-    }
+    const isTraded = await pollFor(async () => (await trades()) > before, SHEET_MS, TRADE_POLL_MS);
+    if (!isTraded) throw new Error(`the sign-in traded no code in ${SHEET_MS / 1000} s`);
 }
 
 // A sign-in as its user makes one: the run approves the next for an account, whose page goes back to the app at once.
@@ -619,8 +618,7 @@ async function linkWhileAway() {
     const listReads = async () => (await toRun('calls', { call: 'GET /v1/sessions' })).count;
     const before = await listReads();
     await toRun('linkWhileAway', { session: 'none' });
-    let reads = 0;
-    for (const until = performance.now() + AWAY_MS; reads === 0 && performance.now() < until; await sleep(300)) reads = await listReads() - before;
+    const reads = await pollFor(async () => await listReads() - before, AWAY_MS, 300);
     await sleep(LET_GO_MS);
     say('AWAYLINK', { reads, area: area()?.getAttribute('aria-label'), note: textIn(area(), '.note') });
 }

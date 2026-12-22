@@ -5,8 +5,9 @@
 // answers next it asks of the run itself, on the device's loopback. It calls nothing past the page.
 import { IS_PHONE, pressTab } from '../src/phone.js';
 import { RUN_PORT, WAYS } from './test-build.mjs';
+import { waitFor } from './wait.js';
 
-export const POLL_MS = 50;
+export * from './wait.js';
 // What a phone's screenshot scrolls a bench below, past the status bar.
 export const STATUS_BAR = 44;
 export const CONTROL_MS = 10000;
@@ -41,19 +42,6 @@ export async function toRun(what, options = {}) {
 export const offTheApp = () => performance.getEntriesByType('resource').map((entry) => entry.name)
     .filter((url) => !url.startsWith('blob:') && !url.startsWith('data:') && !url.startsWith(`${RUN}/`) && !url.startsWith(`${LISTENER}/`) && new URL(url).origin !== location.origin);
 
-export const sleep = (ms) => new Promise((done) => {
-    setTimeout(done, ms);
-});
-export async function waitFor(test, ms, what) {
-    const until = performance.now() + ms;
-    for (;;) {
-        const found = test();
-        if (found) return found;
-        if (performance.now() > until) throw new Error(`${what} did not come in ${ms / 1000} s`);
-        await sleep(POLL_MS);
-    }
-}
-
 // What a control says, as its user reads it: its label, else its words.
 export const nameOf = (node) => (node.getAttribute('aria-label') ?? node.innerText ?? '').replace(/\s+/g, ' ').trim();
 export const shown = (node) => !node.closest('[hidden]') && node.getClientRects().length > 0;
@@ -72,10 +60,13 @@ export async function go(name) {
     else await press('button', name, document.querySelector('nav.areas'));
     await waitFor(() => area()?.getAttribute('aria-label') === name, CONTROL_MS, name);
 }
+// A page moving in or out takes no press yet, and WebKit may still report an older scroll over the page's own.
+const atRest = (what) => waitFor(() => !document.documentElement.dataset.cbMotion, CONTROL_MS, `${what} at rest`);
 // A page under an area closed by its own button, once the area's root is back.
 export async function closePage(name) {
     await press('button', `‹ ${name}`);
     await waitFor(() => !find('button', `‹ ${name}`, area()), CONTROL_MS, `${name}'s root`);
+    await atRest(`${name}'s root`);
 }
 
 export async function type(name, text, within) {
@@ -105,7 +96,7 @@ export function outputOf(bench) {
 }
 
 // Run pressed and its end awaited: the frame the run made gone, or a notice or a build's log in its place, and Run back.
-export async function runShown() {
+export async function runOnce() {
     const bench = area().querySelector('.bench');
     const before = frames.length;
     const run = await control('button', 'Run', bench);
@@ -114,6 +105,15 @@ export async function runShown() {
     await waitFor(() => frames.length > before || bench.querySelector('.out .warn') || bench.querySelector('.out .lines > div > div'), RUN_MS, 'the run');
     await waitFor(() => !document.querySelector('iframe') && find('button', 'Run', bench)?.disabled === false && !bench.querySelector('.dimline'), RUN_MS, "the run's end");
     return { ...outputOf(bench), frame: frames[before] ?? null };
+}
+// A run the bench stopped at its 20 s runs again, once: CI's Simulator has stood still for that long, where the longest
+// run here takes a few seconds.
+export async function runShown() {
+    const run = await runOnce();
+    const stopped = run.lines.find(({ text }) => text.startsWith('Stopped after'));
+    if (!stopped) return run;
+    say('STOPPED', stopped.text);
+    return runOnce();
 }
 
 export async function learnList() {
@@ -124,8 +124,7 @@ export async function openStep(row) {
     await learnList();
     await press('button', row);
     await control('button', '‹ Learn');
-    // A page moving in takes no press of its user's yet.
-    await waitFor(() => !document.documentElement.dataset.cbMotion, CONTROL_MS, "the step's page at rest");
+    await atRest("the step's page");
 }
 
 // A step's or a sample's edits discarded as its user discards them, Reset and then Discard; none where none were made.

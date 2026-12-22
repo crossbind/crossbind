@@ -273,12 +273,19 @@ async function screenshot({ name }) {
     if (!shotsDir) return;
     const file = shotFile(name);
     const startedAt = Date.now();
-    // A command that does not end fails the shot by its name, where the page would wait out the run's deadline, with
-    // what tells its cause; the shot is not taken again, which would hide it.
-    const take = (command, args, options) => execAsync(command, args, { ...options, timeout: SHOT_MS }).catch((error) => {
-        if (!error.killed) throw error;
-        throw new Error(`the screenshot ${name} did not end in ${SHOT_MS / 1000} s, ${pastDeadline(name, startedAt)}`);
-    });
+    // A command that does not end runs again, once, as CI's Simulator has stood still for over a minute. The second fails
+    // the shot by its name, where the page would wait out the run's deadline, with what tells its cause.
+    const take = (command, args, options) => {
+        const once = () => execAsync(command, args, { ...options, timeout: SHOT_MS });
+        return once().catch((error) => {
+            if (!error.killed) throw error;
+            console.log(`note: the screenshot ${name} did not end in ${SHOT_MS / 1000} s; it is taken again`);
+            return once();
+        }).catch((error) => {
+            if (!error.killed) throw error;
+            throw new Error(`the screenshot ${name} did not end in ${SHOT_MS / 1000} s twice, ${pastDeadline(name, startedAt)}`);
+        });
+    };
     if (isPhone) {
         const { stdout } = await take(...phoneShot(file), { encoding: 'buffer', maxBuffer: 64 * MB });
         if (platform === 'android') writeFileSync(file, stdout);
@@ -741,6 +748,7 @@ function act(what, value) {
     }
     if (what === 'RESTART') relaunch().catch((error) => finish([`the restart: ${error.message}`]));
     if (what === 'THEME' && isPhone) turnTheme(value);
+    if (what === 'STOPPED') console.log(`note: a run said "${value}"; it runs again`);
     if (what === 'END') finish(checks());
 }
 

@@ -7,6 +7,7 @@ import { defaultRouteAddress } from '@crossbind/extension-app/src/utils/previewA
 import {
     ACCOUNTS, LOOPBACK_RETURN, newId, sessionAnswer, standInCloud, standInSource,
 } from '../../e2e/app-projects/e2e/cloud.mjs';
+import { KEPT_ALIVE_MS } from '../../e2e/app-projects/e2e/endpoint.mjs';
 import { registeredFunctions } from '../../e2e/app-projects/e2e/function-names.mjs';
 import { linkOf as linkFor } from './links.mjs';
 import { CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT } from './test-build.mjs';
@@ -316,6 +317,7 @@ export async function standIn({
             }
         });
     });
+    endpoint.keepAliveTimeout = KEPT_ALIVE_MS;
     await new Promise((done, fail) => {
         endpoint.once('error', fail);
         endpoint.listen(RUN_PORT, '127.0.0.1', done);
