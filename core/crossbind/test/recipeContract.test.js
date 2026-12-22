@@ -154,9 +154,8 @@ test('a source above the package skips projects inside the package and keeps its
     expect((await stage()).key).not.toBe(first.key);
 });
 
-// The other group is macOS's, whose compiler is Apple's /usr/bin/clang, which Windows has not.
-test.skipIf(process.platform === 'win32')('separate target groups reuse their trees and retire only the last reference to a tree', async () => {
-    const other = { ...target, platform: 'darwin', path: 'darwin-arm64-mt-release' };
+test('separate target groups reuse their trees and retire only the last reference to a tree', async () => {
+    const other = { ...target, platform: 'android', arch: 'arm64-v8a', path: 'android-arm64-v8a-mt-release' };
     const stage = (machine, replacement) => withRecipeSources(
         project({ edits: [{ files: ['a'], find: 'one', replace: replacement }] }), [machine],
         plans => plans.get(machine.path).source,
