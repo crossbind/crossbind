@@ -39,7 +39,7 @@
         "app"
     ],
     "dependencies": {
-        "@supabase/supabase-js": "2.120.1",
+        "@supabase/supabase-js": "2.121.0",
         "@crossbind/extension-secure-storage": "workspace:^"
     }
 }
