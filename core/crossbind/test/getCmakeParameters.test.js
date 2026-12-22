@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import upath from 'upath';
 import appOutput from '../../../extensions/app/index.js';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -46,5 +48,15 @@ describe('getCmakeParameters', () => {
         state.config.target = { output: 'browser' };
 
         expect(compileOptions({ ...linux, output: 'app' })).toBe('-DCOMPILE_OPTIONS=-O2');
+    });
+
+    // make can rerun CMake by itself, which then has only what the cache kept from crossbind's last configure.
+    test('gives every value on every configure, and the CMake project keeps all it is given', () => {
+        const names = options => getCmakeParameters(state.config, wasm, options).map(param => param.match(/^-D(\w+)=/)?.[1]);
+        const project = fs.readFileSync(upath.resolve(import.meta.dirname, '../src/assets/cmake/CMakeLists.txt'), 'utf8');
+
+        expect(names({ buildSource: false })).toEqual(names({ buildSource: true }));
+        expect(getCmakeParameters(state.config, wasm, { buildSource: false })).toEqual(expect.arrayContaining(['-DBUILD_SOURCE=FALSE', '-DCROSSBIND_ARCHIVES=']));
+        for (const name of names({})) expect(project).not.toMatch(new RegExp(`unset\\(${name} CACHE\\)`));
     });
 });

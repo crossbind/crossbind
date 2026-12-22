@@ -1,15 +1,17 @@
 import fs from 'node:fs';
-import replaceBasePathForDocker from './replaceBasePathForDocker.js';
+import { containerPath } from '../run/step.js';
 import { isLocalRunner } from '../run/runner.js';
 import { HOST_BUILT_PLATFORMS } from './targets.js';
 
 const normalize = (dir) => dir.replaceAll('\\', '/').replace(/\/+$/, '');
 
 // The directory as the cmake run() starts sees it: a container, Docker or a remote runner, has the project at
-// DOCKER_BASE; macOS and iOS builds and the LOCAL runner see this machine's paths.
+// DOCKER_BASE and a package outside it in a mount of its own; macOS and iOS builds and the LOCAL runner see this
+// machine's paths.
+export const cmakeRunsLocally = (config, target) => HOST_BUILT_PLATFORMS.includes(target.platform) || isLocalRunner(config.system);
+
 function seenByCMake(config, dir, target) {
-    const isLocal = HOST_BUILT_PLATFORMS.includes(target.platform) || isLocalRunner(config.system);
-    return isLocal ? dir : replaceBasePathForDocker(dir, config.paths.base);
+    return cmakeRunsLocally(config, target) ? dir : containerPath(config, dir);
 }
 
 // A CMake build tree remembers the source directory it was configured from and refuses another one. The CMake

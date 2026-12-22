@@ -204,6 +204,16 @@ test('compiler deployment expands the file patterns of its workspace packages', 
     }
 });
 
+// A workspace package enters the deployed crossbind as its files, so what it needs from npm comes from crossbind's deploy.
+test('crossbind depends on what each of its workspace packages needs from npm', () => {
+    const cli = JSON.parse(fs.readFileSync(path.join(REPO_DIR, 'core', 'crossbind', 'package.json'), 'utf8')).dependencies;
+    for (const pkg of compilerPackages()) {
+        const { dependencies = {} } = JSON.parse(fs.readFileSync(path.join(REPO_DIR, pkg.folder, 'package.json'), 'utf8'));
+        const missing = Object.entries(dependencies).filter(([name, range]) => !range.startsWith('workspace:') && !(name in cli));
+        assert.deepEqual(missing.map(([name]) => name), [], pkg.name);
+    }
+});
+
 test('the compiler ships every local runtime dependency, but only direct ones enter its manifest', () => {
     const packages = compilerPackages();
     const direct = packages.filter(pkg => pkg.lock).map(pkg => pkg.name);

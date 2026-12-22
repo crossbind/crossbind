@@ -6,7 +6,7 @@ import { runnerCommand, execution } from './runner.js';
 import { baseMount, referencedPaths, REMOTE_EXCLUDE_RULES } from '../utils/remoteRunner.js';
 import { getDockerImage, imageArchitecture, imageRoleFor } from '../utils/pullDockerImage.js';
 import { toolRef } from '../utils/toolImages.js';
-import { containerPaths, isUnderBase } from '../utils/replaceBasePathForDocker.js';
+import { containerPaths, DOCKER_BASE, isUnderBase } from '../utils/replaceBasePathForDocker.js';
 import { packagesOf } from '../config/packages.js';
 
 function selected(config, target) {
@@ -51,6 +51,12 @@ function outside(config) {
     }));
     external.set(config, { roots: config.outputRoots, mounts });
     return mounts;
+}
+
+// Where a step's container sees a folder of this machine: below the project's base, or in a package mounted apart.
+export function containerPath(config, dir) {
+    if (!config.paths.base) return dir;
+    return containerPaths([{ host: config.paths.base, container: DOCKER_BASE }, ...outside(config)])(dir);
 }
 
 // All steps of a build see the same folders. CMake can name one only at configuration time.

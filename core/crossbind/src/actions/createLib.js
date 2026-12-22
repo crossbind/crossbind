@@ -1,5 +1,5 @@
 import { libraryFlags } from './libraryFlags.js';
-import { platformSpec, publicPlatform, toolchainFor, linkProbe } from '../config/platforms.js';
+import { compilerKey, platformSpec, publicPlatform, toolchainFor, linkProbe } from '../config/platforms.js';
 import { runRecipe } from './recipe.js';
 import os from 'node:os';
 import fs from 'node:fs';
@@ -14,9 +14,23 @@ import {
 import { getFilesFingerprint } from '../utils/hash.js';
 import { withDependencyBridges } from '../utils/dependencyBridges.js';
 import { nativeSourceDirs, nativeSourceStampChanged, writeNativeSourceStamp } from '../utils/nativeSourceStamp.js';
-import resetCMakeCacheForSource from '../utils/resetCMakeCacheForSource.js';
+import resetCMakeCacheForSource, { cmakeRunsLocally } from '../utils/resetCMakeCacheForSource.js';
+import { fingerprint as fileFingerprint, hash } from '../build/files.js';
 
 const cpuCount = Math.max(1, os.cpus().length - 1);
+const DEPENDS_PARAM = '-DDEPENDS_CMAKE_PATHS=';
+
+// A configured tree is kept while everything its configure reads is as it was: the arguments, the environment, the
+// toolchain in its pinned image and the CMake files, by contents, as files from npm keep their packed dates. make sees a
+// source added or removed itself (CONFIGURE_DEPENDS). Only crossbind's own project in a container qualifies, with prebuilt
+// dependencies whose CMakeLists reads no other file: a host toolchain or another project's CMake can change unseen here.
+function configureKey(config, target, inputs) {
+    if (!config.paths.cmake || config.paths.cmake !== config.paths.cliCMakeListsTxt || cmakeRunsLocally(config, target)) return null;
+    const depends = inputs.buildParams.find(param => param.startsWith(DEPENDS_PARAM))?.slice(DEPENDS_PARAM.length).split(';').filter(Boolean) ?? [];
+    if (depends.some(dir => !dir.endsWith('/prebuilt'))) return null;
+    const files = [config.paths.cmakeDir, ...depends.map(dir => dir + '/CMakeLists.txt')];
+    return hash([inputs, compilerKey(config, target), process.env.CROSSBIND_SCCACHE ?? '', files.map(file => [file, fileFingerprint(file)])]);
+}
 
 export default function createLib(config, target, fileType, options = {}) {
     if (!target || !options || typeof options !== 'object' || Array.isArray(options)) {
@@ -102,10 +116,15 @@ export default function createLib(config, target, fileType, options = {}) {
 
     // CMake reads the environment only on first configure. Refresh it when the provider derives binding flags from link options.
     const refreshFlags = flagsChanged && typeof spec.binding === 'function';
-    if (!options.bypassCmake || sourcesChanged || refreshFlags) {
+    const mayConfigure = !options.bypassCmake || sourcesChanged || refreshFlags;
+    if (mayConfigure) resetCMakeCacheForSource(config, buildPath, cmakeDir, target);
+    const keyFile = `${buildPath}/crossbind-configure.key`;
+    const key = mayConfigure ? configureKey(config, target, { cmakeDir, buildType, libdir, buildParams, env: buildEnv.params }) : null;
+    const isConfigured = !refreshFlags && key !== null && fs.existsSync(`${buildPath}/CMakeCache.txt`) && fs.existsSync(keyFile) && fs.readFileSync(keyFile, 'utf8') === key;
+    if (mayConfigure && !isConfigured) {
+        fs.rmSync(keyFile, { force: true });
         const probe = linkProbe(tools, target, buildPath, (program, args) => run(config, program, args, platformPrefix, target));
         if (probe) buildParams.push(probe.cmake);
-        resetCMakeCacheForSource(config, buildPath, cmakeDir, target);
         run(config, null, [
             'cmake', cmakeDir,
             `-DCMAKE_BUILD_TYPE=${buildType}`,
@@ -113,6 +132,10 @@ export default function createLib(config, target, fileType, options = {}) {
             ...(refreshFlags ? ['-UCMAKE_C_FLAGS', '-UCMAKE_CXX_FLAGS'] : []),
             ...buildParams,
         ], platformPrefix, target, buildEnv);
+        if (key !== null) {
+            fs.mkdirSync(buildPath, { recursive: true });
+            fs.writeFileSync(keyFile, key);
+        }
     }
     const t1 = performance.now();
     const started = Date.now();

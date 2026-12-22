@@ -108,6 +108,14 @@ function projectInputs(config, target, context, spec, binding) {
 }
 
 const stamps = (files, outDir) => files.map(file => [file, fingerprint(file, outDir)]);
+// The command line and a page link the same output into folders of their own, each the other's twin.
+const outputRoots = paths => [paths.build + '/outputs/', paths.build + '/page/outputs/'];
+function twinOf(config, work) {
+    const [line, page] = outputRoots(config.paths);
+    if (work.startsWith(page)) return line + work.slice(page.length);
+    return work.startsWith(line) ? page + work.slice(line.length) : null;
+}
+
 async function buildOne(config, spec, target, context, bound, code, objects, outDir, assembly) {
     const { work, data, env, package: packaged } = context;
     if (packaged || !spec.build) return [];
@@ -127,7 +135,7 @@ async function buildOne(config, spec, target, context, bound, code, objects, out
     const key = [code, context.project, settings, context.given, context.image, compiler, linked, inputs,
         context.forms, env, data, stamps([...adapters, ...extra, ...Object.keys(data)], config.paths.output)];
     if (assembly) key.push(context.product, context.needs, context.number, context.page && fingerprint(context.page));
-    const made = await publish({ work, outDir, inputs: key, stageOnly: Boolean(assembly) }, async () => {
+    const made = await publish({ work, outDir, inputs: key, stageOnly: Boolean(assembly), twin: assembly ? null : twinOf(config, work) }, async () => {
         compile?.(objects);
         const files = await spec.build({ ...context, ...linked, adapters });
         if (target && !context.compiles && !perImage) copyNativeNotices(target, config);
@@ -195,7 +203,7 @@ export async function buildOutput(config, pending, params, { rebuildOption, bind
         const base = contextOf(config, spec);
         const extensions = extensionsOf(spec);
         const code = codeOfAll(config, extensions);
-        const root = paths.build + (pageBridges ? '/page/outputs/' : '/outputs/') + spec.name;
+        const root = outputRoots(paths)[pageBridges ? 1 : 0] + spec.name;
         const contexts = await Promise.all(targets.map(async target => {
             const item = assembly
                 ? assembly.targets.find(one => targetPathOf(one.target) === target.path)

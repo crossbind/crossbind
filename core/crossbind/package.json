@@ -83,6 +83,7 @@
         "rollup": "^4.63.4",
         "semver": "^7.8.6",
         "spdx-expression-parse": "^5.0.0",
+        "terser": "^5.51.4",
         "upath": "^3.0.8"
     },
     "keywords": [

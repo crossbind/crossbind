@@ -25,15 +25,22 @@ foreach(depend IN ZIP_LISTS DEPENDS_CMAKE_PATHS DEPENDS_CMAKE_NAMES DEPENDS_ARCH
     endif()
 endforeach()
 
-if (BUILD_SOURCE)
-    file(GLOB_RECURSE BUILD_SRC_FILES ${NATIVE_GLOB})
-endif(BUILD_SOURCE)
+# CONFIGURE_DEPENDS: make reruns CMake, with the values crossbind's last configure gave, when a matched file is added
+# or removed, as crossbind configures again only when the configure's own inputs change. CMake rejects the flag with
+# no expression after it.
+set(BUILD_SRC_FILES "")
+if (BUILD_SOURCE AND NOT "${NATIVE_GLOB}" STREQUAL "")
+    file(GLOB_RECURSE BUILD_SRC_FILES CONFIGURE_DEPENDS ${NATIVE_GLOB})
+endif()
 
 if (BUILD_BRIDGE)
-    file(GLOB BRIDGE_SRC_FILES "${BRIDGE_DIR}/*.i.cpp;${EXTERNAL_BRIDGE_GLOB}")
+    file(GLOB BRIDGE_SRC_FILES CONFIGURE_DEPENDS "${BRIDGE_DIR}/*.i.cpp;${EXTERNAL_BRIDGE_GLOB}")
 endif(BUILD_BRIDGE)
 
-file(GLOB_RECURSE EXTERNAL_SRC_FILES ${EXTERNAL_NATIVE_GLOB})
+set(EXTERNAL_SRC_FILES "")
+if (NOT "${EXTERNAL_NATIVE_GLOB}" STREQUAL "")
+    file(GLOB_RECURSE EXTERNAL_SRC_FILES CONFIGURE_DEPENDS ${EXTERNAL_NATIVE_GLOB})
+endif()
 
 set(SRC_FILES "${BUILD_SRC_FILES}" "${BRIDGE_SRC_FILES}" "${EXTERNAL_SRC_FILES}")
 add_library("${PROJECT_NAME}" "${BUILD_TYPE}" ${SRC_FILES})
@@ -49,10 +56,12 @@ endif()
 
 if (NOT ${CMAKE_SYSTEM_NAME} STREQUAL "")
     target_link_libraries("${PROJECT_NAME}" "${DEPENDS_CMAKE_NAMES}" "${CROSSBIND_ARCHIVES}" "${EXTRA_LINK_LIBRARIES}")
-    unset(CROSSBIND_ARCHIVES CACHE)
 endif()
 
-file(GLOB_RECURSE HEADER_FILES ${HEADER_GLOB})
+set(HEADER_FILES "")
+if (NOT "${HEADER_GLOB}" STREQUAL "")
+    file(GLOB_RECURSE HEADER_FILES CONFIGURE_DEPENDS ${HEADER_GLOB})
+endif()
 target_include_directories("${PROJECT_NAME}" PUBLIC "${HEADER_DIR}")
 
 install(TARGETS "${PROJECT_NAME}" DESTINATION "lib")
@@ -67,7 +76,6 @@ endif()
 if (BUILD_SOURCE)
 
 endif(BUILD_SOURCE)
-unset(BUILD_SOURCE CACHE)
 
 if (BUILD_BRIDGE)
     install(TARGETS "${PROJECT_NAME}")

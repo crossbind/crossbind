@@ -6,6 +6,7 @@ import commonjs from '@rollup/plugin-commonjs';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import virtual from '@rollup/plugin-virtual';
 import { rollup } from 'rollup';
+import { minify } from 'terser';
 import { guardBigIntArguments, guardEmbindArguments } from './glue/embindArgumentGuards.js';
 import { separateCallArguments } from './glue/embindCallArguments.js';
 import { queueJspiCalls } from './glue/embindJspiQueue.js';
@@ -23,6 +24,12 @@ const emptyModules = Object.fromEntries([...NODE_MODULES.flatMap((name) => [name
 const SETTINGS = ['WASM=1', 'MODULARIZE=1', 'DYNAMIC_EXECUTION=0', 'RESERVED_FUNCTION_POINTERS=200', 'ALLOW_MEMORY_GROWTH=1', 'GROWABLE_ARRAYBUFFERS=0', 'FORCE_FILESYSTEM=1',
     'EXPORTED_RUNTIME_METHODS=["FS", "ENV", "getExceptionMessage"]', 'EXPORT_EXCEPTION_HANDLING_HELPERS'];
 const WITH_THREADS = ['PTHREAD_POOL_SIZE=Math.min(navigator.hardwareConcurrency || 1, 2)', 'PTHREAD_POOL_SIZE_STRICT=2'];
+
+// A page downloads its loader, so a release one is minified as Emscripten minifies its own part: names and spaces only, no
+// rewriting of the code itself, and licence comments stay.
+export async function minifyLoader(code) {
+    return (await minify(code, { compress: false, mangle: true, format: { comments: 'some' } })).code;
+}
 
 async function bundle(input, file, plugins, output) {
     const made = await rollup({ input, plugins, onwarn: () => {} });
@@ -86,6 +93,7 @@ export const wasmModule = ({
             virtual({ runtime: runtimeOf(start, adapters), 'crossbind/systemConfig': configOf(context, name), 'crossbind/module': `export { default } from ${JSON.stringify(glue)};` }),
             ...(inNode ? [nodeResolve(), commonjs()] : [virtual(emptyModules), nodeResolve(), commonjs({ transformMixedEsModules: true, ignoreTryCatch: 'remove' })]),
         ], { format: 'umd', name: 'initNative' });
+        if (isRelease && !inNode) fs.writeFileSync(glue, await minifyLoader(fs.readFileSync(glue, 'utf8')));
         // Emscripten fetch expects the browser's XMLHttpRequest. Resolve the polyfill from the Node consumer.
         if (inNode && link.some(flag => /^(?:-s)?FETCH(?:=1)?$/.test(flag))) {
             fs.appendFileSync(glue, "\nvar XMLHttpRequest = require('xhr2');\n");

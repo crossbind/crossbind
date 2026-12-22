@@ -254,6 +254,9 @@ importers:
       spdx-expression-parse:
         specifier: ^5.0.0
         version: 5.0.0
+      terser:
+        specifier: ^5.51.4
+        version: 5.51.4
       upath:
         specifier: ^3.0.8
         version: 3.0.8
@@ -8556,6 +8559,9 @@ importers:
       rollup:
         specifier: ^4.63.4
         version: 4.70.2
+      terser:
+        specifier: ^5.51.4
+        version: 5.51.4
 
   extensions/webp/android:
     dependencies:

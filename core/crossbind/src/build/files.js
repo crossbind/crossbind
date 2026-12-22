@@ -54,8 +54,29 @@ export function recordOf(work) {
     }
 }
 
-// Track leaves, so publishing a directory never replaces other outputs in it.
-export async function publish({ work, outDir, inputs, stageOnly = false }, make) {
+// What another work folder made from the same inputs, copied into this one. Only plain files inside that folder qualify.
+function copyMade(twin, work, key) {
+    const record = twin && recordOf(twin);
+    if (record?.key !== key || record.made !== undefined || !Array.isArray(record.files) || !record.files.length) return null;
+    const copies = record.files.map(({ file, to, digest, meta }) => {
+        const relative = typeof file === 'string' && !meta ? upath.relative(twin, file) : '';
+        const isInside = relative && !relative.startsWith('../') && !upath.isAbsolute(relative);
+        return isInside && fs.statSync(file, { throwIfNoEntry: false })?.isFile() && getFileHash(file) === digest
+            ? { from: file, file: upath.join(work, relative), to, digest } : null;
+    });
+    if (copies.includes(null)) return null;
+    for (const { from, file, digest } of copies) {
+        fs.mkdirSync(upath.dirname(file), { recursive: true });
+        replaceFile(from, file);
+        // Checked again on the copy, so a twin that is rebuilding meanwhile cannot slip in other bytes.
+        if (getFileHash(file) !== digest) return null;
+    }
+    return copies.map(({ file, to, digest }) => ({ file, to, digest }));
+}
+
+// Track leaves, so publishing a directory never replaces other outputs in it. A twin is another work folder for the same
+// output, which a page and the command line keep apart: what it made from the same inputs is copied, not made again.
+export async function publish({ work, outDir, inputs, stageOnly = false, twin = null }, make) {
     fs.mkdirSync(work, { recursive: true });
     const stamp = work + '/.crossbind-output.json';
     const previous = recordOf(work);
@@ -73,7 +94,9 @@ export async function publish({ work, outDir, inputs, stageOnly = false }, make)
         writeIfChanged(stamp, JSON.stringify({ key, files, made }));
         return made;
     }
-    if (!cached) {
+    const copied = cached ? null : copyMade(twin, work, key);
+    if (copied) files = copied;
+    else if (!cached) {
         const made = await make();
         const entries = Array.isArray(made) ? made.map(file => [file, file]) : Object.entries(made ?? {});
         files = entries.flatMap(([from, to]) => {

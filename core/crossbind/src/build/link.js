@@ -5,7 +5,7 @@ import getData from '../actions/getData.js';
 import execute from '../actions/run.js';
 import { EMBIND_ABI_DIR } from '../utils/embindAbi.js';
 import { buildLinkLibArgs } from '../utils/linkLayout.js';
-import { platformFor, toolchainFor } from '../config/platforms.js';
+import { compilerKey, platformFor, toolchainFor } from '../config/platforms.js';
 import { fingerprint, hash } from './files.js';
 
 const LINKERS = {
@@ -18,6 +18,49 @@ const LINKERS = {
     other: { keep: (symbol) => `-Wl,-u,${symbol}`, languageFirst: true },
 };
 const isWasm = ({ cpu }) => cpu.startsWith('wasm');
+const SKIPPED = ['node_modules', '.git', '.crossbind'];
+const C_FAMILY = /\.(?:c|cc|cpp|cxx|m|mm|h|hh|hpp|hxx|inc|inl|ipp)$/i;
+const DIRECTIVE = /^[ \t]*#[ \t]*(?:include|include_next|import|embed)\b(.*)$/gm;
+const SEARCH_FLAG = /^(?:-I|-F|-i[a-z]|--sysroot|-include|-imacros)/;
+
+// Angle brackets, which a compile without include folders resolves in the toolchain alone, or a quoted name that never
+// leaves the folder of the file naming it.
+const isNear = rest => /^\s*<[^>]*>/.test(rest)
+    || /^\s*"([^"]*)"/.test(rest) && !/^(?:[/\\]|[A-Za-z]:)|(?:^|[/\\])\.\.(?:[/\\]|$)/.test(rest.match(/"([^"]*)"/)[1]);
+
+function staysInside(dir) {
+    return fs.readdirSync(dir, { withFileTypes: true }).filter(entry => !SKIPPED.includes(entry.name)).every(entry => {
+        const file = upath.join(dir, entry.name);
+        if (entry.isDirectory()) return staysInside(file);
+        return !entry.isFile() || !C_FAMILY.test(entry.name) || [...fs.readFileSync(file, 'utf8').matchAll(DIRECTIVE)].every(([, rest]) => isNear(rest));
+    });
+}
+
+// An adapter's or a platform's own source can keep its object across builds while its folder and the compiler are as they
+// were, when nothing it compiles can come from elsewhere: no include folders in its arguments, no include that leaves its
+// folder.
+export function keptStamp(file, args, compiler) {
+    const dir = upath.dirname(file);
+    return !args.some(arg => SEARCH_FLAG.test(arg)) && staysInside(dir) ? hash(['kept', compiler, fingerprint(dir)]) : null;
+}
+
+// Share successful compilations within an invocation. A previous invocation may have used other headers even when the
+// source itself has not changed, so only an object with a stamp outlives it.
+export function compileObjects(sources, compiled, directory, run) {
+    for (const { object, args, digest, stamp } of sources) {
+        if (compiled.get(object) === digest && fs.existsSync(object)) continue;
+        const stampFile = object + '.stamp';
+        if (stamp && fs.existsSync(object) && fs.existsSync(stampFile) && fs.readFileSync(stampFile, 'utf8') === stamp) {
+            compiled.set(object, digest);
+            continue;
+        }
+        fs.mkdirSync(directory, { recursive: true });
+        fs.rmSync(stampFile, { force: true });
+        run([...args, '-o', object], { in: directory });
+        compiled.set(object, digest);
+        if (stamp) fs.writeFileSync(stampFile, stamp);
+    }
+}
 
 export function tools(config, target, work, image) {
     const toolchain = toolchainFor(config, target);
@@ -44,13 +87,14 @@ export function linkInputs(config, target, context, spec, binding, bridge) {
     const ordered = linker.languageFirst && binding ? [...language.archives, ...libs.filter(lib => !language.archives.includes(lib))] : libs;
     const release = buildType === 'release';
     const sources = [];
-    const objects = (files, flags = []) => files.map(file => {
+    let compiler;
+    const objects = (files, flags = [], isOwn = false) => files.map(file => {
         const c = file.endsWith('.c');
         const args = [c ? toolchain.buildEnv.CC : toolchain.buildEnv.CXX,
             ...toolchain.compileFlags.filter(flag => !c || flag !== '-fwasm-exceptions'),
             ...(release ? ['-O3', '-DNDEBUG'] : ['-g']), ...(c ? [] : ['-std=gnu++20']), ...flags, '-c', file];
         const object = upath.join(directory, hash([args, toolchain.buildEnv, image]).slice(0, 24) + '.o');
-        sources.push({ object, args, digest: fingerprint(file) });
+        sources.push({ object, args, digest: fingerprint(file), stamp: isOwn ? keptStamp(file, args, compiler ??= compilerKey(config, target)) : null });
         return object;
     });
     const { spec: platform, extension } = platformFor(config, target);
@@ -62,7 +106,7 @@ export function linkInputs(config, target, context, spec, binding, bridge) {
     const stack = binding && language.stack && linker.stack
         ? linker.stack(language.stack, release).filter(flag => !own.some(arg => arg.startsWith(flag.split('=')[0] + '='))) : [];
     const link = [
-        ...objects(spec.adapters.flatMap(adapter => adapter.sources)),
+        ...objects(spec.adapters.flatMap(adapter => adapter.sources), [], true),
         ...(binding ? objects(language.sources(isWasm(machine) ? 'web' : 'native'), [...binding.compileFlags ?? [], '-I' + EMBIND_ABI_DIR + '/include']) : []),
         ...buildLinkLibArgs(ordered, { ...inputs, forceLoad: linker.isEachWhole }),
         ...(binding ? keepFlags : []),
@@ -72,19 +116,10 @@ export function linkInputs(config, target, context, spec, binding, bridge) {
         ...own,
         ...spec.adapters.flatMap(adapter => adapter.linkFlags),
     ];
-    const extras = objects(native);
+    const extras = objects(native, [], true);
     return {
         link, toolchain: { ...toolchain, linkFlags: [...extras, ...toolchain.linkFlags] },
         inputs: [sources, ordered.map(file => fingerprint(file))],
-        // Share only successful compilations from this invocation. A previous invocation
-        // may have used different headers even when the source itself has not changed.
-        compile(compiled) {
-            for (const { object, args, digest } of sources) {
-                if (compiled.get(object) === digest && fs.existsSync(object)) continue;
-                fs.mkdirSync(directory, { recursive: true });
-                run([...args, '-o', object], { in: directory });
-                compiled.set(object, digest);
-            }
-        },
+        compile: compiled => compileObjects(sources, compiled, directory, run),
     };
 }
