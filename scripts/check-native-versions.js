@@ -380,7 +380,7 @@ async function fetchLatestFromSource(source) {
 }
 
 // Walks the library families in extensions/ and dynamic-imports each library's canonical base `index.js`.
-// This keeps the inventory runnable before pnpm has created workspace links.
+// The recipes import other workspace packages, so pnpm must link their dependencies first.
 // Returns { libKey -> source } where `source` is
 // consumable by fetchLatestFromSource().
 async function buildLibraryMap() {

@@ -12,6 +12,7 @@ import {
     decodeProposal,
     githubCommitForRef,
     githubJson,
+    matchOne,
     readText,
     replaceOne,
     sha256Url,
@@ -202,9 +203,11 @@ async function wasiMetadata(version) {
         'wasi-libc-LICENSE-APACHE-LLVM': `https://raw.githubusercontent.com/WebAssembly/wasi-libc/${wasiLibc.sha}/LICENSE-APACHE-LLVM`,
         'wasi-libc-LICENSE-MIT': `https://raw.githubusercontent.com/WebAssembly/wasi-libc/${wasiLibc.sha}/LICENSE-MIT`,
     };
+    // The timeout covers reading the whole body, about 200 MB per architecture.
+    const archiveOptions = { timeoutMs: 300_000 };
     const [arm64, x86_64, licenseEntries] = await Promise.all([
-        sha256Url(archives.arm64),
-        sha256Url(archives.x86_64),
+        sha256Url(archives.arm64, archiveOptions),
+        sha256Url(archives.x86_64, archiveOptions),
         Promise.all(Object.entries(licenseUrls).map(async ([name, url]) => [name, await sha256Url(url)])),
     ]);
     return { llvm: llvm.sha, wasiLibc: wasiLibc.sha, arm64, x86_64, licenses: Object.fromEntries(licenseEntries) };
@@ -212,22 +215,24 @@ async function wasiMetadata(version) {
 
 function replaceHashForFile(text, filename, hash) {
     if (!SHA256_RE.test(hash)) throw new Error(`${filename}: invalid generated SHA-256.`);
-    return replaceOne(
-        text,
-        new RegExp(`"[0-9a-f]{64}  ${filename.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g'),
-        () => `"${hash}  ${filename}"`,
-        `${filename} license hash`,
-    );
+    // A new SDK may ship the same license text. Still require exactly one pin for each file.
+    const pattern = new RegExp(`"[0-9a-f]{64}  ${RegExp.escape(filename)}"`, 'g');
+    const [pin] = matchOne(text, pattern, `${filename} license hash`);
+    return text.replace(pin, `"${hash}  ${filename}"`);
 }
 
 async function applyWasi(proposal) {
-    const metadata = await wasiMetadata(proposal.target);
-    updateFile('tooling/docker/web.Dockerfile', (text) => {
+    applyWasiPins(proposal, await wasiMetadata(proposal.target));
+}
+
+export function applyWasiPins(proposal, metadata, update = updateFile) {
+    let currentLlvm, currentLibc;
+    update('tooling/docker/web.Dockerfile', (text) => {
         let updated = replaceLiteral(text, `ARG WASI_SDK_VERSION=${proposal.current}`, `ARG WASI_SDK_VERSION=${proposal.target}`, 'wasi-sdk version');
         const currentArm = /arm64\) WASI_ARCH=arm64;\s+WASI_SHA=([0-9a-f]{64})/.exec(updated)?.[1];
         const currentX64 = /WASI_ARCH=x86_64; WASI_SHA=([0-9a-f]{64})/.exec(updated)?.[1];
-        const currentLlvm = /^ARG LLVM_REV=([0-9a-f]{40})$/m.exec(updated)?.[1];
-        const currentLibc = /^ARG WASI_LIBC_REV=([0-9a-f]{40})$/m.exec(updated)?.[1];
+        currentLlvm = /^ARG LLVM_REV=([0-9a-f]{40})$/m.exec(updated)?.[1];
+        currentLibc = /^ARG WASI_LIBC_REV=([0-9a-f]{40})$/m.exec(updated)?.[1];
         if (!currentArm || !currentX64 || !currentLlvm || !currentLibc) throw new Error('Current wasi-sdk pins are incomplete.');
         updated = replaceLiteral(updated, currentArm, metadata.arm64, 'wasi-sdk arm64 hash');
         updated = replaceLiteral(updated, currentX64, metadata.x86_64, 'wasi-sdk x86_64 hash');
@@ -236,15 +241,21 @@ async function applyWasi(proposal) {
         for (const [filename, hash] of Object.entries(metadata.licenses)) updated = replaceHashForFile(updated, filename, hash);
         return updated;
     });
-    updateFile('.github/workflows/build-linux.yml', (text) => {
-        let updated = replaceLiteral(text, `wasi-sdk-${proposal.current}`, `wasi-sdk-${proposal.target}`, 'Linux wasi-sdk URLs and paths', 2);
-        const currentHash = /echo "([0-9a-f]{64}) {2}\$RUNNER_TEMP\/wasi-sdk\.tar\.gz"/.exec(updated)?.[1];
-        if (!currentHash) throw new Error('Linux workflow wasi-sdk hash is missing.');
-        return replaceLiteral(updated, currentHash, metadata.x86_64, 'Linux workflow wasi-sdk hash');
+    update('.github/workflows/build-linux.yml', (text) => {
+        // The release tag occurs once, the archive directory in both the URL and CROSSBIND_WASI_SDK_PATH.
+        const updated = replaceLiteral(text, `wasi-sdk-${proposal.current}`, `wasi-sdk-${proposal.target}`, 'Linux wasi-sdk URLs and paths', 3);
+        return replaceOne(
+            updated,
+            /echo "[0-9a-f]{64} {2}\$RUNNER_TEMP\/wasi-sdk\.tar\.gz"/g,
+            () => `echo "${metadata.x86_64}  $RUNNER_TEMP/wasi-sdk.tar.gz"`,
+            'Linux workflow wasi-sdk hash',
+        );
     });
-    updateFile('tooling/docker/licenses-README.md', (text) =>
-        replaceLiteral(text, `wasi-sdk-${proposal.current}`, `wasi-sdk-${proposal.target}`, 'wasi-sdk license source'),
-    );
+    update('tooling/docker/licenses-README.md', (text) => {
+        let updated = replaceLiteral(text, `wasi-sdk-${proposal.current}`, `wasi-sdk-${proposal.target}`, 'wasi-sdk license source');
+        updated = replaceLiteral(updated, currentLlvm.slice(0, 12), metadata.llvm.slice(0, 12), 'LLVM license source');
+        return replaceLiteral(updated, currentLibc.slice(0, 12), metadata.wasiLibc.slice(0, 12), 'wasi-libc license source');
+    });
 }
 
 async function applyAndroidNdk(proposal) {

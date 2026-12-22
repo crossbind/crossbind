@@ -83,7 +83,7 @@ export async function fetchWithRetry(url, options = {}, dependencies = {}) {
                     'User-Agent': 'crossbind-dependency-watch',
                     ...options.headers,
                 },
-                signal: options.signal ?? AbortSignal.timeout(30_000),
+                signal: options.signal ?? AbortSignal.timeout(dependencies.timeoutMs ?? 30_000),
             });
             if (response.ok) return response;
             lastError = new Error(`GET ${url} -> HTTP ${response.status}`);
