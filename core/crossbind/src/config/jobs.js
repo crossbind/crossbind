@@ -111,21 +111,23 @@ function checkWork(selected, jobs, where, { hasChoice }) {
 
 // A choice in the project needs a use somewhere in it. Only explicit choices
 // on the command line also need a use in this particular invocation.
-export function checkProject(config, { library = false, byPlatform, takes = acceptance(config.extensions, byPlatform), available = catalog(config.extensions, byPlatform) } = {}) {
+export function checkProject(config, { library = false, platform, byPlatform, takes = acceptance(config.extensions, byPlatform), available = catalog(config.extensions, byPlatform) } = {}) {
     const project = selection(config, available);
     const { stores, ...build } = project;
     if (project.platforms && (project.output || library)) {
         const jobs = madeBy(build, library, available);
-        checkWork(build, jobs, 'in crossbind.config.js', available);
+        // Extensions given by platform say what a platform does once its own are read, and not another's.
+        const platforms = byPlatform ? build.platforms.filter((name) => name === platform || byPlatform.has(name)) : build.platforms;
+        checkWork({ ...build, platforms }, jobs, 'in crossbind.config.js', available);
         if (stores) checkWork({ stores }, sentBy(jobs, stores, takes), 'in crossbind.config.js', available);
     }
     return project;
 }
 
-export function selectJobs(config, line = {}, { library = false, upload = false, byPlatform, extensions = config.extensions, takes = acceptance(extensions, byPlatform) } = {}) {
+export function selectJobs(config, line = {}, { library = false, upload = false, platform, byPlatform, extensions = config.extensions, takes = acceptance(extensions, byPlatform) } = {}) {
     const available = catalog(extensions, byPlatform);
     const { matrix } = available;
-    const project = checkProject(config, { library, takes, available });
+    const project = checkProject(config, { library, platform, byPlatform, takes, available });
     const explicit = selection(line, available);
     const asked = { ...project, ...explicit };
     const missing = [];

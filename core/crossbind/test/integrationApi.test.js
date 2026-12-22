@@ -36,6 +36,8 @@ const { default: createBridgeFile } = await import('../../../extensions/cpp/src/
 const { buildOutput } = await import('../src/build/output.js');
 const { default: pageLicensesAsset } = await import('../src/actions/pageLicenses.js');
 const { default: getCrossbindScript, getLanguageScript } = await import('../src/integration/getCrossbindScript.js');
+const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
+const { default: bindImports } = await import('../../../extensions/cpp/src/bindImports.js');
 
 const web = (buildType) => ({
     platform: 'wasm',
@@ -169,6 +171,33 @@ describe('what a native import becomes', () => {
         const api = integrationApi(holder.config);
         expect(api.resolve('dep/x.h', release)).toBe('/deps/x.h');
         expect(api.resolve('react', release)).toBeNull();
+    });
+});
+
+describe('a bundle for a device beside the page', () => {
+    test("takes the device's target, and binds and resolves with the device's libraries", async () => {
+        const { languageConfig } = await import('../src/utils/languages.js');
+        const page = holder.config;
+        const ios = { ...page, targets: [{ platform: 'ios', arch: 'arm64', buildType: 'release' }] };
+        const api = integrationApi(page, new Map([['ios', ios]]));
+        const target = api.nativeTarget('ios');
+        expect(target).toBe(ios.targets[0]);
+
+        const read = [];
+        const reads = (result) => () => {
+            read.push(languageConfig(null));
+            return result;
+        };
+        createBridgeFile.mockImplementationOnce(reads('ios.bridge')).mockImplementationOnce(reads('web.bridge'));
+        bindImports.mockImplementationOnce(reads([]));
+        api.transform('/project/src/native.h', target);
+        api.transform('/project/src/native.h', release);
+        api.bindImports('', '/project/src/main.js', target);
+        expect(read).toEqual([ios, page, ios]);
+        expect(getCrossbindScript.mock.calls.map(([config]) => config)).toEqual([ios, page]);
+        api.resolve('dep/x.h', target);
+        api.resolve('dep/x.h', release);
+        expect(getDependFilePath.mock.calls.map(([config]) => config)).toEqual([ios, page]);
     });
 });
 

@@ -64,7 +64,11 @@
         "framework": null,
         "label": "Services",
         "kind": "app",
-        "source": "examples/mobile-services"
+        "source": "examples/mobile-services",
+        "allowBuilds": {
+            "browser-tabs-lock": false,
+            "core-js": false
+        }
     },
     {
         "key": "desktop-app",

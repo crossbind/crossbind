@@ -11,7 +11,7 @@ import upath from 'upath';
 // api with the builds under it stood in for: a page that imports a header bundles the header's module, and the glue lands
 // beside the page. A header the plugin left alone would stop any of them, which cannot parse C.
 const holder = { config: {} };
-vi.mock('../src/config/project.js', () => ({ loadProject: async () => holder.config }));
+vi.mock('../src/config/project.js', () => ({ loadBundlerProject: async () => ({ page: holder.config }) }));
 const HEADER_MODULE = "export const one = () => 'one from the header';";
 const EXTENSIONS = upath.normalize(fileURLToPath(new URL('../../../extensions', import.meta.url)));
 function target(buildType) {

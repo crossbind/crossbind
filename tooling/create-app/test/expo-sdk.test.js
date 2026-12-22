@@ -28,7 +28,7 @@ const REACT_NATIVE = Object.freeze({ dependencies: { 'hermes-compiler': '2603180
 function fakeRegistry(routes) {
     const requested = [];
     const request = async (url, options) => {
-        requested.push({ url, signal: options.signal });
+        requested.push({ url, signal: options.signal, accept: options.headers?.accept });
         const path = url.slice(REGISTRY.length + 1);
         if (!(path in routes)) return { ok: false, status: 404 };
         return { ok: true, status: 200, json: async () => routes[path] };
@@ -36,8 +36,10 @@ function fakeRegistry(routes) {
     return { request, requested };
 }
 
+const templateOf = (dependencies) => ({ versions: { '58.0.30': { dependencies } } });
+
 const healthyRoutes = (dependencies = EXPO_TEMPLATE, reactNative = REACT_NATIVE) => ({
-    'expo-template-default/sdk-58': { dependencies },
+    'expo-template-default': templateOf(dependencies),
     [`react-native/${dependencies['react-native']}`]: reactNative,
 });
 
@@ -65,10 +67,20 @@ test('leaves the dependencies it was given as they were', async () => {
     assert.deepEqual(TEMPLATE, before);
 });
 
-test("reads the template of the project's own SDK, within a time limit", async () => {
+test("follows the newest release of the project's own SDK, which Expo's tag for it can lag behind", async () => {
+    const older = { dependencies: { ...EXPO_TEMPLATE, 'react-native': '0.88.0' } };
+    const versions = {
+        '58.0.10': { dependencies: EXPO_TEMPLATE }, '58.0.9': older, '58.0.0': older, '58.0.11-canary-20261201-0a54c1b': older, '59.0.0': older, '580.0.0': older,
+    };
+    const routes = { ...healthyRoutes(), 'expo-template-default': { 'dist-tags': { 'sdk-58': '58.0.0', latest: '59.0.0' }, versions } };
+    assert.equal((await follow(routes))['react-native'], '0.88.1');
+});
+
+test('asks for the short form of the package documents, within a time limit', async () => {
     const { request, requested } = fakeRegistry(healthyRoutes());
     await followExpoSdk(TEMPLATE, { registry: REGISTRY, request });
-    assert.deepEqual(requested.map(({ url }) => url), [`${REGISTRY}/expo-template-default/sdk-58`, `${REGISTRY}/react-native/0.88.1`]);
+    assert.deepEqual(requested.map(({ url }) => url), [`${REGISTRY}/expo-template-default`, `${REGISTRY}/react-native/0.88.1`]);
+    assert.match(requested[0].accept, /^application\/vnd\.npm\.install-v1\+json/);
     assert.ok(requested.every(({ signal }) => signal instanceof AbortSignal));
 });
 
@@ -85,11 +97,12 @@ test('takes the registry the package manager was configured with', async (t) => 
     process.env.npm_config_registry = REGISTRY;
     const { request, requested } = fakeRegistry(healthyRoutes());
     await followExpoSdk(TEMPLATE, { request });
-    assert.equal(requested[0].url, `${REGISTRY}/expo-template-default/sdk-58`);
+    assert.equal(requested[0].url, `${REGISTRY}/expo-template-default`);
 });
 
-test('fails when the registry does not have the SDK', async () => {
-    await assert.rejects(follow({}), /expo-template-default\/sdk-58: HTTP 404/);
+test("fails when the registry does not have Expo's template, or no release of it for the SDK", async () => {
+    await assert.rejects(follow({}), /expo-template-default: HTTP 404/);
+    await assert.rejects(follow({ 'expo-template-default': { versions: { '59.0.0': {} } } }), /expo-template-default: no release for SDK 58/);
 });
 
 test('fails when the registry cannot be reached', async () => {
@@ -111,13 +124,13 @@ test('ignores what it would not use: a package the project does not depend on', 
 });
 
 test('refuses a react-native that is not one exact version', async () => {
-    const routes = { 'expo-template-default/sdk-58': { dependencies: { ...EXPO_TEMPLATE, 'react-native': '~0.88.1' } } };
+    const routes = { 'expo-template-default': templateOf({ ...EXPO_TEMPLATE, 'react-native': '~0.88.1' }) };
     await assert.rejects(follow(routes), /react-native: unexpected version "~0\.88\.1"/);
 });
 
 test('refuses a template that names no react-native', async () => {
     const { 'react-native': _, ...withoutReactNative } = EXPO_TEMPLATE;
-    await assert.rejects(follow({ 'expo-template-default/sdk-58': { dependencies: withoutReactNative } }), /react-native: unexpected version/);
+    await assert.rejects(follow({ 'expo-template-default': templateOf(withoutReactNative) }), /react-native: unexpected version/);
 });
 
 test('refuses a react-native that names no hermes-compiler', async () => {

@@ -48,9 +48,9 @@ export function checkedPackageSource(packageSource, where, name) {
 }
 
 // An integration teaches crossbind() one tool: claims and plugin for a tool with a plugin list, with calls naming the
-// methods such a tool calls first, or wraps and wrap for a tool whose config crossbind() wraps. Its steps keep the
-// object as their this.
-const INTEGRATION_KEYS = ['calls', 'claims', 'plugin', 'wraps', 'wrap', 'tool'];
+// methods such a tool calls first, or wraps and wrap for a tool whose config crossbind() wraps. platforms names what the
+// tool bundles for beside its page, in one process. Its steps keep the object as their this.
+const INTEGRATION_KEYS = ['calls', 'claims', 'plugin', 'wraps', 'wrap', 'tool', 'platforms'];
 const INTEGRATION_STEPS = ['claims', 'plugin', 'wraps', 'wrap'];
 const INTEGRATION_PAIRS = [['claims', 'plugin'], ['wraps', 'wrap']];
 
@@ -63,6 +63,8 @@ function checkedTool(tool, where) {
     return Object.fromEntries(Object.keys(tool).map(key => [key, tool[key].bind(tool)]));
 }
 
+const isListOfNames = (names) => Array.isArray(names) && names.every((name) => typeof name === 'string' && name.length > 0) && new Set(names).size === names.length;
+
 export function checkedIntegration(integration, where) {
     if (!isObject(integration)) throw new Error(`crossbind: ${where} is no object, as { claims, plugin } or { wraps, wrap } is.`);
     const unknown = Object.keys(integration).find((key) => !INTEGRATION_KEYS.includes(key));
@@ -73,16 +75,21 @@ export function checkedIntegration(integration, where) {
     if (!pair) {
         throw new Error(`crossbind: ${where} gives ${given.join(' and ') || 'none of its steps'}: it gives claims and plugin, for a tool with a plugin list, or wraps and wrap, for a tool whose config crossbind() wraps.`);
     }
+    const { platforms } = integration;
+    if (platforms !== undefined && !isListOfNames(platforms)) {
+        throw new Error(`crossbind: ${where}.platforms is no list of the platforms its tool bundles for beside its page, each named once, as ['ios', 'android'].`);
+    }
     const steps = {
         ...Object.fromEntries(pair.map((step) => [step, integration[step].bind(integration)])),
         ...(integration.tool === undefined ? {} : { tool: checkedTool(integration.tool, where) }),
+        ...(platforms && { platforms: [...platforms] }),
     };
     if (pair[0] === 'wraps') {
         if (integration.calls !== undefined) throw new Error(`crossbind: ${where} gives calls, the methods a tool with a plugin list calls first, beside wraps.`);
         return steps;
     }
     const calls = integration.calls ?? [];
-    if (!Array.isArray(calls) || !calls.every((call) => typeof call === 'string' && call.length > 0) || new Set(calls).size !== calls.length) {
+    if (!isListOfNames(calls)) {
         throw new Error(`crossbind: ${where}.calls is no list of the methods its tool calls first, each named once, as ['apply'].`);
     }
     return { calls: [...calls], ...steps };

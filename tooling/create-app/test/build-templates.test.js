@@ -38,11 +38,39 @@ test('a build script no template step needs is declined, so pnpm does not stop o
     assert.equal(renderPnpmWorkspace(entryOf('desktop-electron').allowBuilds), 'allowBuilds:\n  electron-winstaller: false\n');
 });
 
-test('templates without build-script needs declare nothing', () => {
-    const declaring = new Set(['cloud-cloudflare-worker', 'desktop-electron']);
+// What a project of its own gets of a package: what it depends on and the peers it cannot do without.
+const readManifest = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+function neededBy({ dependencies, optionalDependencies, peerDependencies = {}, peerDependenciesMeta = {} }) {
+    const peers = Object.keys(peerDependencies).filter((name) => !peerDependenciesMeta[name]?.optional);
+    return [...Object.keys({ ...dependencies, ...optionalDependencies }), ...peers];
+}
+
+// The package of a name as Node finds it from a folder; none where this machine skips an optional one.
+function packageDir(from, name) {
+    const dir = path.join(from, 'node_modules', name);
+    if (fs.existsSync(path.join(dir, 'package.json'))) return fs.realpathSync(dir);
+    return path.dirname(from) === from ? null : packageDir(path.dirname(from), name);
+}
+
+function installedFor(sample) {
+    const found = new Map();
+    const visit = (dir, names) => names.map((name) => packageDir(dir, name)).filter((at) => at && !found.has(at)).forEach((at) => {
+        const manifest = readManifest(at);
+        found.set(at, manifest);
+        visit(at, neededBy(manifest));
+    });
+    const manifest = readManifest(sample);
+    visit(sample, [...neededBy(manifest), ...Object.keys(manifest.devDependencies ?? {})]);
+    return found;
+}
+
+const runsOnInstall = ([dir, { scripts = {} }]) => ['preinstall', 'install', 'postinstall'].some((name) => scripts[name])
+    || fs.existsSync(path.join(dir, 'binding.gyp'));
+
+test('a template decides on every package that runs a script on install, and on no other', () => {
     for (const entry of MANIFEST) {
-        if (declaring.has(entry.key)) continue;
-        assert.equal(entry.allowBuilds, undefined, `${entry.key} should not list allowBuilds`);
+        const scripted = [...installedFor(path.join(REPO_ROOT, entry.source))].filter(runsOnInstall).map(([, { name }]) => name);
+        assert.deepEqual(Object.keys(entry.allowBuilds ?? {}).sort(), [...new Set(scripted)].sort(), entry.key);
     }
 });
 
