@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { makeRoot, writeFiles } from './libraryTree.js';
+import { descriptorOf, makeRoot, writeFiles, writePort } from './libraryTree.js';
 import { useConfig } from '../src/config/project.js';
 import loadConfig from '../src/config/loadConfig.js';
 import { buildOutput } from '../src/build/output.js';
@@ -42,8 +42,8 @@ afterEach(() => {
     fs.rmSync(root, { recursive: true, force: true });
 });
 
-async function build(output, { buildType = 'release', flags = [], mode = 'default' } = {}) {
-    const source = { platforms: ['wasm'], output, env: { MODE: mode }, linkFlags: ['-sCUSTOM_FLAG=1', ...flags] };
+async function build(output, { buildType = 'release', flags = [], mode = 'default', ...settings } = {}) {
+    const source = { platforms: ['wasm'], output, env: { MODE: mode }, linkFlags: ['-sCUSTOM_FLAG=1', ...flags], ...settings };
     const config = await loadConfig(root, undefined, { platform: 'wasm', source });
     useConfig(config);
     const params = { platform: ['wasm'], runtime: ['st'], arch: ['wasm32'], buildType: [buildType], output: [output] };
@@ -72,6 +72,15 @@ test('a language can request a stack, the config can change its size, and debug 
     expect(debug).toEqual(expect.arrayContaining(['-sSTACK_SIZE=1MB', '-sSTACK_OVERFLOW_CHECK=1']));
     const [, release] = await build('browser', { flags: ['-sSTACK_SIZE=4MB'] });
     expect(release.filter(arg => arg.includes('STACK_'))).toEqual(['-sSTACK_SIZE=4MB']);
+});
+
+test('a link without one of its libraries leaves the calls into it to run time, unless the config refuses', async () => {
+    const extensions = [await descriptorOf(writePort(root, 'zlib')), { name: 'toy', contract: 13, root }];
+    const flag = '-sERROR_ON_UNDEFINED_SYMBOLS=';
+    const flagsWithout = async (without, flags) => (await build('browser', { extensions, without, flags }))[1].filter(arg => arg.startsWith(flag));
+    expect(await flagsWithout(['zlib'])).toEqual([flag + 0]);
+    expect(await flagsWithout(['zlib'], [flag + 1])).toEqual([flag + 0, flag + 1]);
+    expect(await flagsWithout(['toy'])).toEqual([]);
 });
 
 test('a cached page checks its notices again and relinks only for an environment change', async () => {

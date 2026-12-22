@@ -9,7 +9,11 @@ import { platformFor, toolchainFor } from '../config/platforms.js';
 import { fingerprint, hash } from './files.js';
 
 const LINKERS = {
-    wasm: { keep: (symbol) => `-Wl,--export=${symbol}`, stack: (size, isRelease) => [`-sSTACK_SIZE=${size}`, ...(isRelease ? [] : ['-sSTACK_OVERFLOW_CHECK=1'])] },
+    wasm: {
+        keep: (symbol) => `-Wl,--export=${symbol}`, stack: (size, isRelease) => [`-sSTACK_SIZE=${size}`, ...(isRelease ? [] : ['-sSTACK_OVERFLOW_CHECK=1'])],
+        // The libraries that stay still refer to one left out: such a call aborts at run time.
+        withoutLibrary: ['-sERROR_ON_UNDEFINED_SYMBOLS=0'],
+    },
     apple: { keep: (symbol) => `-Wl,-u,_${symbol}`, isEachWhole: true, languageFirst: true },
     other: { keep: (symbol) => `-Wl,-u,${symbol}`, languageFirst: true },
 };
@@ -63,6 +67,7 @@ export function linkInputs(config, target, context, spec, binding, bridge) {
         ...buildLinkLibArgs(ordered, { ...inputs, forceLoad: linker.isEachWhole }),
         ...(binding ? keepFlags : []),
         ...stack,
+        ...(binding && config.excludedDependencies?.length ? linker.withoutLibrary ?? [] : []),
         ...(binding ? isWasm(machine) ? language.wasmFlags : language.systemLibs : []),
         ...own,
         ...spec.adapters.flatMap(adapter => adapter.linkFlags),

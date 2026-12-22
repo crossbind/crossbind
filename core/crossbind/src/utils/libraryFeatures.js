@@ -42,7 +42,7 @@ export async function featuredGraph(listed, projectDir, overrides, { platform, w
     const switches = new Map();
     const seen = new Set();
     for (;;) {
-        const omitted = new Set();
+        const omitted = new Map();
         const nodes = await walkGraph(listed, projectDir, { platform, switches, without, omitted, overrides });
         const resolved = resolveGraph(nodes);
         // A later path can ask for a different feature. Revisit the children

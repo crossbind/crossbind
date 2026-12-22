@@ -98,3 +98,20 @@ export const WASM_EDITS = [
     onWasm('__asm__("xgetbv" : "=a"(nXCRLow), "=d"(nXCRHigh) : "c"(0));', 'nXCRLow = 0; nXCRHigh = 0;'),
     onWasm('bCPLHasAVX2 = CPLHaveRuntimeAVX() && __builtin_cpu_supports("avx2");', 'bCPLHasAVX2 = false;'),
 ];
+
+// GDAL 3.13.4 hands the transfers of its network file systems to a thread of their own. WASI and a single-threaded
+// Emscripten build cannot start one, and with pthreads the wait for it never ends. The caller runs them, as up to 3.13.3.
+const onCaller = (find, replace) => ({ files: ['port/cpl_vsil_curl.cpp'], find, replace });
+export const CALLER_TRANSFER_EDITS = [
+    onCaller('    m_runThread =\n        std::make_unique<std::thread>(&VSICurlFilesystemHandlerBase::Run, this);\n', ''),
+    onCaller(/^(void VSICurlFilesystemHandlerBase::Perform\(CURL \*easyHandle\)\n\{\n)[^]*?^\}/m, '$1    Perform(std::vector<CURL *>{easyHandle});\n}'),
+    onCaller(/^(void VSICurlFilesystemHandlerBase::Perform\(std::vector<CURL \*> easyHandles\)\n\{\n)[^]*?^\}/m, `$1    thread_local std::unique_ptr<CURLM, decltype(&VSICURLMultiCleanup)> multi(VSICURLMultiInit(), &VSICURLMultiCleanup);
+    for (CURL *easyHandle : easyHandles)
+        curl_multi_add_handle(multi.get(), easyHandle);
+    VSICURLMultiPerform(multi.get());
+    for (CURL *easyHandle : easyHandles)
+        curl_multi_remove_handle(multi.get(), easyHandle);
+}`),
+    // That thread's debug output needs its handles; the one CPLHTTPSetOptions() sets prints without them.
+    onCaller(/^ {4}\/\/ Override the debug output function\.\n[^]*?^ {4}\}\n/m, ''),
+];
