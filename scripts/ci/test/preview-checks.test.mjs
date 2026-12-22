@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { newKey, standInSource, unreachableSource } from '../../../e2e/app-projects/e2e/cloud.mjs';
+import { ACCOUNTS, newKey, standInCloud, standInSource, unreachableSource } from '../../../e2e/app-projects/e2e/cloud.mjs';
 import { appPageLoaded, previewEnds } from '../../../e2e/app-projects/e2e/endpoint.mjs';
 import { tool } from '../../../e2e/app-projects/e2e/tools.mjs';
 import { runSteps } from '../../../e2e/app-preview/src/project-steps.js';
@@ -58,6 +59,42 @@ test('the offline preview address stays reserved while other sources start', asy
     assert.notEqual(offline.address, online.address);
     await assert.rejects(fetch(`http://${offline.address}/__crossbind/session`), /fetch failed/);
     assert.equal(online.asked.length, 0);
+});
+
+test('an approval waits for the sign-in that trades it, past the late page of one its user cancelled', async (t) => {
+    const cloud = await standInCloud({ apiPort: 0, snapshotsPort: 0 });
+    t.after(() => cloud.close());
+    const api = cloud.env.CROSSBIND_CLOUD_URL;
+    const signIn = () => {
+        const verifier = newKey();
+        const page = `${api}/app/sign-in?${new URLSearchParams({
+            code_challenge_method: 'S256',
+            code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+            state: newKey(),
+            redirect_uri: 'dev.crossbind.app://signed-in',
+        })}`;
+        return {
+            code: async () => {
+                const { headers } = await fetch(page, { redirect: 'manual' });
+                return headers.get('location') && new URL(headers.get('location')).searchParams.get('code');
+            },
+            trade: async (code) => {
+                const body = JSON.stringify({ code, code_verifier: verifier, client: 'app', version: '1', platform: 'ios', os: '26' });
+                const answer = await fetch(`${api}/v1/app/token`, { method: 'POST', body });
+                return { status: answer.status, account: (await answer.json()).account };
+            },
+        };
+    };
+    const [cancelled, next, later] = [signIn(), signIn(), signIn()];
+    cloud.approve(ACCOUNTS.empty);
+    await cancelled.code();
+    assert.deepEqual(await next.trade(await next.code()), { status: 200, account: ACCOUNTS.empty });
+    // An approval is for one sign-in: the page of the next waits.
+    assert.equal(await later.code(), null);
+    // One whose code has ended is spent by its trade too.
+    cloud.approve(ACCOUNTS.main, { isEnded: true });
+    assert.equal((await later.trade(await later.code())).status, 400);
+    assert.equal(await later.code(), null);
 });
 
 test('a tool runs beside the run, and says why it failed or that it did not end', async () => {

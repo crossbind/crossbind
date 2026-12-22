@@ -1,5 +1,5 @@
 import { flushSync } from 'preact/compat';
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { screenStack, transition } from '@crossbind/extension-native-ui/page';
 import '@crossbind/extension-native-ui/motion.css';
 
@@ -14,8 +14,9 @@ export function usePages({ isShown, again }) {
         flushSync(update);
         view().scrollTo(0, top);
     };
-    useEffect(() => stack.rest(!isShown), [isShown]);
-    useEffect(() => {
+    // Run as the press is drawn: any later, the second could close a page the next press has opened.
+    useLayoutEffect(() => stack.rest(!isShown), [isShown]);
+    useLayoutEffect(() => {
         if (!again || !isShown) return;
         if (stack.depth > 0) stack.back();
         else view().scrollTo({ top: 0, behavior: 'smooth' });

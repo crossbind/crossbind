@@ -106,7 +106,7 @@ export function sessionAnswer({ key, protocol, challenge, session, sent = Buffer
 
 export async function standInCloud({ apiPort, snapshotsPort }) {
     const calls = [];
-    const approvals = [];
+    const approvals = new Set();
     const appCodes = new Map();
     const tokens = new Map([[CLI_TOKEN, { account: ACCOUNTS.main, kind: 'cli' }]]);
     const sessions = new Map();
@@ -133,10 +133,11 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
             if (params.get('code_challenge_method') !== 'S256' || !DRAWN.test(challenge) || !DRAWN.test(state) || !isWayBack) {
                 return json(answer, 400, { error: 'Open the sign-in from the crossbind app: it names the S256 challenge of its verifier, its state and its way back.' });
             }
-            const approval = approvals.shift();
+            // It stays until the app trades its code: the page of a sign-in its user cancelled, which trades none, may ask late.
+            const [approval] = approvals;
             if (!approval) return answer.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).end(WAITING_PAGE);
             const code = randomBytes(32).toString('base64url');
-            appCodes.set(code, { ...approval, challenge });
+            appCodes.set(code, { approval, challenge });
             const back = new URL(redirect);
             back.searchParams.set('code', code);
             back.searchParams.set('state', state);
@@ -153,10 +154,12 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
             const issued = appCodes.get(code);
             if (!issued || issued.challenge !== s256(verifier)) return json(answer, 400, { error: 'invalid_grant', error_description: ENDED });
             appCodes.delete(code);
-            if (issued.isEnded) return json(answer, 400, { error: 'invalid_grant', error_description: ENDED });
+            approvals.delete(issued.approval);
+            const { account, isEnded } = issued.approval;
+            if (isEnded) return json(answer, 400, { error: 'invalid_grant', error_description: ENDED });
             const token = kept(`cbt_${randomBytes(32).toString('base64url')}`);
-            tokens.set(token, { account: issued.account, kind: 'app' });
-            return json(answer, 200, { access_token: token, token_type: 'Bearer', account: issued.account });
+            tokens.set(token, { account, kind: 'app' });
+            return json(answer, 200, { access_token: token, token_type: 'Bearer', account });
         },
     };
 
@@ -318,9 +321,8 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
         return call.status;
     });
 
-    await listen(apiServer, apiPort, '127.0.0.1');
+    const api = `http://127.0.0.1:${await listen(apiServer, apiPort, '127.0.0.1')}`;
     await listen(snapshotServer, snapshotsPort, '127.0.0.1');
-    const api = `http://127.0.0.1:${apiPort}`;
     const home = mkdtempSync(join(tmpdir(), 'crossbind-e2e-home-'));
     mkdirSync(join(home, '.crossbind'));
     writeFileSync(join(home, '.crossbind', 'credentials.json'), JSON.stringify({ [api]: { token: CLI_TOKEN, login: ACCOUNTS.main.name } }));
@@ -329,7 +331,7 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
         sessions,
         // The next sign-in's page goes back to the app at once with a code for this account; with isEnded, a code that
         // has ended by the time the app trades it, as one past its two minutes.
-        approve: (account, { isEnded = false } = {}) => approvals.push({ account, isEnded }),
+        approve: (account, { isEnded = false } = {}) => approvals.add({ account, isEnded }),
         // A session of an account's list, as crossbind app preview would register it.
         list(account, session) {
             const id = newId();

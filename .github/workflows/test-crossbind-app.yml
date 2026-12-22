@@ -58,6 +58,8 @@ on:
             - scripts/ci/app-samples.mjs
             - e2e/app-preview/**
             - e2e/app-projects/e2e/cloud.mjs
+            - e2e/app-projects/e2e/device-log.mjs
+            - e2e/app-projects/e2e/endpoint.mjs
             - e2e/app-projects/e2e/function-names.mjs
             - e2e/app-projects/e2e/questions.mjs
             - e2e/app-projects/e2e/foreground.mjs
@@ -117,6 +119,8 @@ on:
             - scripts/ci/app-samples.mjs
             - e2e/app-preview/**
             - e2e/app-projects/e2e/cloud.mjs
+            - e2e/app-projects/e2e/device-log.mjs
+            - e2e/app-projects/e2e/endpoint.mjs
             - e2e/app-projects/e2e/function-names.mjs
             - e2e/app-projects/e2e/questions.mjs
             - e2e/app-projects/e2e/foreground.mjs
