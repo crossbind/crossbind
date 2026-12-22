@@ -329,3 +329,111 @@ describe('createLib app source', () => {
         expect(build(app)).toBe(true);
     });
 });
+
+// A header edit rebuilds the archive. CMake's configure, a second or so in a container, runs only when what it reads changes.
+describe('createLib configure', () => {
+    let work;
+    const wasm = { platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', path: 'wasm-wasm32-st-release' };
+    const cmakeDir = () => `${work}/cmake`;
+    const buildPath = () => `${work}/build/Source-Release/${wasm.path}`;
+    const configures = (target = wasm) => {
+        run.mockClear();
+        createLib(state.config, target, 'Source', { buildSource: true, force: true });
+        return run.mock.calls.filter(([, args]) => args[0] === 'cmake' && args[1] === cmakeDir()).length;
+    };
+    const prebuilt = (name, text) => {
+        const dir = `${work}/node_modules/${name}/dist/prebuilt`;
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(`${dir}/CMakeLists.txt`, text);
+        return dir;
+    };
+
+    beforeEach(() => {
+        vi.stubEnv('CROSSBIND_RUNNER', '');
+        vi.stubEnv('CROSSBIND_SCCACHE', '');
+        work = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-configure-')));
+        fs.mkdirSync(cmakeDir());
+        fs.writeFileSync(`${cmakeDir()}/CMakeLists.txt`, 'project(crossbind)');
+        run.mockReset();
+        // Stands in for CMake writing its cache, which names the project as the container saw it.
+        run.mockImplementation((_program, args, prefix, target) => {
+            if (args[0] !== 'cmake' || args[1] !== cmakeDir()) return;
+            const tree = `${work}/build/${prefix}/${target.path}`;
+            fs.mkdirSync(tree, { recursive: true });
+            fs.writeFileSync(`${tree}/CMakeCache.txt`, 'CMAKE_HOME_DIRECTORY:INTERNAL=/tmp/crossbind/live/cmake\n');
+        });
+        getData.mockReset();
+        getData.mockReturnValue([]);
+        getCmakeParameters.mockReset();
+        getCmakeParameters.mockReturnValue(['-DNATIVE_GLOB=/project/src/native/*.cpp']);
+        state.config = {
+            paths: { base: work, build: `${work}/build`, cmakeDir: cmakeDir(), cmake: `${cmakeDir()}/CMakeLists.txt`, cliCMakeListsTxt: `${cmakeDir()}/CMakeLists.txt` },
+            build: {},
+            export: {},
+            allDependencyPaths: { [wasm.path]: {} },
+        };
+    });
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        fs.rmSync(work, { recursive: true, force: true });
+    });
+
+    test('configures once, then only makes while what the configure reads is unchanged', () => {
+        expect(configures()).toBe(1);
+        expect(configures()).toBe(0);
+        expect(configures()).toBe(0);
+        expect(run.mock.calls.map(([, args]) => args[0])).toEqual(['make']);
+    });
+
+    test('configures again when its arguments, the CMake project or a prebuilt dependency change, by contents', () => {
+        const webp = prebuilt('@crossbind/extension-webp-wasm', 'set(FILES "libwebp.a")');
+        getCmakeParameters.mockReturnValue(['-DNATIVE_GLOB=/project/src/native/*.cpp', `-DDEPENDS_CMAKE_PATHS=${webp}`]);
+        expect(configures()).toBe(1);
+        expect(configures()).toBe(0);
+
+        // npm unpacks every file with one old date, so an update changes contents but not times.
+        const packed = new Date('1985-10-26T08:15:00Z');
+        for (const [file, text] of [[`${webp}/CMakeLists.txt`, 'set(FILES "libwebp.a;libsharpyuv.a")'], [`${cmakeDir()}/CMakeLists.txt`, 'project(crossbind) # v2']]) {
+            fs.writeFileSync(file, text);
+            fs.utimesSync(file, packed, packed);
+            expect(configures()).toBe(1);
+            expect(configures()).toBe(0);
+        }
+
+        getCmakeParameters.mockReturnValue(['-DNATIVE_GLOB=/project/src/native/*.cpp', `-DDEPENDS_CMAKE_PATHS=${webp}`, '-DCOMPILE_OPTIONS=-O2']);
+        expect(configures()).toBe(1);
+        vi.stubEnv('CROSSBIND_SCCACHE', '1');
+        expect(configures()).toBe(1);
+        fs.rmSync(`${buildPath()}/CMakeCache.txt`);
+        expect(configures()).toBe(1);
+        expect(configures()).toBe(0);
+    });
+
+    test('a configure that failed runs again', () => {
+        expect(configures()).toBe(1);
+        getCmakeParameters.mockReturnValue(['-DNATIVE_GLOB=/project/src/native/*.cpp', '-DCOMPILE_OPTIONS=-O2']);
+        run.mockImplementationOnce(() => { throw new Error('cmake failed'); });
+        expect(() => configures()).toThrow('cmake failed');
+
+        expect(configures()).toBe(1);
+    });
+
+    test("always configures another project's CMake or a dependency built from sources", () => {
+        const always = () => [configures(), configures()];
+
+        state.config.paths.cmake = `${work}/project/CMakeLists.txt`;
+        expect(always()).toEqual([1, 1]);
+        state.config.paths.cmake = state.config.paths.cliCMakeListsTxt;
+        getCmakeParameters.mockReturnValue([`-DDEPENDS_CMAKE_PATHS=${prebuilt('zlib', '')};${work}/packages/own-library`]);
+        expect(always()).toEqual([1, 1]);
+    });
+
+    test("every glob in crossbind's CMake project lets make notice a source added or removed", () => {
+        const project = fs.readFileSync(upath.resolve(import.meta.dirname, '../src/assets/cmake/CMakeLists.txt'), 'utf8');
+        const globs = project.match(/file\(GLOB[^)]*\)/g);
+
+        expect(globs.length).toBeGreaterThan(0);
+        for (const glob of globs) expect(glob).toMatch(/^file\(GLOB(?:_RECURSE)? \w+ CONFIGURE_DEPENDS /);
+    });
+});

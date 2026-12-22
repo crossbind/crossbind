@@ -47,6 +47,7 @@ export default function getCmakeParameters(config, target, options = {}) {
     const cmakeCompileOptions = [...new Set([...getData(config, 'compileFlags', target), ...appCompileOptions(config, target), ...options.compileFlags ?? [], ...target.outputFlags ?? []])];
 
     const depends = dependParams.getCmakeDependsPathAndName(target);
+    // Every configure gives every value, an empty or false one too: a rerun make starts on its own keeps the cache.
     params.push(...[
         `-DPROJECT_NAME=${options.name || (options.buildSource ? sourceArchiveName(config, target) : config.general.name)}`,
         `-DPROJECT_TARGET_PLATFORM=${target.platform}`,
@@ -59,7 +60,7 @@ export default function getCmakeParameters(config, target, options = {}) {
         `-DEXTERNAL_BRIDGE_GLOB=${externalBridgeGlob.join(';')}`,
         `-DNATIVE_GLOB=${nativeGlob.join(';')}`,
         `-DHEADER_GLOB=${headerGlob.join(';')}`,
-        ...(vendor.length ? [`-DCROSSBIND_ARCHIVES=${vendor.flatMap(dep => Object.values(dep.libs)).join(';')}`] : []),
+        `-DCROSSBIND_ARCHIVES=${vendor.flatMap(dep => Object.values(dep.libs)).join(';')}`,
         `-DHEADER_DIR=${headerDirs.join(';')}`,
         `-DDEPENDS_CMAKE_PATHS=${depends.pathsOfCmakeDepends.join(';')}`,
         `-DDEPENDS_CMAKE_NAMES=${depends.nameOfCmakeDepends.join(';')}`,
@@ -68,7 +69,7 @@ export default function getCmakeParameters(config, target, options = {}) {
         `-DBUILD_TYPE=${buildType}`,
         `-DBUILD_${otherBuildType}_LIBS=OFF`,
         `-DCOMPILE_OPTIONS=${cmakeCompileOptions.join(';')}`,
-        ...(options.buildSource !== false ? ['-DBUILD_SOURCE=TRUE'] : []),
+        `-DBUILD_SOURCE=${options.buildSource !== false ? 'TRUE' : 'FALSE'}`,
     ]);
 
     return params;

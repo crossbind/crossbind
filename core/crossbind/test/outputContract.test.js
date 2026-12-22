@@ -74,6 +74,49 @@ test('a cache hit restores a missing file and leaves the other output alone', as
     expect(fs.readdirSync(outDir + '/data')).toEqual(['shared.txt']);
 });
 
+test('a work folder copies what its twin made from the same inputs instead of making it again', async () => {
+    const line = root + '/build/outputs/browser';
+    const page = root + '/build/page/outputs/browser';
+    writeFiles(line, { 'module.wasm': 'bytes', 'nested/module.js': 'loader' });
+    const step = { inputs: ['v1'] };
+    await publish({ ...step, work: line, outDir: root + '/dist' }, () => ({ 'module.wasm': 'module.wasm', 'nested/module.js': 'module.js' }));
+    const make = vi.fn(() => { throw new Error('made again'); });
+
+    const copied = await publish({ ...step, work: page, outDir: root + '/site', twin: line }, make);
+
+    expect(make).not.toHaveBeenCalled();
+    expect(copied.map(({ file, to }) => [file, to])).toEqual([[page + '/module.wasm', 'module.wasm'], [page + '/nested/module.js', 'module.js']]);
+    expect(fs.readFileSync(root + '/site/module.js', 'utf8')).toBe('loader');
+    // The copy is its own folder's cache from now on, whatever happens to the twin.
+    fs.rmSync(line, { recursive: true });
+    expect(await publish({ ...step, work: page, outDir: root + '/site', twin: line }, make)).toEqual(copied);
+});
+
+test('a twin made from other inputs, changed since or holding a file outside itself is made again', async () => {
+    const line = root + '/build/outputs/browser';
+    const page = root + '/build/page/outputs/browser';
+    writeFiles(root, { 'outside.txt': 'shared' });
+    const twinMade = async (made, inputs = ['v1']) => {
+        fs.rmSync(root + '/build', { recursive: true, force: true });
+        writeFiles(line, { 'module.wasm': 'bytes' });
+        await publish({ work: line, outDir: root + '/dist', inputs }, () => made);
+    };
+    const pageMakes = async () => {
+        const make = vi.fn(() => ({ 'module.wasm': 'module.wasm' }));
+        writeFiles(page, { 'module.wasm': 'page bytes' });
+        await publish({ work: page, outDir: root + '/site', inputs: ['v1'], twin: line }, make);
+        return make.mock.calls.length === 1 && fs.readFileSync(root + '/site/module.wasm', 'utf8') === 'page bytes';
+    };
+
+    await twinMade({ 'module.wasm': 'module.wasm' }, ['v0']);
+    expect(await pageMakes()).toBe(true);
+    await twinMade({ 'module.wasm': 'module.wasm' });
+    fs.writeFileSync(line + '/module.wasm', 'edited');
+    expect(await pageMakes()).toBe(true);
+    await twinMade({ 'module.wasm': 'module.wasm', [root + '/outside.txt']: 'outside.txt' });
+    expect(await pageMakes()).toBe(true);
+});
+
 test('targets that share a library give its data once, and two different files under one name stop the build', async () => {
     writeFiles(root, { 'st/proj.db': 'projections', 'mt/proj.db': 'projections', 'mt/grid.tif': 'grid' });
     const step = { work: root + '/build', outDir: root + '/dist' };
