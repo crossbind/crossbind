@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { inspectCrossbindTarball, packCrossbind, smokeTestCrossbindTarball } from '../package-artifact.mjs';
+import { inspectCrossbindTarball, packCrossbind, packWorkspacePackage, smokeTestCrossbindTarball } from '../package-artifact.mjs';
 
 test('the exact tarball is installed and smoked without release credentials', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-package-artifact-test-'));
@@ -98,6 +98,30 @@ test('the packages crossbind is published with are installed from the tarballs b
         });
         assert.deepEqual(installs[0].slice(-3), [tarball, companion, nested]);
         assert.equal(installs[0].filter((argument) => argument.endsWith('.tgz')).length, 3);
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
+
+test('a package whose ignore file leaves out a library it built is not released', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-package-artifact-test-'));
+    const artifactDirectory = path.join(root, 'artifacts');
+    const manifest = { name: '@crossbind/extension-demo-ios', version: '9.9.9-beta.41' };
+    const targets = ['ios-iphoneos-mt-release', 'ios-iphonesimulator-mt-release'].map((target) => `dist/prebuilt/${target}`);
+    const pack = () =>
+        packWorkspacePackage({ root, packagePath: '.', expectedName: manifest.name, expectedVersion: manifest.version, artifactDirectory });
+    try {
+        fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify(manifest));
+        for (const target of targets) {
+            for (const file of ['lib/libdemo.a', 'include/demo.h']) {
+                fs.mkdirSync(path.join(root, target, path.dirname(file)), { recursive: true });
+                fs.writeFileSync(path.join(root, target, file), 'built');
+            }
+        }
+        fs.writeFileSync(path.join(root, '.npmignore'), 'artifacts\n');
+        assert.equal(pack().manifest.name, manifest.name);
+        fs.appendFileSync(path.join(root, '.npmignore'), `${targets[1]}/lib\n`);
+        assert.throws(pack, new RegExp(`extension-demo-ios.*${targets[1]}/lib`));
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }

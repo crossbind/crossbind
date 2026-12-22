@@ -1,7 +1,9 @@
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { promisify } from 'node:util';
+import { remoteRaster, startCurlProbeServer } from '../../../../e2e/config/curl-probe-server.mjs';
 
 // Run the shipped upstream-built gdal under wasmtime; proj.db mounts straight from the dep package.
 const pkgDir = resolve(import.meta.dirname, '..');
@@ -116,7 +118,22 @@ try {
         console.error('FAIL: gdalinfo-wasi command stub mismatch');
         process.exit(1);
     }
-    console.log(`gdal-standalone-wasi: PASS (upstream-built CLI, GeoJSON -> GPKG, ${gpkg.length} B sqlite db; webp, expat, zstd, lerc, spatialite, geos, iconv; SQLite dialect; command stub)`);
+
+    // WASI starts no thread, so /vsicurl/ has to read in the calling one. The stub grants the network.
+    const server = await startCurlProbeServer();
+    try {
+        const mean = (remoteRaster.sum / remoteRaster.side ** 2).toFixed(3);
+        const { stdout } = await promisify(execFile)('node', [
+            join(pkgDir, 'dist/bin/gdalinfo.mjs'), '-stats', '--config', 'GDAL_PAM_ENABLED', 'NO', `/vsicurl/${server.url}/raster.tif`,
+        ], { cwd: work, encoding: 'utf8', timeout: 60000 });
+        if (!stdout.includes(`Mean=${mean}`) || server.rasterRanges() < 2) {
+            console.error(`FAIL: /vsicurl/ read ${server.rasterRanges()} parts, and gdalinfo shows no Mean=${mean}:`, stdout);
+            process.exit(1);
+        }
+    } finally {
+        await server.close();
+    }
+    console.log(`gdal-standalone-wasi: PASS (upstream-built CLI, GeoJSON -> GPKG, ${gpkg.length} B sqlite db; webp, expat, zstd, lerc, spatialite, geos, iconv; SQLite dialect; command stub; /vsicurl/)`);
 } finally {
     rmSync(work, { recursive: true, force: true });
 }

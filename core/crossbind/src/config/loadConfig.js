@@ -85,7 +85,7 @@ function assertNoAppKey(exported, file) {
 async function indexChoices(project, dir, family, graph) {
     const { config, platform } = project;
     const missing = new Set(config.without);
-    for (const name of graph.omitted) missing.delete(name);
+    for (const name of graph.omitted.keys()) missing.delete(name);
     const dynamic = typeof config.extensions === 'function';
     if (!dynamic && !missing.size) return;
     const outputs = new Set(dynamic ? [config.output].flat().filter(Boolean) : []);
@@ -99,7 +99,7 @@ async function indexChoices(project, dir, family, graph) {
             if (other === platform || byPlatform.has(other)) continue;
             const extensions = listedFor(config, other);
             const { resolved, omitted } = await projectExtensions({ ...config, extensions }, dir, other, family?.descriptor);
-            for (const name of omitted) missing.delete(name);
+            for (const name of omitted.keys()) missing.delete(name);
             for (const item of resolved) {
                 if (item.publisher) stores.delete(item.name);
                 for (const name of Object.keys(item.outputs ?? {})) outputs.delete(name);
@@ -169,7 +169,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     checkExtensions(output.extensions);
     project.extensions = output.extensions;
     checkProject({ ...project.config, extensions: output.extensions }, { library: Boolean(family), platform: selected, byPlatform: project.byPlatform });
-    output.excludedDependencies = exclude;
+    output.excludedDependencies = exclude.filter((name) => graph.omitted.get(name)?.library);
 
     // Each library owns its recipe. A changed feature or override builds in the consumer's cache.
     for (const dependency of output.allDependencies) {

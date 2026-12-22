@@ -1,5 +1,3 @@
-dist/prebuilt/ios-iphoneos-mt-release/lib
-dist/prebuilt/ios-iphonesimulator-mt-release/lib
 *.xcframework.zip
 *.tgz
 .crossbind

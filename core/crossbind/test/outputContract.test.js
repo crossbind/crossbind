@@ -74,6 +74,17 @@ test('a cache hit restores a missing file and leaves the other output alone', as
     expect(fs.readdirSync(outDir + '/data')).toEqual(['shared.txt']);
 });
 
+test('targets that share a library give its data once, and two different files under one name stop the build', async () => {
+    writeFiles(root, { 'st/proj.db': 'projections', 'mt/proj.db': 'projections', 'mt/grid.tif': 'grid' });
+    const step = { work: root + '/build', outDir: root + '/dist' };
+    const make = () => ({ [root + '/st']: 'data/proj', [root + '/mt']: 'data/proj' });
+    const files = await publish({ ...step, inputs: ['v1'] }, make);
+    expect(files.map(({ to }) => to)).toEqual(['data/proj/proj.db', 'data/proj/grid.tif']);
+    expect(fs.readFileSync(root + '/dist/data/proj/proj.db', 'utf8')).toBe('projections');
+    writeFiles(root, { 'mt/proj.db': 'other projections' });
+    await expect(publish({ ...step, inputs: ['v2'] }, make)).rejects.toThrow('crossbind: duplicate output data/proj/proj.db.');
+});
+
 test('only the configured output directory is excluded from a containing input', () => {
     const output = root + '/release';
     writeFiles(root, { 'game/release/assets': 'one', 'release/binary': 'old' });

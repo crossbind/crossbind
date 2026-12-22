@@ -82,16 +82,20 @@ export async function publish({ work, outDir, inputs, stageOnly = false }, make)
             return expand(upath.isAbsolute(from) ? from : destination(work, from), to);
         });
     }
-    const kept = new Set();
-    for (const { file, to, digest, meta } of files) {
-        if (meta) continue;
-        const target = destination(outDir, to);
-        if (kept.has(target)) throw new Error(`crossbind: duplicate output ${to}.`);
-        kept.add(target);
-        if (!valid({ file: target, digest })) {
-            fs.mkdirSync(upath.dirname(target), { recursive: true });
-            replaceFile(file, target);
-        }
+    // Targets that share a library each give its data: the same file under one name is one output.
+    const kept = new Map();
+    files = files.filter(item => {
+        if (item.meta) return true;
+        const target = destination(outDir, item.to);
+        const isRepeated = kept.has(target);
+        if (isRepeated && kept.get(target).digest !== item.digest) throw new Error(`crossbind: duplicate output ${item.to}.`);
+        if (!isRepeated) kept.set(target, item);
+        return !isRepeated;
+    });
+    for (const [target, { file, digest }] of kept) {
+        if (valid({ file: target, digest })) continue;
+        fs.mkdirSync(upath.dirname(target), { recursive: true });
+        replaceFile(file, target);
     }
     if (!cached) {
         for (const { to, digest, meta } of previous?.files ?? []) {

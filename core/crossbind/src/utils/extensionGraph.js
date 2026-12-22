@@ -165,7 +165,7 @@ export async function walkGraph(listed, projectDir, { platform, switches, withou
         }
         const { descriptor, trail } = node;
         if (platform && without.includes(descriptor?.name)) {
-            omitted?.add(descriptor.name);
+            omitted?.set(descriptor.name, descriptor);
             continue;
         }
         checkedNode(node, known);
