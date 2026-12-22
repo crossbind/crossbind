@@ -3,6 +3,54 @@
 <!-- release-notes:start -->
 <!-- Generated from releases/crossbind/<version>.md by scripts/release/render-changelog.mjs. Edit the note, then run `pnpm changelog`. -->
 
+## 2.0.0-beta.90
+
+Fixes the desktop app, mobile services and Expo templates. Each bundler build now uses the libraries made for its own platform.
+
+### Highlights
+
+- Each bundler build now uses the libraries made for its own platform. Before, it used those of the project's first
+  platform, so the web builds of the desktop app and Expo templates stopped at `'Matrix.h' file not found`.
+- If you maintain an extension for a bundler, its
+  [integration](https://crossbind.dev/reference/extension-api/languages/#integrations) can list in `platforms` the other
+  platforms the tool bundles for in the same process, as Metro does for iOS and Android.
+
+### Breaking changes
+
+None.
+
+### Migration notes
+
+- To take the fixes in an existing project, run `npm update` or `pnpm update`.
+- pnpm 11 and 12 skip a release that is less than a day old. To take this one sooner, list `crossbind` and
+  `'@crossbind/*'` under `minimumReleaseAgeExclude` in the project's `pnpm-workspace.yaml`.
+- In an Expo project made with beta.89, also run `npx expo install --fix`. It moves React Native to the version your
+  Expo needs.
+- If your Expo app also runs on the web and changes how a library is built, Metro now builds that library for the web
+  once as it starts.
+- A mobile services project made with beta.89 stops pnpm 11 and 12 at two install scripts. Decline them in its
+  `pnpm-workspace.yaml`:
+
+```yaml
+allowBuilds:
+    browser-tabs-lock: false
+    core-js: false
+```
+
+### Fixes
+
+- New mobile services projects now install with pnpm 11 and 12.
+- iOS Simulator builds with Xcode 27 no longer stop at a Swift package with C or Objective-C code.
+- New Expo projects build for Android again. They take their React Native version from the newest Expo template of their
+  SDK.
+- Android release builds with the Firestore, Intercom, PostHog or Stripe extension no longer stop at Gradle's checksum
+  verification on a machine that has not built them before.
+- A project whose `extensions` is a function now loads when its platforms have different outputs.
+
+### Known limitations
+
+In an Expo app with a Conan package, `expo export -p android` stops until you have built the app for Android once.
+
 ## 2.0.0-beta.89
 
 Build native forms with JavaScript and try mobile services on iOS and Android. Extensions now require contract 13.
