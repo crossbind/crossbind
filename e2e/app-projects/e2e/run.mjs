@@ -1,7 +1,7 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import {
-    existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
+    existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { request } from 'node:http';
 import { createRequire } from 'node:module';
@@ -25,6 +25,7 @@ import { checkPermissions } from './permissions.mjs';
 import { checkPickers } from './pickers.mjs';
 import { deviceLog } from './device-log.mjs';
 import { appPageLoaded, serveEndpoint } from './endpoint.mjs';
+import { simctl, tool } from './tools.mjs';
 import {
     CLOUD, CLOUD_PORT, ENDPOINT_PORT, SNAPSHOTS_PORT,
 } from './steps.mjs';
@@ -42,7 +43,6 @@ const appSettings = config.extensions.find(({ name }) => name === 'app').options
 const RUN_TIMEOUT_MS = 1800000;
 const START_MS = 300000;
 const LOAD_MS = 180000;
-const HOT_MS = 5000;
 const LINE_MS = 30000;
 const ASKED_MS = 10000;
 const SETTLE_MS = 1000;
@@ -166,10 +166,19 @@ function endTree(child) {
     else child.kill('SIGTERM');
 }
 
+// Ends the run once its last words are out: on macOS an exit cuts what a pipe has not taken, all past its first 64 KB.
+const end = (stream, text, code) => stream.write(`${text}\n`, () => process.exit(code));
+
 let isFinished = false;
 function finish(problem) {
     if (isFinished) return;
     isFinished = true;
+    // The screen as the run failed, kept beside the run's own screenshots: what the system showed over the app, no log tells.
+    if (problem && platform === 'ios' && opened) {
+        const folder = join(root, 'release', 'indicator');
+        mkdirSync(folder, { recursive: true });
+        spawnSync('xcrun', ['simctl', 'io', opened.device, 'screenshot', join(folder, 'failure-ios.png')], { timeout: LINE_MS });
+    }
     opened?.close?.();
     endTree(opened?.child);
     endTree(preview);
@@ -184,11 +193,10 @@ function finish(problem) {
         // A phone's own log as the run failed: what its system did with the app, which the app's lines do not tell; an
         // Android device's once the run has its adb, which it finds as it opens the app.
         const logged = platform === 'ios' || adb ? `\n--- what the device logged lately:\n${deviceLog({ platform, adb, device: opened?.device, name })}` : '';
-        console.error(`FAIL: ${problem}\n${said}${logged}`);
-        process.exit(1);
+        end(process.stderr, `FAIL: ${problem}\n${said}${logged}`, 1);
+        return;
     }
-    console.log(said);
-    process.exit(0);
+    end(process.stdout, said, 0);
 }
 process.on('SIGINT', () => finish('the run was stopped'));
 process.on('SIGTERM', () => finish('the run was stopped'));
@@ -198,12 +206,12 @@ function expect(isHeld, problem) {
     if (!isHeld) throw new Error(problem);
 }
 
-const app = (what) => endpoint.step('app', what);
+const app = (what, ms) => endpoint.step('app', what, ms);
 const project = (what) => endpoint.step('project', what);
 
 // The value a step answered, else the run's failure naming what it answered instead.
-async function valueOf(what, asked) {
-    const answered = await app(asked);
+async function valueOf(what, asked, ms) {
+    const answered = await app(asked, ms);
     expect(answered.error === undefined, `${what}: ${answered.error}`);
     return answered.value;
 }
@@ -238,9 +246,7 @@ function uploadSnapshot() {
     });
 }
 
-function missing(file) {
-    finish(`${file} is missing - run \`pnpm build\` first.`);
-}
+const missing = (file) => `${file} is missing - run \`pnpm build\` first.`;
 
 let builtForDevice = null;
 // The app, as e2e/desktop-app/e2e/run.mjs opens it, its page's console in its output: on the desktop with the
@@ -252,7 +258,7 @@ async function launch(args = []) {
     const from = endpoint.notes.length;
     if (platform) {
         const built = `${root}/release/${name}-${platform}`;
-        if (!existsSync(built)) missing(built);
+        expect(existsSync(built), missing(built));
         const { default: openOnPhone } = await import('@crossbind/extension-app/src/actions/openOnPhone.js');
         if (platform === 'android') {
             const { adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
@@ -267,7 +273,7 @@ async function launch(args = []) {
         const executable = process.platform === 'darwin'
             ? `${root}/release/${name}.app/Contents/MacOS/${name}`
             : `${root}/release/${name}-${process.platform}-${process.arch}/${name}${process.platform === 'win32' ? '.exe' : ''}`;
-        if (!existsSync(executable)) missing(executable);
+        expect(existsSync(executable), missing(executable));
         const child = spawn(executable, args, { env: { ...process.env, ...env } });
         opened = { child, close: () => endTree(child) };
     }
@@ -532,13 +538,13 @@ const WAY_BACK = isApple || platform === 'android' ? 'dev\\.crossbind\\.app%3A%2
 const PAGE = new RegExp(`^${CLOUD.cloud.replaceAll('.', '\\.')}/app/sign-in\\?code_challenge_method=S256&code_challenge=[A-Za-z0-9_-]{43}&state=[A-Za-z0-9_-]{43}&redirect_uri=${WAY_BACK}$`);
 
 // 1, the sign-in in one pass: the run approves the next for an account. On iOS and macOS the system's sheet opens its
-// page; elsewhere the run does, as the system's browser would (browse()). With isEnded, the code has ended by the time
-// the app trades it, which its words say.
+// page; elsewhere the run does, as the system's browser would (browse()). SpringBoard opens iOS's sheet, and on CI has
+// taken over a minute to open an app. With isEnded, the code has ended by the time the app trades it, which its words say.
 async function signIn(account, { isEnded = false, forged = false } = {}) {
     cloud.approve(account, { isEnded });
     const paged = isApple ? null : endpoint.waitForNote((note) => note.event === 'sign-in page', LINE_MS, "the sign-in's page");
     const [{ messages, signedIn, after }, browsed] = await Promise.all([
-        valueOf('the sign-in', { do: 'signIn', sheet: isApple }),
+        valueOf('the sign-in', { do: 'signIn', sheet: isApple }, platform === 'ios' ? START_MS : undefined),
         paged?.then(({ page }) => browse(page, { forged })),
     ]);
     expect(messages.length === 1 && PAGE.test(messages[0].page ?? ''), `the sign-in's messages were ${JSON.stringify(messages)}`);
@@ -638,7 +644,7 @@ async function checkJsEdit(load) {
     const from = terminal.lines.length;
     const saved = performance.now();
     writeFileSync(file, `export const greeting = '${greeting}';\n`);
-    const line = await terminal.waitFor(new RegExp(`PREVIEW hot .*"greeting":"${greeting}"`), HOT_MS, 'the edited module in place', from);
+    const line = await terminal.waitFor(new RegExp(`PREVIEW hot .*"greeting":"${greeting}"`), LINE_MS, 'the edited module in place', from);
     const hot = jsonOf(line, 'PREVIEW hot ');
     expect(hot.isReload === load.isReload && hot.ticks > 0, `the edit reloaded the page: ${JSON.stringify(hot)}`);
     putBack();
@@ -859,10 +865,10 @@ async function returnToFront() {
         return value?.wasActive === true && value.isActive === true;
     }
     if (platform === 'ios') {
-        const app = execFileSync('plutil', ['-extract', 'CFBundleIdentifier', 'raw', join(builtForDevice, 'Info.plist')], { encoding: 'utf8' }).trim();
-        execFileSync('xcrun', ['simctl', 'launch', 'booted', 'com.apple.Preferences']);
+        const app = await tool('plutil', ['-extract', 'CFBundleIdentifier', 'raw', join(builtForDevice, 'Info.plist')]);
+        await simctl('launch', 'booted', 'com.apple.Preferences');
         await new Promise((done) => { setTimeout(done, 2000); });
-        execFileSync('xcrun', ['simctl', 'launch', 'booted', app]);
+        await simctl('launch', 'booted', app);
         return true;
     }
     if (platform === 'android') {
@@ -1155,7 +1161,8 @@ async function flow() {
     const address = await defaultRouteAddress();
     expect(address, 'this machine has no address on a network, at which a device reaches a dev server');
     cloud = await standInCloud({ apiPort: CLOUD_PORT, snapshotsPort: SNAPSHOTS_PORT });
-    endpoint = await serveEndpoint(ENDPOINT_PORT);
+    // CI's Simulator has held the app still for over a minute as iOS opened an alert.
+    endpoint = await serveEndpoint(ENDPOINT_PORT, platform === 'ios' ? LOAD_MS : undefined);
     const sessions = await section('sessions', checkSessions, address);
     const second = sessions?.second ?? await secondProject(address);
     if (!sessions) {

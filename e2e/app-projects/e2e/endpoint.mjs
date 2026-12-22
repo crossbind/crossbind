@@ -46,7 +46,7 @@ const hand = (answer, step) => answer.writeHead(200, { 'content-type': 'applicat
 
 const ROLE = /^(app|project)\d*$/;
 
-export async function serveEndpoint(port) {
+export async function serveEndpoint(port, stepMs = STEP_MS) {
     const queues = {};
     const askers = {};
     const queueOf = (role) => {
@@ -118,7 +118,7 @@ export async function serveEndpoint(port) {
     });
 
     // A step for the page of this role, which answers once it did it.
-    function step(role, what, ms = STEP_MS) {
+    function step(role, what, ms = stepMs) {
         steps += 1;
         const given = { id: steps, ...what };
         const report = new Promise((done, fail) => {

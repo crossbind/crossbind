@@ -264,21 +264,6 @@ void cycleActive(Call call) {
     });
 }
 
-// The indicator and what the app shows over the page noted at the run's endpoint once ms passed, as when the page's own
-// dialog will hold the page; a file input of the page clicked as its user's click, the picker it brings up read, and
-// closed as its user's Cancel closes it.
-void noteLater(const std::string &endpoint, Call call) {
-    const double ms = call.options()["ms"].asNumber();
-    const std::string tag = call.options()["tag"].asString();
-    call.resolve();
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, static_cast<int64_t>(ms * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        NSWindow *sheet = sheetUp();
-        const Value noted = Value::Object{{"event", "later"}, {"tag", tag}, {"indicator", indicatorState()},
-            {"sheet", sheet ? Value(textOf(NSStringFromClass(sheet.class))) : Value()}};
-        crossbind::fetch("POST", endpoint + "/report?role=app", {{"Content-Type", "application/json"}}, noted.json(), [](std::optional<std::string>, crossbind::FetchResponse) {});
-    });
-}
-
 // Each open panel up, a sheet of any window's, one waiting behind another sheet among them, or one modal to the app.
 NSArray<NSOpenPanel *> *panelsUp() {
     NSMutableArray<NSOpenPanel *> *panels = [NSMutableArray array];

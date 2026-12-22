@@ -8,6 +8,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { deviceNow } from './device-log.mjs';
 import { previewEnds, STEP_MS } from './endpoint.mjs';
 import { questionsOn, storeOn } from './questions.mjs';
+import { simctl, tool } from './tools.mjs';
 
 // What shows that a preview is one, and what leaves it, as e2e/run.mjs checks it on each platform: the indicator read as
 // its user sees it, through the fixture's hooks or, on Android, uiautomator's dump of the screen, and pressed as its user
@@ -22,6 +23,7 @@ const PRESS_MS = 300;
 const HELD_MS = 4000;
 const SETTLED_MS = 3000;
 const TOOL_MS = 30000;
+const SHOT_MS = 60000;
 const DUMP_TRIES = 5;
 const TOUCH_TRIES = 3;
 const DASH = '–';
@@ -83,7 +85,7 @@ const centerOf = (node) => {
 
 // A screenshot's pixels, the screenshot kept as a PNG at file: an iOS Simulator's read as a bitmap, an Android device's
 // raw from screencap.
-function pixelsOf(platform, adb, file) {
+async function pixelsOf(platform, adb, file) {
     if (platform === 'android') {
         // A raw screen whole, its header the 12 or 16 bytes before its pixels; one adb cut short is taken again, and
         // what each try gave is in the error once none gave one.
@@ -105,9 +107,14 @@ function pixelsOf(platform, adb, file) {
         throw new Error(`screencap gave no whole screen: ${gave.join('; ')}`);
     }
     const shot = join(tmpdir(), `crossbind-e2e-pill-${process.pid}.bmp`);
-    spawnSync('xcrun', ['simctl', 'io', 'booted', 'screenshot', '--type=bmp', shot], { timeout: TOOL_MS });
+    const take = () => tool('xcrun', ['simctl', 'io', 'booted', 'screenshot', '--type=bmp', shot], SHOT_MS);
+    // simctl has hung over one on CI, and took the next.
+    await take().catch((error) => {
+        console.log(`note: ${error.message}; the screenshot is taken again`);
+        return take();
+    });
     const bitmap = readFileSync(shot);
-    spawnSync('sips', ['-s', 'format', 'png', shot, '--out', file], { timeout: TOOL_MS });
+    await tool('sips', ['-s', 'format', 'png', shot, '--out', file]);
     rmSync(shot, { force: true });
     const offset = bitmap.readUInt32LE(10);
     const width = bitmap.readInt32LE(18);
@@ -240,11 +247,11 @@ export function indicatorsOn({
 
 // A phone's appearance as its user's setting gives it, kept to put back; none on a desktop, where the hooks set the
 // app's.
-function appearanceOn(platform, adb) {
+async function appearanceOn(platform, adb) {
     if (platform === 'ios') {
-        const was = spawnSync('xcrun', ['simctl', 'ui', 'booted', 'appearance'], { encoding: 'utf8', timeout: TOOL_MS }).stdout.trim();
-        const set = (name) => spawnSync('xcrun', ['simctl', 'ui', 'booted', 'appearance', name], { timeout: TOOL_MS });
-        return { set: async (name) => set(name), restore: async () => set(['light', 'dark'].includes(was) ? was : 'light') };
+        const was = await simctl('ui', 'booted', 'appearance');
+        const set = (name) => simctl('ui', 'booted', 'appearance', name);
+        return { set, restore: () => set(['light', 'dark'].includes(was) ? was : 'light') };
     }
     if (platform === 'android') {
         const was = /yes/.test(spawnSync(adb(), ['shell', 'cmd', 'uimode', 'night'], { encoding: 'utf8', timeout: TOOL_MS }).stdout) ? 'yes' : 'no';
@@ -400,8 +407,14 @@ export async function checkIndicator(run) {
             await startedSince(opening, 'project', "the project's page's start before Reload with its alert up");
             from = endpoint.notes.length;
             const after = projectLoaded("the project's page after Reload with its alert up");
+            // In turn, as on iOS the menu Reload is pressed in covers the alert until it is gone, which the note waits for.
             await step('project', {
-                do: 'held', dialog: 'alert', text: DIALOG, presses: [{ item: 'Reload', ms: 1500 }, { button: 'OK', words: MARKED_NAME, ms: 1500 + HELD_MS }],
+                do: 'held',
+                dialog: 'alert',
+                text: DIALOG,
+                inTurn: true,
+                presses: [{ item: 'Reload', ms: 1500 }, ...(platform === 'ios' ? [{ note: 'reload-over-alert', alerts: [MARKED_NAME] }] : []),
+                    { button: 'OK', words: MARKED_NAME, ms: 1500 + HELD_MS }],
             });
             await after;
             await startedSince(from, 'project', "the project's page's start after Reload with its alert up");
@@ -521,23 +534,25 @@ export async function checkIndicator(run) {
         expect(store.read()?.[marked.origin]?.camera === false, `the answer was not kept: ${JSON.stringify(store.read())}`);
         if (platform === 'macos') out.reloadWithQuestion = 'still up, answered once, kept';
         if (platform === 'ios') {
-            // Above the page's own alert: the question asked, then the page's alert, both read while both are up.
+            // Above the page's own alert: the question asked, then the page's alert, noted once both are up whole, in turn
+            // before Don't Allow and the alert's OK.
             store.remove();
             await ended('Close preview before the question over an alert', () => indicators.press('project', 'Close preview'));
             await openSession(marked.session, marked.origin);
             await ask(9003);
             await question();
+            const asked = `Allow “${MARKED_NAME}” to use the camera?`;
             const noted = endpoint.waitForNote((note) => note.event === 'later' && note.tag === 'over-alert', LOAD_MS, 'the note over the alert');
-            await step('project', { do: 'noteLater', ms: 2000, tag: 'over-alert' });
             await step('project', {
                 do: 'held',
                 dialog: 'alert',
                 text: DIALOG,
-                presses: [{ button: "Don't Allow", words: `Allow “${MARKED_NAME}” to use the camera?`, ms: 3000 }, { button: 'OK', words: MARKED_NAME, ms: 4500 }],
+                inTurn: true,
+                presses: [{ note: 'over-alert', alerts: [asked, MARKED_NAME], ms: 1000 }, { button: "Don't Allow", words: asked }, { button: 'OK', words: MARKED_NAME }],
                 resume: true,
             });
             const { alerts } = await noted;
-            expect(JSON.stringify(alerts) === JSON.stringify([{ window: 'pill', title: `Allow “${MARKED_NAME}” to use the camera?` }, { window: 'app', title: MARKED_NAME }]),
+            expect(JSON.stringify(alerts) === JSON.stringify([{ window: 'pill', title: asked }, { window: 'app', title: MARKED_NAME }]),
                 `with the page's alert up the alerts were ${JSON.stringify(alerts)}`);
             out.questionOverAlert = 'the pill\'s window, above the page\'s alert';
             await sleep(SETTLED_MS * 2);
@@ -617,7 +632,7 @@ export async function checkIndicator(run) {
         const folder = join(import.meta.dirname, '..', 'release', 'indicator');
         mkdirSync(folder, { recursive: true });
         const shot = join(folder, `pill-${platform}.png`);
-        const pixels = pixelsOf(platform, run.adb(), shot);
+        const pixels = await pixelsOf(platform, run.adb(), shot);
         const inside = pixels.at(x + Math.round(width / 2), y + Math.round(height / 2));
         const beside = pixels.at(Math.max(0, x - 40), y + Math.round(height / 2));
         expect(!isPaint(inside) && isPaint(beside), `the screenshot has ${inside} at the pill and ${beside} beside it, not the pill above the page's paint`);
@@ -695,7 +710,7 @@ export async function checkIndicator(run) {
     async function checkBackground() {
         const out = {};
         let shows = 'project';
-        const appearance = appearanceOn(platform, run.adb) ?? {
+        const appearance = await appearanceOn(platform, run.adb) ?? {
             set: (name) => step(shows, { do: 'appearance', appearance: name }),
             restore: () => step(shows, { do: 'appearance', appearance: null }),
         };
@@ -723,7 +738,7 @@ export async function checkIndicator(run) {
                     const folder = join(import.meta.dirname, '..', 'release', 'indicator');
                     mkdirSync(folder, { recursive: true });
                     const shot = join(folder, `background-${platform}-${scheme.replace(' ', '-')}.png`);
-                    const pixels = pixelsOf(platform, run.adb(), shot);
+                    const pixels = await pixelsOf(platform, run.adb(), shot);
                     seen = pixels.at(Math.round(pixels.width / 2), Math.round(pixels.height * 0.75));
                     detail = { shot };
                     if (platform === 'ios') {
@@ -771,7 +786,7 @@ export async function checkIndicator(run) {
         }
         const folder = join(import.meta.dirname, '..', 'release', 'indicator');
         const shot = join(folder, `background-${platform}-app.png`);
-        const pixels = pixelsOf(platform, run.adb(), shot);
+        const pixels = await pixelsOf(platform, run.adb(), shot);
         const seen = pixels.at(Math.round(pixels.width / 2), Math.round(pixels.height * 0.75));
         const isAppColor = seen.every((channel, at) => Math.abs(channel - APP_DARK[at]) <= PIXEL_SLACK);
         expect(isAppColor, `the app's page after a preview shows on ${seen}, not the app's dark color ${APP_DARK} (${shot})`);

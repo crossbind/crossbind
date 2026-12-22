@@ -388,20 +388,9 @@ void onceUpWhole(std::vector<std::string> titles, bool isPermissions, int tries,
 
 }  // namespace
 
-// The indicator and what the app shows over the page noted at the run's endpoint once ms passed, as when the page's own
-// dialog will hold the page; a file input of the page clicked as its user's click, the picker it brings up read, and
-// closed as its user's Cancel closes it.
-void noteLater(const std::string &endpoint, Call call) {
-    const double ms = call.options()["ms"].asNumber();
-    const std::string tag = call.options()["tag"].asString();
-    call.resolve();
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, static_cast<int64_t>(ms * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        crossbind::fetch("POST", endpoint + "/report?role=app", {{"Content-Type", "application/json"}}, noteOf(tag).json(), [](std::optional<std::string>, crossbind::FetchResponse) {});
-    });
-}
-
-// The same note, as a step's press in turn takes it: once the alerts of the titles given and, where asked, Permissions are
-// up whole, five seconds at most, and answered once the endpoint has it.
+// The indicator and what the app shows over the page noted at the run's endpoint, as a step's press in turn takes it: once
+// the alerts of the titles given and, where asked, Permissions are up whole, five seconds at most, and answered once the
+// endpoint has it.
 void noteWhenUp(const std::string &endpoint, Call call) {
     const std::string tag = call.options()["note"].asString();
     std::vector<std::string> titles;
