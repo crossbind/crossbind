@@ -142,6 +142,10 @@ export default function pack() {
             type: 'p',
             text: "The integration’s `tool` tells crossbind how to build and serve the page. `owns({ project })` returns a boolean, a tool name or a list of names found in this project. When two match, choose one with `page`. Both `build({ project, name })` and `serve({ project, name, host, port })` receive the chosen name and return a command array.",
         },
+        {
+            type: 'p',
+            text: "If one process of the tool bundles for other platforms beside its page, list them in `platforms`, as Metro lists `['ios', 'android']`. Each import then uses the library’s files for the platform being bundled.",
+        },
         { type: 'h3', id: 'what-the-api-gives', text: 'What the api gives' },
         {
             type: 'p',

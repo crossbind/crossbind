@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import apiHandle from '../src/integration/apiHandle.js';
 import { createCrossbind, projectIntegrations } from '../src/integration/crossbind.js';
 
-vi.mock('../src/config/project.js', () => ({ loadProject: async () => ({ extensions: [] }) }));
+vi.mock('../src/config/project.js', () => ({ loadBundlerProject: async () => ({ page: { extensions: [] } }) }));
 vi.mock('../src/integration/api.js', () => ({ default: () => Object.freeze({ targets: { release: 'wasm32' } }) }));
 // The state ready() waits for: a project that lists no app host, whose role it would load first.
 
@@ -131,6 +131,16 @@ describe("an integration's api", () => {
         expect(api.isolationHeaders).toEqual({ 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' });
         expect(() => { api.targets = null; }).toThrow('crossbind: the api crossbind() gives the gamma integration does not change.');
     });
+
+    test('tells a worker the platforms its tool bundles for, of a tool with a plugin list or one whose config is wrapped', () => {
+        const platforms = ['ios', 'android'];
+        const use = createCrossbind(() => [alpha, gamma].map(({ name, integration }) => ({ name, integration: { ...integration, platforms } })));
+        const plugin = use();
+        plugin.start({ tool: 'alpha' });
+        for (const { api } of [plugin, use({ gamma: 1 })]) {
+            expect(new URL(api.workerModule).searchParams.getAll('platform')).toEqual(platforms);
+        }
+    });
 });
 
 describe("a project's integrations", () => {
@@ -144,7 +154,8 @@ describe("a project's integrations", () => {
     });
 
     test('an app tool sees the integrations listed for its platform', () => {
-        vi.stubEnv('CROSSBIND_APP_PLATFORM', 'macos');
+        vi.stubEnv('CROSSBIND_PAGE', JSON.stringify({ target: { platform: 'darwin' } }));
+        vi.stubEnv('CROSSBIND_PLATFORM', 'macos');
         try {
             const root = projectWith(`export default { extensions: ({ platform }) => platform === 'macos' ? [
                 ${listed('farm', "{ calls: ['apply'], claims: () => false, plugin: () => ({}) }")}

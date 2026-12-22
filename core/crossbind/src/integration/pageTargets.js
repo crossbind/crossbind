@@ -1,4 +1,4 @@
-import { web } from '../config/targets.js';
+import { buildPlatform, web } from '../config/targets.js';
 import { projectOf } from '../config/loadConfig.js';
 import { selectJobs } from '../config/jobs.js';
 import { getFilteredBuildTargets } from '../actions/target.js';
@@ -50,4 +50,4 @@ export function hostTargets(config, { platform, arch, runtime, output }) {
 export const NO_WEB_TARGET = `crossbind: crossbind.config.js leaves no ${web.arch} ${web.output} target to build the web app with.`;
 
 // React Native's build for iOS or Android, which Xcode and Gradle link.
-export const nativeTarget = (config, platform) => config.targets.find((target) => target.platform === platform);
+export const nativeTarget = (config, platform) => config.targets.find((target) => target.platform === buildPlatform(platform));

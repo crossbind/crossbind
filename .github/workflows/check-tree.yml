@@ -40,3 +40,5 @@ jobs:
               run: pnpm run check:ci
             - name: The git hooks pass their checks
               run: pnpm run check:hooks
+            - name: The templates pass their checks
+              run: pnpm --filter create-crossbind test

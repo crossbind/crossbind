@@ -133,8 +133,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     const fixed = family?.platform ? publicPlatform(family.platform) : undefined;
     if (fixed) given = { ...given, platforms: [fixed] };
     validate(given, { deferSelection: true });
-    const requested = typeof platform === 'function' ? platform(given) : platform;
-    const selected = resolvePlatform(requested ?? given.platforms?.[0] ?? web.platform);
+    const selected = resolvePlatform(platform ?? given.platforms?.[0] ?? web.platform);
     if (family?.descriptor?.library?.threading === 'mt' && selected === web.platform && !given.threading) {
         given = { ...given, threading: 'mt' };
     }
@@ -169,7 +168,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     checkChannels(output.extensions);
     checkExtensions(output.extensions);
     project.extensions = output.extensions;
-    checkProject({ ...project.config, extensions: output.extensions }, { library: Boolean(family), byPlatform: project.byPlatform });
+    checkProject({ ...project.config, extensions: output.extensions }, { library: Boolean(family), platform: selected, byPlatform: project.byPlatform });
     output.excludedDependencies = exclude;
 
     // Each library owns its recipe. A changed feature or override builds in the consumer's cache.

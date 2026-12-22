@@ -78,10 +78,13 @@ export const web = matrix.find(job => job.output && outputFor(shipped, job)?.bin
 export const isWebTarget = target => target.platform === web.target.platform;
 export const jobsFor = (extensions = [], byPlatform) => extensions.length || byPlatform?.size ? jobs(extensions, byPlatform) : matrix;
 
+// The platform of the page a bundler makes: a browser's, unless the core has it make an app's.
+export const pagePlatform = (env = process.env) => (env.CROSSBIND_PAGE && JSON.parse(env.CROSSBIND_PAGE).target ? env.CROSSBIND_PLATFORM : web.platform);
+
 // Loading the project precedes the command's action. Start with the requested graph,
 // even when the first platform in the config has different requirements.
 export function firstPlatform([command, ...args], env = process.env) {
-    if (env.CROSSBIND_PAGE) return JSON.parse(env.CROSSBIND_PAGE).target ? env.CROSSBIND_PLATFORM : web.platform;
+    if (env.CROSSBIND_PAGE) return pagePlatform(env);
     // An app command passes its choice to the bundler via the environment.
     const app = env.CROSSBIND_APP_PLATFORM || publicPlatform(process.platform);
     const fromApp = env.CROSSBIND_APP_BUILD === '1' || env.CROSSBIND_APP_PLATFORM ? app : undefined;

@@ -58,12 +58,13 @@ export function removeFromSimulator(device, id) {
     if (spawnSync('xcrun', ['simctl', 'get_app_container', device, id]).status === 0) tool('xcrun', ['simctl', 'uninstall', device, id]);
 }
 
-// Builds an iOS app's Xcode project for the Simulator, and returns the app.
+// Builds an iOS app's Xcode project for the Simulator, and returns the app. Without a scheme Xcode has no folder for its
+// index, and Xcode 27 passes the empty path on to the C and Objective-C of a Swift package, which stops the build.
 export function buildForSimulator(project, configuration = 'Release') {
     const { name } = appConfig().general;
     const products = `${appConfig().paths.build}/xcode`;
     tool('xcodebuild', ['-project', `${project}/${name}.xcodeproj`, '-configuration', configuration, '-sdk', 'iphonesimulator',
-        `SYMROOT=${products}`, '-quiet', 'build']);
+        `SYMROOT=${products}`, 'COMPILER_INDEX_STORE_ENABLE=NO', '-quiet', 'build']);
     return `${products}/${configuration}-iphonesimulator/${name}.app`;
 }
 

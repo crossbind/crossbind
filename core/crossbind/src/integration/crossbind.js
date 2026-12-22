@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import upath from 'upath';
-import { firstPlatform, web } from '../config/targets.js';
+import { pagePlatform } from '../config/targets.js';
 import { projectPaths } from '../config/loadConfig.js';
 import { listedExtension } from '../utils/extensions.js';
 import { crossbindExtensions } from '../utils/crossbindExtensions.js';
@@ -36,8 +36,7 @@ function projectConfig(root) {
 
 // The integrations crossbind.config.js lists, each checked as the project loader checks the extensions it lists.
 function listedIntegrations(root, config) {
-    const extensions = typeof config.extensions === 'function'
-        ? config.extensions({ platform: firstPlatform(process.argv.slice(2)) ?? web.platform }) : config.extensions;
+    const extensions = typeof config.extensions === 'function' ? config.extensions({ platform: pagePlatform() }) : config.extensions;
     if (!Array.isArray(extensions)) return [];
     const { base } = projectPaths(config.paths ?? {}, root);
     return extensions.flatMap((extension, i) => (extension?.integration ? [listedExtension(withoutGraphKeys(extension), `extensions[${i}]`, base)] : []));
@@ -74,13 +73,13 @@ export function createCrossbind(integrationsOf) {
             if (!owner) {
                 throw new Error(`crossbind: crossbind(config) got a config none of this project's integrations (${namesOf(integrations)}) wraps: list the extension for its tool in crossbind.config.js.`);
             }
-            return owner.integration.wrap(apiHandle(owner.name), config);
+            return owner.integration.wrap(apiHandle(owner.name, owner.integration.platforms), config);
         }
         let chosen = null;
         const choose = (use) => {
             if (chosen) return chosen;
             const owner = integrations.find(({ integration }) => integration.claims?.(use));
-            if (owner) chosen = owner.integration.plugin(apiHandle(owner.name));
+            if (owner) chosen = owner.integration.plugin(apiHandle(owner.name, owner.integration.platforms));
             return chosen;
         };
         const unclaimed = (key) => {

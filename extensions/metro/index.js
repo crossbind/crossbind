@@ -7,6 +7,7 @@ export default function metro() {
         contract: 13,
         root: import.meta.dirname,
         integration: {
+            platforms: ['ios', 'android'],
             wraps: (config) => typeof config?.transformer === 'object' && typeof config?.resolver === 'object',
             wrap: (api, config) => wrap(api, config),
         },

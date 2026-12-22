@@ -355,6 +355,18 @@ test('each platform supplies its own outputs, even if the other platform was loa
     await expect(prepare(config, { output: ['desktop'], platform: ['wasm'] })).rejects.toThrow(/desktop/);
 });
 
+test.each(['wasm', 'macos', 'windows'])('each platform is checked with its own outputs when %s is loaded first', async (first) => {
+    const project = (output) => read(`platforms: ['wasm', 'macos', 'windows'], output: ${output},
+        extensions: ({ platform }) => platform === 'wasm' ? [] : [{
+            name: platform + '-shell', contract: 13, root: import.meta.dirname,
+            outputs: { desktop: { runsOn: (job) => job.platform === platform, build() {} } },
+        }]`, first);
+    const made = async (options) => [...new Set((await prepare(await project("['browser', 'desktop']"), options)).map((job) => job.platform + ' ' + job.output))];
+    expect(await made({})).toEqual(['wasm browser', 'macos desktop', 'windows desktop']);
+    expect(await made({ platform: ['macos'] })).toEqual(['macos desktop']);
+    await expect((async () => prepare(await project("'desktop'"), {}))()).rejects.toThrow(/'wasm' in crossbind.config.js has nothing to do/);
+});
+
 test('an output name alone does not install its provider', () => {
     expect(() => selectJobs({ output: 'app', platforms: ['macos'] })).toThrow(/unknown output 'app'/);
     expect(() => selectJobs({ output: 'react-native', platforms: ['ios'] })).toThrow(/unknown output 'react-native'/);

@@ -13,6 +13,7 @@ export const CI_TESTED = Object.freeze([
     '@crossbind/playground',
     '@crossbind/signing-kit',
     '@crossbind/cloud-contracts',
+    'create-crossbind',
 ]);
 const SITE_FIXTURE = 'scripts/release/test/fixtures/site-release/beta.json';
 const NO_COMMIT = /^0+$/;

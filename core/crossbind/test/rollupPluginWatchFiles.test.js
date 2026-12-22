@@ -9,14 +9,16 @@ vi.mock('../src/config/project.js', async () => {
     const role = { pageApi: () => pageApi.file, previewApi: () => null };
     const host = { name: 'app', root: fileURLToPath(new URL('../../../extensions/app', import.meta.url)), host: async () => role };
     return {
-        loadProject: async () => ({
+        loadBundlerProject: async () => ({
+            page: {
                 target: {},
                 get extensions() {
                     return pageApi.isListed ? [host] : [];
                 },
                 ext: { header: ['h'], module: ['i'], source: ['cpp'] },
                 paths: { project: '/project', native: [], build: '/project/.crossbind/build', cache: '/project/.crossbind/cache' },
-            targets: [],
+                targets: [],
+            },
         }),
     };
 });

@@ -11,8 +11,9 @@ import {
     ISOLATION_HEADERS, createLinker, devChange, outputsOf, serveOutputs, writeOutputs,
 } from './glue.js';
 import { NO_WEB_TARGET, hostTargets, nativeTarget, webTargets } from './pageTargets.js';
+import { publicPlatform } from '../config/targets.js';
 import {
-    bridgeLanguages, languageOfFile, languageOfPackage, languages,
+    bridgeLanguages, languageOfFile, languageOfPackage, languages, withPackageConfig,
 } from '../utils/languages.js';
 
 // What a file is to crossbind: what the language whose file it is calls it, as C++ calls its files a header or a module,
@@ -73,8 +74,9 @@ function packageEntries(config) {
 }
 
 // What a bundler integration needs of crossbind, once per tool session: the targets of the page it builds, what turns a
-// native import into a module, the glue it links and serves or emits.
-export default function integrationApi(config) {
+// native import into a module, the glue it links and serves or emits. config is the page's graph, and beside has that of
+// each other platform the tool bundles for.
+export default function integrationApi(config, beside = new Map()) {
     // One entry per bridge: a repeated one would change the Bridge lib's fingerprint.
     const bridges = new Set();
     let page = null;
@@ -90,6 +92,11 @@ export default function integrationApi(config) {
         return buildDependencies(config, { targetParams: { ...params, arch: [target.arch], runtime: [target.runtime], buildType: [target.buildType] } });
     };
     const linker = createLinker(config, bridges, prepare);
+    // An import is a library's file on the target's own platform.
+    const forTarget = (target, read) => {
+        const graph = beside.get(publicPlatform(target?.platform)) ?? config;
+        return withPackageConfig(graph, () => read(graph));
+    };
 
     return Object.freeze({
         page: pageInfo,
@@ -116,14 +123,14 @@ export default function integrationApi(config) {
         get web() {
             return webTargets(config);
         },
-        nativeTarget: nativeTarget.bind(null, config),
+        nativeTarget: (platform) => nativeTarget(beside.get(platform) ?? config, platform),
         kindOf: kindOf.bind(null, config),
         // The languages crossbind binds, C and C++ first, each by its name, the endings of its files and the schemes of its
         // imports, and the language a file is, or null: a tool names none of them.
         languages: () => languages().map(({ name, files, schemes }) => ({ name, files: [...files], schemes: [...schemes] })),
         languageOf: (file) => languageOfFile(file)?.name ?? null,
         // A dependency's file for an import: a package's header, a cargo: crate, a Conan package's header.
-        resolve: (source, target) => getDependFilePath(config, source, target) ?? null,
+        resolve: (source, target) => forTarget(target, (graph) => getDependFilePath(graph, source, target) ?? null),
         // Before any transform: a header's bridge reads the include roots of every dependency, and a cargo dependency built
         // for another target only is there but lacks this one until the build makes it.
         prepare,
@@ -134,15 +141,17 @@ export default function integrationApi(config) {
                 if (!kindOf(config, file)) assertBuilt(config, file);
                 return null;
             }
-            // A language that binds no bridge, as Rust, needs no bridge file: its native bridge is its package's, or the
-            // app's own, which its surface writes, and this emits only the JS proxy module.
-            if (!language.bind) return getLanguageScript(config, target, file, { base, atBase });
-            const bridge = language.bind(file, target);
-            bridges.add(bridge);
-            return getCrossbindScript(config, target, bridge, { base, liveExports, atBase });
+            return forTarget(target, (graph) => {
+                // A language that binds no bridge, as Rust, needs no bridge file: its native bridge is its package's, or the
+                // app's own, which its surface writes, and this emits only the JS proxy module.
+                if (!language.bind) return getLanguageScript(graph, target, file, { base, atBase });
+                const bridge = language.bind(file, target);
+                bridges.add(bridge);
+                return getCrossbindScript(graph, target, bridge, { base, liveExports, atBase });
+            });
         },
         // A tool that keeps a header's module while the app's imports change binds the files a source imports again.
-        bindImports: (code, file, target) => bridgeLanguages().flatMap((language) => language.bindImports(code, file, target)),
+        bindImports: (code, file, target) => forTarget(target, () => bridgeLanguages().flatMap((language) => language.bindImports(code, file, target))),
         link: linker.link,
         outputs: outputsOf.bind(null, config),
         writeOutputs: writeOutputs.bind(null, config),

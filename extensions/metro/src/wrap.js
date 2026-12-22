@@ -7,14 +7,12 @@ const TRANSFORMER = createRequire(import.meta.url).resolve('./transformer.cjs');
 // crossbind/licenses reads a list a web tool's build of a page writes beside the glue, which Metro's bundle has none of.
 const LICENSES_STOP = "crossbind: crossbind/licenses lists the licenses of a page that crossbind's web integrations build, which Metro is not one of: take the import out of the app.";
 
-// Whether the app renders on the web, as an Expo app with react-native-web does: one without it has no web build.
-function rendersOnWeb(projectRoot) {
-    try {
-        createRequire(path.join(projectRoot, 'package.json')).resolve('react-native-web');
-        return true;
-    } catch {
-        return false;
-    }
+// Whether the app renders on the web, as an Expo app with react-native-web does: one without it has no web build. The app
+// has it in its node_modules or one above. NODE_PATH, which pnpm's commands set, reaches another app's too.
+function rendersOnWeb(dir) {
+    if (fs.existsSync(path.join(dir, 'node_modules', 'react-native-web', 'package.json'))) return true;
+    const parent = path.dirname(dir);
+    return parent !== dir && rendersOnWeb(parent);
 }
 
 // The transformer the config had, Expo's or React Native's as getDefaultConfig names it, which crossbind's hands every
@@ -71,7 +69,9 @@ function withWebGlue(api, middleware) {
 export default async function wrap(api, config) {
     await api.ready();
     const projectRoot = config.projectRoot || process.cwd();
-    if (api.web && rendersOnWeb(projectRoot)) await api.prepare(api.web.release);
+    // A device's bundle needs none of the web's dependencies: what stops them stops the web's bundle alone.
+    let webError = null;
+    if (api.web && rendersOnWeb(projectRoot)) await api.prepare(api.web.release).catch((error) => { webError = error; });
     const appRequire = createRequire(path.join(projectRoot, 'package.json'));
     process.env[WORKER_ENV] = JSON.stringify({ api: api.workerModule, upstream: upstreamOf(appRequire, config, projectRoot) });
     // Generated proxy modules (e.g. a cargo package's lib.rs) originate in package workspaces outside the app's
@@ -99,6 +99,7 @@ export default async function wrap(api, config) {
             sourceExts: [...config.resolver.sourceExts, ...api.languages().flatMap((language) => language.files)],
             resolveRequest: (context, moduleName, platform) => {
                 if (moduleName === 'crossbind/licenses') throw new Error(LICENSES_STOP);
+                if (platform === 'web' && webError) throw webError;
                 const target = platform === 'web' ? api.web?.release : api.nativeTarget(platform);
                 const dependFilePath = target && api.resolve(moduleName, target);
                 return resolveRequest(context, dependFilePath || moduleName, platform);

@@ -32,7 +32,7 @@ vi.mock('../src/actions/run.js', () => ({ EXEC_MAX_BUFFER: 1024 }));
 vi.mock('./projectFixture.js', () => ({ default: { config: { general: { name: 'demo' }, paths: { build: '/build' } }, targets: [] } }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn() } }));
 
-const { default: openInSimulator, removeFromSimulator } = await import('../../../extensions/app/src/actions/iosSimulator.js');
+const { buildForSimulator, default: openInSimulator, removeFromSimulator } = await import('../../../extensions/app/src/actions/iosSimulator.js');
 const { spawn } = await import('node:child_process');
 
 const URL = { CROSSBIND_APP_URL: 'http://localhost:5173/' };
@@ -49,6 +49,12 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.restoreAllMocks();
+});
+
+test("a Simulator build makes no index, for which Xcode has no folder without a scheme", () => {
+    expect(buildForSimulator('/release/demo-ios', 'Debug')).toBe('/build/xcode/Debug-iphonesimulator/demo.app');
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatch(/^xcodebuild -project \/release\/demo-ios\/demo\.xcodeproj .* COMPILER_INDEX_STORE_ENABLE=NO .*build$/);
 });
 
 describe('an app opened in the Simulator', () => {

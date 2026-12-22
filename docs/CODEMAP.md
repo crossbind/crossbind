@@ -262,7 +262,8 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 
 `crossbind()` (`core/crossbind/src/integration/crossbind.js`) hands a tool the plugin of the integration that claims the
 tool's first use, or wraps its config; the core names no tool. Each is an extension's `integration` (contract 11), on the
-api `src/integration/api.js` gives through `src/integration/apiHandle.js`.
+api `src/integration/api.js` gives through `src/integration/apiHandle.js`. An import is read from the libraries of its
+target's platform: the page's, or one the integration's `platforms` names.
 
 | Extension | Entry | What it does |
 |--------|-------|--------------|

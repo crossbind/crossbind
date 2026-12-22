@@ -524,7 +524,7 @@ describe("an extension's integration", () => {
         expect(Object.keys(checked({ claims: () => true, plugin: () => ({}) }))).toEqual(['calls', 'claims', 'plugin']);
         expect(checked({ claims: () => true, plugin: () => ({}) }).calls).toEqual([]);
         const wrapper = { tag: 'metro', wraps: (config) => 'transformer' in config, wrap() { return this.tag; } };
-        expect(() => checked(wrapper)).toThrow(`crossbind: ${where} takes calls, claims, plugin, wraps, wrap, tool; tag is none of them.`);
+        expect(() => checked(wrapper)).toThrow(`crossbind: ${where} takes calls, claims, plugin, wraps, wrap, tool, platforms; tag is none of them.`);
         const { tag, ...wrapping } = wrapper;
         expect(Object.keys(checked(wrapping))).toEqual(['wraps', 'wrap']);
         expect(checked({ wraps: () => true, wrap() { return this; } }).wrap()).toHaveProperty('wraps');
@@ -564,6 +564,16 @@ describe("an extension's integration", () => {
         }
         expect(() => checked({ calls: ['apply'], wraps: step, wrap: step }))
             .toThrow(`crossbind: ${where} gives calls, the methods a tool with a plugin list calls first, beside wraps.`);
+    });
+
+    test('names each platform its tool bundles for beside its page once', () => {
+        const step = () => {};
+        expect(checked({ platforms: ['ios', 'android'], wraps: step, wrap: step }).platforms).toEqual(['ios', 'android']);
+        expect(checked({ platforms: ['ios'], claims: step, plugin: step }).platforms).toEqual(['ios']);
+        for (const platforms of ['ios', [''], ['ios', 'ios'], [1]]) {
+            expect(() => checked({ platforms, wraps: step, wrap: step }))
+                .toThrow(`crossbind: ${where}.platforms is no list of the platforms its tool bundles for beside its page, each named once, as ['ios', 'android'].`);
+        }
     });
 });
 

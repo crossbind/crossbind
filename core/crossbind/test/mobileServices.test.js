@@ -110,6 +110,14 @@ const probes = {
     superwall: ['register', { placement: 'demo' }],
 };
 
+// Gradle reads these for a service alone, but only where its home has not read them before.
+const parentsAndBoms = {
+    'firebase-firestore': ['guava-parent-33.6.0-android.pom', 'junit-bom-5.14.1.module'],
+    intercom: ['kotlinx-serialization-bom-1.5.0.pom'],
+    posthog: ['okhttp-bom-4.12.1.pom'],
+    stripe: ['kotlinx-coroutines-bom-1.10.1.pom'],
+};
+
 test('the services app covers the same extensions as the combined fixture', async () => {
     const { default: demo } = await import('../../../examples/mobile-services/crossbind.config.js');
     const names = project => project.extensions.map(item => item.name).sort();
@@ -135,6 +143,7 @@ test.each(config.extensions.slice(1).map(item => [item.name, item]))('%s loads a
     if (name === 'intercom') expect(verification).toContain('name="guava-parent-33.3.1-android.pom"');
     if (name === 'revenuecat-ui') expect(verification).toContain('name="savedstate-android" version="1.3.1"');
     if (name === 'stripe') expect(verification).toContain('name="runtime-annotation-android" version="1.9.0"');
+    for (const file of parentsAndBoms[name] ?? []) expect(verification).toContain(`<artifact name="${file}">`);
     expect(ios.native.some(entry => entry.name === name)).toBe(native);
     expect(android.native.some(entry => entry.name === name)).toBe(native && name !== 'apple-sign-in');
     const app = vi.fn().mockResolvedValue('reply');
