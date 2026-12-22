@@ -6,8 +6,9 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { appendGitHubOutput, writeJson } from './release-lib.mjs';
-import { buildWorkspaceReleasePlan, encodeWorkspacePlanOutput } from './workspace-release.mjs';
+import { buildWorkspaceReleasePlan, encodeWorkspacePlanOutput, linuxBuildMatrices } from './workspace-release.mjs';
 import { VERIFY_NODE_VERSION_FILES } from './node-packages.mjs';
+import { webBuilds, webMatrices } from './web-builds.mjs';
 
 const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const valueOf = (name) => {
@@ -32,11 +33,15 @@ if (process.argv.includes('--require-changes') && plan.packageCount === 0) {
 }
 writeJson(output, plan);
 const encoded = encodeWorkspacePlanOutput(fs.readFileSync(output));
+const web = webMatrices(webBuilds(plan, root));
+const direct = plan.linuxShards.filter((runner) => !(runner === 'wasm' && web.branches.length) && !(runner === 'wasi' && web.splitWasi));
 appendGitHubOutput(githubOutput, {
     planGzipBase64: encoded,
     packageCount: plan.packageCount,
     hasLinux: plan.linuxShards.length > 0,
-    linuxShards: JSON.stringify(plan.linuxShards),
+    linuxBuilds: JSON.stringify(linuxBuildMatrices(direct)),
+    webBuilds: JSON.stringify(web),
+    hasIos: plan.buildOrderByRunner.ios.length > 0 || plan.multiPlatform.length > 0,
     hasMacos: plan.buildOrderByRunner.macos.length > 0 || plan.multiPlatform.length > 0,
     // The node runners also build the addons the multi-platform library ships; only standalone packages are verified.
     hasNode: plan.buildOrderByRunner.node.length > 0 || plan.multiPlatform.length > 0,

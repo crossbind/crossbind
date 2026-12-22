@@ -459,16 +459,99 @@ test('the macOS sample workflows survive Dependabot runs and refuse React Native
     assert.match(ios, /No prebuilt artifacts found\|\\\[Hermes\\\] Using the latest commit/);
 });
 
-test('the publish job still runs when a platform build was skipped', () => {
+function releaseJob(name) {
     const source = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'release-crossbind.yml'), 'utf8');
-    const publish = source.slice(source.indexOf('\n    publish:\n'));
-    const condition = /if: >-\n\s+\$\{\{ (.*?) \}\}/s.exec(publish)?.[1] ?? '';
-    // A single-platform train skips the other platform's build job; without a status function GitHub
-    // applies success() over the whole dependency chain and skips publication silently.
+    return source.split(`\n    ${name}:\n`)[1].split(/\n {4}[\w-]+:\n/)[0];
+}
+
+test('release checks run alongside builds and must all pass before assembly', () => {
+    const validate = releaseJob('validate');
+    assert.match(validate, /needs: plan/);
+    assert.match(validate, /hasCrossbind == 'true' && '\["hygiene","core","toolchain"\]' \|\| '\["hygiene"\]'/);
+    assert.match(validate, /if: matrix\.suite == 'hygiene'\s+run: pnpm --filter 'crossbind\.\.\.' install --frozen-lockfile/);
+    assert.match(validate, /if: matrix\.suite == 'hygiene'[\s\S]*run: pnpm run check:publish/);
+    assert.match(validate, /if: matrix\.suite == 'core'\s+run: pnpm --filter crossbind test/);
+    assert.match(validate, /if: matrix\.suite == 'toolchain'\s+run: pnpm run check:release:toolchain/);
+    for (const build of ['build_linux', 'build_native', 'build_macos']) assert.match(releaseJob(build), /needs: plan/);
+    const assemble = releaseJob('assemble');
+    assert.match(assemble, /- validate\n/);
+    assert.match(assemble, /needs\.validate\.result == 'success' &&/);
+    assert.doesNotMatch(assemble, /needs\.validate\.result == 'skipped'/);
+});
+
+test('Node jobs wait for the native matrix and assembly still waits for both Linux matrices', () => {
+    const assemble = releaseJob('assemble');
+    for (const [build, group] of [
+        ['build_linux', 'other'],
+        ['build_native', 'native'],
+    ]) {
+        const job = releaseJob(build);
+        const matrix = `fromJSON(needs.plan.outputs.linuxBuilds).${group}`;
+        assert.ok(job.includes(`${matrix}[0] != null`));
+        assert.ok(job.includes(`shard: \${{ ${matrix} }}`));
+        assert.ok(assemble.includes(`- ${build}\n`));
+        assert.ok(assemble.includes(`(needs.${build}.result == 'success' || needs.${build}.result == 'skipped')`));
+    }
+    for (const job of [releaseJob('build_node'), releaseJob('build_node_macos')]) {
+        assert.match(job, /- build_native\n/);
+        assert.match(job, /needs\.build_native\.result == 'success'/);
+        assert.doesNotMatch(job, /build_linux/);
+    }
+    assert.match(releaseJob('build_node_macos'), /needs\.build_macos\.result == 'success'/);
+    assert.match(releaseJob('build_node_macos'), /needs\.bridge_tools\.result == 'success'/);
+});
+
+test('parallel Web and Apple builds gate assembly only when the plan requires them', () => {
+    const assemble = releaseJob('assemble');
+    assert.match(releaseJob('prepare_wasm'), /needs: plan/);
+    assert.match(releaseJob('join_wasm'), /needs: \[plan, prepare_wasm\]/);
+    const pack = releaseJob('pack_wasm');
+    assert.match(pack, /needs\.prepare_wasm\.result == 'success'/);
+    assert.match(pack, /needs\.join_wasm\.result == 'success' \|\| fromJSON\(needs.plan.outputs.webBuilds\).joins\[0\] == null/);
+    assert.match(releaseJob('build_wasi'), /needs\.prepare_wasi\.result == 'success' \|\| !fromJSON\(needs.plan.outputs.webBuilds\).prepareWasi/);
+    assert.match(releaseJob('build_ios'), /needs: plan/);
+    assert.doesNotMatch(releaseJob('build_node_macos'), /build_ios/);
+    for (const job of ['pack_wasm', 'build_wasi', 'build_ios']) {
+        assert.ok(assemble.includes(`- ${job}\n`));
+        assert.ok(assemble.includes(`needs.${job}.result == 'success'`));
+        assert.ok(!assemble.includes(`needs.${job}.result == 'skipped'`));
+    }
+});
+
+test('only a writing plan on main requests approval, before the parallel builds finish', () => {
+    const publish = releaseJob('publish');
+    assert.match(publish, /needs: plan\s+if: \$\{\{ !inputs\.dry_run && github\.ref == 'refs\/heads\/main'/);
+    assert.match(publish, /needs\.plan\.result == 'success' && needs\.plan\.outputs\.packageCount != '0'/);
+    assert.match(publish, /environment: npm-release/);
+    assert.match(publish, /actions: read\s+contents: write\s+id-token: write/);
+    const wait = publish.indexOf('node scripts/release/wait-for-verified-train.mjs');
+    assert.ok(wait > 0 && wait < publish.indexOf('pnpm install'));
+    assert.match(publish, /timeout-minutes: 180/);
+    const download = publish.indexOf('artifact-ids: ${{ steps.verified.outputs.artifact-id }}');
+    assert.ok(wait < download && download < publish.indexOf('publish-workspace-release.mjs --apply'));
+});
+
+test('assembly and both required Node matrices guard the exact train artifact', () => {
+    const verified = releaseJob('verified');
+    const condition = /if: >-\n\s+\$\{\{ (.*?) \}\}/s.exec(verified)?.[1] ?? '';
+    assert.match(verified, /permissions: \{\}/);
+    assert.ok(verified.includes('name: Verified npm train (artifact ${{ needs.assemble.outputs.trainArtifactId }})'));
+    assert.ok(releaseJob('assemble').includes('trainArtifactId: ${{ steps.train.outputs.artifact-id }}'));
     assert.match(condition, /^!cancelled\(\) && !inputs\.dry_run/);
-    assert.match(condition, /needs\.plan\.result == 'success'/);
     assert.match(condition, /needs\.assemble\.result == 'success'/);
-    assert.match(condition, /needs\.plan\.outputs\.packageCount != '0'/);
-    assert.match(condition, /needs\.verify_node\.result == 'success' \|\| needs\.verify_node\.result == 'skipped'/);
-    assert.match(condition, /needs\.verify_node_musl\.result == 'success' \|\| needs\.verify_node_musl\.result == 'skipped'/);
+    assert.match(condition, /needs\.assemble\.outputs\.trainArtifactId != ''/);
+    for (const job of ['verify_node', 'verify_node_musl']) {
+        assert.ok(verified.includes(`- ${job}\n`));
+        assert.ok(releaseJob(job).includes('artifact-ids: ${{ needs.assemble.outputs.trainArtifactId }}'));
+    }
+    for (const [required, result] of [
+        ['true', 'success'],
+        ['false', 'skipped'],
+    ]) {
+        assert.ok(
+            condition.includes(
+                `hasNodePackages == '${required}' && needs.verify_node.result == '${result}' && needs.verify_node_musl.result == '${result}'`,
+            ),
+        );
+    }
 });

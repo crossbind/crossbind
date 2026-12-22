@@ -111,13 +111,21 @@ export function readTrainVersion(root = process.cwd()) {
     return version;
 }
 
-// The runners a release builds on. Every one but macos, node and node-macos is a shard of the Linux
-// build job; linux-native and win32-native build the Node.js addon packages in the linux and windows
-// images, linux-native both the glibc and the musl ones. node and node-macos build the standalone Node-API
-// packages and the multi-platform library's addons from what those runners made
-// (scripts/release/node-packages.mjs).
-export const RUNNERS = ['linux', 'wasm', 'android', 'wasi', 'linux-native', 'win32-native', 'macos', 'node', 'node-macos'];
-const LINUX_RUNNERS = RUNNERS.filter((runner) => !['macos', 'node', 'node-macos'].includes(runner));
+// Separate archives can build at the same time, even when they use the same OS or compiler image.
+const NATIVE_LINUX_RUNNERS = ['linux-native', 'linuxmusl-native', 'win32-native'];
+const LINUX_RUNNERS = ['linux', 'wasm', 'android', 'wasi', ...NATIVE_LINUX_RUNNERS];
+export const RUNNERS = [...LINUX_RUNNERS, 'ios', 'macos', 'node', 'node-macos'];
+const PLATFORM_BUILD_KINDS = [...NATIVE_LINUX_RUNNERS, 'macos'];
+
+// Node builds consume the native archives alone. Separate matrices let them start while Web, Android,
+// WASI and ordinary packages are still building. Both matrices feed the same assembly step.
+export function linuxBuildMatrices(linuxShards) {
+    return {
+        native: linuxShards.filter((runner) => PLATFORM_BUILD_KINDS.includes(runner)),
+        other: linuxShards.filter((runner) => !PLATFORM_BUILD_KINDS.includes(runner)),
+    };
+}
+
 // The build-<runner>.json manifests under a directory of downloaded artifacts, with the directory of each.
 export function findBuildManifests(directory) {
     if (!fs.existsSync(directory)) return [];
@@ -138,8 +146,10 @@ export const MULTI_PLATFORM_BUILDS = {
     wasm: ['wasm'],
     android: ['android'],
     wasi: ['wasi'],
-    macos: ['ios', 'darwin'],
-    'linux-native': ['linux', 'linuxmusl'],
+    ios: ['ios'],
+    macos: ['darwin'],
+    'linux-native': ['linux'],
+    'linuxmusl-native': ['linuxmusl'],
     'win32-native': ['win32'],
 };
 export const MULTI_PLATFORM_RUNNERS = [...Object.keys(MULTI_PLATFORM_BUILDS), 'node', 'node-macos'];
@@ -207,9 +217,9 @@ export function classifyBuild(candidate) {
         const platform = candidate.path.split('/')[2];
         const kind = {
             darwin: 'macos',
-            ios: 'macos',
+            ios: 'ios',
             linux: 'linux-native',
-            linuxmusl: 'linux-native',
+            linuxmusl: 'linuxmusl-native',
             win32: 'win32-native',
             wasm: 'wasm',
             android: 'android',
@@ -218,8 +228,10 @@ export function classifyBuild(candidate) {
         if (typeof kind === 'string') return kind;
     }
     if (candidate.path === 'examples/lib-prebuilt-matrix' && lifecycle.trim() === 'crossbind build') return 'multi-platform';
-    if (/\bcrossbind\s+build\b[^\n]*\s-p\s+(?:ios|darwin)(?:\s|$)/.test(lifecycle)) return 'macos';
-    if (/\bcrossbind\s+build\b[^\n]*\s-p\s+linux(?:musl)?(?:\s|$)/.test(lifecycle)) return 'linux-native';
+    if (/\bcrossbind\s+build\b[^\n]*\s-p\s+ios(?:\s|$)/.test(lifecycle)) return 'ios';
+    if (/\bcrossbind\s+build\b[^\n]*\s-p\s+darwin(?:\s|$)/.test(lifecycle)) return 'macos';
+    if (/\bcrossbind\s+build\b[^\n]*\s-p\s+linuxmusl(?:\s|$)/.test(lifecycle)) return 'linuxmusl-native';
+    if (/\bcrossbind\s+build\b[^\n]*\s-p\s+linux(?:\s|$)/.test(lifecycle)) return 'linux-native';
     if (/\bcrossbind\s+build\b[^\n]*\s-p\s+win32(?:\s|$)/.test(lifecycle)) return 'win32-native';
     if (/\bcrossbind\s+build\b[^\n]*\s-p\s+android(?:\s|$)/.test(lifecycle)) return 'android';
     if (/\bcrossbind\s+build\b[^\n]*\s-p\s+wasi(?:\s|$)/.test(lifecycle)) return 'wasi';
@@ -312,7 +324,7 @@ function dependencyClosure(packages, candidateNames, dependenciesOf = (candidate
     return closure;
 }
 
-// Standalone WASI commands link archives from devDependencies. Build those archives in the same job
+// Standalone WASI commands link archives from devDependencies. Build those archives before the commands
 // even when they are already published. The Node jobs receive their native inputs from other runners.
 function orderedBuildClosure(packages, selectedNames) {
     const builders = new Map(
@@ -378,7 +390,6 @@ function assertCrossbindRangesInTrain({ packages, candidates, statuses, trainVer
 
 // A standalone Node-API package reads its family's platform packages, and theirs, from the tarballs its own train
 // packs (scripts/release/node-packages.mjs), so a train that publishes it publishes that closure too.
-const PLATFORM_BUILD_KINDS = ['linux-native', 'win32-native', 'macos'];
 function assertNodeLinksInTrain(packages, candidates) {
     const byName = new Map(packages.map((candidate) => [candidate.name, candidate]));
     const selected = new Set(candidates.map((candidate) => candidate.name));

@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { webBuilds } from '../web-builds.mjs';
 import {
     buildWorkspaceReleasePlan,
     classifyBuild,
@@ -15,6 +16,7 @@ import {
     decodeWorkspacePlanOutput,
     encodeWorkspacePlanOutput,
     folderChangedSince,
+    linuxBuildMatrices,
     MULTI_PLATFORM_BUILDS,
     multiPlatformBuildArgs,
     publishLevels,
@@ -82,7 +84,7 @@ test('the real workspace is classified into publishable Linux, macOS and assembl
     assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-standalone-napi-darwin-arm64').buildKind, 'node-macos');
     assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-darwin').buildKind, 'macos');
     assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-linux').buildKind, 'linux-native');
-    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-linuxmusl').buildKind, 'linux-native');
+    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-linuxmusl').buildKind, 'linuxmusl-native');
     assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-win32').buildKind, 'win32-native');
     assert.equal(readTrainVersion(ROOT), fs.readFileSync(path.join(ROOT, 'releases', 'npm', 'VERSION'), 'utf8').trim());
     assert.match(readTrainVersion(ROOT), /^\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+)?$/);
@@ -97,17 +99,17 @@ test('the real workspace is classified into publishable Linux, macOS and assembl
 test('Apple targets build on the macOS runner: iOS packages and macOS Node addon packages alike', () => {
     const lifecycle = (prepublishOnly) => ({ manifestPath: 'package.json', path: 'extensions/x/y', manifest: { scripts: { prepublishOnly } } });
 
-    assert.equal(classifyBuild(lifecycle('crossbind build -p ios')), 'macos');
+    assert.equal(classifyBuild(lifecycle('crossbind build -p ios')), 'ios');
     assert.equal(classifyBuild(lifecycle('crossbind build -p darwin')), 'macos');
     assert.equal(classifyBuild(lifecycle('crossbind build -p android')), 'android');
 });
 
 test('platform packages without their own config keep the platform of their folder', () => {
     for (const [folder, job] of Object.entries({
-        ios: 'macos',
+        ios: 'ios',
         darwin: 'macos',
         linux: 'linux-native',
-        linuxmusl: 'linux-native',
+        linuxmusl: 'linuxmusl-native',
         win32: 'win32-native',
         wasm: 'wasm',
         wasi: 'wasi',
@@ -117,13 +119,19 @@ test('platform packages without their own config keep the platform of their fold
     }
 });
 
-test('Linux and Windows Node addon packages build in shards of their own in the Linux job', () => {
+test('Linux and Windows Node addon packages build in shards of their own', () => {
     const lifecycle = (prepublishOnly) => ({ manifestPath: 'package.json', path: 'extensions/x/y', manifest: { scripts: { prepublishOnly } } });
 
     assert.equal(classifyBuild(lifecycle('crossbind build -p linux')), 'linux-native');
-    assert.equal(classifyBuild(lifecycle('crossbind build -p linuxmusl')), 'linux-native');
+    assert.equal(classifyBuild(lifecycle('crossbind build -p linuxmusl')), 'linuxmusl-native');
     assert.equal(classifyBuild(lifecycle('crossbind build -p win32')), 'win32-native');
     assert.equal(classifyBuild(lifecycle('node build.mjs')), 'linux');
+});
+
+test('only the native Linux and Windows shards block the Node builds', () => {
+    assert.deepEqual(linuxBuildMatrices([]), { native: [], other: [] });
+    assert.deepEqual(linuxBuildMatrices(['linux', 'wasm', 'wasi']), { native: [], other: ['linux', 'wasm', 'wasi'] });
+    assert.deepEqual(linuxBuildMatrices(['win32-native']), { native: ['win32-native'], other: [] });
 });
 
 // A port family's platform packages and its standalone Node-API packages, which link them.
@@ -194,7 +202,8 @@ test('a train with standalone Node-API packages builds the platform packages the
         '@crossbind/extension-zlib-standalone-napi-win32-x64',
     ]);
     assert.deepEqual(plan.buildOrderByRunner['node-macos'], ['@crossbind/extension-zlib-standalone-napi-darwin-arm64']);
-    assert.deepEqual(plan.linuxShards, ['linux-native', 'win32-native']);
+    assert.deepEqual(plan.linuxShards, ['linux-native', 'linuxmusl-native', 'win32-native']);
+    assert.deepEqual(linuxBuildMatrices(plan.linuxShards), { native: plan.linuxShards, other: [] });
     assert.deepEqual(plan.buildOrderByRunner.macos, ['@crossbind/extension-zlib-darwin']);
     fs.rmSync(root, { recursive: true, force: true });
 });
@@ -296,7 +305,11 @@ test('a train with the multi-platform library builds it on every platform runner
 
     assert.deepEqual(plan.multiPlatform, [library.name]);
     assert.deepEqual(plan.buildOrderByRunner.node, []);
-    assert.deepEqual(plan.linuxShards, ['wasm', 'android', 'wasi', 'linux-native', 'win32-native']);
+    assert.deepEqual(plan.linuxShards, ['wasm', 'android', 'wasi', 'linux-native', 'linuxmusl-native', 'win32-native']);
+    assert.deepEqual(linuxBuildMatrices(plan.linuxShards), {
+        native: ['linux-native', 'linuxmusl-native', 'win32-native'],
+        other: ['wasm', 'android', 'wasi'],
+    });
     fs.rmSync(root, { recursive: true, force: true });
 });
 
@@ -332,8 +345,10 @@ test('a multi-platform library builds only archives for the desktop platforms, o
         wasm: ['wasm'],
         android: ['android'],
         wasi: ['wasi'],
-        macos: ['ios', 'darwin'],
-        'linux-native': ['linux', 'linuxmusl'],
+        ios: ['ios'],
+        macos: ['darwin'],
+        'linux-native': ['linux'],
+        'linuxmusl-native': ['linuxmusl'],
         'win32-native': ['win32'],
     });
 });
@@ -451,6 +466,12 @@ test('the WASI job builds local archives before the standalone commands that lin
     const command = '@crossbind/extension-curl-standalone-wasi';
     const archive = '@crossbind/extension-openssl-wasi';
     assert.ok(order.includes(command) && order.includes(archive));
+    const { wasi } = webBuilds(plan, root);
+    assert.ok(wasi.commands.includes(command));
+    assert.ok(wasi.inputs.includes(archive));
+    assert.ok(wasi.libraries.includes('@crossbind/extension-gdal-wasi'));
+    assert.ok(!wasi.inputs.includes('@crossbind/extension-gdal-wasi'));
+    assert.deepEqual([...wasi.commands, ...wasi.libraries].sort(), [...order].sort());
     for (const candidate of packages) {
         for (const dependency of Object.keys(candidate.manifest.devDependencies ?? {})) {
             if (plan.workspacePackages[dependency]?.buildKind !== 'wasi') continue;
@@ -491,6 +512,7 @@ test('a command-only train rebuilds its WASI archives without publishing them', 
         registry: registryWith({ [command]: { channelVersion: null, exactVersion: null } }),
     });
     assert.deepEqual(plan.buildOrderByRunner.wasi, [archive, command]);
+    assert.equal(webBuilds(plan, root).wasi, null);
     assert.deepEqual(plan.publishOrder, [command]);
     assert.deepEqual(plan.packages[0].publishLocalDependencies, []);
     validateWorkspaceReleasePlan(plan, { root });

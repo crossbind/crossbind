@@ -250,16 +250,25 @@ function remote(tags) {
     };
 }
 
-test('ensureGitTags pushes only the missing tags at the commit, 64 to a push, and reads them back', async () => {
-    const names = Array.from({ length: 130 }, (_, index) => `@crossbind/extension-${index}@1.0.0-beta.41`);
+test('ensureGitTags pushes a full train of missing tags together and reads them back', async () => {
+    const names = Array.from({ length: 421 }, (_, index) => `@crossbind/extension-${index}@1.0.0-beta.41`);
     const git = remote(new Map([[names[0], COMMIT]]));
     const outcome = await ensureGitTags({ git, tags: names, commit: COMMIT, apply: true, log: () => {} });
-    assert.deepEqual(outcome, { reused: 1, created: 129 });
-    assert.deepEqual(
-        git.pushes.map((push) => push.length),
-        [64, 64, 1],
-    );
-    assert.ok(!git.pushes.flat().includes(names[0]));
+    assert.deepEqual(outcome, { reused: 1, created: 420 });
+    assert.deepEqual(git.pushes, [names.slice(1)]);
+});
+
+test('a rejected atomic tag push fails the train without splitting it or forcing any tag', async () => {
+    const git = new GitRemoteTags();
+    const tags = [TAG, '@crossbind/extension-zlib@1.0.0-beta.41'];
+    const calls = [];
+    git.run = async (args) => {
+        if (args[0] === 'ls-remote') return '';
+        calls.push(args);
+        throw new Error('push rejected');
+    };
+    await assert.rejects(ensureGitTags({ git, tags, commit: COMMIT, apply: true }), /push rejected/);
+    assert.deepEqual(calls, [['push', '--atomic', '--quiet', 'origin', ...tags.map((tag) => `${COMMIT}:refs/tags/${tag}`)]]);
 });
 
 test('ensureGitTags refuses before pushing anything when a tag points to another commit', async () => {
