@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ensureGitTags, GitRemoteTags } from './github-release.mjs';
 import { NpmCliRegistry, publishPackage, trustedPublishingEnvironment, verifyPublishedPackage } from './npm-registry.mjs';
-import { inspectWorkspaceTarball } from './package-artifact.mjs';
+import { inspectWorkspaceTarball, readApprovedTrain } from './package-artifact.mjs';
 import { appendGitHubOutput, mapInLanes, writeJson } from './release-lib.mjs';
 import { publishLevels, validateWorkspaceReleasePlan } from './workspace-release.mjs';
 
@@ -25,7 +25,7 @@ const artifactRoot = path.resolve(valueOf('--artifact-dir') ?? 'workspace-releas
 const outputRoot = path.resolve(valueOf('--output-dir') ?? path.join(artifactRoot, 'results'));
 const githubOutput = valueOf('--github-output') ?? process.env.GITHUB_OUTPUT;
 const plan = validateWorkspaceReleasePlan(JSON.parse(fs.readFileSync(planPath, 'utf8')), { root });
-const artifactManifest = JSON.parse(fs.readFileSync(path.join(artifactRoot, 'workspace-release-artifacts.json'), 'utf8'));
+const artifactManifest = readApprovedTrain(artifactRoot, planPath);
 const gitCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
 if (gitCommit !== plan.gitCommit || artifactManifest.gitCommit !== plan.gitCommit) {
     throw new Error(`Release plan, artifact manifest and checkout must all identify ${plan.gitCommit}; checkout is ${gitCommit}.`);

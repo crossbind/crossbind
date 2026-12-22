@@ -8,6 +8,13 @@ export function sha512Integrity(file) {
     return `sha512-${crypto.createHash('sha512').update(fs.readFileSync(file)).digest('base64')}`;
 }
 
+// A second plan at the same commit can select a different set of packages as npm state changes.
+export function readApprovedTrain(artifactRoot, planPath) {
+    const manifest = JSON.parse(fs.readFileSync(path.join(artifactRoot, 'workspace-release-artifacts.json'), 'utf8'));
+    if (manifest.planIntegrity !== sha512Integrity(planPath)) throw new Error('The assembled train does not match the approved plan.');
+    return manifest;
+}
+
 export function inspectWorkspaceTarball({ tarball, expectedName, expectedVersion, run = execCommandSync }) {
     const absolute = path.resolve(tarball);
     if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) throw new Error(`Workspace release tarball does not exist: ${absolute}`);

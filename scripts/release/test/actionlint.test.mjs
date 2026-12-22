@@ -527,6 +527,11 @@ test('only a writing plan on main requests approval, before the parallel builds 
     const wait = publish.indexOf('node scripts/release/wait-for-verified-train.mjs');
     assert.ok(wait > 0 && wait < publish.indexOf('pnpm install'));
     assert.match(publish, /timeout-minutes: 180/);
+    assert.ok(releaseJob('plan').includes('planAttempt: ${{ github.run_attempt }}'));
+    assert.ok(publish.includes('PLAN_ATTEMPT: ${{ needs.plan.outputs.planAttempt }}'));
+    assert.ok(publish.includes('run-id: ${{ github.run_id }}'));
+    assert.match(publish, /digest-mismatch: error/);
+    assert.match(releaseJob('assemble'), /id: train[\s\S]*?retention-days: 7/);
     const download = publish.indexOf('artifact-ids: ${{ steps.verified.outputs.artifact-id }}');
     assert.ok(wait < download && download < publish.indexOf('publish-workspace-release.mjs --apply'));
 });

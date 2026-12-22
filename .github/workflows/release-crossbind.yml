@@ -28,6 +28,7 @@ jobs:
         name: Plan npm package train
         runs-on: ubuntu-24.04
         outputs:
+            planAttempt: ${{ github.run_attempt }}
             planGzipBase64: ${{ steps.plan.outputs.planGzipBase64 }}
             packageCount: ${{ steps.plan.outputs.packageCount }}
             hasLinux: ${{ steps.plan.outputs.hasLinux }}
@@ -680,7 +681,7 @@ jobs:
                   name: workspace-release-train-${{ github.sha }}
                   if-no-files-found: error
                   path: ${{ runner.temp }}/workspace-release-artifacts
-                  retention-days: 1
+                  retention-days: 7
 
     # The exact tarballs installed from a local registry on every platform an addon targets, with each
     # Node.js version of releases/npm and .nvmrc (VERIFY_NODE_VERSION_FILES), before anything is published.
@@ -783,7 +784,7 @@ jobs:
             - run: echo "Required checks passed for $GITHUB_SHA."
 
     # Ask for approval as soon as the plan is visible. Only this job can publish, and its
-    # first step after checkout waits for the verified job of this run attempt.
+    # first step after checkout waits for verification or recovers its ID on a publish-only retry.
     publish:
         name: Publish exact npm tarballs
         needs: plan
@@ -814,6 +815,7 @@ jobs:
               timeout-minutes: 180
               env:
                   GH_TOKEN: ${{ github.token }}
+                  PLAN_ATTEMPT: ${{ needs.plan.outputs.planAttempt }}
               run: node scripts/release/wait-for-verified-train.mjs
             - name: Install pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -836,6 +838,9 @@ jobs:
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   artifact-ids: ${{ steps.verified.outputs.artifact-id }}
+                  github-token: ${{ github.token }}
+                  run-id: ${{ github.run_id }}
+                  digest-mismatch: error
                   merge-multiple: true
                   path: ${{ runner.temp }}/workspace-release-artifacts
             - name: Publish or reuse every tarball, verify provenance, then complete exact tags

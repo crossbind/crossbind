@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inspectWorkspaceTarball, packWorkspacePackage } from './package-artifact.mjs';
+import { inspectWorkspaceTarball, packWorkspacePackage, sha512Integrity } from './package-artifact.mjs';
 import { MULTI_PLATFORM_RUNNERS, findBuildManifests, validateWorkspaceReleasePlan, writeAggregateDistCMake } from './workspace-release.mjs';
 import { NODE_RUNNER_BUILDS, differentBridges, macosBridgeProjects } from './node-packages.mjs';
 import { appendGitHubOutput, writeJson } from './release-lib.mjs';
@@ -153,6 +153,7 @@ if (missing.length || unexpected.length) {
 const result = {
     schemaVersion: 1,
     gitCommit: plan.gitCommit,
+    planIntegrity: sha512Integrity(planPath),
     artifacts: plan.publishOrder.map((name) => byName.get(name)),
 };
 writeJson(path.join(artifactRoot, 'workspace-release-artifacts.json'), result);
