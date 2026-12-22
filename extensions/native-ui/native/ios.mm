@@ -11,6 +11,7 @@ static NSString *stringOf(const Value &value) {
     return [[NSString alloc] initWithBytes:s.data() length:s.size() encoding:NSUTF8StringEncoding];
 }
 
+#include "tree-style.h"
 #include "native-screen.h"
 #include "inline-list.h"
 #include "native-tree.h"
@@ -187,16 +188,21 @@ static void inputCommand(WKWebView *page, const std::string &method, Call call) 
     BOOL originalBounce;
     NSArray<NSLayoutConstraint *> *edges;
     CGFloat lastHeight;
+    BOOL resizes, hidesBars;
 }
 @end
 
 @implementation CBUIFrame
 - (void)fitPage {
     [NSLayoutConstraint deactivateConstraints:edges];
-    edges = @[
-        [page.topAnchor constraintEqualToAnchor:bar ? bar.bottomAnchor : self.topAnchor],
-        [page.bottomAnchor constraintEqualToAnchor:tabs ? tabs.topAnchor : self.bottomAnchor],
-    ];
+    NSLayoutConstraint *foot = [page.bottomAnchor constraintEqualToAnchor:tabs && !hidesBars ? tabs.topAnchor : self.bottomAnchor];
+    edges = @[[page.topAnchor constraintEqualToAnchor:bar && !hidesBars ? bar.bottomAnchor : self.topAnchor], foot];
+    if (@available(iOS 17.0, *)) self.keyboardLayoutGuide.usesBottomSafeArea = !resizes;
+    if (resizes) {
+        // The page's own foot gives way to the keyboard, which it follows as UIKit moves it.
+        foot.priority = UILayoutPriorityDefaultHigh;
+        edges = [edges arrayByAddingObject:[page.bottomAnchor constraintLessThanOrEqualToAnchor:self.keyboardLayoutGuide.topAnchor]];
+    }
     [NSLayoutConstraint activateConstraints:edges];
 }
 - (void)layoutSubviews {
@@ -217,8 +223,29 @@ static void inputCommand(WKWebView *page, const std::string &method, Call call) 
 - (void)action:(UIBarButtonItem *)button {
     if (controls) controls->send(Value::Object{{"kind", "action"}, {"id", controls->options()["actions"].asArray().at(button.tag)["id"]}});
 }
+- (BOOL)selectTab:(const std::string &)key {
+    if (!tabs) return NO;
+    const auto &rows = controls->options()["tabs"].asArray();
+    for (size_t i = 0; i < rows.size(); ++i) {
+        if (rows[i]["id"].asString() != key) continue;
+        tabs.selectedItem = tabs.items[i];
+        return YES;
+    }
+    return NO;
+}
+- (void)hideBars:(BOOL)hidden {
+    if (hidesBars == hidden) return;
+    hidesBars = hidden;
+    [self fitPage];
+    bar.userInteractionEnabled = tabs.userInteractionEnabled = !hidden;
+    [UIView animateWithDuration:0.25 animations:^{
+        self->bar.alpha = self->tabs.alpha = hidden ? 0 : 1;
+        [self layoutIfNeeded];
+    }];
+}
 - (void)removeBars {
     controls.reset();
+    hidesBars = resizes = NO;
     [bar removeFromSuperview];
     [tabs removeFromSuperview];
     bar = nil;
@@ -228,15 +255,18 @@ static void inputCommand(WKWebView *page, const std::string &method, Call call) 
 - (void)installBars:(Call)call {
     controls = call;
     const auto &options = call.options();
-    bar = [UINavigationBar new];
-    bar.translatesAutoresizingMaskIntoConstraints = NO;
-    configureHeading(bar, self, options);
-    [self addSubview:bar];
-    [NSLayoutConstraint activateConstraints:@[
-        [bar.topAnchor constraintEqualToAnchor:self.safeAreaLayoutGuide.topAnchor],
-        [bar.leadingAnchor constraintEqualToAnchor:self.leadingAnchor],
-        [bar.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
-    ]];
+    resizes = options["keyboardResize"].asBool(false);
+    if (!options["title"].asString().empty()) {
+        bar = [UINavigationBar new];
+        bar.translatesAutoresizingMaskIntoConstraints = NO;
+        configureHeading(bar, self, options);
+        [self addSubview:bar];
+        [NSLayoutConstraint activateConstraints:@[
+            [bar.topAnchor constraintEqualToAnchor:self.safeAreaLayoutGuide.topAnchor],
+            [bar.leadingAnchor constraintEqualToAnchor:self.leadingAnchor],
+            [bar.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
+        ]];
+    }
     if (!options["tabs"].asArray().empty()) {
         tabs = [UITabBar new];
         tabs.delegate = self;
@@ -244,7 +274,7 @@ static void inputCommand(WKWebView *page, const std::string &method, Call call) 
         configureTabs(tabs, options);
         [self addSubview:tabs];
         [NSLayoutConstraint activateConstraints:@[
-            [tabs.bottomAnchor constraintEqualToAnchor:self.safeAreaLayoutGuide.bottomAnchor],
+            [tabs.bottomAnchor constraintEqualToAnchor:self.bottomAnchor],
             [tabs.leadingAnchor constraintEqualToAnchor:self.leadingAnchor],
             [tabs.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
         ]];
@@ -329,6 +359,10 @@ void handle(const std::string &method, Call call) {
     WKWebView *page = (__bridge WKWebView *)window->webView();
     CBUIFrame *frame = (CBUIFrame *)page.superview;
     if (![frame isKindOfClass:CBUIFrame.class]) return call.reject("native-ui: host view unavailable");
+    if (method == "predictive" && !call.options()["resting"].isNull()) {
+        [frame->history rest:call.options()["id"].asString() value:call.options()["resting"].asBool()];
+        return call.resolve();
+    }
     BOOL interrupted = (method == "cover" || method == "predictive") && frame->activeCover.superview;
     if (interrupted) [frame->activeCover removeFromSuperview];
     if (method == "cover") {
@@ -411,7 +445,12 @@ void handle(const std::string &method, Call call) {
         page.scrollView.refreshControl = frame->pull;
         call.onCancel([weak] { crossbind::onMainThread([weak] { [weak removePull]; }); });
     } else {
-        if (method == "dismiss") [frame endEditing:YES];
+        if (method == "bars") {
+            const Value &selected = call.options()["selected"], &hidden = call.options()["hidden"];
+            if (!frame->controls) return call.reject("native-ui: controls not mounted");
+            if (!selected.isNull() && ![frame selectTab:selected.asString()]) return call.reject("native-ui: unknown tab");
+            if (!hidden.isNull()) [frame hideBars:hidden.asBool()];
+        } else if (method == "dismiss") [frame endEditing:YES];
         else if (method == "feedback") feedback(call.options()["kind"].asString());
         else if (method == "refreshed") [frame->pull endRefreshing];
         else return present(page.window.rootViewController, method, call);
@@ -428,12 +467,15 @@ void crossbind_extension_native_ui(crossbind::Registry &registry) {
     registry.function("native-ui.predictive", [](Call call) {
         crossbind::onMainThread([call] { handle("predictive", call); });
     });
-    registry.onWindow([](const crossbind::Window &window) {
+    const BOOL swipes = registry.options()["historySwipe"].asBool(true);
+    registry.onWindow([swipes](const crossbind::Window &window) {
         WKWebView *page = (__bridge WKWebView *)window.webView();
-        page.allowsBackForwardNavigationGestures = YES;
+        page.allowsBackForwardNavigationGestures = swipes;
         page.scrollView.keyboardDismissMode = UIScrollViewKeyboardDismissModeInteractive;
         UIWindow *host = (__bridge UIWindow *)window.native();
         CBUIFrame *frame = [[CBUIFrame alloc] initWithFrame:host.bounds];
+        // The window turns its root view with it by this mask alone.
+        frame.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
         frame->page = page;
         frame.backgroundColor = page.backgroundColor ?: UIColor.systemBackgroundColor;
         host.rootViewController.view = frame;

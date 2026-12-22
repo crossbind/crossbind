@@ -72,6 +72,13 @@ test("a phone's system bars and launch screen show the page's own background in 
     assert.deepEqual(configIn({}).app.window.backgroundColor, { light: backgroundOf('light'), dark: backgroundOf('dark') });
 });
 
+test("a phone's tabs take the page's own accent in each theme", () => {
+    const styles = readFileSync(new URL('src/styles.css', APP), 'utf8');
+    const accentOf = (theme) => new RegExp(`\\[data-theme='${theme}'\\] \\{[^}]*--accent: (#[0-9a-f]{6});`).exec(styles)[1];
+    const [, light, dark] = /ACCENT = Object\.freeze\(\{ light: '(#[0-9a-f]{6})', dark: '(#[0-9a-f]{6})' \}\)/.exec(readFileSync(new URL('src/phone.js', APP), 'utf8'));
+    assert.deepEqual({ light, dark }, { light: accentOf('light'), dark: accentOf('dark') });
+});
+
 test('the app is dev.crossbind.app, sandboxed on macOS, with no updater, and private for good', () => {
     const { app } = configIn({});
     assert.equal(app.id, 'dev.crossbind.app');

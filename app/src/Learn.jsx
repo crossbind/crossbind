@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { dialog, events } from '@crossbind/extension-app/page';
 import { writeText } from '@crossbind/extension-clipboard/page';
+import { actions, sheet } from '@crossbind/extension-native-ui/page';
 import {
     editDraft, projectOf, readDrafts, updateDrafts, without,
 } from '@crossbind/learn/src/drafts.js';
@@ -11,12 +12,15 @@ import { useRunner } from '@crossbind/learn/src/useRunner.js';
 import Bench from './Bench.jsx';
 import { takePicture } from './camera.js';
 import { DEVICE_STEPS, isDeviceStep, namesOf } from './device.js';
-import { useLayer } from './layers.js';
+import { usePages } from './pages.js';
+import { impact } from './phone.js';
 import {
     COMPILE_OFF, TOKENS, appPrebuilt, sectionsOf, stepsOf,
 } from './parts.js';
 import { compilingOf } from './projects.js';
 import { askedWords, relayRun } from './relay.js';
+import { playRhythm } from './rhythm.js';
+import { useWide } from './wide.js';
 
 // Learn: the tutorial's steps by part, then the app's own that use the device, and a step with its lesson, its files,
 // Run and the output, which runs the step's prebuilt module, or compiles an edit of its C++ or Rust with the account
@@ -36,31 +40,24 @@ const sampleOf = (id) => LEARN_SAMPLES.find((sample) => sample.id === id);
 const STEPS = [...stepsOf(__CROSSBIND_VERSION__), ...DEVICE_STEPS.map((step) => ({ ...step, path: step.sample }))];
 
 // What a device step's run gets of the page, in its own role: a dialog that its call answers once it closed, and the
-// clipboard written, with nothing of what the system gave; and one picture of the camera (camera.js).
-async function perform(name, made, ended) {
-    if (name === 'camera') return takePicture({ mediaDevices: navigator.mediaDevices, make: (tag) => document.createElement(tag), ended });
-    if (name === 'dialog.message') await dialog.message({ message: made.message });
-    else if (name === 'clipboard.writeText') await writeText(made.text);
-    else throw new Error(`This step does not call ${name}.`);
-    return undefined;
-}
+// clipboard written, with nothing of what the system gave; one picture of the camera (camera.js); what its user typed
+// into a form of one field, or picked of a menu, null where they cancelled; and a rhythm played (rhythm.js). The run's
+// end closes a form or a menu that is up.
+const PERFORMED = Object.freeze({
+    camera: (made, ended) => takePicture({ mediaDevices: navigator.mediaDevices, make: (tag) => document.createElement(tag), ended }),
+    'dialog.message': async ({ message }) => { await dialog.message({ message }); },
+    'clipboard.writeText': async ({ text }) => { await writeText(text); },
+    'sheet.present': async ({ title, input }, signal) => {
+        const content = [{ type: 'input', id: 'answer', label: input, required: true }, { type: 'button', id: 'done', label: 'Done' }];
+        return (await sheet.present({ title, content, signal }))?.values.answer ?? null;
+    },
+    'actions.show': ({ title, items }, signal) => actions.show({ title, items: items.map((item) => ({ id: item, title: item })), signal }),
+    'haptics.impact': async ({ pattern }, ended) => { await playRhythm({ pattern, impact, ended }); },
+});
+const perform = async (name, made, ended) => PERFORMED[name](made, ended);
 const SECTIONS = sectionsOf(STEPS);
 const NUMBERS = new Map(SECTIONS.flatMap((section) => section.pages.map((page) => [page.path, page.number])));
 const CODE_STYLE = { fontSize: '0.88em', padding: '1px 4px' };
-// A desktop's step has its lesson beside the bench, a phone's above it.
-const WIDE = '(min-width: 900px)';
-
-function useWide() {
-    const [isWide, setWide] = useState(() => matchMedia(WIDE).matches);
-    useEffect(() => {
-        const media = matchMedia(WIDE);
-        const change = () => setWide(media.matches);
-        media.addEventListener('change', change);
-        return () => media.removeEventListener('change', change);
-    }, []);
-    return isWide;
-}
-
 const text = (value) => inline(value, TOKENS, CODE_STYLE);
 
 function Block({ block }) {
@@ -182,16 +179,12 @@ function Step({
 }
 
 export default function Learn({
-    isShown, account, compile, left, onSignIn,
+    isShown, again, account, compile, left, onSignIn,
 }) {
     const [open, setOpen] = useState(null);
-    useLayer(isShown && open !== null, () => setOpen(null));
+    const pages = usePages({ isShown, again });
     const [drafts, setDrafts] = useState(() => readDrafts(DRAFT_KEY, LEARN_SAMPLES).drafts);
     const isWide = useWide();
-    const root = useRef(null);
-    useEffect(() => {
-        root.current?.closest('.view')?.scrollTo(0, 0);
-    }, [open]);
 
     const edit = (sample, file, value) => {
         const change = (project) => setFile(project, file, value);
@@ -205,7 +198,7 @@ export default function Learn({
 
     if (open) {
         return (
-            <div ref={root} class="learn">
+            <div ref={pages.root} class="learn">
                 <Step
                     key={open}
                     id={open}
@@ -218,21 +211,21 @@ export default function Learn({
                     onSignIn={onSignIn}
                     onEdit={edit}
                     onReset={reset}
-                    onOpen={setOpen}
-                    onBack={() => setOpen(null)}
+                    onOpen={(id) => pages.replace(() => setOpen(id))}
+                    onBack={pages.back}
                 />
             </div>
         );
     }
     return (
-        <div ref={root} class="page">
+        <div ref={pages.root} class="page">
             <div class="head"><h1>Learn</h1></div>
             {SECTIONS.map((section) => (
                 <section key={section.label} aria-label={section.label}>
                     <div class="label">{section.label}</div>
                     <div class="rows">
                         {section.pages.map((page) => (
-                            <button key={page.path} type="button" class="row" onClick={() => setOpen(page.path)}>
+                            <button key={page.path} type="button" class="row" onClick={() => pages.open(() => setOpen(page.path), () => setOpen(null))}>
                                 <span class="num">{page.number}</span>
                                 <span class="main">{page.title}</span>
                             </button>

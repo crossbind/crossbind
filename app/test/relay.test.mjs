@@ -9,8 +9,11 @@ import {
 } from '../src/relay.js';
 
 test("the relay passes on these functions and nothing else of the app's", () => {
-    assert.deepEqual(Object.keys(RELAYED).sort(), ['camera', 'clipboard.writeText', 'dialog.message']);
-    assert.deepEqual(DEVICE_STEPS.map(({ sample, names }) => [sample, names]), [['dialog', ['dialog.message']], ['clipboard', ['clipboard.writeText']], ['camera', ['camera']]]);
+    assert.deepEqual(Object.keys(RELAYED).sort(), ['actions.show', 'camera', 'clipboard.writeText', 'dialog.message', 'haptics.impact', 'sheet.present']);
+    assert.deepEqual(DEVICE_STEPS.map(({ sample, names }) => [sample, names]), [
+        ['dialog', ['dialog.message']], ['clipboard', ['clipboard.writeText']], ['camera', ['camera']],
+        ['form', ['sheet.present']], ['menu', ['actions.show']], ['rhythm', ['haptics.impact']],
+    ]);
 });
 
 test("Learn's own part follows the tutorial's, each step naming functions the relay passes on, its files the app's own", () => {
@@ -32,6 +35,10 @@ test("a step's question and its refusal say what it would do", () => {
     assert.equal(deniedWords('clipboard.writeText'), 'This step was not allowed to write to the clipboard.');
     assert.equal(askedWords('camera'), 'This step asks to use the camera.');
     assert.equal(deniedWords('camera'), 'This step was not allowed to use the camera.');
+    assert.equal(askedWords('sheet.present'), 'This step asks to show a form.');
+    assert.equal(askedWords('actions.show'), 'This step asks to show a menu.');
+    assert.equal(askedWords('haptics.impact'), 'This step asks to play a rhythm you feel.');
+    assert.equal(deniedWords('haptics.impact'), 'This step was not allowed to play a rhythm you feel.');
 });
 
 test('the page makes what it passes on from the fields it knows, each checked, and never passes the frame\'s object', () => {
@@ -52,6 +59,24 @@ test('the page makes what it passes on from the fields it knows, each checked, a
     assert.deepEqual(madeOptions('camera', {}), { made: {} });
     assert.equal(madeOptions('camera', { facingMode: 'user' }).refused, 'camera takes no facingMode.');
     assert.equal(madeOptions('camera', { video: true }).refused, 'camera takes no video.');
+});
+
+test("a menu's choices are a short list of different texts, and a rhythm dots, dashes and spaces alone", () => {
+    const listWords = 'actions.show takes its items as a list of 1 to 10 different texts, each of 60 characters at most.';
+    const items = ['Mars', 'Venus'];
+    const { made } = madeOptions('actions.show', { title: 'A planet', items });
+    assert.deepEqual(made, { title: 'A planet', items: ['Mars', 'Venus'] });
+    assert.notEqual(made.items, items);
+    for (const refused of [undefined, 'Mars', [], ['Mars', 'Mars'], ['Mars', 7], ['Mars', ' '], ['x'.repeat(61)], Array.from({ length: 11 }, (_, at) => `${at}`)]) {
+        assert.equal(madeOptions('actions.show', { title: 'A planet', items: refused }).refused, listWords, JSON.stringify(refused));
+    }
+    assert.equal(madeOptions('actions.show', { title: 'x'.repeat(81), items }).refused, 'actions.show takes a title of 80 characters at most.');
+    assert.deepEqual(madeOptions('sheet.present', { title: 'A year', input: 'Year' }).made, { title: 'A year', input: 'Year' });
+    assert.equal(madeOptions('sheet.present', { title: 'A year', input: 'Year', content: [] }).refused, 'sheet.present takes no content.');
+    assert.deepEqual(madeOptions('haptics.impact', { pattern: '... --- ...' }).made, { pattern: '... --- ...' });
+    assert.equal(madeOptions('haptics.impact', { pattern: 'SOS' }).refused, 'haptics.impact takes a pattern of dots, dashes and spaces.');
+    assert.equal(madeOptions('haptics.impact', { pattern: '' }).refused, 'haptics.impact takes a pattern of dots, dashes and spaces.');
+    assert.equal(madeOptions('haptics.impact', { pattern: '.'.repeat(61) }).refused, 'haptics.impact takes a pattern of 60 characters at most.');
 });
 
 // A relay of one run whose questions the test answers: each question asked is noted, and answered by `answers`.

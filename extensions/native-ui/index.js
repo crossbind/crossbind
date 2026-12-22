@@ -11,13 +11,16 @@ const imagePackages = [
     'arm64 libgdk-pixbuf-2.0-dev_2.42.8+dfsg-1ubuntu0.5_arm64.deb bdade2559f46f9325605bd45363c2f56e1a58220dc5a5d7bb1e3a59cc6ec557d',
 ];
 
-export default function nativeUI() {
+// `historySwipe` is iOS's own swipe between the entries of the page's history, for a page that keeps its screens there.
+export default function nativeUI({ historySwipe = true } = {}) {
+    if (typeof historySwipe !== 'boolean') throw new Error('native-ui: historySwipe is true or false');
     return {
         name: 'native-ui',
         contract: 13,
         root: import.meta.dirname,
         gives: {
             'app:part': {
+                options: { historySwipe },
                 windows: { sources: ['native/windows.cpp'], libraries: ['comctl32'] },
                 linux: {
                     sources: ['native/linux.cpp'], packages: imagePackages, libraries: ['gdk_pixbuf-2.0', 'cairo'],

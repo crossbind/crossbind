@@ -3,6 +3,9 @@ import { createWindow, mountList, rowParts } from './list.js';
 import { reactiveSheet } from './sheet.js';
 import { bindRoute, mountSurface, ScreenSlot, screenViews } from './views.js';
 import { renderer } from './renderer.js';
+import { animatePage } from './motion.js';
+import { appearance } from './appearance.js';
+export { screenStack } from './stack.js';
 export { views, textInput } from './views.js';
 export { renderer, NativeView, Stack, Image, Text, Switch, Button,
     TextInput, ScrollView, Slider, ProgressView, Picker, DatePicker,
@@ -12,6 +15,11 @@ const call = (method, options, transport) => invoke(`native-ui.${method}`, optio
 
 function text(value, field) {
     if (typeof value !== 'string' || !value.trim() || value.includes('\0')) throw new TypeError(`native-ui: invalid ${field}`);
+    return value;
+}
+
+function boolean(value, field) {
+    if (typeof value !== 'boolean') throw new TypeError(`native-ui: expected ${field} as a boolean`);
     return value;
 }
 
@@ -44,14 +52,47 @@ async function subscribe(method, options, listener) {
     });
 }
 
-function bars({ title, tabs = [], selected = tabs[0]?.id, actions = [] }) {
+function bars({ title, tabs = [], selected = tabs[0]?.id, actions = [], accentColor }, needsTitle = true) {
     const entries = items(tabs, 5);
     if (entries.length && !entries.some(({ id }) => id === selected)) throw new TypeError('native-ui: unknown tab');
-    return { title: text(title, 'title'), tabs: entries, selected: selected ?? '', actions: items(actions, 3) };
+    return {
+        title: needsTitle || title !== undefined ? text(title, 'title') : '',
+        tabs: entries, selected: selected ?? '', actions: items(actions, 3),
+        ...(accentColor !== undefined && { accent: appearance({ color: accentColor }, 'text') }),
+    };
 }
 
+// WebKit leaves the field its user types in under the foot of a page that ends higher, where Chromium scrolls to it.
+// Asked once the layout has followed the resize, and the page had its own turn.
+const showFocused = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const field = document.activeElement;
+    if (field?.matches('input, textarea, [contenteditable]') && field.getBoundingClientRect().top >= innerHeight)
+        field.scrollIntoView({ block: 'nearest' });
+}));
+
 export const controls = {
-    mount(options, onSelect) { return subscribe('controls', bars(options), onSelect); },
+    mount({ keyboardResize, ...options }, onSelect) {
+        // Tabs alone take no top bar.
+        const needsTitle = !options.tabs?.length || Boolean(options.actions?.length);
+        const chrome = bars(options, needsTitle);
+        if (keyboardResize !== undefined) chrome.keyboardResize = boolean(keyboardResize, 'keyboardResize');
+        const mounted = subscribe('controls', chrome, onSelect);
+        if (!keyboardResize || device.platform !== 'ios') return mounted;
+        return mounted.then((release) => {
+            addEventListener('resize', showFocused);
+            return () => {
+                removeEventListener('resize', showFocused);
+                release();
+            };
+        });
+    },
+    // A phone's bars, while they are mounted.
+    update({ selected, hidden }) {
+        const changes = {};
+        if (selected !== undefined) changes.selected = text(selected, 'tab');
+        if (hidden !== undefined) changes.hidden = boolean(hidden, 'hidden');
+        return call('bars', changes);
+    },
 };
 
 function screenState(options) {
@@ -234,33 +275,6 @@ export const refresh = {
 // No global history patch. A system swipe already moved the screen under the finger.
 export function transition(update, direction, event) {
     return animatePage(update, direction, event);
-}
-
-const animations = new WeakMap();
-async function animatePage(update, direction = 'forward', event, signal) {
-    if (event?.hasUAVisualTransition || !document.startViewTransition
-        || matchMedia('(prefers-reduced-motion: reduce)').matches
-        || !['ios', 'android'].includes(device.platform)) {
-        return update();
-    }
-    const root = document.documentElement;
-    const motion = `${device.platform}-${direction}`;
-    const owner = {};
-    animations.set(root, owner);
-    root.dataset.cbMotion = motion;
-    let animation;
-    const skip = () => animation?.skipTransition?.();
-    try {
-        animation = document.startViewTransition(update);
-        signal?.addEventListener('abort', skip, { once: true });
-        await animation.finished;
-    } finally {
-        signal?.removeEventListener('abort', skip);
-        if (animations.get(root) === owner) {
-            animations.delete(root);
-            if (root.dataset.cbMotion === motion) delete root.dataset.cbMotion;
-        }
-    }
 }
 
 // Hold one composited frame until native layout and the next web paint agree.

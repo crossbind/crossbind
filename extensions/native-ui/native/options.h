@@ -456,17 +456,18 @@ inline void checkTree(const Value &options, bool update = false) {
     visit(visit, options["tree"], 1);
 }
 
-inline void checkBars(const Value &options) {
-    text(options["title"]);
+inline void checkBars(const Value &options, bool needsTitle = true) {
+    if (needsTitle || !options["title"].asString().empty()) text(options["title"]);
     auto ids = checkRows(options["tabs"], 5);
     if (!ids.empty() && !ids.count(text(options["selected"]))) throw std::invalid_argument("native-ui: unknown tab");
     checkRows(options["actions"], 3);
+    if (!options["accent"].isNull()) checkAppearance(options["accent"], "text");
 }
 
 // Raw invoke() calls have to meet the same constraints as the page helper.
 template <typename Dispatch>
 void install(crossbind::Registry &registry, Dispatch dispatch) {
-    for (std::string method : {"controls", "feedback", "keyboard", "dismiss", "refresh", "refreshed", "actions", "sheet", "list",
+    for (std::string method : {"controls", "bars", "feedback", "keyboard", "dismiss", "refresh", "refreshed", "actions", "sheet", "list",
                                "mount", "resize", "update"}) {
         registry.function("native-ui." + method, [method, dispatch](Call call) {
             const auto &options = call.options();
@@ -546,7 +547,12 @@ void install(crossbind::Registry &registry, Dispatch dispatch) {
                         throw std::invalid_argument("native-ui: invalid command");
                 }
             } else if (method == "controls") {
-                checkBars(options);
+                // Tabs alone take no top bar.
+                checkBars(options, options["tabs"].asArray().empty() || !options["actions"].asArray().empty());
+                if (!options["keyboardResize"].isNull()) options["keyboardResize"].asBool();
+            } else if (method == "bars") {
+                if (!options["selected"].isNull()) text(options["selected"]);
+                if (!options["hidden"].isNull()) options["hidden"].asBool();
             } else if (method == "actions" || method == "sheet" || method == "list") {
                 text(options["title"]);
                 if (method == "sheet") (void)SheetOptions(options);

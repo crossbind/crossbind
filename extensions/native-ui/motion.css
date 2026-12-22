@@ -9,14 +9,19 @@
     }
     :root[data-cb-motion="ios-forward"]::view-transition-new(root) { animation-name: cb-slide; }
     :root[data-cb-motion="ios-forward"]::view-transition-old(root) { animation-name: cb-recede; }
-    :root[data-cb-motion="ios-back"]::view-transition-old(root) { animation-name: cb-slide; animation-direction: reverse; z-index: 1; }
-    :root[data-cb-motion="ios-back"]::view-transition-new(root) { animation-name: cb-recede; animation-direction: reverse; }
+    :root[data-cb-motion="ios-back"]::view-transition-old(root) { animation-name: cb-leave; z-index: 1; }
+    :root[data-cb-motion="ios-back"]::view-transition-new(root) { animation-name: cb-return; }
     :root[data-cb-motion^="android-"]::view-transition-new(root) { animation: cb-enter .25s ease-out both; }
     :root[data-cb-motion^="android-"]::view-transition-old(root) { animation: cb-exit .2s ease-in both; }
-    :root[data-cb-motion="android-back"]::view-transition-new(root) { animation-name: cb-exit; animation-direction: reverse; }
-    :root[data-cb-motion="android-back"]::view-transition-old(root) { animation-name: cb-enter; animation-direction: reverse; }
+    :root[data-cb-motion="android-back"]::view-transition-new(root) { animation-name: cb-back-enter; }
+    :root[data-cb-motion="android-back"]::view-transition-old(root) { animation-name: cb-back-exit; }
 }
 @keyframes cb-slide { from { transform: translateX(100%); } }
 @keyframes cb-recede { to { transform: translateX(-30%); opacity: .7; } }
 @keyframes cb-enter { from { transform: translateX(36px); opacity: 0; } }
 @keyframes cb-exit { to { transform: translateX(-36px); opacity: 0; } }
+/* The ways back have their own: a reversed animation reverses its easing too, and would start slow. */
+@keyframes cb-leave { to { transform: translateX(100%); } }
+@keyframes cb-return { from { transform: translateX(-30%); opacity: .7; } }
+@keyframes cb-back-enter { from { transform: translateX(-36px); opacity: 0; } }
+@keyframes cb-back-exit { to { transform: translateX(36px); opacity: 0; } }

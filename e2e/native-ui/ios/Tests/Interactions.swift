@@ -350,6 +350,19 @@ final class Interactions: XCTestCase {
         XCTAssertTrue(app.staticTexts["Completed 100%"].waitForExistence(timeout: 4))
     }
 
+    func testTurn() {
+        let app = XCUIApplication(bundleIdentifier: "dev.crossbind.crossbind-e2e-native-ui")
+        app.launch()
+        let web = app.webViews.firstMatch
+        XCTAssertTrue(web.staticTexts["Ready"].waitForExistence(timeout: 10))
+        let upright = web.frame.width
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let turned = expectation(for: NSPredicate { _, _ in app.frame.width > upright && web.frame.width == app.frame.width }, evaluatedWith: nil)
+        wait(for: [turned], timeout: 5)
+        XCTAssertTrue(app.tabBars.buttons["Saved"].isHittable)
+    }
+
     func testControls() {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "dev.crossbind.crossbind-e2e-native-ui")

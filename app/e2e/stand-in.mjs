@@ -130,7 +130,7 @@ function previewOf(cloud, names, isPhone, terminal) {
 }
 
 // `app`: what the run does to the app as its user or its system would: handLink(url), coldLink(url), back(isLeaving),
-// pressClose(), touch(words) on Android, away() on a phone, fail(problem), and isPhone, isAndroid and canPressMenu. `routes`: the run's own answers to the flow.
+// pressClose(), touch(words), an area's tab, on Android, away() on a phone, fail(problem), and isPhone, isAndroid and canPressMenu. `routes`: the run's own answers to the flow.
 // A build without Projects opens no session: the account's sessions are the cloud's, which its deletion takes, and no
 // crossbind app preview runs.
 export async function standIn({

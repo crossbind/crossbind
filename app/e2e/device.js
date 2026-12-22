@@ -1,14 +1,18 @@
 // The scripted flow's part of Learn's steps that use the device (e2e/flow.js runs it, in a test build alone): each step's
 // question and its two answers, what the relay refuses in its own words and what it drops unanswered, the ends that take
 // a question with them, and a question left up past the run's 20 s. What only the run reads or presses past the page,
-// the system's clipboard, its dialog and its question for the camera, the flow asks of the run.
+// the system's clipboard, its dialog, its form and menu and its question for the camera, the flow asks of the run.
+import { IS_PHONE } from '../src/phone.js';
 import {
-    RUN_MS, STATUS_BAR, area, control, discardEdits, find, frames, go, learnList, nameOf, openStep, outputOf, press, say, sleep, toRun, type, waitFor,
+    RUN_MS, STATUS_BAR, area, closePage, control, discardEdits, find, frames, go, learnList, nameOf, openStep, outputOf, press, say, sleep, toRun, type, waitFor,
 } from './page.js';
 
 const DIALOG = '6.1 A dialog';
 const CLIPBOARD = '6.2 The clipboard';
 const CAMERA = '6.3 The camera';
+const FORM = '6.4 A form';
+const MENU = '6.5 A menu';
+const RHYTHM = '6.6 A rhythm you feel';
 const DENY = 'Don’t Allow';
 // A question left up past the run's own 20 s, and a moment in which a question that should not come would.
 const PAST_CLOCK_MS = 21000;
@@ -334,6 +338,55 @@ async function cameraEnds() {
     });
 }
 
+// The form and the menu, the system's own: Don't Allow shows neither; allowed, each is up, the run going on, until the
+// step is left, which closes it, as the next opens; and where the run can answer one, what was typed or picked reaches
+// the step's C++. The menu refuses choices that are no list.
+async function formAndMenu() {
+    await inFront();
+    const { canAnswer } = await toRun('native');
+    const report = { canAnswer };
+    for (const [row, name, answer] of [[FORM, 'form', { field: 'Year', text: '2026', press: 'Done' }], [MENU, 'menu', { press: 'Mars' }]]) {
+        await openStep(row);
+        await discardEdits();
+        const question = await runAsked();
+        await press('button', DENY, bench());
+        await ended();
+        const denied = { ...question, lines: lines() };
+        await runAsked();
+        await press('button', 'Allow', bench());
+        await sleep(QUIET_MS);
+        const isUp = isRunning() || lines();
+        await closePage('Learn');
+        await waitFor(() => !isRunning(), RUN_MS, `the ${name}'s run ended with its step`);
+        let answered = null;
+        if (canAnswer) {
+            await openStep(row);
+            await runAsked();
+            await press('button', 'Allow', bench());
+            await toRun('native', answer);
+            await ended();
+            answered = lines();
+        }
+        report[name] = { denied, isUp, answered };
+    }
+    await openStep(MENU);
+    await typed(`${CALLS}\nawait call('actions.show', { title: 'One', items: 'Mars' });`);
+    report.refused = (await runUnasked()).lines;
+    await discardEdits();
+    say('FORMANDMENU', report);
+}
+
+// The rhythm: played to its end on a phone; on a desktop, refused as a device with no haptics.
+async function rhythm() {
+    await inFront();
+    await openStep(RHYTHM);
+    await discardEdits();
+    const question = await runAsked();
+    await press('button', 'Allow', bench());
+    await ended();
+    say('RHYTHM', { ...question, phone: IS_PHONE, lines: lines() });
+}
+
 // A tutorial step's run and the Playground's have no learn.
 async function noLearn() {
     await inFront();
@@ -380,7 +433,7 @@ export async function deviceShots(shot, isPhone) {
     await learnList();
     await listEnd();
     await shot('learn-device');
-    await press('button', CLIPBOARD);
+    await openStep(CLIPBOARD);
     await discardEdits();
     await shot('step-device');
     await runAsked();
@@ -413,5 +466,7 @@ export const DEVICE_FLOW = Object.freeze([
     ['cameraDenied', cameraDenied],
     ['cameraAllowed', cameraAllowed],
     ['cameraEnds', cameraEnds],
+    ['formAndMenu', formAndMenu],
+    ['rhythm', rhythm],
     ['noLearn', noLearn],
 ]);

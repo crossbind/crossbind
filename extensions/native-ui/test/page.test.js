@@ -229,6 +229,61 @@ test('subscriptions deliver messages and release only their own call', async () 
     assert.deepEqual(log, ['one', 210]);
 });
 
+test('tabs need no top bar, actions need its title, and the page selects a tab or hides the bars', async (context) => {
+    globalThis.__crossbind_device = { platform: 'android' };
+    context.after(() => { delete globalThis.__crossbind_device; });
+    const seen = [];
+    host((name, options, transport) => {
+        seen.push([name, options]);
+        if (name === 'native-ui.bars') return null;
+        transport.onMessage(null);
+        return new Promise((resolve) => transport.signal.addEventListener('abort', resolve));
+    });
+    assert.throws(() => controls.mount({ tabs: [one], actions: [one] }, () => {}), /title/);
+    assert.throws(() => controls.mount({}, () => {}), /title/);
+    assert.throws(() => controls.mount({ title: ' ', tabs: [one] }, () => {}), /title/);
+    assert.throws(() => controls.mount({ tabs: [one], keyboardResize: 'yes' }, () => {}), /keyboardResize/);
+    const stop = await controls.mount({ tabs: [one], keyboardResize: true }, () => {});
+    await controls.update({ selected: 'one' });
+    await controls.update({ hidden: true });
+    assert.throws(() => controls.update({ selected: '' }), /tab/);
+    assert.throws(() => controls.update({ hidden: 'yes' }), /hidden/);
+    assert.deepEqual(seen, [
+        ['native-ui.controls', { title: '', tabs: [one], selected: 'one', actions: [], keyboardResize: true }],
+        ['native-ui.bars', { selected: 'one' }],
+        ['native-ui.bars', { hidden: true }],
+    ]);
+    stop();
+});
+
+test('on iOS a page that ends above the keyboard shows the field typed in, until its bars go', async (context) => {
+    host((name, options, transport) => {
+        transport.onMessage(null);
+        return new Promise((resolve) => transport.signal.addEventListener('abort', resolve));
+    });
+    const page = new EventTarget();
+    const kept = Object.fromEntries(['__crossbind_device', 'document', 'addEventListener', 'removeEventListener', 'requestAnimationFrame', 'innerHeight'].map((key) => [key, globalThis[key]]));
+    context.after(() => Object.assign(globalThis, kept));
+    let shown = 0;
+    let top = 600;
+    const field = { matches: () => true, getBoundingClientRect: () => ({ top }), scrollIntoView: () => { shown += 1; } };
+    Object.assign(globalThis, {
+        __crossbind_device: { platform: 'ios' }, document: { activeElement: field },
+        innerHeight: 478, requestAnimationFrame: (frame) => frame(),
+        addEventListener: page.addEventListener.bind(page), removeEventListener: page.removeEventListener.bind(page),
+    });
+    const stop = await controls.mount({ tabs: [one], keyboardResize: true }, () => {});
+    page.dispatchEvent(new Event('resize'));
+    assert.equal(shown, 1);
+    top = 100;
+    page.dispatchEvent(new Event('resize'));
+    assert.equal(shown, 1, 'a field in view was moved');
+    top = 600;
+    stop();
+    page.dispatchEvent(new Event('resize'));
+    assert.equal(shown, 1);
+});
+
 test('late keyboard events and a released pull never reach a replacement subscription', async () => {
     const streams = [];
     host((name, options, transport) => {

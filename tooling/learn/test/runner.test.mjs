@@ -37,8 +37,8 @@ test('the module its caller keeps for a sample runs the project while it serves 
     assert.equal(hasPrebuilt(undefined), false);
 });
 
-test('a prebuilt module loads from the addresses its caller gives, in the shape a compile answers with', async () => {
-    assert.deepEqual(await loadPrebuilt(PREBUILT), { js: 'globalThis.Crossbind = {};', wasm: Buffer.from(WASM).toString('base64'), imports: IMPORTS });
+test('a prebuilt module loads from the addresses its caller gives, its wasm as the bytes it is', async () => {
+    assert.deepEqual(await loadPrebuilt(PREBUILT), { js: 'globalThis.Crossbind = {};', wasm: new Uint8Array(WASM), imports: IMPORTS });
 });
 
 test("a compile's answer gives the run its module, or what to tell its user with the build's log", () => {

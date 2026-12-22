@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useLayer } from './layers.js';
+import { coverTabs } from './phone.js';
 
 // A sheet of the page's own, a <dialog> shown modal over the page, which nothing past the page draws: on a phone at the
 // screen's foot, on a desktop in its middle. Escape, Back and a press outside it are its Cancel's. A sheet of an area is
@@ -15,10 +16,16 @@ export default function Sheet({
     useEffect(() => {
         if (isOpen && !isShown) onCancel();
     }, [isShown]);
+    // Two Escapes at once close a <dialog> past its Cancel, before the page does.
     useEffect(() => {
+        if (!isUp) return undefined;
         const shown = dialog.current;
-        if (isUp && !shown.open) shown.showModal();
-        if (!isUp && shown.open) shown.close();
+        shown.showModal();
+        coverTabs(true);
+        return () => {
+            shown.close();
+            coverTabs(false);
+        };
     }, [isUp]);
     const cancel = (event) => {
         event.preventDefault();

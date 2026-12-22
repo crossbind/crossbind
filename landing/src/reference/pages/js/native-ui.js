@@ -97,5 +97,39 @@ export async function watch(reload, resize) {
     const unsubscribe = await keyboard.onChange(({ height }) => resize(height));
     return () => { stop(); unsubscribe(); };
 }` },
+        { type: 'code', file: 'tabs.js', code: `import { controls } from '@crossbind/extension-native-ui/page';
+
+export async function mountTabs(show) {
+    const unmount = await controls.mount({
+        tabs: [
+            { id: 'home', title: 'Home', symbol: 'house' }, // symbol: iOS's SF Symbols
+            { id: 'settings', title: 'Settings', symbol: 'gearshape' },
+        ],
+        accentColor: { light: '#166534', dark: '#7afa96' },
+        keyboardResize: true, // iOS: the page ends above the keyboard, as on Android
+    }, ({ id }) => show(id)); // the selected tab too, pressed again
+    await controls.update({ selected: 'settings' }); // calls no listener
+    await controls.update({ hidden: true }); // the page takes the tabs' room
+    return unmount;
+}` },
+        { type: 'code', file: 'pages.js', code: `import { screenStack } from '@crossbind/extension-native-ui/page';
+import '@crossbind/extension-native-ui/motion.css';
+
+// Pages over one another from your own state, with no entry in the page's history.
+const pages = screenStack();
+export const open = (show, undo) => pages.push(show, undo);
+// iOS's swipe from the edge and Android's Back run the same undo.
+export const close = () => pages.back();` },
+        { type: 'code', file: 'crossbind.config.js', code: `import app from '@crossbind/extension-app';
+import nativeUI from '@crossbind/extension-native-ui';
+
+export default {
+    output: 'app',
+    platforms: ['host'],
+    outDir: 'release',
+    extensions: [app(), nativeUI({
+        historySwipe: false, // iOS: no swipe through the page's history; true by default
+    })],
+};` },
     ],
 };

@@ -2,13 +2,30 @@
 // each call checked against the step's own list, its user asked before a name's first call in a run, and the function
 // called in the page's own role. Plain logic, so Node tests it; the page gives it the question and the calls.
 
+// What a field takes, each a check that gives the words refusing a value, or nothing: a text of at most so many
+// characters, a list of such texts, and a rhythm.
+const text = (most) => (name, field, value) => {
+    if (typeof value !== 'string') return `${name} takes its ${field} as a string.`;
+    if (value.length > most) return `${name} takes a ${field} of ${most.toLocaleString('en-US')} characters at most.`;
+    return null;
+};
+const texts = (count, most) => (name, field, value) => {
+    const isList = Array.isArray(value) && value.length > 0 && value.length <= count && new Set(value).size === value.length
+        && value.every((each) => typeof each === 'string' && each.trim() !== '' && each.length <= most);
+    return isList ? null : `${name} takes its ${field} as a list of 1 to ${count} different texts, each of ${most} characters at most.`;
+};
+const beats = (most) => (name, field, value) => text(most)(name, field, value)
+    ?? (/^[.\- ]+$/.test(value) ? null : `${name} takes a ${field} of dots, dashes and spaces.`);
+
 // The functions a step may name: what its question and its refusal say the step would do, the fields the page takes of
-// what the frame gives, each a string of at most so many characters, and whether its call puts up the system's own
-// dialog or question, which takes the app's focus.
+// what the frame gives, and whether its call puts up the system's own dialog or question, which takes the app's focus.
 export const RELAYED = Object.freeze({
-    'dialog.message': Object.freeze({ use: 'show a dialog', fields: Object.freeze({ message: 500 }), takesFocus: true }),
-    'clipboard.writeText': Object.freeze({ use: 'write to the clipboard', fields: Object.freeze({ text: 10000 }) }),
+    'dialog.message': Object.freeze({ use: 'show a dialog', fields: Object.freeze({ message: text(500) }), takesFocus: true }),
+    'clipboard.writeText': Object.freeze({ use: 'write to the clipboard', fields: Object.freeze({ text: text(10000) }) }),
     camera: Object.freeze({ use: 'use the camera', fields: Object.freeze({}), takesFocus: true }),
+    'sheet.present': Object.freeze({ use: 'show a form', fields: Object.freeze({ title: text(80), input: text(80) }), takesFocus: true }),
+    'actions.show': Object.freeze({ use: 'show a menu', fields: Object.freeze({ title: text(80), items: texts(10, 60) }), takesFocus: true }),
+    'haptics.impact': Object.freeze({ use: 'play a rhythm you feel', fields: Object.freeze({ pattern: beats(60) }) }),
 });
 export const MOST_CALLS = 3;
 export const ENDED = 'The run has ended.';
@@ -23,11 +40,11 @@ export function madeOptions(name, options = {}) {
     const unknown = Object.keys(options).find((field) => !Object.hasOwn(fields, field));
     if (unknown !== undefined) return { refused: `${name} takes no ${unknown}.` };
     const made = {};
-    for (const [field, most] of Object.entries(fields)) {
+    for (const [field, wrongWith] of Object.entries(fields)) {
         const value = options[field];
-        if (typeof value !== 'string') return { refused: `${name} takes its ${field} as a string.` };
-        if (value.length > most) return { refused: `${name} takes a ${field} of ${most.toLocaleString('en-US')} characters at most.` };
-        made[field] = value;
+        const refused = wrongWith(name, field, value);
+        if (refused) return { refused };
+        made[field] = Array.isArray(value) ? [...value] : value;
     }
     return { made };
 }

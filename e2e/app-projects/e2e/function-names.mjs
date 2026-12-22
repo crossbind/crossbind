@@ -7,10 +7,10 @@ const NAMED = /"([a-z][a-z0-9-]*\.[a-z][A-Za-z0-9]*)"/g;
 const REGISTERED = /(?:\.|->)function\(\s*([^,]+?)\s*,/g;
 const BUFFER_JOB = /(?<!\bvoid )\bregisterBufferJob\s*\(\s*[^,]+,\s*([^,]+?)\s*,/g;
 
-// iOS supplies a table to mobile.h. Android registers each entry in the same kind of
+// iOS supplies a table to mobile.h. Android, and native-ui on each platform, registers each entry in the same kind of
 // table directly. Fail on computed entries so a new method cannot escape the preview sweep.
 const MOBILE_IOS = /crossbind::mobile::(?:bind|watch)\s*\(\s*registry\s*,\s*([^,]+),\s*(\{[^}]*\})/g;
-const MOBILE_ANDROID = /for\s*\(auto method\s*:\s*(\{[^}]*\})\s*\)\s*\{\s*registry\.function\(std::string\("([a-z][a-z0-9-]*)\."\)\s*\+\s*method\s*,/g;
+const TABLE = /for\s*\((?:auto|std::string) method\s*:\s*(\{[^}]*\})\s*\)\s*\{\s*registry\.function\((?:std::string\()?"([a-z][a-z0-9-]*)\."\)?\s*\+\s*method\s*,/g;
 
 function readMobile(text, path, names) {
     function add(prefix, methods) {
@@ -22,7 +22,7 @@ function readMobile(text, path, names) {
     }
     const rest = text.replace(MOBILE_IOS, (_, prefix, methods) => add(prefix, methods));
     if (/crossbind::mobile::(?:bind|watch)\s*\(/.test(rest)) throw new Error(path + ' has an unreadable mobile registration');
-    return rest.replace(MOBILE_ANDROID, (_, methods, prefix) => add('"' + prefix + '"', methods));
+    return rest.replace(TABLE, (_, methods, prefix) => add('"' + prefix + '"', methods));
 }
 
 // A package's own packages stay unopened. Their links may lead back to the folder itself.

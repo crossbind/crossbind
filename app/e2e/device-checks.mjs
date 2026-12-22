@@ -1,6 +1,7 @@
 import { CAMERA_OFF, MOST, NO_CAMERA } from '../src/camera.js';
 import { APP_NAME } from '../src/name.js';
 import { askedWords, deniedWords } from '../src/relay.js';
+import { NO_HAPTICS } from '../src/rhythm.js';
 import { WRITTEN } from './clipboard.mjs';
 
 // What the flow's part of Learn's device steps reported (e2e/device.js), each held to its rule: the question in the
@@ -112,6 +113,18 @@ export function deviceProblems({
     const cameraEnds = one('CAMERAENDS');
     check(cameraEnds && shown(cameraEnds.tools) === shown(ANSWERS) && cameraEnds.asked === null && !cameraEnds.running && cameraEnds.run && shown(cameraEnds.cameras) === shown([]),
         `a run of the camera's step ended with its question up left ${shown(cameraEnds)}`);
+
+    const native = one('FORMANDMENU');
+    for (const [step, name, answer] of [['form', 'sheet.present', '2026 is MMXXVI'], ['menu', 'actions.show', '70 kg on Mars reads 26.4']]) {
+        const { denied: refusal, isUp, answered } = native?.[step] ?? {};
+        check(refusal?.words === askedWords(name) && shown(refusal.tools) === shown(ANSWERS), `the ${step}'s question read ${shown(refusal?.words)} with ${shown(refusal?.tools)}`);
+        check(refusal?.lines.includes(errorOf(deniedWords(name))), `the ${step}'s Don't Allow printed ${shown(refusal?.lines)}`);
+        check(isUp === true, `the ${step}'s run did not wait for the system's ${step} its user allowed: ${shown(isUp)}`);
+        if (native?.canAnswer) check(shown(answered) === shown([answer]), `the ${step}, answered by the run, printed ${shown(answered)}`);
+    }
+    check(shown(native?.refused) === shown(['refused: actions.show takes its items as a list of 1 to 10 different texts, each of 60 characters at most.']), `a menu of no list read ${shown(native?.refused)}`);
+    const rhythm = one('RHYTHM');
+    check(rhythm?.words === askedWords('haptics.impact') && shown(rhythm.lines) === shown(['... --- ...', rhythm.phone ? 'Played' : errorOf(NO_HAPTICS)]), `the rhythm's step read ${shown(rhythm)}`);
 
     const noLearn = one('NOLEARN');
     check(shown(noLearn?.step) === shown(['learn is undefined']) && shown(noLearn?.playground) === shown(['learn is undefined']), `learn reached a run that is no device step's: ${shown(noLearn)}`);

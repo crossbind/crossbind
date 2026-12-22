@@ -1,6 +1,5 @@
 // Included after the bundled image loader. Each node owns its view and
 // the keyed children from its last render, never the source JS functions.
-#include "tree-style.h"
 @class CBTreeView;
 @class CBTreeGestures;
 

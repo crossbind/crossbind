@@ -7,7 +7,7 @@ otherwise is written down with what it showed.
 ## Learn and the Playground, with no account
 
 1. Open the app: it opens on Learn, with the tutorial's steps by part, and the tabs Learn, Playground, Projects and
-   Settings at the bottom of the screen, above the system's own bar.
+   Settings at the bottom of the screen, the system's own, above the system's bar.
 2. Open 1.1 A function and press Run: the output reads `Hello, crossbind!` and `2 + 3 = 5`. Change `'crossbind'` in
    `main.js` and press Run again: the output has the new name.
 3. Wait two seconds, quit the app and open it again: 1.1's `main.js` still has the change. Change it once more and
@@ -24,6 +24,17 @@ otherwise is written down with what it showed.
    each with its text; Privacy opens crossbind.dev/privacy/ outside the app.
 8. With a step's longest output on the screen (3.2 Option and Result, or what the run's R6 line names), the output takes
    at most four fifths of the screen's height, and the tabs stay in view.
+9. Scroll Learn's list halfway and open a step: it moves in over the list, at its top. Close it four ways: by ‹ Learn,
+   by Learn's tab pressed again, and on an iPhone by a swipe from the left edge, on Android by Back's gesture, once let
+   go halfway back, which leaves the step, and once to its end. The list comes back where it was each time, with no
+   flash, and under the finger as it moves. With the list at rest, Learn's tab pressed again scrolls it to its top.
+10. Tap in a step's code: the keyboard comes up under the page, Run and the output above it, and an Android phone's tabs
+    go under it. Press Run: the output comes into view, and the phone taps once; with an error in `main.js` the tap is
+    the system's for one that failed.
+11. Press Sign in under a changed `native.cpp`: the sheet comes up from the foot over the tabs, which are back once it
+    closes.
+12. On a tablet, with a step open, turn it both ways: held wide, the areas stand in the page's own sidebar and the
+    lesson beside its code; upright, where the page is under 900 px wide, in the system's tabs. The step stays open.
 
 ## The account, Projects and Settings
 
@@ -147,7 +158,8 @@ navigation turned on in its settings.
 
 ## Learn's steps that use the device
 
-1. Learn ends with the part This device: 6.1 A dialog, 6.2 The clipboard and 6.3 The camera.
+1. Learn ends with the part This device: 6.1 A dialog, 6.2 The clipboard, 6.3 The camera, 6.4 A form, 6.5 A menu and
+   6.6 A rhythm you feel.
 2. Open 6.1 A dialog and press Run: where Run and Reset were, the row reads "This step asks to show a dialog." with
    Don’t Allow and Allow. Press Allow: the system's dialog shows a greeting for the hour, as "Good evening, crossbind!";
    close it, and the output reads "The dialog closed:" with the same greeting. Press Run again: the step asks again.
@@ -174,6 +186,12 @@ navigation turned on in its settings.
    pixels". Turned to a lamp, the count is larger.
 10. In 6.3's `main.js`, call `learn.camera()` four times: one question, three pictures, and the fourth ends the run with
     "Error: This step has called camera 3 times." Reset and Discard.
+11. Open 6.4 A form, press Run, then Allow: the system's form asks for a year. Type 2026 and press Done: the output reads
+    "2026 is MMXXVI". Run it again and close the form without an answer: the output reads "Cancelled".
+12. Open 6.5 A menu, press Run, then Allow: the system's menu lists the planets. Pick Mars: the output reads "70 kg on
+    Mars reads 26.4".
+13. Open 6.6 A rhythm you feel, press Run, then Allow: the phone taps SOS, three light, three heavy and longer, three
+    light, and the output then reads "Played". Leave the step halfway: the taps stop.
 
 ## On a Mac: Learn's camera step
 

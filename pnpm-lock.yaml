@@ -112,6 +112,9 @@ importers:
       '@crossbind/extension-msix':
         specifier: workspace:^
         version: link:../extensions/msix
+      '@crossbind/extension-native-ui':
+        specifier: workspace:^
+        version: link:../extensions/native-ui
       '@crossbind/extension-preview':
         specifier: workspace:^
         version: link:../extensions/preview

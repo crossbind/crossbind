@@ -1,6 +1,7 @@
 import msix from '@crossbind/extension-msix';
 import app from '@crossbind/extension-app';
 import clipboard from '@crossbind/extension-clipboard';
+import nativeUI from '@crossbind/extension-native-ui';
 import preview from '@crossbind/extension-preview';
 import { TEST_CLOUD, TEST_ID } from './e2e/test-build.mjs';
 import { HAS_PROJECTS } from './projects-switch.mjs';
@@ -45,5 +46,7 @@ export default {
         }),
         preview({ ...(isTestBuild ? TEST_CLOUD : {}), projects: HAS_PROJECTS }),
         clipboard(),
+        // The page keeps no history of its own, and a preview's window never goes back to the app's page.
+        nativeUI({ historySwipe: false }),
     ],
 };
