@@ -6,6 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { compareVersions, decodeProposal, encodeProposal } from '../dependency-lib.mjs';
+import { applyWasiPins } from '../apply-dependency-update.mjs';
 import { nativeShards } from '../native-plan.mjs';
 import { changedDependencyUnits } from '../changed-units.mjs';
 import {
@@ -857,6 +858,49 @@ test('a Debian refresh moves every Dockerfile that pins the digest', () => {
     }
 });
 
+test('a wasi-sdk update keeps unchanged licenses and moves the image, Linux probe and license sources together', () => {
+    const web = 'tooling/docker/web.Dockerfile';
+    const linux = '.github/workflows/build-linux.yml';
+    const licenses = 'tooling/docker/licenses-README.md';
+    const files = Object.fromEntries([web, linux, licenses].map((file) => [file, fs.readFileSync(path.join(ROOT, file), 'utf8')]));
+    const current = /^ARG WASI_SDK_VERSION=(\d+)$/m.exec(files[web])[1];
+    const target = String(Number(current) + 1);
+    const hashes = Object.fromEntries([...files[web].matchAll(/"([0-9a-f]{64}) {2}([\w.-]+LICENSE[\w.-]*)"/g)].map(([, hash, name]) => [name, hash]));
+    assert.ok(hashes['wasi-sdk-LICENSE']);
+    const metadata = {
+        arm64: 'a'.repeat(64),
+        x86_64: 'b'.repeat(64),
+        llvm: 'c'.repeat(40),
+        wasiLibc: 'd'.repeat(40),
+        licenses: { ...hashes, 'llvm-LICENSE.TXT': 'e'.repeat(64) },
+    };
+    const update = (file, transform) => {
+        files[file] = transform(files[file]);
+    };
+    applyWasiPins({ current, target }, metadata, update);
+    assert.ok(files[web].includes(`ARG WASI_SDK_VERSION=${target}\n`));
+    for (const pin of [metadata.arm64, metadata.x86_64, metadata.llvm, metadata.wasiLibc]) assert.ok(files[web].includes(pin));
+    for (const [name, hash] of Object.entries(metadata.licenses)) assert.ok(files[web].includes(`"${hash}  ${name}"`));
+    assert.ok(files[linux].includes(`/wasi-sdk-${target}/wasi-sdk-${target}.0-x86_64-linux.tar.gz`));
+    assert.ok(files[linux].includes(`runner.temp }}/wasi-sdk-${target}.0-x86_64-linux`));
+    assert.ok(files[linux].includes(`"${metadata.x86_64}  $RUNNER_TEMP/wasi-sdk.tar.gz"`));
+    for (const pin of [`wasi-sdk-${target}`, metadata.llvm.slice(0, 12), metadata.wasiLibc.slice(0, 12)]) assert.ok(files[licenses].includes(pin));
+});
+
+test('a wasi-sdk update rejects missing, duplicate and malformed license pins even for unchanged licenses', () => {
+    const web = fs.readFileSync(path.join(ROOT, 'tooling/docker/web.Dockerfile'), 'utf8');
+    const current = /^ARG WASI_SDK_VERSION=(\d+)$/m.exec(web)[1];
+    const pin = /"([0-9a-f]{64}) {2}wasi-sdk-LICENSE"/.exec(web);
+    const apply = (text, hash) => {
+        const metadata = { arm64: 'a'.repeat(64), x86_64: 'b'.repeat(64), llvm: 'c'.repeat(40), wasiLibc: 'd'.repeat(40) };
+        const licenses = { 'wasi-sdk-LICENSE': hash };
+        applyWasiPins({ current, target: String(Number(current) + 1) }, { ...metadata, licenses }, (_, transform) => transform(text));
+    };
+    assert.throws(() => apply(web.replace(pin[0], ''), pin[1]), /wasi-sdk-LICENSE license hash: expected exactly one match, found 0/);
+    assert.throws(() => apply(web + pin[0], pin[1]), /wasi-sdk-LICENSE license hash: expected exactly one match, found 2/);
+    assert.throws(() => apply(web, 'invalid'), /wasi-sdk-LICENSE: invalid generated SHA-256/);
+});
+
 test('proposal changed-file policies reject unrelated files', () => {
     const node = { kind: 'toolchain', component: 'node', current: '24.20.0', target: '24.20.1' };
     assert.equal(dependencyPathAllowed(node, '.nvmrc'), true);
@@ -1058,6 +1102,14 @@ test('the pinned-image check builds nothing and runs only when no image input ch
     assert.match(pinned, /\n {8}if: \$\{\{ needs\.changes\.outputs\.toolchain == 'pinned' \}\}\n/);
     assert.match(pinned, /pnpm run gate:pinned-local-sysroot\n\s+pnpm run check:release:web\n/);
     assert.doesNotMatch(pinned, /docker build|tooling\/docker|smoke-images|CROSSBIND_IMAGE_/);
+});
+
+test('the daily plan installs the library recipes and their workspace dependencies before importing them', () => {
+    const plan = workflowJob(fs.readFileSync(path.join(ROOT, '.github/workflows/dependency-watch.yml'), 'utf8'), 'plan');
+    const setup = plan.indexOf('pnpm/action-setup@');
+    const install = plan.indexOf("pnpm --filter '{./extensions/*/base}...' install --frozen-lockfile --ignore-scripts");
+    const run = plan.indexOf('node scripts/dependencies/plan-dependency-updates.mjs');
+    assert.ok(setup >= 0 && setup < install && install < run);
 });
 
 test('daily workflows keep write authority after validation and pin every action', () => {
