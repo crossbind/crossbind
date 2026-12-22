@@ -67,27 +67,43 @@ Crossbind dependency pins in generated `create-crossbind` package/lockfile templ
 
 No package is published while another selected artifact is still building:
 
-1. The Ubuntu planner records the release commit, package set and dependency order.
-2. Ubuntu builds Web, Android, WASI and ordinary JS/metadata packages, and in shards of their own
-   the Linux and Windows (`-linux`, `-linuxmusl`, `-win32`) packages of native Node.js addons.
-3. macOS builds the iOS packages and the macOS (`-darwin`) packages of native Node.js addons.
+1. The Ubuntu planner records the release commit, package set and dependency order. A writing
+   run on `main` requests `npm-release` approval as soon as the plan is ready. Builds and the
+   publish hygiene check proceed while the maintainer reviews the plan. When the train includes
+   `crossbind`, its unit tests and the pinned toolchain and Web checks also run in parallel.
+2. Ubuntu builds Android, ordinary JS/metadata packages, Linux glibc, Linux musl and Windows in
+   separate jobs. For WebAssembly ports, each threading mode builds independent dependency
+   branches in parallel, then builds their consumers. One job combines both modes, checks the
+   generated CMake files and packs each selected port once. When WASI commands and libraries
+   have independent work, they run in parallel after building their shared archives once.
+   Packages with custom library build scripts keep their original build order in one job.
+3. Separate macOS jobs build the iOS packages and the Darwin archives for native Node.js addons.
 4. `@crossbind/example-lib-prebuilt-matrix` is deliberately split across both runners: Ubuntu
    builds its Web, Android and WASI outputs and its Linux and Windows archives, macOS its iOS
    outputs and macOS archives, and the node jobs of step 5 its Node-API addons. The coordinator
    merges them and refuses conflicting files.
-5. The standalone Node-API packages (ADR-0014) build after the Linux shards, from the platform
-   packages those shards packed, and the example library's addons from its own sources:
-   Ubuntu builds the Linux and Windows addons and generates each family's JavaScript bindings
-   from Linux headers. macOS builds both Darwin addons with bridge-tools. Assembly compares
+5. The standalone Node-API packages (ADR-0014) can start as soon as their native archives are
+   ready, even while Web, Android or WASI packages are building. Ubuntu builds the Linux and
+   Windows addons and generates each family's JavaScript bindings from Linux headers. macOS
+   also waits for the Darwin archives and bridge-tools before building both Darwin addons.
+   The example library builds its addons from its own sources. Assembly compares
    each addon's bridges with the corresponding bindings from Ubuntu. The plan requires every
    platform package the addons link to be in the train.
-6. The coordinator verifies that exactly one tarball exists for every selected package.
+6. Once the checks and builds pass, the coordinator verifies that exactly one tarball exists
+   for every selected package.
 7. The standalone Node-API packages are installed from those exact tarballs on all eight addon
    targets with every Node.js version in `.nvmrc` and `releases/npm/node-22.version`, and each
    family's `e2e/check.mjs` runs, alone and together with the others.
-8. Only then can the protected `npm-release` job start.
+8. A job with no token permissions confirms assembly and, for a train with Node packages, both
+   verification matrices. Its name contains the immutable artifact ID that the matrices checked.
+   The protected job waits for that result before downloading the train by ID and publishing it.
 
-A dry run builds, assembles and verifies the same way and skips only the publish job.
+An early approval reserves an Ubuntu runner while it waits. Every 20 seconds it reads the jobs of
+the current run attempt. A failed check, a missing or ambiguous result, a different commit or a
+three-hour wait stops publication. If a build fails while approval is still pending, reject the
+deployment or cancel the run to release the concurrency group.
+
+A dry run builds, assembles and verifies the same packages without requesting approval or publishing.
 
 Build commands come from each package's committed `prepublishOnly` script. Packages are built in
 workspace dependency order, including build dependencies that are not themselves being published.
@@ -111,8 +127,10 @@ each one's exact version and expected dist-tag, sixteen at a time, checks the re
 workflow and release commit. There are at most 122 attempts over at most an hour per package, with
 backoff from five to 30 seconds. A previous beta/RC does not count as success.
 
-Only after every npm artifact and provenance statement verifies does the workflow push the missing
-exact package tags, 64 to a `git push --atomic`, such as:
+Once every npm artifact and provenance statement verifies, the workflow sends all missing
+exact package tags in one `git push --atomic`. This runs the pre-push checks once for the release
+commit. A rejection stops the train without creating a subset of the missing tags. For example,
+a train can create both of these tags together.
 
 ```text
 crossbind@2.0.0-beta.54
@@ -231,8 +249,7 @@ overlap.
     pnpm run release:train:dry-run -- --channel beta
     ```
 
-5. Run the GitHub dry-run. It may build on both platforms but uploads no inter-job artifacts and
-   writes nothing to npm, git or GitHub Releases:
+5. Run the GitHub dry-run. It transfers artifacts between jobs and writes nothing to npm, git or GitHub Releases.
 
     ```bash
     gh workflow run release-crossbind.yml --ref main -f channel=beta -f dry_run=true
@@ -247,7 +264,9 @@ overlap.
     gh workflow run release-crossbind.yml --ref main -f channel=beta -f dry_run=false
     ```
 
-8. If `crossbind` was in the train, rebuild the live example demos from the published packages,
+8. Review the writing run's commit, versions, package list and dist-tags in the plan summary.
+   Approve `npm-release` if they match the intended release. There is no second prompt after the builds.
+9. If `crossbind` was in the train, rebuild the live example demos from the published packages,
    capture the app pictures from them and redeploy the site so its version menu, changelog, Quick
    Start and `/examples/` pick up the new version (see [Site-consumer contract](#site-consumer-contract)):
 
@@ -267,8 +286,8 @@ reviewed separately from a routine version bump.
 
 ## Recovery and idempotency
 
-Rerun the same workflow at the same commit. Never delete or overwrite release data just to make a
-rerun pass.
+Use **Re-run all jobs** at the same commit. A retry of the publish job alone has no verification
+in its own attempt and stops before any write. Never delete or overwrite release data to make a rerun pass.
 
 | Existing state                                             | Rerun behavior                                                         |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -288,8 +307,9 @@ continue in dependency order.
 
 ## Permissions and repository rules
 
-The plan/build jobs have `contents: read`. The protected final job has `contents: write` to create
-exact package tags and the `crossbind` GitHub Release, plus `id-token: write` for npm Trusted
+The plan/build jobs have `contents: read`. The protected publish job has `actions: read` to wait for
+verification, `contents: write` to create exact package tags and the `crossbind` GitHub Release,
+and `id-token: write` for npm Trusted
 Publishing. Repository tag rules must permit this GitHub Actions identity to create, but never
 rewrite, `crossbind@*` and `@crossbind/*@*` tags. Branch protection should require the release
 infrastructure check before merging a version bump.

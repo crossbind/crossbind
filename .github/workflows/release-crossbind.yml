@@ -31,7 +31,9 @@ jobs:
             planGzipBase64: ${{ steps.plan.outputs.planGzipBase64 }}
             packageCount: ${{ steps.plan.outputs.packageCount }}
             hasLinux: ${{ steps.plan.outputs.hasLinux }}
-            linuxShards: ${{ steps.plan.outputs.linuxShards }}
+            linuxBuilds: ${{ steps.plan.outputs.linuxBuilds }}
+            webBuilds: ${{ steps.plan.outputs.webBuilds }}
+            hasIos: ${{ steps.plan.outputs.hasIos }}
             hasMacos: ${{ steps.plan.outputs.hasMacos }}
             hasNode: ${{ steps.plan.outputs.hasNode }}
             hasNodeMacos: ${{ steps.plan.outputs.hasNodeMacos }}
@@ -61,10 +63,6 @@ jobs:
               run: pnpm install --frozen-lockfile
             - name: Validate release infrastructure
               run: pnpm run check:release
-            - name: Verify repository publish hygiene
-              env:
-                  NPM_CONFIG_CACHE: ${{ runner.temp }}/npm-cache
-              run: pnpm run check:publish
             - name: Select version-bumped packages from public npm state
               id: plan
               run: |
@@ -75,28 +73,67 @@ jobs:
                     --output "$RUNNER_TEMP/workspace-release-plan.json" \
                     --github-output "$GITHUB_OUTPUT" \
                     "${args[@]}"
-            - name: Run canonical crossbind unit tests
-              if: ${{ steps.plan.outputs.hasCrossbind == 'true' }}
-              run: pnpm --filter crossbind test
-            - name: Gate pinned toolchains and a representative Web build
-              if: ${{ steps.plan.outputs.hasCrossbind == 'true' }}
-              run: pnpm run check:release:toolchain
             - name: Summarize the write-free plan
               run: |
                   node -e '
                     const plan = JSON.parse(require("node:fs").readFileSync(process.argv[1]));
                     console.log(`### ${plan.trainVersion} (${plan.channel}) npm train: ${plan.packageCount} package(s)`);
+                    console.log(`Commit \`${plan.gitCommit}\``);
+                    if (process.argv[2] === "false") {
+                      console.log("Review this plan for npm-release approval. Publication waits for assembly and all required checks.");
+                    }
                     for (const name of plan.publishOrder) {
                       const item = plan.packages.find(candidate => candidate.name === name);
                       console.log(`- ${item.name}@${item.version} → ${item.npmDistTag}; ${item.buildKind}; ${item.reason}`);
                     }
                     if (!plan.packageCount) console.log("- No package version is ahead of its npm channel.");
-                  ' "$RUNNER_TEMP/workspace-release-plan.json" >> "$GITHUB_STEP_SUMMARY"
+                  ' "$RUNNER_TEMP/workspace-release-plan.json" "${{ inputs.dry_run }}" >> "$GITHUB_STEP_SUMMARY"
+
+    # These checks need the plan but no build outputs. Assembly waits for the whole matrix, including on dry runs.
+    validate:
+        name: Check ${{ matrix.suite }} before assembly
+        needs: plan
+        runs-on: ubuntu-24.04
+        strategy:
+            fail-fast: false
+            matrix:
+                suite: ${{ fromJSON(needs.plan.outputs.hasCrossbind == 'true' && '["hygiene","core","toolchain"]' || '["hygiene"]') }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: ${{ github.sha }}
+                  fetch-depth: 0
+            - name: Install pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - name: Use Node.js
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+            # The check reads every port from disk. Linking crossbind into each one makes npm pack traverse
+            # the installed dependency tree hundreds of times.
+            - name: Install the publish check's dependencies
+              if: matrix.suite == 'hygiene'
+              run: pnpm --filter 'crossbind...' install --frozen-lockfile
+            - name: Install dependencies
+              if: matrix.suite != 'hygiene'
+              run: pnpm install --frozen-lockfile
+            - name: Verify repository publish hygiene
+              if: matrix.suite == 'hygiene'
+              env:
+                  NPM_CONFIG_CACHE: ${{ runner.temp }}/npm-cache
+              run: pnpm run check:publish
+            - name: Run canonical crossbind unit tests
+              if: matrix.suite == 'core'
+              run: pnpm --filter crossbind test
+            - name: Gate pinned toolchains and a representative Web build
+              if: matrix.suite == 'toolchain'
+              run: pnpm run check:release:toolchain
 
     build_linux:
         name: Build ${{ matrix.shard }} artifacts
         needs: plan
-        if: ${{ needs.plan.outputs.packageCount != '0' && needs.plan.outputs.hasLinux == 'true' }}
+        if: ${{ needs.plan.outputs.packageCount != '0' && fromJSON(needs.plan.outputs.linuxBuilds).other[0] != null }}
         runs-on: ubuntu-24.04
         permissions:
             contents: read
@@ -104,8 +141,8 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                shard: ${{ fromJSON(needs.plan.outputs.linuxShards) }}
-        steps:
+                shard: ${{ fromJSON(needs.plan.outputs.linuxBuilds).other }}
+        steps: &linux-build
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
                   ref: ${{ github.sha }}
@@ -124,21 +161,56 @@ jobs:
                   RELEASE_PLAN_GZIP_BASE64: ${{ needs.plan.outputs.planGzipBase64 }}
               run: node scripts/release/restore-workspace-plan.mjs "$RUNNER_TEMP/workspace-release-plan.json"
             - name: Set up the compiler cache, from what the last release left
+              if: ${{ !startsWith(matrix.shard, 'wasm') }}
               uses: ./.github/actions/setup-sccache
               with:
                   dir: ${{ runner.temp }}/sccache
                   size: 4G
                   artifact: release-sccache-${{ matrix.shard }}
+                  fallback-artifact: ${{ matrix.shard == 'linuxmusl-native' && 'release-sccache-linux-native' || startsWith(matrix.shard, 'wasi-') && 'release-sccache-wasi' || '' }}
                   token: ${{ github.token }}
-            - name: Build every selected Linux artifact before publication
+            - name: Restore the Wasm libraries for this mode or both modes for packing
+              if: github.job == 'join_wasm' || github.job == 'pack_wasm'
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  pattern: release-input-wasm-${{ env.WASM_MODE || '*' }}-*-${{ github.sha }}
+                  merge-multiple: true
+                  path: ${{ runner.temp }}/web-inputs
+            - name: Restore the shared WASI archives
+              if: github.job == 'build_wasi' && fromJSON(needs.plan.outputs.webBuilds).prepareWasi
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: release-input-wasi-${{ github.sha }}
+                  path: ${{ runner.temp }}/web-inputs
+            - name: Build the selected Linux artifacts
+              env:
+                  SHARD: ${{ matrix.shard }}
               run: |
+                  args=()
+                  runner="$SHARD"
+                  case "$GITHUB_JOB" in
+                    prepare_wasm|join_wasm) runner=wasm; args=(--web-job "${SHARD#wasm-}" --web-input "$RUNNER_TEMP/web-inputs") ;;
+                    pack_wasm) args=(--web-input "$RUNNER_TEMP/web-inputs") ;;
+                    prepare_wasi) args=(--web-job wasi) ;;
+                    build_wasi) runner=wasi; args=(--wasi-part "${SHARD#wasi-}" --web-input "$RUNNER_TEMP/web-inputs") ;;
+                  esac
                   node scripts/release/build-workspace-artifacts.mjs \
-                    --runner "${{ matrix.shard }}" \
+                    --runner "$runner" "${args[@]}" \
                     --plan "$RUNNER_TEMP/workspace-release-plan.json" \
-                    --artifact-dir "$RUNNER_TEMP/workspace-release-${{ matrix.shard }}"
+                    --artifact-dir "$RUNNER_TEMP/workspace-release-$SHARD"
+            - name: Hand off library archives to the next jobs
+              if: github.job == 'prepare_wasm' || github.job == 'join_wasm' || github.job == 'prepare_wasi'
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: release-input-${{ matrix.shard }}-${{ github.sha }}
+                  path: ${{ runner.temp }}/workspace-release-${{ matrix.shard }}
+                  if-no-files-found: error
+                  overwrite: true
+                  retention-days: 1
             # A dry run keeps them too: the ready-made Node packages build from them, and the train is
             # assembled and verified before only the publish job is skipped.
             - name: Preserve exact Linux artifacts for the coordinator
+              if: github.job != 'prepare_wasm' && github.job != 'join_wasm' && github.job != 'prepare_wasi'
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: workspace-release-linux-${{ matrix.shard }}-${{ github.sha }}
@@ -146,7 +218,7 @@ jobs:
                   path: ${{ runner.temp }}/workspace-release-${{ matrix.shard }}
                   retention-days: 1
             - name: Leave the compiler cache to the next release
-              if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+              if: ${{ !cancelled() && github.ref == 'refs/heads/main' && !startsWith(matrix.shard, 'wasm') }}
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: release-sccache-${{ matrix.shard }}
@@ -156,15 +228,92 @@ jobs:
                   overwrite: true
                   retention-days: 30
 
-    build_macos:
-        name: Build iOS artifacts
+    build_native:
+        name: Build ${{ matrix.shard }} artifacts
         needs: plan
-        if: ${{ needs.plan.outputs.packageCount != '0' && needs.plan.outputs.hasMacos == 'true' }}
-        runs-on: macos-15
+        if: ${{ needs.plan.outputs.packageCount != '0' && fromJSON(needs.plan.outputs.linuxBuilds).native[0] != null }}
+        runs-on: ubuntu-24.04
         permissions:
             contents: read
             actions: read
-        steps:
+        strategy:
+            fail-fast: false
+            matrix:
+                shard: ${{ fromJSON(needs.plan.outputs.linuxBuilds).native }}
+        steps: *linux-build
+
+    prepare_wasm:
+        name: Build ${{ matrix.shard }} libraries
+        needs: plan
+        if: fromJSON(needs.plan.outputs.webBuilds).branches[0] != null
+        runs-on: ubuntu-24.04
+        strategy:
+            fail-fast: false
+            matrix:
+                include: ${{ fromJSON(needs.plan.outputs.webBuilds).branches }}
+        steps: *linux-build
+
+    join_wasm:
+        name: Build ${{ matrix.mode }} libraries with shared dependencies
+        env:
+            WASM_MODE: ${{ matrix.mode }}
+        needs: [plan, prepare_wasm]
+        if: fromJSON(needs.plan.outputs.webBuilds).joins[0] != null
+        runs-on: ubuntu-24.04
+        strategy:
+            fail-fast: false
+            matrix:
+                include: ${{ fromJSON(needs.plan.outputs.webBuilds).joins }}
+        steps: *linux-build
+
+    pack_wasm:
+        name: Pack both Wasm threading modes
+        needs: [plan, prepare_wasm, join_wasm]
+        if: >-
+            ${{ !cancelled() && needs.prepare_wasm.result == 'success' &&
+            (needs.join_wasm.result == 'success' || fromJSON(needs.plan.outputs.webBuilds).joins[0] == null) }}
+        runs-on: ubuntu-24.04
+        strategy:
+            matrix:
+                shard: [wasm]
+        steps: *linux-build
+
+    prepare_wasi:
+        name: Build shared WASI archives
+        needs: plan
+        if: fromJSON(needs.plan.outputs.webBuilds).prepareWasi
+        runs-on: ubuntu-24.04
+        permissions: &build-permissions
+            contents: read
+            actions: read
+        strategy:
+            matrix:
+                shard: [wasi]
+        steps: *linux-build
+
+    build_wasi:
+        name: Build ${{ matrix.shard }}
+        needs: [plan, prepare_wasi]
+        if: >-
+            ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.webBuilds).splitWasi &&
+            (needs.prepare_wasi.result == 'success' || !fromJSON(needs.plan.outputs.webBuilds).prepareWasi) }}
+        runs-on: ubuntu-24.04
+        permissions: *build-permissions
+        strategy:
+            fail-fast: false
+            matrix:
+                shard: [wasi-libraries, wasi-commands]
+        steps: *linux-build
+
+    build_ios:
+        name: Build iOS artifacts
+        needs: plan
+        if: ${{ needs.plan.outputs.hasIos == 'true' }}
+        env:
+            APPLE_TARGET: ios
+        runs-on: macos-15
+        permissions: *build-permissions
+        steps: &apple-build
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
                   ref: ${{ github.sha }}
@@ -187,20 +336,21 @@ jobs:
               with:
                   dir: ${{ runner.temp }}/sccache
                   size: 4G
-                  artifact: release-sccache-macos
+                  artifact: release-sccache-${{ env.APPLE_TARGET }}
+                  fallback-artifact: ${{ env.APPLE_TARGET == 'ios' && 'release-sccache-macos' || '' }}
                   token: ${{ github.token }}
-            - name: Build every selected iOS artifact before publication
+            - name: Build every selected Apple artifact for this platform
               run: |
                   node scripts/release/build-workspace-artifacts.mjs \
-                    --runner macos \
+                    --runner "$APPLE_TARGET" \
                     --plan "$RUNNER_TEMP/workspace-release-plan.json" \
-                    --artifact-dir "$RUNNER_TEMP/workspace-release-macos"
-            - name: Preserve exact macOS artifacts for the coordinator
+                    --artifact-dir "$RUNNER_TEMP/workspace-release-$APPLE_TARGET"
+            - name: Preserve exact Apple artifacts for the coordinator
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
-                  name: workspace-release-macos-${{ github.sha }}
+                  name: workspace-release-${{ env.APPLE_TARGET }}-${{ github.sha }}
                   if-no-files-found: error
-                  path: ${{ runner.temp }}/workspace-release-macos
+                  path: ${{ runner.temp }}/workspace-release-${{ env.APPLE_TARGET }}
                   retention-days: 1
             # sccache finishes the cache writes it still holds as it stops.
             - name: Stop the compiler cache
@@ -212,23 +362,31 @@ jobs:
               if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
-                  name: release-sccache-macos
+                  name: release-sccache-${{ env.APPLE_TARGET }}
                   path: ${{ runner.temp }}/sccache
                   include-hidden-files: true
                   if-no-files-found: ignore
                   overwrite: true
                   retention-days: 30
 
+    build_macos:
+        name: Build Darwin archives
+        needs: plan
+        if: ${{ needs.plan.outputs.hasMacos == 'true' }}
+        env:
+            APPLE_TARGET: macos
+        runs-on: macos-15
+        permissions: *build-permissions
+        steps: *apple-build
+
     build_node:
         name: Build ready-made Node packages for ${{ matrix.platform }}
         needs:
             - plan
-            - build_linux
-        # The plan refuses a train with ready-made Node packages but not the platform packages they link, so
-        # the Linux job must have run.
+            - build_native
         if: >-
             ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.packageCount != '0' &&
-            needs.plan.outputs.hasNode == 'true' && needs.build_linux.result == 'success' }}
+            needs.plan.outputs.hasNode == 'true' && needs.build_native.result == 'success' }}
         runs-on: ubuntu-24.04
         permissions:
             contents: read
@@ -319,13 +477,13 @@ jobs:
         name: Build the macOS addons of ready-made Node packages
         needs:
             - plan
-            - build_linux
+            - build_native
             - build_macos
             - bridge_tools
         if: >-
             ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.packageCount != '0' &&
             needs.plan.outputs.hasNodeMacos == 'true' && needs.build_macos.result == 'success' &&
-            needs.build_linux.result == 'success' && needs.bridge_tools.result == 'success' }}
+            needs.build_native.result == 'success' && needs.bridge_tools.result == 'success' }}
         runs-on: macos-15
         permissions:
             contents: read
@@ -414,19 +572,30 @@ jobs:
         name: Assemble the complete package train
         needs:
             - plan
+            - validate
             - build_linux
+            - build_native
+            - pack_wasm
+            - build_wasi
+            - build_ios
             - build_macos
             - build_node
             - build_node_macos
         if: >-
-            ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.packageCount != '0' &&
+            ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.packageCount != '0' &&
+            needs.validate.result == 'success' &&
             (needs.build_linux.result == 'success' || needs.build_linux.result == 'skipped') &&
+            (needs.build_native.result == 'success' || needs.build_native.result == 'skipped') &&
+            (needs.pack_wasm.result == 'success' || fromJSON(needs.plan.outputs.webBuilds).branches[0] == null) &&
+            (needs.build_wasi.result == 'success' || !fromJSON(needs.plan.outputs.webBuilds).splitWasi) &&
+            (needs.build_ios.result == 'success' || needs.plan.outputs.hasIos != 'true') &&
             (needs.build_macos.result == 'success' || needs.build_macos.result == 'skipped') &&
             (needs.build_node.result == 'success' || needs.build_node.result == 'skipped') &&
             (needs.build_node_macos.result == 'success' || needs.build_node_macos.result == 'skipped') }}
         runs-on: ubuntu-24.04
         outputs:
             crossbindTarball: ${{ steps.assemble.outputs.crossbindTarball }}
+            trainArtifactId: ${{ steps.train.outputs.artifact-id }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
@@ -451,6 +620,12 @@ jobs:
               with:
                   pattern: workspace-release-linux-*-${{ github.sha }}
                   path: ${{ runner.temp }}/workspace-release-input
+            - name: Restore iOS artifacts
+              if: ${{ needs.plan.outputs.hasIos == 'true' }}
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: workspace-release-ios-${{ github.sha }}
+                  path: ${{ runner.temp }}/workspace-release-input/workspace-release-ios-${{ github.sha }}
             - name: Restore macOS artifacts
               if: ${{ needs.plan.outputs.hasMacos == 'true' }}
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -499,6 +674,7 @@ jobs:
                     --tarball "$RUNNER_TEMP/workspace-release-artifacts/tarballs/${{ steps.assemble.outputs.crossbindTarball }}" \
                     --artifact-dir "$RUNNER_TEMP/crossbind-smoke"
             - name: Preserve the complete approved train
+              id: train
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: workspace-release-train-${{ github.sha }}
@@ -544,7 +720,8 @@ jobs:
             - name: Restore the complete approved train
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
-                  name: workspace-release-train-${{ github.sha }}
+                  artifact-ids: ${{ needs.assemble.outputs.trainArtifactId }}
+                  merge-multiple: true
                   path: ${{ runner.temp }}/workspace-release-artifacts
             - name: Install every package from its tarball and run its checks
               shell: bash
@@ -575,7 +752,8 @@ jobs:
             - name: Restore the complete approved train
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
-                  name: workspace-release-train-${{ github.sha }}
+                  artifact-ids: ${{ needs.assemble.outputs.trainArtifactId }}
+                  merge-multiple: true
                   path: ${{ runner.temp }}/workspace-release-artifacts
             - name: Install every package from its tarball and run its checks in Alpine
               run: |
@@ -585,23 +763,35 @@ jobs:
                     "node:${{ matrix.node }}-alpine" \
                     node /repository/scripts/release/verify-node-packages.mjs --artifact-dir /artifacts
 
-    publish:
-        name: Publish exact npm tarballs
+    # This read-only job is the single result the protected job waits for. Its name identifies
+    # the immutable artifact checked by both matrices, even when the same SHA is built again.
+    verified:
+        name: Verified npm train (artifact ${{ needs.assemble.outputs.trainArtifactId }})
         needs:
             - plan
             - assemble
             - verify_node
             - verify_node_musl
-        # A train without macOS (or Linux) packages skips that build job; the status function keeps
-        # GitHub from applying success() over the whole chain and silently skipping publication.
         if: >-
             ${{ !cancelled() && !inputs.dry_run && needs.plan.result == 'success' && needs.assemble.result == 'success' &&
-            needs.plan.outputs.packageCount != '0' &&
-            (needs.verify_node.result == 'success' || needs.verify_node.result == 'skipped') &&
-            (needs.verify_node_musl.result == 'success' || needs.verify_node_musl.result == 'skipped') }}
+            needs.assemble.outputs.trainArtifactId != '' &&
+            ((needs.plan.outputs.hasNodePackages == 'true' && needs.verify_node.result == 'success' && needs.verify_node_musl.result == 'success') ||
+            (needs.plan.outputs.hasNodePackages == 'false' && needs.verify_node.result == 'skipped' && needs.verify_node_musl.result == 'skipped')) }}
+        runs-on: ubuntu-24.04
+        permissions: {}
+        steps:
+            - run: echo "Required checks passed for $GITHUB_SHA."
+
+    # Ask for approval as soon as the plan is visible. Only this job can publish, and its
+    # first step after checkout waits for the verified job of this run attempt.
+    publish:
+        name: Publish exact npm tarballs
+        needs: plan
+        if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && needs.plan.outputs.packageCount != '0' }}
         runs-on: ubuntu-24.04
         environment: npm-release
         permissions:
+            actions: read
             contents: write
             id-token: write
         outputs:
@@ -619,6 +809,12 @@ jobs:
               with:
                   ref: ${{ github.sha }}
                   fetch-depth: 0
+            - name: Wait for assembly and the required package checks
+              id: verified
+              timeout-minutes: 180
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: node scripts/release/wait-for-verified-train.mjs
             - name: Install pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
             - name: Use Node.js
@@ -639,7 +835,8 @@ jobs:
             - name: Restore the complete approved train
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
-                  name: workspace-release-train-${{ github.sha }}
+                  artifact-ids: ${{ steps.verified.outputs.artifact-id }}
+                  merge-multiple: true
                   path: ${{ runner.temp }}/workspace-release-artifacts
             - name: Publish or reuse every tarball, verify provenance, then complete exact tags
               id: npm

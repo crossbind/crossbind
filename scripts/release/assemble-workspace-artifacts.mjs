@@ -28,17 +28,21 @@ const workspace = plan.workspacePackages;
 fs.mkdirSync(path.join(artifactRoot, 'tarballs'), { recursive: true });
 
 const inputs = [...explicitInputs, ...(inputRoot ? findBuildManifests(path.resolve(inputRoot)) : [])];
-// The node runner may build in a job per platform, which together build every platform once.
-const duplicateRunners = inputs.map((input) => input.runner).filter((runner, index, all) => runner !== 'node' && all.indexOf(runner) !== index);
-const nodePlatforms = inputs
-    .filter((input) => input.runner === 'node')
-    .map((input) => JSON.parse(fs.readFileSync(path.join(input.directory, 'build-node.json'), 'utf8')).platform);
-if (nodePlatforms.length > 1 || nodePlatforms.some(Boolean)) {
-    const built = nodePlatforms.map((platform) => platform ?? '(all)').sort();
-    const expected = [...NODE_RUNNER_BUILDS.node.platforms].sort();
-    if (built.join() !== expected.join()) throw new Error(`The node jobs built ${built.join(', ')} instead of ${expected.join(', ')}.`);
+// A split runner must deliver every part exactly once, even if one part only built prerequisites.
+for (const [runner, group] of Object.entries(Object.groupBy(inputs, (input) => input.runner))) {
+    const expected = { node: NODE_RUNNER_BUILDS.node.platforms, wasi: ['commands', 'libraries'] }[runner];
+    if (!expected) {
+        if (group.length > 1) throw new Error(`Duplicate build manifests for runner(s): ${runner}.`);
+        continue;
+    }
+    const field = runner === 'node' ? 'platform' : 'part';
+    const parts = group.map(({ directory }) => JSON.parse(fs.readFileSync(path.join(directory, `build-${runner}.json`), 'utf8'))[field]);
+    if (parts.length === 1 && !parts[0]) continue;
+    const built = parts.map((part) => part ?? '(all)').sort();
+    if (built.length !== expected.length || built.some((part, i) => part !== expected[i])) {
+        throw new Error(`The ${runner} jobs built ${built.join(', ')} instead of ${expected.join(', ')}.`);
+    }
 }
-if (duplicateRunners.length) throw new Error(`Duplicate build manifests for runner(s): ${[...new Set(duplicateRunners)].join(', ')}.`);
 const requiredRunners = new Set(
     Object.entries(plan.buildOrderByRunner)
         .filter(([, order]) => order.length > 0)

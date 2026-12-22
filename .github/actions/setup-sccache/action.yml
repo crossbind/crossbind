@@ -17,6 +17,10 @@ inputs:
         description: The artifact a run of release-crossbind.yml on main left with the directory, restored into it.
         required: false
         default: ''
+    fallback-artifact:
+        description: An older shared cache to use until this job has its own trusted artifact.
+        required: false
+        default: ''
     token:
         description: A token that reads the repository's artifacts, for `artifact`.
         required: false
@@ -83,14 +87,23 @@ runs:
               GH_TOKEN: ${{ inputs.token }}
               ARTIFACT: ${{ inputs.artifact }}
           run: node scripts/ci/trusted-artifact.mjs --name "$ARTIFACT" --workflow release-crossbind.yml
+        - name: Look for a trusted shared cache on the first run after splitting a job
+          id: shared
+          if: inputs.fallback-artifact != '' && steps.trusted.outputs.run-id == ''
+          continue-on-error: true
+          shell: bash
+          env:
+              GH_TOKEN: ${{ inputs.token }}
+              ARTIFACT: ${{ inputs.fallback-artifact }}
+          run: node scripts/ci/trusted-artifact.mjs --name "$ARTIFACT" --workflow release-crossbind.yml
         - name: Restore that cache
-          if: steps.trusted.outputs.run-id != ''
+          if: steps.trusted.outputs.run-id != '' || steps.shared.outputs.run-id != ''
           continue-on-error: true
           uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
           with:
-              name: ${{ inputs.artifact }}
+              name: ${{ steps.trusted.outputs.run-id && inputs.artifact || inputs.fallback-artifact }}
               path: ${{ inputs.dir }}
-              run-id: ${{ steps.trusted.outputs.run-id }}
+              run-id: ${{ steps.trusted.outputs.run-id || steps.shared.outputs.run-id }}
               github-token: ${{ inputs.token }}
         - name: Turn on the compiler cache
           shell: bash

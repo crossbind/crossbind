@@ -160,8 +160,6 @@ export class GitRemoteTags {
     }
 }
 
-const TAGS_PER_PUSH = 64;
-
 // Every tag at commit: the ones already there are reused, the missing ones pushed together. Nothing moves a tag.
 export async function ensureGitTags({ git, tags, commit, apply = false, log = console.log, sleep = pause }) {
     const existing = await git.list();
@@ -177,7 +175,8 @@ export async function ensureGitTags({ git, tags, commit, apply = false, log = co
         log(`${reused} tag(s) already point to ${commit}${missing.length ? `; ${missing.length} would be created` : ''}.`);
         return { reused, created: 0 };
     }
-    for (let index = 0; index < missing.length; index += TAGS_PER_PUSH) await git.push(missing.slice(index, index + TAGS_PER_PUSH), commit);
+    // One atomic push runs the pre-push checks once for this commit and leaves no partial batch on rejection.
+    await git.push(missing, commit);
     const unsettled = (shown) => missing.filter((tag) => shown.get(tag) !== commit);
     const shown = await readBack(
         () => git.list(),

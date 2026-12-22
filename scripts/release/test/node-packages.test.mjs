@@ -181,7 +181,11 @@ test('merges what other runners staged of a multi-platform package, with one hos
         fs.writeFileSync(path.join(dist, 'CMakeLists.txt'), `set(MY_LIST "${targets.join(';')}")\nset(FIXTURE true)\n`);
         return { directory: path.join(work, 'in', runner), runner, artifacts: [], stagedMultiPlatform: ['@crossbind/example-lib-prebuilt-matrix'] };
     };
-    const inputs = [stage('linux-native', ['linux-x64-mt-release', 'linuxmusl-x64-mt-release']), stage('win32-native', ['win32-x64-mt-release'])];
+    const inputs = [
+        stage('linux-native', ['linux-x64-mt-release']),
+        stage('linuxmusl-native', ['linuxmusl-x64-mt-release']),
+        stage('win32-native', ['win32-x64-mt-release']),
+    ];
 
     mergeStagedMulti({ root: path.join(work, 'root'), inputs, workspace });
 

@@ -22,6 +22,7 @@ import {
     variantTarballs,
 } from './node-packages.mjs';
 import { writeJson } from './release-lib.mjs';
+import { buildWebInputs, restoreWebInputs } from './web-builds.mjs';
 
 const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const valueOf = (name) => {
@@ -36,6 +37,14 @@ if (!RUNNERS.includes(runner)) {
 const planPath = path.resolve(valueOf('--plan') ?? 'workspace-release-plan.json');
 const artifactRoot = path.resolve(valueOf('--artifact-dir') ?? path.join(root, `workspace-release-${runner}`));
 const plan = validateWorkspaceReleasePlan(JSON.parse(fs.readFileSync(planPath, 'utf8')), { root });
+const webJob = valueOf('--web-job');
+const webInput = valueOf('--web-input');
+const wasiPart = valueOf('--wasi-part');
+if (webJob) {
+    buildWebInputs({ root, plan, job: webJob, input: webInput, output: artifactRoot });
+    process.exit(0);
+}
+const web = webInput || wasiPart ? restoreWebInputs({ root, plan, input: webInput, runner, part: wasiPart }) : null;
 const workspace = plan.workspacePackages;
 const candidates = new Set(plan.packages.map((candidate) => candidate.name));
 // The node runner may build in a job per platform. The first platform's job also builds what belongs to none: the
@@ -47,11 +56,13 @@ if (nodePlatform && (runner !== 'node' || !NODE_RUNNER_BUILDS.node.platforms.inc
 const isFirstNodePlatform = !nodePlatform || nodePlatform === NODE_RUNNER_BUILDS.node.platforms[0];
 const platformOf = (name) => nodePlatformOf(JSON.parse(fs.readFileSync(path.join(root, workspace[name].path, 'package.json'), 'utf8')));
 const inShard = (name) => {
+    if (web) return web.pack.includes(name);
     if (!nodePlatform) return true;
     const platform = platformOf(name);
     return platform ? platform === nodePlatform : isFirstNodePlatform;
 };
-const buildOrder = plan.buildOrderByRunner[runner].filter(inShard);
+const buildOrder = web?.build ?? plan.buildOrderByRunner[runner].filter(inShard);
+const multiPlatform = wasiPart === 'commands' ? [] : plan.multiPlatform;
 
 fs.mkdirSync(path.join(artifactRoot, 'tarballs'), { recursive: true });
 
@@ -64,7 +75,7 @@ for (const name of buildOrder) {
     }
 }
 
-for (const name of plan.multiPlatform) {
+for (const name of multiPlatform) {
     const candidate = workspace[name];
     const platforms = MULTI_PLATFORM_BUILDS[runner] ?? [];
     for (const platform of platforms) {
@@ -171,9 +182,10 @@ const result = {
     schemaVersion: 1,
     runner,
     ...(nodePlatform ? { platform: nodePlatform } : {}),
+    ...(wasiPart ? { part: wasiPart } : {}),
     gitCommit: plan.gitCommit,
     artifacts,
-    stagedMultiPlatform: plan.multiPlatform,
+    stagedMultiPlatform: multiPlatform,
 };
 writeJson(path.join(artifactRoot, `build-${runner}.json`), result);
 process.stdout.write(`${runner}: built ${buildOrder.length} package(s), packed ${artifacts.length} exact tarball(s).\n`);

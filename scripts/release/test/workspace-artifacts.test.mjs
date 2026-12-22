@@ -59,7 +59,9 @@ test('Linux build and assembly preserve one exact pnpm workspace tarball', () =>
             android: [],
             wasi: [],
             'linux-native': [],
+            'linuxmusl-native': [],
             'win32-native': [],
+            ios: [],
             macos: [],
             node: [],
             'node-macos': [],
@@ -148,7 +150,7 @@ test('merging library CMake rejects inconsistent archives, missing declarations 
 });
 
 // A multi-platform library as each runner stages it; nodeInputs are the node runners' jobs, each with the files it stages.
-function assembleMultiPlatform(nodeInputs) {
+function assembleMultiPlatform(nodeInputs, wasiParts) {
     const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-workspace-multi-'));
     const packagePath = 'examples/lib-prebuilt-matrix';
     const packageRoot = path.join(fixture, packagePath);
@@ -197,12 +199,14 @@ function assembleMultiPlatform(nodeInputs) {
             android: [],
             wasi: [],
             'linux-native': [],
+            'linuxmusl-native': [],
             'win32-native': [],
+            ios: [],
             macos: [],
             node: [],
             'node-macos': [],
         },
-        linuxShards: ['wasm', 'android', 'wasi', 'linux-native', 'win32-native'],
+        linuxShards: ['wasm', 'android', 'wasi', 'linux-native', 'linuxmusl-native', 'win32-native'],
         multiPlatform: [candidate.name],
         packages: [candidate],
         workspacePackages: { [candidate.name]: { ...candidate, reason: null } },
@@ -214,17 +218,22 @@ function assembleMultiPlatform(nodeInputs) {
         wasm: ['wasm-wasm32-st-release'],
         android: ['android-arm64-v8a-mt-release'],
         wasi: ['wasi-wasm32-st-release'],
-        macos: ['ios-iphoneos-mt-release', 'darwin-arm64-mt-release'],
-        'linux-native': ['linux-x64-mt-release', 'linuxmusl-x64-mt-release'],
+        ios: ['ios-iphoneos-mt-release'],
+        macos: ['darwin-arm64-mt-release'],
+        'linux-native': ['linux-x64-mt-release'],
+        'linuxmusl-native': ['linuxmusl-x64-mt-release'],
         'win32-native': ['win32-x64-mt-release'],
     };
     for (const [runner, runnerTargets] of Object.entries(targets)) {
         const runnerRoot = path.join(inputs, runner);
         fs.mkdirSync(runnerRoot, { recursive: true });
-        fs.writeFileSync(
-            path.join(runnerRoot, `build-${runner}.json`),
-            `${JSON.stringify({ schemaVersion: 1, runner, gitCommit: COMMIT, artifacts: [], stagedMultiPlatform: [candidate.name] })}\n`,
-        );
+        const parts = runner === 'wasi' && wasiParts ? wasiParts : [undefined];
+        for (const [i, part] of parts.entries()) {
+            const dir = i === 0 ? runnerRoot : path.join(inputs, `${runner}-${i}`);
+            fs.mkdirSync(dir, { recursive: true });
+            const manifest = { schemaVersion: 1, runner, part, gitCommit: COMMIT, artifacts: [], stagedMultiPlatform: i ? [] : [candidate.name] };
+            fs.writeFileSync(path.join(dir, `build-${runner}.json`), JSON.stringify(manifest));
+        }
         const prebuilt = path.join(runnerRoot, 'multi', runner, packagePath, 'dist', 'prebuilt');
         for (const target of runnerTargets) {
             fs.mkdirSync(path.join(prebuilt, target, 'lib'), { recursive: true });
@@ -319,6 +328,16 @@ test('the ready-made Node packages built in a job per platform assemble into one
     ]) {
         assert.ok(packed.includes(`package/${file}`), `${file} is in the assembled package`);
     }
+});
+
+test('assembly requires both WASI parts exactly once, with the example staged by the library job alone', () => {
+    const addons = [
+        { directory: 'node', runner: 'node', files: ['m.linux-x64.node'] },
+        { directory: 'node-macos', runner: 'node-macos', files: ['m.darwin-arm64.node'] },
+    ];
+    assert.throws(() => assembleMultiPlatform(addons, ['libraries']), /wasi jobs built libraries instead of commands, libraries/);
+    assert.throws(() => assembleMultiPlatform(addons, ['libraries', 'libraries']), /wasi jobs built libraries, libraries instead/);
+    assert.ok(assembleMultiPlatform(addons, ['libraries', 'commands']).assembled);
 });
 
 test('a train whose node jobs leave out a platform, or build one twice, is refused', () => {
