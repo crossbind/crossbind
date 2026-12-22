@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { configSource } from '../../tooling/playground/compiler/packages.js';
 import Editor, { fitHeight } from '@crossbind/learn/src/Editor.jsx';
 import { ConsoleLines } from '@crossbind/learn/src/output.jsx';
@@ -7,11 +7,23 @@ import { sameProject } from '@crossbind/learn/src/project.js';
 import {
     CONFIG, MAIN, TOKENS, appPrebuilt, filesOf, shortName,
 } from './parts.js';
+import { feelEnd } from './phone.js';
 import { leftWords } from './projects.js';
 
 const LINE = '20px';
 const LINE_PX = 20;
 const textOf = (project, name) => (name === CONFIG ? configSource([...project.packages].sort(), Object.keys(project.files)) : project.files[name] ?? '');
+
+function showTyped(field, output) {
+    const line = field.value.slice(0, field.selectionStart).split('\n').length * LINE_PX;
+    // Its own scroller first, which the Playground's is, then the page's.
+    if (line + LINE_PX > field.scrollTop + field.clientHeight) field.scrollTop = line + LINE_PX - field.clientHeight;
+    const view = field.closest('.view');
+    const { top, bottom } = view.getBoundingClientRect();
+    const past = output.getBoundingClientRect().bottom - bottom;
+    const room = field.getBoundingClientRect().top + line - field.scrollTop - LINE_PX - top;
+    if (past > 0) view.scrollBy(0, Math.min(past, room));
+}
 
 // Where a project is read, run and answered: its files' tabs, the open file's editor, Run and Reset, why Run is off, and
 // the output. A project runs while the sample's prebuilt module serves it, and one that needs a compile compiles with
@@ -34,9 +46,31 @@ export default function Bench({
     const isIdle = runner.phase === 'idle';
     const height = grow ? undefined : fitHeight(textOf(project, shown), LINE_PX);
     const lines = runner.lines.filter((line) => line.stream !== 'done');
+    const output = useRef(null);
+    // Under Run, which can stand at a phone's foot: into view as a run begins, and whole once it has ended.
+    const showOutput = () => output.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    // The keyboard takes the page's foot: what is typed stays in view, and under it as much of Run and the output as fits.
+    const bench = useRef(null);
+    useEffect(() => {
+        const view = bench.current.closest('.view');
+        let before = view.clientHeight;
+        // The page's layout follows its window's resize a frame later.
+        const watch = new ResizeObserver(() => {
+            const isShorter = view.clientHeight < before;
+            before = view.clientHeight;
+            const field = document.activeElement;
+            if (isShorter && field?.matches('textarea') && bench.current.contains(field)) showTyped(field, output.current);
+        });
+        watch.observe(view);
+        return () => watch.disconnect();
+    }, []);
     const run = () => {
         setAsking(false);
-        runner.run({ sampleId: sample.id, project, original: sample.project });
+        runner.run({ sampleId: sample.id, project, original: sample.project }).then((ended) => {
+            feelEnd(ended);
+            showOutput();
+        });
+        showOutput();
     };
     const discard = () => {
         setAsking(false);
@@ -53,7 +87,7 @@ export default function Bench({
     else if (!canRun) why = offWords;
     else if (!isServed && left !== null) why = leftWords(left);
     return (
-        <div class={`bench${grow ? ' grow' : ''}`} onKeyDown={onKeyDown}>
+        <div ref={bench} class={`bench${grow ? ' grow' : ''}`} onKeyDown={onKeyDown}>
             <div class="files" role="tablist" aria-label="Files">
                 {files.map((name) => (
                     <button key={name} type="button" role="tab" aria-selected={name === shown} onClick={() => setOpen(name)}>{shortName(name)}</button>
@@ -95,7 +129,7 @@ export default function Bench({
                 )}
             </div>
             {why && <p class="why">{why}</p>}
-            <div class="out" role="region" aria-label="Output">
+            <div ref={output} class="out" role="region" aria-label="Output">
                 <div class="cap">Output</div>
                 <div class="lines">
                     {runner.phase === 'compiling' && <div class="dimline">Compiling…</div>}

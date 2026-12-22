@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.util.TypedValue;
 import android.graphics.Insets;
 import android.view.Gravity;
@@ -45,6 +46,9 @@ public final class NativeUI implements Extension {
     private long pendingPreview;
     private ScreenChange pendingChange;
     private boolean bars, observing, refreshing;
+    private RadioGroup tabBar;
+    private boolean hidesBars;
+    private Runnable fitBars;
     private Dialog presented;
     private ProgressBar progress;
 
@@ -63,25 +67,66 @@ public final class NativeUI implements Extension {
         }
         FrameLayout parent = (FrameLayout) view.getParent();
         Toolbar toolbar = new Toolbar(view.getContext());
-        RadioGroup tabs = new RadioGroup(view.getContext());
+        RadioGroup tabs = new RadioGroup(view.getContext()) {
+            // The host keeps its activity as the system turns dark or light, and the widgets their first colours.
+            @Override protected void onConfigurationChanged(Configuration configuration) {
+                super.onConfigurationChanged(configuration);
+                View chosen = findViewById(getCheckedRadioButtonId());
+                configureBars(view, toolbar, this, options, call);
+                if (chosen != null) select(this, (String) chosen.getTag());
+            }
+        };
         configureBars(view, toolbar, tabs, options, call);
         JSONArray rows = options.optJSONArray("tabs");
         ViewGroup.LayoutParams original = view.getLayoutParams();
         FrameLayout.LayoutParams layout = new FrameLayout.LayoutParams(-1, -1);
-        int top = dp(view, 56);
+        int top = options.optString("title").isEmpty() ? 0 : dp(view, 56);
         int bottom = rows.length() == 0 ? 0 : dp(view, 56);
         layout.setMargins(0, top, 0, bottom);
         view.setLayoutParams(layout);
-        parent.addView(toolbar, new FrameLayout.LayoutParams(-1, top, Gravity.TOP));
+        if (top > 0) parent.addView(toolbar, new FrameLayout.LayoutParams(-1, top, Gravity.TOP));
         parent.addView(tabs, new FrameLayout.LayoutParams(-1, bottom, Gravity.BOTTOM));
+        fitBars = () -> {
+            WindowInsets insets = view.getRootWindowInsets();
+            // The host ends its views above the keyboard, where the tabs would take the page's room.
+            boolean typing = insets != null && insets.isVisible(WindowInsets.Type.ime());
+            toolbar.setVisibility(hidesBars ? View.GONE : View.VISIBLE);
+            tabs.setVisibility(hidesBars || typing ? View.GONE : View.VISIBLE);
+            int head = hidesBars ? 0 : top, foot = hidesBars || typing ? 0 : bottom;
+            if (layout.topMargin == head && layout.bottomMargin == foot) return;
+            layout.topMargin = head;
+            layout.bottomMargin = foot;
+            view.setLayoutParams(layout);
+        };
+        ViewTreeObserver.OnGlobalLayoutListener room = fitBars::run;
+        view.getViewTreeObserver().addOnGlobalLayoutListener(room);
         bars = true;
+        tabBar = tabs;
         call.onCancel(() -> {
+            view.getViewTreeObserver().removeOnGlobalLayoutListener(room);
+            hidesBars = false;
             parent.removeView(toolbar);
             parent.removeView(tabs);
             view.setLayoutParams(original);
             bars = false;
+            tabBar = null;
         });
         call.send(null);
+    }
+
+    private static boolean select(RadioGroup tabs, String id) {
+        RadioButton item = tabs.findViewWithTag(id);
+        if (item == null) return false;
+        item.setChecked(true);
+        return true;
+    }
+
+    // The bars' own colour in light and in dark, or the theme's.
+    private static int accent(View view, JSONObject colours) {
+        if (colours != null) return TreeAppearance.color(colours, "color", view.getResources().getConfiguration());
+        TypedValue accent = new TypedValue();
+        view.getContext().getTheme().resolveAttribute(android.R.attr.colorAccent, accent, true);
+        return accent.data;
     }
 
     static void configureBars(View view, Toolbar toolbar, RadioGroup tabs, JSONObject options, Call call) {
@@ -106,13 +151,12 @@ public final class NativeUI implements Extension {
             item.setGravity(Gravity.CENTER);
             item.setSingleLine();
             item.setPadding(0, 0, 0, 0);
-            TypedValue accent = new TypedValue();
-            view.getContext().getTheme().resolveAttribute(android.R.attr.colorAccent, accent, true);
             item.setTextColor(new ColorStateList(new int[][] { { android.R.attr.state_checked }, {} },
-                new int[] { accent.data, item.getCurrentTextColor() }));
+                new int[] { accent(view, options.optJSONObject("accent")), item.getCurrentTextColor() }));
             item.setOnCheckedChangeListener((button, checked) -> button.setTypeface(null,
                 checked ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL));
             item.setId(View.generateViewId());
+            item.setTag(row.optString("id"));
             item.setText(row.optString("title"));
             item.setChecked(row.optString("id").equals(options.optString("selected")));
             item.setOnClickListener(button -> press(call, "tab", row));
@@ -322,15 +366,31 @@ public final class NativeUI implements Extension {
                     new ScreenChange(view, call, show);
                 } else covers.beforeCapture(view, call, show);
                 return;
+            case "bars":
+                if (!bars) { call.reject("native-ui: controls not mounted"); return; }
+                if (options.has("selected") && !select(tabBar, options.optString("selected"))) {
+                    call.reject("native-ui: unknown tab");
+                    return;
+                }
+                hidesBars = options.optBoolean("hidden", hidesBars);
+                fitBars.run();
+                break;
             case "predictive":
+                if (options.has("resting")) {
+                    if (android.os.Build.VERSION.SDK_INT >= 34)
+                        HistoryGesture.rest(host.activity(), previews, options.optString("id"), options.optBoolean("resting"));
+                    call.resolve(null);
+                    return;
+                }
                 if (android.os.Build.VERSION.SDK_INT >= 34) {
                     long notifyAt = options.optLong("notifyAt", System.currentTimeMillis() + 150);
                     long id = options.optLong("captureId");
                     if (id != 0) pendingPreview = id;
                     boolean paired = options.optBoolean("reuseOnly");
+                    String own = options.optBoolean("own") ? options.optString("id") : null;
                     covers.beforePreview(view, call, id != 0 && paired && notifyAt == 0,
                         root -> HistoryGesture.start(host.activity(), view, call, previews, id, paired,
-                            notifyAt, root, () -> id == 0 || pendingPreview == id));
+                            notifyAt, root, own, () -> id == 0 || pendingPreview == id));
                 } else call.resolve(null);
                 return;
             case "mount":

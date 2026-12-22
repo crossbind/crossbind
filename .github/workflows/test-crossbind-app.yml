@@ -15,6 +15,7 @@ on:
             # (scripts/ci/test/app-test-paths.test.mjs).
             - extensions/preview/**
             - extensions/clipboard/**
+            - extensions/native-ui/**
             - extensions/activities/**
             - extensions/android-key/**
             - extensions/docker/**
@@ -73,6 +74,7 @@ on:
             # (scripts/ci/test/app-test-paths.test.mjs).
             - extensions/preview/**
             - extensions/clipboard/**
+            - extensions/native-ui/**
             - extensions/activities/**
             - extensions/android-key/**
             - extensions/docker/**

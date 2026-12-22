@@ -46,10 +46,24 @@ interface BarOptions {
     tabs?: readonly Item[];
     selected?: string;
     actions?: readonly Item[];
+    /** The selected tab's and the actions' colour on phones. Defaults to the system's. */
+    accentColor?: import('./renderer.js').NativeColor;
+}
+/** Tabs alone take no top bar, and need no title. */
+interface TabOptions extends Omit<BarOptions, 'title' | 'tabs' | 'actions'> {
+    title?: undefined;
+    tabs: readonly Item[];
+    actions?: undefined;
+}
+interface PageBarOptions {
+    /** While the bars are mounted, ends the page above the keyboard on iOS, as on Android. Defaults to false. */
+    keyboardResize?: boolean;
 }
 type BarSelection = (event: { kind: 'tab' | 'action'; id: string }) => void;
 export declare const controls: {
-    mount(options: BarOptions, onSelect: BarSelection): Promise<Release>;
+    mount(options: (BarOptions | TabOptions) & PageBarOptions, onSelect: BarSelection): Promise<Release>;
+    /** Selects a tab, with no event, or hides the bars and gives the page their room. Phones only. */
+    update(changes: { selected?: string; hidden?: boolean }): Promise<void>;
 };
 export interface ScreenOptions extends BarOptions {
     /** Fills the screen below the toolbar, or sizes to its content above a list. */
@@ -215,6 +229,16 @@ export declare function navigationStack(screens: readonly HTMLElement[], options
     push(id: string): Promise<void>;
     replace(id: string): Promise<void>;
     back(): void;
+    dispose(): void;
+};
+/** Screens a page shows over one another from its own state, with no entry in its history. */
+export declare function screenStack(): {
+    readonly depth: number;
+    /** Runs show in the platform's motion. back(), iOS's swipe from the edge and Android's Back run undo. */
+    push(show: () => void | Promise<void>, undo: () => void | Promise<void>): Promise<void>;
+    back(): Promise<void>;
+    /** Leaves the system's ways back to others while another tab of the page shows. */
+    rest(resting: boolean): void;
     dispose(): void;
 };
 export declare function navigation(render: (href: string) => void | Promise<void>,

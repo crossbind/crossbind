@@ -4,6 +4,7 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.content.res.Configuration;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -34,6 +35,40 @@ final class HistoryGesture implements OnBackAnimationCallback {
     private Call stream;
     private long captureId;
     private PageSnapshot pendingCover;
+    // Of a stack of the page's own, which keeps no entry in the history, and rests while another of its tabs shows.
+    private String own;
+    private boolean resting;
+    private int night;
+
+    private int priority() {
+        // Beside back.take's, so that of the two the newest hears Back.
+        return own == null ? OnBackInvokedDispatcher.PRIORITY_DEFAULT : OnBackInvokedDispatcher.PRIORITY_DEFAULT + 1;
+    }
+
+    private static int night(View view) {
+        return view.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+    }
+
+    // The newest preview that does not rest owns the system's back callback.
+    private static HistoryGesture top(ArrayDeque<HistoryGesture> stack) {
+        for (HistoryGesture each : stack) if (!each.resting) return each;
+        return null;
+    }
+
+    private static void handOver(OnBackInvokedDispatcher dispatcher, HistoryGesture from, HistoryGesture to) {
+        if (from == to) return;
+        if (from != null) {
+            dispatcher.unregisterOnBackInvokedCallback(from);
+            from.reset();
+        }
+        if (to != null) dispatcher.registerOnBackInvokedCallback(to.priority(), to);
+    }
+
+    static void rest(Activity activity, ArrayDeque<HistoryGesture> stack, String own, boolean resting) {
+        HistoryGesture before = top(stack);
+        for (HistoryGesture each : stack) if (own.equals(each.own)) each.resting = resting;
+        handOver(activity.getOnBackInvokedDispatcher(), before, top(stack));
+    }
 
     // Only the cover immediately paired with this push may share its pixels.
     PageSnapshot takeCover(long id) {
@@ -57,8 +92,8 @@ final class HistoryGesture implements OnBackAnimationCallback {
     }
 
     static void start(Activity activity, WebView web, Call call, ArrayDeque<HistoryGesture> stack,
-                      long captureId, boolean reuseOnly, long notifyAt, NativeScreen root, BooleanSupplier current) {
-        if (!current.getAsBoolean() || stack.size() >= 3 || !web.canGoBack()) {
+                      long captureId, boolean reuseOnly, long notifyAt, NativeScreen root, String own, BooleanSupplier current) {
+        if (!current.getAsBoolean() || stack.size() >= 3 || (own == null && !web.canGoBack())) {
             call.resolve(null);
             return;
         }
@@ -69,7 +104,7 @@ final class HistoryGesture implements OnBackAnimationCallback {
         if (notified) call.send("capturing");
         View area = PageSnapshot.area(web);
         PageSnapshot.capture(activity, area, call, null, false, root, snapshot -> {
-            if (!current.getAsBoolean() || stack.size() >= 3 || !web.canGoBack()) {
+            if (!current.getAsBoolean() || stack.size() >= 3 || (own == null && !web.canGoBack())) {
                 call.resolve(null);
                 return;
             }
@@ -77,12 +112,12 @@ final class HistoryGesture implements OnBackAnimationCallback {
             // Native-only stack pushes disable progress and claim the matching
             // cover immediately before both visibility updates.
             attach(activity, web, area, snapshot, call, stack, captureId, reuseOnly,
-                captureId != 0 && reuseOnly && notifyAt == 0);
+                captureId != 0 && reuseOnly && notifyAt == 0, own);
         });
     }
 
     private static void attach(Activity activity, View page, View area, PageSnapshot snapshot, Call call,
-                               ArrayDeque<HistoryGesture> stack, long captureId, boolean reuseOnly, boolean deferMount) {
+                               ArrayDeque<HistoryGesture> stack, long captureId, boolean reuseOnly, boolean deferMount, String own) {
         ImageView previous = new ImageView(activity);
         previous.setScaleType(ImageView.ScaleType.FIT_XY);
         previous.setImageBitmap(snapshot.bitmap);
@@ -102,25 +137,19 @@ final class HistoryGesture implements OnBackAnimationCallback {
         HistoryGesture back = new HistoryGesture(activity, page, previous);
         back.stream = call;
         back.captureId = captureId;
+        back.own = own;
+        back.night = night(page);
         if (captureId != 0) back.pendingCover = snapshot;
         OnBackInvokedDispatcher dispatcher = activity.getOnBackInvokedDispatcher();
-        if (!stack.isEmpty()) {
-            dispatcher.unregisterOnBackInvokedCallback(stack.peek());
-            stack.peek().reset();
-        }
+        HistoryGesture covered = top(stack);
         stack.push(back);
         // The host registered its history callback first. back.take and the preview
         // use higher priorities and must still be able to intercept this gesture.
-        dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, back);
+        handOver(dispatcher, covered, back);
         call.onCancel(() -> {
-            boolean active = stack.peek() == back;
+            HistoryGesture before = top(stack);
             stack.remove(back);
-            if (active) {
-                dispatcher.unregisterOnBackInvokedCallback(back);
-                back.reset();
-                if (!stack.isEmpty())
-                    dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, stack.peek());
-            }
+            handOver(dispatcher, before, top(stack));
             if (previous.getParent() == parent) parent.removeView(previous);
             previous.setImageDrawable(null);
         });
@@ -139,7 +168,7 @@ final class HistoryGesture implements OnBackAnimationCallback {
         boolean fits = previous.getParent() == null
             ? previous.getLayoutParams().width == area.getWidth() && previous.getLayoutParams().height == area.getHeight()
             : previous.getWidth() == area.getWidth() && previous.getHeight() == area.getHeight();
-        if (ValueAnimator.areAnimatorsEnabled() && !keyboard() && (activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0
+        if (ValueAnimator.areAnimatorsEnabled() && !keyboard() && night == night(page) && (activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0
                 && fits) {
             // A gesture may arrive before the matching cover, or without one.
             mountPreview();
@@ -162,7 +191,8 @@ final class HistoryGesture implements OnBackAnimationCallback {
     @Override public void onBackProgressed(BackEvent event) {
         if (committing || settling != null || previous.getVisibility() != View.VISIBLE) return;
         float progress = event.getProgress();
-        direction = event.getSwipeEdge() == BackEvent.EDGE_LEFT ? 1 : -1;
+        // A held back button comes from no edge.
+        direction = event.getSwipeEdge() == BackEvent.EDGE_RIGHT ? -1 : 1;
         moved = true;
         for (View child : moving) {
             child.setTranslationX(direction * page.getWidth() * .32f * progress);

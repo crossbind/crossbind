@@ -1,6 +1,6 @@
 import '/crossbind.js';
 import { render } from 'preact';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { events } from '@crossbind/extension-app/page';
 import { preview } from '@crossbind/extension-preview/page';
 import Learn from './Learn.jsx';
@@ -10,16 +10,22 @@ import Projects from './Projects.jsx';
 import Settings from './Settings.jsx';
 import SignIn from './SignIn.jsx';
 import { areasOf, followTheme } from './parts.js';
+import { IS_PHONE, mountTabs, selectTab } from './phone.js';
+import { useWide } from './wide.js';
 import './styles.css';
 
 const AREAS = areasOf(__APP_PROJECTS__);
 
-// The app's own page: its areas as tabs under a phone's screen and a sidebar on a desktop, Learn first. Each area keeps
-// its state while another shows. The page knows one account, as the extension gives it as the page starts, which a
-// sign-in, a sign-out, the deletion, a list read signed out and a compile the cloud answered signed out change. A link
-// reaches it through the extension alone: the page reads nothing of its own address.
+// The app's own page: its areas as the system's tabs on a phone (phone.js) and a sidebar on a wide page, Learn first. Each
+// area keeps its state while another shows, and the area shown, chosen again, goes back to its root. The page knows one
+// account, as the extension gives it as the page starts, which a sign-in, a sign-out, the deletion, a list read signed
+// out and a compile the cloud answered signed out change. A link reaches it through the extension alone: the page reads
+// nothing of its own address.
 function App() {
     const [area, setArea] = useState(AREAS[0]);
+    const [again, setAgain] = useState(0);
+    const [tabs, setTabs] = useState(IS_PHONE ? 'coming' : 'page');
+    const isWide = useWide();
     const [state, setState] = useState(null);
     const [said, setSaid] = useState(null);
     const [note, setNote] = useState(null);
@@ -46,6 +52,26 @@ function App() {
             setCleared((now) => [...now, result]);
         },
     };
+    const choose = useRef(null);
+    choose.current = (name) => (name === area ? setAgain((count) => count + 1) : setArea(name));
+    // While its page is narrow. It shows tabs of its own where the system's do not come.
+    useEffect(() => {
+        if (!IS_PHONE || isWide) return undefined;
+        let isOver = false;
+        const mounted = globalThis.Crossbind.initNative().then(() => mountTabs(AREAS, area, (name) => choose.current(name)));
+        mounted.then(() => !isOver && setTabs('up'), (error) => {
+            setTabs('page');
+            globalThis.reportError(error);
+        });
+        return () => {
+            isOver = true;
+            setTabs('coming');
+            mounted.then((unmount) => unmount(), () => {});
+        };
+    }, [isWide]);
+    useEffect(() => {
+        if (tabs === 'up') selectTab(area);
+    }, [area, tabs]);
     // Listening first, then asking for what was held, which misses none.
     useEffect(() => {
         let stops = [];
@@ -95,8 +121,8 @@ function App() {
         account, compile, left, onSignIn: startSignIn,
     };
     const views = {
-        Learn: <Learn {...benches} isShown={area === 'Learn'} />,
-        Playground: <Playground {...benches} isShown={area === 'Playground'} />,
+        Learn: <Learn {...benches} isShown={area === 'Learn'} again={again} />,
+        Playground: <Playground {...benches} isShown={area === 'Playground'} again={again} />,
         Projects: (
             <Projects
                 isShown={area === 'Projects'}
@@ -108,17 +134,19 @@ function App() {
                 onLinkTaken={(taken) => setLinked((now) => (now === taken ? null : now))}
             />
         ),
-        Settings: <Settings isShown={area === 'Settings'} state={state} said={said} cleared={cleared} onSignIn={startSignIn} onSignedOut={signedOut} />,
+        Settings: <Settings isShown={area === 'Settings'} again={again} state={state} said={said} cleared={cleared} onSignIn={startSignIn} onSignedOut={signedOut} />,
     };
     return (
         <>
             {AREAS.map((name) => <main key={name} class="view" aria-label={name} hidden={name !== area}>{views[name]}</main>)}
-            <nav class="areas" aria-label="Areas">
-                <div class="brand">{APP_NAME}</div>
-                {AREAS.map((name) => (
-                    <button key={name} type="button" aria-current={name === area ? 'page' : undefined} onClick={() => setArea(name)}>{name}</button>
-                ))}
-            </nav>
+            {(isWide || tabs === 'page') && (
+                <nav class="areas" aria-label="Areas">
+                    <div class="brand">{APP_NAME}</div>
+                    {AREAS.map((name) => (
+                        <button key={name} type="button" aria-current={name === area ? 'page' : undefined} onClick={() => choose.current(name)}>{name}</button>
+                    ))}
+                </nav>
+            )}
             <SignIn attempt={signIn} onSignedIn={signedIn} />
         </>
     );

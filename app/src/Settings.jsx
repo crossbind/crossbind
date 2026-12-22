@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { licenses } from 'crossbind/licenses';
 import { preview } from '@crossbind/extension-preview/page';
-import { useLayer } from './layers.js';
 import { APP_NAME } from './name.js';
+import { usePages } from './pages.js';
 import Sheet from './Sheet.jsx';
 import { cloudHostOf } from './projects.js';
 import {
@@ -32,13 +32,13 @@ function LicenseRow({ component }) {
     );
 }
 
-function Licenses({ onBack }) {
+function Licenses({ root, onBack }) {
     const [listed, setListed] = useState({ components: null, failure: null });
     useEffect(() => {
         licenses().then((components) => setListed({ components, failure: null }), (error) => setListed({ components: null, failure: error.message }));
     }, []);
     return (
-        <div class="page">
+        <div ref={root} class="page">
             <div class="crumb"><button type="button" onClick={onBack}>‹ Settings</button></div>
             <div class="head"><h1>Licenses</h1></div>
             {listed.failure && <p class="hint">{listed.failure}</p>}
@@ -143,13 +143,13 @@ function ProjectData({
 }
 
 export default function Settings({
-    isShown, state, said, cleared, onSignIn, onSignedOut,
+    isShown, again, state, said, cleared, onSignIn, onSignedOut,
 }) {
     const [isListing, setListing] = useState(false);
     const [isDeleting, setDeleting] = useState(false);
     const [projects, setProjects] = useState([]);
     const [words, setWords] = useState({});
-    useLayer(isShown && isListing, () => setListing(false));
+    const pages = usePages({ isShown, again });
     const account = state?.account;
 
     const readProjects = () => preview.projects().then(({ projects: noted }) => setProjects(noted), () => setProjects([]));
@@ -170,10 +170,10 @@ export default function Settings({
     };
     const clear = (id) => preview.clearData(id).catch((error) => setWords((now) => ({ ...now, [id]: error.message })));
 
-    if (isListing) return <Licenses onBack={() => setListing(false)} />;
+    if (isListing) return <Licenses root={pages.root} onBack={pages.back} />;
     const host = cloudHostOf(state?.cloud);
     return (
-        <div class="page">
+        <div ref={pages.root} class="page">
             <div class="head"><h1>Settings</h1></div>
             <div class="label">Account</div>
             <div class="rows">
@@ -221,7 +221,7 @@ export default function Settings({
                     <p class="line">{ABOUT}</p>
                     <div class="sub">{`Built with crossbind ${__CROSSBIND_VERSION__}`}{__APP_PROJECTS__ && <><br />{protocolLine(PROTOCOLS)}</>}</div>
                 </div>
-                <button type="button" class="row" onClick={() => setListing(true)}><span class="main">Licenses</span></button>
+                <button type="button" class="row" onClick={() => pages.open(() => setListing(true), () => setListing(false))}><span class="main">Licenses</span></button>
                 <a class="row" href={PRIVACY_URL} target="_blank" rel="noreferrer"><span class="main">Privacy</span></a>
             </div>
             <DeleteAccount

@@ -8,11 +8,12 @@
 import { accountSteps, browseByRun } from './account.js';
 import { DEVICE_PART } from '../src/device.js';
 import { DEVICE_FLOW, deviceShots } from './device.js';
+import { IS_PHONE, areTabsUp } from '../src/phone.js';
 import {
     NAVIGATIONS, navigationCode, pageTries, probeCode,
 } from './probe.mjs';
 import {
-    CONTROL_MS, RUN_MS, STATUS_BAR, area, control, discardEdits, find, go, learnList, nameOf, offTheApp, openStep, pick, press, runShown, say, sleep, toRun, type, waitFor,
+    CONTROL_MS, RUN_MS, STATUS_BAR, area, closePage, control, discardEdits, find, go, learnList, nameOf, offTheApp, openStep, pick, press, runShown, say, sleep, toRun, type, waitFor,
 } from './page.js';
 
 const KEY = 'crossbind.app.e2e';
@@ -54,7 +55,7 @@ async function runAll() {
         const run = await runShown();
         say('RAN', { area: 'learn', row, ...run });
         if (run.lines.length > longest.lines) longest = { row, lines: run.lines.length };
-        await press('button', '‹ Learn');
+        await closePage('Learn');
     }
     await go('Playground');
     for (const option of [...(await control('combobox', 'Sample')).options]) {
@@ -65,15 +66,53 @@ async function runAll() {
     return longest.row;
 }
 
-// R6 with a step's longest output: the frame hidden, the output's box against the viewport, the areas' bar in view.
+// R6 with a step's longest output: the frame hidden, the output's box against the viewport, the areas in view: a
+// desktop's sidebar, or a phone's tabs, the system's own, which the run reads off the screen where it can.
 async function measureR6(row) {
     await openStep(row);
     const run = await runShown();
-    const out = area().querySelector('.out').getBoundingClientRect();
-    const areas = document.querySelector('nav.areas').getBoundingClientRect();
+    const out = await waitFor(() => {
+        const box = area().querySelector('.out').getBoundingClientRect();
+        return Math.floor(box.bottom) <= area().getBoundingClientRect().bottom && box;
+    }, CONTROL_MS, 'the whole output, scrolled into view,');
+    const areas = document.querySelector('nav.areas')?.getBoundingClientRect();
     say('R6', {
         row, lines: run.lines.length, frame: run.frame, viewport: { width: innerWidth, height: innerHeight },
-        out: { top: out.top, height: out.height }, areas: { top: areas.top, bottom: areas.bottom, left: areas.left, right: areas.right },
+        out: { top: out.top, height: out.height }, areas: areas ? { top: areas.top, bottom: areas.bottom, left: areas.left, right: areas.right } : null,
+        tabs: IS_PHONE ? (await toRun('tabs')).tabs : null,
+    });
+}
+
+// The place a page is opened from, kept: Learn's list scrolled, a step opened at its own top and closed again.
+async function checkPlace() {
+    await learnList();
+    const view = area();
+    view.scrollTo(0, view.scrollHeight / 2);
+    const left = view.scrollTop;
+    const row = [...view.querySelectorAll('button.row')].find((each) => each.getBoundingClientRect().top > view.getBoundingClientRect().top);
+    await press('button', nameOf(row));
+    await control('button', '‹ Learn');
+    const opened = area().scrollTop;
+    await closePage('Learn');
+    say('PLACE', { left, opened, back: area().scrollTop });
+    area().scrollTo(0, 0);
+}
+
+// A phone's tabs as its user touches them, where the run can: each shows its area, and the one that shows goes back to
+// its root.
+async function checkTabs() {
+    const { isAndroid } = await toRun('sessions');
+    if (!isAndroid) return;
+    await openStep('1.1 A function');
+    const touched = async (words, isThere) => {
+        await toRun('touch', { words });
+        return waitFor(isThere, CONTROL_MS, `${words} after a touch`).then(() => true, () => false);
+    };
+    const showing = (name) => area()?.getAttribute('aria-label') === name;
+    say('TABS', {
+        playground: await touched('Playground', () => showing('Playground')),
+        learn: await touched('Learn', () => showing('Learn') && find('button', '‹ Learn', area())),
+        root: await touched('Learn', () => showing('Learn') && !find('button', '‹ Learn', area())),
     });
 }
 
@@ -236,7 +275,7 @@ async function checkLicenses() {
         await waitFor(() => !rust.querySelector('pre'), CONTROL_MS, "Rust's own library's text gone, its row closed");
     }
     say('LICENSES', { rows: rows.map((row) => row.querySelector('summary').textContent.replace(/\s+/g, ' ').trim()), names: rows.map(rowName), before, opened });
-    await press('button', '‹ Settings');
+    await closePage('Settings');
     await go('Learn');
 }
 
@@ -302,6 +341,8 @@ async function learnAndPlayground() {
     checkTheme();
     const longest = await runAll();
     await measureR6(longest);
+    await checkPlace();
+    await checkTabs();
     await checkPlayground();
     await checkReset('learn');
     await checkReset('playground');
@@ -378,7 +419,7 @@ async function flow() {
     // never ran.
     say('LOADED');
     const isPhone = /iPhone|iPad|Android/.test(navigator.userAgent);
-    await waitFor(() => find('button', 'Learn', document.querySelector('nav.areas')), CONTROL_MS, "the page's areas");
+    await waitFor(() => area() && (IS_PHONE ? areTabsUp() : find('button', 'Learn', document.querySelector('nav.areas'))), CONTROL_MS, "the page's areas");
     const {
         only, run: runId, projects, opensSignIn,
     } = await toRun('plan');

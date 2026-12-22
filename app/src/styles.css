@@ -127,6 +127,13 @@ h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spa
 dialog.sheet { width: 100%; max-width: none; margin: auto 0 0; padding: 0; border: 0; border-top: 1px solid var(--line-strong); border-radius: 12px 12px 0 0; background: var(--bg); color: var(--text); }
 [data-theme='light'] dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.32); }
 [data-theme='dark'] dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.5); }
+/* A phone's comes up from the foot, as the system's own do. */
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+    dialog.sheet[open] { animation: sheet-up 0.36s cubic-bezier(0.32, 0.72, 0, 1); }
+    dialog.sheet[open]::backdrop { animation: sheet-dim 0.36s ease-out; }
+}
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes sheet-dim { from { opacity: 0; } }
 .sheet .in { padding: 22px 16px 34px; }
 .sheet h2 { margin: 0 0 14px; font-size: 20px; font-weight: 600; }
 .say { margin: 0 0 14px; font-size: 15px; line-height: 1.45; }

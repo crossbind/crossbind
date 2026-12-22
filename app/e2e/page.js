@@ -1,8 +1,9 @@
 // What the scripted flow of the app's own run (e2e/flow.js, e2e/account.js) does with the page, in a test build alone:
-// it finds the page's own controls by their role and their words, presses and types as its user does, reads what the
-// page shows, and says what it found on the console, which the app's output carries to the run, each line
-// `APP E2E <what> <json>`. What the run's stand-in for crossbind cloud answers next it asks of the run itself, on the
-// device's loopback. It calls nothing past the page.
+// it finds the page's own controls by their role and their words, presses and types as its user does, a phone's tabs as
+// the system tells the page of a press, reads what the page shows, and says what it found on the console, which the
+// app's output carries to the run, each line `APP E2E <what> <json>`. What the run's stand-in for crossbind cloud
+// answers next it asks of the run itself, on the device's loopback. It calls nothing past the page.
+import { IS_PHONE, pressTab } from '../src/phone.js';
 import { RUN_PORT, WAYS } from './test-build.mjs';
 
 export const POLL_MS = 50;
@@ -65,7 +66,17 @@ const ROLES = {
 export const find = (role, name, within = document) => [...within.querySelectorAll(ROLES[role])].find((node) => shown(node) && nameOf(node) === name);
 export const control = (role, name, within) => waitFor(() => find(role, name, within ?? area()), CONTROL_MS, `the ${role} "${name}"`);
 export const press = async (role, name, within) => (await control(role, name, within)).click();
-export const go = (name) => press('button', name, document.querySelector('nav.areas'));
+// An area chosen, in a desktop's sidebar or by a phone's tab, and showing. The one that shows goes back to its root.
+export async function go(name) {
+    if (IS_PHONE) pressTab(name);
+    else await press('button', name, document.querySelector('nav.areas'));
+    await waitFor(() => area()?.getAttribute('aria-label') === name, CONTROL_MS, name);
+}
+// A page under an area closed by its own button, once the area's root is back.
+export async function closePage(name) {
+    await press('button', `‹ ${name}`);
+    await waitFor(() => !find('button', `‹ ${name}`, area()), CONTROL_MS, `${name}'s root`);
+}
 
 export async function type(name, text, within) {
     const box = await control('textbox', name, within);
@@ -106,12 +117,15 @@ export async function runShown() {
 }
 
 export async function learnList() {
-    await go('Learn');
-    if (find('button', '‹ Learn', area())) await press('button', '‹ Learn');
+    if (area()?.getAttribute('aria-label') !== 'Learn') await go('Learn');
+    if (find('button', '‹ Learn', area())) await closePage('Learn');
 }
 export async function openStep(row) {
     await learnList();
     await press('button', row);
+    await control('button', '‹ Learn');
+    // A page moving in takes no press of its user's yet.
+    await waitFor(() => !document.documentElement.dataset.cbMotion, CONTROL_MS, "the step's page at rest");
 }
 
 // A step's or a sample's edits discarded as its user discards them, Reset and then Discard; none where none were made.

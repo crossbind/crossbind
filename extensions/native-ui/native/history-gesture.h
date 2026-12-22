@@ -4,6 +4,8 @@
 @public
     std::optional<Call> stream;
     UIView *preview;
+    UIUserInterfaceStyle style;
+    BOOL resting;
 }
 @end
 @implementation CBHistoryEntry
@@ -30,9 +32,22 @@ static UIView *editingView(UIView *view) {
     NSUInteger sequence;
 }
 - (void)push:(Call)call page:(WKWebView *)page afterUpdates:(BOOL)updates;
+- (void)rest:(const std::string &)key value:(BOOL)resting;
 @end
 
 @implementation CBHistoryGesture
+// The newest screen whose stack does not rest behind another tab.
+- (CBHistoryEntry *)top {
+    for (CBHistoryEntry *entry in entries.reverseObjectEnumerator) if (!entry->resting) return entry;
+    return nil;
+}
+- (void)rest:(const std::string &)key value:(BOOL)resting {
+    for (CBHistoryEntry *entry in entries) {
+        if (!entry->stream || entry->stream->options()["id"].asString("") != key) continue;
+        if (resting && entry == active) [self reset];
+        entry->resting = resting;
+    }
+}
 - (void)reset {
     ++sequence;
     [front.layer removeAllAnimations];
@@ -60,11 +75,14 @@ static UIView *editingView(UIView *view) {
 }
 - (void)push:(Call)call page:(WKWebView *)page afterUpdates:(BOOL)updates {
     UIView *host = page.superview;
-    if (!host.window || active || UIAccessibilityIsReduceMotionEnabled() || entries.count >= 3)
+    // A stack of the page's own has no other way back, so its swipe works without a picture too.
+    const BOOL own = call.options()["own"].asBool(false);
+    const BOOL still = UIAccessibilityIsReduceMotionEnabled();
+    if (!host.window || active || (still && !own) || entries.count >= 3)
         return call.resolve();
     // Native screens slide with their bars. Embedded views slide with the page.
-    UIView *snapshot = [host resizableSnapshotViewFromRect:screenArea(page) afterScreenUpdates:updates withCapInsets:UIEdgeInsetsZero];
-    if (!snapshot) return call.resolve();
+    UIView *snapshot = still ? nil : [host resizableSnapshotViewFromRect:screenArea(page) afterScreenUpdates:updates withCapInsets:UIEdgeInsetsZero];
+    if (!snapshot && !own) return call.resolve();
     if (!edge) {
         entries = [NSMutableArray array];
         web = page;
@@ -79,6 +97,7 @@ static UIView *editingView(UIView *view) {
     CBHistoryEntry *entry = [CBHistoryEntry new];
     entry->stream = call;
     entry->preview = snapshot;
+    entry->style = host.traitCollection.userInterfaceStyle;
     snapshot.userInteractionEnabled = NO;
     snapshot.accessibilityElementsHidden = YES;
     [entries addObject:entry];
@@ -93,7 +112,7 @@ static UIView *editingView(UIView *view) {
     CGFloat inset = sign < 0 ? CGRectGetMaxX(area) - point.x : point.x - CGRectGetMinX(area);
     if (inset > 22 || !CGRectContainsPoint(area, point)) return NO;
     if (returning) [self reset];
-    if (active || !entries.count || web.window.rootViewController.presentedViewController) return NO;
+    if (active || !self.top || web.window.rootViewController.presentedViewController) return NO;
     touchStart = point;
     return YES;
 }
@@ -116,9 +135,10 @@ static UIView *editingView(UIView *view) {
         CGRect area = screenArea(web);
         width = area.size.width;
         if (width <= 0) return;
-        active = entries.lastObject;
+        active = self.top;
         if (!active) return;
-        if (CGSizeEqualToSize(active->preview.bounds.size, area.size) && !UIAccessibilityIsReduceMotionEnabled()) {
+        if (CGSizeEqualToSize(active->preview.bounds.size, area.size) && active->style == host.traitCollection.userInterfaceStyle
+            && !UIAccessibilityIsReduceMotionEnabled()) {
             front = [host resizableSnapshotViewFromRect:area afterScreenUpdates:NO withCapInsets:UIEdgeInsetsZero];
             if (front) {
                 front.accessibilityElementsHidden = YES;

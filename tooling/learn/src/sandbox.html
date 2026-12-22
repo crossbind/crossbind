@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jKaV+X86DLiY2auQuHoMa8OFPixWGcet3ExaE2WkCVs=' blob: 'unsafe-eval' 'wasm-unsafe-eval'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8yl4nzvUcTqyRVJN2X1oA1mBYdSVPrjbetnUmVJ+h74=' blob: 'unsafe-eval' 'wasm-unsafe-eval'; base-uri 'none'; form-action 'none'">
 <title>crossbind playground sandbox</title>
 <script>
 (() => {
@@ -29,7 +29,14 @@
     const sandboxConsole = Object.freeze({ log: print('log'), info: print('log'), debug: print('log'), warn: print('warn'), error: print('error') });
     const NATIVE = Symbol.for('crossbind.playground.native');
     const TOKEN = /^[a-z0-9-]{8,64}$/;
-    const decode = (base64) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    // A compile's module comes as base64, one built ahead of time as its bytes.
+    const bytesOf = (wasm) => {
+        if (typeof wasm !== 'string') return wasm;
+        const binary = atob(wasm);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+        return bytes;
+    };
     const blobUrl = (text) => URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
 
     function loadScript(text) {
@@ -71,7 +78,7 @@
     // which becomes that module's URL here, where the frame made it.
     async function run({ js, wasm, modules, token, relays }) {
         if (!TOKEN.test(token) || !Array.isArray(modules) || modules.length === 0) throw new Error('the page sent nothing to run');
-        const compiled = await WebAssembly.compile(decode(wasm));
+        const compiled = await WebAssembly.compile(bytesOf(wasm));
         await loadScript(js);
         globalThis[NATIVE] = await globalThis.Crossbind.initNative({
             useWorker: false,

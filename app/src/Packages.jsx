@@ -8,11 +8,11 @@ const SOURCES = Object.freeze([['port', 'crossbind ports'], ['crate', 'crates.io
 // Remove, and under one added the line that uses it, which Add writes into main.js where main.js imports it. No search
 // and no versions: crossbind.config.js's tab shows what a compile takes. A project with a package compiles.
 export default function Packages({
-    project, onAdd, onRemove, onBack,
+    project, root, onAdd, onRemove, onBack,
 }) {
     const isFull = !canAddPackage(project);
     return (
-        <div class="page">
+        <div ref={root} class="page">
             <div class="crumb"><button type="button" onClick={onBack}>‹ Playground</button></div>
             <div class="head"><h1>Packages</h1></div>
             {isFull && <p class="hint">{FULL_WORDS}</p>}

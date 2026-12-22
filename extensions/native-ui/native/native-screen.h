@@ -1,5 +1,15 @@
+// The bars' own colour in light and in dark, or the system's tint.
+static UIColor *accentColor(const Value &options) {
+    const Value accent = options["accent"];
+    if (accent.isNull()) return nil;
+    return [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
+        return treeColor(accent, "color", traits.userInterfaceStyle == UIUserInterfaceStyleDark);
+    }];
+}
+
 // Shared by page controls and full-screen native roots.
 static void configureHeading(UINavigationBar *bar, id target, const Value &options) {
+    bar.tintColor = accentColor(options);
     UINavigationItem *heading = [[UINavigationItem alloc] initWithTitle:stringOf(options["title"])];
     NSMutableArray *buttons = [NSMutableArray array];
     for (const auto &entry : options["actions"].asArray()) {
@@ -13,6 +23,7 @@ static void configureHeading(UINavigationBar *bar, id target, const Value &optio
 }
 
 static void configureTabs(UITabBar *tabs, const Value &options) {
+    tabs.tintColor = accentColor(options);
     NSMutableArray *items = [NSMutableArray array];
     UITabBarItem *selected = nil;
     for (const auto &entry : options["tabs"].asArray()) {

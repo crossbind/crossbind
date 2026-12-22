@@ -57,6 +57,14 @@ final class TreeAppearance {
     }
 
     private int color(String name, boolean dark) {
+        return color(style, name, dark);
+    }
+
+    static int color(JSONObject style, String name, Configuration configuration) {
+        return color(style, name, (configuration.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
+    }
+
+    private static int color(JSONObject style, String name, boolean dark) {
         String hex = style.optString(dark ? name + "Dark" : name, style.optString(name));
         // Wire colours are RGB or RGBA. Android packs alpha first.
         int value = (int) Long.parseLong(hex.substring(1), 16);

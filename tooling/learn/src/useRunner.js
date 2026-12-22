@@ -13,7 +13,8 @@ export const unreachable = ({ t } = ENGLISH) => t('The playground service cannot
 // is (`prebuilt(sampleId)`, prebuilt.js), how a project compiles (`compile(request)`, which sends the project as a
 // compile takes it and resolves to the compiler's answer, compiled.js), whether it can now (`canCompile`) and in which
 // language its notices and lines read (`i18n`, text.js). A caller that relays the frame's `learn` gives `relay()`, which
-// makes each run its own `{ call(name, options), end() }`.
+// makes each run its own `{ call(name, options), end() }`. `run` resolves to how the run ended: 'done', 'error',
+// 'timeout' or 'stopped' (sandbox.js), 'failed' where no module came, or 'none' where it began none.
 export function useRunner({
     compile, canCompile, prebuilt, relay, i18n = ENGLISH,
 }) {
@@ -43,26 +44,29 @@ export function useRunner({
     async function run({ sampleId, project, original }) {
         const sample = prebuilt(sampleId);
         const fromPrebuilt = canRunPrebuilt(sample, project, original);
-        if (phase !== 'idle' || !(fromPrebuilt || canCompile)) return;
+        if (phase !== 'idle' || !(fromPrebuilt || canCompile)) return 'none';
         clear();
         const started = performance.now();
         setPhase(fromPrebuilt ? 'loading' : 'compiling');
         let relayed = null;
         try {
             const module = fromPrebuilt ? await loadPrebuilt(sample, i18n) : await compileProject(project);
-            if (!module) return;
+            if (!module) return 'failed';
             setPhase('running');
             relayed = relay?.() ?? null;
             const runner = runInSandbox({
                 js: module.js, wasm: module.wasm, imports: module.imports, code: project.files[MAIN] ?? '', scripts: scriptsOf(project), onOutput: print, relay: relayed?.call, i18n,
             });
             stopRun.current = runner.stop;
-            if (await runner.done === 'done') {
+            const ended = await runner.done;
+            if (ended === 'done') {
                 print({ stream: 'done', text: '=> done' });
                 setLastRun({ prebuilt: fromPrebuilt, seconds: (performance.now() - started) / 1000 });
             }
+            return ended;
         } catch (error) {
             setNotice({ text: error.message || unreachable(i18n) });
+            return 'failed';
         } finally {
             relayed?.end();
             stopRun.current = null;

@@ -41,6 +41,40 @@ export const DEVICE_STEPS = Object.freeze([
             tryIt('Count the pixels brighter than 200.'),
         ],
     },
+    {
+        sample: 'form',
+        title: 'A form',
+        names: ['sheet.present'],
+        lede: "The system's own form asks for a year, and your C++ writes it in Roman numerals.",
+        blocks: [
+            { type: 'p', text: "`learn.call('sheet.present', { title, input })` asks the app for a form with one field, which `input` names. It gives what was typed, or `null` where the form was cancelled." },
+            { type: 'p', text: '`roman` in `native.cpp` takes the year as a number. One it cannot write throws, and the exception reaches `main.js` as an error.' },
+            { type: 'p', text: 'In your own app the page calls `sheet.present` itself, with the fields, switches and buttons it needs, and can check an answer while the form is still open.' },
+            tryIt('Ask for the year 4000, and catch the error.'),
+        ],
+    },
+    {
+        sample: 'menu',
+        title: 'A menu',
+        names: ['actions.show'],
+        lede: "Your C++ gives the choices, the system's menu shows them, and your C++ answers the one that was picked.",
+        blocks: [
+            { type: 'p', text: "`planets` returns a `std::vector`, which `toArray` makes an array of. `learn.call('actions.show', { title, items })` asks the app to show it, and gives the item that was picked, or `null`." },
+            { type: 'p', text: 'In your own app the page calls `actions.show` itself, with an id and a title for each choice.' },
+            tryIt('Add the moon, whose gravity is 0.166 of the Earth’s.'),
+        ],
+    },
+    {
+        sample: 'rhythm',
+        title: 'A rhythm you feel',
+        names: ['haptics.impact'],
+        lede: 'Your C++ turns a word into Morse code, and a phone taps it into your hand.',
+        blocks: [
+            { type: 'p', text: "`morse` in `native.cpp` looks each letter up in a table. `learn.call('haptics.impact', { pattern })` plays a light tap for a dot and a heavy one for a dash, and waits until the last." },
+            { type: 'p', text: "In your own app the page calls `haptics.impact('light')` itself, as a list snaps or a level is reached. A phone feels it, and a desktop has none." },
+            tryIt('Play your own name.'),
+        ],
+    },
 ].map((step) => Object.freeze({
     ...step, part: DEVICE_PART, names: Object.freeze(step.names), blocks: Object.freeze(step.blocks),
 })));

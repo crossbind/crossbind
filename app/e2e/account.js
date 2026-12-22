@@ -7,8 +7,9 @@
 import { events, invoke } from '@crossbind/extension-app/page';
 import { preview } from '@crossbind/extension-preview/page';
 import { PROJECTS_FUNCTIONS } from './functions.js';
+import { IS_PHONE } from '../src/phone.js';
 import {
-    area, control, discardEdits, find, go, nameOf, openStep, pick, press, runShown, say, sheet, sleep, toRun, type, waitFor,
+    area, closePage, control, discardEdits, find, go, nameOf, openStep, pick, press, runShown, say, sheet, sleep, toRun, type, waitFor,
 } from './page.js';
 
 const SHEET_MS = 30000;
@@ -46,13 +47,8 @@ async function shot(name, part = '6b') {
 }
 
 const rows = () => [...area().querySelectorAll('.rows > button.row')];
-const tabs = () => document.querySelector('nav.areas');
-// A touch as its user's on Android, on a control found by its words: brought into view first, as its user scrolls to
-// it, as a touch lands where the control shows.
-async function touch(name, within = area()) {
-    (await control('button', name, within)).scrollIntoView({ block: 'center' });
-    return toRun('touch', { words: name });
-}
+// A touch as its user's on Android, on an area's tab, which is the system's.
+const touchTab = (name) => toRun('touch', { words: name });
 const nameOfRow = (row) => row.querySelector('.main')?.firstChild?.textContent ?? '';
 const listed = () => rows().map((row) => ({ name: nameOfRow(row), sub: textIn(row, '.sub') }));
 const rowOf = (name) => waitFor(() => rows().find((row) => nameOfRow(row) === name), SHEET_MS, `the row of ${name}`);
@@ -211,7 +207,7 @@ async function linkSignedOut() {
     await signIn('main');
     await waitFor(() => document.querySelector('main.view[aria-label="Projects"] dialog.sheet dl.kv'), SHEET_MS, "the link's sheet, checked as the account came");
     const openInHidden = document.querySelectorAll('main.view[hidden] dialog[open]').length;
-    if (isAndroid) await touch('Learn', tabs()).catch(() => null);
+    if (isAndroid) await touchTab('Learn').catch(() => null);
     else await go('Learn');
     const took = await waitFor(() => area()?.getAttribute('aria-label') === 'Learn', PRESS_MS, 'Learn after a press').then(() => true, () => false);
     say('LINKWAITED', { waiting, hidden: { openInHidden, took } });
@@ -321,7 +317,7 @@ async function compiling({ projects: hasProjects }) {
     await type('native.cpp', `${(await control('textbox', 'native.cpp')).value}\n// an edit of the run's\n`);
     compiled.learn = await runShown();
     await discardEdits();
-    await press('button', '‹ Learn');
+    await closePage('Learn');
     // The cloud no longer takes the token: the device signs out, and Run is off with Sign in under it.
     await toRun('revoke');
     await go('Playground');
@@ -346,11 +342,12 @@ async function packages() {
     await press('button', 'Add', rowIn('crossbind ports', 'sqlite3'));
     await press('button', 'Add', rowIn('crossbind ports', 'zlib'));
     const lines = { sqlite3: textIn(rowIn('crossbind ports', 'sqlite3'), '.use'), zlib: textIn(rowIn('crossbind ports', 'zlib'), '.use') };
-    await press('button', '‹ Playground');
+    await closePage('Playground');
     const tabs = [...area().querySelectorAll('.files [role="tab"]')].map(nameOf);
     await press('tab', 'main.js');
     const main = (await control('textbox', 'main.js')).value.split('\n')[0];
     await press('button', 'Packages');
+    await control('region', 'crates.io');
     await press('button', 'Remove', rowIn('crossbind ports', 'zlib'));
     const removed = !textIn(rowIn('crossbind ports', 'zlib'), '.use');
     for (const [source, name] of [['crossbind ports', 'expat'], ['crossbind ports', 'iconv'], ['crossbind ports', 'zlib'], ['crossbind ports', 'zstd'], ['crates.io', 'uuid'], ['crates.io', 'semver'], ['ConanCenter', 'fmt']]) {
@@ -358,7 +355,7 @@ async function packages() {
     }
     const full = { hint: textIn(area(), '.hint'), addOff: find('button', 'Add', rowIn('crossbind ports', 'tiff'))?.disabled ?? null };
     await shot('packages-full');
-    await press('button', '‹ Playground');
+    await closePage('Playground');
     await discardEdits();
     say('PACKAGES', {
         lines, tabs, main, removed, full,
@@ -498,7 +495,7 @@ async function sheetInHiddenArea() {
     const openInHidden = await waitFor(() => !document.querySelector('main.view[hidden] dialog[open]'), PRESS_MS, 'the sheet closed')
         .then(() => 0, () => document.querySelectorAll('main.view[hidden] dialog[open]').length);
     const { isAndroid } = await toRun('sessions');
-    if (isAndroid) await touch('Settings', tabs()).catch(() => null);
+    if (isAndroid) await touchTab('Settings').catch(() => null);
     else await go('Settings');
     const took = await waitFor(() => area()?.getAttribute('aria-label') === 'Settings', PRESS_MS, 'Settings after a press').then(() => true, () => false);
     // A run that found a sheet left open goes on as its Cancel would.
@@ -576,7 +573,7 @@ async function back({ leave }) {
     const step = Boolean(await waitFor(() => !find('button', '‹ Learn', area()) && find('button', STEP, area()), SHEET_MS, "Learn's list after Back on the step"));
     await openStep(STEP);
     await discardEdits();
-    await press('button', '‹ Learn');
+    await closePage('Learn');
     say('BACK', {
         page, sheet: closed, under, step, inFront: backs.every(({ inFront }) => inFront),
     });
@@ -633,7 +630,8 @@ async function linkWhileAway() {
 // Projects' functions, called as the app's own page, refused as one the app does not have. It ends signed in, as the
 // steps after it begin.
 async function withoutProjects() {
-    const areas = [...tabs().querySelectorAll('button')].map(nameOf);
+    const areas = IS_PHONE ? [...document.querySelectorAll('main.view')].map((each) => each.getAttribute('aria-label'))
+        : [...document.querySelectorAll('nav.areas button')].map(nameOf);
     const settingsShown = () => ({ labels: textsIn(area(), '.label'), about: area().querySelector('.about .sub')?.innerText ?? null });
     await go('Settings');
     await control('button', SIGN_IN);

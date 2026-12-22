@@ -6,8 +6,8 @@ import { addPackage, removePackage, setFile } from '@crossbind/learn/src/project
 import { DEFAULT_SAMPLE, SAMPLES, findSample } from '@crossbind/learn/src/samples.js';
 import { useRunner } from '@crossbind/learn/src/useRunner.js';
 import Bench from './Bench.jsx';
-import { useLayer } from './layers.js';
 import Packages from './Packages.jsx';
+import { usePages } from './pages.js';
 import { COMPILE_OFF, appPrebuilt } from './parts.js';
 import { compilingOf } from './projects.js';
 
@@ -15,11 +15,11 @@ import { compilingOf } from './projects.js';
 // An unedited sample, or one whose main.js alone changed below its imports, runs its prebuilt module; any other compiles
 // with the account signed in. Edits are kept per sample on the device.
 export default function Playground({
-    isShown, account, compile, left, onSignIn,
+    isShown, again, account, compile, left, onSignIn,
 }) {
     const [stored, setStored] = useState(() => readDrafts(PLAYGROUND_DRAFT_KEY, SAMPLES));
     const [isPicking, setPicking] = useState(false);
-    useLayer(isShown && isPicking, () => setPicking(false));
+    const pages = usePages({ isShown, again });
     const sample = findSample(stored.sample) ?? DEFAULT_SAMPLE;
     const runner = useRunner({ ...compilingOf(account, compile), prebuilt: appPrebuilt });
     useEffect(() => runner.clear(), [sample.id]);
@@ -43,12 +43,13 @@ export default function Playground({
                 project={project}
                 onAdd={(id) => change((made) => addPackage(made, id))}
                 onRemove={(id) => change((made) => removePackage(made, id))}
-                onBack={() => setPicking(false)}
+                root={pages.root}
+                onBack={pages.back}
             />
         );
     }
     return (
-        <div class="pg">
+        <div ref={pages.root} class="pg">
             <div class="head">
                 <h1>Playground</h1>
                 <label class="pick">
@@ -68,7 +69,7 @@ export default function Playground({
                 account={account}
                 left={left}
                 onSignIn={onSignIn}
-                onPackages={() => setPicking(true)}
+                onPackages={() => pages.open(() => setPicking(true), () => setPicking(false))}
                 onEdit={edit}
                 onReset={reset}
             />

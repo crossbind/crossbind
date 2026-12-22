@@ -16,7 +16,7 @@ import { CAMERA_KEYS, SCHEME_KEYS, declaredOf } from '../scripts/declared.mjs';
 import { centerOf, questionsOn, screenOf } from '../../e2e/app-projects/e2e/questions.mjs';
 import { deviceLog, deviceNow } from '../../e2e/app-projects/e2e/device-log.mjs';
 import { DEVICE_STEPS } from '../src/device.js';
-import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
+import { COMPILE_OFF, areasOf, sectionsOf, stepsOf } from '../src/parts.js';
 import { accountProblems, withoutProblems } from './account-checks.mjs';
 import { clipboardAnswer, readsClipboard } from './clipboard.mjs';
 import { deviceProblems } from './device-checks.mjs';
@@ -537,6 +537,22 @@ async function cameraQuestion({ press: button }) {
         await sleep(SETTLE_MS);
     }
 }
+// The system's form and menu of Learn's steps, answered as their user would where the run can, on Android: a field's
+// text typed, then a button or a choice pressed.
+async function answerNative({ field, text, press: button }) {
+    if (platform !== 'android') return { canAnswer: false };
+    if (field) {
+        await touchWords(field);
+        execFileSync(adb, ['shell', 'input', 'text', text]);
+    }
+    if (button) await touchWords(button);
+    return { canAnswer: true };
+}
+// A phone's tabs as Android draws them, the app's own under its page: their words, once each is on the screen.
+function tabsOnScreen() {
+    if (platform !== 'android') return null;
+    return screenOf(adb).filter((node) => node.package === TEST_ID && node.class === 'android.widget.RadioButton').map(({ text, checked }) => ({ text, isSelected: checked === 'true' }));
+}
 // A phone's app sent to the background and brought back as its user does: Home or another app, then the app's icon,
 // which brings back the task it started. The run starts an Android app's task by crossbind's intent, which names the
 // activity alone, and brings it back by the same: the icon's would start a second activity in that task where the
@@ -654,10 +670,10 @@ async function touch(test, what) {
         await sleep(300);
     }
 }
-// A control of the app's page touched by its words: Android's WebView makes an entry of the page's history that the
-// page added with no activation of its user's one Back skips, so a page or a sheet whose Back the flow checks opens by
-// a touch, as its user's would.
+// A control of the system's over the app's page, touched by its words.
 const touchWords = (words) => touch((node) => node.includes(`package="${TEST_ID}"`) && node.includes(`text="${words}"`), `"${words}"`);
+// An area's tab, the system's too, under a page that reads the area's name as well.
+const touchTab = (name) => touch((node) => node.includes(`package="${TEST_ID}"`) && node.includes('class="android.widget.RadioButton"') && node.includes(`text="${name}"`), `the tab "${name}"`);
 
 // --persistence: the flow's restart note, which it writes after an edit as its user's last moment would, and the app
 // ended as the plan has it, so many ms after the run heard the note: the start that follows says whether it reached
@@ -823,9 +839,22 @@ function checks() {
 
     const r6 = one('R6');
     check(r6 && r6.out.height <= MAX_SHARE * r6.viewport.height + 1, `the output takes ${r6?.out.height} of ${r6?.viewport.height} px with ${r6?.row}'s ${r6?.lines} lines`);
-    check(r6 && r6.areas.bottom > r6.areas.top && r6.areas.right > r6.areas.left && r6.areas.top >= 0 && r6.areas.left >= 0
-        && r6.areas.bottom <= r6.viewport.height + 1 && r6.areas.right <= r6.viewport.width + 1, `the areas are not in view: ${JSON.stringify(r6)}`);
+    if (isPhone) {
+        check(r6?.areas === null, `the page shows areas of its own on a phone, whose tabs are the system's: ${JSON.stringify(r6?.areas)}`);
+        const names = areasOf(HAS_PROJECTS).map((text) => ({ text, isSelected: text === 'Learn' }));
+        if (platform === 'android') check(JSON.stringify(r6?.tabs) === JSON.stringify(names), `the tabs on the screen are ${JSON.stringify(r6?.tabs)}`);
+    } else {
+        check(r6 && r6.areas.bottom > r6.areas.top && r6.areas.right > r6.areas.left && r6.areas.top >= 0 && r6.areas.left >= 0
+            && r6.areas.bottom <= r6.viewport.height + 1 && r6.areas.right <= r6.viewport.width + 1, `the areas are not in view: ${JSON.stringify(r6)}`);
+    }
     check(r6?.frame?.hidden === true, `R6's run was not hidden: ${JSON.stringify(r6?.frame)}`);
+
+    const place = one('PLACE');
+    check(place && place.left > 0 && place.opened === 0 && Math.abs(place.back - place.left) <= 1, `Learn's list did not stay where its user left it, or a step opened off its top: ${JSON.stringify(place)}`);
+    if (platform === 'android') {
+        const tabs = one('TABS');
+        check(tabs?.playground && tabs.learn && tabs.root, `a touch on a tab did not show its area, or did not go back to its root: ${JSON.stringify(tabs)}`);
+    }
 
     const [main, native] = all('EDITED');
     check(main && textOf(main).includes('Hello, a typed edit!') && !main.notice, `an edited main.js did not run: ${main && (main.notice ?? textOf(main))}`);
@@ -969,7 +998,7 @@ try {
             coldLink,
             back: pressBack,
             pressClose,
-            touch: touchWords,
+            touch: touchTab,
             away: sendAway,
             fail: (problem) => finish([problem]),
             isPhone,
@@ -991,6 +1020,8 @@ try {
             dialog: dialogOf,
             camera: () => CAMERA,
             cameraQuestion,
+            native: answerNative,
+            tabs: () => ({ tabs: tabsOnScreen() }),
             awayAndBack,
             backsToLeave,
             shot: screenshot,

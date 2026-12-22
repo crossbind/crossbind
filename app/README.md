@@ -6,7 +6,7 @@ site's), with Learn and the Playground from `@crossbind/learn` and its samples' 
 
 | Area | What it holds |
 | --- | --- |
-| Learn | The tutorial's steps by part, then the app's own part, This device, whose steps show a dialog, write the clipboard and take one picture of the camera once their user allows it; a step with its lesson, its files, Run and the output, which runs the step's prebuilt module, or compiles an edit of its C++ or Rust with the account signed in. Edits are kept per step on the device until Reset |
+| Learn | The tutorial's steps by part, then the app's own part, This device, whose steps show a dialog, write the clipboard, take one picture of the camera, put up a form and a menu of the system's and tap a rhythm once their user allows it; a step with its lesson, its files, Run and the output, which runs the step's prebuilt module, or compiles an edit of its C++ or Rust with the account signed in. Edits are kept per step on the device until Reset |
 | Playground | Every sample, its files in the editor's tabs, Run and the output, and Packages. An unedited sample, or one whose `main.js` alone changed below its imports, runs its prebuilt module; one whose C++ or Rust changed compiles with the account signed in, and signed out has Run off and says why, with Sign in |
 | Projects | The previews `crossbind app preview` runs on the account signed in, newest first; a tap checks one, then its Open sheet opens it in the app's window |
 | Settings | The account, with its sign-out and its deletion; each project opened on this device, the kinds its user answered with Revoke beside an Allow, and Clear data…; what the app is, the crossbind it was built with and the preview protocol it takes; its open-source licenses; the privacy page |
@@ -25,9 +25,11 @@ A step of This device calls a function of the app's through its frame, `learn.ca
 picture with `learn.camera()`, which a device step's run alone has. The page takes a message of that run's own frame
 alone, in its shape (`id` a number, `name` a string, `options` an object or nothing), and drops any other unanswered.
 The name is one of the step's own list, a closed one in the page's source (`src/device.js`, `src/relay.js`):
-`dialog.message`, `clipboard.writeText` and `camera`, and any other is refused in words. The page makes what it passes
-on from the fields it knows of that name, each checked (a message of 500 characters at most, a text of 10,000, nothing
-for the camera), and passes nothing of the frame's object. Before a name's first call in a run it asks in the tools'
+`dialog.message`, `clipboard.writeText`, `camera`, `sheet.present`, `actions.show` and `haptics.impact`, and any other is
+refused in words. The page makes what it passes on from the fields it knows of that name, each checked (a message of 500
+characters at most, a text of 10,000, nothing for the camera, a form's title and its one field's label of 80, a menu's
+title and 1 to 10 different texts of 60, a rhythm of 60 dots, dashes and spaces), and passes nothing of the frame's
+object. Before a name's first call in a run it asks in the tools'
 row, "This step asks to show a dialog." with Don’t Allow and Allow, one question at a time; the answer holds for that
 name until the run ends and is kept nowhere, so the next Run asks again. A run calls a name three times at most, and
 its 20 s stop while a call waits. A run that ends, as its step is left, Learn hides, the app stops being the active one
@@ -35,7 +37,9 @@ or its page stops showing, takes its question with it, and nothing is called or 
 dialog or question of a call is up, until it is answered, the app's going inactive does not end the run: a Linux
 desktop's host tells the app inactive as a dialog takes the focus from the app's window, macOS as its question for the
 camera does, and Android as that question pauses the app. The page calls the function in its own role and answers that
-frame alone: a dialog's call once it closed, with nothing of what the system gave; the camera's with one picture, as
+frame alone: a dialog's call once it closed, with nothing of what the system gave; a form's with what was typed and a
+menu's with the text picked, or `null` where they were cancelled; the rhythm's once its last tap was played, as
+`src/rhythm.js` plays it, or in words where there are no haptics; the camera's with one picture, as
 `src/camera.js` takes it: the camera asked of the system, the frame 1 s after its first drawn to a canvas of 640 by 480
 at most, its ratio kept, as a camera started cold lights its picture in about that time, the stream's tracks stopped,
 and `{ width, height, data }` answered, `data` its RGBA bytes. The tracks stop before the answer, and wherever anything
@@ -55,15 +59,31 @@ that asks it. A link reaches the page through the extension alone: it shows Proj
 waits for a sign-in where the app is signed out. A preview that ended shows Projects, with its words where it has
 them; a clearing that ended shows Settings.
 
-Each page under an area and each sheet takes Android's Back while it shows, with `back.take()` of `crossbind/app`, and
-lets go as it closes, so that Back closes what is on top, however it opened; at an area's root Back leaves the app. The
-page makes no entry of its own history.
+Each page under an area and each sheet takes Android's Back while it shows, a sheet with `back.take()` of
+`@crossbind/extension-app/page`, and lets go as it closes, so that Back closes what is on top, however it opened; at an
+area's root Back leaves the app. The page makes no entry of its own history.
+
+## On a phone
+
+What the page takes from the system on a phone is `@crossbind/extension-native-ui`'s, in `src/phone.js` and
+`src/pages.js`; a desktop's pages change at once.
+
+- The areas are the system's own tabs, in the page's accent, and a sidebar where the page is 900 px wide, as on a
+  tablet. The one that shows, pressed again, closes the pages over its root, or scrolls its root to the top. A sheet of
+  the page's hides the tabs while it is up, and the page's own show where the system's do not come.
+- A page opens over its area's root in the platform's motion, at its own top, and the root comes back where its user
+  left it. iOS's swipe from the edge and Android's Back bring the root in under the finger, by a picture the system
+  takes of it as the page opens (`screenStack()`), and neither makes an entry of the page's history.
+- With those tabs the page ends above the keyboard, so that Run and the output stay in view while their user types, and
+  Android's go under it.
+- A run that ends taps the phone, once where it is done and otherwise where it went wrong, and its output comes into
+  view.
 
 ## Build
 
 ```bash
 pnpm --filter @crossbind/app samples   # the samples' WebAssembly and what each carries, in Docker's pinned web image, into public/samples
-pnpm --filter @crossbind/app build     # CROSSBIND_APP_PLATFORM=ios, android, windows or linux for another platform
+pnpm --filter @crossbind/app build     # CROSSBIND_PLATFORM=ios, android, windows or linux for another platform
 pnpm --filter @crossbind/app test      # the page's own parts and the config
 ```
 
@@ -122,7 +142,8 @@ app's functions but one the host refuses, none of the page's storage, every requ
 device of the app's, the run giving WebView2 fake devices and the emulator a camera for it, as Chromium looks for one
 before it reads the frame's origin, and each way off the device a frame's code may try, against a listener of the run's
 own on the loopback: an open one fails the run but the two known ones, which it prints); the output's box at most 80% of
-the viewport's height with a step's longest output, the areas in view; no request off the
+the viewport's height with a step's longest output, scrolled into view, and the areas in view, a phone's tabs read off
+the screen and touched there by the run on Android; Learn's list where its user left it, over a step; no request off the
 app; an edit kept across the app's restart, and Reset; the theme as the system's, and on a phone as the system turns it;
 on Android, right after them, Back on a step a script opened, and at Learn's root the entries the history holds and how
 many Backs leave the app, which the run prints.
@@ -142,7 +163,8 @@ system, and allowed where the run lets it, every leg but macOS, whose own questi
 the picture's size and bytes, its bright pixels counted and the camera stopped as the answer came (the Simulator's mock
 camera, the emulator's emulated one, WebView2's fake one), "This device has no camera." on Linux, and on Android the
 system's own question, which the run reads and answers, Don’t Allow first, the run going on while it pauses the app;
-and no `learn` in a tutorial step's run or the Playground's. The run stands in for crossbind cloud with the projects
+the form and the menu, each up while its run waits and gone with its step, and on Android answered by the run; the
+rhythm, played on a phone and refused on a desktop; and no `learn` in a tutorial step's run or the Playground's. The run stands in for crossbind cloud with the projects
 fixture's
 stand-in (`e2e/app-projects/e2e/cloud.mjs`, one stand-in for both runs), runs `crossbind app preview` of
 `e2e/app-preview` as the dev session, whose page calls each function the app registers (the sweep), and answers the
