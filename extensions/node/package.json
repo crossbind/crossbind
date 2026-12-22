@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-node",
-    "version": "2.0.0-beta.89",
+    "version": "2.0.0-beta.91",
     "description": "The node output for crossbind.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/node#readme",
     "repository": "https://github.com/crossbind/crossbind.git",
