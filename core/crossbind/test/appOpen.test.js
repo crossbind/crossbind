@@ -66,12 +66,15 @@ const { default: openOnDevice } = await import('../../../extensions/app/src/acti
 
 let dir;
 const command = (platform, options = {}, arch = undefined) => ({ platform, arch, options });
-// The command's run until the app it opened ends with `code`.
-async function ended(running, code = 0) {
-    await vi.waitFor(() => expect(app).toBeDefined());
+function end(code) {
     app.child.exitCode = code;
     app.child.emit('exit', code);
-    return running;
+}
+// The session the command leaves open, until the app it opened ends with `code`.
+async function ended(running, code = 0) {
+    const session = await running;
+    end(code);
+    return session.ended;
 }
 
 beforeEach(() => {
@@ -143,21 +146,27 @@ describe('crossbind app open', () => {
         expect(calls).toEqual([]);
     });
 
-    test('ends the app when its terminal ends the command, and answers with its code', async () => {
+    test.each([true, false])('tells the app to end once where the command is closed, its log gone before that or not (%s)', async (isGone) => {
         const apk = upath.join(dir, 'app-debug.apk');
         fs.writeFileSync(apk, '');
-        const once = vi.spyOn(process, 'once');
 
-        const running = open(command('android', { file: apk }));
-        await vi.waitFor(() => expect(app).toBeDefined());
-        const [, stop] = once.mock.calls.find(([signal]) => signal === 'SIGINT');
-        stop();
+        const session = await open(command('android', { file: apk }));
+        if (isGone) end(130);
+        const closing = session.close();
+        if (!isGone) end(130);
+        await closing;
 
-        expect(app.close).toHaveBeenCalled();
-        app.child.exitCode = 130;
-        app.child.emit('exit', 130);
-        expect(await running).toBe(130);
-        expect(process.listeners('SIGINT')).not.toContain(stop);
+        expect(await session.ended).toBe(130);
+        expect(app.close).toHaveBeenCalledTimes(1);
+    });
+
+    test('leaves an app alone that ended by itself, as a script may have opened it again by then', async () => {
+        const apk = upath.join(dir, 'app-debug.apk');
+        fs.writeFileSync(apk, '');
+
+        await ended(open(command('android', { file: apk })));
+
+        expect(app.close).not.toHaveBeenCalled();
     });
 
     test.each([
