@@ -3,6 +3,52 @@
 <!-- release-notes:start -->
 <!-- Generated from releases/crossbind/<version>.md by scripts/release/render-changelog.mjs. Edit the note, then run `pnpm changelog`. -->
 
+## 2.0.0-beta.92
+
+Node addons come out much smaller. An app can share files, and create-crossbind asks for the app's id.
+
+### Highlights
+
+- The Node addons you build for release are much smaller. crossbind's own test addon shrank by 50 to 67% on its eight
+  targets. An addon with GDAL went from 73.7 MB to 51.8 MB on macOS, and from 89.5 MB to 66.7 MB on Linux. The
+  ready-made addons, such as `@crossbind/extension-gdal-standalone-napi`, are not part of this release.
+- With `@crossbind/extension-share`, an app can share files: `share()` takes `files`, paths in the app's data and cache
+  folders, with or without a text.
+- With `@crossbind/extension-native-ui`, a row of `sheet.present()` and `list.open()` can have a `subtitle`. The filter
+  of a sheet looks in it too.
+- `create-crossbind` asks for the app's id when you pick an app's template from its menus, and suggests one made from
+  your user name and the project's name. When the command line already names the template, it takes the suggestion and
+  shows it.
+
+### Breaking changes
+
+None.
+
+### Migration notes
+
+- To take the fixes in an existing project, run `npm update` or `pnpm update`.
+- pnpm 11 and 12 skip a release that is less than a day old. To take this one sooner, list `crossbind` and
+  `'@crossbind/*'` under `minimumReleaseAgeExclude` in the project's `pnpm-workspace.yaml`.
+- An app made with an earlier `create-crossbind` has an id that starts with `dev.crossbind`. Choose your own before you
+  publish the app: the id cannot change once the app is in a store.
+- A crash inside a release addon no longer shows the names of its native functions. A debug build still shows them.
+
+### Fixes
+
+- The build of a Node addon or an executable no longer stops after an update with pnpm or a new name for the project's
+  folder. Before, you had to delete `.crossbind`.
+- `crossbind build -p macos,linux` no longer stops with `duplicate output` for a Node addon or an executable that uses
+  PROJ or GDAL.
+- Ctrl+C in `crossbind app open` closes the app on Android too.
+- `npm run lint` passes in a new React Vite or Expo project.
+- `@crossbind/extension-gdal-wasm` holds the license texts of its giflib and libpng copies again. The beta.91 package
+  went out without them.
+
+### Known limitations
+
+- In an Expo app with a Conan package, `expo export -p android` stops until you have built the app for Android once.
+- A project with the `godot` output and PROJ or GDAL still stops when one build is for both macOS and Linux.
+
 ## 2.0.0-beta.91
 
 GDAL builds for iOS again and reads remote files on WebAssembly and WASI. Rebuilds are faster, and native-ui adds system tabs and page stacks.
