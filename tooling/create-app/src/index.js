@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { styleText } from 'node:util';
 import * as p from '@clack/prompts';
 import {
-    appName, nameDesktopApp, nameElectronApp, nameExpoApp,
+    appIdProblem, appName, nameDesktopApp, nameElectronApp, nameExpoApp, setReactNativeId, suggestedAppId,
 } from './app-name.js';
 import { unpackDotfiles } from './dotfiles.js';
 import { followExpoSdk } from './expo-sdk.js';
@@ -20,6 +20,15 @@ const PKG_ROOT = path.resolve(__dirname, '..');
 const TEMPLATES_DIR = path.join(PKG_ROOT, 'templates');
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(__dirname, 'manifest.json'), 'utf8'));
 const { version } = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8'));
+
+// What gives a template's app its name and its id, for the templates whose app has an id.
+const NAME_APP = {
+    'desktop-app': nameDesktopApp,
+    'native-ui': nameDesktopApp,
+    'mobile-services': nameDesktopApp,
+    'mobile-reactnative-expo': nameExpoApp,
+    'mobile-reactnative-cli': (dir, name, id) => setReactNativeId(dir, id),
+};
 
 const exitOnCancel = (value) => {
     if (p.isCancel(value)) {
@@ -65,6 +74,17 @@ async function pickTemplate(presetGroup, presetFirst, presetSecond) {
     return entry;
 }
 
+async function pickAppId(name, isAsked) {
+    const suggested = suggestedAppId(name);
+    if (!isAsked) return suggested;
+    return exitOnCancel(await p.text({
+        message: 'App id (it cannot change once the app is in a store)',
+        placeholder: suggested,
+        initialValue: suggested,
+        validate: appIdProblem,
+    }));
+}
+
 async function ensureEmpty(dir) {
     if (!fs.existsSync(dir) || fs.readdirSync(dir).length === 0) return;
     const cont = exitOnCancel(await p.confirm({
@@ -74,10 +94,13 @@ async function ensureEmpty(dir) {
     if (!cont) { p.cancel('Cancelled.'); process.exit(0); }
 }
 
-// Every prompt can be preselected positionally, so CI and docs can scaffold without a TTY.
+// The words that pick a template on the command line.
+const templateArgs = (m) => [m.group, m.framework ?? m.label, m.framework ? m.label : ''].filter(Boolean);
+
+// Every prompt but an app's id can be preselected positionally, so CI and docs can scaffold without a TTY.
 function usage() {
     const quoted = (part) => (/\s/.test(part) ? `"${part}"` : part);
-    const rows = MANIFEST.map((m) => `  ${[m.group, m.framework ?? m.label, m.framework ? m.label : ''].filter(Boolean).map(quoted).join(' ')}`);
+    const rows = MANIFEST.map((m) => `  ${templateArgs(m).map(quoted).join(' ')}`);
     return [
         `create-crossbind v${version}`,
         '',
@@ -137,6 +160,10 @@ async function main() {
         p.cancel(`No extension name in ${name}: an extension's name is lowercase letters and digits, dashes between, from a letter.`);
         process.exit(1);
     }
+    const nameApp = NAME_APP[entry.key];
+    // A run that names its whole template asks nothing: it takes the suggested id and shows it.
+    const isAsked = args.length <= templateArgs(entry).length;
+    const id = nameApp && await pickAppId(appName(name), isAsked);
     const src = path.join(TEMPLATES_DIR, entry.key);
     if (!fs.existsSync(src)) {
         p.cancel(`Template missing: ${entry.key} (expected ${src}). Did you publish with prepublishOnly?`);
@@ -152,6 +179,7 @@ async function main() {
     const pjPath = path.join(cwd, 'package.json');
     let scripts = {};
     let expoSdkError = null;
+    let idFiles = [];
     if (extension) {
         await nameExtension(src, cwd, extension);
     } else if (fs.existsSync(pjPath)) {
@@ -172,15 +200,17 @@ async function main() {
         if (fs.existsSync(readmePath)) {
             await fsp.writeFile(readmePath, renameInReadme(await fsp.readFile(readmePath, 'utf8'), templateName, pkg.name));
         }
-        if (['desktop-app', 'native-ui', 'mobile-services'].includes(entry.key)) await nameDesktopApp(cwd, appName(name));
+        if (nameApp) idFiles = await nameApp(cwd, appName(name), id);
         if (entry.key === 'desktop-electron') await nameElectronApp(cwd, appName(name));
-        if (entry.key === 'mobile-reactnative-expo') await nameExpoApp(cwd, appName(name));
     }
 
     const gradlew = path.join(cwd, 'android', 'gradlew');
     if (fs.existsSync(gradlew)) await fsp.chmod(gradlew, 0o755);
 
     spin.stop(`Created ${path.relative(process.cwd(), cwd) || '.'}`);
+    if (nameApp && !isAsked) {
+        p.log.info(`App id: ${id}, in ${idFiles.join(', ')}. Choose your own before you publish: it cannot change once the app is in a store.`);
+    }
     if (expoSdkError) {
         p.log.warn(`Could not read the current Expo versions (${expoSdkError}), so this project keeps the ones create-crossbind v${version} was built with. If the app does not start, run: ${binCommand(pkgManager, 'expo install --fix')}`);
     }
