@@ -13,6 +13,7 @@ import { machine } from '../publish/settings.js';
 import { stop } from '../publish/terminal.js';
 import { dev, page } from '../page/dev.js';
 import { buildPage, start } from '../page/build.js';
+import { endsWithCommand } from '../page/session.js';
 
 const OPTION = ['help', 'default', 'isFlag', 'isList'];
 const FIELDS = ['help', 'platform', 'args', 'options', 'run'];
@@ -107,7 +108,7 @@ export default function addCommands(program, config, build) {
                     support.services = servicesFor(owner.runner.services, target.image);
                     support.secrets = secrets;
                 }
-                const result = await owner.commands[name].run({
+                const answer = await owner.commands[name].run({
                     ...support, ...target, root: owner.root, words,
                     args: Object.fromEntries(args.map(([key], i) => [key, values[i]])),
                     options: Object.fromEntries(fields.map(([key, field]) => [
@@ -121,6 +122,8 @@ export default function addCommands(program, config, build) {
                         serve: (asked, at) => page(context, asked, { ...at, words }),
                     },
                 });
+                // What a command leaves open is closed on a signal, and gives the command its code.
+                const result = answer?.ended ? await endsWithCommand(answer).ended : answer;
                 if (typeof result === 'number') process.exitCode = result;
                 else if (result?.settings || result?.options) await keep(system, owner, result, support);
             });

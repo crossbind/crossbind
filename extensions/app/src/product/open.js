@@ -40,19 +40,6 @@ function writeOpened(file, opened) {
     fs.renameSync(`${file}.part`, file);
 }
 
-async function untilEnded(opened) {
-    const app = held(opened);
-    const stop = () => app.close();
-    process.once('SIGINT', stop);
-    process.once('SIGTERM', stop);
-    try {
-        return await app.ended;
-    } finally {
-        process.off('SIGINT', stop);
-        process.off('SIGTERM', stop);
-    }
-}
-
 export default async function open({ platform, arch, options: { file, id, clean, json } }) {
     const phone = phones[platform];
     if (!phone) throw new Error(`crossbind: app open opens an app in the iOS Simulator or on an Android device: choose -p ios or -p android. A ${platform} app opens from its folder in the output.`);
@@ -65,5 +52,5 @@ export default async function open({ platform, arch, options: { file, id, clean,
     if (clean) phone.remove(on, builtId);
     const opened = phone.open(built, on);
     if (json) writeOpened(json, { id: builtId, device: opened.device, file: built });
-    return untilEnded(opened);
+    return held(opened);
 }

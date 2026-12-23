@@ -32,6 +32,13 @@ const notes = {
             options: { theme: { help: 'theme', default: 'plain' }, quiet: { help: 'quiet', isFlag: true } },
             run({ args, options, words, platform, project }) { console.log(JSON.stringify({ args, options, words, platform, name: project.name })); }
         },
+        keep: { help: 'keep a note open', options: { signal: { help: 'the signal that ends the command' } }, run({ options }) {
+            const waiting = setInterval(() => {}, 1000);
+            let end;
+            const ended = new Promise((resolve) => { end = resolve; }).finally(() => clearInterval(waiting));
+            setTimeout(() => (options.signal ? process.kill(process.pid, options.signal) : end(3)));
+            return { ended, close() { console.log('closed'); end(0); } };
+        } },
     },
     outputs: { kiosk: {
         runsOn: ({ platform }) => platform === 'wasm', page: true, forms: { wasm: ['kiosk'] },
@@ -119,6 +126,13 @@ test.skipIf(process.platform === 'win32')('a signal to the command stops its own
     `], { cwd: root, encoding: 'utf8', timeout: 8000 });
     expect(result.status, result.stderr).toBe(143);
     expect(result.stdout.trim()).toBe('143');
+});
+
+test.skipIf(process.platform === 'win32')('a signal closes what a command left open, and what ends by itself gives the command its code', () => {
+    const stopped = run('notes', 'keep', '--signal', 'SIGTERM');
+    expect([stopped.stdout.trim(), stopped.status], stopped.stderr).toEqual(['closed', 143]);
+    const ended = run('notes', 'keep');
+    expect([ended.stdout.trim(), ended.status], ended.stderr).toEqual(['', 3]);
 });
 
 test.each(['vite', 'webpack', 'rspack', 'rollup', 'rolldown', 'next', 'rsbuild'])('tool selection and messages use %s', name => {
