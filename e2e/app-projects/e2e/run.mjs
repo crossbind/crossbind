@@ -74,7 +74,7 @@ const WORDS = {
     signedIn: (account) => `Signed in to crossbind as ${account}. You can close this tab.`,
     notThisOne: "The page came back with another sign-in's code. Start again.",
     checkFirst: 'crossbind opens the preview it checked last: check it first.',
-    signedInAs: (account) => `crossbind is signed in as ${account}: sign out first.`,
+    cancelled: 'The sign-in was cancelled. You can close this tab.',
     signInToCompile: 'Sign in to compile your own C++ and Rust. The samples run as they are.',
 };
 
@@ -540,15 +540,15 @@ const PAGE = new RegExp(`^${CLOUD.cloud.replaceAll('.', '\\.')}/app/sign-in\\?co
 // 1, the sign-in in one pass: the run approves the next for an account. On iOS and macOS the system's sheet opens its
 // page; elsewhere the run does, as the system's browser would (browse()). SpringBoard opens iOS's sheet, and on CI has
 // taken over a minute to open an app. With isEnded, the code has ended by the time the app trades it, which its words say.
-async function signIn(account, { isEnded = false, forged = false } = {}) {
-    cloud.approve(account, { isEnded });
+async function signIn(account, { isEnded = false, isCancelled = false, forged = false } = {}) {
+    cloud.approve(account, { isEnded, isCancelled });
     const paged = isApple ? null : endpoint.waitForNote((note) => note.event === 'sign-in page', LINE_MS, "the sign-in's page");
     const [{ messages, signedIn, after }, browsed] = await Promise.all([
         valueOf('the sign-in', { do: 'signIn', sheet: isApple }, platform === 'ios' ? START_MS : undefined),
         paged?.then(({ page }) => browse(page, { forged })),
     ]);
     expect(messages.length === 1 && PAGE.test(messages[0].page ?? ''), `the sign-in's messages were ${JSON.stringify(messages)}`);
-    const words = isEnded ? WORDS.ended : WORDS.signedIn(account.name);
+    const words = isCancelled ? WORDS.cancelled : isEnded ? WORDS.ended : WORDS.signedIn(account.name);
     const pages = browsed?.pages ?? [];
     expect(pages.every(({ status, store }) => status === 200 && store === 'no-store') && (pages.length === 0 || pages.at(-1).text.includes(words))
         && (!forged || pages.length === 0 || pages[0].text.includes(WORDS.notThisOne)), `the loopback's pages were ${JSON.stringify(pages)}`);
@@ -936,7 +936,6 @@ async function checkAccounts(dev, snapshot) {
     expect(await errorOf('the link signed out', { do: 'check', session: dev.id }) === WORDS.signedOut, 'the link signed out did not ask for a sign-in');
     const ended = await signIn(ACCOUNTS.empty, { isEnded: true });
     expect(ended.signedIn.error === WORDS.ended && ended.after.account === null, `a code that had ended signed in as ${JSON.stringify(ended)}`);
-    const trades = () => cloud.calls.filter((call) => call.call === 'POST /v1/app/token').length;
     const traded = trades();
     const empty = await signIn(ACCOUNTS.empty, { forged: true });
     expect(trades() === traded + 1, `the app traded a forged code: ${trades() - traded} trades`);
@@ -947,10 +946,7 @@ async function checkAccounts(dev, snapshot) {
     const signedOut = await valueOf('the sign-out', { do: 'signOut' });
     expect(signedOut.revoked === true && cloud.calls.some((call) => call.call === 'DELETE /v1/token'), `the sign-out was ${JSON.stringify(signedOut)}`);
     const { keyring } = await signInMain();
-    // One account at a time: a sign-in over the one signed in is refused before it has a page.
-    const over = await valueOf('a sign-in over the account signed in', { do: 'signIn', sheet: isApple });
-    expect(over.signedIn.error === WORDS.signedInAs(ACCOUNTS.main.name) && over.after.account?.id === ACCOUNTS.main.id && over.messages.length === 0,
-        `a sign-in over the account signed in answered ${JSON.stringify(over)}`);
+    await checkSeveral();
     // An id that reaches a URL's path is checked for its form first: none of these asks crossbind cloud.
     const before = cloud.calls.length;
     for (const odd of ['../account', `${dev.id.slice(1)}/`, `${dev.id}A`]) {
@@ -963,6 +959,28 @@ async function checkAccounts(dev, snapshot) {
         && listed.sessions.some((session) => session.id === snapshot.id && session.version === 1 && session.opened === null)
         && listed.sessions.every((session) => !('key' in session)), `the list was ${JSON.stringify(listed)}`);
     return keyring;
+}
+
+const trades = () => cloud.calls.filter((call) => call.call === 'POST /v1/app/token').length;
+const shownIds = ({ accounts }) => accounts.map(({ id }) => id).join();
+
+// Accounts beside one another: Cancel on the page keeps the one there, a second is in use once signed in, the first
+// chosen again is, with the token of its own, and an account signed in again keeps one token, its last.
+async function checkSeveral() {
+    const { main, empty } = ACCOUNTS;
+    const cancelled = await signIn(empty, { isCancelled: true });
+    expect(cancelled.signedIn.value === null && shownIds(cancelled.after) === shownIds({ accounts: [main] }), `a sign-in its user cancelled answered ${JSON.stringify(cancelled)}`);
+    const second = await signIn(empty);
+    expect(second.after.account?.id === empty.id && shownIds(second.after) === shownIds({ accounts: [empty, main] }), `a second account left ${JSON.stringify(second.after)}`);
+    const over = trades();
+    const revoked = cloud.calls.filter(({ call }) => call === 'DELETE /v1/token').length;
+    const again = await signIn(empty);
+    expect(trades() === over + 1 && shownIds(again.after) === shownIds({ accounts: [empty, main] }), `an account signed in again left ${JSON.stringify(again.after)}`);
+    const chosen = await valueOf('the first account chosen', { do: 'useAccount', account: main.id });
+    expect(chosen.account?.id === main.id && shownIds(chosen) === shownIds({ accounts: [main, empty] }), `the first account chosen left ${JSON.stringify(chosen)}`);
+    expect(cloud.calls.filter(({ call }) => call === 'DELETE /v1/token').length === revoked + 1, 'the token an account had before was not revoked');
+    const unknown = await errorOf('an account not signed in', { do: 'useAccount', account: ACCOUNTS.other.id });
+    expect(unknown === 'crossbind is not signed in to this account.', `an account not signed in answered ${unknown}`);
 }
 
 // The token's other calls: a compile, a snapshot's removal, and an id the list does not hold, refused before any call.
@@ -979,13 +997,13 @@ async function checkTokenCalls(snapshot) {
     expect(!removed.sessions.some((session) => session.id === snapshot.id) && cloud.calls.some((call) => call.call === `DELETE /v1/snapshots/${snapshot.id}`), `the snapshot stayed: ${JSON.stringify(removed)}`);
 }
 
-// A compile the cloud answers 401, as one of an account deleted or signed out everywhere elsewhere: the device is signed
-// out, as a list read so is, and the compile says to sign in; then the run signs in again.
+// A compile the cloud answers 401, as one of an account deleted or signed out everywhere elsewhere: that account is signed
+// out, as a list read so is, the other in its place, and the compile says to sign in; then the run signs in again.
 async function checkCompileRefused() {
     cloud.revokeApps();
     const refused = await errorOf('a compile after the token was refused', { do: 'compile', files: { 'main.js': 'console.log(1);' }, packages: [] });
     const after = await valueOf('the account after the compile was refused', { do: 'account' });
-    expect(refused === WORDS.signInToCompile && after.account === null, `a compile the cloud answered 401 left ${JSON.stringify({ refused, account: after.account })}`);
+    expect(refused === WORDS.signInToCompile && shownIds(after) === shownIds({ accounts: [ACCOUNTS.empty] }), `a compile the cloud answered 401 left ${JSON.stringify({ refused, account: after.account })}`);
     await signIn(ACCOUNTS.main);
 }
 
@@ -994,9 +1012,11 @@ async function checkCompileRefused() {
 async function checkStore(keyring) {
     await relaunch();
     if (keyring) {
-        // The store is read before a sign-in starts: the first call after a start, a sign-in, meets the account kept.
-        const first = await valueOf('a sign-in as the app starts again', { do: 'signIn', sheet: isApple });
-        expect(first.signedIn.error === WORDS.signedInAs(ACCOUNTS.main.name), `a sign-in as the app started again answered ${JSON.stringify(first)}`);
+        // Both accounts are kept, the one in use first. The second signed out leaves the first.
+        const both = await valueOf('the accounts after a start again', { do: 'account' });
+        expect(shownIds(both) === shownIds({ accounts: [ACCOUNTS.main, ACCOUNTS.empty] }), `after a start again the accounts were ${JSON.stringify(both)}`);
+        await valueOf('the second account chosen', { do: 'useAccount', account: ACCOUNTS.empty.id });
+        await valueOf('the second account signed out', { do: 'signOut' });
     }
     const held = await valueOf('the account after a start again', { do: 'account' });
     expect(keyring ? held.account?.id === ACCOUNTS.main.id : held.account === null, `after a start again the app was signed in as ${JSON.stringify(held)}`);
@@ -1026,7 +1046,8 @@ function checkSecrets() {
 }
 
 async function signOutPrevious() {
-    if ((await valueOf('the account at the start', { do: 'account' })).account) await valueOf('the sign-out of a run before', { do: 'signOut' });
+    const { accounts } = await valueOf('the accounts at the start', { do: 'account' });
+    for (const { name: left } of accounts) await valueOf(`the sign-out of ${left}, of a run before`, { do: 'signOut' });
 }
 
 async function signInMain() {

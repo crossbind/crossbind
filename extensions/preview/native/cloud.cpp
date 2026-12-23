@@ -30,6 +30,7 @@ const std::string EXPIRED = "The sign-in ran out after 30 minutes. Start again."
 const std::string ENDED = "This sign-in has ended. Start again in crossbind.";
 const std::string NOT_THIS_ONE = "The page came back with another sign-in's code. Start again.";
 const std::string UNDER_WAY = "This sign-in is under way in crossbind.";
+const std::string CANCELLED = "The sign-in was cancelled. You can close this tab.";
 const std::string REPLACED = "Another sign-in started in this one's place.";
 const std::string NO_LIST = "Projects needs the network to read your account's list.";
 const std::string SIGN_IN_TO_COMPILE = "Sign in to compile your own C++ and Rust. The samples run as they are.";
@@ -133,7 +134,8 @@ void trade(const std::shared_ptr<SignIn> &attempt, const Returned &returned, std
             askCloud("DELETE", "/v1/token", token, "", [](Failure, int, Value) {});
             return;
         }
-        keepSignIn(account, token, [attempt, account, told](bool isKept) {
+        keepSignIn(account, token, [attempt, account, told](bool isKept, std::vector<std::string> dropped) {
+            for (const std::string &old : dropped) askCloud("DELETE", "/v1/token", old, "", [](Failure, int, Value) {});
             told("Signed in to crossbind as " + account.name + ". You can close this tab.");
             attempt->call.resolve(Value::Object{{"account", Value::Object{{"id", account.id}, {"name", account.name}}}, {"keyring", isKept}});
         });
@@ -147,6 +149,14 @@ std::optional<Returned> returnOf(const std::shared_ptr<SignIn> &attempt, const s
     return returned;
 }
 
+// Whether the return is of this sign-in whose user pressed Cancel on the page, which ends it with null.
+bool isCancelled(const std::shared_ptr<SignIn> &attempt, const std::string &query) {
+    const std::optional<std::string> state = cancelledState(query);
+    if (!state || !isSameSecret(*state, attempt->state)) return false;
+    if (endSignIn(attempt)) attempt->call.resolve();
+    return true;
+}
+
 // The sheet's answer on iOS and macOS: the address the page returned to; none as its user closed the sheet, which ends
 // the sign-in with null; or why it failed.
 void sheetReturned(const std::shared_ptr<SignIn> &attempt, Failure failure, std::optional<std::string> returned) {
@@ -155,7 +165,9 @@ void sheetReturned(const std::shared_ptr<SignIn> &attempt, Failure failure, std:
         if (endSignIn(attempt)) attempt->call.resolve();
         return;
     }
-    const std::optional<Returned> back = returnOf(attempt, signedInQuery(*returned).value_or(""));
+    const std::string query = signedInQuery(*returned).value_or("");
+    if (isCancelled(attempt, query)) return;
+    const std::optional<Returned> back = returnOf(attempt, query);
     if (!back) return failSignIn(attempt, NOT_THIS_ONE);
     trade(attempt, *back, [](const std::string &) {});
 }
@@ -166,6 +178,7 @@ void sheetReturned(const std::shared_ptr<SignIn> &attempt, Failure failure, std:
 void loopbackReturned(const std::weak_ptr<SignIn> &weak, const std::string &query, const Answer &answer) {
     const std::shared_ptr<SignIn> attempt = weak.lock();
     if (!attempt) return answer(ENDED);
+    if (isCancelled(attempt, query)) return answer(CANCELLED);
     const std::optional<Returned> back = returnOf(attempt, query);
     if (!back) return answer(NOT_THIS_ONE);
     trade(attempt, *back, answer);
@@ -227,12 +240,9 @@ void startSignIn(Call call) {
     });
 }
 
-// The app is signed in to one account at a time: another signs out first.
+// Beside the accounts signed in already, which the store gives first.
 void signIn(Call call) {
-    withAccount([call](std::optional<Account> account, std::string) {
-        if (account) call.reject("crossbind is signed in as " + account->name + ": sign out first.");
-        else startSignIn(call);
-    });
+    withAccount([call](std::optional<Account>, std::string) { startSignIn(call); });
 }
 
 // The page of the sign-in under way, shown as the platform shows it; on iOS and macOS the sheet's answer goes to that
@@ -264,9 +274,9 @@ void signOut(Call call) {
             return;
         }
         // Signing out signs out on the device whatever the cloud answers, and says so where the token could not go.
-        askCloud("DELETE", "/v1/token", token, "", [call](Failure failure, int status, Value) {
+        askCloud("DELETE", "/v1/token", token, "", [call, token](Failure failure, int status, Value) {
             const bool isRevoked = !failure && (status == 204 || status == 401);
-            forgetSignIn([call, isRevoked] {
+            forgetSignIn(token, [call, isRevoked] {
                 if (isRevoked) call.resolve(Value::Object{{"revoked", true}});
                 else call.resolve(Value::Object{{"revoked", false}, {"message", "The token could not be revoked. Sign it out on your account's page, under Devices."}});
             });
@@ -283,13 +293,13 @@ void deleteAccount(Call call) {
             call.reject(signedOutDeletion());
             return;
         }
-        askCloud("DELETE", "/v1/account", token, "", [call, id = account->id, name = account->name](Failure failure, int status, Value answer) {
+        askCloud("DELETE", "/v1/account", token, "", [call, token, id = account->id, name = account->name](Failure failure, int status, Value answer) {
             if (failure) {
                 call.reject("Deleting your account needs the network.");
                 return;
             }
             if (status == 401) {
-                forgetSignIn([call] { call.reject(signedOutDeletion()); });
+                forgetSignIn(token, [call] { call.reject(signedOutDeletion()); });
                 return;
             }
             if (status != 204) {
@@ -297,7 +307,7 @@ void deleteAccount(Call call) {
                 return;
             }
             forgetAccount(id);
-            forgetSignIn([call, name] { call.resolve(Value::Object{{"message", name + " is deleted, with its tokens, sessions and snapshots."}}); });
+            forgetSignIn(token, [call, name] { call.resolve(Value::Object{{"message", name + " is deleted, with its tokens, sessions and snapshots."}}); });
         });
     });
 }
@@ -324,13 +334,13 @@ void sessions(Call call) {
             call.resolve(signedOutList());
             return;
         }
-        askCloud("GET", "/v1/sessions", token, "", [call, account](Failure failure, int status, Value answer) {
+        askCloud("GET", "/v1/sessions", token, "", [call, token, account](Failure failure, int status, Value answer) {
             if (failure) {
                 call.reject(NO_LIST);
                 return;
             }
             if (status == 401) {
-                forgetSignIn([call] { call.resolve(signedOutList()); });
+                forgetSignIn(token, [call] { call.resolve(signedOutList()); });
                 return;
             }
             if (status != 200 || !answer["sessions"].isArray()) {
@@ -345,7 +355,7 @@ void sessions(Call call) {
                 shown.push_back(shownSession(*session));
                 found.push_back(*session);
             }
-            keepList(found);
+            keepList(token, found);
             call.resolve(Value::Object{{"account", Value::Object{{"id", account->id}, {"name", account->name}}}, {"sessions", Value(std::move(shown))},
                 {"message", found.empty() ? Value(emptyListWords(account->name)) : Value()}});
         });
@@ -372,13 +382,13 @@ void compile(Call call) {
             call.reject(SIGN_IN_TO_COMPILE);
             return;
         }
-        askCloud("POST", "/playground/compile", token, body, [call](Failure failure, int status, Value answer) {
+        askCloud("POST", "/playground/compile", token, body, [call, token](Failure failure, int status, Value answer) {
             if (failure) {
                 call.reject("Compiling needs the network. The samples run as they are.");
                 return;
             }
             if (status == 401) {
-                forgetSignIn([call] { call.reject(SIGN_IN_TO_COMPILE); });
+                forgetSignIn(token, [call] { call.reject(SIGN_IN_TO_COMPILE); });
                 return;
             }
             Value::Object compiled{{"status", status}};
@@ -483,6 +493,7 @@ bool takeSignInLink(const std::string &url) {
     if (!query) return false;
     // A return of no sign-in under way, or of another, is dropped: the state the app drew for each is its proof.
     const std::shared_ptr<SignIn> attempt = runningSignIn();
+    if (attempt && isCancelled(attempt, *query)) return true;
     const std::optional<Returned> back = attempt ? returnOf(attempt, *query) : std::nullopt;
     if (back) trade(attempt, *back, [](const std::string &) {});
     return true;

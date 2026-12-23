@@ -35,6 +35,20 @@ export function openLines(checked) {
     return { title: `Open ${checked.project.name}?`, runsAs: checked.account.name, from };
 }
 
+// The same lines as a phone's own sheet shows them (systemSheet.js).
+export function openRows(checked) {
+    const { title, runsAs, from } = openLines(checked);
+    const since = from.since == null ? '' : `, changed since v${from.since}`;
+    const row = (name, value) => ({ type: 'row', children: [{ type: 'column', children: [{ type: 'text', text: name, bold: true }, { type: 'text', text: value }] }] });
+    const content = [
+        row('Runs as', runsAs),
+        row('From', from.on ? `${from.on}, this network` : `snapshot v${from.snapshot}${since}`),
+        { type: 'button', id: 'open', label: 'Open' },
+        ...(checked.source === 'snapshot' ? [{ type: 'button', id: 'remove', label: 'Remove snapshot…' }] : []),
+    ];
+    return { title, content };
+}
+
 // How a bench compiles its project: with the account signed in, through the extension, which keeps the token; else not
 // at all, its Run off with the words to sign in.
 export const compilingOf = (account, compile) => (account ? { canCompile: true, compile } : { canCompile: false, compile: null });

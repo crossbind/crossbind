@@ -86,9 +86,9 @@ const PICK_CHROME_PX = 24 + 2 + 20 + 4;
 // What the samples' modules link that Licenses must name, by the names crossbind licenses gives them: SQLite's port of
 // beta.63 carries no upstream name, and reads sqlite3 until the playground's ports move on.
 const SAMPLE_ROWS = [['SQLite', ['sqlite', 'sqlite3']], ['zstd', ['zstd']], ['zlib', ['zlib']], ['the semver crate', ['semver']]];
-// 6a's and the device part's twenty-four screens, and 6b's twenty-five in both themes (e2e/account.js); without
-// Projects, the thirteen of 6b's that are not Projects' and 6d's Settings signed in.
-const SHOTS = HAS_PROJECTS ? 24 + 25 * 2 : 24 + (13 + 1) * 2;
+// 6a's and the device part's twenty-four screens, and 6b's twenty-six in both themes (e2e/account.js); without
+// Projects, the fourteen of 6b's that are not Projects' and 6d's Settings signed in.
+const SHOTS = HAS_PROJECTS ? 24 + 26 * 2 : 24 + (14 + 1) * 2;
 // How long a screenshot's command may take, where one took 8 s on CI's iOS runner.
 const SHOT_MS = 60000;
 // How long the app stays in the background before its user brings it back.

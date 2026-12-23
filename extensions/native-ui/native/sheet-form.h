@@ -82,7 +82,8 @@
         fieldCells[key] = cell;
         control = input;
     } else {
-        UIButtonConfiguration *style = UIButtonConfiguration.filledButtonConfiguration;
+        // One button stands out, the first.
+        UIButtonConfiguration *style = buttons.count ? UIButtonConfiguration.plainButtonConfiguration : UIButtonConfiguration.filledButtonConfiguration;
         style.title = label;
         UIButton *button = [UIButton buttonWithConfiguration:style primaryAction:nil];
         button.accessibilityIdentifier = key;

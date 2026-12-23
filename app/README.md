@@ -50,11 +50,13 @@ lie beside the tutorial's samples (`tooling/learn/src/device/`), outside this fo
 build would read as the app's own native imports.
 
 The account, its previews and its compiles are `@crossbind/extension-preview`'s (its README): the page calls its
-functions and shows what they answer, as text. The page knows one account, as the extension gives it as the page starts;
-a sign-in, a sign-out, the deletion, a list read signed out and a compile the cloud answered signed out change it. Every
-sheet and question is the page's own `<dialog>`, whose Escape and press outside are Cancel's. Projects reads its list as
+functions and shows what they answer, as text. The page knows the accounts signed in and the one in use, as the extension
+gives them as the page starts; a sign-in, a choice in Settings, a sign-out, the deletion, a list read signed out and a compile the cloud answered signed out change it. Every
+sheet and question is the page's own `<dialog>`, whose Escape and press outside are Cancel's, but on a phone Projects'
+Open sheet, which is the system's (`src/systemSheet.js`): it comes once the check has answered, as what it shows does not
+change while it is up, and the check shows in the session's row, where a tap ends it. Projects reads its list as
 it comes to show, as the app comes back to the front with it showing, after a sign-in, after a preview ended or a
-snapshot was removed, and at Refresh: never on a timer, as crossbind cloud gives a network 120 calls a minute for all
+snapshot was removed, and at Refresh, on a phone a pull of the page: never on a timer, as crossbind cloud gives a network 120 calls a minute for all
 that asks it. A link reaches the page through the extension alone: it shows Projects with that session's sheet, which
 waits for a sign-in where the app is signed out. A preview that ended shows Projects, with its words where it has
 them; a clearing that ended shows Settings.
@@ -151,7 +153,8 @@ With the account (`e2e/account.js`): the sign-in, a wrong number, Cancel, one st
 signed out, empty, listed, unread, read by no timer in a quiet minute; the sessions that stop, each with its words; links
 signed out, with the app open and at a cold start; the dev session's and a snapshot's Open sheets, a snapshot changed
 since it was opened and one gone as it showed; Settings' sign-out, the deletion and the projects' data, Clear data…;
-each answer of a compile; Packages; Android's Back on a page and on a sheet over a step, each opened by a script, and
+each answer of a compile; Packages; a phone's Open sheet read from what the page asked of the system and answered as its
+user would, and its pull told as the system tells it (`e2e/open-sheet.js`); Android's Back on a page and on a sheet over a step, each opened by a script, and
 with Projects on the cold link's Open sheet. Learn's device steps (`e2e/device.js`): each step's question with
 its two answers alone in its row, Don’t Allow refusing a second call with no question, Allow writing the clipboard, read
 by the run past the page where it can (macOS and Windows; not the iOS Simulator, whose pasteboard its automatic sync

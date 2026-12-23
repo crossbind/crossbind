@@ -9,6 +9,9 @@ import { preview } from '@crossbind/extension-preview/page';
 import { PROJECTS_FUNCTIONS } from './functions.js';
 import { IS_PHONE } from '../src/phone.js';
 import {
+    canRefresh, isOpenSheetUp, openSheetGone, openSheetUp, pressOpenSheet, readOpenSheet, refreshList, refusalUp, removalAsked,
+} from './open-sheet.js';
+import {
     area, closePage, control, discardEdits, find, go, nameOf, openStep, pick, pollFor, press, runShown, say, sheet, sleep, toRun, type, waitFor,
 } from './page.js';
 
@@ -20,7 +23,6 @@ const AWAY_MS = 10000;
 // How long a call let go may still be on its way, and a loopback closed may still take one.
 const LET_GO_MS = 3000;
 const TRADE_POLL_MS = 200;
-const OPEN = 'Open a preview';
 const SIGN_IN = 'Sign in';
 const DELETE = 'Delete account';
 // A step of Learn's whose C++ an edit keeps from running, which offers Sign in signed out.
@@ -31,7 +33,6 @@ const textsIn = (node, selector) => [...(node?.querySelectorAll(selector) ?? [])
 const up = (label) => waitFor(() => sheet(label), SHEET_MS, `the sheet "${label}"`);
 const down = (label) => waitFor(() => !sheet(label), SHEET_MS, `the sheet "${label}" gone`);
 const showing = (name) => waitFor(() => area()?.getAttribute('aria-label') === name, SHEET_MS, `${name} showing`);
-const linesUp = (shown, what) => waitFor(() => shown.querySelector('dl.kv'), SHEET_MS, what);
 
 // A screen beside the drawing, of the pull request that drew it: in the theme shown, then in the other, which the
 // page's own variables key, each until the run answers that its shot is taken.
@@ -49,21 +50,13 @@ async function shot(name, part = '6b') {
 const rows = () => [...area().querySelectorAll('.rows > button.row')];
 // A touch as its user's on Android, on an area's tab, which is the system's.
 const touchTab = (name) => toRun('touch', { words: name });
+const nameOfAccount = (row) => row.querySelector('.main.name').firstChild.textContent;
 const nameOfRow = (row) => row.querySelector('.main')?.firstChild?.textContent ?? '';
 const listed = () => rows().map((row) => ({ name: nameOfRow(row), sub: textIn(row, '.sub') }));
 const rowOf = (name) => waitFor(() => rows().find((row) => nameOfRow(row) === name), SHEET_MS, `the row of ${name}`);
-// The Open sheet's lines as its user reads them.
-const openLines = (shown) => ({
-    title: textIn(shown, 'h2'), terms: textsIn(shown, 'dl.kv dt'), lines: textsIn(shown, 'dl.kv dd'), remove: Boolean(find('button', 'Remove snapshot…', shown)),
-});
-async function failed() {
-    const shown = await up(OPEN);
-    await control('button', 'OK', shown);
-    return { title: textIn(shown, 'h2'), words: textIn(shown, '.say') };
-}
 async function okay() {
-    await press('button', 'OK', sheet(OPEN));
-    await down(OPEN);
+    await pressOpenSheet('OK');
+    await openSheetGone();
 }
 
 // Where no system's sheet of iOS or macOS shows the sign-in's page, the run opens it as the system's browser would and
@@ -175,7 +168,7 @@ async function signIns({ projects: hasProjects }) {
         await showing('Projects');
         await waitFor(() => textIn(area(), '.hint'), SHEET_MS, 'the empty list');
         empty = {
-            ...empty, hint: textIn(area(), '.hint'), side: textIn(area(), '.head .side'), refresh: Boolean(find('button', 'Refresh')),
+            ...empty, hint: textIn(area(), '.hint'), side: textIn(area(), '.head .side'), refresh: canRefresh(),
         };
         await shot('projects-empty');
     }
@@ -201,11 +194,12 @@ async function linkSignedOut() {
     await go('Learn');
     await toRun('link', { session: dev.id });
     await showing('Projects');
-    const waiting = { signIn: Boolean(await control('button', SIGN_IN)), sheet: Boolean(sheet(OPEN)) };
+    const waiting = { signIn: Boolean(await control('button', SIGN_IN)), sheet: isOpenSheetUp() };
     await go('Settings');
     await signIn('main');
-    await waitFor(() => document.querySelector('main.view[aria-label="Projects"] dialog.sheet dl.kv'), SHEET_MS, "the link's sheet, checked as the account came");
-    const openInHidden = document.querySelectorAll('main.view[hidden] dialog[open]').length;
+    if (IS_PHONE) await sleep(PRESS_MS);
+    else await waitFor(() => document.querySelector('main.view[aria-label="Projects"] dialog.sheet dl.kv'), SHEET_MS, "the link's sheet, checked as the account came");
+    const openInHidden = IS_PHONE ? Number(isOpenSheetUp()) : document.querySelectorAll('main.view[hidden] dialog[open]').length;
     if (isAndroid) await touchTab('Learn').catch(() => null);
     else await go('Learn');
     const took = await waitFor(() => area()?.getAttribute('aria-label') === 'Learn', PRESS_MS, 'Learn after a press').then(() => true, () => false);
@@ -215,12 +209,11 @@ async function linkSignedOut() {
 // The link that waited opens once Projects shows.
 async function linkOpens() {
     await go('Projects');
-    const shown = await up(OPEN);
-    await linesUp(shown, "the dev session's Open sheet");
-    const lines = openLines(shown);
+    await openSheetUp("the dev session's Open sheet");
+    const lines = readOpenSheet();
     await shot('open');
-    await press('button', 'Cancel', shown);
-    await down(OPEN);
+    await pressOpenSheet('Cancel');
+    await openSheetGone();
     say('LINKOPENED', { lines });
 }
 
@@ -241,16 +234,16 @@ async function list() {
     await sleep(QUIET_MS);
     stopHearing();
     const quiet = (await toRun('calls', { call: 'GET /v1/sessions' })).count - before;
-    await press('button', 'Refresh');
+    await refreshList();
     await sleep(LET_GO_MS);
     const refreshed = (await toRun('calls', { call: 'GET /v1/sessions' })).count - before - quiet;
     // A list that could not be read: its words, then the list again.
     await toRun('unreachable', { call: 'GET /v1/sessions' });
-    await press('button', 'Refresh');
+    await refreshList();
     const failure = await waitFor(() => rows().length === 0 && textIn(area(), '.hint'), SHEET_MS, 'the list unread');
     await shot('projects-offline');
     await toRun('unreachable', { call: 'GET /v1/sessions', isUnreachable: false });
-    await press('button', 'Refresh');
+    await refreshList();
     await waitFor(() => rows().length > 0, SHEET_MS, 'the list again');
     say('LISTREAD', {
         quiet, actives, refreshed, failure,
@@ -263,13 +256,13 @@ async function failures() {
     const words = {};
     for (const [key, name] of Object.entries(failing)) {
         (await rowOf(name)).click();
-        words[key] = await failed();
+        words[key] = await refusalUp();
         if (key === 'other') await shot('open-failed');
         await okay();
     }
     // A link to a session the account's list does not have, and one that names none.
     await toRun('link', { session: 'unlisted' });
-    words.unlisted = await failed();
+    words.unlisted = await refusalUp();
     await okay();
     await toRun('link', { session: 'none' });
     words.noSession = await waitFor(() => textIn(area(), '.note'), SHEET_MS, "the link's words");
@@ -278,11 +271,10 @@ async function failures() {
     const otherRow = await rowOf(Object.values(failing)[0]);
     plainRow.click();
     otherRow.click();
-    const shown = await up(OPEN);
-    await linesUp(shown, "the plain project's Open sheet");
-    const second = { title: textIn(shown, 'h2'), sheets: document.querySelectorAll('dialog[open]').length };
-    await press('button', 'Cancel', shown);
-    await down(OPEN);
+    await openSheetUp("the plain project's Open sheet");
+    const second = { title: readOpenSheet().title, sheets: IS_PHONE ? 1 : document.querySelectorAll('dialog[open]').length };
+    await pressOpenSheet('Cancel');
+    await openSheetGone();
     say('FAILURES', { words, second, asked: await toRun('asked') });
 }
 
@@ -367,11 +359,10 @@ async function openDev({ leave }) {
     const { dev } = await toRun('sessions');
     await go('Projects');
     (await rowOf(dev.name)).click();
-    const shown = await up(OPEN);
-    await linesUp(shown, "the dev session's Open sheet");
+    await openSheetUp("the dev session's Open sheet");
     await toRun('arm', { session: dev.id, then: 'link' });
     const left = leave();
-    await press('button', 'Open', shown);
+    await pressOpenSheet('Open');
     return left;
 }
 
@@ -379,18 +370,18 @@ async function openDev({ leave }) {
 // as its page loads and handing the dev session's link.
 async function openSnapshot({ leave }) {
     const { snapshot } = await toRun('sessions');
-    const shown = await up(OPEN);
-    await linesUp(shown, "the snapshot's Open sheet");
-    const lines = openLines(shown);
+    await openSheetUp("the snapshot's Open sheet");
+    const lines = readOpenSheet();
     await shot('open-snapshot');
-    await press('button', 'Remove snapshot…', shown);
-    const asked = textIn(shown, '.confirm .ask');
+    await pressOpenSheet('Remove snapshot…');
+    const asked = await removalAsked();
     await shot('open-snapshot-remove');
-    await press('button', 'Keep', shown);
-    say('SNAPSHOTSHEET', { lines, asked, kept: Boolean(await control('button', 'Open', shown)) });
+    await pressOpenSheet('Keep');
+    await openSheetUp("the snapshot's Open sheet, kept");
+    say('SNAPSHOTSHEET', { lines, asked, kept: true });
     await toRun('arm', { session: snapshot.id, then: 'raise' });
     const left = leave();
-    await press('button', 'Open', shown);
+    await pressOpenSheet('Open');
     return left;
 }
 
@@ -398,18 +389,16 @@ async function openSnapshot({ leave }) {
 // the snapshot opened again, which the run removes as its page loads: its page's next request ends the preview.
 async function snapshotChanged({ leave }) {
     const { snapshot } = await toRun('sessions');
-    const shown = await up(OPEN);
-    await linesUp(shown, "the dev session's Open sheet");
-    await press('button', 'Cancel', shown);
-    await down(OPEN);
+    await openSheetUp("the dev session's Open sheet");
+    await pressOpenSheet('Cancel');
+    await openSheetGone();
     await waitFor(() => listed().some((row) => row.name === snapshot.name && row.sub.includes('changed')), SHEET_MS, 'the snapshot changed');
     say('CHANGED', listed().find((row) => row.name === snapshot.name));
     (await rowOf(snapshot.name)).click();
-    const again = await up(OPEN);
-    await linesUp(again, "the snapshot's Open sheet again");
+    await openSheetUp("the snapshot's Open sheet again");
     await toRun('arm', { session: snapshot.id, then: 'remove' });
     const left = leave();
-    await press('button', 'Open', again);
+    await pressOpenSheet('Open');
     return left;
 }
 
@@ -428,11 +417,10 @@ async function closedFromMenu({ leave }) {
     if (!canPressMenu) return undefined;
     await go('Projects');
     (await rowOf(plain.name)).click();
-    const shown = await up(OPEN);
-    await linesUp(shown, "the plain project's Open sheet");
+    await openSheetUp("the plain project's Open sheet");
     await toRun('arm', { session: plain.id, then: 'close' });
     const left = leave();
-    await press('button', 'Open', shown);
+    await pressOpenSheet('Open');
     return left;
 }
 
@@ -445,6 +433,40 @@ async function afterMenuClose() {
     await showing('Projects');
     await waitFor(() => rows().length > 0, SHEET_MS, 'the list after Close preview');
     say('CLOSED', { pressed: true, note: textIn(area(), '.note') });
+}
+
+// A second account beside the first: added in Settings, it is in use, with a list of its own; the first chosen again has
+// its own back; and the second signed out leaves the first in use.
+async function accounts({ projects: hasProjects }) {
+    const [MAIN, EMPTY] = ['made-up-e2e', 'empty-e2e'];
+    const listed = () => [...area().querySelectorAll('.rows .row')].filter((row) => row.querySelector('.main.name'))
+        .map((row) => ({ name: nameOfAccount(row), isUsed: Boolean(find('button', 'Sign out', row)) }));
+    const usedInProjects = async () => {
+        if (!hasProjects) return null;
+        await go('Projects');
+        await waitFor(canRefresh, SHEET_MS, "the account's list");
+        const shown = { side: textIn(area(), '.head .side'), hint: textIn(area(), '.hint'), rows: rows().length };
+        await go('Settings');
+        return shown;
+    };
+    await go('Settings');
+    const one = listed();
+    await toRun('approve', { account: 'empty' });
+    const before = await trades();
+    await press('button', 'Add account');
+    await traded(before);
+    await down(SIGN_IN);
+    await control('button', `Use ${MAIN}`);
+    await shot('settings-two');
+    const added = { listed: listed(), projects: await usedInProjects() };
+    await press('button', `Use ${MAIN}`);
+    await control('button', `Use ${EMPTY}`);
+    const chosen = { listed: listed(), projects: await usedInProjects() };
+    await press('button', `Use ${EMPTY}`);
+    await control('button', `Use ${MAIN}`);
+    await press('button', 'Sign out');
+    await waitFor(() => !find('button', `Use ${MAIN}`), SHEET_MS, 'the second account signed out');
+    say('ACCOUNTS', { one, added, chosen, left: listed() });
 }
 
 // Settings' data of the projects opened, and Clear data…, which asks in the project's block: Keep, then Clear, which
@@ -593,19 +615,18 @@ async function coldLink({ leave }) {
 
 async function afterColdLink() {
     await showing('Projects');
-    if (await waitFor(() => sheet(OPEN) || find('button', SIGN_IN, area()), SHEET_MS, 'the cold link or Sign in') && !sheet(OPEN)) await signIn('main');
-    const shown = await up(OPEN);
-    await linesUp(shown, "the cold link's Open sheet");
-    say('COLDLINK', openLines(shown));
+    if (await waitFor(() => isOpenSheetUp() || find('button', SIGN_IN, area()), SHEET_MS, 'the cold link or Sign in') && !isOpenSheetUp()) await signIn('main');
+    await openSheetUp("the cold link's Open sheet");
+    say('COLDLINK', readOpenSheet());
     // It opened with no touch of its user's: on Android Back closes it, the app in front.
     const { isAndroid } = await toRun('sessions');
     if (!isAndroid) {
-        await press('button', 'Cancel', shown);
-        await down(OPEN);
+        await pressOpenSheet('Cancel');
+        await openSheetGone();
         return;
     }
     const { inFront } = await toRun('back');
-    say('COLDBACK', { closed: Boolean(await down(OPEN)), inFront });
+    say('COLDBACK', { closed: Boolean(await openSheetGone()), inFront });
 }
 
 // A link that opens no preview, handed as the app comes back to the front with it, on a phone, which hands the link
@@ -677,6 +698,7 @@ export const accountSteps = (hasProjects) => Object.freeze(hasProjects ? [
     ['cleared', cleared],
     ['coldLink', coldLink],
     ['afterColdLink', afterColdLink],
+    ['accounts', accounts],
     ['account', account],
     ['back', back],
 ] : [
@@ -685,6 +707,7 @@ export const accountSteps = (hasProjects) => Object.freeze(hasProjects ? [
     ['withoutProjects', withoutProjects],
     ['compiling', compiling],
     ['packages', packages],
+    ['accounts', accounts],
     ['account', account],
     ['back', back],
 ]);

@@ -72,7 +72,7 @@ function DeleteAccount({
         } catch (error) {
             setAsking(false);
             const now = await preview.account().catch(() => null);
-            if (now && !now.account) onDeleted(error.message);
+            if (now && now.account?.id !== account.id) onDeleted(error.message);
             else setRefused(error.message);
         }
     }
@@ -142,8 +142,28 @@ function ProjectData({
     );
 }
 
+// The accounts signed in, in the order of their names: the one in use with its sign-out, and each other a press from use.
+function Accounts({
+    accounts, used, host, onUse, onSignOut,
+}) {
+    const isOne = accounts.length < 2;
+    const nameOf = (account) => <span class="main mono name">{account.name}{host && <span class="sub">{host}</span>}</span>;
+    return [...accounts].sort((a, b) => a.name.localeCompare(b.name)).map((account) => (account.id === used.id ? (
+        <div key={account.id} class="row" aria-current={isOne ? undefined : 'true'}>
+            {!isOne && <span class="mark" aria-hidden="true">✓</span>}
+            {nameOf(account)}
+            <button type="button" class="act" onClick={onSignOut}>Sign out</button>
+        </div>
+    ) : (
+        <button key={account.id} type="button" class="row" aria-label={`Use ${account.name}`} onClick={() => onUse(account.id)}>
+            <span class="mark" />
+            {nameOf(account)}
+        </button>
+    )));
+}
+
 export default function Settings({
-    isShown, again, state, said, cleared, onSignIn, onSignedOut,
+    isShown, again, state, said, cleared, onSignIn, onSignedOut, onUse,
 }) {
     const [isListing, setListing] = useState(false);
     const [isDeleting, setDeleting] = useState(false);
@@ -183,19 +203,17 @@ export default function Settings({
                             <span class="main dim">Not signed in</span>
                             <button type="button" class="act" onClick={onSignIn}>Sign in</button>
                         </div>
-                        {said && <p class="note line">{said}</p>}
                     </>
                 )}
                 {account && (
                     <>
-                        <div class="row">
-                            <span class="main mono name">{account.name}{host && <span class="sub">{host}</span>}</span>
-                            <button type="button" class="act" onClick={signOut}>Sign out</button>
-                        </div>
+                        <Accounts accounts={state.accounts} used={account} host={host} onUse={onUse} onSignOut={signOut} />
+                        <button type="button" class="row" onClick={onSignIn}><span class="main add">Add account</span></button>
                         {!state.keyring && <p class="note line">This system has no keyring: you sign in at each start.</p>}
                         <button type="button" class="row danger" onClick={() => setDeleting(true)}>Delete account…</button>
                     </>
                 )}
+                {said && <p class="note line">{said}</p>}
             </div>
             {projects.length > 0 && (
                 <>

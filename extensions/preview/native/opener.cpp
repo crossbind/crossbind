@@ -234,12 +234,12 @@ public:
         }
         withAccount([self = shared_from_this()](std::optional<Account> account, std::string appToken) {
             if (!account || account->id != self->account_.id) return self->readDone({});
-            askCloud("GET", "/v1/sessions/" + self->sessionId_, appToken, "", [self, account](Failure failure, int status, Value answer) {
+            askCloud("GET", "/v1/sessions/" + self->sessionId_, appToken, "", [self, account, appToken](Failure failure, int status, Value answer) {
                 if (!isOpenProxy(self.get())) return self->readDone({.isEnded = true});
                 if (failure) return self->readDone({});
                 if (status == 401) {
                     endPreview(signedOutWords(), self->sessionId_);
-                    forgetSignIn([] {});
+                    forgetSignIn(appToken, [] {});
                     return self->readDone({.isEnded = true});
                 }
                 if (status == 404) {
@@ -466,9 +466,9 @@ void check(Call call) {
             call.reject(signedOutWords());
             return;
         }
-        askCloud("GET", "/v1/sessions/" + id, token, "", [call, id, account, isCancelled](Failure failure, int status, Value answer) {
+        askCloud("GET", "/v1/sessions/" + id, token, "", [call, id, token, account, isCancelled](Failure failure, int status, Value answer) {
             if (failure) return call.reject("Projects needs the network to read your account's list.");
-            if (status == 401) return forgetSignIn([call] { call.reject(signedOutWords()); });
+            if (status == 401) return forgetSignIn(token, [call] { call.reject(signedOutWords()); });
             if (status == 404) return call.reject(notListedWords(account->name));
             const std::optional<Session> session = status == 200 ? sessionOf(answer) : std::nullopt;
             if (!session || session->id != id) return call.reject(cloudWords(answer, "crossbind cloud sent a session this app cannot read."));

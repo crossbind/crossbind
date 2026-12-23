@@ -17,10 +17,10 @@ import './styles.css';
 const AREAS = areasOf(__APP_PROJECTS__);
 
 // The app's own page: its areas as the system's tabs on a phone (phone.js) and a sidebar on a wide page, Learn first. Each
-// area keeps its state while another shows, and the area shown, chosen again, goes back to its root. The page knows one
-// account, as the extension gives it as the page starts, which a sign-in, a sign-out, the deletion, a list read signed
-// out and a compile the cloud answered signed out change. A link reaches it through the extension alone: the page reads
-// nothing of its own address.
+// area keeps its state while another shows, and the area shown, chosen again, goes back to its root. The page knows the
+// accounts signed in and the one in use, as the extension gives them as the page starts, which a sign-in, a choice, a
+// sign-out, the deletion, a list read signed out and a compile the cloud answered signed out change. A link reaches it
+// through the extension alone: the page reads nothing of its own address.
 function App() {
     const [area, setArea] = useState(AREAS[0]);
     const [again, setAgain] = useState(0);
@@ -89,19 +89,21 @@ function App() {
             clearedHeld.forEach(heard.cleared);
         })().catch((error) => {
             setSaid(error.message);
-            setState({ account: null, cloud: null, keyring: true });
+            setState({ account: null, accounts: [], cloud: null, keyring: true });
         });
         return () => stops.forEach((stop) => stop());
     }, []);
 
-    const signedIn = ({ account, keyring }) => {
-        setSaid(null);
-        setState((now) => ({ ...now, account, keyring }));
+    // The accounts as the extension has them now: one signed in, chosen or signed out, each with nothing left of the
+    // last one's day. One that crossbind cloud signed out is named where another takes its place.
+    const setAccounts = (now, words) => {
+        const gone = state?.account;
+        setSaid(words === undefined && gone && now.account && now.account.id !== gone.id ? `${gone.name} was signed out.` : words ?? null);
+        setLeft(null);
+        setState(now);
     };
-    const signedOut = (words = null) => {
-        setSaid(words);
-        setState((now) => ({ ...now, account: null }));
-    };
+    const readAccounts = async (words) => setAccounts(await preview.account(), words);
+    const useAccount = async (id) => setAccounts(await preview.useAccount(id), null);
     // A compile with the account's token, which the extension makes: what is left of the day from its answer, and the
     // device signed out where the cloud answered so.
     const compile = async (request) => {
@@ -111,7 +113,7 @@ function App() {
             return answer;
         } catch (error) {
             const now = await preview.account().catch(() => null);
-            if (now && !now.account) signedOut();
+            if (now && now.account?.id !== state.account.id) setAccounts(now);
             throw error;
         }
     };
@@ -130,11 +132,11 @@ function App() {
                 note={note}
                 linked={linked}
                 onSignIn={startSignIn}
-                onSignedOut={signedOut}
+                onSignedOut={() => readAccounts()}
                 onLinkTaken={(taken) => setLinked((now) => (now === taken ? null : now))}
             />
         ),
-        Settings: <Settings isShown={area === 'Settings'} again={again} state={state} said={said} cleared={cleared} onSignIn={startSignIn} onSignedOut={signedOut} />,
+        Settings: <Settings isShown={area === 'Settings'} again={again} state={state} said={said} cleared={cleared} onSignIn={startSignIn} onSignedOut={readAccounts} onUse={useAccount} />,
     };
     return (
         <>
@@ -147,7 +149,7 @@ function App() {
                     ))}
                 </nav>
             )}
-            <SignIn attempt={signIn} onSignedIn={signedIn} />
+            <SignIn attempt={signIn} onSignedIn={() => readAccounts(null)} />
         </>
     );
 }

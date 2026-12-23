@@ -41,8 +41,9 @@ otherwise is written down with what it showed.
 1. Projects reads "Sign in to open your projects on this device." Press Sign in: crossbind cloud's page opens, on an
    iPhone in the system's sign-in sheet over the app, not in the phone's browser; on Android in a Custom Tab of the
    system's browser. Sign in there with Apple, then sign out in the app and again with Google, then with GitHub: each
-   goes back to the app with no question and no code, and Projects names the account at its top. Once more, with the
-   browser still signed in to the cloud, the page offers Continue as the account, which goes back the same way. Close
+   goes back to the app with no code, and Projects names the account at its top. Once more, with the browser still
+   signed in to the cloud, the page lists the accounts it is signed in to: one goes back the same way, Use another
+   account signs in to one more, and Cancel goes back with nothing changed. Close
    the sheet before signing in: on an iPhone the app shows Projects signed out, with no words; on Android, Back from
    the Custom Tab leaves the app's sheet saying "Finish signing in on the page that opened.", whose Cancel ends it.
    On macOS, Windows and Linux, sign in once with each of the three: on macOS in the system's sheet, on Windows and
@@ -60,9 +61,14 @@ otherwise is written down with what it showed.
 4. In the Playground, change a line of `native.cpp` and press Run: "Compiling…", then the output, and under Run how many
    compiles are left today. In airplane mode the output reads "Compiling needs the network. The samples run as they
    are."
-5. Settings: the account with Sign out; Delete account… asks to type delete before its button turns on. Project data
+5. Settings: the account with Sign out. Add account signs in to a second one, which is then in use, marked ✓; a tap on
+   the first uses it at once, and Projects lists its previews alone. Both are there after the app starts again, and Sign
+   out leaves the other in use. Delete account… asks to type delete before its button turns on. Project data
    lists the project opened in 2; once the project asked for the camera and its user allowed it, Camera reads Allowed
    with Revoke. Clear data… asks before it clears.
+6. Projects on a phone: pull the list down: the system's spinner shows and the list is read again. With a list longer than
+   the screen, scroll down and drag: it scrolls, with no spinner. Tap a session: its row reads Checking, then the system's
+   sheet comes up, with a light tap as Open is pressed; swiped down, it opens nothing.
 
 ## A preview, with the device-check project
 

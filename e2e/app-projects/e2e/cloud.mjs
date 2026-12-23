@@ -137,9 +137,14 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
             const [approval] = approvals;
             if (!approval) return answer.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).end(WAITING_PAGE);
             const code = randomBytes(32).toString('base64url');
-            appCodes.set(code, { approval, challenge });
             const back = new URL(redirect);
-            back.searchParams.set('code', code);
+            if (approval.isCancelled) {
+                approvals.delete(approval);
+                back.searchParams.set('error', 'access_denied');
+            } else {
+                appCodes.set(code, { approval, challenge });
+                back.searchParams.set('code', code);
+            }
             back.searchParams.set('state', state);
             return answer.writeHead(302, { location: back.href, 'cache-control': 'no-store' }).end();
         },
@@ -331,7 +336,7 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
         sessions,
         // The next sign-in's page goes back to the app at once with a code for this account; with isEnded, a code that
         // has ended by the time the app trades it, as one past its two minutes.
-        approve: (account, { isEnded = false } = {}) => approvals.add({ account, isEnded }),
+        approve: (account, { isEnded = false, isCancelled = false } = {}) => approvals.add({ account, isEnded, isCancelled }),
         // A session of an account's list, as crossbind app preview would register it.
         list(account, session) {
             const id = newId();

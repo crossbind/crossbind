@@ -109,6 +109,6 @@ test("each function the extension's native sources register is the account's or 
         assert.equal(lists, 1, `${name} is on ${lists} of the account's and Projects' lists`);
     }
     assert.deepEqual([...registered].sort(), [...ACCOUNT_FUNCTIONS, ...PROJECTS_FUNCTIONS].sort());
-    assert.equal(ACCOUNT_FUNCTIONS.length, 6);
+    assert.equal(ACCOUNT_FUNCTIONS.length, 7);
     assert.equal(PROJECTS_FUNCTIONS.length, 8);
 });

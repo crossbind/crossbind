@@ -66,6 +66,8 @@ h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spa
 .row.danger, .danger { color: var(--warn); }
 .main.dim { color: var(--dim); }
 .name { font: 14px var(--mono); }
+.mark { width: 14px; color: var(--accent); font-weight: 600; }
+.main.add { color: var(--accent); }
 .wide { display: block; margin: 16px; height: 46px; padding: 0 22px; border-radius: 8px; background: var(--button); color: var(--button-text); font-weight: 600; text-align: center; }
 .textlink { display: block; height: 44px; margin: 2px 16px; color: var(--accent); font-size: 15px; }
 .note { margin: 0; padding: 4px 16px 12px; font-size: 15px; line-height: 1.45; color: var(--dim); }
