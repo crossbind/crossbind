@@ -186,6 +186,7 @@ static void inputCommand(WKWebView *page, const std::string &method, Call call) 
     UITabBar *tabs;
     UIRefreshControl *pull;
     BOOL originalBounce;
+    CGFloat originalInset;
     NSArray<NSLayoutConstraint *> *edges;
     CGFloat lastHeight;
     BOOL resizes, hidesBars;
@@ -207,6 +208,7 @@ static void inputCommand(WKWebView *page, const std::string &method, Call call) 
 }
 - (void)layoutSubviews {
     [super layoutSubviews];
+    [self placePull];
     if (!keyboard) return;
     const CGFloat height = CGRectGetHeight(self.keyboardLayoutGuide.layoutFrame);
     const CGFloat covered = height > self.safeAreaInsets.bottom ? height : 0;
@@ -280,6 +282,13 @@ static void inputCommand(WKWebView *page, const std::string &method, Call call) 
         ]];
     }
     [self fitPage];
+}
+// A page that draws under the status bar has its spinner under the island: it is drawn below it, over the room the page
+// leaves there. The control's own frame and bounds are UIKit's, which sets them anew as a refresh begins.
+- (void)placePull {
+    CGFloat covered = MAX(0, page.safeAreaInsets.top - originalInset);
+    [pull.layer setValue:@(covered) forKeyPath:@"sublayerTransform.translation.y"];
+    pull.layer.zPosition = covered > 0 ? 1 : 0;
 }
 - (void)pulled {
     if (refresh) refresh->send("pull");
@@ -439,10 +448,12 @@ void handle(const std::string &method, Call call) {
         if (frame->refresh || page.scrollView.refreshControl) return call.reject("native-ui: refresh already mounted");
         frame->refresh = call;
         frame->originalBounce = page.scrollView.alwaysBounceVertical;
+        frame->originalInset = page.scrollView.adjustedContentInset.top;
         frame->pull = [UIRefreshControl new];
         [frame->pull addTarget:frame action:@selector(pulled) forControlEvents:UIControlEventValueChanged];
         page.scrollView.alwaysBounceVertical = YES;
         page.scrollView.refreshControl = frame->pull;
+        [frame placePull];
         call.onCancel([weak] { crossbind::onMainThread([weak] { [weak removePull]; }); });
     } else {
         if (method == "bars") {

@@ -27,6 +27,14 @@ export interface CheckedSession {
     opened?: number | null;
 }
 
+/** The account in use and all signed in, it first. */
+export interface SignedIn {
+    account: Account | null;
+    accounts: Account[];
+    cloud: string;
+    keyring: boolean;
+}
+
 export type SignInMessage = { page: string };
 
 export type ConsentKind = 'camera' | 'microphone' | 'location';
@@ -49,7 +57,8 @@ export interface ClearedProject {
 }
 
 export declare const preview: {
-    account(): Promise<{ account: Account | null; cloud: string; keyring: boolean }>;
+    account(): Promise<SignedIn>;
+    useAccount(id: string): Promise<SignedIn>;
     signIn(options?: { onMessage?: (message: SignInMessage) => void; signal?: AbortSignal }): Promise<{ account: Account; keyring: boolean } | null>;
     openSignInPage(): Promise<void>;
     signOut(): Promise<{ revoked: boolean; message?: string }>;

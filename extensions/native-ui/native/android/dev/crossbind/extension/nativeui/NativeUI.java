@@ -221,7 +221,10 @@ public final class NativeUI implements Extension {
                         if (tracking && !view.canScrollVertically(-1) && dy > dp(view, 80) && dy > Math.abs(event.getX() - x)) {
                             refreshing = true;
                             spinner.setTranslationY(view.getTop() - parent.getPaddingTop());
-                            spinner.setVisibility(View.VISIBLE);
+                            // A page that has nothing to read answers at once, and shows no spinner.
+                            spinner.postDelayed(() -> {
+                                if (refreshing && progress == spinner) spinner.setVisibility(View.VISIBLE);
+                            }, 80);
                             call.send("pull");
                         }
                         tracking = false;

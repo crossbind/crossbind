@@ -24,7 +24,7 @@ snapshot host. A test names a cloud on its machine's loopback and its snapshot h
 `preview({ cloud: 'http://127.0.0.1:8686', snapshots: 'http://127.0.0.1:8687' })`. Neither a link nor a page changes it.
 
 `preview({ projects: false })` makes an app without Projects: the extension registers the account's functions alone,
-`account`, `signIn`, `openSignInPage`, `signOut`, `deleteAccount` and `compile`, and none of the others, below, which
+`account`, `useAccount`, `signIn`, `openSignInPage`, `signOut`, `deleteAccount` and `compile`, and none of the others, below, which
 the app then does not have. It takes neither of the host's roles, whose own `page-permissions` and `page-drops` answer
 the app's page, hooks nothing of a page or a window, takes no link but the sign-in's, and declares no site's link, no
 local network or App Transport Security key on macOS and iOS, and no plain http on Android: of its URL schemes it keeps
@@ -48,7 +48,11 @@ location.href = (await preview.open(sessions[0].id)).url;
   Windows and Linux. The page comes back to the app with a code, by the app's scheme, or on Windows and Linux to a port
   of 127.0.0.1 that the sign-in waits on alone (RFC 8252); the code and the sign-in's own verifier get the account's
   token. It resolves `{ account, keyring }`, as `account()` gives them, `null` where its user closed the system's
-  sheet, and rejects with the words to show; a sign-in started over it, or its `signal`, ends it.
+  sheet or pressed Cancel on the page, and rejects with the words to show; a sign-in started over it, or its `signal`, ends it.
+- `account()` gives the account in use and `accounts`, all signed in, five at most, each with a token of its own in the
+  system's store. A sign-in adds one and uses it; `useAccount(id)` uses another, whose list is read anew, and the
+  preview open of the one before ends. `signOut()`, `deleteAccount()` and a token the cloud no longer takes leave the
+  one used last before it in use.
 - `check(session)` reads the session from the account's list again, asks its source for the session with a challenge
   of its own, and checks the protocol, the proof made with the session's key, then the account and the session the
   proof covers; it answers the Open sheet's lines, or rejects with what to tell the app's user.

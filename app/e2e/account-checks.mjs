@@ -55,6 +55,13 @@ export function accountProblems({
     ofProjects('Projects of an empty account', () => check(empty?.hint === EMPTY && empty.side === 'empty-e2e' && empty.refresh, `the empty account showed ${shown(empty)}`));
     check(signIn?.signedOut === NOT_SIGNED_IN, `Sign out left Settings ${signIn?.signedOut}`);
 
+    const several = one('ACCOUNTS');
+    const [MAIN_USED, BOTH_EMPTY, BOTH_MAIN] = [[MAIN], ['empty-e2e', MAIN], ['empty-e2e', MAIN]].map((names, at) => names.map((name) => ({ name, isUsed: name === [MAIN, 'empty-e2e', MAIN][at] })));
+    check(shown(several?.one) === shown(MAIN_USED) && shown(several.added.listed) === shown(BOTH_EMPTY) && shown(several.chosen.listed) === shown(BOTH_MAIN)
+        && shown(several.left) === shown(MAIN_USED), `a second account added, chosen between and signed out left Settings ${shown(several)}`);
+    ofProjects('the list of each account in use', () => check(several?.added.projects.side === 'empty-e2e' && several.added.projects.hint === EMPTY && several.added.projects.rows === 0
+        && several.chosen.projects.side === MAIN && several.chosen.projects.rows > 0, `the accounts' lists showed ${shown([several?.added.projects, several?.chosen.projects])}`));
+
     const waited = one('LINKWAITED');
     ofProjects('a link signed out waits for the sign-in', () => check(waited?.waiting.signIn && !waited.waiting.sheet, `a link signed out did not wait for the sign-in: ${shown(waited?.waiting)}`));
     ofProjects("a link's sheet checked in no hidden area", () => check(waited?.hidden.openInHidden === 0 && waited.hidden.took, `a sign-in made from Settings with a link waiting left ${shown(waited?.hidden)}`));

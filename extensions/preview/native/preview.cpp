@@ -28,8 +28,12 @@ std::mutex stateMutex;
 bool isRead = false;
 bool isReading = false;
 std::vector<std::function<void()>> afterRead;
-std::optional<Account> signedIn;
-std::string token;
+// An account signed in and its token. The one in use is the first, then the last used first.
+struct SignedIn {
+    Account account;
+    std::string token;
+};
+std::vector<SignedIn> accounts;
 bool keyring = true;
 std::vector<Session> list;
 
@@ -102,33 +106,60 @@ void writeNote(const std::vector<Noted> &note) {
     }
 }
 
-// What the store keeps: the token and the account it signs in to, so that a start needs no network to know it.
-std::string secretOf(const Account &account, const std::string &kept) {
-    return Value(Value::Object{{"token", kept}, {"account", Value::Object{{"id", account.id}, {"name", account.name}}}}).json();
+Value::Object shownAccount(const Account &account) { return {{"id", account.id}, {"name", account.name}}; }
+
+Value::Object secretOf(const SignedIn &each) { return {{"token", each.token}, {"account", Value(shownAccount(each.account))}}; }
+
+// What the store keeps: each token and the account it signs in to, so that a start needs no network to know it. The one in
+// use stands where an app of before several accounts keeps its one, the others beside it.
+std::string secretOf(const std::vector<SignedIn> &kept) {
+    Value::Object secret = secretOf(kept.front());
+    Value::Array others;
+    for (std::size_t at = 1; at < kept.size(); ++at) others.push_back(Value(secretOf(kept[at])));
+    if (!others.empty()) secret.emplace_back("others", Value(std::move(others)));
+    return Value(std::move(secret)).json();
+}
+
+std::optional<SignedIn> signedInOf(const Value &kept) {
+    const SignedIn found{{textOf(kept["account"]["id"]), textOf(kept["account"]["name"])}, textOf(kept["token"])};
+    if (found.token.empty() || found.account.id.empty() || found.account.name.empty()) return std::nullopt;
+    return found;
+}
+
+std::vector<SignedIn> signedInsOf(const std::string &secret) {
+    std::vector<SignedIn> found;
+    try {
+        const Value kept = parseJson(secret);
+        if (const std::optional<SignedIn> first = signedInOf(kept)) found.push_back(*first);
+        if (kept["others"].isArray()) {
+            for (const Value &other : kept["others"].asArray()) {
+                if (const std::optional<SignedIn> each = signedInOf(other)) found.push_back(*each);
+            }
+        }
+    } catch (const std::exception &) {
+        // What the store holds that is no sign-in is none.
+    }
+    return found;
+}
+
+// The accounts as they are now, in the store, or nothing there where none is left.
+void writeStore(Done done) {
+    std::string secret;
+    {
+        std::lock_guard<std::mutex> lock(stateMutex);
+        if (!accounts.empty()) secret = secretOf(accounts);
+    }
+    if (secret.empty()) deleteSecret(cloud.api, std::move(done));
+    else writeSecret(cloud.api, secret, std::move(done));
 }
 
 void readStore() {
     readSecret(cloud.api, [](Failure failure, std::optional<std::string> secret) {
-        std::optional<Account> account;
-        std::string found;
-        try {
-            if (secret) {
-                const Value kept = parseJson(*secret);
-                found = textOf(kept["token"]);
-                account = Account{textOf(kept["account"]["id"]), textOf(kept["account"]["name"])};
-            }
-        } catch (const std::exception &) {
-            // What the store holds that is no sign-in is none.
-        }
-        if (found.empty() || !account || account->id.empty() || account->name.empty()) {
-            account.reset();
-            found.clear();
-        }
+        std::vector<SignedIn> found = secret ? signedInsOf(*secret) : std::vector<SignedIn>{};
         std::vector<std::function<void()>> waiting;
         {
             std::lock_guard<std::mutex> lock(stateMutex);
-            signedIn = account;
-            token = found;
+            accounts = std::move(found);
             keyring = !failure;
             isRead = true;
             waiting.swap(afterRead);
@@ -139,8 +170,20 @@ void readStore() {
 
 void accountFunction(Call call) {
     withAccount([call](std::optional<Account> account, std::string) {
-        const Value shown = account ? Value(Value::Object{{"id", account->id}, {"name", account->name}}) : Value();
-        call.resolve(Value::Object{{"account", shown}, {"cloud", config().api}, {"keyring", hasKeyring()}});
+        Value::Array shown;
+        {
+            std::lock_guard<std::mutex> lock(stateMutex);
+            for (const SignedIn &each : accounts) shown.push_back(Value(shownAccount(each.account)));
+        }
+        call.resolve(Value::Object{{"account", account ? Value(shownAccount(*account)) : Value()}, {"accounts", Value(std::move(shown))},
+            {"cloud", config().api}, {"keyring", hasKeyring()}});
+    });
+}
+
+void useAccount(Call call) {
+    const std::string id = textOf(call.options()["account"]);
+    withAccount([call, id](std::optional<Account>, std::string) {
+        if (!switchAccount(id, [call] { accountFunction(call); })) call.reject("crossbind is not signed in to this account.");
     });
 }
 
@@ -159,8 +202,10 @@ void withAccount(std::function<void(std::optional<Account> account, std::string 
         std::lock_guard<std::mutex> lock(stateMutex);
         if (isRead) {
             isReady = true;
-            account = signedIn;
-            kept = token;
+            if (!accounts.empty()) {
+                account = accounts.front().account;
+                kept = accounts.front().token;
+            }
         } else {
             afterRead.push_back([fn] { withAccount(fn); });
             shouldRead = !isReading;
@@ -171,31 +216,59 @@ void withAccount(std::function<void(std::optional<Account> account, std::string 
     else if (shouldRead) readStore();
 }
 
-void keepSignIn(Account account, std::string kept, std::function<void(bool isKept)> done) {
-    const std::string secret = secretOf(account, kept);
+void keepSignIn(Account account, std::string kept, std::function<void(bool isKept, std::vector<std::string> dropped)> done) {
+    std::vector<std::string> dropped;
+    bool isAnother = false;
     {
         std::lock_guard<std::mutex> lock(stateMutex);
-        signedIn = std::move(account);
-        token = std::move(kept);
+        isAnother = !accounts.empty() && accounts.front().account.id != account.id;
+        std::erase_if(accounts, [&](const SignedIn &each) {
+            if (each.account.id != account.id) return false;
+            dropped.push_back(each.token);
+            return true;
+        });
+        accounts.insert(accounts.begin(), SignedIn{std::move(account), std::move(kept)});
+        while (accounts.size() > MOST_ACCOUNTS) {
+            dropped.push_back(accounts.back().token);
+            accounts.pop_back();
+        }
+        if (isAnother) list.clear();
     }
-    writeSecret(cloud.api, secret, [done](Failure failure) {
+    if (isAnother) forgetOpener();
+    writeStore([done, dropped](Failure failure) {
         {
             std::lock_guard<std::mutex> lock(stateMutex);
             keyring = !failure;
         }
-        done(!failure);
+        done(!failure, dropped);
     });
 }
 
-void forgetSignIn(std::function<void()> done) {
+bool switchAccount(const std::string &id, std::function<void()> done) {
     {
         std::lock_guard<std::mutex> lock(stateMutex);
-        signedIn.reset();
-        token.clear();
-        list.clear();
+        const auto found = std::find_if(accounts.begin(), accounts.end(), [&id](const SignedIn &each) { return each.account.id == id; });
+        if (found == accounts.end()) return false;
+        if (found != accounts.begin()) {
+            std::rotate(accounts.begin(), found, found + 1);
+            list.clear();
+        }
     }
     forgetOpener();
-    deleteSecret(cloud.api, [done](Failure) { done(); });
+    writeStore([done](Failure) { done(); });
+    return true;
+}
+
+void forgetSignIn(const std::string &token, std::function<void()> done) {
+    bool wasUsed = false;
+    {
+        std::lock_guard<std::mutex> lock(stateMutex);
+        wasUsed = !accounts.empty() && accounts.front().token == token;
+        std::erase_if(accounts, [&token](const SignedIn &each) { return each.token == token; });
+        if (wasUsed) list.clear();
+    }
+    if (wasUsed) forgetOpener();
+    writeStore([done](Failure) { done(); });
 }
 
 bool hasKeyring() {
@@ -203,9 +276,9 @@ bool hasKeyring() {
     return keyring;
 }
 
-void keepList(std::vector<Session> sessions) {
+void keepList(const std::string &token, std::vector<Session> sessions) {
     std::lock_guard<std::mutex> lock(stateMutex);
-    list = std::move(sessions);
+    if (!accounts.empty() && accounts.front().token == token) list = std::move(sessions);
 }
 
 std::optional<Session> listed(const std::string &id) {
@@ -337,6 +410,7 @@ void crossbind_extension_preview(crossbind::Registry &registry) {
     if (preview::cloud.api.empty() || preview::cloud.snapshots.empty()) throw std::runtime_error("crossbind: preview's options name no cloud: its fromApp gives them.");
     preview::events = registry.events();
     registry.function("preview.account", preview::accountFunction);
+    registry.function("preview.useAccount", preview::useAccount);
     preview::addCloudFunctions(registry);
     const bool hasProjects = preview::config().hasProjects;
     // A link of the app's scheme may return a sign-in. With Projects, another, or on a phone one of crossbind.dev/open,

@@ -114,6 +114,7 @@ const note = (body) => ask('/report', body);
 
 const STEPS = {
     account: () => preview.account(),
+    useAccount: ({ account }) => preview.useAccount(account),
     signIn,
     signOut: () => preview.signOut(),
     deleteAccount: () => preview.deleteAccount(),

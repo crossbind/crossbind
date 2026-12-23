@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { events } from '@crossbind/extension-app/page';
 import { preview } from '@crossbind/extension-preview/page';
 import Sheet from './Sheet.jsx';
+import { IS_PHONE } from './phone.js';
+import { usePull, useSystemSheet } from './systemSheet.js';
 import {
     checkingWords, openLines, projectsState, rowLine,
 } from './projects.js';
@@ -73,9 +75,24 @@ function Opening({
     );
 }
 
+// A session being checked, in the list on a phone: why it waits, and a tap ends the check.
+function Checking({ opening, onCancel }) {
+    const { session, waiting } = opening;
+    return (
+        <button type="button" class="row checking" onClick={onCancel}>
+            <span class="main">
+                {session.project?.name ?? 'Open a preview'}
+                <span class="sub">{session.source ? checkingWords(session) : 'Checking…'}</span>
+                {waiting && <span class="words">{waiting}</span>}
+            </span>
+            <span class="act">Cancel</span>
+        </button>
+    );
+}
+
 // Projects: the previews of the account signed in, newest first, read as Projects comes to show, as the app comes back
-// to the front with it showing, after a sign-in, after a preview ended or a snapshot was removed, and at Refresh, never
-// on a timer. A tap opens its sheet; one at a time. A note above the list says what ended or could not open, until the
+// to the front with it showing, after a sign-in, after a preview ended or a snapshot was removed, and at Refresh, a phone's
+// pull, never on a timer. A tap opens its sheet; one at a time. A note above the list says what ended or could not open, until the
 // list is read again. What the list gives is written as text.
 export default function Projects({
     isShown, account, note, linked, onSignIn, onSignedOut, onLinkTaken,
@@ -85,6 +102,7 @@ export default function Projects({
     const [opening, setOpening] = useState(null);
     const reads = useRef(0);
     const checking = useRef(null);
+    const root = useRef(null);
     const shown = useRef({ isShown, account });
     shown.current = { isShown, account };
 
@@ -152,9 +170,14 @@ export default function Projects({
         }
     }
 
+    // Another account's previews are none of this one's, nor is a read of them under way.
+    useEffect(() => {
+        reads.current += 1;
+        setListed(null);
+        close();
+    }, [account?.id]);
     useEffect(() => {
         if (isShown && account) read({ keepsNote: true });
-        if (!account) setListed(null);
     }, [isShown, account]);
     // A phone hands a link before it tells the app is in front, so the read as it comes to the front keeps a link's words.
     useEffect(() => events.on('active', () => {
@@ -174,8 +197,20 @@ export default function Projects({
     }, [linked, account]);
 
     const state = projectsState({ account, listed });
+    const canRead = ['empty', 'failed', 'list'].includes(state);
+    const answers = {
+        onCancel: close,
+        onOpen: open,
+        onAskRemove: () => setOpening((now) => ({ ...now, stage: 'removing' })),
+        onKeep: () => setOpening((now) => ({ ...now, stage: 'open' })),
+        onRemove: remove,
+    };
+    useSystemSheet({ opening, isShown, ...answers });
+    usePull({ isOn: isShown && canRead, view: () => root.current.closest('.view'), read });
+    const checked = IS_PHONE && opening?.stage === 'checking' ? opening : null;
+    const isListed = state === 'list' && listed.sessions.some(({ id }) => id === checked?.session.id);
     return (
-        <div class="page">
+        <div class="page" ref={root}>
             <div class="head">
                 <h1>Projects</h1>
                 {account && <span class="side">{account.name}</span>}
@@ -189,9 +224,11 @@ export default function Projects({
             )}
             {state === 'empty' && <p class="hint">No preview is running. Run <code>crossbind app preview</code> in your project.</p>}
             {state === 'failed' && <p class="hint">{listed.failure}</p>}
+            {checked && !isListed && <div class="rows"><Checking opening={checked} onCancel={close} /></div>}
             {state === 'list' && (
                 <div class="rows">
                     {listed.sessions.map((session) => {
+                        if (session.id === checked?.session.id) return <Checking key={session.id} opening={checked} onCancel={close} />;
                         const { where, changed } = rowLine(session);
                         return (
                             <button key={session.id} type="button" class="row" onClick={() => !checking.current && check(session)}>
@@ -204,19 +241,10 @@ export default function Projects({
                     })}
                 </div>
             )}
-            {['empty', 'failed', 'list'].includes(state) && <button type="button" class="textlink" onClick={() => read()}>Refresh</button>}
-            <Sheet isOpen={opening !== null} isShown={isShown} label="Open a preview" onCancel={close}>
-                {opening && (
-                    <Opening
-                        opening={opening}
-                        onCancel={close}
-                        onOpen={open}
-                        onAskRemove={() => setOpening((now) => ({ ...now, stage: 'removing' }))}
-                        onKeep={() => setOpening((now) => ({ ...now, stage: 'open' }))}
-                        onRemove={remove}
-                    />
-                )}
-            </Sheet>
+            {!IS_PHONE && canRead && <button type="button" class="textlink" onClick={() => read()}>Refresh</button>}
+            {!IS_PHONE && <Sheet isOpen={opening !== null} isShown={isShown} label="Open a preview" onCancel={close}>
+                {opening && <Opening opening={opening} {...answers} />}
+            </Sheet>}
         </div>
     );
 }

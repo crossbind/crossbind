@@ -3,17 +3,20 @@ import { events, invoke } from '@crossbind/core-app-page';
 // The crossbind app's previews of the account it is signed in to, for the app's own page: a page of a project reaches
 // none of these. The token stays in the extension, which makes every call that carries it.
 export const preview = {
-    // The account signed in, or null; the cloud it signs in to; and whether the system's keyring keeps its token, which
-    // without one is kept for the run alone.
+    // The account in use, or null, and `accounts`, all signed in, it first and then the last used first; the cloud they
+    // sign in to; and whether the system's keyring keeps their tokens, which without one are kept for the run alone.
     account: async () => invoke('preview.account'),
-    // The sign-in in one pass: onMessage gets { page } first, crossbind cloud's page for it, which openSignInPage shows;
+    // Another account signed in, by its id, in the place of the one in use, whose preview ends; answered as account() is.
+    useAccount: async (id) => invoke('preview.useAccount', { account: id }),
+    // The sign-in in one pass, beside the accounts signed in, whose account is then in use; five at most, the one longest
+    // unused going first. onMessage gets { page } first, crossbind cloud's page for it, which openSignInPage shows;
     // it answers { account, keyring } once that page returns to the app, null where its user closed the system's sheet,
-    // or rejects with what to tell its user; signal ends it.
+    // or pressed Cancel on the page, or rejects with what to tell its user; signal ends it.
     signIn: async ({ onMessage, signal } = {}) => invoke('preview.signIn', {}, { onMessage, signal }),
     // The page of the sign-in under way, in the system's sign-in sheet on iOS and macOS, a Custom Tab on Android and the
     // default browser on Windows and Linux.
     openSignInPage: async () => invoke('preview.openSignInPage'),
-    // { revoked }, with what to tell its user where the token could not be revoked: the device signs out all the same.
+    // The account in use signed out, and the one used last before it in use. { revoked }, with what to tell its user where the token could not be revoked: the device signs out all the same.
     signOut: async () => invoke('preview.signOut'),
     // { message } once crossbind cloud deleted the account, with its tokens, sessions and snapshots.
     deleteAccount: async () => invoke('preview.deleteAccount'),

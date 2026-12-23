@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAX_PACKAGES } from '../../tooling/playground/compiler/validate.js';
 import {
-    FULL_WORDS, checkingWords, cloudHostOf, compilingOf, leftWords, openLines, projectsState, rowLine,
+    FULL_WORDS, checkingWords, cloudHostOf, compilingOf, leftWords, openLines, openRows, projectsState, rowLine,
 } from '../src/projects.js';
 
 const ACCOUNT = { id: '1099511627777', name: 'made-up-dev' };
@@ -41,6 +41,20 @@ test("the Open sheet's lines are what the check answered, and nothing else", () 
     };
     assert.deepEqual(openLines(snapshot), { title: 'Open other-app?', runsAs: 'made-up-dev', from: { snapshot: 4, since: 3 } });
     assert.deepEqual(openLines({ ...snapshot, opened: null }).from, { snapshot: 4, since: null });
+});
+
+test("a phone's own sheet shows the same lines, and removes a snapshot alone", () => {
+    const text = (rows) => rows.filter(({ type }) => type === 'row').map(({ children: [{ children }] }) => children.map((each) => each.text));
+    const buttons = (rows) => rows.filter(({ type }) => type === 'button').map(({ id }) => id);
+    const base = { project: { name: 'made-up-app' }, account: { name: 'made-up-dev' } };
+    const dev = openRows({ ...base, source: 'dev', on: '192.168.1.6:5173' });
+    assert.equal(dev.title, 'Open made-up-app?');
+    assert.deepEqual(text(dev.content), [['Runs as', 'made-up-dev'], ['From', '192.168.1.6:5173, this network']]);
+    assert.deepEqual(buttons(dev.content), ['open']);
+    const snapshot = openRows({ ...base, source: 'snapshot', version: 4, opened: 3 });
+    assert.deepEqual(text(snapshot.content)[1], ['From', 'snapshot v4, changed since v3']);
+    assert.deepEqual(buttons(snapshot.content), ['open', 'remove']);
+    assert.deepEqual(text(openRows({ ...base, source: 'snapshot', version: 4, opened: null }).content)[1], ['From', 'snapshot v4']);
 });
 
 test("a bench compiles with the account signed in, through the extension's compile, and not at all signed out", () => {

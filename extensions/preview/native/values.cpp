@@ -461,6 +461,23 @@ std::string escapedValue(const std::string &value) {
     return out;
 }
 
+std::optional<std::string> cancelledState(std::string_view query) {
+    std::optional<std::string> state;
+    bool isCancelled = false;
+    for (std::size_t from = 0; from <= query.size();) {
+        const std::size_t amp = query.find('&', from);
+        const std::string_view part = query.substr(from, amp == std::string_view::npos ? std::string_view::npos : amp - from);
+        if (part == "error=access_denied") isCancelled = true;
+        if (part.substr(0, 6) == "state=") {
+            if (state) return std::nullopt;
+            state = std::string(part.substr(6));
+        }
+        if (amp == std::string_view::npos) break;
+        from = amp + 1;
+    }
+    return isCancelled && state && isDrawn(*state) ? state : std::nullopt;
+}
+
 std::optional<Returned> returnedOf(std::string_view query) {
     std::optional<std::string> code;
     std::optional<std::string> state;

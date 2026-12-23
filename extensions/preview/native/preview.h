@@ -56,15 +56,22 @@ struct Session {
     std::string createdAt;
 };
 
-// preview.cpp: the account signed in and its token, read from the system's store once; none signed in, an empty token.
+// preview.cpp: the accounts signed in, each with its token, read from the system's store once. One is in use, whose token
+// every call carries: withAccount gives it, or none and an empty token.
+constexpr std::size_t MOST_ACCOUNTS = 5;
 void withAccount(std::function<void(std::optional<Account> account, std::string token)> fn);
-// Keeps the account and its token, in the system's store where it takes them, then runs done with whether it did.
-void keepSignIn(Account account, std::string token, std::function<void(bool isKept)> done);
-// Forgets the account, its token and list, ends the preview open, and deletes the token from the store.
-void forgetSignIn(std::function<void()> done);
+// Keeps the account and its token beside the others and uses it, in the system's store where it takes them, then runs done
+// with whether it did and the tokens it no longer keeps: the account's own before, and the one longest unused over the most.
+void keepSignIn(Account account, std::string token, std::function<void(bool isKept, std::vector<std::string> dropped)> done);
+// Uses another account signed in: false where this id is none's. The list read last and the preview open are the
+// account's before, and end.
+bool switchAccount(const std::string &id, std::function<void()> done);
+// Forgets this token and its account, not one the account signed in again with since. Where it was in use, its list and
+// the preview open go too, and the one used last before it is used.
+void forgetSignIn(const std::string &token, std::function<void()> done);
 bool hasKeyring();
-// The account's list as it was read last, and a session of it.
-void keepList(std::vector<Session> sessions);
+// The list of the account in use as it was read last, with its token, and a session of it.
+void keepList(const std::string &token, std::vector<Session> sessions);
 std::optional<Session> listed(const std::string &id);
 void dropListed(const std::string &id);
 // Each snapshot's version as it was opened last, from the app's data folder; and those of these snapshots forgotten.
@@ -265,6 +272,8 @@ struct Returned {
     std::string state;
     std::string issuer;
 };
+// The state of a return whose user pressed Cancel on the cloud's page, error=access_denied&state=…; none for any other.
+std::optional<std::string> cancelledState(std::string_view query);
 // The return a query carries, code=…&state=… in either order, each as the cloud draws it; none for any other query.
 std::optional<Returned> returnedOf(std::string_view query);
 // The query of a link of the app's scheme that returns a sign-in, dev.crossbind.app://signed-in?…: "" for such a link
