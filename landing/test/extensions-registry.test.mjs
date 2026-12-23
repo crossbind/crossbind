@@ -86,13 +86,22 @@ const urlOf = (suffix) => new URL('/tr/extensions/' + suffix, 'https://crossbind
 const restore = (suffix) => filtersOf(urlOf(suffix), CATEGORY_GROUPS);
 
 test('a category deep link restores its parent, multiple filters and ordering without repeating the group', () => {
-    const suffix = '?category=analytics&platform=ios,android&install=add&q=iki+kelime&sort=name';
+    const suffix = '?category=analytics&platform=ios,android&install=add&q=iki+kelime&sort=category';
     const filters = restore(suffix);
     assert.deepEqual(filters, { ...NO_FILTERS, group: 'services', category: 'analytics', platforms: ['ios', 'android'],
-        install: ['add'], query: 'iki kelime', sort: 'name' });
+        install: ['add'], query: 'iki kelime', sort: 'category' });
     assert.equal(registryAddress(urlOf(''), filters), '/tr/extensions/' + suffix);
     assert.equal(registryAddress(urlOf(suffix), NO_FILTERS), '/tr/extensions/');
     assert.equal(restore('?group=app&category=analytics').group, 'services');
+});
+
+test('the rows sort by name unless the address asks for category, which alone it holds', () => {
+    assert.equal(NO_FILTERS.sort, 'name');
+    assert.equal(restore('').sort, 'name');
+    assert.equal(restore('?sort=name').sort, 'name');
+    assert.equal(restore('?sort=category').sort, 'category');
+    assert.equal(registryAddress(urlOf('?sort=name'), NO_FILTERS), '/tr/extensions/');
+    assert.equal(registryAddress(urlOf(''), { ...NO_FILTERS, sort: 'category' }), '/tr/extensions/?sort=category');
 });
 
 test('unknown values leave valid selections intact and menu anchors clear an old category', () => {

@@ -9,7 +9,7 @@ import { useI18n } from '../i18n/context.jsx';
 import { plural, translateCount } from '../i18n/index.js';
 
 // /extensions/ (pages/extensions.js) as a registry: a search, the filters of extensions/registry.js beside a card per
-// package (extensions/RegistryCard.jsx), sorted by category or name. The page renders every card, so a reader without
+// package (extensions/RegistryCard.jsx), sorted by name or category. The page renders every card, so a reader without
 // script and a search engine see them all; the site's Extensions menu opens a group by its #hash.
 
 const EXTENSIONS = plural('{count} extension', '{count} extensions');
@@ -143,8 +143,8 @@ export default function ExtensionsPage({ tokens, page }) {
                             <label className="registry-sort">
                                 {t('Sort by')}
                                 <select value={filters.sort} onChange={(event) => pick({ ...filters, sort: event.target.value })} style={{ color: tokens.text }}>
-                                    <option value="category">{t('Category')}</option>
                                     <option value="name">{t('Name')}</option>
+                                    <option value="category">{t('Category')}</option>
                                 </select>
                             </label>
                         </div>
