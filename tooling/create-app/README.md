@@ -57,6 +57,9 @@ npm create crossbind@beta -- my-lib Library Prebuilt
 npm create crossbind@beta -- my-extension Extension
 ```
 
+An app's id is then `com.<your user name>.<project>`, which the command shows with the files it is in. Choose your own before
+you publish the app: it cannot change once the app is in a store.
+
 When you are ready to ship your app to production, run the following:
 
 ```bash

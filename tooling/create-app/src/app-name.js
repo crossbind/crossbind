@@ -1,17 +1,38 @@
 import fsp from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 
-// The name a scaffolded app shows and takes its id from: its project folder's own, as an extension takes its name.
+// The name a scaffolded app shows: its project folder's own, as an extension takes its name.
 export function appName(project) {
     return path.basename(path.resolve(project));
+}
+
+// A container may run as a user id that has no name.
+function userName() {
+    try {
+        return os.userInfo().username;
+    } catch {
+        return 'example';
+    }
+}
+
+// The id a new app is offered. An id belongs to whoever makes the app, so it starts with neither crossbind's domain nor
+// one that every project shares.
+export const suggestedAppId = (name, user = userName()) => `com.${idPart(user)}.${idPart(name)}`;
+
+// Why an app cannot have this id, or undefined: Apple takes no underscore and Android no hyphen.
+export function appIdProblem(id) {
+    return /^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*)+$/.test(id ?? '')
+        ? undefined
+        : 'Use dot-separated parts of letters and digits that each start with a letter, as in com.acme.chat';
 }
 
 // A string of the config, single-quoted as the template writes its own.
 const quoted = (text) => `'${text.replace(/[\\']/g, '\\$&')}'`;
 
-// A desktop app shows name and has the id it makes, which its setup program, its MSIX package and its updates need; its
-// README names the app's files after it.
-export async function nameDesktopApp(dir, name) {
+// A desktop app shows name and has the id, which its setup program, its MSIX package and its updates need; its README
+// names the app's files after it. This and what follows for an app with an id return the files the id is in.
+export async function nameDesktopApp(dir, name, id) {
     const configPath = path.join(dir, 'crossbind.config.js');
     const config = await fsp.readFile(configPath, 'utf8');
     const templateName = config.match(/name:\s*'([^']*)'/)[1];
@@ -20,9 +41,10 @@ export async function nameDesktopApp(dir, name) {
     const named = config
         .replace(/(\bapp\(\{[^{}]*?\bname:\s*)'[^']*'/, (_, prefix) => prefix + quoted(name))
         .replace(`name: '${templateName}'`, () => `name: ${quoted(name)}`);
-    await fsp.writeFile(configPath, named.replace(`id: '${templateId}'`, () => `id: 'dev.crossbind.${idPart(name)}'`));
+    await fsp.writeFile(configPath, named.replace(`id: '${templateId}'`, () => `id: '${id}'`));
     const readmePath = path.join(dir, 'README.md');
     await fsp.writeFile(readmePath, (await fsp.readFile(readmePath, 'utf8')).replaceAll(templateName, () => name));
+    return ['crossbind.config.js'];
 }
 
 // An Electron app shows electron-builder's productName on its file and its menus, and its page's title on its window.
@@ -35,19 +57,19 @@ export async function nameElectronApp(dir, name) {
     await fsp.writeFile(pagePath, (await fsp.readFile(pagePath, 'utf8')).replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`));
 }
 
-// The part of an app's id its name makes, which an Expo app's URL scheme is too: lowercase letters and digits from a
-// letter, as an iOS bundle id, an Android package, an MSIX package and a scheme all take them.
+// The part of an app's id a name makes, which an Expo app's URL scheme is too: lowercase letters and digits from a
+// letter, as an iOS bundle id, an Android package, an MSIX package and a scheme all take them. An accent goes, its letter
+// stays.
 function idPart(name) {
-    const part = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const part = name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
     return /^[a-z]/.test(part) ? part : `app${part}`;
 }
 
 // An Expo app shows expo.name and has one id on iOS and Android, which its Maestro flow opens it by.
-export async function nameExpoApp(dir, name) {
+export async function nameExpoApp(dir, name, id) {
     const appJsonPath = path.join(dir, 'app.json');
     const { expo, ...rest } = JSON.parse(await fsp.readFile(appJsonPath, 'utf8'));
     const part = idPart(name);
-    const id = `dev.crossbind.${part}`;
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || part;
     const named = {
         ...rest,
@@ -64,4 +86,21 @@ export async function nameExpoApp(dir, name) {
     const flowPath = path.join(dir, 'maestro.yaml');
     const flow = await fsp.readFile(flowPath, 'utf8');
     await fsp.writeFile(flowPath, flow.replace(`appId: ${expo.ios.bundleIdentifier}`, () => `appId: ${id}`));
+    return ['app.json', 'maestro.yaml'];
+}
+
+// A React Native CLI app has its id in its Gradle and Xcode projects, and its Maestro flow opens it by that. The package
+// of its Kotlin code, which Gradle calls the namespace, stays: no store shows it.
+export async function setReactNativeId(dir, id) {
+    const [xcodeproj] = (await fsp.readdir(path.join(dir, 'ios'))).filter((file) => file.endsWith('.xcodeproj'));
+    const places = {
+        'android/app/build.gradle': [/(applicationId )"[^"]*"/, `$1"${id}"`],
+        [`ios/${xcodeproj}/project.pbxproj`]: [/(PRODUCT_BUNDLE_IDENTIFIER = )[^;]*/g, `$1${id}`],
+        'maestro.yaml': [/^(appId: ).*$/m, `$1${id}`],
+    };
+    for (const [file, [place, text]] of Object.entries(places)) {
+        const filePath = path.join(dir, file);
+        await fsp.writeFile(filePath, (await fsp.readFile(filePath, 'utf8')).replace(place, text));
+    }
+    return Object.keys(places);
 }

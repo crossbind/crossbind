@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -7,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { androidAppId, appDisplayName, appId } from '../../../extensions/app/src/utils/appOptions.js';
 import { makeFilter } from '../scripts/build-templates.js';
 import {
-    appName, nameDesktopApp, nameElectronApp, nameExpoApp,
+    appIdProblem, appName, nameDesktopApp, nameElectronApp, nameExpoApp, setReactNativeId, suggestedAppId,
 } from '../src/app-name.js';
 
 const PKG_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,6 +40,60 @@ const configOf = async (project) => {
     return { ...exported, general: { name: exported.name }, app: exported.extensions.find(({ name }) => name === 'app')?.options ?? {} };
 };
 
+// Runs create-crossbind as npm installs it, with one template, and presses each answer's keys once the screen shows its
+// question. Returns what the screen showed and the project.
+async function create(t, key, args, answers = []) {
+    const entry = MANIFEST.find((m) => m.key === key);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'create-crossbind-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    for (const item of ['src', 'package.json']) fs.cpSync(path.join(PKG_DIR, item), path.join(dir, item), { recursive: true });
+    fs.symlinkSync(path.join(PKG_DIR, 'node_modules'), path.join(dir, 'node_modules'), 'dir');
+    fs.cpSync(path.join(REPO_ROOT, entry.source), path.join(dir, 'templates', key), { recursive: true, filter: makeFilter(entry) });
+    const child = spawn(process.execPath, [path.join(dir, 'src/index.js'), ...args], { cwd: dir, timeout: 30_000 });
+    const left = [...answers];
+    let screen = '';
+    let answered = 0;
+    child.stdout.setEncoding('utf8').on('data', (text) => {
+        screen += text;
+        if (!left.length || !screen.slice(answered).includes(left[0][0])) return;
+        answered = screen.length;
+        child.stdin.write(left.shift()[1]);
+    });
+    const [code] = await once(child, 'close');
+    assert.equal(code, 0, screen);
+    assert.deepEqual(left, []);
+    return { screen, project: path.join(dir, args[0]) };
+}
+
+const idIn = (project) => read(project, 'crossbind.config.js').match(/\bid: '([^']*)'/)[1];
+const ENTER = '\r';
+const CLEAR = '\u0015';
+
+test('picked from the menus, an app\'s template asks for its id, suggests one and takes only a right one', async (t) => {
+    const { screen, project } = await create(t, 'desktop-app', ['my-app', 'Desktop'], [
+        ['Choose framework / variant', ENTER],
+        [suggestedAppId('my-app'), `${CLEAR}chat${ENTER}`],
+        ['com.acme.chat', `${CLEAR}com.acme.notes${ENTER}`],
+    ]);
+
+    assert.match(screen, /App id/);
+    assert.equal(idIn(project), 'com.acme.notes');
+});
+
+test('given on the command line, an app\'s template takes the suggested id without a question and shows it', async (t) => {
+    const { screen, project } = await create(t, 'desktop-app', ['my-app', 'Desktop', 'App']);
+
+    const id = suggestedAppId('my-app');
+    assert.ok(screen.includes(`App id: ${id}, in crossbind.config.js.`), screen);
+    assert.equal(idIn(project), id);
+});
+
+test('a template without an app id says nothing of one', async (t) => {
+    const { screen } = await create(t, 'desktop-electron', ['my-app', 'Desktop'], [['Choose framework / variant', `\u001b[A${ENTER}`]]);
+
+    assert.doesNotMatch(screen, /App id/);
+});
+
 test('an app is named after its project folder', () => {
     assert.equal(appName('my-app'), 'my-app');
     assert.equal(appName('./apps/my-app/'), 'my-app');
@@ -45,25 +101,50 @@ test('an app is named after its project folder', () => {
     assert.equal(appName('My App'), 'My App');
 });
 
+test('the suggested app id is the user\'s and the project\'s, and every platform takes it', () => {
+    const ids = {
+        'com.bugra.myapp': ['my-app', 'bugra'],
+        'com.josemuller.app': ['app', 'José Müller'],
+        'com.app2pac.app2fa': ['2fa', '2pac'],
+        'com.app.chat': ['chat', '用户'],
+    };
+    for (const [id, [name, user]] of Object.entries(ids)) {
+        assert.equal(suggestedAppId(name, user), id);
+        assert.equal(appIdProblem(id), undefined);
+    }
+    assert.equal(appIdProblem(suggestedAppId('my-app')), undefined);
+});
+
+test('an app id that one of the platforms refuses is refused', () => {
+    for (const id of ['com.acme.chat', 'com.acme.Chat2', 'io.acme']) {
+        assert.equal(appIdProblem(id), undefined);
+        assert.equal(appId({ app: { id } }), id);
+        assert.equal(androidAppId({ app: { id } }), id);
+    }
+    for (const id of ['', 'chat', 'com.acme.my-app', 'com.acme.my_app', 'com.2acme.app', 'com..app', 'com.acme.', 'com.acme.my app']) {
+        assert.match(appIdProblem(id), /com\.acme\.chat/);
+    }
+});
+
 test('the mobile services project uses one app ID on both platforms', async (t) => {
     const project = scaffold(t, 'mobile-services');
-    await nameDesktopApp(project, 'member-tools');
+    await nameDesktopApp(project, 'member-tools', 'com.acme.members');
     const config = await configOf(project);
-    assert.equal(appId(config), 'dev.crossbind.membertools');
-    assert.equal(androidAppId(config), 'dev.crossbind.membertools');
+    assert.equal(appId(config), 'com.acme.members');
+    assert.equal(androidAppId(config), 'com.acme.members');
     assert.deepEqual(config.platforms, ['ios', 'android']);
 });
 
-test('the scaffolded desktop app shows its project\'s name and takes its id from it', async (t) => {
+test('the scaffolded desktop app shows its project\'s name and has the id given', async (t) => {
     const project = scaffold(t, 'desktop-app');
 
-    await nameDesktopApp(project, 'my-app');
+    assert.deepEqual(await nameDesktopApp(project, 'my-app', 'com.acme.chat'), ['crossbind.config.js']);
 
     const config = await configOf(project);
     assert.equal(config.name, 'my-app');
     assert.equal(appDisplayName(config), 'my-app');
-    assert.equal(appId(config), 'dev.crossbind.myapp');
-    assert.equal(androidAppId(config), 'dev.crossbind.myapp');
+    assert.equal(appId(config), 'com.acme.chat');
+    assert.equal(androidAppId(config), 'com.acme.chat');
     assert.match(read(project, 'README.md'), /`release\/my-app\.app`/);
     assert.deepEqual(filesHolding(project, 'crossbind-example-desktop-app'), []);
     assert.deepEqual(filesHolding(project, 'dev.crossbind.example.desktopapp'), []);
@@ -71,27 +152,27 @@ test('the scaffolded desktop app shows its project\'s name and takes its id from
 
 test('the native UI template replaces the sample display name and bundle id', async (t) => {
     const project = scaffold(t, 'native-ui');
-    await nameDesktopApp(project, 'my-notes');
+    await nameDesktopApp(project, 'my-notes', 'com.acme.notes');
     const config = await configOf(project);
     assert.equal(config.name, 'my-notes');
     assert.equal(appDisplayName(config), 'my-notes');
-    assert.equal(appId(config), 'dev.crossbind.mynotes');
+    assert.equal(appId(config), 'com.acme.notes');
     assert.deepEqual(config.platforms, ['host']);
 });
 
 test('a desktop app name with a quotation mark of its own stays a string of the config', async (t) => {
     const project = scaffold(t, 'desktop-app');
 
-    await nameDesktopApp(project, "Bob's App");
+    await nameDesktopApp(project, "Bob's App", 'com.acme.bob');
 
     assert.equal(appDisplayName(await configOf(project)), "Bob's App");
 });
 
-test('the scaffolded Expo app shows its project\'s name and takes one id from it on iOS and Android', async (t) => {
+test('the scaffolded Expo app shows its project\'s name and has the id given on iOS and Android', async (t) => {
     const project = scaffold(t, 'mobile-reactnative-expo');
     const { expo: template } = JSON.parse(read(project, 'app.json'));
 
-    await nameExpoApp(project, 'My App');
+    assert.deepEqual(await nameExpoApp(project, 'My App', 'com.acme.chat'), ['app.json', 'maestro.yaml']);
 
     const { expo } = JSON.parse(read(project, 'app.json'));
     assert.deepEqual(expo, {
@@ -99,25 +180,39 @@ test('the scaffolded Expo app shows its project\'s name and takes one id from it
         name: 'My App',
         slug: 'my-app',
         scheme: 'myapp',
-        ios: { ...template.ios, bundleIdentifier: 'dev.crossbind.myapp' },
-        android: { ...template.android, package: 'dev.crossbind.myapp' },
+        ios: { ...template.ios, bundleIdentifier: 'com.acme.chat' },
+        android: { ...template.android, package: 'com.acme.chat' },
     });
-    assert.match(read(project, 'maestro.yaml'), /^appId: dev\.crossbind\.myapp$/m);
+    assert.match(read(project, 'maestro.yaml'), /^appId: com\.acme\.chat$/m);
     assert.deepEqual(filesHolding(project, 'sampleReactNativeExpo'), []);
     assert.deepEqual(filesHolding(project, 'crossbind-example-mobile-reactnative-expo'), []);
 });
 
-test('an Expo app whose name starts with no letter takes an id that does', async (t) => {
+test('an Expo app whose name starts with no letter takes a URL scheme that does', async (t) => {
     const project = scaffold(t, 'mobile-reactnative-expo');
 
-    await nameExpoApp(project, '2fa');
+    await nameExpoApp(project, '2fa', 'com.acme.codes');
 
     const { expo } = JSON.parse(read(project, 'app.json'));
     assert.equal(expo.slug, '2fa');
     assert.equal(expo.scheme, 'app2fa');
-    assert.equal(expo.ios.bundleIdentifier, 'dev.crossbind.app2fa');
-    assert.equal(expo.android.package, 'dev.crossbind.app2fa');
-    assert.equal(androidAppId({ app: { id: expo.android.package } }), 'dev.crossbind.app2fa');
+});
+
+test('the scaffolded React Native CLI app has the id given on iOS and Android', async (t) => {
+    const project = scaffold(t, 'mobile-reactnative-cli');
+    const kotlin = filesOf(project).filter((file) => file.endsWith('.kt')).map((file) => [file, read(project, file)]);
+
+    const files = await setReactNativeId(project, 'com.acme.chat');
+
+    const [gradle, xcode, flow] = files.map((file) => read(project, file));
+    assert.match(gradle, /^\s*applicationId "com\.acme\.chat"$/m);
+    assert.deepEqual([...xcode.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = (.*);/g)].map(([, id]) => id), ['com.acme.chat', 'com.acme.chat']);
+    assert.match(flow, /^appId: com\.acme\.chat$/m);
+    // The Kotlin code's own package stays, which the namespace names.
+    assert.match(gradle, /^\s*namespace "dev\.crossbind\.sampleReactNativeCLI"$/m);
+    assert.deepEqual(kotlin.map(([file]) => [file, read(project, file)]), kotlin);
+    const sample = 'dev.crossbind.sampleReactNativeCLI';
+    assert.deepEqual(filesHolding(project, sample).sort(), [...kotlin.map(([file]) => file), files[0]].sort());
 });
 
 test('the scaffolded Electron app shows its project\'s name on its file, its menus and its window', async (t) => {
