@@ -495,12 +495,12 @@ void check(Call call) {
 // project's as any other.
 bool isWorkerScript(const Request &request) { return request.header("Service-Worker") == "script"; }
 
-// The origin's requests: a worker's script refused, under the prefix the clearing's alone, and the proxy's while no
-// clearing of the origin runs.
+// The origin's requests: a worker's script refused, under the prefix the clearing's alone, and the proxy's while its
+// preview is open: one still on its way as a clearing ends reaches no source either.
 void answerOrigin(const std::string &name, const std::shared_ptr<Proxy> &proxy, Request request) {
     if (isWorkerScript(request)) return request.respond(404);
     if (isClearingPath(request.path())) return answerClearing(name, std::move(request));
-    if (isClearing(name)) return request.respond(404);
+    if (!isOpenProxy(proxy.get())) return request.respond(404);
     proxy->answer(std::move(request));
 }
 

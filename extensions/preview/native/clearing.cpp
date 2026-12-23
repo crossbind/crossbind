@@ -246,11 +246,6 @@ void takeBack(Call call) {
 
 bool isClearingPath(const std::string &path) { return path.rfind(PREFIX, 0) == 0; }
 
-bool isClearing(const std::string &origin) {
-    std::lock_guard<std::mutex> lock(clearingMutex);
-    return clearing && clearing->project.origin == origin;
-}
-
 bool isClearingAny() {
     std::lock_guard<std::mutex> lock(clearingMutex);
     return clearing.has_value();

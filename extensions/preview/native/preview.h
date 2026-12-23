@@ -131,8 +131,7 @@ void reloadPreviewOf(const std::string &name);
 // page tells its end with the token put in it, or after its time all the same.
 bool isClearingPath(const std::string &path);
 void answerClearing(const std::string &origin, crossbind::Request request);
-// Whether this origin's data is being cleared, which nothing of the project's is served during; and whether any is.
-bool isClearing(const std::string &origin);
+// Whether an origin's data is being cleared.
 bool isClearingAny();
 // The project of this note's entry cleared by its origin, served for its preview or for the clearing alone, in the window
 // of this id; from the preview's menu, preview.ended is held as it ends. Whether it began: false where one runs.
