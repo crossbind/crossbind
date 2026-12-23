@@ -15,7 +15,9 @@ const LOAD_MS = 180000;
 const POLL_MS = 300;
 const SHOWN_MS = 15000;
 const SETTLED_MS = 3000;
-const LATER_MS = 3000;
+// How long after its step a page behind Android's picker acts: Android 16 cuts an app's network 5 s after another app's
+// window covers it, and the page that comes needs it.
+const LATER_MS = 500;
 const TAP_MS = 1500;
 const TOOL_MS = 30000;
 const TRIES = 20;
