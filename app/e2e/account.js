@@ -89,6 +89,8 @@ async function signIn(account) {
     await press('button', SIGN_IN);
     await traded(before);
     await down(SIGN_IN);
+    // The page reads its account once the sheet has gone, and shows itself signed out until then.
+    await waitFor(() => !find('button', SIGN_IN, area()), SHEET_MS, 'the account signed in');
 }
 
 // A bench with a C++ edit: Run, why it is off, and Sign in where it is.
