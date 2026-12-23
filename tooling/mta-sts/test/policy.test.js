@@ -8,13 +8,13 @@ const get = (path) => worker.fetch(new Request(`https://mta-sts.crossbind.dev${p
 // RFC 8461, 4.1: a pattern names a host, or with "*." any host one label longer than the rest of it.
 const matches = (pattern, host) => (pattern.startsWith('*.') ? host.slice(host.indexOf('.') + 1) === pattern.slice(2) : host === pattern);
 
-test('serves the policy as text/plain at /.well-known/mta-sts.txt, in CRLF lines, testing for a day', async () => {
+test('serves the policy as text/plain at /.well-known/mta-sts.txt, in CRLF lines, enforced for two weeks', async () => {
     const response = await get('/.well-known/mta-sts.txt');
     assert.equal(response.status, 200);
     assert.match(response.headers.get('content-type'), /^text\/plain\b/);
     assert.equal(
         await response.text(),
-        'version: STSv1\r\nmode: testing\r\nmx: aspmx.l.google.com\r\nmx: *.aspmx.l.google.com\r\nmax_age: 86400\r\n',
+        'version: STSv1\r\nmode: enforce\r\nmx: aspmx.l.google.com\r\nmx: *.aspmx.l.google.com\r\nmax_age: 1209600\r\n',
     );
 });
 
