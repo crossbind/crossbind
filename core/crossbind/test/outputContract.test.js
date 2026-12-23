@@ -1,7 +1,7 @@
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import upath from 'upath';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { makeRoot, writeFiles } from './libraryTree.js';
 import { outputFor, outputsOf } from '../src/config/outputs.js';
 import { selectJobs } from '../src/config/jobs.js';
@@ -318,20 +318,46 @@ test('a bindings build on Linux keeps the library environment of optional addons
     expect(loader).toContain('paper-macos-arm64');
 });
 
-test('the loader ships one copy of shared addon data and keeps data unique to a machine', async () => {
-    const spec = (await import('../../../extensions/node-addon/index.js')).default().outputs['node-addon'];
-    const project = { name: 'demo', packageName: 'demo', root };
-    const targets = ['linux-arm64', 'linux-x64'].map(name => ({
-        machine: { name }, package: 'demo-' + name, buildType: 'release', files: [],
-        data: { [name + '/proj']: 'proj', [name + '/extra']: name },
-    }));
-    const data = Object.assign({}, ...targets.map(target => target.data));
-    const files = await spec.assemble({ project, targets, work: root, data });
-    expect(files).toEqual({
-        'demo.native.cjs': 'demo.native.cjs',
-        'linux-arm64/proj': 'data/proj',
-        'linux-arm64/extra': 'data/linux-arm64',
-        'linux-x64/extra': 'data/linux-x64',
+describe('data that the libraries of several machines bring', () => {
+    const machines = ['linux-x64', 'linux-arm64'];
+    // Libraries by name, each with its data's files on a machine, and an output that has one folder for every machine.
+    const build = (libraries) => {
+        const names = Object.keys(libraries);
+        writeFiles(root, {
+            'package.json': { name: 'demo', type: 'module', dependencies: Object.fromEntries(names.map(name => [name, '1.0.0'])) },
+            'crossbind.config.mjs': `${names.map(name => `import ${name} from '${name}';`).join('\n')}
+                const kiosk = { name: 'kiosk', contract: 13, root: import.meta.dirname, outputs: { kiosk: {
+                    runsOn: ({ platform }) => platform === 'linux',
+                    assemble: ({ data }) => Object.fromEntries(Object.entries(data).map(([from, to]) => [from, 'data/' + to])),
+                } } };
+                export default { platforms: ['linux'], output: 'kiosk', extensions: [${names.map(name => name + '()').join(', ')}, kiosk] };`,
+        });
+        for (const [name, filesOn] of Object.entries(libraries)) {
+            writeFiles(root + '/node_modules/' + name, {
+                'package.json': { name, version: '1.0.0', type: 'module', exports: './index.js', keywords: ['crossbind-extension'] },
+                'index.js': `export default () => ({ name: '${name}', contract: 13, root: import.meta.dirname, library: { data: { share: 'paper' } } });`,
+                ...Object.fromEntries(machines.flatMap(machine => Object.entries({ [`lib/lib${name}.a`]: '', ...filesOn(machine) })
+                    .map(([file, text]) => [`dist/prebuilt/${machine}-mt-release/${file}`, text]))),
+            });
+        }
+        return spawnSync(process.execPath, [upath.resolve(import.meta.dirname, '../src/cli.js'), 'build'], { cwd: root, encoding: 'utf8' });
+    };
+    const paper = machine => ({ 'share/paper.db': machine === 'linux-x64' ? '0.1' : '0.10000000000000001', [`share/${machine}.so`]: machine });
+
+    test('is one copy, with the files only one machine has', () => {
+        const result = build({ paper });
+
+        expect(result.status, result.stderr).toBe(0);
+        const data = root + '/dist/data/paper/';
+        expect(fs.readdirSync(data).sort()).toEqual([...machines.map(machine => machine + '.so'), 'paper.db'].sort());
+        expect(['0.1', '0.10000000000000001']).toContain(fs.readFileSync(data + 'paper.db', 'utf8'));
+    });
+
+    test('stops the build where two libraries of one machine differ in a file', () => {
+        const result = build({ paper, ink: () => ({ 'share/paper.db': 'ink' }) });
+
+        expect(result.stderr).toContain('crossbind: duplicate output data/paper/paper.db.');
+        expect(result.status).toBe(1);
     });
 });
 

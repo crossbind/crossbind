@@ -307,7 +307,13 @@ export async function assembleOutputs(pending, useConfig, plans = []) {
             const targets = available ? available.map(other => contexts.find(item => item.machine.name === other.machine.name
                 && item.threading === other.threading && item.buildType === other.buildType) ?? other) : contexts;
             const context = { ...base, work, outDir, targets, programs, data };
-            assembled = await publish({ work, outDir, inputs: [code, context, made, stamps(Object.keys(data))] }, () => spec.assemble(context));
+            // Each machine's libraries bring data of their own build, whose bytes can differ (PROJ's proj.db). Two that differ
+            // on one machine are a mistake.
+            const sources = contexts.map(item => Object.keys(item.data));
+            const isFrom = (dirs, file) => dirs.some(dir => within(dir, file));
+            const isAlike = (...files) => files.every(file => sources.some(dirs => isFrom(dirs, file)))
+                && !sources.some(dirs => files.every(file => isFrom(dirs, file)));
+            assembled = await publish({ work, outDir, isAlike, inputs: [code, context, made, stamps(Object.keys(data))] }, () => spec.assemble(context));
         }
         for (const plan of plans.filter(one => one.output.name === spec.name)) {
             const own = contexts.flatMap((item, i) => item.platform === plan.platform && item.buildType === plan.buildType
