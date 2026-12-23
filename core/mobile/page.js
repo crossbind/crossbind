@@ -19,6 +19,7 @@ function valid(value, type) {
     if (type === 'impact') return ['light', 'medium', 'heavy'].includes(value);
     if (type === 'timestamp') return Number.isSafeInteger(value) && value > Date.now() && value < 8640000000000000;
     if (type === 'integer') return Number.isSafeInteger(value);
+    if (type === 'strings') return Array.isArray(value) && value.length > 0 && [...value].every((item) => typeof item === 'string' && item);
     if (type === 'object' || type === 'fields') return plainObject(value) && jsonValue(value, type === 'fields');
     if (typeof value !== 'string' || !value.length) return false;
     switch (type) {

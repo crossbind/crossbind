@@ -5,8 +5,15 @@ import UIKit
 public func CBShare(_ method: NSString, _ options: NSDictionary, _ reply: @escaping MobileReply) {
     mobileCall(reply) {
         let presenter = try mobilePresenter()
-        let text = try options.text("text")
-        let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        var items: [Any] = try (options["files"] as? [String] ?? []).map { path in
+            var isFolder: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: path, isDirectory: &isFolder), !isFolder.boolValue else {
+                throw MobileError.invalid("share: no file at " + path)
+            }
+            return URL(fileURLWithPath: path)
+        }
+        if let text = options["text"] as? String { items.append(text) }
+        let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
         sheet.title = options["title"] as? String
         if let popover = sheet.popoverPresentationController {
             popover.sourceView = presenter.view

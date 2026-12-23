@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider android:name="dev.crossbind.mobile.SharedFiles" android:authorities="${applicationId}.crossbind.share"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/crossbind_share" />
+        </provider>
+    </application>
+</manifest>

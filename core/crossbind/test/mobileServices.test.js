@@ -43,6 +43,8 @@ import { createMap } from '../../../extensions/mapbox/page.js';
 import { connect } from '../../../extensions/livekit/page.js';
 import revenuecatUi from '../../../extensions/revenuecat-ui/index.js';
 import supabase from '../../../extensions/supabase/index.js';
+import shareExtension from '../../../extensions/share/index.js';
+import { share } from '../../../extensions/share/page.js';
 
 const base = upath.resolve(import.meta.dirname, '../../..');
 const fixture = upath.join(base, 'e2e/mobile-services');
@@ -292,6 +294,30 @@ test('analytics providers are independent and Adjust requires an explicit enviro
     expect(app.mock.calls.map(([name]) => name)).toEqual([
         'adjust.initialize', 'posthog.initialize', 'posthog.capture', 'mixpanel.track', 'amplitude.track',
     ]);
+});
+
+test('share takes text, files or both, and hands the paths over', async () => {
+    const app = vi.fn().mockResolvedValue(null);
+    vi.stubGlobal('Crossbind', { app });
+    for (const options of [undefined, null, {}, { title: 'Map' }]) await expect(share(options)).rejects.toThrow('text or files');
+    for (const files of ['/data/map.kml', [], [''], [1], Array(1), ['/data/map.kml', null]]) {
+        await expect(share({ text: 'The map', files })).rejects.toThrow('files');
+    }
+    expect(app).not.toHaveBeenCalled();
+    const shared = [{ text: 'The map' }, { files: ['/data/map.kml', '/cache/map.csv'] }, { text: 'The map', files: ['/data/map.kml'], title: 'Map' }];
+    for (const options of shared) await share(options);
+    expect(app.mock.calls.map(([name, options]) => [name, options])).toEqual(shared.map((options) => ['share.share', options]));
+});
+
+test('an Android app shares its files through a provider of the extension, closed to others', async () => {
+    const android = part(await graph([shareExtension()]), 'android');
+    const manifest = fs.readFileSync(android.manifests.find(({ name }) => name === 'share').file, 'utf8');
+    // Android merges the providers of one class into one, so the class is not AndroidX's, which an SDK may bring too.
+    expect(manifest).toContain('android:name="dev.crossbind.mobile.SharedFiles"');
+    expect(manifest).toContain('android:exported="false"');
+    const [, resource] = manifest.match(/android:resource="@xml\/(\w+)"/);
+    const paths = fs.readFileSync(upath.join(android.resources.find(({ name }) => name === 'share').dir, 'xml', `${resource}.xml`), 'utf8');
+    expect(paths.match(/<[\w-]+-path/g)).toEqual(['<files-path', '<cache-path']);
 });
 
 test('App Check requires a valid App Attest environment and UMP can supply its own app IDs', async () => {
