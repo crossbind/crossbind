@@ -147,7 +147,7 @@ static void inputCommand(WKWebView *page, const std::string &method, Call call) 
         matches.emplace();
         const auto &rows = pending->options()["items"].asArray();
         for (size_t i = 0; i < rows.size(); ++i) {
-            if ([stringOf(rows[i]["title"]) localizedCaseInsensitiveContainsString:query]) matches->push_back(i);
+            if ([stringOf(nativeui::bothLines(rows[i])) localizedCaseInsensitiveContainsString:query]) matches->push_back(i);
         }
     }
     [self.tableView reloadData];
@@ -163,7 +163,11 @@ static void inputCommand(WKWebView *page, const std::string &method, Call call) 
     UITableViewCell *cell = [table dequeueReusableCellWithIdentifier:@"row" forIndexPath:path];
     UIListContentConfiguration *content = cell.defaultContentConfiguration;
     size_t index = matches ? matches->at(path.row) : path.row;
-    if (pending) content.text = stringOf(pending->options()["items"].asArray().at(index)["title"]);
+    if (pending) {
+        const auto &row = pending->options()["items"].asArray().at(index);
+        content.text = stringOf(row["title"]);
+        if (!row["subtitle"].isNull()) content.secondaryText = stringOf(row["subtitle"]);
+    }
     cell.contentConfiguration = content;
     return cell;
 }

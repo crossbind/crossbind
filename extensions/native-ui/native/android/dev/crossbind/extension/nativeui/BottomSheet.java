@@ -18,7 +18,6 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -26,7 +25,6 @@ import android.widget.ListView;
 import android.widget.Toolbar;
 
 import dev.crossbind.app.Extension.Call;
-import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -41,7 +39,7 @@ final class BottomSheet extends FrameLayout {
     private float startX, startY;
     private ValueAnimator animation;
 
-    static Dialog create(Activity activity, JSONObject options, String[] labels, Call call) {
+    static Dialog create(Activity activity, JSONObject options, Call call) {
         Dialog dialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_DayNight);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         Window window = dialog.getWindow();
@@ -49,7 +47,7 @@ final class BottomSheet extends FrameLayout {
         window.setDecorFitsSystemWindows(false);
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
             | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
-        dialog.setContentView(new BottomSheet(activity, dialog, options, labels, call));
+        dialog.setContentView(new BottomSheet(activity, dialog, options, call));
         return dialog;
     }
 
@@ -57,7 +55,7 @@ final class BottomSheet extends FrameLayout {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
-    private BottomSheet(Activity activity, Dialog dialog, JSONObject options, String[] labels, Call call) {
+    private BottomSheet(Activity activity, Dialog dialog, JSONObject options, Call call) {
         super(activity);
         this.dialog = dialog;
         slop = ViewConfiguration.get(activity).getScaledTouchSlop();
@@ -100,7 +98,7 @@ final class BottomSheet extends FrameLayout {
         panel.addView(heading, -1, dp(56));
 
         JSONArray content = options.optJSONArray("content");
-        body = content == null ? choices(activity, options, labels, call)
+        body = content == null ? choices(activity, options, call)
             : new SheetForm(activity, options, dialog, call);
         panel.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
         setOnApplyWindowInsetsListener((v, insets) -> {
@@ -112,8 +110,8 @@ final class BottomSheet extends FrameLayout {
         });
     }
 
-    private ListView choices(Activity activity, JSONObject options, String[] labels, Call call) {
-        Rows rows = new Rows(activity, labels);
+    private ListView choices(Activity activity, JSONObject options, Call call) {
+        ChoiceRows rows = new ChoiceRows(options.optJSONArray("items"));
         ListView list = new ListView(activity);
         list.setAdapter(rows);
         list.setOnItemClickListener((parent, view, position, id) -> {
@@ -129,7 +127,7 @@ final class BottomSheet extends FrameLayout {
                 @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
                 @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
                 @Override public void afterTextChanged(Editable s) {
-                    rows.filterTitles(s.toString());
+                    rows.filter(s.toString());
                     list.setSelection(0);
                 }
             });
@@ -228,32 +226,5 @@ final class BottomSheet extends FrameLayout {
                 break;
         }
         return true;
-    }
-
-    private static final class Rows extends ArrayAdapter<String> {
-        private final String[] labels;
-        private final int[] indices;
-        private int count;
-
-        Rows(Activity activity, String[] labels) {
-            super(activity, android.R.layout.simple_list_item_1);
-            this.labels = labels;
-            indices = new int[labels.length];
-            filterTitles("");
-        }
-
-        void filterTitles(String query) {
-            String needle = query.toLowerCase(Locale.getDefault());
-            count = 0;
-            for (int i = 0; i < labels.length; i++) {
-                if (needle.isEmpty() || labels[i].toLowerCase(Locale.getDefault()).contains(needle))
-                    indices[count++] = i;
-            }
-            notifyDataSetChanged();
-        }
-
-        @Override public int getCount() { return count; }
-        @Override public String getItem(int position) { return labels[indices[position]]; }
-        @Override public long getItemId(int position) { return indices[position]; }
     }
 }

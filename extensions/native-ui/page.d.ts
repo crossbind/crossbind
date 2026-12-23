@@ -11,6 +11,10 @@ export interface Choices {
     items: readonly Item[];
     signal?: AbortSignal;
 }
+export interface RowChoices extends Choices {
+    /** A quieter second line, on Windows after the title. A native filter looks in both. */
+    items: readonly (Item & { subtitle?: string })[];
+}
 export type Release = () => void;
 
 export interface ViewOptions<Event> {
@@ -106,11 +110,11 @@ interface SheetHeights {
     /** Defaults to the first available height. */
     initialDetent?: SheetDetent;
 }
-export interface SheetOptions extends Choices, SheetHeights {
+export interface SheetOptions extends RowChoices, SheetHeights {
     content?: never;
     onChange?: never;
     validate?: never;
-    /** Enables native filtering by title. Selection still returns the original id. */
+    /** Enables native filtering. Selection still returns the original id. */
     searchPlaceholder?: string;
 }
 export type SheetPart = ListText | ListRow
@@ -202,7 +206,7 @@ export interface ListChange<Row> extends ListPage<Row> {
     sent: boolean;
 }
 export declare const list: {
-    open(options: Choices): Promise<string | null>;
+    open(options: RowChoices): Promise<string | null>;
     mount<T extends { id: string }>(element: HTMLElement, options: ListOptions<T> & {
         renderItem(item: T, index: number): ListRow;
     }): Promise<ListHandle<T>>;

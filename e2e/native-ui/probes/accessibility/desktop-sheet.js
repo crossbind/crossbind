@@ -30,7 +30,8 @@ async function exercise() {
     if (await cancel !== null) throw Error('Cancel returned a value');
     await closed('after action cancellation');
 
-    const search = sheet.present({ title: 'Folders', items, searchPlaceholder: 'Search', initialDetent: 'large' });
+    const numbered = items.map(({ id }, i) => ({ id, title: 'Folder', subtitle: 'Number ' + (i + 1) }));
+    const search = sheet.present({ title: 'Folders', items: numbered, searchPlaceholder: 'Search', initialDetent: 'large' });
     await until('sheet choices', s => s.visible && s.rows === items.length);
     await until('sheet search', s => s.edited, 'filter');
     await until('filtered sheet', s => s.rows === 1);

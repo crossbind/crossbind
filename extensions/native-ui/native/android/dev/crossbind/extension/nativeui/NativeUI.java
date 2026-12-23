@@ -16,7 +16,6 @@ import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.webkit.WebView;
-import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -248,16 +247,16 @@ public final class NativeUI implements Extension {
             return;
         }
         JSONArray items = options.optJSONArray("items");
-        String[] labels = new String[items == null ? 0 : items.length()];
-        for (int i = 0; i < labels.length; i++) labels[i] = items.optJSONObject(i).optString("title");
         String title = options.optString("title");
         Dialog dialog;
         if ("actions".equals(method)) {
+            String[] labels = new String[items.length()];
+            for (int i = 0; i < labels.length; i++) labels[i] = items.optJSONObject(i).optString("title");
             dialog = new AlertDialog.Builder(activity).setTitle(title)
                 .setItems(labels, (result, i) -> call.resolve(items.optJSONObject(i).optString("id")))
                 .setNegativeButton(android.R.string.cancel, null).create();
         } else if ("sheet".equals(method)) {
-            dialog = BottomSheet.create(activity, options, labels, call);
+            dialog = BottomSheet.create(activity, options, call);
         } else {
             Dialog picker = new Dialog(activity, android.R.style.Theme_DeviceDefault_DayNight);
             picker.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -270,7 +269,7 @@ public final class NativeUI implements Extension {
             heading.setNavigationOnClickListener(v -> picker.cancel());
             content.addView(heading);
             ListView list = new ListView(activity);
-            list.setAdapter(new ArrayAdapter<>(activity, android.R.layout.simple_list_item_1, labels));
+            list.setAdapter(new ChoiceRows(items));
             list.setOnItemClickListener((parent, v, i, id) -> {
                 call.resolve(items.optJSONObject(i).optString("id"));
                 picker.dismiss();

@@ -26,10 +26,11 @@ function boolean(value, field) {
 function items(values, limit) {
     if (!Array.isArray(values) || values.length > limit) throw new TypeError(`native-ui: expected up to ${limit} items`);
     const ids = new Set();
-    return Array.from(values, ({ id, title, symbol }) => {
+    return Array.from(values, ({ id, title, subtitle, symbol }) => {
         if (ids.has(id)) throw new TypeError(`native-ui: duplicate id ${id}`);
         ids.add(id);
         const row = { id: text(id, 'id'), title: text(title, 'title') };
+        if (subtitle !== undefined) row.subtitle = text(subtitle, 'subtitle');
         if (symbol !== undefined) row.symbol = text(symbol, 'symbol');
         return row;
     });

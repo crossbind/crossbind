@@ -48,10 +48,10 @@ struct Choices {
 gboolean matches(GtkTreeModel *model, GtkTreeIter *iter, gpointer data) {
     const char *query = gtk_entry_get_text(GTK_ENTRY(data));
     if (!*query) return TRUE;
-    char *title = nullptr;
-    gtk_tree_model_get(model, iter, 0, &title, -1);
-    gboolean show = g_str_match_string(query, title, TRUE);
-    g_free(title);
+    char *lines = nullptr;
+    gtk_tree_model_get(model, iter, 0, &lines, -1);
+    gboolean show = g_str_match_string(query, lines, TRUE);
+    g_free(lines);
     return show;
 }
 
@@ -101,10 +101,14 @@ void choose(Call call) {
     GtkWidget *search = gtk_search_entry_new();
     gtk_entry_set_placeholder_text(GTK_ENTRY(search), sheet ? opts["searchPlaceholder"].asString("Search").c_str() : "Search");
     gtk_box_pack_start(GTK_BOX(content), search, FALSE, FALSE, 4);
-    GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_UINT);
+    GtkListStore *store = gtk_list_store_new(3, G_TYPE_STRING, G_TYPE_UINT, G_TYPE_STRING);
     unsigned index = 0;
     for (const auto &row : opts["items"].asArray()) {
-        gtk_list_store_insert_with_values(store, nullptr, -1, 0, row["title"].asString().c_str(), 1, index++, -1);
+        const auto &title = row["title"].asString();
+        char *markup = row["subtitle"].isNull() ? g_markup_escape_text(title.c_str(), -1)
+            : g_markup_printf_escaped("%s\n<small><span alpha='65%%'>%s</span></small>", title.c_str(), row["subtitle"].asString().c_str());
+        gtk_list_store_insert_with_values(store, nullptr, -1, 0, nativeui::bothLines(row).c_str(), 1, index++, 2, markup, -1);
+        g_free(markup);
     }
     auto *model = gtk_tree_model_filter_new(GTK_TREE_MODEL(store), nullptr);
     g_object_unref(store);
@@ -113,7 +117,7 @@ void choose(Call call) {
     auto *table = GTK_TREE_VIEW(tree);
     gtk_tree_view_set_headers_visible(table, FALSE);
     gtk_tree_view_insert_column_with_attributes(table, -1, opts["title"].asString().c_str(),
-        gtk_cell_renderer_text_new(), "text", 0, nullptr);
+        gtk_cell_renderer_text_new(), "markup", 2, nullptr);
     g_signal_connect_object(search, "changed", G_CALLBACK(+[](GtkEditable *, gpointer filter) {
         gtk_tree_model_filter_refilter(GTK_TREE_MODEL_FILTER(filter));
     }), model, GConnectFlags(0));

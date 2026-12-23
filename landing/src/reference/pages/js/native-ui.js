@@ -12,8 +12,10 @@ const controller = new AbortController();
 const items = [{ id: 'park', title: 'Park' }, { id: 'lake', title: 'Lake' }];
 const options = { title: 'Location', items, signal: controller.signal };
 await actions.show(options); // 1–10
-await list.open(options);    // 1–20,000
-await sheet.present({ ...options, searchPlaceholder: 'Filter' }); // 1–20,000` },
+
+const places = items.map((item) => ({ ...item, subtitle: 'Open until dusk' }));
+await list.open({ ...options, items: places }); // 1–20,000
+await sheet.present({ ...options, items: places, searchPlaceholder: 'Filter' }); // 1–20,000` },
         { type: 'p', text: "Use 1–64 parts. A form returns `{ action, values }`. A validation message keeps it open. Hidden fields keep their values and skip required checks." },
         { type: 'code', file: 'form.js', code: `import { sheet } from '@crossbind/extension-native-ui/page';
 

@@ -1,4 +1,4 @@
-import { sheet, type SheetOptions } from '../page.js';
+import { actions, list, sheet, type SheetOptions } from '../page.js';
 
 const options = {
     title: 'Folders', items: [{ id: 'saved', title: 'Saved' }],
@@ -13,6 +13,14 @@ export function checkSheetTypes(signal: AbortSignal): Promise<string | null> {
     // @ts-expect-error initial height uses a named detent
     sheet.present({ ...options, initialDetent: 0.5 });
     return sheet.present({ ...options, signal });
+}
+
+export function checkSecondLineTypes(): Promise<string | null> {
+    const items = [{ id: 'saved', title: 'Saved', subtitle: '12 notes' }];
+    sheet.present({ title: 'Folders', items });
+    // @ts-expect-error a menu of actions has one line a row
+    actions.show({ title: 'Folders', items: [{ id: 'saved', title: 'Saved', subtitle: '12 notes' }] });
+    return list.open({ title: 'Folders', items: [{ id: 'saved', title: 'Saved', subtitle: '12 notes' }] });
 }
 
 export async function checkContentSheetTypes() {
