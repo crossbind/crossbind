@@ -30,11 +30,38 @@ test('names what an account with no GitHub account linked has, and how long a fi
     assert.equal(MIN_GITHUB_ACCOUNT_DAYS, 30);
     assert.equal(NEW_ACCOUNT_DAILY, 20);
     assert.ok(text.includes('compiles 20 a day of its own') && text.includes('for its first 30 days'));
-    assert.ok(text.includes('It records your GitHub id and name, and when GitHub made a GitHub account younger than 30 days'));
+    assert.ok(text.includes('It records that address, your GitHub id and name, and when GitHub made a GitHub account younger than 30 days'));
     assert.ok(text.includes('["Your GitHub id, name and sign-in times, and when GitHub made a GitHub account younger than 30 days","Until you delete your account"]'));
     assert.ok(text.includes('has the same until that GitHub account is 30 days old'));
     assert.equal(PENDING_TTL_SECONDS, 600);
     assert.ok(text.includes('for ten minutes') && text.includes('Ten minutes, in your browser alone'));
+});
+
+test('names the email address every account has, what each provider is asked for, and how long the address is kept', () => {
+    assert.ok(!/no email/i.test(text));
+    assert.ok(text.includes('Every account has one email address, which has to be verified'));
+    assert.ok(text.includes('whoever reads its mail can sign in to the account'));
+    assert.ok(text.includes('asks Apple for your email address, and for no name'));
+    assert.ok(text.includes('asks Google for your email address, and for no name'));
+    assert.ok(text.includes('asks GitHub for permission to read your email addresses'));
+    assert.ok(text.includes('["Your email address","Until you change it or delete your account"]'));
+    assert.ok(text.includes('["An email address that a team invites","Up to two days; if the invitation is accepted, until a day after the member leaves the team"]'));
+});
+
+test('names who sees the address and the name of an account', () => {
+    assert.ok(text.includes('No sign-in asks for a name'));
+    assert.ok(text.includes('The members of an organization you join see your email address'));
+    assert.ok(text.includes("the last four digits of your account's id, and never your email address"));
+});
+
+test('says how to delete the account on the web, in the app and with the CLI, in that order, under the address the stores list', () => {
+    const at = PRIVACY_PAGE.blocks.findIndex(({ id }) => id === 'delete');
+    const [ways, command, what] = PRIVACY_PAGE.blocks.slice(at + 1);
+    const places = ["[your account's page](https://api.crossbind.dev/login)", 'In the crossbind app, open Settings, press Delete account…', '`crossbind login`'].map((way) => ways.text.indexOf(way));
+
+    assert.ok(places[0] >= 0 && places[0] < places[1] && places[1] < places[2], places.join());
+    assert.equal(command.code, 'crossbind account delete --yes');
+    assert.match(what.text, /^Each of these deletes your account, .*Two things stay after it/);
 });
 
 test('names how long a device\'s sign-in code works, and when it is deleted', () => {
