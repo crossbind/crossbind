@@ -14,7 +14,7 @@ Beside the Worker, in crossbind.dev's DNS:
 
 | Name         | Type | Value                                              |
 | ------------ | ---- | -------------------------------------------------- |
-| `_mta-sts`   | TXT  | `v=STSv1; id=20261206`                             |
+| `_mta-sts`   | TXT  | `v=STSv1; id=20261224`                             |
 | `_smtp._tls` | TXT  | `v=TLSRPTv1; rua=mailto:tls-reports@crossbind.dev` |
 
 `mta-sts.crossbind.dev` itself needs no record: the Worker's custom domain makes it, with its certificate.
@@ -30,9 +30,10 @@ Beside the Worker, in crossbind.dev's DNS:
 
 A sender keeps the policy it fetched for `max_age` seconds and fetches it again only when the `_mta-sts` record's `id`
 changes. So every change is: edit `POLICY` in `worker.js` and its test, deploy, then give the record a new `id` (the
-day, as `20261220`).
+day, as `20261224`).
 
-- **To enforce:** after two weeks of TLS reports with no failures, `mode: enforce` and `max_age: 1209600`. From then
-  on, a sender that cannot reach a named MX host over valid TLS keeps the mail rather than send it in the clear.
+- **`mode: enforce`, since 24 Dec 2026:** a sender that cannot reach a named MX host over valid TLS keeps the mail rather
+  than send it in the clear.
+- **To stop enforcing**, when the TLS reports show failures: `mode: testing` and `max_age: 86400`.
 - **Before mail moves to other MX hosts:** name the new hosts beside the old ones and deploy that a `max_age` ahead, or
   senders that cached the old policy refuse the new hosts.
