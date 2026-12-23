@@ -53,10 +53,16 @@ function outside(config) {
     return mounts;
 }
 
-// Where a step's container sees a folder of this machine: below the project's base, or in a package mounted apart.
-export function containerPath(config, dir) {
+const mountPoint = ({ host, container }) => container
+    ?? '/tmp/crossbind/mounts/' + createHash('sha256').update(host).digest('hex').slice(0, 16) + '/' + path.basename(host);
+
+// Where a step's container sees a folder of this machine: below the project's base, or in a package or a folder of the
+// step's own mounted apart.
+export function containerPath(config, dir, mounts = []) {
     if (!config.paths.base) return dir;
-    return containerPaths([{ host: config.paths.base, container: DOCKER_BASE }, ...outside(config)])(dir);
+    return containerPaths([
+        { host: config.paths.base, container: DOCKER_BASE }, ...outside(config), ...mounts.map(mount => ({ host: mount.host, container: mountPoint(mount) })),
+    ])(dir);
 }
 
 // All steps of a build see the same folders. CMake can name one only at configuration time.
@@ -71,7 +77,7 @@ export function parameters(config, target, {
     const roots = source ? [] : [baseMount(config, { extraInputs: referencedPaths(base, [...argv, ...Object.values(env)]), extraOutputs: outputs })];
     const others = source ? [] : outside(config);
     const extra = mounts.map(({ host, container, inputs, outputs: writes, isReadOnly, temporary }) => ({
-        host, container: container ?? '/tmp/crossbind/mounts/' + createHash('sha256').update(host).digest('hex').slice(0, 16) + '/' + path.basename(host),
+        host, container: mountPoint({ host, container }),
         isReadOnly, ...(temporary && { temporary }), inputRoots: inputs ?? ['.'], outputRoots: isReadOnly ? [] : writes ?? ['.'],
     }));
     const folders = [...roots, ...others, ...extra];

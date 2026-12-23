@@ -47,6 +47,8 @@ Start with `node scripts/e2e-templates.js --list` to see what your machine can r
 | mobile-reactnative-cli | via `e2e:*` | Maestro `e2e:ios` / `e2e:android` | iOS sim or Android emulator + Maestro |
 | mobile-reactnative-expo | — | none → `expo prebuild` smoke | node |
 
+A template with a `lint` script is linted after its build, whose generated files the lint must not report.
+
 ## CI wiring (suggested)
 
 - **On PR** — test the branch you're about to publish:
