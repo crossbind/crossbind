@@ -76,7 +76,7 @@ function copyMade(twin, work, key) {
 
 // Track leaves, so publishing a directory never replaces other outputs in it. A twin is another work folder for the same
 // output, which a page and the command line keep apart: what it made from the same inputs is copied, not made again.
-export async function publish({ work, outDir, inputs, stageOnly = false, twin = null }, make) {
+export async function publish({ work, outDir, inputs, stageOnly = false, twin = null, isAlike = () => false }, make) {
     fs.mkdirSync(work, { recursive: true });
     const stamp = work + '/.crossbind-output.json';
     const previous = recordOf(work);
@@ -105,13 +105,14 @@ export async function publish({ work, outDir, inputs, stageOnly = false, twin = 
             return expand(upath.isAbsolute(from) ? from : destination(work, from), to);
         });
     }
-    // Targets that share a library each give its data: the same file under one name is one output.
+    // Targets that share a library each give its data: the same file under one name is one output, and so are two alike,
+    // of which the first stays.
     const kept = new Map();
     files = files.filter(item => {
         if (item.meta) return true;
         const target = destination(outDir, item.to);
         const isRepeated = kept.has(target);
-        if (isRepeated && kept.get(target).digest !== item.digest) throw new Error(`crossbind: duplicate output ${item.to}.`);
+        if (isRepeated && kept.get(target).digest !== item.digest && !isAlike(kept.get(target).file, item.file)) throw new Error(`crossbind: duplicate output ${item.to}.`);
         if (!isRepeated) kept.set(target, item);
         return !isRepeated;
     });
