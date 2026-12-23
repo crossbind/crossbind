@@ -3,6 +3,8 @@
  *
  * The recipe adapts to what the *scaffolded* package.json actually exposes:
  *   - build runs only if a `build` script exists and the build caps are present
+ *   - lint runs where a `lint` script exists, after the build, whose generated
+ *     files it must not report
  *   - web/cloud e2e runs `e2e:prod` (falls back to `e2e:dev`) after installing
  *     Playwright browsers
  *   - mobile picks `e2e:ios` (macOS + simulator) or `e2e:android` (attached
@@ -156,6 +158,11 @@ async function runTemplate(item, ctx) {
                 const build = await record('build', pm, ['run', 'build'], { cwd: projectDir, timeoutMs: TIMEOUTS.build });
                 if (!build.ok) return done('fail', 'build failed');
             }
+        }
+
+        if (scripts.lint) {
+            const lint = await record('lint', pm, ['run', 'lint'], { cwd: projectDir, timeoutMs: TIMEOUTS.build });
+            if (!lint.ok) return done('fail', 'lint failed');
         }
 
         if (flags.skipE2e) return done('pass', 'e2e skipped');

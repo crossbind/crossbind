@@ -1,6 +1,6 @@
 import * as Device from 'expo-device';
 import { useState, useEffect } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedIcon } from '@/components/animated-icon';
@@ -33,6 +33,9 @@ function getDevMenuHint() {
 
 export default function HomeScreen() {
   const [message, setMessage] = useState('compiling ...');
+  const { width } = useWindowDimensions();
+  // The large title does not fit above the card of a narrow phone. A page rendered on the server has no width yet: 0.
+  const isNarrow = width > 0 && width < 400;
 
   useEffect(() => {
     initNative().then(() => {
@@ -45,7 +48,7 @@ export default function HomeScreen() {
       <SafeAreaView style={styles.safeArea}>
         <ThemedView style={styles.heroSection}>
           <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
+          <ThemedText type={isNarrow ? 'subtitle' : 'title'} style={styles.title}>
             Matrix multiplier with c++ &nbsp;&nbsp;=&gt;&nbsp;&nbsp; {message}
           </ThemedText>
         </ThemedView>

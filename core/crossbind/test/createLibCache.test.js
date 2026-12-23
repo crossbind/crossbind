@@ -355,12 +355,13 @@ describe('createLib configure', () => {
         fs.mkdirSync(cmakeDir());
         fs.writeFileSync(`${cmakeDir()}/CMakeLists.txt`, 'project(crossbind)');
         run.mockReset();
-        // Stands in for CMake writing its cache, which names the project as the container saw it.
+        // Stands in for CMake writing its cache, which names the project and the tree as the container saw them.
         run.mockImplementation((_program, args, prefix, target) => {
             if (args[0] !== 'cmake' || args[1] !== cmakeDir()) return;
-            const tree = `${work}/build/${prefix}/${target.path}`;
-            fs.mkdirSync(tree, { recursive: true });
-            fs.writeFileSync(`${tree}/CMakeCache.txt`, 'CMAKE_HOME_DIRECTORY:INTERNAL=/tmp/crossbind/live/cmake\n');
+            const tree = `build/${prefix}/${target.path}`;
+            fs.mkdirSync(`${work}/${tree}`, { recursive: true });
+            fs.writeFileSync(`${work}/${tree}/CMakeCache.txt`,
+                `CMAKE_CACHEFILE_DIR:INTERNAL=/tmp/crossbind/live/${tree}\nCMAKE_HOME_DIRECTORY:INTERNAL=/tmp/crossbind/live/cmake\n`);
         });
         getData.mockReset();
         getData.mockReturnValue([]);

@@ -5,6 +5,7 @@ import getData from '../actions/getData.js';
 import execute from '../actions/run.js';
 import { EMBIND_ABI_DIR } from '../utils/embindAbi.js';
 import { buildLinkLibArgs } from '../utils/linkLayout.js';
+import resetCMakeCacheForSource from '../utils/resetCMakeCacheForSource.js';
 import { compilerKey, platformFor, toolchainFor } from '../config/platforms.js';
 import { fingerprint, hash } from './files.js';
 
@@ -66,11 +67,15 @@ export function tools(config, target, work, image) {
     const toolchain = toolchainFor(config, target);
     function run(argv, options = {}) {
         if (!Array.isArray(argv) || !argv[0] || !argv.every(arg => typeof arg === 'string')) throw new Error('crossbind: run needs a program and its arguments.');
+        const workdir = options.in ?? work;
+        const place = { image: options.image === undefined ? image : options.image, mounts: options.mounts };
+        const source = argv[0] === 'cmake' && argv[1] && upath.resolve(workdir, argv[1]);
+        if (source && fs.existsSync(source + '/CMakeLists.txt')) resetCMakeCacheForSource(config, workdir, source, target, place);
         const env = { ...toolchain.buildEnv, ...options.env };
         const params = Object.entries(env).flatMap(([key, value]) => ['-e', key + '=' + value]);
         return execute(config, argv[0], argv.slice(1), null, target, {
-            fromRecipe: true, console: !options.isRead, exclusive: options.isHeavy, workdir: options.in ?? work, params,
-            mounts: options.mounts, secrets: options.secrets, hasNetwork: options.hasNetwork, image: options.image === undefined ? image : options.image,
+            fromRecipe: true, console: !options.isRead, exclusive: options.isHeavy, workdir, params,
+            ...place, secrets: options.secrets, hasNetwork: options.hasNetwork,
         });
     }
     return { toolchain, run };

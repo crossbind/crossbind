@@ -17,9 +17,9 @@ const DARWIN = { platform: 'darwin' };
 describe('resetCMakeCacheForSource', () => {
     let build;
 
-    const configureFrom = (source) => {
+    const configureFrom = (source, tree = build) => {
         fs.mkdirSync(path.join(build, 'CMakeFiles'), { recursive: true });
-        fs.writeFileSync(path.join(build, 'CMakeCache.txt'), `CMAKE_HOME_DIRECTORY:INTERNAL=${source}\n`);
+        fs.writeFileSync(upath.join(build, 'CMakeCache.txt'), `CMAKE_CACHEFILE_DIR:INTERNAL=${tree}\nCMAKE_HOME_DIRECTORY:INTERNAL=${source}\n`);
         fs.writeFileSync(path.join(build, 'libapp.a'), '');
     };
     const hasCache = () => fs.existsSync(path.join(build, 'CMakeCache.txt')) && fs.existsSync(path.join(build, 'CMakeFiles'));
@@ -99,12 +99,72 @@ describe('resetCMakeCacheForSource', () => {
         expect(fs.existsSync(path.join(build, 'libapp.a'))).toBe(true);
     });
 
+    // In a monorepo the packages stay where they are as an app's folder gets another name, and CMake refuses a tree that
+    // moved as well.
+    test('starts afresh a tree that moved with its app', () => {
+        state.config.paths.base = upath.dirname(build);
+        const seen = `/tmp/crossbind/live/${upath.basename(build)}`;
+        const source = '/tmp/crossbind/live/node_modules/crossbind/src/assets/cmake';
+        const given = `${upath.dirname(build)}/node_modules/crossbind/src/assets/cmake`;
+
+        configureFrom(source, seen);
+        resetCMakeCacheForSource(state.config, build, given, WASM);
+        expect(hasCache()).toBe(true);
+
+        configureFrom(source, `${seen}-before`);
+        resetCMakeCacheForSource(state.config, build, given, WASM);
+        expect(hasCache()).toBe(false);
+
+        configureFrom(given, `${build}-before`);
+        resetCMakeCacheForSource(state.config, build, given, DARWIN);
+        expect(hasCache()).toBe(false);
+    });
+
+    // A copy leaves the first tree where it was.
+    test('starts afresh a tree copied with its app', () => {
+        const first = `${build}-first`;
+        fs.mkdirSync(first);
+        try {
+            configureFrom('/repo/cmake', first);
+            resetCMakeCacheForSource(state.config, build, '/repo/cmake', DARWIN);
+            expect(hasCache()).toBe(false);
+        } finally {
+            fs.rmSync(first, { recursive: true, force: true });
+        }
+    });
+
+    // CMake takes its own place from the system, which knows no links.
+    test('keeps a tree of this machine that is reached through a link', () => {
+        const link = `${build}-link`;
+        fs.symlinkSync(build, link, 'junction');
+        try {
+            configureFrom('/repo/cmake', fs.realpathSync.native(build));
+            resetCMakeCacheForSource(state.config, link, '/repo/cmake', DARWIN);
+            expect(hasCache()).toBe(true);
+        } finally {
+            fs.rmSync(link, { force: true });
+        }
+    });
+
+    // An output can ask for this machine's own tools on any platform.
+    test("reads a tree of this machine's own CMake by this machine's paths", () => {
+        configureFrom('/repo/cmake', fs.realpathSync.native(build));
+
+        resetCMakeCacheForSource(state.config, build, '/repo/cmake', WASM, { image: null });
+        expect(hasCache()).toBe(true);
+
+        resetCMakeCacheForSource(state.config, build, '/repo/cmake', WASM);
+        expect(hasCache()).toBe(false);
+    });
+
     // createLib keeps a configured tree only in a container, whose toolchain its image pins.
     test('names the builds whose CMake runs on this machine: a host platform or the LOCAL runner', () => {
         vi.stubEnv('CROSSBIND_RUNNER', '');
+        const tv = { name: 'tvos', platform: { host: 'macos', machines: { arm64: { cpu: 'aarch64', os: 'ios' } }, toolchain: () => ({}) } };
         try {
             expect(cmakeRunsLocally({ system: {} }, WASM)).toBe(false);
             expect(cmakeRunsLocally({ system: {} }, DARWIN)).toBe(true);
+            expect(cmakeRunsLocally({ system: {}, extensions: [tv] }, { platform: 'tvos' })).toBe(true);
             expect(cmakeRunsLocally({ system: { RUNNER: 'local' } }, WASM)).toBe(true);
         } finally {
             vi.unstubAllEnvs();
