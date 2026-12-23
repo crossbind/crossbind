@@ -30,16 +30,41 @@
 }
 - (void)cancelOperation:(id)sender { [self finish:Value{}]; }
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)table { return filtered.size(); }
-- (id)tableView:(NSTableView *)table objectValueForTableColumn:(NSTableColumn *)column row:(NSInteger)index {
+- (NSString *)tableView:(NSTableView *)table typeSelectStringForTableColumn:(NSTableColumn *)column row:(NSInteger)index {
     if (!pending || index < 0 || size_t(index) >= filtered.size()) return @"";
     return cbText(pending->options()["items"].asArray()[filtered[index]]["title"]);
+}
+- (NSView *)tableView:(NSTableView *)table viewForTableColumn:(NSTableColumn *)column row:(NSInteger)index {
+    if (!pending || index < 0 || size_t(index) >= filtered.size()) return nil;
+    NSTableCellView *cell = [table makeViewWithIdentifier:@"choice" owner:nil];
+    if (!cell) {
+        cell = [[NSTableCellView alloc] initWithFrame:NSMakeRect(0, 0, column.width, table.rowHeight)];
+        cell.identifier = @"choice";
+        for (CGFloat size : {NSFont.systemFontSize, NSFont.smallSystemFontSize}) {
+            NSTextField *line = [NSTextField labelWithString:@""];
+            line.font = [NSFont systemFontOfSize:size];
+            line.lineBreakMode = NSLineBreakByTruncatingTail;
+            line.autoresizingMask = NSViewWidthSizable;
+            [cell addSubview:line];
+        }
+        ((NSTextField *)cell.subviews[1]).textColor = NSColor.secondaryLabelColor;
+    }
+    const auto &item = pending->options()["items"].asArray()[filtered[index]];
+    const BOOL two = !item["subtitle"].isNull();
+    const CGFloat middle = NSMidY(cell.bounds), width = NSWidth(cell.bounds);
+    NSTextField *title = cell.subviews[0], *subtitle = cell.subviews[1];
+    title.stringValue = cbText(item["title"]);
+    title.frame = NSMakeRect(0, middle - (two ? 1 : 8), width, 16);
+    subtitle.stringValue = two ? cbText(item["subtitle"]) : @"";
+    subtitle.frame = NSMakeRect(0, middle - 15, width, 14);
+    return cell;
 }
 - (void)filter {
     filtered.clear();
     const auto &items = pending->options()["items"].asArray();
     NSString *query = search.stringValue;
     for (size_t i = 0; i < items.size(); ++i)
-        if (!query.length || [cbText(items[i]["title"]) localizedCaseInsensitiveContainsString:query]) filtered.push_back(i);
+        if (!query.length || [cbText(nativeui::bothLines(items[i])) localizedCaseInsensitiveContainsString:query]) filtered.push_back(i);
     [choices deselectAll:nil];
     [choices reloadData];
     if (filtered.size() == 1) [choices selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
@@ -216,6 +241,7 @@
     choices = [NSTableView new];
     choices.accessibilityLabel = @"Choices";
     choices.headerView = nil;
+    for (const auto &item : pending->options()["items"].asArray()) if (!item["subtitle"].isNull()) choices.rowHeight = 36;
     NSTableColumn *column = [[NSTableColumn alloc] initWithIdentifier:@"title"];
     column.width = NSWidth(scroll.frame) - 24;
     column.editable = NO;

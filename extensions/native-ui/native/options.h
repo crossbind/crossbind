@@ -57,11 +57,18 @@ inline std::set<std::string> checkRows(const Value &rows, size_t limit, bool emb
         else {
             text(row["title"]);
             if (embedded) row["subtitle"].asString();
+            else if (!row["subtitle"].isNull()) text(row["subtitle"]);
         }
         if (!row["symbol"].isNull()) text(row["symbol"]);
         if (!ids.insert(text(row["id"])).second) throw std::invalid_argument("native-ui: duplicate id");
     }
     return ids;
+}
+
+// What the filter of a sheet looks through.
+inline std::string bothLines(const Value &row) {
+    const auto &title = row["title"].asString();
+    return row["subtitle"].isNull() ? title : title + '\n' + row["subtitle"].asString();
 }
 
 inline int rowAddress(const Value &value) {

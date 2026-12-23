@@ -119,7 +119,10 @@ struct WinSheet {
         const auto &items = owner.options()["items"].asArray();
         for (size_t i = 0; i < titles.size(); ++i) {
             if (titles[i].find(query) == std::wstring::npos) continue;
-            auto at = SendMessageW(list, LB_ADDSTRING, 0, LPARAM(label(items[i]["title"], false).c_str()));
+            // The rows of a list box have one line.
+            auto row = label(items[i]["title"], false);
+            if (!items[i]["subtitle"].isNull()) row += L"   " + label(items[i]["subtitle"], false);
+            auto at = SendMessageW(list, LB_ADDSTRING, 0, LPARAM(row.c_str()));
             if (at < 0 || SendMessageW(list, LB_SETITEMDATA, at, i) == LB_ERR) return finish({}, true);
         }
         if (SendMessageW(list, LB_GETCOUNT, 0, 0) == 1) SendMessageW(list, LB_SETCURSEL, 0, 0);
@@ -198,9 +201,9 @@ struct WinSheet {
             auto hint = sheet ? opts["searchPlaceholder"].asString("Search") : "Search";
             SendMessageW(search, EM_SETCUEBANNER, TRUE, LPARAM(label(hint, false).c_str()));
             for (const auto &item : opts["items"].asArray()) {
-                auto title = label(item["title"], false);
-                CharLowerBuffW(title.data(), DWORD(title.size()));
-                titles.push_back(std::move(title));
+                auto lines = label(nativeui::bothLines(item), false);
+                CharLowerBuffW(lines.data(), DWORD(lines.size()));
+                titles.push_back(std::move(lines));
             }
         }
         cancel = make(L"BUTTON", BS_PUSHBUTTON | WS_TABSTOP, L"Cancel");

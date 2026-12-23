@@ -48,6 +48,21 @@ test('sheet validates ordered heights, forwards search once and preserves the or
     ]);
 });
 
+test('a row of a sheet or a list takes a second line', async () => {
+    const items = [{ ...one, subtitle: 'The first' }, { id: 'two', title: 'Two' }];
+    const seen = [];
+    host((name, options) => {
+        seen.push([name, options.items]);
+        return 'one';
+    });
+    await sheet.present({ title: 'Choose', items });
+    await list.open({ title: 'Choose', items });
+    assert.deepEqual(seen, [['native-ui.sheet', items], ['native-ui.list', items]]);
+    for (const subtitle of ['  ', 3, null]) {
+        assert.throws(() => sheet.present({ title: 'Choose', items: [{ ...one, subtitle }] }), /subtitle/);
+    }
+});
+
 test('content sheets send plain native parts and return fields only on submission', async () => {
     const { signal } = new AbortController();
     const content = [
