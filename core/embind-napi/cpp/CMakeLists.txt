@@ -40,6 +40,13 @@ target_link_libraries(addon PRIVATE ${CROSSBIND_LINK_ARGS})
 # this, a rebuilt bridge archive would leave the previous addon in place.
 set_property(TARGET addon APPEND PROPERTY LINK_DEPENDS ${CROSSBIND_LINK_DEPENDS})
 
+# The addon leaves out the code nothing reaches and, in a release build, the names of its private symbols.
+if(APPLE)
+    target_link_options(addon PRIVATE "LINKER:-dead_strip" "$<$<CONFIG:Release>:LINKER:-x>")
+else()
+    target_link_options(addon PRIVATE "LINKER:--gc-sections" "$<$<CONFIG:Release>:LINKER:-s>")
+endif()
+
 # glibc 2.28 keeps threads and dlopen in libraries of their own. The archives' symbols stay private
 # to the addon: node exports its own OpenSSL and zlib, and an exported copy here would trade calls
 # with them.

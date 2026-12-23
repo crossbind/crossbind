@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { name } from '../addon.mjs';
 
@@ -13,6 +13,8 @@ const CONFORMANCE = /^CONFORMANCE (\d+)\/\1\b.*$/m;
 // The suite imports its headers and crates through the hooks the build writes beside the addon's entry, and
 // collects garbage on demand (wrap:uniquePtrReferenceOutlivesItsOwner).
 const APP = ['--expose-gc', '--import', './dist/node/napi.register.mjs', 'src/index.mjs'];
+// A virtual method of the kit's (ConfCircle::kind), which every addon compiles and no release addon names.
+const PRIVATE_SYMBOL = '_ZN10ConfCircle4kindEv';
 
 const root = resolve(import.meta.dirname, '..');
 // The suite imports the workspace's conformance kit, so a container sees the whole repository.
@@ -68,3 +70,7 @@ if (process.platform !== 'win32' && (hasAddon('linux') || hasAddon('linuxmusl'))
     }
 }
 if (ran === 0) fail('no addon this host can run - `pnpm build` makes the Linux and Windows ones, `pnpm build:darwin` the macOS one.');
+
+for (const file of readdirSync(join(root, 'dist')).filter((entry) => entry.endsWith('.node') && !entry.endsWith('.debug.node'))) {
+    if (readFileSync(join(root, 'dist', file)).includes(PRIVATE_SYMBOL)) fail(`${file} holds the names of its private symbols.`);
+}
