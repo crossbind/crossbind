@@ -37,7 +37,7 @@ export default {
         },
         {
             type: 'p',
-            text: "**What happens to your code.** Your sources are compiled in a sandbox without network access and deleted afterwards. The result, with the build log, is cached for up to a week under a hash of the sources, so the same code compiles once. Signing in stores your GitHub user id and name, or Apple's or Google's id for you, and how much you compile; no email. [Privacy](/privacy/) has the details and how to delete your account.",
+            text: "**What happens to your code.** Your sources are compiled in a sandbox without network access and deleted afterwards. The result, with the build log, is cached for up to a week under a hash of the sources, so the same code compiles once. Signing in stores your email address, your GitHub user id and name, or Apple's or Google's id for you, and how much you compile. [Privacy](/privacy/) has the details and how to delete your account.",
         },
     ],
 };
