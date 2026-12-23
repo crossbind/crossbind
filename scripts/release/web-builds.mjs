@@ -7,7 +7,7 @@ import { writeAggregateDistCMake } from './workspace-release.mjs';
 
 const MODES = ['st', 'mt'];
 
-// Only plain port builds can hand off just their prebuilt directory. Other lifecycles stay on
+// Only plain port builds can hand off just their dist. Other lifecycles stay on
 // the original runner, including the WASI commands that also derive licenses and edit manifests.
 export function webBuilds(plan, root) {
     const { workspacePackages: workspace, buildOrderByRunner: order } = plan;
@@ -71,7 +71,7 @@ export function webMatrices({ wasm, wasi }) {
 }
 
 // Tar preserves the mode bits and hidden files of a package's build tree. The reader only
-// installs the exact target of the named package from the approved checkout.
+// installs one that holds the exact target of the named package from the approved checkout.
 function archive(directory, pkg, target) {
     return path.join(directory, `${path.basename(path.dirname(pkg.path))}-${target}.tar`);
 }
@@ -86,20 +86,13 @@ function checkTarget(directory, target) {
 
 function restore(root, input, pkg, targets) {
     const packageRoot = path.join(root, pkg.path);
-    const prebuilt = path.join(packageRoot, 'dist', 'prebuilt');
-    fs.mkdirSync(prebuilt, { recursive: true });
     const sources = targets.map((target) => {
         const file = archive(input, pkg, target);
         if (!fs.existsSync(file)) throw new Error(`Missing build input ${file}.`);
         const stage = fs.mkdtempSync(path.join(input, 'unpack-'));
         execFileSync('tar', ['-xf', file, '-C', stage]);
-        const source = checkTarget(stage, target);
-        fs.cpSync(path.join(stage, target), path.join(prebuilt, target), {
-            recursive: true,
-            force: false,
-            errorOnExist: true,
-            verbatimSymlinks: true,
-        });
+        const source = checkTarget(path.join(stage, 'prebuilt'), target);
+        fs.cpSync(stage, path.join(packageRoot, 'dist'), { recursive: true, verbatimSymlinks: true, filter: (from) => from !== source });
         return source;
     });
     writeAggregateDistCMake(packageRoot, sources);
@@ -126,9 +119,9 @@ export function buildWebInputs({ root, plan, job, input, output, run = execComma
         const args = shard.mode ? ['-t', shard.mode] : [];
         process.stdout.write(`[${job}] build ${name} for ${target}\n`);
         run('pnpm', ['--dir', dir, 'run', 'prepublishOnly', ...args], { cwd: root, stdio: 'inherit' });
-        const prebuilt = path.join(dir, 'dist', 'prebuilt');
-        checkTarget(prebuilt, target);
-        execFileSync('tar', ['-cf', archive(output, pkg, target), '-C', prebuilt, 'CMakeLists.txt', target]);
+        const dist = path.join(dir, 'dist');
+        checkTarget(path.join(dist, 'prebuilt'), target);
+        execFileSync('tar', ['-cf', archive(output, pkg, target), '-C', dist, '.']);
     }
 }
 
