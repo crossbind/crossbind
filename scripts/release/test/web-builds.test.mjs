@@ -5,6 +5,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { buildWebInputs, restoreWebInputs, webBuilds, webMatrices } from '../web-builds.mjs';
 
+const VENDORED = 'dist/licenses/vendored';
+
 // Each call creates a fresh checkout. Only the intermediate tar files cross job boundaries.
 function fixture(t, packages) {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-web-builds-'));
@@ -38,6 +40,9 @@ function build(command, args) {
     fs.writeFileSync(path.join(prebuilt, target, 'lib', 'lib.a'), target);
     fs.writeFileSync(path.join(prebuilt, target, '.stamp'), target);
     fs.writeFileSync(path.join(prebuilt, 'CMakeLists.txt'), `set(MY_LIST "${target}")\n    set(CROSSBIND_FILES_${target} "lib.a")\n`);
+    // The text of a copy the library vendors, which a build leaves beside its archives.
+    fs.mkdirSync(path.join(dir, VENDORED), { recursive: true });
+    fs.writeFileSync(path.join(dir, VENDORED, 'COPYING'), 'vendored');
 }
 
 test('Wasm branches join in dependency order within one mode and pack both modes once', (t) => {
@@ -71,7 +76,9 @@ test('Wasm branches join in dependency order within one mode and pack both modes
     const pack = checkout();
     assert.deepEqual(restoreWebInputs({ ...pack, runner: 'wasm' }), { build: [], pack: ['a', 'b', 'c', 'd'] });
     for (const name of plan.buildOrderByRunner.wasm) {
-        const dir = path.join(pack.root, plan.workspacePackages[name].path, 'dist', 'prebuilt');
+        const packageRoot = path.join(pack.root, plan.workspacePackages[name].path);
+        assert.equal(fs.readFileSync(path.join(packageRoot, VENDORED, 'COPYING'), 'utf8'), 'vendored');
+        const dir = path.join(packageRoot, 'dist', 'prebuilt');
         assert.match(fs.readFileSync(path.join(dir, 'CMakeLists.txt'), 'utf8'), /MY_LIST "wasm-wasm32-mt-release;wasm-wasm32-st-release"/);
         for (const mode of ['st', 'mt']) {
             const target = `wasm-wasm32-${mode}-release`;
@@ -97,7 +104,8 @@ test('WASI commands and sibling libraries share only the transitive archives the
         const result = restoreWebInputs({ ...next, runner: 'wasi', part });
         assert.deepEqual(result, part === 'commands' ? { build: ['command'], pack: ['command'] } : { build: ['c'], pack: ['a', 'b', 'c'] });
         for (const name of ['a', 'b'])
-            assert.ok(fs.existsSync(path.join(next.root, `extensions/${name}/wasi/dist/prebuilt/wasi-wasm32-st-release/lib/lib.a`)));
+            for (const file of ['dist/prebuilt/wasi-wasm32-st-release/lib/lib.a', `${VENDORED}/COPYING`])
+                assert.ok(fs.existsSync(path.join(next.root, `extensions/${name}/wasi`, file)), `${name}: ${file}`);
     }
 });
 
