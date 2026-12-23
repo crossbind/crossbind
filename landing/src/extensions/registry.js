@@ -21,7 +21,7 @@ export const ROLES = {
 // The roles that work while a project builds, on no platform of their own.
 export const BUILD_ROLES = ['integration', 'language', 'source'];
 
-export const NO_FILTERS = Object.freeze({ query: '', group: 'all', category: '', platforms: [], install: [], sort: 'category' });
+export const NO_FILTERS = Object.freeze({ query: '', group: 'all', category: '', platforms: [], install: [], sort: 'name' });
 
 // Index localized copy and stable identifiers together. Keywords never define navigation.
 export function searchText(row, lang, t) {
@@ -91,7 +91,7 @@ export function filtersOf(url, groups) {
         query: params.get('q') ?? '',
         platforms: choices('platform', PLATFORMS.map(({ id }) => id)),
         install: choices('install', ['add', 'included']),
-        sort: params.get('sort') === 'name' ? 'name' : 'category',
+        sort: params.get('sort') === 'category' ? 'category' : 'name',
     };
 }
 
@@ -103,7 +103,7 @@ export function registryAddress(url, filters) {
         platform: filters.platforms.join(','),
         install: filters.install.join(','),
         q: filters.query,
-        sort: filters.sort === 'category' ? '' : filters.sort,
+        sort: filters.sort === NO_FILTERS.sort ? '' : filters.sort,
     };
     for (const [key, value] of Object.entries(fields)) {
         if (value) params.set(key, value);
