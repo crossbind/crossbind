@@ -534,7 +534,7 @@ async function browse(page, { forged = false } = {}) {
 
 // The address of a sign-in's page: crossbind cloud's, with the S256 challenge of the app's verifier, its state, and its
 // way back, the app's scheme on iOS, macOS and Android, its loopback on Windows and Linux.
-const WAY_BACK = isApple || platform === 'android' ? 'dev\\.crossbind\\.app%3A%2F%2Fsigned-in' : 'http%3A%2F%2F127\\.0\\.0\\.1%3A[1-9]\\d{3,4}%2Fsigned-in';
+const WAY_BACK = isApple || platform === 'android' ? 'dev\\.crossbind\\.lab%3A%2F%2Fsigned-in' : 'http%3A%2F%2F127\\.0\\.0\\.1%3A[1-9]\\d{3,4}%2Fsigned-in';
 const PAGE = new RegExp(`^${CLOUD.cloud.replaceAll('.', '\\.')}/app/sign-in\\?code_challenge_method=S256&code_challenge=[A-Za-z0-9_-]{43}&state=[A-Za-z0-9_-]{43}&redirect_uri=${WAY_BACK}$`);
 
 // 1, the sign-in in one pass: the run approves the next for an account. On iOS and macOS the system's sheet opens its
