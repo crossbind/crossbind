@@ -650,8 +650,43 @@ describe("a version's settings on App Store Connect", () => {
 
     test('stop where App Store Connect takes the categories and age rating in none of its versions now, naming the files to remove', async () => {
         answers['GET /apps/A1/appInfos'] = { data: [{ id: 'I0', attributes: { state: 'READY_FOR_DISTRIBUTION' } }] };
+        answers['GET /appInfos/I0?include=primaryCategory,secondaryCategory'] = { data: { id: 'I0', relationships: { primaryCategory: { data: { id: 'PRODUCTIVITY' } } } } };
         await expect(release({ settings: { categories: { primaryCategory: 'UTILITIES' }, review: {} } })).rejects
-            .toThrow("crossbind: App Store Connect takes the app's categories and age rating in none of its versions now: remove store.json.primaryCategory, store.json.secondaryCategory and store.json.ageRating from");
+            .toThrow("crossbind: App Store Connect takes no change to the app's categories and age rating now, as while a version is in review, and has others than store/app-store: remove store.json.primaryCategory, store.json.secondaryCategory and store.json.ageRating from it for this one.");
+        expect(keys().filter((key) => key.startsWith('PATCH'))).toEqual([]);
+    });
+});
+
+// As once the iOS version is in review and the macOS version follows it: they share the app's information.
+describe("a version beside another that locks the app's information", () => {
+    const LISTING = { locale: 'en-US', info: { name: 'Demo', subtitle: 'A demo' }, version: { whatsNew: 'Fixes.' }, screenshots: {} };
+    const SETTINGS = { categories: { primaryCategory: 'UTILITIES' }, ageRating: { gambling: false } };
+    beforeEach(() => {
+        answers['GET /apps/A1/appInfos'] = { data: [{ id: 'I0', attributes: { state: 'READY_FOR_DISTRIBUTION' } }, { id: 'I2', attributes: { state: 'WAITING_FOR_REVIEW' } }] };
+        answers['GET /appInfos/I2/appInfoLocalizations?limit=200'] = { data: [{ id: 'N2', attributes: { locale: 'en-US', name: 'Demo', subtitle: 'A demo' } }] };
+        answers['GET /appInfos/I2?include=primaryCategory,secondaryCategory'] = { data: { id: 'I2', relationships: { primaryCategory: { data: { id: 'UTILITIES' } } } } };
+        answers['GET /appInfos/I2/ageRatingDeclaration'] = { data: { id: 'R2', attributes: { gambling: false } } };
+    });
+
+    test('goes to App Review where the information is the same already', async () => {
+        expect(await release({ listings: [LISTING], settings: SETTINGS })).toEqual({ build: '42', listed: ['en-US'], settled: [] });
+
+        expect(keys()).toContain('PATCH /reviewSubmissions/S1');
+        expect(keys().filter((key) => /^(PATCH|POST) \/(appInfo|ageRating)/.test(key))).toEqual([]);
+    });
+
+    test.each([
+        ['a subtitle', { ...LISTING.info, subtitle: 'Another demo' }, 'en-US'],
+        ['a locale', { name: 'Demo' }, 'tr'],
+    ])('stops before it changes any text at %s App Store Connect has not', async (_, info, locale) => {
+        await expect(release({ listings: [{ ...LISTING, info, locale }], settings: SETTINGS })).rejects
+            .toThrow("crossbind: App Store Connect takes no change to the app's name, subtitle and privacy policy URL now, as while a version is in review, and has others than store/app-store: remove listing.json.name, listing.json.subtitle and listing.json.privacyPolicyUrl from it for this one.");
+        expect(keys().filter((key) => /^(PATCH|POST) /.test(key))).toEqual(['POST /appStoreVersions']);
+    });
+
+    test('stops at another age rating', async () => {
+        await expect(release({ settings: { ageRating: { gambling: true } } })).rejects.toThrow("takes no change to the app's categories and age rating now");
+        expect(keys().filter((key) => key.startsWith('PATCH'))).toEqual([]);
     });
 });
 

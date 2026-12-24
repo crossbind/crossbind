@@ -20,6 +20,7 @@ const ATTACHMENT_MINUTES = 10;
 const EDITABLE = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY'];
 // The states of the app's information that changes with the version App Store Connect prepares.
 const EDITABLE_INFO = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED'];
+const PAST_INFO = ['READY_FOR_DISTRIBUTION', 'REPLACED_WITH_NEW_INFO'];
 // The states of a review submission App Review has, one at a time, or answered with issues to resolve.
 const IN_REVIEW = ['WAITING_FOR_REVIEW', 'IN_REVIEW', 'UNRESOLVED_ISSUES'];
 const PREPARED_SUBMISSION = 'crossbind: App Store Connect prepares a review submission of the app with items in it already, as one a release stopped in leaves: submit or remove them there, then release again.';
@@ -118,12 +119,16 @@ async function openVersion(call, appId, versionString, platform) {
     return (await call('POST', '/appStoreVersions', { data: version })).data;
 }
 
-// The app's information that changes with the version App Store Connect prepares, which takes what the files name.
+// The app's information that changes with the version App Store Connect prepares. Its platforms share it, so one's
+// version in review locks it for the other's: the refusal then, for files that differ from it.
 async function openInfo(call, appId, { what, files }) {
     const { data } = await call('GET', `/apps/${appId}/appInfos`);
     const info = data.find(({ attributes }) => EDITABLE_INFO.includes(attributes.state));
-    if (!info) throw new Error(`crossbind: App Store Connect takes the app's ${what} in none of its versions now: remove ${files} from ${APP_STORE_LISTING} for this one.`);
-    return info;
+    if (info) return { info, refusal: null };
+    const refusal = new Error(`crossbind: App Store Connect takes no change to the app's ${what} now, as while a version is in review, and has others than ${APP_STORE_LISTING}: remove ${files} from it for this one.`);
+    const locked = data.find(({ attributes }) => !PAST_INFO.includes(attributes.state)) ?? data[0];
+    if (!locked) throw refusal;
+    return { info: locked, refusal };
 }
 
 // What App Store Connect has of a relationship of the version's: its data, or null where it has none.
@@ -132,9 +137,11 @@ const relatedData = (call, route) => call('GET', route).then(({ data }) => data,
     throw error;
 });
 
-// Changes a resource's attributes where App Store Connect's differ from the settings', and says whether it did.
-async function patchDiffering(call, type, resource, wanted) {
+// Changes a resource's attributes where App Store Connect's differ from the settings', and says whether it did; throws
+// the refusal there instead, where one is given.
+async function patchDiffering(call, type, resource, wanted, refusal = null) {
     const differing = Object.entries(wanted).filter(([field, value]) => resource.attributes?.[field] !== value);
+    if (differing.length > 0 && refusal) throw refusal;
     if (differing.length > 0) await call('PATCH', `/${type}/${resource.id}`, { data: { type, id: resource.id, attributes: Object.fromEntries(differing) } });
     return differing.length > 0;
 }
@@ -142,12 +149,13 @@ async function patchDiffering(call, type, resource, wanted) {
 // Puts the app's categories and age rating into its information that changes with the version, where App Store
 // Connect's differ, and gives the names of those it changed.
 async function updateInfoSettings(call, appId, { categories, ageRating }) {
-    const info = await openInfo(call, appId, { what: 'categories and age rating', files: 'store.json.primaryCategory, store.json.secondaryCategory and store.json.ageRating' });
+    const { info, refusal } = await openInfo(call, appId, { what: 'categories and age rating', files: 'store.json.primaryCategory, store.json.secondaryCategory and store.json.ageRating' });
     const changed = [];
     if (Object.keys(categories).length > 0) {
         const { data } = await call('GET', query(`/appInfos/${info.id}`, { include: 'primaryCategory,secondaryCategory' }));
         const differing = Object.entries(categories).filter(([field, id]) => data.relationships?.[field]?.data?.id !== id);
         if (differing.length > 0) {
+            if (refusal) throw refusal;
             const relationships = Object.fromEntries(differing.map(([field, id]) => [field, to('appCategories', id)]));
             await call('PATCH', `/appInfos/${info.id}`, { data: { type: 'appInfos', id: info.id, relationships } });
             changed.push('categories');
@@ -155,7 +163,7 @@ async function updateInfoSettings(call, appId, { categories, ageRating }) {
     }
     if (ageRating) {
         const declaration = await call('GET', `/appInfos/${info.id}/ageRatingDeclaration`).then(({ data }) => data);
-        if (await patchDiffering(call, 'ageRatingDeclarations', declaration, ageRating)) changed.push('age rating');
+        if (await patchDiffering(call, 'ageRatingDeclarations', declaration, ageRating, refusal)) changed.push('age rating');
     }
     return changed;
 }
@@ -182,6 +190,9 @@ async function updateSettings(call, appId, version, {
     return changed;
 }
 
+// A locale's texts that differ from the ones App Store Connect has, which gives none as null.
+const differingTexts = (current, texts) => Object.entries(texts).filter(([field, text]) => (current?.attributes[field] ?? '') !== text);
+
 // Gives App Store Connect a locale's texts of one kind where they differ from its own, in a new localization where it
 // has none of the locale and one is wanted, and gives the localization's id and whether it changed it. An empty text
 // clears Apple's, which takes none for it.
@@ -193,7 +204,7 @@ async function localize(call, { type, shown, owner }, locale, texts, isWanted = 
         const { data } = await call('POST', `/${type}`, { data: { type, attributes: { locale, ...given }, relationships: owner } });
         return { id: data.id, isChanged: true };
     }
-    const changed = Object.entries(texts).filter(([field, text]) => (current.attributes[field] ?? '') !== text);
+    const changed = differingTexts(current, texts);
     if (changed.length > 0) {
         const attributes = Object.fromEntries(changed.map(([field, text]) => [field, text === '' ? null : text]));
         await call('PATCH', `/${type}/${current.id}`, { data: { type, id: current.id, attributes } });
@@ -328,12 +339,14 @@ async function updateReviewAttachments(call, detailId, files) {
 async function updateListing(call, appId, version, listings, afterwards) {
     if (listings.length === 0) return [];
     const { data: versionTexts } = await call('GET', query(`/appStoreVersions/${version.id}/appStoreVersionLocalizations`, { limit: '200' }));
-    const info = listings.some((listing) => Object.keys(listing.info).length > 0)
-        ? await openInfo(call, appId, { what: 'name, subtitle and privacy policy URL', files: 'listing.json.name, listing.json.subtitle and listing.json.privacyPolicyUrl' }) : null;
+    const { info, refusal } = listings.some((listing) => Object.keys(listing.info).length > 0)
+        ? await openInfo(call, appId, { what: 'name, subtitle and privacy policy URL', files: 'listing.json.name, listing.json.subtitle and listing.json.privacyPolicyUrl' }) : { info: null, refusal: null };
     const infoTexts = info ? (await call('GET', query(`/appInfos/${info.id}/appInfoLocalizations`, { limit: '200' }))).data : [];
     const lacking = listings.find((listing) => Object.keys(listing.info).length > 0 && listing.info.name === undefined
         && !infoTexts.some(({ attributes }) => attributes.locale === listing.locale));
     if (lacking) throw new Error(`crossbind: App Store Connect has no ${lacking.locale} information of the app yet, which it makes of its name: add listing.json.name to ${path.join(APP_STORE_LISTING, lacking.locale)}.`);
+    const isAsListed = (listing) => differingTexts(infoTexts.find(({ attributes }) => attributes.locale === listing.locale), listing.info).length === 0;
+    if (refusal && !listings.every(isAsListed)) throw refusal;
     const changed = [];
     const sets = [];
     for (const listing of listings) {
