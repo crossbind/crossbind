@@ -3,6 +3,8 @@ export default {
     'App Store': 'App Store',
     'Upload an iOS app to App Store Connect and TestFlight with one command, hand it to App Review, and keep its listing in files.':
         '명령 하나로 iOS 앱을 App Store Connect와 TestFlight에 업로드하고, App Review에 넘기고, 스토어 등록정보를 파일로 관리하세요.',
+    'For a new app, [Your first App Store release](/guide/first-app-store-release/) puts every step in order.':
+        '새 앱이라면 [첫 App Store 릴리스](/guide/first-app-store-release/)에서 모든 단계를 순서대로 볼 수 있습니다.',
     '`crossbind upload app-store -p ios` builds the iOS app on a Mac with Xcode and uploads it to App Store Connect; TestFlight hands it to testers once Apple has processed it, usually within 5 to 30 minutes. `-p macos` sends the macOS app instead, and `-p ios,macos` both. Without `-p`, the upload sends the platforms `crossbind.config.js` names, where `host` on a Mac is macOS alone. `crossbind release app-store -p ios` then hands the version to App Review, with its listing and no build.':
         '`crossbind upload app-store -p ios`는 Xcode가 있는 Mac에서 iOS 앱을 빌드해 App Store Connect에 업로드합니다. Apple이 처리를 마치면(보통 5~30분 안에) TestFlight가 테스터에게 앱을 전달합니다. `-p macos`는 대신 macOS 앱을, `-p ios,macos`는 둘 다 보냅니다. `-p`가 없으면 `crossbind.config.js`가 지정한 플랫폼을 보내며, 거기서 `host`는 Mac에서 macOS만을 뜻합니다. 그다음 `crossbind release app-store -p ios`가 빌드 없이 스토어 등록정보와 함께 버전을 App Review에 넘깁니다.',
     'What it needs': '필요한 것',

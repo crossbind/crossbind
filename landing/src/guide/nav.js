@@ -14,6 +14,7 @@ import electron from './pages/electron.js';
 import esbuildBun from './pages/esbuild-bun.js';
 import executables from './pages/executables.js';
 import files from './pages/files.js';
+import firstAppStoreRelease from './pages/first-app-store-release.js';
 import githubReleases from './pages/github-releases.js';
 import googlePlay from './pages/google-play.js';
 import howItWorks from './pages/how-it-works.js';
@@ -69,7 +70,7 @@ export const GUIDE = bookOf('guide', GUIDE_BASE, [
     { label: 'Files and threads', pages: [files, dataFiles, threads] },
     { label: 'Build', pages: [performance, customizingABuild, remoteBuilds] },
     { label: 'Apps', pages: [apps, windows, menusAndTray, nativeFunctions, nativeUI] },
-    { label: 'Distribute', pages: [installers, updates, appStore, googlePlay, githubReleases, wingetMicrosoftStore, licenses] },
+    { label: 'Distribute', pages: [installers, updates, firstAppStoreRelease, appStore, googlePlay, githubReleases, wingetMicrosoftStore, licenses] },
     { label: 'Extending', pages: [writingAnExtension, publishingALibrary] },
     { label: 'Help', pages: [troubleshooting, migration] },
 ]);
