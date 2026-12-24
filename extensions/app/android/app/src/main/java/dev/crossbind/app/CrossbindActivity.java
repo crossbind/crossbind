@@ -293,6 +293,7 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
     private boolean forgetsHistory;
     // Whether an extension asked for the WebView's own background behind the page.
     private boolean isOwnBackground;
+    private int systemTextZoom;
     // The downloads the page started, in turn: page-downloads hears of each once the page has handed it over, and the
     // save picker, which shows one at a time, takes those ask() saves. Their ids are the process's, as the host keeps
     // each one's owner by its id.
@@ -513,6 +514,7 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
         thread.start();
         ipc = new Handler(thread.getLooper());
         webView = new WebView(this);
+        systemTextZoom = webView.getSettings().getTextZoom();
         // app.window.backgroundColor, which the theme shows until the page paints, goes behind the page as well.
         int background = getColor(R.color.crossbind_background);
         if (Color.alpha(background) != 0) webView.setBackgroundColor(background);
@@ -789,6 +791,14 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
             if (webView != null && !isOwnBackground) webView.setBackgroundColor(background);
         }
         matchSystemBars();
+        // As a new WebView reckons it.
+        if (webView != null) matchFontSize((int) (config.fontScale * 100));
+    }
+
+    // A WebView takes the system's font size once, as it is made. One whose text an extension has sized keeps that size.
+    private void matchFontSize(int textZoom) {
+        if (webView.getSettings().getTextZoom() == systemTextZoom) webView.getSettings().setTextZoom(textZoom);
+        systemTextZoom = textZoom;
     }
 
     @Override

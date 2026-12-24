@@ -31,6 +31,7 @@ const CONFORMANCE = /^CONFORMANCE (\d+)\/\1\b.*$/m;
 const FINISHED = /^(CONFORMANCE .*|CONFORMANCE ERR: .*)\r?\n/m;
 const LAUNCH_AGAIN = /^LAUNCH AGAIN$/m;
 const OPEN_LINK = /^OPEN LINK$/m;
+const ENLARGE_TEXT = /^ENLARGE TEXT$/m;
 const FILL_SCREEN = /^FILL SCREEN$/m;
 const FILL_WINDOW = /^FILL SERVED WINDOW$/m;
 const CLICK_TRAY = /^CLICK TRAY$/m;
@@ -687,6 +688,8 @@ const macClipboard = platform === 'ios' ? spawnSync('pbpaste', { encoding: 'utf8
 // loopback reaches the run's endpoint, as a dev server's port does.
 const adb = platform === 'android' ? (await import('@crossbind/extension-app/src/actions/androidDevice.js')).adbPath() : undefined;
 if (adb) execFileSync(adb, ['reverse', `tcp:${REACH_PORT}`, `tcp:${REACH_PORT}`]);
+// The font size of the device's system, which the run changes and puts back; "null" where its user never set one.
+const fontScale = adb ? execFileSync(adb, ['shell', 'settings', 'get', 'system', 'font_scale'], { encoding: 'utf8' }).trim() : null;
 const { child: app, close, executable, built, device } = await open();
 // An iOS app's extensions, which the run checks as it ends, once the app has run.
 const extensionsProblem = () => (built ? installedProblem(built, device) ?? groupProblem(device) : undefined);
@@ -783,6 +786,14 @@ function openLink() {
             return;
         }
     }
+}
+
+// The page of an Android app asks for it: the system's font grows, as its user sets it.
+let isTextEnlarged = false;
+function enlargeText() {
+    if (isTextEnlarged || platform !== 'android' || !ENLARGE_TEXT.test(out)) return;
+    isTextEnlarged = true;
+    execFileSync(adb, ['shell', 'settings', 'put', 'system', 'font_scale', '1.3'], { timeout: ASKED_TIMEOUT_MS });
 }
 
 // Sends commands to the page through WebView2's DevTools, in order, and gives the last one's result. The page has the
@@ -962,6 +973,7 @@ function finish(problem) {
     clearTimeout(timer);
     app.kill();
     if (macClipboard !== null) spawnSync('pbcopy', { input: macClipboard });
+    if (isTextEnlarged) spawnSync(adb, ['shell', 'settings', ...(fontScale === 'null' ? ['delete', 'system', 'font_scale'] : ['put', 'system', 'font_scale', fontScale])]);
     // Whatever the run found, the app app.relaunch() may have opened anew holds the app's one instance from the next.
     if (relaunch.isAsked) {
         if (process.platform === 'win32') spawnSync('taskkill', ['/F', '/IM', `${name}.exe`]);
@@ -1006,6 +1018,7 @@ app.stdout.on('data', (chunk) => {
     reopenApp();
     openFile();
     askEndSession();
+    enlargeText();
     openLink();
     fillScreen();
     fillServedWindow();
@@ -1019,6 +1032,7 @@ app.stderr.on('data', (chunk) => {
     reopenApp();
     openFile();
     askEndSession();
+    enlargeText();
     openLink();
     fillScreen();
     fillServedWindow();
