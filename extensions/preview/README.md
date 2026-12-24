@@ -61,7 +61,7 @@ location.href = (await preview.open(sessions[0].id)).url;
 - `signOut()`, `deleteAccount()`, `compile({ files, packages })` and `removeSnapshot(session)` make the cloud's calls
   that take the token. A compile the cloud answers 401, as one of an account deleted or signed out everywhere
   elsewhere, signs the device out, as a list read so does, and rejects with the words to sign in.
-- `links()` gives the links of `dev.crossbind.app://open?s=<session>`, and on iOS and Android of
+- `links()` gives the links of `dev.crossbind.lab://open?s=<session>`, and on iOS and Android of
   `https://crossbind.dev/open/?s=<session>`, that opened the app; each names a session alone, which the page opens
   from the account's list.
 - `ended()` gives the previews that ended other than by `close()`: `{ message }` for one the extension ended, as a

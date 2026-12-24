@@ -71,7 +71,7 @@ test('an approval waits for the sign-in that trades it, past the late page of on
             code_challenge_method: 'S256',
             code_challenge: createHash('sha256').update(verifier).digest('base64url'),
             state: newKey(),
-            redirect_uri: 'dev.crossbind.app://signed-in',
+            redirect_uri: 'dev.crossbind.lab://signed-in',
         })}`;
         return {
             code: async () => {

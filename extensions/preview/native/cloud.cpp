@@ -25,7 +25,7 @@ constexpr std::size_t DRAWN_BYTES = 32;
 constexpr int SIGN_IN_SECONDS = 1800;
 // Where the page returns on iOS, macOS and Android: the system's sheet takes it on Apple's, a link hands it over on
 // Android. Windows and Linux take it on the loopback.
-const std::string SCHEME_RETURN = "dev.crossbind.app://signed-in";
+const std::string SCHEME_RETURN = "dev.crossbind.lab://signed-in";
 const std::string EXPIRED = "The sign-in ran out after 30 minutes. Start again.";
 const std::string ENDED = "This sign-in has ended. Start again in crossbind.";
 const std::string NOT_THIS_ONE = "The page came back with another sign-in's code. Start again.";

@@ -324,7 +324,7 @@ bool isDrawn(std::string_view text) {
 }
 
 // The link of the app's scheme that returns a sign-in, the one the cloud takes besides the loopback's.
-constexpr std::string_view SIGNED_IN_LINK = "dev.crossbind.app://signed-in";
+constexpr std::string_view SIGNED_IN_LINK = "dev.crossbind.lab://signed-in";
 
 }  // namespace
 
@@ -532,7 +532,7 @@ std::optional<std::string> linkedSession(const std::string &url) {
     const std::size_t query = url.find_first_of("?#");
     const std::string_view base = std::string_view(url).substr(0, query);
     constexpr std::string_view SITE = "https://crossbind.dev";
-    const bool isScheme = equalsFolded(base, "dev.crossbind.app://open") || equalsFolded(base, "dev.crossbind.app://open/");
+    const bool isScheme = equalsFolded(base, "dev.crossbind.lab://open") || equalsFolded(base, "dev.crossbind.lab://open/");
     const bool isSite = base.size() > SITE.size() && equalsFolded(base.substr(0, SITE.size()), SITE)
                         && (base.substr(SITE.size()) == "/open" || base.substr(SITE.size()) == "/open/");
     if (!isScheme && !isSite) return std::nullopt;

@@ -3,7 +3,7 @@
 // own, and the run's stand-in for crossbind cloud on the device's loopback, which adb reverse forwards on Android. The
 // ports are below the ones a system gives a process's own connections: Linux's from 32768, macOS's and Windows' from
 // 49152.
-export const TEST_ID = 'dev.crossbind.app.e2e';
+export const TEST_ID = 'dev.crossbind.lab.e2e';
 export const RUN_PORT = 27852;
 export const CLOUD_PORT = 27853;
 export const SNAPSHOTS_PORT = 27854;

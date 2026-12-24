@@ -30,7 +30,7 @@ test('CROSSBIND_APP_PROJECTS unset or empty is a build with Projects, off one wi
 });
 
 test("a store's build and a test build, each with Projects and without: the cloud and the id as they are, and without Projects the camera alone listed", () => {
-    for (const [env, cloud, id] of [[{}, PRODUCTION, 'dev.crossbind.app'], [{ CROSSBIND_APP_E2E: '1' }, { api: TEST_CLOUD.cloud, snapshots: TEST_CLOUD.snapshots }, TEST_ID]]) {
+    for (const [env, cloud, id] of [[{}, PRODUCTION, 'dev.crossbind.lab'], [{ CROSSBIND_APP_E2E: '1' }, { api: TEST_CLOUD.cloud, snapshots: TEST_CLOUD.snapshots }, TEST_ID]]) {
         const withProjects = configIn(env);
         const withoutProjects = configIn({ ...env, CROSSBIND_APP_PROJECTS: 'off' });
         assert.deepEqual(withProjects.cloud, { ...cloud, version: '1.0.0' }, JSON.stringify(env));
@@ -79,10 +79,10 @@ test("a phone's tabs take the page's own accent in each theme", () => {
     assert.deepEqual({ light, dark }, { light: accentOf('light'), dark: accentOf('dark') });
 });
 
-test('the app is dev.crossbind.app, sandboxed on macOS, with no updater, and private for good', () => {
+test('the app is dev.crossbind.lab, sandboxed on macOS, with no updater, and private for good', () => {
     const { app } = configIn({});
-    assert.equal(app.id, 'dev.crossbind.app');
-    assert.equal(configIn({ CROSSBIND_APP_PLATFORM: 'android' }).app.id, 'dev.crossbind.app');
+    assert.equal(app.id, 'dev.crossbind.lab');
+    assert.equal(configIn({ CROSSBIND_APP_PLATFORM: 'android' }).app.id, 'dev.crossbind.lab');
     assert.equal(app.macos.sandbox, true);
     // The updater, Handoff's activities and a phone's shortcuts come to an app that lists them alone.
     const { extensions } = configIn({});
@@ -100,5 +100,5 @@ test("the run's test build is an app of its own beside the app: its package, its
     for (const env of [{ CROSSBIND_APP_E2E: '1' }, { CROSSBIND_APP_E2E: '1', CROSSBIND_APP_PLATFORM: 'ios' }]) {
         assert.equal(configIn(env).app.id, TEST_ID, JSON.stringify(env));
     }
-    assert.equal(TEST_ID, 'dev.crossbind.app.e2e');
+    assert.equal(TEST_ID, 'dev.crossbind.lab.e2e');
 });

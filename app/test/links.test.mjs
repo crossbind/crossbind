@@ -6,8 +6,8 @@ const newId = () => 'Abc_123-xyz';
 
 test("a link names a session by its id, or by one of the run's own names", () => {
     assert.equal(linkOf('k3J_9-z', { isAndroid: true, newId }), 'https://crossbind.dev/open/?s=k3J_9-z');
-    assert.equal(linkOf('k3J_9-z', { isAndroid: false, newId }), 'dev.crossbind.app://open?s=k3J_9-z');
-    assert.equal(linkOf('unlisted', { isAndroid: false, newId }), 'dev.crossbind.app://open?s=Abc_123-xyz');
+    assert.equal(linkOf('k3J_9-z', { isAndroid: false, newId }), 'dev.crossbind.lab://open?s=k3J_9-z');
+    assert.equal(linkOf('unlisted', { isAndroid: false, newId }), 'dev.crossbind.lab://open?s=Abc_123-xyz');
     assert.equal(linkOf('none', { isAndroid: true, newId }), 'https://crossbind.dev/open/?s=no-session');
 });
 

@@ -275,7 +275,7 @@ struct Returned {
 std::optional<std::string> cancelledState(std::string_view query);
 // The return a query carries, code=…&state=… in either order, each as the cloud draws it; none for any other query.
 std::optional<Returned> returnedOf(std::string_view query);
-// The query of a link of the app's scheme that returns a sign-in, dev.crossbind.app://signed-in?…: "" for such a link
+// The query of a link of the app's scheme that returns a sign-in, dev.crossbind.lab://signed-in?…: "" for such a link
 // with none, and none for any other link.
 std::optional<std::string> signedInQuery(const std::string &url);
 // The session a link opens: its id for a link of crossbind.dev/open or of the app's scheme, "" for such a link that names

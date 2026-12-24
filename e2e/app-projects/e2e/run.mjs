@@ -316,7 +316,7 @@ function applicationIdOf(apk) {
 }
 
 // A link of the app's own scheme, which a desktop's /open/ page opens it with.
-const linkOf = (session) => `dev.crossbind.app://open?s=${session}`;
+const linkOf = (session) => `dev.crossbind.lab://open?s=${session}`;
 const NO_SESSION = 'no-session';
 const NO_PREVIEW = 'This link opens no preview.';
 const originName = (account, projectId) => createHash('sha256').update(`crossbind-origin.${account.id}.${projectId}`).digest('hex').slice(0, 32);
