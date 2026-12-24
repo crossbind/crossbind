@@ -17,6 +17,7 @@ vi.mock('../../store-kit/app-store/appStoreApi.js', () => ({
 const {
     appStoreApp, appStoreState, assertReviewable, releaseVersion, sendListing,
 } = await import('../../store-kit/app-store/appStoreRelease.js');
+const { APP_STORE_LISTING } = await import('../../store-kit/app-store/appStoreListing.js');
 
 const EDITABLE = 'PREPARE_FOR_SUBMISSION,DEVELOPER_REJECTED,REJECTED,METADATA_REJECTED,INVALID_BINARY';
 const BUILDS = 'GET /builds?filter[app]=A1&filter[preReleaseVersion.version]=1.2.3&filter[preReleaseVersion.platform]=IOS&sort=-uploadedDate&limit=1';
@@ -652,7 +653,7 @@ describe("a version's settings on App Store Connect", () => {
         answers['GET /apps/A1/appInfos'] = { data: [{ id: 'I0', attributes: { state: 'READY_FOR_DISTRIBUTION' } }] };
         answers['GET /appInfos/I0?include=primaryCategory,secondaryCategory'] = { data: { id: 'I0', relationships: { primaryCategory: { data: { id: 'PRODUCTIVITY' } } } } };
         await expect(release({ settings: { categories: { primaryCategory: 'UTILITIES' }, review: {} } })).rejects
-            .toThrow("crossbind: App Store Connect takes no change to the app's categories and age rating now, as while a version is in review, and has others than store/app-store: remove store.json.primaryCategory, store.json.secondaryCategory and store.json.ageRating from it for this one.");
+            .toThrow(`crossbind: App Store Connect takes no change to the app's categories and age rating now, as while a version is in review, and has others than ${APP_STORE_LISTING}: remove store.json.primaryCategory, store.json.secondaryCategory and store.json.ageRating from it for this one.`);
         expect(keys().filter((key) => key.startsWith('PATCH'))).toEqual([]);
     });
 });
@@ -680,7 +681,7 @@ describe("a version beside another that locks the app's information", () => {
         ['a locale', { name: 'Demo' }, 'tr'],
     ])('stops before it changes any text at %s App Store Connect has not', async (_, info, locale) => {
         await expect(release({ listings: [{ ...LISTING, info, locale }], settings: SETTINGS })).rejects
-            .toThrow("crossbind: App Store Connect takes no change to the app's name, subtitle and privacy policy URL now, as while a version is in review, and has others than store/app-store: remove listing.json.name, listing.json.subtitle and listing.json.privacyPolicyUrl from it for this one.");
+            .toThrow(`crossbind: App Store Connect takes no change to the app's name, subtitle and privacy policy URL now, as while a version is in review, and has others than ${APP_STORE_LISTING}: remove listing.json.name, listing.json.subtitle and listing.json.privacyPolicyUrl from it for this one.`);
         expect(keys().filter((key) => /^(PATCH|POST) /.test(key))).toEqual(['POST /appStoreVersions']);
     });
 
