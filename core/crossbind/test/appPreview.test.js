@@ -153,7 +153,7 @@ inner.listen(Number(args[args.indexOf('--port') + 1]), args[args.indexOf('--host
         expect(await page.text()).toContain('<head><script src="/__crossbind/preview.js"></script></head>');
         const { status, stdout, stderr } = await result;
         expect(status, stderr).toBe(0);
-        expect(stdout).toMatch(/^VITE --port \d+ --strictPort --host 127\.0\.0\.1 --mode staging$/m);
+        expect(stdout).toMatch(/^VITE --port \d+ --strictPort --host 127\.0\.0\.1 --clearScreen false --mode staging$/m);
         expect(stdout).toContain("app({ urlSchemes }) (links of acme open nothing of this project)");
         expect(stdout).not.toContain(key);
         const [, link, id] = stdout.match(/open (https:\/\/crossbind\.dev\/open\/\?s=([A-Za-z0-9_-]{22}))/);
