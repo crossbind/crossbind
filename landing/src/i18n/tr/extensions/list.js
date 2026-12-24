@@ -119,6 +119,7 @@ export default {
     Installer: 'Yükleyici',
     Publisher: 'Yayınlama',
     Integration: 'Entegrasyon',
+    'Programming language': 'Programlama dili',
     'Package source': 'Paket kaynağı',
     'Build time': 'Derleme sırasında',
     'Included with {name}': '{name} ile gelir',

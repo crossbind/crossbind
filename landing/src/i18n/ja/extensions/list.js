@@ -104,6 +104,7 @@ export default {
     Installer: 'インストーラー',
     Publisher: '公開',
     Integration: 'インテグレーション',
+    'Programming language': 'プログラミング言語',
     'Package source': 'パッケージソース',
     'Build time': 'ビルド時',
     'Included with {name}': '{name} に同梱',

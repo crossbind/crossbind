@@ -101,6 +101,7 @@ export default {
     Installer: '安裝程式',
     Publisher: '發布',
     Integration: '整合',
+    'Programming language': '程式語言',
     'Package source': '套件來源',
     'Build time': '建置時',
     'Included with {name}': '隨 {name} 提供',

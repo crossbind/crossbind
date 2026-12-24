@@ -119,6 +119,7 @@ export default {
     Installer: 'Penginstal',
     Publisher: 'Penerbitan',
     Integration: 'Integrasi',
+    'Programming language': 'Bahasa pemrograman',
     'Package source': 'Sumber paket',
     'Build time': 'Saat build',
     'Included with {name}': 'Disertakan dalam {name}',

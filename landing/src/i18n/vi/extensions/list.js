@@ -119,6 +119,7 @@ export default {
     Installer: 'Trình cài đặt',
     Publisher: 'Phát hành',
     Integration: 'Tích hợp',
+    'Programming language': 'Ngôn ngữ lập trình',
     'Package source': 'Nguồn package',
     'Build time': 'Lúc build',
     'Included with {name}': 'Đi kèm {name}',

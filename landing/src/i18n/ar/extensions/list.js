@@ -117,6 +117,7 @@ export default {
     Installer: 'مثبِّت',
     Publisher: 'نشر',
     Integration: 'تكامل',
+    'Programming language': 'لغة البرمجة',
     'Package source': 'مصدر حزم',
     'Build time': 'أثناء البناء',
     'Included with {name}': 'مضمَّن مع {name}',

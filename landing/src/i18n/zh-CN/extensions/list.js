@@ -100,6 +100,7 @@ export default {
     Installer: '安装程序',
     Publisher: '发布',
     Integration: '集成',
+    'Programming language': '编程语言',
     'Package source': '包来源',
     'Build time': '构建时',
     'Included with {name}': '随 {name} 提供',

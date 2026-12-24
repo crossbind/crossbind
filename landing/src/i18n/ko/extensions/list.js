@@ -106,6 +106,7 @@ export default {
     Installer: '설치 프로그램',
     Publisher: '게시',
     Integration: '통합',
+    'Programming language': '프로그래밍 언어',
     'Package source': '패키지 소스',
     'Build time': '빌드 시',
     'Included with {name}': '{name}에 포함',
