@@ -127,6 +127,8 @@ export default {
     'Your email address': '你的电子邮件地址',
     'The name you give your account': '你为账号设置的名称',
     'A code sent to your email address, as a hash, with the address': '发送到你电子邮件地址的验证码（以哈希形式，连同该地址）',
+    'How many emails an address got and a network asked for, under a hash': '某个地址收到的邮件数和某个网络请求的邮件数（以哈希记录）',
+    'Up to 31 days': '最多 31 天',
     "A passkey's public key, name and times": '通行密钥的公钥、名称和时间',
     'Until you change it or delete your account': '直到你更改它或删除账号',
     'Until you remove it or delete your account': '直到你移除它或删除账号',

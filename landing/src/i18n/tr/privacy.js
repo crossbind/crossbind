@@ -136,6 +136,9 @@ export default {
     'The name you give your account': 'Hesabınıza verdiğiniz ad',
     'A code sent to your email address, as a hash, with the address':
         'E-posta adresinize gönderilen bir kod, hash olarak, adresle birlikte',
+    'How many emails an address got and a network asked for, under a hash':
+        'Bir adresin aldığı ve bir ağın istediği e-postaların sayısı, bir hash altında',
+    'Up to 31 days': 'En fazla 31 gün',
     "A passkey's public key, name and times": 'Bir geçiş anahtarının açık anahtarı, adı ve zamanları',
     'Until you change it or delete your account': 'Değiştirene ya da hesabınızı silene kadar',
     'Until you remove it or delete your account': 'Kaldırana ya da hesabınızı silene kadar',

@@ -138,6 +138,8 @@ export default {
     'The name you give your account': 'Имя, которое вы дали аккаунту',
     'A code sent to your email address, as a hash, with the address':
         'Код, отправленный на ваш адрес электронной почты, в виде хеша, вместе с адресом',
+    'How many emails an address got and a network asked for, under a hash': 'Сколько писем получил адрес и запросила сеть, под хешем',
+    'Up to 31 days': 'До 31 дня',
     "A passkey's public key, name and times": 'Открытый ключ, название и время использования ключа доступа',
     'Until you change it or delete your account': 'Пока вы не измените его или не удалите аккаунт',
     'Until you remove it or delete your account': 'Пока вы не удалите его или аккаунт',

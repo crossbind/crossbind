@@ -128,6 +128,8 @@ export default {
     'Your email address': '이메일 주소',
     'The name you give your account': '계정에 직접 붙인 이름',
     'A code sent to your email address, as a hash, with the address': '이메일 주소로 보낸 코드(해시로, 주소와 함께)',
+    'How many emails an address got and a network asked for, under a hash': '주소가 받은 이메일과 네트워크가 요청한 이메일의 수(해시로 기록)',
+    'Up to 31 days': '최대 31일',
     "A passkey's public key, name and times": '패스키의 공개 키, 이름, 시점',
     'Until you change it or delete your account': '변경하거나 계정을 삭제할 때까지',
     'Until you remove it or delete your account': '제거하거나 계정을 삭제할 때까지',

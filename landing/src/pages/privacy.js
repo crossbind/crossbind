@@ -98,6 +98,7 @@ export default {
                 ["Apple's token of your last sign-in, encrypted", 'Until you unlink it or delete your account'],
                 ["Google's tokens", 'None: each goes unused and expires within the hour'],
                 ['A code sent to your email address, as a hash, with the address', 'It works ten minutes, and is deleted within a day'],
+                ['How many emails an address got and a network asked for, under a hash', 'Up to 31 days'],
                 ['An email address that a team invites', 'Up to two days; if the invitation is accepted, until a day after the member leaves the team'],
                 ["A device's sign-in code, with what asked and its country", 'It works ten minutes, and is deleted within a day'],
                 ['What the crossbind app asked, while you sign it in', 'Half an hour, in your browser alone'],

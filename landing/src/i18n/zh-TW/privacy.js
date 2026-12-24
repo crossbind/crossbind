@@ -127,6 +127,8 @@ export default {
     'Your email address': '你的電子郵件地址',
     'The name you give your account': '你為帳號設定的名稱',
     'A code sent to your email address, as a hash, with the address': '寄到你電子郵件地址的驗證碼（以雜湊值形式，連同該地址）',
+    'How many emails an address got and a network asked for, under a hash': '某個地址收到的郵件數和某個網路要求的郵件數（以雜湊值記錄）',
+    'Up to 31 days': '最多 31 天',
     "A passkey's public key, name and times": '通行密鑰的公開金鑰、名稱和時間',
     'Until you change it or delete your account': '直到你變更它或刪除帳號',
     'Until you remove it or delete your account': '直到你移除它或刪除帳號',

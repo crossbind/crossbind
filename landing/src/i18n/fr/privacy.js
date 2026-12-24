@@ -137,6 +137,9 @@ export default {
     'The name you give your account': 'Le nom que vous donnez à votre compte',
     'A code sent to your email address, as a hash, with the address':
         'Un code envoyé à votre adresse e-mail, sous forme d’empreinte, avec l’adresse',
+    'How many emails an address got and a network asked for, under a hash':
+        'Le nombre d’e-mails reçus par une adresse et demandés par un réseau, sous une empreinte',
+    'Up to 31 days': 'Jusqu’à 31 jours',
     "A passkey's public key, name and times": 'La clé publique, le nom et les dates d’une clé d’accès',
     'Until you change it or delete your account': 'Jusqu’à ce que vous le changiez ou supprimiez votre compte',
     'Until you remove it or delete your account': 'Jusqu’à ce que vous la retiriez ou supprimiez votre compte',

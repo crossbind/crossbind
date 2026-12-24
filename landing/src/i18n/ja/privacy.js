@@ -128,6 +128,8 @@ export default {
     'Your email address': 'メールアドレス',
     'The name you give your account': 'アカウントに付けた名前',
     'A code sent to your email address, as a hash, with the address': 'メールアドレスに送られたコード（ハッシュとして、アドレスとともに）',
+    'How many emails an address got and a network asked for, under a hash': 'アドレスが受け取ったメールとネットワークが要求したメールの数（ハッシュで記録）',
+    'Up to 31 days': '最長 31 日',
     "A passkey's public key, name and times": 'パスキーの公開鍵、名前、日時',
     'Until you change it or delete your account': '変更するか、アカウントを削除するまで',
     'Until you remove it or delete your account': 'パスキーを削除するか、アカウントを削除するまで',

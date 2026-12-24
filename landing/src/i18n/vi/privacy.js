@@ -135,6 +135,9 @@ export default {
     'Your email address': 'Địa chỉ email của bạn',
     'The name you give your account': 'Tên bạn đặt cho tài khoản',
     'A code sent to your email address, as a hash, with the address': 'Mã gửi đến địa chỉ email của bạn, dưới dạng hash, cùng địa chỉ đó',
+    'How many emails an address got and a network asked for, under a hash':
+        'Số email mà một địa chỉ đã nhận và một mạng đã yêu cầu, dưới một hash',
+    'Up to 31 days': 'Tối đa 31 ngày',
     "A passkey's public key, name and times": 'Khóa công khai, tên và các mốc thời gian của một khóa truy cập',
     'Until you change it or delete your account': 'Cho đến khi bạn đổi hoặc xóa tài khoản',
     'Until you remove it or delete your account': 'Cho đến khi bạn gỡ bỏ hoặc xóa tài khoản',

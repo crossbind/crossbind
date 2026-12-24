@@ -135,6 +135,9 @@ export default {
     'The name you give your account': 'Nama yang Anda berikan ke akun Anda',
     'A code sent to your email address, as a hash, with the address':
         'Kode yang dikirim ke alamat email Anda, dalam bentuk hash, beserta alamatnya',
+    'How many emails an address got and a network asked for, under a hash':
+        'Jumlah email yang diterima suatu alamat dan diminta suatu jaringan, di bawah hash',
+    'Up to 31 days': 'Hingga 31 hari',
     "A passkey's public key, name and times": 'Kunci publik, nama, dan waktu sebuah kunci sandi',
     'Until you change it or delete your account': 'Hingga Anda menggantinya atau menghapus akun Anda',
     'Until you remove it or delete your account': 'Hingga Anda menghapusnya atau menghapus akun Anda',
