@@ -1,0 +1,17 @@
+crossbind Lab is a developer tool. Developers who build web projects with crossbind (https://crossbind.dev) open their own projects in it, on their own devices, before they release them.
+
+HOW TO SIGN IN
+1. Open Projects and choose Sign in.
+2. Under Email address, enter the demo account's user name and choose Send a sign-in code.
+3. Under Verification code, enter the demo account's password and choose Verify code. This address gets no email: its code is always this password.
+
+WHAT TO TRY
+- Projects: choose Terrain, then Open. It is a sample project, a web page that draws a landscape with the GDAL library. To leave it, close the preview from its menu.
+- Playground: choose a sample and Run. No account is needed.
+- Learn: open a lesson and Run. No account is needed. The camera lesson takes one picture, after the app and the system ask.
+
+WHAT PROJECTS OPENS
+Projects lists only the projects of the account that is signed in. There is no catalogue and no way to open another person's project. A project is a web page in the app's web view: it does not change the app or its features, and the app asks again for each project that wants the camera, the microphone or the location.
+
+ACCOUNT DELETION
+Settings, Delete account. Please try it with an account of your own, for example through Sign in with Apple, because deleting the demo account also deletes its sample project.

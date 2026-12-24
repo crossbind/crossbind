@@ -1,0 +1,9 @@
+{
+    "name": "crossbind Lab",
+    "subtitle": "Your projects on your device",
+    "promotionalText": "Run one command, scan the code, and the project you are building opens on your iPhone, iPad or Mac.",
+    "keywords": ["webassembly", "wasm", "c++", "rust", "javascript", "preview", "native", "code", "compiler", "playground", "developer"],
+    "supportUrl": "https://crossbind.dev/support/",
+    "marketingUrl": "https://crossbind.dev/lab/",
+    "privacyPolicyUrl": "https://crossbind.dev/privacy/"
+}
