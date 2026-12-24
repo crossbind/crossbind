@@ -21,6 +21,7 @@ import { withMovedPages } from './src/moved-pages.js';
 import { RELEASE } from './src/release.js';
 import { renderSecurityTxt, SECURITY_TXT_PATH, signSecurityTxt } from './src/security-txt.js';
 import { SITE_ROUTES } from './src/site-pages.js';
+import { themeStyles } from './src/theme.js';
 
 const SERVER_DIR = resolve(import.meta.dirname, 'node_modules/.prerender');
 // Vite runs a plugin's closeBundle after each environment's build; the site's files are written once, after the browser's.
@@ -216,6 +217,15 @@ function previewRoutes() {
     };
 }
 
+// Both themes' colours, in the head of every page, so no page is painted without them. At its end: <meta charset> has to
+// stay in the page's first 1024 bytes.
+function themeHead() {
+    return {
+        name: 'crossbind-theme-head',
+        transformIndexHtml: () => [{ tag: 'style', children: themeStyles(), injectTo: 'head' }],
+    };
+}
+
 async function prerenderSite(builder) {
     const client = await builder.build(builder.environments.client);
     const { output } = await builder.build(builder.environments.ssr);
@@ -236,7 +246,7 @@ export default defineConfig(({ isPreview }) => {
     }
     return {
         plugins: [
-            preact(), sitemap(), releaseSnapshot(), agentFiles(), movedPageRedirects(), securityTxt(), demoDirectories(), previewRoutes(), sandboxPage(),
+            preact(), sitemap(), releaseSnapshot(), agentFiles(), movedPageRedirects(), securityTxt(), demoDirectories(), previewRoutes(), sandboxPage(), themeHead(),
         ],
         // @crossbind/learn's components (tooling/learn) import React's names too, which resolve to the site's Preact.
         resolve: { dedupe: ['preact'] },

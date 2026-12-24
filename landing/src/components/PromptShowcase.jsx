@@ -153,7 +153,6 @@ export default function PromptShowcase({ tokens, id, title, lede, prompts }) {
             </>
         ),
     }));
-    const unselected = tokens.isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.08)';
 
     return (
         <section id={id} style={{ padding: 'clamp(80px, 8.5vw, 120px) var(--content-x)' }}>
@@ -178,7 +177,7 @@ export default function PromptShowcase({ tokens, id, title, lede, prompts }) {
                     padding: '12px 18px',
                     border: 'none',
                     borderRadius: '20px 20px 20px 6px',
-                    background: selected ? tokens.text : unselected,
+                    background: selected ? tokens.text : tokens.shade,
                     color: selected ? tokens.bg : tokens.textDim,
                     fontFamily: tokens.sans,
                     fontSize: 15.5,

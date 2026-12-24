@@ -308,7 +308,7 @@ export default function ExtensionMap({ tokens }) {
                     padding: '10px 18px',
                     border: 'none',
                     borderRadius: 999,
-                    background: selected ? tokens.text : (tokens.isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.08)'),
+                    background: selected ? tokens.text : tokens.shade,
                     color: selected ? tokens.bg : tokens.textDim,
                     fontFamily: tokens.sans,
                     fontSize: 14.5,

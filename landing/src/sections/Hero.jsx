@@ -204,10 +204,10 @@ export default function Hero({ tokens }) {
                         '--hero-ink': tokens.text,
                         '--hero-soft': tokens.textDim,
                         '--hero-accent': tokens.accentText,
-                        '--setup-line': tokens.isLight ? '#d8dde0' : '#49505e',
+                        '--setup-line': tokens.setupLine,
                         '--setup-fill': tokens.codeBg,
-                        '--setup-button': tokens.isLight ? '#eef1f3' : '#373e4b',
-                        '--setup-hover': tokens.isLight ? '#e4e9ed' : '#434b58',
+                        '--setup-button': tokens.setupButton,
+                        '--setup-hover': tokens.setupHover,
                     }}
                 >
                     <h1 style={{

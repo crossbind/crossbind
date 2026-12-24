@@ -109,7 +109,7 @@ const menuPanelStyle = (tokens) => ({
     borderRadius: 12,
     background: tokens.panelRaised,
     border: `1px solid ${tokens.borderStrong}`,
-    boxShadow: tokens.isLight ? '0 12px 32px rgba(0,0,0,0.12)' : '0 16px 40px rgba(0,0,0,0.45)',
+    boxShadow: tokens.menuShadow,
     zIndex: 6,
 });
 

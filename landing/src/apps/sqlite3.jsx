@@ -3,6 +3,7 @@ import { inline } from '../../../tooling/learn/src/inline.jsx';
 import { useI18n } from '../i18n/context.jsx';
 import { msg, plural } from '../i18n/index.js';
 import { SITE_PAGES } from '../site-pages.js';
+import { paletteOf } from '../theme.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, marked, Meta, Placeholder, PLAIN_CODE, SecondaryButton, Stat } from './controls.jsx';
 
@@ -280,10 +281,10 @@ function PointField({ tokens, points, hits, box, onBox }) {
         base.width = CANVAS;
         base.height = CANVAS;
         const context = base.getContext('2d');
-        context.fillStyle = tokens.textMuted;
+        context.fillStyle = paletteOf(tokens.isLight).textMuted;
         for (let index = 0; index < points.length; index += 2) context.fillRect(points[index], points[index + 1], 2, 2);
         baseRef.current = base;
-    }, [points, tokens.textMuted]);
+    }, [points, tokens.isLight]);
 
     useEffect(() => {
         const context = canvasRef.current?.getContext('2d');
@@ -292,10 +293,11 @@ function PointField({ tokens, points, hits, box, onBox }) {
         context.globalAlpha = 0.55;
         context.drawImage(baseRef.current, 0, 0);
         context.globalAlpha = 1;
-        context.fillStyle = tokens.accent;
+        const { accent, text } = paletteOf(tokens.isLight);
+        context.fillStyle = accent;
         for (const id of hits) context.fillRect(points[(id - 1) * 2] - 0.5, points[(id - 1) * 2 + 1] - 0.5, 3, 3);
         const [x0, y0, x1, y1] = box;
-        context.strokeStyle = tokens.text;
+        context.strokeStyle = text;
         context.lineWidth = 3;
         context.strokeRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
     }, [points, hits, box, tokens]);
