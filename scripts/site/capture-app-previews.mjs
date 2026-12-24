@@ -5,6 +5,7 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { APP_LIST, appHref, PREVIEW_HEIGHT, PREVIEW_THEMES, PREVIEW_WIDTH, previewOf } from '../../landing/src/apps/appList.js';
+import { THEME_KEY } from '../../landing/src/theme.js';
 import { RECORD_NAME, REPOSITORY_ROOT, treeHash } from './build-example-demos.mjs';
 
 // The pictures on /examples/: every library app run once on its own page in each theme, its output saved as the WebP
@@ -25,8 +26,6 @@ const ATTEMPTS = 3;
 const RETRY_PAUSE_MS = 5000;
 // The site's sticky header would cover the top of an output in the screenshot.
 const STATIC_HEADER = 'header { position: static !important; }';
-// landing/src/theme.js's THEME_KEY; that module imports Preact, so Node cannot load it.
-const THEME_KEY = 'crossbind.landing.theme';
 
 const log = (message) => process.stderr.write(`${message}\n`);
 const firstLine = (error) => error.message.split('\n')[0];
@@ -73,6 +72,7 @@ const SHARED_INPUTS = [
     'landing/src/i18n/context.jsx',
     'landing/src/i18n/index.js',
     'landing/src/theme.js',
+    'landing/src/useTheme.js',
     'landing/src/fonts.css',
     'landing/src/styles.css',
     'tooling/learn/src/inline.jsx',

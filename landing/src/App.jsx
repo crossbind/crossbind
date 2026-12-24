@@ -28,8 +28,9 @@ import {
     isTranslated, localizePage, splitLanguage, translate,
 } from './i18n/index.js';
 import { findSitePage } from './site-pages.js';
-import { resolveTokens, useTheme } from './theme.js';
+import { resolveTokens } from './theme.js';
 import TutorialPage from './tutorial/TutorialPage.jsx';
+import { useTheme } from './useTheme.js';
 
 // Routing is one lookup. Every guide URL is prerendered to its own HTML file, so links stay
 // plain <a href> and the browser does the navigation - no router, no history handling, and a
@@ -78,7 +79,7 @@ export default function App({ url }) {
                     fontFamily: tokens.sans,
                     minHeight: '100vh',
                     // The shade a hovered menu link takes (styles.css), set on the page so menus outside the navbar get it too.
-                    '--nav-shade': tokens.isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.08)',
+                    '--nav-shade': tokens.shade,
                 }}
             >
                 <a href="#content" className="skip-link tap-target">

@@ -1216,8 +1216,14 @@ body {
         -apple-system,
         BlinkMacSystemFont,
         sans-serif;
-    background: #ffffff;
-    color: #0a0a0a;
+    background: var(--theme-bg);
+    color: var(--theme-text);
+}
+
+/* What has a picture for each theme holds both, and <html data-theme> shows one: only the browser knows which. */
+:root[data-theme='dark'] .light-only,
+:root:not([data-theme='dark']) .dark-only {
+    display: none;
 }
 
 *,

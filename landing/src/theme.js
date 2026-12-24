@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-
-const THEME_KEY = 'crossbind.landing.theme';
+// Where the browser keeps the visitor's choice (useTheme.js); index.html's script reads it too.
+export const THEME_KEY = 'crossbind.landing.theme';
 
 // The brand palette. Light mode darkens the three tones so they stay readable on white.
 const P = { a: '#7afa96', b: '#5ba3e3', c: '#a78bfa' };
@@ -49,8 +48,18 @@ function lightTokens() {
         panelRaised: '#ffffff',
         borderRaised: 'rgba(0,0,0,0.13)',
         raisedShadow: '0 24px 60px rgba(15,18,25,0.18)',
+        menuShadow: '0 12px 32px rgba(0,0,0,0.12)',
         pillBg: 'rgba(0,0,0,0.04)',
         pillBorder: 'rgba(0,0,0,0.08)',
+        // A hovered menu link and a tab that is not the open one.
+        shade: 'rgba(0,0,0,0.06)',
+        // The hero's setup box, whose fill is codeBg.
+        setupLine: '#d8dde0',
+        setupButton: '#eef1f3',
+        setupHover: '#e4e9ed',
+        // The desktop the drawn apps stand on, and their windows' shadow.
+        wallpaper: '#e6e6eb',
+        windowShadow: '0 14px 34px rgba(15,18,25,0.2), 0 0 0 0.5px rgba(0,0,0,0.12)',
         // Syntax colours are fixed like a real editor; only the number colour tracks the brand.
         codeBg: '#f6f8fa',
         codeSurface: '#eff2f5',
@@ -63,10 +72,7 @@ function lightTokens() {
         codeKey: '#7c3aed',
         codeStr: '#b8501e',
         codeAccent: LIGHT_ACCENT,
-        isLight: true,
         glow: `${P.a}22`,
-        sans: SANS,
-        mono: MONO,
     };
 }
 
@@ -93,8 +99,15 @@ function darkTokens() {
         panelRaised: '#30343f',
         borderRaised: 'rgba(255,255,255,0.18)',
         raisedShadow: '0 28px 70px rgba(0,0,0,0.6)',
+        menuShadow: '0 16px 40px rgba(0,0,0,0.45)',
         pillBg: 'rgba(255,255,255,0.04)',
         pillBorder: 'rgba(255,255,255,0.07)',
+        shade: 'rgba(255,255,255,0.08)',
+        setupLine: '#49505e',
+        setupButton: '#373e4b',
+        setupHover: '#434b58',
+        wallpaper: '#1a1d23',
+        windowShadow: '0 14px 34px rgba(0,0,0,0.55)',
         codeBg: '#282a36',
         band: '#1b1e25',
         codeBgOnBand: '#282a36',
@@ -105,60 +118,31 @@ function darkTokens() {
         codeAccent: P.a,
         codeKey: P.c,
         codeStr: '#f4b893',
-        isLight: false,
         glow: `${P.a}33`,
-        sans: SANS,
-        mono: MONO,
     };
 }
 
+// A theme's own values, for what takes no custom property: a canvas and the browser's bar.
+export const paletteOf = (isLight) => (isLight ? lightTokens() : darkTokens());
+
+const propertyOf = (token) => `--theme-${token.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
+const declarationsOf = (palette) => Object.entries(palette).map(([token, value]) => `${propertyOf(token)}:${value};`).join('');
+
+// Both palettes as custom properties, which vite.config.js writes in every page's head. A page is prerendered once for
+// both themes, so its markup names the properties and <html data-theme> picks their values before the first paint.
+export const themeStyles = () =>
+    `:root{color-scheme:light;${declarationsOf(lightTokens())}}:root[data-theme='dark']{color-scheme:dark;${declarationsOf(darkTokens())}}`;
+
+const COLORS = Object.freeze(Object.fromEntries(Object.keys(lightTokens()).map((token) => [token, `var(${propertyOf(token)})`])));
+
+// `isLight` is for what CSS cannot reach: a canvas, and a label's words. A prerendered page always has it true, so a
+// style or a picture chosen by it changes under a dark visitor's eyes.
 export function resolveTokens(theme, lang) {
-    const tokens = theme === 'light' ? lightTokens() : darkTokens();
     const faces = SCRIPT_FACES[lang];
-    return faces ? { ...tokens, sans: `${SANS_FACES}, ${faces}, sans-serif`, mono: `${MONO_FACES}, ${faces}, monospace` } : tokens;
-}
-
-function readStoredTheme() {
-    try {
-        const stored = localStorage.getItem(THEME_KEY);
-        return stored === 'light' || stored === 'dark' ? stored : null;
-    } catch {
-        return null;
-    }
-}
-
-export function useTheme(fallback = 'light') {
-    // Hydration has to start on the theme the prerender baked in. Preact's hydrate() does not
-    // write props onto existing DOM, so if the first client render already used the stored
-    // theme, vdom and DOM would disagree with no diff left to reconcile them and the page
-    // would stay in the prerendered theme. Applying the stored value on the next render
-    // produces a real diff instead; the inline script in index.html paints the canvas first,
-    // so the swap does not read as a flash.
-    const [theme, setTheme] = useState(fallback);
-
-    useEffect(() => {
-        setTheme(readStoredTheme() ?? fallback);
-    }, []);
-
-    useEffect(() => {
-        // The canvas comes from <html>; styling only <body> leaves the stylesheet's light default behind.
-        const { bg } = resolveTokens(theme);
-        document.documentElement.style.background = bg;
-        document.documentElement.style.colorScheme = theme;
-        document.body.style.background = bg;
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
-    }, [theme]);
-
-    // Only an explicit toggle is stored; a visitor who never touched it gets the light theme.
-    const toggleTheme = useCallback(() => {
-        const next = theme === 'light' ? 'dark' : 'light';
-        try {
-            localStorage.setItem(THEME_KEY, next);
-        } catch {
-            // Private-mode browsers reject writes; the in-memory theme still works.
-        }
-        setTheme(next);
-    }, [theme]);
-
-    return [theme, toggleTheme];
+    return {
+        ...COLORS,
+        isLight: theme === 'light',
+        sans: faces ? `${SANS_FACES}, ${faces}, sans-serif` : SANS,
+        mono: faces ? `${MONO_FACES}, ${faces}, monospace` : MONO,
+    };
 }

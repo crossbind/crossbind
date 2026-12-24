@@ -26,8 +26,6 @@ export const APP_TEXT = Object.freeze({ heading: msg('Library catalog'), open: m
 const PHONE_BEZEL = '#1c1c1e';
 const SYSTEM_BLUE = '#0a7aff';
 
-const wallpaper = (tokens) => (tokens.isLight ? '#e6e6eb' : '#1a1d23');
-
 const cell = {
     padding: '6px 10px', textAlign: 'start', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
 };
@@ -84,8 +82,6 @@ function WindowButtons() {
     ));
 }
 
-const windowShadow = (tokens) => (tokens.isLight ? '0 14px 34px rgba(15,18,25,0.2), 0 0 0 0.5px rgba(0,0,0,0.12)' : '0 14px 34px rgba(0,0,0,0.55)');
-
 // The status glyphs of a menu bar or a phone's status bar, drawn in the text's colour.
 function WifiGlyph({ size = 14 }) {
     return (
@@ -135,7 +131,7 @@ export function DesktopSlice({
             aria-hidden="true"
             className="ltr"
             style={{
-                position: 'relative', height: APP_HEIGHT, border: `1px solid ${tokens.borderStrong}`, borderRadius: 10, overflow: 'hidden', background: wallpaper(tokens), fontFamily: tokens.sans,
+                position: 'relative', height: APP_HEIGHT, border: `1px solid ${tokens.borderStrong}`, borderRadius: 10, overflow: 'hidden', background: tokens.wallpaper, fontFamily: tokens.sans,
             }}
         >
             <div style={{
@@ -154,7 +150,7 @@ export function DesktopSlice({
                 </span>
             </div>
             <div style={{
-                position: 'absolute', insetInline: 28, top: 62, background: tokens.panel, border: `1px solid ${tokens.borderStrong}`, borderRadius: 10, overflow: 'hidden', boxShadow: windowShadow(tokens),
+                position: 'absolute', insetInline: 28, top: 62, background: tokens.panel, border: `1px solid ${tokens.borderStrong}`, borderRadius: 10, overflow: 'hidden', boxShadow: tokens.windowShadow,
             }}
             >
                 <div style={{
@@ -183,7 +179,7 @@ export function DesktopSlice({
                 <div
                     dir={appDirection(lang)}
                     style={{
-                        position: 'absolute', left: 84, top: 31, width: 210, background: tokens.panel, border: `1px solid ${tokens.borderStrong}`, borderRadius: 7, padding: 5, boxShadow: windowShadow(tokens), fontSize: 13,
+                        position: 'absolute', left: 84, top: 31, width: 210, background: tokens.panel, border: `1px solid ${tokens.borderStrong}`, borderRadius: 7, padding: 5, boxShadow: tokens.windowShadow, fontSize: 13,
                     }}
                 >
                     <div style={{
@@ -208,7 +204,7 @@ export function ConfirmDialog({ tokens, appName, message }) {
         <div
             dir={appDirection(lang)}
             style={{
-                position: 'absolute', left: '50%', top: 150, transform: 'translateX(-50%)', width: 300, maxWidth: 'calc(100% - 40px)', boxSizing: 'border-box', background: tokens.panel, border: `1px solid ${tokens.borderStrong}`, borderRadius: 10, padding: '18px 18px 14px', boxShadow: windowShadow(tokens), fontSize: 13.5, color: tokens.text,
+                position: 'absolute', left: '50%', top: 150, transform: 'translateX(-50%)', width: 300, maxWidth: 'calc(100% - 40px)', boxSizing: 'border-box', background: tokens.panel, border: `1px solid ${tokens.borderStrong}`, borderRadius: 10, padding: '18px 18px 14px', boxShadow: tokens.windowShadow, fontSize: 13.5, color: tokens.text,
             }}
         >
             <div style={{ fontWeight: 600, marginBottom: 4 }}>{appName}</div>
@@ -255,7 +251,7 @@ export function PhoneMock({
             aria-hidden="true"
             className="ltr phone-mock"
             style={{
-                position: 'relative', width: 190, height: APP_HEIGHT, boxSizing: 'border-box', flex: 'none', overflow: 'hidden', border: `5px solid ${PHONE_BEZEL}`, borderRadius: 34, background: tokens.panel, padding: '8px 10px 18px', fontFamily: tokens.sans, boxShadow: windowShadow(tokens),
+                position: 'relative', width: 190, height: APP_HEIGHT, boxSizing: 'border-box', flex: 'none', overflow: 'hidden', border: `5px solid ${PHONE_BEZEL}`, borderRadius: 34, background: tokens.panel, padding: '8px 10px 18px', fontFamily: tokens.sans, boxShadow: tokens.windowShadow,
             }}
         >
             <div style={{

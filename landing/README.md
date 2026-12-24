@@ -120,7 +120,8 @@ switch, and it is deliberately not automatic.
 | `public/.well-known/apple-app-site-association` | What Apple's platforms read to open crossbind.dev's links in an app: the crossbind app, by its Team ID and its one bundle id on iOS and macOS (`7ZZLDWBUVT.dev.crossbind.app`), for `/open/` alone, so that a preview's link opens the app in place of the page once it is installed; served as JSON by its rule in `public/_headers`, with no redirect, as Apple asks; `test/open.test.mjs` holds the three, and `scripts/site/check-site-links.mjs` that the build has it |
 | `public/.well-known/assetlinks.json` | What Android reads to open crossbind.dev's links in an app: the crossbind app (`dev.crossbind.app`), by every certificate that signs it, each as Play Console writes it: Play App Signing's three, for the app as Play hands it out (a classical key on Android 16 and lower; a classical and a post-quantum key on Android 17 and higher), and the upload key's, for a build installed by cable; served as JSON by its rule in `public/_headers`, with no redirect, as Android asks; `test/open.test.mjs` holds the three, and `scripts/site/check-site-links.mjs` that the build has it |
 | `public/security-txt-signing-key.txt` | The public half of the key that signs `/.well-known/security.txt`: Ed25519, signing alone, with no subkey a report could be encrypted to; `SECURITY.md` gives its fingerprint. To replace it, make a key in an empty `GNUPGHOME` with `gpg --quick-gen-key 'crossbind security.txt <security@crossbind.dev>' ed25519 sign never`, put `gpg --armor --export` here and its fingerprint in `SECURITY.md`, and `gpg --armor --export-secret-keys` in the secret |
-| `src/theme.js` | Palettes, the light/dark token tables, and the persisted theme hook |
+| `src/theme.js` | Palettes, the light/dark token tables, and the custom properties made of them |
+| `src/useTheme.js` | The persisted theme hook |
 | `src/components/` | `Nav` with its `DocsMenu`, the Extensions and Playground links and its `VersionMenu` (the version, with the changelog, all packages, the migration guide and the v1 docs), and the shared `ui.jsx` primitives |
 | `src/sections/` | One file per band of the page, composed in `src/App.jsx` |
 | `src/guide/pages/` | One file per guide page — content as data, no markup |
@@ -128,7 +129,12 @@ switch, and it is deliberately not automatic.
 | `src/guide/` | `Guide.jsx` (the doc shell), `Article.jsx` (block renderer), ⌘K `Search.jsx` |
 
 Components take a resolved `tokens` object and style themselves from it, so light and dark come
-from one source. The theme lives in `localStorage` under `crossbind.landing.theme`.
+from one source. Each colour in it is a custom property (`var(--theme-text)`), whose two values
+`vite.config.js` writes in every page's head from the tables, as a page is prerendered once for both
+themes. The theme lives in `localStorage` under `crossbind.landing.theme`; the script in `index.html`
+puts it on `<html data-theme>` before the first paint. Anything else that differs by theme is a token
+too, or marked `light-only` and `dark-only`: chosen in a component, it would be drawn light and
+change once the page's script runs.
 
 ## Guide
 
