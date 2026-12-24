@@ -368,7 +368,7 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 | `release-crossbind.yml` | Manual Linux/macOS package train; protected OIDC publish after the all-artifacts barrier; exact `crossbind` GitHub Release |
 | `dependency-watch.yml` | Daily read-only discovery, bounded candidate matrix and manual-finding issue lifecycle |
 | `dependency-update-candidate.yml` | Per-candidate Linux/macOS validation and short-lived GitHub App draft-PR creation |
-| `validate-dependency-pr.yml`, `validate-native-group.yml` | Validate each toolchain image and native target group independently, sharing libraries within each group |
+| `validate-dependency-pr.yml`, `validate-native-group.yml` | Validate each toolchain image and native target group independently, sharing libraries within each group; a job that builds WASI programs runs their checks |
 | `scan-toolchain-images.yml` | Daily immutable GHCR digest vulnerability scan plus idempotent security issue lifecycle |
 | `simulator-snapshot.yml` | Daily, on main pushes to `.github/actions/boot-simulator` and on pull requests that change it: keeps the data of the runner image's newest iPhone after a first boot that settled, from which that action boots the iOS jobs' Simulator |
 | `test-crossbind-app.yml` | The crossbind app (`app/`): its page's tests and its samples' WebAssembly on Linux, then a test build on macOS, the iOS Simulator, the Android emulator, Linux (its `.deb`) and Windows x64 and arm64 (its MSIX), each running `app/e2e/run.mjs`; the iOS leg runs a build without Projects as well, and a dispatch with `without_projects` runs every leg without them |

@@ -78,11 +78,7 @@ jobs:
                   bun-version: 1.4.5
             - name: Install the WASI runtime
               if: matrix.fixture == 'cli-wasi' || matrix.fixture == 'cloud-wasi-http'
-              run: |
-                  curl -sSfL https://github.com/bytecodealliance/wasmtime/releases/download/v47.0.2/wasmtime-v47.0.2-x86_64-linux.tar.xz -o "$RUNNER_TEMP/wasmtime.tar.xz"
-                  echo "9ec85751649139711b6a5061c4f48a41412bf9b1ab98a08b9924ca73f22ca575  $RUNNER_TEMP/wasmtime.tar.xz" | sha256sum -c -
-                  tar -xJf "$RUNNER_TEMP/wasmtime.tar.xz" -C "$RUNNER_TEMP"
-                  echo "$RUNNER_TEMP/wasmtime-v47.0.2-x86_64-linux" >> "$GITHUB_PATH"
+              uses: ./.github/actions/setup-wasmtime
             - name: Install Spin
               if: matrix.fixture == 'cloud-wasi-http'
               run: |

@@ -56,7 +56,8 @@ actual PR head, including Dependabot's Debian digest PRs, so branch protection s
 Each target group (`wasm`, `wasi`, `linux`, `linuxmusl`, `android`, `win32` and `base` on Linux,
 `ios` and `darwin` on macOS) runs independently. Within a group, jobs build independent branches
 in parallel and pass their libraries to jobs that need them. Each package builds once per group.
-Only changed families are packed. The toolchain gate builds, smoke-tests and scans each
+Only changed families are packed, and a job that built a `standalone-wasi` package runs its `e2e`
+with wasmtime. The toolchain gate builds, smoke-tests and scans each
 image in its own job, and each job first builds the base image its image starts from. When a PR
 changes only the image consumers listed in `scripts/dependencies/changed-units.mjs` (the runner, platform definitions and `build-linux.yml`), no image is built: `gate:pinned-local-sysroot` and `check:release:web` run
 against the pinned images, which are the images that code uses after the merge.
