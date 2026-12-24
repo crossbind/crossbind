@@ -20,5 +20,6 @@ function viteOf(project) {
 export default {
     owns: ({ project }) => CONFIGS.some((name) => fs.existsSync(path.join(project.root, name))),
     build: ({ project }) => [...viteOf(project.root), 'build'],
-    serve: ({ project, port, host }) => [...viteOf(project.root), '--port', port, '--strictPort', '--host', host],
+    // Vite would clear the terminal of what crossbind printed before it, as a preview's QR code.
+    serve: ({ project, port, host }) => [...viteOf(project.root), '--port', port, '--strictPort', '--host', host, '--clearScreen', 'false'],
 };

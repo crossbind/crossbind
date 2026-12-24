@@ -14,7 +14,7 @@ const configure = name => fs.writeFileSync(upath.join(project.root, `${name}.con
 const options = () => ({ project, port: 5173, host: 'localhost' });
 
 test.each([
-    ['vite', ['vite', 'build'], ['vite', '--port', 5173, '--strictPort', '--host', 'localhost']],
+    ['vite', ['vite', 'build'], ['vite', '--port', 5173, '--strictPort', '--host', 'localhost', '--clearScreen', 'false']],
     ['webpack', ['webpack-cli', 'build'], ['webpack-cli', 'serve', '--mode', 'development', '--port', 5173, '--host', 'localhost']],
     ['rspack', ['rspack', 'build'], ['rspack', 'serve', '--mode', 'development', '--port', 5173, '--host', 'localhost']],
     ['next', ['next', 'build'], ['next', 'dev', '--port', 5173, '--hostname', 'localhost']],
