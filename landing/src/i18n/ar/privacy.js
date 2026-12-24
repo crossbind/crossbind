@@ -129,6 +129,9 @@ export default {
     'Your email address': 'عنوان بريدك الإلكتروني',
     'The name you give your account': 'الاسم الذي يُعطى لحسابك',
     'A code sent to your email address, as a hash, with the address': 'رمز أُرسل إلى عنوان بريدك الإلكتروني، كقيمة تجزئة، مع العنوان',
+    'How many emails an address got and a network asked for, under a hash':
+        'عدد الرسائل التي تلقاها عنوان والتي طلبتها شبكة، تحت قيمة تجزئة',
+    'Up to 31 days': 'حتى 31 يومًا',
     "A passkey's public key, name and times": 'المفتاح العام لمفتاح مرور واسمه وأوقاته',
     'Until you change it or delete your account': 'حتى تغييره أو حذف حسابك',
     'Until you remove it or delete your account': 'حتى إزالته أو حذف حسابك',
