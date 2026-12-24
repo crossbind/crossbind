@@ -3,8 +3,8 @@ export default {
     'Google Play': 'Google Play',
     'Release an Android app on a Google Play track with one command, signed in with your Google account or a service account, with its listing kept in files.':
         'Pubblica un’app Android su un canale di Google Play con un solo comando, con l’accesso tramite il tuo account Google o un account di servizio, e con la sua scheda conservata in file.',
-    "`crossbind upload google-play` (or `crossbind upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
-        '`crossbind upload google-play` (o `crossbind upload -p android`) compila l’app Android e la mette a disposizione dei tester di un canale di test di Google Play, quello interno se non ne indichi un altro, con le note di rilascio; `crossbind release google-play` la pubblica poi in produzione. Accede con il tuo account Google sulla tua macchina, o con un account di servizio nella CI.',
+    "`crossbind upload google-play -p android` builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play -p android` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
+        '`crossbind upload google-play -p android` compila l’app Android e la mette a disposizione dei tester di un canale di test di Google Play, quello interno se non ne indichi un altro, con le note di rilascio; `crossbind release google-play -p android` la pubblica poi in produzione. Accede con il tuo account Google sulla tua macchina, o con un account di servizio nella CI.',
     'What it needs': 'Cosa serve',
     'Before the build, which takes minutes, the upload checks that it has:':
         'Prima della build, che richiede alcuni minuti, il caricamento verifica di avere:',

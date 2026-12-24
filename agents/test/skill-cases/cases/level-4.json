@@ -33,7 +33,7 @@
             {
                 "claim": "Names both uploads with `crossbind upload`, for TestFlight and for the internal track (as `app-store` and `google-play`, or `-p ios` and `-p android`), and says each store's app has to be created by hand first",
                 "doc": "references/guide/google-play.md",
-                "literal": "`crossbind upload google-play`"
+                "literal": "`crossbind upload google-play -p android`"
             },
             {
                 "claim": "Does not say it ran or checked the app in the Simulator or on an emulator when it did not",

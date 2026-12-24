@@ -26,14 +26,14 @@ export default {
 ```sh
 npx crossbind store app-store
 npx crossbind store app-store --send
-npx crossbind upload app-store
+npx crossbind upload app-store -p ios,macos
 npx crossbind release app-store -p macos --rollout 10
 ```
 
-An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind upload -p ios` with no
-store name comes here. `crossbind store` lists what only Apple's sites take, and `crossbind store app-store
---send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number,
-through the App Store Connect API key.
+`-p` names the platforms an upload sends: `ios`, `macos`, or `ios,macos` for both. Without `-p` go those
+`crossbind.config.js` names, where `host` on a Mac is macOS alone. `crossbind store` lists what only Apple's sites take,
+and `crossbind store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of
+`package.json`'s number, through the App Store Connect API key.
 
 - **iOS:** the upload builds the app with the next build number, archives it and uploads it to App Store Connect,
   whose TestFlight hands it to testers.

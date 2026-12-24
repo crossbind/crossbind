@@ -3,8 +3,8 @@ export default {
     'Google Play': 'Google Play',
     'Release an Android app on a Google Play track with one command, signed in with your Google account or a service account, with its listing kept in files.':
         'طرح تطبيق Android على مسار في Google Play بأمر واحد، بتسجيل الدخول عبر حسابك على Google أو عبر حساب خدمة، مع الاحتفاظ بصفحة المتجر الخاصة به في ملفات.',
-    "`crossbind upload google-play` (or `crossbind upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
-        'يبني `crossbind upload google-play` (أو `crossbind upload -p android`) تطبيق Android ويطرحه لمن يختبرون التطبيق على مسار اختبار في Google Play، وهو مسار الاختبار الداخلي ما لم يُذكر غيره، مع ملاحظات الإصدار؛ ثم يطرحه `crossbind release google-play` على مسار الإنتاج. ويسجّل الدخول عبر حسابك على Google في جهازك، أو عبر حساب خدمة في CI.',
+    "`crossbind upload google-play -p android` builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play -p android` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
+        'يبني `crossbind upload google-play -p android` تطبيق Android ويطرحه لمن يختبرون التطبيق على مسار اختبار في Google Play، وهو مسار الاختبار الداخلي ما لم يُذكر غيره، مع ملاحظات الإصدار؛ ثم يطرحه `crossbind release google-play -p android` على مسار الإنتاج. ويسجّل الدخول عبر حسابك على Google في جهازك، أو عبر حساب خدمة في CI.',
     'What it needs': 'ما يحتاج إليه',
     'Before the build, which takes minutes, the upload checks that it has:':
         'قبل البناء، الذي يستغرق دقائق، يتحقق أمر الرفع من وجود:',

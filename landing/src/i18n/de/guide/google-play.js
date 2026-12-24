@@ -3,8 +3,8 @@ export default {
     'Google Play': 'Google Play',
     'Release an Android app on a Google Play track with one command, signed in with your Google account or a service account, with its listing kept in files.':
         'Veröffentliche eine Android-App mit einem Befehl auf einem Track von Google Play, angemeldet mit deinem Google-Konto oder einem Dienstkonto, mit ihrem Store-Eintrag in Dateien.',
-    "`crossbind upload google-play` (or `crossbind upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
-        '`crossbind upload google-play` (oder `crossbind upload -p android`) baut die Android-App und gibt sie für die Testgruppe eines Test-Tracks von Google Play frei, des internen, sofern du keinen anderen nennst, mit den Versionshinweisen; `crossbind release google-play` gibt sie dann in der Produktion frei. Die Anmeldung erfolgt auf deinem Rechner mit deinem Google-Konto oder in der CI mit einem Dienstkonto.',
+    "`crossbind upload google-play -p android` builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play -p android` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
+        '`crossbind upload google-play -p android` baut die Android-App und gibt sie für die Testgruppe eines Test-Tracks von Google Play frei, des internen, sofern du keinen anderen nennst, mit den Versionshinweisen; `crossbind release google-play -p android` gibt sie dann in der Produktion frei. Die Anmeldung erfolgt auf deinem Rechner mit deinem Google-Konto oder in der CI mit einem Dienstkonto.',
     'What it needs': 'Voraussetzungen',
     'Before the build, which takes minutes, the upload checks that it has:':
         'Vor dem Build, der Minuten dauert, prüft der Upload, ob er Folgendes hat:',

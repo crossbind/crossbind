@@ -3,8 +3,8 @@ export default {
     'Google Play': 'Google Play',
     'Release an Android app on a Google Play track with one command, signed in with your Google account or a service account, with its listing kept in files.':
         '1 つのコマンドで Android アプリを Google Play のトラックにリリースします。Google アカウントかサービスアカウントでサインインし、掲載情報はファイルで管理します。',
-    "`crossbind upload google-play` (or `crossbind upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
-        '`crossbind upload google-play`（または `crossbind upload -p android`）は、Android アプリをビルドし、リリースノートとともに Google Play のテストトラック（指定しなければ内部テスト）のテスターに配布します。続いて `crossbind release google-play` が製品版に公開します。手元のマシンでは Google アカウントで、CI ではサービスアカウントでサインインします。',
+    "`crossbind upload google-play -p android` builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play -p android` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
+        '`crossbind upload google-play -p android` は、Android アプリをビルドし、リリースノートとともに Google Play のテストトラック（指定しなければ内部テスト）のテスターに配布します。続いて `crossbind release google-play -p android` が製品版に公開します。手元のマシンでは Google アカウントで、CI ではサービスアカウントでサインインします。',
     'What it needs': '必要なもの',
     'Before the build, which takes minutes, the upload checks that it has:': '数分かかるビルドの前に、アップロードは次のものがあることを確認します：',
     "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":

@@ -8,8 +8,8 @@ export default {
     "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:":
         '这会用应用的包管理器安装它，并把它列在应用的 `crossbind.config.js` 中：',
     Use: '用法',
-    "An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind upload -p ios` with no store name comes here. `crossbind store` lists what only Apple's sites take, and `crossbind store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number, through the App Store Connect API key.":
-        '上传会先发送 iOS 应用，再发送 macOS 应用；`-p` 只发送其中一个，不带商店名称的 `crossbind upload -p ios` 也会使用这个扩展。`crossbind store` 会列出只能在 Apple 网站上完成的事项，`crossbind store app-store --send` 则会通过 App Store Connect API 密钥，在无需构建的情况下，把 `store/app-store` 中的商店详情页单独发送到与 `package.json` 版本号对应的版本中。',
+    "`-p` names the platforms an upload sends: `ios`, `macos`, or `ios,macos` for both. Without `-p` go those `crossbind.config.js` names, where `host` on a Mac is macOS alone. `crossbind store` lists what only Apple's sites take, and `crossbind store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number, through the App Store Connect API key.":
+        '`-p` 指定上传要发送的平台：`ios`、`macos`，或用 `ios,macos` 发送两者。不带 `-p` 时，会发送 `crossbind.config.js` 中指定的平台，其中 `host` 在 Mac 上仅指 macOS。`crossbind store` 会列出只能在 Apple 网站上完成的事项，`crossbind store app-store --send` 则会通过 App Store Connect API 密钥，在无需构建的情况下，把 `store/app-store` 中的商店详情页单独发送到与 `package.json` 版本号对应的版本中。',
     '**iOS:** the upload builds the app with the next build number, archives it and uploads it to App Store Connect, whose TestFlight hands it to testers.':
         '**iOS：**上传会用下一个构建号构建应用，将其归档并上传到 App Store Connect，再由 App Store Connect 的 TestFlight 交给测试人员。',
     "**macOS:** the upload builds the app in the App Sandbox, without its updater and for macOS 13 or later, and Xcode exports it into the iOS app's record, as a universal purchase. Xcode's account or an Admin key signs the app and its installer package in the cloud, so you make no certificate by hand.":
