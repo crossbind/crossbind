@@ -71,41 +71,39 @@ export default {
             return path;
         };
 
-        m.autoMountFiles = function autoMountFiles(files, parentPath = null) {
-            return new Promise((resolve, reject) => {
-                if (files.length === 0) {
-                    resolve([]);
-                    return;
-                }
+        m.autoMountFiles = async function autoMountFiles(files, parentPath = null) {
+            if (files.length === 0) return [];
 
-                const mountPath = parentPath ? m.getFinalPath(parentPath) : m.getRandomPath();
-                m.FS.mkdirTree(mountPath);
+            const mountPath = parentPath ? m.getFinalPath(parentPath) : m.getRandomPath();
+            m.FS.mkdirTree(mountPath);
 
-                (async () => {
+            const paths = [];
+            try {
+                for (const f of files) {
+                    const filePath = `${mountPath}/${f.name}`;
+                    const stream = m.FS.open(filePath, 'w');
+                    paths.push(filePath);
                     try {
-                        const paths = [];
-                        for (const f of files) {
-                            const filePath = `${mountPath}/${f.name}`;
-                            const stream = m.FS.open(filePath, 'w');
-                            const reader = f.stream().getReader();
-                            let offset = 0;
+                        const reader = f.stream().getReader();
+                        let offset = 0;
 
-                            while (true) {
-                                const { done, value } = await reader.read();
-                                if (done) break;
-                                m.FS.write(stream, value, 0, value.length, offset);
-                                offset += value.length;
-                            }
-
-                            m.FS.close(stream);
-                            paths.push(filePath);
+                        while (true) {
+                            const { done, value } = await reader.read();
+                            if (done) break;
+                            m.FS.write(stream, value, 0, value.length, offset);
+                            offset += value.length;
                         }
-                        resolve(paths);
-                    } catch (e) {
-                        reject(e);
+                    } finally {
+                        // OPFS deletes no file that is open.
+                        m.FS.close(stream);
                     }
-                })();
-            });
+                }
+            } catch (e) {
+                // The caller gets no path to delete, and OPFS keeps a file across visits.
+                for (const path of paths) m.FS.unlink(path);
+                throw e;
+            }
+            return paths;
         };
 
         m.getFileBytes = function getFileBytes(path) {
