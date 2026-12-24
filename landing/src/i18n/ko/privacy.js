@@ -3,8 +3,8 @@ export default {
     Privacy: '개인정보 처리방침',
     'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.':
         'crossbind.dev, 플레이그라운드, crossbind cloud가 사용자에 관해 무엇을 얼마 동안 보관하는지, 이를 삭제하는 방법, 그리고 게시용 Google 로그인 정보가 어디에 남는지 설명합니다.',
-    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub, Apple or Google token, nothing to pay with. A Google sign-in for publishing to Google Play stays on your machine. Last changed 24 December 2026.":
-        'crossbind.dev는 분석 도구를 쓰지 않으며 추적 쿠키를 설정하지 않습니다. 플레이그라운드와 crossbind cloud는 서비스 운영과 악용 방지에 필요한 것만 보관합니다. 로그인하면 이메일 주소, GitHub ID와 이름 또는 Apple이나 Google이 발급한 사용자 식별자, 사용량, 그리고 스냅샷으로 업로드한 프로젝트의 웹 빌드입니다. GitHub, Apple 또는 Google 토큰, 결제 수단은 보관하지 않습니다. Google Play에 게시하기 위한 Google 로그인 정보는 사용자의 컴퓨터에만 남습니다. 최종 변경일: 2026년 12월 24일.',
+    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. A Google sign-in for publishing to Google Play stays on your machine. Last changed 24 December 2026.":
+        'crossbind.dev는 분석 도구를 쓰지 않으며 추적 쿠키를 설정하지 않습니다. 플레이그라운드와 crossbind cloud는 서비스 운영과 악용 방지에 필요한 것만 보관합니다. 로그인하면 이메일 주소, GitHub ID와 이름 또는 Apple이나 Google이 발급한 사용자 식별자, 사용량, 그리고 스냅샷으로 업로드한 프로젝트의 웹 빌드입니다. GitHub 또는 Google 토큰, 결제 수단은 보관하지 않습니다. Apple 토큰은 암호화하여 보관하며, Apple 로그인을 종료하는 데만 사용합니다. Google Play에 게시하기 위한 Google 로그인 정보는 사용자의 컴퓨터에만 남습니다. 최종 변경일: 2026년 12월 24일.',
     'This site': '이 사이트',
     'The pages are static files served by Cloudflare. Your browser keeps your theme and your edits to the samples in the playground and the tutorial in its local storage; none of it leaves your browser.':
         '페이지는 Cloudflare가 제공하는 정적 파일입니다. 테마 설정과 플레이그라운드 및 자습서의 샘플에 한 수정 내용은 브라우저의 로컬 저장소에 보관되며, 브라우저 밖으로 나가지 않습니다.',
@@ -34,8 +34,8 @@ export default {
         '계정은 crossbind 자체 계정입니다. [api.crossbind.dev/login](https://api.crossbind.dev/login)의 계정 페이지에서 Apple ID, Google 계정, GitHub 계정 중 하나 또는 여러 개로 로그인합니다. 각각 하나씩 연결할 수 있으며, 다른 하나가 남아 있는 한 하나의 연결을 해제할 수 있습니다. 추가한 패스키나 이메일 주소로 보낸 코드로도 로그인할 수 있습니다.',
     'A first sign-in with an Apple ID, a Google account or a GitHub account that crossbind does not know makes no account until you say so on that page. What the sign-in confirmed waits in your browser alone, for ten minutes.':
         'crossbind가 모르는 Apple ID, Google 계정 또는 GitHub 계정으로 처음 로그인하면, 그 페이지에서 사용자가 원한다고 답할 때까지 계정이 만들어지지 않습니다. 로그인으로 확인된 정보는 10분 동안 사용자의 브라우저에만 머뭅니다.',
-    "Sign in with Apple asks Apple for your email address, and for no name. Hide My Email gives crossbind an address of Apple's that forwards to yours. crossbind keeps Apple's id for you, which Apple makes for crossbind alone, and no Apple token: the one a sign-in gives is revoked at once. To end it, unlink the Apple ID on your account's page or delete the account.":
-        'Apple로 로그인은 Apple에 이메일 주소를 요청하며 이름은 요청하지 않습니다. 나의 이메일 가리기를 선택하면 crossbind는 사용자의 주소로 메일을 전달하는 Apple의 주소를 받습니다. crossbind는 Apple이 crossbind 전용으로 발급한 사용자 식별자를 보관하며, Apple 토큰은 보관하지 않습니다. 로그인할 때 받은 토큰은 즉시 폐기됩니다. 이를 끝내려면 계정 페이지에서 Apple ID 연결을 해제하거나 계정을 삭제하십시오.',
+    "Sign in with Apple asks Apple for your email address, and for no name. Hide My Email gives crossbind an address of Apple's that forwards to yours. crossbind keeps Apple's id for you, which Apple makes for crossbind alone, and the token of your last sign-in, encrypted, only to end crossbind's access at Apple. To end it, unlink the Apple ID on your account's page or delete the account: crossbind then revokes the token, and Apple may email you about it.":
+        'Apple로 로그인은 Apple에 이메일 주소를 요청하며 이름은 요청하지 않습니다. 나의 이메일 가리기를 선택하면 crossbind는 사용자의 주소로 메일을 전달하는 Apple의 주소를 받습니다. crossbind는 Apple이 crossbind 전용으로 발급한 사용자 식별자와 마지막 로그인의 토큰을 보관합니다. 토큰은 암호화되며, Apple에서 crossbind의 접근을 종료하는 데만 사용합니다. 이를 끝내려면 계정 페이지에서 Apple ID 연결을 해제하거나 계정을 삭제하십시오. 그러면 crossbind가 토큰을 폐기하며, Apple이 이메일로 알릴 수 있습니다.',
     "Sign in with Google asks Google for your email address, and for no name. crossbind keeps Google's id for you and no Google token: the one a sign-in gives goes unused and expires within the hour. To end it, unlink the Google account on your account's page or delete the account; to also remove crossbind from your Google Account, remove it under Your connections to third-party apps & services, on its Security page.":
         'Google로 로그인은 Google에 이메일 주소를 요청하며 이름은 요청하지 않습니다. crossbind는 Google이 발급한 사용자 식별자를 보관하며, Google 토큰은 보관하지 않습니다. 로그인할 때 받은 토큰은 사용하지 않으며 한 시간 안에 만료됩니다. 이를 끝내려면 계정 페이지에서 Google 계정 연결을 해제하거나 계정을 삭제하십시오. Google 계정에서도 crossbind를 제거하려면 그 Google 계정의 Security 페이지에 있는 Your connections to third-party apps & services에서 crossbind를 삭제하십시오.',
     'A sign-in unlinked from an account that has used cloud build minutes this month stays with that account until the month ends, so that it cannot start a fresh month of minutes elsewhere: until then it signs in to nothing, and can be linked back. Unlinked from an account without them, it is deleted at once.':
@@ -80,8 +80,7 @@ export default {
     'Until the month ends': '그 달이 끝날 때까지',
     'A first sign-in waiting for your answer': '사용자의 답을 기다리는 첫 로그인',
     'Ten minutes, in your browser alone': '10분, 사용자의 브라우저에만',
-    "Apple's tokens": 'Apple 토큰',
-    'None: each is revoked at once': '보관하지 않음: 받는 즉시 폐기',
+    "Apple's token of your last sign-in, encrypted": '마지막 로그인의 Apple 토큰(암호화)',
     "Google's tokens": 'Google 토큰',
     'None: each goes unused and expires within the hour': '보관하지 않음: 사용하지 않고 한 시간 안에 만료',
     "A device's sign-in code, with what asked and its country": '기기의 로그인 코드와 요청한 주체 및 국가',

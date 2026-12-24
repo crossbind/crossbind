@@ -3,8 +3,8 @@ export default {
     Privacy: 'プライバシー',
     'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.':
         'crossbind.dev、プレイグラウンド、crossbind cloud が保存する利用者の情報、その保存期間と削除方法、そして公開用の Google サインインの保存場所。',
-    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub, Apple or Google token, nothing to pay with. A Google sign-in for publishing to Google Play stays on your machine. Last changed 24 December 2026.":
-        'crossbind.dev はアクセス解析を使わず、トラッキング Cookie も設定しません。プレイグラウンドと crossbind cloud が保存するのは、動作と不正利用の防止に必要なものだけです。サインイン後のメールアドレス、GitHub の ID と名前、または Apple か Google が発行する ID、利用量、そしてスナップショットとしてアップロードされたプロジェクトの Web ビルドです。GitHub、Apple、Google のトークン、支払い情報は保存しません。Google Play への公開用の Google サインインは、利用者のマシンに保存されます。最終更新日：2026年12月24日。',
+    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. A Google sign-in for publishing to Google Play stays on your machine. Last changed 24 December 2026.":
+        'crossbind.dev はアクセス解析を使わず、トラッキング Cookie も設定しません。プレイグラウンドと crossbind cloud が保存するのは、動作と不正利用の防止に必要なものだけです。サインイン後のメールアドレス、GitHub の ID と名前、または Apple か Google が発行する ID、利用量、そしてスナップショットとしてアップロードされたプロジェクトの Web ビルドです。GitHub と Google のトークン、支払い情報は保存しません。Apple のトークンは暗号化して保存し、Apple でのサインインを終了するためだけに使います。Google Play への公開用の Google サインインは、利用者のマシンに保存されます。最終更新日：2026年12月24日。',
     'This site': 'このサイト',
     'The pages are static files served by Cloudflare. Your browser keeps your theme and your edits to the samples in the playground and the tutorial in its local storage; none of it leaves your browser.':
         'ページは Cloudflare が配信する静的ファイルです。テーマの設定と、プレイグラウンドやチュートリアルでのサンプルの編集内容は、ブラウザーのローカルストレージに保存され、ブラウザーの外には送られません。',
@@ -34,8 +34,8 @@ export default {
         'アカウントは crossbind 独自のものです。[api.crossbind.dev/login](https://api.crossbind.dev/login) のページで、Apple ID、Google アカウント、GitHub アカウントのいずれか、またはその複数でサインインします。それぞれ 1 つずつリンクでき、もう一方が残っていれば、片方のリンクを解除できます。追加したパスキーや、メールアドレスに送られるコードでもサインインできます。',
     'A first sign-in with an Apple ID, a Google account or a GitHub account that crossbind does not know makes no account until you say so on that page. What the sign-in confirmed waits in your browser alone, for ten minutes.':
         'crossbind が知らない Apple ID、Google アカウント、GitHub アカウントで初めてサインインしても、そのページで作成を指示するまでアカウントは作られません。サインインで確認された情報は、ブラウザーの中だけで 10 分間保持されます。',
-    "Sign in with Apple asks Apple for your email address, and for no name. Hide My Email gives crossbind an address of Apple's that forwards to yours. crossbind keeps Apple's id for you, which Apple makes for crossbind alone, and no Apple token: the one a sign-in gives is revoked at once. To end it, unlink the Apple ID on your account's page or delete the account.":
-        'Apple でサインインでは、Apple にメールアドレスを求め、名前は求めません。「メールを非公開」を選ぶと、crossbind には、利用者のアドレスに転送する Apple のアドレスが渡されます。crossbind が保存するのは、Apple が crossbind 専用に発行する ID とそのアドレスで、Apple のトークンは保存しません。サインインで受け取ったトークンはすぐに失効させます。連携をやめるには、アカウントのページで Apple ID のリンクを解除するか、アカウントを削除します。',
+    "Sign in with Apple asks Apple for your email address, and for no name. Hide My Email gives crossbind an address of Apple's that forwards to yours. crossbind keeps Apple's id for you, which Apple makes for crossbind alone, and the token of your last sign-in, encrypted, only to end crossbind's access at Apple. To end it, unlink the Apple ID on your account's page or delete the account: crossbind then revokes the token, and Apple may email you about it.":
+        'Apple でサインインでは、Apple にメールアドレスを求め、名前は求めません。「メールを非公開」を選ぶと、crossbind には、利用者のアドレスに転送する Apple のアドレスが渡されます。crossbind が保存するのは、Apple が crossbind 専用に発行する ID とそのアドレス、そして最後のサインインのトークンです。トークンは暗号化して保存し、Apple での crossbind のアクセスを終了するためだけに使います。連携をやめるには、アカウントのページで Apple ID のリンクを解除するか、アカウントを削除します。その時点で crossbind がトークンを失効させ、Apple からメールで通知が届くことがあります。',
     "Sign in with Google asks Google for your email address, and for no name. crossbind keeps Google's id for you and no Google token: the one a sign-in gives goes unused and expires within the hour. To end it, unlink the Google account on your account's page or delete the account; to also remove crossbind from your Google Account, remove it under Your connections to third-party apps & services, on its Security page.":
         'Google でサインインでは、Google にメールアドレスを求め、名前は求めません。crossbind が保存するのは、Google が発行する ID とメールアドレスで、Google のトークンは保存しません。サインインで受け取ったトークンは使わず、1 時間以内に失効します。連携をやめるには、アカウントのページで Google アカウントのリンクを解除するか、アカウントを削除します。Google アカウントからも crossbind を削除するには、その Google アカウントの「Security」ページにある「Your connections to third-party apps & services」で crossbind を削除します。',
     'A sign-in unlinked from an account that has used cloud build minutes this month stays with that account until the month ends, so that it cannot start a fresh month of minutes elsewhere: until then it signs in to nothing, and can be linked back. Unlinked from an account without them, it is deleted at once.':
@@ -80,8 +80,7 @@ export default {
     'Until the month ends': '月末まで',
     'A first sign-in waiting for your answer': '返答を待っている初回のサインイン',
     'Ten minutes, in your browser alone': '10 分間、ブラウザーの中だけ',
-    "Apple's tokens": 'Apple のトークン',
-    'None: each is revoked at once': '保存しません（すぐに失効させます）',
+    "Apple's token of your last sign-in, encrypted": '最後のサインインの Apple のトークン（暗号化）',
     "Google's tokens": 'Google のトークン',
     'None: each goes unused and expires within the hour': '保存しません（使わずに 1 時間以内に失効します）',
     "A device's sign-in code, with what asked and its country": 'デバイスのサインインコードと、要求元とその国',
