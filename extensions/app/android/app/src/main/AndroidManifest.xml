@@ -4,11 +4,12 @@
     <!-- Back reaches the activity's OnBackInvokedCallback on every Android it runs on, not from Android 16 on alone. -->
     <application android:label="${appName}" android:icon="${appIcon}" android:networkSecurityConfig="@xml/network_security_config"
         android:enableOnBackInvokedCallback="true">
-        <!-- The page keeps its WebView, and its state, when the screen turns or the keyboard comes and goes, and in an app
-             with app.urlSchemes, singleTask, when a link opens the app again, which reaches it in onNewIntent. -->
+        <!-- The page keeps its WebView, and its state, when the screen turns, the keyboard comes and goes or the system's
+             font size changes, and in an app with app.urlSchemes, singleTask, when a link opens the app again, which
+             reaches it in onNewIntent. -->
         <activity android:name="dev.crossbind.app.CrossbindActivity" android:exported="true" android:launchMode="${launchMode}"
             android:theme="${appTheme}"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density">
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

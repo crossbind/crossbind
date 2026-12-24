@@ -326,6 +326,21 @@ function eventsUntil(counts) {
     });
 }
 
+// e2e/run.mjs makes the system's font larger once the page asks, as its user does in the settings: the page's text grows
+// with it. A page made anew instead starts the suite again, which then does not finish.
+async function checkFontSize() {
+    const text = document.body.appendChild(document.createElement('span'));
+    text.textContent = 'crossbind';
+    const width = text.offsetWidth;
+    console.log('ENLARGE TEXT');
+    const end = Date.now() + LAUNCH_TIMEOUT_MS;
+    while (text.offsetWidth < width * 1.2) {
+        if (Date.now() > end) throw new Error(`the page's text stayed ${width} px wide as the system's font grew`);
+        await new Promise((resolve) => { setTimeout(resolve, 100); });
+    }
+    text.remove();
+}
+
 // e2e/run.mjs opens an Android app with PHONE_URL once the page listens, as a link a user taps does, then with
 // PHONE_LINKS and on PHONE_FILES, and with the probe's PROBE_URLS.phone last: each reaches the owner of its scheme, site
 // or type, the probe's the probe alone.
@@ -1218,7 +1233,10 @@ else if (!goWithinTheAppFirst()) initNative().then(async (m) => {
             if (!checked.includes('does not update itself')) throw new Error(`updater.check() did not refuse on a phone: ${checked}`);
             await checkTray(false);
             // iOS asks its user before a link from outside opens the app, which no run can answer.
-            if (isAndroid && !import.meta.env.DEV) await checkOpenedUrl();
+            if (isAndroid && !import.meta.env.DEV) {
+                await checkFontSize();
+                await checkOpenedUrl();
+            }
         } else if (!import.meta.env.DEV) {
             await (isPackaged ? checkPackagedUpdates() : checkUpdates());
             await checkSecondInstance();
