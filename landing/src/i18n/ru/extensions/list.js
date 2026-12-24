@@ -120,6 +120,7 @@ export default {
     Installer: 'Установщик',
     Publisher: 'Публикатор',
     Integration: 'Интеграция',
+    'Programming language': 'Язык программирования',
     'Package source': 'Источник пакетов',
     'Build time': 'При сборке',
     'Included with {name}': 'Входит в {name}',

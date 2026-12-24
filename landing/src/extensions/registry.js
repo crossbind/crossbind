@@ -13,7 +13,7 @@ export const ROLES = {
     installer: msg('Installer'),
     publisher: msg('Publisher'),
     integration: msg('Integration'),
-    language: msg('Language'),
+    language: msg('Programming language'),
     source: msg('Package source'),
     community: msg('Community'),
 };

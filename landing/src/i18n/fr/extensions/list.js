@@ -123,6 +123,7 @@ export default {
     Installer: 'Installateur',
     Publisher: 'Publication',
     Integration: 'Intégration',
+    'Programming language': 'Langage de programmation',
     'Package source': 'Source de paquets',
     'Build time': 'À la compilation',
     'Included with {name}': 'Incluse dans {name}',

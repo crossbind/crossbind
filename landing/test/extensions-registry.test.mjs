@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { NO_FILTERS, facetCounts, filterRows, filtersOf, groupOfHash, platformsOfTargets, registryAddress, searchText, sortRows } from '../src/extensions/registry.js';
+import { NO_FILTERS, ROLES, facetCounts, filterRows, filtersOf, groupOfHash, platformsOfTargets, registryAddress, searchText, sortRows } from '../src/extensions/registry.js';
 import { CATEGORY_GROUPS } from '../src/extensions/categories.js';
+import frame from '../src/i18n/fr/ui.js';
 
 const ROWS = [
     { id: 'sqlite3', name: 'SQLite', group: 'libraries', platforms: ['web', 'node', 'ios', 'android'], install: 'npx crossbind add @crossbind/extension-sqlite3' },
@@ -139,4 +140,9 @@ test('search combines localized copy, stable category IDs and npm keywords', () 
     for (const query of ['auth', 'kimlik doğrulama', 'login Android', 'indir Uygulama']) {
         assert.equal(filterRows([row], { ...NO_FILTERS, query }, () => text, 'tr').length, 1);
     }
+});
+
+// A string has one translation. The language menu's "Language" is a spoken one: Langue, where C++ is a langage.
+test("a role's name is not a string of the frame's, whose translation can mean something else", () => {
+    assert.deepEqual(Object.values(ROLES).filter((name) => Object.hasOwn(frame, name)), []);
 });

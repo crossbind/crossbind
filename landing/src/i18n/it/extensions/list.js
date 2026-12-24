@@ -121,6 +121,7 @@ export default {
     Installer: 'Installer',
     Publisher: 'Pubblicazione',
     Integration: 'Integrazione',
+    'Programming language': 'Linguaggio di programmazione',
     'Package source': 'Sorgente di pacchetti',
     'Build time': 'In fase di build',
     'Included with {name}': 'Inclusa in {name}',
