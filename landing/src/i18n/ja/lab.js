@@ -5,8 +5,8 @@ export default {
     'Coming soon': '近日公開',
     'Learn, code and preview your projects on any device.': 'どのデバイスでも、学習やコーディング、プロジェクトのプレビューができます。',
     'Preview a project': 'プロジェクトをプレビュー',
-    'Use a version of crossbind Lab with Projects. In your project folder, sign in with the same account you use in the app.':
-        '「Projects」タブがあるバージョンの crossbind Lab を使います。プロジェクトのフォルダで、アプリと同じアカウントにサインインしてください。',
+    'In your project folder, sign in with the same account you use in the app.':
+        'プロジェクトのフォルダで、アプリと同じアカウントにサインインしてください。',
     'Local network': 'ローカルネットワーク',
     'Keep the server running and connect both devices to the same network.': 'サーバーを起動したまま、両方のデバイスを同じネットワークに接続してください。',
     'Cloud snapshot': 'クラウドスナップショット',

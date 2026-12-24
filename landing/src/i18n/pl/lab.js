@@ -5,8 +5,8 @@ export default {
     'Coming soon': 'Wkrótce',
     'Learn, code and preview your projects on any device.': 'Ucz się, pisz kod i sprawdzaj swoje projekty na dowolnym urządzeniu.',
     'Preview a project': 'Otwórz podgląd projektu',
-    'Use a version of crossbind Lab with Projects. In your project folder, sign in with the same account you use in the app.':
-        'Użyj wersji crossbind Lab z kartą Projects. W katalogu projektu zaloguj się na to samo konto co w aplikacji.',
+    'In your project folder, sign in with the same account you use in the app.':
+        'W katalogu projektu zaloguj się na to samo konto co w aplikacji.',
     'Local network': 'Sieć lokalna',
     'Keep the server running and connect both devices to the same network.':
         'Pozostaw serwer włączony i połącz oba urządzenia z tą samą siecią.',

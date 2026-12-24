@@ -5,8 +5,8 @@ export default {
     'Coming soon': 'Sắp ra mắt',
     'Learn, code and preview your projects on any device.': 'Học, viết mã và xem trước dự án trên mọi thiết bị.',
     'Preview a project': 'Xem trước dự án',
-    'Use a version of crossbind Lab with Projects. In your project folder, sign in with the same account you use in the app.':
-        'Dùng phiên bản crossbind Lab có thẻ Projects. Trong thư mục dự án, đăng nhập bằng tài khoản bạn dùng trong ứng dụng.',
+    'In your project folder, sign in with the same account you use in the app.':
+        'Trong thư mục dự án, đăng nhập bằng tài khoản bạn dùng trong ứng dụng.',
     'Local network': 'Mạng cục bộ',
     'Keep the server running and connect both devices to the same network.':
         'Giữ máy chủ chạy và kết nối cả hai thiết bị với cùng một mạng.',

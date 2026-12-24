@@ -5,8 +5,8 @@ export default {
     'Coming soon': 'Segera hadir',
     'Learn, code and preview your projects on any device.': 'Belajar, tulis kode, dan lihat pratinjau proyek Anda di perangkat apa pun.',
     'Preview a project': 'Lihat pratinjau proyek',
-    'Use a version of crossbind Lab with Projects. In your project folder, sign in with the same account you use in the app.':
-        'Gunakan versi crossbind Lab yang memiliki tab Projects. Di folder proyek, masuk dengan akun yang sama seperti di aplikasi.',
+    'In your project folder, sign in with the same account you use in the app.':
+        'Di folder proyek, masuk dengan akun yang sama seperti di aplikasi.',
     'Local network': 'Jaringan lokal',
     'Keep the server running and connect both devices to the same network.':
         'Biarkan server berjalan dan hubungkan kedua perangkat ke jaringan yang sama.',

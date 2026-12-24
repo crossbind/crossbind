@@ -5,8 +5,8 @@ export default {
     'Coming soon': '即将推出',
     'Learn, code and preview your projects on any device.': '在任何设备上学习、编写代码和预览项目。',
     'Preview a project': '预览项目',
-    'Use a version of crossbind Lab with Projects. In your project folder, sign in with the same account you use in the app.':
-        '请使用带有 Projects 选项卡的 crossbind Lab 版本。在项目文件夹中，使用与应用相同的账号登录。',
+    'In your project folder, sign in with the same account you use in the app.':
+        '在项目文件夹中，使用与应用相同的账号登录。',
     'Local network': '局域网',
     'Keep the server running and connect both devices to the same network.': '让服务器保持运行，并将两台设备连接到同一网络。',
     'Cloud snapshot': '云端快照',
