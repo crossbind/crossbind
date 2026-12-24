@@ -68,6 +68,12 @@ jobs:
                       for archive in "$RUNNER_TEMP"/native/*.tar; do tar -xf "$archive"; done
                   fi
                   node scripts/dependencies/validate-native-family.mjs --families "$FAMILIES" --platform "$PLATFORM" --group "$GROUP" --shard "$SHARD"
+            - name: Install wasmtime for the WASI programs this job built
+              if: hashFiles('extensions/*/standalone-wasi/dist/*.wasm') != ''
+              uses: ./.github/actions/setup-wasmtime
+            - name: Run the checks of the WASI programs this job built
+              if: hashFiles('extensions/*/standalone-wasi/dist/*.wasm') != ''
+              run: for dist in extensions/*/standalone-wasi/dist; do pnpm --dir "${dist%/dist}" run e2e; done
             # Only the libraries can feed a later build. Keep symlinks and modes across runners.
             - name: Collect the libraries for the next jobs
               id: collect

@@ -12,6 +12,7 @@ on:
             - e2e/**
             - .nvmrc
             - .github/workflows/build-linux.yml
+            - .github/actions/setup-wasmtime/**
             - '!tooling/learn/**'
             - '!**/*.md'
     pull_request:
@@ -25,6 +26,7 @@ on:
             - e2e/**
             - .nvmrc
             - .github/workflows/build-linux.yml
+            - .github/actions/setup-wasmtime/**
             - '!tooling/learn/**'
             - '!**/*.md'
 
@@ -136,11 +138,7 @@ jobs:
                   tar -xzf "$RUNNER_TEMP/wasi-sdk.tar.gz" -C "$RUNNER_TEMP"
             - name: Install wasmtime (wasi e2e runtime)
               if: matrix.suite == 'ports'
-              run: |
-                  curl -sSfL https://github.com/bytecodealliance/wasmtime/releases/download/v47.0.2/wasmtime-v47.0.2-x86_64-linux.tar.xz -o "$RUNNER_TEMP/wasmtime.tar.xz"
-                  echo "9ec85751649139711b6a5061c4f48a41412bf9b1ab98a08b9924ca73f22ca575  $RUNNER_TEMP/wasmtime.tar.xz" | sha256sum -c -
-                  tar -xJf "$RUNNER_TEMP/wasmtime.tar.xz" -C "$RUNNER_TEMP"
-                  echo "$RUNNER_TEMP/wasmtime-v47.0.2-x86_64-linux" >> "$GITHUB_PATH"
+              uses: ./.github/actions/setup-wasmtime
             - name: Run wasi e2e
               if: matrix.suite == 'ports'
               # The build step already produced the prebuilt via docker (zero-config); this recompiles the probe with the runner sdk and runs it under wasmtime.
