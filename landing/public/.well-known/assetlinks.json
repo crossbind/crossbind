@@ -3,7 +3,7 @@
         "relation": ["delegate_permission/common.handle_all_urls"],
         "target": {
             "namespace": "android_app",
-            "package_name": "dev.crossbind.app",
+            "package_name": "dev.crossbind.lab",
             "sha256_cert_fingerprints": [
                 "4F:15:02:71:B2:C4:8D:C6:BB:0D:54:CB:E0:29:60:FF:42:DD:E9:D3:64:2B:27:50:03:EA:19:42:D0:19:AC:04",
                 "CD:11:A5:AD:8D:D9:70:3D:B8:87:B0:F7:77:BA:14:CA:71:52:F0:80:50:31:3C:B6:62:47:07:8B:76:37:88:22",

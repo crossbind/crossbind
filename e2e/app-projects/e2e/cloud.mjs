@@ -21,7 +21,7 @@ export const COMPILED = Object.freeze({ loader: 'export default {};', wasm: 'AGF
 // The app uses a 43-character base64url challenge, state and code, an RFC 7636 verifier and two redirect URIs.
 const DRAWN = /^[A-Za-z0-9_-]{43}$/;
 const VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;
-const SCHEME_RETURN = 'dev.crossbind.app://signed-in';
+const SCHEME_RETURN = 'dev.crossbind.lab://signed-in';
 export const LOOPBACK_RETURN = /^http:\/\/127\.0\.0\.1:[1-9]\d{3,4}\/signed-in$/;
 const ENDED = 'This sign-in has ended; start it again in the app.';
 // The page of a sign-in no account was approved for, which waits as its person would, signed out.

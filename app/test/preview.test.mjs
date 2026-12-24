@@ -40,7 +40,7 @@ const withProjects = (cloud) => ({
     replaces: ['page-permissions', 'page-drops'],
     fromApp: { ...cloud, version: '1.0.0' },
     app: {
-        urlSchemes: ['dev.crossbind.app'],
+        urlSchemes: ['dev.crossbind.lab'],
         links: ['crossbind.dev/open'],
         sources: ['native/preview.cpp', 'native/cloud.cpp', 'native/opener.cpp', 'native/clearing.cpp', 'native/indicator.cpp', 'native/requests.cpp', 'native/consents.cpp', 'native/values.cpp'],
         macos: APPLE,

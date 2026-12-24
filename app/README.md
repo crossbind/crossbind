@@ -128,11 +128,11 @@ CROSSBIND_APP_E2E=1 pnpm --filter @crossbind/app build
 node app/e2e/run.mjs [--installed | --msix] [--shots <folder> | --persistence]
 ```
 
-A test build is an app of its own beside the one a user installs: its id is `dev.crossbind.app.e2e`, so its Android
+A test build is an app of its own beside the one a user installs: its id is `dev.crossbind.lab.e2e`, so its Android
 package, its data folder, its token's item in the system's store and its MSIX package are its own, and it asks the
 run's stand-in for crossbind cloud on the device's loopback (`e2e/test-build.mjs`). Every other build asks crossbind
 cloud's production service. The run installs, opens and removes the test build's id alone, and refuses a build of
-another id before it touches the device. Its links keep the scheme `dev.crossbind.app`, the extension's, which the test
+another id before it touches the device. Its links keep the scheme `dev.crossbind.lab`, the extension's, which the test
 build declares as the app does, as each fixture with the extension does: on macOS, LaunchServices keeps each such
 bundle it has seen as one more owner of the scheme while it is on the disk, and a link opens the one it picks. On a
 desktop the test build keeps its data from run to run; a phone's run installs it anew.

@@ -2,7 +2,7 @@
     "applinks": {
         "details": [
             {
-                "appIDs": ["7ZZLDWBUVT.dev.crossbind.app"],
+                "appIDs": ["7ZZLDWBUVT.dev.crossbind.lab"],
                 "components": [{ "/": "/open/*" }]
             }
         ]

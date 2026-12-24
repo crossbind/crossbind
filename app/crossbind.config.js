@@ -36,7 +36,7 @@ export default {
             // HMAC-SHA256 and SHA-256 (extensions/preview/native/apple.mm); no algorithm of its own and no library of
             // one, in the host or a sample.
             encryption: false,
-            id: isTestBuild ? TEST_ID : 'dev.crossbind.app',
+            id: isTestBuild ? TEST_ID : 'dev.crossbind.lab',
             name: APP_NAME,
             category: 'developer-tools',
             icon: 'icon.png',

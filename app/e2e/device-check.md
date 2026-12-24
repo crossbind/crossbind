@@ -53,8 +53,8 @@ otherwise is written down with what it showed.
    "Open <project>?", Runs as the account, From the address. Open shows the project; the preview's own menu closes it,
    and Projects shows again.
 3. On an iPhone, a link `https://crossbind.dev/open/?s=<session>` from Messages or Notes opens the app with no question,
-   on that session's Open sheet. A link `dev.crossbind.app://open?s=<session>` asks "Open in “crossbind Lab”?" first, and
-   Open opens the same sheet. On the Android phone, `adb shell pm get-app-links dev.crossbind.app` reads `verified` for
+   on that session's Open sheet. A link `dev.crossbind.lab://open?s=<session>` asks "Open in “crossbind Lab”?" first, and
+   Open opens the same sheet. On the Android phone, `adb shell pm get-app-links dev.crossbind.lab` reads `verified` for
    crossbind.dev first; then the same `https` link from a message opens the app with no question, on that session's
    Open sheet. The QR code `crossbind app preview` prints in the terminal, scanned by the iPhone's Camera and by the
    Android phone's camera, does the same.
@@ -203,7 +203,7 @@ navigation turned on in its settings.
 
 macOS asks its own question for the camera before the page hears of it, and only a person answers it, so the app's run
 on macOS allows the camera nothing. With the app opened from the Finder or the Dock, whose camera answer is reset
-(`tccutil reset Camera dev.crossbind.app`):
+(`tccutil reset Camera dev.crossbind.lab`):
 
 1. Open 6.3 The camera, press Run, then Allow: macOS asks once for crossbind Lab, "“crossbind Lab” would like to access the
    camera.", with the text "Learn’s camera step takes one picture, and a project you open in crossbind Lab may use the

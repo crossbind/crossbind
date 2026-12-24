@@ -442,7 +442,7 @@ void openSignInPage(const std::string &url, bool isOwn, Done done, SheetBack bac
         __block __weak ASWebAuthenticationSession *opened = nil;
         ASWebAuthenticationSession *session = [[ASWebAuthenticationSession alloc]
                   initWithURL:address
-            callbackURLScheme:@"dev.crossbind.app"
+            callbackURLScheme:@"dev.crossbind.lab"
             completionHandler:^(NSURL *returned, NSError *error) {
                 dispatch_async(dispatch_get_main_queue(), ^{
                     if (shown == nil || shown != opened) return;

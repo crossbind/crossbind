@@ -18,15 +18,15 @@ const ASSOCIATION = '/.well-known/apple-app-site-association';
 // Android reads crossbind.dev/.well-known/assetlinks.json, over https and with no redirect, to open the links the crossbind
 // app's manifest names in it, once it is installed and signed by a certificate the file names.
 const STATEMENTS = '/.well-known/assetlinks.json';
-const APP_STORE_ID = '6842576112';
+const APP_STORE_ID = '6851753642';
 // A rule's path as Cloudflare Pages reads it in _headers and _redirects: * takes any run of characters, :name a segment.
 const takes = (rule, path) =>
     new RegExp(`^${rule.split('*').map((part) => part.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')).join('.*').replace(/:[A-Za-z]\w*/g, '[^/]+')}$`).test(path);
 const rulePaths = (file) => file.split('\n').filter((line) => line.startsWith('/')).map((line) => line.split(/\s+/)[0]);
 
-test('hands the crossbind app the session its address names, as dev.crossbind.app://open?s=<session>', () => {
-    assert.equal(appLink(`?s=${SESSION}`), `dev.crossbind.app://open?s=${SESSION}`);
-    assert.equal(appLink(`?x=1&s=${SESSION}`), `dev.crossbind.app://open?s=${SESSION}`);
+test('hands the crossbind app the session its address names, as dev.crossbind.lab://open?s=<session>', () => {
+    assert.equal(appLink(`?s=${SESSION}`), `dev.crossbind.lab://open?s=${SESSION}`);
+    assert.equal(appLink(`?x=1&s=${SESSION}`), `dev.crossbind.lab://open?s=${SESSION}`);
 });
 
 test('names no session for an address whose s is out of its form: 22 characters of base64url alone', () => {
@@ -55,7 +55,7 @@ test('comes with a policy that lets it ask nothing of any server or be framed, a
 
 test('Apple\'s association file names the crossbind app, by its Team ID and its one bundle id on iOS and macOS, for /open/ alone', () => {
     const association = JSON.parse(readFileSync(new URL(`../public${ASSOCIATION}`, import.meta.url), 'utf8'));
-    assert.deepEqual(association, { applinks: { details: [{ appIDs: ['7ZZLDWBUVT.dev.crossbind.app'], components: [{ '/': '/open/*' }] }] } });
+    assert.deepEqual(association, { applinks: { details: [{ appIDs: ['7ZZLDWBUVT.dev.crossbind.lab'], components: [{ '/': '/open/*' }] }] } });
 });
 
 test('Android\'s assetlinks.json names the crossbind app, by its package and every certificate that signs it: Play App Signing\'s three and its upload key\'s', () => {
@@ -64,7 +64,7 @@ test('Android\'s assetlinks.json names the crossbind app, by its package and eve
         relation: ['delegate_permission/common.handle_all_urls'],
         target: {
             namespace: 'android_app',
-            package_name: 'dev.crossbind.app',
+            package_name: 'dev.crossbind.lab',
             sha256_cert_fingerprints: [
                 '4F:15:02:71:B2:C4:8D:C6:BB:0D:54:CB:E0:29:60:FF:42:DD:E9:D3:64:2B:27:50:03:EA:19:42:D0:19:AC:04',
                 'CD:11:A5:AD:8D:D9:70:3D:B8:87:B0:F7:77:BA:14:CA:71:52:F0:80:50:31:3C:B6:62:47:07:8B:76:37:88:22',

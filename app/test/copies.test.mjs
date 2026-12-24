@@ -6,18 +6,18 @@ const WINDOWS_APPS = 'C:\\Program Files\\WindowsApps';
 
 test("an MSIX's processes are those under its package's location, and an app its user installed is none of them", () => {
     const processes = [
-        { pid: 1, path: `${WINDOWS_APPS}\\dev.crossbind.app_1.0.0.0_x64__8wekyb3d8bbwe\\crossbind.exe` },
-        { pid: 2, path: `${WINDOWS_APPS}\\dev.crossbind.app.e2e_1.0.0.0_x64__8wekyb3d8bbwe\\crossbind.exe` },
+        { pid: 1, path: `${WINDOWS_APPS}\\dev.crossbind.lab_1.0.0.0_x64__8wekyb3d8bbwe\\crossbind.exe` },
+        { pid: 2, path: `${WINDOWS_APPS}\\dev.crossbind.lab.e2e_1.0.0.0_x64__8wekyb3d8bbwe\\crossbind.exe` },
         { pid: 3, path: 'C:\\Users\\someone\\AppData\\Local\\Programs\\crossbind\\crossbind.exe' },
         { pid: 4, path: null },
     ];
-    assert.deepEqual(ownPids(processes, `${WINDOWS_APPS}\\dev.crossbind.app.e2e_1.0.0.0_x64__8wekyb3d8bbwe\\`, { isCaseBlind: true }), [2]);
+    assert.deepEqual(ownPids(processes, `${WINDOWS_APPS}\\dev.crossbind.lab.e2e_1.0.0.0_x64__8wekyb3d8bbwe\\`, { isCaseBlind: true }), [2]);
 });
 
 test("a Windows build's processes are its executable's, whatever the case of its path", () => {
     const processes = [
         { pid: 7, path: 'd:\\a\\crossbind\\app\\dist\\crossbind-win32-x64\\crossbind.exe' },
-        { pid: 8, path: `${WINDOWS_APPS}\\dev.crossbind.app_1.0.0.0_x64__8wekyb3d8bbwe\\crossbind.exe` },
+        { pid: 8, path: `${WINDOWS_APPS}\\dev.crossbind.lab_1.0.0.0_x64__8wekyb3d8bbwe\\crossbind.exe` },
     ];
     assert.deepEqual(ownPids(processes, 'D:\\a\\crossbind\\app\\dist\\crossbind-win32-x64\\crossbind.exe', { isCaseBlind: true }), [7]);
 });
