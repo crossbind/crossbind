@@ -63,7 +63,17 @@ try {
     expect(info.includes('Width: 16'), 'webpinfo width', info);
     tool('dwebp', ['/work/out.webp', '-quiet', '-ppm', '-o', '/work/back.ppm']);
     expect(readFileSync(join(work, 'back.ppm')).length > 0, 'dwebp output non-empty', '');
-    console.log('webp-standalone-wasi: PASS (ppm -> webp -> ppm, webpinfo ok)');
+    // -mt asks for a second thread, which WASI cannot start, for an image as wide as this one.
+    writeFileSync(join(work, 'wide.ppm'), ppm(512, 64));
+    for (const mt of [[], ['-mt']]) {
+        tool('cwebp', ['-quiet', ...mt, '/work/wide.ppm', '-o', `/work/wide${mt.length}.webp`]);
+        tool('dwebp', ['/work/wide0.webp', '-quiet', ...mt, '-ppm', '-o', `/work/wide${mt.length}.ppm`]);
+    }
+    for (const type of ['webp', 'ppm']) {
+        const [plain, mt] = [0, 1].map((n) => readFileSync(join(work, `wide${n}.${type}`)));
+        expect(mt.equals(plain), `-mt gives the same ${type}`, `${mt.length} and ${plain.length} bytes`);
+    }
+    console.log('webp-standalone-wasi: PASS (ppm -> webp -> ppm, webpinfo and -mt ok)');
     } finally {
     rmSync(work, { recursive: true, force: true });
 }

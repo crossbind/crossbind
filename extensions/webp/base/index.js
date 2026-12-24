@@ -24,8 +24,10 @@ export default (options) => ({
         recipe: {
             source: ({ version }) => `https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-${version}.tar.gz`,
             sha256: 'e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564',
-            args: ({ features, libType }) => [
+            args: ({ features, libType, threading }) => [
                 ...(libType === 'shared' ? ['-DBUILD_STATIC_LIBS=OFF'] : []),
+                // Without threads its worker's job runs in the caller only when the build says so.
+                ...(threading === 'st' ? ['-DWEBP_USE_THREAD=OFF'] : []),
                 ...['CWEBP', 'DWEBP', 'WEBPINFO'].map((name) => `-DWEBP_BUILD_${name}=${features.tools ? 'ON' : 'OFF'}`),
                 ...['GIF2WEBP', 'IMG2WEBP', 'VWEBP', 'WEBPMUX', 'EXTRAS', 'ANIM_UTILS'].map((name) => `-DWEBP_BUILD_${name}=OFF`),
             ],

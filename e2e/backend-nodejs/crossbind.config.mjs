@@ -28,9 +28,9 @@ export default {
         // The conformance kit's headers need a prelude and an ignored declaration on every leg.
         // Standalone builds bridge every header on this list; the conformance kit's C++
         // surface rides along from its own workspace package.
-        // The lib-source and lib-cmake templates are called from a header of this fixture's own:
+        // The lib-source and lib-cmake templates, and GDAL, are called from headers of this fixture's own:
         // src/native is shared with fixtures that do not depend on them.
-        cpp({ ...conformanceCpp, headerDir: ['src/native', 'src/templates', '../conformance/native'] }),
+        cpp({ ...conformanceCpp, headerDir: ['src/native', 'src/templates', 'src/gdal', '../conformance/native'] }),
         matrix(),
         libSource(),
         libCmake(),

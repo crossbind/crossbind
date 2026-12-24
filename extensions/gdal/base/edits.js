@@ -54,17 +54,6 @@ export const EDITS = [
         find: '//! @endcond',
         replace: '//! @endcond\n\n#endif /* !__wasi__ */',
     },
-    // A single-threaded Emscripten build cannot start the worker a pool job waits for: a job runs where it is submitted.
-    {
-        files: ['port/cpl_worker_thread_pool.cpp'],
-        find: /^(bool CPLWorkerThreadPool::SubmitJob\(std::function<void\(\)> task\)\n\{\n)/m,
-        replace: '$1#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)\n    task();\n    return true;\n#endif\n',
-    },
-    {
-        files: ['port/cpl_worker_thread_pool.cpp'],
-        find: /^(bool CPLWorkerThreadPool::SubmitJobs\(CPLThreadFunc pfnFunc,\n\s+const std::vector<void \*> &apData\)\n\{\n)/m,
-        replace: '$1#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)\n    for (void *pData : apData)\n        pfnFunc(pData);\n    return !apData.empty();\n#endif\n',
-    },
     // wasi-sdk 34's libc++ no longer has std::strtoull here; the global name is portable.
     {
         files: ['alg/zonal.cpp', 'apps/gdal_create.cpp', 'apps/gdalalg_vsi_sozip.cpp', 'frmts/airsar/airsardataset.cpp', 'frmts/basisu_ktx2/basisudataset.cpp', 'frmts/basisu_ktx2/ktx2dataset.cpp', 'frmts/e57/e57driver.cpp', 'frmts/grib/gribdataset.cpp', 'frmts/gtiff/gtiffdataset_read.cpp', 'frmts/jp2kak/jp2kakdataset.cpp', 'frmts/jpegxl/jpegxl.cpp', 'frmts/netcdf/netcdfmultidim.cpp', 'frmts/nitf/nitffile.cpp', 'frmts/pds/pds4dataset.cpp', 'frmts/tiledb/tiledbdense.cpp', 'frmts/tiledb/tiledbmultidim.cpp', 'frmts/tiledb/tiledbmultidimarray.cpp', 'frmts/tiledb/tiledbsparse.cpp', 'frmts/vrt/vrtmultidim.cpp', 'frmts/vrt/vrtrasterband.cpp', 'frmts/zarr/vsikerchunk_json_ref.cpp', 'frmts/zarr/vsikerchunk_parquet_ref.cpp', 'frmts/zarr/zarr_array.cpp', 'frmts/zarr/zarr_v2_array.cpp', 'frmts/zarr/zarr_v3_array.cpp', 'gcore/gdalpamrasterband.cpp', 'ogr/ogrsf_frmts/gpkg/ogrgeopackagetablelayer.cpp', 'ogr/ogrsf_frmts/pds/ogrpdsdatasource.cpp', 'port/cpl_minizip_zip.cpp', 'port/cpl_vsil_cache.cpp', 'port/cpl_vsil_curl.cpp', 'port/cpl_vsil_stdin.cpp'],
@@ -114,4 +103,95 @@ export const CALLER_TRANSFER_EDITS = [
 }`),
     // That thread's debug output needs its handles; the one CPLHTTPSetOptions() sets prints without them.
     onCaller(/^ {4}\/\/ Override the debug output function\.\n[^]*?^ {4}\}\n/m, ''),
+];
+
+// WASI and a single-threaded Emscripten build start no thread. What GDAL would hand to one, the caller does.
+const inCaller = (file, find, replace) => ({ files: [file], find, replace });
+export const ONE_THREAD_EDITS = [
+    // A pool's job runs where it is submitted, and a number of threads asked for starts none.
+    inCaller('port/cpl_worker_thread_pool.cpp', /^(bool CPLWorkerThreadPool::SubmitJob\(std::function<void\(\)> task\)\n\{\n)/m, '$1    task();\n    return true;\n'),
+    inCaller('port/cpl_worker_thread_pool.cpp', /^(bool CPLWorkerThreadPool::SubmitJobs\(CPLThreadFunc pfnFunc,\n\s+const std::vector<void \*> &apData\)\n\{\n)/m, '$1    for (void *pData : apData)\n        pfnFunc(pData);\n    return !apData.empty();\n'),
+    inCaller('gcore/gdal_thread_pool.cpp', '    return std::max(nThreads, 1);', '    return 1;'),
+    // Whoever still asks for a thread goes on without one, so the line on stderr would only alarm.
+    inCaller('port/cpl_multiproc.cpp', /^(CPLJoinableThread \*CPLCreateJoinableThread\(CPLThreadFunc pfnMain,\n\s+void \*pThreadArg\)\n\n\{\n)/m, '$1    CPLDebug("CPL", "CPLCreateJoinableThread() failed: no threads");\n    return nullptr;\n'),
+    inCaller('alg/gdalwarpoperation.cpp', /^(CPLErr GDALWarpOperation::ChunkAndWarpMulti\([^)]*\)\n\n\{\n)/m, '$1    return ChunkAndWarpImage(nDstXOff, nDstYOff, nDstXSize, nDstYSize);\n'),
+    inCaller('frmts/zarr/zarrdriver.cpp', 'std::launch::async', 'std::launch::deferred'),
+    inCaller('frmts/wms/gdalwmscache.cpp', 'm_hThread = CPLCreateJoinableThread(CleanCacheThread, this);', 'CleanCacheThread(this);'),
+    inCaller('port/cpl_vsil_s3.cpp', '#if defined(CPL_MULTIPROC_STUB)', '#if 1'),
+    // Each observer's raster goes into the sum at once: a queue would hold all of them until the last is done.
+    inCaller('alg/viewshed/cumulative.cpp', '                    m_datasetQueue.push(std::move(dstDs));', `                {
+                    const uint8_t *srcP = static_cast<uint8_t *>(
+                        dstDs->GetInternalHandle("MEMORY1"));
+                    m_finalBuf.resize(m_extent.size());
+                    for (size_t i = 0; i < m_finalBuf.size(); ++i)
+                        m_finalBuf[i] += srcP[i];
+                }`),
+    inCaller('alg/viewshed/cumulative.cpp', '    std::thread sum([this] { rollupRasters(); });\n', ''),
+    inCaller('alg/viewshed/cumulative.cpp', 'sum.join();', 'rollupRasters();'),
+    // A GeoPackage's rows are read one batch after the other, none of them ahead, and those with gaps in their
+    // numbers from where the reader without gaps has stopped.
+    inCaller('ogr/ogrsf_frmts/gpkg/ogrgeopackagetablelayer.cpp', 'const auto GetThreadsAvailable = []()\n    {\n', 'const auto GetThreadsAvailable = []()\n    {\n        return 1;\n'),
+    inCaller('ogr/ogrsf_frmts/gpkg/ogrgeopackagetablelayer.cpp', /^(int OGRGeoPackageTableLayer::GetNextArrowArrayAsynchronous\([^)]*\)\n\{\n)/m, `$1    if (!m_bEOF && m_poQueryStatement == nullptr && m_iNextShapeId > 0)
+        SetNextByIndex(m_iNextShapeId);
+    return OGRGeoPackageLayer::GetNextArrowArray(stream, out_array);
+`),
+    // A streamed file is downloaded piece by piece, each time its reader has used up what came.
+    ...[
+        ['    void Reset();\n', `    void Reset();
+
+    void Reserve(size_t nSize)
+    {
+        if (nSize <= nCapacity - nLength)
+            return;
+        const size_t nData = nLength;
+        const size_t nNewCapacity = std::max(2 * nCapacity, nData + nSize);
+        GByte *pabyNew = static_cast<GByte *>(CPLMalloc(nNewCapacity));
+        Read(pabyNew, nData);
+        CPLFree(pabyBuffer);
+        pabyBuffer = pabyNew;
+        nCapacity = nNewCapacity;
+        nOffset = 0;
+        nLength = nData;
+    }
+
+`],
+        ['    void StartDownload();\n', `    CURLM *m_hMultiHandle = nullptr;
+    CURL *m_hCurlHandle = nullptr;
+    struct curl_slist *m_psHeaders = nullptr;
+    void StartDownload();
+    void ContinueDownload();
+`],
+        ['        const size_t nFree = oRingBuffer.GetCapacity()', '        oRingBuffer.Reserve(nSize);\n        const size_t nFree = oRingBuffer.GetCapacity()'],
+        [/^ {4}void \*old_handler = CPLHTTPIgnoreSigPipe\(\);\n {4}CURLcode eRet = curl_easy_perform\(hCurlHandle\);\n[^]*?curl_slist_free_all\(headers\);\n/m, `    m_hCurlHandle = hCurlHandle;
+    m_psHeaders = headers;
+    m_hMultiHandle = curl_multi_init();
+    curl_multi_add_handle(m_hMultiHandle, hCurlHandle);
+}
+
+void VSICurlStreamingHandle::ContinueDownload()
+{
+    int nRunning = !bAskDownloadEnd;
+    while (nRunning && oRingBuffer.GetSize() == 0)
+    {
+        if (curl_multi_perform(m_hMultiHandle, &nRunning) != CURLM_OK)
+            nRunning = 0;
+        if (nRunning && oRingBuffer.GetSize() == 0)
+            curl_multi_poll(m_hMultiHandle, nullptr, 0, 1000, nullptr);
+    }
+    if (nRunning)
+        return;
+
+    int nMessages = 0;
+    const CURLMsg *psMessage = curl_multi_info_read(m_hMultiHandle, &nMessages);
+    const CURLcode eRet =
+        psMessage ? psMessage->data.result : CURLE_ABORTED_BY_CALLBACK;
+    CURL *hCurlHandle = m_hCurlHandle;
+    curl_multi_remove_handle(m_hMultiHandle, hCurlHandle);
+    curl_multi_cleanup(m_hMultiHandle);
+    curl_slist_free_all(m_psHeaders);
+`],
+        ['hThread = CPLCreateJoinableThread(VSICurlDownloadInThread, this);', 'VSICurlDownloadInThread(this);'],
+        ['    if (hThread)\n', '    if (bDownloadInProgress)\n'],
+        ['CPLCondWait(hCondProducer, hRingBufferMutex);', 'ContinueDownload();'],
+    ].map(([find, replace]) => inCaller('port/cpl_vsil_curl_streaming.cpp', find, replace)),
 ];
