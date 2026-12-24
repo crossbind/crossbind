@@ -119,21 +119,66 @@ try {
         process.exit(1);
     }
 
-    // WASI starts no thread, so /vsicurl/ has to read in the calling one. The stub grants the network.
+    // WASI starts no thread: what GDAL hands to one elsewhere, the calling one has to do.
+    const points = Array.from({ length: 5000 }, (_, n) => ({
+        type: 'Feature', properties: { n }, geometry: { type: 'Point', coordinates: [n % 100, Math.floor(n / 100)] },
+    }));
+    writeFileSync(join(work, 'points.geojson'), JSON.stringify({ type: 'FeatureCollection', features: points }));
+    gdal('ogr2ogr', '/work/points.gpkg', '/work/points.geojson');
+    // The limit ends a batch of rows early, and the next batch goes on after it.
+    const [some, limit] = [['-where', 'n % 7 <> 3'], ['--config', 'OGR_ARROW_MEM_LIMIT', '20000']];
+    for (const [index, args] of [some, limit, [...limit, ...some]].entries()) {
+        gdal('ogr2ogr', ...args, `/work/rows${index}.geojson`, '/work/points.gpkg');
+        const rows = JSON.parse(readFileSync(join(work, `rows${index}.geojson`), 'utf8')).features.map(({ properties }) => properties.n);
+        const expected = points.map((_, n) => n).filter((n) => args === limit || n % 7 !== 3);
+        if (rows.join() !== expected.join()) {
+            console.error(`FAIL: ogr2ogr ${args.join(' ')} copies ${rows.length} rows of a GeoPackage, not the ${expected.length} it should`);
+            process.exit(1);
+        }
+    }
+
+    const side = 64;
+    const cells = (height) => Array.from({ length: side }, (_, y) => Array.from({ length: side }, (_, x) => height(x, y)).join(' ')).join('\n');
+    const grid = (height) => `ncols ${side}\nnrows ${side}\nxllcorner 500000\nyllcorner 4400000\ncellsize 30\n${cells(height)}\n`;
+    writeFileSync(join(work, 'hills.asc'), grid((x, y) => (x * 7 + y * 13) % 101));
+    writeFileSync(join(work, 'plain.asc'), grid(() => 100));
+    const sum = (file) => /Checksum=\d+/.exec(gdal('gdalinfo', '-checksum', `/work/${file}`))?.[0];
+    const threads = ['--config', 'GDAL_NUM_THREADS', '4'];
+    const warp = ['gdalwarp', '-s_srs', 'EPSG:32636', '-t_srs', 'EPSG:4326'];
+    gdal(...warp, '/work/hills.asc', '/work/warped.tif');
+    gdal(...warp, '-multi', '-wo', 'NUM_THREADS=4', '/work/hills.asc', '/work/warped4.tif');
+    gdal('gdal_translate', ...threads, '-co', 'TILED=YES', '-co', 'BLOCKXSIZE=16', '-co', 'BLOCKYSIZE=16', '-co', 'COMPRESS=DEFLATE', '/work/hills.asc', '/work/tiled4.tif');
+    if (sum('warped4.tif') !== sum('warped.tif') || sum('tiled4.tif') !== sum('hills.asc')) {
+        console.error('FAIL: a raster comes out different when several threads are asked for');
+        process.exit(1);
+    }
+    // On a plain every cell is seen, from one place and from every place of a grid.
+    for (const mode of [['--position', '500960,4400960'], ['--mode', 'cumulative', '--observer-spacing', '20']]) {
+        gdal('raster', 'viewshed', '--config', 'CPL_TMPDIR=/work', '--overwrite', ...mode, '/work/plain.asc', '/work/seen.tif');
+        const seen = gdal('gdalinfo', '-stats', '/work/seen.tif');
+        if (!seen.includes('Minimum=255.000, Maximum=255.000')) {
+            console.error(`FAIL: gdal raster viewshed ${mode.join(' ')} does not see the whole plain:`, seen);
+            process.exit(1);
+        }
+    }
+
+    // The stub grants the network.
     const server = await startCurlProbeServer();
     try {
         const mean = (remoteRaster.sum / remoteRaster.side ** 2).toFixed(3);
-        const { stdout } = await promisify(execFile)('node', [
-            join(pkgDir, 'dist/bin/gdalinfo.mjs'), '-stats', '--config', 'GDAL_PAM_ENABLED', 'NO', `/vsicurl/${server.url}/raster.tif`,
-        ], { cwd: work, encoding: 'utf8', timeout: 60000 });
-        if (!stdout.includes(`Mean=${mean}`) || server.rasterRanges() < 2) {
-            console.error(`FAIL: /vsicurl/ read ${server.rasterRanges()} parts, and gdalinfo shows no Mean=${mean}:`, stdout);
-            process.exit(1);
+        for (const [way, parts] of [['/vsicurl_streaming/', 0], ['/vsicurl/', 2]]) {
+            const { stdout } = await promisify(execFile)('node', [
+                join(pkgDir, 'dist/bin/gdalinfo.mjs'), '-stats', '--config', 'GDAL_PAM_ENABLED', 'NO', `${way}${server.url}/raster.tif`,
+            ], { cwd: work, encoding: 'utf8', timeout: 60000 });
+            if (!stdout.includes(`Mean=${mean}`) || server.rasterRanges() < parts) {
+                console.error(`FAIL: ${way} read ${server.rasterRanges()} parts, and gdalinfo shows no Mean=${mean}:`, stdout);
+                process.exit(1);
+            }
         }
     } finally {
         await server.close();
     }
-    console.log(`gdal-standalone-wasi: PASS (upstream-built CLI, GeoJSON -> GPKG, ${gpkg.length} B sqlite db; webp, expat, zstd, lerc, spatialite, geos, iconv; SQLite dialect; command stub; /vsicurl/)`);
+    console.log(`gdal-standalone-wasi: PASS (upstream-built CLI, GeoJSON -> GPKG, ${gpkg.length} B sqlite db; webp, expat, zstd, lerc, spatialite, geos, iconv; SQLite dialect; several threads asked for; command stub; /vsicurl_streaming/, /vsicurl/)`);
 } finally {
     rmSync(work, { recursive: true, force: true });
 }

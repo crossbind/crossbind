@@ -15,7 +15,7 @@ import webp from '@crossbind/extension-webp';
 import zlib from '@crossbind/extension-zlib';
 import zstd from '@crossbind/extension-zstd';
 import { cmake, joinPrograms } from 'crossbind/kit';
-import { CALLER_TRANSFER_EDITS, EDITS, WASM_EDITS } from './edits.js';
+import { CALLER_TRANSFER_EDITS, EDITS, ONE_THREAD_EDITS, WASM_EDITS } from './edits.js';
 
 const COMMANDS = [
     'gdal', 'gdal_contour', 'gdal_create', 'gdal_footprint', 'gdal_grid', 'gdal_rasterize', 'gdal_translate', 'gdal_viewshed', 'gdaladdo',
@@ -98,8 +98,9 @@ export default (options) => ({
             source: ({ version }) => `https://github.com/OSGeo/gdal/releases/download/v${version}/gdal-${version}.tar.gz`,
             sha256: '5322358853bffd5d62f1123cfffb54197cfef71fb750fc5b5d549ad795f005ca',
             copyToSource: { 'assets/gdal_empty_file.cpp': 'gcore/gdal_empty_file.cpp' },
-            edits: ({ platform }) => [
+            edits: ({ platform, threading }) => [
                 ...EDITS, ...(platform === 'wasm' ? WASM_EDITS : []), ...(['wasm', 'wasi'].includes(platform) ? CALLER_TRANSFER_EDITS : []),
+                ...(threading === 'st' ? ONE_THREAD_EDITS : []),
             ],
             args: ({ platform, features, deps }) => [
                 ...(platform === 'wasi' ? ON_WASI : []),

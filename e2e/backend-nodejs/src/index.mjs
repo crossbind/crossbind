@@ -23,6 +23,8 @@ initNative().then(async (m) => {
     console.log(`FSYNC ${m.Native.syncFiles(fsyncDir)}`);
     fs.rmSync(fsyncDir, { recursive: true, force: true });
 
+    console.log(`ONETHREAD filter=${m.OneThread.filter()} viewshed=${m.OneThread.viewshed()}`);
+
     // e2e/run.mjs starts the server the curl cases talk to; a plain `pnpm start` has none.
     if (process.env.CURL_PROBE_URL) {
         try {
@@ -31,6 +33,7 @@ initNative().then(async (m) => {
         } catch (e) {
             console.error('CURLPROBE ERR:', e?.message ?? e);
         }
+        console.log(`STREAM ${await m.OneThread.stream_JSPI(`${process.env.CURL_PROBE_URL}/raster.tif`)}`);
     }
 
     // Shared conformance list. The standalone node runtime is the direct module (no
