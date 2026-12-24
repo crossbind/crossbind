@@ -38,6 +38,18 @@ const script = (json) => ({ type: 'script', props: { type: 'application/ld+json'
 // Every translation describes the same app. The WebSite and the CLI stay at the domain root.
 export function structuredDataOf(address, page) {
     if (address === HOME) return [script(HOME_STRUCTURED_DATA)];
+    if (page?.compare) {
+        return [script({
+            '@context': 'https://schema.org',
+            '@type': 'TechArticle',
+            headline: page.title,
+            description: page.description,
+            url: address,
+            dateModified: page.compare.updatedAt.slice(0, 10),
+            about: { '@id': SOFTWARE_ID },
+            publisher: { '@type': 'Organization', name: BRAND, url: HOME },
+        })];
+    }
     if (page?.kind !== 'lab') return [];
     return [script({
         '@context': 'https://schema.org',

@@ -44,6 +44,8 @@ Japanese framework docs (ja.react.dev, ja.vuejs.org, ja.vite.dev) are the base f
   An ellipsis is ….
 - The headline reads "JavaScript 向けの\nクロスプラットフォーム開発ツール".
 - The three claims are "今の開発環境のまま", "バインディング不要の C++ と Rust" and "ストアに公開".
+- A comparison's title keeps "crossbind vs <tool>", as developers write and search it, and a reason to pick a tool ends in
+  場合: 「同じアプリをデスクトップでも提供したい場合。」 The check and the cross of its tables read 対応 and 非対応.
 - An extension's or a package's one-line summary stays a noun phrase, as its English is:
   「戻るボタンで閉じるものを表示している間、ページが確保する Android の戻るボタン」.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`). Kana and kanji have no case: a Latin word
@@ -68,6 +70,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | English | Japanese |
 |---|---|
 | accelerator (a menu item's) | キーボードショートカット |
+| action sheet (Apple) | アクションシート |
 | addon (Node-API) | アドオン：Node-API アドオン |
 | agent (coding) | コーディングエージェント；エージェント |
 | amplification (XML entities) | 増幅：増幅の上限 |
@@ -84,6 +87,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | binding | バインディング：「生成されたバインディング」 |
 | blob | blob |
 | bridge (generated) | ブリッジ：生成されたブリッジ |
+| browser engine, web engine | ブラウザーエンジン |
 | budget (an error budget) | 許容誤差 |
 | buffer (memory) | バッファー；in a title, メモリ：「ポインターとメモリ」 |
 | build (verb) | ビルドする |
@@ -162,6 +166,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | full trust (a Windows app's) | 完全信頼：「完全信頼のアプリ」 |
 | garbage collector | ガベージコレクター |
 | geodesic, rhumb line | 測地線、航程線 |
+| global shortcut | グローバルショートカット |
 | glue code | グルーコード |
 | graticule | 経緯線 |
 | Guide | ガイド |
@@ -202,12 +207,14 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | log (what a program writes) | ログ；a log callback: ログコールバック |
 | macro | マクロ |
 | main export (a package's) | メインエクスポート |
+| main process (a desktop app's) | メインプロセス |
 | menu bar, tray, notification area, status tray | メニューバー、トレイ、通知領域、システムトレイ |
 | metadata | メタデータ |
 | mount | マウント |
 | multithreaded, single-threaded | マルチスレッド、シングルスレッド |
 | namespace (XML) | 名前空間 |
 | native | ネイティブ |
+| native view | ネイティブビュー |
 | notarize (Apple) | 公証 |
 | notices (the license texts an app carries) | ライセンス表示 |
 | optional (`std::optional`) | optional：「エラーと optional」 |
@@ -227,6 +234,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | part (an app's, `app:part`) | パーツ：「アプリのネイティブパーツ」 |
 | peer dependency | ピア依存関係 |
 | placement (a store image's) | 表示位置 |
+| plain JavaScript (no framework) | 素の JavaScript |
 | plain Rust | 通常の Rust |
 | playground | プレイグラウンド, the page's name too; its address stays /ja/playground/ |
 | playbook (docs/playbooks) | playbook |
@@ -285,9 +293,12 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | slot (a pointer's, a module's) | スロット：ポインタースロット |
 | snapshot (a preview's web build) | スナップショット |
 | spatial index, spatial filter | 空間インデックス、空間フィルター |
+| spec (a Nitro Module's) | spec：「TypeScript の spec」 |
 | specifier (an import's) | モジュール指定子 (MDN) |
 | stack (memory) | スタック |
+| start at login | ログイン時の自動起動 |
 | static export (Next.js) | 静的エクスポート |
+| store review | ストアの審査 |
 | stream (data) | ストリーム：「ストリームとして」 |
 | streaming compile (wasm) | ストリーミングコンパイル |
 | string | 文字列 |

@@ -82,6 +82,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | English | Italian |
 |---|---|
 | accelerator (a menu item's) | scorciatoia da tastiera (f) |
+| action sheet (iOS) | action sheet (m), invariable: "finestre di dialogo, action sheet" |
 | addon (Node-API) | addon (m), invariable: un addon Node-API |
 | age rating | classificazione per età (f) |
 | agent (coding) | agente di programmazione (m); agente |
@@ -105,6 +106,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | blob | blob (m), invariable |
 | branch (Git) | ramo (m), as Microsoft Terminology names it |
 | bridge (generated) | bridge (m), invariable |
+| browser engine, web engine | motore di browser (m); a table's label is Motore web |
 | budget (an error budget) | margine (m): margine di errore |
 | buffer (memory) | buffer (m), invariable |
 | build (verb) | compilare, for code and for an app's build: "crossbind compila il C++ per ogni piattaforma"; the hero's "Build and ship" is Crea e pubblica |
@@ -177,6 +179,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | garbage collector | garbage collector (m), as Microsoft Terminology keeps it |
 | gate (a preview's access gate) | controllo di accesso (m) |
 | geodesic, rhumb line | geodetica (f), lossodromia (f) |
+| global shortcut (a keyboard's, system-wide) | scorciatoia globale (f): "scorciatoie globali" |
 | glue code | codice di raccordo (m); (glue code) on first use |
 | graticule | reticolo (m) |
 | Guide | Guida (f) |
@@ -220,6 +223,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | log (what a program writes) | log (m), invariable, as Microsoft Terminology keeps it |
 | macro | macro (f), invariable |
 | main export (a package's) | esportazione principale (f) |
+| main process (Electron, Electrobun) | processo principale (m) |
 | matrix (GitHub Actions) | matrice (f) |
 | metadata | metadati (m, pl) |
 | modal | modale: "è modale rispetto alla finestra" |
@@ -227,6 +231,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | multithreaded, single-threaded | multithread, single-thread (invariable): una build multithread |
 | namespace (XML) | spazio dei nomi (m), as Microsoft Terminology names it |
 | native | nativo |
+| native view | vista nativa (f): "viste native" |
 | notarize (Apple) | notarizzare, notarizzazione (f), as Apple's Italian pages write them |
 | notices (the license texts an app carries) | avvisi: "gli avvisi di licenza" |
 | notification center (Apple) | centro notifiche (m) |
@@ -235,6 +240,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | origin (a page's), served origin | origine (f); origine servita |
 | out-parameter | parametro di output (m) |
 | output (a run's) | output (m), invariable |
+| over-the-air update, update without a store | aggiornamento senza store (m) |
 | overlay (GEOS: intersection, union, difference) | sovrapposizione (f); (overlay) on first use |
 | overload | overload (m), invariable, as Microsoft Terminology keeps it |
 | override point | punto di sostituzione (m) |
@@ -256,6 +262,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | plugin | plugin (m), invariable: plugin del bundler |
 | pointer | puntatore (m) |
 | port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): libreria (f), librerie; "librerie di crossbind" where it must be told from another's. The guide page "Prebuilt libraries" is "Librerie precompilate". |
+| porting (a program to another platform) | porting (m), invariable: "fare il porting di un programma" |
 | post-quantum | post-quantistico: crittografia post-quantistica |
 | prebuilt | precompilato; a ready-made library: libreria pronta all’uso |
 | predictor (compression) | predittore (m) |
@@ -315,9 +322,12 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | slot (a pointer's, a module's) | slot (m), invariable |
 | snapshot (a preview's web build) | snapshot (m), invariable, as Microsoft Terminology keeps it |
 | spatial index, spatial filter | indice spaziale (m), filtro spaziale (m) |
+| spec (a TypeScript or Nitro spec) | specifica (f): "una specifica TypeScript" |
 | specifier (an import's) | specificatore (m): lo specificatore dell’import |
 | stack (memory) | stack (m): lo stack |
+| start at login | avvio all’accesso (m) |
 | static export (Next.js) | esportazione statica (f) (static export) |
+| store review | revisione dello store (f): "senza passare dalla revisione di uno store" |
 | stream (data) | stream (m), invariable |
 | streaming compile (wasm) | compilazione in streaming (f) |
 | string | stringa (f) |
@@ -359,6 +369,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | variadic | variadico: "una funzione variadica" |
 | variant (a library's) | variante (f) |
 | viewshed | bacino visivo (m); (viewshed) on first use |
+| vs (in a comparison's title) | as written: "crossbind vs {tool}" |
 | warning; problem (what a check finds) | avviso (m); problema (m) (VS Code) |
 | warranty | garanzia (f) |
 | webview | webview (f), invariable: "la webview di sistema" |

@@ -20,6 +20,8 @@ How the site speaks Turkish. Every Turkish string follows it, and a new term is 
 - The headline reads "Platformlar arası\nJavaScript araç zinciri".
 - The three claims are "Mevcut projeler", "Bağlama kodu yazmadan C++ ve Rust" and "Mağaza yayını".
 - The setup tab reads "AI agent" and its button reads "Promptu kopyala".
+- A comparison's title keeps "crossbind vs <tool>", as developers write and search it, and a reason to pick a tool ends in
+  -sanız: "Aynı uygulamayı telefonlarda da istiyorsanız."
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`), so i becomes İ.
 - A link to a guide page names the page as its Turkish title does: "[İş parçacıkları ve worker'lar](/guide/threads/)".
 - Product UI labels stay as the product shows them in English: Settings › Accounts, "Release apps to testing tracks".
@@ -36,6 +38,7 @@ the term, never in a heading, a table cell or the page's description.
 
 | English | Turkish |
 |---|---|
+| action sheet (Apple) | eylem sayfası |
 | activity (Android) | aktivite |
 | addon (Node-API) | eklenti: Node-API eklentisi |
 | agent (coding) | kodlama ajanı; ajan |
@@ -56,6 +59,7 @@ the term, never in a heading, a table cell or the page's description.
 | blob | blob |
 | breaking (a change) | geriye uyumsuz |
 | bridge (generated) | köprü |
+| browser engine, web engine | tarayıcı motoru, web motoru |
 | budget (an error budget) | hata payı |
 | buffer (memory) | bellek bloğu; in a title, bellek: "İşaretçiler ve bellek" |
 | build (verb) | derlemek |
@@ -129,6 +133,7 @@ the term, never in a heading, a table cell or the page's description.
 | geodesic, rhumb line | jeodezik, loksodrom |
 | glue code | yapıştırıcı kod |
 | graticule | enlem-boylam ağı |
+| global shortcut | genel kısayol |
 | Guide | Rehber |
 | handle (a native object's) | handle |
 | handler (a parser's callback) | işleyici: başlangıç işleyicisi |
@@ -166,6 +171,7 @@ the term, never in a heading, a table cell or the page's description.
 | log (what a program writes) | günlük kaydı; a log callback: günlük callback'i |
 | macro | makro |
 | main export (a package's) | ana dışa aktarım |
+| main process (a desktop app's) | ana süreç |
 | major version | ana sürüm |
 | metadata | üst veri |
 | middleware | middleware |
@@ -173,6 +179,7 @@ the term, never in a heading, a table cell or the page's description.
 | multithreaded, single-threaded | çok iş parçacıklı, tek iş parçacıklı |
 | namespace (XML) | ad alanı |
 | native | native |
+| native view | native görünüm |
 | notarize (Apple) | notarize etmek |
 | optional (`std::optional`) | isteğe bağlı değer; in a sample's title, optional: "Hata ve optional'lar" |
 | origin (web) | kaynak; (origin) on first use; a served origin: sunulan kaynak |
@@ -253,10 +260,13 @@ the term, never in a heading, a table cell or the page's description.
 | slot (a pointer's, a module's) | yuva: işaretçi yuvası |
 | snapshot (a preview's web build) | anlık görüntü |
 | spatial index, spatial filter | uzamsal dizin, uzamsal süzgeç |
+| spec (a Nitro Module's) | spec: "TypeScript spec'i" |
 | specifier (an import's) | içe aktarma yolu |
 | stack (memory) | yığın |
 | static export (Next.js) | statik dışa aktarım |
+| start at login | oturum açılınca başlamak |
 | store (a package source's) | depo |
+| store review | mağaza incelemesi |
 | stream (data) | akış: "akış hâlinde" |
 | streaming compile (wasm) | akışlı derleme (streaming compile) |
 | string | string |

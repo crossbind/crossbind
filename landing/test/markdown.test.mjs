@@ -82,6 +82,47 @@ test('escapes backslashes in table cells so an escaped pipe cannot split the row
     assert.equal(markdown.split('\n').at(-1), String.raw`| a\\\|b | C:\\tmp |`);
 });
 
+test('renders a comparison\'s marks as words, and its two sides one after the other', () => {
+    const versus = {
+        type: 'versus',
+        tools: ['Ours', 'Theirs'],
+        rows: [
+            { label: 'Web engine', cells: ['System web view', '[Chromium](/x/)'] },
+            { label: 'Auto-update', cells: [{ mark: 'yes' }, { mark: 'yes', text: 'macOS, Windows' }] },
+            { label: 'Stable', cells: [{ mark: 'no', text: 'Beta' }, { mark: 'yes' }] },
+        ],
+    };
+    const sides = { type: 'sides', sides: [[{ type: 'h3', text: 'Left' }, { type: 'p', text: 'One.' }], [{ type: 'h3', text: 'Right' }]] };
+    assert.equal(renderBlocks([versus, sides], absolute), [
+        '|  | Ours | Theirs |',
+        '| --- | --- | --- |',
+        '| Web engine | System web view | [Chromium](https://example.test/x/) |',
+        '| Auto-update | Yes | Yes (macOS, Windows) |',
+        '| Stable | No (Beta) | Yes |',
+        '',
+        '### Left',
+        '',
+        'One.',
+        '',
+        '### Right',
+    ].join('\n'));
+});
+
+test('renders a comparison of many tools with a row for each tool', () => {
+    const versus = {
+        type: 'versus',
+        isByTool: true,
+        tools: ['Ours', 'Theirs'],
+        rows: [{ label: 'Language', cells: ['JavaScript', 'Go'] }, { label: 'Node.js', cells: [{ mark: 'no' }, { mark: 'yes', text: 'In Bun' }] }],
+    };
+    assert.equal(renderBlocks([versus]), [
+        '| Tool | Language | Node.js |',
+        '| --- | --- | --- |',
+        '| Ours | JavaScript | No |',
+        '| Theirs | Go | Yes (In Bun) |',
+    ].join('\n'));
+});
+
 test('renders entries as list items with their type, and a default on a line of its own', () => {
     const markdown = renderBlocks([{
         type: 'entries',

@@ -69,6 +69,8 @@ of finished translations).
 - The three claims are "Giữ nguyên stack", "C++ và Rust không cần binding" and "Lên kho ứng dụng".
 - Upper case goes through the page's language (`toLocaleUpperCase('vi')`), which keeps every tone mark: "NGUỒN CỦA BẠN".
 - A link to a guide page names the page as its Vietnamese title does: "[Thread và worker](/guide/threads/)".
+- A comparison's title keeps "crossbind vs <tool>", as developers write and search it, and a reason to pick a tool is a
+  sentence about the reader: "Bạn muốn cùng một ứng dụng chạy được cả trên điện thoại."
 - The prompt a reader pastes into their agent is the reader's own words to it: a polite request that starts with its
   verb, as Microsoft's guide (5.3) asks of Copilot prompts, with no pronoun: "Đọc và làm theo hướng dẫn tại {url} để
   thêm crossbind vào dự án này."
@@ -84,6 +86,7 @@ as it is, in Vietnamese word order.
 
 | English | Vietnamese |
 |---|---|
+| action sheet (Apple) | action sheet |
 | addon (Node-API) | addon, the name Node.js gives it: "addon Node-API" |
 | agent (coding) | AI agent; agent alone where the page already said AI agent, or where the English names a kind: "coding agent" |
 | amplification (XML entities) | khuếch đại: "giới hạn khuếch đại" |
@@ -94,6 +97,7 @@ as it is, in Vietnamese word order.
 | Apple Account | Tài khoản Apple, as Apple names it in Vietnamese |
 | area of use (a CRS's) | phạm vi sử dụng |
 | as is (a license's) | “nguyên trạng”: "ĐƯỢC CUNG CẤP “NGUYÊN TRẠNG”" |
+| async function | hàm async: "hàm async của Rust" |
 | attack names (billion laughs, quadratic blowup) | as written: "tấn công billion laughs" |
 | attribute (Rust; a GIS feature's; XML) | thuộc tính (Microsoft); Rust's `#[…]`: attribute |
 | Back (Android's) | nút Quay lại, as Android labels it in Vietnamese |
@@ -104,6 +108,7 @@ as it is, in Vietnamese word order.
 | breaking (a change), major (a version) | không tương thích: "thay đổi không tương thích"; phiên bản major |
 | bridge (generated) | cầu nối: "cầu nối được tạo tự động" |
 | browser | trình duyệt (Microsoft, Vue) |
+| browser engine, web engine | engine trình duyệt, engine web |
 | budget (an error budget) | sai số cho phép |
 | buffer (memory) | buffer: Microsoft's bộ đệm reads as a cache |
 | build (verb) | build: "build dự án" (Vue) |
@@ -120,6 +125,7 @@ as it is, in Vietnamese word order.
 | chroma subsampling | lấy mẫu con sắc độ (chroma subsampling) |
 | client component (React) | client component |
 | code | code, as Vue writes it: "code C++"; mã nguồn for source code |
+| codebase | bộ mã nguồn: "từ một bộ mã nguồn" |
 | command | lệnh (Vue) |
 | compile (noun), compiler | biên dịch, quá trình biên dịch; trình biên dịch (Microsoft) |
 | config (a tool's) | cấu hình; its file is file cấu hình |
@@ -177,6 +183,7 @@ as it is, in Vietnamese word order.
 | function | hàm |
 | garbage collector | bộ thu gom rác (garbage collector) |
 | geodesic, rhumb line | đường trắc địa, đường tà hành |
+| global shortcut (a desktop app's) | phím tắt toàn cục |
 | glue code; glue (the reference's word for it) | glue code; the reference's glue alone: phần code kết nối |
 | graph (a build's dependencies) | đồ thị: "mọi nơi mà đồ thị link nó" |
 | graticule | lưới kinh vĩ tuyến |
@@ -219,6 +226,7 @@ as it is, in Vietnamese word order.
 | log (what a program writes) | log |
 | macro | macro |
 | main export (a package's) | export chính |
+| main process (a desktop app's) | main process |
 | memory | bộ nhớ |
 | menu bar (macOS) | thanh menu |
 | metadata | metadata |
@@ -229,6 +237,7 @@ as it is, in Vietnamese word order.
 | multithreaded, single-threaded | đa luồng, đơn luồng, as Vietnamese developers say them, though a thread stays thread |
 | namespace (XML) | namespace |
 | native | native (Vue): "thư viện native", "code native" |
+| native view | view native: "view native của iOS" |
 | notarize (Apple) | notarize: "notarize ứng dụng" |
 | notices (the license texts an app carries) | thông báo giấy phép |
 | notification service, share extension, widget (Apple app extensions) | as Apple names them; an Apple app extension is app extension, a crossbind one extension của ứng dụng |
@@ -275,6 +284,7 @@ as it is, in Vietnamese word order.
 | registry (npm, crates.io, container images) | registry: "registry npm" |
 | release (a version) | bản phát hành (Microsoft) |
 | release (putting one out), GitHub release | phát hành; bản phát hành trên GitHub |
+| release build | bản build release |
 | release train | đợt phát hành (release train) |
 | relief, shaded relief | địa hình, bóng địa hình |
 | relink kit (LGPL) | bộ relink |
@@ -309,10 +319,13 @@ as it is, in Vietnamese word order.
 | slot (a pointer's, a module's) | slot |
 | snapshot (a preview's web build) | snapshot |
 | spatial index, spatial filter | chỉ mục không gian, bộ lọc không gian |
+| spec (a Nitro Module's) | spec: "spec TypeScript" |
 | specifier (an import's) | đường dẫn import (specifier) |
 | stack (memory) | stack |
+| start at login (a desktop app's) | khởi động cùng hệ thống |
 | static export (Next.js) | static export |
 | store (Conan's package store) | kho: "kho package" |
+| store review | cửa hàng xét duyệt: "không cần cửa hàng xét duyệt" |
 | stream (data) | stream; to stream: xử lý dạng stream |
 | streaming compile (wasm) | biên dịch streaming (streaming compile) |
 | string | chuỗi (string) |

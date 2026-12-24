@@ -39,6 +39,8 @@ wording; the RAE's Ortografía sets numbers, quotation marks and capitals.
 - Quotation marks are angular, «así», with “these” inside them and ‘these’ innermost, as the RAE's Ortografía
   recommends. A question opens with ¿ and an exclamation with ¡.
 - A heading or a title capitalizes its first word and names alone: "Inicio rápido", "Hilos y workers".
+- A comparison's title writes "crossbind vs. <tool>", with the abbreviation's point. A reason to pick a tool is a whole
+  sentence in tú: "Quieres la misma app también en el teléfono." After a tool's name it reads "conviene si …".
 - The headline reads "La cadena de herramientas\nmultiplataforma para JavaScript".
 - The three claims are "Conserva tu stack", "C++ y Rust sin bindings" and "Publica en tiendas".
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`), and Spanish capitals keep their accents:
@@ -61,6 +63,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 |---|---|
 | About panel (macOS) | panel Acerca de |
 | accelerator (a menu item's) | atajo |
+| action sheet (Apple) | hoja de acciones |
 | addon (Node-API) | complemento: complemento de Node-API |
 | advisory (security) | aviso de seguridad |
 | agent (coding) | agente de programación; agente |
@@ -83,6 +86,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | bounding box | rectángulo envolvente |
 | bridge (generated) | puente |
 | Bridge library | biblioteca Bridge |
+| browser engine, web engine | motor de navegador, motor web |
 | budget (an error budget) | margen de error |
 | buffer (memory) | búfer; in a title, memoria: "Punteros y memoria" |
 | build (verb) | compilar |
@@ -99,6 +103,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | checksum | suma de comprobación |
 | chroma subsampling | submuestreo de croma; (chroma subsampling) on first use |
 | chunk (PNG) | chunk (m) |
+| clean build | compilación desde cero: "tiempo de compilación desde cero" |
 | client component (React) | componente de cliente (Client Component) |
 | climb, descent (a track's) | desnivel positivo, desnivel negativo |
 | commit (a file to the repository) | incluir en el repositorio: "inclúyelo en el repositorio" |
@@ -158,6 +163,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | garbled text | texto corrupto |
 | geodesic, rhumb line | geodésica, loxodrómica |
 | geotransform (GDAL) | geotransformación |
+| global shortcut | atajo de teclado global |
 | glue code | código de unión |
 | Google sign-in | sesión de Google |
 | graph (of extensions) | grafo |
@@ -208,11 +214,13 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | Machine settings (~/.crossbind/config.json) | ajustes locales |
 | macro | macro (f) |
 | main export (a package's) | exportación principal |
+| main process (a desktop app's) | proceso principal |
 | metadata | metadatos |
 | mount | montar |
 | multithreaded, single-threaded | multihilo, de un solo hilo |
 | namespace (XML) | espacio de nombres |
 | native | nativo |
+| native view | vista nativa |
 | none (a value) | ninguno |
 | northing | coordenada norte |
 | notarize (Apple) | notarizar |
@@ -259,6 +267,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | publisher (a store extension) | publicador; a software publisher, as a signature names it: editor |
 | push (notification) | push (m): "un push silencioso" |
 | quick action (iOS, Android) | acción rápida |
+| raw results (a benchmark's) | resultados sin procesar |
 | recipe | receta |
 | registry (npm, crates.io, container images) | registro: el registro de npm, un registro de imágenes |
 | registry mirror | réplica del registro |
@@ -299,15 +308,18 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | slot (a pointer's, a module's) | ranura: ranura del puntero |
 | snapshot (a preview's web build) | instantánea |
 | spatial index, spatial filter | índice espacial, filtro espacial |
+| spec (a Nitro Module's) | spec (f): "una spec de TypeScript" |
 | specifier (an import's) | especificador de módulo |
 | splash screen | pantalla de arranque |
 | stack (memory) | pila |
 | staging folder | carpeta de preparación |
 | standalone package | paquete independiente |
+| start at login | arranque automático al iniciar sesión |
 | static export (Next.js) | exportación estática |
 | static library (a .a archive) | biblioteca estática |
 | status tray (Linux) | bandeja de estado |
 | store (a package source's) | almacén |
+| store review | revisión de una tienda: "sin pasar por la revisión de una tienda" |
 | stream (data) | flujo: "por flujos" |
 | streaming compile (wasm) | compilación en streaming (streaming compile) |
 | string | string (m) |

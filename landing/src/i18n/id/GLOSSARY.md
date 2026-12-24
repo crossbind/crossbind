@@ -78,6 +78,8 @@ legal code (creativecommons.org/licenses/by/4.0/legalcode.id).
 - Upper case goes through the page's language (`toLocaleUpperCase('id')`); Indonesian has no letter of its own to
   case: "SUMBER ANDA", "YANG ANDA RILIS".
 - A link to a guide page names the page as its Indonesian title does: "[Thread dan worker](/guide/threads/)".
+- A comparison's title keeps "crossbind vs <tool>", as developers write and search it, and a reason to pick a tool is a
+  sentence about the reader: "Anda juga ingin aplikasi yang sama di ponsel."
 - The prompt a reader pastes into their agent is the reader's own words to it, in the imperative, which takes no
   pronoun, and in the formal tone Microsoft's guide (5.3) asks of Copilot prompts: "Baca dan ikuti petunjuk di {url}
   untuk menambahkan crossbind ke proyek ini."
@@ -102,6 +104,7 @@ sentence that uses the term.
 | abort (a program's) | membatalkan program (abort), menghentikan paksa |
 | abuse | penyalahgunaan |
 | accelerator, separator (a menu's) | pintasan, pemisah |
+| action sheet (Apple) | lembar tindakan |
 | adapter | adapter |
 | addon (Node-API) | addon, the name Node.js gives it: "addon Node-API" |
 | age rating | peringkat usia (Microsoft's rating, peringkat) |
@@ -117,6 +120,7 @@ sentence that uses the term.
 | array | larik (Microsoft); (array) on a page's first use; a JavaScript typed array stays typed array |
 | as is (a license's) | apa adanya, as Creative Commons 4.0's Indonesian legal code writes it: "DISEDIAKAN “APA ADANYA”" |
 | associated data, ciphertext, test vector | data terkait, cipherteks, vektor uji |
+| async function | fungsi asinkron: "Fungsi Rust asinkron" |
 | attack names (billion laughs, quadratic blowup) | as written: "serangan billion laughs" |
 | attribute (Rust; a GIS feature's; XML) | atribut (Microsoft); for Rust, "atribut (attribute)" on first use |
 | axis | sumbu |
@@ -134,7 +138,7 @@ sentence that uses the term.
 | branch, default branch (Git) | cabang, cabang default (Microsoft); a commit stays commit |
 | bridge (generated) | bridge (Microsoft): "bridge yang dihasilkan" |
 | browser | browser (Microsoft); never peramban |
-| browser engine | mesin browser |
+| browser engine, web engine | mesin browser, mesin web |
 | budget (an error budget) | margin kesalahan |
 | buffer (memory) | buffer (Microsoft); in a title, memori: "Pointer dan memori" |
 | bug | bug |
@@ -166,6 +170,7 @@ sentence that uses the term.
 | client | klien |
 | client component (React) | Client Component, as React names it |
 | clipboard | clipboard (Microsoft) |
+| codebase | basis kode: "satu basis kode" |
 | codec | codec, as the demos print it |
 | collaborator | kolaborator |
 | command, command line | perintah, baris perintah (Microsoft) |
@@ -284,6 +289,7 @@ sentence that uses the term.
 | geodesic, rhumb line | geodesik, loksodrom |
 | geospatial, imaging | geospasial, pencitraan |
 | global scope, top-level await | cakupan global, `await` tingkat atas |
+| global shortcut (a desktop app's) | pintasan global |
 | glue code | kode perekat; (glue code) on first use |
 | graticule | jaring koordinat; (graticule) on first use |
 | greyscale | skala abu-abu |
@@ -352,6 +358,7 @@ sentence that uses the term.
 | loop | perulangan |
 | macro | makro (Microsoft) |
 | main export (a package's) | ekspor utama |
+| main process (a desktop app's) | proses utama |
 | maintainer (a Debian package's) | pengelola |
 | major version | versi utama |
 | manifest | manifes; a multi-arch index: indeks multi-arsitektur |
@@ -370,6 +377,7 @@ sentence that uses the term.
 | multithreaded, single-threaded | multithread, single-thread: "build multithread" |
 | namespace (XML) | namespace |
 | native | native, as id.react.dev keeps it: "kode native", "aplikasi native" |
+| native view | tampilan native |
 | network share | folder bersama jaringan |
 | networking | jaringan |
 | notarize (Apple) | menotarisasi, notarisasi |
@@ -446,6 +454,7 @@ sentence that uses the term.
 | regular expression | regex (Microsoft) |
 | release (a version) | rilis (Microsoft): "rilis 2.0.0" |
 | release (putting one out), GitHub release | rilis, merilis; GitHub Release, as GitHub names it |
+| release build | build rilis |
 | release candidate | kandidat rilis |
 | release train | kereta rilis; (release train) on first use |
 | relief, shaded relief | relief, relief berbayang |
@@ -515,16 +524,19 @@ sentence that uses the term.
 | socket | soket |
 | source stamp | penanda sumber |
 | spatial index, spatial filter | indeks spasial (Microsoft), filter spasial |
+| spec (a Nitro Module's) | spec: "spec TypeScript" |
 | specifier (an import's) | jalur impor |
 | square degrees | derajat persegi |
 | stack (memory) | stack |
 | stack trace | stack trace |
 | stage, staging | staging (Microsoft) |
 | staple (a notarization ticket) | melekatkan (staple); menempelkan reads as paste |
+| start at login (a desktop app's) | terbuka otomatis saat masuk ke sistem |
 | static | statis, as KBBI spells it (Microsoft writes statik) |
 | static export (Next.js) | ekspor statis |
 | static initializer | penginisialisasi statis |
 | status tray (a Linux desktop's) | baki status |
+| store review | peninjauan toko |
 | stream (data) | aliran (Microsoft, a sequence of bytes): "aliran data"; as an adverb, secara streaming |
 | streaming compile (wasm) | kompilasi streaming |
 | string | string (Microsoft) |

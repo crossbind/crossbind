@@ -481,6 +481,16 @@ Every term Turkish decided, and the ones the Polish pages added.
 | packager (an extension's: it makes a form, as a `.dmg` or an MSIX package, from an output) | moduł pakujący (m), moduły pakujące |
 | part (an app's, `app:part`) | część (f): "natywna część aplikacji" |
 | workspace root | katalog główny obszaru roboczego |
+| action sheet (iOS) | arkusz akcji: "okna dialogowe, arkusze akcji" |
+| browser engine, web engine | silnik przeglądarki |
+| global shortcut (a keyboard's, system-wide) | globalny skrót klawiaturowy |
+| main process (Electron, Electrobun) | proces główny |
+| native view | widok natywny: "widoki natywne" |
+| spec (a TypeScript or Nitro spec) | specyfikacja: "specyfikacja TypeScript" |
+| start at login | uruchamianie przy logowaniu |
+| store review | weryfikacja w sklepie: "bez weryfikacji w sklepie"; App Review keeps its name |
+| update without a store | aktualizacja bez sklepu |
+| vs (in a comparison's title) | as written: "crossbind vs {tool}"; a heading keeps the name in the nominative: "Kiedy sprawdzi się {tool}" |
 
 ## Names
 

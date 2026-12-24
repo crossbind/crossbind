@@ -2,6 +2,7 @@ import agent from './agent.js';
 import appUi from './app-ui/index.js';
 import apps from './apps.js';
 import changelog from './changelog.js';
+import compare from './compare.js';
 import releaseNotes from '../../../generated/changelog-es.js';
 import examples from './examples.js';
 import extensions from './extensions/index.js';
@@ -29,7 +30,7 @@ import ui from './ui.js';
 const pageCatalogs = {
     ...guide, ...reference, ...tutorial, '/playground/': playground, '/examples/*': examples, ...extensions,
     '/lab/': lab,
-    '/extensions/': { ...extensions['/extensions/'], ...portFrame }, ...ports, '/changelog/': changelog, '/packages/*': packagePages,
+    '/extensions/': { ...extensions['/extensions/'], ...portFrame }, ...ports, '/changelog/': changelog, '/compare/*': compare, '/packages/*': packagePages,
     '/agent/': agent, '/support/': support, '/privacy/': privacy, '/terms/': terms, '/license/': license,
 };
 

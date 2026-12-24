@@ -45,7 +45,9 @@ if (typeof document !== 'undefined') {
 function titleFor(page, lang) {
     if (!page) return translate(lang, SITE_TITLE);
     if (page.kind === 'lab') return page.title;
-    return `${page.headTitle ?? page.title} · ${BRAND}`;
+    const title = page.headTitle ?? page.title;
+    // A comparison's own title names crossbind already.
+    return page.kind === 'compare' && title.includes(BRAND) ? title : `${title} · ${BRAND}`;
 }
 
 // Per-route <head>. These tags are deliberately absent from index.html: every page needs its own

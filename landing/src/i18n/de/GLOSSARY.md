@@ -53,6 +53,8 @@ plural where it lists the word.
   "1 Datei", "0 Dateien", "1,5 Stunden".
 - A heading or a title capitalizes its first word and every noun, as German spelling does: "Schnellstart", "Threads
   und Worker", "Zeiger und Speicher".
+- A comparison's title writes "crossbind vs. <tool>", with the point Duden gives „vs.“. A reason to pick a tool is a
+  whole sentence in du: "Du willst dieselbe App auch auf Smartphones." After a tool's name it reads "passt, wenn …".
 - The headline reads "Die plattformübergreifende\nToolchain für JavaScript".
 - The three claims are "Dein Stack bleibt", "C++ & Rust ohne Bindings" and "In Stores veröffentlichen".
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`): ß becomes SS, umlauts stay: SCHLIESSEN,
@@ -80,6 +82,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 |---|---|
 | About panel (macOS) | Fenster „Über“ |
 | accelerator (a menu item's) | Tastenkürzel (das): "deren Tastenkürzel die Seite ändern darf" |
+| action sheet (Apple) | Action Sheet (das), Action Sheets |
 | addon (Node-API) | Add-on (das), Add-ons: Node-API-Add-on |
 | agent (coding) | Coding-Agent (der), Coding-Agenten; Agent |
 | allowlist | Allowlist (die): "Eine URL-Allowlist mit dem eigenen Parser von libcurl" |
@@ -105,6 +108,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | Boolean, Number, BigInt (JavaScript's types) | as written in code; in prose Boolean (der), Booleans, and Number (die): "eine 64-Bit-Number" |
 | bounding box | Begrenzungsrahmen |
 | bridge (generated) | Bridge (die), Bridges |
+| browser engine, web engine | Browser-Engine (die), Web-Engine (die) |
 | budget (an error budget) | Spielraum: Fehlerspielraum |
 | buffer (memory) | Puffer (der); in a title, Speicher: "Zeiger und Speicher" |
 | build (verb) | bauen: "crossbind baut C++ für jedes Ziel" |
@@ -126,6 +130,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | chroma subsampling | Farbunterabtastung; (Chroma-Subsampling) on first use |
 | chunk (PNG) | Chunk (der), Chunks |
 | city names (sample data) | the German name where German has one (Peking, Moskau, Singapur, Tokio); every other as written (Mumbai, Sydney) |
+| clean build | Clean Build (der); in a compound with hyphens: "Clean-Build-Zeit" |
 | client component (React) | Client-Komponente (Client Component) |
 | climb, descent (a track's) | Aufstieg, Abstieg |
 | codec, encoder, decoder | Codec (der), Codecs; Encoder (der), Encoder; Decoder (der), Decoder |
@@ -213,6 +218,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | gate (a capability's) | Zugangssperre |
 | geodesic, rhumb line | Geodäte, Loxodrome |
 | geotransform (GDAL) | Geotransformation |
+| global shortcut | globales Tastenkürzel |
 | glue code | Glue-Code (der) |
 | Google sign-in | Google-Anmeldung |
 | graticule | Gradnetz |
@@ -267,6 +273,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | Machine settings (~/.crossbind/config.json) | lokale Einstellungen |
 | macro | Makro (das), Makros |
 | main export (a package's) | Hauptexport (der) |
+| main process (a desktop app's) | Hauptprozess (der) |
 | member (a class's) | Member (der), Member: "Öffentliche Member" |
 | menu bar, notification area, status tray | Menüleiste (macOS), Infobereich (Windows), Statusbereich (Linux) |
 | menu item, submenu, separator, standard menu | Eintrag, Untermenü, Trennlinie, Standardmenü |
@@ -276,6 +283,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | multithreaded, single-threaded | mit mehreren Threads, mit einem Thread; in a compound Multithread-, Single-Thread-: Multithread-Build |
 | namespace (XML) | Namensraum |
 | native | nativ |
+| native view | native View (die), native Views |
 | NDK (Android's) | NDK (das): "das NDK" |
 | NoData value | NoData-Wert (der), NoData-Werte |
 | none (a value) | keine |
@@ -333,6 +341,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | public (a package's headers or API) | öffentlich; public and private stay as C++ keywords for members |
 | publisher (a store's extension) | Publisher (der), Publisher |
 | push, push token, silent push | Push (der), Pushes; Push-Token (das); stiller Push |
+| raw results (a benchmark's) | Rohdaten |
 | reader, writer (a library's) | Reader (der), Writer (der), their plurals as written |
 | README | README (die), READMEs: "die README des Plugins" |
 | recipe | Rezept |
@@ -383,12 +392,15 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | slot (a pointer's, a module's) | Slot (der): Zeiger-Slot |
 | snapshot (a preview's web build) | Snapshot (der) |
 | spatial index, spatial filter | räumlicher Index, räumlicher Filter |
+| spec (a Nitro Module's) | Spec (die): "eine TypeScript-Spec" |
 | specifier (an import's) | Modulbezeichner |
 | stack (memory) | Stack (der) |
 | staging folder | Staging-Ordner |
 | staple (Apple's notarization ticket) | das Ticket anheften |
+| start at login | Autostart (der) |
 | static export (Next.js) | statischer Export |
 | static library (a .a archive) | statische Bibliothek |
+| store review | Store-Prüfung (die): "ohne Store-Prüfung" |
 | stream (data) | Stream (der): "als Stream" |
 | streaming compile (wasm) | Streaming-Kompilierung |
 | string | String (der), Strings |

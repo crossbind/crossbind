@@ -7,11 +7,6 @@ import { ACCOUNT_URL, loginUrl } from './client.js';
 // The run controls the playground and the tutorial share, with the site's sign-in; useSession.js and @crossbind/learn's
 // useRunner.js hold their state.
 
-// The page's h1, for screen readers only: the navbar's Playground already names the page on screen.
-export const visuallyHidden = {
-    position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap',
-};
-
 export const linkButtonStyle = (tokens, color = tokens.accentText) => ({
     background: 'none', border: 'none', padding: 0, color, cursor: 'pointer', font: 'inherit',
 });

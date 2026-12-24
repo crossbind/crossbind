@@ -54,6 +54,8 @@ Portuguesa (VOLP) sets the spelling.
 - The three claims are "Mantenha sua stack", "C++ e Rust sem bindings" and "Publique nas lojas".
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`), and Portuguese capitals keep their
   accents: VERSÃO, PÁGINAS.
+- A comparison's title keeps "crossbind vs <tool>", as developers write and search it, and a reason to pick a tool is a
+  sentence about the reader: "Você quer o mesmo app também no celular."
 - A link to a guide page names the page as its Brazilian Portuguese title does: "[Threads e
   workers](/guide/threads/)".
 - Product UI labels stay as the product shows them in English: Settings › Accounts, "Release apps to testing tracks".
@@ -74,6 +76,7 @@ log, string, wrapper.
 |---|---|
 | About panel (macOS) | painel Sobre |
 | accelerator (a menu item's) | atalho de teclado: "os atalhos de teclado dos itens de menu" |
+| action sheet (Apple) | folha de ações |
 | addon (Node-API) | addon (m): "um addon de Node-API" |
 | agent (coding) | agente de programação; agente |
 | amplification (XML entities) | amplificação: limite de amplificação |
@@ -83,6 +86,7 @@ log, string, wrapper.
 | area of use (a CRS's) | área de uso |
 | array | array (m): "um array de JavaScript" |
 | as is (a license's) | “NO ESTADO EM QUE SE ENCONTRA”, as Brazilian licenses write it |
+| async function | função assíncrona |
 | attack names (billion laughs, quadratic blowup) | as written: "o ataque billion laughs" |
 | attribute (Rust; a GIS feature's; XML) | atributo; (attribute) on first use for Rust |
 | Back (Android's) | botão Voltar, as Android names it: "o botão Voltar do Android"; a page takes it: "cuida do botão Voltar" |
@@ -93,6 +97,7 @@ log, string, wrapper.
 | blob | blob (m) |
 | bounding box | caixa delimitadora |
 | bridge (generated) | ponte |
+| browser engine, web engine | motor de navegador, motor web |
 | budget (an error budget) | margem de erro |
 | buffer (memory) | buffer (m); in a title, memória: "Ponteiros e memória" |
 | build (verb) | compilar |
@@ -178,6 +183,7 @@ log, string, wrapper.
 | garbled text | texto corrompido |
 | geodesic, rhumb line | geodésica, loxodromia |
 | geotransform (GDAL) | geotransformação |
+| global shortcut | atalho global |
 | glue code | código de ligação |
 | Google sign-in | login do Google |
 | graticule | gratícula |
@@ -227,6 +233,7 @@ log, string, wrapper.
 | Machine settings (~/.crossbind/config.json) | configurações locais |
 | macro | macro (f) |
 | main export (a package's) | exportação principal |
+| main process (a desktop app's) | processo principal |
 | menu bar (macOS) | barra de menus |
 | metadata | metadados |
 | Module (the reference page) | Module, the API's own name, as the page's title and its links' text |
@@ -234,6 +241,7 @@ log, string, wrapper.
 | multithreaded, single-threaded | multithread, de uma só thread |
 | namespace (XML) | namespace (m) |
 | native | nativo |
+| native view | view nativa (f): "views nativas" |
 | none (a value) | nenhum |
 | northing | coordenada norte |
 | notarize (Apple) | notarizar |
@@ -324,14 +332,17 @@ log, string, wrapper.
 | slot (a pointer's, a module's) | slot (m): o slot do ponteiro |
 | snapshot (a preview's web build) | snapshot (m) |
 | spatial index, spatial filter | índice espacial, filtro espacial |
+| spec (a Nitro Module's) | spec (f): "uma spec em TypeScript" |
 | specifier (an import's) | especificador de módulo |
 | stack (memory) | pilha |
 | staging folder | pasta de preparação |
 | standalone package | pacote standalone |
 | staple (Apple's notarization ticket) | anexar o ticket |
+| start at login | iniciar com o sistema: "um app que inicie com o sistema" |
 | static export (Next.js) | exportação estática |
 | static library (a .a archive) | biblioteca estática |
 | status tray (Linux) | bandeja de status |
+| store review | revisão da loja |
 | stream (data) | stream (m): "por streams" |
 | streaming compile (wasm) | compilação em streaming (streaming compile) |
 | string | string (f): "uma string", as pt-br.react.dev keeps it |
