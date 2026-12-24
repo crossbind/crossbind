@@ -3,6 +3,8 @@ export default {
     'App Store': 'App Store',
     'Upload an iOS app to App Store Connect and TestFlight with one command, hand it to App Review, and keep its listing in files.':
         'Envie um app de iOS para o App Store Connect e o TestFlight com um comando, entregue-o ao App Review e mantenha a página da loja dele em arquivos.',
+    'For a new app, [Your first App Store release](/guide/first-app-store-release/) puts every step in order.':
+        'Para um app novo, [Sua primeira publicação na App Store](/guide/first-app-store-release/) coloca cada etapa em ordem.',
     '`crossbind upload app-store -p ios` builds the iOS app on a Mac with Xcode and uploads it to App Store Connect; TestFlight hands it to testers once Apple has processed it, usually within 5 to 30 minutes. `-p macos` sends the macOS app instead, and `-p ios,macos` both. Without `-p`, the upload sends the platforms `crossbind.config.js` names, where `host` on a Mac is macOS alone. `crossbind release app-store -p ios` then hands the version to App Review, with its listing and no build.':
         '`crossbind upload app-store -p ios` compila o app de iOS em um Mac com o Xcode e o envia ao App Store Connect; o TestFlight o entrega a quem testa o app assim que a Apple termina de processá-lo, geralmente em 5 a 30 minutos. `-p macos` envia o app de macOS no lugar dele, e `-p ios,macos` envia os dois. Sem `-p`, o envio manda as plataformas que o `crossbind.config.js` indica, onde `host` em um Mac é só o macOS. `crossbind release app-store -p ios` então entrega a versão ao App Review, com a página da loja e sem compilar.',
     'What it needs': 'Do que ele precisa',

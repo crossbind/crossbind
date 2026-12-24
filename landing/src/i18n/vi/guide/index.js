@@ -37,6 +37,7 @@ import nativeFunctions from './native-functions.js';
 import nativeUI from './native-ui.js';
 import installers from './installers.js';
 import updates from './updates.js';
+import firstAppStoreRelease from './first-app-store-release.js';
 import appStore from './app-store.js';
 import googlePlay from './google-play.js';
 import githubReleases from './github-releases.js';
@@ -91,6 +92,7 @@ export default {
     '/guide/native-ui/': nativeUI,
     '/guide/installers/': installers,
     '/guide/updates/': updates,
+    '/guide/first-app-store-release/': firstAppStoreRelease,
     '/guide/app-store/': appStore,
     '/guide/google-play/': googlePlay,
     '/guide/github-releases/': githubReleases,
