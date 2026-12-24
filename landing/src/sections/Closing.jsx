@@ -1,3 +1,4 @@
+import COMPARE_PAGE from '../compare/index.js';
 import { AUTHOR_URL } from '../data.js';
 import { useI18n } from '../i18n/context.jsx';
 import { msg } from '../i18n/index.js';
@@ -10,6 +11,7 @@ import TERMS_PAGE from '../pages/terms.js';
 // footer keeps only what the navbar lacks.
 const LINKS = [
     { label: msg('MIT License'), href: LICENSE_PAGE.href },
+    { label: msg('Compare'), href: COMPARE_PAGE.href },
     { label: msg('Support'), href: SUPPORT_PAGE.href },
     { label: msg('Privacy'), href: PRIVACY_PAGE.href },
     { label: msg('Terms'), href: TERMS_PAGE.href },

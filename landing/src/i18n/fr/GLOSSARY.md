@@ -75,6 +75,8 @@ its gender and plural. Typography is France's, the rules of the Imprimerie natio
   which takes the plural.
 - A heading or a title capitalizes its first word and proper names alone, as French writes titles: "Démarrage
   rapide", "Threads et workers", "Pointeurs et mémoire".
+- A comparison's title keeps "crossbind vs <tool>", as developers write and search it. A reason to pick a tool is a
+  whole sentence in vous: "Vous voulez aussi la même app sur téléphone." After a tool's name it reads "convient si …".
 - The headline reads "La chaîne d’outils\nmultiplateforme pour JavaScript".
 - The three claims are "Gardez vos outils", "C++ et Rust sans code de liaison" and "Publication en boutique".
 - Upper case goes through the page's language (`toLocaleUpperCase('fr')`), and French capitals keep their accents, as
@@ -105,6 +107,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | ABI, CLI, OS, SBOM, vCPU | ABI (f), CLI (f), OS (m), SBOM (m), vCPU (m), each invariable: « l’ABI de Node-API est stable », « Installez la CLI », « 4 vCPU » |
 | About panel (macOS) | fenêtre « À propos » |
 | action input (GitHub Actions) | paramètre d’entrée (m), as GitHub’s French docs write it: « le paramètre d’entrée `fork-user` de l’action » |
+| action sheet (Apple) | feuille d’actions (f), feuilles d’actions |
 | addon (Node-API) | addon (m), addons : addon Node-API |
 | age rating | classification par âge (f), classifications par âge |
 | agent (coding) | agent de codage (m), agents de codage ; agent |
@@ -134,6 +137,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | border (a window's) | bordure (f) : « le titre et la bordure de la fenêtre » |
 | bounding box | rectangle englobant (m) |
 | bridge (generated) | bridge (m), bridges |
+| browser engine, web engine | moteur de navigateur (m), moteur web (m) |
 | budget (an error budget) | marge (f) : marge d’erreur |
 | buffer (memory) | tampon (m), as MDN writes it; in a title, mémoire : « Pointeurs et mémoire » |
 | bug, debug | bug (m), bugs ; déboguer, débogage (m), as fr.react.dev and FranceTerme write them; never bogue |
@@ -158,6 +162,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | chroma subsampling | sous-échantillonnage de la chrominance (m) ; (chroma subsampling) on first use |
 | chunk (PNG) | chunk (m), chunks |
 | city names (sample data) | the French name where French has one (Pékin, Moscou, Singapour, Londres, Le Caire); every other as written (Mumbai, Sydney, Tokyo) |
+| clean build | build complet (m): « temps de build complet » |
 | client component (React) | composant client (m) (Client Component) |
 | climb, descent (a track's) | dénivelé positif, dénivelé négatif |
 | clipboard | presse-papiers (m), invariable |
@@ -261,6 +266,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | geodesic, rhumb line | géodésique (f), loxodromie (f) |
 | GeoTIFF | GeoTIFF (m), invariable: les GeoTIFF |
 | geotransform (GDAL) | géotransformation (f) |
+| global shortcut | raccourci clavier global (m), raccourcis clavier globaux |
 | glue code | code de liaison (m) |
 | Google sign-in | connexion Google (f) |
 | graticule | canevas (m) |
@@ -323,6 +329,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | Machine settings (~/.crossbind/config.json) | paramètres locaux (m) |
 | macro | macro (f), macros |
 | main export (a package's) | export principal (m) |
+| main process (a desktop app's) | processus principal (m) |
 | map (a C++ container), map (geography) | map (f), maps : « Vecteurs, maps et enums » ; a geographic map is a carte (f) |
 | measured | tried for real: testé, « la signature Windows a été testée avec une clé jetable » ; a time, a size or a distance: mesuré, « Mesures effectuées dans Node.js » |
 | member (a class's) | membre (m) : les membres publics |
@@ -335,6 +342,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | multithreaded, single-threaded | multithread, monothread : un build multithread |
 | namespace (XML) | espace de noms (m) |
 | native | natif |
+| native view | vue native (f), vues natives |
 | NDK (Android's) | NDK (m) : le NDK |
 | NoData value | valeur NoData (f) |
 | none (a value) | aucun, aucune ; néant where one value fills slots of both genders (curl’s none, in nine apps) |
@@ -403,6 +411,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | push (a push notification) | push (m), invariable : « les push » |
 | quick action (iOS) | action rapide (f) |
 | raster | raster (m), rasters |
+| raw results (a benchmark's) | résultats bruts (m) |
 | reader, writer (a library's) | reader (m), writer (m), as written |
 | README | README (m) : « le README du plugin » |
 | recipe | recette (f) |
@@ -459,15 +468,18 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | snapshot (a preview's web build) | instantané (m) |
 | socket | socket (m), sockets |
 | spatial index, spatial filter | index spatial (m), filtre spatial (m) |
+| spec (a Nitro Module's) | spec (f), specs: « une spec TypeScript » |
 | specifier (an import's) | spécificateur de module (m) |
 | stack (memory) | pile (f) |
 | stack frame | cadre de pile (m) |
 | staging folder | dossier de préparation (m) |
 | staple (Apple's notarization ticket) | agrafer le ticket |
+| start at login | lancement à l’ouverture de session (m) |
 | static export (Next.js) | export statique (m) |
 | static library (a .a archive) | bibliothèque statique (f) |
 | status code (a C function's) | code d’état (m) : « un code d’état devient une exception » |
 | sticker | sticker (m), stickers |
+| store review | validation par un store (f): « sans validation par un store » |
 | stream (data) | flux (m) : « en flux » |
 | streaming compile (wasm) | compilation en streaming (f) (streaming compile) |
 | string | chaîne (f), chaîne de caractères, as MDN writes it |

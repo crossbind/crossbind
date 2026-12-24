@@ -70,6 +70,8 @@ glossary's Колбэк-функция, the Playground).
 - The home page's source and target cards are tight: "Headers in src/native" is "Файлы .h в src/native" and "Native
   executables" "Нативные программы", there and in the guide's heading, as "Заголовочные файлы в src/native" and
   "Нативные исполняемые файлы" ran 34 px and 9 px past their cards at 1280 px.
+- A comparison's title keeps "crossbind vs <tool>", as developers write and search it, and a reason to pick a tool is a
+  whole sentence to вы: "Вы хотите писать ядро приложения на Rust."
 - Upper case through the page's language (`toLocaleUpperCase('ru')`): an English label in capitals is in Russian
   capitals, ё included (ЕЩЁ).
 - Place names in sample data take their Russian names: Пекин, Токио, Мумбаи, Нью-Йорк.
@@ -84,6 +86,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 |---|---|
 | accelerator (a menu item's) | сочетание клавиш |
 | accessor (a binding's) | метод доступа: "методы доступа" |
+| action sheet (Apple) | action sheet, as Apple names it |
 | activity (Android) | activity (ж.), as Android names it; a trampoline activity: промежуточная activity |
 | addon (Node-API) | аддон: "нативный аддон Node-API" |
 | agent (coding) | агент; ИИ-агент where agent alone could read as a person |
@@ -106,6 +109,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | blob | Blob, as MDN writes it |
 | bootstrapper (Windows) | начальный загрузчик |
 | bridge (generated) | мост: "сгенерированный мост" |
+| browser engine, web engine | браузерный движок, веб-движок |
 | budget (an error budget) | допустимая погрешность |
 | buffer (memory) | буфер |
 | build (verb) | собирать, собрать |
@@ -171,6 +175,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | function-like macro | функциональный макрос |
 | garbage collector | сборщик мусора |
 | geodesic, rhumb line | ортодромия (геодезическая линия), локсодромия |
+| global shortcut | глобальное сочетание клавиш |
 | glue code | связующий код |
 | graticule | градусная сетка |
 | Guide | Руководство |
@@ -213,6 +218,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | log (what a program writes) | лог |
 | macro | макрос |
 | main export (a package's) | основной экспорт |
+| main process (a desktop app's) | главный процесс |
 | menu bar (macOS) | строка меню |
 | metadata | метаданные |
 | mixed content | смешанное содержимое |
@@ -220,6 +226,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | multithreaded, single-threaded | многопоточный, однопоточный |
 | namespace (XML) | пространство имён |
 | native | нативный (ru.react.dev) |
+| native view | нативный компонент |
 | notarize (Apple) | нотаризация, пройти нотаризацию |
 | notices (the license texts an app carries) | уведомления о лицензиях |
 | notification area (Windows) | область уведомлений |
@@ -301,10 +308,13 @@ Every term Turkish decided, and the ones the Russian pages added.
 | slot (a pointer's, a module's) | слот |
 | snapshot (a preview's web build) | снимок |
 | spatial index, spatial filter | пространственный индекс, пространственный фильтр |
+| spec (a Nitro Module's) | спецификация: "спецификация TypeScript" |
 | specifier (an import's) | путь импорта |
 | stack (memory) | стек |
 | standalone | автономный |
+| start at login | запуск при входе в систему |
 | static export (Next.js) | статический экспорт |
+| store review | проверка в магазине |
 | stream (data) | поток данных; to stream: обрабатывать потоком, потоковый. A thread is поток alone |
 | streaming compile (wasm) | потоковая компиляция (streaming compile) |
 | string | строка |

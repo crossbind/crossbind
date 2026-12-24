@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import HomeNav from './components/HomeNav.jsx';
 import Nav from './components/Nav.jsx';
 import ChangelogPage from './changelog/ChangelogPage.jsx';
+import ComparePage from './compare/ComparePage.jsx';
 import Guide from './guide/Guide.jsx';
 import DocumentPage from './pages/DocumentPage.jsx';
 import ExtensionPage from './pages/ExtensionPage.jsx';
@@ -42,8 +43,8 @@ function currentPath(url) {
     return typeof location === 'undefined' ? '/' : location.pathname;
 }
 
-// Libraries, Integrations, Examples, the playground, the tutorial, Privacy and License are pages of their own;
-// everything else that is not the landing renders in the guide shell.
+// Libraries, Integrations, Examples, the playground, the tutorial, the comparisons, Privacy and License are pages of
+// their own; everything else that is not the landing renders in the guide shell.
 function Page({ tokens, page }) {
     if (page.kind === 'port') return <PortPage tokens={tokens} page={page} />;
     if (page.kind === 'extensions') return <ExtensionsPage tokens={tokens} page={page} />;
@@ -56,6 +57,7 @@ function Page({ tokens, page }) {
     if (page.kind === 'changelog') return <ChangelogPage tokens={tokens} page={page} />;
     if (page.kind === 'packages') return <PackagesPage tokens={tokens} page={page} />;
     if (page.kind === 'package') return <PackagePage tokens={tokens} page={page} />;
+    if (page.kind === 'compare') return <ComparePage tokens={tokens} page={page} />;
     if (page.kind === 'document') return <DocumentPage tokens={tokens} page={page} />;
     return <Guide tokens={tokens} page={page} />;
 }

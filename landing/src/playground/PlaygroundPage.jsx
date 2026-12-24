@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import {
     PLAYGROUND_DRAFT_KEY, editDraft, projectOf, readDrafts, updateDrafts, without,
 } from '../../../tooling/learn/src/drafts.js';
+import { visuallyHidden } from '../components/ui.jsx';
 import ModernWorkspace from './ModernWorkspace.jsx';
 import PackageDialog from './PackageDialog.jsx';
 import { CONFIG } from './ProjectPanel.jsx';
 import TurboBar from './TurboBar.jsx';
 import TurboWorkspace from './TurboWorkspace.jsx';
-import { Notice, Toolbar, linkButtonStyle, visuallyHidden } from './parts.jsx';
+import { Notice, Toolbar, linkButtonStyle } from './parts.jsx';
 import {
     MAIN, addFile, addPackage, removeFile, removePackage, setFile,
 } from '../../../tooling/learn/src/project.js';

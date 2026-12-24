@@ -100,8 +100,8 @@ export default {
         'Bản build Android link nguyên các archive: code không dùng đến không bị loại bỏ ở đó.',
     'iOS and macOS builds need Xcode on a Mac, and iOS also CocoaPods. Rust for those platforms needs a local cargo. WASI commands need wasmtime on PATH.':
         'Bản build iOS và macOS cần Xcode trên máy Mac, và iOS còn cần CocoaPods. Rust cho các nền tảng đó cần cargo cục bộ. Lệnh WASI cần wasmtime trong PATH.',
-    'There is no performance claim: a hand-written loop in JIT JavaScript can match the same algorithm in Wasm. The value is the libraries you would otherwise rewrite.':
-        'Không có cam kết nào về hiệu năng: một vòng lặp viết tay trong JavaScript có JIT có thể ngang bằng cùng thuật toán đó trong Wasm. Giá trị nằm ở các thư viện mà nếu không bạn sẽ phải viết lại.',
+    'crossbind makes no general performance guarantee: speed depends on the workload, the runtime and the data that crosses the native boundary, and a hand-written loop in JIT JavaScript can match the same algorithm in Wasm. [Published comparisons](/compare/) include their method and raw results.':
+        'crossbind không đưa ra cam kết chung nào về hiệu năng: tốc độ tùy vào loại công việc, runtime và dữ liệu đi qua ranh giới native, và một vòng lặp viết tay trong JavaScript có JIT có thể ngang bằng cùng thuật toán đó trong Wasm. [Các bài so sánh đã công bố](/compare/) có kèm phương pháp đo và kết quả thô.',
     'crossbind 2.0 is in beta: prereleases carry no compatibility guarantee until the first stable release.':
         'crossbind 2.0 đang ở giai đoạn beta: các bản prerelease không có cam kết tương thích cho đến bản ổn định đầu tiên.',
     'Every option and default is in [Configuration](/reference/config/crossbind-config/), [Runtime API](/reference/js/init-native/) and [CLI](/reference/cli/).':

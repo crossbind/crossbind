@@ -28,6 +28,9 @@ base for terms where they overlap.
   are separated by 、 and the last by 和 (Web、Android 和 iOS), a dash is —— and an ellipsis …….
 - The headline reads "JavaScript 的\n跨平台工具链".
 - The three claims are "沿用现有技术栈", "C++ 和 Rust 免写绑定代码" and "发布到应用商店".
+- A comparison's title keeps "crossbind vs <tool>", as developers write and search it. A reason to pick a tool starts
+  with the need, with no pronoun: "想让同一个应用也支持手机。". The check and the cross of its tables read 支持 and
+  不支持.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`). Han characters have no case: a Latin word
   inside an upper-case label is upper-cased with it.
 - A link to a guide page names the page as its Chinese title does: [线程与 worker](/guide/threads/).
@@ -48,6 +51,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | English | Chinese (China) |
 |---|---|
 | accelerator (a menu item's) | 快捷键 |
+| action sheet (Apple) | 动作面板 |
 | addon (Node-API) | 插件：Node-API 插件 |
 | agent (coding) | 编程智能体；智能体 |
 | amplification (XML entities) | 放大：放大上限 |
@@ -63,6 +67,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | binding | 绑定：“生成的绑定” |
 | blob | blob |
 | bridge (generated) | 桥接层 |
+| browser engine, web engine | 浏览器引擎 |
 | budget (an error budget) | 误差上限 |
 | buffer (memory) | 缓冲区；in a title, 内存：“指针与内存” |
 | build (verb) | 构建 |
@@ -121,6 +126,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | free (memory) | 释放 |
 | garbage collector | 垃圾回收器 |
 | geodesic, rhumb line | 测地线，恒向线 |
+| global shortcut | 全局快捷键 |
 | glue code | 胶水代码 |
 | graticule | 经纬网 |
 | Guide | 指南 |
@@ -160,11 +166,13 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | log (what a program writes) | 日志；a log callback: 日志回调 |
 | macro | 宏 |
 | main export (a package's) | 主导出；默认导出 is the default export |
+| main process (a desktop app's) | 主进程 |
 | metadata | 元数据 |
 | mount | 挂载 |
 | multithreaded, single-threaded | 多线程，单线程 |
 | namespace (XML) | 命名空间 |
 | native | 原生 |
+| native view | 原生视图 |
 | notarize (Apple) | 公证 |
 | notices (the license texts an app carries) | 许可声明 |
 | notification center, silent push, push token | 通知中心、静默推送、推送令牌 |
@@ -181,6 +189,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | page thread | 页面线程 |
 | parse, parser | 解析，解析器 |
 | part (an app's, `app:part`) | 部分, as the mobile page names an extension's `ios` part：“应用的原生部分” |
+| plain JavaScript (no framework) | 纯 JavaScript |
 | plain Rust | 纯 Rust |
 | playground | 演练场, the page's name too, as Vue's Chinese docs name theirs; its address stays /zh-CN/playground/ |
 | playbook (docs/playbooks) | playbook |
@@ -238,9 +247,12 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | slot (a pointer's, a module's) | 槽位：指针槽位 |
 | snapshot (a preview's web build) | 快照 |
 | spatial index, spatial filter | 空间索引，空间过滤 |
+| spec (a Nitro Module's) | spec：“TypeScript spec” |
 | specifier (an import's) | 模块说明符 (MDN) |
 | stack (memory) | 栈 |
+| start at login | 开机自启动 |
 | static export (Next.js) | 静态导出 |
+| store review | 商店审核 |
 | stream (data) | 流：“以流的方式” |
 | streaming compile (wasm) | 流式编译 |
 | string | 字符串 |

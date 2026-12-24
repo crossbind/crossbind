@@ -52,6 +52,7 @@ crossbind/
 │       └── standalone-wasi/          ← upstream CLI as npm commands (where upstream ships one)
 ├── examples/                         ← reference integrations, published as create-crossbind templates
 ├── e2e/                              ← internal test benches + conformance kit
+├── benchmarks/compare/               ← the studies behind the site's comparison pages, one command each, and their results
 ├── agents/                           ← one portable skill, generated references, contributor context
 ├── app/                              ← the crossbind app (@crossbind/app, private): Learn and the Playground, and an account's previews
 ├── landing/                          ← crossbind.dev site (guide, reference, agent, extensions, examples, changelog)

@@ -12,6 +12,7 @@ import {
 } from '../i18n/index.js';
 import AGENT_PAGE from '../pages/agent.js';
 import EXAMPLES_PAGE, { commandsFor, TEMPLATE_GROUPS } from '../pages/examples.js';
+import COMPARE_PAGE, { COMPARE_PAGES } from '../compare/index.js';
 import EXTENSIONS_PAGE, { EXTENSION_PAGES } from '../pages/extensions.js';
 import LICENSE_PAGE from '../pages/license.js';
 import PACKAGES_PAGE, { PACKAGE_PAGES } from '../pages/packages.js';
@@ -109,6 +110,10 @@ export function renderLlmsIndex(lang = DEFAULT_LANGUAGE) {
         ...entries([EXAMPLES_PAGE]),
         ...exampleEntries(lang),
         '',
+        `## ${t('Compare')}`,
+        '',
+        ...entries([COMPARE_PAGE, ...COMPARE_PAGES]),
+        '',
         `## ${t('Agents')}`,
         '',
         ...entries([AGENT_PAGE]),
@@ -163,6 +168,8 @@ export function renderLlmsFull(lang = DEFAULT_LANGUAGE) {
         ...PORT_PAGES.map((item) => prefixed(item, msg('Library: {title}'))),
         ...EXTENSION_PAGES.map((item) => prefixed(item, msg('Extension: {title}'))),
         named(EXAMPLES_PAGE, t('Examples')),
+        named(COMPARE_PAGE, t('Compare')),
+        ...COMPARE_PAGES.map((item) => prefixed(item, msg('Compare: {title}'))),
         named(AGENT_PAGE, t('Coding agents')),
         named(CHANGELOG_PAGE, t('Release history')),
         named(PACKAGES_PAGE, t('Packages')),

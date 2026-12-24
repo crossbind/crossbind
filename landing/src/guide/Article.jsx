@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import RunnableExample from '../apps/RunnableExample.jsx';
 import Disclosure from '../components/Disclosure.jsx';
+import Versus from '../compare/Versus.jsx';
 import DocCode from './DocCode.jsx';
 import ReleaseMeta from '../changelog/ReleaseMeta.jsx';
 import { useI18n } from '../i18n/context.jsx';
@@ -215,7 +216,7 @@ export default function Article({ tokens, blocks }) {
                 return <Heading key={key} tokens={tokens} id={block.id} level={block.type === 'h3' ? 3 : 2} text={block.text} />;
             case 'p':
                 return (
-                    <p key={key} style={{ fontSize: 14.5, lineHeight: 1.75, color: tokens.textDim, margin: '0 0 18px' }}>
+                    <p key={key} style={{ fontSize: block.isSmall ? 12.5 : 14.5, lineHeight: 1.75, color: block.isSmall ? tokens.textMuted : tokens.textDim, margin: '0 0 18px' }}>
                         {inline(block.text, tokens)}
                     </p>
                 );
@@ -228,6 +229,14 @@ export default function Article({ tokens, blocks }) {
                 return <Callout key={key} tokens={tokens} tone={block.tone} title={block.title} text={block.text} hreflang={block.hreflang} />;
             case 'table':
                 return <Table key={key} tokens={tokens} head={block.head} rows={block.rows} />;
+            case 'versus':
+                return <Versus key={key} tokens={tokens} tools={block.tools} rows={block.rows} isByTool={block.isByTool} />;
+            case 'sides':
+                return (
+                    <div key={key} className="sides">
+                        {block.sides.map((side, index) => <div key={`${key}-${index}`}><Article tokens={tokens} blocks={side} /></div>)}
+                    </div>
+                );
             case 'entries':
                 return <Entries key={key} tokens={tokens} items={block.items} />;
             case 'release':

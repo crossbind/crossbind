@@ -73,6 +73,8 @@ developer terms, and Microsoft's terminology (Microsoft Terminology Collection, 
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`). Hangul has no case: an English label in
   capitals is plain Korean, and a Latin word inside it is upper-cased with it.
 - A link to a guide page names the page as its Korean title does: [스레드와 워커](/guide/threads/).
+- A comparison's title keeps "crossbind vs <tool>", as developers write and search it, a reason to pick a tool is a
+  noun phrase ending in 경우: 「같은 앱을 휴대폰에서도 제공하려는 경우.」, and a table's Yes and No are 지원 and 미지원.
 - Place names in sample data are the Korean names, as the National Institute of Korean Language writes them: 베이징,
   도쿄, 뭄바이, 이스탄불.
 - Privacy, Terms and License are translated for information: each says 이 번역은 참고용이며 법적 효력은 영어 원문에
@@ -94,6 +96,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 |---|---|
 | About panel (macOS) | About 패널 |
 | accelerator (a menu item's) | 바로 가기 키 |
+| action sheet (Apple) | 액션 시트 |
 | activity (Android's) | 액티비티 |
 | addon (Node-API) | 애드온: Node-API 애드온 |
 | advisory (a security one) | 보안 권고 |
@@ -122,6 +125,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | bound (a trait bound) | 바운드 |
 | breaking change | 호환성이 깨지는 변경 |
 | bridge (generated) | 브리지: 생성된 브리지 |
+| browser engine, web engine | 브라우저 엔진, 웹 엔진 |
 | budget (an error budget) | 허용 오차 |
 | buffer (memory) | 버퍼; in a title, 메모리: 「포인터와 메모리」 |
 | build (verb) | 빌드하다 |
@@ -217,6 +221,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | garbage collector | 가비지 컬렉터 |
 | geodesic, rhumb line | 측지선, 항정선 |
 | geospatial | 지리 공간, spaced as a compound term is: 「지리 공간 데이터」 |
+| global shortcut | 전역 단축키 |
 | glue (code) | 글루 코드 |
 | glue code | 글루 코드 |
 | graticule | 경위선망 |
@@ -265,6 +270,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | machine (where a developer works) | 컴퓨터: 「Docker가 있는 모든 컴퓨터」 |
 | macro | 매크로 |
 | main export (a package's) | 메인 내보내기 (기본 내보내기 is the default export) |
+| main process (a desktop app's) | 메인 프로세스 |
 | menu bar | 메뉴 막대 |
 | menus of macOS: App, Edit, View, Window | 앱, 편집, 보기, 윈도우 |
 | message box | 메시지 상자 |
@@ -273,6 +279,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | multithreaded, single-threaded | 멀티스레드, 싱글 스레드 |
 | namespace (XML) | 네임스페이스 |
 | native | 네이티브 (Microsoft's 원시 reads as primitive) |
+| native view | 네이티브 뷰 |
 | no-data (a raster's) | no-data, as written: 「no-data 값」 |
 | notarize (Apple) | 공증 |
 | notices (the license texts an app carries) | 라이선스 고지 |
@@ -365,13 +372,16 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | slot (a pointer's, a module's) | 슬롯: 포인터 슬롯 |
 | snapshot (a preview's web build) | 스냅샷 |
 | spatial index, spatial filter | 공간 인덱스, 공간 필터 |
+| spec (a Nitro Module's) | 명세: 「TypeScript 명세」; 명세(spec) on first use |
 | specifier (an import's) | 모듈 지정자 (MDN) |
 | stack (memory) | 스택 |
 | staged rollout | 단계적 출시 |
+| start at login | 로그인 시 자동 실행 |
 | static export (Next.js) | 정적 내보내기 |
 | status tray (Linux) | 시스템 트레이 |
 | store (Conan's package store) | 패키지 저장소 |
 | store listing | 스토어 등록정보 |
+| store review | 스토어 심사 |
 | stream (data) | 스트림 |
 | streaming compile (wasm) | 스트리밍 컴파일 |
 | string | 문자열 |

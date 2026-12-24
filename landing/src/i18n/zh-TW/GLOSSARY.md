@@ -38,6 +38,9 @@ zh-hant.react.dev), and only where those have none, as Microsoft's Traditional C
   a list are separated by 、 and the last by 和 (Web、Android 和 iOS); a dash is —— and an ellipsis …….
 - The headline reads "JavaScript 的\n跨平台工具鏈".
 - The three claims are "沿用現有技術棧", "C++ 和 Rust 免寫繫結程式碼" and "上架應用程式商店".
+- A comparison's title keeps "crossbind vs <tool>", as developers write and search it. A reason to pick a tool starts
+  with the need, with no pronoun: 「想讓同一個應用程式也支援手機。」. The check and the cross of its tables read 支援 and
+  不支援.
 - An agent is an AI 代理, as Taiwan's IT press tags it (iThome: AI代理, AI程式代理); a coding agent is an AI 程式代理.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`). Han characters have no case: a Latin word
   inside an upper-case label is upper-cased with it.
@@ -64,6 +67,7 @@ worker.
 | accelerator (a menu item's) | 快速鍵 |
 | accessor (C++) | 存取子：存取子方法 |
 | account (a reader's, a store's) | 帳號；a service account is 服務帳戶 |
+| action sheet (Apple) | 動作表單 |
 | active (the app in front) | 作用中：作用中的應用程式 |
 | ad hoc (signing) | 臨時（ad hoc）：以臨時方式簽署 |
 | adapter (runtime) | 轉接器：執行階段轉接器 |
@@ -94,6 +98,7 @@ worker.
 | binding | 綁定：「產生的綁定」 |
 | blob | blob |
 | bridge (generated) | 橋接層 |
+| browser engine, web engine | 瀏覽器引擎 |
 | budget (an error budget) | 誤差上限 |
 | buffer (GEOS: a geometry grown by a distance) | 環域, as Taiwan's GIS names buffer analysis (環域分析) |
 | buffer (memory) | 緩衝區；in a title, 記憶體：「指標與記憶體」 |
@@ -195,6 +200,7 @@ worker.
 | gate (a preview's) | 存取控管 |
 | geocoding | 地理編碼 |
 | geodesic, rhumb line | 測地線，恆向線 |
+| global shortcut | 全域快速鍵 |
 | glue code | 膠水程式碼 |
 | graticule | 經緯網 |
 | guard page | 保護頁 |
@@ -262,6 +268,7 @@ worker.
 | multithreaded, single-threaded | 多執行緒，單執行緒 |
 | namespace (XML) | 命名空間 |
 | native | 原生 |
+| native view | 原生檢視 |
 | notarize (Apple) | 公證 |
 | notice (a license's) | 聲明：授權聲明 |
 | notification center, push, silent push, push token | 通知中心、推播、靜默推播、推播權杖 |
@@ -290,6 +297,7 @@ worker.
 | peer dependency | 對等依賴套件（peer dependency） |
 | picker | 選擇器 |
 | pipeline | 建置流程 (CI)，處理流程 (data) |
+| plain JavaScript (no framework) | 純 JavaScript |
 | plain Rust | 純 Rust |
 | playbook (docs/playbooks) | playbook |
 | playground | Playground, the page's name too, as Taiwan's developer documentation writes it; its address stays /zh-TW/playground/ |
@@ -385,14 +393,17 @@ worker.
 | socket | socket, as written |
 | spatial index, spatial filter | 空間索引，空間篩選 |
 | SPDX expression | SPDX 運算式 |
+| spec (a Nitro Module's) | spec：「TypeScript spec」 |
 | specifier (an import's) | 匯入路徑：「套件的匯入路徑」 |
 | stack (a technology stack) | 技術堆疊 |
 | stack (memory) | 堆疊 |
 | standalone package | 獨立套件 |
 | staple (a notarization ticket) | 裝訂：裝訂公證票證 |
+| start at login | 登入時自動啟動 |
 | Start menu, Settings, Uninstall (Windows) | 「開始」功能表、「設定」、「解除安裝」 |
 | static export (Next.js) | 靜態匯出 |
 | store (a key's) | 存放區：金鑰存放區 |
+| store review | 商店審查 |
 | stream (data) | 串流：「以串流方式」 |
 | streaming compile (wasm) | 串流編譯 |
 | string | 字串 |

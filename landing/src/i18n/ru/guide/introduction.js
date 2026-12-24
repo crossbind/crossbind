@@ -100,8 +100,8 @@ export default {
         'Сборки для Android линкуют архивы целиком: неиспользуемый код там не отбрасывается.',
     'iOS and macOS builds need Xcode on a Mac, and iOS also CocoaPods. Rust for those platforms needs a local cargo. WASI commands need wasmtime on PATH.':
         'Сборкам для iOS и macOS нужен Xcode на Mac, а для iOS ещё и CocoaPods. Rust для этих платформ требует локального cargo. Командам WASI нужен wasmtime в PATH.',
-    'There is no performance claim: a hand-written loop in JIT JavaScript can match the same algorithm in Wasm. The value is the libraries you would otherwise rewrite.':
-        'Никаких заявлений о производительности: написанный вручную цикл в JIT-компилируемом JavaScript может сравняться с тем же алгоритмом в Wasm. Ценность\u00a0— в библиотеках, которые иначе пришлось бы переписывать.',
+    'crossbind makes no general performance guarantee: speed depends on the workload, the runtime and the data that crosses the native boundary, and a hand-written loop in JIT JavaScript can match the same algorithm in Wasm. [Published comparisons](/compare/) include their method and raw results.':
+        'crossbind не даёт общих гарантий производительности: скорость зависит от нагрузки, среды выполнения и данных, которые проходят через границу нативного кода, а написанный вручную цикл в JIT-компилируемом JavaScript может сравняться с тем же алгоритмом в Wasm. В [опубликованных сравнениях](/compare/) приведены методика и необработанные результаты.',
     'crossbind 2.0 is in beta: prereleases carry no compatibility guarantee until the first stable release.':
         'crossbind 2.0 находится в бете: предварительные версии не дают гарантий совместимости до первого стабильного релиза.',
     'Every option and default is in [Configuration](/reference/config/crossbind-config/), [Runtime API](/reference/js/init-native/) and [CLI](/reference/cli/).':

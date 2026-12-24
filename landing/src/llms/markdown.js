@@ -8,9 +8,14 @@ const LINK_TARGET = /\]\(([^)\s]+)\)/g;
 const FENCE_LANGUAGES = [
     [/\.[mc]?js$/, 'js'],
     [/\.jsx$/, 'jsx'],
-    [/\.tsx?$/, 'ts'],
+    [/\.tsx$/, 'tsx'],
+    [/\.ts$/, 'ts'],
     [/\.(?:h|hpp|cpp|cc)$/, 'cpp'],
     [/\.rs$/, 'rust'],
+    [/\.swift$/, 'swift'],
+    [/\.java$/, 'java'],
+    [/\.go$/, 'go'],
+    [/\.html$/, 'html'],
     [/\.json$/, 'json'],
     [/\.md$/, 'md'],
     [/\.toml$/, 'toml'],
@@ -45,6 +50,19 @@ const cell = (text, resolveLink) => links(text, resolveLink).replace(/[\\|]/g, '
 function table({ head, rows }, resolveLink) {
     const line = (cells) => `| ${cells.map((text) => cell(text, resolveLink)).join(' | ')} |`;
     return [line(head), `| ${head.map(() => '---').join(' | ')} |`, ...rows.map(line)].join('\n');
+}
+
+// A comparison's marks read as words. With `isByTool`, each tool has a row.
+const MARKS = { yes: 'Yes', no: 'No' };
+function versus({ tools, rows, isByTool }, resolveLink, lang) {
+    const shown = (value) => {
+        if (typeof value === 'string') return value;
+        const mark = translate(lang, MARKS[value.mark]);
+        return value.text ? `${mark} (${value.text})` : mark;
+    };
+    const lines = rows.map(({ label, cells }) => [label, ...cells.map(shown)]);
+    if (!isByTool) return table({ head: ['', ...tools], rows: lines }, resolveLink);
+    return table({ head: [translate(lang, 'Tool'), ...lines.map(([label]) => label)], rows: tools.map((tool, index) => [tool, ...lines.map((line) => line[index + 1])]) }, resolveLink);
 }
 
 function entries({ items }, resolveLink, lang) {
@@ -99,9 +117,12 @@ const RENDERERS = {
     code: (block) => fence(block.code, block.file),
     callout,
     table,
+    versus,
     entries,
     release: (block, resolveLink, lang) => release(block.release, lang),
     example,
+    // Nor columns: one side follows the other.
+    sides: (block, resolveLink, lang) => block.sides.map((blocks) => renderBlocks(blocks, resolveLink, lang)).join('\n\n'),
     // Markdown has no tabs: each panel becomes a heading of its own.
     tabs: (block, resolveLink, lang) => block.tabs.map((tab) => `#### ${tab.label}\n\n${renderBlocks(tab.blocks, resolveLink, lang)}`).join('\n\n'),
     // Nor anything folded: a closed section is written out under its heading.

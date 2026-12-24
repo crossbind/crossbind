@@ -241,15 +241,16 @@ export const sectionLabel = (lang, label) => (lang === DEFAULT_LANGUAGE ? label 
 // The fields a reader reads, of a page and of its blocks; the rest stay as written: ids, code, file names, an entry's
 // name and type. A field in neither list is reported, so a new kind of block cannot reach a page untranslated.
 const PROSE = new Set([
-    'title', 'headTitle', 'description', 'lede', 'text', 'items', 'head', 'rows', 'summary', 'label', 'default', 'part', 'intro', 'shown', 'note', 'impossible',
+    'title', 'headTitle', 'description', 'lede', 'text', 'items', 'head', 'rows', 'summary', 'label', 'default', 'part', 'intro', 'shown', 'note', 'impossible', 'cells',
 ]);
 const AS_WRITTEN = new Set([
     'type', 'id', 'slug', 'path', 'href', 'section', 'book', 'code', 'file', 'tone', 'name', 'kind', 'sample', 'demo', 'native', 'nativeSource', 'usage',
-    'expected', 'init', 'version', 'license', 'category', 'marks', 'range', 'role', 'package', 'install', 'includedBy',
+    'expected', 'init', 'version', 'license', 'category', 'marks', 'range', 'role', 'package', 'install', 'includedBy', 'mark',
 ]);
 // A catalog's own entry a page carries for its facts (an extension's package, a port's version and license, a release's
-// day and links), whose words the page has already, and the page's blocks in another language (`blocksIn(lang)`).
-const DATA = new Set(['extension', 'port', 'release', 'blocksIn', 'platforms', 'keywords']);
+// day and links, a comparison's day of measurement), whose words the page has already, and the page's blocks in another
+// language (`blocksIn(lang)`).
+const DATA = new Set(['extension', 'port', 'release', 'blocksIn', 'platforms', 'keywords', 'compare']);
 // A text of inline code alone, as a table cell's `@crossbind/extension-gdal-darwin`, or of a version alone, as the heading
 // v2.0.0-beta.84, reads the same in every language.
 const CODE_ONLY = /^(?:`[^`]+`[\s,]*)+$/;
@@ -286,6 +287,8 @@ export function localizePage(lang, page, report = {}) {
             return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, walk(item, fieldOf(key), inner)]));
         }
         if (typeof value !== 'string' || !value || AS_WRITTEN.has(field)) return value;
+        // The names in a comparison's table, which link their own comparisons.
+        if (field === 'tools') return localizeLinks(lang, value);
         if (!PROSE.has(field)) {
             report.unknown?.(field, value);
             return value;

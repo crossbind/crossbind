@@ -14,6 +14,7 @@ crossbind compiles C++ and Rust libraries to WebAssembly, native iOS/Android bin
 - `extensions/` — `@crossbind/extension-*` extensions: an app's, crossbind's own of which `@crossbind/extension-app` has as dependencies and the rest an app's `crossbind.config.js` lists, the package source `conan` and the integrations `vite`, `rollup`, `webpack`, `rsbuild`, `esbuild`, `metro` and `next`, which `crossbind` itself has and which teach `crossbind()` each tool, and the React Native extension with its iOS pod, which a React Native app installs.
 - `examples/` — published `@crossbind/example-*` reference integrations and create-crossbind template sources.
 - `e2e/` — isolated `@crossbind/e2e-*` conformance and regression fixtures.
+- `benchmarks/compare/` — the studies behind the site's comparison pages: one command each, and the results the pages read.
 - `tooling/` — the create-app generator, owned Docker/toolchain packaging, the bridge tools with which a Mac makes macOS and iOS bridges without Docker, and shared TypeScript configuration.
 - `scripts/` — repository maintenance, validation, scaffolding and generated-agent entrypoints.
 - `docs/playbooks/` — contributor workflows: a new port, a site language, a bug fix, a review, dependency updates and releases.

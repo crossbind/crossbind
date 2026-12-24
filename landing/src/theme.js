@@ -73,6 +73,8 @@ function lightTokens() {
         codeStr: '#b8501e',
         codeAccent: LIGHT_ACCENT,
         glow: `${P.a}22`,
+        // A comparison's column or row that is ours.
+        tint: `${P.a}22`,
     };
 }
 
@@ -119,6 +121,7 @@ function darkTokens() {
         codeKey: P.c,
         codeStr: '#f4b893',
         glow: `${P.a}33`,
+        tint: `${P.a}14`,
     };
 }
 

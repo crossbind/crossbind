@@ -100,8 +100,8 @@ export default {
         'Las compilaciones de Android enlazan las bibliotecas estáticas completas: allí no se descarta el código sin usar.',
     'iOS and macOS builds need Xcode on a Mac, and iOS also CocoaPods. Rust for those platforms needs a local cargo. WASI commands need wasmtime on PATH.':
         'Las compilaciones de iOS y macOS necesitan Xcode en macOS, e iOS también CocoaPods. Rust para esas plataformas necesita cargo instalado localmente. Los comandos WASI necesitan wasmtime en el PATH.',
-    'There is no performance claim: a hand-written loop in JIT JavaScript can match the same algorithm in Wasm. The value is the libraries you would otherwise rewrite.':
-        'No se promete rendimiento: un bucle escrito a mano en JavaScript con JIT puede igualar el mismo algoritmo en Wasm. El valor está en las bibliotecas que de otro modo tendrías que reescribir.',
+    'crossbind makes no general performance guarantee: speed depends on the workload, the runtime and the data that crosses the native boundary, and a hand-written loop in JIT JavaScript can match the same algorithm in Wasm. [Published comparisons](/compare/) include their method and raw results.':
+        'crossbind no da ninguna garantía general de rendimiento: la velocidad depende de la carga de trabajo, del entorno de ejecución y de los datos que cruzan la frontera con el código nativo, y un bucle escrito a mano en JavaScript con JIT puede igualar el mismo algoritmo en Wasm. [Las comparativas publicadas](/compare/) incluyen su método y sus resultados sin procesar.',
     'crossbind 2.0 is in beta: prereleases carry no compatibility guarantee until the first stable release.':
         'crossbind 2.0 está en beta: las versiones preliminares no tienen garantía de compatibilidad hasta la primera versión estable.',
     'Every option and default is in [Configuration](/reference/config/crossbind-config/), [Runtime API](/reference/js/init-native/) and [CLI](/reference/cli/).':

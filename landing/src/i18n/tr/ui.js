@@ -33,6 +33,7 @@ export default {
     '{names} and more': '{names} ve daha fazlası',
     Changelog: 'Sürüm notları',
     'All packages': 'Tüm paketler',
+    Compare: 'Karşılaştırma',
     'Migration from v1': "v1'den geçiş",
     'cpp.js v1 docs': 'cpp.js v1 belgeleri',
 
@@ -63,6 +64,11 @@ export default {
     'Guide menu, {title}': 'Rehber menüsü, {title}',
     'Guide pages': 'Rehber sayfaları',
     'Reference menu, {title}': 'Referans menüsü, {title}',
+    'Compare menu, {title}': 'Karşılaştırma menüsü, {title}',
+    'All tools': 'Tüm araçlar',
+    'vs {tool}': 'vs {tool}',
+    Yes: 'Evet',
+    No: 'Hayır',
     'Reference pages': 'Referans sayfaları',
     Prev: 'Önceki',
     Next: 'Sonraki',
@@ -404,6 +410,7 @@ export default {
     'Extension: {title}': 'Uzantı: {title}',
     'Release history': 'Sürüm geçmişi',
     'Package: {title}': 'Paket: {title}',
+    'Compare: {title}': 'Karşılaştırma: {title}',
     '{brand}: complete documentation': '{brand}: dokümantasyonun tamamı',
     'This file combines every page of {site} in reading order: the guide, the reference, the tutorial, the libraries and extensions, the examples, agent setup, the release history and the packages. Each section starts with a `Page:` line naming its address, where the same content is served as Markdown. Use [llms.txt]({url}) to pick a page first; load this file when a task needs the whole picture.':
         'Bu dosya {site} sitesinin her sayfasını okuma sırasıyla bir araya getirir: rehber, referans, öğretici, kütüphaneler ve uzantılar, örnekler, ajanla kurulum, sürüm geçmişi ve paketler. Her bölüm, adresini veren bir `Page:` satırıyla başlar; aynı içerik o adreste Markdown olarak da sunulur. Önce [llms.txt]({url}) ile bir sayfa seçin; bu dosyayı bir iş resmin tamamını gerektirdiğinde yükleyin.',

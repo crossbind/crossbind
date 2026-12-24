@@ -5,9 +5,10 @@ import SideSwitch from '../components/SideSwitch.jsx';
 import { useI18n } from '../i18n/context.jsx';
 
 // The doc shell: gdal3.js's three-column layout - grouped sidebar, article, "on this page" - rebuilt on this site's
-// tokens so the theme toggle keeps working, for the guide's and the reference's pages. The
-// sidebar opens with the switch between its section's parts (`switcher`) and folds behind a button (`menu`) on a
-// phone. The grid columns and every breakpoint live in styles.css, because an inline style cannot carry a media query.
+// tokens so the theme toggle keeps working, for the guide's, the reference's and the comparisons' pages. The
+// sidebar opens with the switch between its section's parts (`switcher`), where a section has parts, and folds behind
+// a button (`menu`) on a phone. The grid columns and every breakpoint live in styles.css, because an inline style cannot
+// carry a media query.
 
 // A heading counts as current once it is in the top band of the viewport.
 const SPY_MARGIN = '-15% 0px -70% 0px';
@@ -71,17 +72,18 @@ function Toc({ tokens, headings, active }) {
     );
 }
 
+// A `wide` page, of tables and code side by side, takes the rail's room.
 export default function DocLayout({
-    tokens, switcher, menu, side, peek, headings, children,
+    tokens, switcher, menu, side, peek, headings = [], wide = false, children,
 }) {
     const [menuOpen, setMenuOpen] = useState(false);
     const active = useActiveHeading(headings);
     const sideRef = useRef(null);
-    const [shown, setShown] = usePeek(switcher.current, sideRef);
+    const [shown, setShown] = usePeek(switcher?.current, sideRef);
 
     return (
-        <div className="doc-grid" style={{ padding: '32px var(--content-x) 80px' }}>
-            <SideSwitch tokens={tokens} {...switcher} placement="row" />
+        <div className={wide ? 'doc-grid doc-grid-wide' : 'doc-grid'} style={{ padding: '32px var(--content-x) 80px' }}>
+            {switcher && <SideSwitch tokens={tokens} {...switcher} placement="row" />}
             <button
                 type="button"
                 className="doc-menu-btn tap-target"
@@ -116,8 +118,8 @@ export default function DocLayout({
                 data-open={menuOpen ? 'true' : 'false'}
                 style={{ display: 'flex', flexDirection: 'column', gap: 2 }}
             >
-                <SideSwitch tokens={tokens} {...switcher} placement="side" selected={shown} onPick={peek ? setShown : undefined} />
-                {shown === switcher.current ? side : peek(shown)}
+                {switcher && <SideSwitch tokens={tokens} {...switcher} placement="side" selected={shown} onPick={peek ? setShown : undefined} />}
+                {shown === switcher?.current ? side : peek(shown)}
             </aside>
 
             <main id="content" className="doc-main">

@@ -91,8 +91,8 @@ export default {
     'Android builds link whole archives: unused code is not dropped there.': 'Android 建置會連結整個封存檔：未使用的程式碼不會被移除。',
     'iOS and macOS builds need Xcode on a Mac, and iOS also CocoaPods. Rust for those platforms needs a local cargo. WASI commands need wasmtime on PATH.':
         'iOS 和 macOS 建置需要在 Mac 上安裝 Xcode，iOS 還需要 CocoaPods。為這些平台建置 Rust 需要本機的 cargo。WASI 指令需要 PATH 中有 wasmtime。',
-    'There is no performance claim: a hand-written loop in JIT JavaScript can match the same algorithm in Wasm. The value is the libraries you would otherwise rewrite.':
-        '我們不做效能宣稱：經 JIT 編譯的 JavaScript 中手寫的迴圈，可以和 Wasm 中相同的演算法不相上下。真正的價值在於那些你原本得重寫的函式庫。',
+    'crossbind makes no general performance guarantee: speed depends on the workload, the runtime and the data that crosses the native boundary, and a hand-written loop in JIT JavaScript can match the same algorithm in Wasm. [Published comparisons](/compare/) include their method and raw results.':
+        'crossbind 不做籠統的效能保證：速度取決於工作負載、執行環境，以及跨越原生邊界的資料；而經 JIT 編譯的 JavaScript 中手寫的迴圈，可以和 Wasm 中相同的演算法不相上下。[已發布的比較](/compare/)附有測量方法和原始資料。',
     'crossbind 2.0 is in beta: prereleases carry no compatibility guarantee until the first stable release.':
         'crossbind 2.0 仍處於 beta 階段：在第一個穩定版發布之前，發行前版本不提供相容性保證。',
     'Every option and default is in [Configuration](/reference/config/crossbind-config/), [Runtime API](/reference/js/init-native/) and [CLI](/reference/cli/).':

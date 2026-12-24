@@ -1,0 +1,112 @@
+{
+    "measuredAt": "2026-12-24T12:06:20.715Z",
+    "machine": {
+        "os": "macOS 27.3.1",
+        "cpu": "Apple M3 Max",
+        "cores": 16,
+        "memoryGiB": 48
+    },
+    "versions": {
+        "crossbind": "2.0.0-beta.92",
+        "@crossbind/extension-app": "2.0.0-beta.92",
+        "@crossbind/extension-cpp": "2.0.0-beta.92",
+        "@crossbind/extension-rust": "2.0.0-beta.89",
+        "electron": "45.8.2",
+        "@electron-forge/cli": "8.1.2",
+        "node-addon-api": "8.9.2",
+        "@tauri-apps/cli": "2.13.1",
+        "@tauri-apps/api": "2.13.0",
+        "tauri": "2.13.1",
+        "wry": "0.58.2"
+    },
+    "runs": {
+        "crossbind": {
+            "appSize": 2454641,
+            "memory": [
+                84135632,
+                84250440,
+                83398376,
+                84135608,
+                84397824
+            ],
+            "startup": [
+                460,
+                424,
+                423,
+                426,
+                416
+            ],
+            "build": [
+                14440,
+                14387,
+                13181
+            ]
+        },
+        "crossbind-rust": {
+            "appSize": 2656893,
+            "memory": [
+                84266824,
+                83660544,
+                84414280,
+                84283112,
+                83660592
+            ],
+            "startup": [
+                410,
+                412,
+                424,
+                423,
+                418
+            ],
+            "build": [
+                13575,
+                14496,
+                15718
+            ]
+        },
+        "electron": {
+            "appSize": 119431467,
+            "memory": [
+                92017824,
+                92951592,
+                92968048,
+                92394680,
+                92099672
+            ],
+            "startup": [
+                301,
+                300,
+                302,
+                302,
+                303
+            ],
+            "build": [
+                9781,
+                9946,
+                9936
+            ]
+        },
+        "tauri": {
+            "appSize": 1803313,
+            "memory": [
+                83283640,
+                83627800,
+                82792168,
+                83464080,
+                83070720
+            ],
+            "startup": [
+                451,
+                451,
+                439,
+                438,
+                446
+            ],
+            "build": [
+                68718,
+                68720,
+                70740
+            ]
+        }
+    }
+}

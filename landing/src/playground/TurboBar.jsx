@@ -2,8 +2,9 @@ import {
     useEffect, useLayoutEffect, useRef, useState,
 } from 'react';
 import { TURBO } from '../components/turbo.jsx';
+import { visuallyHidden } from '../components/ui.jsx';
 import { useI18n } from '../i18n/context.jsx';
-import { Account, statusText, visuallyHidden } from './parts.jsx';
+import { Account, statusText } from './parts.jsx';
 
 // The Turbo look's menu bar in place of the modern toolbar, with the same actions: Run, the samples, packages and a
 // new file; ≡ is only drawn, as in the hero. A menu is a button that shows a list of buttons; the background is left

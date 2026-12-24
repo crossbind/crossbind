@@ -67,7 +67,8 @@ one ("KiArabic"), and nodejs.org/ar and learn.microsoft.com/ar-sa served English
   (dev)"), after a call with its arguments ("canvas.toBlob('image/jpeg', quality)") and after `://`; before a token
   that starts with a sign or a point (--watch, @crossbind, .p12, -2087887018) and before a number that runs into
   letters (musl 1.2.5-r24, 2.0.0-beta.85); before a dimension pair (1024 × 768), and before and after a placeholder
-  pair or a placeholder followed by ° or × ({width} × {height}, {value}°). Inline code is left as it is. A version
+  pair or a placeholder followed by ° or × ({width} × {height}, {value}°); after a placeholder that ends a Latin run
+  (crossbind vs {tool}, crossbind {version}) and before one that starts it ({value} MB). Inline code is left as it is. A version
   with a plus inside follows a Latin word, never an Arabic one: "إلى الإصدار brotli 1.1.0-2+deb13u1". A parenthetical
   that holds Arabic after a Latin word starts with an Arabic word ("(وهو zlib …)"), and where a Latin parenthetical
   would stand between an Arabic word and a Latin word or a number, the sentence is reworded so that Arabic follows
@@ -99,6 +100,8 @@ one ("KiArabic"), and nodejs.org/ar and learn.microsoft.com/ar-sa served English
   Arabic in its own letters (المستند).
 - The headline reads "سلسلة أدوات JavaScript\nلمختلف المنصات".
 - The three claims are "احتفظ بأدواتك", "C++‎ وRust دون شيفرة ربط" and "انشر في المتاجر".
+- A comparison's title keeps "crossbind vs <tool>", as developers write and search it, and a reason to pick a tool
+  begins with "عند الحاجة إلى …", "عند وجود …" or "إذا كان …".
 - Place names in sample data take their Arabic names where they have one (بكين، طوكيو، إسطنبول، القاهرة), every
   other as written.
 - Privacy, Terms and License: translated for information, the English being binding, which the page says:
@@ -111,6 +114,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 
 | English | Arabic |
 |---|---|
+| action sheet (Apple) | ورقة إجراءات، والجمع أوراق إجراءات |
 | addon (Node-API) | إضافة Node-API، و«إضافة (addon)» عند أول ذكر |
 | agent (coding) | وكيل البرمجة؛ الوكيل، والجمع الوكلاء |
 | amplification (XML entities) | التضخيم: «حد التضخيم» |
@@ -125,6 +129,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | binding | طبقة الربط (binding) عند أول ذكر، والجمع طبقات الربط |
 | blob | blob كما يُكتب |
 | bridge (generated) | جسر: «الجسر المولَّد» |
+| browser engine, web engine | محرك المتصفح، محرك الويب |
 | budget (an error budget) | هامش الخطأ |
 | buffer (memory) | مخزن مؤقت (Microsoft)؛ في عنوان: الذاكرة: «المؤشرات والذاكرة» |
 | build (verb) | بناء، بالمصدر: «بناء التطبيق» |
@@ -178,6 +183,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | free (memory) | تحرير الذاكرة |
 | garbage collector | جامع المهملات (Microsoft) |
 | geodesic, rhumb line | الخط الجيوديسي، خط الاتجاه الثابت |
+| global shortcut | اختصار لوحة مفاتيح عام، والجمع اختصارات لوحة مفاتيح عامة |
 | glue code | الكود اللاصق (glue code) عند أول ذكر |
 | graticule | شبكة خطوط الطول والعرض |
 | Guide | الدليل |
@@ -212,11 +218,13 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | log (what a program writes) | السجل: «سجل الأخطاء»؛ دالة رد نداء السجل |
 | macro | ماكرو (Microsoft) |
 | main export (a package's) | التصدير الرئيسي؛ التصدير الافتراضي is the default export |
+| main process (a desktop app's) | العملية الرئيسية |
 | metadata | بيانات التعريف (Microsoft) |
 | mount | تركيب: «تركيب نظام الملفات» |
 | multithreaded, single-threaded | متعدد سلاسل التنفيذ، أحادي سلسلة التنفيذ |
 | namespace (XML) | مساحة الاسم (Microsoft) |
 | native | أصلي (Microsoft): «الكود الأصلي» |
+| native view | عنصر واجهة أصلي، والجمع عناصر واجهة أصلية |
 | notarize (Apple) | التصديق لدى Apple (notarization) |
 | optional (`std::optional`) | قيمة اختيارية؛ في عنوان المثال: optional |
 | out-parameter | مُعامِل الإخراج |
@@ -277,9 +285,12 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | slot (a pointer's, a module's) | خانة: «خانة المؤشر» |
 | snapshot (a preview's web build) | لقطة (Microsoft) |
 | spatial index, spatial filter | فهرس مكاني، مرشِّح مكاني |
+| spec (a Nitro Module's) | مواصفة: «مواصفة TypeScript» |
 | specifier (an import's) | مسار الاستيراد |
 | stack (memory) | المكدّس |
+| start at login | التشغيل عند تسجيل الدخول |
 | static export (Next.js) | التصدير الثابت |
+| store review | مراجعة المتجر |
 | stream (data) | دفق (Microsoft): «على شكل دفق» |
 | streaming compile (wasm) | التحويل البرمجي المتدفق (streaming compile) |
 | string | سلسلة نصية (Microsoft: سلسلة) |

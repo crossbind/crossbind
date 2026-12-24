@@ -41,3 +41,8 @@ export const secondaryButtonStyle = (tokens) => ({
     fontSize: 15,
     display: 'inline-block',
 });
+
+// For screen readers only: a playground page's h1, which the navbar already shows, and the words of a comparison's marks.
+export const visuallyHidden = {
+    position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap',
+};

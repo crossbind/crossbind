@@ -1267,6 +1267,105 @@ button {
     }
 }
 
+/* A comparison's table (compare/Versus.jsx), and its two sides (guide/Article.jsx), one column where they do not fit.
+   A table with a row for each tool takes the page's width, and a phone scrolls it under the tools' names. The edge
+   fades while more columns follow: a table that fits has no scroll to run the animation. */
+.versus-scroll {
+    --side: right;
+    position: relative;
+    margin: 4px 0 20px;
+    overflow-x: auto;
+    mask: linear-gradient(to var(--side), #000 calc(100% - 48px), transparent) var(--side-start, left) / calc(100% + 48px) 100% no-repeat;
+    animation: versus-more linear;
+    animation-timeline: scroll(self inline);
+}
+
+[dir='rtl'] .versus-scroll {
+    --side: left;
+    --side-start: right;
+}
+
+@keyframes versus-more {
+    from, 90% {
+        mask-size: 100% 100%;
+    }
+}
+
+.versus {
+    width: 100%;
+    max-width: 700px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14.5px;
+    line-height: 1.45;
+}
+
+.versus :is(th, td) {
+    padding: 7px 14px;
+    text-align: start;
+    font-weight: 400;
+}
+
+.versus thead th {
+    padding-block: 10px;
+    font-weight: 600;
+}
+
+.versus tbody th {
+    padding-inline-start: 0;
+    font-weight: 500;
+}
+
+.versus-by-tool {
+    max-width: none;
+    font-size: 13px;
+}
+
+.versus-by-tool :is(th, td) {
+    padding-inline: 8px;
+}
+
+@media (max-width: 899px) {
+    .versus-by-tool td {
+        white-space: nowrap;
+    }
+}
+
+.versus-by-tool thead th {
+    vertical-align: bottom;
+}
+
+.versus-by-tool :is(thead, tbody) th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    padding-inline: 8px;
+    white-space: nowrap;
+}
+
+.versus-mark {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.versus-mark svg {
+    flex: none;
+}
+
+.sides {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    column-gap: 28px;
+}
+
+.sides > div {
+    min-width: 0;
+}
+
+.sides > div > div {
+    margin-block: 0 14px !important;
+}
+
 /* Off-screen until focused, so keyboard users can jump past the nav. */
 .skip-link {
     position: absolute;
@@ -1379,6 +1478,25 @@ button {
     .doc-grid {
         grid-template-columns: 272px minmax(0, 1fr) 200px;
     }
+}
+
+/* A page without the rail, for a table and code side by side: its text keeps the usual line. */
+.doc-grid-wide {
+    grid-template-columns: 210px minmax(0, 1fr);
+}
+
+@media (min-width: 1440px) {
+    .doc-grid-wide {
+        grid-template-columns: 272px minmax(0, 1fr);
+    }
+}
+
+.doc-grid-wide .doc-main {
+    max-width: 980px;
+}
+
+.doc-grid-wide .doc-main > :is(p, ul, ol) {
+    max-width: 700px;
 }
 
 .doc-side,
