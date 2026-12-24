@@ -1,5 +1,6 @@
 import msix from '@crossbind/extension-msix';
 import app from '@crossbind/extension-app';
+import appStore from '@crossbind/extension-app-store';
 import clipboard from '@crossbind/extension-clipboard';
 import nativeUI from '@crossbind/extension-native-ui';
 import preview from '@crossbind/extension-preview';
@@ -29,6 +30,7 @@ export default {
     without: ['dmg', 'nsis', 'zip'],
     extensions: [
         msix(),
+        appStore(),
         app({
             // The system's encryption alone: on Apple's platforms its HTTPS, the keychain, and CommonCrypto's
             // HMAC-SHA256 and SHA-256 (extensions/preview/native/apple.mm); no algorithm of its own and no library of

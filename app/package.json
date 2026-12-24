@@ -22,6 +22,7 @@
     },
     "devDependencies": {
         "@crossbind/extension-app": "workspace:^",
+        "@crossbind/extension-app-store": "workspace:^",
         "@crossbind/extension-msix": "workspace:^",
         "@crossbind/extension-clipboard": "workspace:^",
         "@crossbind/extension-native-ui": "workspace:^",
