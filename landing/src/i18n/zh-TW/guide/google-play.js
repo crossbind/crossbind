@@ -3,8 +3,8 @@ export default {
     'Google Play': 'Google Play',
     'Release an Android app on a Google Play track with one command, signed in with your Google account or a service account, with its listing kept in files.':
         '用一個指令把 Android 應用程式發布到 Google Play，以你的 Google 帳戶或服務帳戶登入，並把商店資訊頁保存在檔案中。',
-    "`crossbind upload google-play` (or `crossbind upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
-        '`crossbind upload google-play`（或 `crossbind upload -p android`）會建置 Android 應用程式，並連同版本資訊一起推出給 Google Play 某個測試群組的測試人員（除非你指定其他測試群組，否則為內部測試群組）；之後 `crossbind release google-play` 會把它推出到正式版。在你的電腦上，它會以你的 Google 帳戶登入；在 CI 中，則以服務帳戶登入。',
+    "`crossbind upload google-play -p android` builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play -p android` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
+        '`crossbind upload google-play -p android` 會建置 Android 應用程式，並連同版本資訊一起推出給 Google Play 某個測試群組的測試人員（除非你指定其他測試群組，否則為內部測試群組）；之後 `crossbind release google-play -p android` 會把它推出到正式版。在你的電腦上，它會以你的 Google 帳戶登入；在 CI 中，則以服務帳戶登入。',
     'What it needs': '需要的條件',
     'Before the build, which takes minutes, the upload checks that it has:': '建置需要幾分鐘，在那之前，上傳會檢查是否具備以下條件：',
     "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":

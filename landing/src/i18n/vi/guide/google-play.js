@@ -3,8 +3,8 @@ export default {
     'Google Play': 'Google Play',
     'Release an Android app on a Google Play track with one command, signed in with your Google account or a service account, with its listing kept in files.':
         'Phát hành một ứng dụng Android lên một kênh của Google Play bằng một lệnh, đăng nhập bằng tài khoản Google hoặc một tài khoản dịch vụ, với trang ứng dụng được giữ trong các file.',
-    "`crossbind upload google-play` (or `crossbind upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
-        '`crossbind upload google-play` (hoặc `crossbind upload -p android`) build ứng dụng Android và phát hành nó tới người kiểm thử của một kênh thử nghiệm Google Play, kênh nội bộ trừ khi bạn nêu kênh khác, kèm ghi chú phát hành; sau đó `crossbind release google-play` phát hành nó trên kênh production. Nó đăng nhập bằng tài khoản Google của bạn trên máy của bạn, hoặc bằng một tài khoản dịch vụ trong CI.',
+    "`crossbind upload google-play -p android` builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play -p android` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
+        '`crossbind upload google-play -p android` build ứng dụng Android và phát hành nó tới người kiểm thử của một kênh thử nghiệm Google Play, kênh nội bộ trừ khi bạn nêu kênh khác, kèm ghi chú phát hành; sau đó `crossbind release google-play -p android` phát hành nó trên kênh production. Nó đăng nhập bằng tài khoản Google của bạn trên máy của bạn, hoặc bằng một tài khoản dịch vụ trong CI.',
     'What it needs': 'Những gì nó cần',
     'Before the build, which takes minutes, the upload checks that it has:':
         'Trước khi build, việc mất vài phút, lần tải lên kiểm tra rằng nó có:',

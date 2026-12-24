@@ -3,8 +3,8 @@ export default {
     'Google Play': 'Google Play',
     'Release an Android app on a Google Play track with one command, signed in with your Google account or a service account, with its listing kept in files.':
         'Opublikuj aplikację Android na ścieżce w sklepie Google Play jednym poleceniem, po zalogowaniu się kontem Google lub kontem usługi, z informacjami o aplikacji przechowywanymi w plikach.',
-    "`crossbind upload google-play` (or `crossbind upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
-        '`crossbind upload google-play` (lub `crossbind upload -p android`) buduje aplikację Android i udostępnia ją testerom na ścieżce testów w sklepie Google Play, domyślnie na ścieżce testów wewnętrznych, razem z informacjami o wersji; `crossbind release google-play` publikuje ją potem na ścieżce produkcyjnej. Na Twojej maszynie loguje się Twoim kontem Google, a w CI kontem usługi.',
+    "`crossbind upload google-play -p android` builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play -p android` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
+        '`crossbind upload google-play -p android` buduje aplikację Android i udostępnia ją testerom na ścieżce testów w sklepie Google Play, domyślnie na ścieżce testów wewnętrznych, razem z informacjami o wersji; `crossbind release google-play -p android` publikuje ją potem na ścieżce produkcyjnej. Na Twojej maszynie loguje się Twoim kontem Google, a w CI kontem usługi.',
     'What it needs': 'Czego potrzebuje',
     'Before the build, which takes minutes, the upload checks that it has:':
         'Przed budowaniem, które trwa kilka minut, przesyłanie sprawdza, czy ma:',

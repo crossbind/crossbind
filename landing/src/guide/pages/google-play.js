@@ -36,7 +36,7 @@ jobs:
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/androidpublisher
           create_credentials_file: false
-      - run: npx crossbind upload -p android
+      - run: npx crossbind upload google-play -p android
         env:
           CROSSBIND_GOOGLE_PLAY_TOKEN: \${{ steps.google.outputs.access_token }}
           CROSSBIND_ANDROID_KEYSTORE: \${{ secrets.ANDROID_UPLOAD_KEY }}
@@ -47,7 +47,7 @@ export default {
     slug: 'google-play',
     title: 'Google Play',
     description: 'Release an Android app on a Google Play track with one command, signed in with your Google account or a service account, with its listing kept in files.',
-    lede: '`crossbind upload google-play` (or `crossbind upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release\'s notes; `crossbind release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.',
+    lede: '`crossbind upload google-play -p android` builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release\'s notes; `crossbind release google-play -p android` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.',
     blocks: [
         { type: 'h2', id: 'needs', text: 'What it needs' },
         { type: 'p', text: 'Before the build, which takes minutes, the upload checks that it has:' },

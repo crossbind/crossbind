@@ -3,8 +3,8 @@ export default {
     'Google Play': 'Google Play',
     'Release an Android app on a Google Play track with one command, signed in with your Google account or a service account, with its listing kept in files.':
         'Bir Android uygulamasını tek komutla bir Google Play kanalında yayınlayın: Google hesabınızla ya da bir hizmet hesabıyla oturum açarak, mağaza sayfasını dosyalarda tutarak.',
-    "`crossbind upload google-play` (or `crossbind upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
-        "`crossbind upload google-play` (ya da `crossbind upload -p android`) Android uygulamasını derler ve sürüm notlarıyla birlikte bir Google Play test kanalının test kullanıcılarına sunar; başka bir kanal belirtmezseniz dahili test kanalına. Ardından `crossbind release google-play` onu üretim kanalında yayınlar. Makinenizde Google hesabınızla, CI'da ise bir hizmet hesabıyla oturum açar.",
+    "`crossbind upload google-play -p android` builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play -p android` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
+        "`crossbind upload google-play -p android` Android uygulamasını derler ve sürüm notlarıyla birlikte bir Google Play test kanalının test kullanıcılarına sunar; başka bir kanal belirtmezseniz dahili test kanalına. Ardından `crossbind release google-play -p android` onu üretim kanalında yayınlar. Makinenizde Google hesabınızla, CI'da ise bir hizmet hesabıyla oturum açar.",
     'What it needs': 'Neler gerekir',
     'Before the build, which takes minutes, the upload checks that it has:':
         'Yükleme, dakikalar süren derlemeden önce şunların olduğunu denetler:',

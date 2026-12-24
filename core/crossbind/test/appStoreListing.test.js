@@ -376,8 +376,9 @@ describe("crossbind store's word on App Store Connect", () => {
         expect(guide.where).toBe('App Store Connect');
         expect(guide.problems).toEqual([]);
         expect(guide.uploads).toEqual([
-            'the iOS app, archived and uploaded, which TestFlight hands to testers once Apple has processed it; -p ios sends it alone',
-            'then the macOS app, sandboxed, in an archive Xcode exports to App Store Connect, which signs it and its installer package in the cloud, and whose TestFlight hands it to Mac testers once Apple has processed it; -p macos sends it alone',
+            'with -p ios, the iOS app, archived and uploaded, which TestFlight hands to testers once Apple has processed it',
+            'with -p macos, the macOS app, sandboxed, in an archive Xcode exports to App Store Connect, which signs it and its installer package in the cloud, and whose TestFlight hands it to Mac testers once Apple has processed it',
+            'with -p ios,macos, both; without -p, the platforms crossbind.config.js names',
         ]);
         expect(guide.releases).toEqual([
             "the newest build of the version TestFlight's testers have, to App Review, which puts it out once approved, in phases over 7 days with --rollout",
@@ -389,7 +390,7 @@ describe("crossbind store's word on App Store Connect", () => {
             'categories: UTILITIES',
         ]);
         const texts = guide.steps.map(({ text }) => text);
-        expect(texts[0]).toBe("Apps › New App: an app with dev.example.demo as its bundle ID, on iOS and macOS, as an upload without -p sends both, with its name, primary language and SKU, as Apple's API makes none; an upload registers the bundle ID first, so the form lists it. An app on iOS alone takes macOS later with the + beside its platform in the sidebar, as a universal purchase, which stays one once both platforms are approved, and uploads with -p ios until then.");
+        expect(texts[0]).toBe("Apps › New App: an app with dev.example.demo as its bundle ID, on iOS, and on macOS where it goes there too, with its name, primary language and SKU, as Apple's API makes none; an upload registers the bundle ID first, so the form lists it. An app on iOS alone takes macOS later with the + beside its platform in the sidebar, as a universal purchase, which stays one once both platforms are approved, and uploads with -p ios until then.");
         expect(texts.map(upath.toUnix)).toEqual(expect.arrayContaining([
             "App Information › Age Rating: answer Apple's questions, which store/app-store/store.json.ageRating would send.",
             "The version's App Review Information: a contact's name, phone and e-mail, which store/app-store/review_information/private.json would send.",

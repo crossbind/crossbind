@@ -3,8 +3,8 @@ export default {
     'Google Play': 'Google Play',
     'Release an Android app on a Google Play track with one command, signed in with your Google account or a service account, with its listing kept in files.':
         '명령 하나로 Android 앱을 Google Play 트랙에 출시하세요. Google 계정이나 서비스 계정으로 로그인하며, 스토어 등록정보는 파일로 관리합니다.',
-    "`crossbind upload google-play` (or `crossbind upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
-        '`crossbind upload google-play`(또는 `crossbind upload -p android`)는 Android 앱을 빌드하고, 다른 트랙을 지정하지 않으면 내부 테스트 트랙의 테스터에게 릴리스 노트와 함께 출시합니다. 그다음 `crossbind release google-play`가 프로덕션에 출시합니다. 내 컴퓨터에서는 Google 계정으로, CI에서는 서비스 계정으로 로그인합니다.',
+    "`crossbind upload google-play -p android` builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play -p android` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
+        '`crossbind upload google-play -p android`는 Android 앱을 빌드하고, 다른 트랙을 지정하지 않으면 내부 테스트 트랙의 테스터에게 릴리스 노트와 함께 출시합니다. 그다음 `crossbind release google-play -p android`가 프로덕션에 출시합니다. 내 컴퓨터에서는 Google 계정으로, CI에서는 서비스 계정으로 로그인합니다.',
     'What it needs': '필요한 것',
     'Before the build, which takes minutes, the upload checks that it has:': '몇 분이 걸리는 빌드 전에 업로드는 다음이 있는지 확인합니다.',
     "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":

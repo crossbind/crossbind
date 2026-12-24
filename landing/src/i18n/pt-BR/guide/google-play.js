@@ -3,8 +3,8 @@ export default {
     'Google Play': 'Google Play',
     'Release an Android app on a Google Play track with one command, signed in with your Google account or a service account, with its listing kept in files.':
         'Lance um app de Android em uma faixa do Google Play com um comando, entrando com a sua conta do Google ou com uma conta de serviço, e com a página da loja dele mantida em arquivos.',
-    "`crossbind upload google-play` (or `crossbind upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
-        '`crossbind upload google-play` (ou `crossbind upload -p android`) compila o app de Android e o disponibiliza para os testadores de uma faixa de teste do Google Play, a interna, a menos que você indique outra, com as notas da versão; `crossbind release google-play` então o lança em produção. Ele entra com a sua conta do Google na sua máquina, ou com uma conta de serviço na CI.',
+    "`crossbind upload google-play -p android` builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play -p android` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
+        '`crossbind upload google-play -p android` compila o app de Android e o disponibiliza para os testadores de uma faixa de teste do Google Play, a interna, a menos que você indique outra, com as notas da versão; `crossbind release google-play -p android` então o lança em produção. Ele entra com a sua conta do Google na sua máquina, ou com uma conta de serviço na CI.',
     'What it needs': 'Do que ele precisa',
     'Before the build, which takes minutes, the upload checks that it has:':
         'Antes da compilação, que leva minutos, o envio verifica se tem:',

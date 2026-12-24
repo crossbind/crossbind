@@ -3,8 +3,8 @@ export default {
     'Google Play': 'Google Play',
     'Release an Android app on a Google Play track with one command, signed in with your Google account or a service account, with its listing kept in files.':
         'Publica una app de Android en un segmento de Google Play con un solo comando, con la sesión iniciada con tu cuenta de Google o con una cuenta de servicio, y con su ficha de la tienda guardada en archivos.',
-    "`crossbind upload google-play` (or `crossbind upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
-        '`crossbind upload google-play` (o `crossbind upload -p android`) compila la app de Android y la publica para quienes prueban la app en un segmento de prueba de Google Play, el interno salvo que nombres otro, con las notas de la versión; después, `crossbind release google-play` la publica en producción. Inicia sesión con tu cuenta de Google en tu equipo, o con una cuenta de servicio en CI.',
+    "`crossbind upload google-play -p android` builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play -p android` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
+        '`crossbind upload google-play -p android` compila la app de Android y la publica para quienes prueban la app en un segmento de prueba de Google Play, el interno salvo que nombres otro, con las notas de la versión; después, `crossbind release google-play -p android` la publica en producción. Inicia sesión con tu cuenta de Google en tu equipo, o con una cuenta de servicio en CI.',
     'What it needs': 'Qué necesita',
     'Before the build, which takes minutes, the upload checks that it has:':
         'Antes de la compilación, que tarda minutos, la subida comprueba que tiene:',

@@ -6,7 +6,7 @@ export default {
     blocks: [
         {
             type: 'p',
-            text: '`crossbind upload <store>` builds the app and sends it to the testers of the store it names first, before any option of Vite\'s: `google-play` puts its bundle out to the testers of a Google Play testing track, `app-store` the iOS and the macOS app to App Store Connect, whose TestFlight hands them to testers, `microsoft-store` a Windows app\'s MSIX packages into a submission it leaves for the release, and `github` a desktop app\'s installers and update into a draft GitHub release. An upload changes nothing the store shows its users: `crossbind release` puts out what the testers have, with no build (see [Releasing to everyone](/reference/app/stores/#releasing-to-everyone)). `-p android` and `-p ios` name the first two stores, as `CROSSBIND_PLATFORM` does without either. For a store of more than one platform, `-p` names the platform: `app-store` sends the iOS app, then the macOS one, without it, and `github` takes a desktop one, else this machine\'s. An upload of more than one platform checks what each needs before its first build, and where one fails after another went to the store, its error says which went and the `-p` that publishes the rest.',
+            text: '`crossbind upload <store>` builds the app and sends it to the testers of the store it names first, before any option of Vite\'s: `google-play` puts its bundle out to the testers of a Google Play testing track, `app-store` the iOS and the macOS app to App Store Connect, whose TestFlight hands them to testers, `microsoft-store` a Windows app\'s MSIX packages into a submission it leaves for the release, and `github` a desktop app\'s installers and update into a draft GitHub release. An upload changes nothing the store shows its users: `crossbind release` puts out what the testers have, with no build (see [Releasing to everyone](/reference/app/stores/#releasing-to-everyone)). `-p` names the platforms in the order they go, as `-p ios,macos` for both apps of `app-store`. Without `-p` go those of `CROSSBIND_PLATFORM`, else of `platforms` in `crossbind.config.js`, where `host` is the platform of this machine: with `host` alone on a Mac, `crossbind upload app-store` sends the macOS app and `crossbind upload google-play` stops. An upload of more than one platform checks what each needs before its first build, and where one fails after another went to the store, its error says which went and the `-p` that publishes the rest.',
         },
         {
             type: 'p',
@@ -14,7 +14,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Without a store, `crossbind upload`, `crossbind release` and `crossbind store` go to each store `stores` names in `crossbind.config.js`, in its order, or to those of them that take the platform `-p` names; without `stores`, an upload and a release go to the store that goes first for the platform.',
+            text: 'Without a store, `crossbind upload`, `crossbind release` and `crossbind store` go to each store `stores` names in `crossbind.config.js`, in its order, or to those of them that take the platform `-p` names; without `stores`, the command stops and asks for a store.',
         },
         {
             type: 'code',
@@ -224,7 +224,7 @@ jobs:
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/androidpublisher
           create_credentials_file: false
-      - run: npx crossbind upload -p android
+      - run: npx crossbind upload google-play -p android
         env:
           CROSSBIND_GOOGLE_PLAY_TOKEN: \${{ steps.google.outputs.access_token }}
           CROSSBIND_ANDROID_KEYSTORE: \${{ secrets.ANDROID_UPLOAD_KEY }}
@@ -260,7 +260,7 @@ jobs:
         with:
           path: ~/.crossbind/cache/hermes
           key: hermes-\${{ hashFiles('package-lock.json') }}
-      - run: npx crossbind upload -p ios
+      - run: npx crossbind upload app-store -p ios
         env:
           CROSSBIND_APPLE_API_KEY: \${{ secrets.APPLE_API_KEY }}
           CROSSBIND_APPLE_API_KEY_ID: \${{ vars.APPLE_API_KEY_ID }}

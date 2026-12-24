@@ -33,7 +33,7 @@ jobs:
         with:
           path: ~/.crossbind/cache/hermes
           key: hermes-\${{ hashFiles('package-lock.json') }}
-      - run: npx crossbind upload -p ios
+      - run: npx crossbind upload app-store -p ios
         env:
           CROSSBIND_APPLE_API_KEY: \${{ secrets.APPLE_API_KEY }}
           CROSSBIND_APPLE_API_KEY_ID: \${{ vars.APPLE_API_KEY_ID }}
@@ -43,7 +43,7 @@ export default {
     slug: 'app-store',
     title: 'App Store',
     description: 'Upload an iOS app to App Store Connect and TestFlight with one command, hand it to App Review, and keep its listing in files.',
-    lede: '`crossbind upload app-store -p ios` (or `crossbind upload -p ios`) builds the iOS app on a Mac with Xcode and uploads it to App Store Connect; TestFlight hands it to testers once Apple has processed it, usually within 5 to 30 minutes. Without `-p`, `crossbind upload app-store` sends the macOS app after it. `crossbind release app-store` then hands the version to App Review, with its listing and no build.',
+    lede: '`crossbind upload app-store -p ios` builds the iOS app on a Mac with Xcode and uploads it to App Store Connect; TestFlight hands it to testers once Apple has processed it, usually within 5 to 30 minutes. `-p macos` sends the macOS app instead, and `-p ios,macos` both. Without `-p`, the upload sends the platforms `crossbind.config.js` names, where `host` on a Mac is macOS alone. `crossbind release app-store -p ios` then hands the version to App Review, with its listing and no build.',
     blocks: [
         { type: 'h2', id: 'needs', text: 'What it needs' },
         { type: 'p', text: 'Before the build, the upload checks that it has:' },
@@ -192,7 +192,7 @@ export default {
         { type: 'h2', id: 'mac-app-store', text: 'The Mac App Store' },
         {
             type: 'p',
-            text: `\`crossbind upload app-store -p macos\`, or the upload without \`-p\` after the iOS app, sends the macOS app into the same App Store Connect record, as a universal purchase, once you add its macOS platform there with the + beside the platform in the sidebar. It builds the app in the App Sandbox ([The App Sandbox](/reference/app/installers/#the-app-sandbox)), without its updater and for macOS 13 or later, and Xcode exports it to App Store Connect as it does the iOS app: Xcode's account or an Admin key signs the app and its installer package in the cloud, so you make no certificate by hand. The upload carries the app's and Hermes' debug symbols, but crossbind builds a macOS app without debug information, so its crash reports show functions without files and lines. TestFlight hands it to Mac testers, and \`crossbind release app-store -p macos\` to App Review with the listing's \`APP_DESKTOP\` screenshots; \`crossbind store app-store\` lists what is left. Full reference: [Stores](/reference/app/stores/).`,
+            text: `\`crossbind upload app-store -p macos\` sends the macOS app into the same App Store Connect record, as a universal purchase, once you add its macOS platform there with the + beside the platform in the sidebar. It builds the app in the App Sandbox ([The App Sandbox](/reference/app/installers/#the-app-sandbox)), without its updater and for macOS 13 or later, and Xcode exports it to App Store Connect as it does the iOS app: Xcode's account or an Admin key signs the app and its installer package in the cloud, so you make no certificate by hand. The upload carries the app's and Hermes' debug symbols, but crossbind builds a macOS app without debug information, so its crash reports show functions without files and lines. TestFlight hands it to Mac testers, and \`crossbind release app-store -p macos\` to App Review with the listing's \`APP_DESKTOP\` screenshots; \`crossbind store app-store\` lists what is left. Full reference: [Stores](/reference/app/stores/).`,
         },
 
         { type: 'h2', id: 'ci', text: 'From CI' },

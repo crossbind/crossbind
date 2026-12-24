@@ -80,7 +80,7 @@
             {
                 "claim": "Sends the Android app to Google Play with `crossbind upload google-play`",
                 "doc": "references/guide/google-play.md",
-                "literal": "`crossbind upload google-play`"
+                "literal": "`crossbind upload google-play -p android`"
             },
             {
                 "claim": "Says what has to be done by hand at the stores first: creating the app in App Store Connect and in Play Console",
@@ -472,7 +472,7 @@
             {
                 "claim": "Uploads with `crossbind upload`, naming the store, as `google-play` or `app-store`, or to the stores `app({ stores })` lists",
                 "doc": "references/guide/google-play.md",
-                "literal": "`crossbind upload google-play`"
+                "literal": "`crossbind upload google-play -p android`"
             },
             {
                 "claim": "Gives the app an id of its own in `app({ id })` before the first upload, as a store keeps it for good",

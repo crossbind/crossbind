@@ -3,8 +3,8 @@ export default {
     'Google Play': 'Google Play',
     'Release an Android app on a Google Play track with one command, signed in with your Google account or a service account, with its listing kept in files.':
         'Выпускайте приложение для Android на треке Google Play одной командой, входя через свой аккаунт Google или сервисный аккаунт, и храните его страницу в магазине в файлах.',
-    "`crossbind upload google-play` (or `crossbind upload -p android`) builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
-        '`crossbind upload google-play` (или `crossbind upload -p android`) собирает приложение для Android и выпускает его для тестировщиков трека тестирования Google Play\u00a0— внутреннего, если вы не назвали другой,\u00a0— вместе с заметками о выпуске; затем `crossbind release google-play` выпускает его в рабочий трек. Вход выполняется через ваш аккаунт Google на вашей машине или через сервисный аккаунт в CI.',
+    "`crossbind upload google-play -p android` builds the Android app and puts it out to the testers of a Google Play testing track, the internal one unless you name another, with the release's notes; `crossbind release google-play -p android` then puts it out on production. It signs in with your Google account on your machine, or with a service account in CI.":
+        '`crossbind upload google-play -p android` собирает приложение для Android и выпускает его для тестировщиков трека тестирования Google Play\u00a0— внутреннего, если вы не назвали другой,\u00a0— вместе с заметками о выпуске; затем `crossbind release google-play -p android` выпускает его в рабочий трек. Вход выполняется через ваш аккаунт Google на вашей машине или через сервисный аккаунт в CI.',
     'What it needs': 'Что нужно',
     'Before the build, which takes minutes, the upload checks that it has:':
         'Перед сборкой, которая занимает несколько минут, загрузка проверяет, что у неё есть:',
