@@ -19,7 +19,7 @@ export default {
     section: 'Lab',
     path: '/lab',
     href: '/lab/',
-    lede: 'Use a version of crossbind Lab with Projects. In your project folder, sign in with the same account you use in the app.',
+    lede: 'In your project folder, sign in with the same account you use in the app.',
     blocks: [
         { type: 'h2', id: 'start', text: 'Preview a project' },
         { type: 'code', file: 'shell', code: 'npx crossbind login' },

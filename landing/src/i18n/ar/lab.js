@@ -5,8 +5,8 @@ export default {
     'Coming soon': 'قريبًا',
     'Learn, code and preview your projects on any device.': 'تعلّم البرمجة واكتب الشيفرة وعاين مشاريعك على أي جهاز.',
     'Preview a project': 'معاينة مشروع',
-    'Use a version of crossbind Lab with Projects. In your project folder, sign in with the same account you use in the app.':
-        'تتطلب المعاينة إصدارًا من crossbind Lab يتضمن علامة التبويب Projects. من مجلد المشروع، يمكنك تسجيل الدخول بالحساب نفسه المستخدم في التطبيق.',
+    'In your project folder, sign in with the same account you use in the app.':
+        'من مجلد المشروع، يمكنك تسجيل الدخول بالحساب نفسه المستخدم في التطبيق.',
     'Local network': 'الشبكة المحلية',
     'Keep the server running and connect both devices to the same network.': 'يجب إبقاء الخادم قيد التشغيل وتوصيل الجهازين بالشبكة نفسها.',
     'Cloud snapshot': 'لقطة سحابية',

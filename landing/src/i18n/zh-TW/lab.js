@@ -5,8 +5,8 @@ export default {
     'Coming soon': '即將推出',
     'Learn, code and preview your projects on any device.': '在任何裝置上學習、撰寫程式碼並預覽專案。',
     'Preview a project': '預覽專案',
-    'Use a version of crossbind Lab with Projects. In your project folder, sign in with the same account you use in the app.':
-        '請使用有 Projects 分頁的 crossbind Lab 版本。在專案資料夾中，使用與應用程式相同的帳號登入。',
+    'In your project folder, sign in with the same account you use in the app.':
+        '在專案資料夾中，使用與應用程式相同的帳號登入。',
     'Local network': '區域網路',
     'Keep the server running and connect both devices to the same network.': '讓伺服器保持運作，並將兩台裝置連上同一個網路。',
     'Cloud snapshot': '雲端快照',

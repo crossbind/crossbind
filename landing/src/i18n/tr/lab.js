@@ -5,8 +5,8 @@ export default {
     'Coming soon': 'Yakında',
     'Learn, code and preview your projects on any device.': 'Her cihazda öğrenin, kod yazın ve projelerinizi önizleyin.',
     'Preview a project': 'Projenizi önizleyin',
-    'Use a version of crossbind Lab with Projects. In your project folder, sign in with the same account you use in the app.':
-        'crossbind Lab uygulamasının Projects sekmesini içeren bir sürümünü kullanın. Proje klasörünüzde, uygulamada kullandığınız hesapla oturum açın.',
+    'In your project folder, sign in with the same account you use in the app.':
+        'Proje klasörünüzde, uygulamada kullandığınız hesapla oturum açın.',
     'Local network': 'Yerel ağ',
     'Keep the server running and connect both devices to the same network.': 'Sunucuyu açık tutun ve iki cihazı da aynı ağa bağlayın.',
     'Cloud snapshot': 'Bulutta anlık görüntü',
