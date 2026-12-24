@@ -48,6 +48,14 @@ test('names the email address every account has, what each provider is asked for
     assert.ok(text.includes('["An email address that a team invites","Up to two days; if the invitation is accepted, until a day after the member leaves the team"]'));
 });
 
+test("names the one token of a provider that is kept, Apple's, and what ends it", () => {
+    assert.ok(text.includes('No GitHub or Google token, nothing to pay with'));
+    assert.ok(text.includes("the token of your last sign-in, encrypted, only to end crossbind's access at Apple"));
+    assert.ok(text.includes('crossbind then revokes the token, and Apple may email you about it'));
+    assert.ok(text.includes('["Apple\'s token of your last sign-in, encrypted","Until you unlink it or delete your account"]'));
+    assert.ok(!/no Apple token|revoked at once/.test(text));
+});
+
 test('names who sees the address and the name of an account', () => {
     assert.ok(text.includes('No sign-in asks for a name'));
     assert.ok(text.includes('The members of an organization you join see your email address'));

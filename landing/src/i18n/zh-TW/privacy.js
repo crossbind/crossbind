@@ -3,8 +3,8 @@ export default {
     Privacy: '隱私權',
     'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.':
         'crossbind.dev、Playground 和 crossbind cloud 會保存你的哪些資料、保存多久、如何刪除，以及用於發布的 Google 登入資訊保存在哪裡。',
-    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub, Apple or Google token, nothing to pay with. A Google sign-in for publishing to Google Play stays on your machine. Last changed 24 December 2026.":
-        'crossbind.dev 不做任何流量分析，也不設定追蹤 Cookie。Playground 和 crossbind cloud 只保存運作和防止濫用所需的資料：登入後你的電子郵件地址，你的 GitHub id 和名稱，或 Apple 或 Google 為你提供的 id；你的用量；以及你以快照形式上傳的專案 Web 建置產物。不保存 GitHub、Apple 或 Google 權杖，也不保存任何付款資訊。用於發布到 Google Play 的 Google 登入資訊會留在你自己的電腦上。最後修改於 2026年12月24日。',
+    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. A Google sign-in for publishing to Google Play stays on your machine. Last changed 24 December 2026.":
+        'crossbind.dev 不做任何流量分析，也不設定追蹤 Cookie。Playground 和 crossbind cloud 只保存運作和防止濫用所需的資料：登入後你的電子郵件地址，你的 GitHub id 和名稱，或 Apple 或 Google 為你提供的 id；你的用量；以及你以快照形式上傳的專案 Web 建置產物。不保存 GitHub 或 Google 權杖，也不保存任何付款資訊。Apple 權杖會加密保存，僅用於終止你的「使用 Apple 登入」。用於發布到 Google Play 的 Google 登入資訊會留在你自己的電腦上。最後修改於 2026年12月24日。',
     'This site': '本網站',
     'The pages are static files served by Cloudflare. Your browser keeps your theme and your edits to the samples in the playground and the tutorial in its local storage; none of it leaves your browser.':
         '這些頁面是由 Cloudflare 提供的靜態檔案。你的瀏覽器會在本機儲存空間中保存你的主題，以及你在 Playground 和教學中對範例所做的修改；這些資料都不會離開你的瀏覽器。',
@@ -34,8 +34,8 @@ export default {
         '你的帳號是 crossbind 自己的帳號。你可以在它的頁面 [api.crossbind.dev/login](https://api.crossbind.dev/login) 上用 Apple 帳號、Google 帳號、GitHub 帳號或其中多個登入：每種各可以連結一個，只要還留下另一個，就可以取消其中一個的連結。你新增的通行密鑰（passkey），或寄到你電子郵件地址的驗證碼，也可以登入。',
     'A first sign-in with an Apple ID, a Google account or a GitHub account that crossbind does not know makes no account until you say so on that page. What the sign-in confirmed waits in your browser alone, for ten minutes.':
         '第一次用 crossbind 不認得的 Apple 帳號、Google 帳號或 GitHub 帳號登入時，在你於該頁面上確認之前，不會建立帳號。登入確認的資料只會在你的瀏覽器中等待十分鐘。',
-    "Sign in with Apple asks Apple for your email address, and for no name. Hide My Email gives crossbind an address of Apple's that forwards to yours. crossbind keeps Apple's id for you, which Apple makes for crossbind alone, and no Apple token: the one a sign-in gives is revoked at once. To end it, unlink the Apple ID on your account's page or delete the account.":
-        '「使用 Apple 登入」會向 Apple 要求你的電子郵件地址，但不索取姓名。使用「隱藏我的電子郵件」時，crossbind 取得的是 Apple 提供的地址，它會把郵件轉寄到你的地址。crossbind 會保存 Apple 為你提供的 id（這是 Apple 專為 crossbind 產生的），不保存任何 Apple 權杖：登入時取得的權杖會立即撤銷。若要終止，請在帳號頁面上取消 Apple 帳號的連結，或刪除帳號。',
+    "Sign in with Apple asks Apple for your email address, and for no name. Hide My Email gives crossbind an address of Apple's that forwards to yours. crossbind keeps Apple's id for you, which Apple makes for crossbind alone, and the token of your last sign-in, encrypted, only to end crossbind's access at Apple. To end it, unlink the Apple ID on your account's page or delete the account: crossbind then revokes the token, and Apple may email you about it.":
+        '「使用 Apple 登入」會向 Apple 要求你的電子郵件地址，但不索取姓名。使用「隱藏我的電子郵件」時，crossbind 取得的是 Apple 提供的地址，它會把郵件轉寄到你的地址。crossbind 會保存 Apple 為你提供的 id（這是 Apple 專為 crossbind 產生的），以及你最近一次登入的權杖；該權杖會加密保存，僅用於終止 crossbind 在 Apple 的存取權。若要終止，請在帳號頁面上取消 Apple 帳號的連結，或刪除帳號：屆時 crossbind 會撤銷該權杖，Apple 可能會寄電子郵件通知你。',
     "Sign in with Google asks Google for your email address, and for no name. crossbind keeps Google's id for you and no Google token: the one a sign-in gives goes unused and expires within the hour. To end it, unlink the Google account on your account's page or delete the account; to also remove crossbind from your Google Account, remove it under Your connections to third-party apps & services, on its Security page.":
         '「使用 Google 帳戶登入」會向 Google 要求你的電子郵件地址，但不索取姓名。crossbind 會保存 Google 為你提供的 id，不保存任何 Google 權杖：登入時取得的權杖不會被使用，並會在一小時內失效。若要終止，請在帳號頁面上取消 Google 帳號的連結，或刪除帳號；如果還要從你的 Google 帳戶中移除 crossbind，請在該帳戶的「Security」頁面中，於「Your connections to third-party apps & services」下移除 crossbind。',
     'A sign-in unlinked from an account that has used cloud build minutes this month stays with that account until the month ends, so that it cannot start a fresh month of minutes elsewhere: until then it signs in to nothing, and can be linked back. Unlinked from an account without them, it is deleted at once.':
@@ -80,8 +80,7 @@ export default {
     'Until the month ends': '直到月底',
     'A first sign-in waiting for your answer': '等待你確認的首次登入',
     'Ten minutes, in your browser alone': '十分鐘，只在你的瀏覽器中',
-    "Apple's tokens": 'Apple 的權杖',
-    'None: each is revoked at once': '不保存：每個權杖都會立即撤銷',
+    "Apple's token of your last sign-in, encrypted": '你最近一次登入的 Apple 權杖（加密）',
     "Google's tokens": 'Google 的權杖',
     'None: each goes unused and expires within the hour': '不保存：每個權杖都不會被使用，並在一小時內失效',
     "A device's sign-in code, with what asked and its country": '裝置的登入代碼，以及提出要求的一方和它的國家',
