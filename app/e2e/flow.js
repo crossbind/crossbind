@@ -73,7 +73,7 @@ async function measureR6(row) {
     const run = await runShown();
     const out = await waitFor(() => {
         const box = area().querySelector('.out').getBoundingClientRect();
-        return Math.floor(box.bottom) <= area().getBoundingClientRect().bottom && box;
+        return box.bottom < area().getBoundingClientRect().bottom + 1 && box;
     }, CONTROL_MS, 'the whole output, scrolled into view,');
     const areas = document.querySelector('nav.areas')?.getBoundingClientRect();
     say('R6', {
