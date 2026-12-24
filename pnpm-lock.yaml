@@ -106,6 +106,9 @@ importers:
       '@crossbind/extension-app':
         specifier: workspace:^
         version: link:../extensions/app
+      '@crossbind/extension-app-store':
+        specifier: workspace:^
+        version: link:../extensions/app-store
       '@crossbind/extension-clipboard':
         specifier: workspace:^
         version: link:../extensions/clipboard
