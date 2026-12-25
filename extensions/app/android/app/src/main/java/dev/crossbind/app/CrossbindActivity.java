@@ -536,6 +536,10 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
             return WindowInsets.CONSUMED;
         });
         setContentView(frame);
+        // Android 15 lays the window under the bars by itself; before it the theme colors them.
+        getWindow().setDecorFitsSystemWindows(false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         matchSystemBars();
         // A link that launched the activity waits for the page to ask for it. The module may have outlived an activity
         // before this one, whose page it forgets first; an activity the system restores, or Recents reopens, brings its
