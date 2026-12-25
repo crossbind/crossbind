@@ -104,7 +104,10 @@ final class SheetForm extends ScrollView {
                     view = toggle;
                     break;
                 case "button":
-                    Button button = new Button(activity);
+                    // One button stands out, the first.
+                    Button button = new Button(activity, null, 0, buttons.isEmpty()
+                        ? android.R.style.Widget_DeviceDefault_Button_Colored
+                        : android.R.style.Widget_DeviceDefault_Button_Borderless_Colored);
                     button.setText(label);
                     button.setAllCaps(false);
                     button.setOnClickListener(v -> submit(id));
@@ -114,7 +117,9 @@ final class SheetForm extends ScrollView {
                 default: throw new IllegalArgumentException("native-ui: invalid sheet part");
             }
             if (!(view instanceof ListCell) && !"text".equals(part.optString("type"))) view.setMinimumHeight(dp(48));
-            stack.addView(view, -1, -2);
+            LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(-1, -2);
+            if (buttons.contains(view)) place.topMargin = dp(8);
+            stack.addView(view, place);
         }
         changed(null);
     }
