@@ -118,6 +118,8 @@ export default {
     'on macOS with an {cpu}': 'на macOS с процессором {cpu}',
     'App size is the macOS disk image, and memory counts every process.':
         'Размер приложения\u00a0— это размер образа диска macOS, а память считается по всем процессам.',
+    'App size is the macOS disk image, which we made ourselves for Neutralinojs, and memory counts every process.':
+        'Размер приложения — это размер образа диска macOS (для Neutralinojs мы создали его сами), а память считается по всем процессам.',
     'crossbind vs Tauri: apps, web and server from one codebase':
         'crossbind vs Tauri: приложения, веб и сервер из одного кода',
     'Tauri builds desktop and mobile apps around a Rust core. crossbind starts from your JavaScript project and also builds for web, server, CLI and React Native.':
@@ -156,8 +158,6 @@ export default {
     'Not documented': 'Не описано',
     'You want to call C++ or Rust from the page, with the binding written for you.':
         'Вы хотите вызывать C++ или Rust со страницы и не писать биндинги самостоятельно.',
-    'You want to build for macOS, Windows and Linux on one Mac.':
-        'Вы хотите собирать приложение для macOS, Windows и Linux на одном Mac.',
     "You want the main process in TypeScript, with Bun's APIs and npm packages.":
         'Вы хотите писать главный процесс на TypeScript, с API Bun и npm-пакетами.',
     'You want updates that download only what changed.':
@@ -180,8 +180,6 @@ export default {
     'You want the same app on phones too.': 'Вам нужно то же приложение и на телефонах.',
     'You want to import a C++ header or a Rust file, without describing each function for FFI.':
         'Вы хотите импортировать заголовочный файл C++ или файл Rust, не описывая каждую функцию для FFI.',
-    'You want the same C++ or Rust in browsers or React Native.':
-        'Вам нужен тот же код на C++ или Rust в браузере или React Native.',
     'Your app needs Node.js APIs, or npm packages that use them.':
         'Вашему приложению нужны API Node.js или npm-пакеты, которые их используют.',
     'You already use Deno for your server or your scripts.': 'Вы уже используете Deno для сервера или скриптов.',
@@ -394,8 +392,8 @@ export default {
     'All seven build apps for macOS, Windows and Linux. Electrobun and Deno desktop can bundle Chromium too, when you ask them to.':
         'Все семь собирают приложения для macOS, Windows и Linux. Electrobun и Deno desktop могут встроить и Chromium, если вам это нужно.',
     'App size, memory and startup time': 'Размер приложения, память и время запуска',
-    'We built the same small app with three of them:':
-        'Мы собрали одно и то же небольшое приложение с помощью трёх из них:',
+    'We built the same small app with each of them:':
+        'Мы собрали одно и то же небольшое приложение с помощью каждого из них:',
     'When to pick each': 'Когда что выбирать',
     'when you want the same code on phones and the web too, or have C++ or Rust to call from the page.':
         '\u00a0— если тот же код нужен вам ещё и на телефонах и в вебе или если со страницы нужно вызывать C++ или Rust.',
@@ -412,8 +410,8 @@ export default {
         '\u00a0— если достаточно небольшого приложения на обычном JavaScript.',
     "We make crossbind. The other tools' rows come from their own documentation, read on {day}: {docs}. {note} [Suggest a correction]({correction}).":
         'crossbind\u00a0— наш проект. Данные об остальных инструментах взяты из их собственной документации, которую мы читали {day}: {docs}. {note} [Предложить исправление]({correction}).',
-    'We measured on {day}, {where}, with crossbind {crossbind}, Electron {electron} and Tauri {tauri}. App size is the macOS disk image, and memory counts every process. [Raw results]({results}). [Run it yourself]({scripts}).':
-        'Измерения проведены {day} {where}: crossbind {crossbind}, Electron {electron} и Tauri {tauri}. Размер приложения\u00a0— это размер образа диска macOS, а память считается по всем процессам. [Необработанные результаты]({results}). [Запустить у себя]({scripts}).',
+    'We measured on {day}, {where}, with {versions}. App size is the macOS disk image, which we made ourselves for Neutralinojs, and memory counts every process. [Raw results]({results}). [Run it yourself]({scripts}).':
+        'Измерения проведены {day} {where}: {versions}. Размер приложения — это размер образа диска macOS (для Neutralinojs мы создали его сами), а память считается по всем процессам. [Необработанные результаты]({results}). [Запустить у себя]({scripts}).',
     'crossbind vs Emscripten: C++ for web, mobile and desktop':
         'crossbind vs Emscripten: C++ для веба, телефонов и десктопа',
     'Emscripten compiles C++ to WebAssembly. crossbind runs it for you, writes the bindings, and builds the same C++ for Node.js, React Native, desktop and mobile.':

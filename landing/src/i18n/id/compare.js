@@ -118,6 +118,8 @@ export default {
     'on macOS with an {cpu}': 'di Mac dengan {cpu}',
     'App size is the macOS disk image, and memory counts every process.':
         'Ukuran aplikasi adalah ukuran image disk macOS, dan memori menghitung semua proses.',
+    'App size is the macOS disk image, which we made ourselves for Neutralinojs, and memory counts every process.':
+        'Ukuran aplikasi adalah ukuran image disk macOS (untuk Neutralinojs, kami membuatnya sendiri), dan memori menghitung semua proses.',
     'crossbind vs Tauri: apps, web and server from one codebase':
         'crossbind vs Tauri: aplikasi, web, dan server dari satu kode',
     'Tauri builds desktop and mobile apps around a Rust core. crossbind starts from your JavaScript project and also builds for web, server, CLI and React Native.':
@@ -156,8 +158,6 @@ export default {
     'Not documented': 'Tidak didokumentasikan',
     'You want to call C++ or Rust from the page, with the binding written for you.':
         'Anda ingin memanggil C++ atau Rust dari halaman, dengan binding yang dituliskan untuk Anda.',
-    'You want to build for macOS, Windows and Linux on one Mac.':
-        'Anda ingin membangun untuk macOS, Windows, dan Linux di satu Mac.',
     "You want the main process in TypeScript, with Bun's APIs and npm packages.":
         'Anda ingin proses utama dalam TypeScript, dengan API Bun dan paket npm.',
     'You want updates that download only what changed.':
@@ -181,8 +181,6 @@ export default {
     'You want the same app on phones too.': 'Anda juga ingin aplikasi yang sama di ponsel.',
     'You want to import a C++ header or a Rust file, without describing each function for FFI.':
         'Anda ingin mengimpor file header C++ atau file Rust, tanpa mendeskripsikan setiap fungsi untuk FFI.',
-    'You want the same C++ or Rust in browsers or React Native.':
-        'Anda ingin C++ atau Rust yang sama di browser atau React Native.',
     'Your app needs Node.js APIs, or npm packages that use them.':
         'Aplikasi Anda membutuhkan API Node.js, atau paket npm yang menggunakannya.',
     'You already use Deno for your server or your scripts.':
@@ -396,8 +394,7 @@ export default {
     'All seven build apps for macOS, Windows and Linux. Electrobun and Deno desktop can bundle Chromium too, when you ask them to.':
         'Ketujuh alat ini membuat aplikasi untuk macOS, Windows, dan Linux. Electrobun dan Deno desktop juga dapat menyertakan Chromium, jika Anda memintanya.',
     'App size, memory and startup time': 'Ukuran aplikasi, memori, dan waktu startup',
-    'We built the same small app with three of them:':
-        'Kami membuat aplikasi kecil yang sama dengan tiga di antaranya:',
+    'We built the same small app with each of them:': 'Kami membuat aplikasi kecil yang sama dengan setiap alat ini:',
     'When to pick each': 'Kapan memilih masing-masing',
     'when you want the same code on phones and the web too, or have C++ or Rust to call from the page.':
         'jika Anda juga ingin kode yang sama berjalan di ponsel dan web, atau punya C++ atau Rust yang ingin dipanggil dari halaman.',
@@ -413,8 +410,8 @@ export default {
     'when a small app in plain JavaScript is enough.': 'jika aplikasi kecil dalam JavaScript biasa sudah cukup.',
     "We make crossbind. The other tools' rows come from their own documentation, read on {day}: {docs}. {note} [Suggest a correction]({correction}).":
         'Kami membuat crossbind. Baris untuk alat lain berasal dari dokumentasi masing-masing, yang dibaca pada {day}: {docs}. {note} [Sarankan koreksi]({correction}).',
-    'We measured on {day}, {where}, with crossbind {crossbind}, Electron {electron} and Tauri {tauri}. App size is the macOS disk image, and memory counts every process. [Raw results]({results}). [Run it yourself]({scripts}).':
-        'Kami melakukan pengukuran pada {day}, {where}, dengan crossbind {crossbind}, Electron {electron}, dan Tauri {tauri}. Ukuran aplikasi adalah ukuran image disk macOS, dan memori menghitung semua proses. [Hasil mentah]({results}). [Jalankan sendiri]({scripts}).',
+    'We measured on {day}, {where}, with {versions}. App size is the macOS disk image, which we made ourselves for Neutralinojs, and memory counts every process. [Raw results]({results}). [Run it yourself]({scripts}).':
+        'Kami melakukan pengukuran pada {day}, {where}, dengan {versions}. Ukuran aplikasi adalah ukuran image disk macOS (untuk Neutralinojs, kami membuatnya sendiri), dan memori menghitung semua proses. [Hasil mentah]({results}). [Jalankan sendiri]({scripts}).',
     'crossbind vs Emscripten: C++ for web, mobile and desktop':
         'crossbind vs Emscripten: C++ untuk web, seluler, dan desktop',
     'Emscripten compiles C++ to WebAssembly. crossbind runs it for you, writes the bindings, and builds the same C++ for Node.js, React Native, desktop and mobile.':

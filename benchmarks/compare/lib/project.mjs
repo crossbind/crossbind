@@ -38,14 +38,15 @@ export const sharedHome = (study) => ownHome(folderOf(study, 'app'));
 export const bin = (work, tool) => path.join(work, 'node_modules/.bin', tool);
 export const runIn = (work, tool, args, env) => run(bin(work, tool), args, { cwd: work, env: { ...ownHome(work), ...env } });
 
-// Runs a tool's own project generator, which makes the folder `work`.
-export async function scaffold(work, generator, args) {
+// Runs a tool's own project generator, which makes the folder `work`: a package npx runs, or the path of a program.
+export async function scaffold(work, generator, args, env) {
     const folder = path.dirname(work);
     fs.rmSync(folder, { recursive: true, force: true });
     fs.mkdirSync(path.join(folder, 'home'), { recursive: true });
     // Without a package of its own the folder is the repository's to npx, which then looks for the generator there.
     write(folder, { 'package.json': '{}\n' });
-    await run('npx', ['-y', ...generator, ...args], { cwd: folder, env: ownHome(work) });
+    const [command, ...first] = path.isAbsolute(generator[0]) ? generator : ['npx', '-y', ...generator];
+    await run(command, [...first, ...args], { cwd: folder, env: { ...ownHome(work), ...env } });
 }
 // A project of a tool that has no generator: a package with the files its documentation asks for.
 export function create(work, files, manifest = {}) {

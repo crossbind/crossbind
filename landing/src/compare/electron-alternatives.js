@@ -1,12 +1,13 @@
 import { fill } from '../i18n/index.js';
 import { SCRIPTS, aboutCrossbind, byTool, comparison, h2, link, p, resultsOf, sourced, tools, versus } from './page.js';
-import { DESKTOP, day } from './results.js';
+import { APP_ROWS, DESKTOP, day } from './results.js';
 import { FACTS_READ_AT, NODE_APIS, PHONES, comparedApps, docsOf } from './tools.js';
 
 // /compare/electron-alternatives/: the tools that open a web page as a desktop app in the system's own web view.
 const TITLE = 'Electron alternatives';
-const TOOLS = ['crossbind', 'Electron', 'Tauri', 'Electrobun', 'Deno desktop', 'Wails', 'Neutralinojs'];
-const { versions } = DESKTOP;
+// Each by its name in the study.
+const STUDIED = { crossbind: 'crossbind', Electron: 'electron', Tauri: 'tauri', Electrobun: 'electrobun', 'Deno desktop': 'deno', Wails: 'wails', Neutralinojs: 'neutralinojs' };
+const TOOLS = Object.keys(STUDIED);
 
 export default comparison('electron-alternatives', {
     updatedAt: DESKTOP.measuredAt,
@@ -20,8 +21,8 @@ export default comparison('electron-alternatives', {
         p('All seven build apps for macOS, Windows and Linux. Electrobun and Deno desktop can bundle Chromium too, when you ask them to.'),
 
         h2('size', 'App size, memory and startup time'),
-        p('We built the same small app with three of them:'),
-        versus(['crossbind', 'Electron', 'Tauri'], DESKTOP.rows(['crossbind', 'electron', 'tauri'], ['appSize', 'memory', 'startup', 'build'])),
+        p('We built the same small app with each of them:'),
+        byTool(versus(TOOLS, DESKTOP.rows(Object.values(STUDIED), APP_ROWS))),
 
         h2('pick', 'When to pick each'),
         tools({
@@ -38,8 +39,8 @@ export default comparison('electron-alternatives', {
             title: TITLE,
             day: day(FACTS_READ_AT),
             docs: TOOLS.filter(docsOf).map((tool) => link(tool, docsOf(tool))),
-            note: fill('We measured on {day}, {where}, with crossbind {crossbind}, Electron {electron} and Tauri {tauri}. App size is the macOS disk image, and memory counts every process. [Raw results]({results}). [Run it yourself]({scripts}).', {
-                results: resultsOf(DESKTOP), scripts: SCRIPTS, day: DESKTOP.day, where: DESKTOP.where, crossbind: versions.crossbind, electron: versions.electron, tauri: versions.tauri,
+            note: fill('We measured on {day}, {where}, with {versions}. App size is the macOS disk image, which we made ourselves for Neutralinojs, and memory counts every process. [Raw results]({results}). [Run it yourself]({scripts}).', {
+                results: resultsOf(DESKTOP), scripts: SCRIPTS, day: DESKTOP.day, where: DESKTOP.where, versions: TOOLS.map((tool) => `${tool} ${DESKTOP.versions[STUDIED[tool]]}`),
             }, ['where']),
         }),
     ],

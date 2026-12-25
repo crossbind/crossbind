@@ -1,6 +1,10 @@
+import { fill } from '../i18n/index.js';
 import { CROSSBIND, ELECTROBUN, GREET_H } from './greet.js';
-import { documented, h2, inBoth, newProject, p, shell, versusPage } from './page.js';
-import { DESKTOPS, FACTS_READ_AT, NATIVE_ON_WEB, NODE_APIS, ONE_MAC, PHONES, comparedApps, factsOf } from './tools.js';
+import { h2, inBoth, measured, newProject, p, shell, versusPage } from './page.js';
+import { APP_ROWS, DESKTOP, LABELS } from './results.js';
+import { DESKTOPS, NATIVE_ON_WEB, NODE_APIS, ONE_MAC, PHONES, comparedApps, factsOf } from './tools.js';
+
+const [ourSize, theirSize] = ['crossbind', 'electrobun'].map((tool) => DESKTOP.valueOf(tool, 'appSize'));
 
 export default versusPage('Electrobun', {
     headTitle: 'crossbind vs Electrobun: desktop, mobile and web apps',
@@ -8,13 +12,13 @@ export default versusPage('Electrobun', {
     lede: 'Electrobun builds desktop apps in TypeScript. crossbind builds them too, and takes the same code to phones, the web and the server.',
     is: 'opens your web page in a desktop window, with a main process in TypeScript that runs on Bun.',
     table: comparedApps(['crossbind', 'Electrobun'], [
-        'Programming language', 'C++ and Rust', NATIVE_ON_WEB, 'Web engine', 'Native UI', NODE_APIS, DESKTOPS, PHONES, ONE_MAC, 'Installers', 'Auto-update', 'App stores', 'Store upload', 'License',
-    ]),
+        'Programming language', 'C++ and Rust', NATIVE_ON_WEB, 'Web engine', 'Native UI', NODE_APIS, DESKTOPS, PHONES, ...APP_ROWS.map((key) => LABELS[key]), ONE_MAC, 'Installers', 'Auto-update', 'App stores', 'Store upload', 'License',
+    ], DESKTOP.rows(['crossbind', 'electrobun'], APP_ROWS)),
     reasons: {
         crossbind: [
             'You want the same app on desktops and phones.',
             'You want to call C++ or Rust from the page, with the binding written for you.',
-            'You want to build for macOS, Windows and Linux on one Mac.',
+            fill('You want a small app: {ourSize} instead of {theirSize}.', { ourSize, theirSize }, ['ourSize', 'theirSize']),
         ],
         Electrobun: [
             'You want the main process in TypeScript, with Bun\'s APIs and npm packages.',
@@ -37,6 +41,12 @@ export default versusPage('Electrobun', {
         ]),
         p('In Electrobun, the page asks the main process, which calls the library through Bun\'s [foreign function interface](https://bun.com/docs/runtime/ffi). Bun calls that interface experimental. `build.copy` in `electrobun.config.ts` puts the library inside the app, and `index.html` must load the page\'s script, `index.js`.'),
     ],
-    source: documented(factsOf('Electrobun')),
-    updatedAt: FACTS_READ_AT,
+    source: measured({
+        ...factsOf('Electrobun'),
+        what: 'the same small app',
+        study: DESKTOP,
+        version: DESKTOP.versions.electrobun,
+        note: 'App size is the macOS disk image, and memory counts every process.',
+    }),
+    updatedAt: DESKTOP.measuredAt,
 });

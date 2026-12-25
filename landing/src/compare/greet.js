@@ -190,7 +190,7 @@ const { symbols } = Deno.dlopen(file, {
 const encoder = new TextEncoder();
 
 const win = new Deno.BrowserWindow();
-win.bind('greet', (name: string) => {
+win.bind('greet', async (name: string) => {
   const input = encoder.encode(\`\${name}\\0\`);
   const greeting = symbols.greet_c(input);
   return Deno.UnsafePointerView.getCString(greeting!);

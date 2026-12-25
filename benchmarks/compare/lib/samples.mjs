@@ -10,12 +10,12 @@ export const SAMPLES = Object.fromEntries(Object.entries(greet).map(([name, bloc
 export const [GREET_H, GREET_RS] = [SAMPLES.GREET_H['greet.h'], SAMPLES.GREET_RS['greet.rs']];
 export const helper = (file) => fs.readFileSync(path.join(import.meta.dirname, 'page', file), 'utf8');
 
-// A release build of an app shows its console to nobody, so the native function prints a name that starts with "shown",
-// with the process it runs in.
+// A release build of an app shows its console to nobody, so the native function writes a name that starts with "shown" to
+// the file the app was opened with (open-app.mjs).
 const PRINTS = {
-    cpp: '  if (name.rfind("shown", 0) == 0) { std::printf("%d %s\\n", getpid(), name.c_str()); std::fflush(stdout); }',
-    rust: '  if name.starts_with("shown") { println!("{} {name}", std::process::id()); }',
+    cpp: '  if (name.rfind("shown", 0) == 0) { std::FILE* file = std::fopen(std::getenv("SHOWN_FILE"), "w"); std::fputs(name.c_str(), file); std::fclose(file); }',
+    rust: '  if name.starts_with("shown") { std::fs::write(std::env::var("SHOWN_FILE").unwrap(), name).unwrap(); }',
 };
 const withPrint = (code, print) => code.replace(/^.*\bgreet\(.*\{$/m, (line) => `${line}\n${print}`);
-export const printsCpp = (code) => `#include <cstdio>\n#include <unistd.h>\n${withPrint(code, PRINTS.cpp)}`;
+export const printsCpp = (code) => `#include <cstdio>\n#include <cstdlib>\n${withPrint(code, PRINTS.cpp)}`;
 export const printsRust = (code) => withPrint(code, PRINTS.rust);

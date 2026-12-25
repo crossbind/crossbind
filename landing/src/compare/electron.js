@@ -1,10 +1,9 @@
 import { fill } from '../i18n/index.js';
 import { CROSSBIND, ELECTRON, GREET_H } from './greet.js';
 import { h2, inBoth, measured, newProject, p, versusPage } from './page.js';
-import { DESKTOP, LABELS } from './results.js';
+import { APP_ROWS, DESKTOP, LABELS } from './results.js';
 import { DESKTOPS, NATIVE_ON_WEB, NODE_APIS, ONE_MAC, PHONES, comparedApps, factsOf } from './tools.js';
 
-const MEASURED = ['appSize', 'memory', 'startup', 'build'];
 const [ourSize, theirSize] = ['crossbind', 'electron'].map((tool) => DESKTOP.valueOf(tool, 'appSize'));
 
 export default versusPage('Electron', {
@@ -13,9 +12,9 @@ export default versusPage('Electron', {
     lede: 'Electron builds desktop apps. crossbind builds them too, and takes the same code to phones, the web and the server.',
     is: 'puts Chromium and Node.js inside every app.',
     table: comparedApps(['crossbind', 'Electron'], [
-        'Programming language', 'C++ and Rust', NATIVE_ON_WEB, 'Web engine', 'Native UI', NODE_APIS, DESKTOPS, PHONES, ...MEASURED.map((key) => LABELS[key]),
+        'Programming language', 'C++ and Rust', NATIVE_ON_WEB, 'Web engine', 'Native UI', NODE_APIS, DESKTOPS, PHONES, ...APP_ROWS.map((key) => LABELS[key]),
         ONE_MAC, 'Installers', 'Auto-update', 'App stores', 'Store upload', 'License',
-    ], DESKTOP.rows(['crossbind', 'electron'], MEASURED)),
+    ], DESKTOP.rows(['crossbind', 'electron'], APP_ROWS)),
     reasons: {
         crossbind: [
             'You want the same app on desktops and phones.',

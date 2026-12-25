@@ -9,7 +9,7 @@ const POLL_MS = 20;
 const TIMEOUT_MS = 60_000;
 // The app's memory is read once the work of its start is done.
 const SETTLE_MS = 4000;
-const SHOWN = /^(\d+) shown (\d+)$/m;
+const SHOWN = /^shown (\d{13})$/;
 
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 const isRunning = (pid) => spawnSync('ps', ['-p', String(pid)]).status === 0;
@@ -21,28 +21,28 @@ export async function buildFootprint(folder) {
     return tool;
 }
 
-async function shownIn(log) {
+const textOf = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '');
+
+async function shownIn(file, log) {
     const deadline = Date.now() + TIMEOUT_MS;
     while (Date.now() < deadline) {
-        const [, pid, at] = (fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '').match(SHOWN) ?? [];
-        if (pid) return { pid: Number(pid), at: Number(at) };
+        const [, at] = textOf(file).match(SHOWN) ?? [];
+        if (at) return Number(at);
         await sleep(POLL_MS);
     }
-    const errors = fs.existsSync(`${log}.err`) ? fs.readFileSync(`${log}.err`, 'utf8').slice(-3000) : '';
-    throw new Error(`${log}: the page showed nothing in ${TIMEOUT_MS} ms\n${errors}`);
+    throw new Error(`${log}: the page showed nothing in ${TIMEOUT_MS} ms\n${textOf(log).slice(-3000)}`);
 }
 
-export async function openApp(app, { log, footprint }) {
+export async function openApp(app, { log, footprint, env = {} }) {
     requireScreen();
-    for (const file of [log, `${log}.err`]) fs.rmSync(file, { force: true });
-    await run('open', ['-n', '--stdout', log, '--stderr', `${log}.err`, app]);
-    const { pid, at } = await shownIn(log);
-    try {
-        await sleep(SETTLE_MS);
-        const [startedAt, memory] = output(footprint, [String(pid)]).split(' ').map(Number);
-        return { startup: at - startedAt, memory };
-    } finally {
-        process.kill(pid);
-        while (isRunning(pid)) await sleep(POLL_MS);
-    }
+    const file = `${log}.shown`;
+    for (const old of [log, file]) fs.rmSync(old, { force: true });
+    const variables = Object.entries({ ...env, SHOWN_FILE: file }).flatMap(([name, value]) => ['--env', `${name}=${value}`]);
+    await run('open', ['-n', ...variables, '--stdout', log, '--stderr', log, app]);
+    const at = await shownIn(file, log);
+    await sleep(SETTLE_MS);
+    const [startedAt, memory, ...pids] = output(footprint, [app]).split(' ').map(Number);
+    for (const pid of pids.filter(isRunning)) process.kill(pid);
+    while (pids.some(isRunning)) await sleep(POLL_MS);
+    return { startup: at - startedAt, memory };
 }
