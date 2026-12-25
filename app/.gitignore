@@ -1,5 +1,7 @@
 /public/samples/
 /samples-licenses/
 /shots/
-/store/app-store/review_information/private.json
+/store/app-store/review_information/
 /store/app-store/*/screenshots/
+/store/app-store/*/creative-assets/
+/store/google-play/*/images/
