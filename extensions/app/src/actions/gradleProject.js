@@ -72,6 +72,16 @@ const usesPermissions = (permissions, extensionPermissions) => [...new Set([
     ...extensionPermissions,
 ])].filter((permission) => permission !== 'android.permission.INTERNET')
     .map((permission) => `    <uses-permission android:name="${permission}" />`);
+// The hardware Google Play takes those permissions to need, and hides the app from a device without it. The page asks for a
+// device as it first uses it, so the app needs none of it, but where an extension's manifest names the hardware itself.
+const PERMISSION_FEATURES = { camera: ['camera', 'camera.autofocus'], microphone: ['microphone'], location: ['location'] };
+const optionalFeatures = (permissions, manifests) => {
+    const named = new Set(manifests.flatMap((text) => [...text.matchAll(/<uses-feature\b[^>]*?\bandroid:name\s*=\s*["']([^"']+)["']/g)])
+        .map(([, feature]) => feature));
+    return permissions.flatMap((name) => PERMISSION_FEATURES[name]).map((feature) => `android.hardware.${feature}`)
+        .filter((feature) => !named.has(feature))
+        .map((feature) => `    <uses-feature android:name="${feature}" android:required="false" />`);
+};
 
 // What an extension's own manifest adds to the app's: the elements of its manifest, and those of its application, which
 // go inside the app's, whose attributes are the app's alone. The app's manifest declares the android and tools prefixes.
@@ -339,7 +349,10 @@ ${exclusions}
     const own = (key, indent) => added.map((part) => part[key]).filter((part) => part.trim() !== '').map((part) => indented(part, indent));
     // A replacer, as the extensions' text may hold what a replacement string reads as a pattern, as $&.
     fs.writeFileSync(manifest, text
-        .replace(INTERNET, () => [INTERNET, ...usesPermissions(permissions, extensionPermissions), ...own('manifest', '    ')].join('\n'))
+        .replace(INTERNET, () => [
+            INTERNET, ...usesPermissions(permissions, extensionPermissions), ...own('manifest', '    '),
+            ...optionalFeatures(permissions, added.map((part) => part.manifest)),
+        ].join('\n'))
         .replace(ACTIVITY_END, () => [
             ...(urlSchemes.length > 0 ? [urlFilter(urlSchemes)] : []), ...fileFilters(fileTypes), ...linkFilters(links),
             ...(shortcutItems.length > 0 ? [SHORTCUTS_META] : []), ACTIVITY_END,
