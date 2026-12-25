@@ -22,7 +22,7 @@ export function getSourceFingerprint(config, target) {
     return getContentHash(JSON.stringify({
         externalRoot, nativeVersion, compiler, outputFlags: target?.outputFlags,
         flags,
-        archives: config.library && config.export.libName,
+        archives: config.library ? config.export.libName : config.general?.name,
         headers: config.library && config.dependencyParameters?.headerGlob,
         sha256,
     }));
