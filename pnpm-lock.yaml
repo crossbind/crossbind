@@ -118,6 +118,9 @@ importers:
       '@crossbind/extension-msix':
         specifier: workspace:^
         version: link:../extensions/msix
+      '@crossbind/extension-microsoft-store':
+        specifier: workspace:^
+        version: link:../extensions/microsoft-store
       '@crossbind/extension-native-ui':
         specifier: workspace:^
         version: link:../extensions/native-ui
