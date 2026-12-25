@@ -213,6 +213,15 @@ describe('the Microsoft Store publisher', () => {
 
 });
 
+describe("the Microsoft Store's steps", () => {
+    const stepsOf = (store) => store.publisher.guide(apiOf().api).steps.map(({ text }) => text).join('\n');
+
+    test("name where the app's identity goes until the config gives it", () => {
+        expect(stepsOf(microsoftStore())).toContain('as microsoftStore({ name, publisher, publisherDisplayName })');
+        expect(stepsOf(microsoftStore(IDENTITY))).not.toContain('Product identity');
+    });
+});
+
 describe('a release on the Microsoft Store', () => {
     test('submits what an upload left for certification, with the page and the share --rollout gives, with no build', async () => {
         credentials();

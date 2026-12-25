@@ -66,7 +66,7 @@ export function firstSubmissionFinish(api, settings) {
 // What crossbind store says of the Microsoft Store: what an upload sends, which is the packages with the page, what
 // a release puts out, what --send sends, which is the page alone, what Partner Center would refuse of it, and the steps
 // Partner Center alone takes: the app's name, the application its API takes, and the rest of the first submission.
-export function msStoreGuide(api, identity = api.parametersOf('msix')) {
+export function msStoreGuide(api, identity) {
     const { listings, settings, problems } = readAll(api.project.root);
     const uploads = [
         "the app's MSIX packages, x64 and arm64, with the page --send sends, in a submission left for the release",
@@ -84,7 +84,7 @@ export function msStoreGuide(api, identity = api.parametersOf('msix')) {
     const steps = [
         { text: `Apps and games › New product › MSIX or PWA app: reserve the app's name, as ${(api.product ?? api.app).name}.`, url: PARTNER_CENTER },
         ...(identity?.name && identity.publisher && identity.publisherDisplayName ? [] : [{
-            text: 'Product management › Product identity: copy Package/Identity/Name, Package/Identity/Publisher and Package/Properties/PublisherDisplayName into crossbind.config.js, as msix({ name, publisher, publisherDisplayName }).',
+            text: 'Product management › Product identity: copy Package/Identity/Name, Package/Identity/Publisher and Package/Properties/PublisherDisplayName into crossbind.config.js, as microsoftStore({ name, publisher, publisherDisplayName }).',
         }]),
         {
             text: `Account settings › Tenants, as the account's owner: associate the Microsoft Entra tenant of an application, then Account settings › User management › Microsoft Entra applications: add it with the Manager role and make a key, which ${STORE_ENV.tenant}, ${STORE_ENV.client} and ${STORE_ENV.secret} name, or an upload on a terminal asks for once.`,
