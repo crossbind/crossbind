@@ -410,6 +410,30 @@ describe("an Android app's Gradle project", () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
+    test('needs no hardware for app({ permissions }), which Google Play takes a permission for, unless an extension says so', () => {
+        const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-')));
+        const file = upath.join(root, 'AndroidManifest.xml');
+        const featuresOf = (options) => {
+            const to = upath.join(root, 'demo');
+            writeGradleProject(to, { parts: [part(root, 'x86_64')], id: 'com.example.demo', label: 'Demo', version: { name: '1.0.0', code: 1 }, ...options });
+            const manifest = fs.readFileSync(upath.join(to, 'app', 'src', 'main', 'AndroidManifest.xml'), 'utf8');
+            return [...manifest.matchAll(/<uses-feature android:name="([^"]+)" android:required="(true|false)" \/>/g)].map(([, name, required]) => [name, required]);
+        };
+        expect(featuresOf({ permissions: ['camera', 'microphone', 'location'] })).toEqual([
+            ['android.hardware.camera', 'false'],
+            ['android.hardware.camera.autofocus', 'false'],
+            ['android.hardware.microphone', 'false'],
+            ['android.hardware.location', 'false'],
+        ]);
+        expect(featuresOf({})).toEqual([]);
+        fs.writeFileSync(file, '<manifest xmlns:android="x">\n<uses-feature android:name="android.hardware.camera" android:required="true" />\n</manifest>');
+        expect(featuresOf({ permissions: ['camera'], manifests: [{ name: 'scanner', file }] })).toEqual([
+            ['android.hardware.camera', 'true'],
+            ['android.hardware.camera.autofocus', 'false'],
+        ]);
+        fs.rmSync(root, { recursive: true, force: true });
+    });
+
     test("asks for its extensions' permissions too, each once, and takes their manifests' elements and their resources", () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-gradle-'));
         const to = path.join(root, 'demo-app-android');
