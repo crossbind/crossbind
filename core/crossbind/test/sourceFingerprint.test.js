@@ -56,6 +56,12 @@ describe('getSourceFingerprint', () => {
         expect(before).not.toBe(after);
     });
 
+    test('changes with the name of an app, which its archive takes', () => {
+        const named = (name) => getSourceFingerprint({ package: { nativeVersion: '1.0.0' }, general: { name } });
+        expect(named('lab')).toBe(named('lab'));
+        expect(named('lab')).not.toBe(named('acme-lab'));
+    });
+
     test('changes when only the recipe source hash changes', () => {
         const before = getSourceFingerprint(configFor('4.0.2', 'a'.repeat(64)));
         const after = getSourceFingerprint(configFor('4.0.2', 'b'.repeat(64)));
