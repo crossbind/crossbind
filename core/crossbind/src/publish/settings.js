@@ -115,7 +115,7 @@ export function machine(extensions, { keychain = system, envVars = process.env, 
         if (isSecret && forThisRun.has(account ?? name)) return { from: THIS_RUN, value: forThisRun.get(account ?? name) };
         const saved = isSecret ? account && password(account) : kept()[name];
         const value = name === 'RUNNER' ? storedRunner(saved) : saved;
-        if (value !== undefined && value !== null) return { from: isSecret ? 'this machine\'s keychain' : shownConfig, value };
+        if (value !== undefined && value !== null && value !== '') return { from: isSecret ? 'this machine\'s keychain' : shownConfig, value };
         return { from: null, value: typeof usual === 'function' ? usual() : usual };
     }
     const placeOf = (name) => found(name).from;

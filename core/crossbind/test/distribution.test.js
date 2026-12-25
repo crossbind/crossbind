@@ -241,6 +241,17 @@ test('listing masks passwords and inline key material, even from the environment
     expect(system.shownOf('KEY')).not.toContain('hidden');
 });
 
+test('an empty setting in the config file, as earlier versions wrote each, is one that is not set', () => {
+    const home = folder();
+    fs.mkdirSync(home + '/.crossbind');
+    fs.writeFileSync(home + '/.crossbind/config.json', JSON.stringify({ KEY: '', USER: '' }));
+    const system = machine([provider], { envVars: {}, keychain: new Map(), terminal: null });
+    for (const name of ['KEY', 'USER']) {
+        expect(system.settings[name]).toBeUndefined();
+        expect(system.shownOf(name)).toBeNull();
+    }
+});
+
 test('a generated password cannot be lost without a terminal and a keychain', async () => {
     const home = folder();
     const saved = new Map();
