@@ -1,5 +1,5 @@
 {
-    "copyright": "2026 crossbind",
+    "copyright": "2026 Buğra Sarı",
     "primaryCategory": "DEVELOPER_TOOLS",
     "secondaryCategory": "EDUCATION",
     "ageRating": {
@@ -18,11 +18,13 @@
         "violenceRealisticProlongedGraphicOrSadistic": "NONE",
         "advertising": false,
         "ageAssurance": false,
+        "datingAndRelationships": false,
         "gambling": false,
         "healthOrWellnessTopics": false,
         "lootBox": false,
         "messagingAndChat": false,
         "parentalControls": false,
+        "sharedLocation": false,
         "socialMedia": false,
         "unrestrictedWebAccess": false,
         "userGeneratedContent": false
