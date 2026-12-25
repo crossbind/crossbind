@@ -45,10 +45,17 @@ final class BottomSheet extends FrameLayout {
         Window window = dialog.getWindow();
         window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         window.setDecorFitsSystemWindows(false);
+        clearBars(window);
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
             | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         dialog.setContentView(new BottomSheet(activity, dialog, options, call));
         return dialog;
+    }
+
+    // Android 15 does it by itself; before it the theme colors the bars, on some phones in the maker's own color.
+    static void clearBars(Window window) {
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
     }
 
     private int dp(int value) {

@@ -280,6 +280,8 @@ public final class NativeUI implements Extension {
                 v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
                 return WindowInsets.CONSUMED;
             });
+            picker.getWindow().setDecorFitsSystemWindows(false);
+            BottomSheet.clearBars(picker.getWindow());
             picker.setContentView(content);
             dialog = picker;
         }
