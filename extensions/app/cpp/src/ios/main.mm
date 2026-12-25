@@ -54,10 +54,17 @@ UIColor *backgroundColor() {
 
 // The status bar lies over the page: on app.window.backgroundColor, light on a dark color and dark on a light one, the
 // color of the system's appearance as it changes.
-@interface CBPageController : UIViewController
+@interface CBPageController : UIViewController <UIScrollViewDelegate>
 @end
 
 @implementation CBPageController
+
+// A page of viewport-fit=cover takes the safe area's insets off its scroll view, and a WebKit without
+// https://bugs.webkit.org/show_bug.cgi?id=302696 leaves the page as short as they made it until the web view, which
+// holds the scroll view, is laid out again.
+- (void)scrollViewDidChangeAdjustedContentInset:(UIScrollView *)scrollView {
+    [scrollView.superview setNeedsLayout];
+}
 
 #ifdef CROSSBIND_APP_BACKGROUND_COLOR
 - (UIStatusBarStyle)preferredStatusBarStyle {
@@ -101,8 +108,9 @@ UIColor *backgroundColor() {
 #ifdef CROSSBIND_APP_DEV
     if (@available(iOS 16.4, *)) webView.inspectable = YES;
 #endif
-    UIViewController *controller = [CBPageController new];
+    CBPageController *controller = [CBPageController new];
     controller.view = webView;
+    webView.scrollView.delegate = controller;
     self.window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
     self.window.rootViewController = controller;
     listenForActivity();
