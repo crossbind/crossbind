@@ -201,7 +201,11 @@ const NODE = { addonSize: ['Addon size', KB], calls, build: ['Clean build time',
 const MEASURED = {
     electron: ['desktop', ['crossbind', 'electron'], DESKTOP],
     tauri: ['desktop', ['crossbind-rust', 'tauri'], DESKTOP],
-    'electron-alternatives': ['desktop', ['crossbind', 'electron', 'tauri'], DESKTOP],
+    electrobun: ['desktop', ['crossbind', 'electrobun'], DESKTOP],
+    'deno-desktop': ['desktop', ['crossbind', 'deno'], DESKTOP],
+    wails: ['desktop', ['crossbind', 'wails'], DESKTOP],
+    neutralinojs: ['desktop', ['crossbind', 'neutralinojs'], DESKTOP],
+    'electron-alternatives': ['desktop', ['crossbind', 'electron', 'tauri', 'electrobun', 'deno', 'wails', 'neutralinojs'], DESKTOP],
     emscripten: ['web', ['crossbind', 'emscripten'], WEB],
     'wasm-bindgen': ['web', ['crossbind-rust', 'wasm-bindgen'], WEB],
     'napi-rs': ['node', ['crossbind-rust', 'napi-rs'], NODE],
@@ -254,8 +258,8 @@ test('the words about the measurements hold', () => {
         const [a, b] = [less, more].map((tool) => medianOf(resultsOf(study).runs[tool][metric]));
         assert.ok(a * times < b, `${study}: ${metric} of ${less} (${a}) is not ${times} times below ${more}'s (${b})`);
     };
-    isLess('desktop', 'appSize', ['crossbind', 'electron'], 10);
-    isLess('desktop', 'appSize', ['tauri', 'electron'], 10);
+    for (const tool of ['electron', 'electrobun', 'deno']) isLess('desktop', 'appSize', ['crossbind', tool], 10);
+    for (const tool of ['crossbind', 'tauri', 'electrobun', 'deno', 'wails', 'neutralinojs']) isLess('desktop', 'appSize', [tool, 'electron']);
     isLess('web', 'bundleSize', ['emscripten', 'crossbind']);
     isLess('web', 'bundleSize', ['wasm-bindgen', 'crossbind-rust']);
     isLess('node', 'addonSize', ['napi-rs', 'crossbind-rust']);

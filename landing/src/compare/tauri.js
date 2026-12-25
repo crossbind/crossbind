@@ -1,10 +1,9 @@
 import { CROSSBIND, GREET_RS, TAURI } from './greet.js';
 import { h2, inBoth, measured, newRustProject, p, versusPage } from './page.js';
-import { DESKTOP, LABELS } from './results.js';
+import { APP_ROWS, DESKTOP, LABELS } from './results.js';
 import { DESKTOPS, NATIVE_ON_WEB, NODE_APIS, ONE_MAC, PHONES, comparedApps, factsOf } from './tools.js';
 
 // Both apps hold the same Rust function, so crossbind's numbers here are its Rust app's.
-const MEASURED = ['appSize', 'memory', 'startup', 'build'];
 const MEASURED_APPS = ['crossbind-rust', 'tauri'];
 
 export default versusPage('Tauri', {
@@ -13,9 +12,9 @@ export default versusPage('Tauri', {
     lede: 'Tauri builds desktop and mobile apps. crossbind builds them too, and takes the same code to the web, the server and the command line.',
     is: 'has a Rust core, which the page calls through commands and plugins.',
     table: comparedApps(['crossbind', 'Tauri'], [
-        'Programming language', 'C++', 'Rust', NATIVE_ON_WEB, 'Web engine', 'Native UI', NODE_APIS, DESKTOPS, PHONES, ...MEASURED.map((key) => LABELS[key]),
+        'Programming language', 'C++', 'Rust', NATIVE_ON_WEB, 'Web engine', 'Native UI', NODE_APIS, DESKTOPS, PHONES, ...APP_ROWS.map((key) => LABELS[key]),
         ONE_MAC, 'Installers', 'Auto-update', 'App stores', 'Store upload', 'License',
-    ], DESKTOP.rows(MEASURED_APPS, MEASURED)),
+    ], DESKTOP.rows(MEASURED_APPS, APP_ROWS)),
     reasons: {
         crossbind: [
             'You want to write the whole app in JavaScript, with no Rust project to maintain.',

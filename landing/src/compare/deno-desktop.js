@@ -1,6 +1,10 @@
+import { fill } from '../i18n/index.js';
 import { CROSSBIND, DENO, GREET_H } from './greet.js';
-import { documented, h2, inBoth, newProject, p, shell, versusPage } from './page.js';
-import { DESKTOPS, FACTS_READ_AT, NATIVE_ON_WEB, NODE_APIS, ONE_MAC, PHONES, comparedApps, factsOf } from './tools.js';
+import { h2, inBoth, measured, newProject, p, shell, versusPage } from './page.js';
+import { APP_ROWS, DESKTOP, LABELS } from './results.js';
+import { DESKTOPS, NATIVE_ON_WEB, NODE_APIS, ONE_MAC, PHONES, comparedApps, factsOf } from './tools.js';
+
+const [ourSize, theirSize] = ['crossbind', 'deno'].map((tool) => DESKTOP.valueOf(tool, 'appSize'));
 
 export default versusPage('Deno desktop', {
     headTitle: 'crossbind vs Deno desktop: apps for desktop, mobile and web',
@@ -8,13 +12,13 @@ export default versusPage('Deno desktop', {
     lede: 'Deno desktop turns a Deno program into a desktop app. crossbind builds desktop apps too, and the same code also becomes an iOS and Android app.',
     is: 'turns a Deno program into a desktop app that shows a web page.',
     table: comparedApps(['crossbind', 'Deno desktop'], [
-        'Programming language', 'C++ and Rust', NATIVE_ON_WEB, 'Web engine', 'Native UI', NODE_APIS, DESKTOPS, PHONES, 'Web', 'Server', 'CLI', ONE_MAC, 'Installers', 'Auto-update', 'App stores', 'Store upload', 'License',
-    ]),
+        'Programming language', 'C++ and Rust', NATIVE_ON_WEB, 'Web engine', 'Native UI', NODE_APIS, DESKTOPS, PHONES, 'Web', 'Server', 'CLI', ...APP_ROWS.map((key) => LABELS[key]), ONE_MAC, 'Installers', 'Auto-update', 'App stores', 'Store upload', 'License',
+    ], DESKTOP.rows(['crossbind', 'deno'], APP_ROWS)),
     reasons: {
         crossbind: [
             'You want the same app on phones too.',
             'You want to import a C++ header or a Rust file, without describing each function for FFI.',
-            'You want the same C++ or Rust in browsers or React Native.',
+            fill('You want a small app: {ourSize} instead of {theirSize}.', { ourSize, theirSize }, ['ourSize', 'theirSize']),
         ],
         'Deno desktop': [
             'Your app needs Node.js APIs, or npm packages that use them.',
@@ -37,6 +41,13 @@ export default versusPage('Deno desktop', {
         ]),
         p('In Deno, `main.ts` also serves the page, with `Deno.serve`. [Deno\'s guide](https://docs.deno.com/runtime/desktop/bindings/) explains how the page calls it.'),
     ],
-    source: documented(factsOf('Deno desktop')),
-    updatedAt: FACTS_READ_AT,
+    source: measured({
+        ...factsOf('Deno desktop'),
+        what: 'the same small app',
+        study: DESKTOP,
+        version: DESKTOP.versions.deno,
+        measuredTool: 'Deno',
+        note: 'App size is the macOS disk image, and memory counts every process.',
+    }),
+    updatedAt: DESKTOP.measuredAt,
 });

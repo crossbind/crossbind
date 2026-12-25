@@ -117,6 +117,8 @@ export default {
     'on macOS with an {cpu}': 'trên máy Mac dùng chip {cpu}',
     'App size is the macOS disk image, and memory counts every process.':
         'Kích thước ứng dụng là kích thước của ảnh đĩa macOS, còn bộ nhớ tính gộp mọi process.',
+    'App size is the macOS disk image, which we made ourselves for Neutralinojs, and memory counts every process.':
+        'Kích thước ứng dụng là kích thước của ảnh đĩa macOS (ảnh đĩa của Neutralinojs do chúng tôi tự tạo), còn bộ nhớ tính gộp mọi process.',
     'crossbind vs Tauri: apps, web and server from one codebase':
         'crossbind vs Tauri: ứng dụng, web và máy chủ từ một mã nguồn',
     'Tauri builds desktop and mobile apps around a Rust core. crossbind starts from your JavaScript project and also builds for web, server, CLI and React Native.':
@@ -155,8 +157,6 @@ export default {
     'Not documented': 'Không có trong tài liệu',
     'You want to call C++ or Rust from the page, with the binding written for you.':
         'Bạn muốn gọi C++ hoặc Rust từ trang và để công cụ viết binding cho bạn.',
-    'You want to build for macOS, Windows and Linux on one Mac.':
-        'Bạn muốn build cho macOS, Windows và Linux trên một máy Mac.',
     "You want the main process in TypeScript, with Bun's APIs and npm packages.":
         'Bạn muốn viết main process bằng TypeScript, với API của Bun và các package npm.',
     'You want updates that download only what changed.': 'Bạn muốn bản cập nhật chỉ tải về những phần đã thay đổi.',
@@ -179,8 +179,6 @@ export default {
     'You want the same app on phones too.': 'Bạn muốn cùng một ứng dụng chạy được cả trên điện thoại.',
     'You want to import a C++ header or a Rust file, without describing each function for FFI.':
         'Bạn muốn import file header C++ hoặc file Rust mà không phải mô tả từng hàm cho FFI.',
-    'You want the same C++ or Rust in browsers or React Native.':
-        'Bạn muốn dùng cùng code C++ hoặc Rust trong trình duyệt hoặc React Native.',
     'Your app needs Node.js APIs, or npm packages that use them.':
         'Ứng dụng của bạn cần các API Node.js, hoặc các package npm dùng những API đó.',
     'You already use Deno for your server or your scripts.': 'Bạn đã dùng Deno cho máy chủ hoặc các script của mình.',
@@ -390,8 +388,7 @@ export default {
     'All seven build apps for macOS, Windows and Linux. Electrobun and Deno desktop can bundle Chromium too, when you ask them to.':
         'Cả bảy công cụ đều tạo ứng dụng cho macOS, Windows và Linux. Electrobun và Deno desktop cũng có thể kèm Chromium nếu bạn yêu cầu.',
     'App size, memory and startup time': 'Kích thước ứng dụng, bộ nhớ và thời gian khởi động',
-    'We built the same small app with three of them:':
-        'Chúng tôi đã build cùng một ứng dụng nhỏ bằng ba trong số các công cụ này:',
+    'We built the same small app with each of them:': 'Chúng tôi đã build cùng một ứng dụng nhỏ bằng từng công cụ này:',
     'When to pick each': 'Khi nào nên chọn từng công cụ',
     'when you want the same code on phones and the web too, or have C++ or Rust to call from the page.':
         'khi bạn muốn code đó chạy cả trên điện thoại và web, hoặc có C++ hoặc Rust cần gọi từ trang.',
@@ -407,8 +404,8 @@ export default {
     'when a small app in plain JavaScript is enough.': 'khi một ứng dụng nhỏ bằng JavaScript thuần là đủ.',
     "We make crossbind. The other tools' rows come from their own documentation, read on {day}: {docs}. {note} [Suggest a correction]({correction}).":
         'Chúng tôi phát triển crossbind. Thông tin về các công cụ khác lấy từ tài liệu chính thức của từng công cụ, đọc ngày {day}: {docs}. {note} [Đề xuất chỉnh sửa]({correction}).',
-    'We measured on {day}, {where}, with crossbind {crossbind}, Electron {electron} and Tauri {tauri}. App size is the macOS disk image, and memory counts every process. [Raw results]({results}). [Run it yourself]({scripts}).':
-        'Chúng tôi đo ngày {day}, {where}, với crossbind {crossbind}, Electron {electron} và Tauri {tauri}. Kích thước ứng dụng là kích thước của ảnh đĩa macOS, còn bộ nhớ tính gộp mọi process. [Kết quả thô]({results}). [Tự chạy thử]({scripts}).',
+    'We measured on {day}, {where}, with {versions}. App size is the macOS disk image, which we made ourselves for Neutralinojs, and memory counts every process. [Raw results]({results}). [Run it yourself]({scripts}).':
+        'Chúng tôi đo ngày {day}, {where}, với {versions}. Kích thước ứng dụng là kích thước của ảnh đĩa macOS (ảnh đĩa của Neutralinojs do chúng tôi tự tạo), còn bộ nhớ tính gộp mọi process. [Kết quả thô]({results}). [Tự chạy thử]({scripts}).',
     'crossbind vs Emscripten: C++ for web, mobile and desktop':
         'crossbind vs Emscripten: C++ cho web, di động và desktop',
     'Emscripten compiles C++ to WebAssembly. crossbind runs it for you, writes the bindings, and builds the same C++ for Node.js, React Native, desktop and mobile.':

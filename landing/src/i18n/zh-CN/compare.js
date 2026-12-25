@@ -111,6 +111,8 @@ export default {
     'the same small app': '同一个小应用',
     'on macOS with an {cpu}': '在搭载 {cpu} 的 Mac 上',
     'App size is the macOS disk image, and memory counts every process.': '应用大小指 macOS 磁盘映像的大小，内存为所有进程的总和。',
+    'App size is the macOS disk image, which we made ourselves for Neutralinojs, and memory counts every process.':
+        '应用大小指 macOS 磁盘映像的大小（Neutralinojs 的映像由我们自行制作），内存为所有进程的总和。',
     'crossbind vs Tauri: apps, web and server from one codebase': 'crossbind vs Tauri：用一套代码构建应用、Web 和服务器',
     'Tauri builds desktop and mobile apps around a Rust core. crossbind starts from your JavaScript project and also builds for web, server, CLI and React Native.':
         'Tauri 围绕 Rust 核心构建桌面和移动应用。crossbind 从你的 JavaScript 项目出发，还能构建 Web、服务器、命令行和 React Native 版本。',
@@ -144,7 +146,6 @@ export default {
         '在桌面窗口中打开你的网页，主进程用 TypeScript 编写，运行在 Bun 上。',
     'Not documented': '文档未提及',
     'You want to call C++ or Rust from the page, with the binding written for you.': '想从页面调用 C++ 或 Rust，又不想自己写绑定。',
-    'You want to build for macOS, Windows and Linux on one Mac.': '想在一台 Mac 上构建 macOS、Windows 和 Linux 应用。',
     "You want the main process in TypeScript, with Bun's APIs and npm packages.":
         '想用 TypeScript 编写主进程，并使用 Bun 的 API 和 npm 包。',
     'You want updates that download only what changed.': '想让更新只下载有变化的部分。',
@@ -164,7 +165,6 @@ export default {
     'You want the same app on phones too.': '想让同一个应用也支持手机。',
     'You want to import a C++ header or a Rust file, without describing each function for FFI.':
         '想直接导入 C++ 头文件或 Rust 文件，而不必为 FFI 逐个描述函数。',
-    'You want the same C++ or Rust in browsers or React Native.': '想在浏览器或 React Native 中使用同样的 C++ 或 Rust 代码。',
     'Your app needs Node.js APIs, or npm packages that use them.': '应用需要 Node.js API，或要用依赖这些 API 的 npm 包。',
     'You already use Deno for your server or your scripts.': '服务器或脚本已经在使用 Deno。',
     'You want to build for every desktop from any computer, without Docker.': '想在任何电脑上为所有桌面系统构建，并且不用 Docker。',
@@ -337,7 +337,7 @@ export default {
     'All seven build apps for macOS, Windows and Linux. Electrobun and Deno desktop can bundle Chromium too, when you ask them to.':
         '这七个工具都能构建 macOS、Windows 和 Linux 应用。如果需要，Electrobun 和 Deno desktop 也可以自带 Chromium。',
     'App size, memory and startup time': '应用大小、内存和启动时间',
-    'We built the same small app with three of them:': '我们用其中三个工具构建了同一个小应用：',
+    'We built the same small app with each of them:': '我们用每个工具都构建了同一个小应用：',
     'When to pick each': '各工具的适用场景',
     'when you want the same code on phones and the web too, or have C++ or Rust to call from the page.':
         '适合想把同一套代码也用于手机和 Web，或有 C++ 或 Rust 代码要从页面调用的项目。',
@@ -350,8 +350,8 @@ export default {
     'when a small app in plain JavaScript is enough.': '适合用纯 JavaScript 编写的小应用。',
     "We make crossbind. The other tools' rows come from their own documentation, read on {day}: {docs}. {note} [Suggest a correction]({correction}).":
         'crossbind 由我们开发。其他工具的信息来自它们各自的文档，查阅于 {day}：{docs}。{note}发现错误？欢迎[提交更正]({correction})。',
-    'We measured on {day}, {where}, with crossbind {crossbind}, Electron {electron} and Tauri {tauri}. App size is the macOS disk image, and memory counts every process. [Raw results]({results}). [Run it yourself]({scripts}).':
-        '大小、内存和时间是我们{where}测得的（{day}，crossbind {crossbind}、Electron {electron}、Tauri {tauri}）。应用大小指 macOS 磁盘映像的大小，内存为所有进程的总和。[原始数据]({results})和[测量脚本]({scripts})都已公开，你可以自己运行验证。',
+    'We measured on {day}, {where}, with {versions}. App size is the macOS disk image, which we made ourselves for Neutralinojs, and memory counts every process. [Raw results]({results}). [Run it yourself]({scripts}).':
+        '大小、内存和时间是我们{where}测得的（{day}，{versions}）。应用大小指 macOS 磁盘映像的大小（Neutralinojs 的映像由我们自行制作），内存为所有进程的总和。[原始数据]({results})和[测量脚本]({scripts})都已公开，你可以自己运行验证。',
     'crossbind vs Emscripten: C++ for web, mobile and desktop': 'crossbind vs Emscripten：在 Web、移动端和桌面端使用 C++',
     'Emscripten compiles C++ to WebAssembly. crossbind runs it for you, writes the bindings, and builds the same C++ for Node.js, React Native, desktop and mobile.':
         'Emscripten 把 C++ 编译成 WebAssembly。crossbind 会替你运行它并编写绑定，还能为 Node.js、React Native、桌面端和移动端构建同样的 C++ 代码。',

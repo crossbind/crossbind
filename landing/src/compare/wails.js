@@ -1,6 +1,7 @@
 import { CROSSBIND, GREET_H, WAILS } from './greet.js';
-import { documented, h2, inBoth, newProject, p, shell, versusPage } from './page.js';
-import { DESKTOPS, FACTS_READ_AT, NATIVE_ON_WEB, NODE_APIS, ONE_MAC, PHONES, comparedApps, factsOf } from './tools.js';
+import { h2, inBoth, measured, newProject, p, shell, versusPage } from './page.js';
+import { APP_ROWS, DESKTOP, LABELS } from './results.js';
+import { DESKTOPS, NATIVE_ON_WEB, NODE_APIS, ONE_MAC, PHONES, comparedApps, factsOf } from './tools.js';
 
 export default versusPage('Wails', {
     headTitle: 'crossbind vs Wails: write your app in JavaScript or in Go',
@@ -8,8 +9,8 @@ export default versusPage('Wails', {
     lede: 'Wails builds desktop and mobile apps with Go behind a web page. With crossbind you write the whole app in JavaScript, and call C++ or Rust only where you need it.',
     is: 'pairs a web page with a Go program, whose methods the page calls.',
     table: comparedApps(['crossbind', 'Wails'], [
-        'Programming language', 'C++ and Rust', NATIVE_ON_WEB, 'Web engine', 'Native UI', NODE_APIS, DESKTOPS, PHONES, 'Web', 'Server', ONE_MAC, 'Installers', 'Auto-update', 'App stores', 'Store upload', 'License',
-    ]),
+        'Programming language', 'C++ and Rust', NATIVE_ON_WEB, 'Web engine', 'Native UI', NODE_APIS, DESKTOPS, PHONES, 'Web', 'Server', ...APP_ROWS.map((key) => LABELS[key]), ONE_MAC, 'Installers', 'Auto-update', 'App stores', 'Store upload', 'License',
+    ], DESKTOP.rows(['crossbind', 'wails'], APP_ROWS)),
     reasons: {
         crossbind: [
             'You want to write the whole app in JavaScript or TypeScript.',
@@ -37,6 +38,12 @@ export default versusPage('Wails', {
         ]),
         p('In Wails the page calls Go, and Go calls the C++ code through [cgo](https://pkg.go.dev/cmd/cgo). Code that is already in Go needs only the Go file. `changeme` is what a new project calls its Go module.'),
     ],
-    source: documented(factsOf('Wails')),
-    updatedAt: FACTS_READ_AT,
+    source: measured({
+        ...factsOf('Wails'),
+        what: 'the same small app',
+        study: DESKTOP,
+        version: DESKTOP.versions.wails,
+        note: 'App size is the macOS disk image, and memory counts every process.',
+    }),
+    updatedAt: DESKTOP.measuredAt,
 });

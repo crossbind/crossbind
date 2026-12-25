@@ -52,6 +52,7 @@ function studyOf(name, { measuredAt, machine, versions, runs }) {
     };
 }
 export const DESKTOP = studyOf('desktop', DESKTOP_RUN);
+export const APP_ROWS = ['appSize', 'memory', 'startup', 'build'];
 export const NODE = studyOf('node', NODE_RUN);
 export const PHONES = studyOf('phones', PHONES_RUN);
 export const WEB = studyOf('web', WEB_RUN);

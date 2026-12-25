@@ -112,6 +112,8 @@ export default {
     'on macOS with an {cpu}': 'macOS({cpu})에서',
     'App size is the macOS disk image, and memory counts every process.':
         '앱 크기는 macOS 디스크 이미지의 크기이며, 메모리는 모든 프로세스를 합한 값입니다.',
+    'App size is the macOS disk image, which we made ourselves for Neutralinojs, and memory counts every process.':
+        '앱 크기는 macOS 디스크 이미지의 크기이며(Neutralinojs의 이미지는 직접 만들었습니다), 메모리는 모든 프로세스를 합한 값입니다.',
     'crossbind vs Tauri: apps, web and server from one codebase': 'crossbind vs Tauri: 앱, 웹, 서버를 하나의 코드베이스로',
     'Tauri builds desktop and mobile apps around a Rust core. crossbind starts from your JavaScript project and also builds for web, server, CLI and React Native.':
         'Tauri는 Rust 코어를 중심으로 데스크톱과 모바일 앱을 빌드합니다. crossbind는 JavaScript 프로젝트에서 시작하며 웹, 서버, CLI, React Native용으로도 빌드합니다.',
@@ -148,7 +150,6 @@ export default {
     'Not documented': '문서에 없음',
     'You want to call C++ or Rust from the page, with the binding written for you.':
         '바인딩을 직접 작성하지 않고 페이지에서 C++ 또는 Rust를 호출하려는 경우.',
-    'You want to build for macOS, Windows and Linux on one Mac.': 'Mac 한 대로 macOS, Windows, Linux용 앱을 빌드하려는 경우.',
     "You want the main process in TypeScript, with Bun's APIs and npm packages.":
         '메인 프로세스를 TypeScript로 작성하고 Bun의 API와 npm 패키지를 사용하려는 경우.',
     'You want updates that download only what changed.': '바뀐 부분만 다운로드하는 업데이트가 필요한 경우.',
@@ -169,7 +170,6 @@ export default {
     'You want the same app on phones too.': '같은 앱을 휴대폰에서도 제공하려는 경우.',
     'You want to import a C++ header or a Rust file, without describing each function for FFI.':
         'FFI용 함수 선언을 일일이 작성하지 않고 C++ 헤더 파일이나 Rust 파일을 가져오려는 경우.',
-    'You want the same C++ or Rust in browsers or React Native.': '같은 C++ 또는 Rust 코드를 브라우저나 React Native에서 사용하려는 경우.',
     'Your app needs Node.js APIs, or npm packages that use them.': '앱에 Node.js API나 이를 사용하는 npm 패키지가 필요한 경우.',
     'You already use Deno for your server or your scripts.': '서버나 스크립트에 이미 Deno를 사용하고 있는 경우.',
     'You want to build for every desktop from any computer, without Docker.':
@@ -352,7 +352,7 @@ export default {
     'All seven build apps for macOS, Windows and Linux. Electrobun and Deno desktop can bundle Chromium too, when you ask them to.':
         '일곱 도구 모두 macOS, Windows, Linux용 앱을 빌드합니다. Electrobun과 Deno desktop은 원하면 Chromium을 내장할 수도 있습니다.',
     'App size, memory and startup time': '앱 크기, 메모리, 시작 시간',
-    'We built the same small app with three of them:': '동일한 작은 앱을 이 중 세 도구로 만들었습니다.',
+    'We built the same small app with each of them:': '동일한 작은 앱을 각 도구로 만들었습니다.',
     'When to pick each': '도구별 선택 기준',
     'when you want the same code on phones and the web too, or have C++ or Rust to call from the page.':
         '는 같은 코드를 휴대폰과 웹에서도 사용하려 하거나, 페이지에서 호출할 C++ 또는 Rust 코드가 있을 때 선택하세요.',
@@ -366,8 +366,8 @@ export default {
     'when a small app in plain JavaScript is enough.': '는 일반 JavaScript로 만든 작은 앱으로 충분할 때 선택하세요.',
     "We make crossbind. The other tools' rows come from their own documentation, read on {day}: {docs}. {note} [Suggest a correction]({correction}).":
         'crossbind는 저희가 만듭니다. 다른 도구의 행은 {day}에 확인한 각 도구의 공식 문서({docs})를 바탕으로 작성했습니다. {note} [수정 제안하기]({correction}).',
-    'We measured on {day}, {where}, with crossbind {crossbind}, Electron {electron} and Tauri {tauri}. App size is the macOS disk image, and memory counts every process. [Raw results]({results}). [Run it yourself]({scripts}).':
-        '{day}에 {where} 측정했습니다. 사용한 버전은 crossbind {crossbind}, Electron {electron}, Tauri {tauri}입니다. 앱 크기는 macOS 디스크 이미지의 크기이며, 메모리는 모든 프로세스를 합한 값입니다. [측정 결과 원본]({results}). [직접 측정해 보기]({scripts}).',
+    'We measured on {day}, {where}, with {versions}. App size is the macOS disk image, which we made ourselves for Neutralinojs, and memory counts every process. [Raw results]({results}). [Run it yourself]({scripts}).':
+        '{day}에 {where} 측정했습니다. 사용한 버전은 {versions}입니다. 앱 크기는 macOS 디스크 이미지의 크기이며(Neutralinojs의 이미지는 직접 만들었습니다), 메모리는 모든 프로세스를 합한 값입니다. [측정 결과 원본]({results}). [직접 측정해 보기]({scripts}).',
     'crossbind vs Emscripten: C++ for web, mobile and desktop': 'crossbind vs Emscripten: 웹, 모바일, 데스크톱용 C++',
     'Emscripten compiles C++ to WebAssembly. crossbind runs it for you, writes the bindings, and builds the same C++ for Node.js, React Native, desktop and mobile.':
         'Emscripten은 C++를 WebAssembly로 컴파일합니다. crossbind는 이를 대신 실행하고 바인딩을 작성하며, Node.js, React Native, 데스크톱, 모바일용으로도 빌드합니다.',

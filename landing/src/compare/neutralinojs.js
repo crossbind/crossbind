@@ -1,6 +1,7 @@
 import { CROSSBIND, GREET_H, NEUTRALINO } from './greet.js';
-import { documented, h2, inBoth, newProject, p, shell, versusPage } from './page.js';
-import { DESKTOPS, FACTS_READ_AT, NATIVE_ON_WEB, NODE_APIS, ONE_MAC, PHONES, comparedApps, factsOf } from './tools.js';
+import { h2, inBoth, measured, newProject, p, shell, versusPage } from './page.js';
+import { APP_ROWS, DESKTOP, LABELS } from './results.js';
+import { DESKTOPS, NATIVE_ON_WEB, NODE_APIS, ONE_MAC, PHONES, comparedApps, factsOf } from './tools.js';
 
 export default versusPage('Neutralinojs', {
     headTitle: 'crossbind vs Neutralinojs: web, desktop and mobile apps',
@@ -8,8 +9,8 @@ export default versusPage('Neutralinojs', {
     lede: 'Neutralinojs turns a web page into a desktop app without a compiler. crossbind also builds it for phones, and lets the page call C++ and Rust.',
     is: 'opens a web page as a desktop app, with a ready-made JavaScript API for files, commands and windows.',
     table: comparedApps(['crossbind', 'Neutralinojs'], [
-        'Programming language', 'C++ and Rust', NATIVE_ON_WEB, 'Web engine', 'Native UI', NODE_APIS, DESKTOPS, PHONES, 'Web', 'Server', ONE_MAC, 'Installers', 'Auto-update', 'App stores', 'Store upload', 'License',
-    ]),
+        'Programming language', 'C++ and Rust', NATIVE_ON_WEB, 'Web engine', 'Native UI', NODE_APIS, DESKTOPS, PHONES, 'Web', 'Server', ...APP_ROWS.map((key) => LABELS[key]), ONE_MAC, 'Installers', 'Auto-update', 'App stores', 'Store upload', 'License',
+    ], DESKTOP.rows(['crossbind', 'neutralinojs'], APP_ROWS)),
     reasons: {
         crossbind: [
             'You want the same app on phones too.',
@@ -37,6 +38,12 @@ export default versusPage('Neutralinojs', {
         ]),
         p('In Neutralinojs, C++ is a program of its own: the page runs it and reads what it prints. An [extension](https://neutralino.js.org/docs/how-to/extensions-overview) keeps such a program running, and talks to it through a WebSocket.'),
     ],
-    source: documented(factsOf('Neutralinojs')),
-    updatedAt: FACTS_READ_AT,
+    source: measured({
+        ...factsOf('Neutralinojs'),
+        what: 'the same small app',
+        study: DESKTOP,
+        version: DESKTOP.versions.neutralinojs,
+        note: 'App size is the macOS disk image, which we made ourselves for Neutralinojs, and memory counts every process.',
+    }),
+    updatedAt: DESKTOP.measuredAt,
 });
