@@ -29,8 +29,7 @@ class ShareExtension : Extension {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
         }
-        context.startActivity(Intent.createChooser(intent, options.optString("title", "")))
-        call.resolve(null)
+        host.startForResult(Intent.createChooser(intent, options.optString("title", ""))) { _, _ -> call.resolve(null) }
     }
 
     private fun uriOf(context: Context, file: File): Uri {

@@ -11,7 +11,7 @@ action('share', async () => {
     const text = value('message');
     if (!text) return report('Enter a message before sharing.', true);
     await sdk.share({ text, title: value('title') || undefined });
-    report('Share sheet requested');
+    report('Share sheet closed');
 }, 'Could not open the share sheet.');
 action('clearDraft', () => {
     el('title').value = '';

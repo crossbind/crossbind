@@ -23,7 +23,7 @@ test('the sheet gets the preview text with an optional title', async (t) => {
     el('title').value = 'Share this';
     await click('share');
     assert.deepEqual(calls.at(-1).options, { text, title: 'Share this' });
-    assert.equal(el('status').textContent, 'Share sheet requested');
+    assert.equal(el('status').textContent, 'Share sheet closed');
     fail = true;
     await click('share');
     assert.match(el('status').textContent, /Could not open/);
