@@ -7,7 +7,7 @@ own dialog is up (`src/relay.js`). Each step says what it must show; a step that
 what it showed.
 
 On the desktop, build the app as the README's Build says, which makes its Debian package,
-`dist/crossbind-linux-<arch>.deb`; install that package, and open crossbind Lab from the desktop's list of apps.
+`release/crossbind-lab-linux-<arch>.deb`; install that package, and open crossbind Lab from the desktop's list of apps.
 
 1. Open Learn, then 6.1 A dialog, and press Run: where Run and Reset were, the row reads "This step asks to show a
    dialog." with Don’t Allow and Allow.

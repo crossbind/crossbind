@@ -3,6 +3,7 @@ import app from '@crossbind/extension-app';
 import appStore from '@crossbind/extension-app-store';
 import clipboard from '@crossbind/extension-clipboard';
 import googlePlay from '@crossbind/extension-google-play';
+import microsoftStore from '@crossbind/extension-microsoft-store';
 import nativeUI from '@crossbind/extension-native-ui';
 import preview from '@crossbind/extension-preview';
 import { TEST_CLOUD, TEST_ID } from './e2e/test-build.mjs';
@@ -24,7 +25,7 @@ const PERMISSIONS = {
 };
 
 export default {
-    name: 'crossbind',
+    name: 'crossbind-lab',
     output: 'app',
     platforms: ['host'],
     outDir: 'release',
@@ -33,6 +34,12 @@ export default {
         msix(),
         appStore(),
         googlePlay(),
+        // The app's Product identity in Partner Center.
+        microsoftStore({
+            name: 'BugraSARI.crossbindLab',
+            publisher: 'CN=1D816DED-F8A9-4FF1-81B7-0A74B52F25D6',
+            publisherDisplayName: 'Bugra SARI',
+        }),
         app({
             // The system's encryption alone: on Apple's platforms its HTTPS, the keychain, and CommonCrypto's
             // HMAC-SHA256 and SHA-256 (extensions/preview/native/apple.mm); no algorithm of its own and no library of

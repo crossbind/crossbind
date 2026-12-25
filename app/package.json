@@ -26,6 +26,7 @@
         "@crossbind/extension-msix": "workspace:^",
         "@crossbind/extension-clipboard": "workspace:^",
         "@crossbind/extension-google-play": "workspace:^",
+        "@crossbind/extension-microsoft-store": "workspace:^",
         "@crossbind/extension-native-ui": "workspace:^",
         "@crossbind/extension-preview": "workspace:^",
         "@preact/preset-vite": "2.10.6",
