@@ -68,6 +68,7 @@ export const EXTENSION_ROWS = [
     row('clipboard', "The system clipboard's text, read and written whenever the system lets an app", { isAdded: true }),
     row('native-ui', 'Native controls, forms and lists for app pages, with React, Vue and Svelte adapters', { isAdded: true }),
     row('power', 'Tells a desktop page when the system sleeps and wakes'),
+    row('language', "An app's language, which follows the system or its user's choice"),
     row('back', "Android's Back, which a page takes while it shows what Back closes"),
     ...Object.entries(mobileSummaries).map(([name, summary]) => row(name, summary, { isAdded: true })),
     row('links', 'URL schemes and, on a phone, the https links of your sites'),

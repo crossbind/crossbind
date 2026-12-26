@@ -235,6 +235,13 @@ void loadWindow(uint64_t window, const std::string &url);
 void removeOriginData(uint64_t window, const std::string &url, Done done);
 #endif
 
+// words.cpp: a text of the extension's in the language the app's page shows, by its English, with these values in the
+// places of its {names}; a list of such; and that language's code.
+std::string said(const std::string &english, const std::map<std::string, std::string> &values = {});
+std::string saidList(const std::vector<std::string> &items);
+std::string wordsLanguage();
+void addWords(crossbind::Registry &registry);
+
 // cloud.cpp: a call of crossbind cloud's, with the app's token where one is given: done gets why it failed, or its
 // status and its answer's JSON, null for none or for one that is no JSON.
 void askCloud(const std::string &method, const std::string &path, const std::string &token, const std::string &body,
@@ -284,7 +291,8 @@ std::optional<std::string> linkedSession(const std::string &url);
 std::string signedOutWords();
 std::string emptyListWords(const std::string &account);
 std::string notListedWords(const std::string &account);
-std::string otherAccountWords(const std::string &where, const std::string &other, const std::string &account);
+// The preview of another account, at a dev server's address, or a snapshot's for none.
+std::string otherAccountWords(const std::string &on, const std::string &other, const std::string &account);
 
 // The platform's own: apple.mm, windows.cpp, linux.cpp and android.cpp.
 void hmacSha256(const std::string &key, const std::string &text, Digest done);

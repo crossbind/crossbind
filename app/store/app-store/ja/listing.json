@@ -1,0 +1,9 @@
+{
+    "name": "crossbind Lab",
+    "subtitle": "プロジェクトを自分のデバイスで",
+    "promotionalText": "コマンドを 1 つ実行してコードを読み取るだけで、作っているプロジェクトが iPhone、iPad、Mac で開きます。",
+    "keywords": ["webassembly", "wasm", "c++", "rust", "javascript", "プレビュー", "ネイティブ", "コード", "コンパイラ", "開発", "プログラミング"],
+    "supportUrl": "https://crossbind.dev/ja/support/",
+    "marketingUrl": "https://crossbind.dev/ja/lab/",
+    "privacyPolicyUrl": "https://crossbind.dev/ja/privacy/"
+}

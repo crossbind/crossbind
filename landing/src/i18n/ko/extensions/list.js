@@ -35,6 +35,7 @@ export default {
     'Links, files and shortcuts': '링크, 파일, 바로 가기',
     'URL schemes and, on a phone, the https links of your sites': 'URL 스킴, 그리고 휴대폰에서는 내 사이트의 https 링크',
     'The files the system opens the app with': '시스템이 앱을 열 때 넘기는 파일',
+    "An app's language, which follows the system or its user's choice": '시스템이나 사용자의 선택을 따르는 앱의 언어',
     'Keeps a desktop app to one instance, handing later launches to the one running':
         '데스크톱 앱을 인스턴스 하나로 유지하고, 나중에 실행한 것은 실행 중인 인스턴스에 넘깁니다',
     "The quick actions of a phone app's icon": '휴대폰 앱 아이콘의 빠른 동작',

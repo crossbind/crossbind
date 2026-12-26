@@ -34,6 +34,8 @@ export default {
         'أنشطة المستخدم التي يتابعها تطبيق iOS أو macOS، كما تفعل ميزة Handoff ([أنشطة المستخدم](/reference/app/links/#user-activities)).',
     "The quick actions a long press of an iOS or Android app's icon shows ([Quick actions](/reference/app/links/#quick-actions)).":
         'الإجراءات السريعة التي يعرضها الضغط المطوّل على أيقونة تطبيق iOS أو Android ([الإجراءات السريعة](/reference/app/links/#quick-actions)).',
+    "The languages of the app's page, its default first, as `['en', 'tr', 'pt-BR']`. The system lists them for the app, and the page reads and changes the one in use ([App languages](/guide/app-languages/)).":
+        "لغات صفحة التطبيق، واللغة الافتراضية أولًا، مثل `['en', 'tr', 'pt-BR']`. يسردها النظام للتطبيق، وتقرأ الصفحة اللغة المستخدمة وتغيّرها ([لغات التطبيق](/guide/app-languages/)).",
     'The devices the page may use through `getUserMedia()` and `navigator.geolocation`, each with the reason iOS shows when it asks ([Devices](/reference/app/page/#devices)).':
         'الأجهزة التي يمكن للصفحة استخدامها عبر `getUserMedia()` و `navigator.geolocation`، كلٌّ منها مع السبب الذي يعرضه iOS حين يسأل ([الأجهزة](/reference/app/page/#devices)).',
     "The origins beyond the app's own whose pages load in the app, as `{ load: ['https://docs.example.com'] }`; any other link opens in the browser ([Security](/reference/app/security/)).":

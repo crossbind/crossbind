@@ -33,6 +33,7 @@ export default {
     'Links, files and shortcuts': '链接、文件与快捷方式',
     'URL schemes and, on a phone, the https links of your sites': 'URL scheme，以及手机上你的网站的 https 链接',
     'The files the system opens the app with': '系统用这个应用打开的文件',
+    "An app's language, which follows the system or its user's choice": '应用的语言，跟随系统或用户的选择',
     'Keeps a desktop app to one instance, handing later launches to the one running': '让桌面应用只运行一个实例，并把之后的启动交给正在运行的实例',
     "The quick actions of a phone app's icon": '手机应用图标的快捷操作',
     'Handoff on iOS and macOS, for the user activities the page sets and continues':

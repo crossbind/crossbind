@@ -44,6 +44,8 @@ export default {
     'Links, files and shortcuts': 'Ссылки, файлы и ярлыки',
     'URL schemes and, on a phone, the https links of your sites': 'схемы URL и, на телефоне, https-ссылки ваших сайтов',
     'The files the system opens the app with': 'Файлы, с которыми система открывает приложение',
+    "An app's language, which follows the system or its user's choice":
+        'Язык приложения, который следует за системой или выбором пользователя',
     'Keeps a desktop app to one instance, handing later launches to the one running':
         'Оставляет десктопное приложение в одном экземпляре и передаёт последующие запуски уже работающему',
     "The quick actions of a phone app's icon": 'Быстрые действия значка приложения на телефоне',

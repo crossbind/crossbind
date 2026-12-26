@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import upath from 'upath';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import * as pageApi from '../../../extensions/app/js/app.js';
 import { app as activities } from '../../../extensions/activities/page.js';
 import { updater } from '../../../extensions/updater/page.js';
@@ -40,7 +40,7 @@ describe("@crossbind/extension-app/page as an app's page imports it", () => {
 
     test("holds @crossbind/core-app-page's, with each extension's", () => {
         expect(Object.keys(pageApi).sort()).toEqual([
-            ...new Set([...Object.keys(coreApi), 'back', 'dialog', 'menu', 'notification', 'shell', 'tray']),
+            ...new Set([...Object.keys(coreApi), 'back', 'dialog', 'language', 'menu', 'notification', 'shell', 'tray']),
         ].sort());
         expect(Object.keys(pageApi.app).sort()).toEqual(['launchArgs', 'launchFiles', 'launchUrls', 'paths', 'quit', 'relaunch', 'requestQuit']);
     });
@@ -136,6 +136,75 @@ describe("back.take, Android's Back for the page", () => {
         const refusal = 'crossbind: a page of the role project does not reach back.take, which pages of the role app call';
         globalThis.Crossbind = { app: async () => { throw new Error(refusal); }, takesMessages: true };
         await expect(pageApi.back.take(() => {})).rejects.toThrow(refusal);
+    });
+});
+
+describe("language, the app's own", () => {
+    const languages = ['en', 'tr', 'ar', 'pt-BR', 'zh-CN', 'zh-TW'];
+    // A host that keeps the choice in the system's setting, as macOS, iOS and Android do, or in none, as Windows and Linux.
+    const standIn = (preferred, chosen = '') => {
+        const asked = [];
+        const answer = () => (preferred ? { languages, preferred, chosen } : { languages });
+        globalThis.Crossbind = {
+            app: async (name, options) => {
+                asked.push([name, options]);
+                if (name === 'language.choose') chosen = options.language ?? '';
+                return answer();
+            },
+        };
+        return asked;
+    };
+    const kept = new Map();
+    beforeEach(() => {
+        kept.clear();
+        vi.stubGlobal('localStorage', { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) });
+    });
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        delete globalThis.Crossbind;
+    });
+
+    test("is the first of the user's that the app has, by its language and its script, else the app's default", async () => {
+        const current = async (...preferred) => {
+            standIn(preferred);
+            return (await pageApi.language.read()).current;
+        };
+        expect(await current('tr-TR', 'en-US')).toBe('tr');
+        expect(await current('nl-NL', 'ar-EG', 'en-US')).toBe('ar');
+        expect(await current('pt-PT')).toBe('pt-BR');
+        expect(await current('zh-Hant-HK')).toBe('zh-TW');
+        expect(await current('zh-HK')).toBe('zh-TW');
+        expect(await current('zh-Hans-SG')).toBe('zh-CN');
+        expect(await current('zh')).toBe('zh-CN');
+        expect(await current('nl-NL')).toBe('en');
+        expect(await current('not a language', 'tr')).toBe('tr');
+    });
+
+    test("is the one its user chose, in the app or in the system's setting of it, until they leave it to the system", async () => {
+        const asked = standIn(['en-US']);
+        expect(await pageApi.language.read()).toEqual({ current: 'en', chosen: null, languages });
+        expect(await pageApi.language.choose('tr')).toEqual({ current: 'tr', chosen: 'tr', languages });
+        expect(await pageApi.language.read()).toEqual({ current: 'tr', chosen: 'tr', languages });
+        expect(await pageApi.language.choose(null)).toEqual({ current: 'en', chosen: null, languages });
+        expect(asked.filter(([name]) => name === 'language.choose')).toEqual([['language.choose', { language: 'tr' }], ['language.choose', { language: null }]]);
+        expect(kept.size).toBe(0);
+        standIn(['ar-EG', 'en-US'], 'ar-EG');
+        expect(await pageApi.language.read()).toMatchObject({ current: 'ar', chosen: 'ar' });
+    });
+
+    test('is kept by the page where the system has no setting of it, as on Windows and Linux', async () => {
+        vi.stubGlobal('navigator', { languages: ['tr-TR', 'en'] });
+        standIn(null);
+        expect(await pageApi.language.read()).toEqual({ current: 'tr', chosen: null, languages });
+        expect(await pageApi.language.choose('zh-TW')).toEqual({ current: 'zh-TW', chosen: 'zh-TW', languages });
+        expect(await pageApi.language.read()).toMatchObject({ current: 'zh-TW', chosen: 'zh-TW' });
+        expect(await pageApi.language.choose(null)).toEqual({ current: 'tr', chosen: null, languages });
+        expect(kept.size).toBe(0);
+    });
+
+    test("tells an app without app({ languages }) what gives it one", async () => {
+        globalThis.Crossbind = { app: async (name) => { throw new Error(`crossbind: an app has no function ${name}`); } };
+        await expect(pageApi.language.read()).rejects.toThrow('app({ languages })');
     });
 });
 

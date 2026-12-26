@@ -50,6 +50,7 @@ export function makePackage({ file, arch, product }, output, identity) {
         publisherDisplayName: identity.publisherDisplayName,
         description: product.description || product.name,
         executable,
+        languages: product.languages ?? [],
         urlSchemes: product.urlSchemes ?? [],
         fileTypes: product.fileTypes ?? [],
         alias: executable,

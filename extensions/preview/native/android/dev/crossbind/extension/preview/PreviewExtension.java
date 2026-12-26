@@ -159,6 +159,10 @@ public final class PreviewExtension implements Extension {
                     call.resolve(null);
                 }
                 case "next" -> indicator.next(call);
+                case "words" -> {
+                    Words.keep(options.getJSONObject("words"));
+                    call.resolve(null);
+                }
                 default -> call.reject("crossbind: preview's Java has no function " + function);
             }
         } catch (Exception error) {

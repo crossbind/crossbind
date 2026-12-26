@@ -2,13 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { SAMPLE_LIST } from '@crossbind/learn/src/sampleList.js';
+import { setLanguage } from '../src/i18n/index.js';
 import { APP_NAME } from '../src/name.js';
 import {
-    ABOUT, COMPILE_OFF, CONFIG, PROTOCOLS, appPrebuilt, areasOf, createCommandOf, filesOf, followTheme, protocolLine, sectionsOf, stepsOf,
+    ABOUT, COMPILE_OFF, CONFIG, PROTOCOLS, appPrebuilt, areasOf, createCommandOf, filesOf, followTheme, protocolLine, sectionsOf, siteUrl, stepsOf,
 } from '../src/parts.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const SOURCES = readdirSync(new URL('../src/', import.meta.url)).map((name) => ({ name, text: read(`../src/${name}`) }));
+const SOURCES = readdirSync(new URL('../src/', import.meta.url)).filter((name) => name !== 'i18n').map((name) => ({ name, text: read(`../src/${name}`) }));
 
 test('the window title matches the app display name', () => {
     assert.ok(read('../index.html').includes(`<title>${APP_NAME}</title>`));
@@ -27,15 +28,27 @@ test("every sample's prebuilt module comes from the app's own files, and nothing
     assert.equal(appPrebuilt('missing'), null);
 });
 
-test("every step of Learn runs a sample the app carries, and its links lead to the site's own pages", () => {
-    const steps = stepsOf('2.0.0-beta.83');
-    assert.ok(steps.length > 0);
-    for (const step of steps) {
+test("every step of Learn runs a sample the app carries, in the page's language, and its links lead to the site's own pages in it", async () => {
+    const linksOf = (step) => [...JSON.stringify(step).matchAll(/\]\(([^)\s]+)\)/g)].map(([, target]) => target);
+    const read = async (code) => {
+        await setLanguage(code);
+        return stepsOf('2.0.0-beta.83');
+    };
+    const [english, turkish] = [await read('en'), await read('tr')];
+    assert.equal(siteUrl('/privacy/'), 'https://crossbind.dev/tr/privacy/');
+    await setLanguage('en');
+    assert.equal(siteUrl('/privacy/'), 'https://crossbind.dev/privacy/');
+    assert.deepEqual(sectionsOf(english).map((section) => section.label), ['Start', 'C++', 'Rust', 'Libraries', 'Runtime', 'This device']);
+    assert.equal(sectionsOf(turkish).at(-1).label, 'Bu cihaz');
+    assert.ok(english.flatMap(linksOf).length > 0);
+    english.forEach((step, at) => {
         assert.ok(appPrebuilt(step.sample), `${step.sample} is carried`);
-        const links = JSON.stringify(step).match(/\]\(([^)\s]+)\)/g) ?? [];
-        links.forEach((link) => assert.match(link, /^\]\(https:\/\/crossbind\.dev\//, `${step.sample}: ${link}`));
-    }
-    assert.deepEqual(sectionsOf(steps).map((section) => section.label), ['Start', 'C++', 'Rust', 'Libraries', 'Runtime']);
+        const own = turkish[at];
+        for (const link of linksOf(step)) assert.match(link, /^https:\/\/crossbind\.dev\/(guide|reference|tutorial|extensions|playground)\//, `${step.sample}: ${link}`);
+        assert.deepEqual(linksOf(own).sort(), linksOf(step).map((link) => link.replace('.dev/', '.dev/tr/')).sort(), step.sample);
+        assert.notEqual(own.lede, step.lede, `${step.sample} is told in English`);
+        assert.deepEqual(own.blocks.map(({ text }) => text && text === step.blocks[own.blocks.findIndex((block) => block.text === text)]?.text), own.blocks.map(({ text }) => text && false), step.sample);
+    });
 });
 
 test('the command that starts a project installs from the channel of the crossbind the app was built with', () => {

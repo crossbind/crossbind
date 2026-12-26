@@ -1,0 +1,9 @@
+{
+    "name": "crossbind Lab",
+    "subtitle": "Projeleriniz cihazınızda",
+    "promotionalText": "Tek bir komut çalıştırın, kodu tarayın; geliştirdiğiniz proje iPhone, iPad ya da Mac’inizde açılsın.",
+    "keywords": ["webassembly", "wasm", "c++", "rust", "javascript", "önizleme", "native", "kod", "derleyici", "geliştirici", "yazılım"],
+    "supportUrl": "https://crossbind.dev/tr/support/",
+    "marketingUrl": "https://crossbind.dev/tr/lab/",
+    "privacyPolicyUrl": "https://crossbind.dev/tr/privacy/"
+}

@@ -1,0 +1,1 @@
+crossbind Lab artık 16 dilde. Sisteminizin dilinde açılır; Ayarlar › Dil bölümünden başka bir dil seçebilirsiniz.

@@ -30,7 +30,6 @@ const std::vector<std::pair<std::string, std::string>> STORES{{"serviceWorkers",
 const std::string CLEARING_NOW = "crossbind clears a project's data now: try again once that is done.";
 const std::string UNLISTED_CLEAR = "crossbind: preview.clearData(id) clears the data of a project preview.projects() lists.";
 const std::string UNLISTED_TAKE_BACK = "crossbind: preview.takeBack(id, kind) takes back the camera's, the microphone's or the location's Allow of a project preview.projects() lists.";
-const std::string REST = " Its permissions are removed; clear its data again to remove the rest.";
 const Request::Headers PAGE_HEADERS{{"Content-Type", "text/html; charset=utf-8"}, {"Cache-Control", "no-store"}};
 
 // The page takes the token from its URL, which it then leaves, as another page of the origin hears the URL of the one
@@ -116,8 +115,6 @@ std::mutex clearingMutex;
 std::optional<Clearing> clearing;
 uint64_t clearings = 0;
 
-std::string quoted(const std::string &project) { return "\xE2\x80\x9C" + project + "\xE2\x80\x9D"; }
-
 // The value of a part of a query, as "left" of "token=…&left=indexedDB": none where it has no such part.
 std::string valueOf(const std::string &query, const std::string &name) {
     for (std::size_t from = 0; from <= query.size();) {
@@ -134,22 +131,24 @@ std::string valueOf(const std::string &query, const std::string &name) {
 std::vector<std::string> leftOf(const std::string &text) {
     std::vector<std::string> left;
     for (const auto &[store, words] : STORES) {
-        if (("," + text + ",").find("," + store + ",") != std::string::npos) left.push_back(words);
+        if (("," + text + ",").find("," + store + ",") != std::string::npos) left.push_back(said(words));
     }
     return left;
 }
 
 // What its user is told stays, where something may.
 std::optional<std::string> staysOf(const std::string &project, const Outcome &outcome) {
-    if (outcome.unremoved) return "crossbind could not remove what " + quoted(project) + " keeps on this device: " + *outcome.unremoved + "." + REST;
-    if (!outcome.isTold) return "crossbind could not finish clearing what " + quoted(project) + " keeps on this device, so some of it may stay." + REST;
-    if (outcome.left.empty()) return std::nullopt;
-    std::string named;
-    for (std::size_t i = 0; i < outcome.left.size(); i += 1) {
-        if (i > 0) named += i + 1 == outcome.left.size() ? " and " : ", ";
-        named += outcome.left[i];
+    if (outcome.unremoved) {
+        return said("crossbind could not remove what \xE2\x80\x9C{project}\xE2\x80\x9D keeps on this device: {reason}. Its permissions are removed; clear its data again to remove the rest.",
+            {{"project", project}, {"reason", *outcome.unremoved}});
     }
-    return "Some of what " + quoted(project) + " keeps stays on this device: " + named + "." + REST;
+    if (!outcome.isTold) {
+        return said("crossbind could not finish clearing what \xE2\x80\x9C{project}\xE2\x80\x9D keeps on this device, so some of it may stay. Its permissions are removed; clear its data again to remove the rest.",
+            {{"project", project}});
+    }
+    if (outcome.left.empty()) return std::nullopt;
+    return said("Some of what \xE2\x80\x9C{project}\xE2\x80\x9D keeps stays on this device: {stores}. Its permissions are removed; clear its data again to remove the rest.",
+        {{"project", project}, {"stores", saidList(outcome.left)}});
 }
 
 // The clearing of this number ended, once: the origin's answers go whatever happened, and its note and snapshots'
@@ -186,7 +185,7 @@ void clearData(Call call) {
         return;
     }
     if (isClearingAny()) {
-        call.reject(CLEARING_NOW);
+        call.reject(said(CLEARING_NOW));
         return;
     }
     endPreview();
@@ -200,7 +199,7 @@ void clearData(Call call) {
             project->project);
         if (!beginClearing(*project, origin, call.page().windowId(), false)) {
             origin.end();
-            call.reject(CLEARING_NOW);
+            call.reject(said(CLEARING_NOW));
             return;
         }
         call.resolve();
@@ -251,7 +250,7 @@ bool isClearingAny() {
     return clearing.has_value();
 }
 
-std::string clearingWords() { return CLEARING_NOW; }
+std::string clearingWords() { return said(CLEARING_NOW); }
 
 bool beginClearing(const Noted &project, crossbind::Origin origin, uint64_t window, bool isFromMenu) {
     std::string token;

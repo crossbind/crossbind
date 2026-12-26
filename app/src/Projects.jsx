@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { events } from '@crossbind/extension-app/page';
 import { preview } from '@crossbind/extension-preview/page';
+import { rich, t } from './i18n/index.js';
 import Sheet from './Sheet.jsx';
 import { IS_PHONE } from './phone.js';
 import { usePull, useSystemSheet } from './systemSheet.js';
@@ -10,11 +11,14 @@ import {
 
 // The Open sheet's From line, a dev server's address on this network or a snapshot's version.
 function From({ from }) {
-    if (from.on) return <dd><span class="mono">{from.on}</span>, this network</dd>;
+    const mono = (value) => <span class="mono">{value}</span>;
+    if (from.on) return <dd>{rich('{address}, this network', { address: mono(from.on) })}</dd>;
+    const version = mono(`v${from.snapshot}`);
     return (
         <dd>
-            snapshot <span class="mono">{`v${from.snapshot}`}</span>
-            {from.since !== null && <>, changed since <span class="mono">{`v${from.since}`}</span></>}
+            {from.since === null
+                ? rich('snapshot {version}', { version })
+                : rich('snapshot {version}, changed since {since}', { version, since: mono(`v${from.since}`) })}
         </dd>
     );
 }
@@ -32,7 +36,7 @@ function Opening({
             <>
                 {name && <h2>{name}</h2>}
                 <p class="say">{opening.words}</p>
-                <div class="actions"><button type="button" class="btn go" onClick={onCancel}>OK</button></div>
+                <div class="actions"><button type="button" class="btn go" onClick={onCancel}>{t('OK')}</button></div>
             </>
         );
     }
@@ -40,9 +44,9 @@ function Opening({
         return (
             <>
                 {name && <h2>{name}</h2>}
-                <p class="say">{session.source ? checkingWords(session) : 'Checking…'}</p>
+                <p class="say">{session.source ? checkingWords(session) : t('Checking…')}</p>
                 {opening.waiting && <p class="say dim">{opening.waiting}</p>}
-                <div class="actions"><button type="button" class="btn" onClick={onCancel}>Cancel</button></div>
+                <div class="actions"><button type="button" class="btn" onClick={onCancel}>{t('Cancel')}</button></div>
             </>
         );
     }
@@ -51,23 +55,23 @@ function Opening({
         <>
             <h2>{lines.title}</h2>
             <dl class="kv">
-                <dt>Runs as</dt>
+                <dt>{t('Runs as')}</dt>
                 <dd class="mono">{lines.runsAs}</dd>
-                <dt>From</dt>
+                <dt>{t('From')}</dt>
                 <From from={lines.from} />
             </dl>
             {stage === 'removing' ? (
                 <div class="confirm">
-                    <span class="ask">{`Remove ${opening.checked.project.name}’s snapshot from crossbind cloud?`}</span>
-                    <button type="button" class="quiet" onClick={onKeep}>Keep</button>
-                    <button type="button" class="quiet danger" onClick={onRemove}>Remove</button>
+                    <span class="ask">{t('Remove {name}’s snapshot from crossbind cloud?', { name: opening.checked.project.name })}</span>
+                    <button type="button" class="quiet" onClick={onKeep}>{t('Keep')}</button>
+                    <button type="button" class="quiet danger" onClick={onRemove}>{t('Remove')}</button>
                 </div>
             ) : (
                 <>
-                    {opening.checked.source === 'snapshot' && <button type="button" class="textact" onClick={onAskRemove}>Remove snapshot…</button>}
+                    {opening.checked.source === 'snapshot' && <button type="button" class="textact" onClick={onAskRemove}>{t('Remove snapshot…')}</button>}
                     <div class="actions">
-                        <button type="button" class="btn" onClick={onCancel}>Cancel</button>
-                        <button type="button" class="btn go" onClick={onOpen}>Open</button>
+                        <button type="button" class="btn" onClick={onCancel}>{t('Cancel')}</button>
+                        <button type="button" class="btn go" onClick={onOpen}>{t('Open')}</button>
                     </div>
                 </>
             )}
@@ -81,11 +85,11 @@ function Checking({ opening, onCancel }) {
     return (
         <button type="button" class="row checking" onClick={onCancel}>
             <span class="main">
-                {session.project?.name ?? 'Open a preview'}
-                <span class="sub">{session.source ? checkingWords(session) : 'Checking…'}</span>
+                {session.project?.name ?? t('Open a preview')}
+                <span class="sub">{session.source ? checkingWords(session) : t('Checking…')}</span>
                 {waiting && <span class="words">{waiting}</span>}
             </span>
-            <span class="act">Cancel</span>
+            <span class="act">{t('Cancel')}</span>
         </button>
     );
 }
@@ -121,7 +125,7 @@ export default function Projects({
             setListed({ sessions: answer.sessions, failure: null });
             return answer.sessions;
         } catch (error) {
-            if (asked === reads.current) setListed({ sessions: [], failure: error.message });
+            if (asked === reads.current) setListed({ sessions: [], failure: t(error.message) });
             return null;
         }
     }
@@ -146,7 +150,7 @@ export default function Projects({
         }).then((checked) => {
             if (isMine()) setOpening({ stage: 'open', session, checked });
         }, (error) => {
-            if (isMine()) setOpening({ stage: 'failed', session, words: error.message });
+            if (isMine()) setOpening({ stage: 'failed', session, words: t(error.message) });
         });
     }
     // The page that opened the preview goes to its origin at once: the one address the page sends itself to.
@@ -156,7 +160,7 @@ export default function Projects({
             const { url } = await preview.open(session.id);
             location.assign(url);
         } catch (error) {
-            setOpening({ stage: 'failed', session, words: error.message });
+            setOpening({ stage: 'failed', session, words: t(error.message) });
         }
     }
     async function remove() {
@@ -166,7 +170,7 @@ export default function Projects({
             setOpening(null);
             read();
         } catch (error) {
-            setOpening({ stage: 'failed', session, words: error.message });
+            setOpening({ stage: 'failed', session, words: t(error.message) });
         }
     }
 
@@ -212,17 +216,17 @@ export default function Projects({
     return (
         <div class="page" ref={root}>
             <div class="head">
-                <h1>Projects</h1>
+                <h1>{t('Projects')}</h1>
                 {account && <span class="side">{account.name}</span>}
             </div>
             {noteShown && <p class="note">{noteShown}</p>}
             {state === 'out' && (
                 <>
-                    <p class="hint">Sign in to open your projects on this device.</p>
-                    <button type="button" class="wide" onClick={onSignIn}>Sign in</button>
+                    <p class="hint">{t('Sign in to open your projects on this device.')}</p>
+                    <button type="button" class="wide" onClick={onSignIn}>{t('Sign in')}</button>
                 </>
             )}
-            {state === 'empty' && <p class="hint">No preview is running. Run <code>crossbind app preview</code> in your project.</p>}
+            {state === 'empty' && <p class="hint">{rich('No preview is running. Run {command} in your project.', { command: <code>crossbind app preview</code> })}</p>}
             {state === 'failed' && <p class="hint">{listed.failure}</p>}
             {checked && !isListed && <div class="rows"><Checking opening={checked} onCancel={close} /></div>}
             {state === 'list' && (
@@ -241,8 +245,8 @@ export default function Projects({
                     })}
                 </div>
             )}
-            {!IS_PHONE && canRead && <button type="button" class="textlink" onClick={() => read()}>Refresh</button>}
-            {!IS_PHONE && <Sheet isOpen={opening !== null} isShown={isShown} label="Open a preview" onCancel={close}>
+            {!IS_PHONE && canRead && <button type="button" class="textlink" onClick={() => read()}>{t('Refresh')}</button>}
+            {!IS_PHONE && <Sheet isOpen={opening !== null} isShown={isShown} label={t('Open a preview')} onCancel={close}>
                 {opening && <Opening opening={opening} {...answers} />}
             </Sheet>}
         </div>

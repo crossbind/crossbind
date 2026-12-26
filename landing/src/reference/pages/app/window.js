@@ -68,6 +68,11 @@ export default {
                     default: '`[]`',
                 },
                 {
+                    name: '`languages`',
+                    text: 'The languages of the app\'s page, its default first, as `[\'en\', \'tr\', \'pt-BR\']`. The system lists them for the app, and the page reads and changes the one in use ([App languages](/guide/app-languages/)).',
+                    default: 'none',
+                },
+                {
                     name: '`permissions`',
                     text: 'The devices the page may use through `getUserMedia()` and `navigator.geolocation`, each with the reason iOS shows when it asks ([Devices](/reference/app/page/#devices)).',
                     default: '`{}`',

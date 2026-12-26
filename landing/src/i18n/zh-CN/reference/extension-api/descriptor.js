@@ -19,6 +19,8 @@ export default {
         '把 `roles` 设为该部分实现的角色。如果某个部分只在 macOS 上承担 `tray`，其他平台会保留宿主的托盘。把 `app:part.options` 设为一个 JSON 值，或从以 `{ platform, app, project }` 为参数的函数中返回它。原生入口通过 `registry.options()` 读取它。更新应用的部分提供 `update`。在 `bundled` 中列出第三方代码，以便 `crossbind licenses` 包含它们。',
     'Put shared files under `sources` and platform-specific files under `macos`, `linux`, `windows`, `ios` or `android`. A platform may add `frameworks`, `libraries`, `plist`, `entitlements`, `manifest` and `maven` as appropriate. See [mobile parts](/reference/extension-api/mobile/), [native code](/reference/extension-api/native/) and [page requests](/reference/extension-api/page/).':
         '把共享文件放在 `sources` 下，把平台专用文件放在 `macos`、`linux`、`windows`、`ios` 或 `android` 下。平台可以按需添加 `frameworks`、`libraries`、`plist`、`entitlements`、`manifest` 和 `maven`。参见[移动部分](/reference/extension-api/mobile/)、[原生代码](/reference/extension-api/native/)和[页面请求](/reference/extension-api/page/)。',
+    "On macOS and iOS, `localizedPlist` gives a text of the `plist` in the app’s other languages, as `{ tr: { NSLocalNetworkUsageDescription: '…' } }`. The build writes those of the languages `app({ languages })` lists.":
+        "在 macOS 和 iOS 上，`localizedPlist` 用应用的其他语言提供 `plist` 中的文字，例如 `{ tr: { NSLocalNetworkUsageDescription: '…' } }`。构建会写入 `app({ languages })` 所列语言的文字。",
     'In `app:part`, use `ios.swiftPackages` for Swift products pinned to an exact version, `ios.xcodeSources` for Swift files compiled in the app target and `android.strings` for public identifiers in Android resources.':
         '在 `app:part` 中，使用 `ios.swiftPackages` 指定固定版本的 Swift 产品，使用 `ios.xcodeSources` 指定在应用目标中编译的 Swift 文件，使用 `android.strings` 设置 Android 资源中的公开标识符。',
     'Other contributions': '其他贡献',

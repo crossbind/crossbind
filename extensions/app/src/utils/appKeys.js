@@ -2,7 +2,7 @@
 export const appOptionName = (option) => `app({ ${option.split('.').reduceRight((inner, key) => (inner ? `${key}: { ${inner} }` : key), '')} })`;
 
 // Extensions take their own options in their calls.
-const APP_KEYS = ['category', 'copyright', 'encryption', 'fileTypes', 'files', 'icon', 'id', 'ios', 'jobs', 'links', 'macos', 'name',
+const APP_KEYS = ['category', 'copyright', 'encryption', 'fileTypes', 'files', 'icon', 'id', 'ios', 'jobs', 'languages', 'links', 'macos', 'name',
     'permissions', 'privacy', 'team', 'urlSchemes', 'window'];
 
 export function checkedAppKeys(app) {

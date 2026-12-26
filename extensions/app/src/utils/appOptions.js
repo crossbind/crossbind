@@ -1,5 +1,6 @@
 import { checkedJobs } from './appKeys.js';
 import { withPart } from './appExtensions.js';
+import { appLanguages, appleLanguage } from './appLanguages.js';
 // The app's settings, app({ … }) in crossbind.config.js: what a user sees of an app, its name and, on the desktop, its
 // window, and where its page opens files.
 import { carriedPath } from './appFiles.js';
@@ -152,8 +153,10 @@ export const appDarkBackgroundColor = (config) => backgroundColors(config)?.dark
 
 const PERMISSIONS = ['camera', 'microphone', 'location'];
 
-// The devices the page may use, each with the reason for it, which macOS and iOS read from the Info.plist:
-// app({ permissions }).
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+// The devices the page may use, each with the reason for it, which macOS and iOS read from the Info.plist, one text or
+// one for each of the app's languages: app({ permissions }).
 export function appPermissions(config) {
     const permissions = config.app.permissions ?? {};
     const names = PERMISSIONS.join(', ');
@@ -162,23 +165,43 @@ export function appPermissions(config) {
     }
     const unknown = Object.keys(permissions).filter((name) => !PERMISSIONS.includes(name));
     if (unknown.length > 0) throw new Error(`crossbind: app({ permissions }) takes ${names}; ${unknown.join(', ')} is none of them.`);
-    Object.entries(permissions).forEach(([name, reason]) => {
-        if (typeof reason !== 'string' || !reason.trim() || /\p{Cc}/u.test(reason)) {
-            throw new Error(`crossbind: ${appOptionName(`permissions.${name}`)} ${JSON.stringify(reason)} is no reason, which is text without control characters that the app's user reads when it asks for the ${name}, as 'To scan barcodes' is.`);
+    const languages = appLanguages(config);
+    Object.entries(permissions).forEach(([name, given]) => {
+        const option = appOptionName(`permissions.${name}`);
+        const isByLanguage = isObject(given) && languages.length > 0;
+        if (isByLanguage) {
+            const unlisted = Object.keys(given).find((code) => !languages.includes(code));
+            if (unlisted) throw new Error(`crossbind: ${option} has a reason in ${unlisted}, which app({ languages }) does not list.`);
+            const missing = languages.find((code) => given[code] === undefined);
+            if (missing) throw new Error(`crossbind: ${option} has no reason in ${missing}, which app({ languages }) lists.`);
         }
+        (isByLanguage ? Object.values(given) : [given]).forEach((reason) => {
+            if (typeof reason === 'string' && reason.trim() && !/\p{Cc}/u.test(reason)) return;
+            throw new Error(`crossbind: ${option} ${JSON.stringify(reason)} is no reason, which is text without control characters that the app's user reads when it asks for the ${name}, as 'To scan barcodes' is, or one for each of app({ languages }), as { en: 'To scan barcodes', tr: 'Barkod taramak için' } is.`);
+        });
     });
     return permissions;
 }
 
-// The reasons of app({ permissions }) under the Info.plist keys macOS or iOS reads them from; macOS reads location's older
-// key as well.
-export function usageDescriptions(config, platform) {
+// The reasons of app({ permissions }) in one of the app's languages, its default without one, under the Info.plist keys macOS
+// or iOS reads them from; macOS reads location's older key as well.
+export function usageDescriptions(config, platform, language = appLanguages(config)[0]) {
     const keys = {
         camera: ['NSCameraUsageDescription'],
         microphone: ['NSMicrophoneUsageDescription'],
         location: ['NSLocationWhenInUseUsageDescription', ...(platform === 'darwin' ? ['NSLocationUsageDescription'] : [])],
     };
-    return Object.fromEntries(Object.entries(appPermissions(config)).flatMap(([name, reason]) => keys[name].map((key) => [key, reason])));
+    return Object.fromEntries(Object.entries(appPermissions(config)).flatMap(([name, reason]) => keys[name].map((key) => [key, isObject(reason) ? reason[language] : reason])));
+}
+
+// The texts macOS or iOS shows in each of the app's languages in place of the Info.plist's, by Apple's name of the
+// language: the reasons given by language, and what its extensions give in their localizedPlist.
+export function appleInfoTexts(config, platform, owned) {
+    const isByLanguage = Object.values(appPermissions(config)).some(isObject);
+    return Object.fromEntries(appLanguages(config).map((code) => [appleLanguage(code), {
+        ...(isByLanguage ? usageDescriptions(config, platform, code) : {}),
+        ...Object.assign({}, ...owned.map(([, texts]) => texts[code])),
+    }]).filter(([, texts]) => Object.keys(texts).length > 0));
 }
 
 // Apple's categories of required reason API, each with the type a privacy manifest names it by and the reasons Apple

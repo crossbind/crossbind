@@ -1,0 +1,43 @@
+{
+    "name": "@crossbind/extension-language",
+    "version": "2.0.0-beta.93",
+    "description": "crossbind app extension: an app's language, which follows the system or its user's choice.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/language#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js",
+        "./page": {
+            "types": "./page.d.ts",
+            "default": "./page.js"
+        }
+    },
+    "files": [
+        "index.js",
+        "match.js",
+        "native",
+        "page.d.ts",
+        "page.js"
+    ],
+    "crossbind": {
+        "category": "system"
+    },
+    "dependencies": {
+        "@crossbind/core-app-page": "workspace:^"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "system",
+        "language",
+        "i18n",
+        "app"
+    ]
+}

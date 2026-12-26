@@ -1,0 +1,18 @@
+crossbind Lab membuka proyek yang Anda buat dengan crossbind di ponsel dan tablet Android Anda.
+
+crossbind adalah rangkaian alat lintas platform untuk JavaScript: menghadirkan C++ dan Rust ke aplikasi web, seluler, dan desktop Anda.
+
+PROYEK
+Jalankan “npx crossbind app preview” di folder proyek Anda, lalu pindai kode QR. Proyek Anda terbuka di aplikasi.
+• Di Wi-Fi Anda: buka proyek langsung dari komputer Anda.
+• Dari mana saja: unggah snapshot build web Anda dan buka di jaringan mana pun.
+• Semua dalam satu daftar: aplikasi menampilkan proyek akun Anda dan menandai snapshot yang berubah sejak terakhir Anda membukanya.
+• Anda yang memutuskan: aplikasi bertanya lagi untuk setiap proyek yang meminta kamera, mikrofon, atau lokasi Anda.
+
+PLAYGROUND
+Tulis fungsi C++ atau Rust dan panggil dari JavaScript. Sampel berjalan tanpa akun. Masuk untuk mengompilasi kode Anda sendiri.
+
+BELAJAR
+Pelajaran singkat yang Anda jalankan sambil membaca, dari fungsi pertama hingga kelas, memori, file, dan pustaka lengkap.
+
+Proyek dan kompilasi kode Anda sendiri memerlukan akun crossbind. Anda dapat masuk dengan Google, GitHub, Apple, atau kode yang dikirim ke email Anda, dan menghapus akun Anda di aplikasi.

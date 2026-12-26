@@ -13,7 +13,7 @@ export default {
     'Upload a copy of your web build to crossbind cloud and open it from any network.':
         'ウェブビルドのコピーを crossbind cloud にアップロードすると、どのネットワークからでも開けます。',
     'Scan the QR code in the terminal or choose your project in the app’s Projects tab.':
-        'ターミナルの QR コードを読み取るか、アプリの「Projects」タブでプロジェクトを選択してください。',
+        'ターミナルの QR コードを読み取るか、アプリの「プロジェクト」タブでプロジェクトを選択してください。',
     'Follow a lesson and call a C++ or Rust function from JavaScript. Try the camera or clipboard on your device.':
         'レッスンに沿って JavaScript から C++ や Rust の関数を呼び出します。デバイスのカメラやクリップボードも試せます。',
     'Run the bundled samples without signing in. Sign in to compile your own C++ or Rust code.':

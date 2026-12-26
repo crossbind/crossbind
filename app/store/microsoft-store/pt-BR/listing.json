@@ -1,0 +1,15 @@
+{
+    "title": "crossbind Lab",
+    "shortDescription": "Abra os projetos que você cria com o crossbind em janelas próprias no seu PC, e escreva C++ e Rust que você chama do JavaScript.",
+    "copyrightAndTrademarkInfo": "© 2026 Buğra Sarı",
+    "features": [
+        "Abre os projetos que você cria com o crossbind, cada um em uma janela própria",
+        "Mostra um projeto direto do seu computador ou de um snapshot que você enviou",
+        "Lista os projetos da sua conta e marca os snapshots que mudaram desde a última vez que você os abriu",
+        "Pergunta a você a cada projeto que quer a câmera, o microfone ou sua localização",
+        "Roda exemplos em C++ e Rust que você chama do JavaScript, sem conta",
+        "Compila suas próprias funções em C++ e Rust depois que você entra",
+        "Ensina com lições curtas que você executa enquanto lê"
+    ],
+    "keywords": ["webassembly", "c++", "rust", "javascript", "prévia de apps", "playground de código", "ferramentas de desenvolvimento"]
+}

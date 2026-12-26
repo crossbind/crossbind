@@ -163,6 +163,12 @@ describe("an MSIX package's manifest", () => {
         ...extra,
     });
 
+    test("lists the app's languages, its default first, else English", () => {
+        const resources = (extra) => [...manifest(extra).matchAll(/<Resource Language="([^"]+)"\/>/g)].map(([, code]) => code);
+        expect(resources()).toEqual(['en-us']);
+        expect(resources({ languages: ['tr', 'zh-CN'] })).toEqual(['tr', 'zh-CN']);
+    });
+
     test('names the app, its executable with full trust, its logos, and escapes what it is given', () => {
         const text = manifest();
         expect(text).toContain('<Identity Name="dev.example.demo" Publisher="CN=Ex &amp; Co" Version="1.2.3.0" ProcessorArchitecture="arm64"/>');

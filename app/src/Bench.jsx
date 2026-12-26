@@ -4,6 +4,7 @@ import Editor, { fitHeight } from '@crossbind/learn/src/Editor.jsx';
 import { ConsoleLines } from '@crossbind/learn/src/output.jsx';
 import { canRunPrebuilt } from '@crossbind/learn/src/prebuilt.js';
 import { sameProject } from '@crossbind/learn/src/project.js';
+import { i18n, t } from './i18n/index.js';
 import {
     CONFIG, MAIN, TOKENS, appPrebuilt, filesOf, shortName,
 } from './parts.js';
@@ -83,12 +84,12 @@ export default function Bench({
         }
     };
     let why = null;
-    if (!canRun && account === null) why = <>{offWords}<button type="button" class="act" onClick={onSignIn}>Sign in</button></>;
-    else if (!canRun) why = offWords;
+    if (!canRun && account === null) why = <>{t(offWords)}<button type="button" class="act" onClick={onSignIn}>{t('Sign in')}</button></>;
+    else if (!canRun) why = t(offWords);
     else if (!isServed && left !== null) why = leftWords(left);
     return (
         <div ref={bench} class={`bench${grow ? ' grow' : ''}`} onKeyDown={onKeyDown}>
-            <div class="files" role="tablist" aria-label="Files">
+            <div class="files" role="tablist" aria-label={t('Files')}>
                 {files.map((name) => (
                     <button key={name} type="button" role="tab" aria-selected={name === shown} onClick={() => setOpen(name)}>{shortName(name)}</button>
                 ))}
@@ -109,32 +110,32 @@ export default function Bench({
                 {question ? (
                     <>
                         <span class="ask">{question}</span>
-                        <button type="button" class="quiet" onClick={() => onAnswer(false)}>Don’t Allow</button>
-                        <button type="button" class="quiet allow" onClick={() => onAnswer(true)}>Allow</button>
+                        <button type="button" class="quiet" onClick={() => onAnswer(false)}>{t('Don’t Allow')}</button>
+                        <button type="button" class="quiet allow" onClick={() => onAnswer(true)}>{t('Allow')}</button>
                     </>
                 ) : isAsking && isEdited && isIdle ? (
                     <>
-                        <span class="ask">Discard your changes?</span>
-                        <button type="button" class="quiet" onClick={() => setAsking(false)}>Keep</button>
-                        <button type="button" class="quiet danger" onClick={discard}>Discard</button>
+                        <span class="ask">{t('Discard your changes?')}</span>
+                        <button type="button" class="quiet" onClick={() => setAsking(false)}>{t('Keep')}</button>
+                        <button type="button" class="quiet danger" onClick={discard}>{t('Discard')}</button>
                     </>
                 ) : (
                     <>
                         {runner.phase === 'running'
-                            ? <button type="button" class="run" onClick={runner.stop}>Stop</button>
-                            : <button type="button" class="run" disabled={!isIdle || !canRun} title={canRun ? undefined : offWords} onClick={run}>Run</button>}
-                        {isEdited && isIdle && <button type="button" class="quiet" onClick={() => setAsking(true)}>Reset</button>}
-                        {onPackages && isIdle && <button type="button" class="quiet end" onClick={onPackages}>Packages</button>}
+                            ? <button type="button" class="run" onClick={runner.stop}>{t('Stop')}</button>
+                            : <button type="button" class="run" disabled={!isIdle || !canRun} title={canRun ? undefined : t(offWords)} onClick={run}>{t('Run')}</button>}
+                        {isEdited && isIdle && <button type="button" class="quiet" onClick={() => setAsking(true)}>{t('Reset')}</button>}
+                        {onPackages && isIdle && <button type="button" class="quiet end" onClick={onPackages}>{t('Packages')}</button>}
                     </>
                 )}
             </div>
             {why && <p class="why">{why}</p>}
-            <div ref={output} class="out" role="region" aria-label="Output">
-                <div class="cap">Output</div>
+            <div ref={output} class="out" role="region" aria-label={t('Output')}>
+                <div class="cap">{t('Output')}</div>
                 <div class="lines">
-                    {runner.phase === 'compiling' && <div class="dimline">Compiling…</div>}
-                    {runner.notice && !runner.buildLog && <div class="warn">{runner.notice.text}</div>}
-                    {(lines.length > 0 || runner.buildLog) && <ConsoleLines tokens={TOKENS} lines={lines} buildLog={runner.buildLog} />}
+                    {runner.phase === 'compiling' && <div class="dimline" dir="auto">{t('Compiling…')}</div>}
+                    {runner.notice && !runner.buildLog && <div class="warn" dir="auto">{t(runner.notice.text)}</div>}
+                    {(lines.length > 0 || runner.buildLog) && <ConsoleLines tokens={TOKENS} lines={lines} buildLog={runner.buildLog} i18n={i18n} />}
                 </div>
             </div>
         </div>

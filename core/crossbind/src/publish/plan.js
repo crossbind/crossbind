@@ -7,7 +7,7 @@ const TERMS = ['form', 'beside', 'needs', 'numbered'];
 export const PACKAGER = ['from', 'makes', 'needs', 'inputs', 'check', 'make', 'bundled'];
 export const PUBLISHER = ['store', 'takes', 'options', 'check', 'upload', 'release', 'canStage', 'send', 'state', 'guide'];
 // What a store or a packager may ask of what it gets. A word means the same to whoever says it and whoever reads it.
-export const FACTS = ['id', 'name', 'version', 'number', 'team', 'icon', 'category', 'encryption', 'urlSchemes', 'fileTypes', 'depends', 'executable', 'update', 'isSandboxed', 'isSigned', 'minimumSystem', 'privacy',
+export const FACTS = ['id', 'name', 'version', 'number', 'team', 'icon', 'category', 'encryption', 'languages', 'urlSchemes', 'fileTypes', 'depends', 'executable', 'update', 'isSandboxed', 'isSigned', 'minimumSystem', 'privacy',
     'description', 'license', 'author', 'homepage', 'repository'];
 export const OF_PACKAGE = ['version', 'description', 'license', 'author', 'homepage', 'repository'];
 

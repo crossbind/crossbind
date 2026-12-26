@@ -110,7 +110,7 @@ void fillPermissions(GtkWidget *menu, uint64_t window, const Shown &shown) {
     gtk_widget_set_sensitive(name, FALSE);
     gtk_menu_shell_append(GTK_MENU_SHELL(menu), name);
     if (shown.answers.empty()) {
-        GtkWidget *nothing = gtk_menu_item_new_with_label("Nothing asked yet.");
+        GtkWidget *nothing = gtk_menu_item_new_with_label(said("Nothing asked yet.").c_str());
         gtk_widget_set_sensitive(nothing, FALSE);
         gtk_menu_shell_append(GTK_MENU_SHELL(menu), nothing);
     }
@@ -137,21 +137,21 @@ Marked barOf(uint64_t id, GtkWindow *window, WebKitWebView *web) {
     gtk_widget_set_halign(made.name, GTK_ALIGN_START);
     gtk_box_pack_start(GTK_BOX(made.bar), made.name, TRUE, TRUE, 0);
     GtkWidget *menu = gtk_menu_new();
-    GtkWidget *reload = gtk_menu_item_new_with_label("Reload");
+    GtkWidget *reload = gtk_menu_item_new_with_label(said("Reload").c_str());
     g_signal_connect(reload, "activate", G_CALLBACK(onReload), nullptr);
     made.line = gtk_menu_item_new_with_label("");
     gtk_widget_set_sensitive(made.line, FALSE);
-    GtkWidget *permissions = gtk_menu_item_new_with_label("Permissions");
+    GtkWidget *permissions = gtk_menu_item_new_with_label(said("Permissions").c_str());
     made.permissions = gtk_menu_new();
     gtk_menu_item_set_submenu(GTK_MENU_ITEM(permissions), made.permissions);
-    GtkWidget *clear = gtk_menu_item_new_with_label("Clear this project's data\xE2\x80\xA6");
+    GtkWidget *clear = gtk_menu_item_new_with_label(said("Clear this project's data\xE2\x80\xA6").c_str());
     g_signal_connect(clear, "activate", G_CALLBACK(onClear), GSIZE_TO_POINTER(id));
-    GtkWidget *close = gtk_menu_item_new_with_label("Close preview");
+    GtkWidget *close = gtk_menu_item_new_with_label(said("Close preview").c_str());
     g_signal_connect(close, "activate", G_CALLBACK(onClose), nullptr);
     for (GtkWidget *item : {reload, made.line, permissions, clear, close}) gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
     gtk_widget_show_all(menu);
     GtkWidget *button = gtk_menu_button_new();
-    gtk_button_set_label(GTK_BUTTON(button), "Preview");
+    gtk_button_set_label(GTK_BUTTON(button), said("Preview").c_str());
     gtk_button_set_use_underline(GTK_BUTTON(button), FALSE);
     gtk_menu_button_set_popup(GTK_MENU_BUTTON(button), menu);
     gtk_box_pack_end(GTK_BOX(made.bar), button, FALSE, FALSE, 0);
@@ -268,8 +268,8 @@ std::function<void()> showConsent(uint64_t window, const std::string &message, c
     gtk_window_set_title(GTK_WINDOW(dialog), crossbind::appName().c_str());
     gtk_window_set_deletable(GTK_WINDOW(dialog), FALSE);
     // In GNOME's order, the default on the right; a label's underscores stay as they are.
-    GtkWidget *allow = gtk_dialog_add_button(GTK_DIALOG(dialog), "Allow", ALLOW_RESPONSE);
-    GtkWidget *dontAllow = gtk_dialog_add_button(GTK_DIALOG(dialog), "Don't Allow", DONT_ALLOW_RESPONSE);
+    GtkWidget *allow = gtk_dialog_add_button(GTK_DIALOG(dialog), said("Allow").c_str(), ALLOW_RESPONSE);
+    GtkWidget *dontAllow = gtk_dialog_add_button(GTK_DIALOG(dialog), said("Don't Allow").c_str(), DONT_ALLOW_RESPONSE);
     gtk_button_set_use_underline(GTK_BUTTON(allow), FALSE);
     gtk_button_set_use_underline(GTK_BUTTON(dontAllow), FALSE);
     gtk_dialog_set_default_response(GTK_DIALOG(dialog), DONT_ALLOW_RESPONSE);
@@ -300,8 +300,8 @@ std::function<void()> showClearQuestion(uint64_t window, const std::string &mess
         GTK_BUTTONS_NONE, "%s", message.c_str());
     gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dialog), "%s", detail.c_str());
     gtk_window_set_title(GTK_WINDOW(dialog), crossbind::appName().c_str());
-    GtkWidget *cancel = gtk_dialog_add_button(GTK_DIALOG(dialog), "Cancel", GTK_RESPONSE_CANCEL);
-    GtkWidget *clear = gtk_dialog_add_button(GTK_DIALOG(dialog), "Clear", CLEAR_RESPONSE);
+    GtkWidget *cancel = gtk_dialog_add_button(GTK_DIALOG(dialog), said("Cancel").c_str(), GTK_RESPONSE_CANCEL);
+    GtkWidget *clear = gtk_dialog_add_button(GTK_DIALOG(dialog), said("Clear").c_str(), CLEAR_RESPONSE);
     gtk_button_set_use_underline(GTK_BUTTON(cancel), FALSE);
     gtk_button_set_use_underline(GTK_BUTTON(clear), FALSE);
     gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_CANCEL);

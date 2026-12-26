@@ -544,9 +544,9 @@ async function account({ projects: hasProjects }) {
     const shown = await up(DELETE);
     const words = { title: textIn(shown, 'h2'), says: textsIn(shown, '.say') };
     await shot('delete-account');
-    await type('Type delete to confirm', 'delet', shown);
+    await type('Type delete to confirm.', 'delet', shown);
     const offShort = find('button', DELETE, shown)?.disabled;
-    await type('Type delete to confirm', 'delete', shown);
+    await type('Type delete to confirm.', 'delete', shown);
     const onTyped = find('button', DELETE, shown)?.disabled === false;
     await toRun('unreachable', { call: 'DELETE /v1/account' });
     await press('button', DELETE, shown);
@@ -558,7 +558,7 @@ async function account({ projects: hasProjects }) {
     await toRun('unreachable', { call: 'DELETE /v1/account', isUnreachable: false });
     await press('button', 'Delete account…');
     const again = await up(DELETE);
-    await type('Type delete to confirm', 'delete', again);
+    await type('Type delete to confirm.', 'delete', again);
     await press('button', DELETE, again);
     await down(DELETE);
     await control('button', SIGN_IN);
@@ -664,7 +664,7 @@ async function withoutProjects() {
     await toRun('revoke');
     await press('button', 'Delete account…');
     const shown = await up(DELETE);
-    await type('Type delete to confirm', 'delete', shown);
+    await type('Type delete to confirm.', 'delete', shown);
     await press('button', DELETE, shown);
     await down(DELETE);
     await control('button', SIGN_IN);

@@ -22,6 +22,8 @@ function cloudOf(cloud, snapshots) {
     throw new Error(`crossbind: preview's cloud is 'production', 'staging', or one on this machine for a test, as { cloud: 'http://127.0.0.1:8686', snapshots: 'http://127.0.0.1:8687' }, not ${JSON.stringify({ cloud, snapshots })}.`);
 }
 
+const LOCAL_NETWORK = 'crossbind Lab connects to your computer over the local network to open your project.';
+
 // The crossbind app's previews of the account it is signed in to: the sign-in in one pass, which returns as a link of
 // the app's own scheme or, on Windows and Linux, to the loopback, and the token in the system's store; the account's
 // list, the opener and the proxy of a session's origin, with links of the app's scheme and, on a phone, of
@@ -29,19 +31,26 @@ function cloudOf(cloud, snapshots) {
 // host's page-permissions and page-drops, a project's camera, microphone and location at the app's own question. With
 // projects: false, an app without Projects: the sign-in, the token and the compiles alone, with no role of the host's,
 // no link of crossbind.dev, no local network and no plain http.
-export default function preview({ cloud = 'production', snapshots, projects = true } = {}) {
+export default function preview({ cloud = 'production', snapshots, projects = true, localNetwork = LOCAL_NETWORK } = {}) {
     const asked = cloudOf(cloud, snapshots);
+    if (typeof localNetwork !== 'string' && typeof localNetwork?.en !== 'string') {
+        throw new Error(`crossbind: preview's localNetwork is the text the system shows before the app reaches the local network, or one a language, as { en: '…', tr: '…' }, not ${JSON.stringify(localNetwork)}.`);
+    }
     if (typeof projects !== 'boolean') {
         throw new Error(`crossbind: preview's projects is true for an app with Projects, as when it is left out, or false for one without them, not ${JSON.stringify(projects)}.`);
     }
+    const { en: reason, ...reasons } = typeof localNetwork === 'string' ? { en: localNetwork } : localNetwork;
     const apple = {
         sources: ['native/apple.mm'],
         frameworks: ['Security', 'AuthenticationServices'],
         ...(projects ? {
             plist: {
                 NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
-                NSLocalNetworkUsageDescription: 'crossbind Lab connects to your computer over the local network to open your project.',
+                NSLocalNetworkUsageDescription: reason,
             },
+            ...(Object.keys(reasons).length > 0 ? {
+                localizedPlist: Object.fromEntries(Object.entries(reasons).map(([language, text]) => [language, { NSLocalNetworkUsageDescription: text }])),
+            } : {}),
         } : {}),
     };
     return {
@@ -53,7 +62,7 @@ export default function preview({ cloud = 'production', snapshots, projects = tr
             options: ({ app }) => ({ ...asked, version: app.version, ...(projects ? {} : { projects }) }),
             urlSchemes: ['dev.crossbind.lab'],
             ...(projects ? { links: ['crossbind.dev/open'] } : {}),
-            sources: ['native/preview.cpp', 'native/cloud.cpp', 'native/opener.cpp', 'native/clearing.cpp', 'native/indicator.cpp', 'native/requests.cpp', 'native/consents.cpp', 'native/values.cpp'],
+            sources: ['native/preview.cpp', 'native/cloud.cpp', 'native/opener.cpp', 'native/clearing.cpp', 'native/indicator.cpp', 'native/requests.cpp', 'native/consents.cpp', 'native/values.cpp', 'native/words.cpp'],
             macos: apple,
             ios: apple,
             windows: { sources: ['native/windows.cpp', 'native/loopback.cpp'], libraries: ['advapi32', 'bcrypt', 'comctl32', 'ws2_32'] },

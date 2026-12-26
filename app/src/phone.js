@@ -1,5 +1,6 @@
 import { device } from '@crossbind/extension-app/page';
 import { controls, haptics } from '@crossbind/extension-native-ui/page';
+import { t } from './i18n/index.js';
 
 // What a phone's system does for the page: the areas' tabs under a narrow one and its haptics. A desktop has neither, and
 // a wide page has a sidebar of its own (main.jsx).
@@ -22,7 +23,7 @@ export const areTabsUp = () => hasTabs;
 
 export async function mountTabs(areas, selected, onChoose) {
     onPress = onChoose;
-    const tabs = areas.map((name) => ({ id: name, title: name, symbol: SYMBOLS[name] }));
+    const tabs = areas.map((name) => ({ id: name, title: t(name), symbol: SYMBOLS[name] }));
     // Run and the output stay above the keyboard while their user types.
     const unmount = await controls.mount({ tabs, selected, accentColor: ACCENT, keyboardResize: true }, ({ id }) => pressTab(id));
     hasTabs = true;

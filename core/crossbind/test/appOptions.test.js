@@ -2,8 +2,9 @@ import { checkedAppKeys } from '../../../extensions/app/src/utils/appKeys.js';
 import { describe, expect, test } from 'vitest';
 import {
     appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor, appDisplayName, appEncryption, appHeader, appId, appPermissions, appPrivacy,
-    appUrlSchemes, appWindow, iosAppGroup, iosMultipleWindows, macEntitlements, macMinimumVersion, macSandbox, urlSchemeOwners, usageDescriptions,
+    appUrlSchemes, appWindow, iosAppGroup, iosMultipleWindows, macEntitlements, macMinimumVersion, macSandbox, urlSchemeOwners, usageDescriptions, appleInfoTexts,
 } from '../../../extensions/app/src/utils/appOptions.js';
+import { appLanguages, appleLanguageKeys } from '../../../extensions/app/src/utils/appLanguages.js';
 
 const config = (app = {}, version = '1.2.3') => ({ general: { name: 'demo-app' }, app, package: { version } });
 
@@ -169,6 +170,48 @@ describe("an app's permissions", () => {
         });
         expect(usageDescriptions(config(app), 'darwin')).toMatchObject({ NSLocationWhenInUseUsageDescription: 'To find', NSLocationUsageDescription: 'To find' });
         expect(usageDescriptions(config(), 'darwin')).toEqual({});
+    });
+
+    test('take their reasons by language, one for each of app({ languages }), whose first is the Info.plist\'s', () => {
+        const app = { languages: ['en', 'tr'], permissions: { camera: { en: 'To scan', tr: 'Taramak için' }, microphone: 'To record' } };
+        expect(appPermissions(config(app))).toEqual(app.permissions);
+        expect(usageDescriptions(config(app), 'ios')).toEqual({ NSCameraUsageDescription: 'To scan', NSMicrophoneUsageDescription: 'To record' });
+        expect(usageDescriptions(config(app), 'ios', 'tr')).toEqual({ NSCameraUsageDescription: 'Taramak için', NSMicrophoneUsageDescription: 'To record' });
+        const taking = (camera, languages = ['en', 'tr']) => () => appPermissions(config({ languages, permissions: { camera } }));
+        expect(taking({ en: 'To scan' })).toThrow('app({ permissions: { camera } }) has no reason in tr, which app({ languages }) lists');
+        expect(taking({ en: 'To scan', tr: 'Taramak için', de: 'Zum Scannen' })).toThrow('app({ permissions: { camera } }) has a reason in de, which app({ languages }) does not list');
+        expect(taking({ en: 'To scan', tr: ' ' })).toThrow('" " is no reason');
+        expect(taking({ en: 'To scan' }, undefined)).toThrow('app({ permissions: { camera } })');
+    });
+});
+
+describe("an app's languages", () => {
+    test('are none without app({ languages }), and those it lists, its default first', () => {
+        expect(appLanguages(config())).toEqual([]);
+        expect(appLanguages(config({ languages: ['en', 'pt-BR', 'zh-Hant', 'es-419'] }))).toEqual(['en', 'pt-BR', 'zh-Hant', 'es-419']);
+    });
+
+    test('take a list of language codes alone, each once', () => {
+        for (const languages of ['en', [], {}, null]) expect(() => appLanguages(config({ languages }))).toThrow('is no list of language codes');
+        for (const code of ['EN', 'pt_BR', 'pt-br', 'english', 'zh-hans', 1]) expect(() => appLanguages(config({ languages: ['en', code] }))).toThrow(`${JSON.stringify(code)} is no language code`);
+        expect(() => appLanguages(config({ languages: ['en', 'tr', 'en'] }))).toThrow('lists en twice');
+    });
+
+    test('are named as Apple names them, whose Info.plist lists them with the default', () => {
+        expect(appleLanguageKeys(config())).toEqual({});
+        expect(appleLanguageKeys(config({ languages: ['en', 'zh-CN', 'zh-TW', 'pt-BR'] }))).toEqual({
+            CFBundleDevelopmentRegion: 'en', CFBundleLocalizations: ['en', 'zh-Hans', 'zh-Hant', 'pt-BR'],
+        });
+    });
+
+    test("have the texts macOS and iOS show in each, the permissions' and the extensions', by Apple's names", () => {
+        const app = { languages: ['en', 'zh-CN'], permissions: { camera: { en: 'To scan', 'zh-CN': '扫描' } } };
+        const owned = [['the extension demo', { 'zh-CN': { NSLocalNetworkUsageDescription: '本地' }, tr: { NSLocalNetworkUsageDescription: 'Yerel' } }]];
+        expect(appleInfoTexts(config(app), 'ios', owned)).toEqual({
+            en: { NSCameraUsageDescription: 'To scan' }, 'zh-Hans': { NSCameraUsageDescription: '扫描', NSLocalNetworkUsageDescription: '本地' },
+        });
+        // One text for every language is the Info.plist's own.
+        expect(appleInfoTexts(config({ languages: ['en', 'tr'], permissions: { camera: 'To scan' } }), 'ios', [])).toEqual({});
     });
 });
 

@@ -100,6 +100,10 @@ if (device.formFactor === 'phone') mountPhoneLayout();`,
         },
         {
             type: 'p',
+            text: 'In an app of `app({ languages })`, a reason may be an object with a text for each of its languages, as `{ en: \'To scan barcodes\', tr: \'Barkod taramak için\' }`; one that leaves a language out stops the build.',
+        },
+        {
+            type: 'p',
             text: 'The build writes them where each platform reads them: the reasons into the Info.plist of a macOS or iOS app, the devices into the entitlements a macOS app\'s signature claims and into an Android app\'s manifest. The page gets a device it asks for once the system\'s user gives it: macOS and iOS ask the first time, with the reason, and so does Android, without it; on Windows and Linux the page gets it at once. Without its reason, WebKit gives a macOS page no camera or microphone at all.',
         },
         {

@@ -1,0 +1,18 @@
+crossbind Lab öffnet die Projekte, die du mit crossbind baust, auf deinem iPhone, iPad und Mac.
+
+crossbind ist die plattformübergreifende Toolchain für JavaScript: Sie bringt C++ und Rust in deine Web-, Mobil- und Desktop-Apps.
+
+PROJEKTE
+Führe „npx crossbind app preview“ in deinem Projektordner aus und scanne den QR-Code. Dein Projekt öffnet sich in der App.
+• In deinem WLAN: Öffne das Projekt direkt von deinem Computer.
+• Von überall: Lade einen Snapshot deines Web-Builds hoch und öffne ihn in jedem Netzwerk.
+• Alles in einer Liste: Die App zeigt die Projekte deines Kontos und markiert Snapshots, die sich seit dem letzten Öffnen geändert haben.
+• Du entscheidest: Die App fragt dich für jedes Projekt noch einmal, das Kamera, Mikrofon oder deinen Standort möchte.
+
+PLAYGROUND
+Schreibe eine C++- oder Rust-Funktion und rufe sie aus JavaScript auf. Die Beispiele laufen ohne Konto. Melde dich an, um eigenen Code zu kompilieren.
+
+LERNEN
+Kurze Lektionen, die du beim Lesen ausführst, von der ersten Funktion bis zu Klassen, Speicher, Dateien und ganzen Bibliotheken.
+
+Projekte und das Kompilieren eigenen Codes brauchen ein crossbind-Konto. Du kannst dich mit Apple, Google, GitHub oder einem Code per E-Mail anmelden und dein Konto in der App löschen.

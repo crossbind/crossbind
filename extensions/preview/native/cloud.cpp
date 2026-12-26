@@ -36,7 +36,7 @@ const std::string NO_LIST = "Projects needs the network to read your account's l
 const std::string SIGN_IN_TO_COMPILE = "Sign in to compile your own C++ and Rust. The samples run as they are.";
 const std::string SIGN_IN_TO_DELETE = "Sign in again to delete your account.";
 
-std::string unreachableCloud(const std::string &failure) { return "crossbind cannot reach crossbind cloud: " + failure; }
+std::string unreachableCloud(const std::string &failure) { return said("crossbind cannot reach crossbind cloud: {reason}", {{"reason", failure}}); }
 
 // A cloud on this machine is a test's: its sheet is one of its own, which asks its user nothing first.
 bool isOnThisMachine() { return config().api.rfind("http://127.0.0.1:", 0) == 0 || config().api.rfind("http://localhost:", 0) == 0; }
@@ -106,8 +106,8 @@ void trade(const std::shared_ptr<SignIn> &attempt, const Returned &returned, std
     std::optional<std::string> refused;
     {
         std::lock_guard<std::mutex> lock(attempt->mutex);
-        if (attempt->isEnded) refused = ENDED;
-        else if (attempt->isTrading) refused = UNDER_WAY;
+        if (attempt->isEnded) refused = said(ENDED);
+        else if (attempt->isTrading) refused = said(UNDER_WAY);
         else attempt->isTrading = true;
     }
     if (refused) return told(*refused);
@@ -124,19 +124,19 @@ void trade(const std::shared_ptr<SignIn> &attempt, const Returned &returned, std
             failSignIn(attempt, words);
         };
         if (failure) return failed(unreachableCloud(*failure));
-        if (status != 200) return failed(cloudWords(answer, "crossbind cloud did not finish the sign-in: start again."));
+        if (status != 200) return failed(cloudWords(answer, said("crossbind cloud did not finish the sign-in: start again.")));
         const std::string token = textOf(answer["access_token"]);
         const Account account{textOf(answer["account"]["id"]), textOf(answer["account"]["name"])};
-        if (token.empty() || account.id.empty() || account.name.empty()) return failed("crossbind cloud signed the app in with an answer it cannot read: start again.");
+        if (token.empty() || account.id.empty() || account.name.empty()) return failed(said("crossbind cloud signed the app in with an answer it cannot read: start again."));
         // A sign-in ended meanwhile, by its user or by a newer one, keeps no token: the cloud signs this one out again.
         if (!endSignIn(attempt)) {
-            told(ENDED);
+            told(said(ENDED));
             askCloud("DELETE", "/v1/token", token, "", [](Failure, int, Value) {});
             return;
         }
         keepSignIn(account, token, [attempt, account, told](bool isKept, std::vector<std::string> dropped) {
             for (const std::string &old : dropped) askCloud("DELETE", "/v1/token", old, "", [](Failure, int, Value) {});
-            told("Signed in to crossbind as " + account.name + ". You can close this tab.");
+            told(said("Signed in to crossbind as {account}. You can close this tab.", {{"account", account.name}}));
             attempt->call.resolve(Value::Object{{"account", Value::Object{{"id", account.id}, {"name", account.name}}}, {"keyring", isKept}});
         });
     });
@@ -168,7 +168,7 @@ void sheetReturned(const std::shared_ptr<SignIn> &attempt, Failure failure, std:
     const std::string query = signedInQuery(*returned).value_or("");
     if (isCancelled(attempt, query)) return;
     const std::optional<Returned> back = returnOf(attempt, query);
-    if (!back) return failSignIn(attempt, NOT_THIS_ONE);
+    if (!back) return failSignIn(attempt, said(NOT_THIS_ONE));
     trade(attempt, *back, [](const std::string &) {});
 }
 
@@ -177,10 +177,10 @@ void sheetReturned(const std::shared_ptr<SignIn> &attempt, Failure failure, std:
 // another, ends nothing, and the port takes the next.
 void loopbackReturned(const std::weak_ptr<SignIn> &weak, const std::string &query, const Answer &answer) {
     const std::shared_ptr<SignIn> attempt = weak.lock();
-    if (!attempt) return answer(ENDED);
-    if (isCancelled(attempt, query)) return answer(CANCELLED);
+    if (!attempt) return answer(said(ENDED));
+    if (isCancelled(attempt, query)) return answer(said(CANCELLED));
     const std::optional<Returned> back = returnOf(attempt, query);
-    if (!back) return answer(NOT_THIS_ONE);
+    if (!back) return answer(said(NOT_THIS_ONE));
     trade(attempt, *back, answer);
 }
 #endif
@@ -190,7 +190,7 @@ void waitOut(std::shared_ptr<SignIn> attempt) {
     std::unique_lock<std::mutex> lock(attempt->mutex);
     if (attempt->changed.wait_for(lock, std::chrono::seconds(SIGN_IN_SECONDS), [&attempt] { return attempt->isEnded; })) return;
     lock.unlock();
-    failSignIn(attempt, EXPIRED);
+    failSignIn(attempt, said(EXPIRED));
 }
 
 // The sign-in in one pass (RFC 8252): the call's first message is { page }, crossbind cloud's page for it, with the S256
@@ -204,7 +204,7 @@ void startSignIn(Call call) {
         before = running;
         running = attempt;
     }
-    if (before) failSignIn(before, REPLACED);
+    if (before) failSignIn(before, said(REPLACED));
     call.onCancel([attempt] { endSignIn(attempt); });
     std::string back = SCHEME_RETURN;
 #if defined(PREVIEW_RETURNS_TO_LOOPBACK)
@@ -219,16 +219,16 @@ void startSignIn(Call call) {
         }
         if (isEnded) return listener.close();
     } catch (const std::exception &error) {
-        return failSignIn(attempt, std::string("crossbind cannot wait for the sign-in on this device's loopback: ") + error.what());
+        return failSignIn(attempt, said("crossbind cannot wait for the sign-in on this device's loopback: {reason}", {{"reason", error.what()}}));
     }
 #endif
     sha256(attempt->verifier, [attempt, back](Failure failure, std::string digest) {
-        if (failure) return failSignIn(attempt, "crossbind could not start the sign-in: " + *failure);
+        if (failure) return failSignIn(attempt, said("crossbind could not start the sign-in: {reason}", {{"reason", *failure}}));
         const std::string issuer = authOrigin();
         const std::string start = issuer.empty() ? config().api + "/app/sign-in?"
             : issuer + "/oauth/authorize?client_id=crossbind-app&response_type=code&resource=" + escapedValue(config().api) + "&";
         const std::string page = start + "code_challenge_method=S256&code_challenge=" + toBase64url(digest) + "&state="
-                                 + attempt->state + "&redirect_uri=" + escapedValue(back);
+                                 + attempt->state + "&redirect_uri=" + escapedValue(back) + "&ui_locales=" + wordsLanguage();
         {
             std::lock_guard<std::mutex> lock(attempt->mutex);
             if (attempt->isEnded) return;
@@ -278,14 +278,14 @@ void signOut(Call call) {
             const bool isRevoked = !failure && (status == 204 || status == 401);
             forgetSignIn(token, [call, isRevoked] {
                 if (isRevoked) call.resolve(Value::Object{{"revoked", true}});
-                else call.resolve(Value::Object{{"revoked", false}, {"message", "The token could not be revoked. Sign it out on your account's page, under Devices."}});
+                else call.resolve(Value::Object{{"revoked", false}, {"message", said("The token could not be revoked. Sign it out on your account's page, under Devices.")}});
             });
         });
     });
 }
 
 // The words of a deletion asked signed out, or answered so: an app without Projects names none of them.
-std::string signedOutDeletion() { return config().hasProjects ? signedOutWords() : SIGN_IN_TO_DELETE; }
+std::string signedOutDeletion() { return config().hasProjects ? signedOutWords() : said(SIGN_IN_TO_DELETE); }
 
 void deleteAccount(Call call) {
     withAccount([call](std::optional<Account> account, std::string token) {
@@ -295,7 +295,7 @@ void deleteAccount(Call call) {
         }
         askCloud("DELETE", "/v1/account", token, "", [call, token, id = account->id, name = account->name](Failure failure, int status, Value answer) {
             if (failure) {
-                call.reject("Deleting your account needs the network.");
+                call.reject(said("Deleting your account needs the network."));
                 return;
             }
             if (status == 401) {
@@ -303,11 +303,11 @@ void deleteAccount(Call call) {
                 return;
             }
             if (status != 204) {
-                call.reject(cloudWords(answer, "crossbind cloud did not delete the account: try again."));
+                call.reject(cloudWords(answer, said("crossbind cloud did not delete the account: try again.")));
                 return;
             }
             forgetAccount(id);
-            forgetSignIn(token, [call, name] { call.resolve(Value::Object{{"message", name + " is deleted, with its tokens, sessions and snapshots."}}); });
+            forgetSignIn(token, [call, name] { call.resolve(Value::Object{{"message", said("{account} is deleted, with its tokens, sessions and snapshots.", {{"account", name}})}}); });
         });
     });
 }
@@ -336,7 +336,7 @@ void sessions(Call call) {
         }
         askCloud("GET", "/v1/sessions", token, "", [call, token, account](Failure failure, int status, Value answer) {
             if (failure) {
-                call.reject(NO_LIST);
+                call.reject(said(NO_LIST));
                 return;
             }
             if (status == 401) {
@@ -344,7 +344,7 @@ void sessions(Call call) {
                 return;
             }
             if (status != 200 || !answer["sessions"].isArray()) {
-                call.reject(cloudWords(answer, NO_LIST));
+                call.reject(cloudWords(answer, said(NO_LIST)));
                 return;
             }
             std::vector<Session> found;
@@ -379,16 +379,16 @@ void compile(Call call) {
     }
     withAccount([call, body](std::optional<Account> account, std::string token) {
         if (!account) {
-            call.reject(SIGN_IN_TO_COMPILE);
+            call.reject(said(SIGN_IN_TO_COMPILE));
             return;
         }
         askCloud("POST", "/playground/compile", token, body, [call, token](Failure failure, int status, Value answer) {
             if (failure) {
-                call.reject("Compiling needs the network. The samples run as they are.");
+                call.reject(said("Compiling needs the network. The samples run as they are."));
                 return;
             }
             if (status == 401) {
-                forgetSignIn(token, [call] { call.reject(SIGN_IN_TO_COMPILE); });
+                forgetSignIn(token, [call] { call.reject(said(SIGN_IN_TO_COMPILE)); });
                 return;
             }
             Value::Object compiled{{"status", status}};
@@ -418,16 +418,16 @@ void removeSnapshot(Call call) {
         }
         askCloud("DELETE", "/v1/snapshots/" + id, token, "", [call, id](Failure failure, int status, Value answer) {
             if (failure) {
-                call.reject("Removing a snapshot needs the network.");
+                call.reject(said("Removing a snapshot needs the network."));
                 return;
             }
             if (status != 204 && status != 404) {
-                call.reject(cloudWords(answer, "crossbind cloud did not remove the snapshot: try again."));
+                call.reject(cloudWords(answer, said("crossbind cloud did not remove the snapshot: try again.")));
                 return;
             }
             dropListed(id);
-            endPreview("This snapshot is no longer on your account's list.", id);
-            if (status == 404) call.reject("This snapshot is no longer on your account's list.");
+            endPreview(said("This snapshot is no longer on your account's list."), id);
+            if (status == 404) call.reject(said("This snapshot is no longer on your account's list."));
             else call.resolve();
         });
     });

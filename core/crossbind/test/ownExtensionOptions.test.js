@@ -177,6 +177,15 @@ describe('the options of the extensions an app adds, from their calls', () => {
 });
 
 describe("crossbind's own extensions an app has", () => {
+    test('are the language for an app that lists its languages alone, on every platform', () => {
+        const app = config({ languages: ['en', 'tr'] });
+        for (const platform of ['darwin', 'ios', 'android', 'win32', 'linux']) {
+            expect(optionsOf(app, platform, 'language')).toEqual({ languages: ['en', 'tr'] });
+            expect(namesIn(config(), platform)).not.toContain('language');
+        }
+        expect(() => namesIn({ ...app, without: ['language'] }, 'darwin')).toThrow('app({ languages }) in crossbind.config.js needs language on macos');
+    });
+
     test('are each that takes nothing from its config, and those of the others whose app:part.options gives options', async () => {
         expect(namesIn(config(), 'darwin')).toEqual([
             'back', 'dialog', 'menu', 'page-dialogs', 'page-downloads', 'page-drops', 'page-feel', 'page-files', 'page-navigation', 'page-permissions', 'power', 'shell',

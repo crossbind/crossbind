@@ -1,4 +1,6 @@
+import { plural } from '@crossbind/learn/src/i18n/languages.js';
 import { MAX_PACKAGES } from '../../tooling/playground/compiler/validate.js';
+import { counted, t } from './i18n/index.js';
 
 // What the account's parts of the page show, from the account the page knows and what the extension answered: Projects'
 // state, a session's line under its name, the Open sheet's lines, and how a bench compiles. Plain data, so Node tests it.
@@ -21,30 +23,32 @@ const changedSince = ({ version, opened }) => (typeof opened === 'number' && ope
 export function rowLine(session) {
     if (session.source !== 'snapshot') return { where: session.on, changed: null };
     const since = changedSince(session);
-    return { where: `snapshot v${session.version}`, changed: since === null ? null : `changed since v${since}` };
+    return { where: t('snapshot {version}', { version: `v${session.version}` }), changed: since === null ? null : t('changed since {version}', { version: `v${since}` }) };
 }
 
 // What the check's sheet says while it checks: a dev server's address, which a phone may wait for, or nothing more.
-export const checkingWords = (session) => (session.source === 'snapshot' ? 'Checking…' : `Checking ${session.on}…`);
+export const checkingWords = (session) => (session.source === 'snapshot' ? t('Checking…') : t('Checking {address}…', { address: session.on }));
 
 // The Open sheet's lines, from what check() answered and nothing else.
 export function openLines(checked) {
     const from = checked.source === 'snapshot'
         ? { snapshot: checked.version, since: changedSince(checked) }
         : { on: checked.on };
-    return { title: `Open ${checked.project.name}?`, runsAs: checked.account.name, from };
+    return { title: t('Open {name}?', { name: checked.project.name }), runsAs: checked.account.name, from };
 }
 
 // The same lines as a phone's own sheet shows them (systemSheet.js).
 export function openRows(checked) {
     const { title, runsAs, from } = openLines(checked);
-    const since = from.since == null ? '' : `, changed since v${from.since}`;
+    const snapshot = from.since == null
+        ? t('snapshot {version}', { version: `v${from.snapshot}` })
+        : t('snapshot {version}, changed since {since}', { version: `v${from.snapshot}`, since: `v${from.since}` });
     const row = (name, value) => ({ type: 'row', children: [{ type: 'column', children: [{ type: 'text', text: name, bold: true }, { type: 'text', text: value }] }] });
     const content = [
-        row('Runs as', runsAs),
-        row('From', from.on ? `${from.on}, this network` : `snapshot v${from.snapshot}${since}`),
-        { type: 'button', id: 'open', label: 'Open' },
-        ...(checked.source === 'snapshot' ? [{ type: 'button', id: 'remove', label: 'Remove snapshot…' }] : []),
+        row(t('Runs as'), runsAs),
+        row(t('From'), from.on ? t('{address}, this network', { address: from.on }) : snapshot),
+        { type: 'button', id: 'open', label: t('Open') },
+        ...(checked.source === 'snapshot' ? [{ type: 'button', id: 'remove', label: t('Remove snapshot…') }] : []),
     ];
     return { title, content };
 }
@@ -53,9 +57,9 @@ export function openRows(checked) {
 // at all, its Run off with the words to sign in.
 export const compilingOf = (account, compile) => (account ? { canCompile: true, compile } : { canCompile: false, compile: null });
 
-export const leftWords = (remaining) => `${remaining} ${remaining === 1 ? 'compile' : 'compiles'} left today`;
+export const leftWords = (remaining) => counted(remaining, plural('{count} compile left today', '{count} compiles left today'));
 
-export const FULL_WORDS = `A project uses ${MAX_PACKAGES} packages at most.`;
+export const fullWords = () => t('A project uses {count} packages at most.', { count: MAX_PACKAGES });
 
 // The cloud's host, where a build asks another than production's.
 const PRODUCTION = 'https://api.crossbind.dev';

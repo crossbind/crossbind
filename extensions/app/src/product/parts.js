@@ -21,11 +21,12 @@ const asksForAnything = (value) => value !== undefined && value !== null && valu
 const optionOf = (options, name) => name.split('.').reduce((value, key) => value?.[key], options);
 
 // The role that does what an option of the app's asks for, which nobody else does.
-const DONE_BY = { urlSchemes: 'links', links: 'links', fileTypes: 'files', permissions: 'page-permissions', 'permissions.location': 'page-location' };
+const DONE_BY = { languages: 'language', urlSchemes: 'links', links: 'links', fileTypes: 'files', permissions: 'page-permissions', 'permissions.location': 'page-location' };
 // The roles an app has no use for until something asks for them: what the app brings for one is then left out.
 const NEEDED = {
     links: ({ platform, options }) => asksForAnything(options.urlSchemes) || (isPhone(platform) && asksForAnything(options.links)),
     files: ({ app }) => app.fileTypes.length > 0,
+    language: ({ options }) => asksForAnything(options.languages),
     'page-location': ({ options }) => options.permissions?.location !== undefined,
     // Windows and Linux start the app again for a link or a file. macOS hands them to the app that runs.
     instance: ({ platform, app }) => platform !== 'macos' && (app.urlSchemes.length > 0 || app.fileTypes.length > 0),

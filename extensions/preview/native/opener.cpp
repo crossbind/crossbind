@@ -35,35 +35,34 @@ const std::string DOT = " \xC2\xB7 ";
 constexpr auto RENEWED_SHOWN = std::chrono::minutes(1);
 const std::string CHECK_FIRST = "crossbind opens the preview it checked last: check it first.";
 const std::string CLEAR_DETAIL = "Its sources are untouched.";
-// The quotes around the project's name, in UTF-8.
-const std::string OPENING = "\xE2\x80\x9C";
-const std::string CLOSING = "\xE2\x80\x9D";
 const std::string NAMELESS = "crossbind cloud lists this preview with a name crossbind shows on no dialog: give the project a name of letters, digits and ._@/- (general.name in crossbind.config.js), and run crossbind app preview again.";
 const Request::Headers TEXT{{"Content-Type", "text/plain; charset=utf-8"}};
 const std::vector<std::string> PASSED{"content-type", "content-range", "accept-ranges", "cache-control", "etag", "last-modified"};
 
 std::string olderWords(int protocol, const std::string &update) {
-    return "this project's crossbind is older than this app takes (protocol " + std::to_string(protocol) + ", from " + std::to_string(LEAST_PROTOCOL)
-           + "): update crossbind in the project" + (update.empty() ? "" : ": " + update);
+    const std::map<std::string, std::string> values{{"protocol", std::to_string(protocol)}, {"least", std::to_string(LEAST_PROTOCOL)}, {"command", update}};
+    if (update.empty()) return said("this project's crossbind is older than this app takes (protocol {protocol}, from {least}): update crossbind in the project", values);
+    return said("this project's crossbind is older than this app takes (protocol {protocol}, from {least}): update crossbind in the project: {command}", values);
 }
 
 std::string newerWords(int protocol) {
-    return "this project's crossbind is newer than this app (protocol " + std::to_string(protocol) + ", up to " + std::to_string(MOST_PROTOCOL)
-           + "): update the crossbind app";
+    return said("this project's crossbind is newer than this app (protocol {protocol}, up to {most}): update the crossbind app",
+        {{"protocol", std::to_string(protocol)}, {"most", std::to_string(MOST_PROTOCOL)}});
 }
 
 std::string unreachableWords(const std::string &on, const std::string &failure) {
     const std::string &platform = config().platform;
     const bool isPhone = platform == "ios" || platform == "ipados" || platform == "android";
-    return "crossbind cannot reach " + on + ": " + failure + ". Is crossbind app preview running there, and is this " + (isPhone ? "device" : "computer")
-           + " on its network?";
+    const std::map<std::string, std::string> values{{"address", on}, {"reason", failure}};
+    if (isPhone) return said("crossbind cannot reach {address}: {reason}. Is crossbind app preview running there, and is this device on its network?", values);
+    return said("crossbind cannot reach {address}: {reason}. Is crossbind app preview running there, and is this computer on its network?", values);
 }
 
 std::string localNetworkWords(const std::string &on) {
 #if defined(__APPLE__) && TARGET_OS_IPHONE
-    return "crossbind cannot reach " + on + " yet. Allow crossbind on the local network when iOS asks, or in Settings › Privacy & Security › Local Network, and keep this iPhone on the computer's network.";
+    return said("crossbind cannot reach {address} yet. Allow crossbind on the local network when iOS asks, or in Settings › Privacy & Security › Local Network, and keep this iPhone on the computer's network.", {{"address", on}});
 #else
-    return "crossbind cannot reach " + on + " yet. Allow crossbind on the local network when macOS asks, or in System Settings › Privacy & Security › Local Network, and keep this Mac on the computer's network.";
+    return said("crossbind cannot reach {address} yet. Allow crossbind on the local network when macOS asks, or in System Settings › Privacy & Security › Local Network, and keep this Mac on the computer's network.", {{"address", on}});
 #endif
 }
 
@@ -127,8 +126,8 @@ void verifyAt(Session session, Account account, std::string gate, std::vector<st
         }
         const std::optional<int> protocol = integerOf(answer["protocol"]);
         if (!protocol) {
-            if (index + 1 < sources.size()) return next(hostOf(source) + " is no crossbind preview");
-            return done({hostOf(source) + " is no crossbind preview: run crossbind app preview in the project", false, {}});
+            if (index + 1 < sources.size()) return next(said("{address} is no crossbind preview", {{"address", hostOf(source)}}));
+            return done({said("{address} is no crossbind preview: run crossbind app preview in the project", {{"address", hostOf(source)}}), false, {}});
         }
         const std::string sent = textOf(answer["session"]);
         const std::optional<std::string> proof = fromBase64url(textOf(answer["proof"]));
@@ -142,16 +141,16 @@ void verifyAt(Session session, Account account, std::string gate, std::vector<st
             } catch (const std::exception &) {
                 // A session that is no JSON is none.
             }
-            const std::string where = session.source == "snapshot" ? "This snapshot" : "crossbind app preview on " + hostOf(source);
+            const std::map<std::string, std::string> at{{"address", hostOf(source)}};
             if (*protocol < LEAST_PROTOCOL) return done({olderWords(*protocol, holds ? textOf(fields["update"]) : ""), false, {}});
             if (*protocol > MOST_PROTOCOL) return done({newerWords(*protocol), false, {}});
             if (!holds) {
-                return done({"the server at " + hostOf(source) + " could not prove it is the preview crossbind cloud lists: is crossbind app preview running there?", false, {}});
+                return done({said("the server at {address} could not prove it is the preview crossbind cloud lists: is crossbind app preview running there?", at), false, {}});
             }
-            if (!fields.isObject()) return done({"the server at " + hostOf(source) + " sent a session this app cannot read: run crossbind app preview again", false, {}});
-            if (textOf(fields["account"]["id"]) != account.id) return done({otherAccountWords(where, textOf(fields["account"]["name"]), account.name), false, {}});
+            if (!fields.isObject()) return done({said("the server at {address} sent a session this app cannot read: run crossbind app preview again", at), false, {}});
+            if (textOf(fields["account"]["id"]) != account.id) return done({otherAccountWords(session.source == "snapshot" ? "" : hostOf(source), textOf(fields["account"]["name"]), account.name), false, {}});
             if (textOf(fields["session"]) != session.id) {
-                return done({"the server at " + hostOf(source) + " runs another preview than the one opened: open it again from Projects", false, {}});
+                return done({said("the server at {address} runs another preview than the one opened: open it again from Projects", at), false, {}});
             }
             done({std::nullopt, false, source});
         });
@@ -214,11 +213,12 @@ public:
     // words.
     std::string line() {
         std::lock_guard<std::mutex> lock(mutex_);
-        if (!isSnapshot_) return account_.name + DOT + "on " + hostOf(source_);
-        if (renewals_ > 0 && std::chrono::steady_clock::now() - renewedAt_ < RENEWED_SHOWN) return RENEWED;
-        std::string shown = account_.name + DOT + "a snapshot, version " + std::to_string(session_.version);
-        if (session_.version > openedVersion_) shown += ", changed since you opened version " + std::to_string(openedVersion_);
-        return shown;
+        if (!isSnapshot_) return account_.name + DOT + said("on {address}", {{"address", hostOf(source_)}});
+        if (renewals_ > 0 && std::chrono::steady_clock::now() - renewedAt_ < RENEWED_SHOWN) return said(RENEWED);
+        const std::map<std::string, std::string> versions{{"version", std::to_string(session_.version)}, {"opened", std::to_string(openedVersion_)}};
+        return account_.name + DOT
+            + (session_.version > openedVersion_ ? said("a snapshot, version {version}, changed since you opened version {opened}", versions)
+                                                 : said("a snapshot, version {version}", versions));
     }
 
     // The session read again, one reading at a time, which what comes meanwhile waits for: 404 ends the preview with its
@@ -243,7 +243,7 @@ public:
                     return self->readDone({.isEnded = true});
                 }
                 if (status == 404) {
-                    endPreview(GONE, self->sessionId_);
+                    endPreview(said(GONE), self->sessionId_);
                     return self->readDone({.isEnded = true});
                 }
                 const std::optional<Session> renewed = status == 200 ? sessionOf(answer) : std::nullopt;
@@ -456,7 +456,7 @@ void checkAt(Call call, Session session, Account account, std::string gate, std:
 void check(Call call) {
     const std::string id = textOf(call.options()["session"]);
     if (!isSessionId(id)) {
-        call.reject("This link opens no preview.");
+        call.reject(said("This link opens no preview."));
         return;
     }
     auto isCancelled = std::make_shared<std::atomic<bool>>(false);
@@ -467,16 +467,16 @@ void check(Call call) {
             return;
         }
         askCloud("GET", "/v1/sessions/" + id, token, "", [call, id, token, account, isCancelled](Failure failure, int status, Value answer) {
-            if (failure) return call.reject("Projects needs the network to read your account's list.");
+            if (failure) return call.reject(said("Projects needs the network to read your account's list."));
             if (status == 401) return forgetSignIn(token, [call] { call.reject(signedOutWords()); });
             if (status == 404) return call.reject(notListedWords(account->name));
             const std::optional<Session> session = status == 200 ? sessionOf(answer) : std::nullopt;
-            if (!session || session->id != id) return call.reject(cloudWords(answer, "crossbind cloud sent a session this app cannot read."));
-            if (!isListedName(session->projectName)) return call.reject(NAMELESS);
+            if (!session || session->id != id) return call.reject(cloudWords(answer, said("crossbind cloud sent a session this app cannot read.")));
+            if (!isListedName(session->projectName)) return call.reject(said(NAMELESS));
             if (session->protocol > MOST_PROTOCOL) return call.reject(newerWords(session->protocol));
             if (session->protocol < LEAST_PROTOCOL) return call.reject(olderWords(session->protocol, ""));
             for (const std::string &address : session->addresses) {
-                if (!isLocalAddress(address)) return call.reject("crossbind opens a preview at a local address alone, and crossbind cloud lists this one at " + address + ".");
+                if (!isLocalAddress(address)) return call.reject(said("crossbind opens a preview at a local address alone, and crossbind cloud lists this one at {address}.", {{"address", address}}));
             }
             hmacSha256(*fromBase64url(session->key), GATE_TEXT, [=](Failure gateFailure, std::string gate) {
                 if (gateFailure) return call.reject(*gateFailure);
@@ -639,8 +639,8 @@ void askToClear(const std::string &url) {
         window = openWindow;
         project = openProject.project;
     }
-    const std::string message = "Remove what " + OPENING + project + CLOSING + " keeps on this device: its storage and its permissions?";
-    std::function<void()> close = showClearQuestion(window, message, CLEAR_DETAIL, [number, url](std::optional<bool> isCleared) {
+    const std::string message = said("Remove what \xE2\x80\x9C{project}\xE2\x80\x9D keeps on this device: its storage and its permissions?", {{"project", project}});
+    std::function<void()> close = showClearQuestion(window, message, said(CLEAR_DETAIL), [number, url](std::optional<bool> isCleared) {
         {
             std::lock_guard<std::mutex> lock(openerMutex);
             if (askedToClear != number) return;

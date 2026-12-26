@@ -1,0 +1,9 @@
+{
+    "name": "crossbind Lab",
+    "subtitle": "Ваши проекты на устройстве",
+    "promotionalText": "Запустите одну команду, отсканируйте код, и проект, который вы создаёте, откроется на iPhone, iPad или Mac.",
+    "keywords": ["webassembly", "wasm", "c++", "rust", "javascript", "предпросмотр", "код", "компилятор", "разработка"],
+    "supportUrl": "https://crossbind.dev/ru/support/",
+    "marketingUrl": "https://crossbind.dev/ru/lab/",
+    "privacyPolicyUrl": "https://crossbind.dev/ru/privacy/"
+}

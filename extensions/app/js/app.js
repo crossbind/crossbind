@@ -7,6 +7,7 @@ import { app as links } from '@crossbind/extension-links/page';
 export * from '@crossbind/core-app-page';
 export { back } from '@crossbind/extension-back/page';
 export { dialog } from '@crossbind/extension-dialog/page';
+export { language } from '@crossbind/extension-language/page';
 export { menu, notification, tray } from '@crossbind/extension-menu/page';
 export { shell } from '@crossbind/extension-shell/page';
 

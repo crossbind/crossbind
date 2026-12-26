@@ -34,6 +34,7 @@ export default {
     'Links, files and shortcuts': 'リンク、ファイル、ショートカット',
     'URL schemes and, on a phone, the https links of your sites': 'URL スキームと、スマートフォンでは自分のサイトの https リンク',
     'The files the system opens the app with': 'システムがアプリで開くファイル',
+    "An app's language, which follows the system or its user's choice": 'システムまたはユーザーの選択に従うアプリの言語',
     'Keeps a desktop app to one instance, handing later launches to the one running':
         'デスクトップアプリのインスタンスを 1 つに保ち、後からの起動は実行中のインスタンスに渡す',
     "The quick actions of a phone app's icon": 'スマートフォンアプリのアイコンのクイックアクション',

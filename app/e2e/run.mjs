@@ -15,7 +15,9 @@ import { HAS_PROJECTS } from '../projects-switch.mjs';
 import { CAMERA_KEYS, SCHEME_KEYS, declaredOf } from '../scripts/declared.mjs';
 import { centerOf, questionsOn, screenOf } from '../../e2e/app-projects/e2e/questions.mjs';
 import { deviceLog, deviceNow } from '../../e2e/app-projects/e2e/device-log.mjs';
+import { LANGUAGES, directionOf } from '../../tooling/learn/src/i18n/languages.js';
 import { DEVICE_STEPS } from '../src/device.js';
+import { setLanguage, t } from '../src/i18n/index.js';
 import { COMPILE_OFF, areasOf, sectionsOf, stepsOf } from '../src/parts.js';
 import { accountProblems, withoutProblems } from './account-checks.mjs';
 import { clipboardAnswer, readsClipboard } from './clipboard.mjs';
@@ -408,7 +410,7 @@ const previewApp = () => config.extensions.find(({ name }) => name === 'preview'
 // the reading reads.
 function declaredWithProjects() {
     const own = previewApp();
-    const { microphone, location } = appSettings.permissions;
+    const [microphone, location] = [appSettings.permissions.microphone?.en, appSettings.permissions.location?.en];
     return {
         ...own[leg].plist,
         NSMicrophoneUsageDescription: microphone,
@@ -429,7 +431,7 @@ function holdDeclared(app) {
     const expected = HAS_PROJECTS ? declaredWithProjects() : {};
     // Both builds declare the camera for Learn's camera step, its usage text and on macOS its entitlement, and the app's
     // scheme, which the sign-in returns to.
-    const expectedCamera = { NSCameraUsageDescription: appSettings.permissions.camera, ...(leg === 'macos' ? { 'com.apple.security.device.camera': true } : {}) };
+    const expectedCamera = { NSCameraUsageDescription: appSettings.permissions.camera.en, ...(leg === 'macos' ? { 'com.apple.security.device.camera': true } : {}) };
     const expectedScheme = { CFBundleURLTypes: [{ CFBundleURLName: TEST_ID, CFBundleURLSchemes: previewApp().urlSchemes }] };
     const problems = [];
     if (!isDeepStrictEqual(declared, expected)) problems.push(`${app} declares ${JSON.stringify(declared)}, where the app ${HAS_PROJECTS ? 'with' : 'without'} Projects declares ${JSON.stringify(expected)}`);
@@ -749,7 +751,7 @@ function act(what, value) {
     if (what === 'RESTART') relaunch().catch((error) => finish([`the restart: ${error.message}`]));
     if (what === 'THEME' && isPhone) turnTheme(value);
     if (what === 'STOPPED') console.log(`note: a run said "${value}"; it runs again`);
-    if (what === 'END') finish(checks());
+    if (what === 'END') checks().then(finish);
 }
 
 function heard(line) {
@@ -805,7 +807,7 @@ function probeProblems(probe) {
 }
 
 // What the flow reported, held to each rule.
-function checks() {
+async function checks() {
     const problems = [];
     const check = (isHeld, problem) => {
         if (!isHeld) problems.push(problem);
@@ -826,15 +828,15 @@ function checks() {
 
     // Every step and every sample ran from the app's own files, its output as the site's demo build checks it.
     const steps = stepsOf('');
-    const learnSteps = [...steps, ...DEVICE_STEPS.map((step) => ({ ...step, path: step.sample }))];
-    const rows = sectionsOf(learnSteps).map((section) => ({ part: section.label, rows: section.pages.map((page) => `${page.number} ${page.title}`) }));
+    const rows = sectionsOf(steps).map((section) => ({ part: section.label, rows: section.pages.map((page) => `${page.number} ${page.title}`) }));
     check(JSON.stringify(one('LEARN')) === JSON.stringify(rows), `Learn lists ${JSON.stringify(one('LEARN'))}`);
-    const sampleOfRow = new Map(rows.flatMap((section) => section.rows).map((row, index) => [row, learnSteps[index].sample]));
+    const sampleOfRow = new Map(rows.flatMap((section) => section.rows).map((row, index) => [row, steps[index].sample]));
     const expected = new Map(DEMOS.filter((demo) => demo.kind === 'sample').map((demo) => [demo.id.replace(/^sample-/, ''), demo.expect]));
     const ran = all('RAN');
     const learnRuns = ran.filter((run) => run.area === 'learn').length;
     const playgroundRuns = ran.filter((run) => run.area === 'playground').length;
-    check(learnRuns === steps.length, `${learnRuns} steps of Learn ran, of ${steps.length}`);
+    const ownRuns = steps.length - DEVICE_STEPS.length;
+    check(learnRuns === ownRuns, `${learnRuns} steps of Learn ran, of ${ownRuns}`);
     check(playgroundRuns === expected.size, `${playgroundRuns} samples of the Playground ran, of ${expected.size}`);
     for (const run of ran) {
         const sample = run.sample ?? sampleOfRow.get(run.row);
@@ -843,6 +845,18 @@ function checks() {
         check(textOf(run).includes(expected.get(sample)), `${where} did not print "${expected.get(sample)}": ${textOf(run)}`);
         check(run.frame?.hidden === true && run.frame.sandbox === 'allow-scripts' && run.frame.src === '/playground/sandbox.html'
             && run.frame.width === 0 && run.frame.height === 0, `${where} ran in ${JSON.stringify(run.frame)}`);
+    }
+
+    const languages = one('LANGUAGES');
+    check(isDeepStrictEqual(languages?.rows, ['System language', ...LANGUAGES.map(({ name }) => name)]), `Settings › Language lists ${JSON.stringify(languages?.rows)}`);
+    for (const code of ['tr', 'ar', 'en']) {
+        await setLanguage(code);
+        const names = areasOf(HAS_PROJECTS).map((name) => t(name));
+        const shown = {
+            dir: directionOf(code) ?? 'ltr', area: t('Settings'), crumb: `‹ ${t('Settings')}`, title: t('Language'), areas: isPhone ? [] : names, isMarked: true, crumbAtStart: directionOf(code) !== 'rtl',
+            tabs: platform === 'android' ? names.map((text) => ({ text, isSelected: text === t('Settings') })) : null,
+        };
+        check(isDeepStrictEqual({ ...languages?.shown[code], ...(platform === 'ios' && { tabs: null }) }, shown), `in ${code} the page showed ${JSON.stringify(languages?.shown[code])}, not ${JSON.stringify(shown)}`);
     }
 
     const r6 = one('R6');

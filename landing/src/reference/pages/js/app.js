@@ -79,6 +79,18 @@ export default {
             text: 'On the desktop the folders take the name of `app({ id })`: under `~/Library` on macOS, under `$XDG_DATA_HOME`, `$XDG_CACHE_HOME` and `$XDG_STATE_HOME` on Linux, and under `%APPDATA%` and `%LOCALAPPDATA%` on Windows. An iOS app\'s are its own `Library/Application Support`, `Library/Caches` and `Library/Logs`, and an Android app\'s its `files`, `cache` and `files/logs`. `resources` is the folder of the files `app({ files })` in `crossbind.config.js` lists, each in the place it had in the project, read-only, among the app\'s own files: `Contents/Resources/files` of a macOS bundle, the iOS bundle\'s, `resources/files` beside a Linux or Windows app\'s executable, and on Android a copy on disk the app makes as it first starts after each install. A Windows page\'s own storage and cache, WebView2\'s profile, are in `%LOCALAPPDATA%\\<app({ id })>\\WebView2`; those of an app an earlier crossbind built, under `%APPDATA%\\<name>.exe`, move there when it first opens, or stay in use where they are when they cannot move, as from a roaming folder on another drive.',
         },
 
+        { type: 'h2', id: 'language', text: 'Language' },
+        { type: 'p', text: 'An app of `app({ languages })` has its language on every platform ([App languages](/guide/app-languages/)); without that setting both calls reject, naming it. Each answers the same object:' },
+        {
+            type: 'ul',
+            items: [
+                '`language.read()`: `{ current, chosen, languages }`: the language to show, the one its user chose for this app or `null`, and those of `app({ languages })`.',
+                '`language.choose(code)`: Keeps one of `languages` for this app, or with `null` follows the system again.',
+            ],
+        },
+        { type: 'p', text: '`current` is the user\'s choice, else the first of the system\'s preferred languages the app has, a language\'s other region included, as `pt-BR` for a system in European Portuguese, else the app\'s default. Traditional and Simplified Chinese never stand for each other.' },
+        { type: 'p', text: 'The choice is kept in the system\'s own setting for the app: System Settings on macOS, Settings on iOS and Android. Changed there while the app runs, the next `language.read()` answers it. On Windows and Linux it is in the page\'s `localStorage`.' },
+
         { type: 'h2', id: 'events-and-callbacks', text: 'Events and callbacks' },
         {
             type: 'p',

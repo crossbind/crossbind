@@ -11,14 +11,15 @@ import commonjs from '@rollup/plugin-commonjs';
 import virtual from '@rollup/plugin-virtual';
 import {
     activityTypeOwners, androidAppId, appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor,
-    appDisplayName, appEncryption, appFiles, appHeader, appId, appPermissions, appPrivacy, appUrlSchemes,
+    appDisplayName, appEncryption, appFiles, appHeader, appId, appLanguages, appPermissions, appPrivacy, appUrlSchemes,
+    appleInfoTexts, appleLanguageKeys,
     carriedFilesOf, copyCarriedFiles, extensionCmakeArgs, extensionPart, fileTypeOwners, findFiles, getContentHash,
     getFilesFingerprint, iosAppGroup, iosMultipleWindows, linkOwners, macDocumentTypes, macEntitlements,
     macMinimumVersion, mergedEntitlements, mergedPlist, mergedPrivacy, registrationSource, shortcutItemOwners,
     suppressNodeBuiltinWarnings, unreasonedApis, unreasonedWarning, urlSchemeOwners, usageDescriptions, writeIfChanged,
     appConfig, host,
 } from '../crossbind.js';
-import writeXcodeProject, { HERMES_SLICES } from './xcodeProject.js';
+import writeXcodeProject, { HERMES_SLICES, writeInfoTexts } from './xcodeProject.js';
 import writeGradleProject from './gradleProject.js';
 import { packageAndroidRelease } from './androidGradle.js';
 import { compileSwift, swiftLinkArgs } from './appSwift.js';
@@ -180,6 +181,7 @@ const infoPlist = (name, version, hasIcon, urlSchemes, fileTypes, activityTypes)
     // The app menu's About item shows it.
     ...(appCopyright(appConfig()) ? { NSHumanReadableCopyright: appCopyright(appConfig()) } : {}),
     ...(activityTypes.length > 0 ? { NSUserActivityTypes: activityTypes } : {}),
+    ...appleLanguageKeys(appConfig()),
     ...usageDescriptions(appConfig(), 'darwin'),
 }, extensionsOf('darwin').plist));
 
@@ -211,6 +213,7 @@ function assembleApp(target, { executable, hbc, hermes, icon }) {
     if (target.platform !== 'darwin') return;
     fs.writeFileSync(`${app}/Contents/Info.plist`, infoPlist(name, appVersion(), Boolean(icon), urlSchemesOf(target), fileTypesOf(target), activityTypesOf(target)));
     if (icon) fs.writeFileSync(`${app}/Contents/Resources/icon.icns`, macIcon(icon));
+    writeInfoTexts(`${app}/Contents/Resources`, appleInfoTexts(appConfig(), 'darwin', extensionsOf('darwin').localizedPlist));
     const framework = `${app}/Contents/Frameworks/hermesvm.framework`;
     fs.cpSync(`${hermes}/Library/Frameworks/macosx/hermesvm.framework`, framework, { recursive: true, verbatimSymlinks: true });
     // The release carries Intel and Apple silicon; an app of one arch needs its own half.
@@ -387,12 +390,13 @@ export function publishApp(target, { to = appOutputPath(target), page = null, gr
             fileTypes: fileTypeOwners(appConfig()), links: linkOwners(appConfig()).map(({ link }) => link),
             activityTypes: activityTypeOwners(appConfig()).map(({ type }) => type), shortcutItems: shortcutItemOwners(appConfig()),
             background: appBackgroundColor(appConfig()), darkBackground: appDarkBackgroundColor(appConfig()), usage: usageDescriptions(appConfig(), 'ios'),
-            encryption: appEncryption(appConfig()), multipleWindows: iosMultipleWindows(appConfig()),
+            encryption: appEncryption(appConfig()), multipleWindows: iosMultipleWindows(appConfig()), languageKeys: appleLanguageKeys(appConfig()),
         };
         const extensions = extensionsOf('ios');
         const privacy = mergedPrivacy(ownPrivacy, extensions.privacy);
         writeXcodeProject(to, {
-            ...options, privacy, entitlements: mergedEntitlements(extensions.entitlements), plist: extensions.plist, targets: extensions.targets,
+            ...options, infoTexts: appleInfoTexts(appConfig(), 'ios', extensions.localizedPlist),
+            privacy, entitlements: mergedEntitlements(extensions.entitlements), plist: extensions.plist, targets: extensions.targets,
             swiftPackages: extensions.swiftPackages, xcodeSources: extensions.xcodeSources,
             appGroup: appGroupOf('ios', extensions), isDevelopment: target.buildType === 'debug',
         });
@@ -402,7 +406,7 @@ export function publishApp(target, { to = appOutputPath(target), page = null, gr
         const options = {
             parts: pieces(), id: androidAppId(appConfig()), label: appDisplayName(appConfig()), version: androidVersion(), icons: icon && androidIcons(icon),
             urlSchemes: appUrlSchemes(appConfig()), background: appBackgroundColor(appConfig()), darkBackground: appDarkBackgroundColor(appConfig()),
-            permissions: Object.keys(appPermissions(appConfig())),
+            permissions: Object.keys(appPermissions(appConfig())), languages: appLanguages(appConfig()),
             fileTypes: fileTypeOwners(appConfig()), links: linkOwners(appConfig()).map(({ link }) => link), shortcutItems: shortcutItemOwners(appConfig()),
         };
         const extensions = extensionsOf('android');

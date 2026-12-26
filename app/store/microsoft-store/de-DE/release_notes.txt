@@ -1,0 +1,1 @@
+crossbind Lab spricht jetzt 16 Sprachen. Die App öffnet sich in der Sprache deines Systems, und unter Einstellungen › Sprache kannst du eine andere wählen.

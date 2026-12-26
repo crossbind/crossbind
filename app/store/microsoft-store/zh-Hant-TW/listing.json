@@ -1,0 +1,15 @@
+{
+    "title": "crossbind Lab",
+    "shortDescription": "在電腦上用專屬的視窗開啟你用 crossbind 建置的專案，並撰寫從 JavaScript 呼叫的 C++ 和 Rust。",
+    "copyrightAndTrademarkInfo": "© 2026 Buğra Sarı",
+    "features": [
+        "開啟你用 crossbind 建置的專案，每個專案都有專屬的視窗",
+        "直接從你的電腦或你上傳的快照顯示專案",
+        "列出你帳號的專案，並標出自你上次開啟後有變更的快照",
+        "每個想使用相機、麥克風或位置的專案，都會先詢問你",
+        "不需要帳號即可執行從 JavaScript 呼叫的 C++ 和 Rust 範例",
+        "登入後編譯你自己的 C++ 和 Rust 函式",
+        "透過邊讀邊執行的簡短課程進行教學"
+    ],
+    "keywords": ["webassembly", "c++", "rust", "javascript", "應用程式預覽", "程式碼 Playground", "開發者工具"]
+}

@@ -43,6 +43,8 @@ export default {
     'URL schemes and, on a phone, the https links of your sites':
         'URL şemaları ve telefonda sitelerinizin https bağlantıları',
     'The files the system opens the app with': 'Sistemin uygulamayı onlarla açtığı dosyalar',
+    "An app's language, which follows the system or its user's choice":
+        'Bir uygulamanın dili; sistemi ya da kullanıcısının seçimini izler',
     'Keeps a desktop app to one instance, handing later launches to the one running':
         'Bir masaüstü uygulamasını tek örnekte tutar, sonraki açılışları çalışan örneğe devreder',
     "The quick actions of a phone app's icon": 'Bir telefon uygulamasının simgesindeki hızlı işlemler',

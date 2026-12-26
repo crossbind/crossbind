@@ -1,0 +1,18 @@
+O crossbind Lab abre no seu PC com Windows os projetos que você cria com o crossbind.
+
+O crossbind é o conjunto de ferramentas multiplataforma para JavaScript: ele leva C++ e Rust para seus apps web, móveis e de desktop.
+
+PROJETOS
+Execute “npx crossbind app preview” na pasta do seu projeto. Seu projeto aparece na lista do app e abre em uma janela própria.
+• Na sua rede: abra o projeto direto do computador em que você o cria.
+• De qualquer lugar: envie um snapshot do seu build web e abra-o em qualquer rede.
+• Tudo em uma lista: o app mostra os projetos da sua conta e marca os snapshots que mudaram desde a última vez que você os abriu.
+• Você decide: o app pergunta de novo a cada projeto que quer a câmera, o microfone ou sua localização.
+
+PLAYGROUND
+Escreva uma função em C++ ou Rust e chame-a do JavaScript. Os exemplos rodam sem conta. Entre para compilar seu próprio código.
+
+APRENDER
+Lições curtas que você executa enquanto lê, da primeira função a classes, memória, arquivos e bibliotecas completas.
+
+Os projetos e a compilação do seu próprio código exigem uma conta crossbind. Você pode entrar com Google, GitHub, Apple ou um código enviado ao seu e-mail, e excluir sua conta no app.
