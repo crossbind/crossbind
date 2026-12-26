@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-firebase",
-    "version": "2.0.0-beta.89",
+    "version": "2.0.0-beta.93",
     "description": "crossbind app extension: Firebase · Default app configuration.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/firebase#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

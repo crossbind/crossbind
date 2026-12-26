@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-proj-wasm",
-    "version": "2.0.0-beta.89",
+    "version": "2.0.0-beta.93",
     "nativeVersion": "9.9.1",
     "description": "WebAssembly build of the precompiled PROJ coordinate-transformation library, built with crossbind. Use it together with the main package @crossbind/extension-proj.",
     "homepage": "https://crossbind.dev/extensions/proj/",

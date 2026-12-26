@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-remote",
-    "version": "2.0.0-beta.89",
+    "version": "2.0.0-beta.93",
     "description": "The remote runner for crossbind.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/remote#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

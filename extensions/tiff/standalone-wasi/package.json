@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-tiff-standalone-wasi",
-    "version": "2.0.0-beta.89",
+    "version": "2.0.0-beta.93",
     "nativeVersion": "4.7.2",
     "description": "libtiff command-line tools prebuilt as WASI (wasm32-wasip3) command components.",
     "homepage": "https://crossbind.dev/extensions/tiff/",

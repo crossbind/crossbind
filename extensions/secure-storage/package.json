@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-secure-storage",
-    "version": "2.0.0-beta.89",
+    "version": "2.0.0-beta.93",
     "description": "crossbind app extension: Secure storage · Keychain and Android Keystore.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/secure-storage#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

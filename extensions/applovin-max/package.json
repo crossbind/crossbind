@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-applovin-max",
-    "version": "2.0.0-beta.89",
+    "version": "2.0.0-beta.93",
     "description": "crossbind app extension: AppLovin MAX · Interstitial ads.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/applovin-max#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

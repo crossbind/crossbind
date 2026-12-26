@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-google-sign-in",
-    "version": "2.0.0-beta.89",
+    "version": "2.0.0-beta.93",
     "description": "crossbind app extension: Google Sign-In · Google account sign-in.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/google-sign-in#readme",
     "repository": "https://github.com/crossbind/crossbind.git",
