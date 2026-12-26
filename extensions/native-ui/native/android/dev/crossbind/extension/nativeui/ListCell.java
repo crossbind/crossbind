@@ -63,6 +63,8 @@ final class ListCell extends LinearLayout {
 
     private TextView label(int size) {
         TextView label = new TextView(getContext());
+        // Its row's side, as on iOS: a name in Latin letters would stand at the left of a right-to-left row.
+        label.setTextAlignment(TEXT_ALIGNMENT_VIEW_START);
         label.setTextColor(foreground);
         label.setTextSize(size);
         label.setSingleLine();

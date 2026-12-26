@@ -221,7 +221,10 @@ final class NativeTrees {
                     picture.setClipToOutline(true);
                     picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
                     return picture;
-                case "text": return new TextView(context);
+                case "text":
+                    TextView text = new TextView(context);
+                    text.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+                    return text;
                 case "switch": return new Switch(context);
                 case "button": return new TreeWidgets.TreeButton(context);
                 default: throw new IllegalArgumentException("native-ui: unknown node");
