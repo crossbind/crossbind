@@ -128,10 +128,10 @@ each one's exact version and expected dist-tag, sixteen at a time, checks the re
 workflow and release commit. There are at most 122 attempts over at most an hour per package, with
 backoff from five to 30 seconds. A previous beta/RC does not count as success.
 
-Once every npm artifact and provenance statement verifies, the workflow sends all missing
-exact package tags in one `git push --atomic`. This runs the pre-push checks once for the release
-commit. A rejection stops the train without creating a subset of the missing tags. For example,
-a train can create both of these tags together.
+Once every npm artifact and provenance statement verifies, the workflow sends the missing exact
+package tags, 64 in each `git push --atomic`. The pre-push hook tests no tag. A rejection stops the
+train; a rerun reuses the tags already there and sends the rest. For example, a train can create both
+of these tags together.
 
 ```text
 crossbind@2.0.0-beta.54
