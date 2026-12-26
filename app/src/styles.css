@@ -6,8 +6,10 @@
 
 :root {
     --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+    --mono: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace;
 }
+/* Windows' monospaced fonts draw these scripts thin and small, so their words take the system's font. */
+:root:is(:lang(ar), :lang(ja), :lang(ko), :lang(zh)) { --mono: 'Geist Mono', ui-monospace, Menlo, 'Segoe UI', sans-serif; }
 [data-theme='light'] {
     --bg: #ffffff; --panel: #f6f8fa; --text: #0a0a0a; --dim: #525560; --muted: #6a6d76;
     --line: rgba(0, 0, 0, 0.1); --line-strong: rgba(0, 0, 0, 0.18); --row: rgba(127, 127, 127, 0.1);
