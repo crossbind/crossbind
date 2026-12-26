@@ -71,6 +71,7 @@ final class SheetForm extends ScrollView {
                     break;
                 case "text":
                     TextView text = new TextView(activity);
+                    text.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
                     text.setText(part.optString("text"));
                     text.setTextSize(16);
                     if (part.optBoolean("bold")) text.setTypeface(null, Typeface.BOLD);
