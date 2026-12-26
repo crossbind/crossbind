@@ -3,7 +3,7 @@
 // it went in. `use` is how a project reaches it: an import from main.js, or an #include from its own C++, which spares
 // a template library that binds nothing, and a large C header the build would otherwise make a bridge of.
 
-const PORT_VERSION = '2.0.0-beta.88';
+const PORT_VERSION = '2.0.0-beta.93';
 
 // A port's wasm package and the base package it depends on, as scripts/build-image.mjs packs them into the image, each
 // checked against the integrity npm published.
@@ -24,40 +24,40 @@ const port = (name, summary, [wasmIntegrity, baseIntegrity], use) => ({
 
 export const PACKAGES = Object.freeze([
     port('expat', 'A streaming XML parser', [
-        'sha512-azSAd6zDQdCI8cTvndd1apJUyO35fPpmLg+wriwFOXJXeYAipGNbZ7NfY5SJxb6hzSx0qd8pjWddV+GoExs5sA==',
-        'sha512-9PsDNbFhDDxglJEO3VJwS3uLX3tJHrWCmvhOXgWz163pURQtkO7+yzV2wYt+mAJ/ln1F0nlC++ryhksG8eSGEQ==',
+        'sha512-Uz8oPpzvsmObxTfTscgZCS7arRRBVgC0VZOnng/NdyhykFbQcoyFKi96YQIH49JvVta12edfDB2xm5r8kdkI6A==',
+        'sha512-522lvb77AlKeS9LP63WpEHccnydG9SKYTGQla1aN0Zj3C7vslCVQMDHqZy9prf8AvQK5y8msIc1+aPa6h9MZ/A==',
     ], { include: '<expat.h>' }),
     port('iconv', 'Character set conversion', [
-        'sha512-SnBSpz5fGMjZ60eZ/BEW/DM4cQQztrQ8ELa7SCTV+T/m80YLY3Jr8Psdqj/IgiszR8kEvWmeZ4zDuIjhjxiFLQ==',
-        'sha512-hjIP9Oyy55Ym+wD3xhmYTcz33k+h1WNHvRt0k2r5B5PUuEoaIy4swzsgMhjjD33QBnZt+iZKWoj96E5TDyLl9Q==',
+        'sha512-0c2D6/dQd2oRSUz/pn9GXyCswGA2LnUnSqeF+1se6Xdifn1AG23fR1rglgPPP86Y7WrAqz++rm3jAyQixltXjw==',
+        'sha512-+Urfx325eJlI3CL8Vt9BuVjeUP2Z2qsyag+7OKtGfY+TPCfNW3O3y2kDLsJU2VS5n2ADqEAwffVnJ53KlhdA4A==',
     ], { include: '<iconv.h>' }),
     port('jpegturbo', 'JPEG encoding and decoding', [
-        'sha512-HYQPOtZLOMvraZnaV62G5kUBSK7WrS1SsWtyWEs/fx56DVRofS8YKDQYTSp/EPRpM3N1WXTCJy78npo34tOqSw==',
-        'sha512-sRKYp2IDjpy5eIKCM5CZsmyemmoI7ZrvtE6blt0iGhlyXxkcHBTdxGO7JqeD1YAVe+0xo7kTBOmDu2rcK2o1uA==',
+        'sha512-ViRclxvL2miJTtAk+uavaLtZEzQrQBqB1Yn0TkI1FuvxNTLxBsfg3aHfVKNOcCIj86/aHlMeiJ327YkHT2Ml/g==',
+        'sha512-ojt/gRYEkeuh0p5WDSaBiMdrZ8ngI0TyDeGDQS+SFqD5FNY4QE/sSb6JlXYZSztu7jw3yhfKy4h0mF+Op+L9LA==',
     ], { include: '<turbojpeg.h>' }),
     port('lerc', 'Limited Error Raster Compression', [
-        'sha512-doXBDcmeL/uTjk1s6TP7I5esTJUM1J6HAnc4adVxpCvPHvSYCFaGnqbnTOYAGkZlMG6MC8OkgEu430M7cCTgtQ==',
-        'sha512-tDKqqMXyCJ1BpdV62oyT/vdf3mwtG8Y3wSU7CXM7NvGtyI48SceljgmICHXUpvNh/g7mpjzRrmBdRiiPpmBylw==',
+        'sha512-UyH1rR5qk1NXz7LEYuV7uUj+RTIztrr9nJ8kxXtvFGVNx+VeehAoPxN7vRkK/NJSpF5uhqlcjQ49SHmdkXvZqQ==',
+        'sha512-RUFthvdif0H8DSVptz73GoDuGI+3E3jRk7V4M0mjFsOhQndYMoFT+68p4+wDl1zCTZ7gHDjlwjFufQx5Wi5gNw==',
     ], { include: '<Lerc_c_api.h>' }),
     port('sqlite3', 'The SQL database engine', [
-        'sha512-p2ntU+LaFQLzYjfYMGFtJ8hQHd1ZqnA2KMBxUL7/VxGLQJg3TNZhMpu38ixeX22Eg5aY2fxtWXI1kHvNFtZ7ag==',
-        'sha512-EzMThWMF6XFPIqBm2WhVxC1L5gjwVPFAFF34Znzh42WM/gOutQew1nYUOmOneZwbgFEAosHMKo51L0B73JWBcg==',
+        'sha512-zo/vhYKPluVlujYKh7/qSFQEePkg3jnaoyqnAefcROUqhqSwQJnV9nZlerx4JueRaxdRoCZq+ngcpmdFd+z0XA==',
+        'sha512-+WydPouyaDvMsEnnKJNNJHM8smgyUtMs3aQ3o2efJPA+CbeSOWz2TNdHtrcVdYjl4b8MOVsW2whBOOU5kVH0ug==',
     ], { import: '@crossbind/extension-sqlite3/sqlite3.h', names: ['sqlite3_libversion'] }),
     port('tiff', 'TIFF images', [
-        'sha512-K6QENbhwhWRrC40/AalQJhVQ1T2lW3eKvRToY7JCAtIblm8tKdHCcBQBMiH0aybHpfANcRlWC7YS7jW2nSG1Iw==',
-        'sha512-et4c7YZAqy2NIddDLXtZXApQznTA8sFw3PiytFPyliDUCyoiNxupUvFd9vUbT9/Ag4EYjge7CmB6kFhajAqrbw==',
+        'sha512-fz84jmDLgCbjGUqppdbYsVV9pw2xtz06yrVzx7sb343Y/LyhM3vBgcM4iRhRnabQKfF2ZZj4ydiCgzwWg1AjzQ==',
+        'sha512-hf5N7YS5NNPfUzePZarSTCm9M0dIV+sQ/wlWQ17Pkliutg0E40ErR9adFTy6z/sBYG8tjJiDOMF3x5O+a2doug==',
     ], { include: '<tiffio.h>' }),
     port('webp', 'WebP image encoding and decoding', [
-        'sha512-1MgakkWPq/nfh7uy+LeLm957Mzb0I4/nJfywQKRxJfEJqGGyBJ9Y69yMvYmIdkykihmWklh4KaAkcziLXnikrg==',
-        'sha512-BvFleAUaqopbt+fU2bmP49S0jW1WTQyUz+V0ziIIyZ8zdfnk9kYOOhT3pNqkzw8jPiV9kjKy2ESZ5yuqYp13sQ==',
+        'sha512-yroYkaXTy4bkBKlI+T2BuVOhzNEhRO2K8kJ++9vdNzhiKMxa2uKvlnjByfAxTDLISEZsy1USKdt5FOH4WQcgpw==',
+        'sha512-sLLEZ5R0Qa9at6Wm9jgUGEWVfWat3ekqB+TeX34QLnin+krBta+9v3lBvq+lg1gzri24WCt81sqSWNoJlSv1tg==',
     ], { include: '<webp/encode.h>' }),
     port('zlib', 'Deflate compression', [
-        'sha512-MkSNpEhtmXjPR83PiJXx9kty9rV3SXU3cvvHV/GOaTCTDULWr3PzppcLfXN3I9c4A6aXy0T5MLOZwigPi0Fphg==',
-        'sha512-7tjedR/36gnrTKZVDtRKIEiLpCemgeQA8Tv69x26aXWeiGHMQgEncOTzxjRbNHKv79mZngQXp8oJ6/xhUmebFQ==',
+        'sha512-hmbVTefu6iUVonuiamf0Xp7RN6hdGpjAkaVxBMBxtrgaf1At1cxheYvI8IePe7kXMlBiTPhxurO1BBDeIpUiPg==',
+        'sha512-uqmfQyjqepuTWaz9/akBv6SH9kjEIIpnc7qQXSUpEF+Pzz7qQDiqPPYcaHLGKHhyLkcgDTainTMplMAQqwarkg==',
     ], { include: '<zlib.h>' }),
     port('zstd', 'Fast lossless compression', [
-        'sha512-smDcXHeEYvMHxJU5HmxL4eK14W8yImEd6EIRIk3bOCPNIMnEiAgFSVjkQzaidzdg7FUv4pfs76vGCLTJVI49cA==',
-        'sha512-ahbQsD6zZzbFN36R/ymm9MambgdHMdYE57WXTHvs2FhCnSDgMlAlgs1bPMcoY4WkEFlZc3eMuxUSTQcuzbjteg==',
+        'sha512-QEtHeLLetDHMX+UkYR5rX+7Cyx/rh9JNtL+Wo2k5zk2JJ3+wQA7a/4AW6g+J7uskEbZaAJQf7YLLPiuBxuwuQQ==',
+        'sha512-XXyrByg3pmTNxX7i4ckGo3ggrXO6XEPP52T3S8rnHQLtogZnickGr131OeyBkI68Q+lhzYoxzccm/6W3Tar8Cg==',
     ], { include: '<zstd.h>' }),
     {
         id: 'crate:uuid',
