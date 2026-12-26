@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-clerk",
-    "version": "2.0.0-beta.89",
+    "version": "2.0.0-beta.93",
     "description": "crossbind app extension: Clerk · Sign-in and user accounts.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/clerk#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

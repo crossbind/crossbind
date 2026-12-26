@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/core-account",
-    "version": "2.0.0-beta.89",
+    "version": "2.0.0-beta.93",
     "description": "The shared account client for crossbind login, previews and cloud builds.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/core/account#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

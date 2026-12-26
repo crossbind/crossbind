@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-proj-standalone-napi-darwin-arm64",
-    "version": "2.0.0-beta.89",
+    "version": "2.0.0-beta.93",
     "nativeVersion": "9.9.1",
     "homepage": "https://crossbind.dev/extensions/proj/",
     "repository": "https://github.com/crossbind/crossbind.git",
