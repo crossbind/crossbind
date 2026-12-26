@@ -148,8 +148,11 @@ public final class NativeUI implements Extension {
             RadioButton item = new RadioButton(view.getContext());
             item.setButtonDrawable(null);
             item.setGravity(Gravity.CENTER);
-            item.setSingleLine();
-            item.setPadding(0, 0, 0, 0);
+            item.setMaxLines(1);
+            item.setPadding(dp(view, 4), 0, dp(view, 4), 0);
+            // A long title gets smaller instead of losing its end.
+            int size = Math.round(item.getTextSize());
+            item.setAutoSizeTextTypeUniformWithConfiguration(size / 2, size, 1, TypedValue.COMPLEX_UNIT_PX);
             item.setTextColor(new ColorStateList(new int[][] { { android.R.attr.state_checked }, {} },
                 new int[] { accent(view, options.optJSONObject("accent")), item.getCurrentTextColor() }));
             item.setOnCheckedChangeListener((button, checked) -> button.setTypeface(null,
