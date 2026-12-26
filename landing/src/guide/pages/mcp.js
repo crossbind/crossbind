@@ -30,7 +30,7 @@ export default {
                 ['Read Android jobs', '`list_jobs`, `get_job`, `get_handoff`'],
                 ['Account usage', '`get_app_usage`'],
                 ['Create apps', '`create_app`'],
-                ['Edit apps', '`apply_changes`, `restore_version`'],
+                ['Edit apps', '`apply_changes`, `restore_version`, `open_in_lab`'],
                 ['Share previews', '`start_preview`, `stop_preview`'],
                 ['Prepare Android packages', '`prepare_handoff`'],
             ],

@@ -31,7 +31,8 @@ export function escapedPage(files, capture) {
     return appSource(files, capture).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }
 
-export function isolatedDocument(files, icon) {
+// A packaged app and one opened in crossbind Lab keep their state between runs. A shared browser preview does not.
+export function isolatedDocument(files, icon, keepsState = Boolean(icon)) {
     const html = escapedPage(files);
     const splash = icon ? `<div id="splash"><img width="104" height="104" alt="" src="${icon}"></div>` : '';
     return `<!doctype html><html><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8">
@@ -40,7 +41,7 @@ export function isolatedDocument(files, icon) {
 <script>
 const frame=document.querySelector('iframe'),slot='crossbind.state.v1';
 let state='[]';
-${icon ? `try{state=localStorage.getItem(slot)||'[]'}catch{}
+${keepsState ? `try{state=localStorage.getItem(slot)||'[]'}catch{}
 addEventListener('message',e=>{
     if(e.source!==frame.contentWindow||e.origin!=='null'||typeof e.data?.state!=='string'||new TextEncoder().encode(e.data.state).length>32768)return;
     try{
