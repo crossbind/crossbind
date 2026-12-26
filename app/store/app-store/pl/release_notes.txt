@@ -1,0 +1,1 @@
+crossbind Lab mówi teraz w 16 językach. Otwiera się w języku systemu, a inny wybierzesz w Ustawienia › Język.

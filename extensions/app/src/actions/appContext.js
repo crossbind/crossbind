@@ -1,6 +1,6 @@
 import { withPart } from '../utils/appExtensions.js';
 import {
-    androidAppId, appCategory, appDisplayName, appEncryption, appId, appUrlSchemes, fileTypeOwners, linuxDepends,
+    androidAppId, appCategory, appDisplayName, appEncryption, appId, appLanguages, appUrlSchemes, fileTypeOwners, linuxDepends,
     appConfig,
 } from '../crossbind.js';
 import { androidVersion, appBuildNumber, appTeam, appVersion } from './buildApp.js';
@@ -26,6 +26,7 @@ export default function appContext(platform) {
             get buildNumber() { return appBuildNumber(); },
             get team() { return appTeam(); },
             get encryption() { return appEncryption(appConfig()); },
+            get languages() { return Object.freeze(appLanguages(appConfig())); },
             get urlSchemes() { return Object.freeze(appUrlSchemes(appConfig())); },
             get fileTypes() { return Object.freeze(fileTypeOwners(appConfig()).map(({ extension, ...type }) => Object.freeze(type))); },
             // The Debian packages a Linux app needs beside WebKitGTK and GTK, as its extensions' Linux parts list them.

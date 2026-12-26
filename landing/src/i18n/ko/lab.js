@@ -12,7 +12,7 @@ export default {
     'Cloud snapshot': '클라우드 스냅샷',
     'Upload a copy of your web build to crossbind cloud and open it from any network.':
         '웹 빌드 사본을 crossbind cloud에 업로드하면 어느 네트워크에서든 열 수 있습니다.',
-    'Scan the QR code in the terminal or choose your project in the app’s Projects tab.': '터미널의 QR 코드를 스캔하거나 앱의 Projects 탭에서 프로젝트를 선택하세요.',
+    'Scan the QR code in the terminal or choose your project in the app’s Projects tab.': '터미널의 QR 코드를 스캔하거나 앱의 「프로젝트」 탭에서 프로젝트를 선택하세요.',
     'Follow a lesson and call a C++ or Rust function from JavaScript. Try the camera or clipboard on your device.':
         '수업을 따라 JavaScript에서 C++ 또는 Rust 함수를 호출해 보세요. 기기의 카메라와 클립보드도 사용해 볼 수 있습니다.',
     'Run the bundled samples without signing in. Sign in to compile your own C++ or Rust code.':

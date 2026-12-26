@@ -55,6 +55,26 @@ describe('property lists', () => {
 });
 
 describe('an iOS app\'s Xcode project', () => {
+    test("has the app's languages, and the texts iOS shows in each", ({ onTestFinished }) => {
+        const root = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-xcode-'));
+        onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
+        const to = upath.join(root, 'demo-ios');
+        const keys = { CFBundleDevelopmentRegion: 'tr', CFBundleLocalizations: ['tr', 'zh-Hans'] };
+        writeXcodeProject(to, {
+            parts: [part(root, 'iphonesimulator')], identity: { id: 'com.example.demo', team: '' }, label: 'Demo', version: '1.0', languageKeys: keys,
+            infoTexts: { tr: { NSCameraUsageDescription: 'Taramak "için"' }, 'zh-Hans': { NSCameraUsageDescription: '扫描' } },
+        });
+        const info = fs.readFileSync(upath.join(to, 'Info.plist'), 'utf8');
+        expect(info).toContain('<key>CFBundleDevelopmentRegion</key>\n    <string>tr</string>');
+        expect(info).toContain('<string>zh-Hans</string>');
+        expect(fs.readFileSync(upath.join(to, 'tr.lproj', 'InfoPlist.strings'), 'utf8')).toContain('<string>Taramak "için"</string>');
+        const project = fs.readFileSync(upath.join(to, 'demo.xcodeproj', 'project.pbxproj'), 'utf8');
+        expect(project).toContain('"isa" = "PBXVariantGroup";');
+        expect(project).toContain('"path" = "zh-Hans.lproj/InfoPlist.strings";');
+        expect(project).toMatch(/"knownRegions" = \(\s*"en",\s*"Base",\s*"tr",\s*"zh-Hans",/);
+        if (process.platform === 'darwin') execFileSync('plutil', ['-lint', upath.join(to, 'demo.xcodeproj', 'project.pbxproj')]);
+    });
+
     test('links each Swift product once and checks version conflicts before writing', ({ onTestFinished }) => {
         const root = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-xcode-'));
         onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));

@@ -33,6 +33,7 @@ export default {
     'Links, files and shortcuts': '連結、檔案與捷徑',
     'URL schemes and, on a phone, the https links of your sites': 'URL scheme，以及手機上你網站的 https 連結',
     'The files the system opens the app with': '系統用這個應用程式開啟的檔案',
+    "An app's language, which follows the system or its user's choice": '應用程式的語言，跟隨系統或使用者的選擇',
     'Keeps a desktop app to one instance, handing later launches to the one running':
         '讓桌面應用程式只執行一個實例，並把之後的啟動交給正在執行的那一個',
     "The quick actions of a phone app's icon": '手機應用程式圖示的快速動作',

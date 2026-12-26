@@ -1,0 +1,9 @@
+{
+    "name": "crossbind Lab",
+    "subtitle": "مشاريعك على جهازك",
+    "promotionalText": "أمر واحد ثم مسح الرمز، فيُفتح المشروع الذي تعمل عليه على iPhone أو iPad أو Mac.",
+    "keywords": ["webassembly", "wasm", "c++", "rust", "javascript", "معاينة", "برمجة", "شيفرة", "مترجم", "مطور", "تطبيقات"],
+    "supportUrl": "https://crossbind.dev/ar/support/",
+    "marketingUrl": "https://crossbind.dev/ar/lab/",
+    "privacyPolicyUrl": "https://crossbind.dev/ar/privacy/"
+}

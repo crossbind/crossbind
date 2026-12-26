@@ -3,6 +3,8 @@ import { events, invoke } from '@crossbind/core-app-page';
 // The crossbind app's previews of the account it is signed in to, for the app's own page: a page of a project reaches
 // none of these. The token stays in the extension, which makes every call that carries it.
 export const preview = {
+    // The words the extension writes itself, in the page's language: { language, words }, each keyed by its English.
+    setWords: async ({ language, words }) => invoke('preview.setWords', { language, words }),
     // The account in use, or null, and `accounts`, all signed in, it first and then the last used first; the cloud they
     // sign in to; and whether the system's keyring keeps their tokens, which without one are kept for the run alone.
     account: async () => invoke('preview.account'),

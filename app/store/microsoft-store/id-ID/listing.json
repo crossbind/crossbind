@@ -1,0 +1,15 @@
+{
+    "title": "crossbind Lab",
+    "shortDescription": "Buka proyek yang Anda buat dengan crossbind di jendelanya sendiri di PC Anda, dan tulis C++ serta Rust yang Anda panggil dari JavaScript.",
+    "copyrightAndTrademarkInfo": "© 2026 Buğra Sarı",
+    "features": [
+        "Membuka proyek yang Anda buat dengan crossbind, masing-masing di jendelanya sendiri",
+        "Menampilkan proyek langsung dari komputer Anda, atau dari snapshot yang Anda unggah",
+        "Mencantumkan proyek akun Anda dan menandai snapshot yang berubah sejak terakhir Anda membukanya",
+        "Bertanya kepada Anda untuk setiap proyek yang meminta kamera, mikrofon, atau lokasi Anda",
+        "Menjalankan sampel C++ dan Rust yang Anda panggil dari JavaScript, tanpa akun",
+        "Mengompilasi fungsi C++ dan Rust Anda sendiri setelah Anda masuk",
+        "Mengajar dengan pelajaran singkat yang Anda jalankan sambil membaca"
+    ],
+    "keywords": ["webassembly", "c++", "rust", "javascript", "pratinjau aplikasi", "playground kode", "alat pengembang"]
+}

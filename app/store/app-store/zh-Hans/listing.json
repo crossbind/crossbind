@@ -1,0 +1,9 @@
+{
+    "name": "crossbind Lab",
+    "subtitle": "在你的设备上打开你的项目",
+    "promotionalText": "运行一条命令，扫描二维码，你正在构建的项目就会在 iPhone、iPad 或 Mac 上打开。",
+    "keywords": ["webassembly", "wasm", "c++", "rust", "javascript", "预览", "原生", "代码", "编译器", "编程", "开发者", "演练场"],
+    "supportUrl": "https://crossbind.dev/zh-CN/support/",
+    "marketingUrl": "https://crossbind.dev/zh-CN/lab/",
+    "privacyPolicyUrl": "https://crossbind.dev/zh-CN/privacy/"
+}

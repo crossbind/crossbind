@@ -34,6 +34,8 @@ export default {
         'Handoff のように、iOS や macOS のアプリが引き継ぐユーザーアクティビティ（[ユーザーアクティビティ](/reference/app/links/#user-activities)）。',
     "The quick actions a long press of an iOS or Android app's icon shows ([Quick actions](/reference/app/links/#quick-actions)).":
         'iOS や Android のアプリのアイコンを長押ししたときに表示されるクイックアクション（[クイックアクション](/reference/app/links/#quick-actions)）。',
+    "The languages of the app's page, its default first, as `['en', 'tr', 'pt-BR']`. The system lists them for the app, and the page reads and changes the one in use ([App languages](/guide/app-languages/)).":
+        "アプリのページの言語。`['en', 'tr', 'pt-BR']` のように、既定の言語を先頭に置きます。システムがアプリの言語として一覧に表示し、ページは使用中の言語を読み取って変更します（[アプリの言語](/guide/app-languages/)）。",
     'The devices the page may use through `getUserMedia()` and `navigator.geolocation`, each with the reason iOS shows when it asks ([Devices](/reference/app/page/#devices)).':
         'ページが `getUserMedia()` と `navigator.geolocation` を通じて使えるデバイスと、それぞれについて iOS が確認時に表示する理由（[デバイス](/reference/app/page/#devices)）。',
     "The origins beyond the app's own whose pages load in the app, as `{ load: ['https://docs.example.com'] }`; any other link opens in the browser ([Security](/reference/app/security/)).":

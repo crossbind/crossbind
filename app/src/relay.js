@@ -2,6 +2,8 @@
 // each call checked against the step's own list, its user asked before a name's first call in a run, and the function
 // called in the page's own role. Plain logic, so Node tests it; the page gives it the question and the calls.
 
+import { msg, t } from './i18n/index.js';
+
 // What a field takes, each a check that gives the words refusing a value, or nothing: a text of at most so many
 // characters, a list of such texts, and a rhythm.
 const text = (most) => (name, field, value) => {
@@ -20,18 +22,18 @@ const beats = (most) => (name, field, value) => text(most)(name, field, value)
 // The functions a step may name: what its question and its refusal say the step would do, the fields the page takes of
 // what the frame gives, and whether its call puts up the system's own dialog or question, which takes the app's focus.
 export const RELAYED = Object.freeze({
-    'dialog.message': Object.freeze({ use: 'show a dialog', fields: Object.freeze({ message: text(500) }), takesFocus: true }),
-    'clipboard.writeText': Object.freeze({ use: 'write to the clipboard', fields: Object.freeze({ text: text(10000) }) }),
-    camera: Object.freeze({ use: 'use the camera', fields: Object.freeze({}), takesFocus: true }),
-    'sheet.present': Object.freeze({ use: 'show a form', fields: Object.freeze({ title: text(80), input: text(80) }), takesFocus: true }),
-    'actions.show': Object.freeze({ use: 'show a menu', fields: Object.freeze({ title: text(80), items: texts(10, 60) }), takesFocus: true }),
-    'haptics.impact': Object.freeze({ use: 'play a rhythm you feel', fields: Object.freeze({ pattern: beats(60) }) }),
+    'dialog.message': Object.freeze({ asks: msg('This step asks to show a dialog.'), denied: msg('This step was not allowed to show a dialog.'), fields: Object.freeze({ message: text(500) }), takesFocus: true }),
+    'clipboard.writeText': Object.freeze({ asks: msg('This step asks to write to the clipboard.'), denied: msg('This step was not allowed to write to the clipboard.'), fields: Object.freeze({ text: text(10000) }) }),
+    camera: Object.freeze({ asks: msg('This step asks to use the camera.'), denied: msg('This step was not allowed to use the camera.'), fields: Object.freeze({}), takesFocus: true }),
+    'sheet.present': Object.freeze({ asks: msg('This step asks to show a form.'), denied: msg('This step was not allowed to show a form.'), fields: Object.freeze({ title: text(80), input: text(80) }), takesFocus: true }),
+    'actions.show': Object.freeze({ asks: msg('This step asks to show a menu.'), denied: msg('This step was not allowed to show a menu.'), fields: Object.freeze({ title: text(80), items: texts(10, 60) }), takesFocus: true }),
+    'haptics.impact': Object.freeze({ asks: msg('This step asks to play a rhythm you feel.'), denied: msg('This step was not allowed to play a rhythm you feel.'), fields: Object.freeze({ pattern: beats(60) }) }),
 });
 export const MOST_CALLS = 3;
 export const ENDED = 'The run has ended.';
 
-export const askedWords = (name) => `This step asks to ${RELAYED[name].use}.`;
-export const deniedWords = (name) => `This step was not allowed to ${RELAYED[name].use}.`;
+export const askedWords = (name) => t(RELAYED[name].asks);
+export const deniedWords = (name) => t(RELAYED[name].denied);
 
 // What the page passes on of a call: made from the fields it knows of that name, each checked, never the frame's
 // object; or the words that refuse it.

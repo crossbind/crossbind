@@ -1,0 +1,15 @@
+{
+    "title": "crossbind Lab",
+    "shortDescription": "Öffne die Projekte, die du mit crossbind baust, in eigenen Fenstern auf deinem PC, und schreibe C++ und Rust, das du aus JavaScript aufrufst.",
+    "copyrightAndTrademarkInfo": "© 2026 Buğra Sarı",
+    "features": [
+        "Öffnet die Projekte, die du mit crossbind baust, jedes in einem eigenen Fenster",
+        "Zeigt ein Projekt direkt von deinem Computer oder aus einem hochgeladenen Snapshot",
+        "Listet die Projekte deines Kontos auf und markiert Snapshots, die sich seit dem letzten Öffnen geändert haben",
+        "Fragt dich für jedes Projekt, das Kamera, Mikrofon oder deinen Standort möchte",
+        "Führt C++- und Rust-Beispiele aus, die du aus JavaScript aufrufst, ohne Konto",
+        "Kompiliert deine eigenen C++- und Rust-Funktionen, sobald du angemeldet bist",
+        "Lehrt mit kurzen Lektionen, die du beim Lesen ausführst"
+    ],
+    "keywords": ["webassembly", "c++", "rust", "javascript", "app-vorschau", "code-playground", "entwicklertools"]
+}

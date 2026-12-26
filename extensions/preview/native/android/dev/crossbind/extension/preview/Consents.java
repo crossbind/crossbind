@@ -198,9 +198,9 @@ final class Consents {
         AlertDialog[] shown = new AlertDialog[1];
         DialogInterface.OnClickListener answer = (dialog, button) -> answered(host, shown[0], kinds, button == DialogInterface.BUTTON_POSITIVE);
         shown[0] = new AlertDialog.Builder(host.activity())
-                .setMessage(messageOf(project, kinds) + "\n\n" + DETAIL)
-                .setNegativeButton("Don't Allow", answer)
-                .setPositiveButton("Allow", answer)
+                .setMessage(messageOf(project, kinds) + "\n\n" + Words.said(DETAIL))
+                .setNegativeButton(Words.said("Don't Allow"), answer)
+                .setPositiveButton(Words.said("Allow"), answer)
                 .setCancelable(false)
                 .setOnKeyListener((dialog, key, event) -> key == KeyEvent.KEYCODE_ESCAPE || key == KeyEvent.KEYCODE_BACK)
                 .create();
@@ -219,12 +219,24 @@ final class Consents {
 
     // As "Allow “made-up-app” to use the camera and the microphone?".
     private static String messageOf(String project, List<String> kinds) {
-        StringBuilder named = new StringBuilder();
-        for (int i = 0; i < kinds.size(); i += 1) {
-            if (i > 0) named.append(i + 1 == kinds.size() ? " and " : ", ");
-            named.append("location".equals(kinds.get(i)) ? "your location" : "the " + kinds.get(i));
+        List<String> named = new ArrayList<>();
+        for (String kind : kinds) {
+            named.add(switch (kind) {
+                case "camera" -> Words.said("the camera");
+                case "microphone" -> Words.said("the microphone");
+                default -> Words.said("your location");
+            });
         }
-        return "Allow “" + project + "” to use " + named + "?";
+        return Words.said("Allow “{project}” to use {things}?", Map.of("project", project, "things", Words.saidList(named)));
+    }
+
+    // A kind's word on its control.
+    static String controlWordOf(String kind) {
+        return switch (kind) {
+            case "camera" -> Words.said("Camera");
+            case "microphone" -> Words.said("Microphone");
+            default -> Words.said("Location");
+        };
     }
 
     // The answer kept of a kind of an origin: one the store could not keep, else the store's own but for an origin

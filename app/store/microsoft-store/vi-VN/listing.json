@@ -1,0 +1,15 @@
+{
+    "title": "crossbind Lab",
+    "shortDescription": "Mở các dự án bạn xây dựng bằng crossbind trong cửa sổ riêng trên máy tính, và viết C++ cùng Rust mà bạn gọi từ JavaScript.",
+    "copyrightAndTrademarkInfo": "© 2026 Buğra Sarı",
+    "features": [
+        "Mở các dự án bạn xây dựng bằng crossbind, mỗi dự án trong một cửa sổ riêng",
+        "Hiện dự án ngay từ máy tính của bạn, hoặc từ một snapshot bạn đã tải lên",
+        "Liệt kê các dự án của tài khoản và đánh dấu những snapshot đã thay đổi kể từ lần mở gần nhất",
+        "Hỏi bạn với từng dự án muốn dùng máy ảnh, micrô hoặc vị trí của bạn",
+        "Chạy các ví dụ C++ và Rust mà bạn gọi từ JavaScript, không cần tài khoản",
+        "Biên dịch các hàm C++ và Rust của riêng bạn sau khi đăng nhập",
+        "Dạy bằng những bài học ngắn mà bạn vừa đọc vừa chạy"
+    ],
+    "keywords": ["webassembly", "c++", "rust", "javascript", "xem trước ứng dụng", "playground mã", "công cụ nhà phát triển"]
+}

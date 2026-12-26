@@ -5,6 +5,7 @@
 // step it is at, and goes on from there. The run restarts the app where the flow says RESTART, turns a phone's system
 // dark or light where it says THEME, and takes a screenshot where the flow asks it for one, if it was asked for them,
 // answering once it is taken. Which build the app is, with Projects or without, the run says, never the page.
+import { language } from '@crossbind/extension-app/page';
 import { accountSteps, browseByRun } from './account.js';
 import { DEVICE_PART } from '../src/device.js';
 import { DEVICE_FLOW, deviceShots } from './device.js';
@@ -281,6 +282,45 @@ async function checkLicenses() {
     await go('Learn');
 }
 
+// The flow finds each control by its English words, so a page that starts in another of the app's languages, as its
+// system's, takes English first; the page's own controls change it in checkLanguages.
+async function englishFirst() {
+    await waitFor(() => area(), CONTROL_MS, 'the page');
+    if (document.documentElement.lang === 'en') return;
+    await language.choose('en');
+    location.reload();
+    await new Promise(() => {});
+}
+
+// Settings › Language as its user meets it: each language by its own name under the system's choice, and a press that
+// changes the page at once, its words, its direction and its areas, and the choice kept as it was before.
+async function checkLanguages() {
+    const { chosen } = await language.read();
+    await go('Settings');
+    await go('Settings');
+    const openRow = () => [...area().querySelectorAll('.label')].find((label) => label.textContent === 'Language')?.nextElementSibling.querySelector('button.row');
+    await waitFor(openRow, CONTROL_MS, "Settings' language").then((row) => row.click());
+    await control('button', '‹ Settings');
+    const rows = [...area().querySelectorAll('.rows button.row .main')].map((main) => main.textContent);
+    const shown = {};
+    for (const [code, name] of [['tr', 'Türkçe'], ['ar', 'العربية'], ['en', 'English']]) {
+        [...area().querySelectorAll('.rows button.row')].find((each) => each.querySelector('.main').textContent === name).click();
+        await waitFor(() => document.documentElement.lang === code, CONTROL_MS, `the page in ${code}`);
+        await waitFor(() => !IS_PHONE || areTabsUp(), CONTROL_MS, `the tabs in ${code}`);
+        const row = [...area().querySelectorAll('.rows button.row')].find((each) => each.querySelector('.main').textContent === name);
+        const box = area().querySelector('.crumb button').getBoundingClientRect();
+        shown[code] = {
+            dir: document.documentElement.dir, area: area().getAttribute('aria-label'), crumb: area().querySelector('.crumb button').textContent, title: area().querySelector('h1').textContent,
+            areas: [...document.querySelectorAll('nav.areas button')].map(nameOf), isMarked: row.getAttribute('aria-current') === 'true', crumbAtStart: box.left < innerWidth / 2,
+            tabs: IS_PHONE ? (await toRun('tabs')).tabs : null,
+        };
+    }
+    await language.choose(chosen);
+    say('LANGUAGES', { rows, shown });
+    await closePage('Settings');
+    await go('Learn');
+}
+
 async function beforeRestart({ leave }) {
     await openStep(RESTARTED_ROW);
     await discardEdits();
@@ -407,6 +447,7 @@ async function signedOutFirst() {
 const stepsOf = (projects) => Object.freeze([
     ['learnAndPlayground', learnAndPlayground],
     ['learnBack', learnBack],
+    ['languages', checkLanguages],
     ...DEVICE_FLOW,
     ...accountSteps(projects),
     ['restart', beforeRestart],
@@ -421,6 +462,7 @@ async function flow() {
     // never ran.
     say('LOADED');
     const isPhone = /iPhone|iPad|Android/.test(navigator.userAgent);
+    await englishFirst();
     await waitFor(() => area() && (IS_PHONE ? areTabsUp() : find('button', 'Learn', document.querySelector('nav.areas'))), CONTROL_MS, "the page's areas");
     const {
         only, run: runId, projects, opensSignIn,

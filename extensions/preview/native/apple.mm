@@ -66,9 +66,9 @@
     cell.selectionStyle = UITableViewCellSelectionStyleNone;
     UIListContentConfiguration *words = cell.defaultContentConfiguration;
     if (self.kinds.count == 0) {
-        words.text = @"Nothing asked yet.";
+        words.text = @(preview::said("Nothing asked yet.").c_str());
     } else {
-        words.text = self.kinds[path.row].capitalizedString;
+        words.text = @(preview::controlWordOf(self.kinds[path.row].UTF8String).c_str());
         UISwitch *control = [UISwitch new];
         control.on = self.states[path.row].boolValue;
         control.tag = path.row;
@@ -133,14 +133,14 @@
 - (void)openMenu:(UIButton *)pill {
     if (self.rootViewController.presentedViewController) return;
     UIAlertController *menu = [UIAlertController alertControllerWithTitle:self.project message:self.line preferredStyle:UIAlertControllerStyleActionSheet];
-    [menu addAction:[UIAlertAction actionWithTitle:@"Reload" style:UIAlertActionStyleDefault handler:^(UIAlertAction *) { preview::reloadPreview(); }]];
-    [menu addAction:[UIAlertAction actionWithTitle:@"Permissions…" style:UIAlertActionStyleDefault handler:^(UIAlertAction *) { [self openPermissions]; }]];
+    [menu addAction:[UIAlertAction actionWithTitle:@(preview::said("Reload").c_str()) style:UIAlertActionStyleDefault handler:^(UIAlertAction *) { preview::reloadPreview(); }]];
+    [menu addAction:[UIAlertAction actionWithTitle:@(preview::said("Permissions…").c_str()) style:UIAlertActionStyleDefault handler:^(UIAlertAction *) { [self openPermissions]; }]];
     NSString *origin = self.origin;
-    [menu addAction:[UIAlertAction actionWithTitle:@"Clear this project's data…"
+    [menu addAction:[UIAlertAction actionWithTitle:@(preview::said("Clear this project's data…").c_str())
                                              style:UIAlertActionStyleDefault
                                            handler:^(UIAlertAction *) { preview::askToClear(origin.UTF8String ?: ""); }]];
-    [menu addAction:[UIAlertAction actionWithTitle:@"Close preview" style:UIAlertActionStyleDefault handler:^(UIAlertAction *) { preview::closePreview(); }]];
-    [menu addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [menu addAction:[UIAlertAction actionWithTitle:@(preview::said("Close preview").c_str()) style:UIAlertActionStyleDefault handler:^(UIAlertAction *) { preview::closePreview(); }]];
+    [menu addAction:[UIAlertAction actionWithTitle:@(preview::said("Cancel").c_str()) style:UIAlertActionStyleCancel handler:nil]];
     menu.popoverPresentationController.sourceView = pill;
     menu.popoverPresentationController.sourceRect = pill.bounds;
     [[self topPresenter] presentViewController:menu animated:YES completion:nil];
@@ -511,7 +511,7 @@ UIButton *pillButton(CBPreviewPillWindow *window) {
     UIButtonConfiguration *look = [UIButtonConfiguration filledButtonConfiguration];
     look.cornerStyle = UIButtonConfigurationCornerStyleCapsule;
     look.buttonSize = UIButtonConfigurationSizeSmall;
-    look.title = @"Preview";
+    look.title = @(preview::said("Preview").c_str());
     look.imagePadding = 4;
     // The app's mark, where the system gives the app's icon by its name.
     if (UIImage *mark = [UIImage imageNamed:@"AppIcon"]) {
@@ -647,13 +647,13 @@ std::function<void()> showAlert(uint64_t window, const std::string &message, con
 // Don't Allow its preferred action, and neither of the cancel style, which Escape would press.
 std::function<void()> showConsent(uint64_t window, const std::string &message, const std::string &detail,
     std::function<void(std::optional<bool> isAllowed)> done) {
-    return showAlert(window, message, detail, {{@"Don't Allow", UIAlertActionStyleDefault, false}, {@"Allow", UIAlertActionStyleDefault, true}}, std::move(done));
+    return showAlert(window, message, detail, {{stringOf(said("Don't Allow")), UIAlertActionStyleDefault, false}, {stringOf(said("Allow")), UIAlertActionStyleDefault, true}}, std::move(done));
 }
 
 // Cancel its preferred action, of the cancel style, which Escape presses; Clear destructive.
 std::function<void()> showClearQuestion(uint64_t window, const std::string &message, const std::string &detail,
     std::function<void(std::optional<bool> isCleared)> done) {
-    return showAlert(window, message, detail, {{@"Cancel", UIAlertActionStyleCancel, false}, {@"Clear", UIAlertActionStyleDestructive, true}}, std::move(done));
+    return showAlert(window, message, detail, {{stringOf(said("Cancel")), UIAlertActionStyleCancel, false}, {stringOf(said("Clear")), UIAlertActionStyleDestructive, true}}, std::move(done));
 }
 #else
 namespace {
@@ -672,6 +672,8 @@ CBPreviewMenuTarget *menuTarget;
 NSMenuItem *previewItem;
 NSMenuItem *lineItem;
 NSMenuItem *permissionsItem;
+// The language its words are in.
+std::string menuLanguage;
 
 BOOL webFullScreenOf(WKWebView *web) {
     if (@available(macOS 12.3, *)) return web.configuration.preferences.elementFullscreenEnabled;
@@ -698,10 +700,10 @@ NSAttributedString *nameOverLine(const Shown &shown) {
 // Permissions: the project's name, then a check mark for each kind its user answered, on where Allow is kept; or that
 // nothing was asked yet.
 NSMenu *permissionsOf(const Shown &shown) {
-    NSMenu *menu = [[NSMenu alloc] initWithTitle:@"Permissions"];
+    NSMenu *menu = [[NSMenu alloc] initWithTitle:stringOf(said("Permissions"))];
     menu.autoenablesItems = NO;
     [menu addItemWithTitle:stringOf(shown.project) action:nil keyEquivalent:@""].enabled = NO;
-    if (shown.answers.empty()) [menu addItemWithTitle:@"Nothing asked yet." action:nil keyEquivalent:@""].enabled = NO;
+    if (shown.answers.empty()) [menu addItemWithTitle:stringOf(said("Nothing asked yet.")) action:nil keyEquivalent:@""].enabled = NO;
     for (const auto &[kind, isAllowed] : shown.answers) {
         NSMenuItem *item = [menu addItemWithTitle:stringOf(controlWordOf(kind)) action:@selector(change:) keyEquivalent:@""];
         item.target = menuTarget;
@@ -714,17 +716,22 @@ NSMenu *permissionsOf(const Shown &shown) {
 // Reload, the project's line, which does nothing, Permissions, Clear this project's data… and Close preview, before the
 // Window menu.
 void showMenu(const Shown &shown) {
+    if (previewItem && menuLanguage != wordsLanguage()) {
+        [previewItem.menu removeItem:previewItem];
+        previewItem = nil;
+    }
     if (!previewItem) {
+        menuLanguage = wordsLanguage();
         menuTarget = [CBPreviewMenuTarget new];
-        NSMenu *menu = [[NSMenu alloc] initWithTitle:@"Preview"];
+        NSMenu *menu = [[NSMenu alloc] initWithTitle:stringOf(said("Preview"))];
         menu.autoenablesItems = NO;
-        [menu addItemWithTitle:@"Reload" action:@selector(reload:) keyEquivalent:@""].target = menuTarget;
+        [menu addItemWithTitle:stringOf(said("Reload")) action:@selector(reload:) keyEquivalent:@""].target = menuTarget;
         lineItem = [menu addItemWithTitle:@"" action:nil keyEquivalent:@""];
         lineItem.enabled = NO;
-        permissionsItem = [menu addItemWithTitle:@"Permissions" action:nil keyEquivalent:@""];
-        [menu addItemWithTitle:@"Clear this project's data…" action:@selector(clear:) keyEquivalent:@""].target = menuTarget;
-        [menu addItemWithTitle:@"Close preview" action:@selector(closePreview:) keyEquivalent:@""].target = menuTarget;
-        previewItem = [[NSMenuItem alloc] initWithTitle:@"Preview" action:nil keyEquivalent:@""];
+        permissionsItem = [menu addItemWithTitle:stringOf(said("Permissions")) action:nil keyEquivalent:@""];
+        [menu addItemWithTitle:stringOf(said("Clear this project's data…")) action:@selector(clear:) keyEquivalent:@""].target = menuTarget;
+        [menu addItemWithTitle:stringOf(said("Close preview")) action:@selector(closePreview:) keyEquivalent:@""].target = menuTarget;
+        previewItem = [[NSMenuItem alloc] initWithTitle:stringOf(said("Preview")) action:nil keyEquivalent:@""];
         previewItem.submenu = menu;
     }
     lineItem.attributedTitle = nameOverLine(shown);

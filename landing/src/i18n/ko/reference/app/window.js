@@ -33,6 +33,8 @@ export default {
         'Handoff처럼 iOS나 macOS 앱이 이어받는 사용자 활동([사용자 활동](/reference/app/links/#user-activities)).',
     "The quick actions a long press of an iOS or Android app's icon shows ([Quick actions](/reference/app/links/#quick-actions)).":
         'iOS나 Android 앱 아이콘을 길게 누르면 나타나는 빠른 동작([빠른 동작](/reference/app/links/#quick-actions)).',
+    "The languages of the app's page, its default first, as `['en', 'tr', 'pt-BR']`. The system lists them for the app, and the page reads and changes the one in use ([App languages](/guide/app-languages/)).":
+        "앱 페이지의 언어이며 기본 언어를 맨 앞에 둡니다. 예: `['en', 'tr', 'pt-BR']`. 시스템이 앱의 언어로 이 언어들을 보여 주고, 페이지는 사용 중인 언어를 읽고 바꿉니다([앱의 언어](/guide/app-languages/)).",
     'The devices the page may use through `getUserMedia()` and `navigator.geolocation`, each with the reason iOS shows when it asks ([Devices](/reference/app/page/#devices)).':
         '페이지가 `getUserMedia()`와 `navigator.geolocation`으로 쓸 수 있는 장치와, iOS가 물을 때 표시하는 각 사유([장치](/reference/app/page/#devices)).',
     "The origins beyond the app's own whose pages load in the app, as `{ load: ['https://docs.example.com'] }`; any other link opens in the browser ([Security](/reference/app/security/)).":

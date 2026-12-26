@@ -35,6 +35,7 @@ export function appxManifest({
     publisherDisplayName,
     description,
     executable,
+    languages = [],
     urlSchemes = [],
     fileTypes = [],
     alias = null,
@@ -52,7 +53,7 @@ export function appxManifest({
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="${MIN_VERSION}" MaxVersionTested="${MAX_VERSION_TESTED}"/>
   </Dependencies>
   <Resources>
-    <Resource Language="en-us"/>
+${(languages.length > 0 ? languages : ['en-us']).map((code) => `    <Resource Language="${code}"/>`).join('\n')}
   </Resources>
   <Applications>
     <Application Id="App" Executable="${xmlText(executable)}" EntryPoint="Windows.FullTrustApplication">

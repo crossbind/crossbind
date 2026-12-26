@@ -50,6 +50,19 @@ const CLEARTEXT_CONFIG = `<?xml version="1.0" encoding="utf-8"?>
 </network-security-config>
 `;
 
+// The app's languages, of which Android's settings let its user choose the app's own.
+const LANGUAGES = 'crossbind_languages';
+const languagesXml = (languages) => `<?xml version="1.0" encoding="utf-8"?>
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+${languages.map((code) => `    <locale android:name="${code}" />`).join('\n')}
+</locale-config>
+`;
+// The page of such an app takes the new language itself, as language.choose() changes it, in place of the activity's
+// start anew, which the page of any other reads navigator.language at.
+const withLanguages = (manifest) => manifest
+    .replace('<application ', `<application android:localeConfig="@xml/${LANGUAGES}" android:supportsRtl="true" `)
+    .replace('|fontScale"', '|fontScale|locale|layoutDirection"');
+
 // The devices of app({ permissions }), which alone the page may ask for, whatever an extension's Java asks Android for.
 const permissionValues = (permissions) => `<?xml version="1.0" encoding="utf-8"?>
 <resources>
@@ -294,7 +307,7 @@ ${libraries.map((library) => `    implementation '${library}'\n`).join('')}}
 // class in it the activity calls.
 export default function writeGradleProject(to, {
     parts, id, label, version, icons = null, urlSchemes = [], fileTypes = [], links = [], shortcutItems = [], background = null, darkBackground = null,
-    permissions = [], java = [], extensionPermissions = [], manifests = [], resources = [], maven = [], cleartext = false, strings = {},
+    permissions = [], java = [], extensionPermissions = [], manifests = [], resources = [], maven = [], cleartext = false, strings = {}, languages = [],
 }) {
     const { name } = appConfig().general;
     if (parts.length === 0) throw new Error(`crossbind: no part of the Android app ${name} is built, so there is no Gradle project to write.`);
@@ -342,6 +355,10 @@ ${exclusions}
         text = text.replace('<application ', `<application android:fullBackupContent="@xml/crossbind_backup"
         android:dataExtractionRules="@xml/crossbind_extraction"
         tools:replace="android:fullBackupContent,android:dataExtractionRules" `);
+    }
+    if (languages.length > 0) {
+        fs.writeFileSync(path.join(main, 'res', 'xml', `${LANGUAGES}.xml`), languagesXml(languages));
+        text = withLanguages(text);
     }
     if (!text.includes(ACTIVITY_END) || !text.includes(INTERNET) || !text.includes(APPLICATION_END)) {
         throw new Error(`crossbind: ${manifest}, from the app host, has no activity or permissions to give app({ urlSchemes }) and app({ permissions }): update @crossbind/extension-app to match crossbind.`);

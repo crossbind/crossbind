@@ -145,8 +145,9 @@ device of the app's, the run giving WebView2 fake devices and the emulator a cam
 before it reads the frame's origin, and each way off the device a frame's code may try, against a listener of the run's
 own on the loopback: an open one fails the run but the two known ones, which it prints); the output's box at most 80% of
 the viewport's height with a step's longest output, scrolled into view, and the areas in view, a phone's tabs read off
-the screen and touched there by the run on Android; Learn's list where its user left it, over a step; no request off the
-app; an edit kept across the app's restart, and Reset; the theme as the system's, and on a phone as the system turns it;
+the screen and touched there by the run on Android; Learn's list where its user left it, over a step; Settings ›
+Language, whose every language the flow chooses in turn, the page's words, its direction and the tabs following each
+(but the tabs in the Simulator); no request off the app; an edit kept across the app's restart, and Reset; the theme as the system's, and on a phone as the system turns it;
 on Android, right after them, Back on a step a script opened, and at Learn's root the entries the history holds and how
 many Backs leave the app, which the run prints.
 With the account (`e2e/account.js`): the sign-in, a wrong number, Cancel, one started over another; Projects

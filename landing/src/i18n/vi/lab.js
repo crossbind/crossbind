@@ -14,7 +14,7 @@ export default {
     'Upload a copy of your web build to crossbind cloud and open it from any network.':
         'Tải một bản sao của bản dựng web lên crossbind cloud và mở từ bất kỳ mạng nào.',
     'Scan the QR code in the terminal or choose your project in the app’s Projects tab.':
-        'Quét mã QR trong terminal hoặc chọn dự án trong thẻ Projects của ứng dụng.',
+        'Quét mã QR trong terminal hoặc chọn dự án trong thẻ Dự án của ứng dụng.',
     'Follow a lesson and call a C++ or Rust function from JavaScript. Try the camera or clipboard on your device.':
         'Làm theo bài học để gọi hàm C++ hoặc Rust từ JavaScript. Thử dùng camera hoặc bộ nhớ tạm của thiết bị.',
     'Run the bundled samples without signing in. Sign in to compile your own C++ or Rust code.':

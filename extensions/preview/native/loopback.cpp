@@ -133,9 +133,9 @@ std::string escapedHtml(const std::string &text) {
 // A page of these words, which loads nothing and sends nothing on, the connection's answer.
 void respond(Connection &connection, int status, const std::string &reason, const std::string &words) {
     if (connection.isAnswered.exchange(true)) return;
-    const std::string body = "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">"
+    const std::string body = "<!doctype html><html lang=\"" + wordsLanguage() + "\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">"
                              "<meta name=\"color-scheme\" content=\"light dark\"><title>crossbind</title>"
-                             "<style>body{font:17px/1.5 system-ui,sans-serif;margin:4em auto;max-width:32em;padding:0 1em}</style><p>"
+                             "<style>body{font:17px/1.5 system-ui,sans-serif;margin:4em auto;max-width:32em;padding:0 1em}</style><p dir=\"auto\">"
                              + escapedHtml(words) + "</p></html>\n";
     const std::string sent = "HTTP/1.1 " + std::to_string(status) + " " + reason + "\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: "
                              + std::to_string(body.size())

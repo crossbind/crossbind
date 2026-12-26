@@ -35,6 +35,8 @@ export default {
         'Aktivitas pengguna yang dilanjutkan aplikasi iOS atau macOS, seperti yang dilakukan Handoff ([Aktivitas pengguna](/reference/app/links/#user-activities)).',
     "The quick actions a long press of an iOS or Android app's icon shows ([Quick actions](/reference/app/links/#quick-actions)).":
         'Tindakan cepat yang ditampilkan saat ikon aplikasi iOS atau Android ditekan lama ([Tindakan cepat](/reference/app/links/#quick-actions)).',
+    "The languages of the app's page, its default first, as `['en', 'tr', 'pt-BR']`. The system lists them for the app, and the page reads and changes the one in use ([App languages](/guide/app-languages/)).":
+        "Bahasa halaman aplikasi, dengan bahasa default di urutan pertama, seperti `['en', 'tr', 'pt-BR']`. Sistem mencantumkannya untuk aplikasi, dan halaman membaca serta mengubah bahasa yang dipakai ([Bahasa aplikasi](/guide/app-languages/)).",
     'The devices the page may use through `getUserMedia()` and `navigator.geolocation`, each with the reason iOS shows when it asks ([Devices](/reference/app/page/#devices)).':
         'Perangkat yang boleh dipakai halaman melalui `getUserMedia()` dan `navigator.geolocation`, masing-masing dengan alasan yang ditampilkan iOS saat bertanya ([Akses perangkat](/reference/app/page/#devices)).',
     "The origins beyond the app's own whose pages load in the app, as `{ load: ['https://docs.example.com'] }`; any other link opens in the browser ([Security](/reference/app/security/)).":

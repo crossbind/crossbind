@@ -4,7 +4,8 @@ export {
     activityTypeOwners, appLinkParts, fileTypeOwners, iosDocumentTypes, iosShortcutItems, linkOwners, macDocumentTypes,
     shortcutItemOwners,
 } from './utils/appLaunches.js';
-export { androidAppId, appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor, appDisplayName, appEncryption, appFiles, appHeader, appId, appOptionName, appPermissions, appPrivacy, appUrlSchemes, iosAppGroup, iosMultipleWindows, macEntitlements, macMinimumVersion, PRIVACY_CATEGORIES, urlSchemeOwners, usageDescriptions } from './utils/appOptions.js';
+export { appLanguages, appleLanguageKeys } from './utils/appLanguages.js';
+export { androidAppId, appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor, appDisplayName, appEncryption, appFiles, appHeader, appId, appleInfoTexts, appOptionName, appPermissions, appPrivacy, appUrlSchemes, iosAppGroup, iosMultipleWindows, macEntitlements, macMinimumVersion, PRIVACY_CATEGORIES, urlSchemeOwners, usageDescriptions } from './utils/appOptions.js';
 export {
     isHeader, targetFrameworks, targetModule, targetPlist, widgetsWithoutBackground,
 } from './utils/appTargets.js';

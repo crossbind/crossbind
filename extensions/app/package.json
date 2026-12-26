@@ -28,6 +28,7 @@
         "@crossbind/extension-dmg": "workspace:^",
         "@crossbind/extension-files": "workspace:^",
         "@crossbind/extension-instance": "workspace:^",
+        "@crossbind/extension-language": "workspace:^",
         "@crossbind/extension-links": "workspace:^",
         "@crossbind/extension-menu": "workspace:^",
         "@crossbind/extension-msix": "workspace:^",

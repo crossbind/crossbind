@@ -42,7 +42,7 @@ const withProjects = (cloud) => ({
     app: {
         urlSchemes: ['dev.crossbind.lab'],
         links: ['crossbind.dev/open'],
-        sources: ['native/preview.cpp', 'native/cloud.cpp', 'native/opener.cpp', 'native/clearing.cpp', 'native/indicator.cpp', 'native/requests.cpp', 'native/consents.cpp', 'native/values.cpp'],
+        sources: ['native/preview.cpp', 'native/cloud.cpp', 'native/opener.cpp', 'native/clearing.cpp', 'native/indicator.cpp', 'native/requests.cpp', 'native/consents.cpp', 'native/values.cpp', 'native/words.cpp'],
         macos: APPLE,
         ios: APPLE,
         windows: { sources: ['native/windows.cpp', 'native/loopback.cpp'], libraries: ['advapi32', 'bcrypt', 'comctl32', 'ws2_32'] },
@@ -88,6 +88,15 @@ test("without Projects the extension takes no role, declares the app's scheme bu
     }
 });
 
+test('the text of the local network is the one given, in each language', () => {
+    const { app } = declared({ localNetwork: { en: 'To open your project.', tr: 'Projenizi açmak için.' } });
+    for (const { plist, localizedPlist } of [app.macos, app.ios]) {
+        assert.equal(plist.NSLocalNetworkUsageDescription, 'To open your project.');
+        assert.deepEqual(localizedPlist, { tr: { NSLocalNetworkUsageDescription: 'Projenizi açmak için.' } });
+    }
+    assert.throws(() => preview({ localNetwork: { tr: 'Projenizi açmak için.' } }), /^Error: crossbind: preview's localNetwork is the text the system shows/);
+});
+
 test('a projects that is no boolean is refused', () => {
     for (const projects of ['off', 'false', 0, 1, null, {}]) {
         assert.throws(() => preview({ projects }), /^Error: crossbind: preview's projects is true for an app with Projects, as when it is left out, or false for one without them, not /, JSON.stringify(projects));
@@ -109,6 +118,6 @@ test("each function the extension's native sources register is the account's or 
         assert.equal(lists, 1, `${name} is on ${lists} of the account's and Projects' lists`);
     }
     assert.deepEqual([...registered].sort(), [...ACCOUNT_FUNCTIONS, ...PROJECTS_FUNCTIONS].sort());
-    assert.equal(ACCOUNT_FUNCTIONS.length, 7);
+    assert.equal(ACCOUNT_FUNCTIONS.length, 8);
     assert.equal(PROJECTS_FUNCTIONS.length, 8);
 });

@@ -412,6 +412,7 @@ void crossbind_extension_preview(crossbind::Registry &registry) {
     registry.function("preview.account", preview::accountFunction);
     registry.function("preview.useAccount", preview::useAccount);
     preview::addCloudFunctions(registry);
+    preview::addWords(registry);
     const bool hasProjects = preview::config().hasProjects;
     // A link of the app's scheme may return a sign-in. With Projects, another, or on a phone one of crossbind.dev/open,
     // names a session alone, which the app's page opens from the account's list: the preview open ends, so that the page
@@ -420,7 +421,7 @@ void crossbind_extension_preview(crossbind::Registry &registry) {
         if (preview::takeSignInLink(open.url) || !hasProjects) return;
         const std::string session = preview::linkedSession(open.url).value_or("");
         preview::endPreview();
-        if (session.empty()) preview::holdEvent("link", crossbind::Value::Object{{"message", "This link opens no preview."}});
+        if (session.empty()) preview::holdEvent("link", crossbind::Value::Object{{"message", preview::said("This link opens no preview.")}});
         else preview::holdEvent("link", crossbind::Value::Object{{"session", session}});
     });
     // An app without Projects has the account and its compiles alone: none of Projects' functions, no page's request

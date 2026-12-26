@@ -1,0 +1,15 @@
+{
+    "title": "crossbind Lab",
+    "shortDescription": "crossbind로 만드는 프로젝트를 PC에서 별도의 창으로 열고, JavaScript에서 호출하는 C++와 Rust를 작성하세요.",
+    "copyrightAndTrademarkInfo": "© 2026 Buğra Sarı",
+    "features": [
+        "crossbind로 만드는 프로젝트를 각각 별도의 창에서 엽니다",
+        "프로젝트를 컴퓨터에서 바로, 또는 업로드한 스냅샷에서 보여 줍니다",
+        "계정의 프로젝트를 나열하고 마지막으로 연 뒤 바뀐 스냅샷을 표시합니다",
+        "카메라, 마이크, 위치를 쓰려는 프로젝트마다 묻습니다",
+        "JavaScript에서 호출하는 C++와 Rust 샘플을 계정 없이 실행합니다",
+        "로그인하면 직접 작성한 C++와 Rust 함수를 컴파일합니다",
+        "읽으면서 실행하는 짧은 수업으로 가르칩니다"
+    ],
+    "keywords": ["webassembly", "c++", "rust", "javascript", "앱 미리 보기", "코드 플레이그라운드", "개발자 도구"]
+}

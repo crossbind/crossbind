@@ -12,6 +12,7 @@ declare module '@crossbind/extension-app/page' {
     export * from '@crossbind/core-app-page';
     export * from '@crossbind/extension-back/page';
     export * from '@crossbind/extension-dialog/page';
+    export * from '@crossbind/extension-language/page';
     export * from '@crossbind/extension-menu/page';
     export * from '@crossbind/extension-shell/page';
     export type { OpenFiles } from '@crossbind/extension-files/page';

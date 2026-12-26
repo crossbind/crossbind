@@ -83,15 +83,15 @@ HRESULT CALLBACK onQuestion(HWND dialog, UINT notification, WPARAM, LPARAM, LONG
     return S_OK;
 }
 
-// A task dialog of the window, modal to it alone and titled with the app's name, of these buttons and the system's
-// common ones, the default one taking Return and the first focus. Its modal loop runs in a task of the main thread, which
+// A task dialog of the window, modal to it alone and titled with the app's name, of these buttons, each its command and
+// its word, the default one taking Return and the first focus. Its modal loop runs in a task of the main thread, which
 // holds the answers of the window's pages until it closes, as a message dialog's does; it closes by a message of its own,
 // which passes that, as its closing button. done gets the button pressed, or none where it could not show.
-std::function<void()> askInDialog(uint64_t window, const std::string &message, const std::string &detail, std::vector<TASKDIALOG_BUTTON> buttons,
-    TASKDIALOG_COMMON_BUTTON_FLAGS common, int byDefault, int closing, std::function<void(std::optional<int> clicked)> done) {
+std::function<void()> askInDialog(uint64_t window, const std::string &message, const std::string &detail, std::vector<std::pair<int, std::wstring>> buttons,
+    int byDefault, int closing, std::function<void(std::optional<int> clicked)> done) {
     auto asked = std::make_shared<Asked>();
     asked->closing = closing;
-    crossbind::onMainThread([window, message, detail, buttons, common, byDefault, done, asked] {
+    crossbind::onMainThread([window, message, detail, buttons, byDefault, done, asked] {
         const std::optional<crossbind::Window> open = crossbind::windowOf(window);
         HWND parent = static_cast<HWND>(open ? open->native() : crossbind::appWindow());
         if (!parent) {
@@ -101,17 +101,18 @@ std::function<void()> askInDialog(uint64_t window, const std::string &message, c
         const std::wstring title = wide(crossbind::appName());
         const std::wstring instruction = wide(message);
         const std::wstring content = wide(detail);
+        std::vector<TASKDIALOG_BUTTON> shownButtons;
+        for (const auto &[command, word] : buttons) shownButtons.push_back({command, word.c_str()});
         TASKDIALOGCONFIG config{};
         config.cbSize = sizeof config;
         config.hwndParent = parent;
         config.dwFlags = TDF_POSITION_RELATIVE_TO_WINDOW;
-        config.dwCommonButtons = common;
         config.pszWindowTitle = title.c_str();
         config.pszMainIcon = TD_INFORMATION_ICON;
         config.pszMainInstruction = instruction.c_str();
         config.pszContent = content.c_str();
-        config.cButtons = static_cast<UINT>(buttons.size());
-        config.pButtons = buttons.data();
+        config.cButtons = static_cast<UINT>(shownButtons.size());
+        config.pButtons = shownButtons.data();
         config.nDefaultButton = byDefault;
         config.pfCallback = onQuestion;
         config.lpCallbackData = reinterpret_cast<LONG_PTR>(asked.get());
@@ -266,7 +267,7 @@ void dropItems(HMENU menu) {
 HMENU permissionsOf(const Shown &shown) {
     HMENU menu = CreatePopupMenu();
     insertItem(menu, 0, PROJECT_ITEM, menuText(shown.project), MFS_DISABLED);
-    if (shown.answers.empty()) insertItem(menu, 1, NOTHING_ITEM, L"Nothing asked yet.", MFS_DISABLED);
+    if (shown.answers.empty()) insertItem(menu, 1, NOTHING_ITEM, wide(said("Nothing asked yet.")), MFS_DISABLED);
     UINT at = 1;
     for (const auto &[kind, isAllowed] : shown.answers) {
         for (const auto &[named, item] : KIND_ITEMS) {
@@ -282,12 +283,12 @@ void setItems(HWND window, const Shown &shown) {
     HMENU menu = GetSystemMenu(window, FALSE);
     if (!menu) return;
     dropItems(menu);
-    insertItem(menu, 0, RELOAD_ITEM, L"Reload", MFS_ENABLED);
+    insertItem(menu, 0, RELOAD_ITEM, wide(said("Reload")), MFS_ENABLED);
     insertItem(menu, 1, NAME_ITEM, menuText(shown.project), MFS_DISABLED);
     insertItem(menu, 2, LINE_ITEM, menuText(shown.line), MFS_DISABLED);
-    insertItem(menu, 3, PERMISSIONS_ITEM, L"Permissions", MFS_ENABLED, permissionsOf(shown));
-    insertItem(menu, 4, CLEAR_ITEM, L"Clear this project's data\u2026", MFS_ENABLED);
-    insertItem(menu, 5, CLOSE_ITEM, L"Close preview", MFS_ENABLED);
+    insertItem(menu, 3, PERMISSIONS_ITEM, wide(said("Permissions")), MFS_ENABLED, permissionsOf(shown));
+    insertItem(menu, 4, CLEAR_ITEM, wide(said("Clear this project's data\xE2\x80\xA6")), MFS_ENABLED);
+    insertItem(menu, 5, CLOSE_ITEM, wide(said("Close preview")), MFS_ENABLED);
     MENUITEMINFOW separator{};
     separator.cbSize = sizeof separator;
     separator.fMask = MIIM_ID | MIIM_FTYPE;
@@ -373,14 +374,14 @@ bool asksForLocalNetwork() { return false; }
 // Don't Allow its default button; with no cancel of its own, Escape, Alt+F4 and its close button leave it up.
 std::function<void()> showConsent(uint64_t window, const std::string &message, const std::string &detail,
     std::function<void(std::optional<bool> isAllowed)> done) {
-    return askInDialog(window, message, detail, {{ALLOW_BUTTON, L"Allow"}, {DONT_ALLOW_BUTTON, L"Don't Allow"}}, 0, DONT_ALLOW_BUTTON, DONT_ALLOW_BUTTON,
+    return askInDialog(window, message, detail, {{ALLOW_BUTTON, wide(said("Allow"))}, {DONT_ALLOW_BUTTON, wide(said("Don't Allow"))}}, DONT_ALLOW_BUTTON, DONT_ALLOW_BUTTON,
         [done](std::optional<int> clicked) { done(clicked ? std::optional<bool>(*clicked == ALLOW_BUTTON) : std::nullopt); });
 }
 
-// The system's Cancel its default button, which Escape, Alt+F4 and its close button press as well.
+// Cancel its default button, which Escape, Alt+F4 and its close button press as well.
 std::function<void()> showClearQuestion(uint64_t window, const std::string &message, const std::string &detail,
     std::function<void(std::optional<bool> isCleared)> done) {
-    return askInDialog(window, message, detail, {{CLEAR_BUTTON, L"Clear"}}, TDCBF_CANCEL_BUTTON, IDCANCEL, IDCANCEL,
+    return askInDialog(window, message, detail, {{CLEAR_BUTTON, wide(said("Clear"))}, {IDCANCEL, wide(said("Cancel"))}}, IDCANCEL, IDCANCEL,
         [done](std::optional<int> clicked) { done(clicked ? std::optional<bool>(*clicked == CLEAR_BUTTON) : std::nullopt); });
 }
 

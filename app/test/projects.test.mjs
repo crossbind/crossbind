@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_PACKAGES } from '../../tooling/playground/compiler/validate.js';
 import {
-    FULL_WORDS, checkingWords, cloudHostOf, compilingOf, leftWords, openLines, openRows, projectsState, rowLine,
+    checkingWords, cloudHostOf, compilingOf, leftWords, openLines, openRows, projectsState, rowLine,
 } from '../src/projects.js';
 
 const ACCOUNT = { id: '1099511627777', name: 'made-up-dev' };
@@ -68,7 +67,6 @@ test("what is left of the day's compiles, as the cloud counts it, and the packag
     assert.equal(leftWords(18), '18 compiles left today');
     assert.equal(leftWords(1), '1 compile left today');
     assert.equal(leftWords(0), '0 compiles left today');
-    assert.equal(FULL_WORDS, `A project uses ${MAX_PACKAGES} packages at most.`);
 });
 
 test("Settings names the cloud a build asks where it is not production's", () => {

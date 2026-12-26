@@ -1,5 +1,6 @@
 import { AGENT_URL } from '../data.js';
 import { bookOf } from '../docs/book.js';
+import appLanguages from './pages/app-languages.js';
 import appStore from './pages/app-store.js';
 import apps from './pages/apps.js';
 import browser from './pages/browser.js';
@@ -69,7 +70,7 @@ export const GUIDE = bookOf('guide', GUIDE_BASE, [
     { label: 'Tools', pages: [vite, webpackRspack, rollup, rsbuild, esbuildBun, nextjs, metro] },
     { label: 'Files and threads', pages: [files, dataFiles, threads] },
     { label: 'Build', pages: [performance, customizingABuild, remoteBuilds] },
-    { label: 'Apps', pages: [apps, windows, menusAndTray, nativeFunctions, nativeUI] },
+    { label: 'Apps', pages: [apps, windows, menusAndTray, nativeFunctions, nativeUI, appLanguages] },
     { label: 'Distribute', pages: [installers, updates, firstAppStoreRelease, appStore, googlePlay, githubReleases, wingetMicrosoftStore, licenses] },
     { label: 'Extending', pages: [writingAnExtension, publishingALibrary] },
     { label: 'Help', pages: [troubleshooting, migration] },

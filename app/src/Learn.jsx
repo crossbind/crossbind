@@ -12,6 +12,7 @@ import { useRunner } from '@crossbind/learn/src/useRunner.js';
 import Bench from './Bench.jsx';
 import { takePicture } from './camera.js';
 import { DEVICE_STEPS, isDeviceStep, namesOf } from './device.js';
+import { i18n, t } from './i18n/index.js';
 import { usePages } from './pages.js';
 import { impact } from './phone.js';
 import {
@@ -37,7 +38,6 @@ const deviceFilesOf = (sample) => Object.fromEntries(Object.entries(DEVICE_FILES
     .map(([file, text]) => [file.slice(`../../tooling/learn/src/device/${sample}/`.length), text]));
 const LEARN_SAMPLES = [...SAMPLES, ...DEVICE_STEPS.map(({ sample, title }) => ({ id: sample, title, project: { files: deviceFilesOf(sample), packages: [] } }))];
 const sampleOf = (id) => LEARN_SAMPLES.find((sample) => sample.id === id);
-const STEPS = [...stepsOf(__CROSSBIND_VERSION__), ...DEVICE_STEPS.map((step) => ({ ...step, path: step.sample }))];
 
 // What a device step's run gets of the page, in its own role: a dialog that its call answers once it closed, and the
 // clipboard written, with nothing of what the system gave; one picture of the camera (camera.js); what its user typed
@@ -48,15 +48,24 @@ const PERFORMED = Object.freeze({
     'dialog.message': async ({ message }) => { await dialog.message({ message }); },
     'clipboard.writeText': async ({ text }) => { await writeText(text); },
     'sheet.present': async ({ title, input }, signal) => {
-        const content = [{ type: 'input', id: 'answer', label: input, required: true }, { type: 'button', id: 'done', label: 'Done' }];
+        const content = [{ type: 'input', id: 'answer', label: input, required: true }, { type: 'button', id: 'done', label: t('Done') }];
         return (await sheet.present({ title, content, signal }))?.values.answer ?? null;
     },
     'actions.show': ({ title, items }, signal) => actions.show({ title, items: items.map((item) => ({ id: item, title: item })), signal }),
     'haptics.impact': async ({ pattern }, ended) => { await playRhythm({ pattern, impact, ended }); },
 });
 const perform = async (name, made, ended) => PERFORMED[name](made, ended);
-const SECTIONS = sectionsOf(STEPS);
-const NUMBERS = new Map(SECTIONS.flatMap((section) => section.pages.map((page) => [page.path, page.number])));
+
+// The steps in the page's language, made once a language: { steps, sections, numbers }.
+const made = new Map();
+function lessons() {
+    if (!made.has(i18n.lang)) {
+        const steps = stepsOf(__CROSSBIND_VERSION__);
+        const sections = sectionsOf(steps);
+        made.set(i18n.lang, { steps, sections, numbers: new Map(sections.flatMap((section) => section.pages.map((page) => [page.path, page.number]))) });
+    }
+    return made.get(i18n.lang);
+}
 const CODE_STYLE = { fontSize: '0.88em', padding: '1px 4px' };
 const text = (value) => inline(value, TOKENS, CODE_STYLE);
 
@@ -94,7 +103,7 @@ function useRelay(id) {
             names: namesOf(id),
             ask: (name) => new Promise((resolve) => {
                 asking.current = resolve;
-                setQuestion(askedWords(name));
+                setQuestion(name);
             }),
             perform,
         });
@@ -109,7 +118,7 @@ function useRelay(id) {
     };
     const endsOnInactive = () => latest.current?.endsOnInactive() ?? true;
     return {
-        question, answer, relay, endsOnInactive,
+        question: question && askedWords(question), answer, relay, endsOnInactive,
     };
 }
 
@@ -117,14 +126,15 @@ function Step({
     id, isShown, drafts, isWide, account, compile, left, onSignIn, onEdit, onReset, onOpen, onBack,
 }) {
     const sample = sampleOf(id);
-    const index = STEPS.findIndex((step) => step.sample === id);
-    const step = STEPS[index];
-    const next = STEPS[index + 1];
+    const { steps, numbers } = lessons();
+    const index = steps.findIndex((step) => step.sample === id);
+    const step = steps[index];
+    const next = steps[index + 1];
     const isDevice = isDeviceStep(id);
     const {
         question, answer, relay, endsOnInactive,
     } = useRelay(id);
-    const runner = useRunner({ ...compilingOf(account, compile), prebuilt: appPrebuilt, relay: isDevice ? relay : undefined });
+    const runner = useRunner({ ...compilingOf(account, compile), prebuilt: appPrebuilt, relay: isDevice ? relay : undefined, i18n });
     useEffect(() => () => runner.stop(), []);
     useEffect(() => {
         if (isDevice && !isShown) runner.stop();
@@ -148,8 +158,8 @@ function Step({
     }, []);
     const crumb = (
         <div class="crumb">
-            <button type="button" onClick={onBack}>‹ Learn</button>
-            <span class="at">{`${NUMBERS.get(id)} · ${step.part}`}</span>
+            <button type="button" onClick={onBack}>{`‹ ${t('Learn')}`}</button>
+            <span class="at">{`${numbers.get(id)} · ${step.part}`}</span>
         </div>
     );
     const bench = (
@@ -170,7 +180,7 @@ function Step({
     );
     const onward = next && (
         <button type="button" class="next" onClick={() => onOpen(next.sample)}>
-            <span><span class="num">{NUMBERS.get(next.sample)}</span>{next.title}</span>
+            <span><span class="num">{numbers.get(next.sample)}</span>{next.title}</span>
             <span class="go">›</span>
         </button>
     );
@@ -219,8 +229,8 @@ export default function Learn({
     }
     return (
         <div ref={pages.root} class="page">
-            <div class="head"><h1>Learn</h1></div>
-            {SECTIONS.map((section) => (
+            <div class="head"><h1>{t('Learn')}</h1></div>
+            {lessons().sections.map((section) => (
                 <section key={section.label} aria-label={section.label}>
                     <div class="label">{section.label}</div>
                     <div class="rows">

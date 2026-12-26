@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { actions, refresh, sheet } from '@crossbind/extension-native-ui/page';
+import { t } from './i18n/index.js';
 import { useLayer } from './layers.js';
 import { IS_PHONE, feelEnd, impact } from './phone.js';
 import { openRows } from './projects.js';
@@ -48,14 +49,14 @@ export function useSystemSheet({
         async function show() {
             if (stage === 'failed') {
                 feelEnd('failed');
-                await askSheet(session.project?.name ?? 'Open a preview', [
-                    { type: 'text', text: words }, { type: 'button', id: 'ok', label: 'OK' },
+                await askSheet(session.project?.name ?? t('Open a preview'), [
+                    { type: 'text', text: words }, { type: 'button', id: 'ok', label: t('OK') },
                 ], signal);
                 return onCancel;
             }
             if (stage === 'removing') {
-                const title = `Remove ${checked.project.name}’s snapshot from crossbind cloud?`;
-                return await ask(actions.show, { title, items: [{ id: 'remove', title: 'Remove' }] }, signal) ? onRemove : onKeep;
+                const title = t('Remove {name}’s snapshot from crossbind cloud?', { name: checked.project.name });
+                return await ask(actions.show, { title, items: [{ id: 'remove', title: t('Remove') }] }, signal) ? onRemove : onKeep;
             }
             const { title, content } = openRows(checked);
             const action = await askSheet(title, content, signal);

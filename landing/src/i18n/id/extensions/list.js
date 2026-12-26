@@ -43,6 +43,8 @@ export default {
     'Links, files and shortcuts': 'Tautan, file, dan pintasan',
     'URL schemes and, on a phone, the https links of your sites': 'Skema URL dan, di ponsel, tautan https situs Anda',
     'The files the system opens the app with': 'File yang dibuka sistem dengan aplikasi ini',
+    "An app's language, which follows the system or its user's choice":
+        'Bahasa aplikasi, yang mengikuti sistem atau pilihan penggunanya',
     'Keeps a desktop app to one instance, handing later launches to the one running':
         'Membatasi aplikasi desktop pada satu instans, dan meneruskan peluncuran berikutnya ke instans yang sedang berjalan',
     "The quick actions of a phone app's icon": 'Tindakan cepat pada ikon aplikasi ponsel',

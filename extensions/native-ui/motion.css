@@ -1,3 +1,4 @@
+:root[dir='rtl'] { --cb-motion-way: -1; }
 @media (prefers-reduced-motion: no-preference) {
     :root[data-cb-motion]::view-transition-group(root) { animation: none; }
     :root[data-cb-motion]::view-transition-old(root),
@@ -16,12 +17,12 @@
     :root[data-cb-motion="android-back"]::view-transition-new(root) { animation-name: cb-back-enter; }
     :root[data-cb-motion="android-back"]::view-transition-old(root) { animation-name: cb-back-exit; }
 }
-@keyframes cb-slide { from { transform: translateX(100%); } }
-@keyframes cb-recede { to { transform: translateX(-30%); opacity: .7; } }
-@keyframes cb-enter { from { transform: translateX(36px); opacity: 0; } }
-@keyframes cb-exit { to { transform: translateX(-36px); opacity: 0; } }
+@keyframes cb-slide { from { transform: translateX(calc(100% * var(--cb-motion-way, 1))); } }
+@keyframes cb-recede { to { transform: translateX(calc(-30% * var(--cb-motion-way, 1))); opacity: .7; } }
+@keyframes cb-enter { from { transform: translateX(calc(36px * var(--cb-motion-way, 1))); opacity: 0; } }
+@keyframes cb-exit { to { transform: translateX(calc(-36px * var(--cb-motion-way, 1))); opacity: 0; } }
 /* The ways back have their own: a reversed animation reverses its easing too, and would start slow. */
-@keyframes cb-leave { to { transform: translateX(100%); } }
-@keyframes cb-return { from { transform: translateX(-30%); opacity: .7; } }
-@keyframes cb-back-enter { from { transform: translateX(-36px); opacity: 0; } }
-@keyframes cb-back-exit { to { transform: translateX(36px); opacity: 0; } }
+@keyframes cb-leave { to { transform: translateX(calc(100% * var(--cb-motion-way, 1))); } }
+@keyframes cb-return { from { transform: translateX(calc(-30% * var(--cb-motion-way, 1))); opacity: .7; } }
+@keyframes cb-back-enter { from { transform: translateX(calc(-36px * var(--cb-motion-way, 1))); opacity: 0; } }
+@keyframes cb-back-exit { to { transform: translateX(calc(36px * var(--cb-motion-way, 1))); opacity: 0; } }

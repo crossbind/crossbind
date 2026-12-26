@@ -1,0 +1,9 @@
+{
+    "name": "crossbind Lab",
+    "subtitle": "在你的裝置上開啟你的專案",
+    "promotionalText": "執行一個指令，掃描 QR 碼，你正在建置的專案就會在 iPhone、iPad 或 Mac 上開啟。",
+    "keywords": ["webassembly", "wasm", "c++", "rust", "javascript", "預覽", "原生", "程式碼", "編譯器", "程式設計", "開發者"],
+    "supportUrl": "https://crossbind.dev/zh-TW/support/",
+    "marketingUrl": "https://crossbind.dev/zh-TW/lab/",
+    "privacyPolicyUrl": "https://crossbind.dev/zh-TW/privacy/"
+}

@@ -50,8 +50,9 @@ const DEV_LOCAL_NETWORK = { NSLocalNetworkUsageDescription: 'The development bui
 
 // The app's Info.plist, with the keys its extensions give, and the App Group its native code reads where the targets of
 // its extensions' share one.
-const infoPlist = (name, urlSchemes, fileTypes, activityTypes, shortcutItems, hasBackground, usage, encryption, multipleWindows, appGroup, plist) => mergedPlist({
+const infoPlist = (name, urlSchemes, fileTypes, activityTypes, shortcutItems, hasBackground, usage, encryption, multipleWindows, appGroup, plist, languageKeys) => mergedPlist({
     CFBundleDevelopmentRegion: 'en',
+    ...languageKeys,
     CFBundleDisplayName: name,
     CFBundleExecutable: '$(EXECUTABLE_NAME)',
     CFBundleIdentifier: '$(PRODUCT_BUNDLE_IDENTIFIER)',
@@ -75,8 +76,32 @@ const infoPlist = (name, urlSchemes, fileTypes, activityTypes, shortcutItems, ha
     ...(appGroup ? { CrossbindAppGroup: appGroup } : {}),
 }, plist);
 
+// The texts iOS and macOS show of the Info.plist in each language, which each reads from its own folder of the app's resources.
+const INFO_TEXTS = 'InfoPlist.strings';
+export const writeInfoTexts = (resources, texts) => Object.entries(texts).forEach(([language, keys]) => {
+    fs.mkdirSync(`${resources}/${language}.lproj`, { recursive: true });
+    fs.writeFileSync(`${resources}/${language}.lproj/${INFO_TEXTS}`, xmlPlist(keys));
+});
+
+function infoTextObjects(languages) {
+    const id = (index) => `CD${index.toString(16).toUpperCase().padStart(22, '0')}`;
+    const [group, build, ...files] = [id(1), id(2), ...languages.map((_, index) => id(index + 3))];
+    if (languages.length === 0) return { group: [], build: [], objects: {} };
+    return {
+        group: [group],
+        build: [build],
+        objects: {
+            [group]: { isa: 'PBXVariantGroup', children: files, name: INFO_TEXTS, sourceTree: '<group>' },
+            [build]: { isa: 'PBXBuildFile', fileRef: group },
+            ...Object.fromEntries(languages.map((language, index) => [files[index], {
+                isa: 'PBXFileReference', lastKnownFileType: 'text.plist.strings', name: language, path: `${language}.lproj/${INFO_TEXTS}`, sourceTree: '<group>',
+            }])),
+        },
+    };
+}
+
 // The project's objects: the app's target, and the targets its extensions add, which the app depends on and embeds.
-function objects(name, targetSettings, hasAssets, hasPrivacy, added) {
+function objects(name, targetSettings, hasAssets, hasPrivacy, added, languageKeys, infoTexts) {
     const file = (path, type) => ({ isa: 'PBXFileReference', lastKnownFileType: type, path, sourceTree: '<group>' });
     const phase = (isa, files, extra = {}) => ({ isa, buildActionMask: 2147483647, files, runOnlyForDeploymentPostprocessing: 0, ...extra });
     const configuration = (configurationName, buildSettings) => ({ isa: 'XCBuildConfiguration', buildSettings, name: configurationName });
@@ -93,9 +118,11 @@ function objects(name, targetSettings, hasAssets, hasPrivacy, added) {
         [ID.privacyBuild]: { isa: 'PBXBuildFile', fileRef: ID.privacy },
     } : {};
     const hasTargets = added.targets.length > 0;
+    const texts = infoTextObjects(Object.keys(infoTexts));
     return {
         ...assets,
         ...privacy,
+        ...texts.objects,
         ...added.objects,
         [ID.main]: file('main.m', 'sourcecode.c.objc'),
         [ID.info]: file('Info.plist', 'text.plist.xml'),
@@ -110,12 +137,12 @@ function objects(name, targetSettings, hasAssets, hasPrivacy, added) {
         [ID.hermesEmbed]: { isa: 'PBXBuildFile', fileRef: ID.hermes, settings: { ATTRIBUTES: ['CodeSignOnCopy', 'RemoveHeadersOnCopy'] } },
         [ID.sources]: phase('PBXSourcesBuildPhase', [ID.mainBuild]),
         [ID.frameworks]: phase('PBXFrameworksBuildPhase', [ID.hermesLink]),
-        [ID.resources]: phase('PBXResourcesBuildPhase', [ID.appBuild, ...(hasAssets ? [ID.assetsBuild] : []), ...(hasPrivacy ? [ID.privacyBuild] : [])]),
+        [ID.resources]: phase('PBXResourcesBuildPhase', [ID.appBuild, ...(hasAssets ? [ID.assetsBuild] : []), ...(hasPrivacy ? [ID.privacyBuild] : []), ...texts.build]),
         [ID.embed]: phase('PBXCopyFilesBuildPhase', [ID.hermesEmbed], { dstPath: '', dstSubfolderSpec: 10, name: 'Embed Frameworks' }),
         ...(hasTargets ? { [ID.embedTargets]: phase('PBXCopyFilesBuildPhase', added.embedded, { dstPath: '', dstSubfolderSpec: 13, name: 'Embed Foundation Extensions' }) } : {}),
         [ID.mainGroup]: {
             isa: 'PBXGroup',
-            children: [ID.main, ID.info, ID.app, ...(hasAssets ? [ID.assets] : []), ...(hasPrivacy ? [ID.privacy] : []), ID.hermes, ...added.groups, ID.products],
+            children: [ID.main, ID.info, ID.app, ...(hasAssets ? [ID.assets] : []), ...(hasPrivacy ? [ID.privacy] : []), ...texts.group, ID.hermes, ...added.groups, ID.products],
             sourceTree: '<group>',
         },
         [ID.products]: { isa: 'PBXGroup', children: [ID.product, ...added.products], name: 'Products', sourceTree: '<group>' },
@@ -134,9 +161,9 @@ function objects(name, targetSettings, hasAssets, hasPrivacy, added) {
             isa: 'PBXProject',
             buildConfigurationList: ID.projectConfigs,
             compatibilityVersion: 'Xcode 14.0',
-            developmentRegion: 'en',
+            developmentRegion: languageKeys.CFBundleDevelopmentRegion ?? 'en',
             hasScannedForEncodings: 0,
-            knownRegions: ['en', 'Base'],
+            knownRegions: [...new Set(['en', 'Base', ...(languageKeys.CFBundleLocalizations ?? [])])],
             mainGroup: ID.mainGroup,
             productRefGroup: ID.products,
             projectDirPath: '',
@@ -183,7 +210,7 @@ function writeAssets(catalog, icon, background, darkBackground) {
 export default function writeXcodeProject(to, {
     parts, identity, label, version, build = version, icon = null, urlSchemes = [], fileTypes = [], links = [], activityTypes = [], shortcutItems = [],
     background = null, darkBackground = null, usage = {}, encryption = null, multipleWindows = false, privacy = {}, entitlements = {}, plist = [], targets = [],
-    appGroup = null, isDevelopment = false, swiftPackages = [], xcodeSources = [],
+    appGroup = null, isDevelopment = false, swiftPackages = [], xcodeSources = [], languageKeys = {}, infoTexts = {},
 }) {
     const { name } = appConfig().general;
     if (parts.length === 0) throw new Error(`crossbind: no part of the iOS app ${name} is built, so there is no Xcode project to write.`);
@@ -194,7 +221,7 @@ export default function writeXcodeProject(to, {
     const group = appGroup && targets.some((target) => target.appGroup) ? appGroup : null;
     const info = xmlPlist({
         ...(isDevelopment ? DEV_LOCAL_NETWORK : {}),
-        ...infoPlist(label, urlSchemes, fileTypes, activityTypes, shortcutItems, Boolean(background), usage, encryption, multipleWindows, group, plist),
+        ...infoPlist(label, urlSchemes, fileTypes, activityTypes, shortcutItems, Boolean(background), usage, encryption, multipleWindows, group, plist, languageKeys),
     });
     const domains = links.map((link) => `applinks:${appLinkParts(link).host}`);
     const joinedTo = (given, key, values) => (values.length > 0 ? { ...given, [key]: [...new Set([...(given[key] ?? []), ...values])] } : given);
@@ -221,6 +248,7 @@ export default function writeXcodeProject(to, {
 
     fs.writeFileSync(`${to}/main.m`, MAIN);
     fs.writeFileSync(`${to}/Info.plist`, info);
+    writeInfoTexts(to, infoTexts);
     writeAssets(`${to}/Assets.xcassets`, icon, background, darkBackground);
     const hasPrivacy = Object.keys(privacy).length > 0;
     if (hasPrivacy) fs.writeFileSync(`${to}/PrivacyInfo.xcprivacy`, privacyManifest(privacy));
@@ -241,7 +269,7 @@ export default function writeXcodeProject(to, {
         ...linkFlags,
     };
     const added = writeTargets(to, targets, { project: ID.project, identity, label, version, build, appGroup });
-    const project = objects(name, targetSettings, Boolean(icon || background), hasPrivacy, added);
+    const project = objects(name, targetSettings, Boolean(icon || background), hasPrivacy, added, languageKeys, infoTexts);
     if (swiftPackages.length || xcodeSources.length) addSwift(project, to, swiftPackages, xcodeSources);
     fs.writeFileSync(`${to}/${name}.xcodeproj/project.pbxproj`, textPlist({
         archiveVersion: 1, classes: {}, objectVersion: 56, objects: project, rootObject: ID.project,

@@ -1,0 +1,18 @@
+crossbind Lab mở các dự án bạn xây dựng bằng crossbind trên máy tính Windows của bạn.
+
+crossbind là bộ công cụ đa nền tảng cho JavaScript: đưa C++ và Rust vào các ứng dụng web, di động và máy tính của bạn.
+
+DỰ ÁN
+Chạy “npx crossbind app preview” trong thư mục dự án. Dự án của bạn hiện trong danh sách của ứng dụng và mở trong cửa sổ riêng.
+• Trên mạng của bạn: mở dự án ngay từ máy tính bạn dùng để xây dựng nó.
+• Từ bất cứ đâu: tải lên một snapshot của bản dựng web và mở trên mạng bất kỳ.
+• Tất cả trong một danh sách: ứng dụng hiện các dự án của tài khoản và đánh dấu những snapshot đã thay đổi kể từ lần mở gần nhất.
+• Bạn quyết định: ứng dụng hỏi lại bạn với từng dự án muốn dùng máy ảnh, micrô hoặc vị trí của bạn.
+
+PLAYGROUND
+Viết một hàm C++ hoặc Rust rồi gọi từ JavaScript. Các ví dụ chạy mà không cần tài khoản. Đăng nhập để biên dịch mã của riêng bạn.
+
+HỌC
+Những bài học ngắn bạn vừa đọc vừa chạy, từ hàm đầu tiên đến lớp, bộ nhớ, tệp và thư viện hoàn chỉnh.
+
+Các dự án và việc biên dịch mã của riêng bạn cần có tài khoản crossbind. Bạn có thể đăng nhập bằng Google, GitHub, Apple hoặc mã gửi đến email, và xóa tài khoản ngay trong ứng dụng.

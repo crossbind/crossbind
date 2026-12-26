@@ -21,6 +21,25 @@ function part(root, arch) {
 }
 
 describe("an Android app's Gradle project", () => {
+    test("lists the app's languages for the system's setting, and keeps the page as the language changes", ({ onTestFinished }) => {
+        const root = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-'));
+        onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
+        const written = (name, languages) => {
+            const to = upath.join(root, name);
+            writeGradleProject(to, { parts: [part(root, 'x86_64')], id: 'com.example.demo', label: 'Demo', version: { name: '1', code: 1 }, languages });
+            const main = upath.join(to, 'app/src/main');
+            const list = upath.join(main, 'res/xml/crossbind_languages.xml');
+            return { manifest: fs.readFileSync(upath.join(main, 'AndroidManifest.xml'), 'utf8'), list: fs.existsSync(list) && fs.readFileSync(list, 'utf8') };
+        };
+        const many = written('many', ['en', 'ar', 'zh-CN']);
+        expect(many.list).toContain('<locale android:name="en" />\n    <locale android:name="ar" />\n    <locale android:name="zh-CN" />');
+        expect(many.manifest).toContain('<application android:localeConfig="@xml/crossbind_languages" android:supportsRtl="true" ');
+        expect(many.manifest).toMatch(/android:configChanges="[^"]*\|fontScale\|locale\|layoutDirection"/);
+        const one = written('one', []);
+        expect(one.list).toBe(false);
+        expect(one.manifest).not.toMatch(/localeConfig|supportsRtl|layoutDirection/);
+    });
+
     test('writes Android extension IDs as non-translatable resources', ({ onTestFinished }) => {
         const root = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-'));
         onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));

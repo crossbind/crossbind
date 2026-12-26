@@ -59,9 +59,6 @@ using crossbind::PagePermission;
 
 const std::string CONSENTS = "consents.json";
 const std::string DETAIL = "It is a preview of your project. You can change this in the preview's menu.";
-// The quotes around the project's name, in UTF-8.
-const std::string OPENING = "\xE2\x80\x9C";
-const std::string CLOSING = "\xE2\x80\x9D";
 
 // What is kept of a request's kinds: each allowed, one denied, or one not answered yet.
 enum class Kept { allowed, denied, open };
@@ -97,16 +94,13 @@ std::set<std::string> forgotten;
 
 bool isAsked(const std::string &kind) { return std::find(ASKED_KINDS.begin(), ASKED_KINDS.end(), kind) != ASKED_KINDS.end(); }
 
-std::string nounOf(const std::string &kind) { return kind == "location" ? "your location" : "the " + kind; }
+std::string nounOf(const std::string &kind) { return kind == "location" ? said("your location") : kind == "camera" ? said("the camera") : said("the microphone"); }
 
 // As "Allow “made-up-app” to use the camera and the microphone?".
 std::string messageOf(const std::string &project, const std::vector<std::string> &kinds) {
-    std::string named;
-    for (std::size_t i = 0; i < kinds.size(); i += 1) {
-        if (i > 0) named += i + 1 == kinds.size() ? " and " : ", ";
-        named += nounOf(kinds[i]);
-    }
-    return "Allow " + OPENING + project + CLOSING + " to use " + named + "?";
+    std::vector<std::string> named;
+    for (const std::string &kind : kinds) named.push_back(nounOf(kind));
+    return said("Allow \xE2\x80\x9C{project}\xE2\x80\x9D to use {things}?", {{"project", project}, {"things", saidList(named)}});
 }
 
 // The store, an object: an empty one where it cannot be read, is no JSON or has another shape.
@@ -235,7 +229,7 @@ void answered(uint64_t number, const std::vector<std::string> &kinds, std::optio
 
 // On the main thread, as the holder's hook and the question's answer are.
 void show(const Question &question) {
-    std::function<void()> close = showConsent(question.window, question.message, DETAIL,
+    std::function<void()> close = showConsent(question.window, question.message, said(DETAIL),
         [number = question.number, kinds = question.kinds](std::optional<bool> isAllowed) { answered(number, kinds, isAllowed); });
     {
         std::lock_guard<std::mutex> lock(consentsMutex);
@@ -334,9 +328,7 @@ void forgetConsents(const std::string &origin) {
 }
 
 std::string controlWordOf(const std::string &kind) {
-    std::string word = kind;
-    if (!word.empty()) word.front() = static_cast<char>(word.front() - 'a' + 'A');
-    return word;
+    return kind == "location" ? said("Location") : kind == "camera" ? said("Camera") : said("Microphone");
 }
 
 void endConsents() {

@@ -69,11 +69,11 @@ const pagesOf = (entry) => (entry.endsWith('/*') ? SITE_ROUTES.filter((route) =>
 
 for (const { code } of LANGUAGES.filter((language) => language.code !== DEFAULT_LANGUAGE)) {
     const {
-        messages, pages, sections, ui, pageCatalogs, packages, playgroundPackages, samples, apps, appUi, playgroundService, portSummaries,
+        messages, pages, sections, ui, pageCatalogs, packages, playgroundPackages, samples, apps, appUi, playgroundService, portSummaries, runner,
     } = catalogOf(code);
     const catalogs = [
         ['ui', ui], ['packages', packages], ['playground packages', playgroundPackages], ['samples', samples], ['apps', apps], ['app ui', appUi],
-        ['playground service', playgroundService], ['port summaries', portSummaries],
+        ['playground service', playgroundService], ['port summaries', portSummaries], ['runner', runner],
         ...Object.entries(pageCatalogs),
     ];
 
@@ -84,7 +84,7 @@ for (const { code } of LANGUAGES.filter((language) => language.code !== DEFAULT_
     });
 
     test(`the ${code} frame catalog holds no string the site no longer marks`, () => {
-        assert.deepEqual(Object.keys(ui).filter((text) => !needed.has(text)), []);
+        assert.deepEqual(Object.keys({ ...ui, ...runner }).filter((text) => !needed.has(text)), []);
     });
 
     test(`the ${code} demo apps' catalogs hold no string the apps no longer mark`, () => {
@@ -299,7 +299,8 @@ test("a sign-in from a translated playground comes back to it: crossbind cloud k
 // none: the module every page imports names a catalog only in a dynamic import().
 test('no catalog is in the bundle every page loads: each language is imported only when a page in it renders', () => {
     const source = read('../src/i18n/index.js');
-    assert.doesNotMatch(source, /^import\b/m);
+    assert.deepEqual([...source.matchAll(/^(?:import|export)\b[^;]*? from '([^']+)';/gm)].map(([, from]) => from), Array(2).fill('../../../tooling/learn/src/i18n/languages.js'));
+    assert.doesNotMatch(readFileSync(new URL('../../tooling/learn/src/i18n/languages.js', import.meta.url), 'utf8'), /^import\b/m);
     for (const { code } of LANGUAGES.filter((language) => language.code !== DEFAULT_LANGUAGE)) {
         assert.match(source, new RegExp(`(?:^|[\\s{,])['"]?${code}['"]?: \\(\\) => import\\('\\./${code}/index\\.js'\\)`, 'm'));
     }

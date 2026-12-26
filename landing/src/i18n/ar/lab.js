@@ -13,7 +13,7 @@ export default {
     'Upload a copy of your web build to crossbind cloud and open it from any network.':
         'يمكنك رفع نسخة من بناء الويب إلى crossbind cloud وفتحها من أي شبكة.',
     'Scan the QR code in the terminal or choose your project in the app’s Projects tab.':
-        'يمكنك مسح رمز QR في الطرفية أو اختيار مشروعك من علامة التبويب Projects في التطبيق.',
+        'يمكنك مسح رمز QR في الطرفية أو اختيار مشروعك من علامة التبويب «المشاريع» في التطبيق.',
     'Follow a lesson and call a C++ or Rust function from JavaScript. Try the camera or clipboard on your device.':
         'يوضح الدرس كيفية استدعاء دالة بلغة C++‎ أو Rust من JavaScript. يمكنك تجربة الكاميرا أو الحافظة على جهازك.',
     'Run the bundled samples without signing in. Sign in to compile your own C++ or Rust code.':

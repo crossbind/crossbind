@@ -44,6 +44,8 @@ export default {
     'URL schemes and, on a phone, the https links of your sites':
         'URL scheme và, trên điện thoại, các liên kết https của trang web của bạn',
     'The files the system opens the app with': 'Các file mà hệ thống mở ứng dụng cùng',
+    "An app's language, which follows the system or its user's choice":
+        'Ngôn ngữ của ứng dụng, theo hệ thống hoặc theo lựa chọn của người dùng',
     'Keeps a desktop app to one instance, handing later launches to the one running':
         'Giữ ứng dụng desktop ở một instance duy nhất, chuyển các lần khởi chạy sau cho instance đang chạy',
     "The quick actions of a phone app's icon": 'Thao tác nhanh trên biểu tượng của ứng dụng điện thoại',

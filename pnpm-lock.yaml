@@ -2958,6 +2958,9 @@ importers:
       '@crossbind/extension-instance':
         specifier: workspace:^
         version: link:../instance
+      '@crossbind/extension-language':
+        specifier: workspace:^
+        version: link:../language
       '@crossbind/extension-links':
         specifier: workspace:^
         version: link:../links
@@ -6335,6 +6338,16 @@ importers:
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
+
+  extensions/language:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/links:
     dependencies:

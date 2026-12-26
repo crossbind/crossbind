@@ -1,0 +1,9 @@
+{
+    "name": "crossbind Lab",
+    "subtitle": "Dự án của bạn trên thiết bị",
+    "promotionalText": "Chạy một lệnh, quét mã, và dự án bạn đang xây dựng mở ra trên iPhone, iPad hoặc máy Mac của bạn.",
+    "keywords": ["webassembly", "wasm", "c++", "rust", "javascript", "xem trước", "lập trình", "mã", "biên dịch", "nhà phát triển"],
+    "supportUrl": "https://crossbind.dev/vi/support/",
+    "marketingUrl": "https://crossbind.dev/vi/lab/",
+    "privacyPolicyUrl": "https://crossbind.dev/vi/privacy/"
+}

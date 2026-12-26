@@ -70,7 +70,7 @@ function fixtureRepository(packages, { trainVersion } = {}) {
 
 test('the real workspace is classified into publishable Linux, macOS and assembled packages', () => {
     const packages = discoverPublishablePackages(ROOT);
-    assert.equal(packages.length, 420);
+    assert.equal(packages.length, 421);
     assert.ok(packages.some(({ name }) => name === '@crossbind/core-mobile'));
     assert.ok(packages.find(({ name }) => name === '@crossbind/extension-firebase').publishLocalDependencies.includes('@crossbind/core-mobile'));
     assert.ok(packages.some(({ name }) => name === '@crossbind/core-app-page'));

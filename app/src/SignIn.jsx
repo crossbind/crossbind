@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { preview } from '@crossbind/extension-preview/page';
+import { t } from './i18n/index.js';
 import Sheet from './Sheet.jsx';
-
-const WAITING = 'Finish signing in on the page that opened.';
 
 // The sign-in in one pass, one for the page: crossbind cloud's page opens in the system's sheet on iOS and macOS, a
 // Custom Tab on Android and the default browser on Windows and Linux, and the app is signed in as that page returns to
@@ -26,7 +25,7 @@ export default function SignIn({ attempt, onSignedIn }) {
         const refuse = (error) => {
             if (!isMine()) return;
             letGo();
-            setShown({ stage: 'refused', words: error.message });
+            setShown({ stage: 'refused', words: t(error.message) });
         };
         preview.signIn({
             signal: signal.signal,
@@ -53,13 +52,13 @@ export default function SignIn({ attempt, onSignedIn }) {
     };
 
     return (
-        <Sheet isOpen={attempt > 0 && shown !== null} label="Sign in" onCancel={cancel}>
-            <h2>Sign in</h2>
+        <Sheet isOpen={attempt > 0 && shown !== null} label={t('Sign in')} onCancel={cancel}>
+            <h2>{t('Sign in')}</h2>
             {shown?.stage === 'waiting' && (
                 <>
-                    <p class="say">{WAITING}</p>
+                    <p class="say">{t('Finish signing in on the page that opened.')}</p>
                     <div class="actions">
-                        <button type="button" class="btn" onClick={cancel}>Cancel</button>
+                        <button type="button" class="btn" onClick={cancel}>{t('Cancel')}</button>
                     </div>
                 </>
             )}
@@ -67,8 +66,8 @@ export default function SignIn({ attempt, onSignedIn }) {
                 <>
                     <p class="say warn">{shown.words}</p>
                     <div class="actions">
-                        <button type="button" class="btn" onClick={cancel}>Cancel</button>
-                        <button type="button" class="btn go" onClick={start}>Start again</button>
+                        <button type="button" class="btn" onClick={cancel}>{t('Cancel')}</button>
+                        <button type="button" class="btn go" onClick={start}>{t('Start again')}</button>
                     </div>
                 </>
             )}

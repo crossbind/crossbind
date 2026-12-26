@@ -47,8 +47,9 @@
   Linux (`posix.cpp`), a mutex and a message window on Windows (`windows.cpp`). A macOS app whose `app({ permissions })`
   lists the location has
   `page-location/`, which answers the page's `navigator.geolocation` from CoreLocation, as WKWebView gives a macOS page
-  none, once `page-permissions` allows it. Every app has `page-navigation/`, which takes the page's navigations beyond
-  the app's origins, and `page-downloads/`, which saves its downloads, and every desktop app `page-drops/`, which hands
+  none, once `page-permissions` allows it. An app that lists `app({ languages })` has
+  `language/`, which picks the page's language: the one its user chose in the app or in the system's settings, or the
+  system's. Every app has `page-navigation/`, which takes the page's navigations beyond the app's origins, and `page-downloads/`, which saves its downloads, and every desktop app `page-drops/`, which hands
   the page the files its user drops on it. Every app has `page-feel/`, which has the page behave as an app's own view.
   An Android app has `back/`, which holds Back for a page that takes it with `back.take()`, by a callback of its own on
   the activity's dispatcher over the host's, and leaves Back to the host while none holds it. An app adds the

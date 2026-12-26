@@ -2,6 +2,7 @@ import back from '@crossbind/extension-back';
 import dialog from '@crossbind/extension-dialog';
 import files from '@crossbind/extension-files';
 import instance from '@crossbind/extension-instance';
+import language from '@crossbind/extension-language';
 import links from '@crossbind/extension-links';
 import menu from '@crossbind/extension-menu';
 import pageDialogs from '@crossbind/extension-page-dialogs';
@@ -16,6 +17,6 @@ import power from '@crossbind/extension-power';
 import shell from '@crossbind/extension-shell';
 
 export const builtins = () => [
-    back(), dialog(), files(), instance(), links(), menu(), pageDialogs(), pageDownloads(),
+    back(), dialog(), files(), instance(), language(), links(), menu(), pageDialogs(), pageDownloads(),
     pageDrops(), pageFeel(), pageFiles(), pageLocation(), pageNavigation(), pagePermissions(), power(), shell(),
 ];

@@ -14,7 +14,7 @@ export default {
     'Upload a copy of your web build to crossbind cloud and open it from any network.':
         'Envie uma cópia da sua build web para o crossbind cloud e abra essa cópia de qualquer rede.',
     'Scan the QR code in the terminal or choose your project in the app’s Projects tab.':
-        'Escaneie o código QR no terminal ou escolha seu projeto na aba Projects do aplicativo.',
+        'Escaneie o código QR no terminal ou escolha seu projeto na aba Projetos do aplicativo.',
     'Follow a lesson and call a C++ or Rust function from JavaScript. Try the camera or clipboard on your device.':
         'Siga uma aula para chamar uma função em C++ ou Rust pelo JavaScript. Experimente a câmera ou a área de transferência do dispositivo.',
     'Run the bundled samples without signing in. Sign in to compile your own C++ or Rust code.':

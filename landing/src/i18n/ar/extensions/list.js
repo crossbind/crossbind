@@ -42,6 +42,8 @@ export default {
     'Links, files and shortcuts': 'الروابط والملفات والاختصارات',
     'URL schemes and, on a phone, the https links of your sites': 'مخططات URL، وعلى الهاتف روابط https لمواقعك',
     'The files the system opens the app with': 'الملفات التي يفتح النظام التطبيق بها',
+    "An app's language, which follows the system or its user's choice":
+        'لغة التطبيق، التي تتبع النظام أو اختيار المستخدم',
     'Keeps a desktop app to one instance, handing later launches to the one running':
         'يُبقي تطبيق سطح المكتب في مثيل واحد، ويسلّم عمليات التشغيل اللاحقة إلى المثيل العامل',
     "The quick actions of a phone app's icon": 'الإجراءات السريعة لأيقونة تطبيق الهاتف',

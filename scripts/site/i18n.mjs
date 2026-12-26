@@ -6,7 +6,7 @@ import { parseReleaseNotes } from '../release/release-lib.mjs';
 import { CHANGELOG_FILE, NOTES_DIRECTORY, sectionHash, splitChangelog } from '../release/render-changelog.mjs';
 
 // Adds a language to crossbind.dev, or brings one up to date. A language mirrors the reference language's catalogs
-// (landing/src/i18n/<code>/), file for file and key for key, and translates every changelog section
+// (src/i18n/<code>/ in landing, tooling/learn and app), file for file and key for key, and translates every changelog section
 // (releases/crossbind/<code>/<version>.md). docs/playbooks/adding-a-site-language.md walks through it.
 //
 //   status <code>                   what the language still lacks: strings, notes and the wiring
@@ -21,6 +21,8 @@ import { CHANGELOG_FILE, NOTES_DIRECTORY, sectionHash, splitChangelog } from '..
 const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LANDING = path.join(REPOSITORY_ROOT, 'landing');
 const I18N = path.join(LANDING, 'src', 'i18n');
+// The catalogs of a language: the site's, @crossbind/learn's, which the site and the crossbind app share, and the app's own.
+const ROOTS = [I18N, path.join(REPOSITORY_ROOT, 'tooling', 'learn', 'src', 'i18n'), path.join(REPOSITORY_ROOT, 'app', 'src', 'i18n')];
 // The complete language a new one mirrors: its catalogs hold every string the site marks (landing/test/i18n.test.mjs).
 export const REFERENCE = 'tr';
 // A language as the site's folders and addresses name it, the form scripts/site/prepare-site.mjs reads: tr, zh-CN.
@@ -61,21 +63,24 @@ export const unquote = (body) =>
         })}"`,
     );
 
-// A count's noun as a page marks it, plural('{count} file', '{count} files') (landing/src/i18n/index.js): its English
+// A count's noun as a page marks it, plural('{count} file', '{count} files') (tooling/learn/src/i18n/languages.js): its English
 // singular and plural.
 const PLURAL = /\bplural\(\s*(['"])((?:\\.|(?!\1).)*)\1\s*,\s*(['"])((?:\\.|(?!\3).)*)\3\s*,?\s*\)/g;
 export const pluralsIn = (source) => [...source.matchAll(PLURAL)].map((match) => ({ one: unquote(match[2]), other: unquote(match[4]) }));
 
 // The site's sources and @crossbind/learn's (the playground's and the tutorial's words): every .js and .jsx file but the
 // catalogs themselves and the samples, which are code. landing/test/i18n.test.mjs reads what they mark.
+const sourcesIn = (dir) =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        if (entry.isDirectory()) return ['i18n', 'samples'].includes(entry.name) ? [] : sourcesIn(path.join(dir, entry.name));
+        return /\.jsx?$/.test(entry.name) ? [fs.readFileSync(path.join(dir, entry.name), 'utf8')] : [];
+    });
 export function siteSources() {
-    const sourcesIn = (dir) =>
-        fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-            if (entry.isDirectory()) return ['i18n', 'samples'].includes(entry.name) ? [] : sourcesIn(path.join(dir, entry.name));
-            return /\.jsx?$/.test(entry.name) ? [fs.readFileSync(path.join(dir, entry.name), 'utf8')] : [];
-        });
     return [path.join(LANDING, 'src'), path.join(REPOSITORY_ROOT, 'tooling', 'learn', 'src')].flatMap(sourcesIn);
 }
+
+// The crossbind app's sources, whose words app/test/i18n.test.mjs reads.
+export const appSources = () => sourcesIn(path.join(REPOSITORY_ROOT, 'app', 'src'));
 
 // Why an entry cannot stand for a count's English plural in a language that writes its plural forms, or null when it
 // can: an object with a form for each of the language's CLDR plural categories and no other, each keeping the
@@ -166,26 +171,34 @@ function assertCode(code) {
     if (code === 'en' || code === REFERENCE) throw new Error(`${code} is the site's ${code === 'en' ? 'English' : 'reference language'}.`);
 }
 
-const modulesOf = (code) => {
-    const root = path.join(I18N, code);
-    if (!fs.existsSync(root)) return [];
-    return fs
-        .readdirSync(root, { recursive: true })
-        .map((name) => name.split(path.sep).join('/'))
-        .filter((name) => name.endsWith('.js'))
-        .sort();
-};
+const modulesOf = (code) =>
+    ROOTS.filter((root) => fs.existsSync(path.join(root, code))).flatMap((root) =>
+        fs
+            .readdirSync(path.join(root, code), { recursive: true })
+            .map((name) => name.split(path.sep).join('/'))
+            .filter((name) => name.endsWith('.js'))
+            .sort()
+            .map((name) => ({ root, name })),
+    );
 
 // A language's catalogs, by their path in its folder: every module but the index.js files that put them together.
-export const catalogsOf = (code) => modulesOf(code).filter((name) => path.posix.basename(name) !== 'index.js');
-const indexModulesOf = (code) => modulesOf(code).filter((name) => path.posix.basename(name) === 'index.js');
+const isIndex = ({ name }) => path.posix.basename(name) === 'index.js';
+const catalogModulesOf = (code) => modulesOf(code).filter((module) => !isIndex(module));
+const indexModulesOf = (code) => modulesOf(code).filter(isIndex);
+export const catalogsOf = (code) => catalogModulesOf(code).map(({ name }) => name);
+// A catalog's file, beside the reference's.
+export function catalogFile(code, catalog) {
+    const module = catalogModulesOf(REFERENCE).find(({ name }) => name === catalog);
+    if (!module) throw new Error(`${catalog} is not one of ${REFERENCE}'s catalogs; status lists them.`);
+    return path.join(module.root, code, catalog);
+}
 
 // A catalog's entry: a string, or a count's forms.
 const isEntry = (value) =>
     typeof value === 'string' || (value && typeof value === 'object' && Object.values(value).every((form) => typeof form === 'string'));
 
 async function readCatalog(code, catalog) {
-    const file = path.join(I18N, code, catalog);
+    const file = catalogFile(code, catalog);
     if (!fs.existsSync(file)) return null;
     const { default: strings } = await import(pathToFileURL(file).href);
     if (!strings || typeof strings !== 'object' || !Object.values(strings).every(isEntry)) {
@@ -194,17 +207,16 @@ async function readCatalog(code, catalog) {
     return strings;
 }
 
-// Where the language writes its plural forms (PLURAL_FORMS in landing/src/i18n/index.js), its CLDR plural categories
+// Where the language writes its plural forms (PLURAL_FORMS in tooling/learn/src/i18n/languages.js), its CLDR plural categories
 // and the counts' nouns the site marks; else nothing, and a count's noun is a string for its singular and one for its
 // plural.
 async function formsOf(code) {
     const { hasPluralForms, pluralCategoriesOf } = await import(pathToFileURL(path.join(I18N, 'index.js')).href);
-    return hasPluralForms(code) ? { categories: pluralCategoriesOf(code), plurals: pluralsIn(siteSources().join('\n')) } : {};
+    return hasPluralForms(code) ? { categories: pluralCategoriesOf(code), plurals: pluralsIn([...siteSources(), ...appSources()].join('\n')) } : {};
 }
 
 // The keys a catalog of the language lacks, in the reference's order.
 async function lackingKeys(code, catalog, forms) {
-    if (!catalogsOf(REFERENCE).includes(catalog)) throw new Error(`${catalog} is not one of ${REFERENCE}'s catalogs; status lists them.`);
     const reference = await readCatalog(REFERENCE, catalog);
     const own = (await readCatalog(code, catalog)) ?? {};
     return { reference, own, lacking: lackingOf(Object.keys(reference), own, forms) };
@@ -250,10 +262,10 @@ async function write(code, catalog, file) {
         ]),
     );
     const { entries, dropped } = mergeCatalog(neededKeysOf(Object.keys(reference), forms), own, translations);
-    const target = path.join(I18N, code, catalog);
+    const target = catalogFile(code, catalog);
     const header = fs.existsSync(target)
         ? commentOf(fs.readFileSync(target, 'utf8'))
-        : headerOf(fs.readFileSync(path.join(I18N, REFERENCE, catalog), 'utf8'), code);
+        : headerOf(fs.readFileSync(catalogFile(REFERENCE, catalog), 'utf8'), code);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, renderCatalog(header, entries));
     log(
@@ -410,10 +422,16 @@ function scaffold(code) {
     const folder = path.join(I18N, code);
     if (fs.existsSync(path.join(folder, 'index.js'))) throw new Error(`${relative(folder)} has its index.js already.`);
     for (const module of indexModulesOf(REFERENCE)) {
-        const source = fs.readFileSync(path.join(I18N, REFERENCE, module), 'utf8');
-        const target = path.join(folder, module);
+        const source = fs.readFileSync(path.join(module.root, REFERENCE, module.name), 'utf8');
+        const target = path.join(module.root, code, module.name);
         fs.mkdirSync(path.dirname(target), { recursive: true });
-        fs.writeFileSync(target, source.replaceAll(`changelog-${REFERENCE}.js`, `changelog-${code}.js`).replaceAll(nameOf(REFERENCE), nameOf(code)));
+        fs.writeFileSync(
+            target,
+            source
+                .replaceAll(`changelog-${REFERENCE}.js`, `changelog-${code}.js`)
+                .replaceAll(`/i18n/${REFERENCE}/`, `/i18n/${code}/`)
+                .replaceAll(nameOf(REFERENCE), nameOf(code)),
+        );
     }
     fs.writeFileSync(path.join(folder, 'GLOSSARY.md'), glossaryOf(fs.readFileSync(path.join(I18N, REFERENCE, 'GLOSSARY.md'), 'utf8'), code));
     const notFound = path.join(LANDING, 'public', code, '404.html');
@@ -444,11 +462,11 @@ async function status(code) {
     const glossary = read(path.join(I18N, code, 'GLOSSARY.md'));
     const notFound = read(path.join(LANDING, 'public', code, '404.html'));
     const wiring = [
-        ['its index modules (scaffold)', indexModulesOf(REFERENCE).every((module) => fs.existsSync(path.join(I18N, code, module)))],
+        ['its index modules (scaffold)', indexModulesOf(REFERENCE).every(({ root, name }) => fs.existsSync(path.join(root, code, name)))],
         ['GLOSSARY.md, every term answered', glossary !== null && !/\| \|$/m.test(glossary)],
         [`public/${code}/404.html in its words`, notFound !== null && !notFound.includes('<title>Not found')],
         [`public/${code}/og.png (node scripts/site/render-share-image.mjs ${code})`, fs.existsSync(path.join(LANDING, 'public', code, 'og.png'))],
-        ['LANGUAGES in landing/src/i18n/index.js', LANGUAGES.some((language) => language.code === code)],
+        ['LANGUAGES in tooling/learn/src/i18n/languages.js', LANGUAGES.some((language) => language.code === code)],
         ['LOADERS in landing/src/i18n/index.js', new RegExp(`['"]?${code}['"]?: \\(\\) => import\\('\\./${code}/index\\.js'\\)`).test(loaders)],
         ['PLAYGROUND_LANGUAGES in tooling/cloud-contracts/account.js', PLAYGROUND_LANGUAGES.includes(code)],
     ];

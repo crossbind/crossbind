@@ -33,6 +33,8 @@ export default {
         'iOS 或 macOS 應用程式可以接續的使用者活動，就像「接力」那樣（[使用者活動](/reference/app/links/#user-activities)）。',
     "The quick actions a long press of an iOS or Android app's icon shows ([Quick actions](/reference/app/links/#quick-actions)).":
         '長按 iOS 或 Android 應用程式的圖示時顯示的快速動作（[快速動作](/reference/app/links/#quick-actions)）。',
+    "The languages of the app's page, its default first, as `['en', 'tr', 'pt-BR']`. The system lists them for the app, and the page reads and changes the one in use ([App languages](/guide/app-languages/)).":
+        "應用程式頁面的語言，預設語言在最前面，例如 `['en', 'tr', 'pt-BR']`。系統會為應用程式列出它們，頁面可以讀取和變更目前的語言（[應用程式的語言](/guide/app-languages/)）。",
     'The devices the page may use through `getUserMedia()` and `navigator.geolocation`, each with the reason iOS shows when it asks ([Devices](/reference/app/page/#devices)).':
         '頁面可以透過 `getUserMedia()` 和 `navigator.geolocation` 使用的裝置，每一項都附有 iOS 詢問時顯示的理由（[裝置](/reference/app/page/#devices)）。',
     "The origins beyond the app's own whose pages load in the app, as `{ load: ['https://docs.example.com'] }`; any other link opens in the browser ([Security](/reference/app/security/)).":

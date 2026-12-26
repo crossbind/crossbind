@@ -1,4 +1,4 @@
-import { APP_NAME } from './name.js';
+import { msg, t } from './i18n/index.js';
 import { ENDED } from './relay.js';
 
 // The picture of Learn's camera step, the page's own (relay.js names it `camera`): the camera asked for, one frame drawn
@@ -7,9 +7,9 @@ import { ENDED } from './relay.js';
 // shown or kept, and the page reads nothing of the picture. Plain logic over what it is given, so Node tests it.
 
 export const MOST = Object.freeze({ width: 640, height: 480 });
-export const NO_CAMERA = 'This device has no camera.';
-export const CAMERA_OFF = `The camera is off for ${APP_NAME} in the system’s settings.`;
-export const NO_PICTURE = 'The camera gave no picture.';
+export const NO_CAMERA = msg('This device has no camera.');
+export const CAMERA_OFF = msg('The camera is off for crossbind Lab in the system’s settings.');
+export const NO_PICTURE = msg('The camera gave no picture.');
 // How long a camera has for its first frame: the slowest measured came 1.5 s after the stream, this Mac's FaceTime
 // camera starting, and the others' in 0.05 to 0.19 s; one that gives none in 10 s gives none.
 export const FRAME_MS = 10000;
@@ -27,8 +27,8 @@ export function sizeOf(width, height) {
 }
 
 function wordsOf(error) {
-    if (NONE.has(error?.name)) return NO_CAMERA;
-    if (error?.name === 'NotAllowedError') return CAMERA_OFF;
+    if (NONE.has(error?.name)) return t(NO_CAMERA);
+    if (error?.name === 'NotAllowedError') return t(CAMERA_OFF);
     return error?.message || String(error);
 }
 
@@ -46,7 +46,7 @@ function untilEnded(promise, ended) {
 function firstFrame(video) {
     let timer;
     const late = new Promise((resolve, reject) => {
-        timer = setTimeout(() => reject(new Error(NO_PICTURE)), FRAME_MS);
+        timer = setTimeout(() => reject(new Error(t(NO_PICTURE))), FRAME_MS);
     });
     const shown = video.play().then(() => new Promise((resolve) => {
         if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => resolve());
@@ -81,7 +81,7 @@ async function drawn(stream, make, ended) {
 // One picture of the camera: `mediaDevices` the page's, `make(tag)` an element of the page's document, `ended` a signal
 // that aborts as the run ends.
 export async function takePicture({ mediaDevices, make, ended }) {
-    if (!mediaDevices?.getUserMedia) throw new Error(NO_CAMERA);
+    if (!mediaDevices?.getUserMedia) throw new Error(t(NO_CAMERA));
     let stream;
     try {
         stream = await mediaDevices.getUserMedia({ video: true });

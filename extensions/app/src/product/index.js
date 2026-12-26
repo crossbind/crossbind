@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { releaseKey } from '@crossbind/extension-android-key/signing';
-import { appCategory, appDisplayName, appEncryption, androidAppId, appId, appUrlSchemes, fileTypeOwners, linuxDepends,
+import { appCategory, appDisplayName, appEncryption, androidAppId, appId, appLanguages, appUrlSchemes, fileTypeOwners, linuxDepends,
     appConfig } from '../crossbind.js';
 import buildApp, { androidVersion, appNamesOf, appOutputName, appTeam, assertAppRunner, publishApp } from '../actions/buildApp.js';
 import { readAppIcon } from '../utils/appIcon.js';
@@ -42,6 +42,7 @@ export function facts({ platform, needs, settings }, given) {
         icon: readAppIcon(config)?.file,
         category: appCategory(config)?.[CATEGORIES[platform]],
         encryption: appEncryption(config) ?? undefined,
+        languages: appLanguages(config),
         urlSchemes: appUrlSchemes(config),
         fileTypes: fileTypeOwners(config).map(({ extension, ...type }) => type),
         depends: platform === 'linux' ? linuxDepends(parts) : undefined,

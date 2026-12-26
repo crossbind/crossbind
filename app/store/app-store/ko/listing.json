@@ -1,0 +1,9 @@
+{
+    "name": "crossbind Lab",
+    "subtitle": "내 기기에서 여는 내 프로젝트",
+    "promotionalText": "명령 하나를 실행하고 코드를 스캔하면, 만들고 있는 프로젝트가 iPhone, iPad, Mac에서 열립니다.",
+    "keywords": ["webassembly", "wasm", "c++", "rust", "javascript", "미리보기", "네이티브", "코드", "컴파일러", "개발자", "프로그래밍"],
+    "supportUrl": "https://crossbind.dev/ko/support/",
+    "marketingUrl": "https://crossbind.dev/ko/lab/",
+    "privacyPolicyUrl": "https://crossbind.dev/ko/privacy/"
+}

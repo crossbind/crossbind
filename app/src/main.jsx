@@ -1,9 +1,12 @@
 import '/crossbind.js';
 import { render } from 'preact';
 import { useEffect, useRef, useState } from 'react';
-import { events } from '@crossbind/extension-app/page';
+import { events, language as appLanguage } from '@crossbind/extension-app/page';
+import { directionOf } from '@crossbind/learn/src/i18n/languages.js';
 import { preview } from '@crossbind/extension-preview/page';
 import Learn from './Learn.jsx';
+import { setLanguage, t } from './i18n/index.js';
+import { nativeWords } from './nativeWords.js';
 import { APP_NAME } from './name.js';
 import Playground from './Playground.jsx';
 import Projects from './Projects.jsx';
@@ -20,8 +23,15 @@ const AREAS = areasOf(__APP_PROJECTS__);
 // area keeps its state while another shows, and the area shown, chosen again, goes back to its root. The page knows the
 // accounts signed in and the one in use, as the extension gives them as the page starts, which a sign-in, a choice, a
 // sign-out, the deletion, a list read signed out and a compile the cloud answered signed out change. A link reaches it
-// through the extension alone: the page reads nothing of its own address.
-function App() {
+// through the extension alone: the page reads nothing of its own address. It starts in the language the host answered,
+// null where the host gave none, and reads it again as the app comes to the front, as the system's settings change it.
+function App({ started }) {
+    const [language, setShownLanguage] = useState(started);
+    const showLanguage = async (now) => {
+        await showIn(now.current);
+        setShownLanguage(now);
+    };
+    useEffect(() => events.on('active', () => appLanguage.read().then(showLanguage).catch(globalThis.reportError)), []);
     const [area, setArea] = useState(AREAS[0]);
     const [again, setAgain] = useState(0);
     const [tabs, setTabs] = useState(IS_PHONE ? 'coming' : 'page');
@@ -41,11 +51,11 @@ function App() {
         link: (link) => {
             setArea('Projects');
             if (link.session) setLinked({ session: link.session });
-            else setNote({ words: link.message });
+            else setNote({ words: t(link.message) });
         },
         ended: (ended) => {
             setArea('Projects');
-            setNote(ended.message ? { words: ended.message } : null);
+            setNote(ended.message ? { words: t(ended.message) } : null);
         },
         cleared: (result) => {
             setArea('Settings');
@@ -68,7 +78,7 @@ function App() {
             setTabs('coming');
             mounted.then((unmount) => unmount(), () => {});
         };
-    }, [isWide]);
+    }, [isWide, language?.current]);
     useEffect(() => {
         if (tabs === 'up') selectTab(area);
     }, [area, tabs]);
@@ -98,7 +108,7 @@ function App() {
     // last one's day. One that crossbind cloud signed out is named where another takes its place.
     const setAccounts = (now, words) => {
         const gone = state?.account;
-        setSaid(words === undefined && gone && now.account && now.account.id !== gone.id ? `${gone.name} was signed out.` : words ?? null);
+        setSaid(words === undefined && gone && now.account && now.account.id !== gone.id ? t('{name} was signed out.', { name: gone.name }) : words ?? null);
         setLeft(null);
         setState(now);
     };
@@ -136,16 +146,29 @@ function App() {
                 onLinkTaken={(taken) => setLinked((now) => (now === taken ? null : now))}
             />
         ),
-        Settings: <Settings isShown={area === 'Settings'} again={again} state={state} said={said} cleared={cleared} onSignIn={startSignIn} onSignedOut={readAccounts} onUse={useAccount} />,
+        Settings: (
+            <Settings
+                isShown={area === 'Settings'}
+                again={again}
+                state={state}
+                said={said}
+                cleared={cleared}
+                language={language}
+                onLanguage={async (code) => showLanguage(await appLanguage.choose(code))}
+                onSignIn={startSignIn}
+                onSignedOut={readAccounts}
+                onUse={useAccount}
+            />
+        ),
     };
     return (
         <>
-            {AREAS.map((name) => <main key={name} class="view" aria-label={name} hidden={name !== area}>{views[name]}</main>)}
+            {AREAS.map((name) => <main key={name} class="view" aria-label={t(name)} hidden={name !== area}>{views[name]}</main>)}
             {(isWide || tabs === 'page') && (
-                <nav class="areas" aria-label="Areas">
+                <nav class="areas" aria-label={t('Areas')}>
                     <div class="brand">{APP_NAME}</div>
                     {AREAS.map((name) => (
-                        <button key={name} type="button" aria-current={name === area ? 'page' : undefined} onClick={() => choose.current(name)}>{name}</button>
+                        <button key={name} type="button" aria-current={name === area ? 'page' : undefined} onClick={() => choose.current(name)}>{t(name)}</button>
                     ))}
                 </nav>
             )}
@@ -154,6 +177,26 @@ function App() {
     );
 }
 
+// The page and the words the preview extension draws itself, in this language.
+async function showIn(code) {
+    await setLanguage(code);
+    document.documentElement.lang = code;
+    document.documentElement.dir = directionOf(code) ?? 'ltr';
+    await preview.setWords(nativeWords());
+}
+
+async function start() {
+    let language = null;
+    try {
+        await globalThis.Crossbind.initNative();
+        language = await appLanguage.read();
+        await showIn(language.current);
+    } catch (error) {
+        globalThis.reportError(error);
+    }
+    render(<App started={language} />, document.getElementById('root'));
+}
+
 followTheme(document.documentElement, matchMedia('(prefers-color-scheme: dark)'));
-render(<App />, document.getElementById('root'));
+start();
 if (__APP_E2E__) import('../e2e/flow.js');

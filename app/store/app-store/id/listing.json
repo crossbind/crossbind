@@ -1,0 +1,9 @@
+{
+    "name": "crossbind Lab",
+    "subtitle": "Proyek Anda di perangkat Anda",
+    "promotionalText": "Jalankan satu perintah, pindai kodenya, dan proyek yang sedang Anda buat terbuka di iPhone, iPad, atau Mac Anda.",
+    "keywords": ["webassembly", "wasm", "c++", "rust", "javascript", "pratinjau", "native", "kode", "kompiler", "pengembang"],
+    "supportUrl": "https://crossbind.dev/id/support/",
+    "marketingUrl": "https://crossbind.dev/id/lab/",
+    "privacyPolicyUrl": "https://crossbind.dev/id/privacy/"
+}

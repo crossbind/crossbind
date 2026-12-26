@@ -18,6 +18,7 @@ import github from './github.js';
 import godot from './godot.js';
 import googlePlay from './google-play.js';
 import instance from './instance.js';
+import language from './language.js';
 import links from './links.js';
 import menu from './menu.js';
 import metro from './metro.js';
@@ -112,6 +113,7 @@ export default {
     '/extensions/godot/': godot,
     '/extensions/google-play/': googlePlay,
     '/extensions/instance/': instance,
+    '/extensions/language/': language,
     '/extensions/links/': links,
     '/extensions/menu/': menu,
     '/extensions/metro/': metro,

@@ -3,33 +3,48 @@ import { tutorialSections } from '@crossbind/learn/src/sections.js';
 import { tutorialSteps } from '@crossbind/learn/src/tutorial.js';
 import { hasHeaders, hasRustSource } from '../../tooling/playground/compiler/packages.js';
 import { DEVICE_STEPS } from './device.js';
-import { APP_NAME } from './name.js';
+import { i18n, msg, t } from './i18n/index.js';
 
 // What the app's page is made of besides its markup: its areas, the lessons and where their links lead, the samples it
 // carries, the colours @crossbind/learn's editor and console take, and what About says. Plain data, so Node tests it.
 
 // A build without Projects has the three others, from its first paint.
-const AREAS = Object.freeze(['Learn', 'Playground', 'Projects', 'Settings']);
+const AREAS = Object.freeze([msg('Learn'), msg('Playground'), msg('Projects'), msg('Settings')]);
 export const areasOf = (hasProjects) => (hasProjects ? AREAS : AREAS.filter((name) => name !== 'Projects'));
 
-const SITE = 'https://crossbind.dev';
-export const PRIVACY_URL = `${SITE}/privacy/`;
+// A page of the site in the language the app shows.
+export const siteUrl = (path) => `https://crossbind.dev${i18n.lang === 'en' ? '' : `/${i18n.lang}`}${path}`;
 
 // A prerelease of crossbind installs from its channel's dist-tag, as the site's own command does.
 const CHANNEL_TAGS = Object.freeze({ beta: '@beta', rc: '@next' });
 export const createCommandOf = (version) => `npm create crossbind${CHANNEL_TAGS[/-([a-z]+)\./.exec(version)?.[1]] ?? ''}`;
 
-// The tutorial's steps, whose links lead to the site's own pages, which open outside as a link its user clicks.
+// A step in the page's language, its links to the site's own pages, which open outside as a link its user clicks. A
+// sentence is keyed as the site has it, its links from the site's root.
+const read = (text) => t(text).replaceAll('](/', `](${siteUrl('/')}`);
+const stepIn = (step) => ({
+    ...step,
+    path: step.sample,
+    part: t(step.part),
+    title: t(step.title),
+    lede: read(step.lede),
+    blocks: step.blocks.map(({ title, text, items, ...block }) => ({
+        ...block, ...(title && { title: t(title) }), ...(text && { text: read(text) }), ...(items && { items: items.map(read) }),
+    })),
+});
+
+// Learn's steps in the page's language: the tutorial's, then the app's own that use the device.
 export function stepsOf(crossbindVersion) {
     const steps = tutorialSteps({
-        lesson: (sample) => `${SITE}/tutorial/${sample}/`,
-        guide: (slug = '') => (slug ? `${SITE}/guide/${slug}/` : `${SITE}/guide/`),
-        reference: (slug) => `${SITE}/reference/${slug}/`,
-        libraries: `${SITE}/ports/`,
-        playground: `${SITE}/playground/`,
+        lesson: (sample) => `/tutorial/${sample}/`,
+        guide: (slug = '') => (slug ? `/guide/${slug}/` : '/guide/'),
+        reference: (slug) => `/reference/${slug}/`,
+        libraries: '/extensions/#libraries',
+        playground: '/playground/',
         createCommand: createCommandOf(crossbindVersion),
+        fill: t,
     });
-    return steps.map((step) => ({ ...step, path: step.sample }));
+    return [...steps, ...DEVICE_STEPS].map(stepIn);
 }
 
 export const sectionsOf = (steps) => tutorialSections(steps);
@@ -43,8 +58,8 @@ export const appPrebuilt = (id) => (CARRIED.has(id)
 // Why Run is off where a project needs a compile and no account is signed in: the app compiles nothing of its user's own
 // without one.
 export const COMPILE_OFF = Object.freeze({
-    learn: 'Sign in to compile your own C++ and Rust. The step runs as it is.',
-    playground: 'Sign in to compile your own C++ and Rust. The samples run as they are.',
+    learn: msg('Sign in to compile your own C++ and Rust. The step runs as it is.'),
+    playground: msg('Sign in to compile your own C++ and Rust. The samples run as they are.'),
 });
 
 // @crossbind/learn's editor, console and lessons take their colours as values: the page's own variables, which
@@ -67,10 +82,10 @@ export const TOKENS = Object.freeze({
     codeAccent: 'var(--code-num)',
 });
 
-export const ABOUT = `${APP_NAME} is an educational developer tool for learning to build with C++, Rust and JavaScript.`;
+export const ABOUT = msg('crossbind Lab is an educational developer tool for learning to build with C++, Rust and JavaScript.');
 // The session protocols the app takes: LEAST_PROTOCOL and MOST_PROTOCOL in extensions/preview/native/preview.h.
 export const PROTOCOLS = Object.freeze({ least: 1, most: 1 });
-export const protocolLine = ({ least, most }) => (least === most ? `Preview protocol ${least}` : `Preview protocols ${least} to ${most}`);
+export const protocolLine = ({ least, most }) => (least === most ? t('Preview protocol {least}', { least }) : t('Preview protocols {least} to {most}', { least, most }));
 
 // A bench's files in the order of its tabs: the native files, headers first, main.js, the project's other scripts, and
 // the config the compiler writes, for a project with packages or Rust of its own.

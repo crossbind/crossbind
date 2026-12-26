@@ -35,6 +35,8 @@ export default {
         'Các user activity mà ứng dụng iOS hoặc macOS tiếp tục, như Handoff ([User activity](/reference/app/links/#user-activities)).',
     "The quick actions a long press of an iOS or Android app's icon shows ([Quick actions](/reference/app/links/#quick-actions)).":
         'Các thao tác nhanh mà việc nhấn giữ biểu tượng ứng dụng iOS hoặc Android hiển thị ([Thao tác nhanh](/reference/app/links/#quick-actions)).',
+    "The languages of the app's page, its default first, as `['en', 'tr', 'pt-BR']`. The system lists them for the app, and the page reads and changes the one in use ([App languages](/guide/app-languages/)).":
+        "Các ngôn ngữ của trang trong ứng dụng, ngôn ngữ mặc định đứng đầu, như `['en', 'tr', 'pt-BR']`. Hệ thống liệt kê chúng cho ứng dụng, còn trang đọc và đổi ngôn ngữ đang dùng ([Ngôn ngữ của ứng dụng](/guide/app-languages/)).",
     'The devices the page may use through `getUserMedia()` and `navigator.geolocation`, each with the reason iOS shows when it asks ([Devices](/reference/app/page/#devices)).':
         'Các thiết bị mà trang được dùng qua `getUserMedia()` và `navigator.geolocation`, mỗi thiết bị kèm lý do mà iOS hiển thị khi hỏi ([Các thiết bị](/reference/app/page/#devices)).',
     "The origins beyond the app's own whose pages load in the app, as `{ load: ['https://docs.example.com'] }`; any other link opens in the browser ([Security](/reference/app/security/)).":

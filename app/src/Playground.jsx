@@ -6,6 +6,7 @@ import { addPackage, removePackage, setFile } from '@crossbind/learn/src/project
 import { DEFAULT_SAMPLE, SAMPLES, findSample } from '@crossbind/learn/src/samples.js';
 import { useRunner } from '@crossbind/learn/src/useRunner.js';
 import Bench from './Bench.jsx';
+import { i18n, t } from './i18n/index.js';
 import Packages from './Packages.jsx';
 import { usePages } from './pages.js';
 import { COMPILE_OFF, appPrebuilt } from './parts.js';
@@ -21,7 +22,7 @@ export default function Playground({
     const [isPicking, setPicking] = useState(false);
     const pages = usePages({ isShown, again });
     const sample = findSample(stored.sample) ?? DEFAULT_SAMPLE;
-    const runner = useRunner({ ...compilingOf(account, compile), prebuilt: appPrebuilt });
+    const runner = useRunner({ ...compilingOf(account, compile), prebuilt: appPrebuilt, i18n });
     useEffect(() => runner.clear(), [sample.id]);
 
     const keep = (change) => {
@@ -51,10 +52,10 @@ export default function Playground({
     return (
         <div ref={pages.root} class="pg">
             <div class="head">
-                <h1>Playground</h1>
+                <h1>{t('Playground')}</h1>
                 <label class="pick">
-                    <select aria-label="Sample" value={sample.id} disabled={runner.phase !== 'idle'} onChange={(event) => pick(event.target.value)}>
-                        {SAMPLES.map((each) => <option key={each.id} value={each.id}>{each.title}</option>)}
+                    <select aria-label={t('Sample')} value={sample.id} disabled={runner.phase !== 'idle'} onChange={(event) => pick(event.target.value)}>
+                        {SAMPLES.map((each) => <option key={each.id} value={each.id}>{t(each.title)}</option>)}
                     </select>
                     <i aria-hidden="true">▾</i>
                 </label>

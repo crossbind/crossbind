@@ -1,22 +1,24 @@
 import { useEffect, useState } from 'react';
 import { licenses } from 'crossbind/licenses';
+import { LANGUAGES } from '@crossbind/learn/src/i18n/languages.js';
 import { preview } from '@crossbind/extension-preview/page';
+import { msg, rich, t } from './i18n/index.js';
 import { APP_NAME } from './name.js';
 import { usePages } from './pages.js';
 import Sheet from './Sheet.jsx';
 import { cloudHostOf } from './projects.js';
 import {
-    ABOUT, PRIVACY_URL, PROTOCOLS, protocolLine,
+    ABOUT, PROTOCOLS, protocolLine, siteUrl,
 } from './parts.js';
 
-// Settings: the account, signed in or not, with its sign-out and its deletion; the data of the projects opened on this
+// Settings: the account, signed in or not, with its sign-out and its deletion; the language, the system's choice or one of
+// the app's; the data of the projects opened on this
 // device, each kind its user answered with Revoke beside an Allow, and Clear data…; and what the app is, the crossbind it
 // was built with and the preview protocol it takes, for a support question, its open-source licenses and the privacy
 // page, which opens outside as a link its user clicks. Settings gives no Allow: the preview's own menu does. A build
 // without Projects reads no project's data and names no protocol.
 
-const KINDS = Object.freeze([['camera', 'Camera'], ['microphone', 'Microphone'], ['location', 'Location']]);
-const DELETE = 'delete';
+const KINDS = Object.freeze([['camera', msg('Camera')], ['microphone', msg('Microphone')], ['location', msg('Location')]]);
 
 // A component, its row closed until its user opens it: its text, which for Rust's own library is 1.4 MB, is on the page
 // only while it is open.
@@ -39,8 +41,8 @@ function Licenses({ root, onBack }) {
     }, []);
     return (
         <div ref={root} class="page">
-            <div class="crumb"><button type="button" onClick={onBack}>‹ Settings</button></div>
-            <div class="head"><h1>Licenses</h1></div>
+            <div class="crumb"><button type="button" onClick={onBack}>{`‹ ${t('Settings')}`}</button></div>
+            <div class="head"><h1>{t('Licenses')}</h1></div>
             {listed.failure && <p class="hint">{listed.failure}</p>}
             <div class="rows">
                 {(listed.components ?? []).map((component) => <LicenseRow key={`${component.name}@${component.version}`} component={component} />)}
@@ -49,7 +51,32 @@ function Licenses({ root, onBack }) {
     );
 }
 
-// The account's deletion, behind a sheet that names the account and asks its user to type delete: its button is the
+// The app's languages, each by its own name, under the system's choice: a press changes the page at once.
+const nameOf = (code) => LANGUAGES.find((language) => language.code === code).name;
+function Languages({ root, language, onChoose, onBack }) {
+    const [refused, setRefused] = useState(null);
+    const choose = (code) => {
+        setRefused(null);
+        onChoose(code).catch((error) => setRefused(error.message));
+    };
+    return (
+        <div ref={root} class="page">
+            <div class="crumb"><button type="button" onClick={onBack}>{`‹ ${t('Settings')}`}</button></div>
+            <div class="head"><h1>{t('Language')}</h1></div>
+            {refused && <p class="hint">{refused}</p>}
+            <div class="rows">
+                {[null, ...language.languages].map((code) => (
+                    <button key={code} type="button" class="row" lang={code ?? undefined} aria-current={code === language.chosen ? 'true' : undefined} onClick={() => choose(code)}>
+                        <span class="main">{code ? nameOf(code) : t('System language')}</span>
+                        <span class="mark" aria-hidden="true">{code === language.chosen && '✓'}</span>
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+// The account's deletion, behind a sheet that names the account and asks its user to type the word delete: its button is the
 // one place on the page that deletes it. Words the call rejects with while the device stays signed in show in the
 // sheet; a deletion the cloud answered as signed out closes it, the device signed out.
 function DeleteAccount({
@@ -58,13 +85,14 @@ function DeleteAccount({
     const [typed, setTyped] = useState('');
     const [refused, setRefused] = useState(null);
     const [isAsking, setAsking] = useState(false);
+    const word = t('delete');
     useEffect(() => {
         setTyped('');
         setRefused(null);
         setAsking(false);
     }, [isOpen]);
     async function remove() {
-        if (typed !== DELETE || isAsking) return;
+        if (typed !== word || isAsking) return;
         setAsking(true);
         try {
             const { message } = await preview.deleteAccount();
@@ -72,20 +100,20 @@ function DeleteAccount({
         } catch (error) {
             setAsking(false);
             const now = await preview.account().catch(() => null);
-            if (now && now.account?.id !== account.id) onDeleted(error.message);
-            else setRefused(error.message);
+            if (now && now.account?.id !== account.id) onDeleted(t(error.message));
+            else setRefused(t(error.message));
         }
     }
     return (
-        <Sheet isOpen={isOpen} isShown={isShown} label="Delete account" onCancel={onClose}>
+        <Sheet isOpen={isOpen} isShown={isShown} label={t('Delete account')} onCancel={onClose}>
             {account && (
                 <>
-                    <h2>{`Delete ${account.name}?`}</h2>
-                    <p class="say">This deletes the account on crossbind cloud, with its tokens, sessions and snapshots.</p>
-                    <p class="say dim">Type <span class="mono">{DELETE}</span> to confirm.</p>
+                    <h2>{t('Delete {name}?', { name: account.name })}</h2>
+                    <p class="say">{t('This deletes the account on crossbind cloud, with its tokens, sessions and snapshots.')}</p>
+                    <p class="say dim">{rich('Type {word} to confirm.', { word: <span class="mono">{word}</span> })}</p>
                     <input
                         class="field mono"
-                        aria-label="Type delete to confirm"
+                        aria-label={t('Type {word} to confirm.', { word })}
                         value={typed}
                         autoCapitalize="off"
                         autoComplete="off"
@@ -94,8 +122,8 @@ function DeleteAccount({
                     />
                     {refused && <p class="say warn">{refused}</p>}
                     <div class="actions">
-                        <button type="button" class="btn" onClick={onClose}>Cancel</button>
-                        <button type="button" class="btn danger-go" disabled={typed !== DELETE} onClick={remove}>Delete account</button>
+                        <button type="button" class="btn" onClick={onClose}>{t('Cancel')}</button>
+                        <button type="button" class="btn danger-go" disabled={typed !== word} onClick={remove}>{t('Delete account')}</button>
                     </div>
                 </>
             )}
@@ -118,26 +146,26 @@ function ProjectData({
         <section class="row block" aria-label={project.name}>
             <div class="title">
                 {project.name}
-                {project.account === '' && <span class="of words">account deleted</span>}
+                {project.account === '' && <span class="of words">{t('account deleted')}</span>}
                 {project.account !== '' && project.account !== signedInAs && <span class="of">{project.account}</span>}
             </div>
             <div class="kinds">
-                {asked.length === 0 ? <span class="none">Nothing asked</span> : asked.map(([kind, label]) => (
+                {asked.length === 0 ? <span class="none">{t('Nothing asked')}</span> : asked.map(([kind, label]) => (
                     <div key={kind} class="kind">
-                        <span>{label}</span>
-                        <span>{project.consents[kind] ? 'Allowed' : 'Not allowed'}</span>
-                        {project.consents[kind] ? <button type="button" onClick={() => onRevoke(kind)}>Revoke</button> : <span />}
+                        <span>{t(label)}</span>
+                        <span>{project.consents[kind] ? t('Allowed') : t('Not allowed')}</span>
+                        {project.consents[kind] ? <button type="button" onClick={() => onRevoke(kind)}>{t('Revoke')}</button> : <span />}
                     </div>
                 ))}
             </div>
             {words && <p class="msg">{words}</p>}
             {isAsking ? (
                 <div class="confirm">
-                    <span class="ask">{`Clear ${project.name}’s data on this device?`}</span>
-                    <button type="button" class="quiet" onClick={() => setAsking(false)}>Keep</button>
-                    <button type="button" class="quiet danger" onClick={clear}>Clear</button>
+                    <span class="ask">{t('Clear {name}’s data on this device?', { name: project.name })}</span>
+                    <button type="button" class="quiet" onClick={() => setAsking(false)}>{t('Keep')}</button>
+                    <button type="button" class="quiet danger" onClick={clear}>{t('Clear')}</button>
                 </div>
-            ) : <button type="button" class="clear" onClick={() => setAsking(true)}>Clear data…</button>}
+            ) : <button type="button" class="clear" onClick={() => setAsking(true)}>{t('Clear data…')}</button>}
         </section>
     );
 }
@@ -147,25 +175,25 @@ function Accounts({
     accounts, used, host, onUse, onSignOut,
 }) {
     const isOne = accounts.length < 2;
-    const nameOf = (account) => <span class="main mono name">{account.name}{host && <span class="sub">{host}</span>}</span>;
+    const named = (account) => <span class="main mono name">{account.name}{host && <span class="sub">{host}</span>}</span>;
     return [...accounts].sort((a, b) => a.name.localeCompare(b.name)).map((account) => (account.id === used.id ? (
         <div key={account.id} class="row" aria-current={isOne ? undefined : 'true'}>
             {!isOne && <span class="mark" aria-hidden="true">✓</span>}
-            {nameOf(account)}
-            <button type="button" class="act" onClick={onSignOut}>Sign out</button>
+            {named(account)}
+            <button type="button" class="act" onClick={onSignOut}>{t('Sign out')}</button>
         </div>
     ) : (
-        <button key={account.id} type="button" class="row" aria-label={`Use ${account.name}`} onClick={() => onUse(account.id)}>
+        <button key={account.id} type="button" class="row" aria-label={t('Use {name}', { name: account.name })} onClick={() => onUse(account.id)}>
             <span class="mark" />
-            {nameOf(account)}
+            {named(account)}
         </button>
     )));
 }
 
 export default function Settings({
-    isShown, again, state, said, cleared, onSignIn, onSignedOut, onUse,
+    isShown, again, state, said, cleared, language, onLanguage, onSignIn, onSignedOut, onUse,
 }) {
-    const [isListing, setListing] = useState(false);
+    const [page, setPage] = useState(null);
     const [isDeleting, setDeleting] = useState(false);
     const [projects, setProjects] = useState([]);
     const [words, setWords] = useState({});
@@ -182,42 +210,52 @@ export default function Settings({
 
     const signOut = async () => {
         const answer = await preview.signOut();
-        onSignedOut(answer.revoked ? null : answer.message);
+        onSignedOut(answer.revoked ? null : t(answer.message));
     };
     const revoke = async (id, kind) => {
-        await preview.takeBack(id, kind).catch((error) => setWords((now) => ({ ...now, [id]: error.message })));
+        await preview.takeBack(id, kind).catch((error) => setWords((now) => ({ ...now, [id]: t(error.message) })));
         readProjects();
     };
-    const clear = (id) => preview.clearData(id).catch((error) => setWords((now) => ({ ...now, [id]: error.message })));
+    const clear = (id) => preview.clearData(id).catch((error) => setWords((now) => ({ ...now, [id]: t(error.message) })));
 
-    if (isListing) return <Licenses root={pages.root} onBack={pages.back} />;
+    const open = (name) => pages.open(() => setPage(name), () => setPage(null));
+    if (page === 'licenses') return <Licenses root={pages.root} onBack={pages.back} />;
+    if (page === 'language') return <Languages root={pages.root} language={language} onChoose={onLanguage} onBack={pages.back} />;
     const host = cloudHostOf(state?.cloud);
     return (
         <div ref={pages.root} class="page">
-            <div class="head"><h1>Settings</h1></div>
-            <div class="label">Account</div>
+            <div class="head"><h1>{t('Settings')}</h1></div>
+            <div class="label">{t('Account')}</div>
             <div class="rows">
                 {state && !account && (
                     <>
                         <div class="row">
-                            <span class="main dim">Not signed in</span>
-                            <button type="button" class="act" onClick={onSignIn}>Sign in</button>
+                            <span class="main dim">{t('Not signed in')}</span>
+                            <button type="button" class="act" onClick={onSignIn}>{t('Sign in')}</button>
                         </div>
                     </>
                 )}
                 {account && (
                     <>
                         <Accounts accounts={state.accounts} used={account} host={host} onUse={onUse} onSignOut={signOut} />
-                        <button type="button" class="row" onClick={onSignIn}><span class="main add">Add account</span></button>
-                        {!state.keyring && <p class="note line">This system has no keyring: you sign in at each start.</p>}
-                        <button type="button" class="row danger" onClick={() => setDeleting(true)}>Delete account…</button>
+                        <button type="button" class="row" onClick={onSignIn}><span class="main add">{t('Add account')}</span></button>
+                        {!state.keyring && <p class="note line">{t('This system has no keyring: you sign in at each start.')}</p>}
+                        <button type="button" class="row danger" onClick={() => setDeleting(true)}>{t('Delete account…')}</button>
                     </>
                 )}
                 {said && <p class="note line">{said}</p>}
             </div>
+            {language && (
+                <>
+                    <div class="label">{t('Language')}</div>
+                    <div class="rows">
+                        <button type="button" class="row" onClick={() => open('language')}><span class="main">{language.chosen ? nameOf(language.chosen) : t('System language')}</span></button>
+                    </div>
+                </>
+            )}
             {projects.length > 0 && (
                 <>
-                    <div class="label">Project data</div>
+                    <div class="label">{t('Project data')}</div>
                     <div class="rows">
                         {projects.map((project) => (
                             <ProjectData
@@ -232,15 +270,15 @@ export default function Settings({
                     </div>
                 </>
             )}
-            <div class="label">About</div>
+            <div class="label">{t('About')}</div>
             <div class="rows">
                 <div class="about">
                     {`${APP_NAME} ${__APP_VERSION__}`}
-                    <p class="line">{ABOUT}</p>
-                    <div class="sub">{`Built with crossbind ${__CROSSBIND_VERSION__}`}{__APP_PROJECTS__ && <><br />{protocolLine(PROTOCOLS)}</>}</div>
+                    <p class="line">{t(ABOUT)}</p>
+                    <div class="sub">{t('Built with crossbind {version}', { version: __CROSSBIND_VERSION__ })}{__APP_PROJECTS__ && <><br />{protocolLine(PROTOCOLS)}</>}</div>
                 </div>
-                <button type="button" class="row" onClick={() => pages.open(() => setListing(true), () => setListing(false))}><span class="main">Licenses</span></button>
-                <a class="row" href={PRIVACY_URL} target="_blank" rel="noreferrer"><span class="main">Privacy</span></a>
+                <button type="button" class="row" onClick={() => open('licenses')}><span class="main">{t('Licenses')}</span></button>
+                <a class="row" href={siteUrl('/privacy/')} target="_blank" rel="noreferrer"><span class="main">{t('Privacy')}</span></a>
             </div>
             <DeleteAccount
                 isOpen={isDeleting}

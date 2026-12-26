@@ -553,19 +553,21 @@ std::optional<std::string> linkedSession(const std::string &url) {
 }
 
 std::string signedOutWords() {
-    return "Sign in to open your projects. crossbind app preview lists each project it runs on the account it is signed in with.";
+    return said("Sign in to open your projects. crossbind app preview lists each project it runs on the account it is signed in with.");
 }
 
 std::string emptyListWords(const std::string &account) {
-    return "No preview runs as " + account + ". Run crossbind app preview in your project, signed in as " + account + " (crossbind login), and it shows here.";
+    return said("No preview runs as {account}. Run crossbind app preview in your project, signed in as {account} (crossbind login), and it shows here.", {{"account", account}});
 }
 
 std::string notListedWords(const std::string &account) {
-    return "This preview is not on " + account + "'s list. It ended, or it runs as another account: sign in to the same account here and in crossbind app preview.";
+    return said("This preview is not on {account}'s list. It ended, or it runs as another account: sign in to the same account here and in crossbind app preview.", {{"account", account}});
 }
 
-std::string otherAccountWords(const std::string &where, const std::string &other, const std::string &account) {
-    return where + " runs as " + other + ", and this app is signed in as " + account + ": sign in to the same account on both.";
+std::string otherAccountWords(const std::string &on, const std::string &other, const std::string &account) {
+    if (on.empty()) return said("This snapshot runs as {other}, and this app is signed in as {account}: sign in to the same account on both.", {{"other", other}, {"account", account}});
+    return said("crossbind app preview on {address} runs as {other}, and this app is signed in as {account}: sign in to the same account on both.",
+        {{"address", on}, {"other", other}, {"account", account}});
 }
 
 }  // namespace preview

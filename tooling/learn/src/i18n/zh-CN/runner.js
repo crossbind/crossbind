@@ -1,0 +1,28 @@
+// What a run of the tutorial's and the playground's code says (tooling/learn/src/) in Chinese (China), keyed by its English.
+export default {
+    'The build failed; its log is in the console.': '构建失败，日志在控制台中。',
+    'The compile ran out of time.': '编译超时。',
+    'The compile ran out of memory.': '编译内存不足。',
+    'The build printed too much or left no module.': '构建输出过多，或没有生成模块。',
+    'The build failed.': '构建失败。',
+    'The playground answered {status}.': '演练场返回了 {status}。',
+    'The module came with an import list this page cannot read.': '模块附带的导入列表无法被此页面读取。',
+    'main.js imports {names}, which this project does not provide: main.js can import its files under native/, its other scripts and its packages.':
+        'main.js 导入了 {names}，但这个项目没有提供：main.js 可以导入 native/ 下的文件、项目中的其他脚本和它的包。',
+    prebuilt: '预编译',
+    compiled: '已编译',
+    '{seconds} s · {how}': '{seconds} 秒 · {how}',
+    'Ran in {seconds} s · {how}': '用时 {seconds} 秒 · {how}',
+    'Press Run, or Ctrl+Enter, to run main.js.': '按“运行”或 Ctrl+Enter 运行 main.js。',
+    'The prebuilt sample did not load ({status}).': '预编译示例未能加载（{status}）。',
+    'Name it like a C identifier, ending in .h, .hpp, .cpp, .cc or .rs.': '按 C 标识符的规则命名，并以 .h、.hpp、.cpp、.cc 或 .rs 结尾。',
+    'There is a {name} already.': '已存在 {name}。',
+    'A project holds {count} files at most.': '一个项目最多包含 {count} 个文件。',
+    'The playground is paused for now.': '演练场目前已暂停。',
+    'The playground service has not answered yet.': '演练场服务尚未响应。',
+    'This project needs a compile.': '这个项目需要编译。',
+    'Reset your changes to run it without one.': '重置你的修改即可免编译运行。',
+    'Playground sandbox': '演练场沙盒',
+    'Stopped after {seconds} s.': '{seconds} 秒后已停止。',
+    'The playground service cannot be reached right now.': '目前无法连接演练场服务。',
+};

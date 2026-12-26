@@ -150,12 +150,12 @@ final class Indicator {
         else asked.add(action);
     }
 
-    // The app's mark and "Preview", 28 dp high at the top trailing corner, clear of the system bars and the cutout.
+    // The app's mark and "Preview" in its language, 28 dp high at the top trailing corner, clear of the system bars and the cutout.
     private void show(ExtensionHost host, Activity activity) {
         pill = new LinearLayout(activity);
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setPadding(dp(activity, 10), 0, dp(activity, 12), 0);
+        pill.setPaddingRelative(dp(activity, 10), 0, dp(activity, 12), 0);
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(Color.argb(230, 32, 33, 36));
         shape.setCornerRadius(dp(activity, PILL_DP / 2));
@@ -164,16 +164,17 @@ final class Indicator {
         mark.setImageDrawable(activity.getApplicationInfo().loadIcon(activity.getPackageManager()));
         pill.addView(mark, new LinearLayout.LayoutParams(dp(activity, MARK_DP), dp(activity, MARK_DP)));
         TextView text = new TextView(activity);
-        text.setText("Preview");
+        text.setText(Words.said("Preview"));
         text.setTextColor(Color.WHITE);
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        text.setPadding(dp(activity, 6), 0, 0, 0);
+        text.setPaddingRelative(dp(activity, 6), 0, 0, 0);
         pill.addView(text);
         pill.setOnClickListener((view) -> openMenu(activity));
         FrameLayout.LayoutParams place = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(activity, PILL_DP), Gravity.TOP | Gravity.END);
         pill.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
             place.topMargin = bars.top + dp(activity, MARGIN_DP / 2);
+            place.leftMargin = bars.left + dp(activity, MARGIN_DP);
             place.rightMargin = bars.right + dp(activity, MARGIN_DP);
             view.setLayoutParams(place);
             return insets;
@@ -214,12 +215,12 @@ final class Indicator {
         title.addView(below);
         menu = new AlertDialog.Builder(activity)
                 .setCustomTitle(title)
-                .setItems(new CharSequence[] {"Reload", "Permissions…", "Clear this project's data…", "Close preview"}, (dialog, which) -> {
+                .setItems(new CharSequence[] {Words.said("Reload"), Words.said("Permissions…"), Words.said("Clear this project's data…"), Words.said("Close preview")}, (dialog, which) -> {
                     if (which == 1) openPermissions(activity);
                     else if (which == 2) askToClear(activity);
                     else ask(which == 0 ? "reload" : "close");
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Words.said("Cancel"), null)
                 .create();
         menu.show();
     }
@@ -232,13 +233,13 @@ final class Indicator {
         CharSequence[] words = new CharSequence[kinds.length];
         boolean[] states = new boolean[kinds.length];
         for (int at = 0; at < kinds.length; at += 1) {
-            words[at] = Character.toUpperCase(kinds[at].charAt(0)) + kinds[at].substring(1);
+            words[at] = Consents.controlWordOf(kinds[at]);
             states[at] = answers.get(kinds[at]);
         }
         boolean[] isChanged = {false};
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity).setTitle(project).setPositiveButton("Done", null);
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity).setTitle(project).setPositiveButton(Words.said("Done"), null);
         if (kinds.length == 0) {
-            builder.setMessage("Nothing asked yet.");
+            builder.setMessage(Words.said("Nothing asked yet."));
         } else {
             builder.setMultiChoiceItems(words, states, (dialog, which, isChecked) -> {
                 if (consents.change(host, origin, kinds[which], isChecked)) isChanged[0] = true;
@@ -260,9 +261,9 @@ final class Indicator {
         String asked = origin;
         AlertDialog[] shown = new AlertDialog[1];
         shown[0] = new AlertDialog.Builder(activity)
-                .setMessage("Remove what “" + project + "” keeps on this device: its storage and its permissions?\n\nIts sources are untouched.")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Clear", (dialog, button) -> {
+                .setMessage(Words.said("Remove what “{project}” keeps on this device: its storage and its permissions?", Map.of("project", project)) + "\n\n" + Words.said("Its sources are untouched."))
+                .setNegativeButton(Words.said("Cancel"), null)
+                .setPositiveButton(Words.said("Clear"), (dialog, button) -> {
                     if (shown[0] == clearQuestion) ask("clear " + asked);
                 })
                 .setCancelable(true)

@@ -203,7 +203,12 @@ describe('an extension', () => {
         for (const wrong of [null, [], { key: null }, { key: () => {} }, { '': 'x' }, { key: Number.NaN }, { key: [undefined] }, { key: 'a\u0001b' }, { 'a\u001fb': 'x' }]) {
             expect(check({ ios: { plist: wrong } })).toThrow("crossbind: dialog's app.ios.plist is no object of Info.plist keys, each with text, a number, a boolean, or a list or an object of them.");
         }
-        expect(check({ macos: { privacy: {} } })).toThrow("crossbind: dialog's app.macos takes sources, includes, defines, files, frameworks, entitlements, plist; privacy is none of them.");
+        const localizedPlist = { tr: { NSContactsUsageDescription: 'Kişi seçmek için' } };
+        expect(check({ ios: { plist, localizedPlist } })()).toMatchObject({ app: { ios: { localizedPlist } } });
+        for (const wrong of [null, ['tr'], { tr: 'x' }, { tr: { key: 3 } }]) {
+            expect(check({ macos: { localizedPlist: wrong } })).toThrow("crossbind: dialog's app.macos.localizedPlist");
+        }
+        expect(check({ macos: { privacy: {} } })).toThrow("crossbind: dialog's app.macos takes sources, includes, defines, files, frameworks, entitlements, plist, localizedPlist; privacy is none of them.");
         expect(check({ ios: { privacy: { userDefaults: ['XXXX.1'] } } })).toThrow("crossbind: dialog's app.ios.privacy.userDefaults [\"XXXX.1\"] is no list of Apple's reasons for it");
         expect(check({ ios: { privacy: { clipboard: ['CA92.1'] } } })).toThrow("crossbind: dialog's app.ios.privacy takes fileTimestamp");
     });
@@ -283,7 +288,7 @@ describe('an extension', () => {
         expect(target({ appGroup: 'yes' })).toThrow(`${at}.appGroup is no boolean.`);
         expect(target({ displayName: '' })).toThrow(`${at}.displayName is no name the system shows.`);
         expect(target({ plist: { CFBundleIdentifier: 'x' } })).toThrow(`${at}.plist gives CFBundleIdentifier, which crossbind writes for each target.`);
-        expect(() => checkedExtension({ name: 'dialog', app: { macos: { targets: TARGETS } } }, dir, 'dialog')).toThrow("crossbind: dialog's app.macos takes sources, includes, defines, files, frameworks, entitlements, plist; targets is none of them.");
+        expect(() => checkedExtension({ name: 'dialog', app: { macos: { targets: TARGETS } } }, dir, 'dialog')).toThrow("crossbind: dialog's app.macos takes sources, includes, defines, files, frameworks, entitlements, plist, localizedPlist; targets is none of them.");
     });
 
     test("lets an other target give the attributes of its point, as an action's activation rule, and a target headers beside its sources", () => {

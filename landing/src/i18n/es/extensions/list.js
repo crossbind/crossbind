@@ -46,6 +46,8 @@ export default {
     'URL schemes and, on a phone, the https links of your sites':
         'Esquemas de URL y, en un teléfono, los enlaces https de tus sitios',
     'The files the system opens the app with': 'Los archivos con los que el sistema abre la app',
+    "An app's language, which follows the system or its user's choice":
+        'El idioma de una app, que sigue al sistema o a la elección de su usuario',
     'Keeps a desktop app to one instance, handing later launches to the one running':
         'Mantiene una app de escritorio en una sola instancia y pasa las aperturas posteriores a la que ya se está ejecutando',
     "The quick actions of a phone app's icon": 'Las acciones rápidas del icono de una app de teléfono',

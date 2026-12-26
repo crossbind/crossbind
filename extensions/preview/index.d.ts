@@ -57,6 +57,7 @@ export interface ClearedProject {
 }
 
 export declare const preview: {
+    setWords(words: { language: string; words: Record<string, string> }): Promise<void>;
     account(): Promise<SignedIn>;
     useAccount(id: string): Promise<SignedIn>;
     signIn(options?: { onMessage?: (message: SignInMessage) => void; signal?: AbortSignal }): Promise<{ account: Account; keyring: boolean } | null>;

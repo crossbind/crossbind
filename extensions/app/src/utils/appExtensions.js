@@ -10,12 +10,12 @@ import { checkedTargetKind, checkedTargetOptions, isHeader } from './appTargets.
 const COMPILED = ['sources', 'includes', 'defines'];
 // What an app extension may add on each platform, by the names crossbind's app commands give them, beside what it
 // compiles with and the files it carries: the frameworks an Apple host links, the libraries another links, an Apple
-// app's entitlements and Info.plist keys, an iOS app's reasons for Apple's required reason API and the targets of Apple's
+// app's entitlements, Info.plist keys and their texts by language, an iOS app's reasons for Apple's required reason API and the targets of Apple's
 // app extensions it adds, and of an Android app the folder of its Java with the class in it the app calls, the
 // permissions it asks for, a manifest of its own, the resources the app takes and whether the app sends plain http.
 const PLATFORM_PARTS = {
-    macos: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist'],
-    ios: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist', 'privacy', 'targets', 'swiftPackages', 'xcodeSources'],
+    macos: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist', 'localizedPlist'],
+    ios: [...COMPILED, 'files', 'frameworks', 'entitlements', 'plist', 'localizedPlist', 'privacy', 'targets', 'swiftPackages', 'xcodeSources'],
     linux: [...COMPILED, 'files', 'libraries', 'packages', 'depends'],
     windows: [...COMPILED, 'files', 'libraries'],
     android: [...COMPILED, 'files', 'libraries', 'java', 'class', 'permissions', 'manifest', 'resources', 'maven', 'verification', 'cleartext', 'strings'],
@@ -168,6 +168,16 @@ function checkedPlist(where, plist) {
     return plist;
 }
 
+// The texts of its plist in the app's other languages, as { tr: { NSLocalNetworkUsageDescription: '…' } }.
+function checkedLocalizedPlist(where, languages) {
+    if (!isObject(languages)) throw new Error(`crossbind: ${where} is no object of languages, each with its texts of Info.plist keys.`);
+    Object.entries(languages).forEach(([code, texts]) => {
+        if (isObject(texts) && Object.values(texts).every((text) => typeof text === 'string' && isPlistText(text))) return;
+        throw new Error(`crossbind: ${where}.${code} is no object of Info.plist keys, each with its text in that language.`);
+    });
+    return languages;
+}
+
 function checkedPermissions(where, permissions) {
     if (!Array.isArray(permissions) || !permissions.every((permission) => typeof permission === 'string' && PERMISSION.test(permission))) {
         throw new Error(`crossbind: ${where} is no list of Android permissions, each by its full name, as android.permission.READ_CONTACTS.`);
@@ -267,6 +277,7 @@ function checkedPlatform(where, root, platform, part) {
         if (key === 'class') return [key, value];
         if (key === 'entitlements') return [key, checkedEntitlements(at, value)];
         if (key === 'plist') return [key, checkedPlist(at, value)];
+        if (key === 'localizedPlist') return [key, checkedLocalizedPlist(at, value)];
         if (key === 'privacy') return [key, checkedPrivacy(value, at)];
         if (key === 'targets') return [key, checkedTargets(at, root, value)];
         if (key === 'permissions') return [key, checkedPermissions(at, value)];
@@ -441,6 +452,7 @@ export function extensionPart(extensions, platform) {
         ...(platform === 'android' ? { strings: mergedKeys('Android string', owned('strings')) } : {}),
         entitlements: owned('entitlements'),
         plist: owned('plist'),
+        localizedPlist: owned('localizedPlist'),
         privacy: owned('privacy'),
         permissions: unique(extensions.flatMap((extension) => own(extension).permissions ?? [])),
         // Whether an Android app's extension asks for plain http to any address.

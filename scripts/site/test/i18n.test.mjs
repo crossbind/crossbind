@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseReleaseNotes } from '../../release/release-lib.mjs';
 import {
+    catalogFile,
     catalogsOf,
     englishNote,
     formsProblemOf,
@@ -59,7 +60,7 @@ test(`every ${REFERENCE} catalog is an object of strings, and reads back the sam
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'i18n-catalogs-'));
     try {
         for (const catalog of catalogs) {
-            const source = path.join(I18N, REFERENCE, catalog);
+            const source = catalogFile(REFERENCE, catalog);
             const { default: strings } = await import(pathToFileURL(source).href);
             assert.ok(
                 Object.values(strings).every((value) => typeof value === 'string'),

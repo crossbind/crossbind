@@ -10,7 +10,8 @@ image and a translation of every changelog section. A language joins the site on
 the site's tests fail on a string that is missing or older than its English, so a reader never lands on a page that is
 half in the language and a language never falls behind the English.
 
-Turkish (`tr`) is the reference language: a new language mirrors its catalogs, `landing/src/i18n/tr/`, file for file and
+Turkish (`tr`) is the reference language: a new language mirrors its catalogs, `src/i18n/tr/` in `landing/`,
+`tooling/learn/` (the lessons, which the crossbind app shows too) and `app/` (the app's own words), file for file and
 key for key. `scripts/site/i18n.mjs` does the bookkeeping; the translation and its checks are yours.
 
 ## When to use
@@ -23,7 +24,7 @@ key for key. `scripts/site/i18n.mjs` does the bookkeeping; the translation and i
 ## 1. Before the first string
 
 - **The code.** Two letters, and a region where the language needs one: `ja`, `zh-CN`, `pt-BR`. It names the folder
-  (`landing/src/i18n/<code>/`), the address (`/<code>/`), the release notes (`releases/crossbind/<code>/`) and the
+  (`src/i18n/<code>/` in `landing/`, `tooling/learn/` and `app/`), the address (`/<code>/`), the release notes (`releases/crossbind/<code>/`) and the
   playground's sign-in return (`playground-<code>`).
 - **The locale** that writes the language's numbers and dates, `LANGUAGES`' `locale`: `ja-JP`, `zh-CN`, `pt-BR`.
 - **Script.** The site's font, Geist, has Latin, Latin Extended, Cyrillic and Vietnamese letters:
@@ -39,7 +40,7 @@ key for key. `scripts/site/i18n.mjs` does the bookkeeping; the translation and i
   (`:lang(ar)` in `landing/src/styles.css`). Its locale decides its digits, `ar` writing 12,345.6 and `ar-EG`
   ١٢٬٣٤٥٫٦, and its comma and semicolon, ، and ؛, go in `SEPARATORS`.
 - **Separators.** What the code writes between the parts it joins comes from `SEPARATORS` in
-  `landing/src/i18n/index.js`: between a list's items, between the parts of one description, where English puts a
+  `tooling/learn/src/i18n/languages.js`: between a list's items, between the parts of one description, where English puts a
   semicolon, between a label and its value, after a sentence that another follows, and between two words. A language
   whose marks differ from English's gives its own there: Chinese writes 、，；：。 and no space, so its hero headline's
   two parts join with none, and French puts a narrow no-break space (U+202F) before its semicolon and a no-break space
@@ -59,7 +60,7 @@ key for key. `scripts/site/i18n.mjs` does the bookkeeping; the translation and i
   pages out from the right, to show what the layout still lacks.
 - **Plurals.** A page marks a count's noun with its English singular and plural, `plural('{count} file', '{count}
   files')`, and the count takes one of their translations by the language's rule (`isSingular` in
-  `landing/src/i18n/index.js`). A language with more forms (Arabic, Russian, Polish) is named in `PLURAL_FORMS` there
+  `tooling/learn/src/i18n/languages.js`). A language with more forms (Arabic, Russian, Polish) is named in `PLURAL_FORMS` there
   before its first string. Its catalog then holds each count's forms under the English plural, one for each of the
   language's CLDR plural categories (Arabic's zero, one, two, few, many and other), each keeping `{count}`: `keys` asks
   for them, `write` refuses a form that is missing or loses a placeholder, and the site picks the count's own form by
@@ -157,11 +158,11 @@ each with an example:
   and « », and a dash between clauses becomes ، or a colon; Russian puts a no-break space before its em dash (Файл —
   это…) and writes « » with „ “ inside them; Polish writes „ ” with « » inside them and an en dash with a space on each
   side between clauses, and keeps a one-letter word (a, i, o, u, w, z) off a line's end with a no-break space, which
-  the site sets as a Polish catalog loads (`typeset` in `landing/src/i18n/index.js`), so the catalogs keep plain spaces;
+  the site sets as a Polish catalog loads (`typeset` in `tooling/learn/src/i18n/languages.js`), so the catalogs keep plain spaces;
 - the apostrophe, where the language writes one and its guides differ, straight or typographic, decided once: French
   writes ’, as fr.react.dev does, and the guide's search reads ' and ’ alike (`landing/src/guide/search.js`);
 - how a count's noun takes its number where the site parts from CLDR's plural rule: CLDR files a Brazilian Portuguese 0
-  with 1 and usage is split, but the site writes "0 arquivos", so `isSingular` in `landing/src/i18n/index.js` takes 0
+  with 1 and usage is split, but the site writes "0 arquivos", so `isSingular` in `tooling/learn/src/i18n/languages.js` takes 0
   as plural for `pt-BR` (`ZERO_IS_PLURAL`), and "1,5 hora" keeps CLDR's singular. A language that writes its plural
   forms (step 1) gives an example of each, every one with its number: Polish 1 plik, 2 pliki, 5 plików and 1,5 pliku;
   Russian 1 файл, 2 файла, 5 файлов, 0 файлов and 1,5 файла;
@@ -224,14 +225,20 @@ commit (`releasing-crossbind.md`).
 
 ## 5. Wire it up
 
-- `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`,
+- `tooling/learn/src/i18n/languages.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`,
   `dir: 'rtl'` where its script runs from the right, and `catchall` where the language has pages for more than one
   region: the hreflang its pages also answer to, for its readers in the other regions, as `zh-Hant` for `zh-TW` takes a
   Traditional Chinese reader in Hong Kong there), where a landing test shows: English first, then the others by
   their own names as `Intl.Collator('und')` sorts them, the order of the language menu (English · Bahasa Indonesia ·
   Deutsch · Español · Français · Italiano · Polski · Português (Brasil) · Tiếng Việt · Türkçe · Русский · العربية ·
   한국어 · 日本語 · 简体中文 · 繁體中文).
-  And in `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
+  And in the `LOADERS` of `landing/src/i18n/index.js` and `app/src/i18n/index.js`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
+- `app/system-texts.mjs`: the language's `system.js`, whose texts the build writes into the app for the system to show.
+- `app/store/`: the language's folder in each store, named as the store names it, with the listing's texts, the release
+  notes and the pictures. `pnpm --filter @crossbind/app exec crossbind store app-store`, `google-play` and
+  `microsoft-store` tell what a store would refuse, and send nothing.
+- crossbind cloud, whose repository is its own: the sign-in page and the code's mail take the app's language from
+  `tooling/cloud/worker/i18n/`.
 - `tooling/cloud-contracts/account.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
   comes back to it.
 - `landing/public/<code>/404.html`: its title, sentence and link in the language.

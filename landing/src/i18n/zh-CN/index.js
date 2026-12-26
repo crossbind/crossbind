@@ -13,16 +13,17 @@ import packagePages from './package-pages.js';
 import packages from './packages.js';
 import playground from './playground.js';
 import lab from './lab.js';
-import playgroundPackages from './playground-packages.js';
-import playgroundService from './playground-service.js';
+import playgroundPackages from '../../../../tooling/learn/src/i18n/zh-CN/playground-packages.js';
+import playgroundService from '../../../../tooling/learn/src/i18n/zh-CN/playground-service.js';
 import portFrame from './ports/frame.js';
 import ports from './ports/index.js';
 import portSummaries from './ports/summaries.js';
 import privacy from './privacy.js';
-import samples from './samples.js';
+import runner from '../../../../tooling/learn/src/i18n/zh-CN/runner.js';
+import samples from '../../../../tooling/learn/src/i18n/zh-CN/samples.js';
 import support from './support.js';
 import terms from './terms.js';
-import tutorial from './tutorial/index.js';
+import tutorial from '../../../../tooling/learn/src/i18n/zh-CN/tutorial/index.js';
 import ui from './ui.js';
 
 // Each page in Chinese (China) by its path, with its catalog; a page is listed once every string on it is in Chinese
@@ -55,7 +56,7 @@ export default {
         },
     },
     pages: ['/', ...Object.keys(pageCatalogs)],
-    messages: Object.assign({}, ...Object.values(pageCatalogs), packages, playgroundPackages, samples, apps, appUi, playgroundService, portSummaries, ui),
+    messages: Object.assign({}, ...Object.values(pageCatalogs), packages, playgroundPackages, samples, apps, appUi, playgroundService, portSummaries, runner, ui),
     sections,
     ui,
     guide,
@@ -66,6 +67,7 @@ export default {
     apps,
     appUi,
     playgroundService,
+    runner,
     portSummaries,
     // Each release's note in Chinese (China), by version: { translates, blocks } (scripts/site/prepare-site.mjs).
     releaseNotes,
