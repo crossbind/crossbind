@@ -10,7 +10,7 @@ release ships no texts of its own.
 
 Rust is not in these images. It is a tool image of its own, which a build mounts beside the image:
 `rust-web`, `rust-android`, `rust-linux` and `rust-windows`, each built on `rust`. Its texts travel in
-it, under `/toolchain/share/doc/rust/`: the exact Rust 1.100.1 distribution installed by rustup from the
+it, under `/toolchain/share/doc/rust/`: the exact Rust 1.101.0 distribution installed by rustup from the
 digest-pinned bootstrap image (`COPYRIGHT.html` and `COPYRIGHT-library.html` plus the `licenses/` texts
 they reference). `rust-web`'s wasm sysroots are rebuilt from the same pinned Rust release. A build
 copies the standard library's notice beside what it links.
