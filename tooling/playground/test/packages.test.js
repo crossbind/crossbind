@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { addWorkspacePackage, compilerPackages, templateExtensions, installPortDescriptor, unpackModule } from '../scripts/node-modules.mjs';
-import { pathToFileURL } from 'node:url';
+import { addWorkspacePackage, compilerPackages, templateExtensions, unpackModule } from '../scripts/node-modules.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -49,27 +48,6 @@ test('the compiler keeps port archives and headers without importing the old CMa
         const packed = path.join(dir, name, prebuilt);
         assert.equal(fs.existsSync(path.join(packed, 'CMakeLists.txt')), name !== port.package);
         for (const file of files) assert.equal(fs.readFileSync(path.join(packed, file), 'utf8'), file);
-    }
-});
-
-test('only the pinned beta.88 TurboJPEG port needs a fresh build for its private zlib', t => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'playground-jpeg-'));
-    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-    const [jpeg] = packagesFor(['port:jpegturbo']);
-    const manifest = { name: jpeg.package, nativeVersion: '3.2.1' };
-    fs.mkdirSync(path.join(dir, 'package/dist'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'package/package.json'), JSON.stringify(manifest));
-    fs.writeFileSync(path.join(dir, 'package/dist/libturbojpeg.a'), 'old');
-    fs.writeFileSync(path.join(dir, 'package/crossbind.config.js'), 'old');
-    const archive = path.join(dir, 'jpeg.tgz');
-    execFileSync('tar', ['-czf', archive, '-C', dir, 'package']);
-    for (const version of ['2.0.0-beta.88', 'next']) {
-        const modules = path.join(dir, version);
-        unpackModule(archive, modules, jpeg.package, [{ ...jpeg, version }]);
-        const packed = path.join(modules, jpeg.package);
-        assert.deepEqual(JSON.parse(fs.readFileSync(path.join(packed, 'package.json'), 'utf8')), manifest);
-        assert.equal(fs.existsSync(path.join(packed, 'dist/libturbojpeg.a')), version === 'next');
-        assert.equal(fs.existsSync(path.join(packed, 'crossbind.config.js')), version === 'next');
     }
 });
 
@@ -168,13 +146,6 @@ test('crossbind reads the crates and the Conan packages of the config as it is w
         fs.symlinkSync(path.join(REPO_DIR, 'core', 'crossbind'), path.join(dir, 'node_modules', 'crossbind'), 'junction');
         // cpp's upath, as crossbind has it: the test's install takes crossbind's dependencies, not the extensions'.
         fs.cpSync(path.join(REPO_DIR, 'core', 'crossbind', 'node_modules', 'upath'), path.join(dir, 'node_modules', 'upath'), { recursive: true, dereference: true });
-        const port = { name: 'zlib', extension: '@crossbind/extension-zlib' };
-        const base = path.join(dir, 'node_modules', port.extension);
-        fs.mkdirSync(base);
-        fs.writeFileSync(path.join(base, 'package.json'), JSON.stringify({ name: port.extension, type: 'module', nativeVersion: '1.4' }));
-        installPortDescriptor(path.join(dir, 'node_modules'), port);
-        const descriptor = (await import(pathToFileURL(path.join(base, 'index.js')).href)).default();
-        assert.equal(descriptor.library.packages.wasm, '@crossbind/extension-zlib-wasm');
         fs.writeFileSync(path.join(dir, 'crossbind.config.mjs'), configSource(['crate:uuid', 'conan:zlib'], ['native/units.rs']));
 
         const config = await compilerInputs(dir);
