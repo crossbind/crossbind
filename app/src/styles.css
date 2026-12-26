@@ -6,8 +6,10 @@
 
 :root {
     --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+    --mono: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace;
 }
+/* Windows' monospaced fonts draw these scripts thin and small, so their words take the system's font. */
+:root:is(:lang(ar), :lang(ja), :lang(ko), :lang(zh)) { --mono: 'Geist Mono', ui-monospace, Menlo, 'Segoe UI', sans-serif; }
 [data-theme='light'] {
     --bg: #ffffff; --panel: #f6f8fa; --text: #0a0a0a; --dim: #525560; --muted: #6a6d76;
     --line: rgba(0, 0, 0, 0.1); --line-strong: rgba(0, 0, 0, 0.18); --row: rgba(127, 127, 127, 0.1);
@@ -32,6 +34,7 @@ button:disabled { cursor: default; }
 code, pre, .mono { font-family: var(--mono); }
 /* What reads left to right in every language: code, names, addresses and versions. */
 code, pre, .mono, .code, .out .lines, .files button { direction: ltr; unicode-bidi: isolate; }
+[dir=rtl] .mono { text-align: right; }
 a { color: inherit; }
 
 /* A phone's top inset is the frame's, which does not scroll, so nothing the page scrolls shows under the status bar. */
@@ -147,7 +150,6 @@ dialog.sheet { width: 100%; max-width: none; margin: auto 0 0; padding: 0; borde
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; }
 .kv .mono { font-size: 14px; }
-[dir=rtl] .kv .mono { text-align: right; }
 .actions { display: flex; gap: 10px; }
 .btn { flex: 1; height: 46px; border: 1px solid var(--line-strong); border-radius: 8px; font-size: 16px; font-weight: 600; text-align: center; }
 .btn.go { border-color: var(--button); background: var(--button); color: var(--button-text); }

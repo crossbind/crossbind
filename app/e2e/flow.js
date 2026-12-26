@@ -304,15 +304,21 @@ async function checkLanguages() {
     const rows = [...area().querySelectorAll('.rows button.row .main')].map((main) => main.textContent);
     const shown = {};
     for (const [code, name] of [['tr', 'Türkçe'], ['ar', 'العربية'], ['en', 'English']]) {
+        const title = area().querySelector('h1').textContent;
         [...area().querySelectorAll('.rows button.row')].find((each) => each.querySelector('.main').textContent === name).click();
-        await waitFor(() => document.documentElement.lang === code, CONTROL_MS, `the page in ${code}`);
+        await waitFor(() => document.documentElement.lang === code && area().querySelector('h1').textContent !== title, CONTROL_MS, `the page in ${code}`);
         await waitFor(() => !IS_PHONE || areTabsUp(), CONTROL_MS, `the tabs in ${code}`);
+        // The system's tabs change after the page, so the old ones may still be up here.
+        const names = [...document.querySelectorAll('main.view')].map((view) => view.getAttribute('aria-label')).join();
+        const { tabs } = IS_PHONE ? await waitFor(async () => {
+            const up = await toRun('tabs');
+            return (!up.tabs || up.tabs.map(({ text }) => text).join() === names) && up;
+        }, CONTROL_MS, `the tabs' words in ${code}`) : { tabs: null };
         const row = [...area().querySelectorAll('.rows button.row')].find((each) => each.querySelector('.main').textContent === name);
         const box = area().querySelector('.crumb button').getBoundingClientRect();
         shown[code] = {
             dir: document.documentElement.dir, area: area().getAttribute('aria-label'), crumb: area().querySelector('.crumb button').textContent, title: area().querySelector('h1').textContent,
-            areas: [...document.querySelectorAll('nav.areas button')].map(nameOf), isMarked: row.getAttribute('aria-current') === 'true', crumbAtStart: box.left < innerWidth / 2,
-            tabs: IS_PHONE ? (await toRun('tabs')).tabs : null,
+            areas: [...document.querySelectorAll('nav.areas button')].map(nameOf), isMarked: row.getAttribute('aria-current') === 'true', crumbAtStart: box.left < innerWidth / 2, tabs,
         };
     }
     await language.choose(chosen);
