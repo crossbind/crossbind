@@ -81,6 +81,7 @@ test('a push sends the commits of the branches it updates, never of a branch it 
         `refs/heads/fix/a ${'a'.repeat(40)} refs/heads/fix/a ${ZERO}`,
         `(delete) ${ZERO} refs/heads/old ${'b'.repeat(40)}`,
         `refs/tags/v1 ${'c'.repeat(40)} refs/tags/v1 ${ZERO}`,
+        `${'d'.repeat(40)} ${'d'.repeat(40)} refs/tags/crossbind@1.0.0 ${ZERO}`,
         '',
     ].join('\n');
 

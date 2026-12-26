@@ -138,7 +138,7 @@ export class GitRemoteTags {
             const { stdout } = await execFileAsync('git', args, { cwd: this.cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
             return stdout;
         } catch (error) {
-            throw new Error(`git ${args.join(' ')} failed: ${(error.stderr || error.message).toString().trim()}`, { cause: error });
+            throw new Error(`git ${args[0]} failed: ${(error.stderr || error.message).toString().trim()}`, { cause: error });
         }
     }
 
@@ -160,7 +160,10 @@ export class GitRemoteTags {
     }
 }
 
-// Every tag at commit: the ones already there are reused, the missing ones pushed together. Nothing moves a tag.
+// One push of the beta 93 train's 420 tags failed, where groups of 64 passed.
+const TAGS_PER_PUSH = 64;
+
+// Every tag at commit: the ones already there are reused, the missing ones pushed in groups. Nothing moves a tag.
 export async function ensureGitTags({ git, tags, commit, apply = false, log = console.log, sleep = pause }) {
     const existing = await git.list();
     const moved = tags.filter((tag) => existing.has(tag) && existing.get(tag) !== commit);
@@ -175,8 +178,7 @@ export async function ensureGitTags({ git, tags, commit, apply = false, log = co
         log(`${reused} tag(s) already point to ${commit}${missing.length ? `; ${missing.length} would be created` : ''}.`);
         return { reused, created: 0 };
     }
-    // One atomic push runs the pre-push checks once for this commit and leaves no partial batch on rejection.
-    await git.push(missing, commit);
+    for (let index = 0; index < missing.length; index += TAGS_PER_PUSH) await git.push(missing.slice(index, index + TAGS_PER_PUSH), commit);
     const unsettled = (shown) => missing.filter((tag) => shown.get(tag) !== commit);
     const shown = await readBack(
         () => git.list(),

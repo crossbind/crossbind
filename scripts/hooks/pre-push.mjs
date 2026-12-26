@@ -18,12 +18,13 @@ export const CI_TESTED = Object.freeze([
 const SITE_FIXTURE = 'scripts/release/test/fixtures/site-release/beta.json';
 const NO_COMMIT = /^0+$/;
 
-// The commits a push sends, from the lines git gives the hook: a branch it deletes and a tag are none to test.
+// The commits a push sends, from the lines git gives the hook: a branch it deletes and a tag are none to test. The
+// remote ref tells a tag, as the release train pushes its tags from a bare commit.
 export function pushedCommits(lines) {
     return lines
         .split('\n')
         .map((line) => line.trim().split(/\s+/))
-        .filter((parts) => parts.length === 4 && !NO_COMMIT.test(parts[1]) && !parts[0].startsWith('refs/tags/'))
+        .filter((parts) => parts.length === 4 && !NO_COMMIT.test(parts[1]) && !parts[2].startsWith('refs/tags/'))
         .map(([ref, commit]) => ({ ref, commit }));
 }
 
