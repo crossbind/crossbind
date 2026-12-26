@@ -5,14 +5,14 @@ crossbind, JavaScript için platformlar arası araç zinciridir: C++ ve Rust’�
 PROJELER
 Proje klasörünüzde “npx crossbind app preview” komutunu çalıştırın ve QR kodunu tarayın. Projeniz uygulamada açılır.
 • Wi-Fi ağınızda: projeyi doğrudan bilgisayarınızdan açın.
-• Her yerden: web derlemenizin bir anlık kopyasını yükleyin ve herhangi bir ağda açın.
-• Hepsi tek listede: uygulama hesabınızın projelerini gösterir ve son açışınızdan bu yana değişen anlık kopyaları işaretler.
+• Her yerden: web derlemenizin bir anlık görüntüsünü yükleyin ve herhangi bir ağda açın.
+• Hepsi tek listede: uygulama hesabınızın projelerini gösterir ve son açışınızdan bu yana değişen anlık görüntüleri işaretler.
 • Karar sizin: kamera, mikrofon ya da konumunuzu isteyen her proje için uygulama size yeniden sorar.
 
 DENEME ALANI
-Bir C++ ya da Rust fonksiyonu yazın ve onu JavaScript’ten çağırın. Örnekler hesap olmadan çalışır. Kendi kodunuzu derlemek için giriş yapın.
+Bir C++ ya da Rust fonksiyonu yazın ve onu JavaScript’ten çağırın. Örnekler hesap olmadan çalışır. Kendi kodunuzu derlemek için oturum açın.
 
 ÖĞREN
 Okurken çalıştırdığınız kısa dersler: ilk fonksiyondan sınıflara, belleğe, dosyalara ve eksiksiz kütüphanelere.
 
-Projeler ve kendi kodunuzu derlemek için bir crossbind hesabı gerekir. Apple, Google, GitHub ya da e-postanıza gönderilen bir kodla giriş yapabilir, hesabınızı uygulamadan silebilirsiniz.
+Projeler ve kendi kodunuzu derlemek için bir crossbind hesabı gerekir. Apple, Google, GitHub ya da e-postanıza gönderilen bir kodla oturum açabilir, hesabınızı uygulamadan silebilirsiniz.

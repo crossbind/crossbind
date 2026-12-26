@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/app",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "private": true,
     "description": "crossbind Lab is an educational developer tool for learning to build with C++, Rust and JavaScript.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/app#readme",
