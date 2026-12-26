@@ -168,7 +168,7 @@ export function withoutProblems(without) {
     const shown = (value) => JSON.stringify(value);
     check(shown(without?.areas) === shown(['Learn', 'Playground', 'Settings']), `a build without Projects has the areas ${shown(without?.areas)}`);
     for (const [state, settings] of [['signed out', without?.signedOut], ['signed in', without?.signedIn]]) {
-        check(shown(settings?.labels) === shown(['Account', 'About']), `Settings ${state} without Projects has the parts ${shown(settings?.labels)}`);
+        check(shown(settings?.labels) === shown(['Account', 'Language', 'About']), `Settings ${state} without Projects has the parts ${shown(settings?.labels)}`);
         check(/^Built with crossbind \S+$/.test(settings?.about ?? ''), `About ${state} without Projects reads ${shown(settings?.about)}`);
     }
     check(without?.deletion.answered === SIGN_IN_TO_DELETE, `a deletion the cloud answered signed out said ${shown(without?.deletion.answered)}`);
