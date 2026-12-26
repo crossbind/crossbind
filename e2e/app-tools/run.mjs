@@ -15,9 +15,9 @@ import checkServed from './served.mjs';
 
 // Tools without a development server use crossbind's server. Each tool adds its own runtime licenses.
 // webpack keeps in its chunks a module it cannot tell is free of side effects, though the page uses none of its exports:
-// @crossbind/extension-app/page re-exports back, which Rollup renders nothing of. Next adds its runtime, the copies it ships of React,
+// @crossbind/extension-app/page re-exports back and language, which Rollup renders nothing of. Next adds its runtime, the copies it ships of React,
 // path-to-regexp and process among it.
-const WEBPACK_KEPT = ['@crossbind/extension-back'];
+const WEBPACK_KEPT = ['@crossbind/extension-back', '@crossbind/extension-language'];
 const NEXT_RUNTIME = [
     '@swc/helpers', 'next', 'path-to-regexp', 'process', 'react', 'react-builtin', 'react-dom', 'react-dom-builtin',
     'react-server-dom-webpack-builtin', 'scheduler', 'scheduler-builtin',

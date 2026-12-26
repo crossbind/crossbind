@@ -533,9 +533,9 @@ async function browse(page, { forged = false } = {}) {
 }
 
 // The address of a sign-in's page: crossbind cloud's, with the S256 challenge of the app's verifier, its state, and its
-// way back, the app's scheme on iOS, macOS and Android, its loopback on Windows and Linux.
+// way back, the app's scheme on iOS, macOS and Android, its loopback on Windows and Linux, and the app's language.
 const WAY_BACK = isApple || platform === 'android' ? 'dev\\.crossbind\\.lab%3A%2F%2Fsigned-in' : 'http%3A%2F%2F127\\.0\\.0\\.1%3A[1-9]\\d{3,4}%2Fsigned-in';
-const PAGE = new RegExp(`^${CLOUD.cloud.replaceAll('.', '\\.')}/app/sign-in\\?code_challenge_method=S256&code_challenge=[A-Za-z0-9_-]{43}&state=[A-Za-z0-9_-]{43}&redirect_uri=${WAY_BACK}$`);
+const PAGE = new RegExp(`^${CLOUD.cloud.replaceAll('.', '\\.')}/app/sign-in\\?code_challenge_method=S256&code_challenge=[A-Za-z0-9_-]{43}&state=[A-Za-z0-9_-]{43}&redirect_uri=${WAY_BACK}&ui_locales=en$`);
 
 // 1, the sign-in in one pass: the run approves the next for an account. On iOS and macOS the system's sheet opens its
 // page; elsewhere the run does, as the system's browser would (browse()). SpringBoard opens iOS's sheet, and on CI has
