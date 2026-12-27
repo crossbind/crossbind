@@ -46,6 +46,9 @@ export function wrapperChecks({ add, skip }, w, { worker }) {
     } else {
         skip('wrap:uniquePtrReferenceOutlivesItsOwner', 'no gc() in this runtime');
     }
+    add('wrap:constructorBesideUnbound', async () => (await new w.ConfWrapStep(2)).from(5), 7);
+    rejects('wrap:functionConstructorUnbound', async () => new w.ConfWrapStep(null, 2), /unbound|cannot/i);
+    rejects('wrap:sharedConstConstructorUnbound', async () => new w.ConfWrapStep(null, 1, 2), /unbound|cannot/i);
     add('wrap:fluentReturnsSameObject', async () => {
         const builder = await new w.ConfWrapBuilder();
         await (await builder.add(2)).add(3);
