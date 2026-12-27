@@ -1,0 +1,7 @@
+{
+    "title": "crossbind Lab",
+    "summary": "Open the projects you build with crossbind, and call C++ and Rust from JavaScript",
+    "website": "https://crossbind.dev/lab/",
+    "contact": "mailto:support@crossbind.dev",
+    "categories": ["development", "education"]
+}
