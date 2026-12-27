@@ -1,5 +1,18 @@
 # @crossbind/docker
 
+## Image family 1.0.28
+
+### Minor Changes
+
+- `linux` has `mksquashfs`, from Debian's squashfs-tools, which packs a Linux app's snap.
+- Updated the Rust tool images and WebAssembly sysroots from 1.100.1 to 1.101.0.
+
+### Patch Changes
+
+- SWIG `3cd2c178` of the fork keeps template arguments whole. A constructor that takes a
+  `std::function`, a `std::shared_ptr<const T>` or a container of those by value, and a `…Listener`
+  class with such arguments, got a binding that did not compile.
+
 ## Image family 1.0.27
 
 ### Minor Changes
