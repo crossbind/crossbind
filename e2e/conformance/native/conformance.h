@@ -2,6 +2,7 @@
 #define _CROSSBIND_CONFORMANCE_H
 
 #include <cmath>
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -70,6 +71,16 @@ public:
     static double checkedSqrt(double x) {
         if (x < 0) throw std::invalid_argument("sqrt of negative");
         return std::sqrt(x);
+    }
+    static int refuseText(std::string text) { throw std::invalid_argument(text + " is refused"); }
+    // Where the C stack is, in wasm: a throw does not unwind it there, as it does a native one.
+    static double stackAt() {
+#ifdef __EMSCRIPTEN__
+        volatile char here = 0;
+        return static_cast<double>(reinterpret_cast<std::uintptr_t>(&here));
+#else
+        return 0;
+#endif
     }
     static std::optional<int> half(int v) {
         if (v % 2 != 0) return std::nullopt;

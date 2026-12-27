@@ -23,5 +23,6 @@ describe('openSyncHandles', () => {
     test('reports a loader that opens its handles another way, and ignores one without OPFS', () => {
         expect(openSyncHandles('class FileSystemAsyncAccessHandle{} openHandle(FileSystemAsyncAccessHandle)').missed).toBe(true);
         expect(openSyncHandles('var unrelated=1;')).toEqual({ text: 'var unrelated=1;', missed: false });
+        expect(openSyncHandles("var missingLibrarySymbols = [\n  'FileSystemAsyncAccessHandle',\n];").missed).toBe(false);
     });
 });

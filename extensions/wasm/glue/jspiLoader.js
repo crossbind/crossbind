@@ -7,7 +7,7 @@ const EDITS = [
     [/new WebAssembly\.Suspending\(/g, () => 'crossbindCalls.suspending('],
     [/WebAssembly\.promising\(/g, () => 'crossbindCalls.promising('],
     // A handle that is collected frees its object, so a call holds the ones it was made with until it ends.
-    [/return rv\.then\(onDone\)/g, () => 'return rv.then(value=>onDone.call(this,value,args))'],
+    [/return rv\.then\(onDone\b/g, () => 'return rv.then(value=>onDone.call(this,value,args)'],
     // Where JavaScript goes into C++: its exports, and its functions by their number.
     [/function assignWasmExports\(wasmExports\)\s*\{/g, (found) => `${found}wasmExports=crossbindCalls.entries(wasmExports);`],
     [/(\bfunc\s*=\s*)(wasmTable\.get\((?:BigInt\(funcPtr\)|funcPtr)\))/g, (_, start, fn) => `${start}crossbindCalls.entry(${fn})`],
