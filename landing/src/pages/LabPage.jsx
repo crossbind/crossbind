@@ -60,6 +60,8 @@ export default function LabPage({ tokens, page }) {
     const { t, href } = useI18n();
     const [brand, product] = page.title.split(' ');
     const [learn, lesson, playground, samples] = page.blocks.slice(-4);
+    const systems = Object.entries(APP_DOWNLOADS);
+    const coming = systems.filter(([, url]) => !url);
     return (
         <main
             id="content"
@@ -81,12 +83,17 @@ export default function LabPage({ tokens, page }) {
                         <a className="tap-target" href={href(PLAYGROUND_URL)}>{t('Try in Playground →')}</a>
                     </div>
                     <div className="lab-availability">
-                        {!Object.values(APP_DOWNLOADS).some(Boolean) && <strong>{t('Coming soon')}</strong>}
                         <ul className="lab-systems">
-                            {Object.entries(APP_DOWNLOADS).map(([os, url]) => (
-                                <li key={os}>{url ? <a className="tap-target" href={url}>{os}</a> : os}</li>
+                            {systems.filter(([, url]) => url).map(([os, url]) => (
+                                <li key={os}><a className="tap-target" href={url}>{os}</a></li>
                             ))}
                         </ul>
+                        {coming.length > 0 && (
+                            <div className="lab-coming">
+                                <strong>{t('Coming soon')}</strong>
+                                <ul className="lab-systems">{coming.map(([os]) => <li key={os}>{os}</li>)}</ul>
+                            </div>
+                        )}
                     </div>
                 </div>
                 <Screens />

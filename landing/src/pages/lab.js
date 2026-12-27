@@ -1,12 +1,9 @@
-// TODO: Verify each listing at launch and replace null with its public URL.
-// App Store: https://apps.apple.com/app/id6851753642
-// Google Play: https://play.google.com/store/apps/details?id=dev.crossbind.lab
-// Windows uses the Microsoft Store and Linux the app's GitHub release.
+// Each system's public store page, null until the app is out there.
 export const APP_DOWNLOADS = {
-    iOS: null,
-    Android: null,
+    iOS: 'https://apps.apple.com/app/id6851753642',
+    Android: 'https://play.google.com/store/apps/details?id=dev.crossbind.lab',
     macOS: null,
-    Windows: null,
+    Windows: 'https://apps.microsoft.com/detail/9N1R22HC5TWN',
     Linux: null,
 };
 
