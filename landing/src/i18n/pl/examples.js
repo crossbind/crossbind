@@ -9,6 +9,7 @@ export default {
     'Start a project': 'Rozpocznij projekt',
     '{title}: `{command}` ([source]({source}))': '{title}: `{command}` ([kod źródłowy]({source}))',
     'Web · Vanilla': 'Web · Vanilla',
+    'Web · WebXR': 'Web · WebXR',
     'Web · React · Rspack': 'Web · React · Rspack',
     'Web · React · Vite': 'Web · React · Vite',
     'Web · Vue · Vite': 'Web · Vue · Vite',

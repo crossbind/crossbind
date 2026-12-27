@@ -9,6 +9,7 @@ export default {
     'Start a project': 'بدء مشروع',
     '{title}: `{command}` ([source]({source}))': '{title}: `{command}` ([المصدر]({source}))',
     'Web · Vanilla': 'الويب · Vanilla',
+    'Web · WebXR': 'الويب · WebXR',
     'Web · React · Rspack': 'الويب · React · Rspack',
     'Web · React · Vite': 'الويب · React · Vite',
     'Web · Vue · Vite': 'الويب · Vue · Vite',
