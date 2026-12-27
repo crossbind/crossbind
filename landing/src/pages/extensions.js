@@ -99,6 +99,7 @@ export const EXTENSION_ROWS = [
     row('next', 'crossbind(nextConfig) around a Next.js config, under Turbopack or webpack'),
     row('react-native', 'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config', { isAdded: true }),
     row('godot', "A Godot project's C++ as a GDExtension, and its export handed to crossbind's installers and stores", { isAdded: true }),
+    row('openxr', 'OpenXR for Godot exports and native Android and Windows apps', { isAdded: true }),
 ];
 
 // The community's rows, each under the category its package names or Other, as npm served them when the site was

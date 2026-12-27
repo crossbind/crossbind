@@ -1,0 +1,105 @@
+import { RELEASE } from '../../release.js';
+
+const suffix = RELEASE.distTagSuffix;
+
+export default {
+    slug: 'virtual-reality',
+    title: 'Virtual reality',
+    description: 'Run a VR scene in a browser, a native app or Godot.',
+    lede: 'Run the [Three.js example](https://github.com/crossbind/crossbind/tree/main/examples/web-threejs-vr) from the repository root. Select a bar to start a wave. Try `?view=react` for the JSX version.',
+    blocks: [
+        { type: 'code', file: 'shell', code: 'pnpm --dir examples/web-threejs-vr dev' },
+        { type: 'h2', id: 'webxr', text: 'WebXR' },
+        {
+            type: 'p',
+            text: 'Serve the page over HTTPS. In a headset browser, start VR directly from a click. On a desktop without a headset, use the preview. Select the orange cube to turn it green.',
+        },
+        { type: 'code', file: 'shell', code: `npm install @crossbind/extension-xr${suffix}` },
+        { type: 'code', file: 'index.html', code: `<button disabled>Enter VR</button>
+<output></output>
+<script type="module" src="./scene.js"></script>` },
+        {
+            type: 'code',
+            file: 'scene.js',
+            code: `import { XR, Scene, Box } from '@crossbind/extension-xr';
+
+const button = document.querySelector('button');
+const status = document.querySelector('output');
+const scene = new Scene();
+const cube = new Box({ onSelect: () => { cube.color = '#34d399'; } });
+scene.add(cube);
+
+const mode = await XR.isSupported() ? 'immersive-vr' : 'preview';
+if (mode === 'preview') button.textContent = 'Preview';
+button.disabled = false;
+button.onclick = async () => {
+    button.disabled = true;
+    try {
+        const session = await XR.start({ mode });
+        session.onEnd(() => { button.disabled = false; });
+        session.render(scene);
+    } catch (error) {
+        status.textContent = error.message;
+        button.disabled = false;
+    }
+};`,
+        },
+        { type: 'h2', id: 'app', text: 'Android / Windows' },
+        { type: 'code', file: 'shell', code: `pnpm --dir e2e/xr-app build:android
+pnpm --dir e2e/xr-app build:windows` },
+        {
+            type: 'p',
+            text: 'In a [crossbind app](/guide/apps/), add the native OpenXR extension. Wait for `initNative()` before starting the [scene](/reference/js/xr/). Check head tracking, selection and exit on a headset with an active OpenXR runtime.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.js',
+            code: `import app from '@crossbind/extension-app';
+import openxr from '@crossbind/extension-openxr/app';
+
+export default {
+    output: 'app',
+    platforms: ['android', 'windows'],
+    arch: ({ platform }) => platform === 'android' ? 'arm64' : 'x64',
+    outDir: 'release',
+    extensions: [app({ id: 'dev.example.vr' }), openxr()],
+};`,
+        },
+        {
+            type: 'code',
+            file: 'main.js',
+            code: `import '/crossbind.js';
+import { XR, Scene, Box } from '@crossbind/extension-xr';
+
+await globalThis.Crossbind.initNative();
+const session = await XR.start({ backend: 'native' });
+session.render(new Scene().add(new Box({ onSelect: () => session.end() })));`,
+        },
+        { type: 'h2', id: 'godot', text: 'Godot' },
+        {
+            type: 'p',
+            text: 'For the [Godot example](https://github.com/crossbind/crossbind/tree/main/extensions/godot/test/xr), install Docker, Godot 4.6.1 and matching export templates. For Quest or Pico, configure the Android SDK and JDK 17 in Godot. For SteamVR, build for Windows or Linux.',
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.js',
+            code: `import godot from '@crossbind/extension-godot';
+import openxr from '@crossbind/extension-openxr';
+
+export default {
+    output: 'godot',
+    platforms: ['android', 'windows', 'linux', 'macos'],
+    extensions: [
+        godot({ addonOnly: process.env.GODOT_ADDON_ONLY === '1' }),
+        openxr({ devices: ['quest', 'pico', 'steamvr'] }),
+    ],
+};`,
+        },
+        { type: 'p', text: 'Build the editor’s GDExtension first with `addonOnly`, then export the game. Alternate the left and right triggers to increase the score.' },
+        { type: 'code', file: 'shell', code: `cd extensions/godot/test/xr
+GODOT_ADDON_ONLY=1 node ../../../../core/crossbind/src/cli.js build -o godot -p host -b debug
+node ../../../../core/crossbind/src/cli.js build -o godot -p android -b debug
+node ../../../../core/crossbind/src/cli.js build -o godot -p windows -b debug` },
+        { type: 'p', text: 'See the [OpenXR settings](/reference/js/xr/#godot) for hand tracking and passthrough.' },
+    ],
+};

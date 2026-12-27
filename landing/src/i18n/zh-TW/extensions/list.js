@@ -1,5 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in Chinese (Taiwan), keyed by its English: its rows and what search reads.
 export default {
+    "OpenXR for Godot exports and native Android and Windows apps": "適用於 Godot 匯出專案和 Android 與 Windows 原生應用程式的 OpenXR",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "應用程式頁面的原生控制項、表單與清單，以及 React、Vue 和 Svelte 介接器",
     Extensions: '擴充功能',
     Publishing: '發布',

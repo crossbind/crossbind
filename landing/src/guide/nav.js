@@ -46,6 +46,7 @@ import threads from './pages/threads.js';
 import troubleshooting from './pages/troubleshooting.js';
 import updates from './pages/updates.js';
 import usingExtensions from './pages/using-extensions.js';
+import virtualReality from './pages/virtual-reality.js';
 import vite from './pages/vite.js';
 import webpackRspack from './pages/webpack-rspack.js';
 import windows from './pages/windows.js';
@@ -67,7 +68,7 @@ export const GUIDE = bookOf('guide', GUIDE_BASE, [
         links: [{ title: 'Agent setup', href: AGENT_URL }],
     },
     { label: 'Native code', pages: [cpp, rust, prebuiltLibraries, cratesIo, conan, objectLifetime, customBindings] },
-    { label: 'Platforms', pages: [browser, node, edge, electron, reactNative, executables] },
+    { label: 'Platforms', pages: [browser, node, edge, electron, reactNative, executables, virtualReality] },
     { label: 'Tools', pages: [vite, webpackRspack, rollup, rsbuild, esbuildBun, nextjs, metro] },
     { label: 'Files and threads', pages: [files, dataFiles, threads] },
     { label: 'Build', pages: [performance, customizingABuild, remoteBuilds] },

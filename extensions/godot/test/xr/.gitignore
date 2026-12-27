@@ -1,0 +1,6 @@
+/.godot/
+/addons/
+/android/
+/*.uid
+/*.import
+/openxr_action_map.tres

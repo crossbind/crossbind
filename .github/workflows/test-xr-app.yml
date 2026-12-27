@@ -1,0 +1,135 @@
+name: XR apps
+on:
+    workflow_dispatch:
+    pull_request:
+        branches: [main]
+        paths:
+            - extensions/xr/**
+            - extensions/openxr/**
+            - extensions/app/**
+            - core/app-page/**
+            - examples/web-threejs-vr/**
+            - e2e/xr-app/**
+            - .github/workflows/test-xr-app.yml
+            - '!**/*.md'
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+# The hosted runners have no headset. Check the scene changes in Node and the actual
+# loader, entry points and permissions shipped to a headset by each native build.
+jobs:
+    build:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 45
+        strategy:
+            fail-fast: false
+            matrix:
+                target: [web, android, windows]
+        env:
+            CROSSBIND_RUNNER: docker
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+            - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+              if: matrix.target != 'windows'
+              with:
+                  distribution: temurin
+                  java-version: '17'
+            - run: pnpm install --frozen-lockfile
+            - name: Install Mesa for the headless OpenGL ES draw test
+              if: matrix.target == 'web'
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y --no-install-recommends libegl-dev libgles-dev libgl1-mesa-dri
+            - name: Check WebXR, OpenXR and React, then build the WebXR example
+              if: matrix.target == 'web'
+              run: |
+                  pnpm --filter @crossbind/extension-xr test
+                  CROSSBIND_XR_EGL=1 pnpm --filter @crossbind/extension-openxr test
+                  pnpm --filter @crossbind/e2e-xr-app test
+                  pnpm --filter @crossbind/example-web-threejs-vr test
+                  pnpm --filter @crossbind/example-web-threejs-vr run build
+                  pnpm --filter @crossbind/example-web-threejs-vr run e2e:prod
+                  pnpm --filter @crossbind/example-web-threejs-vr run e2e:dev
+            - name: Build the native OpenXR app
+              if: matrix.target != 'web'
+              run: pnpm --filter @crossbind/e2e-xr-app run build:${{ matrix.target }}
+            - name: Inspect the arm64 APK
+              if: matrix.target == 'android'
+              shell: bash
+              run: |
+                  apk=e2e/xr-app/release/crossbind-e2e-xr-app-android.apk
+                  unzip -p "$apk" lib/arm64-v8a/libopenxr_loader.so > "$RUNNER_TEMP/libopenxr_loader.so"
+                  unzip -p "$apk" lib/arm64-v8a/libcrossbind_app.so > "$RUNNER_TEMP/libcrossbind_app.so"
+                  readelf --dyn-syms --wide "$RUNNER_TEMP/libopenxr_loader.so" | grep -F xrGetInstanceProcAddr
+                  readelf --dyn-syms --wide "$RUNNER_TEMP/libcrossbind_app.so" | grep -F Java_dev_crossbind_extension_openxr_OpenXR_resume
+                  "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > "$RUNNER_TEMP/manifest.xml"
+                  grep -F android.hardware.vr.headtracking "$RUNNER_TEMP/manifest.xml"
+                  grep -F org.khronos.openxr.permission.OPENXR_SYSTEM "$RUNNER_TEMP/manifest.xml"
+                  grep -F org.khronos.openxr.intent.category.IMMERSIVE_HMD "$RUNNER_TEMP/manifest.xml"
+                  grep -F com.oculus.intent.category.VR "$RUNNER_TEMP/manifest.xml"
+                  if grep -E 'HAND_TRACKING|handtracking' "$RUNNER_TEMP/manifest.xml"; then exit 1; fi
+            - name: Check that the optional hands build installs alongside the controller build
+              if: matrix.target == 'android'
+              shell: bash
+              env:
+                  VITE_XR_FEATURES: '1'
+              run: |
+                  pnpm --filter @crossbind/e2e-xr-app run build:android
+                  apk=e2e/xr-app/release/hands/crossbind-e2e-xr-app-android.apk
+                  "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > "$RUNNER_TEMP/hands.xml"
+                  grep -F 'package="dev.crossbind.xr.hands"' "$RUNNER_TEMP/hands.xml"
+                  grep -F com.oculus.permission.HAND_TRACKING "$RUNNER_TEMP/hands.xml"
+                  grep -F 'android:name="handtracking"' "$RUNNER_TEMP/hands.xml"
+                  grep -F com.oculus.feature.PASSTHROUGH "$RUNNER_TEMP/hands.xml"
+                  grep -lF PASSTHROUGH e2e/xr-app/.crossbind/build/page/app-android/files/assets/index-*.js
+            - name: Inspect the x64 Windows app
+              if: matrix.target == 'windows'
+              shell: bash
+              run: |
+                  app=e2e/xr-app/release/crossbind-e2e-xr-app-win32-x64
+                  grep -aFq xrGetInstanceProcAddr "$app/crossbind-e2e-xr-app.exe"
+                  cmp extensions/openxr/windows/x64/openxr_loader.dll "$app/resources/ext/openxr/windows/x64/openxr_loader.dll"
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              if: matrix.target != 'web'
+              with:
+                  name: openxr-${{ matrix.target }}
+                  path: ${{ matrix.target == 'android' && 'e2e/xr-app/release/**/crossbind-e2e-xr-app-android.apk' || 'e2e/xr-app/release/crossbind-e2e-xr-app-win32-x64/' }}
+                  if-no-files-found: error
+                  retention-days: 7
+
+    windows-loader:
+        needs: build
+        runs-on: windows-2025
+        timeout-minutes: 5
+        steps:
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: openxr-windows
+                  path: app
+            - name: Load the packaged x64 DLL and query OpenXR without a headset
+              shell: python
+              run: |
+                  import ctypes as c
+                  from pathlib import Path
+                  dll = Path('app/resources/ext/openxr/windows/x64/openxr_loader.dll').resolve(strict=True)
+                  loader = c.WinDLL(str(dll), winmode=0x800)  # LOAD_LIBRARY_SEARCH_SYSTEM32
+                  query = loader.xrEnumerateInstanceExtensionProperties
+                  query.argtypes = (c.c_char_p, c.c_uint32, c.POINTER(c.c_uint32), c.c_void_p)
+                  query.restype = c.c_int32
+                  count = c.c_uint32()
+                  result = query(None, 0, c.byref(count), None)
+                  # A hosted runner normally has no configured runtime (XR_ERROR_RUNTIME_UNAVAILABLE).
+                  if result not in (0, -51):
+                      raise RuntimeError(f'xrEnumerateInstanceExtensionProperties returned {result}')
+                  print(f'OpenXR result {result}, {count.value} extensions')

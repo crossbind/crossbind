@@ -1,5 +1,7 @@
 // The /extensions/ page (src/pages/extensions.js) in Indonesian, keyed by its English: its rows and what search reads.
 export default {
+    "OpenXR for Godot exports and native Android and Windows apps":
+        "OpenXR untuk ekspor Godot dan aplikasi native Android dan Windows",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Kontrol, formulir, dan daftar native untuk halaman aplikasi dengan adaptor React, Vue, dan Svelte",
     Extensions: 'Ekstensi',
     Publishing: 'Penerbitan',

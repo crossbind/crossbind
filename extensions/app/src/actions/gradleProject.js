@@ -328,6 +328,19 @@ export default function writeGradleProject(to, {
     const libraries = [...new Set(maven.flatMap(({ coordinates }) => coordinates))];
     const manifest = path.join(main, 'AndroidManifest.xml');
     let text = fs.readFileSync(manifest, 'utf8');
+    // Only immersive OpenXR apps need a headset. Both categories belong to the
+    // launcher's MAIN filter, which an extension cannot add a second time.
+    const immersive = extensionPermissions.includes('org.khronos.openxr.permission.OPENXR')
+        && added.some((part) => /<uses-feature\b(?=[^>]*android:name=["']android\.hardware\.vr\.headtracking["'])[^>]*android:required=["']true["']/.test(part.manifest));
+    if (immersive) {
+        text = text.replace('<activity android:name="dev.crossbind.app.CrossbindActivity"',
+            '$& android:screenOrientation="landscape" android:resizeableActivity="false"')
+            .replace('<category android:name="android.intent.category.LAUNCHER" />', [
+                '$&',
+                '                <category android:name="org.khronos.openxr.intent.category.IMMERSIVE_HMD" />',
+                '                <category android:name="com.oculus.intent.category.VR" />',
+            ].join('\n'));
+    }
     // Both AARs claim the same two application attributes. Preserve both sets of exclusions
     // for cloud backup and device transfer when the manifest merger cannot pick one.
     if (libraries.some((id) => id.startsWith('io.adapty:android-sdk:'))
@@ -431,8 +444,8 @@ ${exclusions}
     });
     fs.writeFileSync(path.join(to, 'app', 'build.gradle'), buildGradle({
         id, label, version, abis: parts.map(({ arch }) => arch), icon: icons ? '@mipmap/ic_launcher' : '@android:drawable/sym_def_app_icon',
-        launchMode: urlSchemes.length + fileTypes.length + links.length + shortcutItems.length > 0 ? 'singleTask' : 'standard',
-        theme: background ? '@style/CrossbindBackground' : DAY_NIGHT,
+        launchMode: immersive || urlSchemes.length + fileTypes.length + links.length + shortcutItems.length > 0 ? 'singleTask' : 'standard',
+        theme: immersive ? '@android:style/Theme.Black.NoTitleBar.Fullscreen' : background ? '@style/CrossbindBackground' : DAY_NIGHT,
         libraries,
     }));
     return to;

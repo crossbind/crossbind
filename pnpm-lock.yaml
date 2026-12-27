@@ -2226,6 +2226,24 @@ importers:
         specifier: ^8.3.3
         version: 8.4.5(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
 
+  e2e/xr-app:
+    devDependencies:
+      '@crossbind/extension-app':
+        specifier: workspace:^
+        version: link:../../extensions/app
+      '@crossbind/extension-openxr':
+        specifier: workspace:^
+        version: link:../../extensions/openxr
+      '@crossbind/extension-xr':
+        specifier: workspace:^
+        version: link:../../extensions/xr
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+      vite:
+        specifier: ^8.3.3
+        version: 8.4.5(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
+
   examples/app-extension:
     devDependencies:
       '@crossbind/extension-app':
@@ -2828,6 +2846,31 @@ importers:
       svelte:
         specifier: ^5.57.1
         version: 5.63.0(@typescript-eslint/types@8.70.0)
+      vite:
+        specifier: ^8.3.3
+        version: 8.4.5(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
+
+  examples/web-threejs-vr:
+    dependencies:
+      '@crossbind/extension-xr':
+        specifier: workspace:^
+        version: link:../../extensions/xr
+      react:
+        specifier: ^19.3.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.0
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
+      '@vitejs/plugin-react':
+        specifier: ^6.1.1
+        version: 6.4.0(babel-plugin-react-compiler@1.0.0)(vite@8.4.5(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
       vite:
         specifier: ^8.3.3
         version: 8.4.5(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
@@ -6836,6 +6879,12 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
+  extensions/openxr:
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
   extensions/page-dialogs: {}
 
   extensions/page-downloads: {}
@@ -8912,6 +8961,31 @@ importers:
         version: 5.114.2(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.26)(sharp@0.35.5(@types/node@24.19.1))(webpack-cli@7.3.3)
 
   extensions/windows: {}
+
+  extensions/xr:
+    dependencies:
+      '@crossbind/core-app-page':
+        specifier: workspace:^
+        version: link:../../core/app-page
+      three:
+        specifier: ^0.188.0
+        version: 0.188.0
+    devDependencies:
+      '@types/react':
+        specifier: ^19.3.0
+        version: 19.3.4
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+      linkedom:
+        specifier: ^0.18.15
+        version: 0.18.15
+      react:
+        specifier: ^19.3.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.0
+        version: 19.3.1(react@19.3.1)
 
   extensions/zip: {}
 
@@ -18056,6 +18130,9 @@ packages:
     engines: {node: '>=10.18'}
     peerDependencies:
       tslib: ^2
+
+  three@0.188.0:
+    resolution: {integrity: sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==}
 
   throat@5.0.0:
     resolution: {integrity: sha512-fcwX4mndzpLQKBS1DVYhGAcYaYt7vsHNIvQV+WXMvnow5cgjPphq5CaayLaGsjRdSCKZFNGt7/GYAuXaNOiYCA==}
@@ -28902,6 +28979,8 @@ snapshots:
   thingies@2.6.1(tslib@2.8.1):
     dependencies:
       tslib: 2.8.1
+
+  three@0.188.0: {}
 
   throat@5.0.0: {}
 

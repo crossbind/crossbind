@@ -1,0 +1,21 @@
+export default {
+    "@crossbind/extension-xr": "@crossbind/extension-xr",
+    "JavaScript and React scenes for WebXR and OpenXR.": "WebXR 및 OpenXR용 JavaScript와 React 장면입니다.",
+    "XR.start()": "XR.start()",
+    "The default mode is `immersive-vr`. The [examples](/guide/virtual-reality/) use WebXR in the browser and OpenXR in the app. Preview and frame callbacks are web only. Each subscription returns a function to unsubscribe.":
+        "기본 모드는 `immersive-vr`입니다. [예제](/guide/virtual-reality/)는 브라우저에서 WebXR을, 앱에서 OpenXR을 사용합니다. 미리 보기와 프레임별 콜백은 웹에서만 사용할 수 있습니다. 구독할 때마다 구독 취소 함수가 반환됩니다.",
+    "OpenXR": "OpenXR",
+    "In native apps, enable optional features at build time and request them again at startup. Both default to false. Support depends on the device and runtime. WebXR can request hand tracking only.":
+        "네이티브 앱에서는 빌드 시 선택 기능을 활성화하고 시작 시 다시 요청하세요. 기본적으로 두 기능 모두 꺼져 있습니다. 지원 여부는 기기와 런타임에 따라 다릅니다. WebXR에서는 손 추적만 요청할 수 있습니다.",
+    "Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume.":
+        "네이티브 앱에서 `startSimulation()`는 페이지의 시계를 따르며 헤드셋은 독립적으로 렌더링합니다. 지원 여부 확인에 성공해도 `XR.start()`는 실패할 수 있습니다. Android에서는 앱을 일시 중지하면 세션이 종료됩니다. 앱을 재개할 때 새 세션을 시작하세요.",
+    "Scene": "Scene",
+    "Use metres and XYZ rotations in radians. Replace a vector to update it. A scene takes one sky and up to 1,024 objects with unique IDs. Keep labels on one line, up to 256 characters each. Native text takes up to 4,096 printable ASCII characters per scene.":
+        "길이는 미터, XYZ 회전은 라디안 단위입니다. 벡터를 업데이트하려면 새 벡터로 교체하세요. 한 장면에 하늘 하나와 고유 ID를 가진 객체를 최대 1,024개까지 추가할 수 있습니다. 레이블은 각각 한 줄에 최대 256자로 작성하세요. 네이티브 텍스트는 장면당 인쇄 가능한 ASCII 문자 4,096자까지 지원합니다.",
+    "React": "React",
+    "The button starts and ends the session. Unmounting ends it too. Set `autoStart` for preview or an explicit native backend. WebXR requires a gesture.":
+        "버튼으로 세션을 시작하고 종료합니다. 컴포넌트를 마운트 해제해도 세션이 종료됩니다. 미리 보기 또는 네이티브 백엔드를 명시적으로 선택한 경우 `autoStart`를 설정하세요. WebXR에는 사용자 동작이 필요합니다.",
+    "Godot / OpenXR": "Godot / OpenXR",
+    "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK. Android XR requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
+        "crossbind 플러그인, OpenXR 및 XR 셰이더를 활성화하세요. Android에서는 Gradle 프리셋과 ARM64 APK를 사용합니다. Android에서 XR을 사용하려면 Godot 4.6 이상이 필요합니다. Quest와 Pico는 같은 APK를 사용할 수 있습니다. 제조사별 기능을 사용하려면 OpenXR Vendors를 설치하고 프리셋마다 제조사를 하나씩 선택하세요.",
+};

@@ -1,0 +1,19 @@
+export default {
+    "Virtual reality": "仮想現実",
+    "Run a VR scene in a browser, a native app or Godot.": "ブラウザー、ネイティブアプリ、Godot で VR シーンを実行します。",
+    "Run the [Three.js example](https://github.com/crossbind/crossbind/tree/main/examples/web-threejs-vr) from the repository root. Select a bar to start a wave. Try `?view=react` for the JSX version.":
+        "リポジトリのルートで [Three.js のサンプル](https://github.com/crossbind/crossbind/tree/main/examples/web-threejs-vr)を実行します。バーを選択すると波が起こります。JSX 版を試すには `?view=react` を付けてください。",
+    "WebXR": "WebXR",
+    "Serve the page over HTTPS. In a headset browser, start VR directly from a click. On a desktop without a headset, use the preview. Select the orange cube to turn it green.":
+        "ページは HTTPS で配信します。ヘッドセットのブラウザーでは、クリックイベントから直接 VR を開始します。ヘッドセットのない PC ではプレビューを使います。オレンジ色の立方体を選ぶと緑色に変わります。",
+    "Android / Windows": "Android / Windows",
+    "In a [crossbind app](/guide/apps/), add the native OpenXR extension. Wait for `initNative()` before starting the [scene](/reference/js/xr/). Check head tracking, selection and exit on a headset with an active OpenXR runtime.":
+        "[crossbind アプリ](/guide/apps/)にネイティブ OpenXR 拡張機能を追加します。`initNative()` の完了を待ってから[シーン](/reference/js/xr/)を開始します。OpenXR ランタイムが有効なヘッドセットで、頭の動きの追跡、選択、終了を確認します。",
+    "Godot": "Godot",
+    "For the [Godot example](https://github.com/crossbind/crossbind/tree/main/extensions/godot/test/xr), install Docker, Godot 4.6.1 and matching export templates. For Quest or Pico, configure the Android SDK and JDK 17 in Godot. For SteamVR, build for Windows or Linux.":
+        "[Godot のサンプル](https://github.com/crossbind/crossbind/tree/main/extensions/godot/test/xr)には Docker、Godot 4.6.1、対応するエクスポートテンプレートをインストールします。Quest または Pico 向けには Godot で Android SDK と JDK 17 を設定します。SteamVR の場合は Windows または Linux 向けにビルドします。",
+    "Build the editor’s GDExtension first with `addonOnly`, then export the game. Alternate the left and right triggers to increase the score.":
+        "まず `addonOnly` でエディター用の GDExtension をビルドしてからゲームをエクスポートします。左右のトリガーを交互に押すとスコアが上がります。",
+    "See the [OpenXR settings](/reference/js/xr/#godot) for hand tracking and passthrough.":
+        "ハンドトラッキングとパススルーについては [OpenXR の設定](/reference/js/xr/#godot)をご覧ください。",
+};

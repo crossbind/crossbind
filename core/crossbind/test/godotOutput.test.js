@@ -264,6 +264,20 @@ test('offers a universal Mac app and x64 desktop apps with their own platform to
     expect(parseConfig(fs.readFileSync(gdextensionFile, 'utf8')).configuration.compatibility_minimum).toBe('4.7');
 });
 
+test('prepares an editor library for a host with no export preset or templates', () => {
+    expect(() => godot({ addonOnly: 'false' })).toThrow('takes a boolean');
+    const outputs = outputsOf([godot({ addonOnly: true })]);
+    const spec = outputFor(outputs, { output: 'godot', platform: 'linux', arch: 'x64' });
+    expect(spec.product.facts({ project: { root: game }, platform: 'linux' })).toEqual({});
+    expect(spec.assemble).toBeUndefined();
+    expect(spec.forms).toBeUndefined();
+    const work = upath.join(root, 'editor');
+    fs.mkdirSync(work);
+    const files = spec.into.files({ project: { root: game }, work, targets: [desktopTarget('linux', 'x64', 'debug')], data: {} });
+    expect(Object.values(files)).toContain('bin/crossbind.gdextension');
+    expect(Object.values(files)).toContainEqual(expect.stringMatching(/^bin\/libcrossbind\.linux\.debug\.x86_64(\.[0-9a-f]{16})?\.so$/));
+});
+
 test.skipIf(isWindows)('exports once, and again only when the project or what crossbind asks of the app changes', () => {
     const program = fakeGodot();
     const calls = [];
@@ -366,6 +380,10 @@ test('builds one machine\'s library with the core\'s project inside its own, onc
         expect(extensionOutput().build({ ...context, platform, arch: 'x64' })).toEqual({ [file]: {} });
         expect(calls[1]).toContain(`-DCROSSBIND_GODOT_FILE=${file}`);
     }
+    calls.length = 0;
+    expect(extensionOutput().build({ ...context, platform: 'android', toolchain: { cmake: { ANDROID_STL: 'c++_shared' } } }))
+        .toEqual({ 'libcrossbind.so': {} });
+    expect(calls[1].indexOf('-DANDROID_STL=c++_static')).toBeGreaterThan(calls[1].indexOf('-DANDROID_STL=c++_shared'));
     const old = (argv) => (argv[0] === 'python3' ? 'Python 3.3.7\n' : '');
     expect(() => extensionOutput().build({ ...context, run: old }))
         .toThrow('Python 3.4 or later, which this machine lacks: install Python 3 and build again. python3 says: Python 3.3.7');
@@ -534,6 +552,110 @@ test.skipIf(isWindows).each([
     missing = 'pck';
     assemble();
     expect(fs.readdirSync(app).sort()).toEqual([executable, library].sort());
+});
+
+test('offers an arm64 APK, reads Android facts from the selected preset and rejects unsupported formats and ABIs', () => {
+    const outputs = outputsOf([godot({ presets: { android: 'Quest' } })]);
+    const target = { output: 'godot', platform: 'android', arch: 'arm64' };
+    expect(outputFor(outputs, { ...target, arch: 'x64' })).toBeUndefined();
+    const spec = outputFor(outputs, target);
+    expect(spec.forms.android).toEqual(['apk']);
+    expect(spec.image(target)).toBeUndefined();
+    const facts = (options, number) => {
+        writeFiles(game, { 'export_presets.cfg': presetText(0, 'Pico', '', 'Android') + presetText(1, 'Quest', options, 'Android') });
+        return spec.product.facts({ project: { root: game, name: 'spike' }, platform: 'android', targets: [target], number });
+    };
+    expect(facts('')).toMatchObject({ id: 'com.example.crossbindspike', name: 'Crossbind "Spike"', version: '1.2.3', number: 1, isSigned: true });
+    expect(facts('package/unique_name="dev.crossbind.game"\nversion/code=5\nversion/name="1.4"\npackage/signed=false', 9))
+        .toMatchObject({ id: 'dev.crossbind.game', version: '1.4', number: 9, isSigned: false });
+    for (const abi of ['arm64-v8a=false', 'x86=true', 'x86_64=true', 'armeabi-v7a=true']) {
+        expect(() => facts('architectures/' + abi)).toThrow('select only arm64-v8a');
+    }
+    expect(() => facts('gradle_build/export_format=1')).toThrow('Export APK');
+    expect(() => facts('apk_expansion/enable=true')).toThrow('Export APK');
+});
+
+test.skipIf(isWindows)('exports an Android GDExtension inside a single APK, inspecting its ABI and files even on signed rebuilds', () => {
+    const program = fakeGodot();
+    const target = desktopTarget('android', 'arm64', 'debug');
+    const library = 'libcrossbind.android.debug.arm64.so';
+    expect(libraries({ targets: [target] })[0].name).toBe(library);
+    const options = 'gradle_build/use_gradle_build=true\ngradle_build/gradle_build_directory="res://headset"';
+    writeFiles(game, {
+        'export_presets.cfg': presetText(0, 'Quest', options, 'Android'),
+        'addons/crossbind/plugin.cfg': '[plugin]\n',
+        'addons/crossbind/bin/crossbind.gdextension': gdextension({ api: '4.7', targets: [target] }),
+    });
+    fs.writeFileSync(upath.join(game, 'addons/crossbind/bin', library), desktopBytes('android', 'arm64'));
+    const calls = [];
+    const context = contextOf(program, calls, { platform: 'android', targets: [target], buildType: 'debug', number: 7 });
+    const name = 'spike.android-arm64.debug.apk';
+    const apk = upath.join(context.work, 'export', name);
+    const entries = ['AndroidManifest.xml', 'lib/arm64-v8a/libgodot_android.so', `lib/arm64-v8a/${library}`, 'lib/arm64-v8a/libopenxr_loader.so'];
+    context.given = { 'godot:export': [{ name: 'xr', value: () => ({ 'xr_features/xr_mode': 1 }) }] };
+    let missing;
+    let install = false;
+    context.run = (argv, opts) => {
+        if (argv[0] === 'unzip') {
+            expect(upath.toUnix(argv[2])).toBe(apk);
+            return entries.filter((file) => file !== missing).join('\r\n');
+        }
+        if (!argv.includes('--export-debug')) return fakeRun(calls)(argv, opts);
+        expect(argv.slice(-2).map(upath.toUnix)).toEqual(['Quest', apk]);
+        expect(argv.includes('--install-android-build-template')).toBe(install);
+        expect(JSON.parse(opts.env.CROSSBIND_GODOT_OVERRIDES)).toEqual({ 'version/code': 7, 'xr_features/xr_mode': 1 });
+        if (missing !== 'apk') fs.writeFileSync(apk, 'apk');
+    };
+    const assemble = () => extensionOutput().assemble(context);
+    expect(assemble).toThrow('headset/build/build.gradle');
+    writeFiles(game, { 'headset/build/build.gradle': '' });
+    expect(Object.values(assemble())).toEqual([{ name, form: 'apk', arch: 'arm64' }]);
+    for (missing of entries) expect(assemble).toThrow(missing);
+    missing = 'apk';
+    expect(assemble).toThrow('exported no APK');
+    missing = undefined;
+    writeFiles(game, { 'export_presets.cfg': presetText(0, 'Quest', '', 'Android') });
+    expect(assemble).toThrow('android_debug.apk');
+    writeFiles(root, { 'tools/editor_data/export_templates/4.7.2.stable/android_debug.apk': 'template' });
+    expect(Object.values(assemble())[0].name).toBe(name);
+    writeFiles(game, { 'export_presets.cfg': presetText(0, 'Quest', 'gradle_build/use_gradle_build=true', 'Android') });
+    expect(assemble).toThrow('android_source.zip');
+    writeFiles(root, { 'tools/editor_data/export_templates/4.7.2.stable/android_source.zip': 'gradle' });
+    install = true;
+    expect(Object.values(assemble())[0].name).toBe(name);
+    writeFiles(game, { 'android/build/keep.txt': 'user' });
+    expect(assemble).toThrow('android/build/build.gradle');
+    expect(fs.readFileSync(upath.join(game, 'android/build/keep.txt'), 'utf8')).toBe('user');
+    install = false;
+    writeFiles(game, { 'android/build/build.gradle': 'installed' });
+    expect(Object.values(assemble())[0].name).toBe(name);
+    fs.writeFileSync(upath.join(target.work, 'libcrossbind.so'), desktopBytes('android', 'x64'));
+    expect(() => libraries({ targets: [target] })).toThrow('android arm64 library');
+});
+
+test.skipIf(isWindows)('passes godot:export overrides to the plugin, caches them and rejects conflicts', () => {
+    const calls = [];
+    let mode = 1;
+    const contributor = { name: 'xr', gives: { 'godot:export': ({ platform, buildType, preset, config, project }) => {
+        expect([project.root, config.application['config/name'], platform, buildType, preset.name])
+            .toEqual([game, 'Crossbind "Spike"', 'macos', 'release', 'macOS']);
+        return { 'xr_features/xr_mode': mode };
+    } } };
+    const spec = outputFor(outputsOf([godot(), contributor]), { output: 'godot', platform: 'macos', arch: 'arm64' });
+    const context = contextOf(fakeGodot(), calls, { given: spec.given });
+    const assemble = () => spec.assemble(context);
+    expect(assemble).toThrow('enable crossbind');
+    writeFiles(game, { 'addons/crossbind/plugin.cfg': '[plugin]\n' });
+    assemble();
+    expect(JSON.parse(calls.at(-1).env.CROSSBIND_GODOT_OVERRIDES)).toEqual({ 'xr_features/xr_mode': 1 });
+    calls.length = 0;
+    assemble();
+    expect(calls.map(({ argv }) => argv[0])).toEqual(['--version']);
+    mode = 0;
+    assemble();
+    expect(JSON.parse(calls.at(-1).env.CROSSBIND_GODOT_OVERRIDES)).toEqual({ 'xr_features/xr_mode': 0 });
+    context.given['godot:export'].push({ name: 'other', value: () => ({ 'xr_features/xr_mode': 1 }) });
+    expect(assemble).toThrow('other conflicts with another override');
 });
 
 test('lists every target of the config in the .gdextension from the start, built or not, for the project\'s API', () => {

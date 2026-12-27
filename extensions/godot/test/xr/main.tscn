@@ -1,0 +1,73 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="Pulse"]
+albedo_color = Color(0.42, 0.87, 1, 1)
+metallic = 0.34
+roughness = 0.25
+
+[sub_resource type="TorusMesh" id="Ring"]
+material = SubResource("Pulse")
+inner_radius = 0.31
+outer_radius = 0.39
+
+[sub_resource type="StandardMaterial3D" id="Cursor"]
+shading_mode = 0
+albedo_color = Color(1, 0.86, 0.48, 1)
+
+[sub_resource type="SphereMesh" id="Tip"]
+material = SubResource("Cursor")
+radius = 0.025
+height = 0.05
+
+[node name="Pulse" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Rig" type="XROrigin3D" parent="."]
+
+[node name="Head" type="XRCamera3D" parent="Rig"]
+near = 0.03
+
+[node name="Left" type="XRController3D" parent="Rig"]
+tracker = &"left_hand"
+show_when_tracked = true
+
+[node name="Tip" type="MeshInstance3D" parent="Rig/Left"]
+mesh = SubResource("Tip")
+
+[node name="Right" type="XRController3D" parent="Rig"]
+tracker = &"right_hand"
+show_when_tracked = true
+
+[node name="Tip" type="MeshInstance3D" parent="Rig/Right"]
+mesh = SubResource("Tip")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-40, -30, 0)
+light_energy = 1.6
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(45, 55, 0)
+light_color = Color(0.6, 0.8, 1, 1)
+light_energy = 0.8
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.5, -2)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Ring")
+
+[node name="Score" type="Label3D" parent="."]
+position = Vector3(0, 1.5, -2)
+text = "0"
+font_size = 96
+pixel_size = 0.003
+
+[node name="Hint" type="Label3D" parent="."]
+position = Vector3(0, 0.94, -2)
+text = "Alternate left and right triggers"
+font_size = 40
+pixel_size = 0.002
+
+[connection signal="button_pressed" from="Rig/Left" to="." method="_pressed" binds=[false]]
+[connection signal="button_pressed" from="Rig/Right" to="." method="_pressed" binds=[true]]

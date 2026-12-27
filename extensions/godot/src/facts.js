@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { cpuOf, GODOT_ARCHS } from './desktop.js';
+import { cpuOf, GODOT_ARCHS } from './platform.js';
 
 const MINIMUMS = { arm64: 'application/min_macos_version_arm64', x64: 'application/min_macos_version_x86_64' };
 const SANDBOX = 'codesign/entitlements/app_sandbox/enabled';
@@ -77,13 +77,44 @@ export function macosFacts({ project, preset, settings, ...asked }) {
     };
 }
 
+function assertName(name) {
+    if (!name || /[<>:"/\\|?*]/.test(name) || ['.', '..'].includes(name)) throw new Error(`crossbind: invalid Godot executable name ${name}.`);
+}
+
+export function androidExport({ preset, archs, number }) {
+    const { options } = preset;
+    if (archs.length !== 1 || archs[0] !== 'arm64' || options['architectures/arm64-v8a'] === false
+        || ['armeabi-v7a', 'x86', 'x86_64'].some((abi) => options[`architectures/${abi}`])) {
+        throw new Error(`crossbind: select only arm64-v8a in Godot's Android export preset ${preset.name}.`);
+    }
+    if ((options['gradle_build/export_format'] ?? 0) !== 0 || options['apk_expansion/enable']) {
+        throw new Error(`crossbind: select Export APK without APK expansion in Godot's Android export preset ${preset.name}.`);
+    }
+    return number != null && number !== (options['version/code'] ?? 1) ? { 'version/code': number } : {};
+}
+
+export function androidFacts({ project, preset, name, archs, number }) {
+    assertName(name);
+    const options = { ...preset.options, ...androidExport({ preset, archs, number }) };
+    // EditorExportPlatformAndroid::get_valid_basename strips non-identifiers and leading digits.
+    const basename = (project.name ?? '').toLowerCase().replace(/[^a-z0-9_]/g, '').replace(/^\d+/, '') || 'noname';
+    return {
+        name: options['package/name'] || project.name,
+        id: (options['package/unique_name'] ?? 'com.example.$genname').replaceAll('$genname', basename),
+        version: options['version/name'] || versionOf(project.version),
+        number: options['version/code'] ?? 1,
+        isSigned: options['package/signed'] ?? true,
+        icon: fileOf(project.root, options['launcher_icons/main_192x192'] || project.icon),
+    };
+}
+
 export function desktopFacts({ project, preset, platform, archs, name }) {
     const cpu = cpuOf({ platform, arch: archs[0] });
     const selected = preset.options['binary_format/architecture'] ?? 'x86_64';
     if (archs.length !== 1 || selected !== cpu) {
         throw new Error(`crossbind: Godot preset ${preset.name} has binary_format/architecture ${selected}, expected ${cpu} for ${platform}.`);
     }
-    if (!name || /[<>:"/\\|?*]/.test(name) || ['.', '..'].includes(name)) throw new Error(`crossbind: invalid Godot executable name ${name}.`);
+    assertName(name);
     return {
         name: project.name, version: versionOf(project.version),
         executable: `${name}.${platform === 'windows' ? 'exe' : cpu}`,

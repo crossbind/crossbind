@@ -16,9 +16,9 @@ export default {
     'C++': 'C++',
     "The project's C++ in `src/native`, or the folders `nativeDir` names, becomes a GDExtension, with godot-cpp of this package and the crossbind packages the project depends on. crossbind's entry calls the project's two functions at each level from `SCENE` up:":
         'El C++ del proyecto en `src/native`, o en las carpetas que nombra `nativeDir`, se convierte en una GDExtension, con el godot-cpp de este paquete y los paquetes de crossbind de los que depende el proyecto. El punto de entrada de crossbind llama a las dos funciones del proyecto en cada nivel a partir de `SCENE`:',
-    "The build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.":
-        'La compilación usa CMake y Xcode de esta máquina, y godot-cpp genera sus bindings con Python 3.4 o posterior. El proyecto es para Godot 4.3 o posterior. Mientras el editor de Godot está abierto, una compilación de depuración recarga la biblioteca en él.',
+    "A Mac build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.":
+        'La compilación para Mac usa CMake y Xcode de esta máquina, y godot-cpp genera sus bindings con Python 3.4 o posterior. El proyecto es para Godot 4.3 o posterior. Mientras el editor de Godot está abierto, una compilación de depuración recarga la biblioteca en él.',
     Platforms: 'Plataformas',
-    "macOS. Godot's export templates hold a universal program, so a macOS build is for both kinds of Mac.":
-        'macOS. Las plantillas de exportación de Godot contienen un programa universal, así que una compilación para macOS sirve para ambos tipos de Mac.',
+    "macOS (universal), Windows and Linux (x64), and Android (arm64 APK). See [virtual reality](/guide/virtual-reality/) for an OpenXR project for Quest, Pico and SteamVR.":
+        "macOS (universal), Windows y Linux (x64) y Android (APK arm64). En [Realidad virtual](/guide/virtual-reality/) encontrarás un proyecto OpenXR para Quest, Pico y SteamVR.",
 };

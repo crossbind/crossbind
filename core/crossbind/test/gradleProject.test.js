@@ -40,6 +40,33 @@ describe("an Android app's Gradle project", () => {
         expect(one.manifest).not.toMatch(/localeConfig|supportsRtl|layoutDirection/);
     });
 
+    test('only an OpenXR app requiring head tracking starts its launcher in immersive mode', ({ onTestFinished }) => {
+        const root = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-'));
+        onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
+        const to = upath.join(root, 'demo-android');
+        const manifest = upath.join(root, 'headset.xml');
+        const parts = [part(root, 'arm64-v8a')];
+        function launch(required, permissions) {
+            fs.writeFileSync(manifest, `<manifest><uses-feature android:required="${required}" android:name="android.hardware.vr.headtracking" /></manifest>`);
+            writeGradleProject(to, {
+                parts, id: 'com.example.demo', label: 'Demo', version: { name: '1', code: 1 },
+                manifests: [{ name: 'headset', file: manifest }], extensionPermissions: permissions,
+            });
+            return fs.readFileSync(upath.join(to, 'app/src/main/AndroidManifest.xml'), 'utf8');
+        }
+        const permissions = ['org.khronos.openxr.permission.OPENXR'];
+        expect(launch(false, permissions)).not.toContain('IMMERSIVE_HMD');
+        expect(launch(true, [])).not.toContain('IMMERSIVE_HMD');
+        const xr = launch(true, permissions);
+        expect(xr).toContain('android:screenOrientation="landscape" android:resizeableActivity="false"');
+        const launcher = xr.match(/<intent-filter>[\s\S]*?<\/intent-filter>/)[0];
+        expect(launcher).toContain('android.intent.category.LAUNCHER');
+        expect(launcher).toContain('org.khronos.openxr.intent.category.IMMERSIVE_HMD');
+        expect(launcher).toContain('com.oculus.intent.category.VR');
+        const gradle = fs.readFileSync(upath.join(to, 'app/build.gradle'), 'utf8');
+        expect(gradle).toContain("launchMode: 'singleTask', appTheme: '@android:style/Theme.Black.NoTitleBar.Fullscreen'");
+    });
+
     test('writes Android extension IDs as non-translatable resources', ({ onTestFinished }) => {
         const root = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-'));
         onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));

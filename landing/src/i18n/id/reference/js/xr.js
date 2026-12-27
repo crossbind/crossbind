@@ -1,0 +1,21 @@
+export default {
+    "@crossbind/extension-xr": "@crossbind/extension-xr",
+    "JavaScript and React scenes for WebXR and OpenXR.": "Adegan JavaScript dan React untuk WebXR dan OpenXR.",
+    "XR.start()": "XR.start()",
+    "The default mode is `immersive-vr`. The [examples](/guide/virtual-reality/) use WebXR in the browser and OpenXR in the app. Preview and frame callbacks are web only. Each subscription returns a function to unsubscribe.":
+        "Mode default adalah `immersive-vr`. [Contoh](/guide/virtual-reality/) menggunakan WebXR di browser dan OpenXR di aplikasi. Pratinjau dan callback per frame hanya tersedia di web. Setiap langganan mengembalikan fungsi untuk berhenti berlangganan.",
+    "OpenXR": "OpenXR",
+    "In native apps, enable optional features at build time and request them again at startup. Both default to false. Support depends on the device and runtime. WebXR can request hand tracking only.":
+        "Di aplikasi native, aktifkan fitur opsional saat build dan minta lagi saat aplikasi dimulai. Keduanya nonaktif secara default. Dukungannya bergantung pada perangkat dan runtime. WebXR hanya dapat meminta pelacakan tangan.",
+    "Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume.":
+        "Pada aplikasi native, `startSimulation()` mengikuti jam halaman sementara headset merender secara terpisah. `XR.start()` bisa gagal meski pemeriksaan berhasil. Di Android, menjeda aplikasi akan mengakhiri sesi. Mulai sesi baru saat aplikasi dilanjutkan.",
+    "Scene": "Scene",
+    "Use metres and XYZ rotations in radians. Replace a vector to update it. A scene takes one sky and up to 1,024 objects with unique IDs. Keep labels on one line, up to 256 characters each. Native text takes up to 4,096 printable ASCII characters per scene.":
+        "Gunakan meter dan rotasi XYZ dalam radian. Ganti vektor untuk memperbaruinya. Satu adegan dapat memuat satu langit dan hingga 1.024 objek dengan ID unik. Batasi tiap label menjadi satu baris dengan maksimal 256 karakter. Teks native dibatasi hingga 4.096 karakter ASCII yang dapat dicetak per adegan.",
+    "React": "React",
+    "The button starts and ends the session. Unmounting ends it too. Set `autoStart` for preview or an explicit native backend. WebXR requires a gesture.":
+        "Tombol memulai dan mengakhiri sesi. Sesi juga berakhir saat komponen dilepas. Gunakan `autoStart` untuk pratinjau atau jika Anda secara eksplisit memilih backend native. WebXR memerlukan tindakan pengguna.",
+    "Godot / OpenXR": "Godot / OpenXR",
+    "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK. Android XR requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
+        "Aktifkan plugin crossbind, OpenXR, dan shader XR. Android menggunakan preset Gradle dan APK ARM64. XR di Android memerlukan Godot 4.6 atau yang lebih baru. Quest dan Pico dapat memakai APK yang sama. Untuk fitur khusus vendor, instal OpenXR Vendors dan pilih satu vendor per preset.",
+};

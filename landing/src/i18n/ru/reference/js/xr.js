@@ -1,0 +1,21 @@
+export default {
+    "@crossbind/extension-xr": "@crossbind/extension-xr",
+    "JavaScript and React scenes for WebXR and OpenXR.": "Сцены на JavaScript и React для WebXR и OpenXR.",
+    "XR.start()": "XR.start()",
+    "The default mode is `immersive-vr`. The [examples](/guide/virtual-reality/) use WebXR in the browser and OpenXR in the app. Preview and frame callbacks are web only. Each subscription returns a function to unsubscribe.":
+        "Режим по умолчанию — `immersive-vr`. В [примерах](/guide/virtual-reality/) для браузера используется WebXR, для приложения — OpenXR. Предпросмотр и покадровые обратные вызовы доступны только в браузере. Каждая подписка возвращает функцию для её отмены.",
+    "OpenXR": "OpenXR",
+    "In native apps, enable optional features at build time and request them again at startup. Both default to false. Support depends on the device and runtime. WebXR can request hand tracking only.":
+        "В нативных приложениях включите дополнительные функции при сборке и снова запросите их при запуске. По умолчанию обе отключены. Поддержка зависит от устройства и среды выполнения. В WebXR можно запросить только отслеживание рук.",
+    "Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume.":
+        "В нативном приложении `startSimulation()` работает по часам страницы, а гарнитура отрисовывает кадры независимо. Даже после успешной проверки `XR.start()` может завершиться ошибкой. На Android приостановка приложения завершает сеанс. При возобновлении работы начните новый сеанс.",
+    "Scene": "Scene",
+    "Use metres and XYZ rotations in radians. Replace a vector to update it. A scene takes one sky and up to 1,024 objects with unique IDs. Keep labels on one line, up to 256 characters each. Native text takes up to 4,096 printable ASCII characters per scene.":
+        "Задавайте длины в метрах, а повороты по осям XYZ в радианах. Для обновления вектора замените его целиком. В сцену можно добавить одно небо и до 1 024 объектов с уникальными идентификаторами. Каждая подпись занимает одну строку длиной до 256 символов. В нативном приложении на сцену отводится до 4 096 печатных символов ASCII.",
+    "React": "React",
+    "The button starts and ends the session. Unmounting ends it too. Set `autoStart` for preview or an explicit native backend. WebXR requires a gesture.":
+        "Кнопка запускает и завершает сеанс. При размонтировании компонента он тоже завершается. Задайте `autoStart` для предпросмотра или при явном выборе нативного бэкенда. Для WebXR нужно действие пользователя.",
+    "Godot / OpenXR": "Godot / OpenXR",
+    "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK. Android XR requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
+        "Включите плагин crossbind, OpenXR и шейдеры XR. Android использует профиль Gradle и APK для ARM64. Для XR на Android нужен Godot 4.6 или новее. Для Quest и Pico можно использовать один APK. Для функций производителя установите OpenXR Vendors и укажите по одному производителю в каждом профиле экспорта.",
+};
