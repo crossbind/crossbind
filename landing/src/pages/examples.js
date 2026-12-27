@@ -75,7 +75,8 @@ export const TEMPLATE_GROUPS = GROUP_LABELS.map(([group, label]) => ({
     id: slug(label),
     label,
     templates: TEMPLATE_MANIFEST.filter((template) => template.group === group).map((template) => {
-        const workspace = template.key === 'mobile-services' && !servicesPublished();
+        const workspace = (template.key === 'mobile-services' && !servicesPublished())
+            || (template.key === 'web-threejs-vr' && !packagesCatalog.creatorTemplates.includes(template.key));
         const name = [template.framework === label ? null : template.framework, template.label].filter(Boolean).join(' · ');
         return {
             key: template.key,
@@ -88,9 +89,11 @@ export const TEMPLATE_GROUPS = GROUP_LABELS.map(([group, label]) => ({
     }),
 })).filter((group) => group.templates.length > 0);
 
-export const commandsFor = (template) => (template.workspace
-    ? ['ios', 'android'].map((platform) => `pnpm --dir examples/${template.key} run ${platform}`)
-    : [template.command]);
+export function commandsFor(template) {
+    if (!template.workspace) return [template.command];
+    const scripts = template.key === 'web-threejs-vr' ? ['dev'] : ['ios', 'android'];
+    return scripts.map(script => `pnpm --dir examples/${template.key} run ${script}`);
+}
 
 // The template the page opens on: the most common start.
 export const DEFAULT_TEMPLATE = 'web-react-vite';
