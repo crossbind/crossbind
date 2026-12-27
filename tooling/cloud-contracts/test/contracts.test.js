@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assistantScopes, authMetadata, authorizationServer, protectedResource, registration, roles, scopes, studioScopes } from '../access.js';
+import { authMetadata, authorizationServer, protectedResource, registration, roles, scopes, studioScopes } from '../access.js';
 import { DEVICE_CODE, POLL_WORDS, VERIFIER, deviceLabel } from '../account.js';
 import { handoffView } from '../handoff.js';
-import { appTools, assistantTools, PLAY_SCREEN, tools, versions } from '../mcp.js';
+import { appTools, PLAY_SCREEN, tools, versions } from '../mcp.js';
 import { isPlainPath } from '../snapshots.js';
 import { openApi } from '../openapi.js';
 
@@ -36,7 +36,7 @@ test('MCP tools have unique names, closed input schemas and known scopes', () =>
 });
 
 test('every tool has a title of its own, where new and old clients read it', () => {
-    const all = [...tools, ...assistantTools].map(({ tool }) => tool);
+    const all = [...tools, ...appTools].map(({ tool }) => tool);
     for (const { name, title, annotations } of all) {
         assert.match(title ?? '', /^[A-Z][A-Za-z ]{3,39}$/, name);
         assert.equal(annotations.title, title, name);
@@ -45,7 +45,7 @@ test('every tool has a title of its own, where new and old clients read it', () 
 });
 
 test('one tool shows the Google Play screen, and the one that starts an upload is for that screen alone', () => {
-    const uiOf = Object.fromEntries(assistantTools.filter(({ tool }) => tool._meta).map(({ tool }) => [tool.name, tool._meta.ui]));
+    const uiOf = Object.fromEntries(appTools.filter(({ tool }) => tool._meta).map(({ tool }) => [tool.name, tool._meta.ui]));
     assert.deepEqual(uiOf, { send_to_google_play: { resourceUri: PLAY_SCREEN }, start_google_play_upload: { visibility: ['app'] } });
     const { annotations } = appTools.find(({ tool }) => tool.name === 'send_to_google_play').tool;
     assert.deepEqual([annotations.readOnlyHint, annotations.openWorldHint], [true, false]);
@@ -98,15 +98,16 @@ test('device sign-in accepts only the fields of the CLI or the native app', () =
     assert.equal(deviceLabel({ ...app, platform: 'unknown' }), null);
 });
 
-test('managed OAuth unifies grants and separates sharing from editing', () => {
+test('managed OAuth unifies grants, and no tool opens an app to someone without an account', () => {
     const issuer = 'https://auth.crossbind.dev';
     const metadata = authMetadata(issuer);
     assert.equal(metadata.token_endpoint, issuer + '/oauth/token');
     assert.equal(metadata.device_authorization_endpoint, issuer + '/oauth/device_authorization');
     assert.ok(metadata.grant_types_supported.includes('urn:ietf:params:oauth:grant-type:jwt-bearer'));
-    for (const { tool, scope } of assistantTools) {
-        assert.ok(assistantScopes.includes(scope));
+    assert.deepEqual(metadata.scopes_supported, studioScopes);
+    for (const { tool, scope } of appTools) {
+        assert.ok(studioScopes.includes(scope));
         assert.deepEqual(tool.securitySchemes, [{ type: 'oauth2', scopes: [scope] }]);
-        assert.equal(scope === 'apps:share', ['start_preview', 'stop_preview'].includes(tool.name));
+        assert.ok(!['start_preview', 'stop_preview'].includes(tool.name));
     }
 });

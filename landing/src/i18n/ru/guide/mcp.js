@@ -17,11 +17,12 @@ export default {
     'Choose access': 'Выбор прав доступа',
     'Check the account and return address. For a new app, allow editing only apps created through this connection. For an existing app, choose read or edit. Reading includes source code.':
         'Проверьте аккаунт и адрес возврата. Для нового приложения разрешите редактировать только приложения, созданные через это подключение. Для существующего выберите чтение или редактирование. Чтение включает доступ к исходному коду.',
-    'Preview sharing and Android packaging need separate approval. Anyone with a preview link can read the source for 15 minutes. Keep secrets out of the app.':
-        'Для публикации ссылки на предпросмотр и подготовки пакетов Android нужны отдельные разрешения. Любой, у кого есть ссылка на предпросмотр, может читать исходный код в течение 15 минут. Не храните секреты в приложении.',
+    'Who can open an app': 'Кто может открыть приложение',
+    'No link opens an app to someone who is signed out. You open it in crossbind Lab, or in a browser on its page in crossbind Cloud, which the members of its organization can open too. Android packaging needs separate approval.':
+        'Ни одна ссылка не открывает приложение тому, кто не вошёл в аккаунт. Вы открываете его в crossbind Lab или в браузере, на его странице в crossbind Cloud, которую могут открыть и участники его организации. Для подготовки пакетов Android нужно отдельное разрешение.',
     'Try a request': 'Примеры запросов',
-    'Create an offline shopping list with checkboxes. Ask me before sharing a preview.':
-        'Создай список покупок с флажками, который работает без интернета. Спроси меня, прежде чем делиться ссылкой на предпросмотр.',
+    'Create an offline shopping list with checkboxes, then open it in crossbind Lab.':
+        'Создай список покупок с флажками, который работает без интернета, а потом открой его в crossbind Lab.',
     'List the apps you can access. Summarize the latest version of my shopping list without editing it.':
         'Перечисли приложения, к которым у тебя есть доступ. Кратко опиши последнюю версию моего списка покупок, ничего не меняя.',
     'Available tools': 'Доступные инструменты',
@@ -32,7 +33,6 @@ export default {
     'Account usage': 'Использование ресурсов аккаунта',
     'Create apps': 'Создание приложений',
     'Edit apps': 'Редактирование приложений',
-    'Share previews': 'Публикация ссылок на предпросмотр',
     'Prepare Android packages': 'Подготовка пакетов Android',
     'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
         'Набор инструментов зависит от ваших разрешений. Для просмотра расхода ресурсов аккаунта нужен доступ ко всем приложениям. Если подготовка пакетов Android включена, вы подписываете приложение сами или отправляете его в Google Play из чата, и тогда его подписывает crossbind.',

@@ -17,11 +17,12 @@ export default {
     'Choose access': '選擇存取權限',
     'Check the account and return address. For a new app, allow editing only apps created through this connection. For an existing app, choose read or edit. Reading includes source code.':
         '確認帳號和返回網址。建立新應用程式時，只允許編輯透過這個連線建立的應用程式。針對現有的應用程式，選擇讀取或編輯。讀取權限涵蓋原始碼。',
-    'Preview sharing and Android packaging need separate approval. Anyone with a preview link can read the source for 15 minutes. Keep secrets out of the app.':
-        '分享預覽和準備 Android 套件必須分別授權。任何持有預覽連結的人都能在 15 分鐘內查看原始碼。請勿在應用程式中存放機密資訊。',
+    'Who can open an app': '誰可以開啟應用程式',
+    'No link opens an app to someone who is signed out. You open it in crossbind Lab, or in a browser on its page in crossbind Cloud, which the members of its organization can open too. Android packaging needs separate approval.':
+        '未登入的人無法透過任何連結開啟應用程式。你可以在 crossbind Lab 中開啟，也可以在瀏覽器中透過它在 crossbind Cloud 上的頁面開啟，所屬組織的成員也能開啟該頁面。準備 Android 套件必須另外授權。',
     'Try a request': '試試這些請求',
-    'Create an offline shopping list with checkboxes. Ask me before sharing a preview.':
-        '建立一份有核取方塊的離線購物清單。分享預覽前先徵求我的同意。',
+    'Create an offline shopping list with checkboxes, then open it in crossbind Lab.':
+        '建立一份有核取方塊的離線購物清單，然後在 crossbind Lab 中開啟。',
     'List the apps you can access. Summarize the latest version of my shopping list without editing it.':
         '列出你能存取的應用程式。概述我的購物清單最新版本的內容，請勿修改。',
     'Available tools': '可用的工具',
@@ -32,7 +33,6 @@ export default {
     'Account usage': '帳號用量',
     'Create apps': '建立應用程式',
     'Edit apps': '編輯應用程式',
-    'Share previews': '分享預覽',
     'Prepare Android packages': '準備 Android 套件',
     'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
         '可用的工具取決於你的權限。查看帳號用量需要所有應用程式的存取權。啟用 Android 打包功能後，你可以自行簽署應用程式，也可以從聊天中將它傳送到 Google Play，由 crossbind 簽署。',

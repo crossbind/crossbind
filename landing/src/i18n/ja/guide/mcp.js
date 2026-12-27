@@ -17,11 +17,12 @@ export default {
     'Choose access': 'アクセス権を選ぶ',
     'Check the account and return address. For a new app, allow editing only apps created through this connection. For an existing app, choose read or edit. Reading includes source code.':
         'アカウントと戻り先のアドレスを確認します。新しいアプリを作る場合は、この接続で作成したアプリだけに編集を許可します。既存のアプリでは閲覧または編集を選びます。閲覧にはソースコードも含まれます。',
-    'Preview sharing and Android packaging need separate approval. Anyone with a preview link can read the source for 15 minutes. Keep secrets out of the app.':
-        'プレビューの共有と Android パッケージの準備には、それぞれ許可が必要です。プレビューのリンクを知っている人は誰でも 15 分間ソースコードを閲覧できます。アプリに機密情報を含めないでください。',
+    'Who can open an app': 'アプリを開ける人',
+    'No link opens an app to someone who is signed out. You open it in crossbind Lab, or in a browser on its page in crossbind Cloud, which the members of its organization can open too. Android packaging needs separate approval.':
+        'サインインしていない人がリンクからアプリを開くことはできません。アプリは crossbind Lab で開くか、ブラウザーで crossbind Cloud のアプリのページから開きます。このページは組織のメンバーも開けます。Android パッケージの準備には別の許可が必要です。',
     'Try a request': 'リクエストを試す',
-    'Create an offline shopping list with checkboxes. Ask me before sharing a preview.':
-        'オフラインで使えるチェックボックス付きの買い物リストを作ってください。プレビューを共有する前に確認してください。',
+    'Create an offline shopping list with checkboxes, then open it in crossbind Lab.':
+        'オフラインで使えるチェックボックス付きの買い物リストを作り、crossbind Lab で開いてください。',
     'List the apps you can access. Summarize the latest version of my shopping list without editing it.':
         'アクセスできるアプリを一覧にしてください。買い物リストの最新版を編集せずに要約してください。',
     'Available tools': '利用できるツール',
@@ -32,7 +33,6 @@ export default {
     'Account usage': 'アカウントの使用状況',
     'Create apps': 'アプリの作成',
     'Edit apps': 'アプリの編集',
-    'Share previews': 'プレビューの共有',
     'Prepare Android packages': 'Android パッケージの準備',
     'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
         '利用できるツールは権限によって異なります。アカウントの使用状況を見るには、すべてのアプリへのアクセス権が必要です。Android パッケージの準備が有効な場合、アプリに自分で署名するか、チャットから Google Play に送って crossbind に署名を任せます。',
