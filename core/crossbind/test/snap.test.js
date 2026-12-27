@@ -25,10 +25,11 @@ function fixture(changes = {}) {
 afterEach(() => { for (const root of roots.splice(0)) fs.rmSync(root, { recursive: true, force: true }); });
 
 describe("a snap's name", () => {
-    test("is the project's, in lower case, with a hyphen for each run of underscores and dots", () => {
+    test("is the project's, in lower case, with a hyphen for each run of hyphens, underscores and dots", () => {
         expect(snapName('crossbind-lab')).toBe('crossbind-lab');
         expect(snapName('My_App.two')).toBe('my-app-two');
         expect(snapName('_My__App_')).toBe('my-app');
+        expect(snapName('--my-_-app--')).toBe('my-app');
     });
 
     test.each(['x', '2048', 'Şarkı', 'a'.repeat(41)])('stops a build whose name %s snapd takes none of', (name) => {

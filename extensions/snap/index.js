@@ -11,9 +11,9 @@ const IN_RUNTIME = new Set(['libcairo2', 'libgdk-pixbuf-2.0-0', 'libgtk-3-0', 'l
 // As the Snap Store packs a snap again to compare the two, in the order its own command has.
 const PACKING = Object.freeze(['-noappend', '-comp', 'xz', '-no-fragments', '-no-progress', '-all-root', '-no-xattrs']);
 
-// A snap's name: the project's, in lower case, with a hyphen for each run of underscores and dots.
+// A snap's name: the project's, in lower case, with a hyphen for each run of hyphens, underscores and dots.
 export function snapName(name) {
-    const snap = name.toLowerCase().replace(/[_.]+/g, '-').replace(/^-+|-+$/g, '');
+    const snap = name.toLowerCase().replace(/[-_.]+/g, '-').replace(/^-|-$/g, '');
     if (!/^(?=.*[a-z])[a-z0-9]+(-[a-z0-9]+)*$/.test(snap) || snap.length < 2 || snap.length > LONGEST.name) {
         throw new Error(`crossbind: the name ${JSON.stringify(name)} makes no snap name, which is 2 to ${LONGEST.name} lowercase letters, digits and single hyphens, with a letter among them. Change name in crossbind.config.js.`);
     }
