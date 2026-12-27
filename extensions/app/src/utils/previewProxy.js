@@ -1,5 +1,4 @@
 import http from 'node:http';
-import https from 'node:https';
 import net from 'node:net';
 import {
     GATE_HEADER, PREVIEW_SCRIPT_PATH, SOCKETS_PATH, isSameSecret, previewGate, socketToken,
@@ -15,7 +14,7 @@ const SCRIPT_TAG = `<script src="${PREVIEW_SCRIPT_PATH}"></script>`;
 // event stream the page opens to the tool's server, which the device's proxy does not carry, goes to this server at the
 // address a device reaches, under the path of the sockets' token. A tool's client opens it to the page's origin, which
 // the device's proxy serves, or to the loopback's port the tool listens on (`inner`), which on a device is the device's.
-export function previewScript(reach, token, inner, pathname = '/', secure = true) {
+export function previewScript(reach, token, inner, pathname = '/') {
     const at = `//${reach}${SOCKETS_PATH}/${token}`;
     const toolHosts = ['127.0.0.1', 'localhost', '[::1]', '0.0.0.0'].map((host) => `${host}:${inner}`);
     return [
@@ -24,7 +23,7 @@ export function previewScript(reach, token, inner, pathname = '/', secure = true
         ...(pathname === '/' ? [] : [`    if (location.pathname === '/') history.replaceState(history.state, '', ${JSON.stringify(pathname)} + location.search + location.hash);`]),
         `    const at = ${JSON.stringify(at)};`,
         `    const toolHosts = ${JSON.stringify(toolHosts)};`,
-        consoleScript(at, secure),
+        consoleScript(at),
         '    const rerouted = (Native, scheme) => new Proxy(Native, {',
         '        construct(target, [url, ...rest], newTarget) {',
         '            const asked = new URL(url, location.href);',
@@ -33,8 +32,8 @@ export function previewScript(reach, token, inner, pathname = '/', secure = true
         '            return Reflect.construct(target, [routed, ...rest], newTarget);',
         '        },',
         '    });',
-        `    if (globalThis.WebSocket) globalThis.WebSocket = rerouted(globalThis.WebSocket, '${secure ? 'wss' : 'ws'}');`,
-        `    if (globalThis.EventSource) globalThis.EventSource = rerouted(globalThis.EventSource, '${secure ? 'https' : 'http'}');`,
+        "    if (globalThis.WebSocket) globalThis.WebSocket = rerouted(globalThis.WebSocket, 'ws');",
+        "    if (globalThis.EventSource) globalThis.EventSource = rerouted(globalThis.EventSource, 'http');",
         '})();',
         '',
     ].join('\n');
@@ -141,16 +140,14 @@ function forwardSocket(req, socket, head, { inner, path, ready }) {
 // which no other request passes with. `reach` is the host and port a device reaches it at; `logger` takes info, warn
 // and error.
 export default async function startPreviewProxy({
-    preview, tls, listen, port, reach, inner, pathname = '/', logger,
+    preview, listen, port, reach, inner, pathname = '/', logger,
 }) {
-    if (!tls && (listen !== LOOPBACK || reach !== `${LOOPBACK}:${port}`)) throw new Error('crossbind: network preview requires HTTPS.');
     const token = socketToken(preview.key);
-    const script = previewScript(reach, token, inner, pathname, Boolean(tls));
+    const script = previewScript(reach, token, inner, pathname);
     const gate = previewGate(preview, logger);
     const print = ({ level, line }) => (['warn', 'error'].includes(level) ? logger[level] : logger.info)(line);
     const ready = untilAccepts(inner);
-    const server = tls ? https.createServer(tls) : http.createServer();
-    server.on('request', (req, res) => {
+    const server = http.createServer((req, res) => {
         const path = underToken(req.url, token);
         if (path !== null) {
             if ((req.headers.accept ?? '').includes('text/event-stream')) {

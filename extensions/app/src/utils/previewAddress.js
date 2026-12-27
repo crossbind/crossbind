@@ -24,12 +24,12 @@ function isLocalIpv4(address) {
         || (a === 169 && b === 254);
 }
 
-// Whether the crossbind app opens a session's HTTPS source here: a private IPv4 address, a tailnet's among them,
+// Whether the crossbind app opens a session's plain http source here: a private IPv4 address, a tailnet's among them,
 // an IPv6 one in fc00::/7, or a name that ends in .local.
 export function isLocalSource(host) {
     if (net.isIPv4(host)) return isLocalIpv4(host);
-    if (net.isIPv6(host)) return UNIQUE_LOCAL_IPV6.test(host) && !host.includes('%');
-    return /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+local$/i.test(host);
+    if (net.isIPv6(host)) return UNIQUE_LOCAL_IPV6.test(host);
+    return /\.local$/i.test(host);
 }
 
 // The local address of the default route, which no tool of the system's reads: null where there is no route.

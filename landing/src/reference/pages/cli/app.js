@@ -18,7 +18,6 @@ export default {
                 { name: '`store`', text: 'Prepare a store page. Use `--send` to submit it.' },
             ],
         },
-        { type: 'p', text: 'LAN previews require HTTPS. Set `CROSSBIND_PREVIEW_CERT` and `CROSSBIND_PREVIEW_KEY` to the PEM paths for the certificate and its private key. The device must trust the certificate for the address in `--host`. On Android, use a `.local` name with a user-installed CA.' },
         { type: 'h2', id: 'options', text: 'Options' },
         {
             type: 'entries',
