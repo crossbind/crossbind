@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { parse, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { name } from '../addon.mjs';
 
@@ -14,12 +15,13 @@ const init = native
 const answer = 'J₃ * (2*J₃) = 6*J₃';
 function check(module) {
     assert.equal(native ? module.doubleIt(21) : module.Native.sample(), native ? 42 : answer);
-    if (!native && process.platform === 'win32') {
+    if (!native) {
         const cwd = process.cwd();
-        const expected = '/' + cwd.slice(parse(cwd).root.length).replaceAll(sep, '/');
+        const expected = process.platform === 'win32' ? '/' + cwd.slice(parse(cwd).root.length).replaceAll(sep, '/') : cwd;
         assert.equal(module.FS.cwd(), expected);
         if (expected !== '/') {
-            assert.equal(module.FS.readFile('runtime-worker.mjs', { encoding: 'utf8' }), readFileSync(import.meta.url, 'utf8'));
+            const source = readFileSync(fileURLToPath(import.meta.url), 'utf8');
+            assert.equal(module.FS.readFile('runtime-worker.mjs', { encoding: 'utf8' }), source);
         }
     }
 }
