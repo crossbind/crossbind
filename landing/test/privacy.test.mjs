@@ -99,6 +99,14 @@ test('names how long a snapshot is kept after its last upload, when its files ar
     assert.ok(text.includes('removing it, in the crossbind app or with `crossbind app preview --cloud --remove`, or deleting your account, deletes it at once'));
 });
 
+test('names what is kept of an app made with an assistant, who reads it, and what ends an assistant\'s connection', () => {
+    assert.ok(text.includes('the source of every version you save') && text.includes('and so can an assistant you let read it'));
+    assert.ok(text.includes('["An app you make with an assistant: the source of each version, its name, store texts and notes","Until the app, or the account that owns its workspace, is deleted"]'));
+    assert.ok(text.includes('also reaches the company that runs it'));
+    assert.ok(text.includes('["An assistant you connect: which one, what you allowed, and its tokens as hashes","Until you disconnect it, or 30 days"]'));
+    assert.ok(text.includes('for 15 minutes or until you stop the preview'));
+});
+
 test('names what crossbind cloud does with a Google sign-in from a chat, and the upload key it keeps', () => {
     assert.ok(text.includes('It never stores the token and asks for no lasting access; the token expires within the hour'));
     assert.ok(text.includes('It keeps the key encrypted') && text.includes("You can download the key or remove it on the app's Publish page"));
