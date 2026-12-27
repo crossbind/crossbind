@@ -1,4 +1,5 @@
 import { zipSync, strToU8 } from 'fflate';
+import { drawIcon } from '../../shared/icon.js';
 import { listingOf } from '../../shared/listing.js';
 
 function canvas(width, height = width) {
@@ -22,19 +23,8 @@ export async function readIcon(file) {
 
 export function brandFor(job, custom) {
     const listing = listingOf(job.files, job.name, job.number);
-    const { mark, color, title, short, description, notes } = listing;
-    const icon = canvas(512);
-    icon.fillStyle = color;
-    icon.fillRect(0, 0, 512, 512);
-    if (custom) icon.drawImage(custom, 0, 0, 512, 512);
-    else {
-        const [r, g, b] = color.slice(1).match(/../g).map((n) => parseInt(n, 16));
-        icon.fillStyle = r * 299 + g * 587 + b * 114 > 146000 ? '#142019' : '#ffffff';
-        icon.font = 'bold 260px sans-serif';
-        icon.textAlign = 'center';
-        icon.textBaseline = 'middle';
-        icon.fillText(mark, 256, 270, 316);
-    }
+    const { title, short, description, notes } = listing;
+    const icon = drawIcon(document, listing, custom).getContext('2d');
     const icons = {};
     for (const [density, width] of Object.entries({ mdpi: 108, hdpi: 162, xhdpi: 216, xxhdpi: 324, xxxhdpi: 432 })) {
         const target = canvas(width);

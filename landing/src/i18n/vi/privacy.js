@@ -3,8 +3,8 @@ export default {
     Privacy: 'Quyền riêng tư',
     'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.':
         'Những gì crossbind.dev, Playground và crossbind cloud lưu về bạn, lưu trong bao lâu, cách xóa và nơi lưu thông tin đăng nhập Google để phát hành.',
-    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. A Google sign-in for publishing to Google Play stays on your machine. Last changed 24 December 2026.":
-        'crossbind.dev không dùng công cụ phân tích và không đặt cookie theo dõi. Playground và crossbind cloud chỉ lưu những gì cần để hoạt động và để chặn lạm dụng: địa chỉ email của bạn, ID và tên GitHub của bạn, hoặc ID mà Apple hay Google cấp cho bạn, khi bạn đăng nhập; mức bạn đã sử dụng; và bản build web của dự án mà bạn tải lên dưới dạng snapshot. Không token GitHub hay Google, không thông tin thanh toán. Token của Apple được lưu dưới dạng mã hóa, chỉ để chấm dứt việc bạn đăng nhập bằng Apple. Thông tin đăng nhập Google để phát hành lên Google Play chỉ nằm trên máy của bạn. Thay đổi lần cuối ngày 24 tháng 12 năm 2026.',
+    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. The CLI's Google sign-in for publishing to Google Play stays on your machine; an upload from a chat uses its own once, and crossbind cloud does not keep it. Last changed 27 December 2026.":
+        'crossbind.dev không dùng công cụ phân tích và không đặt cookie theo dõi. Playground và crossbind cloud chỉ lưu những gì cần để hoạt động và để chặn lạm dụng: địa chỉ email của bạn, ID và tên GitHub của bạn, hoặc ID mà Apple hay Google cấp cho bạn, khi bạn đăng nhập; mức bạn đã sử dụng; và bản build web của dự án mà bạn tải lên dưới dạng snapshot. Không token GitHub hay Google, không thông tin thanh toán. Token của Apple được lưu dưới dạng mã hóa, chỉ để chấm dứt việc bạn đăng nhập bằng Apple. Thông tin đăng nhập Google mà CLI dùng để phát hành lên Google Play chỉ nằm trên máy của bạn; mỗi lần tải lên từ cuộc trò chuyện dùng một lần đăng nhập riêng, chỉ một lần, và crossbind cloud không lưu lại. Thay đổi lần cuối ngày 27 tháng 12 năm 2026.',
     'This site': 'Trang web này',
     'The pages are static files served by Cloudflare. Your browser keeps your theme and your edits to the samples in the playground and the tutorial in its local storage; none of it leaves your browser.':
         'Các trang là file tĩnh do Cloudflare phục vụ. Trình duyệt của bạn lưu giao diện sáng/tối và các chỉnh sửa của bạn với ví dụ trong Playground và hướng dẫn tương tác vào bộ nhớ cục bộ; không có gì trong số đó rời khỏi trình duyệt của bạn.',
@@ -62,6 +62,10 @@ export default {
         'Để phát hành lên App Store Connect, CLI dùng tài khoản mà Xcode đang đăng nhập, hoặc một khóa API App Store Connect mà bạn cung cấp, khóa này chỉ nằm trên máy của bạn.',
     "To publish to GitHub Releases, the CLI uses the token you give it in `GH_TOKEN` or `GITHUB_TOKEN`, or the sign-in of the GitHub CLI, only for a release you publish: to find or make the release of your app's version, upload its files and put it out. It keeps no token of its own and passes none to your app's build.":
         'Để phát hành lên GitHub Releases, CLI dùng token bạn cung cấp trong `GH_TOKEN` hoặc `GITHUB_TOKEN`, hoặc thông tin đăng nhập của GitHub CLI, chỉ cho bản phát hành mà bạn phát hành: để tìm hoặc tạo bản phát hành cho phiên bản ứng dụng của bạn, tải các file của nó lên và công bố nó. CLI không giữ token riêng nào và không chuyển token nào vào bản build của ứng dụng.',
+    "You can also send an app that you made with an assistant connected to crossbind cloud to Google Play from the chat, through crossbind cloud. You sign in with your Google account on Google's own page, which asks for the same one permission. crossbind cloud uses the token it gets for that upload alone, to put the bundle on your app's internal testing track. It never stores the token and asks for no lasting access; the token expires within the hour.":
+        'Bạn cũng có thể gửi lên Google Play ngay từ cuộc trò chuyện, thông qua crossbind cloud, một ứng dụng tạo bằng trợ lý đã kết nối với crossbind cloud. Bạn đăng nhập bằng tài khoản Google trên chính trang của Google, trang này yêu cầu đúng một quyền như trên. crossbind cloud chỉ dùng token nhận được cho lần tải lên đó, để đưa bundle vào kênh thử nghiệm nội bộ của ứng dụng. crossbind cloud không bao giờ lưu token và không yêu cầu quyền truy cập lâu dài; token hết hạn trong vòng một giờ.',
+    "crossbind cloud makes such an app's upload key and signs with it. It keeps the key encrypted, to sign the next versions you send. You can download the key or remove it on the app's Publish page, and deleting the app or your account deletes it.":
+        'crossbind cloud tạo khóa tải lên (upload key) cho ứng dụng đó và ký bằng khóa này. Khóa được lưu dưới dạng mã hóa, để ký các phiên bản tiếp theo mà bạn gửi. Bạn có thể tải khóa xuống hoặc gỡ khóa trên trang Publish của ứng dụng; khi bạn xóa ứng dụng hoặc tài khoản, khóa cũng bị xóa.',
     'How long it stays': 'Lưu trong bao lâu',
     What: 'Dữ liệu',
     Kept: 'Thời gian lưu',
@@ -84,8 +88,7 @@ export default {
     'Ten minutes, in your browser alone': 'Mười phút, chỉ trong trình duyệt của bạn',
     "Apple's token of your last sign-in, encrypted": 'Token của Apple từ lần đăng nhập gần nhất của bạn, đã mã hóa',
     "Google's tokens": 'Token của Google',
-    'None: each goes unused and expires within the hour':
-        'Không lưu: mỗi token không được dùng và hết hạn trong vòng một giờ',
+    'None: each expires within the hour': 'Không lưu: mỗi token hết hạn trong vòng một giờ',
     "A device's sign-in code, with what asked and its country":
         'Mã đăng nhập của thiết bị, cùng bên đã yêu cầu và quốc gia',
     'It works ten minutes, and is deleted within a day': 'Có hiệu lực mười phút, và bị xóa trong vòng một ngày',
@@ -105,8 +108,14 @@ export default {
         'Snapshot: bản build web của dự án, tên và ID của nó, khóa ghép nối thiết bị',
     '30 days after its last upload, or until a new upload replaces it or you remove it':
         '30 ngày sau lần tải lên cuối cùng, hoặc đến khi một lần tải lên mới thay thế nó hay bạn gỡ nó',
-    'Your Google sign-in for Google Play': 'Thông tin đăng nhập Google của bạn cho Google Play',
+    "The CLI's Google sign-in for Google Play": 'Thông tin đăng nhập Google của CLI cho Google Play',
     "In your machine's keychain alone, until you end it": 'Chỉ trong chuỗi khóa trên máy của bạn, đến khi bạn chấm dứt',
+    'The upload key of an app you send to Google Play from a chat, encrypted':
+        'Khóa tải lên của ứng dụng bạn gửi lên Google Play từ cuộc trò chuyện, dưới dạng mã hóa',
+    'Until you remove it, or delete the app or your account': 'Đến khi bạn gỡ khóa, hoặc xóa ứng dụng hay tài khoản',
+    "What you sent to Google Play from a chat: the app's ID and version, when, and how it ended":
+        'Những gì bạn đã gửi lên Google Play từ cuộc trò chuyện: ID và phiên bản ứng dụng, thời điểm và kết quả',
+    'Until you delete the app or your account': 'Đến khi bạn xóa ứng dụng hoặc tài khoản',
     'Cloud build minutes per month and image': 'Số phút build trên cloud theo tháng và theo image',
     'The current month and the three before it': 'Tháng hiện tại và ba tháng trước đó',
     'Files on your cloud runner': 'Các file trên runner cloud của bạn',

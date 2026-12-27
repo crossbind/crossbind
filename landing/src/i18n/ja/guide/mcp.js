@@ -34,8 +34,8 @@ export default {
     'Edit apps': 'アプリの編集',
     'Share previews': 'プレビューの共有',
     'Prepare Android packages': 'Android パッケージの準備',
-    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself.':
-        '利用できるツールは権限によって異なります。アカウントの使用状況を見るには、すべてのアプリへのアクセス権が必要です。Android パッケージの準備が有効な場合、アプリへの署名は自分で行います。',
+    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
+        '利用できるツールは権限によって異なります。アカウントの使用状況を見るには、すべてのアプリへのアクセス権が必要です。Android パッケージの準備が有効な場合、アプリに自分で署名するか、チャットから Google Play に送って crossbind に署名を任せます。',
     'To change access, disconnect the assistant in [Connected assistants](https://cloud.crossbind.dev/connect) and reconnect.':
         'アクセス権を変更するには、[Connected assistants](https://cloud.crossbind.dev/connect) でアシスタントの接続を解除してから、再接続します。',
 };

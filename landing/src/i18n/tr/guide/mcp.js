@@ -34,8 +34,8 @@ export default {
     'Edit apps': "Uygulamaları düzenleme",
     'Share previews': "Önizleme paylaşma",
     'Prepare Android packages': "Android paketi hazırlama",
-    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself.':
-        "Kullanabileceğiniz araçlar izinlerinize bağlıdır. Hesap kullanımını görmek için tüm uygulamalara erişim gerekir. Android paketi hazırlama etkinse uygulamayı kendiniz imzalarsınız.",
+    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
+        "Kullanabileceğiniz araçlar izinlerinize bağlıdır. Hesap kullanımını görmek için tüm uygulamalara erişim gerekir. Android paketi hazırlama etkinse uygulamayı kendiniz imzalarsınız ya da sohbetten Google Play'e gönderirsiniz ve crossbind imzalar.",
     'To change access, disconnect the assistant in [Connected assistants](https://cloud.crossbind.dev/connect) and reconnect.':
         "İzinleri değiştirmek için [Connected assistants](https://cloud.crossbind.dev/connect) sayfasında asistanın bağlantısını kesip yeniden bağlanın.",
 };

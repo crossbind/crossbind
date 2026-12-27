@@ -14,7 +14,9 @@ const result = await build({
     define: { ANDROID_SHELL: JSON.stringify(Buffer.from(shell).toString('base64')) },
 });
 const script = result.outputFiles[0].contents;
-const kit = createHash('sha256').update(script).digest('hex');
+const digestOf = (bytes) => createHash('sha256').update(bytes).digest('hex');
 fs.mkdirSync('.build/android', { recursive: true });
-fs.writeFileSync('.build/android/' + kit + '.js', script);
-console.log(kit);
+fs.writeFileSync('.build/android/' + digestOf(script) + '.js', script);
+fs.writeFileSync('.build/android/' + digestOf(shell) + '.aab', shell);
+console.log(digestOf(script));
+console.log(digestOf(shell));

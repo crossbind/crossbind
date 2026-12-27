@@ -3,8 +3,8 @@ export default {
     Privacy: 'Privasi',
     'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.':
         'Apa yang disimpan crossbind.dev, playground, dan crossbind cloud tentang Anda, berapa lama, cara menghapusnya, dan di mana sesi masuk Google untuk menerbitkan aplikasi disimpan.',
-    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. A Google sign-in for publishing to Google Play stays on your machine. Last changed 24 December 2026.":
-        'crossbind.dev tidak memakai analitik dan tidak memasang cookie pelacakan. Playground dan crossbind cloud menyimpan apa yang diperlukan untuk berjalan dan untuk mencegah penyalahgunaan: alamat email Anda, ID dan nama GitHub Anda, atau ID yang diberikan Apple atau Google untuk Anda, setelah Anda masuk, seberapa banyak Anda menggunakannya, dan build web proyek yang Anda unggah sebagai snapshot. Tanpa token GitHub atau Google, tanpa data pembayaran apa pun. Token Apple disimpan terenkripsi, hanya untuk mengakhiri sesi masuk Anda dengan Apple. Sesi masuk Google untuk menerbitkan ke Google Play tetap berada di mesin Anda. Terakhir diubah 24 Desember 2026.',
+    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your email address, your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No GitHub or Google token, nothing to pay with. Apple's token is kept encrypted, only to end your Sign in with Apple. The CLI's Google sign-in for publishing to Google Play stays on your machine; an upload from a chat uses its own once, and crossbind cloud does not keep it. Last changed 27 December 2026.":
+        'crossbind.dev tidak memakai analitik dan tidak memasang cookie pelacakan. Playground dan crossbind cloud menyimpan apa yang diperlukan untuk berjalan dan untuk mencegah penyalahgunaan: alamat email Anda, ID dan nama GitHub Anda, atau ID yang diberikan Apple atau Google untuk Anda, setelah Anda masuk, seberapa banyak Anda menggunakannya, dan build web proyek yang Anda unggah sebagai snapshot. Tanpa token GitHub atau Google, tanpa data pembayaran apa pun. Token Apple disimpan terenkripsi, hanya untuk mengakhiri sesi masuk Anda dengan Apple. Sesi masuk Google milik CLI untuk menerbitkan ke Google Play tetap berada di mesin Anda; unggahan dari chat memakai sesi masuknya sendiri satu kali, dan crossbind cloud tidak menyimpannya. Terakhir diubah 27 Desember 2026.',
     'This site': 'Situs ini',
     'The pages are static files served by Cloudflare. Your browser keeps your theme and your edits to the samples in the playground and the tutorial in its local storage; none of it leaves your browser.':
         'Halaman situs ini adalah file statis yang disajikan oleh Cloudflare. Browser Anda menyimpan tema Anda dan perubahan yang Anda buat pada sampel di playground dan tutorial di penyimpanan lokalnya; tidak ada satu pun yang keluar dari browser Anda.',
@@ -62,6 +62,10 @@ export default {
         'Untuk menerbitkan ke App Store Connect, CLI menggunakan akun yang dipakai Xcode untuk masuk, atau kunci API App Store Connect yang Anda berikan, yang tetap berada di mesin Anda.',
     "To publish to GitHub Releases, the CLI uses the token you give it in `GH_TOKEN` or `GITHUB_TOKEN`, or the sign-in of the GitHub CLI, only for a release you publish: to find or make the release of your app's version, upload its files and put it out. It keeps no token of its own and passes none to your app's build.":
         'Untuk menerbitkan ke GitHub Releases, CLI menggunakan token yang Anda berikan di `GH_TOKEN` atau `GITHUB_TOKEN`, atau sesi masuk GitHub CLI, hanya untuk rilis yang Anda terbitkan: untuk menemukan atau membuat rilis versi aplikasi Anda, mengunggah file rilis, dan merilisnya. CLI tidak menyimpan token sendiri dan tidak meneruskan token apa pun ke build aplikasi Anda.',
+    "You can also send an app that you made with an assistant connected to crossbind cloud to Google Play from the chat, through crossbind cloud. You sign in with your Google account on Google's own page, which asks for the same one permission. crossbind cloud uses the token it gets for that upload alone, to put the bundle on your app's internal testing track. It never stores the token and asks for no lasting access; the token expires within the hour.":
+        'Aplikasi yang Anda buat dengan asisten yang terhubung ke crossbind cloud juga dapat dikirim ke Google Play dari chat, melalui crossbind cloud. Anda masuk dengan akun Google di halaman milik Google sendiri, yang meminta satu izin yang sama. crossbind cloud memakai token yang diterimanya hanya untuk unggahan itu, guna menempatkan bundel di jalur pengujian internal aplikasi Anda. crossbind cloud tidak pernah menyimpan token tersebut dan tidak meminta akses permanen; token itu kedaluwarsa dalam satu jam.',
+    "crossbind cloud makes such an app's upload key and signs with it. It keeps the key encrypted, to sign the next versions you send. You can download the key or remove it on the app's Publish page, and deleting the app or your account deletes it.":
+        'crossbind cloud membuat kunci unggahan untuk aplikasi tersebut dan menandatangani dengannya. Kunci itu disimpan terenkripsi, untuk menandatangani versi berikutnya yang Anda kirim. Anda dapat mengunduh atau menghapus kunci itu di halaman Publish aplikasi, dan menghapus aplikasi atau akun Anda juga menghapusnya.',
     'How long it stays': 'Berapa lama data disimpan',
     What: 'Data',
     Kept: 'Disimpan',
@@ -84,8 +88,7 @@ export default {
     'Ten minutes, in your browser alone': 'Sepuluh menit, hanya di browser Anda',
     "Apple's token of your last sign-in, encrypted": 'Token Apple dari proses masuk terakhir Anda, terenkripsi',
     "Google's tokens": 'Token Google',
-    'None: each goes unused and expires within the hour':
-        'Tidak ada: setiap token tidak dipakai dan kedaluwarsa dalam satu jam',
+    'None: each expires within the hour': 'Tidak ada: setiap token kedaluwarsa dalam satu jam',
     "A device's sign-in code, with what asked and its country":
         'Kode masuk perangkat, beserta apa yang meminta dan negaranya',
     'It works ten minutes, and is deleted within a day': 'Berlaku sepuluh menit, dan dihapus dalam satu hari',
@@ -104,8 +107,14 @@ export default {
         'Snapshot: build web proyek Anda, nama dan ID proyek, kunci yang memasangkan perangkat',
     '30 days after its last upload, or until a new upload replaces it or you remove it':
         '30 hari setelah unggahan terakhirnya, atau hingga unggahan baru menggantikannya atau Anda menghapusnya',
-    'Your Google sign-in for Google Play': 'Sesi masuk Google Anda untuk Google Play',
+    "The CLI's Google sign-in for Google Play": 'Sesi masuk Google milik CLI untuk Google Play',
     "In your machine's keychain alone, until you end it": 'Hanya di keychain mesin Anda, hingga Anda mengakhirinya',
+    'The upload key of an app you send to Google Play from a chat, encrypted':
+        'Kunci unggahan aplikasi yang Anda kirim ke Google Play dari chat, terenkripsi',
+    'Until you remove it, or delete the app or your account': 'Hingga Anda menghapusnya, atau menghapus aplikasi atau akun',
+    "What you sent to Google Play from a chat: the app's ID and version, when, and how it ended":
+        'Yang Anda kirim ke Google Play dari chat: ID dan versi aplikasi, waktunya, dan hasilnya',
+    'Until you delete the app or your account': 'Hingga Anda menghapus aplikasi atau akun',
     'Cloud build minutes per month and image': 'Menit build cloud per bulan dan per image',
     'The current month and the three before it': 'Bulan ini dan tiga bulan sebelumnya',
     'Files on your cloud runner': 'File di runner cloud Anda',

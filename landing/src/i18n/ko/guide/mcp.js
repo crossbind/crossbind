@@ -34,8 +34,8 @@ export default {
     'Edit apps': '앱 편집',
     'Share previews': '미리 보기 공유',
     'Prepare Android packages': 'Android 패키지 준비',
-    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself.':
-        '권한에 따라 사용할 수 있는 도구가 달라집니다. 계정 사용량을 보려면 모든 앱에 접근할 수 있어야 합니다. Android 패키지 준비 기능이 활성화되어 있으면 앱에는 직접 서명합니다.',
+    'Tools depend on your permissions. Account usage requires access to all apps. Where Android packaging is enabled, you sign the app yourself, or send it to Google Play from the chat and crossbind signs it.':
+        '권한에 따라 사용할 수 있는 도구가 달라집니다. 계정 사용량을 보려면 모든 앱에 접근할 수 있어야 합니다. Android 패키지 준비 기능이 활성화되어 있으면 앱에 직접 서명하거나, 채팅에서 Google Play로 보내 crossbind가 서명하게 할 수 있습니다.',
     'To change access, disconnect the assistant in [Connected assistants](https://cloud.crossbind.dev/connect) and reconnect.':
         '접근 권한을 변경하려면 [Connected assistants](https://cloud.crossbind.dev/connect)에서 어시스턴트 연결을 끊고 다시 연결하세요.',
 };

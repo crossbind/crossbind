@@ -40,14 +40,18 @@ const app = { type: 'string', pattern: '^[a-zA-Z0-9_-]{1,128}$' };
 const version = { type: 'integer', minimum: 1 };
 const platform = { type: 'string', enum: ['android'] };
 const files = { type: 'object', properties: Object.fromEntries(names.map((name) => [name, { type: 'string' }])), additionalProperties: false, minProperties: 1 };
-const define = (name, description, permission, properties = {}, required = Object.keys(properties)) => {
+// The screen a chat shows for send_to_google_play. A new name is a new screen to a client that keeps the old one.
+export const PLAY_SCREEN = 'ui://crossbind/google-play-1.html';
+export const PLAY_ICON_PIXELS = 432;
+const define = (name, description, permission, properties = {}, required = Object.keys(properties), { ui, annotations } = {}) => {
     const scope = 'apps:' + permission;
     return {
         scope, method: 'POST',
         tool: {
             name, description, inputSchema: { type: 'object', additionalProperties: false, properties, required },
-            annotations: { readOnlyHint: permission === 'read', destructiveHint: name === 'stop_preview', idempotentHint: permission === 'read', openWorldHint: name === 'start_preview' },
+            annotations: { readOnlyHint: permission === 'read', destructiveHint: name === 'stop_preview', idempotentHint: permission === 'read', openWorldHint: name === 'start_preview', ...annotations },
             securitySchemes: [{ type: 'oauth2', scopes: [scope] }],
+            ...(ui && { _meta: { ui } }),
         },
     };
 };
@@ -71,6 +75,14 @@ export const appTools = [
     define('stop_preview', 'Revoke this app’s current preview link.', 'write', { app }),
     define('check_store_setup', 'Read this app’s Android app ID, which its owner chooses on the returned Publish page, and the manual Play Console steps. Never request publisher credentials.', 'read', { app, platform }),
     define('prepare_handoff', 'Prepare a private Android App Bundle for one saved revision, once the owner chose the app ID on the Publish page. The owner signs locally via the returned URL and uploads using their own Play Console. Never request keys or recovery codes.', 'build', { app, version, platform }),
+    define('send_to_google_play', 'Show the owner a screen that sends one saved revision to their Google Play internal testing track. This call sends nothing: the owner checks the app ID there, presses Send and signs in to Google. crossbind makes, keeps and signs with the upload key. Never request keys, passwords or Google credentials. In a client that shows no screens, use prepare_handoff.', 'build', { app, version }, undefined, {
+        ui: { resourceUri: PLAY_SCREEN }, annotations: { readOnlyHint: true, idempotentHint: true },
+    }),
+    define('start_google_play_upload', 'For the send_to_google_play screen alone, once its owner pressed Send. Returns the link where they sign in to Google.', 'build', {
+        app, version, appId: { type: 'string', maxLength: 100 },
+        icon: { type: 'string', description: `A PNG of ${PLAY_ICON_PIXELS} × ${PLAY_ICON_PIXELS} pixels in base64.`, maxLength: 98304, pattern: '^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$' },
+    }, undefined, { ui: { visibility: ['app'] }, annotations: { openWorldHint: true } }),
+    define('get_google_play_upload', 'Read whether a revision reached Google Play, and what its owner does next. Later steps in Play Console are not visible here.', 'read', { app, version }),
     define('list_jobs', 'List recent Android handoffs. No Play Console status is collected.', 'read', { app }),
     define('get_job', 'Read a handoff and its owner-only review link.', 'read', { app, job: app }),
     define('get_handoff', 'Find an existing Android handoff by source revision.', 'read', { app, version }),
