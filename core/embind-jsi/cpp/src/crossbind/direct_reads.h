@@ -11,10 +11,10 @@
 namespace crossbind {
 
 struct IDirectReads : facebook::jsi::ICast {
-    static constexpr facebook::jsi::UUID uuid{0xdf916ba1, 0xbbee, 0x46ac, 0x9251, 0xf0fcdcdb3697};
+    static constexpr facebook::jsi::UUID uuid{0x18d74b10, 0x3eb1, 0x4882, 0x9346, 0x79972819f5ce};
 
-    // False when `value` is not a typed array; `length` counts elements, not bytes.
-    virtual bool typedArrayElements(const facebook::jsi::Value& value, void*& data, size_t& length) = 0;
+    // False when the engine does not have the requested byte or double view. Length counts elements.
+    virtual bool typedArrayElements(const facebook::jsi::Value& value, void*& data, size_t& length, size_t width) = 0;
 
     // False when `value` is not a BigInt. `bits` are its low 64 bits, as jsi::BigInt::getUint64
     // gives; `lossless` says whether it fits, which jsi::BigInt::asUint64 requires.

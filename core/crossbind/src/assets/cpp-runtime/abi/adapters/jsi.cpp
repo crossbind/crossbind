@@ -148,7 +148,6 @@ static uint8_t* crossbindWireFromString(const std::string& s) {
 static std::unordered_map<const char*, jsi::Function>* g_helpers = new std::unordered_map<const char*, jsi::Function>();
 struct ViewNames {
     jsi::PropNameID buffer;
-    jsi::PropNameID byteOffset;
     jsi::PropNameID length;
 };
 static ViewNames* g_viewNames = nullptr;
@@ -160,7 +159,7 @@ static InitFunc g_resetHelpersOnInit(resetHelpers);
 
 static ViewNames& viewNames(jsi::Runtime& rt) {
     if (g_viewNames == nullptr) {
-        g_viewNames = new ViewNames{jsi::PropNameID::forAscii(rt, "buffer"), jsi::PropNameID::forAscii(rt, "byteOffset"),
+        g_viewNames = new ViewNames{jsi::PropNameID::forAscii(rt, "buffer"),
                                     jsi::PropNameID::forAscii(rt, "length")};
     }
     return *g_viewNames;
@@ -263,53 +262,84 @@ static thread_local std::string g_pendingErrorCode;
 // Typed arrays on the native runtime: one copy in each direction, through the backing store of an
 // array JavaScript allocated, so no ArrayBuffer ever wraps native memory. Copying element by element
 // through jsi cost about 100 ns a byte.
-static size_t typedArrayToJs(jsi::Runtime& rt, const char* ctor, const void* data, size_t length, size_t bytes) {
-    auto array = crossbindHelper(ctor).callAsConstructor(rt, (double)length).asObject(rt);
-    if (bytes) std::memcpy(array.getPropertyAsObject(rt, "buffer").getArrayBuffer(rt).data(rt), data, bytes);
-    return (size_t)crossbindHandleOf(crossbindHelper("__crossbind_v_from_value").call(rt, array));
+// No exception may unwind through the Rust producer. callInvoker surfaces the error after dispatch.
+static void typedArrayError(const std::exception& error) {
+    g_pendingError = error.what();
+    g_pendingErrorCode.clear();
+    g_hasPendingError = true;
 }
 
-// A view of one of `kinds` is copied straight out of its backing store; false leaves a plain array
-// or another view to the element-by-element path.
-static bool typedArrayFromJs(jsi::Runtime& rt, size_t h, std::initializer_list<const char*> kinds, void* out, size_t bytes) {
-    auto value = crossbindHelper("__crossbind_v_value").call(rt, crossbindVHandle(h));
-    if (!value.isObject()) return false;
-    auto view = value.getObject(rt);
-    bool isKind = false;
-    for (const char* kind : kinds) isKind = isKind || view.instanceOf(rt, crossbindHelper(kind));
-    if (!isKind) return false;
-    auto buffer = view.getPropertyAsObject(rt, "buffer");
-    if (!buffer.isArrayBuffer(rt)) return false;
-    auto offset = (size_t)view.getProperty(rt, "byteOffset").getNumber();
-    if (bytes) std::memcpy(out, buffer.getArrayBuffer(rt).data(rt) + offset, bytes);
-    return true;
+template<typename T>
+static size_t typedArrayToJs(const char* ctor, const T* data, unsigned length) {
+    try {
+        auto& rt = *jsRuntime;
+        auto array = copyToTypedArray(rt, ctor, data, length, crossbind::viewBytes(length, sizeof(T)));
+        return (size_t)crossbindHandleOf(crossbindHelper("__crossbind_v_from_value").call(rt, array));
+    } catch (const std::exception& error) {
+        typedArrayError(error);
+        return 0;
+    }
+}
+
+template<typename T>
+static void typedArrayFromJs(size_t h, std::initializer_list<const char*> kinds, T* out, unsigned len) {
+    try {
+        if (!len) return;
+        auto& rt = *jsRuntime;
+        const size_t bytes = crossbind::viewBytes(len, sizeof(T));
+        auto value = crossbindHelper("__crossbind_v_value").call(rt, crossbindVHandle(h));
+        if (value.isObject()) {
+            auto view = value.getObject(rt);
+            for (const char* kind : kinds) {
+                if (!view.instanceOf(rt, crossbindHelper(kind))) continue;
+                auto object = view.getPropertyAsObject(rt, "buffer");
+                if (!object.isArrayBuffer(rt)) break;
+                auto buffer = object.getArrayBuffer(rt);
+                std::memcpy(out, checkedViewData(rt, view, buffer, bytes), bytes);
+                return;
+            }
+        }
+        // Plain arrays and views of another kind require element conversion.
+        auto array = crossbindHelper("__crossbind_v_to_array").call(rt, crossbindVHandle(h)).asObject(rt).asArray(rt);
+        if (array.size(rt) != len) throw std::range_error("crossbind: array length changed while reading it");
+        for (unsigned i = 0; i < len; ++i) {
+            const double number = array.getValueAtIndex(rt, i).asNumber();
+            if constexpr (std::is_same_v<T, uint8_t>) {
+                // Uint8Array truncates and wraps; a direct cast outside the byte range is undefined.
+                out[i] = std::isfinite(number) ? static_cast<uint8_t>(static_cast<int>(std::fmod(number, 256.0))) : 0;
+            } else out[i] = number;
+        }
+    } catch (const std::exception& error) {
+        typedArrayError(error);
+    }
 }
 
 extern "C" size_t crossbind_v_bytes_to_js(const uint8_t* data, unsigned len) {
-    return typedArrayToJs(*jsRuntime, "Uint8Array", data, len, len);
+    return typedArrayToJs("Uint8Array", data, len);
 }
 
 extern "C" size_t crossbind_v_f64s_to_js(const double* data, unsigned len) {
-    return typedArrayToJs(*jsRuntime, "Float64Array", data, len, (size_t)len * sizeof(double));
+    return typedArrayToJs("Float64Array", data, len);
 }
 
 extern "C" unsigned crossbind_v_typed_len(size_t h) {
-    auto number = crossbindHelper("__crossbind_v_length").call(*jsRuntime, crossbindVHandle(h));
-    return number.isNumber() ? (unsigned)number.getNumber() : 0;
+    try {
+        const auto number = crossbindHelper("__crossbind_v_length").call(*jsRuntime, crossbindVHandle(h));
+        const size_t length = crossbind::viewSize(number.asNumber());
+        if (length > UINT32_MAX || length > PTRDIFF_MAX / sizeof(double)) throw std::range_error("crossbind: typed array too large");
+        return static_cast<unsigned>(length);
+    } catch (const std::exception& error) {
+        typedArrayError(error);
+        return 0;
+    }
 }
 
 extern "C" void crossbind_v_bytes_from_js(size_t h, uint8_t* out, unsigned len) {
-    auto& rt = *jsRuntime;
-    if (typedArrayFromJs(rt, h, {"Uint8Array", "Uint8ClampedArray", "Int8Array"}, out, len)) return;
-    auto array = crossbindHelper("__crossbind_v_to_array").call(rt, crossbindVHandle(h)).asObject(rt).asArray(rt);
-    for (unsigned i = 0; i < len; ++i) out[i] = (uint8_t)array.getValueAtIndex(rt, i).getNumber();
+    typedArrayFromJs(h, {"Uint8Array", "Uint8ClampedArray", "Int8Array"}, out, len);
 }
 
 extern "C" void crossbind_v_f64s_from_js(size_t h, double* out, unsigned len) {
-    auto& rt = *jsRuntime;
-    if (typedArrayFromJs(rt, h, {"Float64Array"}, out, (size_t)len * sizeof(double))) return;
-    auto array = crossbindHelper("__crossbind_v_to_array").call(rt, crossbindVHandle(h)).asObject(rt).asArray(rt);
-    for (unsigned i = 0; i < len; ++i) out[i] = array.getValueAtIndex(rt, i).getNumber();
+    typedArrayFromJs(h, {"Float64Array"}, out, len);
 }
 
 extern "C" void crossbind_embind_raise_error(uint8_t* w);
@@ -354,11 +384,12 @@ static crossbind::IDirectReads* directReads(jsi::Runtime& rt) {
 // embind-jsi's toWireType already made the argument a view of the element kind over an ArrayBuffer,
 // so its elements are lent in place for the call. Reading its properties through the Node-API
 // runtime cost about 440 ns, which the runtime's own interface does in one call.
-static uint64_t readView(jsi::Runtime& rt, const jsi::Value& v, ViewWire& view) {
+static uint64_t readView(jsi::Runtime& rt, const jsi::Value& v, ViewWire& view, char kind) {
+    const size_t width = (kind == 'z' || kind == 'Z') ? sizeof(double) : 1;
     auto* reads = directReads(rt);
     void* data = nullptr;
     size_t length = 0;
-    if (reads != nullptr && reads->typedArrayElements(v, data, length)) {
+    if (reads != nullptr && reads->typedArrayElements(v, data, length, width)) {
         view.data = data;
         view.length = length;
         return (uint64_t)(uintptr_t)&view;
@@ -367,15 +398,16 @@ static uint64_t readView(jsi::Runtime& rt, const jsi::Value& v, ViewWire& view) 
     auto object = v.asObject(rt);
     auto buffer = object.getProperty(rt, names.buffer).asObject(rt);
     if (!buffer.isArrayBuffer(rt)) throw jsi::JSError(rt, "a typed array argument needs an ArrayBuffer");
-    view.length = (size_t)object.getProperty(rt, names.length).asNumber();
-    view.data = view.length == 0 ? nullptr
-        : buffer.getArrayBuffer(rt).data(rt) + (size_t)object.getProperty(rt, names.byteOffset).asNumber();
+    view.length = crossbind::viewSize(object.getProperty(rt, names.length).asNumber());
+    auto backing = buffer.getArrayBuffer(rt);
+    view.data = checkedViewData(rt, object, backing, crossbind::viewBytes(view.length, width));
+    if (reinterpret_cast<uintptr_t>(view.data) % width) throw jsi::JSError(rt, "unaligned typed array argument");
     return (uint64_t)(uintptr_t)&view;
 }
 
 static uint64_t readArg(jsi::Runtime& rt, const jsi::Value& v, char c, ViewWire& view) {
-    if (c == 'y' || c == 'z') return readView(rt, v, view);
-    if (c == 'Y' || c == 'Z') return v.isUndefined() || v.isNull() ? 0 : readView(rt, v, view);
+    if (c == 'y' || c == 'z') return readView(rt, v, view, c);
+    if (c == 'Y' || c == 'Z') return v.isUndefined() || v.isNull() ? 0 : readView(rt, v, view, c);
     // Optional 64-bit args ('J'/'U'): the value a plain 'j'/'u' takes, in a cell this adapter frees.
     if (c == 'J' || c == 'U') {
         if (v.isUndefined() || v.isNull()) return 0;

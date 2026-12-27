@@ -6,8 +6,9 @@ import { cloudUrl, dayWords, listSession, previewAccount, removeSnapshot, upload
 import { resolveAppPageApi } from '../utils/resolveAppHost.js';
 import { identityLine, previewBlockers } from '../utils/previewBlockers.js';
 import { PREVIEW_PLATFORM, previewModuleSource } from '../utils/previewModule.js';
-import { PREVIEW_PROTOCOL, listedNameProblem, newPreviewKey } from '../utils/previewSession.js';
+import { PREVIEW_PROTOCOL, SNAPSHOT_PROTOCOL, listedNameProblem, newPreviewKey } from '../utils/previewSession.js';
 import startPreviewProxy from '../utils/previewProxy.js';
+import { previewTls } from '../utils/previewTls.js';
 import {
     defaultRouteAddress, listedAddress, previewHost, previewPort, urlHost,
 } from '../utils/previewAddress.js';
@@ -70,10 +71,10 @@ async function buildNative(native, files, root) {
 // What a preview prints: its project, the account it opens on, where it runs,
 // and the QR code of its link, which names the session alone.
 function printPreview({
-    name, account, id, where, identity,
+    name, account, id, where, identity, protocol = PREVIEW_PROTOCOL,
 }) {
     const link = `${OPEN_PAGE}?s=${id}`;
-    console.log(`crossbind app preview: ${name}, protocol ${PREVIEW_PROTOCOL}`);
+    console.log(`crossbind app preview: ${name}, protocol ${protocol}`);
     console.log(`  signed in to crossbind cloud as ${account.name}`);
     where.forEach((line) => console.log(`  ${line}`));
     console.log(`  scan this with a phone's camera, or open ${link}`);
@@ -86,10 +87,10 @@ function printPreview({
 // lists and opens from anywhere; it prints the same QR code, and ends.
 async function uploadedPreview({ url, account, dir, identity, project: { name, root } }) {
     const { id, version, expiresOn } = await uploadSnapshot({
-        url, token: account.token, project: { id: projectIdOf(name, root), name }, protocol: PREVIEW_PROTOCOL, dir,
+        url, token: account.token, project: { id: projectIdOf(name, root), name }, protocol: SNAPSHOT_PROTOCOL, dir,
     });
     printPreview({
-        name, account, id, identity, where: [`uploaded as a snapshot, version ${version}, kept until ${dayWords(expiresOn)}`],
+        name, account, id, identity, protocol: SNAPSHOT_PROTOCOL, where: [`uploaded as a snapshot, version ${version}, kept until ${dayWords(expiresOn)}`],
     });
     return 0;
 }
@@ -102,7 +103,7 @@ async function removedPreview({ name, root }, settings) {
     const url = cloudUrl(settings);
     const account = await previewAccount({ url });
     await removeSnapshot({
-        url, token: account.token, project: { id: projectIdOf(name, root), name }, protocol: PREVIEW_PROTOCOL,
+        url, token: account.token, project: { id: projectIdOf(name, root), name }, protocol: SNAPSHOT_PROTOCOL,
     });
     console.log(`crossbind app preview: ${name}`);
     console.log(`  signed in to crossbind cloud as ${account.name}`);
@@ -131,7 +132,13 @@ export async function previewPage({ options: { host, port, cloud: asSnapshot, re
     const cloud = cloudUrl(settings);
     const account = await previewAccount({ url: cloud });
     if (asSnapshot) return uploadedPreview({ url: cloud, account, dir: await page.build(asked), identity, project });
-    const where = previewHost(host, host === undefined || ['0.0.0.0', '::'].includes(host) ? await defaultRouteAddress() : null);
+    // The stand-in cloud and its test app run entirely on loopback, including on Android via adb reverse.
+    const fixture = host === '127.0.0.1' && new URL(cloud).hostname === '127.0.0.1';
+    const where = fixture ? { address: host, listen: host }
+        : previewHost(host, host === undefined || ['0.0.0.0', '::'].includes(host) ? await defaultRouteAddress() : null);
+    const tls = fixture ? null : previewTls(where.address);
+    delete process.env.CROSSBIND_PREVIEW_CERT;
+    delete process.env.CROSSBIND_PREVIEW_KEY;
     const chosenPort = await previewPort(where.listen, port);
     const files = native.sources();
 
@@ -170,7 +177,7 @@ export async function previewPage({ options: { host, port, cloud: asSnapshot, re
         if (files.length > 0) await buildNative(native, files, root);
         const served = await page.serve(asked, { port: 0, host: '127.0.0.1' });
         const { port: inner, pathname } = new URL(served.url);
-        proxy = await startPreviewProxy({ preview, listen: where.listen, port: chosenPort, reach: address,
+        proxy = await startPreviewProxy({ preview, tls, listen: where.listen, port: chosenPort, reach: address,
             inner: Number(inner), pathname, logger: console });
         return await served.ended;
     } finally {

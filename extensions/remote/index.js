@@ -18,6 +18,9 @@ export function addresses(urls, tokens) {
         if (!['http:', 'https:'].includes(parsed?.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) {
             throw new Error('crossbind: REMOTE_URL needs an http or https address without credentials, queries or fragments.');
         }
+        if (parsed.protocol === 'http:' && !['127.0.0.1', '[::1]', 'localhost'].includes(parsed.hostname)) {
+            throw new Error('crossbind: REMOTE_URL requires HTTPS outside localhost, 127.0.0.1 and [::1].');
+        }
         return { url: parsed.href.replace(/\/+$/, ''), token: secrets[index] };
     });
 }
@@ -25,9 +28,6 @@ export function addresses(urls, tokens) {
 const images = new Map();
 function service({ url, token }) {
     if (!images.has(url)) {
-        if (url.startsWith('http:') && !['127.0.0.1', '[::1]', 'localhost'].includes(new URL(url).hostname)) {
-            console.warn('crossbind: plain http to another machine sends your token and sources unencrypted. Use https.');
-        }
         const result = execFileSync(process.execPath, [import.meta.dirname + '/src/health.js', url], {
             env: { CROSSBIND_REMOTE_TOKEN: token }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'],
         });
@@ -80,7 +80,7 @@ const digest = ref => ref?.split('@').at(-1);
 export default (options = {}) => ({
     name: 'remote', contract: 13, root: import.meta.dirname, options,
     settings: {
-        REMOTE_URL: { help: 'The addresses of your build servers, separated by commas.' },
+        REMOTE_URL: { help: 'The HTTPS addresses of your build servers, separated by commas. Loopback also accepts HTTP.' },
         REMOTE_TOKEN: { isSecret: true, help: 'One token per address, in the same order.' },
     },
     commands: {

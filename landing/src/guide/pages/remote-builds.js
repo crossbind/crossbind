@@ -12,6 +12,7 @@ export default {
         { type: 'h2', id: 'own-runner', text: 'Your own server' },
         { type: 'code', file: 'shell', code: 'crossbind remote start -p wasm\nCROSSBIND_RUNNER=remote crossbind build -p wasm\ncrossbind remote delete -p wasm' },
         { type: 'p', text: 'Keep the token generated at startup. For a hosted service, [crossbind remote init](/reference/cli/runner/) writes deployment files. Set `CROSSBIND_REMOTE_URL` to the server address and `CROSSBIND_REMOTE_TOKEN` to its token. For several servers, supply comma-separated addresses and tokens in matching order. Give each server its own token.' },
+        { type: 'p', text: 'Use HTTPS for `CROSSBIND_REMOTE_URL`. HTTP is allowed only on `localhost`, `127.0.0.1` and `[::1]`.' },
         { type: 'h2', id: 'choosing', text: 'Reuse a local container' },
         { type: 'code', file: 'shell', code: 'crossbind config set RUNNER docker-exec\ncrossbind build\ncrossbind config delete RUNNER' },
         { type: 'p', text: '[docker-exec](/reference/cli/docker/) reuses a container in the workspace. Deleting it also interrupts any other projects currently using it.' },

@@ -50,7 +50,7 @@ describe('the session and its proof', () => {
     test('answers a challenge with the protocol, the session and a proof the key makes over them, which WebCrypto verifies', async () => {
         const { status, json } = answerSession(key, challenge, session);
         expect(status).toBe(200);
-        expect(json.protocol).toBe(1);
+        expect(json.protocol).toBe(2);
         expect(JSON.parse(Buffer.from(json.session, 'base64url').toString())).toEqual(session);
         expect(await holds(json)).toBe(true);
         expect(await holds(json, challenge, newPreviewKey())).toBe(false);
@@ -70,9 +70,9 @@ describe('the session and its proof', () => {
     });
 
     test('names which side to update where an app asks for protocols this preview is outside of', () => {
-        expect(protocolsLine('2-3', 'pnpm up crossbind')).toBe('crossbind: a crossbind app that takes protocols 2–3 asked for this preview, which speaks 1: update crossbind in the project (pnpm up crossbind)');
-        expect(protocolsLine('0-0', 'pnpm up crossbind')).toBe('crossbind: a crossbind app that takes protocols 0–0 asked for this preview, which speaks 1: update the crossbind app on the device');
-        expect(protocolsLine('1-1', 'pnpm up crossbind')).toBeNull();
+        expect(protocolsLine('3-4', 'pnpm up crossbind')).toBe('crossbind: a crossbind app that takes protocols 3–4 asked for this preview, which speaks 2: update crossbind in the project (pnpm up crossbind)');
+        expect(protocolsLine('0-0', 'pnpm up crossbind')).toBe('crossbind: a crossbind app that takes protocols 0–0 asked for this preview, which speaks 2: update the crossbind app on the device');
+        expect(protocolsLine('2-2', 'pnpm up crossbind')).toBeNull();
         expect(protocolsLine('1-x', 'pnpm up crossbind')).toBeNull();
         expect(protocolsLine(null, 'pnpm up crossbind')).toBeNull();
     });
@@ -97,14 +97,14 @@ describe('the gate', () => {
     });
 
     test('answers the session to anyone, with no store, and a challenge of another form 400', () => {
-        const open = asked(`/__crossbind/session?challenge=${challenge}&protocols=1-1`);
+        const open = asked(`/__crossbind/session?challenge=${challenge}&protocols=2-2`);
         expect(open.res.statusCode).toBe(200);
         expect(open.res.headers).toMatchObject({ 'content-type': 'application/json', 'cache-control': 'no-store' });
-        expect(JSON.parse(open.res.body).protocol).toBe(1);
+        expect(JSON.parse(open.res.body).protocol).toBe(2);
         expect(open.next).not.toHaveBeenCalled();
         expect(open.logger.warn).not.toHaveBeenCalled();
         expect(asked('/__crossbind/session?challenge=x').res.statusCode).toBe(400);
-        expect(asked(`/__crossbind/session?challenge=${challenge}&protocols=2-3`).logger.warn).toHaveBeenCalledWith(expect.stringContaining('takes protocols 2–3'));
+        expect(asked(`/__crossbind/session?challenge=${challenge}&protocols=3-4`).logger.warn).toHaveBeenCalledWith(expect.stringContaining('takes protocols 3–4'));
     });
 
     test("refuses every other request without the token, Vite's own paths among them, saying nothing of the project's", () => {
@@ -122,10 +122,10 @@ describe('the gate', () => {
         const logger = { warn: vi.fn() };
         const gate = previewGate(preview, logger);
         const res = () => ({ setHeader() {}, end() {} });
-        for (const protocols of ['2-3', '2-3', '0-0', '2-3', '0-0', '1-1']) {
+        for (const protocols of ['3-4', '3-4', '0-0', '3-4', '0-0', '2-2']) {
             gate({ url: `/__crossbind/session?challenge=${challenge}&protocols=${protocols}`, headers: {} }, res(), vi.fn());
         }
-        expect(logger.warn.mock.calls.map(([line]) => line.match(/protocols (\S+) asked/)[1])).toEqual(['2–3', '0–0']);
+        expect(logger.warn.mock.calls.map(([line]) => line.match(/protocols (\S+) asked/)[1])).toEqual(['3–4', '0–0']);
     });
 
     test('answers 400 to a request whose target no URL reads, and passes nothing on', () => {

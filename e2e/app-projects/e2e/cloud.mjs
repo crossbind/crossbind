@@ -341,7 +341,7 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
         list(account, session) {
             const id = newId();
             sessions.set(id, {
-                id, account, createdAt: new Date().toISOString(), project: { id: newId(), name: 'e2e project' }, protocol: 1, key: newKey(), ...session,
+                id, account, createdAt: new Date().toISOString(), project: { id: newId(), name: 'e2e project' }, protocol: 2, key: newKey(), ...session,
             });
             kept(sessions.get(id).key);
             return sessions.get(id);

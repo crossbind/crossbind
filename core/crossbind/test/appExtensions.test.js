@@ -88,7 +88,7 @@ describe('an extension', () => {
     test('adds parts of the platforms an app builds for alone, each of what that platform takes', () => {
         expect(check({ web: {} })).toThrow("crossbind: dialog's app takes sources, includes, defines, files, urlSchemes, fileTypes, links, activityTypes, shortcutItems, licenses and macos, ios, linux, windows, android; web is none of them.");
         expect(check({ linux: { frameworks: ['Gtk'] } })).toThrow("crossbind: dialog's app.linux takes sources, includes, defines, files, libraries, packages, depends; frameworks is none of them.");
-        expect(check({ android: { entitlements: {} } })).toThrow("crossbind: dialog's app.android takes sources, includes, defines, files, libraries, java, class, permissions, manifest, resources, maven, verification, cleartext, strings; entitlements is none of them.");
+        expect(check({ android: { entitlements: {} } })).toThrow("crossbind: dialog's app.android takes sources, includes, defines, files, libraries, java, class, permissions, manifest, resources, maven, verification, cleartext, trustLocalCAs, strings; entitlements is none of them.");
     });
 
     test("carries files and folders of its own, every platform's and each one's, which keep their places, and no link", () => {
@@ -316,6 +316,8 @@ describe('an extension', () => {
 
     test('asks an Android app for plain http to any address with true or false', () => {
         expect(check({ android: { cleartext: true } })()).toMatchObject({ app: { android: { cleartext: true } } });
+        expect(check({ android: { trustLocalCAs: true } })()).toMatchObject({ app: { android: { trustLocalCAs: true } } });
+        expect(check({ android: { trustLocalCAs: 'true' } })).toThrow(/trustLocalCAs is true or false/);
         for (const cleartext of ['true', 1, null]) {
             expect(check({ android: { cleartext } })).toThrow("crossbind: dialog's app.android.cleartext is true or false: whether the app may send plain http to any address");
         }

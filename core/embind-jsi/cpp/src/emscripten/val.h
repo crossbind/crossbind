@@ -597,12 +597,13 @@ template <typename T>
 std::vector<T> convertJSArrayToNumberVector(const val& v) {
   // size_t is not a registered embind type on every 64-bit ABI; the length is a Number anyway.
   const double l = v["length"].as<double>();
-  if (!(l >= 0 && l <= static_cast<double>(std::vector<T>().max_size()))) {
+  const size_t count = crossbind::viewSize(l);
+  if (count > std::vector<T>().max_size()) {
     throw std::length_error("crossbind: the array length is not a valid size");
   }
 
   std::vector<T> rv;
-  rv.resize(static_cast<size_t>(l));
+  rv.resize(count);
 
   // Copy the array into our vector through the use of typed arrays.
   // It will try to convert each element through Number().

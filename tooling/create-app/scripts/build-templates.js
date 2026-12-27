@@ -10,10 +10,12 @@
 // _gitignore / _npmignore (see src/dotfiles.js).
 
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { packDotfiles } from '../src/dotfiles.js';
+import { isPrivatePath } from '../../../extensions/remote/server/files.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PKG_DIR = path.resolve(__dirname, '..');
@@ -83,7 +85,8 @@ export function makeFilter(entry) {
     return (src) => {
         if (workspaceOnly.has(src)) return false;
         const base = path.basename(src);
-        if (entry.key === 'mobile-services' && base.startsWith('.env') && base !== '.env.example') return false;
+        if (base !== '.env.example' && (isPrivatePath(base) || base.toLowerCase().endsWith('.pem'))) return false;
+        if (fs.lstatSync(src, { throwIfNoEntry: false })?.isSymbolicLink()) return false;
         if (skipDirs.has(base)) return false;
         if (skipFiles.has(base)) return false;
         if (base.endsWith('.xcframework')) return false;
@@ -127,12 +130,26 @@ export function renderPnpmWorkspace(allowBuilds) {
     return `allowBuilds:\n${Object.entries(allowBuilds).map(([name, allowed]) => `  ${name}: ${allowed}\n`).join('')}`;
 }
 
-async function buildOne(entry, versionMap) {
+// The templates are built from this checkout. Include tracked sources and their parent directories,
+// so a developer's additional files stay out even when their names match no credential pattern.
+function templateSources() {
+    const files = execFileSync('git', ['ls-files', '-z', '--', 'examples'], { cwd: REPO_ROOT, encoding: 'utf8' });
+    const sources = new Set();
+    for (const file of files.split('\0').filter(Boolean)) {
+        for (let src = path.join(REPO_ROOT, file); src !== REPO_ROOT && !sources.has(src); src = path.dirname(src)) {
+            sources.add(src);
+        }
+    }
+    return sources;
+}
+
+async function buildOne(entry, versionMap, sources) {
     const src = path.join(REPO_ROOT, entry.source);
     const dst = path.join(TEMPLATES_DIR, entry.key);
     if (!fs.existsSync(src)) throw new Error(`Source missing for ${entry.key}: ${src}`);
     await fsp.rm(dst, { recursive: true, force: true });
-    await fsp.cp(src, dst, { recursive: true, filter: makeFilter(entry) });
+    const keep = makeFilter(entry);
+    await fsp.cp(src, dst, { recursive: true, filter: file => sources.has(file) && keep(file) });
     await rewriteTemplate(dst, versionMap);
     await packDotfiles(dst);
     if (entry.allowBuilds) {
@@ -141,12 +158,13 @@ async function buildOne(entry, versionMap) {
 }
 
 async function main() {
+    const sources = templateSources();
     await fsp.rm(TEMPLATES_DIR, { recursive: true, force: true });
     await fsp.mkdir(TEMPLATES_DIR, { recursive: true });
     const versionMap = buildVersionMap();
     for (const entry of MANIFEST) {
         process.stdout.write(`  building ${entry.key} ... `);
-        await buildOne(entry, versionMap);
+        await buildOne(entry, versionMap, sources);
         process.stdout.write('ok\n');
     }
     process.stdout.write(`templates built: ${MANIFEST.length} (${TEMPLATES_DIR})\n`);

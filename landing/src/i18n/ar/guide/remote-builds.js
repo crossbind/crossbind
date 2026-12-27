@@ -1,5 +1,7 @@
 // The guide's "Remote builds" page (src/guide/pages/remote-builds.js) in Arabic, keyed by its English.
 export default {
+    'Use HTTPS for `CROSSBIND_REMOTE_URL`. HTTP is allowed only on `localhost`, `127.0.0.1` and `[::1]`.':
+        'استخدم HTTPS مع `CROSSBIND_REMOTE_URL`. يُسمح باستخدام HTTP فقط على `localhost` و`127.0.0.1` و`[::1]`.',
     'Remote builds': 'عمليات البناء البعيدة',
     'Run toolchain commands on crossbind cloud or on a server you operate.':
         'تشغيل أوامر سلسلة الأدوات على crossbind cloud أو على خادمك الخاص.',

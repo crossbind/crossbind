@@ -45,7 +45,6 @@ export default function preview({ cloud = 'production', snapshots, projects = tr
         frameworks: ['Security', 'AuthenticationServices'],
         ...(projects ? {
             plist: {
-                NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
                 NSLocalNetworkUsageDescription: reason,
             },
             ...(Object.keys(reasons).length > 0 ? {
@@ -71,8 +70,7 @@ export default function preview({ cloud = 'production', snapshots, projects = tr
                 sources: ['native/android.cpp'],
                 java: 'native/android',
                 class: 'dev.crossbind.extension.preview.PreviewExtension',
-                // A dev server on the network is plain http.
-                ...(projects ? { cleartext: true } : {}),
+                ...(projects ? { trustLocalCAs: true } : {}),
             },
         } },
     };

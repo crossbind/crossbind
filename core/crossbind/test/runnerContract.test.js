@@ -152,6 +152,17 @@ test('remote init converts the vCPU option before checking the deployment', asyn
     expect(services.assertRunnerInit).toHaveBeenCalledWith(expect.objectContaining({ vcpu: 2 }));
 });
 
+test('remote checks every address before probing any server and limits HTTP to loopback', () => {
+    for (const host of ['127.0.0.1', 'localhost', '[::1]']) {
+        expect(addresses('http://' + host + ':8080', 'one')[0].url).toBe('http://' + host + ':8080');
+    }
+    for (const host of ['192.168.1.3', 'build.example', 'localhost.example', '[fd00::1]', '0.0.0.0']) {
+        const settings = { REMOTE_URL: 'https://safe.example,http://' + host, REMOTE_TOKEN: 'one,two' };
+        expect(() => remote().runner({ settings })).toThrow(/HTTPS/);
+    }
+    expect(execFileSync).not.toHaveBeenCalled();
+});
+
 test('probing two servers gives each its own token once and selects the matching image', () => {
     const first = 'https://first.example', second = 'https://second.example';
     const config = { extensions: [remote()], system: { RUNNER: 'remote', REMOTE_URL: first + ',' + second } };

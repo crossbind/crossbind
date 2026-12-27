@@ -91,6 +91,11 @@ describe("an Android app's Gradle project", () => {
         writeGradleProject(plain, { parts: [part(root, 'x86_64')], id: 'com.example.demo', label: 'Demo', version: { name: '1.0.0', code: 1 } });
         expect(config(plain)).not.toContain('<base-config');
         expect(config(plain)).toContain('<domain includeSubdomains="false">127.0.0.1</domain>');
+        expect(config(plain)).not.toContain('src="user"');
+        const preview = upath.join(root, 'preview-android');
+        writeGradleProject(preview, { parts: [part(root, 'x86_64')], id: 'com.example.demo', label: 'Demo', version: { name: '1.0.0', code: 1 }, trustLocalCAs: true });
+        expect(config(preview)).not.toContain('<base-config');
+        expect(config(preview)).toMatch(/<domain-config cleartextTrafficPermitted="false">\s*<domain includeSubdomains="true">local<\/domain>\s*<trust-anchors>\s*<certificates src="system" \/>\s*<certificates src="user" \/>/);
         const cleartext = upath.join(root, 'cleartext-android');
         writeGradleProject(cleartext, { parts: [part(root, 'x86_64')], id: 'com.example.demo', label: 'Demo', version: { name: '1.0.0', code: 1 }, cleartext: true });
         expect(config(cleartext)).toContain('<base-config cleartextTrafficPermitted="true" />');

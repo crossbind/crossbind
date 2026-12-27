@@ -1,5 +1,7 @@
 // The guide's "Remote builds" page (src/guide/pages/remote-builds.js) in Indonesian, keyed by its English.
 export default {
+    'Use HTTPS for `CROSSBIND_REMOTE_URL`. HTTP is allowed only on `localhost`, `127.0.0.1` and `[::1]`.':
+        'Gunakan HTTPS untuk `CROSSBIND_REMOTE_URL`. HTTP hanya diizinkan di `localhost`, `127.0.0.1`, dan `[::1]`.',
     'Remote builds': 'Build jarak jauh',
     'Run toolchain commands on crossbind cloud or on a server you operate.':
         'Jalankan perintah toolchain di crossbind cloud atau di server yang Anda kelola.',

@@ -1,5 +1,7 @@
 // The reference's "crossbind app" page (src/reference/pages/cli/app.js) in Brazilian Portuguese, keyed by its English.
 export default {
+    'LAN previews require HTTPS. Set `CROSSBIND_PREVIEW_CERT` and `CROSSBIND_PREVIEW_KEY` to the PEM paths for the certificate and its private key. The device must trust the certificate for the address in `--host`. On Android, use a `.local` name with a user-installed CA.':
+        'A prévia na rede local exige HTTPS. Defina `CROSSBIND_PREVIEW_CERT` e `CROSSBIND_PREVIEW_KEY` com os caminhos dos arquivos PEM do certificado e da chave privada. O dispositivo deve confiar no certificado do endereço em `--host`. No Android, use um nome `.local` se o usuário instalou a CA.',
     'Upload the directory saved by `--stage-package` without rebuilding. Specify one store and platform.':
         'Envie o diretório salvo com `--stage-package` sem recompilar. Indique uma única loja e uma única plataforma.',
     'Stop `release` if the latest tested build has a different number. Send Google Play listing changes separately with `store --send`.':

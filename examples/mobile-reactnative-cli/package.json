@@ -12,7 +12,7 @@
         "lint": "eslint .",
         "start": "react-native start",
         "test": "jest",
-        "run:android": "react-native run-android --no-packager --mode Release",
+        "run:android": "react-native run-android --no-packager --mode deviceTest",
         "run:ios": "react-native run-ios --no-packager --mode Release",
         "maestro:ios": "maestro --device \"$(xcrun simctl list devices booted | sed -n 's/.*(\\([0-9A-F-]\\{36\\}\\)) (Booted).*/\\1/p' | head -1)\" test ./maestro.yaml",
         "maestro:android": "maestro --device \"$(adb devices | sed -n '2p' | cut -f1)\" test ./maestro.yaml",
