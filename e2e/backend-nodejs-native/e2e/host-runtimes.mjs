@@ -11,8 +11,8 @@ export function exercise({ platform, arch, runtime, docker }) {
     const folder = paths.join(root, 'e2e/backend-nodejs-native');
     const dist = paths.join(folder, 'dist');
     const addon = paths.join(dist, `${name}.${platform}-${arch}.node`);
-    const cwd = paths.parse(root).root;
     const deno = runtime === 'deno';
+    const cwd = deno || docker ? paths.parse(root).root : paths.join(folder, 'e2e');
     const [command, ...base] = docker ?? [runtime];
     base.push('run');
     if (deno) base.push('--cached-only', '--node-modules-dir=manual', '--no-lock', '--no-prompt');
@@ -20,8 +20,8 @@ export function exercise({ platform, arch, runtime, docker }) {
     function run(script, args, permissions, denied = false) {
         const entry = paths.join(folder, 'e2e', script + '.mjs');
         const argv = [...base, ...(deno ? permissions : []), entry, ...args];
-        // WasmFS checks every parent of the working directory. Use the root
-        // for that process instead of granting Deno read access to all parents.
+        // WasmFS checks every parent of the working directory. Start Deno at
+        // the volume root to keep permissions narrow and test a subdirectory in Bun.
         const child = spawnSync(command, argv, { cwd: docker ? undefined : cwd, encoding: 'utf8', timeout: 90000 });
         if (child.error) throw child.error;
         assert.equal(child.signal, null, child.stderr);

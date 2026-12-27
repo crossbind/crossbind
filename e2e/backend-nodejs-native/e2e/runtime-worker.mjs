@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { parse, sep } from 'node:path';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { name } from '../addon.mjs';
 
@@ -10,7 +12,17 @@ const init = native
     ? load(`../dist/${name}.native.cjs`)
     : load('../../../examples/backend-nodejs-wasm/dist/crossbind-example-backend-nodejs-wasm-wasm-wasm32-st-release.node.js');
 const answer = 'J₃ * (2*J₃) = 6*J₃';
-const check = module => assert.equal(native ? module.doubleIt(21) : module.Native.sample(), native ? 42 : answer);
+function check(module) {
+    assert.equal(native ? module.doubleIt(21) : module.Native.sample(), native ? 42 : answer);
+    if (!native && process.platform === 'win32') {
+        const cwd = process.cwd();
+        const expected = '/' + cwd.slice(parse(cwd).root.length).replaceAll(sep, '/');
+        assert.equal(module.FS.cwd(), expected);
+        if (expected !== '/') {
+            assert.equal(module.FS.readFile('runtime-worker.mjs', { encoding: 'utf8' }), readFileSync(import.meta.url, 'utf8'));
+        }
+    }
+}
 
 if (isMainThread) {
     const platform = process.argv[4];
@@ -35,5 +47,7 @@ if (isMainThread) {
     await assert.rejects(init(), /another Node environment.*worker_threads are not supported/);
     parentPort.postMessage('refused');
 } else {
-    parentPort.postMessage((await init()).Native.sample());
+    const module = await init();
+    check(module);
+    parentPort.postMessage(module.Native.sample());
 }
