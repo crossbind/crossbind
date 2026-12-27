@@ -26,7 +26,6 @@ export function isPrivatePath(rel) {
 
 // `rel` is relative to the root being walked, so a root that itself sits in node_modules (an installed port) still counts.
 export function isExcluded(rel, rules) {
-    if (isPrivatePath(rel)) return true;
     const segments = rel.split('/');
     if (segments.some((segment) => rules.dirs.includes(segment))) return true;
     if (rules.files?.some((pattern) => matchesName(segments.at(-1), pattern))) return true;
@@ -53,13 +52,15 @@ const isWithinReal = (real, parent) => real === parent || real.startsWith(`${par
 
 // A link is followed only while it stays inside the base: one that leads out would dangle in a local container,
 // and following it would send what it points at. A link back to a folder the walk is already inside never ends.
-function statInside(full, realBase, root) {
+function statInside(full, realBase, { isRoot, outputs }) {
     const stat = fs.lstatSync(full);
-    if (!root && !stat.isSymbolicLink() && path.basename(full).toLowerCase() !== 'cacert.pem') return stat;
+    const isChecked = !outputs && (isRoot || path.basename(full).toLowerCase() === 'cacert.pem');
+    if (!isChecked && !stat.isSymbolicLink()) return stat;
     const real = fs.realpathSync(full);
-    if (!isWithinReal(real, realBase) || isPrivatePath(path.relative(realBase, real).split(path.sep).join('/'))) return null;
+    if (!isWithinReal(real, realBase)) return null;
+    if (!outputs && isPrivatePath(path.relative(realBase, real).split(path.sep).join('/'))) return null;
     // The public bundle exception never covers a private key, even via a link.
-    if (path.basename(real).toLowerCase() === 'cacert.pem') {
+    if (!outputs && path.basename(real).toLowerCase() === 'cacert.pem') {
         if (!fs.statSync(real).isFile()) return null;
         const pem = fs.readFileSync(real, 'utf8');
         if (!pem.includes('-----BEGIN CERTIFICATE-----') || pem.includes('PRIVATE KEY-----')) return null;
@@ -70,21 +71,29 @@ function statInside(full, realBase, root) {
 }
 
 // Every file below the roots that the rules keep, keyed by its path relative to base, and every folder:
-// the host creates folders before a step writes into them, empty ones included.
+// the host creates folders before a step writes into them, empty ones included. `withheld` names the private
+// files left out of a step's inputs. Its outputs come back whatever their name: a crate may embed a certificate.
 export function walk(base, roots, rules, { outputs = false } = {}) {
     const files = new Map();
     const dirs = [];
+    const withheld = new Set();
+    const result = () => ({ files, dirs, withheld: [...withheld].sort() });
+    const isWithheld = (name, rel) => {
+        if (outputs || !isPrivatePath(name)) return false;
+        withheld.add(rel);
+        return true;
+    };
     let realBase;
     try {
         realBase = fs.realpathSync(base);
-        if (isPrivatePath(path.basename(realBase))) return { files, dirs };
     } catch {
-        return { files, dirs };
+        return result();
     }
+    if (isWithheld(path.basename(realBase), path.basename(realBase))) return result();
     const visit = (rel, inRoot, serverOnlyRoot) => {
         let stat;
         try {
-            stat = statInside(path.join(base, rel), realBase, !inRoot);
+            stat = statInside(path.join(base, rel), realBase, { isRoot: !inRoot, outputs });
         } catch {
             return;
         }
@@ -104,11 +113,12 @@ export function walk(base, roots, rules, { outputs = false } = {}) {
         if (insideServerOnly === null) dirs.push(rel);
         for (const name of fs.readdirSync(path.join(base, rel)).sort()) {
             const childInRoot = inRoot ? `${inRoot}/${name}` : name;
-            if (!isExcluded(childInRoot, rules)) visit(rel === '.' ? name : `${rel}/${name}`, childInRoot, insideServerOnly);
+            const child = rel === '.' ? name : `${rel}/${name}`;
+            if (!isExcluded(childInRoot, rules) && !isWithheld(name, child)) visit(child, childInRoot, insideServerOnly);
         }
     };
-    roots.filter(root => !isPrivatePath(root)).forEach((root) => visit(root, '', null));
-    return { files, dirs };
+    roots.filter((root) => !isWithheld(root, root)).forEach((root) => visit(root, '', null));
+    return result();
 }
 
 export const snapshot = (base, roots, rules, options) => walk(base, roots, rules, options).files;

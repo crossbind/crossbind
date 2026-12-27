@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
 import {
-    isExcluded, matchesPattern, walk, snapshot, hashIndex, expandRoots, presentUnits, planSync, diffSnapshots, hostPathOf, isDeclaredOutput,
+    isExcluded, isPrivatePath, matchesPattern, walk, snapshot, hashIndex, expandRoots, presentUnits, planSync, diffSnapshots, hostPathOf, isDeclaredOutput,
 } from '@crossbind/extension-remote/server/files.js';
 import { REMOTE_EXCLUDE_RULES } from '../src/utils/remoteRunner.js';
 
@@ -66,7 +66,7 @@ describe('runner file sync', () => {
                 'upload.keystore', 'app.jks', 'credentials.json', '.ssh/config', '.aws/credentials', 'id_ed25519']) {
                 const rel = root + '/' + name;
                 write(rel, 'fixture');
-                expect(isExcluded(rel, REMOTE_EXCLUDE_RULES)).toBe(true);
+                expect(isPrivatePath(rel)).toBe(true);
                 expect(snapshot(base, [rel], REMOTE_EXCLUDE_RULES).size).toBe(0);
             }
             write(root + '/lib.a', 'native');
@@ -89,6 +89,29 @@ describe('runner file sync', () => {
         expect(snapshot(base, ['cacert.pem'], REMOTE_EXCLUDE_RULES).size).toBe(0);
         write('cacert.pem', '-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n-----BEGIN PRIVATE KEY-----');
         expect(snapshot(base, ['.'], REMOTE_EXCLUDE_RULES).size).toBe(0);
+    });
+
+    test('names the private files it leaves behind, and none a build would not have read', () => {
+        write('src/native/tls.cpp', 'native');
+        write('src/certs/root.pem', 'public');
+        write('src/.ssh/config', 'fixture');
+        write('src/.env', 'fixture');
+        write('src/node_modules/x/test.key', 'fixture');
+
+        const { files, withheld } = walk(base, ['src', 'src/certs/root.pem'], REMOTE_EXCLUDE_RULES);
+
+        expect([...files.keys()]).toEqual(['src/native/tls.cpp']);
+        expect(withheld).toEqual(['src/.ssh', 'src/certs/root.pem']);
+    });
+
+    test('returns what a step wrote whatever its name, as a crate that embeds a certificate', () => {
+        write('registry/src/index/demo-1.0.0/certs/root.pem', 'public');
+        write('registry/src/index/demo-1.0.0/src/lib.rs', 'crate');
+
+        const { files, withheld } = walk(base, ['registry/src/index/demo-1.0.0'], REMOTE_EXCLUDE_RULES, { outputs: true });
+
+        expect([...files.keys()].map(file => file.split('demo-1.0.0/')[1])).toEqual(['certs/root.pem', 'src/lib.rs']);
+        expect(withheld).toEqual([]);
     });
 
     test('keeps native files and drops JavaScript and dependency folders below a root', () => {

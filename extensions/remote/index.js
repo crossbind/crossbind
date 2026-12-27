@@ -6,6 +6,7 @@ import { walk } from './server/files.js';
 import { execFileSync } from 'node:child_process';
 
 const client = import.meta.dirname + '/src/remoteClient.js';
+const LOOPBACK = ['127.0.0.1', '[::1]', 'localhost'];
 const split = value => value?.split(',').map(part => part.trim()) ?? [];
 
 export function addresses(urls, tokens) {
@@ -18,7 +19,7 @@ export function addresses(urls, tokens) {
         if (!['http:', 'https:'].includes(parsed?.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) {
             throw new Error('crossbind: REMOTE_URL needs an http or https address without credentials, queries or fragments.');
         }
-        if (parsed.protocol === 'http:' && !['127.0.0.1', '[::1]', 'localhost'].includes(parsed.hostname)) {
+        if (parsed.protocol === 'http:' && !LOOPBACK.includes(parsed.hostname)) {
             throw new Error('crossbind: REMOTE_URL requires HTTPS outside localhost, 127.0.0.1 and [::1].');
         }
         return { url: parsed.href.replace(/\/+$/, ''), token: secrets[index] };
@@ -86,26 +87,29 @@ export default (options = {}) => ({
     commands: {
         start: {
             platform: true, help: 'start the selected image in Docker',
-            options: { port: { help: 'local port' }, host: { help: 'address to listen on', default: '127.0.0.1' }, without },
+            options: { port: { help: 'local port' }, host: { help: 'address to listen on; other machines need HTTPS in front of it', default: '127.0.0.1' }, without },
             async run({ role, options, services, log, secrets }) {
                 const { host, without } = options;
                 const port = options.port == null ? runnerHostPort(role) : Number(options.port);
                 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('crossbind: --port needs a number from 1 to 65535.');
                 const token = process.env.CROSSBIND_REMOTE_TOKEN;
-                if (!token && !secrets.available() && !secrets.terminal()) throw new Error('crossbind: set CROSSBIND_REMOTE_TOKEN or start with a terminal.');
+                const isLocal = LOOPBACK.includes(host);
+                if (!token && !(isLocal && secrets.available()) && !secrets.terminal()) throw new Error('crossbind: set CROSSBIND_REMOTE_TOKEN or start with a terminal.');
                 if (token?.includes(',')) throw new Error('crossbind: remote start needs one token for this server.');
                 const server = services.startRunner({ role, port, host, without, token });
                 log('crossbind: ' + server.name + ' is running at ' + server.url + services.toolsNote(role, server.tools) + '.');
                 if (!token) {
                     try {
-                        await keepToken(server.url, server.token, secrets);
+                        // Other machines reach the server at an address of its owner's, under which this keychain cannot keep the token.
+                        await keepToken(server.url, server.token, isLocal ? secrets : { ...secrets, store: () => false });
                     } catch (error) {
                         services.deleteRunner({ role, includeLegacy: false });
                         throw error;
                     }
                 }
+                if (!isLocal) log('  It speaks plain HTTP, and crossbind reaches another machine over HTTPS alone: put a TLS proxy in front of it.');
                 log('  crossbind config set RUNNER remote');
-                log('  crossbind config set REMOTE_URL ' + server.url);
+                log('  crossbind config set REMOTE_URL ' + (isLocal ? server.url : 'https://<address of the proxy>'));
             },
         },
         delete: {

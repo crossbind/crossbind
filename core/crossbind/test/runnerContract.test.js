@@ -234,6 +234,38 @@ test('remote start keeps a token for its address, or shows it once in a terminal
     expect(ask).toHaveBeenCalledWith(expect.stringContaining('CROSSBIND_REMOTE_TOKEN=value'));
 });
 
+async function startedAt(host, { store = () => true, terminal = () => true } = {}) {
+    vi.stubEnv('CROSSBIND_REMOTE_TOKEN', undefined);
+    const lines = [], ask = vi.fn(), kept = vi.fn(store);
+    const services = {
+        startRunner: vi.fn(({ port }) => ({ name: 'runner', url: `http://${host}:${port}`, token: 'made-token', tools: [] })),
+        deleteRunner: vi.fn(), toolsNote: () => '',
+    };
+    const secrets = { store: kept, ask, terminal, available: () => true };
+    await remote().commands.start.run({ role: 'web', options: { host, port: '8787', without: [] }, services, secrets, log: line => lines.push(line) });
+    return { text: lines.join('\n'), ask, kept };
+}
+
+test('remote start on this machine prints an address its own client takes and keeps the token for it', async () => {
+    const { text, ask, kept } = await startedAt('127.0.0.1');
+    const [, url] = text.match(/config set REMOTE_URL (\S+)/);
+    expect(addresses(url, 'made-token')[0].url).toBe('http://127.0.0.1:8787');
+    expect(kept).toHaveBeenCalledWith(remoteKey(url), 'made-token', expect.any(Object));
+    expect(ask).not.toHaveBeenCalled();
+});
+
+test('remote start for other machines asks for HTTPS in front, and shows the token those machines need', async () => {
+    for (const host of ['0.0.0.0', '192.168.1.3']) {
+        const { text, ask, kept } = await startedAt(host);
+        expect(text).not.toMatch(/REMOTE_URL http:/);
+        expect(text).toMatch(/config set REMOTE_URL https:/);
+        expect(text).toMatch(/plain HTTP.*TLS/);
+        expect(ask).toHaveBeenCalledWith(expect.stringContaining('CROSSBIND_REMOTE_TOKEN=made-token'));
+        expect(kept).not.toHaveBeenCalled();
+    }
+    await expect(startedAt('0.0.0.0', { terminal: () => false })).rejects.toThrow(/set CROSSBIND_REMOTE_TOKEN/);
+});
+
 test('docker-exec only removes this workspace’s containers and reports a failed removal', () => {
     const remove = dockerExec().commands.delete.run;
     const log = vi.fn();
