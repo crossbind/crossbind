@@ -54,7 +54,12 @@ jobs:
               working-directory: extensions/godot/test/desktop
               shell: bash
               run: |
-                  node ../../../../core/crossbind/src/cli.js build -o godot -p linux,windows -b "$PROFILE"
+                  # The host editor loads the Linux debug library even for release exports.
+                  if [[ "$PROFILE" == release ]]; then
+                      GODOT_ADDON_ONLY=1 node ../../../../core/crossbind/src/cli.js build -o godot -p linux -b debug
+                  fi
+                  node ../../../../core/crossbind/src/cli.js build -o godot -p linux,windows -b "$PROFILE" 2>&1 | tee "$RUNNER_TEMP/export.log"
+                  if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/export.log"; then exit 1; fi
                   suffix=""
                   if [[ "$PROFILE" == debug ]]; then suffix=.debug; fi
                   echo "SUFFIX=$suffix" >> "$GITHUB_ENV"
@@ -70,6 +75,7 @@ jobs:
                   cp -R "extensions/godot/test/desktop/dist/godot-probe.linux-x64$SUFFIX" "$RUNNER_TEMP/game"
                   cd "$RUNNER_TEMP"
                   timeout 60 game/godot-probe.x86_64 --headless --quit-after 120 --log-file "$PWD/game.log"
+                  if grep -E '^(SCRIPT )?ERROR:' game.log; then exit 1; fi
                   grep -F 'CrossbindProbe.add(17, 25) = 42' game.log
                   grep -F 'CrossbindProbe.read_data() = 42' game.log
     windows:
@@ -97,6 +103,7 @@ jobs:
                   }
                   if (Test-Path $log) { Get-Content $log }
                   if ($game.ExitCode -ne 0) { throw "Godot failed with exit code $($game.ExitCode)" }
+                  if (Select-String -Path $log -Pattern '^(SCRIPT )?ERROR:' -Quiet) { throw 'Godot reported an error' }
                   foreach ($marker in 'CrossbindProbe.add(17, 25) = 42', 'CrossbindProbe.read_data() = 42') {
                       if (-not (Select-String -Path $log -SimpleMatch $marker -Quiet)) { throw "Missing $marker" }
                   }

@@ -23,6 +23,11 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_options("${PROJECT_NAME}" PRIVATE "LINKER:--no-undefined" "LINKER:--version-script=${CMAKE_CURRENT_SOURCE_DIR}/exports.map")
     set_property(TARGET "${PROJECT_NAME}" APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/exports.map")
+elseif(MINGW)
+    # LLVM-MinGW discards the inline engine class registrars and their associated
+    # constructors in optimized builds. Override godot-cpp's public --gc-sections
+    # after its own options so that classes such as FileAccess still register.
+    target_link_options(godot-cpp INTERFACE "LINKER:--no-gc-sections")
 elseif(NOT WIN32)
     # On Windows GDE_EXPORT marks crossbind_init with __declspec(dllexport).
     message(FATAL_ERROR "crossbind: unsupported Godot library platform ${CMAKE_SYSTEM_NAME}.")
