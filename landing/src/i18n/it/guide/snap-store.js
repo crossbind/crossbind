@@ -24,8 +24,8 @@ export default {
     '`crossbind release snap-store` puts the newest snaps the testing channels have on `stable`, with no build, after the [page](#page). `--rollout 10` gives them to that percent of the devices first, and a release with a higher `--rollout`, or none, raises it.':
         '`crossbind release snap-store` invia prima la [pagina](#page), poi mette in `stable`, senza build, gli snap più recenti dei canali di test. `--rollout 10` li dà prima a quella percentuale dei dispositivi, e un rilascio con un `--rollout` più alto, o senza, la aumenta.',
     "The app's page": 'La pagina dell’app',
-    'The first snap brings its title, summary, description and icon to the page. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:':
-        'Il primo snap porta nella pagina il suo titolo, il suo riepilogo, la sua descrizione e la sua icona. `store/snap-store` contiene il resto, in una sola lingua, perché lo Snap Store mostra una pagina in una lingua sola:',
+    "The first snap brings its title, summary and description to the page. A release or `crossbind store snap-store --send` adds the app's icon where the page has none. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:":
+        'Il primo snap porta nella pagina il suo titolo, il suo riepilogo e la sua descrizione. Un rilascio o `crossbind store snap-store --send` aggiunge l’icona dell’app se la pagina non ne ha una. `store/snap-store` contiene il resto, in una sola lingua, perché lo Snap Store mostra una pagina in una lingua sola:',
     '`crossbind store snap-store --send` sends what differs from the page the Store has, and a release sends it too. What the folder leaves out stays as the Store has it. Images are PNG or JPEG, and one the Store would refuse stops the command before anything goes.':
         '`crossbind store snap-store --send` invia ciò che differisce dalla pagina dello Store, e lo invia anche un rilascio. Ciò che la cartella omette resta come lo ha lo Store. Le immagini sono PNG o JPEG, e una che lo Store rifiuterebbe ferma il comando prima di qualsiasi invio.',
     Permissions: 'Permessi',

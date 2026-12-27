@@ -24,8 +24,8 @@ export default {
     '`crossbind release snap-store` puts the newest snaps the testing channels have on `stable`, with no build, after the [page](#page). `--rollout 10` gives them to that percent of the devices first, and a release with a higher `--rollout`, or none, raises it.':
         '`crossbind release snap-store` najpierw wysyła [stronę](#page), a potem bez budowania umieszcza na kanale `stable` najnowsze snapy z kanałów testowych. `--rollout 10` udostępnia je najpierw takiemu odsetkowi urządzeń, a wydanie z wyższym `--rollout` lub bez niego go zwiększa.',
     "The app's page": 'Strona aplikacji',
-    'The first snap brings its title, summary, description and icon to the page. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:':
-        'Pierwszy snap wnosi na stronę swój tytuł, podsumowanie, opis i ikonę. `store/snap-store` zawiera resztę, w jednym języku, bo Snap Store pokazuje stronę tylko w jednym:',
+    "The first snap brings its title, summary and description to the page. A release or `crossbind store snap-store --send` adds the app's icon where the page has none. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:":
+        'Pierwszy snap wnosi na stronę swój tytuł, podsumowanie i opis. Wydanie lub `crossbind store snap-store --send` dodaje ikonę aplikacji, jeśli strona żadnej nie ma. `store/snap-store` zawiera resztę, w jednym języku, bo Snap Store pokazuje stronę tylko w jednym:',
     '`crossbind store snap-store --send` sends what differs from the page the Store has, and a release sends it too. What the folder leaves out stays as the Store has it. Images are PNG or JPEG, and one the Store would refuse stops the command before anything goes.':
         '`crossbind store snap-store --send` wysyła to, co różni się od strony w sklepie, i robi to też wydanie. To, czego folder nie zawiera, pozostaje takie, jakie jest w sklepie. Obrazy mają format PNG lub JPEG, a taki, który sklep by odrzucił, zatrzymuje polecenie, zanim cokolwiek zostanie wysłane.',
     Permissions: 'Uprawnienia',

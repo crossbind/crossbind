@@ -24,8 +24,8 @@ export default {
     '`crossbind release snap-store` puts the newest snaps the testing channels have on `stable`, with no build, after the [page](#page). `--rollout 10` gives them to that percent of the devices first, and a release with a higher `--rollout`, or none, raises it.':
         '`crossbind release snap-store`는 먼저 [페이지](#page)를 보낸 다음, 테스트 채널에 있는 최신 snap을 빌드 없이 `stable`에 올립니다. `--rollout 10`은 먼저 그 비율(%)의 기기에 제공하며, 더 높은 `--rollout`으로 또는 없이 release를 실행하면 비율이 올라갑니다.',
     "The app's page": '앱의 페이지',
-    'The first snap brings its title, summary, description and icon to the page. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:':
-        '첫 snap은 제목, 요약, 설명, 아이콘을 페이지로 가져옵니다. 나머지는 `store/snap-store`에 한 언어로 둡니다. Snap Store가 페이지를 한 언어로만 보여 주기 때문입니다.',
+    "The first snap brings its title, summary and description to the page. A release or `crossbind store snap-store --send` adds the app's icon where the page has none. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:":
+        '첫 snap은 제목, 요약, 설명을 페이지로 가져옵니다. 페이지에 아이콘이 없으면 릴리스나 `crossbind store snap-store --send`가 앱의 아이콘을 추가합니다. 나머지는 `store/snap-store`에 한 언어로 둡니다. Snap Store가 페이지를 한 언어로만 보여 주기 때문입니다.',
     '`crossbind store snap-store --send` sends what differs from the page the Store has, and a release sends it too. What the folder leaves out stays as the Store has it. Images are PNG or JPEG, and one the Store would refuse stops the command before anything goes.':
         '`crossbind store snap-store --send`는 Store에 있는 페이지와 다른 것을 보내며, release도 이를 보냅니다. 폴더에 없는 것은 Store에 있는 그대로 남습니다. 이미지는 PNG 또는 JPEG이며, Store가 거부할 이미지가 있으면 아무것도 보내기 전에 명령이 멈춥니다.',
     Permissions: '권한',

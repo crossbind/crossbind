@@ -24,8 +24,8 @@ export default {
     '`crossbind release snap-store` puts the newest snaps the testing channels have on `stable`, with no build, after the [page](#page). `--rollout 10` gives them to that percent of the devices first, and a release with a higher `--rollout`, or none, raises it.':
         '`crossbind release snap-store` gửi [trang](#page) trước, rồi đưa các snap mới nhất mà các kênh thử nghiệm có lên `stable`, không kèm bản build. `--rollout 10` trao chúng cho tỉ lệ phần trăm thiết bị đó trước, và một lần phát hành với `--rollout` cao hơn, hoặc không có, sẽ tăng tỉ lệ này.',
     "The app's page": 'Trang của ứng dụng',
-    'The first snap brings its title, summary, description and icon to the page. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:':
-        'Snap đầu tiên mang tiêu đề, tóm tắt, mô tả và biểu tượng của nó lên trang. `store/snap-store` chứa phần còn lại, bằng một ngôn ngữ, vì Snap Store chỉ hiển thị một trang bằng một ngôn ngữ:',
+    "The first snap brings its title, summary and description to the page. A release or `crossbind store snap-store --send` adds the app's icon where the page has none. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:":
+        'Snap đầu tiên mang tiêu đề, tóm tắt và mô tả của nó lên trang. Một bản phát hành hoặc `crossbind store snap-store --send` thêm biểu tượng của ứng dụng khi trang chưa có. `store/snap-store` chứa phần còn lại, bằng một ngôn ngữ, vì Snap Store chỉ hiển thị một trang bằng một ngôn ngữ:',
     '`crossbind store snap-store --send` sends what differs from the page the Store has, and a release sends it too. What the folder leaves out stays as the Store has it. Images are PNG or JPEG, and one the Store would refuse stops the command before anything goes.':
         '`crossbind store snap-store --send` gửi những gì khác với trang mà Store có, và một lần phát hành cũng gửi như vậy. Những gì thư mục bỏ qua vẫn giữ nguyên như trên Store. Hình ảnh là PNG hoặc JPEG, và một hình mà Store sẽ từ chối sẽ dừng lệnh trước khi gửi bất cứ thứ gì.',
     Permissions: 'Quyền',

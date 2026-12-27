@@ -125,10 +125,12 @@ async function sendTexts(call, id, { texts, categories }) {
 }
 
 // The Store drops each image a change does not name, so those the project has none of are named as the Store has them.
-async function sendImages(call, id, images) {
-    const types = Object.keys(images);
-    if (types.length === 0) return [];
+async function sendImages(call, id, own, iconFile) {
+    if (Object.keys(own).length === 0 && !iconFile) return [];
     const now = await call('GET', `dev/api/snaps/${id}/binary-metadata`);
+    const isBare = iconFile && !own.icon && !now.some(({ type }) => type === 'icon');
+    const images = isBare ? { icon: [iconFile()], ...own } : own;
+    const types = Object.keys(images);
     const form = new FormData();
     const given = types.flatMap((type) => images[type].map((file, index) => {
         const hash = sha256(file);
@@ -146,7 +148,8 @@ async function sendImages(call, id, images) {
     return changed;
 }
 
-// Sends the page's texts, categories and images that differ from the Store's, and gives which did.
-export async function sendPage(call, id, page) {
-    return [...await sendTexts(call, id, page), ...await sendImages(call, id, page.images)];
+// Sends the page's texts, categories and images that differ from the Store's, and gives which did. iconFile makes the
+// app's own icon, which goes where neither the page nor the Store has one, as the Store takes none from the snap.
+export async function sendPage(call, id, page, iconFile) {
+    return [...await sendTexts(call, id, page), ...await sendImages(call, id, page.images, iconFile)];
 }

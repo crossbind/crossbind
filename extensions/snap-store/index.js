@@ -4,7 +4,7 @@ import { CREDENTIALS, CREDENTIALS_VARIABLE, credentialsOf, signIn } from './src/
 import {
     digestOf, releaseRevision, sendPage, snapOf, storeCaller, uploadSnap,
 } from './src/snapStoreApi.js';
-import { SNAP_PAGE, readSnapPage } from './src/snapStorePage.js';
+import { SNAP_PAGE, ownIcon, readSnapPage } from './src/snapStorePage.js';
 import { REGISTER, snapStoreGuide } from './src/snapStoreGuide.js';
 
 const NO_CREDENTIALS = `crossbind: the Snap Store takes uploads from the Ubuntu One account the snap's name is registered with: upload once on a terminal, which signs in to it, or set ${CREDENTIALS_VARIABLE} to what snapcraft export-login gives.`;
@@ -35,11 +35,14 @@ async function registered({ terminal, log }, call, name) {
     }
 }
 
+// The page the project's files hold; one of the app's icon alone without them.
+const pageOf = ({ project, product }) => readSnapPage(project.root) ?? (product.icon ? { texts: {}, images: {}, problems: [] } : null);
+
 async function check(context) {
     const { command, options, product, project, settings, terminal, log } = context;
     if (command === 'upload') assertChannel(options.channel, product.version);
     const name = snapName(project.name);
-    const page = ['release', 'send'].includes(command) ? readSnapPage(project.root) : null;
+    const page = ['release', 'send'].includes(command) ? pageOf(context) : null;
     if (command === 'send' && !page) return { session: { page } };
     const missing = page?.problems ?? [];
     const credentials = credentialsOf(settings[CREDENTIALS]);
@@ -80,15 +83,15 @@ async function upload({ files, options: { channel }, product: { version }, sessi
     if (isOut) log(`crossbind: testers get it with sudo snap install ${name} --${channel}; crossbind release snap-store puts it out to everyone.`);
 }
 
-async function send({ session: { call, page, snap }, log }) {
+async function send({ session: { call, page, snap }, product, work, log }) {
     if (!page) {
         log(`crossbind: ${SNAP_PAGE} holds no page of the app, so nothing went to the Snap Store.`);
         return;
     }
-    const changed = await sendPage(call, snap.id, page);
+    const changed = await sendPage(call, snap.id, page, product.icon && (() => ownIcon(product.icon, work)));
     log(changed.length > 0
-        ? `crossbind: ${snap.name}'s page in the Snap Store changed its ${inWords(changed)}, as ${SNAP_PAGE} has ${changed.length > 1 ? 'them' : 'it'}.`
-        : `crossbind: ${snap.name}'s page in the Snap Store is the one ${SNAP_PAGE} has already.`);
+        ? `crossbind: ${snap.name}'s page in the Snap Store changed its ${inWords(changed)}, as the project has ${changed.length > 1 ? 'them' : 'it'}.`
+        : `crossbind: ${snap.name}'s page in the Snap Store is the one the project has already.`);
 }
 
 // The newest revision the testing channels have for each architecture.

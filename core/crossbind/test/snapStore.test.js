@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import { text } from 'node:stream/consumers';
+import { PNG } from 'pngjs';
 import upath from 'upath';
 import {
     afterEach, beforeEach, describe, expect, test, vi,
@@ -58,7 +59,7 @@ const routes = () => requests.map(({ route }) => route);
 const sentTo = (route) => requests.filter((one) => one.route === route).map(({ body }) => body);
 
 const { publisher } = snapStore();
-function contextOf(command, { version = '1.2.3', options = {}, rollout = null, answersGiven = null, browser = null } = {}) {
+function contextOf(command, { version = '1.2.3', options = {}, rollout = null, answersGiven = null, browser = null, icon } = {}) {
     const logs = [];
     const asked = [];
     const ask = async (question) => {
@@ -68,7 +69,7 @@ function contextOf(command, { version = '1.2.3', options = {}, rollout = null, a
     };
     return {
         logs, asked, command, rollout, settings, options: { channel: 'edge', ...options },
-        project: { root: project, name: 'demo' }, product: { name: 'Demo', version }, work: upath.join(project, 'work'),
+        project: { root: project, name: 'demo' }, product: { name: 'Demo', version, icon }, work: upath.join(project, 'work'),
         log: (line) => logs.push(line), warn: (line) => logs.push(`warning: ${line}`),
         terminal: answersGiven && { ask, askYesNo: async (question) => await ask(question) !== 'n', open: (url) => { asked.push(url); browser?.(new URL(url)); } },
     };
@@ -347,6 +348,55 @@ describe("a snap's page", () => {
         expect(logs[0]).toContain('changed its description, website, categories and screenshot');
     });
 
+    describe("without an icon of its own, where the app has one", () => {
+        const iconOf = (size, byteAt) => {
+            const image = new PNG({ width: size, height: size });
+            image.data.forEach((_, index) => { image.data[index] = byteAt(index); });
+            return PNG.sync.write(image);
+        };
+        // What no PNG makes smaller.
+        const noise = (index) => crypto.createHash('md5').update(String(index)).digest()[0];
+        const appIcon = (content = iconOf(1024, () => 200)) => {
+            writeUnder(project, 'app-icon.png', content);
+            return upath.join(project, 'app-icon.png');
+        };
+        const sentIcon = () => {
+            const [form] = sentTo(`PUT ${IMAGES}`);
+            const { key, hash } = JSON.parse(form.get('info')).find(({ type }) => type === 'icon');
+            return { file: form.get(key), hash };
+        };
+
+        test("gets the app's, at a size the Store takes", async () => {
+            const { logs } = await run('send', { icon: appIcon() });
+            expect(JSON.parse(sentTo(`PUT ${IMAGES}`)[0].get('info')).at(-1)).toEqual(KEPT);
+            expect(logs[0]).not.toContain('icon');
+
+            requests = [];
+            answers[`GET ${IMAGES}`] = () => json(200, []);
+            const { logs: told } = await run('send', { icon: appIcon() });
+            const { file, hash } = sentIcon();
+            const bytes = Buffer.from(await file.arrayBuffer());
+            expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20), digest(bytes, 'sha256')]).toEqual([512, 512, hash]);
+            expect(told[0]).toContain('icon');
+
+            requests = [];
+            await run('send', { icon: appIcon(iconOf(512, noise)) });
+            const small = Buffer.from(await sentIcon().file.arrayBuffer());
+            expect(small.readUInt32BE(16)).toBe(256);
+            expect(small.length).toBeLessThanOrEqual(256_000);
+        });
+
+        test.each(['send', 'release'])('gets it on a %s of a project with no page too', async (command) => {
+            fs.rmSync(upath.join(project, 'store'), { recursive: true });
+            answers[`GET ${IMAGES}`] = () => json(200, []);
+            answers['GET /api/v2/snaps/demo/channel-map'] = mapOf([entry('edge', 'amd64', 5)], [[5, '1.2.3']]);
+            const { logs } = await run(command, { icon: appIcon() });
+            expect(sentIcon().file.type).toBe('image/png');
+            expect(routes()).not.toContain(`PUT ${METADATA}`);
+            expect(logs[0]).toBe("crossbind: demo's page in the Snap Store changed its icon, as the project has it.");
+        });
+    });
+
     test('sends nothing where the Store has it all, and a new order alone where only that differs', async () => {
         const shot = (name, width, height) => ({ type: 'screenshot', filename: name, url: `https://example.test/${name}`, hash: digest(pngOf(width, height), 'sha256') });
         const both = [shot('1.png', 1280, 800), shot('2.png', 800, 1280)];
@@ -406,12 +456,15 @@ describe('crossbind store on the Snap Store', () => {
     test('tells what goes, what to fix and the steps by hand, and asks the Store nothing', () => {
         writeUnder(upath.join(project, 'store/snap-store'), 'store.json', JSON.stringify({ summary: 'A demo' }));
         writeUnder(upath.join(project, 'store/snap-store'), 'icon.png', pngOf(20, 20));
-        const told = publisher.guide({ project: { root: project, name: 'My_App' } });
-        expect(told.sends[0]).toMatch(/summary, icon$/);
+        const told = publisher.guide({ project: { root: project, name: 'My_App' }, product: { icon: 'app-icon.png' } });
+        expect(told.sends).toEqual([expect.stringMatching(/summary, icon$/)]);
         expect(told.problems[0]).toContain('icon.png is 20 × 20');
         expect(told.steps[0].text).toContain('Register the name my-app,');
         expect(told.steps.at(-1).text).toContain('CROSSBIND_SNAP_STORE_CREDENTIALS');
-        expect(publisher.guide({ project: { root: project, name: '...' } }).problems[0]).toContain('makes no snap name');
+        expect(publisher.guide({ project: { root: project, name: '...' }, product: {} }).problems[0]).toContain('makes no snap name');
+        fs.rmSync(upath.join(project, 'store'), { recursive: true });
+        expect(publisher.guide({ project: { root: project, name: 'demo' }, product: { icon: 'app-icon.png' } }).sends).toEqual(["the app's own icon, where the page has none"]);
+        expect(publisher.guide({ project: { root: project, name: 'demo' }, product: {} }).sends).toEqual([]);
         expect(requests).toEqual([]);
     });
 });

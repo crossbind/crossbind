@@ -24,8 +24,8 @@ export default {
     '`crossbind release snap-store` puts the newest snaps the testing channels have on `stable`, with no build, after the [page](#page). `--rollout 10` gives them to that percent of the devices first, and a release with a higher `--rollout`, or none, raises it.':
         "`crossbind release snap-store`, derleme yapmadan önce [sayfayı](#page) gönderir, sonra test kanallarındaki en yeni snap'leri `stable` kanalına koyar. `--rollout 10` onları önce cihazların bu yüzdesine verir; daha yüksek bir `--rollout` ile ya da onsuz yapılan bir yayın oranı yükseltir.",
     "The app's page": 'Uygulamanın sayfası',
-    'The first snap brings its title, summary, description and icon to the page. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:':
-        'İlk snap; başlığını, özetini, açıklamasını ve simgesini sayfaya taşır. Gerisi `store/snap-store` içindedir ve tek dildedir, çünkü Snap Store bir sayfayı tek dilde gösterir:',
+    "The first snap brings its title, summary and description to the page. A release or `crossbind store snap-store --send` adds the app's icon where the page has none. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:":
+        'İlk snap; başlığını, özetini ve açıklamasını sayfaya taşır. Bir yayın ya da `crossbind store snap-store --send`, sayfada simge yoksa uygulamanınkini ekler. Gerisi `store/snap-store` içindedir ve tek dildedir, çünkü Snap Store bir sayfayı tek dilde gösterir:',
     '`crossbind store snap-store --send` sends what differs from the page the Store has, and a release sends it too. What the folder leaves out stays as the Store has it. Images are PNG or JPEG, and one the Store would refuse stops the command before anything goes.':
         "`crossbind store snap-store --send`, Store'daki sayfadan farklı olanı gönderir; bir yayın da bunu yapar. Klasörün dışarıda bıraktığı şey Store'da nasılsa öyle kalır. Görseller PNG ya da JPEG'dir; Store'un reddedeceği bir görsel, hiçbir şey gitmeden komutu durdurur.",
     Permissions: 'İzinler',

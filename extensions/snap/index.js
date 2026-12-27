@@ -11,6 +11,8 @@ const IN_RUNTIME = new Set(['libcairo2', 'libgdk-pixbuf-2.0-0', 'libgtk-3-0', 'l
 // As the Snap Store packs a snap again to compare the two, in the order its own command has.
 const PACKING = Object.freeze(['-noappend', '-comp', 'xz', '-no-fragments', '-no-progress', '-all-root', '-no-xattrs']);
 
+export const snapIcon = (icon, size = 512) => iconPng(icon, size);
+
 // A snap's name: the project's, in lower case, with a hyphen for each run of hyphens, underscores and dots.
 export function snapName(name) {
     const snap = name.toLowerCase().replace(/[-_.]+/g, '-').replace(/^-|-$/g, '');
@@ -55,7 +57,7 @@ function writeSnap(root, { file, arch, project, product }, plugs) {
     }
     fs.cpSync(file, `${root}/app`, { recursive: true, verbatimSymlinks: true });
     fs.writeFileSync(`${root}/meta/snap.yaml`, `${JSON.stringify(snapYaml({ name, arch, product, plugs }), null, 2)}\n`);
-    if (hasIcon) fs.writeFileSync(`${root}/meta/gui/icon.png`, iconPng(product.icon, 512));
+    if (hasIcon) fs.writeFileSync(`${root}/meta/gui/icon.png`, snapIcon(product.icon));
     fs.writeFileSync(`${root}/meta/gui/${name}.desktop`, desktopEntry({
         label: product.name, command: name, hasIcon, icon: '${SNAP}/meta/gui/icon.png', urlSchemes: product.urlSchemes, categories: product.category,
         // snapd registers no file type of the app's own, so the entry names those the system knows.

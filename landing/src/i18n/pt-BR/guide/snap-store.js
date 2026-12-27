@@ -24,8 +24,8 @@ export default {
     '`crossbind release snap-store` puts the newest snaps the testing channels have on `stable`, with no build, after the [page](#page). `--rollout 10` gives them to that percent of the devices first, and a release with a higher `--rollout`, or none, raises it.':
         '`crossbind release snap-store` envia primeiro a [página](#page) e depois coloca em `stable`, sem compilar, os snaps mais recentes dos canais de teste. `--rollout 10` os entrega primeiro a essa porcentagem dos dispositivos, e uma publicação com um `--rollout` maior, ou sem ele, a aumenta.',
     "The app's page": 'A página do app',
-    'The first snap brings its title, summary, description and icon to the page. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:':
-        'O primeiro snap leva o título, o resumo, a descrição e o ícone dele para a página. `store/snap-store` tem o resto, em um só idioma, já que a Snap Store mostra cada página em apenas um:',
+    "The first snap brings its title, summary and description to the page. A release or `crossbind store snap-store --send` adds the app's icon where the page has none. `store/snap-store` holds the rest, in one language, as the Snap Store shows a page in one:":
+        'O primeiro snap leva o título, o resumo e a descrição dele para a página. Um lançamento ou `crossbind store snap-store --send` adiciona o ícone do app quando a página não tem nenhum. `store/snap-store` tem o resto, em um só idioma, já que a Snap Store mostra cada página em apenas um:',
     '`crossbind store snap-store --send` sends what differs from the page the Store has, and a release sends it too. What the folder leaves out stays as the Store has it. Images are PNG or JPEG, and one the Store would refuse stops the command before anything goes.':
         '`crossbind store snap-store --send` envia o que difere da página que a loja tem, e uma publicação também envia. O que a pasta deixa de fora continua como a loja tem. As imagens são PNG ou JPEG, e uma que a loja recusaria interrompe o comando antes de qualquer envio.',
     Permissions: 'Permissões',
