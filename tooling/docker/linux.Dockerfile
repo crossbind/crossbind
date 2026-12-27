@@ -186,8 +186,9 @@ FROM ${BASE_IMAGE} AS toolchains
 # The base image is non-root by default; toolchain installation is an image-build operation only.
 USER root
 
-# Debian's clang drives every target; nasm assembles libjpeg-turbo's x86_64 SIMD code.
-RUN apt-get update && apt-get install -y --no-install-recommends clang-19 lld-19 llvm-19 nasm \
+# Debian's clang drives every target; nasm assembles libjpeg-turbo's x86_64 SIMD code; squashfs-tools packs a Linux
+# app's snap.
+RUN apt-get update && apt-get install -y --no-install-recommends clang-19 lld-19 llvm-19 nasm squashfs-tools \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=sysroots /opt/crossbind/sysroots /opt/crossbind/sysroots

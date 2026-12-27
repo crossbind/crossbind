@@ -224,6 +224,11 @@ echo "gradle builds both APKs and the bundle with no network, from verified arti
 // its own C++ runtime. musl has no __cxa_thread_atexit_impl, so a musl addon must not need one.
 const LINUX_SCRIPT = `${BASE_SCRIPT}
 nasm -v
+mkdir /tmp/snap
+echo ok > /tmp/snap/file
+mksquashfs /tmp/snap /tmp/app.snap -noappend -comp xz -no-fragments -no-progress -all-root -no-xattrs > /dev/null
+unsquashfs -cat /tmp/app.snap file | grep -qx ok
+echo "mksquashfs packs with xz"
 test -f /opt/licenses/linux-sysroot/libcxx-LICENSE.TXT
 test -f /opt/licenses/linux-sysroot/musl/musl-COPYRIGHT
 test -r /opt/licenses/linux-sysroot/musl/musl-COPYRIGHT
