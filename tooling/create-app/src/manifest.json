@@ -8,6 +8,14 @@
         "source": "examples/web-vanilla"
     },
     {
+        "key": "web-threejs-vr",
+        "group": "Web",
+        "framework": null,
+        "label": "WebXR",
+        "kind": "app",
+        "source": "examples/web-threejs-vr"
+    },
+    {
         "key": "web-react-rspack",
         "group": "Web",
         "framework": "React",

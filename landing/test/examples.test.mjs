@@ -33,6 +33,14 @@ test('each command picks its template the way create-crossbind reads its argumen
     }
 });
 
+test('WebXR starts from the repository until its generator ships', () => {
+    const xr = TEMPLATES.find(template => template.key === 'web-threejs-vr');
+    assert.deepEqual(words(xr.command).slice(-2), ['Web', 'WebXR']);
+    assert.deepEqual(commandsFor({ ...xr, workspace: true }), ['pnpm --dir examples/web-threejs-vr run dev']);
+    assert.deepEqual(commandsFor({ ...xr, workspace: false }), [xr.command]);
+    if (xr.workspace) assert.ok(xr.source.endsWith('/tree/main/examples/web-threejs-vr'));
+});
+
 test('all service pages share one mobile template', () => {
     const demo = serviceTemplateFor('haptics');
     for (const name of Object.keys(mobileSummaries)) assert.equal(serviceTemplateFor(name), demo);
