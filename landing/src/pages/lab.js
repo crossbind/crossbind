@@ -4,7 +4,7 @@ export const APP_DOWNLOADS = {
     Android: 'https://play.google.com/store/apps/details?id=dev.crossbind.lab',
     macOS: null,
     Windows: 'https://apps.microsoft.com/detail/9N1R22HC5TWN',
-    Linux: null,
+    Linux: 'https://snapcraft.io/crossbind-lab',
 };
 
 export default {
