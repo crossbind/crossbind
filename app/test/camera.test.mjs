@@ -1,15 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    CAMERA_OFF, FRAME_MS, LIGHT_MS, MOST, NO_CAMERA, NO_PICTURE, sizeOf, takePicture,
+    CAMERA_OFF, FRAME_MS, LIGHT_MS, MOST, NO_CAMERA, NO_PICTURE, isSnap, sizeOf, takePicture,
 } from '../src/camera.js';
 import { ENDED } from '../src/relay.js';
 
 // A made-up camera: its stream's tracks, each ended once stopped, and the page's elements it is drawn with: a video of
 // the camera's size, whose frames come at the times `frames` gives, each with its light, from its play() on, none where
-// `frame` is false; and a canvas that gives the bytes of what it was asked for, each of the light drawn.
+// `frame` is false; and a canvas that gives the bytes of what it was asked for, each pixel opaque and of the light drawn,
+// or transparent where nothing was: the web view draws the video from `drawsFrom` ms after its play() on.
 function camera({
-    width = 1920, height = 1080, play = () => Promise.resolve(), draw = null, frame = true, frames = [[0, 0]],
+    width = 1920, height = 1080, play = () => Promise.resolve(), draw = null, frame = true, frames = [[0, 0]], drawsFrom = 0,
 } = {}) {
     const tracks = [{ readyState: 'live', stop() { this.readyState = 'ended'; } }];
     const made = [];
@@ -17,8 +18,9 @@ function camera({
         made.push(tag);
         if (tag === 'video') {
             const video = {
-                videoWidth: width, videoHeight: height, light: null, pause() {},
+                videoWidth: width, videoHeight: height, light: null, isDrawable: false, pause() {},
                 play: () => {
+                    setTimeout(() => { video.isDrawable = true; }, drawsFrom);
                     if (frame) frames.forEach(([at, light]) => setTimeout(() => { video.light = light; }, at));
                     return play();
                 },
@@ -29,10 +31,10 @@ function camera({
         let drawn = null;
         return {
             getContext: () => ({
-                drawImage(video) { drawn = video.light; },
+                drawImage(video) { if (video.isDrawable) drawn = video.light; },
                 getImageData: (x, y, w, h) => {
                     if (draw) draw();
-                    return { data: new Uint8ClampedArray(w * h * 4).fill(drawn) };
+                    return { data: new Uint8ClampedArray(w * h * 4).map((byte, at) => (drawn === null ? 0 : at % 4 === 3 ? 255 : drawn)) };
                 },
             }),
         };
@@ -79,6 +81,19 @@ test('no camera and a refusal of the system are told in their words, by the erro
     await assert.rejects(takePicture({ mediaDevices: undefined, make, ended }), { message: NO_CAMERA });
     assert.equal(NO_CAMERA, 'This device has no camera.');
     assert.equal(CAMERA_OFF, 'The camera is off for crossbind Lab in the system’s settings.');
+});
+
+test('in a snap, which sees no camera until its user allows it, no camera is told with the command that does', async () => {
+    const make = () => assert.fail('nothing is drawn');
+    const taken = (error) => takePicture({ mediaDevices: refusing(error), make, ended: live().signal, isInSnap: async () => true });
+    const words = 'No camera found. If this computer has one, run this in a terminal and open crossbind Lab again: sudo snap connect crossbind-lab:camera';
+    await assert.rejects(taken(named('OverconstrainedError', 'Invalid constraint')), { message: words });
+    await assert.rejects(taken(named('NotAllowedError', 'Permission denied')), { message: CAMERA_OFF });
+});
+
+test("the app runs from a snap where its own files lie in snapd's folder", () => {
+    assert.equal(isSnap({ resources: '/snap/crossbind-lab/x1/app' }), true);
+    for (const resources of ['/usr/lib/crossbind-lab', '/home/ada/snap/crossbind-lab', 'C:\\Program Files\\crossbind Lab', '']) assert.equal(isSnap({ resources }), false);
 });
 
 test('what throws after the camera came stops its tracks', async () => {
@@ -153,4 +168,25 @@ test("the picture is the frame LIGHT_MS after the first, as a cold camera's ligh
     assert.equal(picture.data[0], 121, 'not the frame 1 s after the first');
     assert.ok(made.isStopped());
     assert.equal(LIGHT_MS, 1000);
+});
+
+test('a video the web view draws nothing of yet is drawn again until it does, and refused in words where it never does', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const pass = async (ms) => {
+        for (let left = ms; left > 0; left -= 50) {
+            t.mock.timers.tick(50);
+            await new Promise((done) => { setImmediate(done); });
+        }
+    };
+    const slow = camera({ frames: [[0, 90]], drawsFrom: LIGHT_MS + 700 });
+    const taking = takePicture({ mediaDevices: devices(slow.stream), make: slow.make, ended: live().signal });
+    await pass(LIGHT_MS + 1500);
+    assert.deepEqual([...(await taking).data.slice(0, 4)], [90, 90, 90, 255]);
+    assert.ok(slow.isStopped());
+
+    const never = camera({ drawsFrom: 10 * FRAME_MS });
+    const refused = assert.rejects(takePicture({ mediaDevices: devices(never.stream), make: never.make, ended: live().signal }), { message: NO_PICTURE });
+    await pass(LIGHT_MS + FRAME_MS + 500);
+    await refused;
+    assert.ok(never.isStopped(), 'a video that is never drawn left the camera running');
 });

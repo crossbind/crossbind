@@ -45,9 +45,10 @@ at most, its ratio kept, as a camera started cold lights its picture in about th
 and `{ width, height, data }` answered, `data` its RGBA bytes. The tracks stop before the answer, and wherever anything
 after the camera came throws or the run ended meanwhile; the page shows, keeps and reads nothing of the picture. Where
 there is no camera, the system refused it, or no frame came in 10 s, the call is refused in words: "This device has no
-camera.", "The camera is off for crossbind Lab in the system’s settings." or "The camera gave no picture." The steps' files
-lie beside the tutorial's samples (`tooling/learn/src/device/`), outside this folder, whose every `main.js` the app's
-build would read as the app's own native imports.
+camera.", "The camera is off for crossbind Lab in the system’s settings." or "The camera gave no picture." From a snap,
+which sees no camera until its user connects it, no camera is told with the command that does. The steps' files lie
+beside the tutorial's samples (`tooling/learn/src/device/`), outside this folder, whose every `main.js` the app's build
+would read as the app's own native imports.
 
 The account, its previews and its compiles are `@crossbind/extension-preview`'s (its README): the page calls its
 functions and shows what they answer, as text. The page knows the accounts signed in and the one in use, as the extension

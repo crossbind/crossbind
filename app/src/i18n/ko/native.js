@@ -8,6 +8,9 @@ export default {
     'Allow “{project}” to use {things}?': '“{project}”에서 {things}을(를) 사용하도록 허용하시겠습니까?',
     "It is a preview of your project. You can change this in the preview's menu.":
         '프로젝트의 미리 보기입니다. 미리 보기의 메뉴에서 변경할 수 있습니다.',
+    '“{project}” cannot use {things} yet.': '“{project}”에서 아직 {things}을(를) 사용할 수 없습니다.',
+    'To turn this on for crossbind Lab, run this in a terminal and open crossbind Lab again:':
+        'crossbind Lab에서 이 권한을 켜려면 터미널에서 다음을 실행하고 crossbind Lab을 다시 여세요:',
     'Nothing asked yet.': '아직 요청이 없습니다.',
     Reload: '다시 불러오기',
     'Permissions…': '권한…',

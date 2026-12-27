@@ -8,6 +8,9 @@ export default {
     'Allow “{project}” to use {things}?': 'Izinkan “{project}” menggunakan {things}?',
     "It is a preview of your project. You can change this in the preview's menu.":
         'Ini adalah pratinjau proyek Anda. Anda dapat mengubahnya di menu pratinjau.',
+    '“{project}” cannot use {things} yet.': '“{project}” belum dapat menggunakan {things}.',
+    'To turn this on for crossbind Lab, run this in a terminal and open crossbind Lab again:':
+        'Untuk mengaktifkannya bagi crossbind Lab, jalankan ini di terminal, lalu buka lagi crossbind Lab:',
     'Nothing asked yet.': 'Belum ada permintaan.',
     Reload: 'Muat ulang',
     'Permissions…': 'Izin…',

@@ -109,6 +109,13 @@ the window on macOS, an alert on iOS, a task dialog of the window on Windows, a 
 asks its own question, once for the app, as for the app's own page: on Apple's platforms WebKit asks it before the
 project's question for the camera and the microphone.
 
+From a snap, a page gets no camera and no microphone until its user connects the snap to them: WebKitGTK refuses its
+`getUserMedia()` as on a computer without one, with no question asked. The extension then asks snapd which of the two is
+off and says so over the window, "“made-up-app” cannot use the camera yet.", with the command that turns it on, as `sudo
+snap connect crossbind-lab:camera`; the app sees the device once it is opened again. A page hears the web view's own
+error, and a request that adds no kind to those told on the same page says nothing more. A computer whose snap is
+connected, and an app from any other package, shows none of it.
+
 ## What marks a preview
 
 While a preview shows, the extension marks its window, before the project's page can load there and until a page that

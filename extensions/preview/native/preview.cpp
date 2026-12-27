@@ -429,6 +429,9 @@ void crossbind_extension_preview(crossbind::Registry &registry) {
     if (!hasProjects) return;
     preview::addOpenerFunctions(registry);
     preview::addPageRequests(registry);
+#if defined(__linux__) && !defined(__ANDROID__)
+    preview::addSnapHooks(registry);
+#endif
     preview::addIndicatorHooks(registry);
     preview::addClearingFunctions(registry);
 }

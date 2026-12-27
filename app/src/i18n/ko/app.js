@@ -75,6 +75,8 @@ export default {
     'Finish signing in on the page that opened.': '열린 페이지에서 로그인을 마치세요.',
     'Start again': '다시 시작',
     'This device has no camera.': '이 기기에는 카메라가 없습니다.',
+    'No camera found. If this computer has one, run this in a terminal and open crossbind Lab again: {command}':
+        '카메라를 찾을 수 없습니다. 이 컴퓨터에 카메라가 있다면 터미널에서 다음을 실행하고 crossbind Lab을 다시 여세요: {command}',
     'The camera is off for crossbind Lab in the system’s settings.': '시스템 설정에서 crossbind Lab의 카메라가 꺼져 있습니다.',
     'The camera gave no picture.': '카메라에서 이미지를 받지 못했습니다.',
     '{name} was signed out.': '{name}에서 로그아웃되었습니다.',

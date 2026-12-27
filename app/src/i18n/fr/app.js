@@ -78,6 +78,8 @@ export default {
     'Finish signing in on the page that opened.': 'Terminez la connexion sur la page qui s’est ouverte.',
     'Start again': 'Recommencer',
     'This device has no camera.': 'Cet appareil n’a pas d’appareil photo.',
+    'No camera found. If this computer has one, run this in a terminal and open crossbind Lab again: {command}':
+        'Aucun appareil photo trouvé. Si cet ordinateur en a un, exécutez ceci dans un terminal et rouvrez crossbind Lab\u00a0: {command}',
     'The camera is off for crossbind Lab in the system’s settings.':
         'L’appareil photo est désactivé pour crossbind Lab dans les réglages du système.',
     'The camera gave no picture.': 'L’appareil photo n’a donné aucune image.',

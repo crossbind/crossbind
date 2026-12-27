@@ -77,6 +77,8 @@ export default {
     'Finish signing in on the page that opened.': 'يُرجى إكمال تسجيل الدخول في الصفحة التي فُتحت.',
     'Start again': 'البدء من جديد',
     'This device has no camera.': 'لا توجد كاميرا في هذا الجهاز.',
+    'No camera found. If this computer has one, run this in a terminal and open crossbind Lab again: {command}':
+        'لم يُعثر على كاميرا. إذا كان في هذا الحاسوب كاميرا، فشغّل هذا الأمر في الطرفية وافتح crossbind Lab من جديد: {command}',
     'The camera is off for crossbind Lab in the system’s settings.':
         'الكاميرا متوقفة لتطبيق crossbind Lab في إعدادات النظام.',
     'The camera gave no picture.': 'لم تقدّم الكاميرا أي صورة.',
