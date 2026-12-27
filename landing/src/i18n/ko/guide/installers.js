@@ -3,8 +3,8 @@ export default {
     'Installers and signing': '설치 프로그램과 서명',
     'The disk image, Debian package, setup program and archives a desktop app build writes, and the keys that sign a macOS or Windows app.':
         '데스크톱 앱 빌드가 작성하는 디스크 이미지, Debian 패키지, 설치 프로그램, 아카이브, 그리고 macOS 또는 Windows 앱에 서명하는 키.',
-    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package and a tar.gz on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
-        '`crossbind build`는 데스크톱 앱 옆에 설치 파일을 작성합니다. macOS에서는 디스크 이미지, Linux에서는 Debian 패키지와 tar.gz, Windows에서는 설치 프로그램, zip, 그리고 요청하면 MSIX 패키지입니다. 환경 변수의 키가 macOS와 Windows 앱에 서명합니다. 키가 없어도 앱은 빌드되며, 빌드는 사용자가 무엇을 보게 될지 경고합니다.',
+    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package, a tar.gz and, on request, a snap on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
+        '`crossbind build`는 데스크톱 앱 옆에 설치 파일을 작성합니다. macOS에서는 디스크 이미지, Linux에서는 Debian 패키지, tar.gz, 그리고 요청하면 snap, Windows에서는 설치 프로그램, zip, 그리고 요청하면 MSIX 패키지입니다. 환경 변수의 키가 macOS와 Windows 앱에 서명합니다. 키가 없어도 앱은 빌드되며, 빌드는 사용자가 무엇을 보게 될지 경고합니다.',
     'What each platform gets': '플랫폼별로 받는 것',
     '`release/<name>.dmg`: a disk image with the app beside a link to Applications, for its user to drag it there.':
         '`release/<name>.dmg`: 앱과 Applications 링크가 나란히 있는 디스크 이미지. 사용자가 앱을 그곳으로 끌어다 놓습니다.',
@@ -12,6 +12,8 @@ export default {
         '`release/<name>-linux-<arch>.deb`: 앱을 `/usr/lib/<package>`에, 명령을 `/usr/bin`에, 항목과 아이콘을 메뉴에 넣는 Debian 패키지.',
     "`release/<name>-linux-<arch>.tar.gz`: the app's folder, which unpacks anywhere its user can write.":
         '`release/<name>-linux-<arch>.tar.gz`: 앱의 폴더. 사용자가 쓸 수 있는 곳이면 어디든 압축을 풀 수 있습니다.',
+    '`release/<name>-linux-<arch>.snap`: a snap for the Snap Store, made only where `extensions` lists [`snap()`](/extensions/snap/).':
+        '`release/<name>-linux-<arch>.snap`: Snap Store용 snap입니다. `extensions`에 [`snap()`](/extensions/snap/)을 나열한 경우에만 만듭니다.',
     '`release/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`.':
         '`release/<name>-win32-<arch>-setup.exe`: 관리자 권한 없이 현재 사용자용으로 `%LOCALAPPDATA%\\Programs\\<app name>`에 앱을 설치하는 설치 프로그램.',
     "`release/<name>-win32-<arch>.zip`: the app's folder, signed.": '`release/<name>-win32-<arch>.zip`: 서명된 앱의 폴더.',

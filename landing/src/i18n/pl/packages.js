@@ -12,6 +12,10 @@ export default {
         'Przesyła aplikację iOS lub macOS do serwisu App Store Connect, dla usługi TestFlight i weryfikacji App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'Tekst schowka systemowego, odczytywany i zapisywany zawsze, gdy system pozwala na to aplikacji.',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
+        'Wysyła snapy aplikacji dla systemu Linux do Snap Store, najpierw dla testerów, a potem dla wszystkich.',
+    "A Linux app's snap, strictly confined, for the Snap Store.":
+        'Snap aplikacji dla systemu Linux, ściśle odizolowany, do sklepu Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":
         'Umieszcza instalatory i aktualizację aplikacji desktopowej w wydaniu w serwisie GitHub.',
     'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':

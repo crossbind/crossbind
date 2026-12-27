@@ -52,6 +52,8 @@ export default {
         'Tenant của ứng dụng Entra ID mà Partner Center biết (microsoft-store).',
     'Its client id (microsoft-store).': 'Client ID của nó (microsoft-store).',
     'Its key (microsoft-store).': 'Khóa của nó (microsoft-store).',
+    'The sign-in to the Ubuntu One account a snap is registered with, which an upload on a terminal makes (snap-store).':
+        'Phiên đăng nhập vào tài khoản Ubuntu One mà một snap được đăng ký, do một lần tải lên trong terminal tạo ra (snap-store).',
     "The key that signs a desktop app's updates (updater).": 'Khóa ký các bản cập nhật của ứng dụng desktop (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         'Keystore của khóa ký ứng dụng Android cho cửa hàng (android-key).',

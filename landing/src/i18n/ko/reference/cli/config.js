@@ -48,6 +48,8 @@ export default {
         'Partner Center가 아는 Entra ID 애플리케이션의 테넌트(microsoft-store).',
     'Its client id (microsoft-store).': '그 클라이언트 ID(microsoft-store).',
     'Its key (microsoft-store).': '그 키(microsoft-store).',
+    'The sign-in to the Ubuntu One account a snap is registered with, which an upload on a terminal makes (snap-store).':
+        'snap이 등록된 Ubuntu One 계정의 로그인. 터미널에서의 업로드가 만듭니다(snap-store).',
     "The key that signs a desktop app's updates (updater).": '데스크톱 앱의 업데이트에 서명하는 키(updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':
         '스토어용 Android 앱에 서명하는 키의 키 저장소(android-key).',

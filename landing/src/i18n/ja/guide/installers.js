@@ -3,8 +3,8 @@ export default {
     'Installers and signing': 'インストーラーと署名',
     'The disk image, Debian package, setup program and archives a desktop app build writes, and the keys that sign a macOS or Windows app.':
         'デスクトップアプリのビルドが書き出すディスクイメージ、Debian パッケージ、セットアッププログラム、アーカイブと、macOS や Windows のアプリに署名する鍵。',
-    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package and a tar.gz on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
-        '`crossbind build` は、デスクトップアプリのインストーラーをアプリの隣に書き出します：macOS ではディスクイメージ、Linux では Debian パッケージと tar.gz、Windows ではセットアッププログラム、zip、そして要求があれば MSIX パッケージ。環境変数の鍵が macOS と Windows のアプリに署名します。鍵がなくてもアプリはビルドされ、ビルドはユーザーに何が表示されるかを警告します。',
+    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package, a tar.gz and, on request, a snap on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
+        '`crossbind build` は、デスクトップアプリのインストーラーをアプリの隣に書き出します：macOS ではディスクイメージ、Linux では Debian パッケージ、tar.gz、そして要求があれば snap、Windows ではセットアッププログラム、zip、そして要求があれば MSIX パッケージ。環境変数の鍵が macOS と Windows のアプリに署名します。鍵がなくてもアプリはビルドされ、ビルドはユーザーに何が表示されるかを警告します。',
     'What each platform gets': '各プラットフォームで得られるもの',
     '`release/<name>.dmg`: a disk image with the app beside a link to Applications, for its user to drag it there.':
         '`release/<name>.dmg`：Applications へのリンクの隣にアプリを置いたディスクイメージ。ユーザーはアプリをそこへドラッグします。',
@@ -12,6 +12,8 @@ export default {
         '`release/<name>-linux-<arch>.deb`：アプリを `/usr/lib/<package>` に、そのコマンドを `/usr/bin` に、エントリとアイコンをメニューに置く Debian パッケージ。',
     "`release/<name>-linux-<arch>.tar.gz`: the app's folder, which unpacks anywhere its user can write.":
         '`release/<name>-linux-<arch>.tar.gz`：アプリのフォルダー。ユーザーが書き込める場所ならどこにでも展開できます。',
+    '`release/<name>-linux-<arch>.snap`: a snap for the Snap Store, made only where `extensions` lists [`snap()`](/extensions/snap/).':
+        '`release/<name>-linux-<arch>.snap`：Snap Store 向けの snap です。`extensions` に [`snap()`](/extensions/snap/) を挙げた場合にだけ作られます。',
     '`release/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`.':
         '`release/<name>-win32-<arch>-setup.exe`：管理者権限なしで、現在のユーザー向けに `%LOCALAPPDATA%\\Programs\\<app name>` にアプリをインストールするセットアッププログラム。',
     "`release/<name>-win32-<arch>.zip`: the app's folder, signed.": '`release/<name>-win32-<arch>.zip`：署名済みのアプリのフォルダー。',

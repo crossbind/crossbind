@@ -3,8 +3,8 @@ export default {
     'Installers and signing': 'Yükleyiciler ve imzalama',
     'The disk image, Debian package, setup program and archives a desktop app build writes, and the keys that sign a macOS or Windows app.':
         'Bir masaüstü uygulaması derlemesinin yazdığı disk imajı, Debian paketi, kurulum programı ve arşivler ile bir macOS ya da Windows uygulamasını imzalayan anahtarlar.',
-    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package and a tar.gz on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
-        "`crossbind build`, bir masaüstü uygulamasının yükleyicilerini onun yanına yazar: macOS'ta bir disk imajı, Linux'ta bir Debian paketi ve bir tar.gz, Windows'ta bir kurulum programı, bir zip ve istenirse bir MSIX paketi. Ortamdaki anahtarlar macOS ve Windows uygulamalarını imzalar; anahtar yoksa uygulama yine derlenir ve derleme, kullanıcılarının ne göreceği konusunda uyarır.",
+    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package, a tar.gz and, on request, a snap on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
+        "`crossbind build`, bir masaüstü uygulamasının yükleyicilerini onun yanına yazar: macOS'ta bir disk imajı, Linux'ta bir Debian paketi, bir tar.gz ve istenirse bir snap, Windows'ta bir kurulum programı, bir zip ve istenirse bir MSIX paketi. Ortamdaki anahtarlar macOS ve Windows uygulamalarını imzalar; anahtar yoksa uygulama yine derlenir ve derleme, kullanıcılarının ne göreceği konusunda uyarır.",
     'What each platform gets': 'Her platform ne alır',
     '`release/<name>.dmg`: a disk image with the app beside a link to Applications, for its user to drag it there.':
         "`release/<name>.dmg`: kullanıcının uygulamayı oraya sürükleyebilmesi için Applications'a giden bir bağlantının yanında uygulamayı taşıyan bir disk imajı.",
@@ -12,6 +12,8 @@ export default {
         '`release/<name>-linux-<arch>.deb`: uygulamayı `/usr/lib/<package>` içine, komutunu `/usr/bin` içine, girdisini ve simgesini de menüye koyan bir Debian paketi.',
     "`release/<name>-linux-<arch>.tar.gz`: the app's folder, which unpacks anywhere its user can write.":
         '`release/<name>-linux-<arch>.tar.gz`: kullanıcının yazabildiği her yere açılabilen uygulama klasörü.',
+    '`release/<name>-linux-<arch>.snap`: a snap for the Snap Store, made only where `extensions` lists [`snap()`](/extensions/snap/).':
+        '`release/<name>-linux-<arch>.snap`: Snap Store için bir snap; yalnızca `extensions` [`snap()`](/extensions/snap/) uzantısını listelediğinde üretilir.',
     '`release/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`.':
         '`release/<name>-win32-<arch>-setup.exe`: uygulamayı yönetici yetkisi olmadan, geçerli kullanıcı için `%LOCALAPPDATA%\\Programs\\<app name>` içine kuran bir kurulum programı.',
     "`release/<name>-win32-<arch>.zip`: the app's folder, signed.":

@@ -41,6 +41,8 @@ import rsbuild from './rsbuild.js';
 import rust from './rust.js';
 import shell from './shell.js';
 import shortcuts from './shortcuts.js';
+import snap from './snap.js';
+import snapStore from './snap-store.js';
 import tarGz from './tar-gz.js';
 import updater from './updater.js';
 import vite from './vite.js';
@@ -136,6 +138,8 @@ export default {
     '/extensions/rust/': rust,
     '/extensions/shell/': shell,
     '/extensions/shortcuts/': shortcuts,
+    '/extensions/snap/': snap,
+    '/extensions/snap-store/': snapStore,
     '/extensions/tar-gz/': tarGz,
     '/extensions/updater/': updater,
     '/extensions/vite/': vite,

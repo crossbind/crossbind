@@ -25,6 +25,10 @@ export default {
         'Ein zip für Windows, für alle, die kein Setup-Programm wollen',
     "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
         'Das MSIX-Paket einer Windows-App, für den Microsoft Store oder signiert zum Weitergeben',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone":
+        'Sendet die Snaps einer Linux-App an den Snap Store, zuerst für die Testgruppe und dann für alle',
+    "A Linux app's snap, strictly confined, for the Snap Store":
+        'Das Snap einer Linux-App, strikt abgeschottet, für den Snap Store',
     "A desktop app's own updates, each checked against its Ed25519 signature":
         'Die eigenen Updates einer Desktop-App, jedes gegen seine Ed25519-Signatur geprüft',
     System: 'System',

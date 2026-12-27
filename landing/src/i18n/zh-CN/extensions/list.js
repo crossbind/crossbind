@@ -20,6 +20,9 @@ export default {
     'A Windows zip, for those who take no setup program': 'Windows zip 文件，供不想使用安装包的用户使用',
     "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
         'Windows 应用的 MSIX 包，用于 Microsoft Store，或签名后直接分发',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone":
+        '把 Linux 应用的 snap 发送到 Snap Store，先提供给测试人员，再面向所有人',
+    "A Linux app's snap, strictly confined, for the Snap Store": 'Linux 应用的 snap，严格隔离，用于 Snap Store',
     "A desktop app's own updates, each checked against its Ed25519 signature": '桌面应用自己的更新，每个更新都会用其 Ed25519 签名校验',
     System: '系统',
     'Open and message dialogs everywhere, save dialogs on the desktop': '在所有平台上提供打开对话框和消息对话框，在桌面上提供保存对话框',

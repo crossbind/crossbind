@@ -50,11 +50,11 @@ export function debianControl({ name, version, arch, author, description, label,
 // GNOME on Wayland shows the icon of the entry whose file has that name.
 // A link of one of its schemes opens it with the link as its argument, %u, and files of its MIME types with each one's
 // path or file: URL, %U, which take the link as well. A menu shows it under its categories.
-export function desktopEntry({ label, command, hasIcon, urlSchemes = [], mimeTypes = [], categories = null }) {
+export function desktopEntry({ label, command, hasIcon, icon = command, urlSchemes = [], mimeTypes = [], categories = null }) {
     const handled = [...urlSchemes.map((scheme) => `x-scheme-handler/${scheme}`), ...new Set(mimeTypes)];
     const field = mimeTypes.length > 0 ? ' %U' : (urlSchemes.length > 0 ? ' %u' : '');
     return [
-        '[Desktop Entry]', 'Type=Application', `Name=${label}`, `Exec=${command}${field}`, ...(hasIcon ? [`Icon=${command}`] : []),
+        '[Desktop Entry]', 'Type=Application', `Name=${label}`, `Exec=${command}${field}`, ...(hasIcon ? [`Icon=${icon}`] : []),
         ...(handled.length > 0 ? [`MimeType=${handled.map((type) => `${type};`).join('')}`] : []),
         ...(categories ? [`Categories=${categories};`] : []), 'Terminal=false', '',
     ].join('\n');

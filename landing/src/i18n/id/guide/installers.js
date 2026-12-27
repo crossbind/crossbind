@@ -3,8 +3,8 @@ export default {
     'Installers and signing': 'Penginstal dan penandatanganan',
     'The disk image, Debian package, setup program and archives a desktop app build writes, and the keys that sign a macOS or Windows app.':
         'Image disk, paket Debian, program penyiapan, dan arsip yang dihasilkan build aplikasi desktop, serta kunci yang menandatangani aplikasi macOS atau Windows.',
-    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package and a tar.gz on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
-        '`crossbind build` menghasilkan penginstal aplikasi desktop di samping aplikasi tersebut: image disk di macOS, paket (package) Debian dan tar.gz di Linux, serta program penyiapan, zip, dan, jika diminta, paket MSIX di Windows. Kunci di variabel lingkungan menandatangani aplikasi macOS dan Windows; tanpa kunci, aplikasi tetap dibangun, dan build memberi peringatan tentang apa yang akan dilihat penggunanya.',
+    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package, a tar.gz and, on request, a snap on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
+        '`crossbind build` menghasilkan penginstal aplikasi desktop di samping aplikasi tersebut: image disk di macOS, paket (package) Debian, tar.gz, dan, jika diminta, snap di Linux, serta program penyiapan, zip, dan, jika diminta, paket MSIX di Windows. Kunci di variabel lingkungan menandatangani aplikasi macOS dan Windows; tanpa kunci, aplikasi tetap dibangun, dan build memberi peringatan tentang apa yang akan dilihat penggunanya.',
     'What each platform gets': 'Yang didapat setiap platform',
     '`release/<name>.dmg`: a disk image with the app beside a link to Applications, for its user to drag it there.':
         '`release/<name>.dmg`: image disk berisi aplikasi di samping tautan ke folder Aplikasi, agar pengguna dapat menyeret aplikasi ke sana.',
@@ -12,6 +12,8 @@ export default {
         '`release/<name>-linux-<arch>.deb`: paket Debian yang menempatkan aplikasi di `/usr/lib/<package>`, perintahnya di `/usr/bin`, serta entri dan ikonnya di menu.',
     "`release/<name>-linux-<arch>.tar.gz`: the app's folder, which unpacks anywhere its user can write.":
         '`release/<name>-linux-<arch>.tar.gz`: folder aplikasi, yang dapat diekstrak di mana pun penggunanya memiliki izin menulis.',
+    '`release/<name>-linux-<arch>.snap`: a snap for the Snap Store, made only where `extensions` lists [`snap()`](/extensions/snap/).':
+        '`release/<name>-linux-<arch>.snap`: snap untuk Snap Store, yang dibuat hanya jika `extensions` mencantumkan [`snap()`](/extensions/snap/).',
     '`release/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`.':
         '`release/<name>-win32-<arch>-setup.exe`: program penyiapan yang menginstal aplikasi untuk pengguna saat ini, tanpa hak administrator, di `%LOCALAPPDATA%\\Programs\\<app name>`.',
     "`release/<name>-win32-<arch>.zip`: the app's folder, signed.":

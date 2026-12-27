@@ -12,6 +12,10 @@ export default {
         "Bir iOS ya da macOS uygulamasını TestFlight ve App Review için App Store Connect'e yükler.",
     "The system clipboard's text, read and written whenever the system lets an app.":
         'Sistem panosundaki metin; sistem bir uygulamaya izin verdiği her an okunur ve yazılır.',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
+        "Bir Linux uygulamasının snap'lerini Snap Store'a, önce test kullanıcılarına, sonra herkese gönderir.",
+    "A Linux app's snap, strictly confined, for the Snap Store.":
+        "Bir Linux uygulamasının Snap Store için sıkı yalıtılmış snap'i.",
     "Puts a desktop app's installers and update on a GitHub release.":
         "Bir masaüstü uygulamasının yükleyicilerini ve güncellemesini bir GitHub release'ine koyar.",
     'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':

@@ -3,8 +3,8 @@ export default {
     'Installers and signing': 'Trình cài đặt và ký số',
     'The disk image, Debian package, setup program and archives a desktop app build writes, and the keys that sign a macOS or Windows app.':
         'Ảnh đĩa, package Debian, chương trình cài đặt và các file lưu trữ mà một bản build ứng dụng desktop ghi ra, và các khóa ký ứng dụng macOS hoặc Windows.',
-    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package and a tar.gz on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
-        '`crossbind build` ghi các trình cài đặt của một ứng dụng desktop bên cạnh nó: một ảnh đĩa trên macOS, một package Debian và một file tar.gz trên Linux, và một chương trình cài đặt, một file zip và, khi được yêu cầu, một package MSIX trên Windows. Các khóa trong môi trường ký ứng dụng macOS và Windows; không có chúng, ứng dụng vẫn build được, và bản build cảnh báo những gì người dùng sẽ thấy.',
+    "`crossbind build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package, a tar.gz and, on request, a snap on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
+        '`crossbind build` ghi các trình cài đặt của một ứng dụng desktop bên cạnh nó: một ảnh đĩa trên macOS, một package Debian, một file tar.gz và, khi được yêu cầu, một snap trên Linux, và một chương trình cài đặt, một file zip và, khi được yêu cầu, một package MSIX trên Windows. Các khóa trong môi trường ký ứng dụng macOS và Windows; không có chúng, ứng dụng vẫn build được, và bản build cảnh báo những gì người dùng sẽ thấy.',
     'What each platform gets': 'Mỗi nền tảng nhận được gì',
     '`release/<name>.dmg`: a disk image with the app beside a link to Applications, for its user to drag it there.':
         '`release/<name>.dmg`: một ảnh đĩa có ứng dụng bên cạnh một liên kết tới thư mục Ứng dụng, để người dùng kéo ứng dụng vào đó.',
@@ -12,6 +12,8 @@ export default {
         '`release/<name>-linux-<arch>.deb`: một package Debian đặt ứng dụng vào `/usr/lib/<package>`, lệnh của nó vào `/usr/bin`, và mục cùng biểu tượng của nó vào menu.',
     "`release/<name>-linux-<arch>.tar.gz`: the app's folder, which unpacks anywhere its user can write.":
         '`release/<name>-linux-<arch>.tar.gz`: thư mục của ứng dụng, giải nén được ở bất kỳ đâu người dùng có quyền ghi.',
+    '`release/<name>-linux-<arch>.snap`: a snap for the Snap Store, made only where `extensions` lists [`snap()`](/extensions/snap/).':
+        '`release/<name>-linux-<arch>.snap`: một snap cho Snap Store, chỉ được tạo khi `extensions` liệt kê [`snap()`](/extensions/snap/).',
     '`release/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`.':
         '`release/<name>-win32-<arch>-setup.exe`: một chương trình cài đặt ứng dụng cho người dùng hiện tại, không cần quyền quản trị, vào `%LOCALAPPDATA%\\Programs\\<app name>`.',
     "`release/<name>-win32-<arch>.zip`: the app's folder, signed.":

@@ -44,6 +44,8 @@ export default {
     'Use crossbind cloud for a preview.': 'Gunakan crossbind cloud untuk pratinjau.',
     'Select the Google Play track on upload, for example `internal`.':
         'Pilih jalur Google Play saat mengunggah, misalnya `internal`.',
+    'Select the Snap Store testing channel on upload: `edge`, `beta` or `candidate`.':
+        'Pilih kanal pengujian Snap Store saat mengunggah: `edge`, `beta`, atau `candidate`.',
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         'Batasi rilis jika toko aplikasi mendukung peluncuran bertahap. Misalnya, `--rollout 10%` meminta sepuluh persen.',
     'Send the store page.': 'Kirim halaman toko aplikasi.',

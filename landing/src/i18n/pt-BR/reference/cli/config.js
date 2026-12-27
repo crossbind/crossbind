@@ -53,6 +53,8 @@ export default {
         'O locatário do aplicativo do Entra ID que o Partner Center conhece (microsoft-store).',
     'Its client id (microsoft-store).': 'O ID do cliente dele (microsoft-store).',
     'Its key (microsoft-store).': 'A chave dele (microsoft-store).',
+    'The sign-in to the Ubuntu One account a snap is registered with, which an upload on a terminal makes (snap-store).':
+        'O login na conta do Ubuntu One em que um snap está registrado, criado por um envio em um terminal (snap-store).',
     "The key that signs a desktop app's updates (updater).":
         'A chave que assina as atualizações de um app de desktop (updater).',
     'The keystore of the key that signs an Android app for a store (android-key).':

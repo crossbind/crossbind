@@ -41,6 +41,7 @@ import remoteBuilds from './pages/remote-builds.js';
 import rollup from './pages/rollup.js';
 import rsbuild from './pages/rsbuild.js';
 import rust from './pages/rust.js';
+import snapStore from './pages/snap-store.js';
 import threads from './pages/threads.js';
 import troubleshooting from './pages/troubleshooting.js';
 import updates from './pages/updates.js';
@@ -71,7 +72,7 @@ export const GUIDE = bookOf('guide', GUIDE_BASE, [
     { label: 'Files and threads', pages: [files, dataFiles, threads] },
     { label: 'Build', pages: [performance, customizingABuild, remoteBuilds] },
     { label: 'Apps', pages: [apps, windows, menusAndTray, nativeFunctions, nativeUI, appLanguages] },
-    { label: 'Distribute', pages: [installers, updates, firstAppStoreRelease, appStore, googlePlay, githubReleases, wingetMicrosoftStore, licenses] },
+    { label: 'Distribute', pages: [installers, updates, firstAppStoreRelease, appStore, googlePlay, githubReleases, wingetMicrosoftStore, snapStore, licenses] },
     { label: 'Extending', pages: [writingAnExtension, publishingALibrary] },
     { label: 'Help', pages: [troubleshooting, migration] },
 ]);

@@ -12,6 +12,10 @@ export default {
         'Tải ứng dụng iOS hoặc macOS lên App Store Connect, cho TestFlight và App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'Văn bản trong clipboard của hệ thống, đọc và ghi bất cứ khi nào hệ thống cho phép ứng dụng.',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
+        'Gửi các snap của một ứng dụng Linux lên Snap Store, tới người kiểm thử trước rồi tới mọi người.',
+    "A Linux app's snap, strictly confined, for the Snap Store.":
+        'Snap của một ứng dụng Linux, được cách ly nghiêm ngặt, cho Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":
         'Đưa trình cài đặt và bản cập nhật của ứng dụng desktop lên một bản phát hành trên GitHub.',
     'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':

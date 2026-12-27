@@ -8,7 +8,7 @@ const read = (file) => readFileSync(new URL(file, ROOT), 'utf8');
 const DISTRIBUTE = GUIDE_SECTIONS.find(({ label }) => label === 'Distribute').pages;
 const textOf = (page) => JSON.stringify([page.lede, page.blocks]);
 const VARIABLE = /CROSSBIND_[A-Z0-9_]+/g;
-const PUBLISHERS = { 'app-store': 'app-store', 'google-play': 'google-play', 'github-releases': 'github' };
+const PUBLISHERS = { 'app-store': 'app-store', 'google-play': 'google-play', 'github-releases': 'github', 'snap-store': 'snap-store' };
 
 // A package's own packages stay unopened: their links may lead back to the folder itself.
 const sourcesUnder = (directory) => readdirSync(new URL(directory, ROOT), { withFileTypes: true }).flatMap((entry) => {

@@ -85,6 +85,8 @@ export default {
         '[업데이트](/guide/updates/): 내 키만 서명하는 업데이트로 스스로 업데이트하는 데스크톱 앱.',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         '[App Store](/guide/app-store/), [Google Play](/guide/google-play/), [GitHub Releases](/guide/github-releases/): 컴퓨터나 CI에서 각각 명령 하나.',
+    '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':
+        '[Snap Store](/guide/snap-store/): Linux 앱을 먼저 테스터에게, 그다음 모두에게 출시합니다.',
     '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
         '[winget과 Microsoft Store](/guide/winget-microsoft-store/): 둘 다 GitHub 릴리스에서 Windows 설치 프로그램을 가져갑니다.',
     "Each store is a publisher that an [extension](/guide/using-extensions/) adds; an extension of yours with the same name replaces crossbind's.":

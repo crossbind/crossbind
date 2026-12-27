@@ -42,6 +42,8 @@ export default {
     'Use crossbind cloud for a preview.': 'Dùng crossbind cloud cho bản xem trước.',
     'Select the Google Play track on upload, for example `internal`.':
         'Chọn kênh Google Play khi tải lên, ví dụ `internal`.',
+    'Select the Snap Store testing channel on upload: `edge`, `beta` or `candidate`.':
+        'Chọn kênh thử nghiệm của Snap Store khi tải lên: `edge`, `beta` hoặc `candidate`.',
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         'Giới hạn bản phát hành khi cửa hàng hỗ trợ phát hành theo giai đoạn. Ví dụ, `--rollout 10%` yêu cầu mười phần trăm.',
     'Send the store page.': 'Gửi trang của cửa hàng.',

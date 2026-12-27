@@ -88,6 +88,8 @@ export default {
         '[Pembaruan](/guide/updates/): aplikasi desktop yang memperbarui dirinya sendiri, dengan pembaruan yang hanya ditandatangani oleh kunci Anda.',
     '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
         '[App Store](/guide/app-store/), [Google Play](/guide/google-play/), dan [GitHub Releases](/guide/github-releases/): masing-masing satu perintah, dari mesin Anda atau dari CI.',
+    '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.':
+        '[Snap Store](/guide/snap-store/): aplikasi Linux, kepada pengujinya lalu kepada semua orang.',
     '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
         '[winget dan Microsoft Store](/guide/winget-microsoft-store/): keduanya mengambil program penyiapan Windows dari GitHub Release.',
     "Each store is a publisher that an [extension](/guide/using-extensions/) adds; an extension of yours with the same name replaces crossbind's.":

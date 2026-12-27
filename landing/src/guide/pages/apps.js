@@ -191,6 +191,7 @@ export default {
                 '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.',
                 '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.',
                 '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.',
+                '[Snap Store](/guide/snap-store/): a Linux app, to its testers and then to everyone.',
                 '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.',
             ],
         },

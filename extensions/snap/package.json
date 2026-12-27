@@ -1,0 +1,36 @@
+{
+    "name": "@crossbind/extension-snap",
+    "version": "2.0.0-beta.93",
+    "description": "crossbind app extension: a Linux app's snap, strictly confined, for the Snap Store.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/snap#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "src/"
+    ],
+    "crossbind": {
+        "category": "installers"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "snap",
+        "snap-store",
+        "installer",
+        "app"
+    ],
+    "dependencies": {
+        "@crossbind/extension-deb": "workspace:^"
+    },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
+    "devDependencies": {
+        "crossbind": "workspace:^"
+    }
+}

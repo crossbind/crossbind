@@ -40,6 +40,8 @@ export default {
     'Use crossbind cloud for a preview.': 'プレビューに crossbind cloud を使います。',
     'Select the Google Play track on upload, for example `internal`.':
         'アップロード時の Google Play のトラックを選択します（例：`internal`）。',
+    'Select the Snap Store testing channel on upload: `edge`, `beta` or `candidate`.':
+        'アップロード時の Snap Store のテスト用チャンネルを選択します：`edge`、`beta`、`candidate`。',
     'Limit the release where the store supports a staged rollout. For example, `--rollout 10%` requests ten percent.':
         'ストアが段階的公開に対応している場合に、リリースを制限します。たとえば `--rollout 10%` は 10% を要求します。',
     'Send the store page.': 'ストアのページを提出します。',

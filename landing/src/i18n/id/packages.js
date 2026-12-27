@@ -12,6 +12,10 @@ export default {
         'Mengunggah aplikasi iOS atau macOS ke App Store Connect, untuk TestFlight dan App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'Teks clipboard sistem, dibaca dan ditulis kapan pun sistem mengizinkan aplikasi.',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
+        'Mengirim snap aplikasi Linux ke Snap Store, kepada penguji terlebih dahulu lalu kepada semua orang.',
+    "A Linux app's snap, strictly confined, for the Snap Store.":
+        'Snap aplikasi Linux, dengan isolasi ketat, untuk Snap Store.',
     "Puts a desktop app's installers and update on a GitHub release.":
         'Menempatkan penginstal dan pembaruan aplikasi desktop di GitHub Release.',
     'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':

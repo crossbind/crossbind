@@ -12,6 +12,9 @@ export default {
         'iOS や macOS のアプリを、TestFlight と App Review のために App Store Connect にアップロードします。',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'システムのクリップボードのテキストを、システムがアプリに許可するときに読み書きします。',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone.":
+        'Linux アプリの snap を Snap Store に送り、まずテスターに、その後すべての人に公開します。',
+    "A Linux app's snap, strictly confined, for the Snap Store.": 'Snap Store 向けの、厳格に隔離された Linux アプリの snap。',
     "Puts a desktop app's installers and update on a GitHub release.":
         'デスクトップアプリのインストーラーとアップデートを GitHub Release に配置します。',
     'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':

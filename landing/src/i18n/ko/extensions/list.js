@@ -20,6 +20,9 @@ export default {
     'A Windows zip, for those who take no setup program': '설치 프로그램을 쓰지 않는 사람을 위한 Windows zip',
     "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
         'Microsoft Store용이거나 서명해 배포하는 Windows 앱의 MSIX 패키지',
+    "Sends a Linux app's snaps to the Snap Store, to testers first and then to everyone":
+        'Linux 앱의 snap을 Snap Store로 보내 먼저 테스터에게, 그다음 모두에게 출시합니다',
+    "A Linux app's snap, strictly confined, for the Snap Store": 'Snap Store를 위한, 엄격하게 격리된 Linux 앱의 snap',
     "A desktop app's own updates, each checked against its Ed25519 signature": '각각 Ed25519 서명으로 확인하는 데스크톱 앱 자체의 업데이트',
     System: '시스템',
     'Open and message dialogs everywhere, save dialogs on the desktop': '열기 대화 상자와 메시지 대화 상자는 모든 곳에서, 저장 대화 상자는 데스크톱에서',
