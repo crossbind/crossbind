@@ -1,0 +1,112 @@
+name: Windows runtime probes
+on:
+    workflow_dispatch:
+    push:
+        branches: [test/platforms/windows-runtimes]
+        paths:
+            - .github/workflows/test-platform-windows.yml
+            - e2e/backend-nodejs-native/**
+            - e2e/platform-abi/**
+            - e2e/platform-unreal/**
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 45
+        env:
+            CROSSBIND_RUNNER: docker
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+            - run: pnpm install --frozen-lockfile
+            - name: Build native and Wasm fixtures
+              run: |
+                  pnpm --dir e2e/backend-nodejs-native exec crossbind build -p windows
+                  pnpm --filter @crossbind/example-lib-prebuilt-matrix run build:wasm
+                  pnpm --filter @crossbind/example-backend-nodejs-wasm run build
+            - name: Build Win64 plugin and standalone host
+              working-directory: e2e/platform-unreal
+              run: |
+                  docker pull "$(jq -r . ../../extensions/windows/image.json)"
+                  docker pull "$(jq -r '.registry + "/rust-windows@" + .images["rust-windows"].index' ../../extensions/rust/src/toolchain-digests.json)"
+                  node ../../core/crossbind/src/cli.js build -p windows -o unreal
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: windows-probes
+                  if-no-files-found: error
+                  overwrite: true
+                  retention-days: 1
+                  path: |
+                      e2e/backend-nodejs-native/dist/*.win32-*.node
+                      e2e/backend-nodejs-native/dist/*.native.cjs
+                      examples/backend-nodejs-wasm/dist/*.node.js
+                      examples/backend-nodejs-wasm/dist/*.node.wasm
+                      e2e/platform-unreal/dist/CrossbindProbe-Win64.zip
+                      e2e/platform-unreal/dist/CrossbindProbeHost.exe
+
+    windows:
+        needs: build
+        timeout-minutes: 15
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - runner: windows-latest
+                      arch: x64
+                      bun: x64
+                      bun-sha: 815ab45ec7f549abf87e6869584b506eab088e24225683957b7e150b47d6de30
+                      deno: x86_64
+                      deno-sha: a450f28de01bcad49005eb4a1963883e871c19a0a1f642292882e5d079f3482d
+                    - runner: windows-11-arm
+                      arch: arm64
+                      bun: aarch64
+                      bun-sha: 41f57d49c3c6811888d9633c569e40b4eb1f7e92b5e5336e3abd3af03187d77a
+                      deno: aarch64
+                      deno-sha: e596785f62cff5b634258f31b09bb13dc4ed5d545e8a6daad387d48821ca009f
+        runs-on: ${{ matrix.runner }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+                  architecture: ${{ matrix.arch }}
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: windows-probes
+            - name: Load both Win64 libraries from the plugin with the standalone host
+              if: matrix.arch == 'x64'
+              working-directory: e2e/platform-unreal/dist
+              run: |
+                  Expand-Archive CrossbindProbe-Win64.zip -DestinationPath plugin
+                  $bin = Resolve-Path plugin/CrossbindProbe/Binaries/Win64
+                  ./CrossbindProbeHost.exe "$bin/CrossbindProbeCpp.dll" "$bin/CrossbindProbeRust.dll"
+            - name: Verify pinned Bun and Deno executables
+              run: |
+                  function Install-ProbeRuntime($name, $url, $hash) {
+                      $dir = Join-Path $env:RUNNER_TEMP $name
+                      Invoke-WebRequest $url -OutFile "$dir.zip" -MaximumRetryCount 3
+                      if ((Get-FileHash "$dir.zip" -Algorithm SHA256).Hash -ne $hash) { throw "$name archive checksum mismatch" }
+                      Expand-Archive "$dir.zip" -DestinationPath $dir
+                      $program = @(Get-ChildItem -Path $dir -Recurse -File -Filter "$name.exe")
+                      if ($program.Count -ne 1) { throw "Expected a single $name executable" }
+                      $program[0].DirectoryName >> $env:GITHUB_PATH
+                  }
+                  Install-ProbeRuntime bun 'https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-windows-${{ matrix.bun }}.zip' '${{ matrix.bun-sha }}'
+                  Install-ProbeRuntime deno 'https://github.com/denoland/deno/releases/download/v2.9.10/deno-${{ matrix.deno }}-pc-windows-msvc.zip' '${{ matrix.deno-sha }}'
+            - name: Check C++, Rust, workers, shutdown and denied FFI
+              run: |
+                  node -e "require('node:assert/strict').equal(process.arch, '${{ matrix.arch }}')"
+                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                  bun --version
+                  deno --version
+                  node e2e/backend-nodejs-native/e2e/host-runtimes.mjs
