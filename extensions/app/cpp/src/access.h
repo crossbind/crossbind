@@ -11,8 +11,15 @@
 namespace crossbind::app {
 
 struct RegistryAccess {
+    // Keep the private name inside the friend. Older Clang and GCC expand a direct
+    // alias to T::State in the caller's context when substituting stateOf<T>.
     template <typename T>
-    using State = typename T::State;
+    struct StateType {
+        using type = typename T::State;
+    };
+
+    template <typename T>
+    using State = typename StateType<T>::type;
 
     template <typename T, typename... Args>
     static T make(Args &&...args) {
