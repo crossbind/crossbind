@@ -1,0 +1,49 @@
+import fs from 'node:fs';
+
+// Godot names a single machine in a Windows or Linux feature tag and template. A Mac template is universal.
+export const GODOT_ARCHS = { arm64: 'arm64', x64: 'x86_64' };
+const platforms = {
+    macos: { name: 'macOS', ending: 'dylib', template: () => 'macos.zip' },
+    windows: { name: 'Windows Desktop', ending: 'dll', template: (type, cpu) => `windows_${type}_${cpu}.exe` },
+    linux: { name: 'Linux', ending: 'so', template: (type, cpu) => `linux_${type}.${cpu}` },
+};
+
+export function desktop(platform) {
+    if (!Object.hasOwn(platforms, platform)) throw new Error(`crossbind: unsupported Godot platform ${platform}.`);
+    return platforms[platform];
+}
+
+export function cpuOf({ platform, arch }) {
+    if (platform === 'macos') return;
+    if (!Object.hasOwn(GODOT_ARCHS, arch)) throw new Error(`crossbind: unsupported Godot architecture ${arch} for ${platform}.`);
+    return GODOT_ARCHS[arch];
+}
+
+export const libraryOf = (platform) => `libcrossbind.${desktop(platform).ending}`;
+
+// Read just the headers. An executable with the PCK embedded can be larger than a Node Buffer.
+function matches({ platform, arch }, file, library) {
+    const bytes = Buffer.alloc(64);
+    if (fs.readSync(file, bytes, 0, 64, 0) !== 64) return false;
+    if (platform === 'windows') {
+        const pe = bytes.readUInt32LE(60);
+        if (bytes.readUInt16LE(0) !== 0x5a4d || pe < 64 || fs.readSync(file, bytes, 0, 24, pe) !== 24) return false;
+        const flags = bytes.readUInt16LE(22);
+        return bytes.readUInt32LE(0) === 0x4550 && bytes.readUInt16LE(4) === { x64: 0x8664, arm64: 0xaa64 }[arch]
+            && Boolean(flags & 2) && Boolean(flags & 0x2000) === library;
+    }
+    // A position-independent executable is ET_DYN like a shared library, with an entry point.
+    const type = bytes.readUInt16LE(16);
+    return platform === 'linux' && bytes.readUInt32BE(0) === 0x7f454c46 && bytes[4] === 2 && bytes[5] === 1
+        && (library ? type === 3 : type === 2 || (type === 3 && bytes.readBigUInt64LE(24) !== 0n))
+        && bytes.readUInt16LE(18) === { x64: 62, arm64: 183 }[arch];
+}
+
+export function assertBinary(target, path, kind) {
+    const file = fs.openSync(path, 'r');
+    try {
+        if (!matches(target, file, kind === 'library')) throw new Error(`crossbind: expected a ${target.platform} ${target.arch} ${kind} at ${path}.`);
+    } finally {
+        fs.closeSync(file);
+    }
+}

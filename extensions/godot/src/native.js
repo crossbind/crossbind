@@ -4,14 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cmake } from 'crossbind/kit';
+import { libraryOf } from './desktop.js';
 import { isLower } from './facts.js';
 import { projectOf } from './project.js';
 
 export const CPP = fileURLToPath(new URL('../cpp', import.meta.url));
 const API_DUMPS = fileURLToPath(new URL('../third_party/godot-cpp/gdextension', import.meta.url));
-// Each machine builds in a folder of its own. No name: the library is no file of the output folder, the folder step puts it
-// into the project.
-export const LIBRARY = 'libcrossbind.dylib';
 const DATA_SOURCE = 'crossbind-godot-data.cpp';
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const PYTHON = /^Python 3\.(\d+)/;
@@ -94,19 +92,20 @@ function checkPython(run) {
 export function buildLibrary(context) {
     const { source, args, project, buildType, data, env, work, run } = context;
     if (!args) return [];
+    const library = libraryOf(context.platform);
     checkPython(run);
     const api = apiVersionOf(projectOf(project.root).godot);
     fs.mkdirSync(work, { recursive: true });
     fs.writeFileSync(`${work}/${DATA_SOURCE}`, dataSource(dataOf(data), env));
-    fs.rmSync(`${work}/${LIBRARY}`, { force: true });
+    fs.rmSync(`${work}/${library}`, { force: true });
     // CMake runs godot-cpp's binding generator with Python, which would leave a __pycache__ in this package.
     const noBytecode = (argv, options = {}) => run(argv, { ...options, env: { ...options.env, PYTHONDONTWRITEBYTECODE: '1' } });
     cmake({
         ...context,
         run: noBytecode,
         source: CPP,
-        args: [...args, '-DBUILD_TYPE=SHARED', `-DCROSSBIND_CMAKE=${source}`, `-DCROSSBIND_GODOT_FILE=${LIBRARY}`, `-DCROSSBIND_GODOT_DATA=${work}/${DATA_SOURCE}`,
+        args: [...args, '-DBUILD_TYPE=SHARED', `-DCROSSBIND_CMAKE=${source}`, `-DCROSSBIND_GODOT_FILE=${library}`, `-DCROSSBIND_GODOT_DATA=${work}/${DATA_SOURCE}`,
             `-DGODOTCPP_API_VERSION=${api}`, `-DGODOTCPP_TARGET=template_${buildType}`, `-DGODOTCPP_USE_HOT_RELOAD=${buildType === 'debug' ? 'ON' : 'OFF'}`],
     });
-    return { [LIBRARY]: {} };
+    return { [library]: {} };
 }

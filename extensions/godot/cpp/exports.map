@@ -1,0 +1,4 @@
+{
+    global: crossbind_init;
+    local: *;
+};

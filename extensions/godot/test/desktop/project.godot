@@ -1,0 +1,15 @@
+config_version=5
+
+[application]
+
+config/name="Crossbind Probe"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+run/main_scene="res://main.tscn"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/crossbind/plugin.cfg")
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
