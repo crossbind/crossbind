@@ -35,6 +35,15 @@ test('MCP tools have unique names, closed input schemas and known scopes', () =>
     }
 });
 
+test('every tool has a title of its own, where new and old clients read it', () => {
+    const all = [...tools, ...assistantTools].map(({ tool }) => tool);
+    for (const { name, title, annotations } of all) {
+        assert.match(title ?? '', /^[A-Z][A-Za-z ]{3,39}$/, name);
+        assert.equal(annotations.title, title, name);
+    }
+    assert.equal(new Set(all.map(({ title }) => title)).size, all.length);
+});
+
 test('one tool shows the Google Play screen, and the one that starts an upload is for that screen alone', () => {
     const uiOf = Object.fromEntries(assistantTools.filter(({ tool }) => tool._meta).map(({ tool }) => [tool.name, tool._meta.ui]));
     assert.deepEqual(uiOf, { send_to_google_play: { resourceUri: PLAY_SCREEN }, start_google_play_upload: { visibility: ['app'] } });
