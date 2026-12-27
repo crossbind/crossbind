@@ -2,6 +2,7 @@
 # that docs/known-issues.md tracks: renew it with a fresh review or remove it by its date, after which the scans fail.
 
 # Guava's DoS while deserializing (CVE-2026-102554, fixed in Guava 33.7.2) ships inside the android-app image's build
-# tools. The 21 December review found Guava 33.7.2 in Gradle 9.9.4, 33.4.0 in AGP 9.5.3's dependencies and 33.3.1
-# inside the Kotlin Gradle plugin 2.5.0. These tools deserialize the build's own data. See docs/known-issues.md.
-CVE-2026-102554 exp:2026-12-29
+# tools. The 27 December review found Guava 33.7.2 in Gradle 9.9.4, 33.4.0 in AGP 9.5.3's dependencies and 33.3.1
+# inside the Kotlin Gradle plugin 2.5.0, both still the newest stable releases; AGP 9.6.0-rc01 depends on 33.7.2. These
+# tools deserialize the build's own data. See docs/known-issues.md.
+CVE-2026-102554 exp:2027-01-26
