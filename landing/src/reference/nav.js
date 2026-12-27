@@ -34,6 +34,7 @@ import jsModule from './pages/js/module.js';
 import typescript from './pages/js/typescript.js';
 import jsApp from './pages/js/app.js';
 import jsNativeUI from './pages/js/native-ui.js';
+import jsXR from './pages/js/xr.js';
 import cppTypes from './pages/bindings/cpp.js';
 import rustTypes from './pages/bindings/rust.js';
 import swig from './pages/bindings/swig.js';
@@ -60,7 +61,7 @@ export const REFERENCE = bookOf('reference', '/reference', [
     { label: 'Config files', pages: [crossbindConfig, crossbindBuild, buildState, overrides, environment] },
     { label: 'Extension options', pages: [cpp, rust, conan, tools] },
     { label: 'App settings', pages: [appWindow, appPage, appLinks, appInstallers, appUpdates, appStores, appMobile, appSecurity, appLimits] },
-    { label: 'JavaScript API', pages: [initNative, jsModule, typescript, jsApp, jsNativeUI] },
+    { label: 'JavaScript API', pages: [initNative, jsModule, typescript, jsApp, jsNativeUI, jsXR] },
     { label: 'Bindings', pages: [cppTypes, rustTypes, swig] },
     { label: 'Extension API', pages: [descriptor, nativeSide, messages, routes, pageSide, linksAndNotifications, mobile, host, publishers, libraries, languages, extensionApi, packaging, limits] },
 ]);

@@ -1,0 +1,29 @@
+{
+    "name": "@crossbind/example-web-threejs-vr",
+    "private": true,
+    "version": "0.0.0",
+    "description": "An interactive Three.js scene in desktop and WebXR, with crossbind C++ and React",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/examples/web-threejs-vr#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview",
+        "test": "node --test",
+        "e2e:dev": "node e2e/wave.mjs dev",
+        "e2e:prod": "node e2e/wave.mjs prod"
+    },
+    "dependencies": {
+        "@crossbind/extension-xr": "workspace:^",
+        "react": "^19.3.0",
+        "react-dom": "^19.3.0"
+    },
+    "devDependencies": {
+        "@crossbind/extension-cpp": "workspace:^",
+        "@vitejs/plugin-react": "^6.1.1",
+        "crossbind": "workspace:^",
+        "vite": "^8.2.1"
+    }
+}

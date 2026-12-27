@@ -17,7 +17,7 @@ const ADDED = ['activities', 'app-store', 'github', 'google-play', 'microsoft-st
 // written in, as cpp and rust, or for the engine it is made with, as godot.
 const MOBILE = Object.keys(JSON.parse(fs.readFileSync(upath.join(REPOSITORY, 'e2e/mobile-services/package.json'), 'utf8')).dependencies)
     .filter(name => name.startsWith(OWN_PACKAGE) && name !== OWN_PACKAGE + 'app').map(name => name.slice(OWN_PACKAGE.length));
-const OPTIONAL = [...ADDED, ...MOBILE, 'app', 'cargo', 'clipboard', 'conan', 'cpp', 'godot', 'native-ui', 'preview', 'react-native', 'react-native-ios', 'rust'];
+const OPTIONAL = [...ADDED, ...MOBILE, 'app', 'cargo', 'clipboard', 'conan', 'cpp', 'godot', 'native-ui', 'openxr', 'preview', 'react-native', 'react-native-ios', 'rust', 'xr'];
 
 const filesIn = (dir) => fs.readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.name !== 'node_modules')

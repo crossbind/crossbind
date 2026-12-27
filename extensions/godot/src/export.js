@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseConfig } from './configFile.js';
 import { editorFor } from './editor.js';
-import { exportOf } from './facts.js';
+import { androidExport, exportOf } from './facts.js';
 import { FOLDER, GDEXTENSION, tagOf } from './folder.js';
-import { assertBinary, libraryOf } from './desktop.js';
+import { assertBinary, libraryOf } from './platform.js';
 import { extensionsOf, filesOf, ignoreFolders, listedExtensions, needsRecovery, presetFor, projectOf, stampOf } from './project.js';
 
 const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
@@ -71,6 +71,35 @@ function checkDesktop({ platform, arch, executable, library, preset }) {
     if (platform === 'linux') fs.chmodSync(executable, 0o755);
 }
 
+// Read the APK directory only. The engine and any GDExtension must both be loadable for arm64.
+function checkAndroid({ app, library, run, xrMode }) {
+    if (!fs.lstatSync(app, { throwIfNoEntry: false })?.isFile()) throw new Error(`crossbind: Godot exported no APK to ${app}.`);
+    const list = process.platform === 'win32' ? ['jar', 'tf', app, 'AndroidManifest.xml', 'lib/'] : ['unzip', '-Z1', app, 'AndroidManifest.xml', 'lib/*/*.so'];
+    const entries = new Set(run(list, { isRead: true }).split(/\r?\n/));
+    const required = ['AndroidManifest.xml', 'lib/arm64-v8a/libgodot_android.so'];
+    if (library) required.push(`lib/arm64-v8a/${library}`);
+    if (xrMode === 1) required.push('lib/arm64-v8a/libopenxr_loader.so');
+    for (const file of required) {
+        if (!entries.has(file)) throw new Error(`crossbind: Godot exported an APK without ${file}.`);
+    }
+}
+
+// Each contributor sees the project's actual settings and selected preset. An option has just one value per export.
+function overridesOf({ platform, buildType, number, needs, given }, project, preset, archs) {
+    const overrides = platform === 'macos' ? exportOf({ preset, archs, number, needs }).overrides
+        : platform === 'android' ? androidExport({ preset, archs, number }) : {};
+    for (const { name, value } of given?.['godot:export'] ?? []) {
+        const options = value({ project, config: project.config, preset, platform, buildType });
+        for (const [key, option] of Object.entries(options)) {
+            if (Object.hasOwn(overrides, key) && overrides[key] !== option) {
+                throw new Error(`crossbind: ${name} conflicts with another override of Godot's ${key}.`);
+            }
+            overrides[key] = option;
+        }
+    }
+    return overrides;
+}
+
 // P7 of the design: a project whose GDExtensions Godot has not listed yet is first imported in recovery mode.
 function importProject({ program, run, project, files }) {
     if (needsRecovery(extensionsOf(files), listedExtensions(project))) run([program, '--headless', '--recovery-mode', '--path', project.root, '--import']);
@@ -78,7 +107,7 @@ function importProject({ program, run, project, files }) {
 }
 
 export function assemble(context, presets) {
-    const { platform, buildType, targets, number, needs, product, project: { root }, outDir, settings, work, run, log } = context;
+    const { platform, buildType, targets, product, project: { root }, outDir, settings, work, run, log } = context;
     // First, so that an export stopped below leaves no node_modules for the editor to scan.
     const out = path.resolve(root, outDir);
     fs.mkdirSync(out, { recursive: true });
@@ -87,21 +116,23 @@ export function assemble(context, presets) {
     const preset = presetFor(root, platform, presets);
     const archs = [...new Set(targets.map(({ arch }) => arch))];
     const mac = platform === 'macos';
+    const android = platform === 'android';
     const [arch] = archs;
-    const overrides = mac ? exportOf({ preset, archs, number, needs }).overrides : {};
+    const overrides = overridesOf(context, project, preset, archs);
     const library = assertLibrary({ root, platform, buildType, targets });
     assertPlugin(project, overrides, library && context.data);
     const name = mac ? `${product.name.replace(/[/:]/g, '-')}.app`
-        : `${context.project.name}.${platform === 'windows' ? 'win32' : platform}-${arch}${buildType === 'debug' ? '.debug' : ''}`;
+        : `${context.project.name}.${platform === 'windows' ? 'win32' : platform}-${arch}${buildType === 'debug' ? '.debug' : ''}${android ? '.apk' : ''}`;
     const app = path.join(work, 'export', name);
-    const executable = mac ? app : path.join(app, product.executable);
-    const made = { [app]: { name, form: 'app', ...(archs.length === 1 && { arch: archs[0] }) } };
-    const { program, version, template } = editorFor({ settings, run, platform, arch, buildType, project });
+    const executable = mac || android ? app : path.join(app, product.executable);
+    const made = { [app]: { name, form: android ? 'apk' : 'app', ...(archs.length === 1 && { arch: archs[0] }) } };
+    const { program, version, template, install } = editorFor({ settings, run, platform, arch, buildType, project, preset });
     const { mtimeMs, size } = fs.statSync(template);
     const key = (files) => digest({ VERSION, godot: version.text, template, mtimeMs, size, preset: preset.name, buildType, overrides, name, files: stampOf(project, files) });
     const record = path.join(work, 'export.json');
     const kept = readRecord(record);
-    if (kept?.key === key(filesOf(project)) && kept.app === appStamp(app)) {
+    // Android signing keys and Gradle inputs can change outside the project Godot sees. Let Gradle cache its own work.
+    if (!android && kept?.key === key(filesOf(project)) && kept.app === appStamp(app)) {
         log(`godot: ${name} is up to date.`);
         return made;
     }
@@ -109,12 +140,14 @@ export function assemble(context, presets) {
     fs.rmSync(app, { recursive: true, force: true });
     fs.mkdirSync(path.dirname(executable), { recursive: true });
     log(`godot: exporting ${name} with Godot ${version.text}.`);
-    run([program, '--headless', '--path', root, buildType === 'debug' ? '--export-debug' : '--export-release', preset.name, executable], {
+    const args = install ? ['--install-android-build-template'] : [];
+    run([program, '--headless', '--path', root, ...args, buildType === 'debug' ? '--export-debug' : '--export-release', preset.name, executable], {
         env: { CROSSBIND_GODOT_OVERRIDES: JSON.stringify(overrides) },
     });
-    if (!mac) checkDesktop({ platform, arch, executable, library, preset });
+    if (android) checkAndroid({ app, library, run, xrMode: overrides['xr_features/xr_mode'] ?? preset.options['xr_features/xr_mode'] });
+    else if (!mac) checkDesktop({ platform, arch, executable, library, preset });
     else if (!fs.existsSync(app)) throw new Error(`crossbind: Godot exported no app to ${app}: its output above says why.`);
     // Godot's import writes files of its own beside the project's, as .import and .uid: the record is of the project as it is now.
-    fs.writeFileSync(record, JSON.stringify({ key: key(filesOf(project)), app: appStamp(app) }));
+    if (!android) fs.writeFileSync(record, JSON.stringify({ key: key(filesOf(project)), app: appStamp(app) }));
     return made;
 }

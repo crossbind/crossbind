@@ -1,7 +1,7 @@
 // A reduced godot-cpp profile keeps the smoke build small.
 import godot from '../../index.js';
 
-const extension = godot();
+const extension = godot({ addonOnly: process.env.GODOT_ADDON_ONLY === '1' });
 const output = extension.outputs.godot;
 const { build, inputs } = output;
 const platforms = ['windows', 'linux', 'macos'];
@@ -13,13 +13,6 @@ output.build = ({ args, run, ...context }) => build({
     args: [...args, `-DGODOTCPP_BUILD_PROFILE=${profile}`],
     run: (argv, options) => run(argv[0] === 'make' ? ['make', '-j2'] : argv, options),
 });
-
-// The editor can load the debug library without exported applications or templates.
-if (process.env.GODOT_ADDON_ONLY === '1') {
-    output.product = { facts: () => ({}) };
-    delete output.assemble;
-    delete output.forms;
-}
 
 export default {
     name: 'godot-probe', output: 'godot', extensions: [extension], platforms,

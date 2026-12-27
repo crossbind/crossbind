@@ -57,9 +57,9 @@ extern "C" void crossbind_initialize(godot::ModuleInitializationLevel level) {
 extern "C" void crossbind_uninitialize(godot::ModuleInitializationLevel level) {}
 ```
 
-The build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The
+A Mac build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The
 project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.
 
 ## Platforms
 
-macOS. Godot's export templates hold a universal program, so a macOS build is for both kinds of Mac.
+macOS (universal), Windows and Linux (x64), and Android (arm64 APK). See [virtual reality](https://crossbind.dev/guide/virtual-reality/) for an OpenXR project for Quest, Pico and SteamVR.

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cmake } from 'crossbind/kit';
-import { libraryOf } from './desktop.js';
+import { libraryOf } from './platform.js';
 import { isLower } from './facts.js';
 import { projectOf } from './project.js';
 
@@ -104,7 +104,9 @@ export function buildLibrary(context) {
         ...context,
         run: noBytecode,
         source: CPP,
-        args: [...args, '-DBUILD_TYPE=SHARED', `-DCROSSBIND_CMAKE=${source}`, `-DCROSSBIND_GODOT_FILE=${library}`, `-DCROSSBIND_GODOT_DATA=${work}/${DATA_SOURCE}`,
+        // Only the extension goes into the APK. The Godot template need not supply a matching libc++_shared.so.
+        args: [...args, ...(context.platform === 'android' ? ['-DANDROID_STL=c++_static'] : []),
+            '-DBUILD_TYPE=SHARED', `-DCROSSBIND_CMAKE=${source}`, `-DCROSSBIND_GODOT_FILE=${library}`, `-DCROSSBIND_GODOT_DATA=${work}/${DATA_SOURCE}`,
             `-DGODOTCPP_API_VERSION=${api}`, `-DGODOTCPP_TARGET=template_${buildType}`, `-DGODOTCPP_USE_HOT_RELOAD=${buildType === 'debug' ? 'ON' : 'OFF'}`],
     });
     return { [library]: {} };

@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { cpuOf, desktop } from './desktop.js';
+import { isLower } from './facts.js';
+import { cpuOf, platformOf } from './platform.js';
 
 // Where Godot's editor is looked for when GODOT names none: on the PATH, then where macOS keeps apps.
 const NAMES = ['godot', 'godot4'];
@@ -50,8 +51,28 @@ export function templatesOf(program, version, { home = os.homedir(), platform = 
 
 const noGodot = (project) => `crossbind: Godot's editor is neither on the PATH nor in /Applications: install Godot ${project.godot ?? '4'} and its export templates, or name its program with crossbind config set GODOT <path>, or with CROSSBIND_GODOT.`;
 
+// Godot's installer unpacks into the project. Only offer it for a fresh, standard Gradle build. In particular,
+// do not overwrite an existing build or version marker or install through a link.
+function androidTemplate({ program, version, project, options, buildType }) {
+    const local = (value) => path.resolve(project.root, value.replace(/^res:\/\//, ''));
+    if (options['gradle_build/use_gradle_build']) {
+        const folder = options['gradle_build/gradle_build_directory'] || 'res://android';
+        const build = path.join(local(folder), 'build');
+        const template = path.join(build, 'build.gradle');
+        if (fs.statSync(template, { throwIfNoEntry: false })?.isFile()) return { template };
+        const existing = (file) => fs.lstatSync(file, { throwIfNoEntry: false });
+        if (folder === 'res://android' && !options['gradle_build/android_source_template'] && !isLower(version.minor, '4.6')
+            && !existing(local(folder))?.isSymbolicLink() && !existing(build) && !existing(path.join(local(folder), '.build_version'))) {
+            return { template: path.join(templatesOf(program, version), 'android_source.zip'), install: true };
+        }
+        throw new Error(`crossbind: no ${template}: install Godot's Android build template in the project for a Gradle export.`);
+    }
+    const custom = options[`custom_template/${buildType}`];
+    return custom ? { template: local(custom) } : {};
+}
+
 // The editor of the machine, of the project's Godot version, with the platform's export template.
-export function editorFor({ settings, run, platform, arch, buildType, project }) {
+export function editorFor({ settings, run, platform, arch, buildType, project, preset }) {
     if (!settings.GODOT) throw new Error(noGodot(project));
     const program = programOf(settings.GODOT);
     if (!isProgram(program)) throw new Error(`crossbind: GODOT is ${settings.GODOT}, which is no program: name Godot's, as /Applications/Godot.app/Contents/MacOS/Godot.`);
@@ -59,10 +80,11 @@ export function editorFor({ settings, run, platform, arch, buildType, project })
     if (project.godot && project.godot !== version.minor) {
         throw new Error(`crossbind: the project is for Godot ${project.godot}, and ${program} is Godot ${version.text}: name Godot ${project.godot} with GODOT, or open the project in Godot ${version.minor} once to move it there.`);
     }
-    const spec = desktop(platform);
-    const template = path.join(templatesOf(program, version), spec.template(buildType, cpuOf({ platform, arch })));
+    const spec = platformOf(platform);
+    const android = platform === 'android' ? androidTemplate({ program, version, project, options: preset?.options ?? {}, buildType }) : {};
+    const template = android.template ?? path.join(templatesOf(program, version), spec.template(buildType, cpuOf({ platform, arch })));
     if (!fs.statSync(template, { throwIfNoEntry: false })?.isFile()) {
         throw new Error(`crossbind: Godot ${version.templates} has no ${spec.name} export template, ${template}: install its export templates in Godot's Editor > Manage Export Templates.`);
     }
-    return { program, version, template };
+    return { program, version, template, ...android };
 }

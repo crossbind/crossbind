@@ -16,9 +16,9 @@ export default {
     'C++': 'C++',
     "The project's C++ in `src/native`, or the folders `nativeDir` names, becomes a GDExtension, with godot-cpp of this package and the crossbind packages the project depends on. crossbind's entry calls the project's two functions at each level from `SCENE` up:":
         '项目在 `src/native` 或 `nativeDir` 指定的文件夹中的 C++ 代码，会与本包中的 godot-cpp 以及项目所依赖的 crossbind 包一起成为一个 GDExtension。crossbind 的入口会在 `SCENE` 及以上的每个级别调用项目的两个函数：',
-    "The build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.":
-        '构建使用本机的 CMake 和 Xcode，godot-cpp 使用 Python 3.4 或更高版本生成其绑定。项目的 Godot 版本为 4.3 或更高。Godot 编辑器打开时，调试构建会在其中重新加载库。',
+    "A Mac build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.":
+        'Mac 构建使用本机的 CMake 和 Xcode，godot-cpp 使用 Python 3.4 或更高版本生成其绑定。项目的 Godot 版本为 4.3 或更高。Godot 编辑器打开时，调试构建会在其中重新加载库。',
     Platforms: '平台',
-    "macOS. Godot's export templates hold a universal program, so a macOS build is for both kinds of Mac.":
-        'macOS。Godot 的导出模板包含一个通用程序，因此 macOS 构建同时适用于两种 Mac。',
+    "macOS (universal), Windows and Linux (x64), and Android (arm64 APK). See [virtual reality](/guide/virtual-reality/) for an OpenXR project for Quest, Pico and SteamVR.":
+        "macOS（通用版）、Windows 和 Linux（x64）、Android（arm64 APK）。面向 Quest、Pico 和 SteamVR 的 OpenXR 项目请参阅[虚拟现实](/guide/virtual-reality/)。",
 };

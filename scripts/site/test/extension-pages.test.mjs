@@ -97,6 +97,7 @@ const ROLES = [
     ],
     ['the host, for every platform an app has', '{ host: () => null }', 'app', ['macos', 'ios', 'linux', 'windows', 'android']],
     ['an integration, at build time', '{ integration: {} }', 'integration', null],
+    ['a Godot export integration, at build time', "{ gives: { 'godot:export': () => ({}) } }", 'integration', null],
     ['a language, at build time', '{ language: {} }', 'language', null],
     ['a package source, at build time', '{ packageSource: {} }', 'source', null],
     ["a source of another's packages, at build time", '{ extensions: () => [], combine: () => ({}) }', 'source', null],

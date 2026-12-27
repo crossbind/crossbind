@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#10191e" />
+        <title>Ripple · crossbind XR</title>
+        <link rel="stylesheet" href="./src/style.css" />
+    </head>
+    <body>
+        <header>
+            <span class="brand">
+                <svg width="32" height="28" viewBox="0 0 32 28" aria-hidden="true">
+                    <path d="M2 8v10m7-15v19m7-17v19m7-15v16m7-14v9" stroke="currentColor" stroke-width="3" />
+                </svg>
+                crossbind XR
+            </span>
+            <nav aria-label="Implementation">
+                <a href="?view=js" id="js">JavaScript</a>
+                <a href="?view=react" id="react">React</a>
+            </nav>
+        </header>
+        <main>
+            <div class="title">
+                <h1>Ripple</h1>
+                <span>01 &nbsp; / &nbsp; Kinetic sculpture</span>
+            </div>
+            <div class="stage">
+                <canvas aria-label="A wave of coloured bars. Select a bar or use the Pluck button below."></canvas>
+            </div>
+            <fieldset disabled>
+                <legend>Wave controls</legend>
+                <button id="pluck">Pluck the centre</button>
+                <label><input id="drift" type="checkbox" /> Continuous motion</label>
+            </fieldset>
+        </main>
+        <footer>
+            <div>
+                <p>Select a bar to send a ripple.</p>
+                <span>C++ &nbsp; / &nbsp; WebAssembly &nbsp; / &nbsp; Three.js</span>
+            </div>
+            <div class="enter">
+                <small id="status" role="status">Loading the simulation…</small>
+                <div id="vr"></div>
+            </div>
+        </footer>
+        <script type="module" src="./src/main.js"></script>
+    </body>
+</html>

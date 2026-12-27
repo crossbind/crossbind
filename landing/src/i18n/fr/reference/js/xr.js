@@ -1,0 +1,21 @@
+export default {
+    "@crossbind/extension-xr": "@crossbind/extension-xr",
+    "JavaScript and React scenes for WebXR and OpenXR.": "Scènes JavaScript et React pour WebXR et OpenXR.",
+    "XR.start()": "XR.start()",
+    "The default mode is `immersive-vr`. The [examples](/guide/virtual-reality/) use WebXR in the browser and OpenXR in the app. Preview and frame callbacks are web only. Each subscription returns a function to unsubscribe.":
+        "Le mode par défaut est `immersive-vr`. Les [exemples](/guide/virtual-reality/) utilisent WebXR dans le navigateur et OpenXR dans l’application. L’aperçu et les rappels à chaque image sont réservés au Web. Chaque abonnement renvoie une fonction pour se désabonner.",
+    "OpenXR": "OpenXR",
+    "In native apps, enable optional features at build time and request them again at startup. Both default to false. Support depends on the device and runtime. WebXR can request hand tracking only.":
+        "Dans les applications natives, activez les fonctions facultatives à la compilation et redemandez-les au démarrage. Toutes deux sont désactivées par défaut. Leur prise en charge dépend de l’appareil et de l’environnement d’exécution. WebXR peut uniquement demander le suivi des mains.",
+    "Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume.":
+        "Dans une application native, `startSimulation()` suit le rythme de la page tandis que le casque assure le rendu indépendamment. `XR.start()` peut échouer même après une vérification positive. Sous Android, la mise en pause met fin à la session. Démarrez-en une nouvelle à la reprise.",
+    "Scene": "Scene",
+    "Use metres and XYZ rotations in radians. Replace a vector to update it. A scene takes one sky and up to 1,024 objects with unique IDs. Keep labels on one line, up to 256 characters each. Native text takes up to 4,096 printable ASCII characters per scene.":
+        "Utilisez des mètres et des rotations XYZ en radians. Remplacez un vecteur pour le mettre à jour. Une scène peut contenir un ciel et jusqu’à 1 024 objets aux identifiants uniques. Limitez chaque étiquette à une ligne de 256 caractères maximum. Le texte natif est limité à 4 096 caractères ASCII imprimables par scène.",
+    "React": "React",
+    "The button starts and ends the session. Unmounting ends it too. Set `autoStart` for preview or an explicit native backend. WebXR requires a gesture.":
+        "Le bouton démarre et termine la session. Le démontage du composant y met aussi fin. Utilisez `autoStart` pour l’aperçu ou si vous choisissez explicitement le moteur natif. WebXR nécessite un geste de l’utilisateur.",
+    "Godot / OpenXR": "Godot / OpenXR",
+    "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK. Android XR requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
+        "Activez le module crossbind, OpenXR et les shaders XR. Android utilise un préréglage Gradle et un APK ARM64. La XR sous Android nécessite Godot 4.6 ou une version ultérieure. Quest et Pico peuvent partager un APK. Pour les fonctions propres au fabricant, installez OpenXR Vendors et choisissez un fabricant par préréglage.",
+};

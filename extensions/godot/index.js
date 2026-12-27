@@ -8,6 +8,7 @@ import { ignoreFolders } from './src/project.js';
 export default function godot(options = {}) {
     return {
         name: 'godot', contract: 13, root: import.meta.dirname, options,
+        opens: ['godot:export'],
         settings: {
             ...APPLE_TEAM,
             GODOT: { help: "Godot's editor program, as /Applications/Godot.app/Contents/MacOS/Godot", default: () => findGodot() },

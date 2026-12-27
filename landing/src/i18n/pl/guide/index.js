@@ -17,6 +17,7 @@ import edge from './edge.js';
 import electron from './electron.js';
 import reactNative from './react-native.js';
 import executables from './executables.js';
+import virtualReality from './virtual-reality.js';
 import vite from './vite.js';
 import webpackRspack from './webpack-rspack.js';
 import rollup from './rollup.js';
@@ -74,6 +75,7 @@ export default {
     '/guide/electron/': electron,
     '/guide/react-native/': reactNative,
     '/guide/executables/': executables,
+    '/guide/virtual-reality/': virtualReality,
     '/guide/vite/': vite,
     '/guide/webpack-rspack/': webpackRspack,
     '/guide/rollup/': rollup,

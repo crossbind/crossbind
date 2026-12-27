@@ -1,0 +1,21 @@
+{
+    "name": "@crossbind/e2e-xr-app",
+    "version": "0.0.0",
+    "private": true,
+    "description": "OpenXR scene and controller selection in the Android and Windows app hosts",
+    "license": "MIT",
+    "type": "module",
+    "scripts": {
+        "build": "crossbind build",
+        "build:android": "crossbind build -p android",
+        "build:windows": "crossbind build -p windows",
+        "test": "node --test lights.test.js"
+    },
+    "devDependencies": {
+        "@crossbind/extension-app": "workspace:^",
+        "@crossbind/extension-openxr": "workspace:^",
+        "@crossbind/extension-xr": "workspace:^",
+        "crossbind": "workspace:^",
+        "vite": "^8.2.1"
+    }
+}

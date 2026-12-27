@@ -16,9 +16,9 @@ export default {
     'C++': 'C++',
     "The project's C++ in `src/native`, or the folders `nativeDir` names, becomes a GDExtension, with godot-cpp of this package and the crossbind packages the project depends on. crossbind's entry calls the project's two functions at each level from `SCENE` up:":
         'C++ proyek di `src/native`, atau di folder yang disebut `nativeDir`, menjadi GDExtension, bersama godot-cpp dari paket ini dan paket crossbind yang menjadi dependensi proyek. Titik masuk crossbind memanggil dua fungsi proyek di setiap level mulai dari `SCENE`:',
-    "The build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.":
-        'Build menggunakan CMake dan Xcode di mesin ini, dan godot-cpp membuat binding-nya dengan Python 3.4 atau yang lebih baru. Proyek ditujukan untuk Godot 4.3 atau yang lebih baru. Selama editor Godot terbuka, build debug memuat ulang pustaka di dalamnya.',
+    "A Mac build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.":
+        'Build Mac menggunakan CMake dan Xcode di mesin ini, dan godot-cpp membuat binding-nya dengan Python 3.4 atau yang lebih baru. Proyek ditujukan untuk Godot 4.3 atau yang lebih baru. Selama editor Godot terbuka, build debug memuat ulang pustaka di dalamnya.',
     Platforms: 'Platform',
-    "macOS. Godot's export templates hold a universal program, so a macOS build is for both kinds of Mac.":
-        'macOS. Templat ekspor Godot berisi program universal, sehingga build macOS berlaku untuk kedua jenis Mac.',
+    "macOS (universal), Windows and Linux (x64), and Android (arm64 APK). See [virtual reality](/guide/virtual-reality/) for an OpenXR project for Quest, Pico and SteamVR.":
+        "macOS (universal), Windows dan Linux (x64), serta Android (APK arm64). Lihat [Realitas virtual](/guide/virtual-reality/) untuk proyek OpenXR bagi Quest, Pico, dan SteamVR.",
 };

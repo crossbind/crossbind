@@ -1,5 +1,7 @@
 // The /extensions/ page (src/pages/extensions.js) in Vietnamese, keyed by its English: its rows and what search reads.
 export default {
+    "OpenXR for Godot exports and native Android and Windows apps":
+        "OpenXR cho bản xuất Godot và ứng dụng gốc trên Android và Windows",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Điều khiển, biểu mẫu và danh sách gốc cho trang ứng dụng cùng bộ điều hợp React, Vue và Svelte",
     Extensions: 'Extension',
     Publishing: 'Phát hành',

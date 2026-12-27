@@ -20,7 +20,7 @@ set_target_properties("${PROJECT_NAME}" PROPERTIES
 # Only Godot's entry leaves the library.
 if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     target_link_options("${PROJECT_NAME}" PRIVATE "LINKER:-exported_symbol,_crossbind_init" "LINKER:-dead_strip")
-elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR ANDROID)
     target_link_options("${PROJECT_NAME}" PRIVATE "LINKER:--no-undefined" "LINKER:--version-script=${CMAKE_CURRENT_SOURCE_DIR}/exports.map")
     set_property(TARGET "${PROJECT_NAME}" APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/exports.map")
 elseif(MINGW)

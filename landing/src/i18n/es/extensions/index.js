@@ -16,6 +16,7 @@ import esbuild from './esbuild.js';
 import files from './files.js';
 import github from './github.js';
 import godot from './godot.js';
+import openxr from './openxr.js';
 import googlePlay from './google-play.js';
 import instance from './instance.js';
 import language from './language.js';
@@ -113,6 +114,7 @@ export default {
     '/extensions/files/': files,
     '/extensions/github/': github,
     '/extensions/godot/': godot,
+    '/extensions/openxr/': openxr,
     '/extensions/google-play/': googlePlay,
     '/extensions/instance/': instance,
     '/extensions/language/': language,

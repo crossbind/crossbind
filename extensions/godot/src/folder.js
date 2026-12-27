@@ -2,7 +2,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { assertBinary, cpuOf, desktop, libraryOf } from './desktop.js';
+import { assertBinary, cpuOf, libraryOf, platformOf } from './platform.js';
 import { apiVersionOf, dataOf } from './native.js';
 
 export const ADDON = path.join(import.meta.dirname, '..', 'addons', 'crossbind');
@@ -18,7 +18,7 @@ export const tagOf = (target) => [target.platform, target.buildType, cpuOf(targe
 
 // A name known in advance, but for the host's debug library, which its content names once built, so that the editor
 // reloads it.
-export const libraryNameOf = (target, hash) => `libcrossbind.${tagOf(target)}${hash ? `.${hash}` : ''}.${desktop(target.platform).ending}`;
+export const libraryNameOf = (target, hash) => `libcrossbind.${tagOf(target)}${hash ? `.${hash}` : ''}.${platformOf(target.platform).ending}`;
 
 // Each feature tag has a library of its own. Only the macOS tag joins two machines.
 export function libraries({ work, targets, run, host = HOST }) {

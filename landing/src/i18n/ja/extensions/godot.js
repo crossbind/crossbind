@@ -16,9 +16,9 @@ export default {
     'C++': 'C++',
     "The project's C++ in `src/native`, or the folders `nativeDir` names, becomes a GDExtension, with godot-cpp of this package and the crossbind packages the project depends on. crossbind's entry calls the project's two functions at each level from `SCENE` up:":
         '`src/native`、または `nativeDir` で指定したフォルダーにあるプロジェクトの C++ は、このパッケージの godot-cpp と、プロジェクトが依存する crossbind のパッケージとともに、GDExtension になります。crossbind のエントリーポイントは、`SCENE` 以上の各レベルでプロジェクトの 2 つの関数を呼び出します：',
-    "The build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.":
-        'ビルドはこのマシンの CMake と Xcode を使い、godot-cpp は Python 3.4 以降でバインディングを生成します。プロジェクトの Godot は 4.3 以降です。Godot のエディターが開いている間は、デバッグビルドがエディター内のライブラリを再読み込みします。',
+    "A Mac build compiles with this machine's CMake and Xcode, and godot-cpp generates its bindings with Python 3.4 or later. The project's Godot is 4.3 or later. While Godot's editor is open, a debug build reloads the library in it.":
+        'Mac 向けのビルドはこのマシンの CMake と Xcode を使い、godot-cpp は Python 3.4 以降でバインディングを生成します。プロジェクトの Godot は 4.3 以降です。Godot のエディターが開いている間は、デバッグビルドがエディター内のライブラリを再読み込みします。',
     Platforms: 'プラットフォーム',
-    "macOS. Godot's export templates hold a universal program, so a macOS build is for both kinds of Mac.":
-        'macOS。Godot のエクスポートテンプレートにはユニバーサルなプログラムが含まれるため、macOS のビルドは両方の種類の Mac で動きます。',
+    "macOS (universal), Windows and Linux (x64), and Android (arm64 APK). See [virtual reality](/guide/virtual-reality/) for an OpenXR project for Quest, Pico and SteamVR.":
+        "macOS（ユニバーサル）、Windows と Linux（x64）、Android（arm64 APK）に対応しています。Quest、Pico、SteamVR 向けの OpenXR プロジェクトは[仮想現実](/guide/virtual-reality/)をご覧ください。",
 };

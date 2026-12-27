@@ -1,0 +1,29 @@
+{
+    "name": "@crossbind/extension-xr",
+    "version": "2.0.0-beta.93",
+    "description": "crossbind extension: VR scenes for WebXR and native OpenXR apps, in JavaScript and React.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/xr#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "files": ["*.js", "*.d.ts"],
+    "exports": {
+        ".": { "types": "./index.d.ts", "default": "./index.js" },
+        "./react": { "types": "./react.d.ts", "default": "./react.js" }
+    },
+    "scripts": { "test": "node --test test/*.test.js" },
+    "keywords": ["crossbind-extension", "crossbind", "webxr", "openxr", "three", "react", "vr"],
+    "dependencies": {
+        "@crossbind/core-app-page": "workspace:^",
+        "three": "^0.188.0"
+    },
+    "peerDependencies": { "crossbind": "workspace:^", "react": "^19.0.0" },
+    "peerDependenciesMeta": { "react": { "optional": true } },
+    "devDependencies": {
+        "@types/react": "^19.3.0",
+        "crossbind": "workspace:^",
+        "linkedom": "^0.18.15",
+        "react": "^19.3.0",
+        "react-dom": "^19.3.0"
+    }
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verification-metadata xmlns="https://schema.gradle.org/dependency-verification">
+   <configuration>
+      <verify-metadata>true</verify-metadata>
+      <verify-signatures>false</verify-signatures>
+   </configuration>
+   <components>
+      <component group="org.khronos.openxr" name="openxr_loader_for_android" version="1.1.65">
+         <artifact name="openxr_loader_for_android-1.1.65.aar">
+            <sha256 value="a298c326085b09181c85235fb04d37510939bd30938ed4322c093c09780e8643" origin="Khronos OpenXR-SDK-Source release-1.1.65"/>
+         </artifact>
+         <artifact name="openxr_loader_for_android-1.1.65.pom">
+            <sha256 value="6b617f929e055b61203de3d33b05384388d851ea8e4a8181eb05ab329c85901d" origin="Khronos OpenXR-SDK-Source release-1.1.65"/>
+         </artifact>
+      </component>
+   </components>
+</verification-metadata>

@@ -37,7 +37,7 @@ function roleOf(extension, file) {
     }
     if (extension.packager) return { role: 'installer', platforms: inOrder(Object.keys(extension.packager.from)) };
     if (extension.installer) return { role: 'installer', platforms: shipsTo(extension.installer.platform) };
-    if (extension.integration || extension.outputs) return { role: 'integration', platforms: null };
+    if (extension.integration || extension.outputs || extension.gives?.['godot:export']) return { role: 'integration', platforms: null };
     if (extension.language) return { role: 'language', platforms: null };
     if (extension.packageSource || extension.combine) return { role: 'source', platforms: null };
     throw new Error(`${file} gives none of ${ROLE_KEYS.join(', ')}, by which /extensions/ says what it is.`);

@@ -24,6 +24,10 @@ func _get_export_options_overrides(_platform: EditorExportPlatform) -> Dictionar
 	if not overrides is Dictionary:
 		push_error("crossbind: %s is no JSON object: %s" % [OVERRIDES, text])
 		return {}
+	# JSON reads numbers as floats. Godot's version code and XR options require integers.
+	for key in overrides:
+		if overrides[key] is float and overrides[key] == int(overrides[key]):
+			overrides[key] = int(overrides[key])
 	return overrides
 
 

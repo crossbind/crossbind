@@ -1,0 +1,120 @@
+name: Godot OpenXR exports
+on:
+    workflow_dispatch:
+    pull_request:
+        paths:
+            - .github/workflows/test-godot-xr.yml
+            - extensions/godot/**
+            - extensions/openxr/godot/**
+            - extensions/openxr/index.js
+            - core/crossbind/test/godotOutput.test.js
+            - core/crossbind/test/openxr.test.js
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    export:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 40
+        env:
+            CROSSBIND_RUNNER: docker
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+            - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+              with:
+                  distribution: temurin
+                  java-version: '17'
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm --filter crossbind exec vitest run test/godotOutput.test.js test/openxr.test.js
+            - run: node --test extensions/openxr/godot/test/*.test.js
+            - name: Prepare the SDK and the official Godot editor and templates
+              shell: bash
+              run: |
+                  "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.1" "ndk;28.1.13356709"
+                  mkdir -p "$RUNNER_TEMP/godot"
+                  cd "$RUNNER_TEMP/godot"
+                  # Godot Engine 4.6.1 (MIT, https://godotengine.org/license/). Verify both archives before extraction.
+                  url=https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable
+                  curl -fsSL --retry 3 "${url}_linux.x86_64.zip" -o editor.zip
+                  curl -fsSL --retry 3 "${url}_export_templates.tpz" -o templates.tpz
+                  echo 'a76fd0fe1d44a2dd6c065b6f7b434ad75f5593c07bda3d3017f8304f2d069acbcf0f39cb5d0976f0434b56e9ea852032ddbcbdb7e0ce1c75a47e1dacb6794bd7  editor.zip' | sha512sum -c -
+                  echo 'd80001711c07973b1fd3e88077ba99644e19db7c9e52627e16f38a2937879f809f94dbd8493936fb8204908bbc57a521d41173dce5208061fe4c99772490c541  templates.tpz' | sha512sum -c -
+                  unzip -q editor.zip
+                  touch _sc_
+                  templates=editor_data/export_templates/4.6.1.stable
+                  mkdir -p "$templates"
+                  unzip -qj templates.tpz templates/android_source.zip templates/linux_debug.x86_64 'templates/windows_debug_x86_64*.exe' templates/version.txt -d "$templates"
+                  keytool -genkeypair -keystore "$PWD/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 7 -dname "CN=Android Debug,O=Crossbind,C=US"
+                  cat > editor_data/editor_settings-4.6.tres <<EOF
+                  [gd_resource type="EditorSettings" format=3]
+
+                  [resource]
+                  export/android/java_sdk_path = "$JAVA_HOME"
+                  export/android/android_sdk_path = "$ANDROID_HOME"
+                  export/android/debug_keystore = "$PWD/debug.keystore"
+                  export/android/debug_keystore_user = "androiddebugkey"
+                  export/android/debug_keystore_pass = "android"
+                  EOF
+                  echo "CROSSBIND_GODOT=$PWD/Godot_v4.6.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+            - name: Export the C++ game and check the signed headset APK
+              working-directory: extensions/godot/test/xr
+              shell: bash
+              run: |
+                  node ../../../../core/crossbind/src/cli.js build -o godot -p linux,windows,android -b debug 2>&1 | tee "$RUNNER_TEMP/export.log"
+                  if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/export.log"; then exit 1; fi
+                  apk=dist/godot-xr.android-arm64.debug.apk
+                  tools="$ANDROID_HOME/build-tools/35.0.1"
+                  "$tools/apksigner" verify "$apk"
+                  "$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/manifest.txt"
+                  grep -F 'org.khronos.openxr.intent.category.IMMERSIVE_HMD' "$RUNNER_TEMP/manifest.txt"
+                  grep -F 'android.hardware.vr.headtracking' "$RUNNER_TEMP/manifest.txt"
+                  unzip -p "$apk" assets/_cl_ | strings | grep -Fx -- '--xr_mode_openxr'
+                  unzip -p "$apk" lib/arm64-v8a/libcrossbind.android.debug.arm64.so > "$RUNNER_TEMP/pulse.so"
+                  readelf -Ws "$RUNNER_TEMP/pulse.so" | grep -E 'GLOBAL +DEFAULT +[0-9]+ +crossbind_init$'
+            - name: Exercise both controller signals and native state without a headset
+              shell: bash
+              run: |
+                  cp -R extensions/godot/test/xr/dist/godot-xr.linux-x64.debug "$RUNNER_TEMP/game"
+                  cd "$RUNNER_TEMP"
+                  timeout 60 game/godot-xr.x86_64 --headless --xr-mode off --quit-after 120 --log-file "$PWD/game.log"
+                  if grep -E '^(SCRIPT )?ERROR:' game.log; then exit 1; fi
+                  grep -F 'Pulse controller and native streak check passed' game.log
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: godot-xr-windows
+                  path: extensions/godot/test/xr/dist/godot-xr.win32-x64.debug/
+                  if-no-files-found: error
+                  retention-days: 1
+    windows:
+        needs: export
+        runs-on: windows-2025
+        timeout-minutes: 8
+        steps:
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: godot-xr-windows
+                  path: game
+            - name: Check the exported scene and DLL without SteamVR
+              shell: pwsh
+              run: |
+                  $log = Join-Path $PWD 'game.log'
+                  $game = Start-Process -FilePath .\game\godot-xr.exe -ArgumentList '--headless', '--xr-mode', 'off', '--quit-after', '120', '--log-file', $log -PassThru -NoNewWindow
+                  if (-not $game.WaitForExit(60000)) {
+                      $game.Kill()
+                      throw 'Godot timed out'
+                  }
+                  Get-Content $log
+                  if ($game.ExitCode -ne 0) { throw "Godot failed with exit code $($game.ExitCode)" }
+                  if (Select-String -Path $log -Pattern '^(SCRIPT )?ERROR:' -Quiet) { throw 'Godot reported an error' }
+                  if (-not (Select-String -Path $log -SimpleMatch 'Pulse controller and native streak check passed' -Quiet)) { throw 'Missing XR scene check' }

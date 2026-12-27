@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <title>Pulse</title>
+  <rect width="192" height="192" fill="#070d1f"/>
+  <g fill="none" stroke-linecap="round" stroke-width="16">
+    <path stroke="#6bddff" d="M82 40a58 58 0 0 0 0 112"/>
+    <path stroke="#ff9452" d="M110 40a58 58 0 0 1 0 112"/>
+  </g>
+  <circle cx="96" cy="96" r="13" fill="#ffdb7a"/>
+</svg>

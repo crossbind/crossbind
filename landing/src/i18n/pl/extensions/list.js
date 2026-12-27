@@ -1,5 +1,7 @@
 // The /extensions/ page (src/pages/extensions.js) in Polish, keyed by its English: its rows and what search reads.
 export default {
+    "OpenXR for Godot exports and native Android and Windows apps":
+        "OpenXR dla eksportów Godot i aplikacji natywnych na Androida i Windows",
     "Native controls, forms and lists for app pages, with React, Vue and Svelte adapters": "Natywne kontrolki, formularze i listy na stronach aplikacji oraz adaptery dla React, Vue i Svelte",
     Extensions: 'Rozszerzenia',
     Publishing: 'Publikowanie',

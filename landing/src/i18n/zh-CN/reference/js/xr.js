@@ -1,0 +1,21 @@
+export default {
+    "@crossbind/extension-xr": "@crossbind/extension-xr",
+    "JavaScript and React scenes for WebXR and OpenXR.": "适用于 WebXR 和 OpenXR 的 JavaScript 和 React 场景。",
+    "XR.start()": "XR.start()",
+    "The default mode is `immersive-vr`. The [examples](/guide/virtual-reality/) use WebXR in the browser and OpenXR in the app. Preview and frame callbacks are web only. Each subscription returns a function to unsubscribe.":
+        "默认模式为 `immersive-vr`。[示例](/guide/virtual-reality/)在浏览器中使用 WebXR，在应用中使用 OpenXR。只有 Web 端支持预览和逐帧回调。每次订阅都会返回用于取消订阅的函数。",
+    "OpenXR": "OpenXR",
+    "In native apps, enable optional features at build time and request them again at startup. Both default to false. Support depends on the device and runtime. WebXR can request hand tracking only.":
+        "在原生应用中，构建时启用可选功能，启动时再次请求。两项功能默认均关闭。支持情况取决于设备和运行时。WebXR 只能请求手部跟踪。",
+    "Native `startSimulation()` follows the page clock while the headset draws independently. `XR.start()` can fail after a successful probe. On Android, pausing ends the session. Start a new one on resume.":
+        "在原生应用中，`startSimulation()` 使用页面时钟，头显独立渲染。即使检测通过，`XR.start()` 也可能失败。在 Android 上，暂停应用会结束会话。恢复时请启动新会话。",
+    "Scene": "Scene",
+    "Use metres and XYZ rotations in radians. Replace a vector to update it. A scene takes one sky and up to 1,024 objects with unique IDs. Keep labels on one line, up to 256 characters each. Native text takes up to 4,096 printable ASCII characters per scene.":
+        "长度以米为单位，XYZ 旋转角以弧度为单位。要更新向量，请替换整个向量。场景可容纳一片天空和最多 1,024 个具有唯一 ID 的对象。每个标签限一行，最多 256 个字符。原生场景的文本总计不得超过 4,096 个可打印的 ASCII 字符。",
+    "React": "React",
+    "The button starts and ends the session. Unmounting ends it too. Set `autoStart` for preview or an explicit native backend. WebXR requires a gesture.":
+        "按钮用于启动和结束会话。卸载组件也会结束会话。预览模式或显式指定原生后端时可设置 `autoStart`。WebXR 需要用户手势。",
+    "Godot / OpenXR": "Godot / OpenXR",
+    "Enable the crossbind plugin, OpenXR and XR shaders. Android uses a Gradle preset and an ARM64 APK. Android XR requires Godot 4.6 or later. Quest and Pico can share one APK. For vendor features, install OpenXR Vendors and choose one vendor per preset.":
+        "启用 crossbind 插件、OpenXR 和 XR 着色器。Android 使用 Gradle 预设和 ARM64 APK。Android 上的 XR 需要 Godot 4.6 或更高版本。Quest 和 Pico 可共用一个 APK。若要使用厂商特有功能，请安装 OpenXR Vendors，并为每个预设选择一个厂商。",
+};

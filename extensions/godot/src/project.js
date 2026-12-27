@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseConfig } from './configFile.js';
-import { desktop } from './desktop.js';
+import { platformOf } from './platform.js';
 
 const readConfig = (file) => parseConfig(fs.readFileSync(file, 'utf8'));
 
@@ -13,7 +13,7 @@ export function projectOf(root) {
     const application = config.application ?? {};
     const features = application['config/features'] ?? [];
     return {
-        root,
+        root, config,
         name: application['config/name'],
         version: application['config/version'],
         icon: application['config/icon'],
@@ -33,7 +33,7 @@ export function presetsOf(root) {
 
 // The platform's only preset, or the one the config names where there are more.
 export function presetFor(root, platform, named = {}) {
-    const godotName = desktop(platform).name;
+    const godotName = platformOf(platform).name;
     const all = presetsOf(root).filter((preset) => preset.platform === godotName);
     const names = all.map(({ name }) => name).join(', ');
     if (named[platform]) {

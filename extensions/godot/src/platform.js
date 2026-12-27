@@ -1,14 +1,15 @@
 import fs from 'node:fs';
 
-// Godot names a single machine in a Windows or Linux feature tag and template. A Mac template is universal.
+// A Mac template is universal. Each other platform's library names one machine.
 export const GODOT_ARCHS = { arm64: 'arm64', x64: 'x86_64' };
 const platforms = {
+    android: { name: 'Android', ending: 'so', template: (type) => `android_${type}.apk` },
     macos: { name: 'macOS', ending: 'dylib', template: () => 'macos.zip' },
     windows: { name: 'Windows Desktop', ending: 'dll', template: (type, cpu) => `windows_${type}_${cpu}.exe` },
     linux: { name: 'Linux', ending: 'so', template: (type, cpu) => `linux_${type}.${cpu}` },
 };
 
-export function desktop(platform) {
+export function platformOf(platform) {
     if (!Object.hasOwn(platforms, platform)) throw new Error(`crossbind: unsupported Godot platform ${platform}.`);
     return platforms[platform];
 }
@@ -19,7 +20,7 @@ export function cpuOf({ platform, arch }) {
     return GODOT_ARCHS[arch];
 }
 
-export const libraryOf = (platform) => `libcrossbind.${desktop(platform).ending}`;
+export const libraryOf = (platform) => `libcrossbind.${platformOf(platform).ending}`;
 
 // Read just the headers. An executable with the PCK embedded can be larger than a Node Buffer.
 function matches({ platform, arch }, file, library) {
@@ -34,7 +35,7 @@ function matches({ platform, arch }, file, library) {
     }
     // A position-independent executable is ET_DYN like a shared library, with an entry point.
     const type = bytes.readUInt16LE(16);
-    return platform === 'linux' && bytes.readUInt32BE(0) === 0x7f454c46 && bytes[4] === 2 && bytes[5] === 1
+    return (platform === 'linux' || platform === 'android') && bytes.readUInt32BE(0) === 0x7f454c46 && bytes[4] === 2 && bytes[5] === 1
         && (library ? type === 3 : type === 2 || (type === 3 && bytes.readBigUInt64LE(24) !== 0n))
         && bytes.readUInt16LE(18) === { x64: 62, arm64: 183 }[arch];
 }
